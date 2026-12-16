@@ -137,6 +137,8 @@ NAMESPACE_AGE = {
     "puffish_attributes": 1, "almanac": 1, "letmedespawn": 1, "particle_core": 1,
     "smartbounds": 1, "enchdesc": 1, "overflowingbars": 1, "leavesbegone": 1,
     "alternate_current": 1,
+    # Tinkers' Construct 1.21.1 unofficial port (modernfoundry): Ages 3-16
+    "modernfoundry": 3,
 }
 
 # Backpacks are a core QoL item: the basic one comes early and every tier follows the metal of its Age.
@@ -167,6 +169,42 @@ BACKPACK_AGES = {
         "stack_upgrade_starter_tier_to_tier_4_conversion"],
     9: ["netherite_backpack"],
     16: ["infinity_upgrade", "stack_upgrade_omega_tier", "survival_infinity_upgrade"],
+}
+
+MODERNFOUNDRY = "modernfoundry:"
+MODERNFOUNDRY_AGES: dict[int, list[str]] = {
+    3: [
+        "materials_and_you", "puny_smelting", "tinkers_gadgetry", "crafting_station",
+        "part_builder", "tinker_station", "seared_melter", "seared_heater",
+    ],
+    4: [
+        "mighty_smelting", "smeltery_controller", "seared_drain", "seared_chute",
+        "seared_duct", "seared_channel", "seared_fluid_cannon", "blank_cast",
+        "necrotic_bone", "necrotic_bone_armor_stand", "gold_reinforcement",
+        "potion_bucket", "splash_bottle", "lingering_bottle", "venom_bottle",
+        "venom_bucket", "venombone",
+    ],
+    5: [
+        "iron_reinforcement", "slimesteel_reinforcement", "seared_reinforcement",
+        "emerald_reinforcement", "obsidian_reinforcement", "modifier_crystal",
+        "jeweled_apple", "quartz_shuriken", "shuriken", "crystalshot",
+        "earth_staff", "sky_staff", "slime_helmet", "slimy_chestplate",
+        "slime_leggings", "slime_boots", "slime_wings", "obsidian_pane",
+        "obsidian_gauge", "diamond_item_frame",
+    ],
+    6: [
+        "fantastic_foundry", "encyclopedia", "tinkers_anvil", "scorched_anvil",
+        "tool_forge", "modifier_worktable", "foundry_controller", "nether_grout",
+        "scorched_brick", "chiseled_scorched_bricks", "polished_scorched_stone",
+        "broad_axe", "sledge_hammer", "vein_hammer", "excavator", "scythe",
+        "cleaver", "minotaur_axe", "broad_axe_head", "broad_blade", "hammer_head",
+        "tough_handle", "tough_binding", "large_plate", "maille", "blazing_bone",
+        "blazing_blood_bucket", "liquid_soul_bucket", "debris_nugget",
+        "netherite_nugget", "netherite_item_frame", "necronium_bone",
+        "blaze_head", "piglin_brute_head", "zombified_piglin_head", "enderman_head",
+    ],
+    10: ["end_fluid_cannon", "ender_staff", "dragon_scale"],
+    16: ["creative_slot"],
 }
 
 SIGNATURE_ITEMS = {
@@ -227,6 +265,101 @@ VANILLA_PATTERNS = [
     {"pattern": "minecraft:dragon_*", "age": 10},
     {"pattern": "minecraft:nether_star", "age": 13},
     {"pattern": "minecraft:beacon", "age": 13},
+]
+
+MODERNFOUNDRY_PATTERNS: list[dict] = [
+    {"pattern": "modernfoundry:*_sand_cast", "age": 3},
+    {"pattern": "modernfoundry:*_red_sand_cast", "age": 3},
+    {"pattern": "modernfoundry:*_cast", "age": 4},
+    {"pattern": "modernfoundry:molten_bronze_*", "age": 4},
+    {"pattern": "modernfoundry:molten_tin_*", "age": 4},
+    {"pattern": "modernfoundry:molten_lead_*", "age": 4},
+    {"pattern": "modernfoundry:molten_silver_*", "age": 4},
+    {"pattern": "modernfoundry:molten_brass_*", "age": 4},
+    {"pattern": "modernfoundry:molten_copper_*", "age": 4},
+    {"pattern": "modernfoundry:molten_gold_*", "age": 4},
+    {"pattern": "modernfoundry:molten_clay_*", "age": 4},
+    {"pattern": "modernfoundry:molten_glass_*", "age": 4},
+    {"pattern": "modernfoundry:molten_porcelain_*", "age": 4},
+    {"pattern": "modernfoundry:seared_stone_bucket", "age": 4},
+    {"pattern": "modernfoundry:molten_zinc_*", "age": 4},
+    {"pattern": "modernfoundry:molten_nickel_*", "age": 4},
+    {"pattern": "modernfoundry:molten_aluminum_*", "age": 4},
+    {"pattern": "modernfoundry:molten_pewter_*", "age": 4},
+    {"pattern": "modernfoundry:molten_invar_*", "age": 4},
+    {"pattern": "modernfoundry:molten_electrum_*", "age": 4},
+    {"pattern": "modernfoundry:molten_constantan_*", "age": 4},
+    {"pattern": "modernfoundry:pig_iron_*", "age": 5},
+    {"pattern": "modernfoundry:molten_pig_iron_*", "age": 5},
+    {"pattern": "modernfoundry:rose_gold_*", "age": 5},
+    {"pattern": "modernfoundry:molten_rose_gold_*", "age": 5},
+    {"pattern": "modernfoundry:slimesteel_*", "age": 5},
+    {"pattern": "modernfoundry:molten_slimesteel_*", "age": 5},
+    {"pattern": "modernfoundry:amethyst_bronze_*", "age": 5},
+    {"pattern": "modernfoundry:molten_amethyst*", "age": 5},
+    {"pattern": "modernfoundry:molten_iron_*", "age": 5},
+    {"pattern": "modernfoundry:molten_diamond_*", "age": 5},
+    {"pattern": "modernfoundry:molten_emerald_*", "age": 5},
+    {"pattern": "modernfoundry:molten_obsidian_*", "age": 5},
+    {"pattern": "modernfoundry:nahuatl*", "age": 5},
+    {"pattern": "modernfoundry:scorched_*", "age": 6},
+    {"pattern": "modernfoundry:plate_*", "age": 6},
+    {"pattern": "modernfoundry:*_plating*", "age": 6},
+    {"pattern": "modernfoundry:cobalt_*", "age": 6},
+    {"pattern": "modernfoundry:raw_cobalt*", "age": 6},
+    {"pattern": "modernfoundry:molten_cobalt_*", "age": 6},
+    {"pattern": "modernfoundry:manyullyn_*", "age": 6},
+    {"pattern": "modernfoundry:molten_manyullyn_*", "age": 6},
+    {"pattern": "modernfoundry:hepatizon_*", "age": 6},
+    {"pattern": "modernfoundry:molten_hepatizon_*", "age": 6},
+    {"pattern": "modernfoundry:queens_slime_*", "age": 6},
+    {"pattern": "modernfoundry:molten_queens_slime_*", "age": 6},
+    {"pattern": "modernfoundry:cinderslime_*", "age": 6},
+    {"pattern": "modernfoundry:molten_cinderslime_*", "age": 6},
+    {"pattern": "modernfoundry:steel_*", "age": 6},
+    {"pattern": "modernfoundry:molten_steel_*", "age": 6},
+    {"pattern": "modernfoundry:molten_debris_*", "age": 6},
+    {"pattern": "modernfoundry:molten_netherite_*", "age": 6},
+    {"pattern": "modernfoundry:molten_quartz_*", "age": 6},
+    {"pattern": "modernfoundry:blazewood*", "age": 6},
+    {"pattern": "modernfoundry:magma_*", "age": 6},
+    {"pattern": "modernfoundry:fiery_liquid*", "age": 6},
+    {"pattern": "modernfoundry:seared_soul_glass*", "age": 6},
+    {"pattern": "modernfoundry:soul_glass*", "age": 6},
+    {"pattern": "modernfoundry:ichor_*", "age": 6},
+    {"pattern": "modernfoundry:*_ichor_*", "age": 6},
+    {"pattern": "modernfoundry:blood_*", "age": 6},
+    {"pattern": "modernfoundry:bloodshroom_*", "age": 6},
+    {"pattern": "modernfoundry:stripped_bloodshroom_*", "age": 6},
+    {"pattern": "modernfoundry:knightmetal_*", "age": 7},
+    {"pattern": "modernfoundry:molten_knightmetal_*", "age": 7},
+    {"pattern": "modernfoundry:molten_steeleaf*", "age": 7},
+    {"pattern": "modernfoundry:soulsteel_*", "age": 7},
+    {"pattern": "modernfoundry:molten_soulsteel_*", "age": 7},
+    {"pattern": "modernfoundry:knightslime_*", "age": 7},
+    {"pattern": "modernfoundry:molten_knightslime_*", "age": 7},
+    {"pattern": "modernfoundry:molten_chromium_*", "age": 8},
+    {"pattern": "modernfoundry:molten_duralumin_*", "age": 8},
+    {"pattern": "modernfoundry:molten_nicrosil_*", "age": 8},
+    {"pattern": "modernfoundry:molten_bendalloy_*", "age": 8},
+    {"pattern": "modernfoundry:molten_cadmium_*", "age": 8},
+    {"pattern": "modernfoundry:molten_osmium_*", "age": 9},
+    {"pattern": "modernfoundry:molten_platinum_*", "age": 9},
+    {"pattern": "modernfoundry:molten_signalum_*", "age": 9},
+    {"pattern": "modernfoundry:molten_lumium_*", "age": 9},
+    {"pattern": "modernfoundry:molten_refined_glowstone_*", "age": 9},
+    {"pattern": "modernfoundry:ender_*", "age": 10},
+    {"pattern": "modernfoundry:*_ender_*", "age": 10},
+    {"pattern": "modernfoundry:enderbark_*", "age": 10},
+    {"pattern": "modernfoundry:stripped_enderbark_*", "age": 10},
+    {"pattern": "modernfoundry:molten_ender*", "age": 10},
+    {"pattern": "modernfoundry:molten_uranium_*", "age": 10},
+    {"pattern": "modernfoundry:molten_refined_obsidian_*", "age": 10},
+    {"pattern": "modernfoundry:molten_certus_quartz_*", "age": 11},
+    {"pattern": "modernfoundry:molten_fluix_*", "age": 11},
+    {"pattern": "modernfoundry:molten_tungsten_*", "age": 11},
+    {"pattern": "modernfoundry:*_dragon_blood_*", "age": 13},
+    {"pattern": "modernfoundry:molten_*_dragonsteel_*", "age": 14},
 ]
 
 
@@ -310,10 +443,14 @@ def main() -> None:
         for name in names:
             if BACKPACK + name in registered:   # ids that do not exist in this version are skipped
                 config["items"][BACKPACK + name] = age
+    for age, names in MODERNFOUNDRY_AGES.items():
+        for name in names:
+            if MODERNFOUNDRY + name in registered:
+                config["items"][MODERNFOUNDRY + name] = age
     compat = {i: a for i, a in compat_variant_ages().items() if i not in config["items"]}
     config["items"].update(compat)
     print(f"compat variants raised to their craft Age: {len(compat)}")
-    config["patterns"] = VANILLA_PATTERNS
+    config["patterns"] = VANILLA_PATTERNS + MODERNFOUNDRY_PATTERNS
     config["tags"] = {
         "c:ingots/copper": 3, "c:ingots/bronze": 4, "c:ingots/iron": 5,
         "c:ingots/steel": 6, "c:ingots/tin": 3, "c:ingots/lead": 10,
