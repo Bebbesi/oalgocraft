@@ -4400,6 +4400,21 @@
    "size": 7132842
   },
   {
+   "slug": "hexa-tinkers-construct-unofficial-port",
+   "title": "Tinkers Construct (Unofficial port)",
+   "role": "Tinkers' Construct 1.21.1 NeoForge port (Modern Foundry): modular tools, smeltery, alloying, casting",
+   "explicit": true,
+   "version": "1.21.1-1.6.1-NeoForge",
+   "channel": "release",
+   "client_side": "required",
+   "server_side": "required",
+   "license": "MIT",
+   "filename": "TinkersConstruct-Unofficial-Port-1.21.1-1.6.1-NeoForge.jar",
+   "url": "https://cdn.modrinth.com/data/3xgZFdrY/versions/SbT1iise/TinkersConstruct-Unofficial-Port-1.21.1-1.6.1-NeoForge.jar",
+   "sha512": "f055eeb9784e8280a1ca78d74d09c7b3ce1bdc160e699763b2acde0a536c318c0fbada248765d3c57ee4698f1768ede95f0dff1ad49a9afdb700a1ea5c40bf3b",
+   "size": 27886944
+  },
+  {
    "slug": "hexerei",
    "title": "Hexerei",
    "role": "Hexerei: witchcraft",

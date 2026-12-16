@@ -765,6 +765,140 @@
       ]
     },
     {
+      "key": "a06_tinkers_anvil",
+      "title": "Forge a Tinker's Anvil",
+      "title_it": "Forgia un'Incudine del Fabbro",
+      "subtitle": "Medieval Age - Tinkers' Construct",
+      "description": [
+        "Use Age 6 metal blocks such as Steel or Cobalt to craft a Tinker's Anvil.",
+        "The Tinker's Anvil unlocks Broad Tools and Plate Armor."
+      ],
+      "description_it": [
+        "Usa blocchi di metallo dell'Età 6 come Acciaio o Cobalto per creare un'Incudine del Fabbro.",
+        "L'Incudine del Fabbro sblocca gli Utensili Larghi e l'Armatura a Piastre."
+      ],
+      "category": "Crafting",
+      "mandatory": false,
+      "depends_on": [
+        "a06_signature_material"
+      ],
+      "icon": "modernfoundry:tinkers_anvil",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Tinker's Anvil",
+          "item": "modernfoundry:tinkers_anvil"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "modernfoundry:fantastic_foundry"
+        }
+      ]
+    },
+    {
+      "key": "a06_tinkers_foundry",
+      "title": "Build the Scorched Foundry",
+      "title_it": "Costruisci la Fonderia Ustionata",
+      "subtitle": "Medieval Age - Tinkers' Construct",
+      "description": [
+        "Pour molten Obsidian onto Scorched Bricks to craft a Foundry Controller, paired with a Scorched Drain and Fuel Tank.",
+        "The Foundry prevents accidental alloying and yields extra ore byproducts."
+      ],
+      "description_it": [
+        "Versa Ossidiana fusa su Mattoni Ustionati per creare il Controllore della Fonderia Ustionata con Scarico e Serbatoio.",
+        "La Fonderia Ustionata evita leghe accidentali e produce sottoprodotti extra."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a06_tinkers_anvil"
+      ],
+      "icon": "modernfoundry:foundry_controller",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Cast a Foundry Controller",
+          "item": "modernfoundry:foundry_controller"
+        },
+        {
+          "type": "item",
+          "title": "Craft a Scorched Drain",
+          "item": "modernfoundry:scorched_drain"
+        },
+        {
+          "type": "item",
+          "title": "Craft a Scorched Fuel Tank",
+          "item": "modernfoundry:scorched_fuel_tank"
+        }
+      ],
+      "rewards": []
+    },
+    {
+      "key": "a06_tinkers_cobalt",
+      "title": "Smelt Nether Cobalt",
+      "title_it": "Fondi il Cobalto del Nether",
+      "subtitle": "Medieval Age - Tinkers' Construct",
+      "description": [
+        "Mine Cobalt Ore in the Nether and smelt it into Cobalt Ingots using Blazing Blood.",
+        "Cobalt offers high mining speed and lightweight tool properties."
+      ],
+      "description_it": [
+        "Estrai Minerale di Cobalto nel Nether e fondilo in Lingotti di Cobalto usando Sangue Ardente.",
+        "Il Cobalto offre grande velocità di scavo e proprietà leggere per gli utensili."
+      ],
+      "category": "Mining",
+      "mandatory": false,
+      "depends_on": [
+        "a06_tinkers_foundry"
+      ],
+      "icon": "modernfoundry:cobalt_ingot",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Obtain Cobalt Ingots",
+          "item": "modernfoundry:cobalt_ingot",
+          "count": 4
+        }
+      ],
+      "rewards": []
+    },
+    {
+      "key": "a06_tinkers_manyullyn",
+      "title": "Forge Manyullyn",
+      "title_it": "Forgia il Manyullyn",
+      "subtitle": "Medieval Age - Tinkers' Construct",
+      "description": [
+        "Alloy molten Cobalt and molten Ancient Debris at high heat to cast Manyullyn.",
+        "Manyullyn is one of the strongest offensive and mining alloys in Tinkers' Construct."
+      ],
+      "description_it": [
+        "Fondi Cobalto e Detriti Antichi ad alta temperatura per colare il Manyullyn.",
+        "Il Manyullyn è una delle leghe più potenti per attacco e scavo in Tinkers' Construct."
+      ],
+      "category": "Weapons and Armor",
+      "mandatory": false,
+      "depends_on": [
+        "a06_tinkers_cobalt"
+      ],
+      "icon": "modernfoundry:manyullyn_ingot",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Alloy Manyullyn Ingots",
+          "item": "modernfoundry:manyullyn_ingot",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "modernfoundry:encyclopedia"
+        }
+      ]
+    },
+    {
       "key": "a06_complete",
       "title": "Complete the Medieval Age",
       "title_it": "Completa l'Età Medievale",

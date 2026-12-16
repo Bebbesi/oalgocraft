@@ -534,6 +534,7 @@ Original OalgoCraft content (the core and branding mods, KubeJS gear, textures, 
 | The Hordes | LGPL-2.1-only | https://cdn.modrinth.com/data/O3HDffUR |
 | The Lost Castle | LGPL-3.0-only | https://cdn.modrinth.com/data/FGlHZl7X |
 | The Undergarden | MIT | https://cdn.modrinth.com/data/Ejfl5qDL |
+| Tinkers Construct (Unofficial port) | MIT | https://cdn.modrinth.com/data/3xgZFdrY |
 | Tips | LGPL-2.1-only | https://cdn.modrinth.com/data/AMCbgyVw |
 | Titanium | MIT | https://cdn.modrinth.com/data/1Ro7m06l |
 | Tom's Simple Storage Mod | MIT | https://cdn.modrinth.com/data/XZNI4Cpy |

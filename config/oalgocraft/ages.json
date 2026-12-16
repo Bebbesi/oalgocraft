@@ -408,7 +408,8 @@
     "waystones": 6,
     "weeping_angels": 15,
     "wildernature": 1,
-    "xnet": 14
+    "xnet": 14,
+    "modernfoundry": 3
   },
   "items": {
     "oalgocraft:primitive_pickaxe": 1,
@@ -944,7 +945,92 @@
     "suppsquared:atmospheric/item_shelf_yucca": 4,
     "suppsquared:cataclysm/item_shelf_chorus": 15,
     "supplementaries:undergarden/cannon_boat_ancient_root": 6,
-    "suppsquared:biomesoplenty/item_shelf_maple": 4
+    "suppsquared:biomesoplenty/item_shelf_maple": 4,
+    "modernfoundry:materials_and_you": 3,
+    "modernfoundry:puny_smelting": 3,
+    "modernfoundry:tinkers_gadgetry": 3,
+    "modernfoundry:crafting_station": 3,
+    "modernfoundry:part_builder": 3,
+    "modernfoundry:tinker_station": 3,
+    "modernfoundry:seared_melter": 3,
+    "modernfoundry:seared_heater": 3,
+    "modernfoundry:mighty_smelting": 4,
+    "modernfoundry:smeltery_controller": 4,
+    "modernfoundry:seared_drain": 4,
+    "modernfoundry:seared_chute": 4,
+    "modernfoundry:seared_duct": 4,
+    "modernfoundry:seared_channel": 4,
+    "modernfoundry:seared_fluid_cannon": 4,
+    "modernfoundry:blank_cast": 4,
+    "modernfoundry:necrotic_bone": 4,
+    "modernfoundry:necrotic_bone_armor_stand": 4,
+    "modernfoundry:gold_reinforcement": 4,
+    "modernfoundry:potion_bucket": 4,
+    "modernfoundry:splash_bottle": 4,
+    "modernfoundry:lingering_bottle": 4,
+    "modernfoundry:venom_bottle": 4,
+    "modernfoundry:venom_bucket": 4,
+    "modernfoundry:venombone": 4,
+    "modernfoundry:iron_reinforcement": 5,
+    "modernfoundry:slimesteel_reinforcement": 5,
+    "modernfoundry:seared_reinforcement": 5,
+    "modernfoundry:emerald_reinforcement": 5,
+    "modernfoundry:obsidian_reinforcement": 5,
+    "modernfoundry:modifier_crystal": 5,
+    "modernfoundry:jeweled_apple": 5,
+    "modernfoundry:quartz_shuriken": 5,
+    "modernfoundry:shuriken": 5,
+    "modernfoundry:crystalshot": 5,
+    "modernfoundry:earth_staff": 5,
+    "modernfoundry:sky_staff": 5,
+    "modernfoundry:slime_helmet": 5,
+    "modernfoundry:slimy_chestplate": 5,
+    "modernfoundry:slime_leggings": 5,
+    "modernfoundry:slime_boots": 5,
+    "modernfoundry:slime_wings": 5,
+    "modernfoundry:obsidian_pane": 5,
+    "modernfoundry:obsidian_gauge": 5,
+    "modernfoundry:diamond_item_frame": 5,
+    "modernfoundry:fantastic_foundry": 6,
+    "modernfoundry:encyclopedia": 6,
+    "modernfoundry:tinkers_anvil": 6,
+    "modernfoundry:scorched_anvil": 6,
+    "modernfoundry:tool_forge": 6,
+    "modernfoundry:modifier_worktable": 6,
+    "modernfoundry:foundry_controller": 6,
+    "modernfoundry:nether_grout": 6,
+    "modernfoundry:scorched_brick": 6,
+    "modernfoundry:chiseled_scorched_bricks": 6,
+    "modernfoundry:polished_scorched_stone": 6,
+    "modernfoundry:broad_axe": 6,
+    "modernfoundry:sledge_hammer": 6,
+    "modernfoundry:vein_hammer": 6,
+    "modernfoundry:excavator": 6,
+    "modernfoundry:scythe": 6,
+    "modernfoundry:cleaver": 6,
+    "modernfoundry:minotaur_axe": 6,
+    "modernfoundry:broad_axe_head": 6,
+    "modernfoundry:broad_blade": 6,
+    "modernfoundry:hammer_head": 6,
+    "modernfoundry:tough_handle": 6,
+    "modernfoundry:tough_binding": 6,
+    "modernfoundry:large_plate": 6,
+    "modernfoundry:maille": 6,
+    "modernfoundry:blazing_bone": 6,
+    "modernfoundry:blazing_blood_bucket": 6,
+    "modernfoundry:liquid_soul_bucket": 6,
+    "modernfoundry:debris_nugget": 6,
+    "modernfoundry:netherite_nugget": 6,
+    "modernfoundry:netherite_item_frame": 6,
+    "modernfoundry:necronium_bone": 6,
+    "modernfoundry:blaze_head": 6,
+    "modernfoundry:piglin_brute_head": 6,
+    "modernfoundry:zombified_piglin_head": 6,
+    "modernfoundry:enderman_head": 6,
+    "modernfoundry:end_fluid_cannon": 10,
+    "modernfoundry:ender_staff": 10,
+    "modernfoundry:dragon_scale": 10,
+    "modernfoundry:creative_slot": 16
   },
   "patterns": [
     {
@@ -1110,6 +1196,374 @@
     {
       "pattern": "minecraft:beacon",
       "age": 13
+    },
+    {
+      "pattern": "modernfoundry:*_sand_cast",
+      "age": 3
+    },
+    {
+      "pattern": "modernfoundry:*_red_sand_cast",
+      "age": 3
+    },
+    {
+      "pattern": "modernfoundry:*_cast",
+      "age": 4
+    },
+    {
+      "pattern": "modernfoundry:molten_bronze_*",
+      "age": 4
+    },
+    {
+      "pattern": "modernfoundry:molten_tin_*",
+      "age": 4
+    },
+    {
+      "pattern": "modernfoundry:molten_lead_*",
+      "age": 4
+    },
+    {
+      "pattern": "modernfoundry:molten_silver_*",
+      "age": 4
+    },
+    {
+      "pattern": "modernfoundry:molten_brass_*",
+      "age": 4
+    },
+    {
+      "pattern": "modernfoundry:molten_copper_*",
+      "age": 4
+    },
+    {
+      "pattern": "modernfoundry:molten_gold_*",
+      "age": 4
+    },
+    {
+      "pattern": "modernfoundry:molten_clay_*",
+      "age": 4
+    },
+    {
+      "pattern": "modernfoundry:molten_glass_*",
+      "age": 4
+    },
+    {
+      "pattern": "modernfoundry:molten_porcelain_*",
+      "age": 4
+    },
+    {
+      "pattern": "modernfoundry:seared_stone_bucket",
+      "age": 4
+    },
+    {
+      "pattern": "modernfoundry:molten_zinc_*",
+      "age": 4
+    },
+    {
+      "pattern": "modernfoundry:molten_nickel_*",
+      "age": 4
+    },
+    {
+      "pattern": "modernfoundry:molten_aluminum_*",
+      "age": 4
+    },
+    {
+      "pattern": "modernfoundry:molten_pewter_*",
+      "age": 4
+    },
+    {
+      "pattern": "modernfoundry:molten_invar_*",
+      "age": 4
+    },
+    {
+      "pattern": "modernfoundry:molten_electrum_*",
+      "age": 4
+    },
+    {
+      "pattern": "modernfoundry:molten_constantan_*",
+      "age": 4
+    },
+    {
+      "pattern": "modernfoundry:pig_iron_*",
+      "age": 5
+    },
+    {
+      "pattern": "modernfoundry:molten_pig_iron_*",
+      "age": 5
+    },
+    {
+      "pattern": "modernfoundry:rose_gold_*",
+      "age": 5
+    },
+    {
+      "pattern": "modernfoundry:molten_rose_gold_*",
+      "age": 5
+    },
+    {
+      "pattern": "modernfoundry:slimesteel_*",
+      "age": 5
+    },
+    {
+      "pattern": "modernfoundry:molten_slimesteel_*",
+      "age": 5
+    },
+    {
+      "pattern": "modernfoundry:amethyst_bronze_*",
+      "age": 5
+    },
+    {
+      "pattern": "modernfoundry:molten_amethyst*",
+      "age": 5
+    },
+    {
+      "pattern": "modernfoundry:molten_iron_*",
+      "age": 5
+    },
+    {
+      "pattern": "modernfoundry:molten_diamond_*",
+      "age": 5
+    },
+    {
+      "pattern": "modernfoundry:molten_emerald_*",
+      "age": 5
+    },
+    {
+      "pattern": "modernfoundry:molten_obsidian_*",
+      "age": 5
+    },
+    {
+      "pattern": "modernfoundry:nahuatl*",
+      "age": 5
+    },
+    {
+      "pattern": "modernfoundry:scorched_*",
+      "age": 6
+    },
+    {
+      "pattern": "modernfoundry:plate_*",
+      "age": 6
+    },
+    {
+      "pattern": "modernfoundry:*_plating*",
+      "age": 6
+    },
+    {
+      "pattern": "modernfoundry:cobalt_*",
+      "age": 6
+    },
+    {
+      "pattern": "modernfoundry:raw_cobalt*",
+      "age": 6
+    },
+    {
+      "pattern": "modernfoundry:molten_cobalt_*",
+      "age": 6
+    },
+    {
+      "pattern": "modernfoundry:manyullyn_*",
+      "age": 6
+    },
+    {
+      "pattern": "modernfoundry:molten_manyullyn_*",
+      "age": 6
+    },
+    {
+      "pattern": "modernfoundry:hepatizon_*",
+      "age": 6
+    },
+    {
+      "pattern": "modernfoundry:molten_hepatizon_*",
+      "age": 6
+    },
+    {
+      "pattern": "modernfoundry:queens_slime_*",
+      "age": 6
+    },
+    {
+      "pattern": "modernfoundry:molten_queens_slime_*",
+      "age": 6
+    },
+    {
+      "pattern": "modernfoundry:cinderslime_*",
+      "age": 6
+    },
+    {
+      "pattern": "modernfoundry:molten_cinderslime_*",
+      "age": 6
+    },
+    {
+      "pattern": "modernfoundry:steel_*",
+      "age": 6
+    },
+    {
+      "pattern": "modernfoundry:molten_steel_*",
+      "age": 6
+    },
+    {
+      "pattern": "modernfoundry:molten_debris_*",
+      "age": 6
+    },
+    {
+      "pattern": "modernfoundry:molten_netherite_*",
+      "age": 6
+    },
+    {
+      "pattern": "modernfoundry:molten_quartz_*",
+      "age": 6
+    },
+    {
+      "pattern": "modernfoundry:blazewood*",
+      "age": 6
+    },
+    {
+      "pattern": "modernfoundry:magma_*",
+      "age": 6
+    },
+    {
+      "pattern": "modernfoundry:fiery_liquid*",
+      "age": 6
+    },
+    {
+      "pattern": "modernfoundry:seared_soul_glass*",
+      "age": 6
+    },
+    {
+      "pattern": "modernfoundry:soul_glass*",
+      "age": 6
+    },
+    {
+      "pattern": "modernfoundry:ichor_*",
+      "age": 6
+    },
+    {
+      "pattern": "modernfoundry:*_ichor_*",
+      "age": 6
+    },
+    {
+      "pattern": "modernfoundry:blood_*",
+      "age": 6
+    },
+    {
+      "pattern": "modernfoundry:bloodshroom_*",
+      "age": 6
+    },
+    {
+      "pattern": "modernfoundry:stripped_bloodshroom_*",
+      "age": 6
+    },
+    {
+      "pattern": "modernfoundry:knightmetal_*",
+      "age": 7
+    },
+    {
+      "pattern": "modernfoundry:molten_knightmetal_*",
+      "age": 7
+    },
+    {
+      "pattern": "modernfoundry:molten_steeleaf*",
+      "age": 7
+    },
+    {
+      "pattern": "modernfoundry:soulsteel_*",
+      "age": 7
+    },
+    {
+      "pattern": "modernfoundry:molten_soulsteel_*",
+      "age": 7
+    },
+    {
+      "pattern": "modernfoundry:knightslime_*",
+      "age": 7
+    },
+    {
+      "pattern": "modernfoundry:molten_knightslime_*",
+      "age": 7
+    },
+    {
+      "pattern": "modernfoundry:molten_chromium_*",
+      "age": 8
+    },
+    {
+      "pattern": "modernfoundry:molten_duralumin_*",
+      "age": 8
+    },
+    {
+      "pattern": "modernfoundry:molten_nicrosil_*",
+      "age": 8
+    },
+    {
+      "pattern": "modernfoundry:molten_bendalloy_*",
+      "age": 8
+    },
+    {
+      "pattern": "modernfoundry:molten_cadmium_*",
+      "age": 8
+    },
+    {
+      "pattern": "modernfoundry:molten_osmium_*",
+      "age": 9
+    },
+    {
+      "pattern": "modernfoundry:molten_platinum_*",
+      "age": 9
+    },
+    {
+      "pattern": "modernfoundry:molten_signalum_*",
+      "age": 9
+    },
+    {
+      "pattern": "modernfoundry:molten_lumium_*",
+      "age": 9
+    },
+    {
+      "pattern": "modernfoundry:molten_refined_glowstone_*",
+      "age": 9
+    },
+    {
+      "pattern": "modernfoundry:ender_*",
+      "age": 10
+    },
+    {
+      "pattern": "modernfoundry:*_ender_*",
+      "age": 10
+    },
+    {
+      "pattern": "modernfoundry:enderbark_*",
+      "age": 10
+    },
+    {
+      "pattern": "modernfoundry:stripped_enderbark_*",
+      "age": 10
+    },
+    {
+      "pattern": "modernfoundry:molten_ender*",
+      "age": 10
+    },
+    {
+      "pattern": "modernfoundry:molten_uranium_*",
+      "age": 10
+    },
+    {
+      "pattern": "modernfoundry:molten_refined_obsidian_*",
+      "age": 10
+    },
+    {
+      "pattern": "modernfoundry:molten_certus_quartz_*",
+      "age": 11
+    },
+    {
+      "pattern": "modernfoundry:molten_fluix_*",
+      "age": 11
+    },
+    {
+      "pattern": "modernfoundry:molten_tungsten_*",
+      "age": 11
+    },
+    {
+      "pattern": "modernfoundry:*_dragon_blood_*",
+      "age": 13
+    },
+    {
+      "pattern": "modernfoundry:molten_*_dragonsteel_*",
+      "age": 14
     }
   ],
   "tags": {
@@ -1225,7 +1679,13 @@
       "terralith:underground/frosted_dungeon": 2,
       "hopo:underwater/underwater_city": 3,
       "awesomedungeonocean:ocean_ruin_pillager": 3,
-      "friendsandfoes:citadel": 3
+      "friendsandfoes:citadel": 3,
+      "modernfoundry:earth_slime_island": 3,
+      "modernfoundry:clay_island": 3,
+      "modernfoundry:sky_slime_island": 5,
+      "modernfoundry:ocean_skyslime_island": 5,
+      "modernfoundry:blood_island": 6,
+      "modernfoundry:end_slime_island": 10
     },
     "patterns": [
       {
@@ -1467,7 +1927,8 @@
       "cataclysm": 15,
       "goety": 15,
       "weeping_angels": 15,
-      "createendergateway": 8
+      "createendergateway": 8,
+      "modernfoundry": 3
     }
   }
 }

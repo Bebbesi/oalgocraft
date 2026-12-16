@@ -733,6 +733,155 @@
       ]
     },
     {
+      "key": "a03_tinkers_tables",
+      "title": "Set up Tinkers' tables",
+      "title_it": "Prepara i banchi di Tinkers",
+      "subtitle": "Copper Age - Tinkers' Construct",
+      "description": [
+        "Craft a Part Builder and Tinker Station to shape modular tool parts from wood, flint, and copper.",
+        "Optional Tinkers' Construct progression."
+      ],
+      "description_it": [
+        "Crea un Costruttore di Parti e una Stazione del Fabbro per modellare parti modulari in legno, selce e rame.",
+        "Progressione opzionale di Tinkers' Construct."
+      ],
+      "category": "Crafting",
+      "mandatory": false,
+      "depends_on": [
+        "a03_signature_material"
+      ],
+      "icon": "modernfoundry:tinker_station",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Part Builder",
+          "item": "modernfoundry:part_builder"
+        },
+        {
+          "type": "item",
+          "title": "Craft a Tinker Station",
+          "item": "modernfoundry:tinker_station"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "modernfoundry:materials_and_you"
+        },
+        {
+          "type": "item",
+          "item": "modernfoundry:pattern",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "key": "a03_tinkers_grout",
+      "title": "Bake Seared Bricks",
+      "title_it": "Cuoci Mattoni Bruciati",
+      "subtitle": "Copper Age - Tinkers' Construct",
+      "description": [
+        "Combine sand, gravel, and clay into Grout, then smelt it into Seared Bricks.",
+        "Seared Bricks form the foundation of your early metal-melting setup."
+      ],
+      "description_it": [
+        "Combina sabbia, ghiaia e argilla in Malta, poi fondila in Mattoni Bruciati.",
+        "I Mattoni Bruciati sono la base per fondere i primi metalli."
+      ],
+      "category": "Crafting",
+      "mandatory": false,
+      "depends_on": [
+        "a03_tinkers_tables"
+      ],
+      "icon": "modernfoundry:seared_brick",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Smelt Seared Bricks",
+          "item": "modernfoundry:seared_brick",
+          "count": 16
+        }
+      ],
+      "rewards": []
+    },
+    {
+      "key": "a03_tinkers_melter",
+      "title": "Build a Seared Melter",
+      "title_it": "Costruisci un Fonditore Bruciato",
+      "subtitle": "Copper Age - Tinkers' Construct",
+      "description": [
+        "Assemble a Seared Melter over a Seared Heater with a Faucet and Casting Table.",
+        "Use it to melt copper and pour metal tool parts."
+      ],
+      "description_it": [
+        "Posiziona un Fonditore Bruciato sopra un Riscaldatore Bruciato con Rubinetto e Tavolo di Colata.",
+        "Usalo per fondere il rame e colare parti di utensili in metallo."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a03_tinkers_grout"
+      ],
+      "icon": "modernfoundry:seared_melter",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Seared Melter",
+          "item": "modernfoundry:seared_melter"
+        },
+        {
+          "type": "item",
+          "title": "Craft a Seared Heater",
+          "item": "modernfoundry:seared_heater"
+        },
+        {
+          "type": "item",
+          "title": "Craft a Seared Faucet",
+          "item": "modernfoundry:seared_faucet"
+        },
+        {
+          "type": "item",
+          "title": "Craft a Seared Casting Table",
+          "item": "modernfoundry:seared_table"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "modernfoundry:puny_smelting"
+        }
+      ]
+    },
+    {
+      "key": "a03_tinkers_sand_casts",
+      "title": "Shape Sand Casts",
+      "title_it": "Modella Stampi di Sabbia",
+      "subtitle": "Copper Age - Tinkers' Construct",
+      "description": [
+        "Craft Blank Sand Casts and press tool parts into them on the Casting Table.",
+        "Sand casts are single-use molds until you unlock Gold in the Bronze Age."
+      ],
+      "description_it": [
+        "Crea Stampi di Sabbia Vuoti e imprimi le parti degli utensili sul Tavolo di Colata.",
+        "Gli stampi di sabbia sono monouso finché non sblocchi l'oro nell'Età del Bronzo."
+      ],
+      "category": "Crafting",
+      "mandatory": false,
+      "depends_on": [
+        "a03_tinkers_melter"
+      ],
+      "icon": "modernfoundry:blank_sand_cast",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft Blank Sand Casts",
+          "item": "modernfoundry:blank_sand_cast",
+          "count": 4
+        }
+      ],
+      "rewards": []
+    },
+    {
       "key": "a03_complete",
       "title": "Complete the Copper Age",
       "title_it": "Completa l'Età del Rame",

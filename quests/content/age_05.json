@@ -800,6 +800,93 @@
       ]
     },
     {
+      "key": "a05_tinkers_slimesteel",
+      "title": "Alloy Slimesteel",
+      "title_it": "Lega di Acciaio Melmoso",
+      "subtitle": "Iron Age - Tinkers' Construct",
+      "description": [
+        "Combine molten Iron, Sky Slime, and Seared Stone in your Smeltery to produce Slimesteel.",
+        "Slimesteel grants Overslime durability to your Tinkers' tools."
+      ],
+      "description_it": [
+        "Combina Ferro fuso, Melma Celeste e Pietra Bruciata nella Fonderia per ottenere Acciaio Melmoso.",
+        "L'Acciaio Melmoso dona durabilità extra tramite Overslime ai tuoi utensili."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a05_signature_material"
+      ],
+      "icon": "modernfoundry:slimesteel_ingot",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Cast Slimesteel Ingots",
+          "item": "modernfoundry:slimesteel_ingot",
+          "count": 4
+        }
+      ],
+      "rewards": []
+    },
+    {
+      "key": "a05_tinkers_rose_gold",
+      "title": "Alloy Rose Gold",
+      "title_it": "Lega di Oro Rosa",
+      "subtitle": "Iron Age - Tinkers' Construct",
+      "description": [
+        "Alloy Copper and Gold in the Smeltery to forge Rose Gold.",
+        "Rose Gold parts add extra upgrade slots to your tools."
+      ],
+      "description_it": [
+        "Fondi insieme Rame e Oro nella Fonderia per ottenere Oro Rosa.",
+        "Le parti in Oro Rosa aggiungono slot di potenziamento extra ai tuoi utensili."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a05_signature_material"
+      ],
+      "icon": "modernfoundry:rose_gold_ingot",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Cast Rose Gold Ingots",
+          "item": "modernfoundry:rose_gold_ingot",
+          "count": 4
+        }
+      ],
+      "rewards": []
+    },
+    {
+      "key": "a05_tinkers_amethyst_bronze",
+      "title": "Alloy Amethyst Bronze",
+      "title_it": "Lega di Bronzo d'Ametista",
+      "subtitle": "Iron Age - Tinkers' Construct",
+      "description": [
+        "Melt Amethyst Shards with molten Copper in the Smeltery to craft Amethyst Bronze.",
+        "A versatile Tier 2 material for mining and combat tools."
+      ],
+      "description_it": [
+        "Fondi Frammenti di Ametista con Rame fuso nella Fonderia per creare Bronzo d'Ametista.",
+        "Un materiale versatile di Livello 2 per utensili da scavo e combattimento."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a05_tinkers_slimesteel"
+      ],
+      "icon": "modernfoundry:amethyst_bronze_ingot",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Cast Amethyst Bronze Ingots",
+          "item": "modernfoundry:amethyst_bronze_ingot",
+          "count": 4
+        }
+      ],
+      "rewards": []
+    },
+    {
       "key": "a05_complete",
       "title": "Complete the Iron Age",
       "title_it": "Completa l'Età del Ferro",

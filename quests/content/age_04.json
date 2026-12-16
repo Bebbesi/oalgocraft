@@ -735,6 +735,110 @@
       ]
     },
     {
+      "key": "a04_tinkers_smeltery",
+      "title": "Forge the Smeltery Controller",
+      "title_it": "Forgia il Controllore della Fonderia",
+      "subtitle": "Bronze Age - Tinkers' Construct",
+      "description": [
+        "Pour molten Bronze over Seared Bricks in a Casting Basin to create a Smeltery Controller.",
+        "A full Smeltery melts ores more efficiently and allows alloying."
+      ],
+      "description_it": [
+        "Versa Bronzo fuso su Mattoni Bruciati in una Vasca di Colata per creare il Controllore della Fonderia.",
+        "Una Fonderia completa fonde i minerali in modo più efficiente e permette le leghe."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a04_signature_material"
+      ],
+      "icon": "modernfoundry:smeltery_controller",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Cast a Smeltery Controller",
+          "item": "modernfoundry:smeltery_controller"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "modernfoundry:mighty_smelting"
+        }
+      ]
+    },
+    {
+      "key": "a04_tinkers_smeltery_parts",
+      "title": "Assemble the Smeltery",
+      "title_it": "Assembla la Fonderia",
+      "subtitle": "Bronze Age - Tinkers' Construct",
+      "description": [
+        "Craft a Seared Drain, Seared Fuel Tank, and Seared Basin to complete your multiblock Smeltery.",
+        "Use it to alloy Bronze and cast blocks or ingots."
+      ],
+      "description_it": [
+        "Crea uno Scarico Bruciato, un Serbatoio Carburante e una Vasca Bruciata per completare la Fonderia.",
+        "Usala per creare leghe di Bronzo e colare blocchi o lingotti."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a04_tinkers_smeltery"
+      ],
+      "icon": "modernfoundry:seared_drain",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Seared Drain",
+          "item": "modernfoundry:seared_drain"
+        },
+        {
+          "type": "item",
+          "title": "Craft a Seared Fuel Tank",
+          "item": "modernfoundry:seared_fuel_tank"
+        },
+        {
+          "type": "item",
+          "title": "Craft a Seared Basin",
+          "item": "modernfoundry:seared_basin"
+        }
+      ],
+      "rewards": []
+    },
+    {
+      "key": "a04_tinkers_gold_casts",
+      "title": "Pour Permanent Gold Casts",
+      "title_it": "Cola Stampi d'Oro Permanenti",
+      "subtitle": "Bronze Age - Tinkers' Construct",
+      "description": [
+        "Pour molten Gold around an ingot or tool part on a Casting Table to make reusable Gold Casts.",
+        "Gold Casts never break after pouring."
+      ],
+      "description_it": [
+        "Versa Oro fuso attorno a un lingotto o una parte sul Tavolo di Colata per creare Stampi d'Oro riutilizzabili.",
+        "Gli Stampi d'Oro non si consumano mai dopo la colata."
+      ],
+      "category": "Crafting",
+      "mandatory": false,
+      "depends_on": [
+        "a04_tinkers_smeltery_parts"
+      ],
+      "icon": "modernfoundry:ingot_cast",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Cast an Ingot Gold Cast",
+          "item": "modernfoundry:ingot_cast"
+        },
+        {
+          "type": "item",
+          "title": "Cast a Pickaxe Head Gold Cast",
+          "item": "modernfoundry:pick_head_cast"
+        }
+      ],
+      "rewards": []
+    },
+    {
       "key": "a04_complete",
       "title": "Complete the Bronze Age",
       "title_it": "Completa l'Età del Bronzo",

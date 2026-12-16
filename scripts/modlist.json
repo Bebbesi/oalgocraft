@@ -1953,6 +1953,10 @@
   {
    "slug": "almost-unified-ie",
    "role": "Resource unification"
+  },
+  {
+   "slug": "hexa-tinkers-construct-unofficial-port",
+   "role": "Tinkers' Construct 1.21.1 NeoForge port (Modern Foundry): modular tools, smeltery, alloying, casting"
   }
  ],
  "excluded": [
