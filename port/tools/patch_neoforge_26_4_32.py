@@ -309,6 +309,120 @@ public class NeoForge26432Patcher {
                         }
                     }
                 }
+                if (name.equals("snownee/jade/impl/WailaCommonRegistration.class")) {
+                    ClassReader cr = new ClassReader(bytes);
+                    ClassNode cn = new ClassNode();
+                    cr.accept(cn, 0);
+                    boolean jadeChanged = false;
+                    for (MethodNode mn : cn.methods) {
+                        if (mn.name.equals("checkDataProvider") && mn.desc.equals("(Lsnownee/jade/api/IServerDataProvider;)V")
+                                && mn.instructions.size() > 2) {
+                            mn.instructions.clear();
+                            mn.tryCatchBlocks.clear();
+                            mn.localVariables = null;
+                            mn.instructions.add(new InsnNode(Opcodes.RETURN));
+                            jadeChanged = true;
+                        }
+                    }
+                    if (jadeChanged) {
+                        ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+                        cn.accept(cw);
+                        bytes = cw.toByteArray();
+                        anyChanged = true;
+                    }
+                }
+                if (name.equals("com/matyrobbrt/mekanisticrouters/jei/MRJeiPlugin.class")) {
+                    ClassReader cr = new ClassReader(bytes);
+                    ClassNode cn = new ClassNode();
+                    cr.accept(cn, 0);
+                    MethodNode init = null, regAliases = null;
+                    for (MethodNode mn : cn.methods) {
+                        if (mn.name.equals("<init>") && mn.desc.equals("()V")) init = mn;
+                        if (mn.name.equals("registerIngredientAliases")) regAliases = mn;
+                    }
+                    if (init != null && regAliases != null) {
+                        List<AbstractInsnNode> toMove = new ArrayList<>();
+                        boolean afterSuper = false;
+                        for (AbstractInsnNode insn : init.instructions) {
+                            if (insn instanceof MethodInsnNode min && min.owner.equals("java/lang/Object") && min.name.equals("<init>")) {
+                                afterSuper = true;
+                                continue;
+                            }
+                            if (afterSuper) {
+                                if (insn.getOpcode() == Opcodes.RETURN) break;
+                                if (insn.getOpcode() != -1) toMove.add(insn);
+                            }
+                        }
+                        if (!toMove.isEmpty()) {
+                            InsnList moved = new InsnList();
+                            for (AbstractInsnNode insn : toMove) {
+                                init.instructions.remove(insn);
+                                moved.add(insn);
+                            }
+                            regAliases.instructions.insert(moved);
+                            ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+                            cn.accept(cw);
+                            bytes = cw.toByteArray();
+                            anyChanged = true;
+                        }
+                    }
+                }
+                if (name.endsWith("-mod.jar") && name.contains("sodium")) {
+                    ByteArrayOutputStream innerOut = new ByteArrayOutputStream();
+                    boolean sodChanged = false;
+                    try (ZipInputStream iz = new ZipInputStream(new ByteArrayInputStream(bytes));
+                         ZipOutputStream oz = new ZipOutputStream(innerOut)) {
+                        ZipEntry ie;
+                        while ((ie = iz.getNextEntry()) != null) {
+                            byte[] ib = iz.readAllBytes();
+                            if (ie.getName().equals("net/caffeinemc/mods/sodium/client/checks/ResourcePackScanner.class")) {
+                                ClassReader cr = new ClassReader(ib);
+                                ClassNode cn = new ClassNode();
+                                cr.accept(cn, 0);
+                                for (MethodNode mn : cn.methods) {
+                                    if (mn.name.equals("isExternalResourcePack") && mn.desc.equals("(Lnet/minecraft/server/packs/PackResources;)Z")) {
+                                        boolean already = false;
+                                        for (AbstractInsnNode insn : mn.instructions) {
+                                            if (insn instanceof LdcInsnNode ldc && "mod/neoforge".equals(ldc.cst)) {
+                                                already = true;
+                                                break;
+                                            }
+                                        }
+                                        if (!already) {
+                                            InsnList prefix = new InsnList();
+                                            LabelNode cont = new LabelNode();
+                                            prefix.add(new LdcInsnNode("mod/neoforge"));
+                                            prefix.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                                            prefix.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
+                                                "net/minecraft/server/packs/PackResources", "packId", "()Ljava/lang/String;", true));
+                                            prefix.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
+                                                "java/lang/String", "equals", "(Ljava/lang/Object;)Z", false));
+                                            prefix.add(new JumpInsnNode(Opcodes.IFEQ, cont));
+                                            prefix.add(new InsnNode(Opcodes.ICONST_0));
+                                            prefix.add(new InsnNode(Opcodes.IRETURN));
+                                            prefix.add(cont);
+                                            prefix.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+                                            mn.instructions.insert(prefix);
+                                            sodChanged = true;
+                                        }
+                                    }
+                                }
+                                if (sodChanged) {
+                                    ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+                                    cn.accept(cw);
+                                    ib = cw.toByteArray();
+                                }
+                            }
+                            oz.putNextEntry(new ZipEntry(ie.getName()));
+                            oz.write(ib);
+                            oz.closeEntry();
+                        }
+                    }
+                    if (sodChanged) {
+                        bytes = innerOut.toByteArray();
+                        anyChanged = true;
+                    }
+                }
                 zos.putNextEntry(new ZipEntry(name));
                 zos.write(bytes);
                 zos.closeEntry();
@@ -490,6 +604,57 @@ def check_mods(mods_dir: Path, nf_jar: Path | None, asm_dir: str | None) -> int:
     return 1 if problems else 0
 
 
+def patch_jar_resources(jars: list[Path]) -> None:
+    import json
+
+    stale_kjs = {
+        "com.glodblock.github.extendedae.xmod.kjs.KJSPlugin",
+        "com.tom.createores.kubejs.KubeJSExcavation",
+        "dev.latvian.mods.kubejs.integration.architectury.ArchitecturyIntegration",
+    }
+    for jp in jars:
+        tmp = jp.with_suffix(".jar.res.tmp")
+        changed = False
+        with zipfile.ZipFile(jp, "r") as zin, zipfile.ZipFile(tmp, "w") as zout:
+            for info in zin.infolist():
+                data = zin.read(info.filename)
+                if info.filename == "supplementaries.mixins.json":
+                    obj = json.loads(data.decode("utf-8"))
+                    client = obj.get("client", [])
+                    if "compat.CompatIFMapTextureMixin2" in client:
+                        client.remove("compat.CompatIFMapTextureMixin2")
+                        data = (json.dumps(obj, indent=2) + "\n").encode("utf-8")
+                        changed = True
+                elif info.filename == "assets/supplementaries/textures/block/redstone_lantern.png.mcmeta":
+                    obj = json.loads(data.decode("utf-8"))
+                    anim = obj.get("animation", {})
+                    local_chg = False
+                    for k in ("height", "width"):
+                        if isinstance(anim.get(k), int) and anim[k] <= 0:
+                            del anim[k]
+                            local_chg = True
+                    if local_chg:
+                        data = (json.dumps(obj, indent=2) + "\n").encode("utf-8")
+                        changed = True
+                elif info.filename == "kubejs.plugins.txt":
+                    lines = data.decode("utf-8", errors="replace").splitlines()
+                    kept = [l for l in lines if not any(s in l for s in stale_kjs)]
+                    if len(kept) != len(lines):
+                        changed = True
+                        if not any(l.strip() for l in kept):
+                            continue
+                        data = ("\n".join(kept) + "\n").encode("utf-8")
+                zi = zipfile.ZipInfo(info.filename, date_time=info.date_time)
+                zi.compress_type = info.compress_type
+                zi.external_attr = info.external_attr
+                zout.writestr(zi, data)
+        if changed:
+            os.replace(tmp, jp)
+            print(f"Patched resources in {jp.name}")
+        else:
+            tmp.unlink(missing_ok=True)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="NeoForge 26.4.0.32-beta mod compatibility patcher and verifier.")
     group = parser.add_mutually_exclusive_group(required=True)
@@ -504,7 +669,10 @@ def main() -> int:
         if not jars:
             print("No .jar files found.", file=sys.stderr)
             return 1
-        return run_asm_tool("apply", jars, args.asm_dir)
+        rc = run_asm_tool("apply", jars, args.asm_dir)
+        if rc == 0:
+            patch_jar_resources(jars)
+        return rc
 
     mods_dir = Path(args.check)
     if not mods_dir.is_dir():

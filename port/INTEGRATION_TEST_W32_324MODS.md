@@ -23,8 +23,19 @@
    - Added explicit `modid` to all 6 unscoped `@EventBusSubscriber` classes across merged jars: 4 in `QoL-Bundle-26.4.jar` (`constructionstick`, fixing `KeyMapping.Category 'constructionstick:category' is already registered`) and 2 in `AE2-Suite-26.4.jar` (`ae2`, `ae2wtlib`).
 5. **Ars Nouveau `KeyHandler.MINECRAFT` NPE fix**
    - Replaced all 20 `GETSTATIC KeyHandler.MINECRAFT` reads in `ars_nouveau-26.4-5.14.0.jar` with `Minecraft.getInstance()`, preventing `NullPointerException` when keys are pressed during/after early classloading.
+6. **Supplementaries mixin & animation metadata fixes (`supplementaries-26.1.2-4.0.3-neoforge.jar`)**
+   - Removed incompatible `compat.CompatIFMapTextureMixin2` from `supplementaries.mixins.json` (eliminated `MixinTransformerError` against `ImmediatelyFast 1.18.0+26.4`).
+   - Removed invalid `"height": -1, "width": -1` from `assets/supplementaries/textures/block/redstone_lantern.png.mcmeta`.
+7. **Sodium Title Screen banner fix (`sodium-neoforge-0.9.4+mc26.4.jar`)**
+   - Patched `ResourcePackScanner.isExternalResourcePack(PackResources)` in the JiJ mod jar to ignore built-in `mod/neoforge`, eliminating the false-positive red `"The following resource packs are incompatible with Sodium: mod/neoforge"` banner on the Title Screen (`0` scanner warnings).
+8. **Jade plugin compatibility (`Jade-mc26.4-NeoForge-26.4.1.jar`)**
+   - Relaxed `WailaCommonRegistration.checkDataProvider` so `Goety` (`JadePlugin`, `ExtraServantJadePlugin`), `Productive Bees` (`ProductiveBeesWailaPlugin`), and `Quark` (`QuarkJadePlugin`) load cleanly (`0` Jade plugin errors).
+9. **Mekanistic Routers JEI plugin timing (`mekanisticrouters-1.2.0.jar`)**
+   - Deferred `JEIModularRoutersPlugin.registerGhostStackCreator(...)` from `MRJeiPlugin.<init>()` to `registerIngredientAliases(...)` so Mekanism's chemical ingredient helper is initialized first (`0` JEI plugin errors).
+10. **Stale `kubejs.plugins.txt` cleanup (`AE2-Suite-26.4.jar`, `createoreexcavation-26.4-1.6.8.jar`, `kubejs-neoforge-26.4-8.0.6.jar`)**
+    - Removed nonexistent KubeJS plugin class entries (`extendedae.xmod.kjs.KJSPlugin`, `KubeJSExcavation`, `ArchitecturyIntegration`), eliminating 11 `ClassNotFoundException` log errors (`0` KubeJS plugin or script errors).
 
 ## Verification
 
 - `python port/tools/patch_neoforge_26_4_32.py --check <mods_dir>` -> `0 problem(s)` across all 324 jars.
-- `python port/tools/test_client_launch.py` -> `LAUNCH_SUCCESS after 94.8s` (exit code `0`).
+- `python port/tools/test_client_launch.py` -> `LAUNCH_SUCCESS after 96.1s` (exit code `0`, `0` FATAL, `0` Sodium banner warnings, `0` Jade/JEI/KubeJS plugin errors, `2/2 KubeJS startup scripts` loaded with `0` errors and `0` warnings).
