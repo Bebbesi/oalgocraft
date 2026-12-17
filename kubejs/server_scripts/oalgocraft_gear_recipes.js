@@ -74,7 +74,7 @@ const RELIC_RECIPES = [
   {age:'electrical',pattern:[' V ','VRV',' V '],ingredients:{V:'oalgocraft:voltaic_alloy_ingot',R:'minecraft:redstone_block'}},
   {age:'atomic',pattern:[' I ','IUI',' I '],ingredients:{I:'oalgocraft:irradiated_alloy_ingot',U:'#c:ingots/uranium'}},
   {age:'futuristic',pattern:[' T ','TCT',' T '],ingredients:{T:'oalgocraft:titanium_ingot',C:'computercraft:computer_normal'}},
-  {age:'cosmic',pattern:[' Q ','QDQ',' Q '],ingredients:{Q:'oalgocraft:quantum_crystal',D:'eternal_starlight:starlit_diamond'}},
+  {age:'cosmic',pattern:[' Q ','QDQ',' Q '],ingredients:{Q:'oalgocraft:quantum_crystal',D:(Platform.isLoaded('eternal_starlight') ? 'eternal_starlight:starlit_diamond' : 'minecraft:echo_shard')}},
   {age:'divine',pattern:[' G ','GNG',' G '],ingredients:{G:'oalgocraft:celestial_gold_ingot',N:'minecraft:nether_star'}},
   {age:'dimensional',pattern:[' D ','DPE',' D '],ingredients:{D:'oalgocraft:dimensional_alloy_ingot',P:'minecraft:ender_pearl',E:'minecraft:ender_eye'}},
   {age:'oblivion',pattern:[' A ','ASA',' A '],ingredients:{A:'oalgocraft:abyssal_ingot',S:'minecraft:wither_skeleton_skull'}},
