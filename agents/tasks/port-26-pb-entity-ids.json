@@ -1,0 +1,11 @@
+{
+  "id": "port-26-pb-entity-ids",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "26.4: Productive Bees crashes the client when JEI draws a bee",
+  "description": "Opening the JEI page with Productive Bees bee ingredients (page 36 of the full list) crashed the client: IllegalStateException 'Tried to access entity ID before ID assignment' from ItemModelResolver.updateForLiving via productivebees BeeRenderer. In MC 26.4 Entity.getId() throws while the id is 0, and Productive Bees draws bees it creates but never adds to a level (JEI ingredients and bee categories, bee jars as item and block, amber). Done: port/tools/patch_swarm_p2t_pb_entity_ids_26_4.py gives such entities a unique negative id before EntityRenderDispatcher.extractEntity at all 4 call sites; --check reports an unpatched jar.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Tested: --check/--apply/--check/--apply on a copy of the production jar (5 issues, then 0; second apply changes nothing; two runs give the same SHA-256); the 5 classes load and pass the HotSpot verifier with MC, NeoForge and productivelib on the classpath; ensureId against a stub Entity with the 26.4 getId/setId semantics. In game (production client, copy of a world): JEI searches @productivebees (15 pages) and bee (3 pages) shown without a crash, log clean (no 'before ID assignment', no 'Caught an error while rendering', no crash report). Not confirmed: that a bee is actually drawn, and page 36 itself (JEI page buttons and tooltips did not react to automated input); on the bee search, page 1 shows blank cells that may be bee ingredients drawing nothing, a separate rendering issue if so. The patched jar is not in the download bucket yet: the launcher compares sizes and would replace a locally patched jar."
+}
