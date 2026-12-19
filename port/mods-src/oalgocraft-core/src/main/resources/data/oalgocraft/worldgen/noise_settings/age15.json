@@ -193,6 +193,15 @@
           "type": "minecraft:sequence"
         },
         "type": "minecraft:condition"
+      },
+      {
+        "type": "minecraft:block",
+        "result_state": {
+          "id": "minecraft:deepslate",
+          "properties": {
+            "axis": "y"
+          }
+        }
       }
     ],
     "type": "minecraft:sequence"

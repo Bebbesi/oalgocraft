@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(AbstractButton.class)
 public abstract class TitleButtonMixin {
-    @Inject(method = "extractWidgetRenderState", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "extractDefaultSprite", at = @At("HEAD"), cancellable = true)
     private void oalgocraft$drawAgeButton(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         Minecraft mc = Minecraft.getInstance();
         if (!(mc.gui.screen() instanceof TitleScreen)) return;
@@ -29,11 +29,5 @@ public abstract class TitleButtonMixin {
         graphics.fill(x - 1, y - 1, right + 1, bottom + 1, edge);
         graphics.fill(x, y, right, bottom, face);
         graphics.fill(x + 2, y + 2, right - 2, y + 3, lit ? 0xFFFFE6A3 : 0xFFAD7B39);
-        // Icon buttons (language, accessibility...) draw their sprite after this; their message is only a tooltip/narration.
-        if (button instanceof net.minecraft.client.gui.components.SpriteIconButton) return;
-        if (mc.font.width(button.getMessage()) > button.getWidth() - 4) return;
-        graphics.centeredText(mc.font, button.getMessage(),
-                x + button.getWidth() / 2, y + (button.getHeight() - 8) / 2,
-                active ? 0xFFFFF1D2 : 0xFF9B9288);
     }
 }
