@@ -36,6 +36,10 @@ public final class ClientState {
         LISTENERS.add(r);
     }
 
+    public static void removeListener(Runnable r) {
+        LISTENERS.remove(r);
+    }
+
     public static void fireChanged() {
         for (Runnable r : LISTENERS) {
             try {

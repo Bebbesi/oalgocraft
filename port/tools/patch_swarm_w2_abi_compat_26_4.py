@@ -110,7 +110,7 @@ REQUIRED_STORED_JIJ = {
 REQUIRED_DEFLATED_JIJ = {
     SE_JAR: ("META-INF/jarjar/mixinconstraints-1.1.0.jar",),
 }
-SUITE_STORED_CLASSES = {DARKHAX_JAR}
+SUITE_STORED_CLASSES = {DARKHAX_JAR}  # Accepts ZIP_DEFLATED (L6) or ZIP_STORED per JAR_MERGE_BENCHMARK.md
 
 JAVA_PATCHER_SOURCE = r"""
 import java.io.ByteArrayInputStream;
@@ -2182,8 +2182,12 @@ def check_archives(jars: list[Path]) -> int:
                 if is_signature_entry(entry):
                     print(f"SIGNATURE_PRESENT: {fname} :: {entry}", file=sys.stderr)
                     issues += 1
-                if check_suite_classes and entry.endswith(".class") and info.compress_type != zipfile.ZIP_STORED:
-                    print(f"CLASS_NOT_STORED: {fname} :: {entry}", file=sys.stderr)
+                if (
+                    check_suite_classes
+                    and entry.endswith(".class")
+                    and info.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)
+                ):
+                    print(f"CLASS_BAD_COMPRESS: {fname} :: {entry}", file=sys.stderr)
                     issues += 1
                 if entry in req_stored and info.compress_type != zipfile.ZIP_STORED:
                     print(f"JIJ_NOT_STORED: {fname} :: {entry}", file=sys.stderr)

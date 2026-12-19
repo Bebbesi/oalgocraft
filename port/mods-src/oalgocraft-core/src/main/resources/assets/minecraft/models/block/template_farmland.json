@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/template_cube_bottom_top_indented",
+  "textures": {
+    "bottom": "#dirt",
+    "side": "#dirt",
+    "top": "#top"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:single",
+      "resource": "ntgl:weapons/hammer/hammer_stone"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "ntgl:weapons/hammer/hammer_diamond"
+    }
+  ]
+}

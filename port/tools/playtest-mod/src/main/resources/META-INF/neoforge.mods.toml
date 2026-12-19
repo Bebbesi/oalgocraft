@@ -1,0 +1,32 @@
+modLoader = "javafml"
+loaderVersion = "[13,)"
+license = "All Rights Reserved"
+issueTrackerURL = ""
+
+[[mods]]
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "OalgoCraft Playtest Harness (Test-Only)"
+authors = "OalgoCraft"
+description = '''
+Temporary automated playtest harness and opt-in startup/reload profiler for OalgoCraft MC 26.4.
+Both features are disabled by default (-Doalgocraft.playtest=true, -Doalgocraft.profileStartup=true).
+Test-only: never ship in the production 324-jar pack or upload to R2.
+'''
+
+[[mixins]]
+config = "oalgocraft_playtest.mixins.json"
+
+[[dependencies.${mod_id}]]
+modId = "neoforge"
+type = "required"
+versionRange = "[26.4.0-beta,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "minecraft"
+type = "required"
+versionRange = "[26.4,26.5)"
+ordering = "NONE"
+side = "BOTH"

@@ -48,13 +48,25 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.io.IOException;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 
 @EventBusSubscriber(modid = OalgoCraft.MOD_ID)
 public final class CoreEvents {
     private static final Component LOCKED_NOTICE =
             Component.literal("This item is sealed by your Age. Complete the current chapter to unlock it.");
+    static final long LOCK_NOTICE_COOLDOWN_NS = TimeUnit.MILLISECONDS.toNanos(2_000L);
+    static final long PICKUP_DEDUP_WINDOW_NS = TimeUnit.SECONDS.toNanos(30L);
+    static final int MAX_TRACKED_PICKUPS_PER_PLAYER = 64;
+
+    private static final ConcurrentHashMap<UUID, Long> LAST_LOCK_NOTICE_NS = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<UUID, LinkedHashMap<Integer, Long>> RECENT_LOCKED_PICKUPS_NS =
+            new ConcurrentHashMap<>();
 
     private static final Map<Integer, ResourceKey<Level>> ATTUNEMENT_DIMENSIONS = Map.of(
             7, ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, Identifier.fromNamespaceAndPath("oalgocraft", "age07")),
@@ -70,6 +82,7 @@ public final class CoreEvents {
 
     @SubscribeEvent
     public static void onServerStarting(ServerStartingEvent event) {
+        clearAllLockNoticeState();
         AgeState.clearCache();
         AgeState.ensureObjective(event.getServer());
         QuestAgeProgression.loadUnlockMap();
@@ -83,12 +96,15 @@ public final class CoreEvents {
 
     @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
+        clearAllLockNoticeState();
         AgeState.clearCache();
     }
 
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        AgeState.invalidate(event.getEntity().getUUID());
+        UUID uuid = event.getEntity().getUUID();
+        clearLockNoticeState(uuid);
+        AgeState.invalidate(uuid);
     }
 
     @SubscribeEvent
@@ -133,7 +149,9 @@ public final class CoreEvents {
         if (!(event.getPlayer() instanceof ServerPlayer player)) return;
         if (!AgeLock.isLocked(player, event.getItemEntity().getItem())) return;
         event.setCanPickup(TriState.FALSE);
-        notifyLocked(player);
+        if (shouldSendLockedPickupNotice(player.getUUID(), event.getItemEntity().getId(), System.nanoTime())) {
+            player.sendSystemMessage(LOCKED_NOTICE);
+        }
     }
 
     @SubscribeEvent
@@ -232,7 +250,10 @@ public final class CoreEvents {
      */
     private static void dropPreserved(ServerPlayer player, ItemStack stack) {
         ItemEntity dropped = player.drop(stack, false, Prediction.SERVER_ONLY);
-        if (dropped != null) dropped.setUnlimitedLifetime();
+        if (dropped != null) {
+            dropped.setUnlimitedLifetime();
+            recordSuppressedPickup(player.getUUID(), dropped.getId(), System.nanoTime());
+        }
     }
 
     /**
@@ -284,11 +305,90 @@ public final class CoreEvents {
     }
 
     private static void notifyLocked(ServerPlayer player) {
-        long now = player.level().getGameTime();
-        long previous = player.getPersistentData().getLongOr("oalgocraft_last_lock_notice", 0L);
-        if (now - previous < 20) return;
-        player.getPersistentData().putLong("oalgocraft_last_lock_notice", now);
-        player.sendSystemMessage(LOCKED_NOTICE);
+        if (shouldSendLockNotice(player.getUUID(), System.nanoTime())) {
+            player.sendSystemMessage(LOCKED_NOTICE);
+        }
+    }
+
+    static boolean shouldSendLockNotice(UUID playerId, long nowNanos) {
+        if (playerId == null) {
+            return false;
+        }
+        boolean[] allowed = new boolean[1];
+        LAST_LOCK_NOTICE_NS.compute(playerId, (id, previous) -> {
+            if (previous == null || nowNanos - previous >= LOCK_NOTICE_COOLDOWN_NS) {
+                allowed[0] = true;
+                return nowNanos;
+            }
+            return previous;
+        });
+        return allowed[0];
+    }
+
+    static boolean shouldSendLockedPickupNotice(UUID playerId, int entityId, long nowNanos) {
+        if (playerId == null) {
+            return false;
+        }
+        LinkedHashMap<Integer, Long> recent = RECENT_LOCKED_PICKUPS_NS.computeIfAbsent(
+                playerId,
+                ignored -> new LinkedHashMap<>(16, 0.75f, true)
+        );
+        boolean suppressed;
+        synchronized (recent) {
+            pruneExpiredPickups(recent, nowNanos);
+            Long previousTouch = recent.get(entityId);
+            suppressed = previousTouch != null && nowNanos - previousTouch < PICKUP_DEDUP_WINDOW_NS;
+            recent.put(entityId, nowNanos);
+            trimOldestPickups(recent);
+        }
+        return !suppressed && shouldSendLockNotice(playerId, nowNanos);
+    }
+
+    static void recordSuppressedPickup(UUID playerId, int entityId, long nowNanos) {
+        if (playerId == null) {
+            return;
+        }
+        LinkedHashMap<Integer, Long> recent = RECENT_LOCKED_PICKUPS_NS.computeIfAbsent(
+                playerId,
+                ignored -> new LinkedHashMap<>(16, 0.75f, true)
+        );
+        synchronized (recent) {
+            pruneExpiredPickups(recent, nowNanos);
+            recent.put(entityId, nowNanos);
+            trimOldestPickups(recent);
+        }
+    }
+
+    private static void pruneExpiredPickups(LinkedHashMap<Integer, Long> recent, long nowNanos) {
+        Iterator<Map.Entry<Integer, Long>> it = recent.entrySet().iterator();
+        while (it.hasNext()) {
+            if (nowNanos - it.next().getValue() >= PICKUP_DEDUP_WINDOW_NS) {
+                it.remove();
+            } else {
+                break; // access-ordered map: remaining entries are at least as recent
+            }
+        }
+    }
+
+    private static void trimOldestPickups(LinkedHashMap<Integer, Long> recent) {
+        Iterator<Map.Entry<Integer, Long>> it = recent.entrySet().iterator();
+        while (recent.size() > MAX_TRACKED_PICKUPS_PER_PLAYER && it.hasNext()) {
+            it.next();
+            it.remove();
+        }
+    }
+
+    static void clearLockNoticeState(UUID playerId) {
+        if (playerId == null) {
+            return;
+        }
+        LAST_LOCK_NOTICE_NS.remove(playerId);
+        RECENT_LOCKED_PICKUPS_NS.remove(playerId);
+    }
+
+    static void clearAllLockNoticeState() {
+        LAST_LOCK_NOTICE_NS.clear();
+        RECENT_LOCKED_PICKUPS_NS.clear();
     }
 
     private static boolean isItem(ItemStack stack, String id) {

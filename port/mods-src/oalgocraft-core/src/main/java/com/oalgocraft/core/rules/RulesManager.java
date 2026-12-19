@@ -86,10 +86,15 @@ public final class RulesManager {
         ClientState.fireChanged();
     }
 
-    /** Forget server-sent rules (on disconnect) so the next lookup re-reads the local file. */
+    /**
+     * Forget server-sent rules (on disconnect) so the next lookup re-reads the local file.
+     * Intentionally does not invoke {@link ClientState#fireChanged()} (matching
+     * {@link ClientState#reset()}): during {@code ClientPlayerNetworkEvent.LoggingOut}, JEI's
+     * runtime may not have fired {@code onRuntimeUnavailable()} yet while server configs (e.g.
+     * Mekanism's) are already unloading, and re-adding hidden stacks at runtime throws.
+     */
     public static void resetClient() {
         client = null;
-        ClientState.fireChanged();
     }
 
     public static void clearCaches(boolean clientSide) {

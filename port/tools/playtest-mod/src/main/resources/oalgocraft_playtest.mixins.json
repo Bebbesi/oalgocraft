@@ -1,0 +1,30 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.oalgocraft.playtest.mixin",
+  "plugin": "com.oalgocraft.playtest.PlaytestMixinPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "profiler.SimpleReloadInstanceMixin",
+    "profiler.ProfiledReloadInstanceMixin",
+    "profiler.TagLoaderMixin",
+    "profiler.RegistryDataLoaderMixin",
+    "profiler.RegistryLoadTaskMixin",
+    "profiler.ReloadableServerResourcesMixin",
+    "profiler.PlayerListMixin",
+    "guard.LevelGuardMixin",
+    "guard.MenuTypeAccessor",
+    "guard.SavedDataStorageGuardMixin"
+  ],
+  "client": [
+    "guard.client.GuiGuardMixin",
+    "guard.client.MenuScreensGuardMixin",
+    "guard.client.BlockEntityRenderDispatcherGuardMixin",
+    "guard.client.ClientPacketListenerGuardMixin",
+    "guard.client.ClientCommonPacketListenerGuardMixin",
+    "guard.client.ClientPayloadHandlerGuardMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

@@ -81,7 +81,8 @@ Resource, JSON & packaging fixes:
     head/handle keys & handle multiplier-to-percent offsets -> Tinkers 26.4 schema);
     adds Tinkers 26.4 ComposableModifier JSONs for mysticalagradditions:prosperous and
     mysticalagradditions:soul_siphoner (fixing all 6 unregistered modifier ERRORs).
-  - All 19 Batch 2 jars: strips any JAR signatures and stores .class entries with ZIP_STORED.
+  - All 19 Batch 2 jars: strips any JAR signatures and accepts ZIP_DEFLATED or ZIP_STORED .class
+    entries (ZIP_DEFLATED L6 saves ~50 MiB and ~157 MB RSS per port/JAR_MERGE_BENCHMARK.md).
 
 Usage:
   python port/tools/patch_suites_26_4.py --apply <mods_dir_or_jar>...
@@ -1044,8 +1045,8 @@ def check_jar_resources(jp: Path) -> list[str]:
             fn = info.filename
             if fn.startswith("META-INF/") and fn.endswith((".SF", ".RSA", ".DSA")):
                 problems.append(f"SIG_PRESENT: {jname} :: {fn}")
-            if fn.endswith(".class") and info.compress_type != zipfile.ZIP_STORED:
-                problems.append(f"CLASS_NOT_STORED: {jname} :: {fn}")
+            if fn.endswith(".class") and info.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
+                problems.append(f"CLASS_BAD_COMPRESS: {jname} :: {fn}")
                 break
 
         if jname == "Mekanism-Suite-26.4.jar":
@@ -1310,9 +1311,7 @@ def apply_jar_resources(jp: Path) -> bool:
                         data = (json.dumps(obj, indent=2) + "\n").encode("utf-8")
                         changed = True
 
-                target_comp = zipfile.ZIP_STORED if fn.endswith(".class") else info.compress_type
-                if fn.endswith(".class") and info.compress_type != zipfile.ZIP_STORED:
-                    changed = True
+                target_comp = info.compress_type
 
                 zi = zipfile.ZipInfo(fn, date_time=info.date_time)
                 zi.compress_type = target_comp

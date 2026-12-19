@@ -1,0 +1,158 @@
+package com.oalgocraft.core.mixin;
+
+import com.oalgocraft.core.resources.ArchivePackIndex;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.PackResources;
+import net.minecraft.server.packs.PackType;
+import net.neoforged.fml.jarcontents.JarContents;
+import net.neoforged.fml.jarcontents.JarResource;
+import net.neoforged.neoforge.resource.JarContentsPackResources;
+import org.slf4j.Logger;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import java.lang.ref.SoftReference;
+import java.util.Set;
+
+/**
+ * Accelerates {@link JarContentsPackResources#getNamespaces} and
+ * {@link JarContentsPackResources#listResources} for strictly archive-backed/empty
+ * {@link JarContents} instances using a lazy, per-{@link PackType}, {@link SoftReference}-backed
+ * {@link ArchivePackIndex}.
+ *
+ * <p>Folder-backed, composite-folder, and unknown custom {@link JarContents} implementations are
+ * never indexed and always execute vanilla {@code JarContentsPackResources} logic.
+ */
+@Mixin(JarContentsPackResources.class)
+public abstract class JarContentsPackResourcesMixin {
+    @Shadow
+    @Final
+    private static Logger LOGGER;
+
+    @Shadow
+    @Final
+    private JarContents contents;
+
+    @Shadow
+    @Final
+    private String prefix;
+
+    @Unique
+    private volatile byte oalgocraft$indexableState;
+
+    @Unique
+    private volatile SoftReference<ArchivePackIndex> oalgocraft$clientIndex;
+
+    @Unique
+    private volatile SoftReference<ArchivePackIndex> oalgocraft$dataIndex;
+
+    @Inject(method = "getNamespaces", at = @At("HEAD"), cancellable = true)
+    private void oalgocraft$getIndexedNamespaces(PackType type, CallbackInfoReturnable<Set<String>> cir) {
+        if ((type != PackType.CLIENT_RESOURCES && type != PackType.SERVER_DATA)
+                || !this.oalgocraft$isIndexable()) {
+            return;
+        }
+        cir.setReturnValue(this.oalgocraft$getOrBuildIndex(type).namespaces());
+    }
+
+    @Inject(method = "listResources", at = @At("HEAD"), cancellable = true)
+    private void oalgocraft$listIndexedResources(
+            PackType type,
+            String namespace,
+            String path,
+            PackResources.ResourceOutput resourceOutput,
+            CallbackInfo ci
+    ) {
+        if ((type != PackType.CLIENT_RESOURCES && type != PackType.SERVER_DATA)
+                || resourceOutput == null
+                || !ArchivePackIndex.isSimpleRelativePath(namespace)
+                || !ArchivePackIndex.isSimpleRelativePath(path)
+                || !this.oalgocraft$isIndexable()) {
+            return;
+        }
+        ArchivePackIndex index = this.oalgocraft$getOrBuildIndex(type);
+        String[] entries = index.entriesForNamespace(namespace);
+        if (entries == null) {
+            ci.cancel();
+            return;
+        }
+        String searchPrefix = path + "/";
+        int start = ArchivePackIndex.findPrefixStart(entries, searchPrefix);
+        int end = ArchivePackIndex.findPrefixEnd(entries, searchPrefix, start);
+        if (start == end) {
+            ci.cancel();
+            return;
+        }
+        String nsPrefix = ArchivePackIndex.rootPrefix(this.prefix, type) + namespace + "/";
+        for (int i = start; i < end; i++) {
+            String relPath = entries[i];
+            Identifier id = Identifier.tryBuild(namespace, relPath);
+            if (id != null) {
+                JarResource resource = this.contents.get(nsPrefix + relPath);
+                if (resource != null) {
+                    resourceOutput.accept(id, resource::open);
+                }
+            } else {
+                LOGGER.warn("Invalid path in datapack: {}:{}, ignoring", namespace, relPath);
+            }
+        }
+        ci.cancel();
+    }
+
+    @Inject(method = "close", at = @At("HEAD"))
+    private void oalgocraft$clearIndexOnClose(CallbackInfo ci) {
+        this.oalgocraft$clientIndex = null;
+        this.oalgocraft$dataIndex = null;
+    }
+
+    @Unique
+    private boolean oalgocraft$isIndexable() {
+        byte state = this.oalgocraft$indexableState;
+        if (state != 0) {
+            return state > 0;
+        }
+        boolean prefixOk = this.prefix == null
+                || this.prefix.isEmpty()
+                || ArchivePackIndex.isSimpleRelativePath(this.prefix);
+        boolean ok = prefixOk && ArchivePackIndex.isIndexableJarContents(this.contents);
+        this.oalgocraft$indexableState = ok ? (byte) 1 : (byte) -1;
+        return ok;
+    }
+
+    @Unique
+    private ArchivePackIndex oalgocraft$getOrBuildIndex(PackType type) {
+        boolean isClient = type == PackType.CLIENT_RESOURCES;
+        SoftReference<ArchivePackIndex> ref = isClient ? this.oalgocraft$clientIndex : this.oalgocraft$dataIndex;
+        if (ref != null) {
+            ArchivePackIndex cached = ref.get();
+            if (cached != null && cached.matchesSource(this.contents)) {
+                return cached;
+            }
+        }
+
+        synchronized (this) {
+            ref = isClient ? this.oalgocraft$clientIndex : this.oalgocraft$dataIndex;
+            if (ref != null) {
+                ArchivePackIndex cached = ref.get();
+                if (cached != null && cached.matchesSource(this.contents)) {
+                    return cached;
+                }
+            }
+            String rootPrefix = ArchivePackIndex.rootPrefix(this.prefix, type);
+            ArchivePackIndex built = ArchivePackIndex.fromJarContents(this.contents, rootPrefix, LOGGER);
+            SoftReference<ArchivePackIndex> wrapped = new SoftReference<>(built);
+            if (isClient) {
+                this.oalgocraft$clientIndex = wrapped;
+            } else {
+                this.oalgocraft$dataIndex = wrapped;
+            }
+            return built;
+        }
+    }
+}

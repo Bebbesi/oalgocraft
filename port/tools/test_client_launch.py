@@ -100,8 +100,50 @@ def kill_tree(pid: int) -> None:
             pass
 
 
+LAUNCHER_GC_FLAGS: tuple[str, ...] = (
+    "-XX:+UseG1GC",
+    "-XX:+ParallelRefProcEnabled",
+    "-XX:+UnlockExperimentalVMOptions",
+    "-XX:+DisableExplicitGC",
+    "-XX:G1NewSizePercent=30",
+    "-XX:G1MaxNewSizePercent=40",
+    "-XX:G1HeapRegionSize=8M",
+    "-XX:G1ReservePercent=20",
+    "-XX:G1HeapWastePercent=5",
+    "-XX:G1MixedGCCountTarget=4",
+    "-XX:InitiatingHeapOccupancyPercent=15",
+    "-XX:G1MixedGCLiveThresholdPercent=90",
+    "-XX:G1RSetUpdatingPauseTimePercent=5",
+    "-XX:SurvivorRatio=32",
+    "-XX:+PerfDisableSharedMem",
+    "-XX:MaxTenuringThreshold=1",
+    "-XX:MaxGCPauseMillis=50",
+    "-XX:+UseStringDeduplication",
+    "-XX:MinHeapFreeRatio=20",
+    "-XX:MaxHeapFreeRatio=40",
+    "-XX:G1PeriodicGCInterval=60000",
+    "-XX:SoftRefLRUPolicyMSPerMB=10",
+    "-XX:+UseCompactObjectHeaders",
+)
+
+
+def build_jvm_flags(
+    memory_gb: int,
+    *,
+    minimal: bool = False,
+    extra_args: list[str] | tuple[str, ...] = (),
+) -> list[str]:
+    """Build JVM flags matching launcher/Services/MinecraftLaunchService.cs by default."""
+    if minimal:
+        base = ["-Xms2G", f"-Xmx{memory_gb}G", "-XX:+UseG1GC", "-XX:+UseCompactObjectHeaders"]
+    else:
+        base = ["-Xms1G", f"-Xmx{memory_gb}G", *LAUNCHER_GC_FLAGS]
+    base.extend(extra_args)
+    return base
+
+
 def default_client_root() -> Path:
-    local_app_data = os.environ.get("LOCALAPPDATA", "")
+    local_app_data = os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local")
     return Path(local_app_data) / "OalgoCraft" / "_client"
 
 
@@ -110,7 +152,20 @@ def main() -> int:
     parser.add_argument("--client-root", default=str(default_client_root()), help="Path to OalgoCraft _client folder.")
     parser.add_argument("--mc-version", default="26.4", help="Minecraft version id (default: 26.4).")
     parser.add_argument("--neoforge-profile", default="neoforge-26.4.0.32-beta", help="NeoForge profile folder name.")
-    parser.add_argument("--memory-gb", type=int, default=10, help="Max JVM heap in GB (default: 10).")
+    parser.add_argument("--memory-gb", type=int, default=8, help="Max JVM heap in GB (default: 8).")
+    parser.add_argument(
+        "--jvm-arg",
+        action="append",
+        default=[],
+        dest="jvm_args",
+        metavar="ARG",
+        help="Extra JVM argument (repeatable; use --jvm-arg=-Dfoo=bar when starting with '-').",
+    )
+    parser.add_argument(
+        "--minimal-jvm-flags",
+        action="store_true",
+        help="Use minimal G1GC flags instead of the OalgoCraft Launcher's tuned GC profile.",
+    )
     parser.add_argument("--timeout", type=int, default=240, help="Max seconds to wait for Title Screen (default: 240).")
     parser.add_argument("--stability-seconds", type=float, default=8.0, help="Seconds to stay alive after Title Screen.")
     args = parser.parse_args()
@@ -162,10 +217,7 @@ def main() -> int:
 
     cmd = [
         str(java_exe),
-        "-Xms2G",
-        f"-Xmx{args.memory_gb}G",
-        "-XX:+UseG1GC",
-        "-XX:+UseCompactObjectHeaders",
+        *build_jvm_flags(args.memory_gb, minimal=args.minimal_jvm_flags, extra_args=args.jvm_args),
     ]
     cmd.extend(expand_args(base_v, "jvm", placeholders))
     log_cfg_id = base_v.get("logging", {}).get("client", {}).get("file", {}).get("id", "")

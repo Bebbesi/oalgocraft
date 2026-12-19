@@ -1,0 +1,125 @@
+package com.oalgocraft.playtest;
+
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+
+/**
+ * Shared volatile handoff between the integrated server thread and client render thread.
+ * Contains zero client-only imports so it is safe to load on dedicated servers.
+ */
+public final class PlaytestState {
+    public static volatile boolean active;
+    public static volatile String currentPhase = "";
+    public static volatile String currentEntryId = "";
+
+    public static final Map<Long, String> ARENA_BLOCKS = new ConcurrentHashMap<>();
+    public static final Set<Integer> TRACKED_ENTITY_IDS = ConcurrentHashMap.newKeySet();
+    public static final Map<Integer, String> ENTITY_ID_TO_KEY = new ConcurrentHashMap<>();
+
+    // Menu handoff (server opens menu -> client observes open & counts rendered frames)
+    public static volatile String pendingMenuBlockId = "";
+    public static volatile boolean menuOpenExpected;
+    public static volatile boolean menuScreenOpened;
+    public static volatile int menuFramesRendered;
+    public static volatile boolean menuFailed;
+
+    // Client-side phase triggers (executed on ClientTickEvent.Post)
+    public static volatile boolean dismissInitialScreenRequested;
+    public static volatile boolean clientCloseScreenRequested;
+    public static volatile boolean clientInitPhaseRequested;
+    public static volatile boolean clientInitPhaseDone;
+    public static volatile boolean clientTooltipPhaseRequested;
+    public static volatile boolean clientTooltipPhaseDone;
+
+    // Client-BE sync handoff (published immutable map per batch before inspecting/opening menus)
+    public static volatile Map<BlockPos, BlockEntityType<?>> expectedClientBlockEntities;
+    public static volatile boolean clientBeSyncRequested;
+    public static volatile boolean clientBeSyncMatched;
+    public static volatile int clientBeSyncMismatchCount = -1;
+    public static volatile String clientBeSyncSampleMismatch = "";
+
+    private PlaytestState() {
+    }
+
+    public static void reset() {
+        active = false;
+        currentPhase = "";
+        currentEntryId = "";
+        ARENA_BLOCKS.clear();
+        TRACKED_ENTITY_IDS.clear();
+        ENTITY_ID_TO_KEY.clear();
+        pendingMenuBlockId = "";
+        menuOpenExpected = false;
+        menuScreenOpened = false;
+        menuFramesRendered = 0;
+        menuFailed = false;
+        dismissInitialScreenRequested = false;
+        clientCloseScreenRequested = false;
+        clientInitPhaseRequested = false;
+        clientInitPhaseDone = false;
+        clientTooltipPhaseRequested = false;
+        clientTooltipPhaseDone = false;
+        endClientBeSync();
+    }
+
+    public static boolean isArenaPos(BlockPos pos) {
+        if (!active || pos == null || ARENA_BLOCKS.isEmpty()) {
+            return false;
+        }
+        int y = pos.getY();
+        if (y < PlaytestConfig.ARENA_ORIGIN_Y - 1 || y > PlaytestConfig.ARENA_ORIGIN_Y + 3) {
+            return false;
+        }
+        return ARENA_BLOCKS.containsKey(pos.asLong());
+    }
+
+    public static String arenaBlockId(BlockPos pos) {
+        if (pos == null) {
+            return currentEntryId;
+        }
+        String id = ARENA_BLOCKS.get(pos.asLong());
+        return id != null ? id : currentEntryId;
+    }
+
+    public static boolean isTrackedEntity(int entityId) {
+        return active && TRACKED_ENTITY_IDS.contains(entityId);
+    }
+
+    public static String trackedEntityKey(int entityId) {
+        String key = ENTITY_ID_TO_KEY.get(entityId);
+        return key != null ? key : currentEntryId;
+    }
+
+    public static void beginMenuWait(String blockId) {
+        pendingMenuBlockId = blockId != null ? blockId : "";
+        menuScreenOpened = false;
+        menuFramesRendered = 0;
+        menuFailed = false;
+        menuOpenExpected = true;
+    }
+
+    public static void endMenuWait() {
+        menuOpenExpected = false;
+        pendingMenuBlockId = "";
+        clientCloseScreenRequested = true;
+    }
+
+    public static void beginClientBeSync(Map<BlockPos, BlockEntityType<?>> expected) {
+        expectedClientBlockEntities = expected;
+        clientBeSyncMismatchCount = -1;
+        clientBeSyncSampleMismatch = "";
+        clientBeSyncMatched = false;
+        clientBeSyncRequested = true;
+    }
+
+    public static void endClientBeSync() {
+        clientBeSyncRequested = false;
+        clientBeSyncMatched = false;
+        clientBeSyncMismatchCount = -1;
+        clientBeSyncSampleMismatch = "";
+        expectedClientBlockEntities = null;
+    }
+}
