@@ -1,0 +1,11 @@
+{
+  "id": "port-26-artifacts-mimic-sprite-index",
+  "block": "port-26",
+  "priority": 1,
+  "status": "todo",
+  "title": "26.4: Artifacts mimic crashes the client with a negative sprite index",
+  "description": "Seen 2026-12-19 (crash-2026-12-19_20.25.21-client.txt, singleplayer, a mimic in view after joining): IndexOutOfBoundsException 'Index -10 out of bounds for length 13' in artifacts.client.mimic.MimicChestMaterials.selectRandomSprite:82 (artifacts-neoforge-15.1.3.jar), from MimicRenderer.extractRenderState. The index is (int) Math.abs(uuid.getMostSignificantBits()) % (size + 1): the long-to-int cast can be negative, so about half of all mimic UUIDs crash every client that draws them. Fix: use Math.floorMod (or mask the sign bit) before the % in a port/tools patcher; --check should report an unpatched jar.",
+  "depends_on": [],
+  "touches": [],
+  "notes": ""
+}
