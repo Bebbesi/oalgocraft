@@ -4,6 +4,7 @@ import com.mojang.serialization.DataResult;
 import com.oalgocraft.playtest.mixin.guard.MenuTypeAccessor;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
+import java.lang.reflect.Array;
 import java.lang.reflect.Field;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -15,6 +16,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.RegistryAccess;
@@ -29,10 +31,13 @@ import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ChunkHolder;
+import net.minecraft.server.level.ChunkTrackingView;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -164,6 +169,9 @@ public final class PlaytestRunner {
     private int nextBlockHeapLog = BLOCK_HEAP_LOG_INTERVAL;
     private int clientBeSyncDiagCount;
     private int cleanClientBeSyncStreak;
+    private int lastChunkMismatch00;
+    private int lastChunkMismatch10;
+    private int firstTimeoutBatch = -1;
     private BlockSub blockSub = BlockSub.PLACE_BATCH;
     private final List<PlacedBlock> activeBatchBlocks = new ArrayList<>();
     private final Deque<PendingMenu> pendingMenus = new ArrayDeque<>();
@@ -347,6 +355,9 @@ public final class PlaytestRunner {
                     nextBlockHeapLog = ((blockCursor / BLOCK_HEAP_LOG_INTERVAL) + 1) * BLOCK_HEAP_LOG_INTERVAL;
                     clientBeSyncDiagCount = 0;
                     cleanClientBeSyncStreak = 0;
+                    lastChunkMismatch00 = 0;
+                    lastChunkMismatch10 = 0;
+                    firstTimeoutBatch = -1;
                     blockSub = BlockSub.PLACE_BATCH;
                     ensureArenaFloor(server.overworld());
                     log.progress("blocks discovered EntityBlock count=" + entityBlockIds.size(), true);
@@ -650,11 +661,14 @@ public final class PlaytestRunner {
                 }
                 if (clientPresent && !activeBatchBlocks.isEmpty()) {
                     Map<BlockPos, BlockEntityType<?>> expected = new HashMap<>(activeBatchBlocks.size() * 2);
+                    Map<BlockPos, String> expectedBlocks = new HashMap<>(activeBatchBlocks.size() * 2);
                     for (PlacedBlock pb : activeBatchBlocks) {
                         BlockEntity serverBe = level.getBlockEntity(pb.pos());
                         expected.put(pb.pos(), serverBe != null ? serverBe.getType() : null);
+                        Identifier blkKey = BuiltInRegistries.BLOCK.getKey(level.getBlockState(pb.pos()).getBlock());
+                        expectedBlocks.put(pb.pos(), blkKey != null ? blkKey.toString() : "null");
                     }
-                    PlaytestState.beginClientBeSync(expected);
+                    PlaytestState.beginClientBeSync(expected, expectedBlocks);
                     waitTicks = PlaytestConfig.CLIENT_BE_SYNC_TIMEOUT_TICKS;
                     blockSub = BlockSub.WAIT_CLIENT_BE_SYNC;
                 } else {
@@ -663,6 +677,17 @@ public final class PlaytestRunner {
             }
             case WAIT_CLIENT_BE_SYNC -> {
                 if (PlaytestState.clientBeSyncMatched) {
+                    if (lastChunkMismatch00 > 0 || lastChunkMismatch10 > 0) {
+                        log.progress("blocks client_be_sync recovered up to "
+                                + blockCursor + "/" + entityBlockIds.size()
+                                + " firstTimeoutBatch=" + firstTimeoutBatch
+                                + " c00=" + lastChunkMismatch00 + "->0"
+                                + " c10=" + lastChunkMismatch10 + "->0 "
+                                + formatArenaChunkSyncDiag(level, player, ""), true);
+                        lastChunkMismatch00 = 0;
+                        lastChunkMismatch10 = 0;
+                        firstTimeoutBatch = -1;
+                    }
                     if (++cleanClientBeSyncStreak >= CLEAN_SYNC_RESET_STREAK) {
                         clientBeSyncDiagCount = 0;
                     }
@@ -673,14 +698,35 @@ public final class PlaytestRunner {
                 if (waitTicks-- <= 0) {
                     cleanClientBeSyncStreak = 0;
                     int mismatches = PlaytestState.clientBeSyncMismatchCount;
+                    int m00 = PlaytestState.clientBeSyncMismatch00;
+                    int m10 = PlaytestState.clientBeSyncMismatch10;
                     String sample = PlaytestState.clientBeSyncSampleMismatch;
                     PlaytestState.endClientBeSync();
+                    boolean chunkCountChanged = false;
+                    if (mismatches > 0 && m00 >= 0 && m10 >= 0) {
+                        if (firstTimeoutBatch < 0) {
+                            firstTimeoutBatch = blockCursor;
+                        }
+                        chunkCountChanged = (m00 != lastChunkMismatch00) || (m10 != lastChunkMismatch10);
+                        if (chunkCountChanged) {
+                            log.progress("blocks client_be_sync transition up to "
+                                    + blockCursor + "/" + entityBlockIds.size()
+                                    + " firstTimeoutBatch=" + firstTimeoutBatch
+                                    + " c00=" + lastChunkMismatch00 + "->" + m00
+                                    + " c10=" + lastChunkMismatch10 + "->" + m10, true);
+                            lastChunkMismatch00 = m00;
+                            lastChunkMismatch10 = m10;
+                        }
+                    }
+                    String chunkPart = (m00 >= 0 && m10 >= 0) ? (" c00=" + m00 + " c10=" + m10) : "";
                     String baseMsg = "blocks client_be_sync timeout after "
                             + PlaytestConfig.CLIENT_BE_SYNC_TIMEOUT_TICKS
-                            + " ticks (mismatches=" + mismatches + ") up to "
+                            + " ticks (mismatches=" + mismatches + chunkPart + ") up to "
                             + blockCursor + "/" + entityBlockIds.size();
-                    if (mismatches > 0 && clientBeSyncDiagCount < MAX_CLIENT_BE_SYNC_DIAG_LOGS) {
-                        clientBeSyncDiagCount++;
+                    if (mismatches > 0 && (clientBeSyncDiagCount < MAX_CLIENT_BE_SYNC_DIAG_LOGS || chunkCountChanged)) {
+                        if (clientBeSyncDiagCount < MAX_CLIENT_BE_SYNC_DIAG_LOGS) {
+                            clientBeSyncDiagCount++;
+                        }
                         log.progress(baseMsg + " " + formatArenaChunkSyncDiag(level, player, sample), true);
                     } else {
                         log.progress(baseMsg, false);
@@ -753,22 +799,30 @@ public final class PlaytestRunner {
                         ok = false;
                     }
 
-                    // 3. Try safe useWithoutItem first (real player right-click path, preserving
-                    //    custom writeClientSideData payloads); fall back to getMenuProvider +
-                    //    wrapMenuProviderWithPos only if useWithoutItem did not open a menu.
+                    // 3. Match ServerPlayerGameMode.useItemOn: call useItemOn(EMPTY, ...) first
+                    //    and fall through to useWithoutItem only on TryEmptyHandInteraction,
+                    //    preserving custom writeClientSideData payloads; fall back to
+                    //    getMenuProvider + wrapMenuProviderWithPos only if no menu opened.
                     boolean openedByUse = false;
                     boolean useFailed = false;
                     if (PlaytestConfig.USE_ENABLED && !PlaytestConfig.shouldSkipBlockUse(pb.id())) {
+                        String[] useStep = {"useItemOn"};
                         try {
                             BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pb.pos()), Direction.UP, pb.pos(), false);
-                            state.useWithoutItem(level, player, hit);
+                            invokeBlockUse(
+                                    () -> state.useItemOn(ItemStack.EMPTY, level, player, InteractionHand.MAIN_HAND, hit),
+                                    () -> {
+                                        useStep[0] = "useWithoutItem";
+                                        return state.useWithoutItem(level, player, hit);
+                                    }
+                            );
                             if (player.containerMenu != player.inventoryMenu) {
                                 openedByUse = true;
                                 player.closeContainer();
                                 PlaytestState.clientCloseScreenRequested = true;
                             }
                         } catch (Throwable t) {
-                            recordOrAbort("blocks", batchIdx, pb.id(), "useWithoutItem", t);
+                            recordOrAbort("blocks", batchIdx, pb.id(), useStep[0], t);
                             useFailed = true;
                             ok = false;
                         }
@@ -1229,19 +1283,34 @@ public final class PlaytestRunner {
             } catch (Throwable t) {
                 PlaytestLogger.rethrowIfFatal(t);
             }
+            Field changedPerSecField = null;
+            try {
+                changedPerSecField = ChunkHolder.class.getDeclaredField("changedBlocksPerSection");
+                changedPerSecField.setAccessible(true);
+            } catch (Throwable t) {
+                PlaytestLogger.rethrowIfFatal(t);
+            }
+            int arenaSecIdx = level.getSectionIndex(PlaytestConfig.ARENA_ORIGIN_Y);
             String playerChunk = "null";
             boolean tracking00 = false;
             boolean tracking10 = false;
+            boolean view00 = false;
+            boolean view10 = false;
             if (player != null) {
                 ChunkPos pcp = player.chunkPosition();
                 playerChunk = "(" + pcp.x() + "," + pcp.z() + ")";
                 tracking00 = cache.chunkMap.getPlayers(new ChunkPos(0, 0), false).contains(player);
                 tracking10 = cache.chunkMap.getPlayers(new ChunkPos(1, 0), false).contains(player);
+                ChunkTrackingView view = player.getChunkTrackingView();
+                view00 = view != null && view.contains(0, 0);
+                view10 = view != null && view.contains(1, 0);
             }
             StringBuilder sb = new StringBuilder();
             sb.append("[diag playerChunk=").append(playerChunk)
                     .append(" tracking00=").append(tracking00)
                     .append(" tracking10=").append(tracking10)
+                    .append(" view00=").append(view00)
+                    .append(" view10=").append(view10)
                     .append(" captureBlockSnapshots=").append(level.captureBlockSnapshots)
                     .append(" restoringBlockSnapshots=").append(level.restoringBlockSnapshots)
                     .append(" broadcastSet=").append(broadcastSet != null ? broadcastSet.size() : broadcastErr);
@@ -1263,11 +1332,23 @@ public final class PlaytestRunner {
                         PlaytestLogger.rethrowIfFatal(t);
                     }
                 }
+                Object changedArr = null;
+                if (changedPerSecField != null) {
+                    try {
+                        changedArr = changedPerSecField.get(holder);
+                    } catch (Throwable t) {
+                        PlaytestLogger.rethrowIfFatal(t);
+                    }
+                }
                 LevelChunk ticking = holder.getTickingChunk();
                 Object inBroadcast = broadcastSet != null ? broadcastSet.contains(holder) : broadcastErr;
                 sb.append("hasChangedSections=").append(hasChangedSec)
                         .append(" hasChangesToBroadcast=").append(holder.hasChangesToBroadcast())
-                        .append(" ticking=").append(ticking != null)
+                        .append(" changedSec[").append(arenaSecIdx).append("]=").append(describeChangedSection(changedArr, arenaSecIdx));
+                if (arenaSecIdx != 12) {
+                    sb.append(" changedSec[12]=").append(describeChangedSection(changedArr, 12));
+                }
+                sb.append(" ticking=").append(ticking != null)
                         .append(" holderStatus=").append(holder.getFullStatus())
                         .append(" ticket=").append(holder.getTicketLevel())
                         .append(" inBroadcast=").append(inBroadcast)
@@ -1280,6 +1361,24 @@ public final class PlaytestRunner {
             PlaytestLogger.rethrowIfFatal(t);
             return "[diag err=" + t.getClass().getSimpleName() + "]";
         }
+    }
+
+    private static String describeChangedSection(Object arr, int idx) {
+        if (arr == null || !arr.getClass().isArray()) {
+            return "err";
+        }
+        int len = Array.getLength(arr);
+        if (idx < 0 || idx >= len) {
+            return "oob/" + len;
+        }
+        Object elem = Array.get(arr, idx);
+        if (elem == null) {
+            return "null";
+        }
+        if (elem instanceof Set<?> s) {
+            return s.isEmpty() ? "empty" : Integer.toString(s.size());
+        }
+        return elem.getClass().getSimpleName();
     }
 
     private static void safeClearBlock(ServerLevel level, BlockPos pos) {
@@ -1355,6 +1454,17 @@ public final class PlaytestRunner {
             return acc.oalgo$getConstructor() instanceof ExtendedMenuSupplier<?>;
         }
         return true;
+    }
+
+    static InteractionResult invokeBlockUse(
+            Supplier<InteractionResult> useItemOn,
+            Supplier<InteractionResult> useWithoutItem
+    ) {
+        InteractionResult result = useItemOn.get();
+        if (result instanceof InteractionResult.TryEmptyHandInteraction) {
+            return useWithoutItem.get();
+        }
+        return result;
     }
 
     private static ServerPlayer firstPlayer(MinecraftServer server) {

@@ -34,11 +34,14 @@ public final class PlaytestState {
     public static volatile boolean clientTooltipPhaseRequested;
     public static volatile boolean clientTooltipPhaseDone;
 
-    // Client-BE sync handoff (published immutable map per batch before inspecting/opening menus)
+    // Client-BE sync handoff (published immutable maps per batch before inspecting/opening menus)
     public static volatile Map<BlockPos, BlockEntityType<?>> expectedClientBlockEntities;
+    public static volatile Map<BlockPos, String> expectedClientBlockIds;
     public static volatile boolean clientBeSyncRequested;
     public static volatile boolean clientBeSyncMatched;
     public static volatile int clientBeSyncMismatchCount = -1;
+    public static volatile int clientBeSyncMismatch00 = -1;
+    public static volatile int clientBeSyncMismatch10 = -1;
     public static volatile String clientBeSyncSampleMismatch = "";
 
     private PlaytestState() {
@@ -108,8 +111,18 @@ public final class PlaytestState {
     }
 
     public static void beginClientBeSync(Map<BlockPos, BlockEntityType<?>> expected) {
+        beginClientBeSync(expected, Map.of());
+    }
+
+    public static void beginClientBeSync(
+            Map<BlockPos, BlockEntityType<?>> expected,
+            Map<BlockPos, String> expectedBlocks
+    ) {
         expectedClientBlockEntities = expected;
+        expectedClientBlockIds = expectedBlocks;
         clientBeSyncMismatchCount = -1;
+        clientBeSyncMismatch00 = -1;
+        clientBeSyncMismatch10 = -1;
         clientBeSyncSampleMismatch = "";
         clientBeSyncMatched = false;
         clientBeSyncRequested = true;
@@ -119,7 +132,10 @@ public final class PlaytestState {
         clientBeSyncRequested = false;
         clientBeSyncMatched = false;
         clientBeSyncMismatchCount = -1;
+        clientBeSyncMismatch00 = -1;
+        clientBeSyncMismatch10 = -1;
         clientBeSyncSampleMismatch = "";
         expectedClientBlockEntities = null;
+        expectedClientBlockIds = null;
     }
 }

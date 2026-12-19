@@ -18,6 +18,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -130,12 +131,17 @@ public final class PlaytestClientHooks {
     private static void checkClientBeSync(Minecraft mc) {
         Map<BlockPos, BlockEntityType<?>> expected = PlaytestState.expectedClientBlockEntities;
         if (expected == null || expected.isEmpty()) {
+            PlaytestState.clientBeSyncMismatch00 = 0;
+            PlaytestState.clientBeSyncMismatch10 = 0;
             PlaytestState.clientBeSyncSampleMismatch = "";
             PlaytestState.clientBeSyncMismatchCount = 0;
             PlaytestState.clientBeSyncMatched = true;
             return;
         }
+        Map<BlockPos, String> expectedBlocks = PlaytestState.expectedClientBlockIds;
         int mismatches = 0;
+        int m00 = 0;
+        int m10 = 0;
         String sample = null;
         for (Map.Entry<BlockPos, BlockEntityType<?>> entry : expected.entrySet()) {
             BlockPos pos = entry.getKey();
@@ -144,12 +150,26 @@ public final class PlaytestClientHooks {
             boolean bad = want == null ? (clientBe != null) : (clientBe == null || clientBe.getType() != want);
             if (bad) {
                 mismatches++;
+                int cx = pos.getX() >> 4;
+                if (cx == 0) {
+                    m00++;
+                } else if (cx == 1) {
+                    m10++;
+                }
                 if (sample == null) {
                     BlockEntityType<?> got = clientBe != null ? clientBe.getType() : null;
-                    sample = "(" + pos.toShortString() + ", " + describeBeType(want) + ", " + describeBeType(got) + ")";
+                    String srvBlock = expectedBlocks != null ? expectedBlocks.getOrDefault(pos, "?") : "?";
+                    String cliBlock = describeBlock(mc.level.getBlockState(pos).getBlock());
+                    sample = "(" + pos.toShortString()
+                            + ", srvBe=" + describeBeType(want)
+                            + ", cliBe=" + describeBeType(got)
+                            + ", srvBlock=" + srvBlock
+                            + ", cliBlock=" + cliBlock + ")";
                 }
             }
         }
+        PlaytestState.clientBeSyncMismatch00 = m00;
+        PlaytestState.clientBeSyncMismatch10 = m10;
         PlaytestState.clientBeSyncSampleMismatch = sample != null ? sample : "";
         PlaytestState.clientBeSyncMismatchCount = mismatches;
         if (mismatches == 0) {
@@ -163,6 +183,14 @@ public final class PlaytestClientHooks {
         }
         Identifier key = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type);
         return key != null ? key.toString() : type.getClass().getSimpleName();
+    }
+
+    private static String describeBlock(Block block) {
+        if (block == null) {
+            return "null";
+        }
+        Identifier key = BuiltInRegistries.BLOCK.getKey(block);
+        return key != null ? key.toString() : block.getClass().getSimpleName();
     }
 
     private static void onRenderFramePost(RenderFrameEvent.Post event) {

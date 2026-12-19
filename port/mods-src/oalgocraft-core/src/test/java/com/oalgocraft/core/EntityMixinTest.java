@@ -15,9 +15,11 @@ import java.util.List;
 import java.util.Set;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Marker;
+import net.neoforged.neoforge.attachment.AttachmentType;
 import org.junit.jupiter.api.Test;
 import sun.misc.Unsafe;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -120,5 +122,26 @@ final class EntityMixinTest {
         assertTrue(set.contains(b));
         assertTrue(set.contains(c2));
         assertTrue(set.contains(d));
+    }
+
+    @Test
+    void syncDataSkipsRemovedEntityAndForwardsLiveEntity() throws Exception {
+        Method syncData = Entity.class.getDeclaredMethod("syncData", AttachmentType.class);
+        assertSame(void.class, syncData.getReturnType());
+
+        Unsafe u = unsafe();
+        Entity live = allocateUnassigned(u);
+        Entity removed = allocateUnassigned(u);
+        Field removalReason = Entity.class.getDeclaredField("removalReason");
+        removalReason.setAccessible(true);
+        removalReason.set(removed, Entity.RemovalReason.KILLED);
+
+        assertFalse(live.isRemoved());
+        assertTrue(removed.isRemoved());
+
+        // Removed entity: cancelled at HEAD before AttachmentSync.syncEntityUpdate dereferences type.
+        assertDoesNotThrow(() -> removed.syncData((AttachmentType<?>) null));
+        // Live entity (even with health == 0 before removal): forwarded to AttachmentSync.syncEntityUpdate.
+        assertThrows(NullPointerException.class, () -> live.syncData((AttachmentType<?>) null));
     }
 }

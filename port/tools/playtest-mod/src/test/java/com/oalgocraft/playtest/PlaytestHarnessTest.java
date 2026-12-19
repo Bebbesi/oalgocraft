@@ -5,10 +5,12 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.CrashReport;
 import net.minecraft.ReportedException;
+import net.minecraft.world.InteractionResult;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -76,12 +78,20 @@ final class PlaytestHarnessTest {
         assertTrue(PlaytestState.clientBeSyncRequested);
         assertFalse(PlaytestState.clientBeSyncMatched);
         assertEquals(-1, PlaytestState.clientBeSyncMismatchCount);
+        assertEquals(-1, PlaytestState.clientBeSyncMismatch00);
+        assertEquals(-1, PlaytestState.clientBeSyncMismatch10);
         assertEquals("", PlaytestState.clientBeSyncSampleMismatch);
-        PlaytestState.clientBeSyncSampleMismatch = "(2, 200, 2, a:b, null)";
+        assertNotNull(PlaytestState.expectedClientBlockIds);
+        PlaytestState.clientBeSyncMismatch00 = 8;
+        PlaytestState.clientBeSyncMismatch10 = 8;
+        PlaytestState.clientBeSyncSampleMismatch = "(2, 200, 2, srvBe=a:b, cliBe=null, srvBlock=a:b, cliBlock=minecraft:air)";
         PlaytestState.reset();
         assertFalse(PlaytestState.clientBeSyncRequested);
+        assertEquals(-1, PlaytestState.clientBeSyncMismatch00);
+        assertEquals(-1, PlaytestState.clientBeSyncMismatch10);
         assertEquals("", PlaytestState.clientBeSyncSampleMismatch);
         assertNull(PlaytestState.expectedClientBlockEntities);
+        assertNull(PlaytestState.expectedClientBlockIds);
     }
 
     @Test
@@ -202,5 +212,41 @@ final class PlaytestHarnessTest {
                         + " registry_load_ms=" + (regMs0 + 34),
                 after
         );
+    }
+
+    @Test
+    void invokeBlockUseFallsThroughOnlyOnTryEmptyHandInteraction() {
+        for (InteractionResult terminal : List.of(
+                InteractionResult.SUCCESS,
+                InteractionResult.SUCCESS_SERVER,
+                InteractionResult.CONSUME,
+                InteractionResult.PASS,
+                InteractionResult.FAIL
+        )) {
+            AtomicInteger withoutItemCalls = new AtomicInteger();
+            InteractionResult out = PlaytestRunner.invokeBlockUse(
+                    () -> terminal,
+                    () -> {
+                        withoutItemCalls.incrementAndGet();
+                        return InteractionResult.SUCCESS;
+                    }
+            );
+            assertEquals(terminal, out);
+            assertEquals(0, withoutItemCalls.get(), "should not call useWithoutItem after " + terminal);
+        }
+
+        List<String> order = new java.util.ArrayList<>();
+        InteractionResult out = PlaytestRunner.invokeBlockUse(
+                () -> {
+                    order.add("useItemOn");
+                    return InteractionResult.TRY_WITH_EMPTY_HAND;
+                },
+                () -> {
+                    order.add("useWithoutItem");
+                    return InteractionResult.CONSUME;
+                }
+        );
+        assertEquals(List.of("useItemOn", "useWithoutItem"), order);
+        assertEquals(InteractionResult.CONSUME, out);
     }
 }

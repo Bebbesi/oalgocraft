@@ -1,10 +1,12 @@
 package com.oalgocraft.core.mixin;
 
 import net.minecraft.world.entity.Entity;
+import net.neoforged.neoforge.attachment.AttachmentType;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
@@ -37,6 +39,23 @@ public abstract class EntityMixin {
     private void oalgocraft$hashCodeBeforeIdAssignment(CallbackInfoReturnable<Integer> cir) {
         if (this.id == Entity.INVALID_ENTITY_ID) {
             cir.setReturnValue(System.identityHashCode(this));
+        }
+    }
+
+    /**
+     * Suppresses attachment sync packets once the entity has been removed from the level
+     * (e.g. a dead player past {@code deathTime >= 20} whose client entity is already gone),
+     * while leaving {@code !isAlive()} entities with {@code !isRemoved()} intact for death-tick
+     * updates and still letting {@code AttachmentHolder.setData} update server-side state.
+     */
+    @Inject(
+            method = "syncData(Lnet/neoforged/neoforge/attachment/AttachmentType;)V",
+            at = @At("HEAD"),
+            cancellable = true
+    )
+    private void oalgocraft$skipSyncDataWhenRemoved(AttachmentType<?> type, CallbackInfo ci) {
+        if (((Entity) (Object) this).isRemoved()) {
+            ci.cancel();
         }
     }
 }
