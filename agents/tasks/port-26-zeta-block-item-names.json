@@ -1,0 +1,11 @@
+{
+  "id": "port-26-zeta-block-item-names",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "26.4: Quark block items show raw translation keys (item.quark.*) instead of names",
+  "description": "767 of Quark's 825 items, every block item, showed keys such as item.quark.stripped_cherry_post. Since MC 1.21.2 an item is named item.<ns>.<path> unless its Item.Properties call useBlockDescriptionPrefix(), which vanilla does for every block item; Zeta's ZetaRegistry.createItemBlock builds new Item.Properties().setId(...) without it, and Quark's lang files only name blocks (block.quark.*). Done: port/tools/patch_swarm_p3a_zeta_block_item_names_26_4.py adds .useBlockDescriptionPrefix() after that setId; --check reports an unpatched jar.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Checked: all 767 Quark block items (blockstate + item definition) have a block.quark.* name in en_us, none has a conflicting item.quark.* text, and it_it has no item.quark.*-only block item; every registered non-block Quark item (ci/registry/items.txt.xz) already has an item.quark.* name. Tested: --check/--apply/--check/--apply on a copy of the production (v1.0.6) jar (1 issue, then 0; second apply changes nothing; two runs give the same SHA-256; only ZetaRegistry.class differs, 704 entries in the same order); javap shows useBlockDescriptionPrefix() sets the block-prefixed description id. Not seen in game: the client started with the patched jar and joined a world, but the item names were not looked at."
+}
