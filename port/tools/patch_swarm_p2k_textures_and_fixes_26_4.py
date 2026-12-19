@@ -38,8 +38,9 @@ Fixes applied (12 jars):
        - add items/ and models/item/ JSONs for 3 existing PNGs:
          specialised_grip, hammer_stone, hammer_diamond.
  12. oalgocraft-core-1.0.0-mc26.4.jar:
-       - assets/minecraft/atlases/items.json: add single source minecraft:entity/chest/normal
-         (fixes artifacts:item/mimic_spawn_egg missing sprite on items atlas).
+       - assets/minecraft/atlases/blocks.json: add single source minecraft:entity/chest/normal
+         aliased as sprite oalgocraft:entity/chest_normal (fixes artifacts:item/mimic_spawn_egg
+         missing sprite on blocks atlas without colliding with vanilla chests atlas).
        - assets/quark/lang/en_us.json: 13 missing item.quark.hollow_* keys.
        - assets/quark/lang/it_it.json: 13 missing item.quark.hollow_* keys +
          block.quark.hollow_cherry_log (typo fix for hollow_ciliegio_log).
@@ -120,7 +121,11 @@ CORE_NEW_ASSETS: dict[str, bytes] = {
     "assets/minecraft/atlases/blocks.json": _json_bytes(
         {
             "sources": [
-                {"type": "minecraft:single", "resource": "minecraft:entity/chest/normal"},
+                {
+                    "type": "minecraft:single",
+                    "resource": "minecraft:entity/chest/normal",
+                    "sprite": "oalgocraft:entity/chest_normal",
+                },
             ]
         }
     ),
