@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Swarm Phase 2v Quark contributor-cape crash patcher (MC 26.4).
+"""Swarm Phase 2z Quark contributor-cape crash patcher (MC 26.4).
 
 Deterministic, idempotent --apply / --check script for MC 26.4 / NeoForge 26.4.0.32-beta.
 
@@ -30,8 +30,8 @@ Keeps entry order, compression method and timestamps; validates the written clas
 `8x500ms` atomic replace, and checks `testzip()`.
 
 Usage:
-    python port/tools/patch_swarm_p2v_quark_dev_cape_26_4.py --apply <mods_dir|jar> [--asm-dir <path>]
-    python port/tools/patch_swarm_p2v_quark_dev_cape_26_4.py --check <mods_dir|jar> [--asm-dir <path>]
+    python port/tools/patch_swarm_p2z_quark_dev_cape_26_4.py --apply <mods_dir|jar> [--asm-dir <path>]
+    python port/tools/patch_swarm_p2z_quark_dev_cape_26_4.py --check <mods_dir|jar> [--asm-dir <path>]
 
 Environment: OALGO_JAVA_EXE / OALGO_JAVAC_EXE pick the JDK (17 or newer).
 """
@@ -80,7 +80,7 @@ import java.nio.file.*;
 import java.util.*;
 import java.util.zip.*;
 
-public final class SwarmP2vQuarkDevCapeAsmPatcher {
+public final class SwarmP2zQuarkDevCapeAsmPatcher {
     private static final int ASM_API = Opcodes.ASM9;
     private static final int DEFLATE_LEVEL = 6;
 
@@ -94,7 +94,7 @@ public final class SwarmP2vQuarkDevCapeAsmPatcher {
 
     public static void main(String[] args) throws Exception {
         if (args.length != 2) {
-            System.err.println("Usage: SwarmP2vQuarkDevCapeAsmPatcher <apply|check> <jar>");
+            System.err.println("Usage: SwarmP2zQuarkDevCapeAsmPatcher <apply|check> <jar>");
             System.exit(2);
         }
         boolean apply = "apply".equals(args[0]);
@@ -131,7 +131,7 @@ public final class SwarmP2vQuarkDevCapeAsmPatcher {
             return 0;
         }
 
-        Path tmp = jarPath.resolveSibling(fname + ".swarmp2vquark.tmp");
+        Path tmp = jarPath.resolveSibling(fname + ".swarmp2zquark.tmp");
         try {
             try (ZipFile zf = new ZipFile(jarPath.toFile());
                  ZipOutputStream zos = new ZipOutputStream(new BufferedOutputStream(Files.newOutputStream(tmp)))) {
@@ -378,9 +378,9 @@ def run_asm_tool(mode: str, jar_path: Path, asm_dir: str | None) -> int:
     java = find_executable("java", DEFAULT_JAVA_CANDIDATES)
     asm_jars = find_asm_jars(asm_dir)
     cp = os.pathsep.join(asm_jars)
-    with tempfile.TemporaryDirectory(prefix="swarm_p2v_quark_") as td:
+    with tempfile.TemporaryDirectory(prefix="swarm_p2z_quark_") as td:
         td_path = Path(td)
-        src = td_path / "SwarmP2vQuarkDevCapeAsmPatcher.java"
+        src = td_path / "SwarmP2zQuarkDevCapeAsmPatcher.java"
         src.write_text(JAVA_PATCHER_SOURCE.lstrip(), encoding="utf-8", newline="\n")
         comp = subprocess.run(
             [javac, "--release", "17", "-proc:none", "-cp", cp, "-d", str(td_path), str(src)],
@@ -393,7 +393,7 @@ def run_asm_tool(mode: str, jar_path: Path, asm_dir: str | None) -> int:
             return comp.returncode
         run_cp = os.pathsep.join([str(td_path), cp])
         proc = subprocess.run(
-            [java, "-cp", run_cp, "SwarmP2vQuarkDevCapeAsmPatcher", mode, str(jar_path)],
+            [java, "-cp", run_cp, "SwarmP2zQuarkDevCapeAsmPatcher", mode, str(jar_path)],
             check=False,
         )
         return proc.returncode
@@ -407,7 +407,7 @@ def resolve_target(target: str) -> Path:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Swarm Phase 2v Quark contributor-cape crash patcher.")
+    parser = argparse.ArgumentParser(description="Swarm Phase 2z Quark contributor-cape crash patcher.")
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--apply", metavar="MODS_DIR", help="Mods directory (or Quark jar) to patch.")
     group.add_argument("--check", metavar="MODS_DIR", help="Mods directory (or Quark jar) to verify.")
