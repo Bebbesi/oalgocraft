@@ -175,6 +175,10 @@
           "type": "minecraft:sequence"
         },
         "type": "minecraft:condition"
+      },
+      {
+        "type": "minecraft:block",
+        "result_state": "minecraft:stone"
       }
     ],
     "type": "minecraft:sequence"

@@ -1,14 +1,16 @@
 package com.oalgocraft.client.mixin;
 
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.LogoRenderer;
+import net.minecraft.client.gui.components.SplashRenderer;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(TitleScreen.class)
 public abstract class TitleScreenMixin {
@@ -21,14 +23,34 @@ public abstract class TitleScreenMixin {
     @Unique
     private static final long OALGOCRAFT$START_NANOS = System.nanoTime();
 
-    @Inject(method = "extractPanorama", at = @At("HEAD"), cancellable = true)
-    private void oalgocraft$drawAgePanorama(GuiGraphicsExtractor graphics, CallbackInfo ci) {
-        ci.cancel();
-        TitleScreen screen = (TitleScreen) (Object) this;
+    @Redirect(
+            method = "extractRenderState",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/gui/screens/TitleScreen;extractPanorama(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"))
+    private void oalgocraft$drawAgePanorama(TitleScreen screen, GuiGraphicsExtractor graphics) {
         double elapsedMs = (System.nanoTime() - OALGOCRAFT$START_NANOS) * 1.0e-6;
         oalgocraft$drawLayer(graphics, SKY, 1920, 0.0, 0.0, screen.width, screen.height);
         oalgocraft$drawLayer(graphics, FAR, 2880, 0.18, elapsedMs, screen.width, screen.height);
         oalgocraft$drawLayer(graphics, NEAR, 3840, 0.32, elapsedMs, screen.width, screen.height);
+    }
+
+    @Redirect(
+            method = "extractRenderState",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/gui/components/LogoRenderer;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IF)V"))
+    private void oalgocraft$skipVanillaLogo(LogoRenderer logoRenderer, GuiGraphicsExtractor graphics, int width, float alpha) {
+        // Replaced by TitleScreenEvents.onTitleRender.
+    }
+
+    @Redirect(
+            method = "extractRenderState",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/gui/components/SplashRenderer;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;ILnet/minecraft/client/gui/Font;F)V"))
+    private void oalgocraft$skipVanillaSplash(SplashRenderer splash, GuiGraphicsExtractor graphics, int width, Font font, float alpha) {
+        // Hidden so splash text never overlaps the OalgoCraft tagline.
     }
 
     @Unique
