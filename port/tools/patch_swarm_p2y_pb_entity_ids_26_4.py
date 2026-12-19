@@ -1,49 +1,50 @@
 #!/usr/bin/env python3
-"""Swarm Phase 2t Productive Bees client entity-ID patcher (MC 26.4).
+"""Swarm Phase 2y Productive Bees jar/amber entity-ID patcher (MC 26.4).
 
 Deterministic, idempotent --apply / --check script for MC 26.4 / NeoForge 26.4.0.32-beta.
 
 Target jar:
-  productivebees-26.4-13.13.0.jar (4 classes patched, 1 class added)
+  productivebees-26.4-13.13.0.jar (3 classes patched, 1 class added)
 
-Crash (client, JEI page with bee ingredients):
+Crash (client, a jar holding a bee, as an item or placed, or an amber block holding an entity):
   java.lang.IllegalStateException: Tried to access entity ID before ID assignment
     at net.minecraft.world.entity.Entity.getId(Entity.java:400)
     at net.minecraft.client.renderer.item.ItemModelResolver.updateForLiving(ItemModelResolver.java:34)
     at net.minecraft.client.renderer.entity.LivingEntityRenderer.extractRenderState(LivingEntityRenderer.java:297)
     ...
     at net.minecraft.client.renderer.entity.EntityRenderDispatcher.extractEntity(EntityRenderDispatcher.java:134)
-    at cy.jdkdigital.productivebees.client.render.ingredient.BeeRenderer.render(BeeRenderer.java:38)
 
   In MC 26.4, `Entity.id` starts at `0` (unassigned) and `Entity.getId()` throws when `id == 0`.
-  Productive Bees draws bees that are created with `EntityType.create(...)` but never added to a level
-  (the `BeeIngredient.getCachedEntity` cache, bees inside jars and amber), so they never get an ID, and
-  `LivingEntityRenderer.extractRenderState` reads it through `ItemModelResolver.updateForLiving`.
+  Productive Bees draws entities that it creates (`EntityType.create(...)`, `BeeCage.getEntityFromStack`) but
+  never adds to a level, so they never get an ID, and `LivingEntityRenderer.extractRenderState` reads it.
+  The JEI ingredient case (`client/render/ingredient/BeeRenderer.render`) is fixed by
+  `patch_swarm_p2t_jei_dh_fixes_26_4.py`; this patcher covers the other 3 call sites, which that one leaves.
 
 Fix:
-  1. Adds `cy/jdkdigital/productivebees/client/render/ingredient/OalgoEntityIds` (generated with ASM):
+  1. Adds `cy/jdkdigital/productivebees/client/render/block/OalgoEntityIds` (generated with ASM):
      - `public static void ensureId(Entity)`: keeps any assigned ID; when `getId()` throws
        `IllegalStateException`, assigns a unique negative ID from a static `AtomicInteger` that starts at
        `-1073741824` and counts down. That range stays clear of `0` (unassigned), server IDs (positive),
-       `-1` (vanilla `BaseSpawner`) and the `-2, -3, ...` range of `patch_swarm_p2g_pnc_26_4.py`. The
-       entities are only drawn, never added to a level, so no ID lookup ever meets them.
+       `-1` (vanilla `BaseSpawner`, and the JEI bees of `p2t`) and the `-2, -3, ...` range of
+       `patch_swarm_p2g_pnc_26_4.py`. The entities are only drawn, never added to a level, so no ID lookup
+       ever meets them.
      - `public static EntityRenderState extract(EntityRenderDispatcher, Entity, float)`:
        `ensureId(entity)` then `dispatcher.extractEntity(entity, partialTick)`.
-  2. Redirects every `EntityRenderDispatcher.extractEntity(Entity, float)` call in the 4 classes that draw
-     such bees to `OalgoEntityIds.extract` (same stack shape, so frames and max stack are unchanged):
-     - `client/render/ingredient/BeeRenderer.render` (JEI ingredient list and bee recipe categories)
+  2. Redirects the `EntityRenderDispatcher.extractEntity(Entity, float)` call in these 3 classes to
+     `OalgoEntityIds.extract` (same stack shape, so frames and max stack are unchanged):
      - `client/render/item/JarBlockItemRenderer.extractArgument` (jar with a bee as an item)
      - `client/render/block/JarBlockEntityRenderer.extractRenderState` (placed jar with a bee)
      - `client/render/block/AmberBlockEntityRenderer.extractRenderState` (amber with an entity)
+  `BeeRenderer` is not touched, so this patcher and `p2t` apply in either order.
 
 Keeps entry order, compression method and timestamps; the new class goes right after
-`BeeRenderer.class` with that entry's timestamp. Validates every written class with
+`JarBlockEntityRenderer.class` with that entry's timestamp. Validates every written class with
 `CheckClassAdapter(..., true)`, verifies the full stream/CRC of the new jar before an
 `8x500ms` atomic replace, and checks `testzip()`.
 
 Usage:
-    python port/tools/patch_swarm_p2t_pb_entity_ids_26_4.py --apply <mods_dir|jar> [--asm-dir <path>]
-    python port/tools/patch_swarm_p2t_pb_entity_ids_26_4.py --check <mods_dir|jar> [--asm-dir <path>]
+    python port/tools/patch_swarm_p2y_pb_entity_ids_26_4.py --apply <mods_dir|jar> [--asm-dir <path>]
+    python port/tools/patch_swarm_p2y_pb_entity_ids_26_4.py --check <mods_dir|jar> [--asm-dir <path>]
 
 Environment: OALGO_JAVA_EXE / OALGO_JAVAC_EXE pick the JDK (17 or newer).
 """
@@ -92,7 +93,7 @@ import java.nio.file.*;
 import java.util.*;
 import java.util.zip.*;
 
-public final class SwarmP2tPbEntityIdsAsmPatcher {
+public final class SwarmP2yPbEntityIdsAsmPatcher {
     private static final int ASM_API = Opcodes.ASM9;
     private static final int DEFLATE_LEVEL = 6;
 
@@ -102,7 +103,7 @@ public final class SwarmP2tPbEntityIdsAsmPatcher {
     private static final String EXTRACT_NAME = "extractEntity";
     private static final String EXTRACT_DESC = "(L" + ENTITY + ";F)L" + STATE + ";";
 
-    private static final String HELPER = "cy/jdkdigital/productivebees/client/render/ingredient/OalgoEntityIds";
+    private static final String HELPER = "cy/jdkdigital/productivebees/client/render/block/OalgoEntityIds";
     private static final String HELPER_ENTRY = HELPER + ".class";
     private static final String HELPER_EXTRACT = "extract";
     private static final String HELPER_EXTRACT_DESC = "(L" + DISPATCHER + ";L" + ENTITY + ";F)L" + STATE + ";";
@@ -113,9 +114,8 @@ public final class SwarmP2tPbEntityIdsAsmPatcher {
     private static final int FIRST_ID = -0x40000000;
     private static final String ISE = "java/lang/IllegalStateException";
 
-    private static final String ANCHOR_ENTRY = "cy/jdkdigital/productivebees/client/render/ingredient/BeeRenderer.class";
+    private static final String ANCHOR_ENTRY = "cy/jdkdigital/productivebees/client/render/block/JarBlockEntityRenderer.class";
     private static final String[] TARGETS = {
-        "cy/jdkdigital/productivebees/client/render/ingredient/BeeRenderer",
         "cy/jdkdigital/productivebees/client/render/item/JarBlockItemRenderer",
         "cy/jdkdigital/productivebees/client/render/block/JarBlockEntityRenderer",
         "cy/jdkdigital/productivebees/client/render/block/AmberBlockEntityRenderer",
@@ -123,7 +123,7 @@ public final class SwarmP2tPbEntityIdsAsmPatcher {
 
     public static void main(String[] args) throws Exception {
         if (args.length != 2) {
-            System.err.println("Usage: SwarmP2tPbEntityIdsAsmPatcher <apply|check> <jar>");
+            System.err.println("Usage: SwarmP2yPbEntityIdsAsmPatcher <apply|check> <jar>");
             System.exit(2);
         }
         boolean apply = "apply".equals(args[0]);
@@ -179,7 +179,7 @@ public final class SwarmP2tPbEntityIdsAsmPatcher {
             return 0;
         }
 
-        Path tmp = jarPath.resolveSibling(fname + ".swarmp2tpb.tmp");
+        Path tmp = jarPath.resolveSibling(fname + ".swarmp2ypb.tmp");
         try {
             try (ZipFile zf = new ZipFile(jarPath.toFile());
                  ZipOutputStream zos = new ZipOutputStream(new BufferedOutputStream(Files.newOutputStream(tmp)))) {
@@ -499,9 +499,9 @@ def run_asm_tool(mode: str, jar_path: Path, asm_dir: str | None) -> int:
     java = find_executable("java", DEFAULT_JAVA_CANDIDATES)
     asm_jars = find_asm_jars(asm_dir)
     cp = os.pathsep.join(asm_jars)
-    with tempfile.TemporaryDirectory(prefix="swarm_p2t_pb_") as td:
+    with tempfile.TemporaryDirectory(prefix="swarm_p2y_pb_") as td:
         td_path = Path(td)
-        src = td_path / "SwarmP2tPbEntityIdsAsmPatcher.java"
+        src = td_path / "SwarmP2yPbEntityIdsAsmPatcher.java"
         src.write_text(JAVA_PATCHER_SOURCE.lstrip(), encoding="utf-8", newline="\n")
         comp = subprocess.run(
             [javac, "--release", "17", "-proc:none", "-cp", cp, "-d", str(td_path), str(src)],
@@ -514,7 +514,7 @@ def run_asm_tool(mode: str, jar_path: Path, asm_dir: str | None) -> int:
             return comp.returncode
         run_cp = os.pathsep.join([str(td_path), cp])
         proc = subprocess.run(
-            [java, "-cp", run_cp, "SwarmP2tPbEntityIdsAsmPatcher", mode, str(jar_path)],
+            [java, "-cp", run_cp, "SwarmP2yPbEntityIdsAsmPatcher", mode, str(jar_path)],
             check=False,
         )
         return proc.returncode
@@ -528,7 +528,7 @@ def resolve_target(target: str) -> Path:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Swarm Phase 2t Productive Bees client entity-ID patcher.")
+    parser = argparse.ArgumentParser(description="Swarm Phase 2y Productive Bees jar/amber entity-ID patcher.")
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--apply", metavar="MODS_DIR", help="Mods directory (or Productive Bees jar) to patch.")
     group.add_argument("--check", metavar="MODS_DIR", help="Mods directory (or Productive Bees jar) to verify.")
