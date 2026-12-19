@@ -20,7 +20,6 @@ neoForge {
             def user = project.findProperty('oalgo.username') ?: 'Dev26'
             jvmArguments.addAll(
                 "-Xmx${maxMem}G",
-                '-XX:+UseCompactObjectHeaders',
                 '-XX:+UseG1GC',
                 '-XX:MaxGCPauseMillis=50',
                 '-XX:+UseStringDeduplication',

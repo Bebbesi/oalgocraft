@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -35,6 +36,7 @@ public final class PlaytestClientHooks {
 
     private static List<Identifier> tooltipItems;
     private static int tooltipCursor;
+    private static int pauseScreenTicks;
 
     private PlaytestClientHooks() {
     }
@@ -62,13 +64,16 @@ public final class PlaytestClientHooks {
 
     private static void onClientTick(ClientTickEvent.Post event) {
         if (!PlaytestState.active) {
+            pauseScreenTicks = 0;
             clearTooltipState();
             return;
         }
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) {
+            pauseScreenTicks = 0;
             return;
         }
+        PlaytestState.recordClientTick();
 
         if (PlaytestState.dismissInitialScreenRequested) {
             PlaytestState.dismissInitialScreenRequested = false;
@@ -85,10 +90,17 @@ public final class PlaytestClientHooks {
             }
         }
 
-        if (PlaytestState.clientCloseScreenRequested) {
-            PlaytestState.clientCloseScreenRequested = false;
+        if (PlaytestState.menuOpenExpected && !PlaytestState.menuScreenOpened) {
+            if (mc.gui.screen() != null) {
+                PlaytestState.menuScreenOpened = true;
+            }
+        }
+
+        if (!PlaytestState.menuOpenExpected && PlaytestState.consumeClientCloseScreenRequest()) {
             try {
-                mc.player.closeContainer();
+                if (mc.player.containerMenu != mc.player.inventoryMenu) {
+                    mc.player.closeContainer();
+                }
             } catch (Throwable t) {
                 handleClientThrowable("blocks", PlaytestState.pendingMenuBlockId, "client_close_container", t);
             }
@@ -98,6 +110,38 @@ public final class PlaytestClientHooks {
                 }
             } catch (Throwable t) {
                 handleClientThrowable("blocks", PlaytestState.pendingMenuBlockId, "client_clear_screen", t);
+            }
+        }
+
+        Screen currentScreen = mc.gui.screen();
+        boolean hasPauseScreen = false;
+        if (currentScreen != null) {
+            try {
+                hasPauseScreen = currentScreen.isPauseScreen();
+            } catch (Throwable t) {
+                String phase = PlaytestState.currentPhase.isEmpty() ? "init" : PlaytestState.currentPhase;
+                handleClientThrowable(phase, PlaytestState.currentEntryId, "check_pause_screen", t);
+            }
+        }
+        pauseScreenTicks = nextPauseScreenTicks(
+                pauseScreenTicks,
+                PlaytestState.active,
+                PlaytestState.menuOpenExpected,
+                hasPauseScreen
+        );
+        if (shouldDismissPauseScreen(pauseScreenTicks)) {
+            pauseScreenTicks = 0;
+            PlaytestState.consumeClientCloseScreenRequest();
+            try {
+                PlaytestLogger.get().progress(
+                        "Dismissing unexpected pause screen: " + currentScreen.getClass().getName()
+                                + " (entry=" + PlaytestState.currentEntryId + ")",
+                        true
+                );
+                mc.gui.setScreen(null);
+            } catch (Throwable t) {
+                String phase = PlaytestState.currentPhase.isEmpty() ? "init" : PlaytestState.currentPhase;
+                handleClientThrowable(phase, PlaytestState.currentEntryId, "dismiss_pause_screen", t);
             }
         }
 
@@ -120,12 +164,22 @@ public final class PlaytestClientHooks {
                 handleClientThrowable("blocks", PlaytestState.currentEntryId, "client_be_sync", t);
             }
         }
+    }
 
-        if (PlaytestState.menuOpenExpected && !PlaytestState.menuScreenOpened) {
-            if (mc.gui.screen() != null) {
-                PlaytestState.menuScreenOpened = true;
-            }
+    public static int nextPauseScreenTicks(
+            int currentTicks,
+            boolean active,
+            boolean menuOpenExpected,
+            boolean hasPauseScreen
+    ) {
+        if (!active || menuOpenExpected || !hasPauseScreen) {
+            return 0;
         }
+        return currentTicks + 1;
+    }
+
+    public static boolean shouldDismissPauseScreen(int consecutivePauseTicks) {
+        return consecutivePauseTicks >= PlaytestConfig.PAUSE_SCREEN_DISMISS_TICKS;
     }
 
     private static void checkClientBeSync(Minecraft mc) {

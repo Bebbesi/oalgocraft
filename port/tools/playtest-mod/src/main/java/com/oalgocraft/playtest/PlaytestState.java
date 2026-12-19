@@ -3,6 +3,7 @@ package com.oalgocraft.playtest;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
@@ -27,6 +28,7 @@ public final class PlaytestState {
     public static volatile boolean menuFailed;
 
     // Client-side phase triggers (executed on ClientTickEvent.Post)
+    private static final AtomicInteger CLIENT_TICKS_OBSERVED = new AtomicInteger();
     public static volatile boolean dismissInitialScreenRequested;
     public static volatile boolean clientCloseScreenRequested;
     public static volatile boolean clientInitPhaseRequested;
@@ -47,7 +49,7 @@ public final class PlaytestState {
     private PlaytestState() {
     }
 
-    public static void reset() {
+    public static synchronized void reset() {
         active = false;
         currentPhase = "";
         currentEntryId = "";
@@ -59,6 +61,7 @@ public final class PlaytestState {
         menuScreenOpened = false;
         menuFramesRendered = 0;
         menuFailed = false;
+        CLIENT_TICKS_OBSERVED.set(0);
         dismissInitialScreenRequested = false;
         clientCloseScreenRequested = false;
         clientInitPhaseRequested = false;
@@ -96,18 +99,39 @@ public final class PlaytestState {
         return key != null ? key : currentEntryId;
     }
 
-    public static void beginMenuWait(String blockId) {
+    public static synchronized void beginMenuWait(String blockId) {
         pendingMenuBlockId = blockId != null ? blockId : "";
+        clientCloseScreenRequested = false;
         menuScreenOpened = false;
         menuFramesRendered = 0;
         menuFailed = false;
         menuOpenExpected = true;
     }
 
-    public static void endMenuWait() {
+    public static synchronized void endMenuWait() {
         menuOpenExpected = false;
         pendingMenuBlockId = "";
         clientCloseScreenRequested = true;
+    }
+
+    /**
+     * Atomically consumes a pending client close request only when no menu open is expected,
+     * preventing a stale out-of-band flag from clearing a newly opened screen.
+     */
+    public static synchronized boolean consumeClientCloseScreenRequest() {
+        if (menuOpenExpected || !clientCloseScreenRequested) {
+            return false;
+        }
+        clientCloseScreenRequested = false;
+        return true;
+    }
+
+    public static int recordClientTick() {
+        return CLIENT_TICKS_OBSERVED.incrementAndGet();
+    }
+
+    public static int clientTicksObserved() {
+        return CLIENT_TICKS_OBSERVED.get();
     }
 
     public static void beginClientBeSync(Map<BlockPos, BlockEntityType<?>> expected) {

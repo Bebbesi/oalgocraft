@@ -1,5 +1,6 @@
 package com.oalgocraft.playtest;
 
+import com.oalgocraft.playtest.client.PlaytestClientHooks;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -10,7 +11,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.CrashReport;
 import net.minecraft.ReportedException;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -248,5 +251,120 @@ final class PlaytestHarnessTest {
         );
         assertEquals(List.of("useItemOn", "useWithoutItem"), order);
         assertEquals(InteractionResult.CONSUME, out);
+    }
+
+    @Test
+    void menuWaitHandoffClearsAndGatesStaleCloseRequest() {
+        try {
+            PlaytestState.reset();
+            assertFalse(PlaytestState.menuOpenExpected);
+            assertFalse(PlaytestState.clientCloseScreenRequested);
+            assertFalse(PlaytestState.consumeClientCloseScreenRequest());
+
+            PlaytestState.endMenuWait();
+            assertFalse(PlaytestState.menuOpenExpected);
+            assertTrue(PlaytestState.clientCloseScreenRequested);
+            assertTrue(PlaytestState.consumeClientCloseScreenRequest());
+            assertFalse(PlaytestState.clientCloseScreenRequested);
+            assertFalse(PlaytestState.consumeClientCloseScreenRequest());
+
+            // Opening the next menu before the client tick consumes the prior close request clears it.
+            PlaytestState.endMenuWait();
+            assertTrue(PlaytestState.clientCloseScreenRequested);
+            PlaytestState.beginMenuWait("productivebees:cryo_stasis");
+            assertTrue(PlaytestState.menuOpenExpected);
+            assertFalse(PlaytestState.clientCloseScreenRequested);
+            assertEquals("productivebees:cryo_stasis", PlaytestState.pendingMenuBlockId);
+            assertFalse(PlaytestState.menuScreenOpened);
+            assertEquals(0, PlaytestState.menuFramesRendered);
+            assertFalse(PlaytestState.menuFailed);
+            assertFalse(PlaytestState.consumeClientCloseScreenRequest());
+
+            // Even if a stale close flag were present while expecting a menu, consume stays blocked.
+            PlaytestState.clientCloseScreenRequested = true;
+            assertFalse(PlaytestState.consumeClientCloseScreenRequest());
+            assertTrue(PlaytestState.clientCloseScreenRequested);
+
+            PlaytestState.endMenuWait();
+            assertFalse(PlaytestState.menuOpenExpected);
+            assertEquals("", PlaytestState.pendingMenuBlockId);
+            assertTrue(PlaytestState.consumeClientCloseScreenRequest());
+        } finally {
+            PlaytestState.reset();
+        }
+    }
+
+    @Test
+    void menuTimeoutAndInitialClientGatesRequireBothThresholds() {
+        assertEquals(35, PlaytestConfig.MENU_TIMEOUT_TICKS);
+        assertEquals(3000L, PlaytestConfig.MENU_TIMEOUT_MIN_MS);
+        assertEquals(10, PlaytestConfig.INITIAL_CLIENT_TICKS_REQUIRED);
+
+        assertFalse(PlaytestRunner.isMenuWaitTimedOut(0, 0L));
+        assertFalse(PlaytestRunner.isMenuWaitTimedOut(34, 3000L));
+        assertFalse(PlaytestRunner.isMenuWaitTimedOut(34, 10_000L));
+        assertFalse(PlaytestRunner.isMenuWaitTimedOut(35, 881L));
+        assertFalse(PlaytestRunner.isMenuWaitTimedOut(35, 2999L));
+        assertTrue(PlaytestRunner.isMenuWaitTimedOut(35, 3000L));
+        assertTrue(PlaytestRunner.isMenuWaitTimedOut(60, 3000L));
+        assertTrue(PlaytestRunner.isMenuWaitTimedOut(35, 5000L));
+
+        assertTrue(PlaytestRunner.isInitialClientReady(false, 0));
+        assertFalse(PlaytestRunner.isInitialClientReady(true, 0));
+        assertFalse(PlaytestRunner.isInitialClientReady(true, 9));
+        assertTrue(PlaytestRunner.isInitialClientReady(true, 10));
+        assertTrue(PlaytestRunner.isInitialClientReady(true, 25));
+
+        try {
+            PlaytestState.reset();
+            assertEquals(0, PlaytestState.clientTicksObserved());
+            for (int i = 1; i <= 10; i++) {
+                assertEquals(i, PlaytestState.recordClientTick());
+            }
+            assertEquals(10, PlaytestState.clientTicksObserved());
+        } finally {
+            PlaytestState.reset();
+        }
+        assertEquals(0, PlaytestState.clientTicksObserved());
+    }
+
+    @Test
+    void menuApproachPositionStaysWithinStillValidReachForEveryArenaSlot() {
+        assertEquals(16.0, PlaytestRunner.ARENA_PERCH_X);
+        assertEquals(208.0, PlaytestRunner.ARENA_PERCH_Y);
+        assertEquals(4.0, PlaytestRunner.ARENA_PERCH_Z);
+
+        for (int slot = 0; slot < PlaytestConfig.BATCH_SIZE; slot++) {
+            BlockPos pos = new BlockPos(PlaytestConfig.slotX(slot), PlaytestConfig.ARENA_ORIGIN_Y, PlaytestConfig.slotZ(slot));
+            Vec3 approach = PlaytestRunner.menuApproachPos(pos);
+            assertEquals(pos.getX() + 0.5, approach.x);
+            assertEquals(pos.getY() + 1.5, approach.y);
+            assertEquals(pos.getZ() + 0.5, approach.z);
+            double centerDist = approach.distanceTo(Vec3.atCenterOf(pos));
+            assertTrue(centerDist <= 2.0, "slot " + slot + " centerDist=" + centerDist);
+            double eyeDist = approach.add(0.0, 1.62, 0.0).distanceTo(Vec3.atCenterOf(pos));
+            assertTrue(eyeDist <= 4.0, "slot " + slot + " eyeDist=" + eyeDist);
+        }
+    }
+
+    @Test
+    void pauseScreenWatchdogDismissesAfterFiveUnexpectedTicksAndResetsOtherwise() {
+        assertEquals(5, PlaytestConfig.PAUSE_SCREEN_DISMISS_TICKS);
+
+        int ticks = 0;
+        for (int i = 1; i <= 4; i++) {
+            ticks = PlaytestClientHooks.nextPauseScreenTicks(ticks, true, false, true);
+            assertEquals(i, ticks);
+            assertFalse(PlaytestClientHooks.shouldDismissPauseScreen(ticks));
+        }
+        ticks = PlaytestClientHooks.nextPauseScreenTicks(ticks, true, false, true);
+        assertEquals(5, ticks);
+        assertTrue(PlaytestClientHooks.shouldDismissPauseScreen(ticks));
+
+        // Any menuOpenExpected, inactive playtest, or null/non-pause screen resets counter to 0.
+        assertEquals(0, PlaytestClientHooks.nextPauseScreenTicks(4, true, true, true));
+        assertEquals(0, PlaytestClientHooks.nextPauseScreenTicks(4, false, false, true));
+        assertEquals(0, PlaytestClientHooks.nextPauseScreenTicks(4, true, false, false));
+        assertFalse(PlaytestClientHooks.shouldDismissPauseScreen(0));
     }
 }

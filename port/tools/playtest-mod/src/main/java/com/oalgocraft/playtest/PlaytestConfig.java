@@ -38,7 +38,10 @@ public final class PlaytestConfig {
     public static final int DIM_TICK_WAIT = 10;
     public static final int MENU_FRAMES_TARGET = 2;
     public static final int MENU_TIMEOUT_TICKS = 35;
+    public static final long MENU_TIMEOUT_MIN_MS = 3000L;
     public static final int INITIAL_DELAY_TICKS = 100;
+    public static final int INITIAL_CLIENT_TICKS_REQUIRED = 10;
+    public static final int PAUSE_SCREEN_DISMISS_TICKS = 5;
     public static final int ITEM_BATCH_PER_TICK = 250;
     public static final int RECIPE_BATCH_PER_TICK = 250;
     public static final int PROGRESS_FLUSH_INTERVAL = 25;

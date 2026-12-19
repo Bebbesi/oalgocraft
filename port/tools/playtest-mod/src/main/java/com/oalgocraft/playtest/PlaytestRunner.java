@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -142,6 +143,8 @@ public final class PlaytestRunner {
 
     private Stage stage = Stage.WAITING_FOR_PLAYER;
     private int waitTicks;
+    private int initialClientTickBaseline = -1;
+    private int initialClientWaitTicks;
     private long startMillis;
     private boolean finished;
     private boolean clientPresent;
@@ -163,6 +166,9 @@ public final class PlaytestRunner {
     private static final int BLOCK_HEAP_LOG_INTERVAL = 256;
     private static final int MAX_CLIENT_BE_SYNC_DIAG_LOGS = 3;
     private static final int CLEAN_SYNC_RESET_STREAK = 20;
+    static final double ARENA_PERCH_X = 16.0;
+    static final double ARENA_PERCH_Y = PlaytestConfig.ARENA_ORIGIN_Y + 8.0;
+    static final double ARENA_PERCH_Z = 4.0;
 
     private List<Identifier> entityBlockIds;
     private int blockCursor;
@@ -177,6 +183,8 @@ public final class PlaytestRunner {
     private final Deque<PendingMenu> pendingMenus = new ArrayDeque<>();
     private PendingMenu currentMenu;
     private int menuWaitTicks;
+    private long menuWaitStartNanos;
+    private boolean playerMovedForMenu;
     private boolean arenaBuilt;
 
     private List<Identifier> entityTypeIds;
@@ -253,12 +261,38 @@ public final class PlaytestRunner {
                     }
                 }
                 waitTicks = PlaytestConfig.INITIAL_DELAY_TICKS;
+                initialClientTickBaseline = -1;
+                initialClientWaitTicks = 0;
                 stage = Stage.INITIAL_DELAY;
                 log.progress("Playtest scheduled; waiting " + waitTicks + " ticks before start.", true);
             }
             case INITIAL_DELAY -> {
-                if (waitTicks-- > 0) {
+                if (waitTicks > 0) {
+                    waitTicks--;
                     return;
+                }
+                if (clientPresent) {
+                    int observed = PlaytestState.clientTicksObserved();
+                    if (initialClientTickBaseline < 0) {
+                        initialClientTickBaseline = observed;
+                        initialClientWaitTicks = 0;
+                        log.progress("Initial delay elapsed; waiting for "
+                                + PlaytestConfig.INITIAL_CLIENT_TICKS_REQUIRED
+                                + " client ticks before start (observed=" + observed + ").", true);
+                        return;
+                    }
+                    int delta = observed - initialClientTickBaseline;
+                    if (!isInitialClientReady(true, delta)) {
+                        initialClientWaitTicks++;
+                        if ((initialClientWaitTicks % 200) == 0) {
+                            log.progress("Waiting for client ticks before start: "
+                                    + delta + "/" + PlaytestConfig.INITIAL_CLIENT_TICKS_REQUIRED
+                                    + " (extraServerTicks=" + initialClientWaitTicks + ").", true);
+                        }
+                        return;
+                    }
+                    log.progress("Client ready after initial delay (clientTicks=" + delta
+                            + ", extraServerTicks=" + initialClientWaitTicks + ").", true);
                 }
                 preparePlayerAndArena(server, player);
                 if (clientPresent) {
@@ -294,9 +328,9 @@ public final class PlaytestRunner {
         player.getAbilities().flying = true;
         player.onUpdateAbilities();
         if (player.level() != overworld) {
-            player.teleportTo(overworld, 16.0, PlaytestConfig.ARENA_ORIGIN_Y + 8.0, 4.0, Set.of(), 0.0f, 60.0f, false);
+            player.teleportTo(overworld, ARENA_PERCH_X, ARENA_PERCH_Y, ARENA_PERCH_Z, Set.of(), 0.0f, 60.0f, false);
         } else {
-            player.teleportTo(16.0, PlaytestConfig.ARENA_ORIGIN_Y + 8.0, 4.0);
+            player.teleportTo(ARENA_PERCH_X, ARENA_PERCH_Y, ARENA_PERCH_Z);
         }
     }
 
@@ -819,7 +853,6 @@ public final class PlaytestRunner {
                             if (player.containerMenu != player.inventoryMenu) {
                                 openedByUse = true;
                                 player.closeContainer();
-                                PlaytestState.clientCloseScreenRequested = true;
                             }
                         } catch (Throwable t) {
                             recordOrAbort("blocks", batchIdx, pb.id(), useStep[0], t);
@@ -859,6 +892,8 @@ public final class PlaytestRunner {
                 log.progress("blocks opening menu: " + currentMenu.id(), true);
                 PlaytestState.beginMenuWait(currentMenu.id());
                 try {
+                    movePlayerNearMenu(level, player, currentMenu.pos());
+                    playerMovedForMenu = true;
                     OptionalInt opened = player.openMenu(wrapMenuProviderWithPos(currentMenu.provider(), currentMenu.pos()));
                     if (opened.isEmpty()) {
                         PlaytestState.endMenuWait();
@@ -872,19 +907,21 @@ public final class PlaytestRunner {
                     return;
                 }
                 menuWaitTicks = 0;
+                menuWaitStartNanos = System.nanoTime();
                 blockSub = BlockSub.WAIT_MENU_RENDER;
             }
             case WAIT_MENU_RENDER -> {
                 menuWaitTicks++;
+                long elapsedMs = TimeUnit.NANOSECONDS.toMillis(Math.max(0L, System.nanoTime() - menuWaitStartNanos));
                 boolean done = PlaytestState.menuFailed
                         || (PlaytestState.menuScreenOpened && PlaytestState.menuFramesRendered >= PlaytestConfig.MENU_FRAMES_TARGET)
-                        || menuWaitTicks >= PlaytestConfig.MENU_TIMEOUT_TICKS;
+                        || isMenuWaitTimedOut(menuWaitTicks, elapsedMs);
                 if (!done) {
                     return;
                 }
                 if (!PlaytestState.menuFailed && !PlaytestState.menuScreenOpened && currentMenu != null) {
                     log.recordFailure("blocks", currentMenu.id(), "menu_screen_timeout", "MenuTimeout",
-                            "No client screen opened within " + menuWaitTicks + " ticks");
+                            "No client screen opened within " + menuWaitTicks + " ticks (" + elapsedMs + " ms)");
                 }
                 try {
                     player.closeContainer();
@@ -914,6 +951,10 @@ public final class PlaytestRunner {
                 blockSub = pendingMenus.isEmpty() ? BlockSub.TEARDOWN_BATCH : BlockSub.OPEN_NEXT_MENU;
             }
             case TEARDOWN_BATCH -> {
+                if (playerMovedForMenu) {
+                    restoreArenaPerch(level, player);
+                    playerMovedForMenu = false;
+                }
                 for (PlacedBlock pb : activeBatchBlocks) {
                     safeClearBlock(level, pb.pos());
                     PlaytestState.ARENA_BLOCKS.remove(pb.pos().asLong());
@@ -1098,6 +1139,7 @@ public final class PlaytestRunner {
         activeBatchBlocks.clear();
         pendingMenus.clear();
         currentMenu = null;
+        playerMovedForMenu = false;
         entityTypeIds = null;
         activeBatchEntities.clear();
         dimKeys = null;
@@ -1152,7 +1194,15 @@ public final class PlaytestRunner {
             case ENTITIES -> 6;
             default -> PHASE_ORDER.size();
         };
+        boolean restorePerch = playerMovedForMenu;
         clearPhaseState();
+        if (restorePerch && server != null && player != null) {
+            try {
+                restoreArenaPerch(server.overworld(), player);
+            } catch (Throwable ignored) {
+                PlaytestLogger.rethrowIfFatal(ignored);
+            }
+        }
         PlaytestState.clientInitPhaseRequested = false;
         PlaytestState.clientTooltipPhaseRequested = false;
         PlaytestState.endClientBeSync();
@@ -1454,6 +1504,45 @@ public final class PlaytestRunner {
             return acc.oalgo$getConstructor() instanceof ExtendedMenuSupplier<?>;
         }
         return true;
+    }
+
+    static Vec3 menuApproachPos(BlockPos pos) {
+        return new Vec3(pos.getX() + 0.5, pos.getY() + 1.5, pos.getZ() + 0.5);
+    }
+
+    private static void movePlayerNearMenu(ServerLevel level, ServerPlayer player, BlockPos pos) {
+        if (pos == null) {
+            return;
+        }
+        Vec3 target = menuApproachPos(pos);
+        movePlayerTo(level, player, target.x, target.y, target.z);
+    }
+
+    private static void restoreArenaPerch(ServerLevel level, ServerPlayer player) {
+        movePlayerTo(level, player, ARENA_PERCH_X, ARENA_PERCH_Y, ARENA_PERCH_Z);
+    }
+
+    private static void movePlayerTo(ServerLevel level, ServerPlayer player, double x, double y, double z) {
+        if (!player.getAbilities().invulnerable || !player.getAbilities().mayfly || !player.getAbilities().flying) {
+            player.getAbilities().invulnerable = true;
+            player.getAbilities().mayfly = true;
+            player.getAbilities().flying = true;
+            player.onUpdateAbilities();
+        }
+        if (player.level() != level) {
+            player.teleportTo(level, x, y, z, Set.of(), 0.0f, 60.0f, false);
+        } else {
+            player.teleportTo(x, y, z);
+        }
+    }
+
+    static boolean isMenuWaitTimedOut(int waitedTicks, long elapsedMs) {
+        return waitedTicks >= PlaytestConfig.MENU_TIMEOUT_TICKS
+                && elapsedMs >= PlaytestConfig.MENU_TIMEOUT_MIN_MS;
+    }
+
+    static boolean isInitialClientReady(boolean clientPresent, int observedClientTicks) {
+        return !clientPresent || observedClientTicks >= PlaytestConfig.INITIAL_CLIENT_TICKS_REQUIRED;
     }
 
     static InteractionResult invokeBlockUse(

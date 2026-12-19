@@ -30,8 +30,6 @@ if (-not (Test-Path $WinArgsFile)) {
 $argsList = @(
     "-Xms1G"
     "-Xmx${MaxMemGB}G"
-    # Compatible with JDK 25 LTS and JDK 26+ (Temurin 25.0.5.1+2-LTS / 26.0.2.1+1)
-    "-XX:+UseCompactObjectHeaders"
 )
 if ($UseZGC) {
     # Generational ZGC is default in JDK 24+; -XX:+ZGenerational was removed in JDK 26

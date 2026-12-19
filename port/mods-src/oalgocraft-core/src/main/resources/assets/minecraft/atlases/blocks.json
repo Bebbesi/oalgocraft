@@ -2,7 +2,8 @@
   "sources": [
     {
       "type": "minecraft:single",
-      "resource": "minecraft:entity/chest/normal"
+      "resource": "minecraft:entity/chest/normal",
+      "sprite": "oalgocraft:entity/chest_normal"
     }
   ]
 }

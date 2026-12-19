@@ -123,7 +123,6 @@ LAUNCHER_GC_FLAGS: tuple[str, ...] = (
     "-XX:MaxHeapFreeRatio=40",
     "-XX:G1PeriodicGCInterval=60000",
     "-XX:SoftRefLRUPolicyMSPerMB=10",
-    "-XX:+UseCompactObjectHeaders",
 )
 
 
@@ -135,7 +134,7 @@ def build_jvm_flags(
 ) -> list[str]:
     """Build JVM flags matching launcher/Services/MinecraftLaunchService.cs by default."""
     if minimal:
-        base = ["-Xms2G", f"-Xmx{memory_gb}G", "-XX:+UseG1GC", "-XX:+UseCompactObjectHeaders"]
+        base = ["-Xms2G", f"-Xmx{memory_gb}G", "-XX:+UseG1GC"]
     else:
         base = ["-Xms1G", f"-Xmx{memory_gb}G", *LAUNCHER_GC_FLAGS]
     base.extend(extra_args)
