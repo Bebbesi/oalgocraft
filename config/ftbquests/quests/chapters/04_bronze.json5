@@ -1,0 +1,661 @@
+{
+  "id": "521E967859A55CEB",
+  "group": "",
+  "order_index": 3,
+  "filename": "04_bronze",
+  "icon": {
+    "id": "mekanism:ingot_bronze",
+    "count": 1
+  },
+  "tags": [
+    "age_04"
+  ],
+  "default_quest_shape": "",
+  "default_hide_dependency_lines": false,
+  "quests": [
+    {
+      "id": "2194586097F58338",
+      "x": 0.0,
+      "y": 0.0,
+      "icon": {
+        "id": "mekanism:ingot_bronze",
+        "count": 1
+      },
+      "dependencies": [
+        "592957F72F957DA5"
+      ],
+      "tasks": [
+        {
+          "id": "409026FF01D024A6",
+          "type": "checkmark"
+        }
+      ]
+    },
+    {
+      "id": "7929E21FC215877C",
+      "x": -2.0,
+      "y": 2.0,
+      "icon": {
+        "id": "minecraft:torch",
+        "count": 1
+      },
+      "dependencies": [
+        "2194586097F58338"
+      ],
+      "tasks": [
+        {
+          "id": "030B10A610DD8E69",
+          "type": "item",
+          "item": {
+            "id": "minecraft:torch",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "37B0DB3AA88F6CBE",
+          "type": "item",
+          "item": {
+            "id": "minecraft:torch",
+            "count": 1
+          },
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "3835712EDD9F6DA6",
+      "x": 0.0,
+      "y": 2.0,
+      "icon": {
+        "id": "mekanism:ingot_bronze",
+        "count": 1
+      },
+      "dependencies": [
+        "7929E21FC215877C"
+      ],
+      "tasks": [
+        {
+          "id": "10EEABBCF9A46F0C",
+          "type": "item",
+          "item": {
+            "id": "mekanism:ingot_bronze",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "614058B6D7D6B881",
+          "type": "item",
+          "item": {
+            "id": "mekanism:ingot_bronze",
+            "count": 1
+          },
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "74215586DB9E1A75",
+      "x": -6.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:bronze_pickaxe",
+        "count": 1
+      },
+      "dependencies": [
+        "3835712EDD9F6DA6"
+      ],
+      "tasks": [
+        {
+          "id": "10327CA1B03466A1",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:bronze_pickaxe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "78ED2122567ADAC3",
+      "x": -3.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:bronze_axe",
+        "count": 1
+      },
+      "dependencies": [
+        "3835712EDD9F6DA6"
+      ],
+      "tasks": [
+        {
+          "id": "7767EA61F08A4D4C",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:bronze_axe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "3F028419DB39CCFB",
+      "x": 0.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:bronze_shovel",
+        "count": 1
+      },
+      "dependencies": [
+        "3835712EDD9F6DA6"
+      ],
+      "tasks": [
+        {
+          "id": "6E70252BAA4D3184",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:bronze_shovel",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "7237170061E2B06D",
+      "x": 3.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:bronze_hoe",
+        "count": 1
+      },
+      "dependencies": [
+        "7929E21FC215877C"
+      ],
+      "tasks": [
+        {
+          "id": "73CBCC97978ADBA7",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:bronze_hoe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0328F2559D734435",
+      "x": 6.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:bronze_sword",
+        "count": 1
+      },
+      "dependencies": [
+        "74215586DB9E1A75"
+      ],
+      "tasks": [
+        {
+          "id": "41C69072289AC288",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:bronze_sword",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "1EF32BDC9B390CBA",
+      "x": 9.0,
+      "y": 6.0,
+      "icon": {
+        "id": "oalgocraft:bronze_spear",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "0328F2559D734435"
+      ],
+      "tasks": [
+        {
+          "id": "5FF9F85C5B8044E1",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:bronze_spear",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "1DC250C64C13E05A",
+      "x": -6.0,
+      "y": 6.0,
+      "icon": {
+        "id": "oalgocraft:bronze_helmet",
+        "count": 1
+      },
+      "dependencies": [
+        "78ED2122567ADAC3"
+      ],
+      "tasks": [
+        {
+          "id": "3FEF3046533B0197",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:bronze_helmet",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "64FAA5F7791FDFE2",
+      "x": -3.0,
+      "y": 8.0,
+      "icon": {
+        "id": "oalgocraft:bronze_chestplate",
+        "count": 1
+      },
+      "dependencies": [
+        "1DC250C64C13E05A"
+      ],
+      "tasks": [
+        {
+          "id": "64795F6060699805",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:bronze_chestplate",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "3900DE57F318B869",
+      "x": 0.0,
+      "y": 10.0,
+      "icon": {
+        "id": "oalgocraft:bronze_leggings",
+        "count": 1
+      },
+      "dependencies": [
+        "64FAA5F7791FDFE2"
+      ],
+      "tasks": [
+        {
+          "id": "24D388037FD73A9E",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:bronze_leggings",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "4E10B03D807EBD64",
+      "x": 3.0,
+      "y": 12.0,
+      "icon": {
+        "id": "oalgocraft:bronze_boots",
+        "count": 1
+      },
+      "dependencies": [
+        "3900DE57F318B869"
+      ],
+      "tasks": [
+        {
+          "id": "6A8CD573F3AA600B",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:bronze_boots",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "6E56728C8E689B08",
+      "x": 6.0,
+      "y": 2.0,
+      "icon": {
+        "id": "mekanism:ingot_bronze",
+        "count": 1
+      },
+      "dependencies": [
+        "3835712EDD9F6DA6"
+      ],
+      "tasks": [
+        {
+          "id": "7E467FAF0CC3CB3F",
+          "type": "item",
+          "item": {
+            "id": "mekanism:ingot_bronze",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1AF1DB1989D562E9",
+          "type": "item",
+          "item": {
+            "id": "mekanism:ingot_bronze",
+            "count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "173939461E7F0FE0",
+      "x": -1.0,
+      "y": 6.0,
+      "icon": {
+        "id": "minecraft:bread",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "7237170061E2B06D"
+      ],
+      "tasks": [
+        {
+          "id": "5F4F58717EF2336A",
+          "type": "item",
+          "item": {
+            "id": "minecraft:bread",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "106BA343D5E800BC",
+      "x": 9.0,
+      "y": 3.0,
+      "icon": {
+        "id": "minecraft:chest",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "78ED2122567ADAC3"
+      ],
+      "tasks": [
+        {
+          "id": "76E6164D36F8B17B",
+          "type": "item",
+          "item": {
+            "id": "minecraft:chest",
+            "count": 1
+          },
+          "count": 2,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "2527DBB00D15D558",
+      "x": 12.0,
+      "y": 8.0,
+      "icon": {
+        "id": "mekanism:ingot_bronze",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "0328F2559D734435",
+        "6E56728C8E689B08"
+      ],
+      "tasks": [
+        {
+          "id": "77A464DE8F5A3C1A",
+          "type": "dimension",
+          "dimension": "the_bumblezone:the_bumblezone"
+        }
+      ]
+    },
+    {
+      "id": "7E0C763B72B47CAE",
+      "x": 9.0,
+      "y": 10.0,
+      "icon": {
+        "id": "mekanism:ingot_bronze",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "6E56728C8E689B08"
+      ],
+      "tasks": [
+        {
+          "id": "55BE954C5F14BC4C",
+          "type": "item",
+          "item": {
+            "id": "mekanism:ingot_bronze",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "49FD25D1F0D74EA2",
+      "x": -10.0,
+      "y": 2.0,
+      "icon": {
+        "id": "mekanism:ingot_bronze",
+        "count": 1
+      },
+      "dependencies": [
+        "6E56728C8E689B08"
+      ],
+      "tasks": [
+        {
+          "id": "3AE103A697894E7E",
+          "type": "item",
+          "item": {
+            "id": "mekanism:ingot_bronze",
+            "count": 1
+          },
+          "count": 16,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "54B12880E25240B7",
+      "x": -13.0,
+      "y": 4.0,
+      "icon": {
+        "id": "minecraft:beehive",
+        "count": 1
+      },
+      "dependencies": [
+        "49FD25D1F0D74EA2"
+      ],
+      "tasks": [
+        {
+          "id": "46D07A6BA256CD45",
+          "type": "item",
+          "item": {
+            "id": "minecraft:beehive",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "10EC4AC4319E118E",
+      "x": -10.0,
+      "y": 6.0,
+      "icon": {
+        "id": "minecraft:honey_bottle",
+        "count": 1
+      },
+      "dependencies": [
+        "54B12880E25240B7"
+      ],
+      "tasks": [
+        {
+          "id": "04CA9E05669E5574",
+          "type": "item",
+          "item": {
+            "id": "minecraft:honey_bottle",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "06BB11F225FEBE05",
+      "x": -13.0,
+      "y": 8.0,
+      "icon": {
+        "id": "productivebees:advanced_oak_beehive",
+        "count": 1
+      },
+      "dependencies": [
+        "10EC4AC4319E118E"
+      ],
+      "tasks": [
+        {
+          "id": "7A9054EAEE88900C",
+          "type": "item",
+          "item": {
+            "id": "productivebees:advanced_oak_beehive",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "76D84FEB3B00BC93",
+      "x": -10.0,
+      "y": 10.0,
+      "icon": {
+        "id": "minecraft:lantern",
+        "count": 1
+      },
+      "dependencies": [
+        "06BB11F225FEBE05"
+      ],
+      "tasks": [
+        {
+          "id": "1BD8CBA9FF1CE4E5",
+          "type": "item",
+          "item": {
+            "id": "minecraft:lantern",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "09615A259B43290F",
+      "x": 18.0,
+      "y": 3.0,
+      "icon": {
+        "id": "mekanism:ingot_bronze",
+        "count": 1
+      },
+      "dependencies": [
+        "0328F2559D734435",
+        "4E10B03D807EBD64"
+      ],
+      "tasks": [
+        {
+          "id": "309D745FA339EC80",
+          "type": "kill",
+          "entity": "block_factorys_bosses:yeti",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "4270FF2D7EA4EC8B",
+      "x": 0.0,
+      "y": 15.0,
+      "icon": {
+        "id": "oalgocraft:relic_bronze",
+        "count": 1
+      },
+      "dependencies": [
+        "2194586097F58338",
+        "7929E21FC215877C",
+        "3835712EDD9F6DA6",
+        "74215586DB9E1A75",
+        "78ED2122567ADAC3",
+        "3F028419DB39CCFB",
+        "7237170061E2B06D",
+        "0328F2559D734435",
+        "1DC250C64C13E05A",
+        "64FAA5F7791FDFE2",
+        "3900DE57F318B869",
+        "4E10B03D807EBD64",
+        "6E56728C8E689B08",
+        "49FD25D1F0D74EA2",
+        "54B12880E25240B7",
+        "10EC4AC4319E118E",
+        "06BB11F225FEBE05",
+        "76D84FEB3B00BC93",
+        "09615A259B43290F"
+      ],
+      "tasks": [
+        {
+          "id": "70746401A47A0091",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:relic_bronze",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "71B2B40816146E31",
+          "type": "command",
+          "command": "/oalgocraft age unlock @s 5",
+          "silent": true,
+          "permission_level": 2
+        },
+        {
+          "id": "63726348C6257614",
+          "type": "command",
+          "command": "/puffish_skills points add @s puffish_skills:classes 2",
+          "silent": true,
+          "auto": "enabled",
+          "permission_level": 2
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2410 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_08_w_immersiveengineering_0",
+  "group": "17F46DE1FBC98A19",
+  "icon": {
+    "id": "immersiveengineering:toolupgrade_revolver_magazine"
+  },
+  "id": "27F95EF0ACF9FD40",
+  "images": [],
+  "order_index": 8,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "784DE22624552D0D"
+      ],
+      "icon": {
+        "id": "immersiveengineering:toolupgrade_revolver_magazine"
+      },
+      "id": "6E40416C7990B741",
+      "tasks": [
+        {
+          "id": "7CE6A7052ED37884",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "6E40416C7990B741"
+      ],
+      "icon": {
+        "id": "immersiveengineering:hempcrete_brick"
+      },
+      "id": "1DB4C74F6F4A9C9C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5F16F61D3C723D10",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1F2507F70ADDEBAA",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:hempcrete_brick"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "6E40416C7990B741"
+      ],
+      "icon": {
+        "id": "immersiveengineering:nugget_nickel"
+      },
+      "id": "3EA6C9B43ADBE2DD",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7FC5CBD562F22685",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "77D447483A0BEF6F",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:nugget_nickel"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "53BA0E4485364C5C"
+      ],
+      "icon": {
+        "id": "immersiveengineering:raw_block_nickel"
+      },
+      "id": "0E52E0F90B39988A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6B8C77018B3D01A5",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5C1A880E16DD2D8E",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:raw_block_nickel"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "1904DD03D5793151"
+      ],
+      "icon": {
+        "id": "immersiveengineering:raw_block_uranium"
+      },
+      "id": "39AC8DC53AC5851F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "70DCB2E98D7FDAF3",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "49158841031DED66",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:raw_block_uranium"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "6E40416C7990B741"
+      ],
+      "icon": {
+        "id": "immersiveengineering:sheetmetal_iron"
+      },
+      "id": "0E9E22CBD480BEEE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "53C9218FC115FA51",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5A29ACF9E2171E13",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:sheetmetal_iron"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "6E40416C7990B741"
+      ],
+      "icon": {
+        "id": "immersiveengineering:slag_brick"
+      },
+      "id": "4CE203F863D855D7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "64C499F1645E6212",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "62E8BD3798815A7F",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:slag_brick"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "6E40416C7990B741"
+      ],
+      "icon": {
+        "id": "immersiveengineering:coke"
+      },
+      "id": "37F313B7A83BF723",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3812AF168FE86E7B",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "284A5B03CE695A72",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:coke"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "6E40416C7990B741"
+      ],
+      "icon": {
+        "id": "immersiveengineering:concrete"
+      },
+      "id": "68F381DC041BFA93",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "237B4A4AA16DC913",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "179477B523ACEF70",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:concrete"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "immersiveengineering:hemp_fabric"
+      },
+      "id": "13B2E5DEA04AA57C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6B68E4FA0E72339B",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2119DF4A28353FA4",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:hemp_fabric"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "1DB4C74F6F4A9C9C"
+      ],
+      "icon": {
+        "id": "immersiveengineering:hempcrete"
+      },
+      "id": "51B917B000C62650",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4B4E1B6F6764F7CF",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "658FC0AA0B339B3B",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:hempcrete"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "58CE128C7D0963CE"
+      ],
+      "icon": {
+        "id": "immersiveengineering:plate_aluminum"
+      },
+      "id": "35022A03765E782E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4649B141EF21BB70",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5D844E102C2C1D2E",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:plate_aluminum"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "6E40416C7990B741"
+      ],
+      "icon": {
+        "id": "immersiveengineering:sheetmetal_copper"
+      },
+      "id": "4CEEAB0AA156CB72",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2F165D9EDB1ACEE5",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "650C1742FFAF5223",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:sheetmetal_copper"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "6E40416C7990B741"
+      ],
+      "icon": {
+        "id": "immersiveengineering:sheetmetal_steel"
+      },
+      "id": "5A81D90057188849",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "045ABCB4664E74F0",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "242F57E7033265AB",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:sheetmetal_steel"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "58CE128C7D0963CE"
+      ],
+      "icon": {
+        "id": "immersiveengineering:stick_aluminum"
+      },
+      "id": "29D6CF66E1CE8A0C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "55F3D1262133CBD4",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5178281C7E097CD5",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:stick_aluminum"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "6E40416C7990B741"
+      ],
+      "icon": {
+        "id": "immersiveengineering:storage_nickel"
+      },
+      "id": "086ACD3B2C7A0040",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5F85907D8EB2C3BD",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7DD3BD8F7A7C9824",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:storage_nickel"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "6E40416C7990B741"
+      ],
+      "icon": {
+        "id": "immersiveengineering:alu_scaffolding_standard"
+      },
+      "id": "49B111792FA05EE1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0A345394984C77C1",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1B5E0D91C9E20DB8",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:alu_scaffolding_standard"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "35022A03765E782E"
+      ],
+      "icon": {
+        "id": "immersiveengineering:armor_faraday_boots"
+      },
+      "id": "5D5F62222136D53C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "460171C2E226E591",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6F83220F19BF58B0",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:armor_faraday_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "35022A03765E782E"
+      ],
+      "icon": {
+        "id": "immersiveengineering:armor_faraday_chestplate"
+      },
+      "id": "0C65F76F5CAEC4F4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0A510EF5FB166DE8",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "636EB0302935B68A",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:armor_faraday_chestplate"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "35022A03765E782E"
+      ],
+      "icon": {
+        "id": "immersiveengineering:armor_faraday_helmet"
+      },
+      "id": "59A8531EB3187F8E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "12254941A49D5C33",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7FFD34F4C64424E6",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:armor_faraday_helmet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "35022A03765E782E"
+      ],
+      "icon": {
+        "id": "immersiveengineering:armor_faraday_leggings"
+      },
+      "id": "5493282E958DD9D1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7E29C32F565D2ED9",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7C2B7F1E62F5863A",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:armor_faraday_leggings"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "4CEEAB0AA156CB72"
+      ],
+      "icon": {
+        "id": "immersiveengineering:chute_copper"
+      },
+      "id": "0B46BB9636C3A3A4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5E9ABF77A4FBB4B4",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2A3D79030C9FECFF",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:chute_copper"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "6F65A5B4BBBE7AFA"
+      ],
+      "icon": {
+        "id": "immersiveengineering:clinker_brick"
+      },
+      "id": "2FD4414F8651D799",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "06C81A354B04ABF3",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "677342CC01E4820A",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:clinker_brick"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "68F381DC041BFA93"
+      ],
+      "icon": {
+        "id": "immersiveengineering:concrete_tile"
+      },
+      "id": "558E10A81CB771CC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "39303CCDE0C8D9D9",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "744C093068A502EE",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:concrete_tile"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "6E40416C7990B741"
+      ],
+      "icon": {
+        "id": "immersiveengineering:steel_scaffolding_standard"
+      },
+      "id": "182287AB70758E68",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2D39DA5AAFBC19EA",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "631A6C159FE9B07C",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:steel_scaffolding_standard"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "6E40416C7990B741"
+      ],
+      "icon": {
+        "id": "immersiveengineering:treated_wood_horizontal"
+      },
+      "id": "794A524B7045DF3B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "61AEE8A86BB3E02D",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "16AC8184E7944349",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:treated_wood_horizontal"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "35022A03765E782E"
+      ],
+      "icon": {
+        "id": "immersiveengineering:wire_aluminum"
+      },
+      "id": "7C5D6D61F39658A5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1CB13E27325CC2FD",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6A5D2D95949E98CA",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:wire_aluminum"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "558E10A81CB771CC"
+      ],
+      "icon": {
+        "id": "immersiveengineering:concrete_brick"
+      },
+      "id": "4BA7C990E5083C22",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7B947559A3585586",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "50049A77AD8A5601",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:concrete_brick"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "0C65F76F5CAEC4F4"
+      ],
+      "icon": {
+        "id": "immersiveengineering:nugget_aluminum"
+      },
+      "id": "5BC976C2E0DA3060",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "445EBA409CA2A0D6",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3BE7C3136B3F6672",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:nugget_aluminum"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "3C4D2AF463D842FC"
+      ],
+      "icon": {
+        "id": "immersiveengineering:nugget_constantan"
+      },
+      "id": "6E899E0A6A3153BB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3B1D81944A735659",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7C13EB3130180744",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:nugget_constantan"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "3C4D2AF463D842FC"
+      ],
+      "icon": {
+        "id": "immersiveengineering:plate_constantan"
+      },
+      "id": "069B855C3E7CBD81",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "614DDF05AC60ED05",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "04B4FE534DAF4467",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:plate_constantan"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "71400EDF629343E0"
+      ],
+      "icon": {
+        "id": "immersiveengineering:plate_electrum"
+      },
+      "id": "3711197AE885795C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "52C7C6A89F3D64C2",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "78A4E2847758105D",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:plate_electrum"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "6D575084E6581254"
+      ],
+      "icon": {
+        "id": "immersiveengineering:plate_silver"
+      },
+      "id": "33063E385422B180",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "21F98797B2AAF024",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0F71C383B8B40738",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:plate_silver"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "794A524B7045DF3B"
+      ],
+      "icon": {
+        "id": "immersiveengineering:slab_treated_wood_horizontal"
+      },
+      "id": "0BC5769E8DCDE858",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "64AFBEF9D444F5F9",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4510061F7629A9AB",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:slab_treated_wood_horizontal"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "794A524B7045DF3B"
+      ],
+      "icon": {
+        "id": "immersiveengineering:stick_treated"
+      },
+      "id": "024EB3C336CBC6BB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1097308028BF66CB",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "27232D907F879DD0",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:stick_treated"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "68F381DC041BFA93"
+      ],
+      "icon": {
+        "id": "immersiveengineering:concrete_leaded"
+      },
+      "id": "3E48C46BD4E5248B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "53AD6BB75F26907A",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0C0AE97BCC1C57B2",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:concrete_leaded"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "0BC5769E8DCDE858",
+        "024EB3C336CBC6BB",
+        "6C3E49C51F7FEACB"
+      ],
+      "icon": {
+        "id": "immersiveengineering:craftingtable"
+      },
+      "id": "421BF2B1D4C500E7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "33E6A8D33C344E05",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7AEE143BF85EA31F",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:craftingtable"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "06F41BF74FE304C7"
+      ],
+      "icon": {
+        "id": "immersiveengineering:plate_nickel"
+      },
+      "id": "6CEE9CC9D1B39540",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "073E85E2AC1D151C",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3B192F113A8AA800",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:plate_nickel"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "3711197AE885795C"
+      ],
+      "icon": {
+        "id": "immersiveengineering:wire_electrum"
+      },
+      "id": "3A67978BBA88DAC5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3F98256D86FA07E4",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "50D2664432DA4C6E",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:wire_electrum"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "024EB3C336CBC6BB"
+      ],
+      "icon": {
+        "id": "immersiveengineering:wooden_grip"
+      },
+      "id": "75BE9D8A429CCDB6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2B3E14AF73B0F181",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "746363360E09C4EF",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:wooden_grip"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "024EB3C336CBC6BB",
+        "4E264374B681B303"
+      ],
+      "icon": {
+        "id": "immersiveengineering:axe_steel"
+      },
+      "id": "7D49221FDA5B2FB7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4463EAEEB1DB5DC9",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "741CD292811E35EC",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:axe_steel"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "024EB3C336CBC6BB",
+        "4E264374B681B303"
+      ],
+      "icon": {
+        "id": "immersiveengineering:hoe_steel"
+      },
+      "id": "4D135F20EEF800C4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "73FC6BAFF2C66E80",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1EE35D3AC6993B88",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:hoe_steel"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "024EB3C336CBC6BB",
+        "4E264374B681B303"
+      ],
+      "icon": {
+        "id": "immersiveengineering:pickaxe_steel"
+      },
+      "id": "06CCC96CAA2404C4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6DB2181385968383",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7A685BEEA03DAF5F",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:pickaxe_steel"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "024EB3C336CBC6BB",
+        "4E264374B681B303"
+      ],
+      "icon": {
+        "id": "immersiveengineering:shovel_steel"
+      },
+      "id": "5AC292AF2C203478",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3A1B3564769B544B",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2F3FE81AC2C1C7D4",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:shovel_steel"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "4E264374B681B303"
+      ],
+      "icon": {
+        "id": "immersiveengineering:stick_steel"
+      },
+      "id": "3DF3F9A2598642FE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "098358835DA21ED2",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7637B34CF4CA66EC",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:stick_steel"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "024EB3C336CBC6BB",
+        "4E264374B681B303"
+      ],
+      "icon": {
+        "id": "immersiveengineering:sword_steel"
+      },
+      "id": "638FA564EE4559DF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "794789C8CF97D87C",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "558E606C6C6EF60F",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:sword_steel"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "5518321AC25275EE"
+      ],
+      "icon": {
+        "id": "immersiveengineering:armor_steel_boots"
+      },
+      "id": "494417BE554E845F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4D950BBC461431B3",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0FDD532A360F8092",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:armor_steel_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "5518321AC25275EE"
+      ],
+      "icon": {
+        "id": "immersiveengineering:armor_steel_chestplate"
+      },
+      "id": "36C9C8805543065E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "769A12243176E9DE",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1C0D0D9C6ED26F96",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:armor_steel_chestplate"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "5518321AC25275EE"
+      ],
+      "icon": {
+        "id": "immersiveengineering:armor_steel_helmet"
+      },
+      "id": "7C459F6C3CAFC6A2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0DABB4B0CB1A510A",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2A3268CEABB293F0",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:armor_steel_helmet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "5518321AC25275EE"
+      ],
+      "icon": {
+        "id": "immersiveengineering:armor_steel_leggings"
+      },
+      "id": "4C0A467902B6591C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "069B8D12D3A007AA",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "221C12FCC727BC59",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:armor_steel_leggings"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "794A524B7045DF3B",
+        "08DB532E0AC9FDCC"
+      ],
+      "icon": {
+        "id": "immersiveengineering:basic_engineering"
+      },
+      "id": "1415AC437EB609EF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0A28C4016FACE376",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "24BFEE84117ED5DB",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:basic_engineering"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "4BD643F2FBCBB4F7",
+        "4F96D575D05755B8"
+      ],
+      "icon": {
+        "id": "immersiveengineering:connector_redstone"
+      },
+      "id": "54067E324EB83F8F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2B980D0CF081D05F",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5597A299604C0012",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:connector_redstone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "immersiveengineering:conveyor_basic"
+      },
+      "id": "1727FE7C80AE0917",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3B34322D23F79602",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "74379D39B57747A4",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:conveyor_basic"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "immersiveengineering:hammer"
+      },
+      "id": "547F874C9EBD0760",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "40A37E8FFC56FCB0",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "17A47FF36B7A377C",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:hammer"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "immersiveengineering:redstone_acid_bucket"
+      },
+      "id": "498B848B091581BD",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0A4F96D3279D0986",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "005B92B5CFEF7E85",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:redstone_acid_bucket"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC"
+      ],
+      "icon": {
+        "id": "immersiveengineering:stick_iron"
+      },
+      "id": "1BFFFECA2927BF16",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "263D96D91859A4E1",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "67B989C2122AA805",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:stick_iron"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "immersiveengineering:wirecutter"
+      },
+      "id": "4D8340FB402CE7D3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "450AA33D1AF8F08D",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "54EC4FB5952D663F",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:wirecutter"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "1415AC437EB609EF",
+        "35022A03765E782E",
+        "498B848B091581BD"
+      ],
+      "icon": {
+        "id": "immersiveengineering:capacitor_hv"
+      },
+      "id": "18008484A6BDEA3B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "69DAF32DDAEC6658",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7B2AFA225E013C6E",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:capacitor_hv"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "1BFFFECA2927BF16",
+        "0780C4906F2D1A28"
+      ],
+      "icon": {
+        "id": "immersiveengineering:earmuffs"
+      },
+      "id": "020DCCFA6D0747A1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "072F9C080978108C",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "15EEBABDB7E25E5A",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:earmuffs"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "1BFFFECA2927BF16",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "immersiveengineering:screwdriver"
+      },
+      "id": "1094FBBD89FB2C63",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "48BF98976D5B6D6E",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0E3F84D31BD9A0FD",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:screwdriver"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "794A524B7045DF3B",
+        "5518321AC25275EE",
+        "35448DEC3A5C4FB5"
+      ],
+      "icon": {
+        "id": "immersiveengineering:shield"
+      },
+      "id": "4E7AD8810CFFC85C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "62F7ED0FFCDAA88C",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0FEDB5C448951733",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:shield"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "4D8340FB402CE7D3"
+      ],
+      "icon": {
+        "id": "immersiveengineering:wirecoil_copper"
+      },
+      "id": "1BD11FD43E92E87B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "56B1C0AC42499C4B",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "474BEDD2328BB651",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:wirecoil_copper"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "1BD11FD43E92E87B",
+        "08DB532E0AC9FDCC"
+      ],
+      "icon": {
+        "id": "immersiveengineering:coil_lv"
+      },
+      "id": "06955493CCB87353",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "08AA4C6A05C82A4D",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7EA8ACFBF611039E",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:coil_lv"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC"
+      ],
+      "icon": {
+        "id": "immersiveengineering:coil_mv"
+      },
+      "id": "039534DF59CC64A5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "74BBED822AD03B91",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "67A958DE99B2F3CB",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:coil_mv"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "73EAD1BCD35A4F0E"
+      ],
+      "icon": {
+        "id": "immersiveengineering:fluid_pipe"
+      },
+      "id": "79E6B1D9B31E11A7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "44C4F1002B4C2EF4",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3F9385E507A10EAE",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:fluid_pipe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "79E6B1D9B31E11A7",
+        "5518321AC25275EE"
+      ],
+      "icon": {
+        "id": "immersiveengineering:toolupgrade_drill_capacity"
+      },
+      "id": "3E7CAC5A2D5EDACE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1B465A4A57BFF7B7",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "611F188D43E96B53",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:toolupgrade_drill_capacity"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "79E6B1D9B31E11A7",
+        "73EAD1BCD35A4F0E"
+      ],
+      "icon": {
+        "id": "immersiveengineering:toolupgrade_drill_waterproof"
+      },
+      "id": "5F1B8F506CC1BBAB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "019E170AED5DC4F8",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7755B9FFFAE2D6B7",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:toolupgrade_drill_waterproof"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "73EAD1BCD35A4F0E",
+        "64EBB97CE2544ED6"
+      ],
+      "icon": {
+        "id": "immersiveengineering:component_iron"
+      },
+      "id": "479D65B5916A18B9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3A042727315AA752",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2179479581DFDCB3",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:component_iron"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "64EBB97CE2544ED6",
+        "5518321AC25275EE"
+      ],
+      "icon": {
+        "id": "immersiveengineering:component_steel"
+      },
+      "id": "580126B6D343E302",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4AB5DE013DF5E2E0",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4A270952E022F3A8",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:component_steel"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "64EBB97CE2544ED6",
+        "4F96D575D05755B8"
+      ],
+      "icon": {
+        "id": "immersiveengineering:connector_lv"
+      },
+      "id": "377A89658E3703A0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5980585F8B869E20",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "09DDE8868CC3A28C",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:connector_lv"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "0E9E22CBD480BEEE",
+        "64EBB97CE2544ED6",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "immersiveengineering:rs_engineering"
+      },
+      "id": "0695BBE324D638C0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "66056DE477321B1B",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "01D7C12ED74018FC",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:rs_engineering"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "33F012CDF8FE8474",
+        "0E9E22CBD480BEEE",
+        "1BD11FD43E92E87B"
+      ],
+      "icon": {
+        "id": "immersiveengineering:furnace_heater"
+      },
+      "id": "0208AFD5805546F9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3DB6ED396BEA7107",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "24A0C54628EF4270",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:furnace_heater"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "580126B6D343E302",
+        "5A81D90057188849",
+        "71400EDF629343E0"
+      ],
+      "icon": {
+        "id": "immersiveengineering:heavy_engineering"
+      },
+      "id": "12EA00C02445A962",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "68D8BD500278DF32",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "40F02BE281097C75",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:heavy_engineering"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "479D65B5916A18B9",
+        "0E9E22CBD480BEEE",
+        "64EBB97CE2544ED6"
+      ],
+      "icon": {
+        "id": "immersiveengineering:light_engineering"
+      },
+      "id": "46130967E4860646",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3166FF7CE2CF8BB8",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2CD220B193A48CD5",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:light_engineering"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "377A89658E3703A0",
+        "3DF3F9A2598642FE",
+        "024EB3C336CBC6BB"
+      ],
+      "icon": {
+        "id": "immersiveengineering:powerpack"
+      },
+      "id": "6D54334EE46B2041",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4A9E0AA978198E71",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "69CBCD239F3DCE8F",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:powerpack"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "3DF3F9A2598642FE"
+      ],
+      "icon": {
+        "id": "immersiveengineering:toolupgrade_railgun_scope"
+      },
+      "id": "512A2ACF1B31D905",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "028D21E550948E0F",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6BF88A96231A28EE",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:toolupgrade_railgun_scope"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "1415AC437EB609EF",
+        "479D65B5916A18B9",
+        "1BD11FD43E92E87B"
+      ],
+      "icon": {
+        "id": "immersiveengineering:turntable"
+      },
+      "id": "11564D1E01603AEC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "76222F4ECBF8ACE9",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6B16BF27B5CB21F7",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:turntable"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "33F012CDF8FE8474"
+      ],
+      "icon": {
+        "id": "immersiveengineering:wire_copper"
+      },
+      "id": "64C76840BA84022A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "71188BCF84FD6924",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3AB389B5A1762A62",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:wire_copper"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "479D65B5916A18B9",
+        "64C76840BA84022A",
+        "5518321AC25275EE"
+      ],
+      "icon": {
+        "id": "immersiveengineering:toolupgrade_revolver_magazine"
+      },
+      "id": "2AB01CC4C92965ED",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5FE5821199EEF680",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2392D29F7CA3F588",
+          "item": {
+            "count": 1,
+            "id": "immersiveengineering:toolupgrade_revolver_magazine"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": -6.75
+    }
+  ]
+}

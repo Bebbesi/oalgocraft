@@ -1,0 +1,58 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_09_landmarks_0",
+  "group": "036AC3AF9E4AA6E6",
+  "icon": {
+    "id": "minecraft:map"
+  },
+  "id": "7E9D53F6F0F8E04B",
+  "images": [],
+  "order_index": 10,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "1E4EEB38F0CE5E25"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "6969400CEB6538FD",
+      "tasks": [
+        {
+          "id": "2A0FDFABE5D4829F",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "6969400CEB6538FD"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "1FED96B2B875955E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "350832F63EF21536",
+          "type": "xp",
+          "xp": 61
+        }
+      ],
+      "tasks": [
+        {
+          "id": "025835239048F3E0",
+          "structure": "legendary_monsters:mossy_temple",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    }
+  ]
+}

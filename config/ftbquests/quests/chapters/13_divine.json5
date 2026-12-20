@@ -1,0 +1,662 @@
+{
+  "id": "443CCA4E7A06568D",
+  "group": "",
+  "order_index": 12,
+  "filename": "13_divine",
+  "icon": {
+    "id": "minecraft:nether_star",
+    "count": 1
+  },
+  "tags": [
+    "age_13"
+  ],
+  "default_quest_shape": "",
+  "default_hide_dependency_lines": false,
+  "quests": [
+    {
+      "id": "3F38CC1516A0F697",
+      "x": 0.0,
+      "y": 0.0,
+      "icon": {
+        "id": "minecraft:nether_star",
+        "count": 1
+      },
+      "dependencies": [
+        "75468DEAD31CB89B"
+      ],
+      "tasks": [
+        {
+          "id": "1D5733A7850ABE17",
+          "type": "checkmark"
+        }
+      ]
+    },
+    {
+      "id": "0735A7FC7427C6DC",
+      "x": -2.0,
+      "y": 2.0,
+      "icon": {
+        "id": "minecraft:torch",
+        "count": 1
+      },
+      "dependencies": [
+        "3F38CC1516A0F697"
+      ],
+      "tasks": [
+        {
+          "id": "6A92758BFE0B2634",
+          "type": "item",
+          "item": {
+            "id": "minecraft:torch",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "23A853CB1CDA57E7",
+          "type": "item",
+          "item": {
+            "id": "minecraft:torch",
+            "count": 1
+          },
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "190388D42C06109C",
+      "x": 0.0,
+      "y": 2.0,
+      "icon": {
+        "id": "oalgocraft:celestial_gold_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "0735A7FC7427C6DC"
+      ],
+      "tasks": [
+        {
+          "id": "5A880B2141A987F7",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:celestial_gold_ingot",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "5D31EABA5BC31594",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:celestial_gold_ingot",
+            "count": 1
+          },
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "77BD746A2D58C944",
+      "x": -6.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:celestial_gold_pickaxe",
+        "count": 1
+      },
+      "dependencies": [
+        "190388D42C06109C"
+      ],
+      "tasks": [
+        {
+          "id": "0BB91C3B3018EC27",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:celestial_gold_pickaxe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0B2AA57B3BDB9B15",
+      "x": -3.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:celestial_gold_axe",
+        "count": 1
+      },
+      "dependencies": [
+        "190388D42C06109C"
+      ],
+      "tasks": [
+        {
+          "id": "132C8B35B6C07839",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:celestial_gold_axe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "1291CC8DFA9F61F3",
+      "x": 0.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:celestial_gold_shovel",
+        "count": 1
+      },
+      "dependencies": [
+        "190388D42C06109C"
+      ],
+      "tasks": [
+        {
+          "id": "7F38905BCA3C281D",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:celestial_gold_shovel",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "728A7E56358ADB56",
+      "x": 3.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:celestial_gold_hoe",
+        "count": 1
+      },
+      "dependencies": [
+        "0735A7FC7427C6DC"
+      ],
+      "tasks": [
+        {
+          "id": "7627D9D5A8A3AA52",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:celestial_gold_hoe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "10C51A6A2F61AB21",
+      "x": 6.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:celestial_gold_sword",
+        "count": 1
+      },
+      "dependencies": [
+        "77BD746A2D58C944"
+      ],
+      "tasks": [
+        {
+          "id": "704E13A5CE5ACE92",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:celestial_gold_sword",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "165B955B9A590594",
+      "x": 9.0,
+      "y": 6.0,
+      "icon": {
+        "id": "oalgocraft:celestial_gold_spear",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "10C51A6A2F61AB21"
+      ],
+      "tasks": [
+        {
+          "id": "7EF5C95A1935AE77",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:celestial_gold_spear",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "67A3D40B5930C6FB",
+      "x": -6.0,
+      "y": 6.0,
+      "icon": {
+        "id": "oalgocraft:celestial_gold_helmet",
+        "count": 1
+      },
+      "dependencies": [
+        "0B2AA57B3BDB9B15"
+      ],
+      "tasks": [
+        {
+          "id": "02C33F2F3D514C21",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:celestial_gold_helmet",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "536F1DB1C3F8BB7C",
+      "x": -3.0,
+      "y": 8.0,
+      "icon": {
+        "id": "oalgocraft:celestial_gold_chestplate",
+        "count": 1
+      },
+      "dependencies": [
+        "67A3D40B5930C6FB"
+      ],
+      "tasks": [
+        {
+          "id": "6F38EDD347C04B6C",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:celestial_gold_chestplate",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "172E40580C3B6A25",
+      "x": 0.0,
+      "y": 10.0,
+      "icon": {
+        "id": "oalgocraft:celestial_gold_leggings",
+        "count": 1
+      },
+      "dependencies": [
+        "536F1DB1C3F8BB7C"
+      ],
+      "tasks": [
+        {
+          "id": "6D5F7196058FD8C0",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:celestial_gold_leggings",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "4FED3AF1501FE86C",
+      "x": 3.0,
+      "y": 12.0,
+      "icon": {
+        "id": "oalgocraft:celestial_gold_boots",
+        "count": 1
+      },
+      "dependencies": [
+        "172E40580C3B6A25"
+      ],
+      "tasks": [
+        {
+          "id": "2F69AC196154D6D6",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:celestial_gold_boots",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "4A87FDDFBB96EAED",
+      "x": 6.0,
+      "y": 2.0,
+      "icon": {
+        "id": "minecraft:nether_star",
+        "count": 1
+      },
+      "dependencies": [
+        "190388D42C06109C"
+      ],
+      "tasks": [
+        {
+          "id": "251DD49142050176",
+          "type": "item",
+          "item": {
+            "id": "minecraft:nether_star",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "19104F2877BB7B5E",
+          "type": "item",
+          "item": {
+            "id": "minecraft:nether_star",
+            "count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "6C1A778CBB15B2C2",
+      "x": -1.0,
+      "y": 6.0,
+      "icon": {
+        "id": "minecraft:bread",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "728A7E56358ADB56"
+      ],
+      "tasks": [
+        {
+          "id": "46C4D1C6C0F8D865",
+          "type": "item",
+          "item": {
+            "id": "minecraft:bread",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "3D0663C33F347BDF",
+      "x": 9.0,
+      "y": 3.0,
+      "icon": {
+        "id": "minecraft:chest",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "0B2AA57B3BDB9B15"
+      ],
+      "tasks": [
+        {
+          "id": "415C154FAC935BAA",
+          "type": "item",
+          "item": {
+            "id": "minecraft:chest",
+            "count": 1
+          },
+          "count": 2,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "56FD57A1CB1BC5B6",
+      "x": 12.0,
+      "y": 8.0,
+      "icon": {
+        "id": "minecraft:nether_star",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "10C51A6A2F61AB21",
+        "4A87FDDFBB96EAED"
+      ],
+      "tasks": [
+        {
+          "id": "6D870324739D8C3B",
+          "type": "dimension",
+          "dimension": "oalgocraft:age13"
+        }
+      ]
+    },
+    {
+      "id": "7156EC4FAC7FF9A9",
+      "x": 9.0,
+      "y": 10.0,
+      "icon": {
+        "id": "minecraft:nether_star",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "4A87FDDFBB96EAED"
+      ],
+      "tasks": [
+        {
+          "id": "1A713FDC9E0A9E05",
+          "type": "item",
+          "item": {
+            "id": "minecraft:nether_star",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "25A0A589FB81EE9A",
+      "x": -10.0,
+      "y": 2.0,
+      "icon": {
+        "id": "mysticalagriculture:inferium_essence",
+        "count": 1
+      },
+      "dependencies": [
+        "4A87FDDFBB96EAED"
+      ],
+      "tasks": [
+        {
+          "id": "6983F8ED8FD0870B",
+          "type": "item",
+          "item": {
+            "id": "mysticalagriculture:inferium_essence",
+            "count": 1
+          },
+          "count": 32,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "7CD2357DB941DFCF",
+      "x": -13.0,
+      "y": 4.0,
+      "icon": {
+        "id": "mysticalagriculture:prosperity_shard",
+        "count": 1
+      },
+      "dependencies": [
+        "25A0A589FB81EE9A"
+      ],
+      "tasks": [
+        {
+          "id": "6751187DC7C3B846",
+          "type": "item",
+          "item": {
+            "id": "mysticalagriculture:prosperity_shard",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "776E3E83D80760EB",
+      "x": -10.0,
+      "y": 6.0,
+      "icon": {
+        "id": "occultism:sacrificial_bowl",
+        "count": 1
+      },
+      "dependencies": [
+        "7CD2357DB941DFCF"
+      ],
+      "tasks": [
+        {
+          "id": "65FF67F7BF847C24",
+          "type": "item",
+          "item": {
+            "id": "occultism:sacrificial_bowl",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "7ECE2329AEC10DC4",
+      "x": -13.0,
+      "y": 8.0,
+      "icon": {
+        "id": "occultism:spirit_attuned_gem",
+        "count": 1
+      },
+      "dependencies": [
+        "776E3E83D80760EB"
+      ],
+      "tasks": [
+        {
+          "id": "6DCF828CC6E24EA2",
+          "type": "item",
+          "item": {
+            "id": "occultism:spirit_attuned_gem",
+            "count": 1
+          },
+          "count": 2,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "5BFC94FC9AD531D6",
+      "x": -10.0,
+      "y": 10.0,
+      "icon": {
+        "id": "oalgocraft:celestial_gold_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "7ECE2329AEC10DC4"
+      ],
+      "tasks": [
+        {
+          "id": "3E4C0D2796DD0758",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:celestial_gold_ingot",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "2922216486701BB7",
+      "x": 18.0,
+      "y": 3.0,
+      "icon": {
+        "id": "minecraft:nether_star",
+        "count": 1
+      },
+      "dependencies": [
+        "10C51A6A2F61AB21",
+        "4FED3AF1501FE86C"
+      ],
+      "tasks": [
+        {
+          "id": "03F5832661A39471",
+          "type": "kill",
+          "entity": "bosses_of_mass_destruction:lich",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "64AAA3EAEFB59898",
+      "x": 0.0,
+      "y": 15.0,
+      "icon": {
+        "id": "oalgocraft:relic_divine",
+        "count": 1
+      },
+      "dependencies": [
+        "3F38CC1516A0F697",
+        "0735A7FC7427C6DC",
+        "190388D42C06109C",
+        "77BD746A2D58C944",
+        "0B2AA57B3BDB9B15",
+        "1291CC8DFA9F61F3",
+        "728A7E56358ADB56",
+        "10C51A6A2F61AB21",
+        "67A3D40B5930C6FB",
+        "536F1DB1C3F8BB7C",
+        "172E40580C3B6A25",
+        "4FED3AF1501FE86C",
+        "4A87FDDFBB96EAED",
+        "25A0A589FB81EE9A",
+        "7CD2357DB941DFCF",
+        "776E3E83D80760EB",
+        "7ECE2329AEC10DC4",
+        "5BFC94FC9AD531D6",
+        "2922216486701BB7"
+      ],
+      "tasks": [
+        {
+          "id": "70741F0C90FC8593",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:relic_divine",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "258AEEAE1E130354",
+          "type": "command",
+          "command": "/oalgocraft age unlock @s 14",
+          "silent": true,
+          "permission_level": 2
+        },
+        {
+          "id": "5F85E5CE0B4F0726",
+          "type": "command",
+          "command": "/puffish_skills points add @s puffish_skills:classes 2",
+          "silent": true,
+          "auto": "enabled",
+          "permission_level": 2
+        }
+      ]
+    }
+  ]
+}

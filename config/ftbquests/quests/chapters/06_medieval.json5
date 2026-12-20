@@ -1,0 +1,681 @@
+{
+  "id": "2B174061B320BCF1",
+  "group": "",
+  "order_index": 5,
+  "filename": "06_medieval",
+  "icon": {
+    "id": "immersiveengineering:ingot_steel",
+    "count": 1
+  },
+  "tags": [
+    "age_06"
+  ],
+  "default_quest_shape": "",
+  "default_hide_dependency_lines": false,
+  "quests": [
+    {
+      "id": "6C7DABB751D9360A",
+      "x": 0.0,
+      "y": 0.0,
+      "icon": {
+        "id": "immersiveengineering:ingot_steel",
+        "count": 1
+      },
+      "dependencies": [
+        "4F8FEE1289605C09"
+      ],
+      "tasks": [
+        {
+          "id": "092E871B6BE83467",
+          "type": "checkmark"
+        }
+      ]
+    },
+    {
+      "id": "1E986497CDCB08CE",
+      "x": -2.0,
+      "y": 2.0,
+      "icon": {
+        "id": "minecraft:torch",
+        "count": 1
+      },
+      "dependencies": [
+        "6C7DABB751D9360A"
+      ],
+      "tasks": [
+        {
+          "id": "39D1FB417A7D554B",
+          "type": "item",
+          "item": {
+            "id": "minecraft:torch",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "04AFA61C7317D3A6",
+          "type": "item",
+          "item": {
+            "id": "minecraft:torch",
+            "count": 1
+          },
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "4AF8F5192A55636D",
+      "x": 0.0,
+      "y": 2.0,
+      "icon": {
+        "id": "immersiveengineering:ingot_steel",
+        "count": 1
+      },
+      "dependencies": [
+        "1E986497CDCB08CE"
+      ],
+      "tasks": [
+        {
+          "id": "26E1D591C966C0A6",
+          "type": "item",
+          "item": {
+            "id": "immersiveengineering:ingot_steel",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "240E6D041E5D17C0",
+          "type": "item",
+          "item": {
+            "id": "immersiveengineering:ingot_steel",
+            "count": 1
+          },
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "751C523B7C1A5C49",
+      "x": -6.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:medieval_steel_pickaxe",
+        "count": 1
+      },
+      "dependencies": [
+        "4AF8F5192A55636D"
+      ],
+      "tasks": [
+        {
+          "id": "0D1C8E66EC7F354C",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:medieval_steel_pickaxe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "324106088824352F",
+      "x": -3.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:medieval_steel_axe",
+        "count": 1
+      },
+      "dependencies": [
+        "4AF8F5192A55636D"
+      ],
+      "tasks": [
+        {
+          "id": "799C3B59EFEC20F9",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:medieval_steel_axe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "21960D805FCF256C",
+      "x": 0.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:medieval_steel_shovel",
+        "count": 1
+      },
+      "dependencies": [
+        "4AF8F5192A55636D"
+      ],
+      "tasks": [
+        {
+          "id": "2B93FF92D82626C0",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:medieval_steel_shovel",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "47B23EA7913F47B3",
+      "x": 3.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:medieval_steel_hoe",
+        "count": 1
+      },
+      "dependencies": [
+        "1E986497CDCB08CE"
+      ],
+      "tasks": [
+        {
+          "id": "1B659EA096E2F08C",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:medieval_steel_hoe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "67087454F6E64749",
+      "x": 6.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:medieval_steel_sword",
+        "count": 1
+      },
+      "dependencies": [
+        "751C523B7C1A5C49"
+      ],
+      "tasks": [
+        {
+          "id": "14703BB45AE8733E",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:medieval_steel_sword",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "567712E6B38347F4",
+      "x": 9.0,
+      "y": 6.0,
+      "icon": {
+        "id": "oalgocraft:medieval_steel_spear",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "67087454F6E64749"
+      ],
+      "tasks": [
+        {
+          "id": "1D883A5BB82A3025",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:medieval_steel_spear",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0F3F554A042F91E4",
+      "x": -6.0,
+      "y": 6.0,
+      "icon": {
+        "id": "oalgocraft:medieval_steel_helmet",
+        "count": 1
+      },
+      "dependencies": [
+        "324106088824352F"
+      ],
+      "tasks": [
+        {
+          "id": "493FD41EEEA74CD9",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:medieval_steel_helmet",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "4A0D98F4B3BB89BB",
+      "x": -3.0,
+      "y": 8.0,
+      "icon": {
+        "id": "oalgocraft:medieval_steel_chestplate",
+        "count": 1
+      },
+      "dependencies": [
+        "0F3F554A042F91E4"
+      ],
+      "tasks": [
+        {
+          "id": "77C4E051C8D4EA4E",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:medieval_steel_chestplate",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "3D67EE2BFD541438",
+      "x": 0.0,
+      "y": 10.0,
+      "icon": {
+        "id": "oalgocraft:medieval_steel_leggings",
+        "count": 1
+      },
+      "dependencies": [
+        "4A0D98F4B3BB89BB"
+      ],
+      "tasks": [
+        {
+          "id": "64CC2858F6897251",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:medieval_steel_leggings",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "5600DA9975DC3E50",
+      "x": 3.0,
+      "y": 12.0,
+      "icon": {
+        "id": "oalgocraft:medieval_steel_boots",
+        "count": 1
+      },
+      "dependencies": [
+        "3D67EE2BFD541438"
+      ],
+      "tasks": [
+        {
+          "id": "7F7FC0D445EB3557",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:medieval_steel_boots",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "6DAF63A72782A432",
+      "x": 6.0,
+      "y": 2.0,
+      "icon": {
+        "id": "immersiveengineering:ingot_steel",
+        "count": 1
+      },
+      "dependencies": [
+        "4AF8F5192A55636D"
+      ],
+      "tasks": [
+        {
+          "id": "46E0F5A3C18181D0",
+          "type": "item",
+          "item": {
+            "id": "immersiveengineering:ingot_steel",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "386E92DF9FF0B024",
+          "type": "item",
+          "item": {
+            "id": "immersiveengineering:ingot_steel",
+            "count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "02253180B81AF8A0",
+      "x": -1.0,
+      "y": 6.0,
+      "icon": {
+        "id": "minecraft:bread",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "47B23EA7913F47B3"
+      ],
+      "tasks": [
+        {
+          "id": "3B04CB6ADB9DEBE2",
+          "type": "item",
+          "item": {
+            "id": "minecraft:bread",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "3754136B82928CAF",
+      "x": 9.0,
+      "y": 3.0,
+      "icon": {
+        "id": "minecraft:chest",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "324106088824352F"
+      ],
+      "tasks": [
+        {
+          "id": "697D24CD7C19FECD",
+          "type": "item",
+          "item": {
+            "id": "minecraft:chest",
+            "count": 1
+          },
+          "count": 2,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "3AB30DD53DD7C058",
+      "x": 12.0,
+      "y": 8.0,
+      "icon": {
+        "id": "immersiveengineering:ingot_steel",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "67087454F6E64749",
+        "6DAF63A72782A432"
+      ],
+      "tasks": [
+        {
+          "id": "2F4575C758A2D3B3",
+          "type": "dimension",
+          "dimension": "minecraft:the_nether"
+        }
+      ]
+    },
+    {
+      "id": "42E8282D049A8D37",
+      "x": 9.0,
+      "y": 10.0,
+      "icon": {
+        "id": "immersiveengineering:ingot_steel",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "6DAF63A72782A432"
+      ],
+      "tasks": [
+        {
+          "id": "584CC14A480F71FB",
+          "type": "item",
+          "item": {
+            "id": "immersiveengineering:ingot_steel",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "416FFA8BCD514FE3",
+      "x": -10.0,
+      "y": 2.0,
+      "icon": {
+        "id": "minecraft:obsidian",
+        "count": 1
+      },
+      "dependencies": [
+        "6DAF63A72782A432"
+      ],
+      "tasks": [
+        {
+          "id": "093C8E4C727B96DD",
+          "type": "item",
+          "item": {
+            "id": "minecraft:obsidian",
+            "count": 1
+          },
+          "count": 10,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "7647699B2F36910A",
+      "x": -13.0,
+      "y": 4.0,
+      "icon": {
+        "id": "minecraft:crossbow",
+        "count": 1
+      },
+      "dependencies": [
+        "416FFA8BCD514FE3"
+      ],
+      "tasks": [
+        {
+          "id": "4732B9FDBF456D62",
+          "type": "item",
+          "item": {
+            "id": "minecraft:crossbow",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "27ED47B5D463BE59",
+      "x": -10.0,
+      "y": 6.0,
+      "icon": {
+        "id": "minecraft:blaze_rod",
+        "count": 1
+      },
+      "dependencies": [
+        "7647699B2F36910A"
+      ],
+      "tasks": [
+        {
+          "id": "4D1A05AD248C8AD8",
+          "type": "item",
+          "item": {
+            "id": "minecraft:blaze_rod",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "6644C8A6E69AA497",
+      "x": -13.0,
+      "y": 8.0,
+      "icon": {
+        "id": "minecraft:nether_wart",
+        "count": 1
+      },
+      "dependencies": [
+        "27ED47B5D463BE59"
+      ],
+      "tasks": [
+        {
+          "id": "05EFC68D42312425",
+          "type": "item",
+          "item": {
+            "id": "minecraft:nether_wart",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "2AE10A40BB8555FD",
+      "x": -10.0,
+      "y": 10.0,
+      "icon": {
+        "id": "minecraft:brewing_stand",
+        "count": 1
+      },
+      "dependencies": [
+        "6644C8A6E69AA497"
+      ],
+      "tasks": [
+        {
+          "id": "67F951995B3858AB",
+          "type": "item",
+          "item": {
+            "id": "minecraft:brewing_stand",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "5CC4926D3273B14C",
+      "x": 15.0,
+      "y": 3.0,
+      "icon": {
+        "id": "immersiveengineering:ingot_steel",
+        "count": 1
+      },
+      "dependencies": [
+        "67087454F6E64749",
+        "5600DA9975DC3E50"
+      ],
+      "tasks": [
+        {
+          "id": "7B83AD1811B38371",
+          "type": "kill",
+          "entity": "minecraft:wither",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "4EE8499B9386DF08",
+      "x": 15.0,
+      "y": 8.0,
+      "icon": {
+        "id": "immersiveengineering:ingot_steel",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "6DAF63A72782A432"
+      ],
+      "tasks": [
+        {
+          "id": "30EF2D638785B570",
+          "type": "dimension",
+          "dimension": "undergarden:undergarden"
+        }
+      ]
+    },
+    {
+      "id": "03CFDBEAED01536E",
+      "x": 0.0,
+      "y": 15.0,
+      "icon": {
+        "id": "oalgocraft:relic_medieval",
+        "count": 1
+      },
+      "dependencies": [
+        "6C7DABB751D9360A",
+        "1E986497CDCB08CE",
+        "4AF8F5192A55636D",
+        "751C523B7C1A5C49",
+        "324106088824352F",
+        "21960D805FCF256C",
+        "47B23EA7913F47B3",
+        "67087454F6E64749",
+        "0F3F554A042F91E4",
+        "4A0D98F4B3BB89BB",
+        "3D67EE2BFD541438",
+        "5600DA9975DC3E50",
+        "6DAF63A72782A432",
+        "416FFA8BCD514FE3",
+        "7647699B2F36910A",
+        "27ED47B5D463BE59",
+        "6644C8A6E69AA497",
+        "2AE10A40BB8555FD",
+        "5CC4926D3273B14C"
+      ],
+      "tasks": [
+        {
+          "id": "06A339EDA3BF6D15",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:relic_medieval",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "036D088FC424E13D",
+          "type": "command",
+          "command": "/oalgocraft age unlock @s 7",
+          "silent": true,
+          "permission_level": 2
+        },
+        {
+          "id": "46D94DC5B206297B",
+          "type": "command",
+          "command": "/puffish_skills points add @s puffish_skills:classes 2",
+          "silent": true,
+          "auto": "enabled",
+          "permission_level": 2
+        }
+      ]
+    }
+  ]
+}

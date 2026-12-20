@@ -1,0 +1,701 @@
+{
+  "id": "5F5069394C608840",
+  "group": "",
+  "order_index": 4,
+  "filename": "05_iron",
+  "icon": {
+    "id": "oalgocraft:wrought_iron_ingot",
+    "count": 1
+  },
+  "tags": [
+    "age_05"
+  ],
+  "default_quest_shape": "",
+  "default_hide_dependency_lines": false,
+  "quests": [
+    {
+      "id": "22BB60641D9645D5",
+      "x": 0.0,
+      "y": 0.0,
+      "icon": {
+        "id": "oalgocraft:wrought_iron_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "4270FF2D7EA4EC8B"
+      ],
+      "tasks": [
+        {
+          "id": "3F8BEFB1CB79E0F5",
+          "type": "checkmark"
+        }
+      ]
+    },
+    {
+      "id": "6BC0F342F8BCD324",
+      "x": -2.0,
+      "y": 2.0,
+      "icon": {
+        "id": "minecraft:torch",
+        "count": 1
+      },
+      "dependencies": [
+        "22BB60641D9645D5"
+      ],
+      "tasks": [
+        {
+          "id": "74B2DF082B62AF38",
+          "type": "item",
+          "item": {
+            "id": "minecraft:torch",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "13CC97018DAAAAF1",
+          "type": "item",
+          "item": {
+            "id": "minecraft:torch",
+            "count": 1
+          },
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "3BAC4BE15CAAFFC1",
+      "x": 0.0,
+      "y": 2.0,
+      "icon": {
+        "id": "oalgocraft:wrought_iron_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "6BC0F342F8BCD324"
+      ],
+      "tasks": [
+        {
+          "id": "5EC3BDB5FF96F3CF",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:wrought_iron_ingot",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "45987678149D898D",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:wrought_iron_ingot",
+            "count": 1
+          },
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "3E897A88E66452A1",
+      "x": -6.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:wrought_iron_pickaxe",
+        "count": 1
+      },
+      "dependencies": [
+        "3BAC4BE15CAAFFC1"
+      ],
+      "tasks": [
+        {
+          "id": "078AADABDC46F2CF",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:wrought_iron_pickaxe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "60DD1EC53AE81C69",
+      "x": -3.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:wrought_iron_axe",
+        "count": 1
+      },
+      "dependencies": [
+        "3BAC4BE15CAAFFC1"
+      ],
+      "tasks": [
+        {
+          "id": "5322908AF8EEA0C1",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:wrought_iron_axe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "782831FFFB740D67",
+      "x": 0.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:wrought_iron_shovel",
+        "count": 1
+      },
+      "dependencies": [
+        "3BAC4BE15CAAFFC1"
+      ],
+      "tasks": [
+        {
+          "id": "6E6265D51B9C7BFC",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:wrought_iron_shovel",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "236CA0A214DB0652",
+      "x": 3.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:wrought_iron_hoe",
+        "count": 1
+      },
+      "dependencies": [
+        "6BC0F342F8BCD324"
+      ],
+      "tasks": [
+        {
+          "id": "491541EB8977DFBC",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:wrought_iron_hoe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0916803F28F23971",
+      "x": 6.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:wrought_iron_sword",
+        "count": 1
+      },
+      "dependencies": [
+        "3E897A88E66452A1"
+      ],
+      "tasks": [
+        {
+          "id": "6D05582165F0AA43",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:wrought_iron_sword",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "3E16916B4C287982",
+      "x": 9.0,
+      "y": 6.0,
+      "icon": {
+        "id": "oalgocraft:wrought_iron_spear",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "0916803F28F23971"
+      ],
+      "tasks": [
+        {
+          "id": "0CD02350F36FA0E2",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:wrought_iron_spear",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "18E5E8693843E9D1",
+      "x": -6.0,
+      "y": 6.0,
+      "icon": {
+        "id": "oalgocraft:wrought_iron_helmet",
+        "count": 1
+      },
+      "dependencies": [
+        "60DD1EC53AE81C69"
+      ],
+      "tasks": [
+        {
+          "id": "7422A2164DC431EE",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:wrought_iron_helmet",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "503654CD71C9ED81",
+      "x": -3.0,
+      "y": 8.0,
+      "icon": {
+        "id": "oalgocraft:wrought_iron_chestplate",
+        "count": 1
+      },
+      "dependencies": [
+        "18E5E8693843E9D1"
+      ],
+      "tasks": [
+        {
+          "id": "33CDC7039D2DD874",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:wrought_iron_chestplate",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "7E44F951BDA8208D",
+      "x": 0.0,
+      "y": 10.0,
+      "icon": {
+        "id": "oalgocraft:wrought_iron_leggings",
+        "count": 1
+      },
+      "dependencies": [
+        "503654CD71C9ED81"
+      ],
+      "tasks": [
+        {
+          "id": "554CA84F0A426021",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:wrought_iron_leggings",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "543DD51CB6EA58A5",
+      "x": 3.0,
+      "y": 12.0,
+      "icon": {
+        "id": "oalgocraft:wrought_iron_boots",
+        "count": 1
+      },
+      "dependencies": [
+        "7E44F951BDA8208D"
+      ],
+      "tasks": [
+        {
+          "id": "066E9340B39D2475",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:wrought_iron_boots",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "73C4C16FC7239FF0",
+      "x": 6.0,
+      "y": 2.0,
+      "icon": {
+        "id": "oalgocraft:wrought_iron_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "3BAC4BE15CAAFFC1"
+      ],
+      "tasks": [
+        {
+          "id": "79B4D53AD103C19A",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:wrought_iron_ingot",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "399BAC39C28DCB0D",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:wrought_iron_ingot",
+            "count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "469DC1BC65DE8426",
+      "x": -1.0,
+      "y": 6.0,
+      "icon": {
+        "id": "minecraft:bread",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "236CA0A214DB0652"
+      ],
+      "tasks": [
+        {
+          "id": "2984BDBFEE92A382",
+          "type": "item",
+          "item": {
+            "id": "minecraft:bread",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "243BA0ABEC7ECA0E",
+      "x": 9.0,
+      "y": 3.0,
+      "icon": {
+        "id": "minecraft:chest",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "60DD1EC53AE81C69"
+      ],
+      "tasks": [
+        {
+          "id": "6BF7D7779A0E35CB",
+          "type": "item",
+          "item": {
+            "id": "minecraft:chest",
+            "count": 1
+          },
+          "count": 2,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0F1482E2D77011C7",
+      "x": 12.0,
+      "y": 8.0,
+      "icon": {
+        "id": "oalgocraft:wrought_iron_ingot",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "0916803F28F23971",
+        "73C4C16FC7239FF0"
+      ],
+      "tasks": [
+        {
+          "id": "7637D064444CAD52",
+          "type": "dimension",
+          "dimension": "aether:the_aether"
+        }
+      ]
+    },
+    {
+      "id": "5DC586F8B40BEDD3",
+      "x": 9.0,
+      "y": 10.0,
+      "icon": {
+        "id": "oalgocraft:wrought_iron_ingot",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "73C4C16FC7239FF0"
+      ],
+      "tasks": [
+        {
+          "id": "474DA5AF30CF0196",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:wrought_iron_ingot",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0FDC7EA71ED47D33",
+      "x": -10.0,
+      "y": 2.0,
+      "icon": {
+        "id": "minecraft:iron_block",
+        "count": 1
+      },
+      "dependencies": [
+        "73C4C16FC7239FF0"
+      ],
+      "tasks": [
+        {
+          "id": "05F64DB7A5A341BE",
+          "type": "item",
+          "item": {
+            "id": "minecraft:iron_block",
+            "count": 1
+          },
+          "count": 2,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "4B28D28AA053275B",
+      "x": -13.0,
+      "y": 4.0,
+      "icon": {
+        "id": "minecraft:anvil",
+        "count": 1
+      },
+      "dependencies": [
+        "0FDC7EA71ED47D33"
+      ],
+      "tasks": [
+        {
+          "id": "5DEDAF544136AFBF",
+          "type": "item",
+          "item": {
+            "id": "minecraft:anvil",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "3362D021FD7AAA73",
+      "x": -10.0,
+      "y": 6.0,
+      "icon": {
+        "id": "minecraft:bucket",
+        "count": 1
+      },
+      "dependencies": [
+        "4B28D28AA053275B"
+      ],
+      "tasks": [
+        {
+          "id": "53C0B91348176A73",
+          "type": "item",
+          "item": {
+            "id": "minecraft:bucket",
+            "count": 1
+          },
+          "count": 2,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "37C6518CFCCCB905",
+      "x": -13.0,
+      "y": 8.0,
+      "icon": {
+        "id": "minecraft:shield",
+        "count": 1
+      },
+      "dependencies": [
+        "3362D021FD7AAA73"
+      ],
+      "tasks": [
+        {
+          "id": "11766939BD31EE51",
+          "type": "item",
+          "item": {
+            "id": "minecraft:shield",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "130C1C87FEB197BA",
+      "x": -10.0,
+      "y": 10.0,
+      "icon": {
+        "id": "minecraft:blast_furnace",
+        "count": 1
+      },
+      "dependencies": [
+        "37C6518CFCCCB905"
+      ],
+      "tasks": [
+        {
+          "id": "0F6A962A458E7A76",
+          "type": "item",
+          "item": {
+            "id": "minecraft:blast_furnace",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "1E2A63C03E5921C1",
+      "x": 15.0,
+      "y": 3.0,
+      "icon": {
+        "id": "oalgocraft:wrought_iron_ingot",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "0F1482E2D77011C7"
+      ],
+      "tasks": [
+        {
+          "id": "7177DAF650AA86A9",
+          "type": "kill",
+          "entity": "aether:slider",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "0391DF9630E555ED",
+      "x": 18.0,
+      "y": 3.0,
+      "icon": {
+        "id": "oalgocraft:wrought_iron_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "0916803F28F23971",
+        "543DD51CB6EA58A5"
+      ],
+      "tasks": [
+        {
+          "id": "36D652E4DF8866C8",
+          "type": "kill",
+          "entity": "mowziesmobs:frostmaw",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "2E470AF96CEF52F6",
+      "x": 15.0,
+      "y": 8.0,
+      "icon": {
+        "id": "oalgocraft:wrought_iron_ingot",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "73C4C16FC7239FF0"
+      ],
+      "tasks": [
+        {
+          "id": "3C7DF08454750275",
+          "type": "dimension",
+          "dimension": "bloxysstructures:adventure_realm"
+        }
+      ]
+    },
+    {
+      "id": "4F8FEE1289605C09",
+      "x": 0.0,
+      "y": 15.0,
+      "icon": {
+        "id": "oalgocraft:relic_iron",
+        "count": 1
+      },
+      "dependencies": [
+        "22BB60641D9645D5",
+        "6BC0F342F8BCD324",
+        "3BAC4BE15CAAFFC1",
+        "3E897A88E66452A1",
+        "60DD1EC53AE81C69",
+        "782831FFFB740D67",
+        "236CA0A214DB0652",
+        "0916803F28F23971",
+        "18E5E8693843E9D1",
+        "503654CD71C9ED81",
+        "7E44F951BDA8208D",
+        "543DD51CB6EA58A5",
+        "73C4C16FC7239FF0",
+        "0FDC7EA71ED47D33",
+        "4B28D28AA053275B",
+        "3362D021FD7AAA73",
+        "37C6518CFCCCB905",
+        "130C1C87FEB197BA",
+        "0391DF9630E555ED"
+      ],
+      "tasks": [
+        {
+          "id": "69B0EB06CC099BB5",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:relic_iron",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "695683E3C3DDB3FA",
+          "type": "command",
+          "command": "/oalgocraft age unlock @s 6",
+          "silent": true,
+          "permission_level": 2
+        },
+        {
+          "id": "33CDE3BDF5F4C5CA",
+          "type": "command",
+          "command": "/puffish_skills points add @s puffish_skills:classes 2",
+          "silent": true,
+          "auto": "enabled",
+          "permission_level": 2
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_14_bestiary_0",
+  "group": "62AA726F8C3D289F",
+  "icon": {
+    "id": "minecraft:iron_sword"
+  },
+  "id": "4EA78D37168E2E4E",
+  "images": [],
+  "order_index": 4,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "7E8BD298124682F3"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "4241EDCEC9C3A6A2",
+      "tasks": [
+        {
+          "id": "2B7DD18DF1B52ECA",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "4241EDCEC9C3A6A2"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "5FCAC44623E32E9C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2D65477028BC0390",
+          "type": "xp",
+          "xp": 50
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "draconicevolution:draconic_guardian",
+          "id": "16705DD2312BA0A6",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "4241EDCEC9C3A6A2"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "4EB2AAD667EC3F41",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3791E4826E099DB3",
+          "type": "xp",
+          "xp": 50
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "draconicevolution:guardian_wither",
+          "id": "399F4B1268278B47",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    }
+  ]
+}

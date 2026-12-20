@@ -1,0 +1,1819 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_06_bestiary_0",
+  "group": "7C47CA493D74265B",
+  "icon": {
+    "id": "minecraft:iron_sword"
+  },
+  "id": "085BBE5224F3A6BF",
+  "images": [],
+  "order_index": 8,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "6C7DABB751D9360A"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "1AC02EA0009C8FDE",
+      "tasks": [
+        {
+          "id": "3983BBE284DE6C1A",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "580D0FBD18431D52",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7F3CBD3660F34107",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "aquamirae:anglerfish",
+          "id": "6F44D679BBDB1CA4",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "6F9732ED2545D022",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "176A4ECD852DA4BF",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "aquamirae:captain_cornelia",
+          "id": "20D735A6F3430570",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "5912F31F99BBCD36",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "161E0FA27ECE1585",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "aquamirae:eel",
+          "id": "5A2497EF067B36CD",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "2009103D24A16040",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0032146EF7FD2185",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "aquamirae:maw",
+          "id": "7D5C81FF9133BB66",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "53E6987139A80DBC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3B59CA241E5AA657",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "aquamirae:maze_mother",
+          "id": "3F90705B8A41FF1A",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "5CEC8F4DE196F4C9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "18E13414A4A641D0",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "aquamirae:tortured_soul",
+          "id": "339018F3AA65B03F",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "51F9482FF154E02F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "526DCB145443ECE1",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "legendary_monsters:ambusher",
+          "id": "7CFA134E88B43E89",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "521EFC5340BF564A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "22B816A74EEA1333",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "legendary_monsters:ancient_guardian",
+          "id": "4A67DA270C523831",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "38C4EC2B0C8BF651",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "601F9982419D8960",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "legendary_monsters:annihilation_pursuer",
+          "id": "76ABAE936C0F436C",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "2D4B8112D74EFCAC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4E7A546D1C7B87BB",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "legendary_monsters:beheaded_knight",
+          "id": "2B4532C64964DD41",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "71B4E3EBE8F1C87A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3F8AB5D0E6E7B5C1",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "legendary_monsters:bomber",
+          "id": "05D56972B72448AC",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "4A1109F29B7A95E3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3B966A822AE1A750",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "legendary_monsters:chorusling",
+          "id": "54FE895693C084E4",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "13080F7164DD4714",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "70BE154DF2142B60",
+          "type": "xp",
+          "xp": 120
+        }
+      ],
+      "shape": "gear",
+      "tasks": [
+        {
+          "entity": "legendary_monsters:cloud_golem",
+          "id": "5070A522364B5F89",
+          "type": "kill",
+          "value": 1
+        }
+      ],
+      "x": 3.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "3F21C069FCDC9EB2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1554885BDDD02100",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "legendary_monsters:endersent",
+          "id": "32F1726A466642B5",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 3.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "04464C2EACF22E9A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1528436C62C83303",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "legendary_monsters:flame_drifter",
+          "id": "61ACB6D37DCFED59",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 3.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "7489D4EB49178EA2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2FF2A67800C5C763",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "legendary_monsters:flameborn_guard",
+          "id": "72429510E1947235",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 3.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "4AB28D2AC6CA6E51",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "40ABEB59AE151BF3",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "legendary_monsters:flameborn_warrior",
+          "id": "6A5B6FE859997855",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 3.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "468BD3CFC5D0DBE9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3C030FF3AE0C53FD",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "legendary_monsters:fractured",
+          "id": "3DFCB316AFF80A3F",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 3.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "027A158AB7B52629",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2DC1196BEFB7895B",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "legendary_monsters:fractured_apostle",
+          "id": "11A24605B2DAD2FD",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 3.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "0B0AEAE605D983A3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5A274B520D7C31FB",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "legendary_monsters:frostbitten_golem",
+          "id": "40E9AEE14FD2F718",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 3.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "7B14F736BE1AE475",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2E5D16BE0FDE5006",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "legendary_monsters:guard",
+          "id": "23B486A9A5848341",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "4DF1C2CE9D5700CC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3689572E235D6957",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "legendary_monsters:haunted_guard",
+          "id": "760E3FB9C0EB2385",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 4.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "56859673248FA0F7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "35AA570CC70ACF6C",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "legendary_monsters:haunted_knight",
+          "id": "50192F17EAA58344",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 4.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "5DBAED5F017916DE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5B0B53FFB511F696",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "legendary_monsters:hovering_hurricane",
+          "id": "1883C3B4576728C1",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 4.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "228CAEBD53963374",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "11E8DABB652D80B8",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "legendary_monsters:knights_armor",
+          "id": "40D6526552CB0DA1",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 4.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "59C3349EFC8292B6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4816225A1F58C503",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "legendary_monsters:lava_eater",
+          "id": "37232B2EFE669F13",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 4.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "72354CFB889FA286",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "34918BFAD73C4D5D",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "legendary_monsters:mossy_golem",
+          "id": "555434DD588DCCD9",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 4.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "1A45AB3D32EF161C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "258B37521DFAA555",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "legendary_monsters:overgrown_colossus",
+          "id": "2E166CF1AAD3C9E9",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 4.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "2F08162B1EC26478",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "70BBA321022C1E21",
+          "type": "xp",
+          "xp": 120
+        }
+      ],
+      "shape": "gear",
+      "tasks": [
+        {
+          "entity": "legendary_monsters:posessed_paladin",
+          "id": "5EAC1209546BC457",
+          "type": "kill",
+          "value": 1
+        }
+      ],
+      "x": 4.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "294C24288CFEBD71",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2038263CFB7EF641",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "legendary_monsters:resurrected_knight",
+          "id": "088362B0E266111A",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 4.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "31239495838292C4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "624044170172F91C",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "legendary_monsters:shulker_mimic",
+          "id": "0EB64123051738F5",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "0841DDE4FE5CDF3F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6FA4438AFDC62CE0",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "legendary_monsters:skeletosaurus",
+          "id": "157112A7EC31CB1A",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 6.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "47AA21731944FA4D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0496C47FE4098A76",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "legendary_monsters:spiky_bug",
+          "id": "10262736B24E7A2D",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 6.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "2CE9F52BA06DD438",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "045D03922216253E",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "legendary_monsters:stratling",
+          "id": "212A95EAE5631B40",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 6.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "0CD3B23480EB4A0F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "77526D87A22962A5",
+          "type": "xp",
+          "xp": 120
+        }
+      ],
+      "shape": "gear",
+      "tasks": [
+        {
+          "entity": "legendary_monsters:the_obliterator",
+          "id": "71C641E2E8B1278A",
+          "type": "kill",
+          "value": 1
+        }
+      ],
+      "x": 6.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "72474B0AA83994D7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6A18A4DFC338610A",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "legendary_monsters:wandering_eye",
+          "id": "4694F4A3F48BFCB2",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 6.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "4509955C79395D2E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "75D626659FC7D1FA",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "legendary_monsters:warped_fungussus",
+          "id": "509406283DAFAA2F",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 6.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "6D2E12EE4779EDA7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7D29965C514C3DD2",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "legendary_monsters:withered_abomination",
+          "id": "5B6269D1DAA4FFBA",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 6.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "488D0D88AF49C63E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "009CD60E036B7101",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "minecraft:blaze",
+          "id": "4E455383B8BE4C31",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 6.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "3DF1246E941CB4EF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "04D1F3800E2AEDEA",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "minecraft:ghast",
+          "id": "1CC31DDDE1B7612C",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 6.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "453E5A686810941E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0C160B68DEEBF9A4",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "minecraft:hoglin",
+          "id": "5594E9C7165BDAA6",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 7.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "2273D8396816BB0D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1FA080D8CEBF9214",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "minecraft:magma_cube",
+          "id": "0147DA7ED04463EE",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 7.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "716A4CD3FBA4E868",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7A52B9F48A65CA51",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "minecraft:piglin",
+          "id": "53D4B0AAD1EE5849",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 7.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "38CA97146DDB02B6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "14C1AAFCAE1CECA8",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "minecraft:piglin_brute",
+          "id": "49B5F6AE836BD8E1",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 7.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "6D652FCE124DD354",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "59EB43D59801AE92",
+          "type": "xp",
+          "xp": 120
+        }
+      ],
+      "shape": "gear",
+      "tasks": [
+        {
+          "entity": "minecraft:wither",
+          "id": "34C067C7690A0ED0",
+          "type": "kill",
+          "value": 1
+        }
+      ],
+      "x": 7.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "136EF232AF2B4B32",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1CE38AE93E472493",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "minecraft:wither_skeleton",
+          "id": "5EBF4ACE4E32AEF9",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 7.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "137DC6BBFD9F8605",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0166852FB263E160",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "minecraft:zoglin",
+          "id": "47AE6D209BA0415A",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 7.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "210C03046FC517BE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "12707FAE7E1A58C1",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "minecraft:zombified_piglin",
+          "id": "666ECA207B82E7B4",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 7.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "6329C932C09F1405",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3EAF74CFA0BEE8B1",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "mutantmonsters:mutant_creeper",
+          "id": "4F045DFD23583512",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 7.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "5EC06BA7EBC5E4F4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0B4A777969713599",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "mutantmonsters:mutant_enderman",
+          "id": "2D626C5850E39DEE",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 7.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "74B0A12C69EFF915",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2F333ADB7263163D",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "mutantmonsters:mutant_skeleton",
+          "id": "49ED2754377C2322",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 9.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "7B7BA669A754FAD1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3849BB48CA653623",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "mutantmonsters:mutant_zombie",
+          "id": "538C81097E490A23",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 9.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "6D101EA0465F95FB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "21F253765594848D",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "simplyswords:caelestis_dreadglare",
+          "id": "5E48221A36B79E72",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 9.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "4B5BCA2AAAEB96D8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "46F7E8B4264754B1",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "simplyswords:caelestis_hollow",
+          "id": "090892D531650568",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 9.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "7F13E3E2677DD458",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4F88F093DC0A117F",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "simplyswords:caelestis_riftling",
+          "id": "09BE39891416F08B",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 9.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "2B385262236F00FD",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2C17C4BC8DBDBC1C",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "undergarden:denizen",
+          "id": "35D13AB38F633122",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 9.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "1DBA0A1F33CE92D9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "571E10A3ECBBA916",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "undergarden:forgotten",
+          "id": "223D8DF09737E364",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 9.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "086625D4AC63ED47",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "44CA143520596823",
+          "type": "xp",
+          "xp": 120
+        }
+      ],
+      "shape": "gear",
+      "tasks": [
+        {
+          "entity": "undergarden:forgotten_guardian",
+          "id": "3F28BD3644CD6D6A",
+          "type": "kill",
+          "value": 1
+        }
+      ],
+      "x": 9.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "203F7B4637C4913C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "13028E2FF50C15F8",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "undergarden:muncher",
+          "id": "35E7781CF6F3A1C0",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 9.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "25055119116E150A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4A439D3BC7C5F53F",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "undergarden:nargoyle",
+          "id": "70388746F252CFFC",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 9.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "1EF07022DAE0B7CE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "63D1EAF7A5C4EB02",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "undergarden:rotbeast",
+          "id": "3E830B2131BB44B8",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 10.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "43101D0BAD9D842E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7510A632601DDD5D",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "undergarden:rotbelcher",
+          "id": "50323C9B81E457C9",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 10.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "77919695EE758B8B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3AFFD43CED5A4CDB",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "undergarden:rotling",
+          "id": "6B0AE1E09F1A8ABA",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 10.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "0D8D18247D665F42",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "39D5108D1F830A82",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "undergarden:rotwalker",
+          "id": "7F0F252E5E15AD1C",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 10.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "078C03B2D640E5E8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "747C7526C3799DB8",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "undergarden:sploogie",
+          "id": "34E7AF3B8743FD5E",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 10.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "1AC02EA0009C8FDE"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "3C34ABBC2F691009",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "44C737879025DD09",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "undergarden:stoneborn",
+          "id": "7A684FEDDFB41B73",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 10.5,
+      "y": 0.75
+    }
+  ]
+}

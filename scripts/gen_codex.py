@@ -516,11 +516,7 @@ def wire(age, ch, by_item):
 
 
 # ----------------------------------------------------------------------------------------------------------------
-# SNBT emission (called by gen_quests.py so the Age chapters and the Codex always share one lang file)
-def snbt(v):
-    return json.dumps(v, ensure_ascii=False)
-
-
+# JSON5 emission (called by gen_quests.py so the Age chapters and the Codex always share one lang file)
 def load_codex():
     files = sorted(OUT.glob("codex_*.json"))
     return {json.loads(f.read_text(encoding="utf-8"))["age"]: json.loads(f.read_text(encoding="utf-8"))["chapters"]
@@ -528,34 +524,33 @@ def load_codex():
 
 
 def emit(main_ids: dict[str, int], chapter_dir: Path):
-    """Write the Codex chapter files; return (chapter_group_ids, en_lines, it_lines, quest_count)."""
+    """Write the Codex chapter JSON5 files; return (chapter_group_ids, en_dict, it_dict, quest_count)."""
     codex = load_codex()
-    for old in chapter_dir.glob("cx_*.snbt"):
+    for old in list(chapter_dir.glob("cx_*.snbt")) + list(chapter_dir.glob("cx_*.json5")):
         old.unlink()
     if not codex:
-        return [], [], [], 0
+        return [], {}, {}, 0
     ids = dict(main_ids)
     for age, chapters in codex.items():
         for ch in chapters:
             for q in ch["quests"]:
                 ids[q["key"]] = stable_id("quest:" + q["key"])
     hexid = lambda v: f"{v:016X}"
-    groups, en, it, count = [], [], [], 0
+    groups: list[int] = []
+    en: dict[str, object] = {}
+    it: dict[str, object] = {}
+    count = 0
     order = 100
     for age in sorted(codex):
         gid = stable_id(f"chapter_group:codex:{age}")
         groups.append(gid)
-        en.append(f"chapter_group.{hexid(gid)}.title: {snbt(f'Codex - {AGE_TITLES[age - 1]}')}")
-        it.append(f"chapter_group.{hexid(gid)}.title: {snbt(f'Codice - {AGE_TITLES_IT[age - 1]}')}")
+        en[f"chapter_group.{hexid(gid)}.title"] = f"Codex - {AGE_TITLES[age - 1]}"
+        it[f"chapter_group.{hexid(gid)}.title"] = f"Codice - {AGE_TITLES_IT[age - 1]}"
         for ch in codex[age]:
             cid = stable_id(f"chapter:codex:{age}:{ch['slug']}")
             fname = f"cx_{age:02d}_{re.sub(r'[^a-z0-9_]+', '_', ch['slug'])}"
-            en += [f"chapter.{hexid(cid)}.title: {snbt(ch['title'])}"]
-            it += [f"chapter.{hexid(cid)}.title: {snbt(ch['title_it'])}"]
-            lines = ["{", f"  id: {snbt(hexid(cid))}", f"  group: {snbt(hexid(gid))}", f"  order_index: {order}",
-                     f"  filename: {snbt(fname)}", f"  icon: {{id:{snbt(ch['icon'])},count:1}}",
-                     "  default_quest_shape: \"\"", "  default_hide_dependency_lines: false", "  quests: ["]
-            order += 1
+            en[f"chapter.{hexid(cid)}.title"] = ch["title"]
+            it[f"chapter.{hexid(cid)}.title"] = ch["title_it"]
             # layout: columns by crafting depth, 10 rows per column block
             cols = collections.defaultdict(list)
             for q in ch["quests"]:
@@ -567,55 +562,71 @@ def emit(main_ids: dict[str, int], chapter_dir: Path):
                     for j, q in enumerate(col[i:i + 10]):
                         pos[q["key"]] = (x * 1.5, j * 1.5 - 6.75)
                     x += 1
-            for qi, q in enumerate(ch["quests"]):
+            quests_out = []
+            for q in ch["quests"]:
                 count += 1
-                if qi:
-                    lines.append("    ,")
                 qid = ids[q["key"]]
                 qx, qy = pos[q["key"]]
-                lines += ["    {", f"      id: {qid}L", f"      x: {qx}d", f"      y: {qy}d",
-                          f"      icon: {{id:{snbt(q['icon'])},count:1}}"]
+                qo = {
+                    "id": hexid(qid),
+                    "x": float(qx),
+                    "y": float(qy),
+                    "icon": {"id": q["icon"], "count": 1},
+                }
                 if q["kind"] != "entry":
-                    lines.append("      optional: true")
+                    qo["optional"] = True
                 if q["kind"] == "bestiary" and q.get("boss"):
-                    lines.append('      shape: "gear"')
-                lines.append("      dependencies: [" + ", ".join(f'"{hexid(ids[x])}"' for x in q["depends_on"]) + "]")
-                lines.append("      tasks: [")
+                    qo["shape"] = "gear"
+                if q["depends_on"]:
+                    qo["dependencies"] = [hexid(ids[dep]) for dep in q["depends_on"]]
+                tasks_out = []
                 for ti, t in enumerate(q["tasks"]):
-                    if ti:
-                        lines.append("        ,")
-                    tid = stable_id("task:" + q["key"] + f":{ti}")
-                    lines += ["        {", f"          id: {tid}L", f"          type: {snbt(t['type'])}"]
+                    to = {
+                        "id": hexid(stable_id("task:" + q["key"] + f":{ti}")),
+                        "type": t["type"],
+                    }
                     if t["type"] == "item":
-                        lines.append(f"          item: {{id:{snbt(t['item'])},count:1}}")
+                        to["item"] = {"id": t["item"], "count": 1}
                         if t.get("count", 1) > 1:
-                            lines.append(f"          count: {t['count']}L")
-                        lines.append("          consume_items: false")
+                            to["count"] = t["count"]
+                        to["consume_items"] = False
                     elif t["type"] == "kill":
-                        lines += [f"          entity: {snbt(t['entity'])}", f"          value: {t['count']}L"]
+                        to["entity"] = t["entity"]
+                        to["value"] = t["count"]
                     elif t["type"] == "biome":
-                        lines.append(f"          biome: {snbt(t['biome'])}")
+                        to["biome"] = t["biome"]
                     elif t["type"] == "structure":
-                        lines.append(f"          structure: {snbt(t['structure'])}")
-                    lines.append("        }")
-                lines.append("      ]")
+                        to["structure"] = t["structure"]
+                    tasks_out.append(to)
+                qo["tasks"] = tasks_out
                 if q["rewards"]:
-                    lines.append("      rewards: [")
+                    rewards_out = []
                     for ri, r in enumerate(q["rewards"]):
-                        if ri:
-                            lines.append("        ,")
-                        rid = stable_id("reward:" + q["key"] + f":{ri}")
-                        lines += ["        {", f"          id: {rid}L", f"          type: {snbt(r['type'])}",
-                                  f"          xp: {r['amount']}", "        }"]
-                    lines.append("      ]")
-                lines.append("    }")
+                        rewards_out.append({
+                            "id": hexid(stable_id("reward:" + q["key"] + f":{ri}")),
+                            "type": r["type"],
+                            "xp": r["amount"],
+                        })
+                    qo["rewards"] = rewards_out
+                quests_out.append(qo)
                 qh = hexid(qid)
-                en += [f"quest.{qh}.title: {snbt(q['title'])}",
-                       f"quest.{qh}.quest_desc: [{', '.join(snbt(l) for l in q['description'])}]"]
-                it += [f"quest.{qh}.title: {snbt(q['title_it'])}",
-                       f"quest.{qh}.quest_desc: [{', '.join(snbt(l) for l in q['description_it'])}]"]
-            lines += ["  ]", "}", ""]
-            (chapter_dir / (fname + ".snbt")).write_text("\n".join(lines), encoding="utf-8")
+                en[f"quest.{qh}.title"] = q["title"]
+                en[f"quest.{qh}.quest_desc"] = list(q["description"])
+                it[f"quest.{qh}.title"] = q["title_it"]
+                it[f"quest.{qh}.quest_desc"] = list(q["description_it"])
+            doc = {
+                "id": hexid(cid),
+                "group": hexid(gid),
+                "order_index": order,
+                "filename": fname,
+                "icon": {"id": ch["icon"], "count": 1},
+                "default_quest_shape": "",
+                "default_hide_dependency_lines": False,
+                "quests": quests_out,
+            }
+            order += 1
+            (chapter_dir / (fname + ".json5")).write_text(
+                json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return groups, en, it, count
 
 

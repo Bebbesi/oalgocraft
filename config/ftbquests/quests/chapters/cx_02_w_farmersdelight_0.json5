@@ -1,0 +1,1393 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_02_w_farmersdelight_0",
+  "group": "470B1EC264886407",
+  "icon": {
+    "id": "farmersdelight:stuffed_pumpkin_block"
+  },
+  "id": "04ABAC2191968924",
+  "images": [],
+  "order_index": 2,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "236F5A1AF96CB766"
+      ],
+      "icon": {
+        "id": "farmersdelight:stuffed_pumpkin_block"
+      },
+      "id": "77B45056719D394A",
+      "tasks": [
+        {
+          "id": "6B908BC6A8B0B1D6",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "77B45056719D394A"
+      ],
+      "icon": {
+        "id": "farmersdelight:apple_pie_slice"
+      },
+      "id": "4114DAB02EE646F6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "34363B69D498073F",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3C4D47B781221F67",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:apple_pie_slice"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "77B45056719D394A"
+      ],
+      "icon": {
+        "id": "farmersdelight:pumpkin_slice"
+      },
+      "id": "1FC45A18DC993713",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5E42B472D1EB2253",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1F42DC285D0612EB",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:pumpkin_slice"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "77B45056719D394A"
+      ],
+      "icon": {
+        "id": "farmersdelight:rice_panicle"
+      },
+      "id": "2AE4F83FDCC221C7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0AE48BB2D409DEB0",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "24FD1A3F9E6CAB16",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:rice_panicle"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "77B45056719D394A"
+      ],
+      "icon": {
+        "id": "farmersdelight:smoked_ham"
+      },
+      "id": "373EB9582578486D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4FB93349D397F523",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "180FC77A48C6D847",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:smoked_ham"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "77B45056719D394A"
+      ],
+      "icon": {
+        "id": "farmersdelight:straw"
+      },
+      "id": "48821CB586434539",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "09B77E3CFC141DE1",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "06F929C1C36BDD1D",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:straw"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "77B45056719D394A"
+      ],
+      "icon": {
+        "id": "farmersdelight:sweet_berry_cheesecake_slice"
+      },
+      "id": "2F9EADD68B80DD76",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3D1641D809428162",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "39BDE14B56942A60",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:sweet_berry_cheesecake_slice"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "4114DAB02EE646F6"
+      ],
+      "icon": {
+        "id": "farmersdelight:apple_pie"
+      },
+      "id": "5E22D452B00BFA69",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7F726BFF20778766",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "08028991D7F5E9C1",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:apple_pie"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "2736348E498D9F44"
+      ],
+      "icon": {
+        "id": "farmersdelight:bacon"
+      },
+      "id": "6ED4206B16D209EE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "34CE0375E722480E",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "01A346F709B0D79C",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:bacon"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "77B45056719D394A"
+      ],
+      "icon": {
+        "id": "farmersdelight:chicken_cuts"
+      },
+      "id": "45D983B8533F3086",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "47B12BBE26D5762B",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1CF2FDE94FA27299",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:chicken_cuts"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "77B45056719D394A"
+      ],
+      "icon": {
+        "id": "farmersdelight:cod_slice"
+      },
+      "id": "0F65FB23E7694DA8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "188B40E4A1A17E4A",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "666A152D341AC8AD",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:cod_slice"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "77B45056719D394A"
+      ],
+      "icon": {
+        "id": "farmersdelight:cooked_rice"
+      },
+      "id": "3229D930CDF08270",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "60B56F56AED0AF92",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "21D42277601E58DE",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:cooked_rice"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "77B45056719D394A"
+      ],
+      "icon": {
+        "id": "farmersdelight:fried_egg"
+      },
+      "id": "0E193C7305DE7505",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2076D0465E8084A4",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "63B5CC02598465A7",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:fried_egg"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "77B45056719D394A"
+      ],
+      "icon": {
+        "id": "farmersdelight:minced_beef"
+      },
+      "id": "6429449885E64B6D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7B720E752426B9A0",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "19CF9F7BBFE30812",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:minced_beef"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "77B45056719D394A"
+      ],
+      "icon": {
+        "id": "farmersdelight:mutton_chops"
+      },
+      "id": "1A48D4ADB0B4E19C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5D840126E6CEA723",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "19D448B04E96E4B4",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:mutton_chops"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "77B45056719D394A"
+      ],
+      "icon": {
+        "id": "farmersdelight:rope"
+      },
+      "id": "43E3D9705D4FF057",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "717F1B09B606AE98",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "07B013EFE11024BB",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:rope"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "77B45056719D394A"
+      ],
+      "icon": {
+        "id": "farmersdelight:salmon_slice"
+      },
+      "id": "53C896E832923409",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4C21F09DA74A1910",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "31C2864E21086979",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:salmon_slice"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "2F9EADD68B80DD76"
+      ],
+      "icon": {
+        "id": "farmersdelight:sweet_berry_cheesecake"
+      },
+      "id": "5A3821D90399F483",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3A13E7BA398A5917",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1EBA1F542E73C654",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:sweet_berry_cheesecake"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "77B45056719D394A"
+      ],
+      "icon": {
+        "id": "farmersdelight:wheat_dough"
+      },
+      "id": "7A9EFE8F42639863",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "26772F6BD8A7AB3A",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "162880D208B0CF33",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:wheat_dough"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "6429449885E64B6D"
+      ],
+      "icon": {
+        "id": "farmersdelight:beef_patty"
+      },
+      "id": "7173F367DF949E42",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "11E897F7E0153D4C",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "76FC03A1D3A4941C",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:beef_patty"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "77B45056719D394A"
+      ],
+      "icon": {
+        "id": "farmersdelight:beef_stew"
+      },
+      "id": "3BA42E4A530C9958",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5649CAB8C7D902C6",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "209DED8865DABBF5",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:beef_stew"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "77B45056719D394A"
+      ],
+      "icon": {
+        "id": "farmersdelight:canvas"
+      },
+      "id": "6129D286A1413669",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0A713FE3E6714EC4",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "465DDF93E4F99A68",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:canvas"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "0F65FB23E7694DA8",
+        "3229D930CDF08270"
+      ],
+      "icon": {
+        "id": "farmersdelight:cod_roll"
+      },
+      "id": "364D2385710A376B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "746B67C2B1B6FDE2",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "11D30FAA55CCB01A",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:cod_roll"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "6ED4206B16D209EE"
+      ],
+      "icon": {
+        "id": "farmersdelight:cooked_bacon"
+      },
+      "id": "1CCDFA0C8AD7A2B9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7A408E650A1C6FCB",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4D96E95C62F4C0A0",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:cooked_bacon"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "1A48D4ADB0B4E19C"
+      ],
+      "icon": {
+        "id": "farmersdelight:cooked_mutton_chops"
+      },
+      "id": "409033A76466863B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7ACFD7D842A1C45A",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "48FD221FA877EC07",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:cooked_mutton_chops"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "7A9EFE8F42639863"
+      ],
+      "icon": {
+        "id": "farmersdelight:dumplings"
+      },
+      "id": "05431C9D3892A43F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7CBC6513065D0E0D",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "66F682E6B8EE5259",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:dumplings"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "258BE8CD5F3CA9F9"
+      ],
+      "icon": {
+        "id": "farmersdelight:mixed_salad"
+      },
+      "id": "2879F77793B8F192",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2709FBAD2C8BE940",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "44E4C20C5186821C",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:mixed_salad"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "258BE8CD5F3CA9F9",
+        "678242B51B284212"
+      ],
+      "icon": {
+        "id": "farmersdelight:nether_salad"
+      },
+      "id": "56EAAEBAE41310D9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "543E41E84015654F",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7DCFF63F35D057ED",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:nether_salad"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "7A9EFE8F42639863"
+      ],
+      "icon": {
+        "id": "farmersdelight:raw_pasta"
+      },
+      "id": "6F5CD9B7E23B88B0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "048110184B59FDB7",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1CCF07214AD18D6B",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:raw_pasta"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "3229D930CDF08270",
+        "53C896E832923409"
+      ],
+      "icon": {
+        "id": "farmersdelight:salmon_roll"
+      },
+      "id": "5C17ABB74A380497",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "39AF278D23931A3D",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "756F258E42294945",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:salmon_roll"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "77B45056719D394A"
+      ],
+      "icon": {
+        "id": "farmersdelight:tomato_sauce"
+      },
+      "id": "3BA9E41FBCDAB355",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "150D2C1BAA2E5A27",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3644A54048A2860A",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:tomato_sauce"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "77B45056719D394A"
+      ],
+      "icon": {
+        "id": "farmersdelight:vegetable_soup"
+      },
+      "id": "44CD26697F9B6980",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "36B6753ADE9DE536",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "17586C7FFD5C5840",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:vegetable_soup"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "6129D286A1413669",
+        "67D1F2A17615878E",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "farmersdelight:canvas_sign"
+      },
+      "id": "28603FE23E59EB9C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "30CF07D6F5BE2F60",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4FD6B358B7A0020A",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:canvas_sign"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "5CE069DB4906550F",
+        "012FE8085EACEE85"
+      ],
+      "icon": {
+        "id": "farmersdelight:dog_food"
+      },
+      "id": "7CAC53F392869BEB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "786CADE46546B911",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7819AB01107B2E53",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:dog_food"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "3BA9E41FBCDAB355"
+      ],
+      "icon": {
+        "id": "farmersdelight:fish_stew"
+      },
+      "id": "7D8AF2589CC3FAC2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "76F2031026A97B68",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "199781B5A997C44F",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:fish_stew"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "6129D286A1413669",
+        "109408EDD6F9D508"
+      ],
+      "icon": {
+        "id": "farmersdelight:hanging_canvas_sign"
+      },
+      "id": "13323B92E46ADF04",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1018DA0DFF15F1C7",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "300D5224A3D16DC9",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:hanging_canvas_sign"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "3229D930CDF08270",
+        "0162C215A58E14C6"
+      ],
+      "icon": {
+        "id": "farmersdelight:kelp_roll"
+      },
+      "id": "5BA4B7CB7DB2B33B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0A9FC3E5B85FBC18",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "687DA1347993DB86",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:kelp_roll"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "77B45056719D394A"
+      ],
+      "icon": {
+        "id": "farmersdelight:pie_crust"
+      },
+      "id": "4136C624DF3B5BB8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7D5EE2DEE5D28EED",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "39E5925F55F324C8",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:pie_crust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "1FC45A18DC993713",
+        "2736348E498D9F44"
+      ],
+      "icon": {
+        "id": "farmersdelight:pumpkin_soup"
+      },
+      "id": "03C5DB7FA32A1833",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "17092A050C148900",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "60B03F206F79CF66",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:pumpkin_soup"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "6F5CD9B7E23B88B0"
+      ],
+      "icon": {
+        "id": "farmersdelight:vegetable_noodles"
+      },
+      "id": "172C0B7BA623BAA8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3D7171B6C22CA87F",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2CEFCEB1C9E7BF80",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:vegetable_noodles"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "0835520C73F66122"
+      ],
+      "icon": {
+        "id": "farmersdelight:cake_slice"
+      },
+      "id": "5533A0B0D460A466",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0617DE1698FC0897",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0DCE1DE9D4951A76",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:cake_slice"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "4136C624DF3B5BB8"
+      ],
+      "icon": {
+        "id": "farmersdelight:chocolate_pie"
+      },
+      "id": "59114D8C8985DB12",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3909DE9C26AAA017",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2BE1BDAB1B2E18BB",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:chocolate_pie"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "5BA4B7CB7DB2B33B"
+      ],
+      "icon": {
+        "id": "farmersdelight:kelp_roll_slice"
+      },
+      "id": "2E63CD92C1A8FC6D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3667A0C17E114B59",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7DB65B5BF99DC2BF",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:kelp_roll_slice"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "599D236A07DE42A6"
+      ],
+      "icon": {
+        "id": "farmersdelight:pumpkin_pie_slice"
+      },
+      "id": "7B56530E31690FFD",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "15F500FEBE50DACA",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4A48222178A0B52C",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:pumpkin_pie_slice"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "59114D8C8985DB12"
+      ],
+      "icon": {
+        "id": "farmersdelight:chocolate_pie_slice"
+      },
+      "id": "1D199C66607F9940",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "66492A88C49DF1B4",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2043B91C4749FA64",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:chocolate_pie_slice"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "3BA9E41FBCDAB355",
+        "2DF22F4C6B82BC1A",
+        "58D8ADADE64FE8F8"
+      ],
+      "icon": {
+        "id": "farmersdelight:stuffed_pumpkin_block"
+      },
+      "id": "6266183A65C0E459",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "682418E247B61B5E",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3F2A8DD6F56406BE",
+          "item": {
+            "count": 1,
+            "id": "farmersdelight:stuffed_pumpkin_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -5.25
+    }
+  ]
+}

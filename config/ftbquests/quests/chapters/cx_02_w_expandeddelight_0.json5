@@ -1,0 +1,754 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_02_w_expandeddelight_0",
+  "group": "470B1EC264886407",
+  "icon": {
+    "id": "expandeddelight:sugar_cookie"
+  },
+  "id": "765884412F7430BE",
+  "images": [],
+  "order_index": 9,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "236F5A1AF96CB766"
+      ],
+      "icon": {
+        "id": "expandeddelight:sugar_cookie"
+      },
+      "id": "2E41C29DB0F93B88",
+      "tasks": [
+        {
+          "id": "0C3AE89DB1396F82",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "2E41C29DB0F93B88"
+      ],
+      "icon": {
+        "id": "expandeddelight:cheese_slice"
+      },
+      "id": "326DB3A66B822E7A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7D875141BF70B9E9",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2758C38E0E995EDA",
+          "item": {
+            "count": 1,
+            "id": "expandeddelight:cheese_slice"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "2E41C29DB0F93B88"
+      ],
+      "icon": {
+        "id": "expandeddelight:cinnamon_stick"
+      },
+      "id": "4BF3915EC64A220D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4A6B6DBFC838C55A",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "09F7724C1ED967EA",
+          "item": {
+            "count": 1,
+            "id": "expandeddelight:cinnamon_stick"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "2E41C29DB0F93B88"
+      ],
+      "icon": {
+        "id": "expandeddelight:cinnamon_trapdoor"
+      },
+      "id": "1C42248857D7323C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6839E37F0A6D8BF4",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "694698DA4609E333",
+          "item": {
+            "count": 1,
+            "id": "expandeddelight:cinnamon_trapdoor"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "2E41C29DB0F93B88"
+      ],
+      "icon": {
+        "id": "expandeddelight:cranberries"
+      },
+      "id": "503AC81B2FCD787E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1F16DF28C921A48B",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5C1554AF042FB4F5",
+          "item": {
+            "count": 1,
+            "id": "expandeddelight:cranberries"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "2E41C29DB0F93B88"
+      ],
+      "icon": {
+        "id": "expandeddelight:goat_cheese_slice"
+      },
+      "id": "4ED40DA4AF91231B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "52104820B94EB3AF",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "35A200196E683CC2",
+          "item": {
+            "count": 1,
+            "id": "expandeddelight:goat_cheese_slice"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "2E41C29DB0F93B88"
+      ],
+      "icon": {
+        "id": "expandeddelight:salt_rock"
+      },
+      "id": "45FCCD12BB59DAEC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1D07AE88FBFD2DBB",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3B11A42B5C87A343",
+          "item": {
+            "count": 1,
+            "id": "expandeddelight:salt_rock"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "2E41C29DB0F93B88"
+      ],
+      "icon": {
+        "id": "expandeddelight:asparagus_crate"
+      },
+      "id": "0B8BE76D240CD99B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6CA622C5C233052F",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7EE8B2820720C2D5",
+          "item": {
+            "count": 1,
+            "id": "expandeddelight:asparagus_crate"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "1C42248857D7323C"
+      ],
+      "icon": {
+        "id": "expandeddelight:cinnamon_planks"
+      },
+      "id": "7FC2241CEBA344FC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2BB87B727BEEF3C1",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "306D2B2BD9961095",
+          "item": {
+            "count": 1,
+            "id": "expandeddelight:cinnamon_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "503AC81B2FCD787E"
+      ],
+      "icon": {
+        "id": "expandeddelight:cranberry_bag"
+      },
+      "id": "4BB1D65FB1EC7A2F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "04032A04B6CC23B3",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "48B2F9E30A2B5B94",
+          "item": {
+            "count": 1,
+            "id": "expandeddelight:cranberry_bag"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "2E41C29DB0F93B88"
+      ],
+      "icon": {
+        "id": "expandeddelight:cranberry_cobbler"
+      },
+      "id": "78A14B19E5800A6B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3354BBD046B28AC4",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "32C01B565E9FB16E",
+          "item": {
+            "count": 1,
+            "id": "expandeddelight:cranberry_cobbler"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "2E41C29DB0F93B88"
+      ],
+      "icon": {
+        "id": "expandeddelight:honeyed_goat_cheese_tart"
+      },
+      "id": "645DC7E5B55CB5EB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5D179EB7A3B8633E",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "79F460B5B0C2970A",
+          "item": {
+            "count": 1,
+            "id": "expandeddelight:honeyed_goat_cheese_tart"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "2E41C29DB0F93B88"
+      ],
+      "icon": {
+        "id": "expandeddelight:peanut_butter"
+      },
+      "id": "0C1FDEC6E919B318",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3D6262096DA8B63A",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3193F0750C9C321C",
+          "item": {
+            "count": 1,
+            "id": "expandeddelight:peanut_butter"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "2E41C29DB0F93B88"
+      ],
+      "icon": {
+        "id": "expandeddelight:asparagus_soup_creamy"
+      },
+      "id": "430C6528398840F0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "23FE493D6760B0CA",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "23D461C43B0D77D0",
+          "item": {
+            "count": 1,
+            "id": "expandeddelight:asparagus_soup_creamy"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "326DB3A66B822E7A",
+        "20D664E600BE9D7F"
+      ],
+      "icon": {
+        "id": "expandeddelight:cheese_sandwich"
+      },
+      "id": "46AC4670405D773E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5898D718C94EE33B",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "591542C17913BABA",
+          "item": {
+            "count": 1,
+            "id": "expandeddelight:cheese_sandwich"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "2E41C29DB0F93B88"
+      ],
+      "icon": {
+        "id": "expandeddelight:chocolate_cookie"
+      },
+      "id": "43E4795B3B920D03",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7327DFC60BE95AD5",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6869BD647AE14A0D",
+          "item": {
+            "count": 1,
+            "id": "expandeddelight:chocolate_cookie"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "7FC2241CEBA344FC"
+      ],
+      "icon": {
+        "id": "expandeddelight:cinnamon_boat"
+      },
+      "id": "347F7F17C9B332F3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3E5304B43F2657A5",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5E12CCC2A37B5E92",
+          "item": {
+            "count": 1,
+            "id": "expandeddelight:cinnamon_boat"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "7FC2241CEBA344FC"
+      ],
+      "icon": {
+        "id": "expandeddelight:cinnamon_door"
+      },
+      "id": "0EF90F5D17B53D5D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3DAB6F8A4600353F",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "437A7E0A036EE0FD",
+          "item": {
+            "count": 1,
+            "id": "expandeddelight:cinnamon_door"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "7FC2241CEBA344FC"
+      ],
+      "icon": {
+        "id": "expandeddelight:cinnamon_sign"
+      },
+      "id": "3EF513A9CAB5DA0F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6E6784C91E36F83F",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "454B792A5EB72EBD",
+          "item": {
+            "count": 1,
+            "id": "expandeddelight:cinnamon_sign"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "37A96DD78E5B065F"
+      ],
+      "icon": {
+        "id": "expandeddelight:goat_milk_bottle"
+      },
+      "id": "0909A592484529F4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3B0453D09B513AA1",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2FD77315FF048C7E",
+          "item": {
+            "count": 1,
+            "id": "expandeddelight:goat_milk_bottle"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "6316883814E71A0C"
+      ],
+      "icon": {
+        "id": "expandeddelight:snickerdoodle"
+      },
+      "id": "2F23A99D6BE4527A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1614EC913EE5860F",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "13DC74ED70471C16",
+          "item": {
+            "count": 1,
+            "id": "expandeddelight:snickerdoodle"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "2E41C29DB0F93B88"
+      ],
+      "icon": {
+        "id": "expandeddelight:asparagus_soup"
+      },
+      "id": "2528E83C845DBBB7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4E5DE65A1E6515F2",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "797A86C3C2D44DCE",
+          "item": {
+            "count": 1,
+            "id": "expandeddelight:asparagus_soup"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "503AC81B2FCD787E",
+        "48F98556E4AA8106"
+      ],
+      "icon": {
+        "id": "expandeddelight:cranberry_jelly"
+      },
+      "id": "0142BA3343D53173",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "70E04E5D48DE0E68",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7EA443825AF08E69",
+          "item": {
+            "count": 1,
+            "id": "expandeddelight:cranberry_jelly"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "3A7103EAB9527745"
+      ],
+      "icon": {
+        "id": "expandeddelight:peanut_honey_soup"
+      },
+      "id": "24195580CEBF9731",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1B8C4AA6BD368468",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "35EA0B1ED63713E6",
+          "item": {
+            "count": 1,
+            "id": "expandeddelight:peanut_honey_soup"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "48F98556E4AA8106"
+      ],
+      "icon": {
+        "id": "expandeddelight:sugar_cookie"
+      },
+      "id": "6C36FDADB6AD01CD",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7CF3CF43B63AC3AD",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6C4317AE1F77AC81",
+          "item": {
+            "count": 1,
+            "id": "expandeddelight:sugar_cookie"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -2.25
+    }
+  ]
+}

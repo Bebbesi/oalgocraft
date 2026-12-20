@@ -1,0 +1,803 @@
+{
+  "id": "418F538806AC1757",
+  "group": "",
+  "order_index": 15,
+  "filename": "16_singularity",
+  "icon": {
+    "id": "avaritia:infinity_ingot",
+    "count": 1
+  },
+  "tags": [
+    "age_16"
+  ],
+  "default_quest_shape": "",
+  "default_hide_dependency_lines": false,
+  "quests": [
+    {
+      "id": "2441BAB501C00CFB",
+      "x": 0.0,
+      "y": 0.0,
+      "icon": {
+        "id": "avaritia:infinity_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "4CA6B54F0C98100E"
+      ],
+      "tasks": [
+        {
+          "id": "45D3B55662212D78",
+          "type": "checkmark"
+        }
+      ]
+    },
+    {
+      "id": "1E8C47F8C4D12B19",
+      "x": -2.0,
+      "y": 2.0,
+      "icon": {
+        "id": "minecraft:torch",
+        "count": 1
+      },
+      "dependencies": [
+        "2441BAB501C00CFB"
+      ],
+      "tasks": [
+        {
+          "id": "0D07A25F847D1CAF",
+          "type": "item",
+          "item": {
+            "id": "minecraft:torch",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0D582C8B70EB744C",
+          "type": "item",
+          "item": {
+            "id": "minecraft:torch",
+            "count": 1
+          },
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "15430AEA532B7E72",
+      "x": 0.0,
+      "y": 2.0,
+      "icon": {
+        "id": "oalgocraft:singularity_core",
+        "count": 1
+      },
+      "dependencies": [
+        "1E8C47F8C4D12B19"
+      ],
+      "tasks": [
+        {
+          "id": "65A9374FB610E050",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:singularity_core",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "53DCD54DD60D8F49",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:singularity_core",
+            "count": 1
+          },
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "61DB3C5CA763AA0F",
+      "x": -6.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:singularity_pickaxe",
+        "count": 1
+      },
+      "dependencies": [
+        "15430AEA532B7E72"
+      ],
+      "tasks": [
+        {
+          "id": "4D026DF0BF028220",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:singularity_pickaxe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "2E7AED74B66E4FC0",
+      "x": -3.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:singularity_axe",
+        "count": 1
+      },
+      "dependencies": [
+        "15430AEA532B7E72"
+      ],
+      "tasks": [
+        {
+          "id": "12D8A2152A66D89B",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:singularity_axe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "502963C198241F4A",
+      "x": 0.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:singularity_shovel",
+        "count": 1
+      },
+      "dependencies": [
+        "15430AEA532B7E72"
+      ],
+      "tasks": [
+        {
+          "id": "4A1341A9F1F8AC43",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:singularity_shovel",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0AB3A141BA97C6D3",
+      "x": 3.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:singularity_hoe",
+        "count": 1
+      },
+      "dependencies": [
+        "1E8C47F8C4D12B19"
+      ],
+      "tasks": [
+        {
+          "id": "06D71FB8012FB7BE",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:singularity_hoe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "69ABB2109749152B",
+      "x": 6.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:singularity_sword",
+        "count": 1
+      },
+      "dependencies": [
+        "61DB3C5CA763AA0F"
+      ],
+      "tasks": [
+        {
+          "id": "19F0C76EE4ED6723",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:singularity_sword",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "205A0155420173A4",
+      "x": 9.0,
+      "y": 6.0,
+      "icon": {
+        "id": "oalgocraft:singularity_spear",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "69ABB2109749152B"
+      ],
+      "tasks": [
+        {
+          "id": "331369449F6786D6",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:singularity_spear",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "26C8D5FD0D148F64",
+      "x": -6.0,
+      "y": 6.0,
+      "icon": {
+        "id": "oalgocraft:singularity_helmet",
+        "count": 1
+      },
+      "dependencies": [
+        "2E7AED74B66E4FC0"
+      ],
+      "tasks": [
+        {
+          "id": "12E538E0DC1F570A",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:singularity_helmet",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "4996CC302DCAD0DB",
+      "x": -3.0,
+      "y": 8.0,
+      "icon": {
+        "id": "oalgocraft:singularity_chestplate",
+        "count": 1
+      },
+      "dependencies": [
+        "26C8D5FD0D148F64"
+      ],
+      "tasks": [
+        {
+          "id": "3A375718546F3690",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:singularity_chestplate",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "07CF25DE7131B66D",
+      "x": 0.0,
+      "y": 10.0,
+      "icon": {
+        "id": "oalgocraft:singularity_leggings",
+        "count": 1
+      },
+      "dependencies": [
+        "4996CC302DCAD0DB"
+      ],
+      "tasks": [
+        {
+          "id": "5BBFDC33AA58C961",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:singularity_leggings",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "6337F73BFE555EB4",
+      "x": 3.0,
+      "y": 12.0,
+      "icon": {
+        "id": "oalgocraft:singularity_boots",
+        "count": 1
+      },
+      "dependencies": [
+        "07CF25DE7131B66D"
+      ],
+      "tasks": [
+        {
+          "id": "0AD346C59783341D",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:singularity_boots",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "13D4E43F6B11B2C7",
+      "x": 6.0,
+      "y": 2.0,
+      "icon": {
+        "id": "avaritia:infinity_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "15430AEA532B7E72"
+      ],
+      "tasks": [
+        {
+          "id": "6951C6C12BF75F76",
+          "type": "item",
+          "item": {
+            "id": "avaritia:infinity_ingot",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "291096C3ED478B33",
+          "type": "item",
+          "item": {
+            "id": "avaritia:infinity_ingot",
+            "count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "24C5FCF99F68EA5B",
+      "x": -1.0,
+      "y": 6.0,
+      "icon": {
+        "id": "minecraft:bread",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "0AB3A141BA97C6D3"
+      ],
+      "tasks": [
+        {
+          "id": "3E60D4A27E986A4B",
+          "type": "item",
+          "item": {
+            "id": "minecraft:bread",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "6CD2C6081AC8B229",
+      "x": 9.0,
+      "y": 3.0,
+      "icon": {
+        "id": "minecraft:chest",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "2E7AED74B66E4FC0"
+      ],
+      "tasks": [
+        {
+          "id": "4CD81875737C97DC",
+          "type": "item",
+          "item": {
+            "id": "minecraft:chest",
+            "count": 1
+          },
+          "count": 2,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "1F347A9ABC177533",
+      "x": 12.0,
+      "y": 8.0,
+      "icon": {
+        "id": "avaritia:infinity_ingot",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "69ABB2109749152B",
+        "13D4E43F6B11B2C7"
+      ],
+      "tasks": [
+        {
+          "id": "1040E1F8C6C83F3A",
+          "type": "dimension",
+          "dimension": "oalgocraft:age16"
+        }
+      ]
+    },
+    {
+      "id": "0434913D237A7AD7",
+      "x": 9.0,
+      "y": 10.0,
+      "icon": {
+        "id": "avaritia:infinity_ingot",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "13D4E43F6B11B2C7"
+      ],
+      "tasks": [
+        {
+          "id": "26BBD4E0533468BA",
+          "type": "item",
+          "item": {
+            "id": "avaritia:infinity_ingot",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "57C581CA0D4A60A1",
+      "x": -10.0,
+      "y": 2.0,
+      "icon": {
+        "id": "avaritia:extreme_crafting_table",
+        "count": 1
+      },
+      "dependencies": [
+        "13D4E43F6B11B2C7"
+      ],
+      "tasks": [
+        {
+          "id": "5B10F5CBA718F9A3",
+          "type": "item",
+          "item": {
+            "id": "avaritia:extreme_crafting_table",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "2E8D0BDC8929E5AA",
+      "x": -13.0,
+      "y": 4.0,
+      "icon": {
+        "id": "avaritia:crystal_matrix_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "57C581CA0D4A60A1"
+      ],
+      "tasks": [
+        {
+          "id": "14987C47F7A9C04A",
+          "type": "item",
+          "item": {
+            "id": "avaritia:crystal_matrix_ingot",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "21E0CAF9DC0B4F4F",
+      "x": -10.0,
+      "y": 6.0,
+      "icon": {
+        "id": "avaritia:neutron_collector",
+        "count": 1
+      },
+      "dependencies": [
+        "2E8D0BDC8929E5AA"
+      ],
+      "tasks": [
+        {
+          "id": "014E6C1CB9400617",
+          "type": "item",
+          "item": {
+            "id": "avaritia:neutron_collector",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "7468B88E0CC719F7",
+      "x": -13.0,
+      "y": 8.0,
+      "icon": {
+        "id": "avaritia:neutron_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "21E0CAF9DC0B4F4F"
+      ],
+      "tasks": [
+        {
+          "id": "697830478CF021DB",
+          "type": "item",
+          "item": {
+            "id": "avaritia:neutron_ingot",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "34A0CE34C23BEA2F",
+      "x": -10.0,
+      "y": 10.0,
+      "icon": {
+        "id": "avaritia:infinity_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "7468B88E0CC719F7"
+      ],
+      "tasks": [
+        {
+          "id": "24CBC908E197CB9B",
+          "type": "item",
+          "item": {
+            "id": "avaritia:infinity_ingot",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0E9528E8A475120E",
+      "x": 15.0,
+      "y": 15.0,
+      "icon": {
+        "id": "avaritia:infinity_ingot",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "0F482D3E7A1C8B27"
+      ],
+      "tasks": [
+        {
+          "id": "4B963074718E7505",
+          "type": "kill",
+          "entity": "cataclysm:ender_guardian",
+          "custom_name": "The Singularity",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "0F482D3E7A1C8B27",
+      "x": 0.0,
+      "y": 15.0,
+      "icon": {
+        "id": "oalgocraft:relic_singularity",
+        "count": 1
+      },
+      "dependencies": [
+        "2441BAB501C00CFB",
+        "1E8C47F8C4D12B19",
+        "15430AEA532B7E72",
+        "61DB3C5CA763AA0F",
+        "2E7AED74B66E4FC0",
+        "502963C198241F4A",
+        "0AB3A141BA97C6D3",
+        "69ABB2109749152B",
+        "26C8D5FD0D148F64",
+        "4996CC302DCAD0DB",
+        "07CF25DE7131B66D",
+        "6337F73BFE555EB4",
+        "13D4E43F6B11B2C7",
+        "57C581CA0D4A60A1",
+        "2E8D0BDC8929E5AA",
+        "21E0CAF9DC0B4F4F",
+        "7468B88E0CC719F7",
+        "34A0CE34C23BEA2F"
+      ],
+      "tasks": [
+        {
+          "id": "3AC59436CE644A18",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:relic_singularity",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "2A0512EA46B10F73",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:relic_primitive",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "6D7CDC7DB30A1D72",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:relic_stone",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "17DC9987FD895419",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:relic_copper",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "7226A3EA2AEF3651",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:relic_bronze",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "048B0DBDDCE51AC5",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:relic_iron",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "27280072300FF0CE",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:relic_medieval",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "396703B39DD79704",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:relic_renaissance",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "1A8D65B2A1E14CF0",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:relic_industrial",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "2E18676811E7D97E",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:relic_electrical",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "5139E66B1F28D64F",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:relic_atomic",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "2061A4A705F07822",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:relic_futuristic",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "6169B3E6F875AFC4",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:relic_cosmic",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "6E06F6BD996FB6E9",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:relic_divine",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "1A298E99D2A9D7A7",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:relic_dimensional",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "6953F0133F26E2AC",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:relic_oblivion",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "3EA877EF678462CD",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:singularity_catalyst",
+            "count": 1
+          }
+        },
+        {
+          "id": "761D5536B3B56813",
+          "type": "command",
+          "command": "/oalgocraft boss unlock @s",
+          "silent": true,
+          "permission_level": 2
+        },
+        {
+          "id": "511F665E994FBEA1",
+          "type": "command",
+          "command": "/puffish_skills points add @s puffish_skills:classes 2",
+          "silent": true,
+          "auto": "enabled",
+          "permission_level": 2
+        }
+      ]
+    }
+  ]
+}

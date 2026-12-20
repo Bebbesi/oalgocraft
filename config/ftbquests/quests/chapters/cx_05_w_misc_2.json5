@@ -1,0 +1,157 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_05_w_misc_2",
+  "group": "51839654F6377732",
+  "icon": {
+    "id": "the_bumblezone:royal_jelly_bucket"
+  },
+  "id": "199205C9865BFD9D",
+  "images": [],
+  "order_index": 5,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "22BB60641D9645D5"
+      ],
+      "icon": {
+        "id": "the_bumblezone:royal_jelly_bucket"
+      },
+      "id": "0EE2BB4069642530",
+      "tasks": [
+        {
+          "id": "15C3FAD5E235E6D0",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "35517B0A4D3FE0B0"
+      ],
+      "icon": {
+        "id": "the_bumblezone:royal_jelly_bucket"
+      },
+      "id": "1BBB0D94E5CD75C4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1F7F04A82DA46773",
+          "type": "xp",
+          "xp": 14
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3D116EF166F4C08A",
+          "item": {
+            "count": 1,
+            "id": "the_bumblezone:royal_jelly_bucket"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "35517B0A4D3FE0B0",
+        "673033294FA2270B"
+      ],
+      "icon": {
+        "id": "the_bumblezone:honey_bucket"
+      },
+      "id": "70703E1529BD9A51",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "525972C478C62AC9",
+          "type": "xp",
+          "xp": 14
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "63B5A8EF604EF445",
+          "item": {
+            "count": 1,
+            "id": "the_bumblezone:honey_bucket"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "28C252789FF182B9",
+        "502347B1B74F7B06",
+        "72B3AD82F2C5DD5C"
+      ],
+      "icon": {
+        "id": "torchmaster:feral_flare_lantern"
+      },
+      "id": "75D6BDB64382E724",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6DD64D2B72DF4D00",
+          "type": "xp",
+          "xp": 14
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "41D0746894FEC949",
+          "item": {
+            "count": 1,
+            "id": "torchmaster:feral_flare_lantern"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "243FEDBD8D446415",
+        "6989B6567C0DE857",
+        "26A112924439DD3E"
+      ],
+      "icon": {
+        "id": "torchmaster:megatorch"
+      },
+      "id": "4B4897305AF55ED7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "07CD5295159A55A6",
+          "type": "xp",
+          "xp": 14
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "41334C63C911F4B9",
+          "item": {
+            "count": 1,
+            "id": "torchmaster:megatorch"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    }
+  ]
+}

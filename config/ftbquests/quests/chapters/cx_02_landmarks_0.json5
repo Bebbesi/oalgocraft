@@ -1,0 +1,890 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_02_landmarks_0",
+  "group": "470B1EC264886407",
+  "icon": {
+    "id": "minecraft:map"
+  },
+  "id": "6B2008D4403C4590",
+  "images": [],
+  "order_index": 17,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "236F5A1AF96CB766"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "10552536C0E05E0C",
+      "tasks": [
+        {
+          "id": "1328E58ABE591AF2",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "10552536C0E05E0C"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "335577EADBD1FBD6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "327BBDE3EBBCB627",
+          "type": "xp",
+          "xp": 33
+        }
+      ],
+      "tasks": [
+        {
+          "id": "3CE912FEAB382CEB",
+          "structure": "betterdeserttemples:desert_temple",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "10552536C0E05E0C"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "1B635EB85ACE5F1E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5DC47851FCD2DE04",
+          "type": "xp",
+          "xp": 33
+        }
+      ],
+      "tasks": [
+        {
+          "id": "636E5AE9E2A28C68",
+          "structure": "betterdungeons:skeleton_dungeon",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "10552536C0E05E0C"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "1D6839AAF28C7D61",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "76A7EFFF3F6E9BE4",
+          "type": "xp",
+          "xp": 33
+        }
+      ],
+      "tasks": [
+        {
+          "id": "28CB8A02998425B8",
+          "structure": "betterdungeons:small_dungeon",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "10552536C0E05E0C"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "6C9EEDC813A82E58",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "038DC6471DBF8B81",
+          "type": "xp",
+          "xp": 33
+        }
+      ],
+      "tasks": [
+        {
+          "id": "64F7771478893524",
+          "structure": "betterdungeons:spider_dungeon",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "10552536C0E05E0C"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "3CDB64093FD3DFF4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4D1CB85DB198A9CF",
+          "type": "xp",
+          "xp": 33
+        }
+      ],
+      "tasks": [
+        {
+          "id": "734D30BE2CA597C7",
+          "structure": "betterdungeons:zombie_dungeon",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "10552536C0E05E0C"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "635D959E555F0111",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4D05ACB389D671B5",
+          "type": "xp",
+          "xp": 33
+        }
+      ],
+      "tasks": [
+        {
+          "id": "58C9FCB6F46F7F3F",
+          "structure": "betterjungletemples:jungle_temple",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "10552536C0E05E0C"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "06B248F8BE136451",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6C7868A9AB6071E0",
+          "type": "xp",
+          "xp": 33
+        }
+      ],
+      "tasks": [
+        {
+          "id": "5FAC19C43469B62F",
+          "structure": "dungeons_arise:bathhouse",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "10552536C0E05E0C"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "627A37D745AC75F2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4819BA9CDBF73738",
+          "type": "xp",
+          "xp": 33
+        }
+      ],
+      "tasks": [
+        {
+          "id": "1A4B4F4419D5D4D8",
+          "structure": "dungeons_arise:giant_mushroom",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "10552536C0E05E0C"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "4DEEFF3825A5C3C7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "23E19A02541E8F39",
+          "type": "xp",
+          "xp": 33
+        }
+      ],
+      "tasks": [
+        {
+          "id": "07B9A345261A304A",
+          "structure": "dungeons_arise:illager_campsite",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "10552536C0E05E0C"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "4BE75D261AD5BFB5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1D00F4937D504DD4",
+          "type": "xp",
+          "xp": 33
+        }
+      ],
+      "tasks": [
+        {
+          "id": "3803C6E258765956",
+          "structure": "dungeons_arise:illager_fort",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "10552536C0E05E0C"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "3FD357F6B9547364",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7B76348719739B6B",
+          "type": "xp",
+          "xp": 33
+        }
+      ],
+      "tasks": [
+        {
+          "id": "23C36F0F192F381F",
+          "structure": "dungeons_arise:illager_windmill",
+          "type": "structure"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "10552536C0E05E0C"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "56E2F7D1C7AD7BA9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "11CE019C8763FFAA",
+          "type": "xp",
+          "xp": 33
+        }
+      ],
+      "tasks": [
+        {
+          "id": "0203142FF4E74165",
+          "structure": "dungeons_arise:jungle_tree_house",
+          "type": "structure"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "10552536C0E05E0C"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "11CD0E79AE89131D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4EF059AE4CCBBC62",
+          "type": "xp",
+          "xp": 33
+        }
+      ],
+      "tasks": [
+        {
+          "id": "7E558870F81C7838",
+          "structure": "dungeons_arise:lighthouse",
+          "type": "structure"
+        }
+      ],
+      "x": 3.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "10552536C0E05E0C"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "4E70F3DD12461630",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4AF0E9B6B2EA4CE2",
+          "type": "xp",
+          "xp": 33
+        }
+      ],
+      "tasks": [
+        {
+          "id": "389F2F9987D9CCED",
+          "structure": "dungeons_arise:mushroom_house",
+          "type": "structure"
+        }
+      ],
+      "x": 3.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "10552536C0E05E0C"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "43860F42C60C5175",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3AD6EE0302CB1076",
+          "type": "xp",
+          "xp": 33
+        }
+      ],
+      "tasks": [
+        {
+          "id": "2638E62EAE477057",
+          "structure": "friendsandfoes:iceologer_cabin",
+          "type": "structure"
+        }
+      ],
+      "x": 3.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "10552536C0E05E0C"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "586C43A4DD46C812",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1AC133879ED3444A",
+          "type": "xp",
+          "xp": 33
+        }
+      ],
+      "tasks": [
+        {
+          "id": "2B7F4AE61EECD67B",
+          "structure": "friendsandfoes:illusioner_shack",
+          "type": "structure"
+        }
+      ],
+      "x": 3.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "10552536C0E05E0C"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "2E269BD1100A57A7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4D7E835F4B738961",
+          "type": "xp",
+          "xp": 33
+        }
+      ],
+      "tasks": [
+        {
+          "id": "6C365C5189ADAEC2",
+          "structure": "friendsandfoes:illusioner_training_grounds",
+          "type": "structure"
+        }
+      ],
+      "x": 3.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "10552536C0E05E0C"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "61F863FFB3392EB2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6D4A377E8370E7A4",
+          "type": "xp",
+          "xp": 33
+        }
+      ],
+      "tasks": [
+        {
+          "id": "7779171FA1FA7A3E",
+          "structure": "minecraft:mansion",
+          "type": "structure"
+        }
+      ],
+      "x": 3.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "10552536C0E05E0C"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "5A282CEBCA3E5D3B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "37932427FB148F72",
+          "type": "xp",
+          "xp": 33
+        }
+      ],
+      "tasks": [
+        {
+          "id": "14D93FB216597479",
+          "structure": "nova_structures:illager_camp",
+          "type": "structure"
+        }
+      ],
+      "x": 3.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "10552536C0E05E0C"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "0290792AE5901E00",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1DBBDC7396BE7681",
+          "type": "xp",
+          "xp": 33
+        }
+      ],
+      "tasks": [
+        {
+          "id": "450741D59DBD24B4",
+          "structure": "nova_structures:illager_hideout",
+          "type": "structure"
+        }
+      ],
+      "x": 3.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "10552536C0E05E0C"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "38E6F83D7A04A521",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "39AC3A4D8908FC52",
+          "type": "xp",
+          "xp": 33
+        }
+      ],
+      "tasks": [
+        {
+          "id": "5E5E78648AED8E98",
+          "structure": "nova_structures:illager_manor",
+          "type": "structure"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "10552536C0E05E0C"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "68F95122CEB8D4BE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0D174E7747F80ADC",
+          "type": "xp",
+          "xp": 33
+        }
+      ],
+      "tasks": [
+        {
+          "id": "53F5EEDEEDA10B2F",
+          "structure": "nova_structures:shrine_combat_tier_1",
+          "type": "structure"
+        }
+      ],
+      "x": 4.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "10552536C0E05E0C"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "0BC245022EB70FC1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4E63C4953CD1F641",
+          "type": "xp",
+          "xp": 33
+        }
+      ],
+      "tasks": [
+        {
+          "id": "10AD6A2717DCD036",
+          "structure": "nova_structures:witch_villa",
+          "type": "structure"
+        }
+      ],
+      "x": 4.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "10552536C0E05E0C"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "0AE1272B8545DAF1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "504BF25208DD0099",
+          "type": "xp",
+          "xp": 33
+        }
+      ],
+      "tasks": [
+        {
+          "id": "1B6F9CC93CEF7F5B",
+          "structure": "repurposed_structures:mansion_oak",
+          "type": "structure"
+        }
+      ],
+      "x": 4.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "10552536C0E05E0C"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "7FBDD07FA0F3669E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "583407D703428F91",
+          "type": "xp",
+          "xp": 33
+        }
+      ],
+      "tasks": [
+        {
+          "id": "1BECA66F73A53382",
+          "structure": "terralith:underground/frosted_dungeon",
+          "type": "structure"
+        }
+      ],
+      "x": 4.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "10552536C0E05E0C"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "474DE56D5FC68DE0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5C27BAB5A7688048",
+          "type": "xp",
+          "xp": 33
+        }
+      ],
+      "tasks": [
+        {
+          "id": "5D6B7B133E882E02",
+          "structure": "trek:monster_room/lower/deep_dark",
+          "type": "structure"
+        }
+      ],
+      "x": 4.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "10552536C0E05E0C"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "7D4EC4A4BFF014BC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "022C6E0797C7E66F",
+          "type": "xp",
+          "xp": 33
+        }
+      ],
+      "tasks": [
+        {
+          "id": "138F0B870E6E035D",
+          "structure": "trek:monster_room/lower/default",
+          "type": "structure"
+        }
+      ],
+      "x": 4.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "10552536C0E05E0C"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "135664C8ABDA4DBF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5D35B7F9AACC436D",
+          "type": "xp",
+          "xp": 33
+        }
+      ],
+      "tasks": [
+        {
+          "id": "419A7407F106A98C",
+          "structure": "trek:monster_room/lower/dripstone",
+          "type": "structure"
+        }
+      ],
+      "x": 4.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "10552536C0E05E0C"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "322FF0D684026C7C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5B281B9E62ECA81F",
+          "type": "xp",
+          "xp": 33
+        }
+      ],
+      "tasks": [
+        {
+          "id": "6ABAEA7CAFCA1443",
+          "structure": "trek:monster_room/lower/lush",
+          "type": "structure"
+        }
+      ],
+      "x": 4.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "10552536C0E05E0C"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "5983A9B0B7E836CC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2418889722B9DE0A",
+          "type": "xp",
+          "xp": 33
+        }
+      ],
+      "tasks": [
+        {
+          "id": "33007624707DF03E",
+          "structure": "trek:monster_room/upper/default",
+          "type": "structure"
+        }
+      ],
+      "x": 4.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "10552536C0E05E0C"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "3FE8F12A5F30426B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "72F28CDD52F17CCD",
+          "type": "xp",
+          "xp": 33
+        }
+      ],
+      "tasks": [
+        {
+          "id": "2942F8FE18476DEF",
+          "structure": "trek:monster_room/upper/dripstone",
+          "type": "structure"
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "10552536C0E05E0C"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "4262E09B04CBD96D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "098A6A74438E3A93",
+          "type": "xp",
+          "xp": 33
+        }
+      ],
+      "tasks": [
+        {
+          "id": "5CF6340EA6FC2EB3",
+          "structure": "trek:monster_room/upper/lush",
+          "type": "structure"
+        }
+      ],
+      "x": 6.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "10552536C0E05E0C"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "3F744B07B3FBA690",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "298BA6AA9FC07EAC",
+          "type": "xp",
+          "xp": 33
+        }
+      ],
+      "tasks": [
+        {
+          "id": "2CF46290FE9EF9F3",
+          "structure": "trek:monster_room/upper/oak",
+          "type": "structure"
+        }
+      ],
+      "x": 6.0,
+      "y": -3.75
+    }
+  ]
+}

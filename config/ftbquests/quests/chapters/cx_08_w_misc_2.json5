@@ -1,0 +1,2811 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_08_w_misc_2",
+  "group": "17F46DE1FBC98A19",
+  "icon": {
+    "id": "createoreexcavation:drill"
+  },
+  "id": "60D41907C2E622D8",
+  "images": [],
+  "order_index": 12,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "784DE22624552D0D"
+      ],
+      "icon": {
+        "id": "createoreexcavation:drill"
+      },
+      "id": "25BBCAA4DBCBA059",
+      "tasks": [
+        {
+          "id": "76038E16D9F3B8BD",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC",
+        "28B80A2E3096D96F"
+      ],
+      "icon": {
+        "id": "createoreexcavation:drill"
+      },
+      "id": "0A51B78BD7D554AE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2EB628EAE119A931",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4BF5618666F9D8B1",
+          "item": {
+            "count": 1,
+            "id": "createoreexcavation:drill"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "0A51B78BD7D554AE",
+        "243FEDBD8D446415",
+        "139BFE93EC415AF6"
+      ],
+      "icon": {
+        "id": "createoreexcavation:diamond_drill"
+      },
+      "id": "1DEBFE7C0B2FC620",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1D0A19CD3B30B395",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "377BE33A552FF1EB",
+          "item": {
+            "count": 1,
+            "id": "createoreexcavation:diamond_drill"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "2D8AE56A666C8B34",
+        "6843611379B3ECE8",
+        "6729A0BEA5031F5F"
+      ],
+      "icon": {
+        "id": "createoreexcavation:vein_atlas"
+      },
+      "id": "59CC1AC54E66213F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "36FC37F1B8694612",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "64BAC6E1C181DE39",
+          "item": {
+            "count": 1,
+            "id": "createoreexcavation:vein_atlas"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "33576788C41BC8CB",
+        "55D3CC1A904D417B",
+        "03605A0831298A02"
+      ],
+      "icon": {
+        "id": "createoreexcavation:sample_drill"
+      },
+      "id": "5ADDA935DDAE2EB2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0918FBB9734763F2",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2B2112D408BB5583",
+          "item": {
+            "count": 1,
+            "id": "createoreexcavation:sample_drill"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "30E361D93BA0BFC4",
+        "33576788C41BC8CB",
+        "55D3CC1A904D417B"
+      ],
+      "icon": {
+        "id": "createoreexcavation:drilling_machine"
+      },
+      "id": "488C0EF892802FB5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "53331B3E2BEE051C",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7D737605F2B66278",
+          "item": {
+            "count": 1,
+            "id": "createoreexcavation:drilling_machine"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "30E361D93BA0BFC4",
+        "33576788C41BC8CB",
+        "55D3CC1A904D417B"
+      ],
+      "icon": {
+        "id": "createoreexcavation:extractor"
+      },
+      "id": "72AC8205554A5FDC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6832FC08C49102FF",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "02E6EFB1B6865B8E",
+          "item": {
+            "count": 1,
+            "id": "createoreexcavation:extractor"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 27.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "73EAD1BCD35A4F0E",
+        "0506A9B18B6CC68F"
+      ],
+      "icon": {
+        "id": "createrailwaysnavigator:train_station_clock"
+      },
+      "id": "6BC74F8CE0990208",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2EBE231840FBF3BE",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "23B4C9220280CC53",
+          "item": {
+            "count": 1,
+            "id": "createrailwaysnavigator:train_station_clock"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "3A79B79E8E28A21C",
+        "029890971574A9B6"
+      ],
+      "icon": {
+        "id": "createrailwaysnavigator:advanced_display"
+      },
+      "id": "4FDA1825E39934DC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1403B3AAC78B3FC1",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "34BE420C7A4799EE",
+          "item": {
+            "count": 1,
+            "id": "createrailwaysnavigator:advanced_display"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "4FDA1825E39934DC",
+        "38E27A13177100E1"
+      ],
+      "icon": {
+        "id": "createrailwaysnavigator:advanced_display_block"
+      },
+      "id": "5AFF2F89D48613C6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1D9EB469A8C90F84",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "31BB5B8B190E8A37",
+          "item": {
+            "count": 1,
+            "id": "createrailwaysnavigator:advanced_display_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "4FDA1825E39934DC"
+      ],
+      "icon": {
+        "id": "createrailwaysnavigator:advanced_display_panel"
+      },
+      "id": "369681406CD82A71",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0D3B446E82162465",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "52CE0C21E9B3DBC9",
+          "item": {
+            "count": 1,
+            "id": "createrailwaysnavigator:advanced_display_panel"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "4FDA1825E39934DC"
+      ],
+      "icon": {
+        "id": "createrailwaysnavigator:advanced_display_small"
+      },
+      "id": "3581E6E27D99B076",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "48496F5B79AF2934",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "56195FBB91CE7DF0",
+          "item": {
+            "count": 1,
+            "id": "createrailwaysnavigator:advanced_display_small"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "3A79B79E8E28A21C",
+        "33F012CDF8FE8474",
+        "73EAD1BCD35A4F0E"
+      ],
+      "icon": {
+        "id": "createrailwaysnavigator:navigator"
+      },
+      "id": "612E3122055740B8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "37A92DBB18A69EF8",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7DC3256659392F91",
+          "item": {
+            "count": 1,
+            "id": "createrailwaysnavigator:navigator"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "369681406CD82A71"
+      ],
+      "icon": {
+        "id": "createrailwaysnavigator:advanced_display_half_panel"
+      },
+      "id": "0C3D113A4E01955D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "23CB21313F7F6264",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7C094B9F50FEF837",
+          "item": {
+            "count": 1,
+            "id": "createrailwaysnavigator:advanced_display_half_panel"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "3581E6E27D99B076"
+      ],
+      "icon": {
+        "id": "createrailwaysnavigator:advanced_display_sloped"
+      },
+      "id": "466AF2FD424C649E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "78D98C4628CD3245",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2A46014694253D2A",
+          "item": {
+            "count": 1,
+            "id": "createrailwaysnavigator:advanced_display_sloped"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "createsifter:sturdy_mesh"
+      },
+      "id": "2A178DDB28AC63B4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6114657B4C8C38B7",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "09F89AE6612B003B",
+          "item": {
+            "count": 1,
+            "id": "createsifter:sturdy_mesh"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "3A79B79E8E28A21C",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "createsifter:andesite_mesh"
+      },
+      "id": "3C71CD0DCE7BD42D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4D4DF0FA8619F64C",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4BB8D9167F94B67C",
+          "item": {
+            "count": 1,
+            "id": "createsifter:andesite_mesh"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "299C00EE369FA576",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "createsifter:brass_mesh"
+      },
+      "id": "060CADCC23C9B94E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5F31E70639BFC1A8",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "571C17D6B423023F",
+          "item": {
+            "count": 1,
+            "id": "createsifter:brass_mesh"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "4B672D3345CA6E31"
+      ],
+      "icon": {
+        "id": "createsifter:crushed_basalt"
+      },
+      "id": "2F219143F2CCC081",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3EE64C7FC0ACFA8C",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "505754C5755791AC",
+          "item": {
+            "count": 1,
+            "id": "createsifter:crushed_basalt"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "6FA0756842693D4B"
+      ],
+      "icon": {
+        "id": "createsifter:crushed_netherrack"
+      },
+      "id": "2646FECF5AF4BC8B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "44CC8D1CC702B83D",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1605C049256189CC",
+          "item": {
+            "count": 1,
+            "id": "createsifter:crushed_netherrack"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "createsifter:string_mesh"
+      },
+      "id": "20E595D4AC3CBBE8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "30DCD5BFDC34C9BB",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4F9FEA1F2DDC4EFC",
+          "item": {
+            "count": 1,
+            "id": "createsifter:string_mesh"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "67A5CFA5CB42F464"
+      ],
+      "icon": {
+        "id": "createsifter:crushed_end_stone"
+      },
+      "id": "20F792FDF6DFA7DA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3D34EB89054185F5",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3040D924E374F450",
+          "item": {
+            "count": 1,
+            "id": "createsifter:crushed_end_stone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "05F752C3ED30B9A4",
+        "0EEE3D85FDFB1C29",
+        "67D1F2A17615878E"
+      ],
+      "icon": {
+        "id": "createsifter:sifter"
+      },
+      "id": "5BE620C5438204AE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0EF1EB10AFDEC6C5",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "58E1A242FE27245A",
+          "item": {
+            "count": 1,
+            "id": "createsifter:sifter"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "25BBCAA4DBCBA059"
+      ],
+      "icon": {
+        "id": "createsifter:dust"
+      },
+      "id": "3F5AAC54FC66A82E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "55F8D00C62EC228F",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "53592FA3BBFB504C",
+          "item": {
+            "count": 1,
+            "id": "createsifter:dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "5BE620C5438204AE",
+        "299C00EE369FA576",
+        "55D3CC1A904D417B"
+      ],
+      "icon": {
+        "id": "createsifter:brass_sifter"
+      },
+      "id": "32A163C183F661C7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "744EF1CD6E75AC5B",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "481AC4F0EF4BBEFE",
+          "item": {
+            "count": 1,
+            "id": "createsifter:brass_sifter"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "25BBCAA4DBCBA059"
+      ],
+      "icon": {
+        "id": "dramaticdoors:tall_create_andesite_door"
+      },
+      "id": "6D8A659F5440074A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5973112BC1CCDEC8",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4E698B45C61949F3",
+          "item": {
+            "count": 1,
+            "id": "dramaticdoors:tall_create_andesite_door"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "25BBCAA4DBCBA059"
+      ],
+      "icon": {
+        "id": "dramaticdoors:tall_create_brass_door"
+      },
+      "id": "25DD43DC6920FC44",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "31B4EBD968982A82",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7DD459D950022AA6",
+          "item": {
+            "count": 1,
+            "id": "dramaticdoors:tall_create_brass_door"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "25BBCAA4DBCBA059"
+      ],
+      "icon": {
+        "id": "dramaticdoors:tall_create_train_door"
+      },
+      "id": "5B6323C3C7883C50",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "795D81A0630946DA",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1439E7C6EDF014CD",
+          "item": {
+            "count": 1,
+            "id": "dramaticdoors:tall_create_train_door"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "25BBCAA4DBCBA059"
+      ],
+      "icon": {
+        "id": "dramaticdoors:tall_create_framed_glass_door"
+      },
+      "id": "6BB659EBCD78104C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1C4C792273FE95B7",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "37CFF7C4F3DCBF7B",
+          "item": {
+            "count": 1,
+            "id": "dramaticdoors:tall_create_framed_glass_door"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "25BBCAA4DBCBA059"
+      ],
+      "icon": {
+        "id": "dramaticdoors:tall_create_copper_door"
+      },
+      "id": "3DD5DCEBD4001903",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6D6B4D65A0FEC2C0",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "19450094002EE069",
+          "item": {
+            "count": 1,
+            "id": "dramaticdoors:tall_create_copper_door"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "25BBCAA4DBCBA059"
+      ],
+      "icon": {
+        "id": "immersive_aircraft:sail"
+      },
+      "id": "2B9BC824DC8A9A87",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2EC7C62A2B5A2B29",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "522E5F40CAE23906",
+          "item": {
+            "count": 1,
+            "id": "immersive_aircraft:sail"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC"
+      ],
+      "icon": {
+        "id": "immersive_aircraft:hull"
+      },
+      "id": "58FFBDBDFA170BBE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "74C9433C578A222F",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2391CA7A3B9573BE",
+          "item": {
+            "count": 1,
+            "id": "immersive_aircraft:hull"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC"
+      ],
+      "icon": {
+        "id": "immersive_aircraft:propeller"
+      },
+      "id": "60238B9D7DECF3D7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "520C3D5CF39BD08E",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "59E0262DF0B71155",
+          "item": {
+            "count": 1,
+            "id": "immersive_aircraft:propeller"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "25BBCAA4DBCBA059"
+      ],
+      "icon": {
+        "id": "immersive_aircraft:gyroscope"
+      },
+      "id": "246FD34164F07C86",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "32C3EB0274AA4C28",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "33EFE80188A19174",
+          "item": {
+            "count": 1,
+            "id": "immersive_aircraft:gyroscope"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "64EBB97CE2544ED6",
+        "08EBE6022F2F8D5A"
+      ],
+      "icon": {
+        "id": "immersive_aircraft:boiler"
+      },
+      "id": "71B1C2FF56BAD6B6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "506A47C636DA9521",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "10D4358B1EF6C740",
+          "item": {
+            "count": 1,
+            "id": "immersive_aircraft:boiler"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "64EBB97CE2544ED6",
+        "08DB532E0AC9FDCC",
+        "22B8610C212BF05D"
+      ],
+      "icon": {
+        "id": "immersive_aircraft:industrial_gears"
+      },
+      "id": "4FE33CE31F4DDD38",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3A61C0E9110C56E8",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5AC86D7E9A7B07BE",
+          "item": {
+            "count": 1,
+            "id": "immersive_aircraft:industrial_gears"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "71B1C2FF56BAD6B6",
+        "117222428E8E7A7C"
+      ],
+      "icon": {
+        "id": "immersive_aircraft:engine"
+      },
+      "id": "7C91819EB462BD62",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2AD97753CB77E517",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "23552F5F5AB8B28F",
+          "item": {
+            "count": 1,
+            "id": "immersive_aircraft:engine"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "7C91819EB462BD62",
+        "58FFBDBDFA170BBE",
+        "2B9BC824DC8A9A87"
+      ],
+      "icon": {
+        "id": "immersive_aircraft:airship"
+      },
+      "id": "703DBAF6E3EEF217",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6746E96A21693269",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2369548D396A1C89",
+          "item": {
+            "count": 1,
+            "id": "immersive_aircraft:airship"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "7C91819EB462BD62",
+        "58FFBDBDFA170BBE",
+        "60238B9D7DECF3D7"
+      ],
+      "icon": {
+        "id": "immersive_aircraft:biplane"
+      },
+      "id": "482B2C3DB0583DB9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "648E1419883FB412",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3CB2E85EB9E17400",
+          "item": {
+            "count": 1,
+            "id": "immersive_aircraft:biplane"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "7C91819EB462BD62",
+        "502347B1B74F7B06",
+        "18D594EE716EEEF9"
+      ],
+      "icon": {
+        "id": "immersive_aircraft:eco_engine"
+      },
+      "id": "651055303BFFF610",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2609553EBF838753",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "16350AFF0DA9A069",
+          "item": {
+            "count": 1,
+            "id": "immersive_aircraft:eco_engine"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "7C91819EB462BD62",
+        "7265AB96DC2F34A1",
+        "06ACFE3EBE027BF7"
+      ],
+      "icon": {
+        "id": "immersive_aircraft:nether_engine"
+      },
+      "id": "63789F2EBA5F87B0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7662341E52CBB6D1",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "39770CCE56E1E83A",
+          "item": {
+            "count": 1,
+            "id": "immersive_aircraft:nether_engine"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC",
+        "28B80A2E3096D96F"
+      ],
+      "icon": {
+        "id": "immersive_machinery:iron_drill"
+      },
+      "id": "472754D20814D67A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "59B34715AA963E67",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "49C02C221F59972B",
+          "item": {
+            "count": 1,
+            "id": "immersive_machinery:iron_drill"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "64EBB97CE2544ED6",
+        "08DB532E0AC9FDCC",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "immersive_machinery:redstone_mechanism"
+      },
+      "id": "53134DCAA04CDF6D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0249BD792817A4D1",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "10812726ADF98507",
+          "item": {
+            "count": 1,
+            "id": "immersive_machinery:redstone_mechanism"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "7C91819EB462BD62",
+        "60238B9D7DECF3D7",
+        "64EBB97CE2544ED6"
+      ],
+      "icon": {
+        "id": "immersive_machinery:copperfin"
+      },
+      "id": "5223A4E21A152FC8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5CB813117795753B",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "560E64555645BD09",
+          "item": {
+            "count": 1,
+            "id": "immersive_machinery:copperfin"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "7C91819EB462BD62",
+        "58FFBDBDFA170BBE",
+        "60238B9D7DECF3D7"
+      ],
+      "icon": {
+        "id": "immersive_machinery:redstone_sheep"
+      },
+      "id": "6A9579CAD4D5D132",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2D4E0E91CBED752B",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6FD077E396452649",
+          "item": {
+            "count": 1,
+            "id": "immersive_machinery:redstone_sheep"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "7C91819EB462BD62",
+        "4FE33CE31F4DDD38",
+        "472754D20814D67A"
+      ],
+      "icon": {
+        "id": "immersive_machinery:tunnel_digger"
+      },
+      "id": "7BA844DA529EA2B3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6D2E02628918E8A6",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3948B43020165A6C",
+          "item": {
+            "count": 1,
+            "id": "immersive_machinery:tunnel_digger"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 25.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "53134DCAA04CDF6D"
+      ],
+      "icon": {
+        "id": "immersive_machinery:bamboo_bee"
+      },
+      "id": "76340353093924DF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "53C3847532AC4C2C",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "23431D38407BFDD6",
+          "item": {
+            "count": 1,
+            "id": "immersive_machinery:bamboo_bee"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 27.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "4E264374B681B303",
+        "64EBB97CE2544ED6",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "oalgocraft:industrial_steel_ingot"
+      },
+      "id": "46B13E7E59A989D5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "07B2A09F6FCDDBCB",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6063CA208C3433A4",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:industrial_steel_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "46B13E7E59A989D5",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "oalgocraft:industrial_steel_axe"
+      },
+      "id": "562FDF24B29B5414",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "63245BD4712A54B6",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3B6A235DF29A6BAA",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:industrial_steel_axe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "46B13E7E59A989D5"
+      ],
+      "icon": {
+        "id": "oalgocraft:industrial_steel_boots"
+      },
+      "id": "1F29968D449ADF02",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3A638691BA780FB7",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3E464B558A6AC0C1",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:industrial_steel_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "46B13E7E59A989D5",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "oalgocraft:industrial_steel_dagger"
+      },
+      "id": "2F5BDA9855E0842A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "17A2211E962290ED",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6591323840CB8850",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:industrial_steel_dagger"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "46B13E7E59A989D5",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "oalgocraft:industrial_steel_halberd"
+      },
+      "id": "326C3582EA76F7C9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "507C0749133A7DE6",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1AD1DDA911D9F9B0",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:industrial_steel_halberd"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "46B13E7E59A989D5"
+      ],
+      "icon": {
+        "id": "oalgocraft:industrial_steel_helmet"
+      },
+      "id": "74269B4E7CEF7898",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "65CDBBA8FD345E24",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0337B2420C92ED35",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:industrial_steel_helmet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "46B13E7E59A989D5",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "oalgocraft:industrial_steel_hoe"
+      },
+      "id": "7656311D8A115C26",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7A5CA1A6CA6F42F2",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "37D278805B4A2A8A",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:industrial_steel_hoe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "46B13E7E59A989D5",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "oalgocraft:industrial_steel_shovel"
+      },
+      "id": "7E12079B7130D407",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "600A2970701D60D5",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1BF85CE9ED1DE8CA",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:industrial_steel_shovel"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "46B13E7E59A989D5",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "oalgocraft:industrial_steel_spear"
+      },
+      "id": "2F94EA4A75A3AB6D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6E196860EFBE68E4",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2424847FB0E1A85E",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:industrial_steel_spear"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "46B13E7E59A989D5",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "oalgocraft:industrial_steel_sword"
+      },
+      "id": "286282AF9BA1BBFC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "306A45CF5FAEE82C",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "246218AFBB27EFB5",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:industrial_steel_sword"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "64EBB97CE2544ED6",
+        "08DB532E0AC9FDCC"
+      ],
+      "icon": {
+        "id": "pointblank:gunmetal_mesh"
+      },
+      "id": "01B4F6BBA40BC573",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4DAB9196394C87D7",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6DFE6B0D5E781E45",
+          "item": {
+            "count": 1,
+            "id": "pointblank:gunmetal_mesh"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "64EBB97CE2544ED6",
+        "243FEDBD8D446415",
+        "6F0C72A805BB9427"
+      ],
+      "icon": {
+        "id": "pointblank:processor"
+      },
+      "id": "3850C3A67CA009E9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "73CE095A77B195D2",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "329926BD8E727C52",
+          "item": {
+            "count": 1,
+            "id": "pointblank:processor"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "01B4F6BBA40BC573"
+      ],
+      "icon": {
+        "id": "pointblank:gunmetal_ingot"
+      },
+      "id": "58F9198E9A0E2D05",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "33C3ACA0FCA91788",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "59CFABE7A45993E4",
+          "item": {
+            "count": 1,
+            "id": "pointblank:gunmetal_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "3850C3A67CA009E9",
+        "08DB532E0AC9FDCC"
+      ],
+      "icon": {
+        "id": "pointblank:printer"
+      },
+      "id": "4479006D8DA9C5B5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "739C184567AD3616",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5978534603C04143",
+          "item": {
+            "count": 1,
+            "id": "pointblank:printer"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "58F9198E9A0E2D05",
+        "08DB532E0AC9FDCC"
+      ],
+      "icon": {
+        "id": "pointblank:guninternals"
+      },
+      "id": "4B22D333813B687B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "20B4141E2C593427",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7F7E5D0B117A82EA",
+          "item": {
+            "count": 1,
+            "id": "pointblank:guninternals"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 25.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "58F9198E9A0E2D05"
+      ],
+      "icon": {
+        "id": "pointblank:gunmetal_nugget"
+      },
+      "id": "2C7BA3D13C86EC12",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "65C8E1F00BA06315",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4D40D7B46ED8A773",
+          "item": {
+            "count": 1,
+            "id": "pointblank:gunmetal_nugget"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 25.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "25BBCAA4DBCBA059"
+      ],
+      "icon": {
+        "id": "railways:flat_riveted_locometal"
+      },
+      "id": "11FE2F34E7F75D95",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "050BB2C0FE000BE9",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "709450A43BAFE95B",
+          "item": {
+            "count": 1,
+            "id": "railways:flat_riveted_locometal"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "25BBCAA4DBCBA059"
+      ],
+      "icon": {
+        "id": "railways:flat_slashed_locometal"
+      },
+      "id": "2F02D1370C22F34A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "692708E3995D93AC",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "45FA1FDA84F6B188",
+          "item": {
+            "count": 1,
+            "id": "railways:flat_slashed_locometal"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "25BBCAA4DBCBA059"
+      ],
+      "icon": {
+        "id": "railways:locometal_pillar"
+      },
+      "id": "788D2C0619DC6842",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7F8BFC41F3605C9D",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0A5F1D0EBFB6FEE8",
+          "item": {
+            "count": 1,
+            "id": "railways:locometal_pillar"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "25BBCAA4DBCBA059"
+      ],
+      "icon": {
+        "id": "railways:locometal_smokebox"
+      },
+      "id": "29442DF0305E6238",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "340B936F020407D0",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "467AFA83E2845280",
+          "item": {
+            "count": 1,
+            "id": "railways:locometal_smokebox"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "25BBCAA4DBCBA059"
+      ],
+      "icon": {
+        "id": "railways:plated_locometal"
+      },
+      "id": "546FD328001CC10A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "31FC89552191A78C",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "199EA517FBDFB11D",
+          "item": {
+            "count": 1,
+            "id": "railways:plated_locometal"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "25BBCAA4DBCBA059"
+      ],
+      "icon": {
+        "id": "railways:red_slashed_locometal"
+      },
+      "id": "729A6771A4D408FB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0532C336DFACB407",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3AA9775EC4895CEC",
+          "item": {
+            "count": 1,
+            "id": "railways:red_slashed_locometal"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "299C00EE369FA576"
+      ],
+      "icon": {
+        "id": "railways:brass_wrapped_locometal"
+      },
+      "id": "2ABA6788DD6E126F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "63A153D89433E56D",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4D204ABBBA209B5B",
+          "item": {
+            "count": 1,
+            "id": "railways:brass_wrapped_locometal"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "75B83845E14FD8E9"
+      ],
+      "icon": {
+        "id": "railways:fuel_tank"
+      },
+      "id": "1F74282D19D9C2B2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "090661D799093B89",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3982B3F426BE8209",
+          "item": {
+            "count": 1,
+            "id": "railways:fuel_tank"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "06ACFE3EBE027BF7",
+        "35517B0A4D3FE0B0"
+      ],
+      "icon": {
+        "id": "railways:locometal_boiler"
+      },
+      "id": "7095F40E7E5883BC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5C7C92B5CBAA6A2A",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1792A1565CF156CD",
+          "item": {
+            "count": 1,
+            "id": "railways:locometal_boiler"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "2ABA6788DD6E126F",
+        "06ACFE3EBE027BF7",
+        "35517B0A4D3FE0B0"
+      ],
+      "icon": {
+        "id": "railways:brass_wrapped_locometal_boiler"
+      },
+      "id": "33486D458308E4EB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4C92B1359445C418",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3984072CD90A63F2",
+          "item": {
+            "count": 1,
+            "id": "railways:brass_wrapped_locometal_boiler"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "28B80A2E3096D96F"
+      ],
+      "icon": {
+        "id": "railways:riveted_locometal"
+      },
+      "id": "5FED9F703721E0B3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "58E921F11C6BD77D",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "19C11120AD7F48DF",
+          "item": {
+            "count": 1,
+            "id": "railways:riveted_locometal"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC"
+      ],
+      "icon": {
+        "id": "railways:iron_wrapped_locometal"
+      },
+      "id": "2BFBD1CEEC32C0BA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "668DF09AC0E378A7",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "50D5514420D0F814",
+          "item": {
+            "count": 1,
+            "id": "railways:iron_wrapped_locometal"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "2BFBD1CEEC32C0BA",
+        "06ACFE3EBE027BF7",
+        "35517B0A4D3FE0B0"
+      ],
+      "icon": {
+        "id": "railways:iron_wrapped_locometal_boiler"
+      },
+      "id": "1AFC3C07488779A7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "584AB469E5C83900",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3C4E18170FB3C43F",
+          "item": {
+            "count": 1,
+            "id": "railways:iron_wrapped_locometal_boiler"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "25379FEDD220851C",
+        "62EBABC1EB3635C5"
+      ],
+      "icon": {
+        "id": "railways:portable_fuel_interface"
+      },
+      "id": "6D02C83C1A51FA43",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0F08EFF379AF50C3",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "24ED915AE3032DC1",
+          "item": {
+            "count": 1,
+            "id": "railways:portable_fuel_interface"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "64EBB97CE2544ED6"
+      ],
+      "icon": {
+        "id": "railways:copper_wrapped_locometal"
+      },
+      "id": "378FD091C2654F2B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0294C7C0973DFD8F",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5AD558D713D6A552",
+          "item": {
+            "count": 1,
+            "id": "railways:copper_wrapped_locometal"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "378FD091C2654F2B",
+        "06ACFE3EBE027BF7",
+        "35517B0A4D3FE0B0"
+      ],
+      "icon": {
+        "id": "railways:copper_wrapped_locometal_boiler"
+      },
+      "id": "30F48848AE516FCB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "058EE4F236749829",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "20BCD0A2A548C587",
+          "item": {
+            "count": 1,
+            "id": "railways:copper_wrapped_locometal_boiler"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "502347B1B74F7B06",
+        "5EFA7B493C9AD6FD"
+      ],
+      "icon": {
+        "id": "sophisticatedbackpacks:battery_upgrade"
+      },
+      "id": "3209F6CBFB5DCE5B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "298944A066234F2D",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0F89242ED2A39E77",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedbackpacks:battery_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "5DA00EE0C8AF0B96",
+        "3683ABF00E8A35D2"
+      ],
+      "icon": {
+        "id": "sophisticatedbackpacks:stack_upgrade_tier_2_to_tier_4_conversion"
+      },
+      "id": "00E9E3DB7B2DEC93",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4027490B692B153B",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "01CD87CDB1264A85",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedbackpacks:stack_upgrade_tier_2_to_tier_4_conversion"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "139BFE93EC415AF6"
+      ],
+      "icon": {
+        "id": "sophisticatedbackpacks:stack_upgrade_tier_1_to_tier_3_conversion"
+      },
+      "id": "47141E711DF9C0DE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5035477CDC48B31C",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "61FCED51DC50AD0A",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedbackpacks:stack_upgrade_tier_1_to_tier_3_conversion"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "47141E711DF9C0DE",
+        "5DA00EE0C8AF0B96"
+      ],
+      "icon": {
+        "id": "sophisticatedbackpacks:stack_upgrade_tier_1_to_tier_4_conversion"
+      },
+      "id": "44DCFC5077FB8BF0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5BA47DCBAFA1EB98",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "15CCE6E25FEFC4F4",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedbackpacks:stack_upgrade_tier_1_to_tier_4_conversion"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "06ACFE3EBE027BF7",
+        "4A074C545AA68A6D"
+      ],
+      "icon": {
+        "id": "sophisticatedcore:ender_linker"
+      },
+      "id": "020BD0575E905CCB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "123F541C36CE13A6",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "14E21F1E9F03AB4E",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedcore:ender_linker"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC"
+      ],
+      "icon": {
+        "id": "storagenetwork:kabel"
+      },
+      "id": "62C49178AB249374",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "68A7DE2D15CB0150",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3DE99905F152C728",
+          "item": {
+            "count": 1,
+            "id": "storagenetwork:kabel"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "62C49178AB249374",
+        "4BD643F2FBCBB4F7",
+        "61E05ECCB5AF541E"
+      ],
+      "icon": {
+        "id": "storagenetwork:single_upgrade"
+      },
+      "id": "377DD7AD64BE1D1A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0BDB5454E22DE04A",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3D3BA49EA27E1561",
+          "item": {
+            "count": 1,
+            "id": "storagenetwork:single_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "62C49178AB249374",
+        "502347B1B74F7B06",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "storagenetwork:speed_upgrade"
+      },
+      "id": "260FE3A8102339ED",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "741D63E3A6CCE9BE",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0FFF752A0E9A0A74",
+          "item": {
+            "count": 1,
+            "id": "storagenetwork:speed_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "62C49178AB249374",
+        "4BD643F2FBCBB4F7",
+        "14D50729ECF5DF2B"
+      ],
+      "icon": {
+        "id": "storagenetwork:stack_upgrade"
+      },
+      "id": "0FE548D0F8572AA9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "535AE6214D8F9DE3",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "476F6C82CCDF595D",
+          "item": {
+            "count": 1,
+            "id": "storagenetwork:stack_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "62C49178AB249374",
+        "4BD643F2FBCBB4F7",
+        "140CFCBDDBD50AD4"
+      ],
+      "icon": {
+        "id": "storagenetwork:stock_upgrade"
+      },
+      "id": "48B4824B92285B9B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "664BAF487562B888",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "697DB5435D7994B6",
+          "item": {
+            "count": 1,
+            "id": "storagenetwork:stock_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "62C49178AB249374",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "storagenetwork:void_upgrade"
+      },
+      "id": "56A5BFE5F5285366",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "60C2BEDE53DC84E0",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "73A9C83DDE56FA84",
+          "item": {
+            "count": 1,
+            "id": "storagenetwork:void_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "28C252789FF182B9",
+        "502347B1B74F7B06"
+      ],
+      "icon": {
+        "id": "storagenetwork:inventory_remote"
+      },
+      "id": "61C1584BE6A1F40A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "05BA4C18B2E29B39",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2DA98A6213E86A85",
+          "item": {
+            "count": 1,
+            "id": "storagenetwork:inventory_remote"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -0.75
+    }
+  ]
+}

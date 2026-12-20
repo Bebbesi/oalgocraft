@@ -1,0 +1,864 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_05_landmarks_0",
+  "group": "51839654F6377732",
+  "icon": {
+    "id": "minecraft:map"
+  },
+  "id": "32CB31AF142E6903",
+  "images": [],
+  "order_index": 9,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "22BB60641D9645D5"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "46988A1C969DBCE3",
+      "tasks": [
+        {
+          "id": "2D79EC513A0EDAE3",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "46988A1C969DBCE3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "2C9E77EFCB367FCC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "682084912AB66BF8",
+          "type": "xp",
+          "xp": 45
+        }
+      ],
+      "tasks": [
+        {
+          "id": "316F1AD366326628",
+          "structure": "aether:bronze_dungeon",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "46988A1C969DBCE3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "7812C1E02C1C1AB0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "364F9385C028CF46",
+          "type": "xp",
+          "xp": 45
+        }
+      ],
+      "tasks": [
+        {
+          "id": "370BFD36A874824B",
+          "structure": "aether:gold_dungeon",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "46988A1C969DBCE3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "5E1444B3CA1DA722",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "225A8FD96AC7A985",
+          "type": "xp",
+          "xp": 45
+        }
+      ],
+      "tasks": [
+        {
+          "id": "005E1B68E0B6E550",
+          "structure": "aether:large_aercloud",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "46988A1C969DBCE3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "73D78E4BFBCEBAE8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "153C67A1265DF08A",
+          "type": "xp",
+          "xp": 45
+        }
+      ],
+      "tasks": [
+        {
+          "id": "0F84367B79408D7D",
+          "structure": "aether:silver_dungeon",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "46988A1C969DBCE3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "69A9153BA343A5CB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4609FAF10C6BB482",
+          "type": "xp",
+          "xp": 45
+        }
+      ],
+      "tasks": [
+        {
+          "id": "04474F48F5DABDB6",
+          "structure": "aether_villages:olympic_citadel",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "46988A1C969DBCE3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "381BA7DEB9114FBD",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4F7EAB414B1120A4",
+          "type": "xp",
+          "xp": 45
+        }
+      ],
+      "tasks": [
+        {
+          "id": "7C7F5A2F0370413A",
+          "structure": "battle_towers:overworld",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "46988A1C969DBCE3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "428B6638131B9100",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "71EEC5C9761B1024",
+          "type": "xp",
+          "xp": 45
+        }
+      ],
+      "tasks": [
+        {
+          "id": "7E0F652A8BCBBB96",
+          "structure": "bloxysstructures:ancient_city_adventure_realm",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "46988A1C969DBCE3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "28C748E4AA6444A9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "21F4C7D47F2819FC",
+          "type": "xp",
+          "xp": 45
+        }
+      ],
+      "tasks": [
+        {
+          "id": "3B4B60B2241324B2",
+          "structure": "bloxysstructures:battletower",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "46988A1C969DBCE3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "5CFBB16D530D9939",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3699AF2988EB3AC9",
+          "type": "xp",
+          "xp": 45
+        }
+      ],
+      "tasks": [
+        {
+          "id": "04C22AEFC9391794",
+          "structure": "bloxysstructures:illager_castle_big",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "46988A1C969DBCE3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "4D30B058E235EAF7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1BA54F1BDBA70CB4",
+          "type": "xp",
+          "xp": 45
+        }
+      ],
+      "tasks": [
+        {
+          "id": "63CAB70DE7F7CA91",
+          "structure": "bloxysstructures:illager_village",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "46988A1C969DBCE3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "082F8178A4D5977E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6F292857870F1DD1",
+          "type": "xp",
+          "xp": 45
+        }
+      ],
+      "tasks": [
+        {
+          "id": "6B98C5025BBB96D9",
+          "structure": "bloxysstructures:ruined_adventure_realm_portal",
+          "type": "structure"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "46988A1C969DBCE3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "36B441243CB8622A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5C45FD897BD3FBA5",
+          "type": "xp",
+          "xp": 45
+        }
+      ],
+      "tasks": [
+        {
+          "id": "5E6C45FFFAA4D382",
+          "structure": "bloxysstructures:underground_structure",
+          "type": "structure"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "46988A1C969DBCE3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "3BE0E6C88123FADB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "73BCB99E460039F2",
+          "type": "xp",
+          "xp": 45
+        }
+      ],
+      "tasks": [
+        {
+          "id": "3A43C8181159504C",
+          "structure": "deep_aether:altar_camp",
+          "type": "structure"
+        }
+      ],
+      "x": 3.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "46988A1C969DBCE3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "22ACF2B5A42202A1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "49B0AB96C153CFE4",
+          "type": "xp",
+          "xp": 45
+        }
+      ],
+      "tasks": [
+        {
+          "id": "602BFD337F25948C",
+          "structure": "deep_aether:brass_dungeon",
+          "type": "structure"
+        }
+      ],
+      "x": 3.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "46988A1C969DBCE3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "7F4AF163F6E42063",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7BE8746ED130A930",
+          "type": "xp",
+          "xp": 45
+        }
+      ],
+      "tasks": [
+        {
+          "id": "5E82F1E7AC1D4545",
+          "structure": "deep_aether:combiner_corridor",
+          "type": "structure"
+        }
+      ],
+      "x": 3.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "46988A1C969DBCE3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "50931E9C7B4F7E41",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "34A1AEC86A459A01",
+          "type": "xp",
+          "xp": 45
+        }
+      ],
+      "tasks": [
+        {
+          "id": "1009225D4BC95A12",
+          "structure": "dungeons_arise:coliseum",
+          "type": "structure"
+        }
+      ],
+      "x": 3.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "46988A1C969DBCE3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "01D30E4E9FBA57E4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "127F27CCA6ACD3C9",
+          "type": "xp",
+          "xp": 45
+        }
+      ],
+      "tasks": [
+        {
+          "id": "3C31629BE5C30D1F",
+          "structure": "dungeons_arise:keep_kayra",
+          "type": "structure"
+        }
+      ],
+      "x": 3.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "46988A1C969DBCE3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "0E60D500711F7BE3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "37C86076D3F44415",
+          "type": "xp",
+          "xp": 45
+        }
+      ],
+      "tasks": [
+        {
+          "id": "471353DFEE91CC1E",
+          "structure": "dungeons_arise:kisegi_sanctuary",
+          "type": "structure"
+        }
+      ],
+      "x": 3.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "46988A1C969DBCE3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "19C936D13FAB7423",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7EABC241114A6265",
+          "type": "xp",
+          "xp": 45
+        }
+      ],
+      "tasks": [
+        {
+          "id": "0E4D44B173A3A2DB",
+          "structure": "dungeons_arise:plague_asylum",
+          "type": "structure"
+        }
+      ],
+      "x": 3.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "46988A1C969DBCE3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "60E81227227E981E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "08FC7837B984B09B",
+          "type": "xp",
+          "xp": 45
+        }
+      ],
+      "tasks": [
+        {
+          "id": "2A8265AA8819A764",
+          "structure": "dungeons_arise:shiraz_palace",
+          "type": "structure"
+        }
+      ],
+      "x": 3.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "46988A1C969DBCE3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "7A119926344FE09B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3532E02BEE24B9F9",
+          "type": "xp",
+          "xp": 45
+        }
+      ],
+      "tasks": [
+        {
+          "id": "44B6294078C75FDA",
+          "structure": "dungeons_arise:thornborn_towers",
+          "type": "structure"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "46988A1C969DBCE3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "1CE01BF759DA61AB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "41D6A8088B74E94B",
+          "type": "xp",
+          "xp": 45
+        }
+      ],
+      "tasks": [
+        {
+          "id": "2C6BCF84916C0C23",
+          "structure": "dungeons_arise:typhon",
+          "type": "structure"
+        }
+      ],
+      "x": 4.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "46988A1C969DBCE3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "73658CE9FA8A34ED",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "202B183AFAAF621E",
+          "type": "xp",
+          "xp": 45
+        }
+      ],
+      "tasks": [
+        {
+          "id": "5CD159D05EC1B078",
+          "structure": "explore_ruins_aether:holy_shrine",
+          "type": "structure"
+        }
+      ],
+      "x": 4.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "46988A1C969DBCE3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "106217D3D52EDBBC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "767A907A4AB2B8C3",
+          "type": "xp",
+          "xp": 45
+        }
+      ],
+      "tasks": [
+        {
+          "id": "4D7260CFB9F2C713",
+          "structure": "explore_ruins_aether:holystone_circle",
+          "type": "structure"
+        }
+      ],
+      "x": 4.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "46988A1C969DBCE3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "22654DF4C8C171F4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "013D05A8849C4DA0",
+          "type": "xp",
+          "xp": 45
+        }
+      ],
+      "tasks": [
+        {
+          "id": "06F8E1F9AFCFB827",
+          "structure": "explore_ruins_aether:moa_nest",
+          "type": "structure"
+        }
+      ],
+      "x": 4.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "46988A1C969DBCE3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "3722F581329FAEFF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "26BCED32518EE3A8",
+          "type": "xp",
+          "xp": 45
+        }
+      ],
+      "tasks": [
+        {
+          "id": "37A9A1FD5EE9E2EA",
+          "structure": "explore_ruins_aether:sky_lake",
+          "type": "structure"
+        }
+      ],
+      "x": 4.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "46988A1C969DBCE3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "3B242BB509F41067",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "11DFDD94FB05F45F",
+          "type": "xp",
+          "xp": 45
+        }
+      ],
+      "tasks": [
+        {
+          "id": "23CECA418F0A571B",
+          "structure": "explore_ruins_aether:small_hellfire_dungeon",
+          "type": "structure"
+        }
+      ],
+      "x": 4.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "46988A1C969DBCE3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "60C01C03FCB2467E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4CA3149B61964CCA",
+          "type": "xp",
+          "xp": 45
+        }
+      ],
+      "tasks": [
+        {
+          "id": "130DC1B8E668BF9B",
+          "structure": "explore_ruins_aether:valkyrie_library",
+          "type": "structure"
+        }
+      ],
+      "x": 4.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "46988A1C969DBCE3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "57F4990BD5080AEB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "04FC731E4F6F3688",
+          "type": "xp",
+          "xp": 45
+        }
+      ],
+      "tasks": [
+        {
+          "id": "0E221D858D3535E1",
+          "structure": "mowziesmobs:frostmaw_spawn",
+          "type": "structure"
+        }
+      ],
+      "x": 4.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "46988A1C969DBCE3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "46B1B312E346915C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7C8D83ECB4D43B20",
+          "type": "xp",
+          "xp": 45
+        }
+      ],
+      "tasks": [
+        {
+          "id": "44CB76DD80E216B8",
+          "structure": "mowziesmobs:monastery",
+          "type": "structure"
+        }
+      ],
+      "x": 4.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "46988A1C969DBCE3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "0C879C055668C0E5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0898CF4CEDB49439",
+          "type": "xp",
+          "xp": 45
+        }
+      ],
+      "tasks": [
+        {
+          "id": "2475203A3B4A0E85",
+          "structure": "mowziesmobs:umvuthana_grove",
+          "type": "structure"
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "46988A1C969DBCE3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "02B80C6ABF1D4734",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "704A2717084B0710",
+          "type": "xp",
+          "xp": 45
+        }
+      ],
+      "tasks": [
+        {
+          "id": "3F525A334D519C07",
+          "structure": "tlc:lost_castle",
+          "type": "structure"
+        }
+      ],
+      "x": 6.0,
+      "y": -5.25
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_15_resources_0",
+  "group": "292C7CC162AF63A0",
+  "icon": {
+    "id": "minecraft:raw_iron"
+  },
+  "id": "365B92883C9E2563",
+  "images": [],
+  "order_index": 4,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "0FDAD90A41D397C4"
+      ],
+      "icon": {
+        "id": "minecraft:raw_iron"
+      },
+      "id": "246B44EBF7B45587",
+      "tasks": [
+        {
+          "id": "24CFD2A5CB0F395F",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "246B44EBF7B45587"
+      ],
+      "icon": {
+        "id": "goety:magic_emerald"
+      },
+      "id": "0B5474AFA8853E9D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6BDE4A00DD12A728",
+          "type": "xp",
+          "xp": 35
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 4,
+          "id": "40DBA80C0910F66D",
+          "item": {
+            "count": 1,
+            "id": "goety:magic_emerald"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    }
+  ]
+}

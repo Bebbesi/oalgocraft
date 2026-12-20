@@ -1,0 +1,1693 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_07_w_eidolon_repraised_0",
+  "group": "4AECA2D0A6FFC5B3",
+  "icon": {
+    "id": "eidolon_repraised:raven_cloak"
+  },
+  "id": "34BB7A5E4970C6E4",
+  "images": [],
+  "order_index": 3,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "45FB9D3778A3CE97"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:raven_cloak"
+      },
+      "id": "6E63A1EADBC6003B",
+      "tasks": [
+        {
+          "id": "4B747AF8EE07E63F",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "6E63A1EADBC6003B"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:merammer_resin"
+      },
+      "id": "376AD3AB59F6B0F6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5BE3F1D70ABF2801",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "213DC01F4F566492",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:merammer_resin"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "21B600E62F6668A5"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:raw_silver_block"
+      },
+      "id": "262933F7AB24A35D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "53CA8E224B717690",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "43B85A8D52145503",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:raw_silver_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "6E63A1EADBC6003B"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:illwood_planks"
+      },
+      "id": "6BD1084E037ABE97",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3B4DDC8F1E7465F3",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "529FF69FA6B2173C",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:illwood_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "6E63A1EADBC6003B"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:polished_planks"
+      },
+      "id": "084245627B0797EC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "16E176BE0B3700C7",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "033923948CF28A81",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:polished_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "012FE8085EACEE85"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:tallow"
+      },
+      "id": "2D7BC03F5CA07BA5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0E65726EC5B7FE4F",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "462E180B37A3FB49",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:tallow"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "5AB9A2C8328D4869"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:arcane_gold_nugget"
+      },
+      "id": "42482B4330C3EC6F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3936C60D809B1F8B",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "50A79CCD0012B8CD",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:arcane_gold_nugget"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "5AB9A2C8328D4869"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:basic_ring"
+      },
+      "id": "36DFA270A28F69CA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "21AB611AF857E277",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "11F877165DA6A1D1",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:basic_ring"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "6E63A1EADBC6003B"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:bone_pile"
+      },
+      "id": "26E593784FB21DDA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0BA03838FFE8AEE4",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3648900906D03474",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:bone_pile"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "6D75DB7D5CFACB43"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:enchanted_ash"
+      },
+      "id": "3D99AB2F95703925",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "722C7122287FBD47",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "63E7C70EF5309FA5",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:enchanted_ash"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "5AB9A2C8328D4869"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:gold_inlay"
+      },
+      "id": "62914B9310504721",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "79E274D3C345BA1F",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5C09D7846E2A0E27",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:gold_inlay"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "5411BEA34F41FBD0",
+        "0780C4906F2D1A28"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:wicked_weave"
+      },
+      "id": "2AE5AAB019340804",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "591BE6B04B627DA5",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "68443D5F2FBAA0EA",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:wicked_weave"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "5AB9A2C8328D4869"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:basic_amulet"
+      },
+      "id": "6B8BABA365C1232C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0A6EAA1FBE600F12",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0838986825E7B681",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:basic_amulet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "6D575084E6581254"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:bonelord_helm"
+      },
+      "id": "58B107E5BEF3D677",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5C06E7816F065D05",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2C8FD3F1EC7C0737",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:bonelord_helm"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "5CE069DB4906550F",
+        "26D6D897707F6C80",
+        "012FE8085EACEE85"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:death_essence"
+      },
+      "id": "3508563391FD082E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "342E98CFD7103E1A",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6F8E0AF56DDFAE20",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:death_essence"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "3D99AB2F95703925"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:ender_calx"
+      },
+      "id": "2A0973E3164ABA3D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6B3C4CF43B35A3C6",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2E699D6982EDB3AF",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:ender_calx"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "6D575084E6581254",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:silver_axe"
+      },
+      "id": "771FE44D8961A4C7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "34855DEBA9A66943",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "23787E321CC7CE83",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:silver_axe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "6D575084E6581254"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:silver_block"
+      },
+      "id": "4390735672FA4D8E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6000762505FABD45",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "682F9D3929255E34",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:silver_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "6D575084E6581254"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:silver_boots"
+      },
+      "id": "49EEBD1FDCC5819D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "292A9EA7E4AAC0FE",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "09B9EF41F436A8B8",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:silver_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "6D575084E6581254"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:silver_chestplate"
+      },
+      "id": "02A8A37DA6020C99",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "03967D1602B5EB13",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2802573631B37253",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:silver_chestplate"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "6D575084E6581254"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:silver_helmet"
+      },
+      "id": "7A8AFBDA7561BC00",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6B181190FAB7BF48",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "50B3757FE6B5BB70",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:silver_helmet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "6D575084E6581254",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:silver_hoe"
+      },
+      "id": "0C08DAEC97E9C846",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0A83281335972D0D",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6F6E16482E8EB5F6",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:silver_hoe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "6D575084E6581254"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:silver_leggings"
+      },
+      "id": "591314B7F51C96D7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "68D010AD8259EF9F",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "45E56C0BE897D6D9",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:silver_leggings"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "6D575084E6581254"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:silver_nugget"
+      },
+      "id": "1CD8FB2CCAD54046",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "60B0A27AC7DA2D3A",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "34DEAA7441BFE8A0",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:silver_nugget"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "6D575084E6581254",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:silver_pickaxe"
+      },
+      "id": "11D3395B5BB3B725",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3583415D528DDEAA",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "540FEAED74D18BB3",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:silver_pickaxe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "6D575084E6581254",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:silver_shovel"
+      },
+      "id": "06E5E500706EA1A4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6CD94F6584247F21",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "10D1301704EA2390",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:silver_shovel"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "6D575084E6581254",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:silver_sword"
+      },
+      "id": "279BE19F39F07C71",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "45A677CCF7DB1956",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1A0F8DE6956DBB66",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:silver_sword"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "2AE5AAB019340804"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:warlock_boots"
+      },
+      "id": "3A9F15EE1546DC2E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "15E4B59CF9A104FC",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "27ADEC7E3F34CE0A",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:warlock_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "2AE5AAB019340804"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:warlock_cloak"
+      },
+      "id": "76C3EA13039DA130",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "515BCD782C11EDAB",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1B5A0D0C097E2D6E",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:warlock_cloak"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "2AE5AAB019340804"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:warlock_hat"
+      },
+      "id": "473B857115026582",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "32AC85E90A453381",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7D6B2D703628653E",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:warlock_hat"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "6B8BABA365C1232C",
+        "3508563391FD082E",
+        "2A0973E3164ABA3D"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:soulbone_amulet"
+      },
+      "id": "6D133FF2D84EE7EF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3E42441B8BFEE491",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "54A5C92AE5710C90",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:soulbone_amulet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "6E63A1EADBC6003B"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:basic_belt"
+      },
+      "id": "5237E26622D16017",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "71F2C039CB9C34DA",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "533835789E9233B1",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:basic_belt"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "09BA3D2F0BE14495"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:smooth_stone_bricks"
+      },
+      "id": "7DCA62A1F928E313",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4A32B1DCAACDF0B3",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "18EC831EAB1A78F2",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:smooth_stone_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "09BA3D2F0BE14495"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:smooth_stone_masonry"
+      },
+      "id": "7F93F554BE8A7C00",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7F80C1A0DE421045",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5111B5D94ED4050F",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:smooth_stone_masonry"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "09BA3D2F0BE14495"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:smooth_stone_tiles"
+      },
+      "id": "22B1E340E0CB7BE1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6C511B800EE01A42",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "365FE0B33A4B4DA2",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:smooth_stone_tiles"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "6E63A1EADBC6003B"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:elder_bricks"
+      },
+      "id": "59CD62013C51DC96",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "02B4898CDB9832FB",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7520861822F55874",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:elder_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "59CD62013C51DC96"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:elder_masonry"
+      },
+      "id": "79D9AF6B2DFF9FF1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0C0B6C66A3C91CC3",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1CBA15CAD8D13768",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:elder_masonry"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "6F0C72A805BB9427",
+        "4C9D2389E7D598D4",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:lesser_soul_gem"
+      },
+      "id": "2E942146FE1E2085",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6AA3178C63F98150",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "73E62F6801A52395",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:lesser_soul_gem"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "5237E26622D16017",
+        "3D99AB2F95703925",
+        "62914B9310504721"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:resolute_belt"
+      },
+      "id": "2A136B1B9E599E39",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "489A9DC59B881D13",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "58EA811F81BFF1A7",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:resolute_belt"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "2E942146FE1E2085",
+        "6D575084E6581254"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:bonelord_chestplate"
+      },
+      "id": "38DABE47EFC386F3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3B254C10AE75E22D",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "617219C3C24D3A1E",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:bonelord_chestplate"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "3D99AB2F95703925",
+        "2E942146FE1E2085",
+        "6D575084E6581254"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:bonelord_greaves"
+      },
+      "id": "548033C57BAEADF4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5708F9C590566F75",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "040F46660F04E704",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:bonelord_greaves"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "36DFA270A28F69CA",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:enervating_ring"
+      },
+      "id": "7EDFC45A94B695AD",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "78E4D4C2B83A1083",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "00E111496A5DA505",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:enervating_ring"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "6B8BABA365C1232C",
+        "2E942146FE1E2085",
+        "139BFE93EC415AF6"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:glass_hand"
+      },
+      "id": "41551044F41A1AF0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "371F08C6D76C1818",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7855F37A44601124",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:glass_hand"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "2A0973E3164ABA3D",
+        "2E942146FE1E2085",
+        "2AE5AAB019340804"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:prestigious_palm"
+      },
+      "id": "05B8E0AD272E80DD",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "36BE621803872016",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2550D5025D88E02A",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:prestigious_palm"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "36DFA270A28F69CA",
+        "4FBF474A7FD951F6",
+        "5411BEA34F41FBD0"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:angels_sight"
+      },
+      "id": "27B5153F26257E19",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7A26B9D0D69326C3",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7FF8EFB120A4C02B",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:angels_sight"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "4FBF474A7FD951F6"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:pewter_inlay"
+      },
+      "id": "67FBECA8239296AB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "413D4FA7A3CD42BB",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4245DFE02451E45D",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:pewter_inlay"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "4FBF474A7FD951F6",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:reaper_scythe"
+      },
+      "id": "791D97DA46839B8D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6B97F3B39DB33B97",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "028A095AFEDBE750",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:reaper_scythe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "67FBECA8239296AB",
+        "1CD8FB2CCAD54046",
+        "4FBF474A7FD951F6"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:athame"
+      },
+      "id": "740D75021BB71524",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "478FEA78B7297D77",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2137FD3DF718E73C",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:athame"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "67FBECA8239296AB",
+        "4FBF474A7FD951F6",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:cleaving_axe"
+      },
+      "id": "547DF13774986ACA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3A28C3EF4CE7648F",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "598399F3850D97C7",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:cleaving_axe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "3508563391FD082E",
+        "791D97DA46839B8D",
+        "5411BEA34F41FBD0"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:deathbringer_scythe"
+      },
+      "id": "60B0C0DB72BC070D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1606915E3B022521",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3E57A77F7FF841F0",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:deathbringer_scythe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "5237E26622D16017",
+        "2A0973E3164ABA3D",
+        "2E942146FE1E2085"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:gravity_belt"
+      },
+      "id": "30905D9474F122AC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0B805578077D543C",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0C06DAABD64C8F20",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:gravity_belt"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "2E942146FE1E2085",
+        "67FBECA8239296AB",
+        "4FBF474A7FD951F6"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:reversal_pick"
+      },
+      "id": "36A4BED966F47670",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7E349FD66C04AE85",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "04DECB64F8E77ABF",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:reversal_pick"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "6B8BABA365C1232C",
+        "67FBECA8239296AB",
+        "4FBF474A7FD951F6"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:void_amulet"
+      },
+      "id": "37D7C1868ADBA0D6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3ACFDC31A2CA68D8",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4802D4FF46A7AC40",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:void_amulet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "3D99AB2F95703925",
+        "67FBECA8239296AB",
+        "0ABA2D2352F2096F"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:warded_mail"
+      },
+      "id": "029BC266C4A105A3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2F560A1CA29BF5E5",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3A1FE1C976D64C5F",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:warded_mail"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "30905D9474F122AC",
+        "2AE5AAB019340804",
+        "2EB3AFF39C87256D"
+      ],
+      "icon": {
+        "id": "eidolon_repraised:raven_cloak"
+      },
+      "id": "41A443F8557991D1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0FE4FFFC53A8F5B4",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "14B06B3CDE13A023",
+          "item": {
+            "count": 1,
+            "id": "eidolon_repraised:raven_cloak"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": -6.75
+    }
+  ]
+}

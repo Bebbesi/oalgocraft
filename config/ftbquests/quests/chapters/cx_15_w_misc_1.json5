@@ -1,0 +1,882 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_15_w_misc_1",
+  "group": "292C7CC162AF63A0",
+  "icon": {
+    "components": {
+      "irons_spellbooks:spell_container": {
+        "data": [],
+        "maxSpells": 12,
+        "mustEquip": 1,
+        "spellWheel": 1
+      }
+    },
+    "id": "cataclysm_spellbooks:abyss_spell_book"
+  },
+  "id": "5E3DD0C95789F46C",
+  "images": [],
+  "order_index": 3,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "0FDAD90A41D397C4"
+      ],
+      "icon": {
+        "components": {
+          "irons_spellbooks:spell_container": {
+            "data": [],
+            "maxSpells": 12,
+            "mustEquip": 1,
+            "spellWheel": 1
+          }
+        },
+        "id": "cataclysm_spellbooks:abyss_spell_book"
+      },
+      "id": "3532BFE5153BE4A4",
+      "tasks": [
+        {
+          "id": "2E46A47A8BBF46EC",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "3532BFE5153BE4A4"
+      ],
+      "icon": {
+        "components": {
+          "irons_spellbooks:spell_container": {
+            "data": [],
+            "maxSpells": 12,
+            "mustEquip": 1,
+            "spellWheel": 1
+          }
+        },
+        "id": "cataclysm_spellbooks:abyss_spell_book"
+      },
+      "id": "50E395D73B746066",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4DB6A4B3830998F9",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "32A2A2B1074D8352",
+          "item": {
+            "components": {
+              "irons_spellbooks:spell_container": {
+                "data": [],
+                "maxSpells": 12,
+                "mustEquip": 1,
+                "spellWheel": 1
+              }
+            },
+            "count": 1,
+            "id": "cataclysm_spellbooks:abyss_spell_book"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "04D9CF4437E8F849",
+        "6675A61D9D761898"
+      ],
+      "icon": {
+        "id": "cataclysm_spellbooks:abyssal_rune"
+      },
+      "id": "35EF1BE3C0C72D0A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "639ACA4E53A9ACA9",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2AE598AF617D5844",
+          "item": {
+            "count": 1,
+            "id": "cataclysm_spellbooks:abyssal_rune"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "2D8AE56A666C8B34"
+      ],
+      "icon": {
+        "id": "cataclysm_spellbooks:bloom_stone_staff"
+      },
+      "id": "41348E88AB351C26",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0631E084DD6B7766",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6A48FA42C0740C6D",
+          "item": {
+            "count": 1,
+            "id": "cataclysm_spellbooks:bloom_stone_staff"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "04D9CF4437E8F849"
+      ],
+      "icon": {
+        "id": "cataclysm_spellbooks:coral_staff"
+      },
+      "id": "41580EDBEB700091",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "714304DBD6802716",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5DCB79E4675FCEE2",
+          "item": {
+            "count": 1,
+            "id": "cataclysm_spellbooks:coral_staff"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "35EF1BE3C0C72D0A",
+        "078B1F52E9AC6170"
+      ],
+      "icon": {
+        "id": "cataclysm_spellbooks:abyssal_upgrade_orb"
+      },
+      "id": "2FB208C18EB6076F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0C32C83DBAAF1333",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7C5CA973F4FEF55B",
+          "item": {
+            "count": 1,
+            "id": "cataclysm_spellbooks:abyssal_upgrade_orb"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "35EF1BE3C0C72D0A",
+        "356C56D6A08424E7"
+      ],
+      "icon": {
+        "components": {
+          "irons_spellbooks:spell_container": {
+            "data": [],
+            "maxSpells": 1,
+            "mustEquip": 1,
+            "spellWheel": 1
+          }
+        },
+        "id": "cataclysm_spellbooks:abyssal_warlock_helmet"
+      },
+      "id": "7BE4AC56B5438D6C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2B4516DEEFF20049",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4F5182144A022FFA",
+          "item": {
+            "components": {
+              "irons_spellbooks:spell_container": {
+                "data": [],
+                "maxSpells": 1,
+                "mustEquip": 1,
+                "spellWheel": 1
+              }
+            },
+            "count": 1,
+            "id": "cataclysm_spellbooks:abyssal_warlock_helmet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "405083C532E31B54",
+        "356C56D6A08424E7",
+        "748A88084C581D30"
+      ],
+      "icon": {
+        "components": {
+          "irons_spellbooks:spell_container": {
+            "data": [],
+            "maxSpells": 1,
+            "mustEquip": 1,
+            "spellWheel": 1
+          }
+        },
+        "id": "cataclysm_spellbooks:pharaoh_chestplate"
+      },
+      "id": "30734494007BAEF2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6E8A9C93A6007496",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "615ECE8E65FB024B",
+          "item": {
+            "components": {
+              "irons_spellbooks:spell_container": {
+                "data": [],
+                "maxSpells": 1,
+                "mustEquip": 1,
+                "spellWheel": 1
+              }
+            },
+            "count": 1,
+            "id": "cataclysm_spellbooks:pharaoh_chestplate"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "405083C532E31B54",
+        "356C56D6A08424E7",
+        "748A88084C581D30"
+      ],
+      "icon": {
+        "id": "cataclysm_spellbooks:pharaoh_greaves"
+      },
+      "id": "1C3D5E068540D5DE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1D28C40BBBB283B4",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1C48B2B1BBBC60D0",
+          "item": {
+            "count": 1,
+            "id": "cataclysm_spellbooks:pharaoh_greaves"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "356C56D6A08424E7",
+        "748A88084C581D30"
+      ],
+      "icon": {
+        "components": {
+          "irons_spellbooks:spell_container": {
+            "data": [],
+            "maxSpells": 1,
+            "mustEquip": 1,
+            "spellWheel": 1
+          }
+        },
+        "id": "cataclysm_spellbooks:pharaoh_helmet"
+      },
+      "id": "60073F05B20549C6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7517510F31B7AD45",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2146CE3930DAF1E3",
+          "item": {
+            "components": {
+              "irons_spellbooks:spell_container": {
+                "data": [],
+                "maxSpells": 1,
+                "mustEquip": 1,
+                "spellWheel": 1
+              }
+            },
+            "count": 1,
+            "id": "cataclysm_spellbooks:pharaoh_helmet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "356C56D6A08424E7",
+        "748A88084C581D30"
+      ],
+      "icon": {
+        "id": "cataclysm_spellbooks:pharaoh_leggings"
+      },
+      "id": "30A2DBBF310115B0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "26D769A301AF31C2",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5A1C6DD4EF4E8CB5",
+          "item": {
+            "count": 1,
+            "id": "cataclysm_spellbooks:pharaoh_leggings"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "077CB96A54B5B6F9",
+        "52943B96974946D9"
+      ],
+      "icon": {
+        "id": "oalgocraft:abyssal_ingot"
+      },
+      "id": "66061F040099B4B0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "34C8EF1A7CB09D0C",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "73183ECEFB0F0BBD",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:abyssal_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "66061F040099B4B0",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "oalgocraft:abyssal_axe"
+      },
+      "id": "267359865507634F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "585023AD65219888",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "497F77946AA65E01",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:abyssal_axe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "66061F040099B4B0"
+      ],
+      "icon": {
+        "id": "oalgocraft:abyssal_boots"
+      },
+      "id": "42DE7929BA6BB172",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "04A467D4A030DA69",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4B178AB4C890A0F9",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:abyssal_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "66061F040099B4B0",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "oalgocraft:abyssal_dagger"
+      },
+      "id": "66CE29AAB26FA935",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6DC720EDBA7224AD",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5573A92A465C1B6C",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:abyssal_dagger"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "66061F040099B4B0",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "oalgocraft:abyssal_halberd"
+      },
+      "id": "176D98E30CDB0AC2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "417879D81FADB02A",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "775C5AE460221B3F",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:abyssal_halberd"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "66061F040099B4B0"
+      ],
+      "icon": {
+        "id": "oalgocraft:abyssal_helmet"
+      },
+      "id": "1E655E5250B74845",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5376A72B680E6F39",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0867854629CD2CA0",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:abyssal_helmet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "66061F040099B4B0",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "oalgocraft:abyssal_hoe"
+      },
+      "id": "3606D85B7078CD19",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6645E26C35FA564E",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1B2DB3270D58A70D",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:abyssal_hoe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "66061F040099B4B0",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "oalgocraft:abyssal_shovel"
+      },
+      "id": "744B5D5CF57F6C1F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0D331601D587D9DA",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "287E071AB1C29A31",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:abyssal_shovel"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "66061F040099B4B0",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "oalgocraft:abyssal_spear"
+      },
+      "id": "051B797EB72CC4B3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "236F8414EE96DD02",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2703280C9251D25A",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:abyssal_spear"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "66061F040099B4B0",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "oalgocraft:abyssal_sword"
+      },
+      "id": "5DEBF92F41047F1B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "72875731B337B37E",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0F6A284ABB08CA93",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:abyssal_sword"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "3532BFE5153BE4A4"
+      ],
+      "icon": {
+        "id": "weeping_angels:coffin"
+      },
+      "id": "2E8E3CDE57174766",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3657765B3CAD4660",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "272760A990B4C069",
+          "item": {
+            "count": 1,
+            "id": "weeping_angels:coffin"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "47E9675826863919",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "weeping_angels:chisel"
+      },
+      "id": "405A3082104F6F9A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "450D6BC4600A78FC",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6BB6913DB93AAD6E",
+          "item": {
+            "count": 1,
+            "id": "weeping_angels:chisel"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "09BA3D2F0BE14495"
+      ],
+      "icon": {
+        "id": "weeping_angels:plinth"
+      },
+      "id": "52676991154A0A77",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0536CA96F3559F0B",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "23E322CE27C99460",
+          "item": {
+            "count": 1,
+            "id": "weeping_angels:plinth"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "09BA3D2F0BE14495"
+      ],
+      "icon": {
+        "id": "weeping_angels:statue"
+      },
+      "id": "05D0227343546B38",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "796000E0939C30DB",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0F9B21B2C548FEE5",
+          "item": {
+            "count": 1,
+            "id": "weeping_angels:statue"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "4BD643F2FBCBB4F7",
+        "6F65A5B4BBBE7AFA",
+        "0506A9B18B6CC68F"
+      ],
+      "icon": {
+        "id": "weeping_angels:timey_wimey_detector"
+      },
+      "id": "6ED0E70B5F4C1865",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "26077FE2D2394417",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1E18558DFA2230F7",
+          "item": {
+            "count": 1,
+            "id": "weeping_angels:timey_wimey_detector"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -6.75
+    }
+  ]
+}

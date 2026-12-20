@@ -1,0 +1,84 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_15_atlas_0",
+  "group": "292C7CC162AF63A0",
+  "icon": {
+    "id": "minecraft:compass"
+  },
+  "id": "7B651BD03957DE7E",
+  "images": [],
+  "order_index": 7,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "0FDAD90A41D397C4"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "59B1AE273755B9E0",
+      "tasks": [
+        {
+          "id": "22ECC478E4F4D19E",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "59B1AE273755B9E0"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "16B81408D8A76E02",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "759C604253F384CF",
+          "type": "xp",
+          "xp": 60
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "oalgocraft:age15_abyssal_wastes",
+          "id": "225D67E4062D3E9F",
+          "type": "biome"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "59B1AE273755B9E0"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "69187BBB79013FC6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4BC53F45FB80625A",
+          "type": "xp",
+          "xp": 60
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "oalgocraft:age15_void_corruption",
+          "id": "4947C523086A5635",
+          "type": "biome"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    }
+  ]
+}

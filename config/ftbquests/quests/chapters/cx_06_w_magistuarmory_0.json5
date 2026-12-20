@@ -1,0 +1,2198 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_06_w_magistuarmory_0",
+  "group": "7C47CA493D74265B",
+  "icon": {
+    "id": "magistuarmory:tin_ranseur"
+  },
+  "id": "6A9E488F67205DDC",
+  "images": [],
+  "order_index": 9,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "6C7DABB751D9360A"
+      ],
+      "icon": {
+        "id": "magistuarmory:tin_ranseur"
+      },
+      "id": "18447AF25E330D6D",
+      "tasks": [
+        {
+          "id": "778AD775D41F4AF9",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "0780C4906F2D1A28"
+      ],
+      "icon": {
+        "id": "magistuarmory:woolen_fabric"
+      },
+      "id": "2FCD17B5F5F81260",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "19433E6454BF6E0C",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7A1ED55C8A0AD2FC",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:woolen_fabric"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "2FCD17B5F5F81260"
+      ],
+      "icon": {
+        "id": "magistuarmory:coif"
+      },
+      "id": "09A9ED0C2495854A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2C317D864ED3B03C",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "73D3DD6227571C52",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:coif"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "2FCD17B5F5F81260"
+      ],
+      "icon": {
+        "id": "magistuarmory:pantyhose"
+      },
+      "id": "5422C70BEDD63945",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "50C59C27442C26DE",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "294A714A0E83D144",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:pantyhose"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "18447AF25E330D6D"
+      ],
+      "icon": {
+        "id": "magistuarmory:leather_strip"
+      },
+      "id": "6C121AB2A44307C4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7600B60E09176CC3",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1C0D5A69885CE172",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:leather_strip"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "6C121AB2A44307C4",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "magistuarmory:hilt"
+      },
+      "id": "7C4728E82F22FFEB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6053DC9D9EB777FE",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "30C0DB22166BE936",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:hilt"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "7C4728E82F22FFEB",
+        "604393339638C4A9"
+      ],
+      "icon": {
+        "id": "magistuarmory:bronze_shortsword"
+      },
+      "id": "47F2129F871E67F5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "282EB04FA38157D4",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1E498907DCE13CAE",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:bronze_shortsword"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "7C4728E82F22FFEB",
+        "502347B1B74F7B06"
+      ],
+      "icon": {
+        "id": "magistuarmory:gold_shortsword"
+      },
+      "id": "6631C62640BFCA69",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3FFD4E6ED50BCB23",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "792F0C17E9736A4F",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:gold_shortsword"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "7C4728E82F22FFEB",
+        "502347B1B74F7B06"
+      ],
+      "icon": {
+        "id": "magistuarmory:gold_stylet"
+      },
+      "id": "3806824B4632917F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2A876130D19AA47F",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "77A39AB500F27996",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:gold_stylet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "7C4728E82F22FFEB"
+      ],
+      "icon": {
+        "id": "magistuarmory:pole"
+      },
+      "id": "1383F0D60422D53E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "48C42ABCA91448A8",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4BA696D0F40C4B0C",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:pole"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "7C4728E82F22FFEB",
+        "4E264374B681B303"
+      ],
+      "icon": {
+        "id": "magistuarmory:steel_stylet"
+      },
+      "id": "1AC047CB27361FB2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7923E1833B1A167C",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3B6ADD078E724A8D",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:steel_stylet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "7C4728E82F22FFEB"
+      ],
+      "icon": {
+        "id": "magistuarmory:stone_shortsword"
+      },
+      "id": "2240ED461797C51A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "766F3C32CF29B91D",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "39C6512C62F66E4F",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:stone_shortsword"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "7C4728E82F22FFEB",
+        "67D1F2A17615878E"
+      ],
+      "icon": {
+        "id": "magistuarmory:wood_shortsword"
+      },
+      "id": "015B0A28E84427A6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "18FC56E507CE0C5C",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "041B92EA579A8E74",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:wood_shortsword"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "7C4728E82F22FFEB",
+        "67D1F2A17615878E"
+      ],
+      "icon": {
+        "id": "magistuarmory:wood_stylet"
+      },
+      "id": "08E441893248329F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3F524BCDBE68F343",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5E9E025A0B946FA7",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:wood_stylet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "47F2129F871E67F5",
+        "604393339638C4A9"
+      ],
+      "icon": {
+        "id": "magistuarmory:bronze_estoc"
+      },
+      "id": "516BD469A1FB62AE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0EB1E82AACE62310",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2CBE8775D7BE29A1",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:bronze_estoc"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "1383F0D60422D53E",
+        "604393339638C4A9",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "magistuarmory:bronze_pike"
+      },
+      "id": "5ED0791F69C4A254",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3B660A23CDCF0A78",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "01CB549F7B0A8A6D",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:bronze_pike"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "6631C62640BFCA69",
+        "502347B1B74F7B06"
+      ],
+      "icon": {
+        "id": "magistuarmory:gold_estoc"
+      },
+      "id": "35CDCA1C6C4F7113",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "78C59DD09BF5210E",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "78A445AA3158AF49",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:gold_estoc"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "1383F0D60422D53E",
+        "502347B1B74F7B06",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "magistuarmory:gold_pike"
+      },
+      "id": "3D9AB233B8DEBDB2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "45979D80CCC0E803",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "235B47E6EBCFE33E",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:gold_pike"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "6631C62640BFCA69",
+        "1383F0D60422D53E"
+      ],
+      "icon": {
+        "id": "magistuarmory:gold_ranseur"
+      },
+      "id": "48A5A295E024AF62",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0636863B4348C059",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "71B86EBBA17E1375",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:gold_ranseur"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "1AC047CB27361FB2"
+      ],
+      "icon": {
+        "id": "magistuarmory:steel_nugget"
+      },
+      "id": "05228E985FD24389",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7DE2D98F08D1D97F",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "75A7A4E513E1E28E",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:steel_nugget"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "2240ED461797C51A"
+      ],
+      "icon": {
+        "id": "magistuarmory:stone_estoc"
+      },
+      "id": "61D533EE71BB5E5B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1FC25C92104D619A",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0657B1D95879C908",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:stone_estoc"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "1383F0D60422D53E",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "magistuarmory:stone_pike"
+      },
+      "id": "377530A62875C5D7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "07CC05F1F968B4E6",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "02F20B1F11379925",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:stone_pike"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "015B0A28E84427A6",
+        "67D1F2A17615878E"
+      ],
+      "icon": {
+        "id": "magistuarmory:wood_estoc"
+      },
+      "id": "3F6F8F0A9D648036",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6AFBB87D6E5C8D50",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4F75675389F2898F",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:wood_estoc"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "1383F0D60422D53E",
+        "67D1F2A17615878E",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "magistuarmory:wood_pike"
+      },
+      "id": "33AD9AC58A37E2F9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3FDDA3EB2D7117FF",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "16AB9DB08CBE85EE",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:wood_pike"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "05228E985FD24389"
+      ],
+      "icon": {
+        "id": "magistuarmory:small_steel_plate"
+      },
+      "id": "1ADEF82293296784",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6CAF43AEF63E479D",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3655312C4FE5CA2E",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:small_steel_plate"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "05228E985FD24389"
+      ],
+      "icon": {
+        "id": "magistuarmory:steel_ring"
+      },
+      "id": "34AE3CB33A384E21",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7497CE214C24D499",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3DA529EE4BA08839",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:steel_ring"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "05228E985FD24389",
+        "4E264374B681B303",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "magistuarmory:barbedclub"
+      },
+      "id": "70646674EA30F48B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "62780CD31BBAC4C2",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6017851ADB0C3EF8",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:barbedclub"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "4E264374B681B303",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "magistuarmory:pitchfork"
+      },
+      "id": "18286F8ACFC39353",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "224BCEE445D92D83",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0BA477C2D9F12080",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:pitchfork"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "34AE3CB33A384E21"
+      ],
+      "icon": {
+        "id": "magistuarmory:steel_chain"
+      },
+      "id": "55FD4F7D2295105D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2B99FEFE8B484F4A",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1F304BBF79AD11D9",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:steel_chain"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "34AE3CB33A384E21"
+      ],
+      "icon": {
+        "id": "magistuarmory:steel_chainmail"
+      },
+      "id": "6F572E5E6B4BD7E5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1EC60AD0050398CE",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3B40C758E4C656EF",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:steel_chainmail"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "1383F0D60422D53E",
+        "4E264374B681B303",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "magistuarmory:steel_pike"
+      },
+      "id": "101E4779D88D2288",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "603F846EA3098FE1",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3929248EDDBEA6D6",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:steel_pike"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "4E264374B681B303"
+      ],
+      "icon": {
+        "id": "magistuarmory:steel_plate"
+      },
+      "id": "5518321AC25275EE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6DBDD97679B7B58F",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3FC46C285E0B63DD",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:steel_plate"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "7C4728E82F22FFEB",
+        "4E264374B681B303"
+      ],
+      "icon": {
+        "id": "magistuarmory:steel_shortsword"
+      },
+      "id": "61E0CF1E8719DF00",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3B8B2989AB5346C3",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0371812A93789544",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:steel_shortsword"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "4E264374B681B303",
+        "67D1F2A17615878E"
+      ],
+      "icon": {
+        "id": "magistuarmory:wood_ellipticalshield"
+      },
+      "id": "643FE9EFF13427FA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3225DB6438BE441D",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "532A0DF3168C8803",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:wood_ellipticalshield"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "4E264374B681B303",
+        "67D1F2A17615878E"
+      ],
+      "icon": {
+        "id": "magistuarmory:wood_heatershield"
+      },
+      "id": "4555440157C8F4A2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "428951A87B4F5B50",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1081CEE5B58BDAD5",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:wood_heatershield"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "4E264374B681B303",
+        "67D1F2A17615878E"
+      ],
+      "icon": {
+        "id": "magistuarmory:wood_kiteshield"
+      },
+      "id": "4B6BF99F820AD231",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3C5196FF936CF308",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7C857E737C4BFD3A",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:wood_kiteshield"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "4E264374B681B303",
+        "67D1F2A17615878E"
+      ],
+      "icon": {
+        "id": "magistuarmory:wood_pavese"
+      },
+      "id": "1ECED4BD57922179",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3E85EA4248E537FC",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "199083699087854D",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:wood_pavese"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "4E264374B681B303",
+        "67D1F2A17615878E"
+      ],
+      "icon": {
+        "id": "magistuarmory:wood_roundshield"
+      },
+      "id": "522507DFB33C114E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7EBFB5FC3EE90FE0",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "799ABC8A5E65C25B",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:wood_roundshield"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "4E264374B681B303",
+        "67D1F2A17615878E"
+      ],
+      "icon": {
+        "id": "magistuarmory:wood_tartsche"
+      },
+      "id": "417DDA2A4E4E31CE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "76438F29D09A1DB6",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5C0A2F5A427A7E09",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:wood_tartsche"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "5518321AC25275EE",
+        "4E264374B681B303"
+      ],
+      "icon": {
+        "id": "magistuarmory:barbute"
+      },
+      "id": "53509091F6373E91",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "47BD5DFDE8A37F83",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4D1CC9626CA36FE7",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:barbute"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "05228E985FD24389",
+        "5518321AC25275EE"
+      ],
+      "icon": {
+        "id": "magistuarmory:gothic_boots"
+      },
+      "id": "183697CFDEFF9BB0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3C9A8A9698DA7B12",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "40F331F8FDEC47A8",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:gothic_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "6F572E5E6B4BD7E5",
+        "4E264374B681B303"
+      ],
+      "icon": {
+        "id": "magistuarmory:greathelm"
+      },
+      "id": "0C1B6DE9BA1A21EC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "38B8A1CB3D06923D",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "33FAC39E5F13EE9F",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:greathelm"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "5518321AC25275EE",
+        "4E264374B681B303"
+      ],
+      "icon": {
+        "id": "magistuarmory:halfarmor_chestplate"
+      },
+      "id": "7C22156A0DB3B9B3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "62E1557CB44B2FCC",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "07E28FD817D857A0",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:halfarmor_chestplate"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "6F572E5E6B4BD7E5",
+        "5518321AC25275EE",
+        "4E264374B681B303"
+      ],
+      "icon": {
+        "id": "magistuarmory:kettlehat"
+      },
+      "id": "6BA278ED3D3CAF00",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7396B3A68C0AC05A",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0ECFB6C834AC4C18",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:kettlehat"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "5518321AC25275EE"
+      ],
+      "icon": {
+        "id": "magistuarmory:knight_boots"
+      },
+      "id": "16676C07E4885354",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0095B3CE7FA62018",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "66863E725C9BEF17",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:knight_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "5518321AC25275EE"
+      ],
+      "icon": {
+        "id": "magistuarmory:knight_leggings"
+      },
+      "id": "65ACA1BA370B2574",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "11D2EDF6F3FF9D81",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0225BF8E053693D7",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:knight_leggings"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "6F572E5E6B4BD7E5",
+        "4E264374B681B303"
+      ],
+      "icon": {
+        "id": "magistuarmory:norman_helmet"
+      },
+      "id": "486F499078300156",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1115651A3EEDF134",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "453B6CFEC61A1988",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:norman_helmet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "6F572E5E6B4BD7E5",
+        "4E264374B681B303"
+      ],
+      "icon": {
+        "id": "magistuarmory:platemail_chestplate"
+      },
+      "id": "6A76F1D3032F9033",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0164EA3E162037F5",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "09919B42412DBC4A",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:platemail_chestplate"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "6F572E5E6B4BD7E5",
+        "05228E985FD24389",
+        "4E264374B681B303"
+      ],
+      "icon": {
+        "id": "magistuarmory:shishak"
+      },
+      "id": "799A4B95E1693F40",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "18E7E2656A541AE6",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "65DCC60985E8FD6F",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:shishak"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "61E0CF1E8719DF00",
+        "4E264374B681B303"
+      ],
+      "icon": {
+        "id": "magistuarmory:steel_estoc"
+      },
+      "id": "4B2DF85357DC3DA7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "484CAF0D9A7DBA85",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3DBBF41E8A68E2B0",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:steel_estoc"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "53509091F6373E91",
+        "5518321AC25275EE"
+      ],
+      "icon": {
+        "id": "magistuarmory:armet"
+      },
+      "id": "089E9452F3F28CCF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6BE497AD6A4EF755",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1C35D015CED937E7",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:armet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "486F499078300156",
+        "5518321AC25275EE"
+      ],
+      "icon": {
+        "id": "magistuarmory:bascinet"
+      },
+      "id": "038EA5263F928495",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1BF41778400FB540",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2E62694A8D94EFD7",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:bascinet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "799A4B95E1693F40",
+        "1ADEF82293296784"
+      ],
+      "icon": {
+        "id": "magistuarmory:face_helmet"
+      },
+      "id": "295FA5681FBCB24E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1389B48DC45552EA",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "57245DA48E14D225",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:face_helmet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "7C22156A0DB3B9B3",
+        "5518321AC25275EE"
+      ],
+      "icon": {
+        "id": "magistuarmory:knight_chestplate"
+      },
+      "id": "1A26E1C0CB34D5BC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6C4B0A730FEF7B66",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "32F1F0BF7F5C4D56",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:knight_chestplate"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "53509091F6373E91",
+        "5518321AC25275EE"
+      ],
+      "icon": {
+        "id": "magistuarmory:sallet"
+      },
+      "id": "76614A4ADDCBE38F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "615624D72AF63BFD",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4E326CC45BBEC39A",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:sallet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "53509091F6373E91",
+        "5518321AC25275EE"
+      ],
+      "icon": {
+        "id": "magistuarmory:stechhelm"
+      },
+      "id": "64E492B5F024B6C7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5900CEA792BC1B6D",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7462AA75A0256523",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:stechhelm"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "1383F0D60422D53E",
+        "243FEDBD8D446415",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "magistuarmory:diamond_pike"
+      },
+      "id": "7C87A9AE313311EA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "07D49CDAEC22CA13",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7963A4773788AFF2",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:diamond_pike"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "7C4728E82F22FFEB",
+        "243FEDBD8D446415"
+      ],
+      "icon": {
+        "id": "magistuarmory:diamond_shortsword"
+      },
+      "id": "590A3B298C4387FE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3BB13BC4F7D5F362",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "164346C3D05EB76E",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:diamond_shortsword"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "1383F0D60422D53E",
+        "08DB532E0AC9FDCC",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "magistuarmory:iron_pike"
+      },
+      "id": "0CC0C8073E1C2B11",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "28157076FCE99BE7",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2D49AECB87D7F2BB",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:iron_pike"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "7C4728E82F22FFEB",
+        "08DB532E0AC9FDCC"
+      ],
+      "icon": {
+        "id": "magistuarmory:iron_shortsword"
+      },
+      "id": "47500ECC38210CD1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1213289509A218AA",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1A6ECDF7D343F6B0",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:iron_shortsword"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "7C4728E82F22FFEB",
+        "08DB532E0AC9FDCC"
+      ],
+      "icon": {
+        "id": "magistuarmory:iron_stylet"
+      },
+      "id": "782A6206257EDC2E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4C6CF0858F96CDC9",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "65900BEFD2E8EBDA",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:iron_stylet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "47500ECC38210CD1",
+        "08DB532E0AC9FDCC"
+      ],
+      "icon": {
+        "id": "magistuarmory:iron_estoc"
+      },
+      "id": "07985F77688380B3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4BAAA3D2B6592BB5",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2FE01058120D2A2D",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:iron_estoc"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "47500ECC38210CD1",
+        "1383F0D60422D53E"
+      ],
+      "icon": {
+        "id": "magistuarmory:iron_ranseur"
+      },
+      "id": "6C6D974C659D1DED",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6258172005924BE0",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4BF78E0B92FEDF83",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:iron_ranseur"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "1383F0D60422D53E",
+        "64EBB97CE2544ED6",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "magistuarmory:copper_pike"
+      },
+      "id": "4296C25C2E99E3DA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6AC786BD3587D926",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "121AC9024429438F",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:copper_pike"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "7C4728E82F22FFEB",
+        "64EBB97CE2544ED6"
+      ],
+      "icon": {
+        "id": "magistuarmory:copper_shortsword"
+      },
+      "id": "585C0BEE284E4307",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "342D5776E1D42B7B",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "278A40DB539119BE",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:copper_shortsword"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "585C0BEE284E4307",
+        "64EBB97CE2544ED6"
+      ],
+      "icon": {
+        "id": "magistuarmory:copper_estoc"
+      },
+      "id": "05655A4F37A8AF31",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4338E7F427053757",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2A15590E3C4EDE11",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:copper_estoc"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "1383F0D60422D53E",
+        "15C6AA12A508A4D7",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "magistuarmory:tin_pike"
+      },
+      "id": "14219552D57D9185",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "573E0E0779F31C7F",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "01082F11F4DF7073",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:tin_pike"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "7C4728E82F22FFEB",
+        "15C6AA12A508A4D7"
+      ],
+      "icon": {
+        "id": "magistuarmory:tin_shortsword"
+      },
+      "id": "0DB887FF75AB78D6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7433F28B516C17EB",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "09F9B3C9FA5160FB",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:tin_shortsword"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "7C4728E82F22FFEB",
+        "15C6AA12A508A4D7"
+      ],
+      "icon": {
+        "id": "magistuarmory:tin_stylet"
+      },
+      "id": "0CF7E76F04A20A6B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "270251D2E67CAE77",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "50C71D53E6866AC6",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:tin_stylet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "0DB887FF75AB78D6",
+        "15C6AA12A508A4D7"
+      ],
+      "icon": {
+        "id": "magistuarmory:tin_estoc"
+      },
+      "id": "2367471E38B9BEB8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2196FFDBA8340054",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4999CE3AE5FB7D75",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:tin_estoc"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 25.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "1383F0D60422D53E",
+        "0DB887FF75AB78D6"
+      ],
+      "icon": {
+        "id": "magistuarmory:tin_ranseur"
+      },
+      "id": "0D12132060280E83",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "09A8016C4CEBCA4B",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "099C282874075C58",
+          "item": {
+            "count": 1,
+            "id": "magistuarmory:tin_ranseur"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 25.5,
+      "y": -5.25
+    }
+  ]
+}

@@ -1,0 +1,683 @@
+{
+  "id": "1AA837B821591FBB",
+  "group": "",
+  "order_index": 8,
+  "filename": "09_electrical",
+  "icon": {
+    "id": "oalgocraft:voltaic_alloy_ingot",
+    "count": 1
+  },
+  "tags": [
+    "age_09"
+  ],
+  "default_quest_shape": "",
+  "default_hide_dependency_lines": false,
+  "quests": [
+    {
+      "id": "1E4EEB38F0CE5E25",
+      "x": 0.0,
+      "y": 0.0,
+      "icon": {
+        "id": "oalgocraft:voltaic_alloy_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "431E9D15220F6974"
+      ],
+      "tasks": [
+        {
+          "id": "5AAF1887A44F36F7",
+          "type": "checkmark"
+        }
+      ]
+    },
+    {
+      "id": "0B63B7381B91273C",
+      "x": -2.0,
+      "y": 2.0,
+      "icon": {
+        "id": "minecraft:torch",
+        "count": 1
+      },
+      "dependencies": [
+        "1E4EEB38F0CE5E25"
+      ],
+      "tasks": [
+        {
+          "id": "239EA9DF4DAF178D",
+          "type": "item",
+          "item": {
+            "id": "minecraft:torch",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4A0F3B86F1DB5BD4",
+          "type": "item",
+          "item": {
+            "id": "minecraft:torch",
+            "count": 1
+          },
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "7FDF6EC5F9CE2DAB",
+      "x": 0.0,
+      "y": 2.0,
+      "icon": {
+        "id": "oalgocraft:voltaic_alloy_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "0B63B7381B91273C"
+      ],
+      "tasks": [
+        {
+          "id": "2B26378F6BF4A14F",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:voltaic_alloy_ingot",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2A6039C96A33C476",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:voltaic_alloy_ingot",
+            "count": 1
+          },
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "2CBADA07395ADF10",
+      "x": -6.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:voltaic_pickaxe",
+        "count": 1
+      },
+      "dependencies": [
+        "7FDF6EC5F9CE2DAB"
+      ],
+      "tasks": [
+        {
+          "id": "76AE210F9FB4D60E",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:voltaic_pickaxe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "1118E2780CF8C016",
+      "x": -3.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:voltaic_axe",
+        "count": 1
+      },
+      "dependencies": [
+        "7FDF6EC5F9CE2DAB"
+      ],
+      "tasks": [
+        {
+          "id": "5898670382A2B483",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:voltaic_axe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "23D1CB1D8A932929",
+      "x": 0.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:voltaic_shovel",
+        "count": 1
+      },
+      "dependencies": [
+        "7FDF6EC5F9CE2DAB"
+      ],
+      "tasks": [
+        {
+          "id": "74589804BEE03403",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:voltaic_shovel",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "443A9D3CB0092C7E",
+      "x": 3.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:voltaic_hoe",
+        "count": 1
+      },
+      "dependencies": [
+        "0B63B7381B91273C"
+      ],
+      "tasks": [
+        {
+          "id": "293A66F2DF52F7E0",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:voltaic_hoe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "3DADC4EA3F7D19BD",
+      "x": 6.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:voltaic_sword",
+        "count": 1
+      },
+      "dependencies": [
+        "2CBADA07395ADF10"
+      ],
+      "tasks": [
+        {
+          "id": "66F5055E7CBF3E46",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:voltaic_sword",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "7DD0A501C8A1987A",
+      "x": 9.0,
+      "y": 6.0,
+      "icon": {
+        "id": "oalgocraft:voltaic_spear",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "3DADC4EA3F7D19BD"
+      ],
+      "tasks": [
+        {
+          "id": "28BE60B8DBC62F65",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:voltaic_spear",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "228E2151B1BC0F18",
+      "x": -6.0,
+      "y": 6.0,
+      "icon": {
+        "id": "oalgocraft:voltaic_helmet",
+        "count": 1
+      },
+      "dependencies": [
+        "1118E2780CF8C016"
+      ],
+      "tasks": [
+        {
+          "id": "551D41F8CB33235E",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:voltaic_helmet",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "149C743C54873784",
+      "x": -3.0,
+      "y": 8.0,
+      "icon": {
+        "id": "oalgocraft:voltaic_chestplate",
+        "count": 1
+      },
+      "dependencies": [
+        "228E2151B1BC0F18"
+      ],
+      "tasks": [
+        {
+          "id": "6506DDA5A18AA287",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:voltaic_chestplate",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "003244207BF2D20D",
+      "x": 0.0,
+      "y": 10.0,
+      "icon": {
+        "id": "oalgocraft:voltaic_leggings",
+        "count": 1
+      },
+      "dependencies": [
+        "149C743C54873784"
+      ],
+      "tasks": [
+        {
+          "id": "26EDA118B6F73A8F",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:voltaic_leggings",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "2D585B7D5C1DEF06",
+      "x": 3.0,
+      "y": 12.0,
+      "icon": {
+        "id": "oalgocraft:voltaic_boots",
+        "count": 1
+      },
+      "dependencies": [
+        "003244207BF2D20D"
+      ],
+      "tasks": [
+        {
+          "id": "6024EEE592741B11",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:voltaic_boots",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0BDA706A09F341DA",
+      "x": 6.0,
+      "y": 2.0,
+      "icon": {
+        "id": "oalgocraft:voltaic_alloy_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "7FDF6EC5F9CE2DAB"
+      ],
+      "tasks": [
+        {
+          "id": "7BC57EBF8CE25D9E",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:voltaic_alloy_ingot",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "5F7CF6C0A6186F41",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:voltaic_alloy_ingot",
+            "count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "378E42E414D1BF5E",
+      "x": -1.0,
+      "y": 6.0,
+      "icon": {
+        "id": "minecraft:bread",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "443A9D3CB0092C7E"
+      ],
+      "tasks": [
+        {
+          "id": "66EF3F741BD118F9",
+          "type": "item",
+          "item": {
+            "id": "minecraft:bread",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "7626DC6A216DE0EF",
+      "x": 9.0,
+      "y": 3.0,
+      "icon": {
+        "id": "minecraft:chest",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "1118E2780CF8C016"
+      ],
+      "tasks": [
+        {
+          "id": "2273967FBE8CB254",
+          "type": "item",
+          "item": {
+            "id": "minecraft:chest",
+            "count": 1
+          },
+          "count": 2,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "32E90731522185AF",
+      "x": 12.0,
+      "y": 8.0,
+      "icon": {
+        "id": "oalgocraft:voltaic_alloy_ingot",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "3DADC4EA3F7D19BD",
+        "0BDA706A09F341DA"
+      ],
+      "tasks": [
+        {
+          "id": "241E70F7FE5D87A1",
+          "type": "dimension",
+          "dimension": "oalgocraft:age09"
+        }
+      ]
+    },
+    {
+      "id": "3ED2A86A3EC9EB08",
+      "x": 9.0,
+      "y": 10.0,
+      "icon": {
+        "id": "oalgocraft:voltaic_alloy_ingot",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "0BDA706A09F341DA"
+      ],
+      "tasks": [
+        {
+          "id": "64E26CD17E436BF5",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:voltaic_alloy_ingot",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "368C89F511BD2028",
+      "x": -10.0,
+      "y": 2.0,
+      "icon": {
+        "id": "powah:energy_cell_basic",
+        "count": 1
+      },
+      "dependencies": [
+        "0BDA706A09F341DA"
+      ],
+      "tasks": [
+        {
+          "id": "4F789405DF391840",
+          "type": "item",
+          "item": {
+            "id": "powah:energy_cell_basic",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "4D89DD4EF75F6C60",
+      "x": -13.0,
+      "y": 4.0,
+      "icon": {
+        "id": "powah:furnator_basic",
+        "count": 1
+      },
+      "dependencies": [
+        "368C89F511BD2028"
+      ],
+      "tasks": [
+        {
+          "id": "3A99A1B5D352766D",
+          "type": "item",
+          "item": {
+            "id": "powah:furnator_basic",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0479452C68D64C7E",
+      "x": -10.0,
+      "y": 6.0,
+      "icon": {
+        "id": "refinedstorage:controller",
+        "count": 1
+      },
+      "dependencies": [
+        "4D89DD4EF75F6C60"
+      ],
+      "tasks": [
+        {
+          "id": "1F157762AE618358",
+          "type": "item",
+          "item": {
+            "id": "refinedstorage:controller",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "692FC543194DE58E",
+      "x": -13.0,
+      "y": 8.0,
+      "icon": {
+        "id": "minecraft:redstone_block",
+        "count": 1
+      },
+      "dependencies": [
+        "0479452C68D64C7E"
+      ],
+      "tasks": [
+        {
+          "id": "4C68CA5D66FC1AB9",
+          "type": "item",
+          "item": {
+            "id": "minecraft:redstone_block",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "01F95AC658504D8E",
+      "x": -10.0,
+      "y": 10.0,
+      "icon": {
+        "id": "powah:solar_panel_basic",
+        "count": 1
+      },
+      "dependencies": [
+        "692FC543194DE58E"
+      ],
+      "tasks": [
+        {
+          "id": "485259E8060DDA58",
+          "type": "item",
+          "item": {
+            "id": "powah:solar_panel_basic",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "3F181B96635E7B31",
+      "x": 15.0,
+      "y": 3.0,
+      "icon": {
+        "id": "powah:energizing_orb",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "0BDA706A09F341DA"
+      ],
+      "tasks": [
+        {
+          "id": "7C9E9278B9EEA116",
+          "type": "item",
+          "item": {
+            "id": "powah:energizing_orb",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "72FA28AF0C49A48B",
+      "x": 18.0,
+      "y": 3.0,
+      "icon": {
+        "id": "oalgocraft:voltaic_alloy_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "3DADC4EA3F7D19BD",
+        "2D585B7D5C1DEF06"
+      ],
+      "tasks": [
+        {
+          "id": "09750574AB2F7A73",
+          "type": "kill",
+          "entity": "legendary_monsters:overgrown_colossus",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "1A605C0C5308B4EF",
+      "x": 0.0,
+      "y": 15.0,
+      "icon": {
+        "id": "oalgocraft:relic_electrical",
+        "count": 1
+      },
+      "dependencies": [
+        "1E4EEB38F0CE5E25",
+        "0B63B7381B91273C",
+        "7FDF6EC5F9CE2DAB",
+        "2CBADA07395ADF10",
+        "1118E2780CF8C016",
+        "23D1CB1D8A932929",
+        "443A9D3CB0092C7E",
+        "3DADC4EA3F7D19BD",
+        "228E2151B1BC0F18",
+        "149C743C54873784",
+        "003244207BF2D20D",
+        "2D585B7D5C1DEF06",
+        "0BDA706A09F341DA",
+        "368C89F511BD2028",
+        "4D89DD4EF75F6C60",
+        "0479452C68D64C7E",
+        "692FC543194DE58E",
+        "01F95AC658504D8E",
+        "72FA28AF0C49A48B"
+      ],
+      "tasks": [
+        {
+          "id": "048692DA538870B3",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:relic_electrical",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6D74B264082D2ADB",
+          "type": "command",
+          "command": "/oalgocraft age unlock @s 10",
+          "silent": true,
+          "permission_level": 2
+        },
+        {
+          "id": "7FF0209D6F041737",
+          "type": "command",
+          "command": "/puffish_skills points add @s puffish_skills:classes 2",
+          "silent": true,
+          "auto": "enabled",
+          "permission_level": 2
+        }
+      ]
+    }
+  ]
+}

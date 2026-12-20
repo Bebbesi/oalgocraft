@@ -1,0 +1,136 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_08_landmarks_0",
+  "group": "17F46DE1FBC98A19",
+  "icon": {
+    "id": "minecraft:map"
+  },
+  "id": "1C179E6FAB65A637",
+  "images": [],
+  "order_index": 13,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "784DE22624552D0D"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "721F98B8033D8B3C",
+      "tasks": [
+        {
+          "id": "53D8BC5EA70EDAA6",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "721F98B8033D8B3C"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "749B0FEB627A2CE8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3C7E46B283D55EC5",
+          "type": "xp",
+          "xp": 57
+        }
+      ],
+      "tasks": [
+        {
+          "id": "13275F75A261FF5C",
+          "structure": "dungeons_arise:foundry",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "721F98B8033D8B3C"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "47D33FD41927A950",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0C51BE3660361D2C",
+          "type": "xp",
+          "xp": 57
+        }
+      ],
+      "tasks": [
+        {
+          "id": "2242C9451F31A547",
+          "structure": "dungeons_arise:mechanical_nest",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "721F98B8033D8B3C"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "4DBF67F33F52D16F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "40FEEFEFBF077888",
+          "type": "xp",
+          "xp": 57
+        }
+      ],
+      "tasks": [
+        {
+          "id": "222C76621FAB3215",
+          "structure": "dungeons_arise:small_blimp",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "721F98B8033D8B3C"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "69D1E609F2735271",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1FE2CBF1604B387E",
+          "type": "xp",
+          "xp": 57
+        }
+      ],
+      "tasks": [
+        {
+          "id": "63B913A50F6800E6",
+          "structure": "mowziesmobs:wrought_chamber",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": -2.25
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the 16 OalgoCraft quest chapters from readable JSON source.
 
-The source in quests/content is validated before SNBT is written. Quest IDs are
+The source in quests/content is validated before JSON5 is written. Quest IDs are
 stable across runs, so Age unlock reconciliation and saved progress survive a
 regeneration as long as quest keys stay the same.
 """
@@ -497,107 +497,109 @@ def quest_ids(chapters: list[dict[str, Any]]) -> tuple[dict[str, int], dict[int,
 
 
 def emit_chapter(age: int, chapter: dict[str, Any], id_map: dict[str, int], chapter_id: int) -> str:
-    group = ""
-    lines = ["{", f"  id: {snbt_string(code_id(chapter_id))}", f"  group: {snbt_string(group)}",
-             f"  order_index: {age - 1}", f"  filename: {snbt_string(f'{age:02d}_{AGE_KEYS[age - 1]}')}",
-             f"  icon: {snbt_item(THEME_ITEMS[age])}",
-             # the quest book theme (kubejs/assets/ftbquests/ftb_quests_theme.txt) styles each Age by this tag
-             f"  tags: [{snbt_string(f'age_{age:02d}')}]",
-             "  default_quest_shape: \"\"", "  default_hide_dependency_lines: false", "  quests: ["]
-    for qi, q in enumerate(chapter["quests"]):
-        if qi:
-            lines.append("    ,")
+    xy = {
+        "start": (0, 0), "field_kit": (-2, 2), "signature_material": (0, 2),
+        "pickaxe": (-6, 4), "axe": (-3, 4), "shovel": (0, 4), "hoe": (3, 4),
+        "sword": (6, 4), "spear": (9, 6), "helmet": (-6, 6),
+        "chestplate": (-3, 8), "leggings": (0, 10), "boots": (3, 12),
+        "research": (6, 2), "farm": (-1, 6), "storage": (9, 3),
+        "frontier": (12, 8), "automation": (9, 10), "complete": (0, 15),
+    }
+    quests_out: list[dict[str, Any]] = []
+    for q in chapter["quests"]:
         qid = id_map[q["key"]]
-        xy = {
-            "start": (0, 0), "field_kit": (-2, 2), "signature_material": (0, 2),
-            "pickaxe": (-6, 4), "axe": (-3, 4), "shovel": (0, 4), "hoe": (3, 4),
-            "sword": (6, 4), "spear": (9, 6), "helmet": (-6, 6),
-            "chestplate": (-3, 8), "leggings": (0, 10), "boots": (3, 12),
-            "research": (6, 2), "farm": (-1, 6), "storage": (9, 3),
-            "frontier": (12, 8), "automation": (9, 10), "complete": (0, 15),
-        }
         slug = q["key"].split("_", 1)[1]
         x, y = q.get("position", xy.get(slug, (0, 0)))
-        lines += ["    {", f"      id: {qid}L", f"      x: {x}.0d", f"      y: {y}.0d",
-                  f"      icon: {snbt_item(q['icon'])}"]
+        qo: dict[str, Any] = {
+            "id": code_id(qid),
+            "x": float(x),
+            "y": float(y),
+            "icon": {"id": q["icon"], "count": 1},
+        }
         if not q["mandatory"]:
-            lines.append("      optional: true")
+            qo["optional"] = True
         if q["depends_on"]:
-            deps = ", ".join(f'"{code_id(id_map[d])}"' for d in q["depends_on"])  # FTB reads a string (hex) list; a long list is silently dropped
-            lines.append(f"      dependencies: [{deps}]")
-        lines.append("      tasks: [")
+            # FTB Quests 2604 reads hex-string IDs via FTBQCodecs.QUEST_ID_CODEC.
+            qo["dependencies"] = [code_id(id_map[d]) for d in q["depends_on"]]
+        tasks_out: list[dict[str, Any]] = []
         for ti, task in enumerate(q["tasks"]):
-            if ti:
-                lines.append("        ,")
-            tid = stable_id("task:" + q["key"] + f":{ti}")
-            lines.append("        {")
-            lines.append(f"          id: {tid}L")
-            lines.append(f"          type: {snbt_string(task['type'])}")
+            to: dict[str, Any] = {
+                "id": code_id(stable_id("task:" + q["key"] + f":{ti}")),
+                "type": task["type"],
+            }
             if task["type"] == "item":
-                lines.append(f"          item: {snbt_item(task['item'])}")
+                to["item"] = {"id": task["item"], "count": 1}
                 if task.get("count", 1) > 1:
-                    lines.append(f"          count: {task['count']}L")
-                lines.append("          consume_items: false")
+                    to["count"] = task["count"]
+                to["consume_items"] = False
             elif task["type"] == "dimension":
-                lines.append(f"          dimension: {snbt_string(task['dimension'])}")
+                to["dimension"] = task["dimension"]
             elif task["type"] == "kill":
-                lines.append(f"          entity: {snbt_string(task['entity'])}")
+                to["entity"] = task["entity"]
                 if task.get("custom_name"):
-                    lines.append(f"          custom_name: {snbt_string(task['custom_name'])}")
-                lines.append(f"          value: {task.get('count', 1)}L")
-            lines.append("        }")
-        lines.append("      ]")
+                    to["custom_name"] = task["custom_name"]
+                to["value"] = task.get("count", 1)
+            tasks_out.append(to)
+        qo["tasks"] = tasks_out
         rewards = list(q.get("rewards", []))
         if rewards:
-            lines.append("      rewards: [")
+            rewards_out: list[dict[str, Any]] = []
             for ri, reward in enumerate(rewards):
-                if ri:
-                    lines.append("        ,")
-                rid = stable_id("reward:" + q["key"] + f":{ri}")
-                lines.append("        {")
-                lines.append(f"          id: {rid}L")
-                lines.append(f"          type: {snbt_string(reward['type'])}")
+                ro: dict[str, Any] = {
+                    "id": code_id(stable_id("reward:" + q["key"] + f":{ri}")),
+                    "type": reward["type"],
+                }
                 if reward["type"] == "item":
-                    lines.append(f"          item: {snbt_item(reward['item'])}")
+                    ro["item"] = {"id": reward["item"], "count": 1}
                     if reward.get("count", 1) > 1:
-                        lines.append(f"          count: {reward['count']}")
+                        ro["count"] = reward["count"]
                 elif reward["type"] == "command":
-                    lines.append(f"          command: {snbt_string(reward['command'])}")
-                    lines.append("          elevate_perms: true")
-                    lines.append("          silent: true")
+                    ro["command"] = reward["command"]
+                    # FTB Quests 2604 uses permission_level (0..4) instead of legacy elevate_perms.
+                    ro["permission_level"] = 2
+                    ro["silent"] = True
                 if reward.get("auto"):
-                    lines.append(f"          auto: {snbt_string(reward['auto'])}")
-                lines.append("        }")
-            lines.append("      ]")
-        lines.append("    }")
-    lines += ["  ]", "}", ""]
-    return "\n".join(lines)
+                    ro["auto"] = reward["auto"]
+                rewards_out.append(ro)
+            qo["rewards"] = rewards_out
+        quests_out.append(qo)
+    doc = {
+        "id": code_id(chapter_id),
+        "group": "",
+        "order_index": age - 1,
+        "filename": f"{age:02d}_{AGE_KEYS[age - 1]}",
+        "icon": {"id": THEME_ITEMS[age], "count": 1},
+        # the quest book theme (kubejs/assets/ftbquests/ftb_quests_theme.txt) styles each Age by this tag
+        "tags": [f"age_{age:02d}"],
+        "default_quest_shape": "",
+        "default_hide_dependency_lines": False,
+        "quests": quests_out,
+    }
+    return json.dumps(doc, indent=2, ensure_ascii=False) + "\n"
 
 
-def emit_lang(chapters: list[dict[str, Any]]) -> tuple[str, str]:
-    en: list[str] = []
-    it: list[str] = []
+def emit_lang(chapters: list[dict[str, Any]]) -> tuple[dict[str, Any], dict[str, Any]]:
+    en: dict[str, Any] = {}
+    it: dict[str, Any] = {}
     for age, chapter in enumerate(chapters, 1):
         cid = code_id(stable_id(f"chapter:{AGE_KEYS[age - 1]}"))
-        en += [f"chapter.{cid}.title: {snbt_string(chapter['chapter_title'])}",
-               f"chapter.{cid}.subtitle: {snbt_string(chapter['chapter_subtitle'])}"]
-        it += [f"chapter.{cid}.title: {snbt_string(chapter['chapter_title_it'])}",
-               f"chapter.{cid}.subtitle: {snbt_string(chapter['chapter_subtitle_it'])}"]
+        en[f"chapter.{cid}.title"] = chapter["chapter_title"]
+        en[f"chapter.{cid}.subtitle"] = chapter["chapter_subtitle"]
+        it[f"chapter.{cid}.title"] = chapter["chapter_title_it"]
+        it[f"chapter.{cid}.subtitle"] = chapter["chapter_subtitle_it"]
         for q in chapter["quests"]:
             qhex = code_id(stable_id("quest:" + q["key"]))
-            en += [f"quest.{qhex}.title: {snbt_string(q['title'])}",
-                   f"quest.{qhex}.subtitle: {snbt_string(q.get('subtitle', ''))}",
-                   f"quest.{qhex}.quest_desc: [{', '.join(snbt_string(line) for line in q['description'])}]"]
-            it += [f"quest.{qhex}.title: {snbt_string(q.get('title_it', q['title']))}",
-                   f"quest.{qhex}.subtitle: {snbt_string(q.get('subtitle', ''))}",
-                   f"quest.{qhex}.quest_desc: [{', '.join(snbt_string(line) for line in q.get('description_it', q['description']))}]"]
+            en[f"quest.{qhex}.title"] = q["title"]
+            en[f"quest.{qhex}.subtitle"] = q.get("subtitle", "")
+            en[f"quest.{qhex}.quest_desc"] = list(q["description"])
+            it[f"quest.{qhex}.title"] = q.get("title_it", q["title"])
+            it[f"quest.{qhex}.subtitle"] = q.get("subtitle", "")
+            it[f"quest.{qhex}.quest_desc"] = list(q.get("description_it", q["description"]))
             for ti, task in enumerate(q["tasks"]):
                 thex = code_id(stable_id("task:" + q["key"] + f":{ti}"))
-                en.append(f"task.{thex}.title: {snbt_string(task.get('title', q['title']))}")
-                it.append(f"task.{thex}.title: {snbt_string(task.get('title_it', task.get('title', q.get('title_it', q['title']))))}")
-    # FTB Library SNBT.read() expects one compound: wrap the flat key list in braces.
-    wrap = lambda lines: "{\n" + "\n".join("\t" + l for l in lines) + "\n}\n"
-    return wrap(en), wrap(it)
+                en[f"task.{thex}.title"] = task.get("title", q["title"])
+                it[f"task.{thex}.title"] = task.get("title_it", task.get("title", q.get("title_it", q["title"])))
+    return en, it
 
 
 def main() -> int:
@@ -627,22 +629,33 @@ def main() -> int:
     lang_dir = QUESTS / "lang"
     chapter_dir.mkdir(parents=True, exist_ok=True)
     lang_dir.mkdir(parents=True, exist_ok=True)
+    for old in chapter_dir.glob("*.snbt"):
+        old.unlink()
     for age, chapter in enumerate(chapters, 1):
-        fname = f"{age:02d}_{AGE_KEYS[age - 1]}.snbt"
+        fname = f"{age:02d}_{AGE_KEYS[age - 1]}.json5"
         (chapter_dir / fname).write_text(emit_chapter(age, chapter, id_map, chapter_map[age]), encoding="utf-8")
     en, it = emit_lang(chapters)
     # The Codex (scripts/gen_codex.py, optional quests generated from the game data) shares the lang files and
     # owns the chapter groups; its chapters depend on this file's aNN_start quests.
     from gen_codex import emit as emit_codex
     groups, cx_en, cx_it, cx_count = emit_codex(id_map, chapter_dir)
-    if cx_en:
-        en = en.rstrip().removesuffix("}") + "".join("\t" + l + "\n" for l in cx_en) + "}\n"
-        it = it.rstrip().removesuffix("}") + "".join("\t" + l + "\n" for l in cx_it) + "}\n"
-    (QUESTS / "chapter_groups.snbt").write_text(
-        "{\n\tchapter_groups: [" + "".join(f'\n\t\t{{ id: "{g:016X}" }}' for g in groups) + ("\n\t" if groups else " ") + "]\n}\n",
+    en.update(cx_en)
+    it.update(cx_it)
+    (QUESTS / "chapter_groups.json5").write_text(
+        json.dumps({"chapter_groups": [{"id": f"{g:016X}"} for g in groups]}, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8")
-    (lang_dir / "en_us.snbt").write_text(en, encoding="utf-8")
-    (lang_dir / "it_it.snbt").write_text(it, encoding="utf-8")
+    # FTB Quests 2604 reads lang/<locale>/*.json5 directories, not lang/<locale>.snbt files.
+    for loc, table in (("en_us", en), ("it_it", it)):
+        loc_dir = lang_dir / loc
+        loc_dir.mkdir(parents=True, exist_ok=True)
+        (loc_dir / "oalgocraft.json5").write_text(
+            json.dumps(table, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        legacy = lang_dir / f"{loc}.snbt"
+        if legacy.exists():
+            legacy.unlink()
+    for legacy_root in (QUESTS / "chapter_groups.snbt", QUESTS / "data.snbt"):
+        if legacy_root.exists():
+            legacy_root.unlink()
     unlocks = {str(age): code_id(id_map[f"a{age - 1:02d}_complete"]) for age in range(2, 17)}
     (ROOT / "config" / "oalgocraft" / "age_unlock_quests.json").write_text(
         json.dumps(unlocks, indent=2) + "\n", encoding="utf-8")

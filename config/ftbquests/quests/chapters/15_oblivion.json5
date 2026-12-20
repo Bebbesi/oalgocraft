@@ -1,0 +1,663 @@
+{
+  "id": "75F1D16F7657216C",
+  "group": "",
+  "order_index": 14,
+  "filename": "15_oblivion",
+  "icon": {
+    "id": "oalgocraft:abyssal_ingot",
+    "count": 1
+  },
+  "tags": [
+    "age_15"
+  ],
+  "default_quest_shape": "",
+  "default_hide_dependency_lines": false,
+  "quests": [
+    {
+      "id": "0FDAD90A41D397C4",
+      "x": 0.0,
+      "y": 0.0,
+      "icon": {
+        "id": "oalgocraft:abyssal_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "3028B26511698791"
+      ],
+      "tasks": [
+        {
+          "id": "5D0792EAE052904B",
+          "type": "checkmark"
+        }
+      ]
+    },
+    {
+      "id": "55EC764CFCDA2797",
+      "x": -2.0,
+      "y": 2.0,
+      "icon": {
+        "id": "minecraft:torch",
+        "count": 1
+      },
+      "dependencies": [
+        "0FDAD90A41D397C4"
+      ],
+      "tasks": [
+        {
+          "id": "24A536BA8535BB6B",
+          "type": "item",
+          "item": {
+            "id": "minecraft:torch",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2667E8478E5E7342",
+          "type": "item",
+          "item": {
+            "id": "minecraft:torch",
+            "count": 1
+          },
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "3AD223F41AA97D38",
+      "x": 0.0,
+      "y": 2.0,
+      "icon": {
+        "id": "oalgocraft:abyssal_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "55EC764CFCDA2797"
+      ],
+      "tasks": [
+        {
+          "id": "2D6D43406E307154",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:abyssal_ingot",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "66017CFD40A04BA3",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:abyssal_ingot",
+            "count": 1
+          },
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "22DB530CBDBF831F",
+      "x": -6.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:abyssal_pickaxe",
+        "count": 1
+      },
+      "dependencies": [
+        "3AD223F41AA97D38"
+      ],
+      "tasks": [
+        {
+          "id": "043089F982C832F2",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:abyssal_pickaxe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "189A05D3C87C16A9",
+      "x": -3.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:abyssal_axe",
+        "count": 1
+      },
+      "dependencies": [
+        "3AD223F41AA97D38"
+      ],
+      "tasks": [
+        {
+          "id": "71430E8E9C2414C2",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:abyssal_axe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0D3A009DC77DD6CA",
+      "x": 0.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:abyssal_shovel",
+        "count": 1
+      },
+      "dependencies": [
+        "3AD223F41AA97D38"
+      ],
+      "tasks": [
+        {
+          "id": "0B49FEF84E3CC979",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:abyssal_shovel",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "58E9456B6C3E9CBB",
+      "x": 3.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:abyssal_hoe",
+        "count": 1
+      },
+      "dependencies": [
+        "55EC764CFCDA2797"
+      ],
+      "tasks": [
+        {
+          "id": "3A73B74BA3D6EE4F",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:abyssal_hoe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "60F70BA3CA51C6AB",
+      "x": 6.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:abyssal_sword",
+        "count": 1
+      },
+      "dependencies": [
+        "22DB530CBDBF831F"
+      ],
+      "tasks": [
+        {
+          "id": "2ED1445964FDAB13",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:abyssal_sword",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "7F38EAB008236475",
+      "x": 9.0,
+      "y": 6.0,
+      "icon": {
+        "id": "oalgocraft:abyssal_spear",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "60F70BA3CA51C6AB"
+      ],
+      "tasks": [
+        {
+          "id": "4CBCD01EA663A60D",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:abyssal_spear",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "25D6DC443041B5D0",
+      "x": -6.0,
+      "y": 6.0,
+      "icon": {
+        "id": "oalgocraft:abyssal_helmet",
+        "count": 1
+      },
+      "dependencies": [
+        "189A05D3C87C16A9"
+      ],
+      "tasks": [
+        {
+          "id": "6A92015F855A45A6",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:abyssal_helmet",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "7B061C58B61CAC72",
+      "x": -3.0,
+      "y": 8.0,
+      "icon": {
+        "id": "oalgocraft:abyssal_chestplate",
+        "count": 1
+      },
+      "dependencies": [
+        "25D6DC443041B5D0"
+      ],
+      "tasks": [
+        {
+          "id": "3FF5C3EC2BA977BF",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:abyssal_chestplate",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "62595EDFA6A022DD",
+      "x": 0.0,
+      "y": 10.0,
+      "icon": {
+        "id": "oalgocraft:abyssal_leggings",
+        "count": 1
+      },
+      "dependencies": [
+        "7B061C58B61CAC72"
+      ],
+      "tasks": [
+        {
+          "id": "5105709F377F14E0",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:abyssal_leggings",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "576F243573DA5945",
+      "x": 3.0,
+      "y": 12.0,
+      "icon": {
+        "id": "oalgocraft:abyssal_boots",
+        "count": 1
+      },
+      "dependencies": [
+        "62595EDFA6A022DD"
+      ],
+      "tasks": [
+        {
+          "id": "07A9E9B31B193425",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:abyssal_boots",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "5F66378F467384B8",
+      "x": 6.0,
+      "y": 2.0,
+      "icon": {
+        "id": "oalgocraft:abyssal_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "3AD223F41AA97D38"
+      ],
+      "tasks": [
+        {
+          "id": "5A3F4F504589D858",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:abyssal_ingot",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "44F601EEC8FCF8EF",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:abyssal_ingot",
+            "count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "22980B8E9FF55F40",
+      "x": -1.0,
+      "y": 6.0,
+      "icon": {
+        "id": "minecraft:bread",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "58E9456B6C3E9CBB"
+      ],
+      "tasks": [
+        {
+          "id": "3A8954AAA810136F",
+          "type": "item",
+          "item": {
+            "id": "minecraft:bread",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0F0F001C1D21A63B",
+      "x": 9.0,
+      "y": 3.0,
+      "icon": {
+        "id": "minecraft:chest",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "189A05D3C87C16A9"
+      ],
+      "tasks": [
+        {
+          "id": "4B42320856BC0A1B",
+          "type": "item",
+          "item": {
+            "id": "minecraft:chest",
+            "count": 1
+          },
+          "count": 2,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "52B6EC610778A906",
+      "x": 12.0,
+      "y": 8.0,
+      "icon": {
+        "id": "oalgocraft:abyssal_ingot",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "60F70BA3CA51C6AB",
+        "5F66378F467384B8"
+      ],
+      "tasks": [
+        {
+          "id": "1542585AB4203541",
+          "type": "dimension",
+          "dimension": "oalgocraft:age15"
+        }
+      ]
+    },
+    {
+      "id": "03CBB7A6FD830615",
+      "x": 9.0,
+      "y": 10.0,
+      "icon": {
+        "id": "oalgocraft:abyssal_ingot",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "5F66378F467384B8"
+      ],
+      "tasks": [
+        {
+          "id": "004FA9A819467D37",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:abyssal_ingot",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "27F7DF2F17D572CC",
+      "x": -10.0,
+      "y": 2.0,
+      "icon": {
+        "id": "cataclysm:ancient_metal_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "5F66378F467384B8"
+      ],
+      "tasks": [
+        {
+          "id": "00B7A2E8EED290F8",
+          "type": "item",
+          "item": {
+            "id": "cataclysm:ancient_metal_ingot",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "68021028BD769190",
+      "x": -13.0,
+      "y": 4.0,
+      "icon": {
+        "id": "cataclysm:witherite_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "27F7DF2F17D572CC"
+      ],
+      "tasks": [
+        {
+          "id": "648CB313BE971B5D",
+          "type": "item",
+          "item": {
+            "id": "cataclysm:witherite_ingot",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "6B1676D8326AB202",
+      "x": -10.0,
+      "y": 6.0,
+      "icon": {
+        "id": "cataclysm:ignitium_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "68021028BD769190"
+      ],
+      "tasks": [
+        {
+          "id": "3CF1CB13FFFEC19B",
+          "type": "item",
+          "item": {
+            "id": "cataclysm:ignitium_ingot",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "361DDDC055E7C940",
+      "x": -13.0,
+      "y": 8.0,
+      "icon": {
+        "id": "oalgocraft:abyssal_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "6B1676D8326AB202"
+      ],
+      "tasks": [
+        {
+          "id": "7A1B21C859EF2575",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:abyssal_ingot",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "2A4D45112BC9963A",
+      "x": -10.0,
+      "y": 10.0,
+      "icon": {
+        "id": "goety:dark_fabric",
+        "count": 1
+      },
+      "dependencies": [
+        "361DDDC055E7C940"
+      ],
+      "tasks": [
+        {
+          "id": "2F4B163ECDB95C33",
+          "type": "item",
+          "item": {
+            "id": "goety:dark_fabric",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "170270D62301DED1",
+      "x": 15.0,
+      "y": 3.0,
+      "icon": {
+        "id": "oalgocraft:abyssal_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "60F70BA3CA51C6AB",
+        "576F243573DA5945"
+      ],
+      "tasks": [
+        {
+          "id": "701E4669A458885C",
+          "type": "kill",
+          "entity": "cataclysm:ignis",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "4CA6B54F0C98100E",
+      "x": 0.0,
+      "y": 15.0,
+      "icon": {
+        "id": "oalgocraft:relic_oblivion",
+        "count": 1
+      },
+      "dependencies": [
+        "0FDAD90A41D397C4",
+        "55EC764CFCDA2797",
+        "3AD223F41AA97D38",
+        "22DB530CBDBF831F",
+        "189A05D3C87C16A9",
+        "0D3A009DC77DD6CA",
+        "58E9456B6C3E9CBB",
+        "60F70BA3CA51C6AB",
+        "25D6DC443041B5D0",
+        "7B061C58B61CAC72",
+        "62595EDFA6A022DD",
+        "576F243573DA5945",
+        "5F66378F467384B8",
+        "27F7DF2F17D572CC",
+        "68021028BD769190",
+        "6B1676D8326AB202",
+        "361DDDC055E7C940",
+        "2A4D45112BC9963A",
+        "170270D62301DED1"
+      ],
+      "tasks": [
+        {
+          "id": "3F40E5D3893A9907",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:relic_oblivion",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "5B453F1FCA5896B1",
+          "type": "command",
+          "command": "/oalgocraft age unlock @s 16",
+          "silent": true,
+          "permission_level": 2
+        },
+        {
+          "id": "728983A240532749",
+          "type": "command",
+          "command": "/puffish_skills points add @s puffish_skills:classes 2",
+          "silent": true,
+          "auto": "enabled",
+          "permission_level": 2
+        }
+      ]
+    }
+  ]
+}

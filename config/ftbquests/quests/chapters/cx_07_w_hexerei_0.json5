@@ -1,0 +1,1548 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_07_w_hexerei_0",
+  "group": "4AECA2D0A6FFC5B3",
+  "icon": {
+    "id": "hexerei:reading_glasses"
+  },
+  "id": "5CBB4D63512C52BB",
+  "images": [],
+  "order_index": 4,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "45FB9D3778A3CE97"
+      ],
+      "icon": {
+        "id": "hexerei:reading_glasses"
+      },
+      "id": "2B619AA7554DC00D",
+      "tasks": [
+        {
+          "id": "70D93D88148F7334",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "2B619AA7554DC00D"
+      ],
+      "icon": {
+        "id": "hexerei:dried_mugwort_flowers"
+      },
+      "id": "5F25DDE8109A2844",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "417FB8BADB4C8461",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "37C9357D7C7C1B87",
+          "item": {
+            "count": 1,
+            "id": "hexerei:dried_mugwort_flowers"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "2B619AA7554DC00D"
+      ],
+      "icon": {
+        "id": "hexerei:dried_sage"
+      },
+      "id": "652CAB10941D9D04",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "623A1E6556F9B008",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6215C4298ACFFC93",
+          "item": {
+            "count": 1,
+            "id": "hexerei:dried_sage"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "2B619AA7554DC00D"
+      ],
+      "icon": {
+        "id": "hexerei:dried_yellow_dock_flowers"
+      },
+      "id": "6CA598AA6F8BF485",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5936E8C77B1B5F53",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "25AA59497B721EC1",
+          "item": {
+            "count": 1,
+            "id": "hexerei:dried_yellow_dock_flowers"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "2B619AA7554DC00D"
+      ],
+      "icon": {
+        "id": "hexerei:candle"
+      },
+      "id": "2048E335BE5EFF5C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "489D118B9C3C3E47",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "352EEABCE0831B63",
+          "item": {
+            "count": 1,
+            "id": "hexerei:candle"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "2B619AA7554DC00D"
+      ],
+      "icon": {
+        "id": "hexerei:wet_broom_brush"
+      },
+      "id": "700D5EE528F43CE6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "73D1C1310B574140",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "45B59C90AD0E3A42",
+          "item": {
+            "count": 1,
+            "id": "hexerei:wet_broom_brush"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "2B619AA7554DC00D"
+      ],
+      "icon": {
+        "id": "hexerei:willow_planks"
+      },
+      "id": "7B173DB7118DB3AE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "099DC7F9C187B864",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "69C10E9B2F175972",
+          "item": {
+            "count": 1,
+            "id": "hexerei:willow_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "700D5EE528F43CE6"
+      ],
+      "icon": {
+        "id": "hexerei:broom_brush"
+      },
+      "id": "45A2662DE8B60D72",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "64D4CE379C7B105F",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "27897695AE0DB6F6",
+          "item": {
+            "count": 1,
+            "id": "hexerei:broom_brush"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "2B619AA7554DC00D"
+      ],
+      "icon": {
+        "id": "hexerei:mahogany_planks"
+      },
+      "id": "71DFEB4CEFB2B34D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6FB8895413E04A43",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "79D646C253CA5CA5",
+          "item": {
+            "count": 1,
+            "id": "hexerei:mahogany_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "7B173DB7118DB3AE"
+      ],
+      "icon": {
+        "id": "hexerei:polished_willow_planks"
+      },
+      "id": "22A7DBFF4C12D185",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "316D4E1C9A3A7383",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2BC7748738F0C9F8",
+          "item": {
+            "count": 1,
+            "id": "hexerei:polished_willow_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "700D5EE528F43CE6"
+      ],
+      "icon": {
+        "id": "hexerei:wet_herb_enhanced_broom_brush"
+      },
+      "id": "2E8B864E64AE7210",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1AA493122D101E1B",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3338ECAD5103D9B0",
+          "item": {
+            "count": 1,
+            "id": "hexerei:wet_herb_enhanced_broom_brush"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "7B173DB7118DB3AE"
+      ],
+      "icon": {
+        "id": "hexerei:willow_boat"
+      },
+      "id": "67451C8D40D748FF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1881617C6D73D415",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "18F73E7A03DB4882",
+          "item": {
+            "count": 1,
+            "id": "hexerei:willow_boat"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "7B173DB7118DB3AE"
+      ],
+      "icon": {
+        "id": "hexerei:willow_door"
+      },
+      "id": "5DEC6B70A714D418",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2D52CD493AD6D68E",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "48B1F6B05444D2E2",
+          "item": {
+            "count": 1,
+            "id": "hexerei:willow_door"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "7B173DB7118DB3AE"
+      ],
+      "icon": {
+        "id": "hexerei:willow_sign"
+      },
+      "id": "39437A8862121918",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6D3B2681496D4781",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3AF1D27277379992",
+          "item": {
+            "count": 1,
+            "id": "hexerei:willow_sign"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "7B173DB7118DB3AE"
+      ],
+      "icon": {
+        "id": "hexerei:willow_trapdoor"
+      },
+      "id": "0094F8A73A974EC5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2C3AA5A20EB477FF",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3F5352FA0589D6A9",
+          "item": {
+            "count": 1,
+            "id": "hexerei:willow_trapdoor"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "2B619AA7554DC00D"
+      ],
+      "icon": {
+        "id": "hexerei:witch_hazel_planks"
+      },
+      "id": "4DE8E3ABC901AA17",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4FA77C5288BF6BDD",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0AA74EC125FE374E",
+          "item": {
+            "count": 1,
+            "id": "hexerei:witch_hazel_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "71DFEB4CEFB2B34D",
+        "502347B1B74F7B06"
+      ],
+      "icon": {
+        "id": "hexerei:coffer"
+      },
+      "id": "3CA55E6AEB8C953B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3608C60D51B7E8B3",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "47CB3284F33B9425",
+          "item": {
+            "count": 1,
+            "id": "hexerei:coffer"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "71DFEB4CEFB2B34D"
+      ],
+      "icon": {
+        "id": "hexerei:mahogany_boat"
+      },
+      "id": "3E6D121B7EBE47E9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4C78B651CB17692F",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0AAB446A79D49F48",
+          "item": {
+            "count": 1,
+            "id": "hexerei:mahogany_boat"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "71DFEB4CEFB2B34D"
+      ],
+      "icon": {
+        "id": "hexerei:mahogany_door"
+      },
+      "id": "06C19ECB2D92C4D7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "73B075FD2964206B",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5EDF3B07F70B90E9",
+          "item": {
+            "count": 1,
+            "id": "hexerei:mahogany_door"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "71DFEB4CEFB2B34D"
+      ],
+      "icon": {
+        "id": "hexerei:mahogany_sign"
+      },
+      "id": "1A18161352AAD25E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "523280967BDC6C06",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "588A55CCB8531185",
+          "item": {
+            "count": 1,
+            "id": "hexerei:mahogany_sign"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "71DFEB4CEFB2B34D"
+      ],
+      "icon": {
+        "id": "hexerei:mahogany_trapdoor"
+      },
+      "id": "0AF5948986CF9BFF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "71FBD004096F147C",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2ACCE0050BA11E16",
+          "item": {
+            "count": 1,
+            "id": "hexerei:mahogany_trapdoor"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "71DFEB4CEFB2B34D"
+      ],
+      "icon": {
+        "id": "hexerei:polished_mahogany_planks"
+      },
+      "id": "6F1F06379E04F795",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7BBCB1750614BBBF",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0C9C7E4A26835939",
+          "item": {
+            "count": 1,
+            "id": "hexerei:polished_mahogany_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "4DE8E3ABC901AA17"
+      ],
+      "icon": {
+        "id": "hexerei:polished_witch_hazel_planks"
+      },
+      "id": "3FF8F20DCF0E63FA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2DB8C639C57DC8FC",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "635BDD51122EE9B5",
+          "item": {
+            "count": 1,
+            "id": "hexerei:polished_witch_hazel_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "2B619AA7554DC00D"
+      ],
+      "icon": {
+        "id": "hexerei:sage_bundle"
+      },
+      "id": "07D8A5B2CBC16E7A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0E4F8DC0104B51AE",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7E729B336605F12D",
+          "item": {
+            "count": 1,
+            "id": "hexerei:sage_bundle"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "7B173DB7118DB3AE"
+      ],
+      "icon": {
+        "id": "hexerei:willow_altar"
+      },
+      "id": "0E0A502422A780CA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "11DC42920EEE0DB6",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "123C1DB8FE93A646",
+          "item": {
+            "count": 1,
+            "id": "hexerei:willow_altar"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "4DE8E3ABC901AA17"
+      ],
+      "icon": {
+        "id": "hexerei:witch_hazel_door"
+      },
+      "id": "1ADFE7534997AF17",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5523FA8ACA208710",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "50BABA7F6F4D11A3",
+          "item": {
+            "count": 1,
+            "id": "hexerei:witch_hazel_door"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "4DE8E3ABC901AA17"
+      ],
+      "icon": {
+        "id": "hexerei:witch_hazel_sign"
+      },
+      "id": "575056D764E56642",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "361F46E70932386C",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "48A1C21A05541878",
+          "item": {
+            "count": 1,
+            "id": "hexerei:witch_hazel_sign"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "71DFEB4CEFB2B34D"
+      ],
+      "icon": {
+        "id": "hexerei:book_of_shadows_altar"
+      },
+      "id": "16DFE080360E9FBC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4E3F7EE8FDA75BEE",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0C2568B9C5B46A1D",
+          "item": {
+            "count": 1,
+            "id": "hexerei:book_of_shadows_altar"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "502347B1B74F7B06",
+        "566D33CF662C6810"
+      ],
+      "icon": {
+        "id": "hexerei:crow_blank_amulet"
+      },
+      "id": "2F0772645C40EEA6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4262CA5C3B24DA0E",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "334A7ABE95CCAEE9",
+          "item": {
+            "count": 1,
+            "id": "hexerei:crow_blank_amulet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "502347B1B74F7B06",
+        "566D33CF662C6810"
+      ],
+      "icon": {
+        "id": "hexerei:gold_rings"
+      },
+      "id": "377BFC510806AF7B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "261D534BFCBF8618",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4D26F8E422714260",
+          "item": {
+            "count": 1,
+            "id": "hexerei:gold_rings"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "4DE8E3ABC901AA17"
+      ],
+      "icon": {
+        "id": "hexerei:witch_hazel_altar"
+      },
+      "id": "53CE6E025FF4338A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2DA92475FAA5309D",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "050984C17D44AD39",
+          "item": {
+            "count": 1,
+            "id": "hexerei:witch_hazel_altar"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "2F0772645C40EEA6",
+        "5F25DDE8109A2844",
+        "6CA598AA6F8BF485"
+      ],
+      "icon": {
+        "id": "hexerei:crow_ankh_amulet"
+      },
+      "id": "67A6CFC1871A22C2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "144631B03F7F2AB0",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3B255C01D4D15360",
+          "item": {
+            "count": 1,
+            "id": "hexerei:crow_ankh_amulet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "2B619AA7554DC00D"
+      ],
+      "icon": {
+        "id": "hexerei:infused_fabric"
+      },
+      "id": "13CB1C5A1C7C1426",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2A8D1DE9C4DFDBD5",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7D9B6E5BE5F31B01",
+          "item": {
+            "count": 1,
+            "id": "hexerei:infused_fabric"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "566D33CF662C6810"
+      ],
+      "icon": {
+        "id": "hexerei:small_satchel"
+      },
+      "id": "24EA35108A8488BE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "272974B6387DF8AD",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "03C39F8F5CC9F454",
+          "item": {
+            "count": 1,
+            "id": "hexerei:small_satchel"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "13CB1C5A1C7C1426"
+      ],
+      "icon": {
+        "id": "hexerei:cloth"
+      },
+      "id": "3B42D00E20EC4798",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "40FD8CFDBEEBEF50",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6E5C30CB82395310",
+          "item": {
+            "count": 1,
+            "id": "hexerei:cloth"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "13CB1C5A1C7C1426",
+        "0780C4906F2D1A28"
+      ],
+      "icon": {
+        "id": "hexerei:infused_fabric_block"
+      },
+      "id": "0B54F4BC8D70A4C1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2467ABE918DF6077",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7733B84B45C688B4",
+          "item": {
+            "count": 1,
+            "id": "hexerei:infused_fabric_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "24EA35108A8488BE"
+      ],
+      "icon": {
+        "id": "hexerei:medium_satchel"
+      },
+      "id": "3E1C47B173EEF677",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1E1D34E14913A9A5",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3D4F70AF7891B94A",
+          "item": {
+            "count": 1,
+            "id": "hexerei:medium_satchel"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "13CB1C5A1C7C1426"
+      ],
+      "icon": {
+        "id": "hexerei:witch_boots"
+      },
+      "id": "1307CDA25988A1D5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4AAFEC95206510BD",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "507E22C21BDBA96F",
+          "item": {
+            "count": 1,
+            "id": "hexerei:witch_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "13CB1C5A1C7C1426"
+      ],
+      "icon": {
+        "id": "hexerei:witch_chestplate"
+      },
+      "id": "433227342DF85C54",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6981BE29B4580EA4",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5569E62C191BAE06",
+          "item": {
+            "count": 1,
+            "id": "hexerei:witch_chestplate"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "13CB1C5A1C7C1426"
+      ],
+      "icon": {
+        "id": "hexerei:witch_helmet"
+      },
+      "id": "612A735948219857",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "57BBD0D2A1F023C8",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0153D4C2B2A9285B",
+          "item": {
+            "count": 1,
+            "id": "hexerei:witch_helmet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "71DFEB4CEFB2B34D",
+        "72B3AD82F2C5DD5C"
+      ],
+      "icon": {
+        "id": "hexerei:mahogany_window"
+      },
+      "id": "1DD3245F2D447E30",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "21DA35D893BA6779",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6E5081FD6BA466C5",
+          "item": {
+            "count": 1,
+            "id": "hexerei:mahogany_window"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "612A735948219857"
+      ],
+      "icon": {
+        "id": "hexerei:mushroom_witch_hat"
+      },
+      "id": "713D5822272A8E32",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0419C1AB0AB59388",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "765437CFBE9BCC06",
+          "item": {
+            "count": 1,
+            "id": "hexerei:mushroom_witch_hat"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "7B173DB7118DB3AE",
+        "72B3AD82F2C5DD5C"
+      ],
+      "icon": {
+        "id": "hexerei:willow_window"
+      },
+      "id": "0BE438F46A6D5728",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6EC7BF286B06E18F",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5D576BFD4BDA867F",
+          "item": {
+            "count": 1,
+            "id": "hexerei:willow_window"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "4DE8E3ABC901AA17",
+        "72B3AD82F2C5DD5C"
+      ],
+      "icon": {
+        "id": "hexerei:witch_hazel_window"
+      },
+      "id": "068648E9CDD2D188",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7FF7044F367A4556",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "42CD95704B43CB04",
+          "item": {
+            "count": 1,
+            "id": "hexerei:witch_hazel_window"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "71DFEB4CEFB2B34D",
+        "08DB532E0AC9FDCC"
+      ],
+      "icon": {
+        "id": "hexerei:mahogany_woodcutter"
+      },
+      "id": "4D8117E2BD7F039B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6AA5501966B98F03",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6F38522C7B9E123C",
+          "item": {
+            "count": 1,
+            "id": "hexerei:mahogany_woodcutter"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "28C252789FF182B9",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "hexerei:moon_dust"
+      },
+      "id": "05B2F14E116598E8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6BAAB327A16656F6",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "74E7A6C99F577448",
+          "item": {
+            "count": 1,
+            "id": "hexerei:moon_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "7B173DB7118DB3AE",
+        "08DB532E0AC9FDCC"
+      ],
+      "icon": {
+        "id": "hexerei:willow_woodcutter"
+      },
+      "id": "6478F6F7ACDF217F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7009573B7AD21983",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "45781EE6014C06FF",
+          "item": {
+            "count": 1,
+            "id": "hexerei:willow_woodcutter"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC",
+        "687A436067933795",
+        "26A112924439DD3E"
+      ],
+      "icon": {
+        "id": "hexerei:mixing_cauldron"
+      },
+      "id": "69223DD0E091CD6C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "568813A726812573",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "64BCD3C6BAFAA679",
+          "item": {
+            "count": 1,
+            "id": "hexerei:mixing_cauldron"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "72B3AD82F2C5DD5C",
+        "3431B79E0E601994"
+      ],
+      "icon": {
+        "id": "hexerei:stone_window"
+      },
+      "id": "37E9F73009CF5784",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "06D73A313603F9E9",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "294410C21678414D",
+          "item": {
+            "count": 1,
+            "id": "hexerei:stone_window"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "05B2F14E116598E8",
+        "2E8B864E64AE7210"
+      ],
+      "icon": {
+        "id": "hexerei:wet_moon_dust_brush"
+      },
+      "id": "1E8EBB87406BE8A5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "77BB0CDB4C017957",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4F9C5E6D43CDE1E1",
+          "item": {
+            "count": 1,
+            "id": "hexerei:wet_moon_dust_brush"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC"
+      ],
+      "icon": {
+        "id": "hexerei:reading_glasses"
+      },
+      "id": "59E6C237F59CC202",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0A08B58D04C7ED82",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "06606E551170B163",
+          "item": {
+            "count": 1,
+            "id": "hexerei:reading_glasses"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -6.75
+    }
+  ]
+}

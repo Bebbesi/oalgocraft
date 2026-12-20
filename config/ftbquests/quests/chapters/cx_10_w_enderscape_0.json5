@@ -1,0 +1,697 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_10_w_enderscape_0",
+  "group": "6C1FC4D4D2E7783F",
+  "icon": {
+    "id": "enderscape:purpur_tiles"
+  },
+  "id": "0D732F954159DBA0",
+  "images": [],
+  "order_index": 4,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "73C75CFE5917CDDD"
+      ],
+      "icon": {
+        "id": "enderscape:purpur_tiles"
+      },
+      "id": "7D777922BF13DD19",
+      "tasks": [
+        {
+          "id": "31F6E7760A12776E",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "7D777922BF13DD19"
+      ],
+      "icon": {
+        "id": "enderscape:celestial_bricks"
+      },
+      "id": "5E2C756EE666560E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "60AF8F092C722C04",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1A9B08D08B6DD42B",
+          "item": {
+            "count": 1,
+            "id": "enderscape:celestial_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "7D777922BF13DD19"
+      ],
+      "icon": {
+        "id": "enderscape:murublight_bricks"
+      },
+      "id": "300B920EE3C5C30C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "55797D7934653FEA",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2D9CF8A0D108C140",
+          "item": {
+            "count": 1,
+            "id": "enderscape:murublight_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "7D777922BF13DD19"
+      ],
+      "icon": {
+        "id": "enderscape:murublight_planks"
+      },
+      "id": "46129F386E6DC7C3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "71AE037B2E07D828",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "21DB0D46890964A6",
+          "item": {
+            "count": 1,
+            "id": "enderscape:murublight_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "7D777922BF13DD19"
+      ],
+      "icon": {
+        "id": "enderscape:polished_kurodite"
+      },
+      "id": "7440E3C61668D440",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7FB074594D24200B",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "696EC27F410DDCF9",
+          "item": {
+            "count": 1,
+            "id": "enderscape:polished_kurodite"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "7D777922BF13DD19"
+      ],
+      "icon": {
+        "id": "enderscape:polished_mirestone"
+      },
+      "id": "40E46459796E5A68",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1D5E4430ED3924B4",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2DE01045354CEE42",
+          "item": {
+            "count": 1,
+            "id": "enderscape:polished_mirestone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "7D777922BF13DD19"
+      ],
+      "icon": {
+        "id": "enderscape:polished_veradite"
+      },
+      "id": "3B420C830F620D13",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6796A925825CBB37",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5780999068004F0D",
+          "item": {
+            "count": 1,
+            "id": "enderscape:polished_veradite"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "7D777922BF13DD19"
+      ],
+      "icon": {
+        "id": "enderscape:celestial_planks"
+      },
+      "id": "14D2BA660E9359F8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "491BB97C0C228DD0",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5E6D14F349F59F8A",
+          "item": {
+            "count": 1,
+            "id": "enderscape:celestial_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "7440E3C61668D440"
+      ],
+      "icon": {
+        "id": "enderscape:kurodite_bricks"
+      },
+      "id": "3241C5ADE8099800",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4E05A81F367B8DD5",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3BE9FDAFE26769D0",
+          "item": {
+            "count": 1,
+            "id": "enderscape:kurodite_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "40E46459796E5A68"
+      ],
+      "icon": {
+        "id": "enderscape:mirestone_bricks"
+      },
+      "id": "1D06F0812127333B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6C83B141FD40F11E",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "15C3CAA5E6E3907C",
+          "item": {
+            "count": 1,
+            "id": "enderscape:mirestone_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "7D777922BF13DD19"
+      ],
+      "icon": {
+        "id": "enderscape:veiled_planks"
+      },
+      "id": "1EC64A9C80B80105",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "29A27AFC53059F50",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5087C11BB3F9A792",
+          "item": {
+            "count": 1,
+            "id": "enderscape:veiled_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "3B420C830F620D13"
+      ],
+      "icon": {
+        "id": "enderscape:veradite_bricks"
+      },
+      "id": "6BBE869B9F989242",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3C76D962495EDD75",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2B732C6FA31093FD",
+          "item": {
+            "count": 1,
+            "id": "enderscape:veradite_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "37A96DD78E5B065F"
+      ],
+      "icon": {
+        "id": "enderscape:drift_jelly_bottle"
+      },
+      "id": "6A249EC50914DC06",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "22F12D903973C37D",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "17824B1E567E50B5",
+          "item": {
+            "count": 1,
+            "id": "enderscape:drift_jelly_bottle"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "6A249EC50914DC06",
+        "337859A7E6893918",
+        "48F98556E4AA8106"
+      ],
+      "icon": {
+        "id": "enderscape:chorus_cake_roll"
+      },
+      "id": "3748754D89DCE9E4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5960618EBB9E0499",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5E90E24F8DF01B16",
+          "item": {
+            "count": 1,
+            "id": "enderscape:chorus_cake_roll"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "6A249EC50914DC06",
+        "4071F0115587E187"
+      ],
+      "icon": {
+        "id": "enderscape:drift_leggings"
+      },
+      "id": "28CDE0B6109BFA52",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5AE49B06DC84736F",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "48FA4DAD9924378E",
+          "item": {
+            "count": 1,
+            "id": "enderscape:drift_leggings"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "533A4E9E3302459B"
+      ],
+      "icon": {
+        "id": "enderscape:kurodite_rubble_shield"
+      },
+      "id": "369BAF82654E86AF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "244A108047D0AF6A",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2565CABFF673B724",
+          "item": {
+            "count": 1,
+            "id": "enderscape:kurodite_rubble_shield"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "533A4E9E3302459B"
+      ],
+      "icon": {
+        "id": "enderscape:magnia_attractor"
+      },
+      "id": "1F1418673EE707A3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "47DC05628755A7A8",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "77EA3C198C128641",
+          "item": {
+            "count": 1,
+            "id": "enderscape:magnia_attractor"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "533A4E9E3302459B"
+      ],
+      "icon": {
+        "id": "enderscape:shadoline_block"
+      },
+      "id": "75594A95F64AB1AE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5FB5B20868E97859",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "00B060D2F379530E",
+          "item": {
+            "count": 1,
+            "id": "enderscape:shadoline_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "533A4E9E3302459B"
+      ],
+      "icon": {
+        "id": "enderscape:veradite_rubble_shield"
+      },
+      "id": "69AF628F0CDC90BE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "70CFCDCD96D7DB19",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "23624479E323F8C5",
+          "item": {
+            "count": 1,
+            "id": "enderscape:veradite_rubble_shield"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "75594A95F64AB1AE"
+      ],
+      "icon": {
+        "id": "enderscape:cut_shadoline"
+      },
+      "id": "26D006411F9E0B58",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "279480C1D8338CCA",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7FC2A6106D223F04",
+          "item": {
+            "count": 1,
+            "id": "enderscape:cut_shadoline"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "533A4E9E3302459B",
+        "6A6A1FE628D63CBF"
+      ],
+      "icon": {
+        "id": "enderscape:dusk_purpur_block"
+      },
+      "id": "27344C1EBB5F8412",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4967CAB4E5B10CC2",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "43770E372EE7DC70",
+          "item": {
+            "count": 1,
+            "id": "enderscape:dusk_purpur_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "67A5CFA5CB42F464"
+      ],
+      "icon": {
+        "id": "enderscape:polished_end_stone"
+      },
+      "id": "5D37153B3692D17C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "575F4497B571A9FA",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6CC58031FBBD3F29",
+          "item": {
+            "count": 1,
+            "id": "enderscape:polished_end_stone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "27344C1EBB5F8412",
+        "605CB4420AE5AB21"
+      ],
+      "icon": {
+        "id": "enderscape:purpur_tiles"
+      },
+      "id": "1B645D2807B18168",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "31303EE858C97C2B",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "547987D43E729FE9",
+          "item": {
+            "count": 1,
+            "id": "enderscape:purpur_tiles"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -6.75
+    }
+  ]
+}

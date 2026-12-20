@@ -1,0 +1,2372 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_01_landmarks_0",
+  "group": "2D950BD6F8A33163",
+  "icon": {
+    "id": "minecraft:map"
+  },
+  "id": "55C5680F43178FF4",
+  "images": [],
+  "order_index": 12,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "1F508E844C6C08EA"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "5D3226760523EDD3",
+      "tasks": [
+        {
+          "id": "49996743CF279E91",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "401CF6ADBAFCF785",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "32E2250592C9BC6C",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "376B113638F3ED43",
+          "structure": "additionalstructures:boat_1",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "5C6BB28DD553051A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "634EA135BEBABEA8",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "68828336FC84E245",
+          "structure": "additionalstructures:bone_1",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "69F6FC1935AF1AC8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3DE8B1EED43296EB",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "14C76A1A7F938AE7",
+          "structure": "additionalstructures:cactus_1",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "5AA402E7BAD9FB94",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1E3A1061B53075E3",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "73D3289E5A1FE867",
+          "structure": "additionalstructures:camp_1",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "77227990C6CE3C76",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7F38C8DF9761942E",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "72D329A9D2B70E17",
+          "structure": "additionalstructures:damaged_mushroom_1",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "2E122FDBC4615BF6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "31B9447DC064B101",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "0699CCA676BA8269",
+          "structure": "additionalstructures:dead_tree_1",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "03CC9A46140D557D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5C4E11100C53E025",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "6ED92A035BDEDEC7",
+          "structure": "additionalstructures:desert_pillars_1",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "5DF351AA172CFE8A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "215B648D7A4D9DD4",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "46DC322C57498CE6",
+          "structure": "additionalstructures:fallen_dead_tree_1",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "4BC3123726C81644",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5BFC9C4F6110455A",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "6F463BC36B5D75EA",
+          "structure": "additionalstructures:fallen_oak_tree_1",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "16EDB8E7BB89EE05",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5062BC9A6CD53D54",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "5C621B4542ED5133",
+          "structure": "additionalstructures:fallen_palm_tree_1",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "2FF22341AB75F9D1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5C95A132AB042275",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "1F7F2C1283C738EE",
+          "structure": "additionalstructures:farm_1",
+          "type": "structure"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "244C8B3CD108EC7D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "70A59210FCD4B5C0",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "3EA1E4D14464B942",
+          "structure": "additionalstructures:flotsam_1",
+          "type": "structure"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "29A59B475234C131",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "22C1A62C9FD0A40A",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "27A2B8B2422482E1",
+          "structure": "additionalstructures:ice_floes_1",
+          "type": "structure"
+        }
+      ],
+      "x": 3.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "7421FD6420BEC1B5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "09045FE289629CAF",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "3E7B00D1AF7764DD",
+          "structure": "additionalstructures:illager_house_1",
+          "type": "structure"
+        }
+      ],
+      "x": 3.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "302DB63D05DD4F50",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "56B7818B900D636A",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "7011B51F04AC7A66",
+          "structure": "additionalstructures:jungle_tree_hole",
+          "type": "structure"
+        }
+      ],
+      "x": 3.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "6208C912B4E31E74",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "67609D581D6E288A",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "5B74FE3BBBDA82C3",
+          "structure": "additionalstructures:lava_fountain",
+          "type": "structure"
+        }
+      ],
+      "x": 3.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "25B82776B9C6B8B8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6A598AA97F8EBA5C",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "4DDF3949BCB16926",
+          "structure": "additionalstructures:meteor",
+          "type": "structure"
+        }
+      ],
+      "x": 3.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "33E19D5AB18D400C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0D3AC832AB347C2D",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "0C71059ADB82B945",
+          "structure": "additionalstructures:mushroom_house_1",
+          "type": "structure"
+        }
+      ],
+      "x": 3.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "11D41CC71F05313A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "471DD69ED57EF67F",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "26355D6396C7DFC2",
+          "structure": "additionalstructures:oasis_1",
+          "type": "structure"
+        }
+      ],
+      "x": 3.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "7BC69D381CF70959",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3397BA834EE0EEF8",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "47D7CF0DBADD07D7",
+          "structure": "additionalstructures:palm_1",
+          "type": "structure"
+        }
+      ],
+      "x": 3.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "6A9F260B33BE6CBE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "567A307DB8F0E3F0",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "34D6205D141ED3E0",
+          "structure": "additionalstructures:ruin_1",
+          "type": "structure"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "0BB1D6F6EDF80F93",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1394817ED21B7679",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "032119F61DCB92E2",
+          "structure": "additionalstructures:sandstone_totem_1",
+          "type": "structure"
+        }
+      ],
+      "x": 4.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "0505269C6278765C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "21D41246048FDE48",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "0C34C532DE5CC10B",
+          "structure": "additionalstructures:scarecrow",
+          "type": "structure"
+        }
+      ],
+      "x": 4.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "0AA5740E178C0F8A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "67D5DA532F2737B5",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "62F5483BD553ACB5",
+          "structure": "additionalstructures:sewage_system_1",
+          "type": "structure"
+        }
+      ],
+      "x": 4.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "15C97B4FE46BB4C1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3985D94E996F2F23",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "1EE1DC76BA52B85B",
+          "structure": "additionalstructures:silverfish_cluster_1",
+          "type": "structure"
+        }
+      ],
+      "x": 4.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "01D4B40F75BFF5F6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "365F94E84EA4C03C",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "6F1438BEE65932EB",
+          "structure": "additionalstructures:skeleton_skull",
+          "type": "structure"
+        }
+      ],
+      "x": 4.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "5988297535D027B8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4620F050713667C8",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "1A8DFABB0AD5507A",
+          "structure": "additionalstructures:snowman_1",
+          "type": "structure"
+        }
+      ],
+      "x": 4.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "6F29733F4A927791",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3BBA8D2250DCB277",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "73B961A78804AD1E",
+          "structure": "additionalstructures:spawn_altar_1",
+          "type": "structure"
+        }
+      ],
+      "x": 4.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "26F8A34A32200FB3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2E051CDB97165141",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "134642F2CEF16637",
+          "structure": "additionalstructures:spider_nest_1",
+          "type": "structure"
+        }
+      ],
+      "x": 4.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "13D3FFA15DE2B2CC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2829F17C831E96A4",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "6B511B24BFA67F8C",
+          "structure": "additionalstructures:tower_1",
+          "type": "structure"
+        }
+      ],
+      "x": 4.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "79E4AD14E0003F0A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5EA61B05A6AB2559",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "7B8052C3D019E294",
+          "structure": "additionalstructures:underground_nether_portal",
+          "type": "structure"
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "0DD00E543EBFADD0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6F000B8C639CF2C1",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "601AE66721959EE0",
+          "structure": "additionalstructures:underground_stollen_1",
+          "type": "structure"
+        }
+      ],
+      "x": 6.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "5AE51145C4BC00A6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "307EE3C63E1C9F38",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "2F23ADFC8806F03A",
+          "structure": "additionalstructures:villager_house_1",
+          "type": "structure"
+        }
+      ],
+      "x": 6.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "551A80D1184C11CA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5DA938447F9C4E80",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "700AFEB67C71245C",
+          "structure": "additionalstructures:villager_statue_1",
+          "type": "structure"
+        }
+      ],
+      "x": 6.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "3AA28782371D90DE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7EC5C8BEF2C8D073",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "12E795A55CD586EA",
+          "structure": "additionalstructures:wall_ruin_1",
+          "type": "structure"
+        }
+      ],
+      "x": 6.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "365FE43A5B6C325D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "26EE7A53FEB2D161",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "5F41509F4D60C764",
+          "structure": "adorabuild_structures:bamboo_raft_1",
+          "type": "structure"
+        }
+      ],
+      "x": 6.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "0A9FFC845B5B1427",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7E42527D9900339E",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "748046EA8DF3DD86",
+          "structure": "adorabuild_structures:birch_beehive_1",
+          "type": "structure"
+        }
+      ],
+      "x": 6.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "7521B5CDE1B7231E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1DD296BB6B6B4A29",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "4AEC96AC8705C54B",
+          "structure": "adorabuild_structures:dark_oak_mansion_medium_1",
+          "type": "structure"
+        }
+      ],
+      "x": 6.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "331C233D2FEE6A19",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3602847EBD0A53B5",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "1B2D92876090E0AF",
+          "structure": "adorabuild_structures:jungle_boat_1",
+          "type": "structure"
+        }
+      ],
+      "x": 6.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "4DBBA60C195E7A2C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "76F1C8389180DE30",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "2768A504815AB14C",
+          "structure": "adorabuild_structures:jungle_tree_house_1",
+          "type": "structure"
+        }
+      ],
+      "x": 6.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "11800D377ECA72C5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4B547F7D10BBA63E",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "47387AD66474B0E0",
+          "structure": "adorabuild_structures:library_large_1",
+          "type": "structure"
+        }
+      ],
+      "x": 7.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "2460DE14F6D3A727",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6FBCC7848510E650",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "16E0F7A26AC4DECB",
+          "structure": "adorabuild_structures:mountain_mine_1",
+          "type": "structure"
+        }
+      ],
+      "x": 7.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "65D7B438CFE8FA74",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4EAAD72C143CCC18",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "18BF855D4DA35691",
+          "structure": "adorabuild_structures:mushroom_large_1",
+          "type": "structure"
+        }
+      ],
+      "x": 7.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "2E6C453A2354D20A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "79FA87475ABA5B69",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "59995A0F1C8F37C2",
+          "structure": "adorabuild_structures:oak_hut_1",
+          "type": "structure"
+        }
+      ],
+      "x": 7.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "7094EDF166918E8B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2ED13E233647341E",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "040CFBA05732B938",
+          "structure": "adorabuild_structures:oak_tree_1",
+          "type": "structure"
+        }
+      ],
+      "x": 7.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "109EBDAF367F2B5C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6E9D5E386EB38728",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "2B3F7CDDAFB4777D",
+          "structure": "adorabuild_structures:ocean_bubble_1",
+          "type": "structure"
+        }
+      ],
+      "x": 7.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "0E0B83DC44139576",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "407D75ED9F19924F",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "2477D13891BC9505",
+          "structure": "adorabuild_structures:sand_pyramid_1",
+          "type": "structure"
+        }
+      ],
+      "x": 7.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "4777AA00FFE1D17C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "54B9A9B3F6E9D535",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "568488BD6555B174",
+          "structure": "atmospheric:village_scrubland",
+          "type": "structure"
+        }
+      ],
+      "x": 7.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "790050D421E431E9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "16BABBE18452F094",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "3B0C49BF7657FA50",
+          "structure": "autumnity:maple_hut",
+          "type": "structure"
+        }
+      ],
+      "x": 7.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "119C7B4E7075DA0C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6E63EB3BF476AE74",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "424874689C0536EE",
+          "structure": "bettermineshafts:mineshaft_dripstone",
+          "type": "structure"
+        }
+      ],
+      "x": 7.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "1F594BE80351E7DB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4CA75BAB838C036E",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "7CC60C83CB2B5DDB",
+          "structure": "bettermineshafts:mineshaft_ice",
+          "type": "structure"
+        }
+      ],
+      "x": 9.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "2B6527BB4B6DC20F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "460A37500B7B28BA",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "3F499F60EE959EA6",
+          "structure": "bettermineshafts:mineshaft_lush",
+          "type": "structure"
+        }
+      ],
+      "x": 9.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "78B959078F217805",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "31BA6760CD47A541",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "348A73CA31247529",
+          "structure": "bettermineshafts:mineshaft_overgrown",
+          "type": "structure"
+        }
+      ],
+      "x": 9.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "626C219E880A8CDB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6719A0C67908880E",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "1D92240BBCB5DB36",
+          "structure": "betterwitchhuts:witch_circle",
+          "type": "structure"
+        }
+      ],
+      "x": 9.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "4A75F3323BCCBE5C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2B163D337D2C7EA7",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "456FB4E5A823D74C",
+          "structure": "betterwitchhuts:witch_hut",
+          "type": "structure"
+        }
+      ],
+      "x": 9.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "7E2CE67354B3B2EF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5F2F44791CE496A1",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "5C001CE8A1F62BC0",
+          "structure": "bloomingnature:cave",
+          "type": "structure"
+        }
+      ],
+      "x": 9.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "33E1D071DC76A50E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "52882F417C4539C4",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "03CB543EBD1B057A",
+          "structure": "bloomingnature:cottage",
+          "type": "structure"
+        }
+      ],
+      "x": 9.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "59B00F20ACFF2FF3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5884C017E55166A9",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "16F5E99F6451B7E2",
+          "structure": "bloomingnature:little_house",
+          "type": "structure"
+        }
+      ],
+      "x": 9.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "4F54539AF2C4071D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "38338DB09A317890",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "10CB70DA4752B6F9",
+          "structure": "bloomingnature:swamp_hut",
+          "type": "structure"
+        }
+      ],
+      "x": 9.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "4ABF49812035C186",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "059407DEEBD90472",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "7223C43BE34DF79D",
+          "structure": "bloomingnature:swamp_ruin_1",
+          "type": "structure"
+        }
+      ],
+      "x": 9.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "47E2F884CE4E04CB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7D5DE985377FF234",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "3D7F1660F2DAA739",
+          "structure": "ctov:large/village_christmas",
+          "type": "structure"
+        }
+      ],
+      "x": 10.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "4DC14E8CA5F8A79A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "06BC5C440C88FA59",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "7F2A5A7D034B92CA",
+          "structure": "ctov:large/village_desert_oasis",
+          "type": "structure"
+        }
+      ],
+      "x": 10.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "0F1B2755ED362B19",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "52208BEACECBE776",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "1BD37441D525C778",
+          "structure": "ctov:large/village_jungle_tree",
+          "type": "structure"
+        }
+      ],
+      "x": 10.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "5F9BAC029886074F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1359C11593D4DC04",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "69DC57F200810C04",
+          "structure": "ctov:large/village_mesa",
+          "type": "structure"
+        }
+      ],
+      "x": 10.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "50EB9ABAF661C23A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "250A02CD74103819",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "6798D5BFE466EB11",
+          "structure": "ctov:large/village_mesa_fortified",
+          "type": "structure"
+        }
+      ],
+      "x": 10.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "497994655CB5A4E5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "64AF06C358845425",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "18D97791603A1E9C",
+          "structure": "ctov:large/village_mountain_alpine",
+          "type": "structure"
+        }
+      ],
+      "x": 10.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "38558D38591C8709",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1BEFD5F65E43DE68",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "0336BBBA961D1C37",
+          "structure": "ctov:large/village_savanna_na",
+          "type": "structure"
+        }
+      ],
+      "x": 10.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "58F64C2801B22B1E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "70AB032D0C2DC96F",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "4D5B249742CCA306",
+          "structure": "ctov:large/village_snowy_igloo",
+          "type": "structure"
+        }
+      ],
+      "x": 10.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "0099A143D31FF3A7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3AE6D05FD2F2DAA1",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "5C2D56AE5CD2B7CB",
+          "structure": "ctov:large/village_underground",
+          "type": "structure"
+        }
+      ],
+      "x": 10.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "5BD609CDAEBC81A4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "57575F5CDB73B596",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "369DCD8AF6067818",
+          "structure": "ctov:pillager_outpost_beach",
+          "type": "structure"
+        }
+      ],
+      "x": 10.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "441019A733077725",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2D5F30519992CC12",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "264E1F828CB64820",
+          "structure": "dungeons_arise:fishing_hut",
+          "type": "structure"
+        }
+      ],
+      "x": 12.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "666A1048E79E69B2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2E629A81A93C1080",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "2ACB4342D35C62DA",
+          "structure": "dungeons_arise:greenwood_pub",
+          "type": "structure"
+        }
+      ],
+      "x": 12.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "77B5A766C357DA78",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "73EFB7E58A28DA4B",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "01E6433DEE5E007D",
+          "structure": "dungeons_arise:merchant_campsite",
+          "type": "structure"
+        }
+      ],
+      "x": 12.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "5E601A2E2B199F13",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3DFA0C1C7A56C1E0",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "0799249730FBBD27",
+          "structure": "ecologics:desert_ruin",
+          "type": "structure"
+        }
+      ],
+      "x": 12.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "0D60C20BEF72396D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6F046A395A8DFF96",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "24FC139DB3DD92F7",
+          "structure": "explorify:badlands_pyramid",
+          "type": "structure"
+        }
+      ],
+      "x": 12.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "40A9532F53A6D007",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "33F52CCC3028151E",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "572599D1CD313230",
+          "structure": "explorify:campsite",
+          "type": "structure"
+        }
+      ],
+      "x": 12.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "0A13BBAE8668B163",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "101BE20D3EDA8BA0",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "423408509ED7079F",
+          "structure": "explorify:dark_forest_settlement",
+          "type": "structure"
+        }
+      ],
+      "x": 12.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "45E3CB5086A0D42F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "22223810F1727860",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "72606E6B4B93E94C",
+          "structure": "explorify:desert_shrine",
+          "type": "structure"
+        }
+      ],
+      "x": 12.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "6B10EF298B9876D1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0232DB667E4C309D",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "76C9370E9817745A",
+          "structure": "explorify:farmstead",
+          "type": "structure"
+        }
+      ],
+      "x": 12.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "44C87C0BC163B7AC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3ADD9A71E7DB9EB0",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "668594303E4C4689",
+          "structure": "explorify:guide_post_cold",
+          "type": "structure"
+        }
+      ],
+      "x": 12.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "49558C85CAF47BB1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "09254FF2289585DB",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "55E8EFD419CECE57",
+          "structure": "explorify:mangrove_hut",
+          "type": "structure"
+        }
+      ],
+      "x": 13.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "17F6979DBCFDE202",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3055B08078EE92B0",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "60068F01CA8AFD07",
+          "structure": "explorify:mausoleum",
+          "type": "structure"
+        }
+      ],
+      "x": 13.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "6950D720911DC1A4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5FA57461E2AF7E41",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "3758B63D5D0AF4C2",
+          "structure": "explorify:ruins",
+          "type": "structure"
+        }
+      ],
+      "x": 13.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "6036F0BB14658DFD",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3A23A1F6F49039E9",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "04832A32EA71D53D",
+          "structure": "explorify:supply_cache/dark",
+          "type": "structure"
+        }
+      ],
+      "x": 13.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "29AF49D191922163",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0ECD7BCA83B5FCA9",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "6EC821E7AF684267",
+          "structure": "explorify:tavern",
+          "type": "structure"
+        }
+      ],
+      "x": 13.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "2DA6AB3ECBA4A31B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "16E55ED1900CCF34",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "3146B736AC341BD4",
+          "structure": "explorify:watchtower/taiga",
+          "type": "structure"
+        }
+      ],
+      "x": 13.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "130A9DDC7F22CE9D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1FBF6306F73BD212",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "3784E8C762E43E35",
+          "structure": "formationsoverworld:bamboo_hut",
+          "type": "structure"
+        }
+      ],
+      "x": 13.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "5B09EA31D9F31789",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "79D646B9060D093B",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "5893CA13DC406703",
+          "structure": "formationsoverworld:campsite",
+          "type": "structure"
+        }
+      ],
+      "x": 13.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "63F973379FB97740",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0D9EEF18CA3B8DF3",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "0F6EF6BEDEA31EB8",
+          "structure": "formationsoverworld:cobble_hole",
+          "type": "structure"
+        }
+      ],
+      "x": 13.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "5D3226760523EDD3"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "725D32E13F4775F3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "08D7021321354AA5",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "id": "7C6BCB92432E98CA",
+          "structure": "formationsoverworld:copper_spire",
+          "type": "structure"
+        }
+      ],
+      "x": 13.5,
+      "y": 6.75
+    }
+  ]
+}

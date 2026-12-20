@@ -1,0 +1,634 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_06_w_ends_delight_0",
+  "group": "7C47CA493D74265B",
+  "icon": {
+    "id": "ends_delight:liquid_dragon_egg"
+  },
+  "id": "07E008F7C9F9803B",
+  "images": [],
+  "order_index": 4,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "6C7DABB751D9360A"
+      ],
+      "icon": {
+        "id": "ends_delight:liquid_dragon_egg"
+      },
+      "id": "2E787CF742609682",
+      "tasks": [
+        {
+          "id": "3BE12126A2D33138",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "2E787CF742609682"
+      ],
+      "icon": {
+        "id": "ends_delight:dried_endermite_meat"
+      },
+      "id": "19473F22D85691BC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3BC24C57326392AB",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2EA477CFB6CFABBA",
+          "item": {
+            "count": 1,
+            "id": "ends_delight:dried_endermite_meat"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "2E787CF742609682"
+      ],
+      "icon": {
+        "id": "ends_delight:raw_dragon_meat"
+      },
+      "id": "02BFD788A7F76A4C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2C5A73D79A5C46C4",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "02319FCE45C7BBED",
+          "item": {
+            "count": 1,
+            "id": "ends_delight:raw_dragon_meat"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "2E787CF742609682"
+      ],
+      "icon": {
+        "id": "ends_delight:roasted_shulker_meat"
+      },
+      "id": "4FF54763EAEA1A9B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3B7050731BFB3761",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "17CB6C55008CDD69",
+          "item": {
+            "count": 1,
+            "id": "ends_delight:roasted_shulker_meat"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "2E787CF742609682"
+      ],
+      "icon": {
+        "id": "ends_delight:shulker_meat_slice"
+      },
+      "id": "1009AF0E878430B3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3E18E87329B770CD",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "35F151119F521F45",
+          "item": {
+            "count": 1,
+            "id": "ends_delight:shulker_meat_slice"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "2E787CF742609682"
+      ],
+      "icon": {
+        "id": "ends_delight:smoked_dragon_leg"
+      },
+      "id": "36B833F28F8F4531",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "79F72606EEDE24B4",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0BE7125F2771B42D",
+          "item": {
+            "count": 1,
+            "id": "ends_delight:smoked_dragon_leg"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "2E787CF742609682"
+      ],
+      "icon": {
+        "id": "ends_delight:chorus_fruit_pie"
+      },
+      "id": "343497E62BC2BC8E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2457FCAF92EAA52A",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "78DAEAC1D21DD7C3",
+          "item": {
+            "count": 1,
+            "id": "ends_delight:chorus_fruit_pie"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "2E787CF742609682"
+      ],
+      "icon": {
+        "id": "ends_delight:dried_chorus_flower"
+      },
+      "id": "77963C215134EDE0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "742765A23E5ED7D9",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4B074D50330E636F",
+          "item": {
+            "count": 1,
+            "id": "ends_delight:dried_chorus_flower"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "02BFD788A7F76A4C"
+      ],
+      "icon": {
+        "id": "ends_delight:raw_dragon_meat_cuts"
+      },
+      "id": "431114E497047ADC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "57627F8A80F1FFA9",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "692BF205C7614CBE",
+          "item": {
+            "count": 1,
+            "id": "ends_delight:raw_dragon_meat_cuts"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "02BFD788A7F76A4C"
+      ],
+      "icon": {
+        "id": "ends_delight:roasted_dragon_meat"
+      },
+      "id": "1C8C7BA59D1513AB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "74C3A460CA9051FC",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "19EB4A2F1D515B71",
+          "item": {
+            "count": 1,
+            "id": "ends_delight:roasted_dragon_meat"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "4FF54763EAEA1A9B"
+      ],
+      "icon": {
+        "id": "ends_delight:roasted_shulker_meat_slice"
+      },
+      "id": "0F6023B06AA20DCD",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7CBADBAAAD57EC40",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2FB0B8E25D690CE0",
+          "item": {
+            "count": 1,
+            "id": "ends_delight:roasted_shulker_meat_slice"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "2E787CF742609682"
+      ],
+      "icon": {
+        "id": "ends_delight:shulker_omelette_mixture"
+      },
+      "id": "6128BCDB74F0881C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0F53699AA1AFFEEE",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "44E4B17718DB7BEF",
+          "item": {
+            "count": 1,
+            "id": "ends_delight:shulker_omelette_mixture"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "431114E497047ADC"
+      ],
+      "icon": {
+        "id": "ends_delight:roasted_dragon_meat_cuts"
+      },
+      "id": "0C23E256EAEDF0AF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1F02C94188641001",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0DD49408B8E4DD00",
+          "item": {
+            "count": 1,
+            "id": "ends_delight:roasted_dragon_meat_cuts"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "337859A7E6893918"
+      ],
+      "icon": {
+        "id": "ends_delight:chorus_fruit_grain"
+      },
+      "id": "2454814A7FBF6AD7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "735919F801FD78B8",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "02C95F5155678FA9",
+          "item": {
+            "count": 1,
+            "id": "ends_delight:chorus_fruit_grain"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "337859A7E6893918"
+      ],
+      "icon": {
+        "id": "ends_delight:chorus_sauce"
+      },
+      "id": "1B288C58A4F976D2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "39ECE8F8589150DC",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1B8870563842D35F",
+          "item": {
+            "count": 1,
+            "id": "ends_delight:chorus_sauce"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "2E787CF742609682"
+      ],
+      "icon": {
+        "id": "ends_delight:ender_pearl_grain"
+      },
+      "id": "20A51F4748435176",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "016A1CAFA931CF47",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6F7CD2060BA25B6E",
+          "item": {
+            "count": 1,
+            "id": "ends_delight:ender_pearl_grain"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "6A6A1FE628D63CBF"
+      ],
+      "icon": {
+        "id": "ends_delight:dragon_egg_shell_knife"
+      },
+      "id": "4A478E10E2219E25",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "570FBE971E0B57C7",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "08AB047150F0BBBA",
+          "item": {
+            "count": 1,
+            "id": "ends_delight:dragon_egg_shell_knife"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "67A5CFA5CB42F464",
+        "6A6A1FE628D63CBF"
+      ],
+      "icon": {
+        "id": "ends_delight:end_stone_knife"
+      },
+      "id": "0219C4CED9B14D94",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0438302C518B4092",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3050835BCBE8872A",
+          "item": {
+            "count": 1,
+            "id": "ends_delight:end_stone_knife"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "6A6A1FE628D63CBF"
+      ],
+      "icon": {
+        "id": "ends_delight:purpur_knife"
+      },
+      "id": "7CE3331BF07C4FE0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "40F3E1DB38AA2682",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3BB948D4341765F5",
+          "item": {
+            "count": 1,
+            "id": "ends_delight:purpur_knife"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "1B288C58A4F976D2",
+        "431114E497047ADC"
+      ],
+      "icon": {
+        "id": "ends_delight:raw_ender_sausage"
+      },
+      "id": "54C70961EAEB0AF5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1A48CF2FE3619B83",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2E20D237D40BA3C5",
+          "item": {
+            "count": 1,
+            "id": "ends_delight:raw_ender_sausage"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "2E787CF742609682"
+      ],
+      "icon": {
+        "id": "ends_delight:liquid_dragon_egg"
+      },
+      "id": "77714BB86A0E49E0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5B4908C51FFEC55D",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "50D46F4ECADAB0F1",
+          "item": {
+            "count": 1,
+            "id": "ends_delight:liquid_dragon_egg"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -6.75
+    }
+  ]
+}

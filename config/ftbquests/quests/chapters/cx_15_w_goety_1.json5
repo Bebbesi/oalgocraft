@@ -1,0 +1,500 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_15_w_goety_1",
+  "group": "292C7CC162AF63A0",
+  "icon": {
+    "id": "goety:ring_of_wrecking"
+  },
+  "id": "7358E05C0E464619",
+  "images": [],
+  "order_index": 1,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "0FDAD90A41D397C4"
+      ],
+      "icon": {
+        "id": "goety:ring_of_wrecking"
+      },
+      "id": "5A0EB0E0A8FB3B09",
+      "tasks": [
+        {
+          "id": "6959049CFED440E0",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "2D8AE56A666C8B34",
+        "28C252789FF182B9",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "goety:mystic_core"
+      },
+      "id": "393550FF4D9099CC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1B622D663A74A8AE",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "26D0076748B260D9",
+          "item": {
+            "count": 1,
+            "id": "goety:mystic_core"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "0463EE64E57844EF",
+        "792510BF7AEAB7D4",
+        "52943B96974946D9"
+      ],
+      "icon": {
+        "id": "goety:ominous_charm"
+      },
+      "id": "340BE4FFAC3A4905",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "30C0C0CB67A23741",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "07336181AB5EB6B1",
+          "item": {
+            "count": 1,
+            "id": "goety:ominous_charm"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "23EA3FDB606EF63C",
+        "61E05ECCB5AF541E"
+      ],
+      "icon": {
+        "id": "goety:polished_dark_ominous_stone"
+      },
+      "id": "5DFB6A8299F01043",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "675CD03633916598",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "62B3573EFDAC780E",
+          "item": {
+            "count": 1,
+            "id": "goety:polished_dark_ominous_stone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "1111BA81F8B6B417"
+      ],
+      "icon": {
+        "id": "goety:cursed_bars"
+      },
+      "id": "41A52726DD006FC9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7BC35EC9CA054C5B",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1B29AA18316A0DC2",
+          "item": {
+            "count": 1,
+            "id": "goety:cursed_bars"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "5A0EB0E0A8FB3B09"
+      ],
+      "icon": {
+        "id": "goety:detritus_dust"
+      },
+      "id": "4B1FB3D13141F0CC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7868B13800BF1AD2",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "59E71621D5B0B2A8",
+          "item": {
+            "count": 1,
+            "id": "goety:detritus_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "0B5474AFA8853E9D",
+        "3EF9D583BEFD2374"
+      ],
+      "icon": {
+        "id": "goety:soul_emerald"
+      },
+      "id": "1525C1F3725FB7E9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3136E911812DC991",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "19BC05EC827A3E37",
+          "item": {
+            "count": 1,
+            "id": "goety:soul_emerald"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "62B87D0B62C716D6",
+        "3016D85A1C7ACBAF"
+      ],
+      "icon": {
+        "id": "goety:animation_core"
+      },
+      "id": "535285FE1D77FBFD",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3867E840E94B6229",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "39A8E5F087D7E7DB",
+          "item": {
+            "count": 1,
+            "id": "goety:animation_core"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "41A52726DD006FC9"
+      ],
+      "icon": {
+        "id": "goety:cursed_cage"
+      },
+      "id": "281ACCC2599B49FB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6C9568BB4C91D2B5",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0C4C5EBC4719014A",
+          "item": {
+            "count": 1,
+            "id": "goety:cursed_cage"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "06ACFE3EBE027BF7",
+        "0EDE002CFCB1E782",
+        "4A9725BA8D90CA29"
+      ],
+      "icon": {
+        "id": "goety:fireball_focus"
+      },
+      "id": "38D94B89158CA580",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7326709A554B9122",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "63250AA46E7CEF18",
+          "item": {
+            "count": 1,
+            "id": "goety:fireball_focus"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "6989B6567C0DE857"
+      ],
+      "icon": {
+        "id": "goety:indented_gold"
+      },
+      "id": "14E121400C3B15D7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "25563579642C782E",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3F4FC68B4BCADE0D",
+          "item": {
+            "count": 1,
+            "id": "goety:indented_gold"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "1525C1F3725FB7E9",
+        "08DB532E0AC9FDCC",
+        "227DFEBFF1DA0453"
+      ],
+      "icon": {
+        "id": "goety:ring_of_the_dragon"
+      },
+      "id": "1E2F9CD7814A33D0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7B94745B60F307B3",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7A0A33851C079B98",
+          "item": {
+            "count": 1,
+            "id": "goety:ring_of_the_dragon"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "1525C1F3725FB7E9",
+        "33DE8911C940F51A",
+        "22862FB67C7CAF52"
+      ],
+      "icon": {
+        "id": "goety:ring_of_the_forge"
+      },
+      "id": "03DE100D8765EC50",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1DAE6432F568BA5E",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "23A2C0718CBBAFD2",
+          "item": {
+            "count": 1,
+            "id": "goety:ring_of_the_forge"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "1525C1F3725FB7E9",
+        "6F0C72A805BB9427",
+        "33DE8911C940F51A"
+      ],
+      "icon": {
+        "id": "goety:ring_of_thirst"
+      },
+      "id": "5DF71C597EF016E8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5E0D097B769F1AF9",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3F501BC32DE72207",
+          "item": {
+            "count": 1,
+            "id": "goety:ring_of_thirst"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "1525C1F3725FB7E9",
+        "502347B1B74F7B06",
+        "6F0C72A805BB9427"
+      ],
+      "icon": {
+        "id": "goety:ring_of_want"
+      },
+      "id": "2B5C0BC4C4BCC020",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4B6A7DFF975BA03C",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "51B9A72756369408",
+          "item": {
+            "count": 1,
+            "id": "goety:ring_of_want"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "1525C1F3725FB7E9",
+        "28B80A2E3096D96F"
+      ],
+      "icon": {
+        "id": "goety:ring_of_wrecking"
+      },
+      "id": "1A19A8D43F1431C3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "42B412C1E2FE1707",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "35AB6B43B7514F1F",
+          "item": {
+            "count": 1,
+            "id": "goety:ring_of_wrecking"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 5.25
+    }
+  ]
+}

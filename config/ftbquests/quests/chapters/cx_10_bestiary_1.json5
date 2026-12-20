@@ -1,0 +1,357 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_10_bestiary_1",
+  "group": "6C1FC4D4D2E7783F",
+  "icon": {
+    "id": "minecraft:iron_sword"
+  },
+  "id": "3E70CAAFFE45AD68",
+  "images": [],
+  "order_index": 9,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "73C75CFE5917CDDD"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "1A149A3E1847228A",
+      "tasks": [
+        {
+          "id": "16AFBA631B9E2AC3",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "1A149A3E1847228A"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "78347B1B7D4A3124",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "447581F694A92B4D",
+          "type": "xp",
+          "xp": 38
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "endermanoverhaul:warped_forest_enderman",
+          "id": "1BC99DA3AEBA23AB",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "1A149A3E1847228A"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "1F4A9C1E58FE0301",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6E8797316D3E8D23",
+          "type": "xp",
+          "xp": 38
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "endermanoverhaul:windswept_hills_enderman",
+          "id": "5258CCBFAACC3993",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "1A149A3E1847228A"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "44D671431E45CA73",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2121D19EF2F3ADA8",
+          "type": "xp",
+          "xp": 38
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "enderscape:rubblemite",
+          "id": "752AD621C6BEB909",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "1A149A3E1847228A"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "3D5AA3FCAA19F029",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "13257FBFF6E4F839",
+          "type": "xp",
+          "xp": 38
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "mekanismadditions:baby_bogged",
+          "id": "5FF7BF184B7B84C8",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "1A149A3E1847228A"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "7DCB6D6F5E419296",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0F51996D2A479D83",
+          "type": "xp",
+          "xp": 38
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "mekanismadditions:baby_creeper",
+          "id": "686E8B2E0C4DDE43",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "1A149A3E1847228A"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "495E0492FDFD7305",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0D8EF4155374405B",
+          "type": "xp",
+          "xp": 38
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "mekanismadditions:baby_enderman",
+          "id": "130DC37B351E157D",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "1A149A3E1847228A"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "78AD7571865040A6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6C49DDD5A1F028F3",
+          "type": "xp",
+          "xp": 38
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "mekanismadditions:baby_skeleton",
+          "id": "3976C9AC86C41E8C",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "1A149A3E1847228A"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "3DA4CA359C89A463",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "784551E9C4C8AD32",
+          "type": "xp",
+          "xp": 38
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "mekanismadditions:baby_stray",
+          "id": "322214A0C6686594",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "1A149A3E1847228A"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "31648B813143513D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0AC7FFBE8AB67998",
+          "type": "xp",
+          "xp": 38
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "mekanismadditions:baby_wither_skeleton",
+          "id": "7A38C9EA6ED6003A",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "1A149A3E1847228A"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "4B6240E74034172C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4BDD02C0FBF46412",
+          "type": "xp",
+          "xp": 160
+        }
+      ],
+      "shape": "gear",
+      "tasks": [
+        {
+          "entity": "minecraft:ender_dragon",
+          "id": "027C4EFF3D6D9EA6",
+          "type": "kill",
+          "value": 1
+        }
+      ],
+      "x": 1.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "1A149A3E1847228A"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "5BCCB8DF0CE1CB64",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "554CAEED7D2E134A",
+          "type": "xp",
+          "xp": 38
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "minecraft:endermite",
+          "id": "51AD877E0679AF40",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "1A149A3E1847228A"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "1B5C38C14DB732EF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5670CD3690DC2630",
+          "type": "xp",
+          "xp": 38
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "minecraft:shulker",
+          "id": "4B612CA8F85C2C0F",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    }
+  ]
+}

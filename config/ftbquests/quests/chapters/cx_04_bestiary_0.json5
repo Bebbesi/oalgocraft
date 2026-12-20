@@ -1,0 +1,496 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_04_bestiary_0",
+  "group": "433449FAFBCF76A2",
+  "icon": {
+    "id": "minecraft:iron_sword"
+  },
+  "id": "2F5BF09E4997D31C",
+  "images": [],
+  "order_index": 5,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "2194586097F58338"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "65F61E7E60B016FF",
+      "tasks": [
+        {
+          "id": "6A4B1F1B8AEE994F",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "65F61E7E60B016FF"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "06F2CDCB763D9218",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0D23703CFFF8DC2D",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "block_factorys_bosses:crossbow_pirate",
+          "id": "40D8D85DE1842AF2",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "65F61E7E60B016FF"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "325D5191545C3E58",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1539550F16E21DAB",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "block_factorys_bosses:dragon_guard_sword",
+          "id": "291C6032C51ECC4A",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "65F61E7E60B016FF"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "2ECB200548E8C955",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4DFAB4D6DBAA9B03",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "block_factorys_bosses:flaming_skeleton_guard_fireball",
+          "id": "09EA6AE69612C001",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "65F61E7E60B016FF"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "6A45B6AF0A1185CA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2A10AC710FC78C56",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "block_factorys_bosses:flaming_skeleton_guard_sword",
+          "id": "011651789963DCE3",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "65F61E7E60B016FF"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "4AB0C5C00C50549A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5F6035009311D4DA",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "block_factorys_bosses:ghost_tentacle",
+          "id": "5FA1DC626BCAE759",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "65F61E7E60B016FF"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "228AC7D3B571D32E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "04B6845470737D5A",
+          "type": "xp",
+          "xp": 100
+        }
+      ],
+      "shape": "gear",
+      "tasks": [
+        {
+          "entity": "block_factorys_bosses:infernal_dragon",
+          "id": "05A7DFA16E407325",
+          "type": "kill",
+          "value": 1
+        }
+      ],
+      "x": 1.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "65F61E7E60B016FF"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "44FE7997AE2F1251",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5F2704BBAEE9D2A3",
+          "type": "xp",
+          "xp": 100
+        }
+      ],
+      "shape": "gear",
+      "tasks": [
+        {
+          "entity": "block_factorys_bosses:kraken",
+          "id": "783F37855AB0A680",
+          "type": "kill",
+          "value": 1
+        }
+      ],
+      "x": 1.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "65F61E7E60B016FF"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "18FAF5794DCB5ACA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7C227A6167AB77DD",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "block_factorys_bosses:kraken_tentacle",
+          "id": "13E0C2C56BF09E59",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "65F61E7E60B016FF"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "3EA3AC8E7D55F5D1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "57D4D7089BC6E42A",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "block_factorys_bosses:pile_of_bones",
+          "id": "55327EC7DD0EF64B",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "65F61E7E60B016FF"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "1710EF2293BF5A4B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "59C196922C726016",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "block_factorys_bosses:pirate_captain",
+          "id": "45CD42F67B111250",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "65F61E7E60B016FF"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "2175A878C71D027E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "17A794E47029F04F",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "block_factorys_bosses:pirate_rook",
+          "id": "3D51F89AF8F00454",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "65F61E7E60B016FF"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "442A554A59B7940D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2EEC5EBD2677FF00",
+          "type": "xp",
+          "xp": 100
+        }
+      ],
+      "shape": "gear",
+      "tasks": [
+        {
+          "entity": "block_factorys_bosses:sandworm",
+          "id": "13F02362EFD42F14",
+          "type": "kill",
+          "value": 1
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "65F61E7E60B016FF"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "36D0EDB5B2C8321C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "04CD714277DCFFFB",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "block_factorys_bosses:soul_knight_wither_skeleton",
+          "id": "1E08B300FE2502F4",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 3.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "65F61E7E60B016FF"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "76900EDB8A9BCACE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2CF53ED32F961E42",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "block_factorys_bosses:soul_skeleton",
+          "id": "03FCB9D6DBAE0607",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 3.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "65F61E7E60B016FF"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "1F2994AEDDE0CAF0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5B6576B0912B6EEE",
+          "type": "xp",
+          "xp": 100
+        }
+      ],
+      "shape": "gear",
+      "tasks": [
+        {
+          "entity": "block_factorys_bosses:underworld_knight",
+          "id": "67B073657D56C716",
+          "type": "kill",
+          "value": 1
+        }
+      ],
+      "x": 3.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "65F61E7E60B016FF"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "4430ED5429D8EFB9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "37603A6B1562A6DD",
+          "type": "xp",
+          "xp": 100
+        }
+      ],
+      "shape": "gear",
+      "tasks": [
+        {
+          "entity": "block_factorys_bosses:yeti",
+          "id": "67712B583F05522E",
+          "type": "kill",
+          "value": 1
+        }
+      ],
+      "x": 3.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "65F61E7E60B016FF"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "5BE4DA09B55C0974",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "79616162E21DC494",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "the_bumblezone:rootmin",
+          "id": "456FD452A1FD9AE7",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 3.0,
+      "y": 2.25
+    }
+  ]
+}

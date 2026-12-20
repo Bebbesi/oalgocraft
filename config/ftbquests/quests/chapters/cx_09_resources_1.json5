@@ -1,0 +1,900 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_09_resources_1",
+  "group": "036AC3AF9E4AA6E6",
+  "icon": {
+    "id": "minecraft:raw_iron"
+  },
+  "id": "11BD1D3C973834C0",
+  "images": [],
+  "order_index": 10,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "1E4EEB38F0CE5E25"
+      ],
+      "icon": {
+        "id": "minecraft:raw_iron"
+      },
+      "id": "21DDA5DC8B580C28",
+      "tasks": [
+        {
+          "id": "47EBBE123C27C2DE",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "21DDA5DC8B580C28"
+      ],
+      "icon": {
+        "id": "enderio:soularium_ingot"
+      },
+      "id": "1CFBDD111EE6F46F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0948ECDCDE49865C",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "3C7908481FE33601",
+          "item": {
+            "count": 1,
+            "id": "enderio:soularium_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "21DDA5DC8B580C28"
+      ],
+      "icon": {
+        "id": "enderio:vibrant_alloy_ingot"
+      },
+      "id": "708D7520CB0DA529",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "32D99B790A28111B",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "463D09F2000172B2",
+          "item": {
+            "count": 1,
+            "id": "enderio:vibrant_alloy_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "21DDA5DC8B580C28"
+      ],
+      "icon": {
+        "id": "enderio:vibrant_crystal"
+      },
+      "id": "09D30F811DF90916",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "39450B86D8A23017",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 4,
+          "id": "498F19FE78905DD7",
+          "item": {
+            "count": 1,
+            "id": "enderio:vibrant_crystal"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "21DDA5DC8B580C28"
+      ],
+      "icon": {
+        "id": "enderio:vibrant_powder"
+      },
+      "id": "1053CB9DCC6D18BB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1A95270AD5146F19",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "7B9098D1ACA806DD",
+          "item": {
+            "count": 1,
+            "id": "enderio:vibrant_powder"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "21DDA5DC8B580C28"
+      ],
+      "icon": {
+        "id": "enderio:weather_crystal"
+      },
+      "id": "4CD6AEC545B17DBD",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "76624AB6581B935B",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 4,
+          "id": "07F59D7BFEFCC418",
+          "item": {
+            "count": 1,
+            "id": "enderio:weather_crystal"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "21DDA5DC8B580C28"
+      ],
+      "icon": {
+        "id": "oritech:adamant_dust"
+      },
+      "id": "284652D422FE630B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2F7682A21ED552C7",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "42A58B360E798D83",
+          "item": {
+            "count": 1,
+            "id": "oritech:adamant_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "21DDA5DC8B580C28"
+      ],
+      "icon": {
+        "id": "oritech:adamant_ingot"
+      },
+      "id": "6B396366DF7F1C98",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "66199E1D7376EC8E",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "564DDF62657D5691",
+          "item": {
+            "count": 1,
+            "id": "oritech:adamant_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "21DDA5DC8B580C28"
+      ],
+      "icon": {
+        "id": "oritech:biosteel_dust"
+      },
+      "id": "63F05B23E721BE69",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4CD409E9509EEDC7",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "2DC7B5AEBA60C697",
+          "item": {
+            "count": 1,
+            "id": "oritech:biosteel_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "21DDA5DC8B580C28"
+      ],
+      "icon": {
+        "id": "oritech:coal_dust"
+      },
+      "id": "1439C4850E62ADA9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "033A7B0D0A9DBE63",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "364AD07DA52BF30B",
+          "item": {
+            "count": 1,
+            "id": "oritech:coal_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "21DDA5DC8B580C28"
+      ],
+      "icon": {
+        "id": "oritech:duratium_dust"
+      },
+      "id": "2FAAEF8B10472B67",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "60D6405770618D56",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "6C0BAC718E1B7991",
+          "item": {
+            "count": 1,
+            "id": "oritech:duratium_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "21DDA5DC8B580C28"
+      ],
+      "icon": {
+        "id": "oritech:duratium_ingot"
+      },
+      "id": "6EF1FDF4BC847893",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "52327BB6A05B37B2",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "7CD9FDAEDBE18335",
+          "item": {
+            "count": 1,
+            "id": "oritech:duratium_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "21DDA5DC8B580C28"
+      ],
+      "icon": {
+        "id": "oritech:energite_dust"
+      },
+      "id": "56DFDF8624410576",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "309FB4136C016A69",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "4D5A0B6EF025ECE3",
+          "item": {
+            "count": 1,
+            "id": "oritech:energite_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "21DDA5DC8B580C28"
+      ],
+      "icon": {
+        "id": "oritech:energite_ingot"
+      },
+      "id": "024EB5F0C81E5B45",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7EFDBF9A6280F609",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "3EA0E4A14F736008",
+          "item": {
+            "count": 1,
+            "id": "oritech:energite_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "21DDA5DC8B580C28"
+      ],
+      "icon": {
+        "id": "oritech:fluxite"
+      },
+      "id": "139AECC053377684",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1DFDCC4E373D0435",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 4,
+          "id": "2B42BF2E4B11D7E0",
+          "item": {
+            "count": 1,
+            "id": "oritech:fluxite"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "21DDA5DC8B580C28"
+      ],
+      "icon": {
+        "id": "oritech:platinum_dust"
+      },
+      "id": "4F68EDA352AC0904",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "229C3E745BAF6ABF",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "39D31095CAB81F55",
+          "item": {
+            "count": 1,
+            "id": "oritech:platinum_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "21DDA5DC8B580C28"
+      ],
+      "icon": {
+        "id": "oritech:platinum_ingot"
+      },
+      "id": "6C96BD998DB3F1CD",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4158AF477D785E77",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "6ECB152084B3709A",
+          "item": {
+            "count": 1,
+            "id": "oritech:platinum_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "21DDA5DC8B580C28"
+      ],
+      "icon": {
+        "id": "oritech:plutonium_dust"
+      },
+      "id": "5A3F640255F2095D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "00E4587176F530FA",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "2299A9F334D5ED59",
+          "item": {
+            "count": 1,
+            "id": "oritech:plutonium_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "21DDA5DC8B580C28"
+      ],
+      "icon": {
+        "id": "oritech:prometheum_ingot"
+      },
+      "id": "105D1BF609AF2C7E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7BAEA26585BE3F77",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "4EE6443E8DF0EFD1",
+          "item": {
+            "count": 1,
+            "id": "oritech:prometheum_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "21DDA5DC8B580C28"
+      ],
+      "icon": {
+        "id": "oritech:quartz_dust"
+      },
+      "id": "565B21A751C1A87F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "452D932631934A22",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "7FFAB186F96E68E9",
+          "item": {
+            "count": 1,
+            "id": "oritech:quartz_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "21DDA5DC8B580C28"
+      ],
+      "icon": {
+        "id": "oritech:raw_platinum"
+      },
+      "id": "2B56745710BD1C1D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "03F97756FB7B55B5",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "37A613D7D1AD0BEA",
+          "item": {
+            "count": 1,
+            "id": "oritech:raw_platinum"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "21DDA5DC8B580C28"
+      ],
+      "icon": {
+        "id": "powah:crystal_blazing"
+      },
+      "id": "0E769756AC8A7FB4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "46198001D1BF8113",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 4,
+          "id": "0DDD9E51DEA5C6EE",
+          "item": {
+            "count": 1,
+            "id": "powah:crystal_blazing"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "21DDA5DC8B580C28"
+      ],
+      "icon": {
+        "id": "powah:crystal_niotic"
+      },
+      "id": "1CFF4497C1DEF15A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "46728EFDAF7C18A6",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 4,
+          "id": "31DEFD700C1DCEAA",
+          "item": {
+            "count": 1,
+            "id": "powah:crystal_niotic"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "21DDA5DC8B580C28"
+      ],
+      "icon": {
+        "id": "powah:crystal_nitro"
+      },
+      "id": "0C90969AD465C6FF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "55813A75E46741CC",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 4,
+          "id": "2B8DC13EF23DC88C",
+          "item": {
+            "count": 1,
+            "id": "powah:crystal_nitro"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "21DDA5DC8B580C28"
+      ],
+      "icon": {
+        "id": "powah:crystal_spirited"
+      },
+      "id": "14E7A35D3D55599F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "21C912B010A19E5D",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 4,
+          "id": "479371A9D2192D0F",
+          "item": {
+            "count": 1,
+            "id": "powah:crystal_spirited"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "21DDA5DC8B580C28"
+      ],
+      "icon": {
+        "id": "powah:steel_energized"
+      },
+      "id": "2B470E9B9A833889",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2345DE02DE124CA7",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "3E8AD73614678558",
+          "item": {
+            "count": 1,
+            "id": "powah:steel_energized"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "21DDA5DC8B580C28"
+      ],
+      "icon": {
+        "id": "powah:uraninite_raw"
+      },
+      "id": "73D5EC306601CA0B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "48D053EB11D0D50D",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "4E9C33E5EE65E27C",
+          "item": {
+            "count": 1,
+            "id": "powah:uraninite_raw"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "21DDA5DC8B580C28"
+      ],
+      "icon": {
+        "id": "refinedstorage:quartz_enriched_copper"
+      },
+      "id": "5550142E06C00DCA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "27657B071CF14721",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "61C30AB1E5E139AB",
+          "item": {
+            "count": 1,
+            "id": "refinedstorage:quartz_enriched_copper"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "21DDA5DC8B580C28"
+      ],
+      "icon": {
+        "id": "refinedstorage:quartz_enriched_iron"
+      },
+      "id": "1C652D977A4FAD19",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "026741287E36B481",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "7FCB072ED0D68CB6",
+          "item": {
+            "count": 1,
+            "id": "refinedstorage:quartz_enriched_iron"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 3.75
+    }
+  ]
+}

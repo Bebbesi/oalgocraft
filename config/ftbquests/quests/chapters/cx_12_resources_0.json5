@@ -1,0 +1,869 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_12_resources_0",
+  "group": "0B06144674504BF7",
+  "icon": {
+    "id": "minecraft:raw_iron"
+  },
+  "id": "0A779164A9543D22",
+  "images": [],
+  "order_index": 8,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "66A36EF439DCE1CB"
+      ],
+      "icon": {
+        "id": "minecraft:raw_iron"
+      },
+      "id": "7F3F1BFB657303D6",
+      "tasks": [
+        {
+          "id": "2826F341F71A2BE7",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "7F3F1BFB657303D6"
+      ],
+      "icon": {
+        "id": "advanced_ae:quantum_alloy"
+      },
+      "id": "711BD3D58C7D462A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "67498A6735E49F24",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "399FED1868AFEEA5",
+          "item": {
+            "count": 1,
+            "id": "advanced_ae:quantum_alloy"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "7F3F1BFB657303D6"
+      ],
+      "icon": {
+        "id": "advanced_ae:quantum_infused_dust"
+      },
+      "id": "0998C1680CFDAB23",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0C1B5FAC4E3B2E37",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "2236F8C5FED9FDC7",
+          "item": {
+            "count": 1,
+            "id": "advanced_ae:quantum_infused_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "7F3F1BFB657303D6"
+      ],
+      "icon": {
+        "id": "eternal_starlight:aethersent_ingot"
+      },
+      "id": "32AE633E77C4BBB0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1E8C442F3E868E20",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "145205C45C2EEE59",
+          "item": {
+            "count": 1,
+            "id": "eternal_starlight:aethersent_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "7F3F1BFB657303D6"
+      ],
+      "icon": {
+        "id": "eternal_starlight:amaramber_ingot"
+      },
+      "id": "3BD8CB31B65A42A7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2A56FD5616551B12",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "0CE478B1FA9B8006",
+          "item": {
+            "count": 1,
+            "id": "eternal_starlight:amaramber_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "7F3F1BFB657303D6"
+      ],
+      "icon": {
+        "id": "eternal_starlight:blue_starlight_crystal_shard"
+      },
+      "id": "2BD48C3AE0CEE892",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0E6ED056A3397F0B",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 4,
+          "id": "66DA8AEF0B7468F7",
+          "item": {
+            "count": 1,
+            "id": "eternal_starlight:blue_starlight_crystal_shard"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "7F3F1BFB657303D6"
+      ],
+      "icon": {
+        "id": "eternal_starlight:deepsilver_ingot"
+      },
+      "id": "297C0547621FEB2A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "48FB9303D019DEBA",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "3AB1680612C4CE22",
+          "item": {
+            "count": 1,
+            "id": "eternal_starlight:deepsilver_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "7F3F1BFB657303D6"
+      ],
+      "icon": {
+        "id": "eternal_starlight:glacite_shard"
+      },
+      "id": "126DBECEB453CA52",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7774661E358CE931",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 4,
+          "id": "15045641BFC9ED44",
+          "item": {
+            "count": 1,
+            "id": "eternal_starlight:glacite_shard"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "7F3F1BFB657303D6"
+      ],
+      "icon": {
+        "id": "eternal_starlight:golem_steel_ingot"
+      },
+      "id": "2C71999243644C53",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4F28AA7547B8EAD9",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "10974BC1095FE542",
+          "item": {
+            "count": 1,
+            "id": "eternal_starlight:golem_steel_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "7F3F1BFB657303D6"
+      ],
+      "icon": {
+        "id": "eternal_starlight:malarite"
+      },
+      "id": "072FA23E787D2B94",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4A6EB60DC2601B7D",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 4,
+          "id": "51A3E903DB2EF036",
+          "item": {
+            "count": 1,
+            "id": "eternal_starlight:malarite"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "7F3F1BFB657303D6"
+      ],
+      "icon": {
+        "id": "eternal_starlight:oxidized_golem_steel_ingot"
+      },
+      "id": "526E78C6BE4D23EC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3D415A05AA73CD4F",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "19EC6386D6C0E2B7",
+          "item": {
+            "count": 1,
+            "id": "eternal_starlight:oxidized_golem_steel_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "7F3F1BFB657303D6"
+      ],
+      "icon": {
+        "id": "eternal_starlight:raw_aethersent"
+      },
+      "id": "1AEDBB482F77DB18",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3D1D226E6044BCAE",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "4D35B055CF5AB31D",
+          "item": {
+            "count": 1,
+            "id": "eternal_starlight:raw_aethersent"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "7F3F1BFB657303D6"
+      ],
+      "icon": {
+        "id": "eternal_starlight:raw_amaramber"
+      },
+      "id": "116C7BB510453AB5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "75D3B27AC470AE11",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "2E88C53A0EE5C8E0",
+          "item": {
+            "count": 1,
+            "id": "eternal_starlight:raw_amaramber"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "7F3F1BFB657303D6"
+      ],
+      "icon": {
+        "id": "eternal_starlight:red_starlight_crystal_shard"
+      },
+      "id": "149C527FCB193FC0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2D3F927DDE7A735C",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 4,
+          "id": "69CC9D9CBF01984E",
+          "item": {
+            "count": 1,
+            "id": "eternal_starlight:red_starlight_crystal_shard"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "7F3F1BFB657303D6"
+      ],
+      "icon": {
+        "id": "eternal_starlight:starcore"
+      },
+      "id": "09DA26401A062C32",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "11B979F20CDE7750",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 4,
+          "id": "59BD4EF0C3314A49",
+          "item": {
+            "count": 1,
+            "id": "eternal_starlight:starcore"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "7F3F1BFB657303D6"
+      ],
+      "icon": {
+        "id": "eternal_starlight:starlit_diamond"
+      },
+      "id": "361D1DA121D66BC1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "38E5C608E8ABB240",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 4,
+          "id": "59332AF46162581A",
+          "item": {
+            "count": 1,
+            "id": "eternal_starlight:starlit_diamond"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "7F3F1BFB657303D6"
+      ],
+      "icon": {
+        "id": "eternal_starlight:thermal_springstone_ingot"
+      },
+      "id": "2F7948C929BCF12A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "277D61E31757204F",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "18D5243948C87771",
+          "item": {
+            "count": 1,
+            "id": "eternal_starlight:thermal_springstone_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "7F3F1BFB657303D6"
+      ],
+      "icon": {
+        "id": "eternal_starlight:thioquartz_cluster"
+      },
+      "id": "57B2657FAFC58728",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "15103B01D1BABFBB",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 4,
+          "id": "6A2DB0EB6567142E",
+          "item": {
+            "count": 1,
+            "id": "eternal_starlight:thioquartz_cluster"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "7F3F1BFB657303D6"
+      ],
+      "icon": {
+        "id": "eternal_starlight:thioquartz_shard"
+      },
+      "id": "33F24A095AE6C402",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "66127A8692DD6528",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 4,
+          "id": "794F1757B9AEFDE2",
+          "item": {
+            "count": 1,
+            "id": "eternal_starlight:thioquartz_shard"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "7F3F1BFB657303D6"
+      ],
+      "icon": {
+        "id": "eternal_starlight:unrealium_ingot"
+      },
+      "id": "4E45C3BDBC6BFEEA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7A67B51184656A87",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "6E72A6B624251876",
+          "item": {
+            "count": 1,
+            "id": "eternal_starlight:unrealium_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "7F3F1BFB657303D6"
+      ],
+      "icon": {
+        "id": "extendedae:entro_crystal"
+      },
+      "id": "60C6E7773C672111",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "503794232E47BB3E",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 4,
+          "id": "196F56E2359DED1F",
+          "item": {
+            "count": 1,
+            "id": "extendedae:entro_crystal"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "7F3F1BFB657303D6"
+      ],
+      "icon": {
+        "id": "extendedae:entro_dust"
+      },
+      "id": "603DED032C1CC9DE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "09ED3AC488CBF34D",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "2F671457F01427B1",
+          "item": {
+            "count": 1,
+            "id": "extendedae:entro_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "7F3F1BFB657303D6"
+      ],
+      "icon": {
+        "id": "extendedae:entro_ingot"
+      },
+      "id": "1275118428432F3C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7058C58E88938F59",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "7001E1E020333A56",
+          "item": {
+            "count": 1,
+            "id": "extendedae:entro_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "7F3F1BFB657303D6"
+      ],
+      "icon": {
+        "id": "extendedae:quartz_blend"
+      },
+      "id": "3F5A48C80AAFC828",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "11AD41F6E9F0ED10",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "733981BA7B2F5946",
+          "item": {
+            "count": 1,
+            "id": "extendedae:quartz_blend"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "7F3F1BFB657303D6"
+      ],
+      "icon": {
+        "id": "mekanism_extras:dust_naquadah"
+      },
+      "id": "390A987964CFF32C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "54595B95812E3174",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "67CE484C5E8A7789",
+          "item": {
+            "count": 1,
+            "id": "mekanism_extras:dust_naquadah"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "7F3F1BFB657303D6"
+      ],
+      "icon": {
+        "id": "mekanism_extras:dust_radiance"
+      },
+      "id": "6824CA33AB28A7B9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "21688A934D431E6C",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "53A030CFFD1EEB37",
+          "item": {
+            "count": 1,
+            "id": "mekanism_extras:dust_radiance"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "7F3F1BFB657303D6"
+      ],
+      "icon": {
+        "id": "mekanism_extras:ingot_naquadah"
+      },
+      "id": "4CEE52BF1DFCC240",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1007ED278966B4FF",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "64390DB711E28560",
+          "item": {
+            "count": 1,
+            "id": "mekanism_extras:ingot_naquadah"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "7F3F1BFB657303D6"
+      ],
+      "icon": {
+        "id": "mekanism_extras:raw_naquadah"
+      },
+      "id": "2DA93BF485A8B434",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1933C28D88BB2A5B",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "5FC8220C1E257CC9",
+          "item": {
+            "count": 1,
+            "id": "mekanism_extras:raw_naquadah"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 2.25
+    }
+  ]
+}

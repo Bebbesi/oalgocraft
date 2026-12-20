@@ -1,0 +1,2351 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_07_w_irons_spellbooks_0",
+  "group": "4AECA2D0A6FFC5B3",
+  "icon": {
+    "id": "irons_spellbooks:visibility_ring"
+  },
+  "id": "404093B694CF376B",
+  "images": [],
+  "order_index": 2,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "45FB9D3778A3CE97"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:visibility_ring"
+      },
+      "id": "15950BE4F86D81F3",
+      "tasks": [
+        {
+          "id": "454A0FA3A5930CF6",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "0CADEB8C393E75AA"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:mithril_scrap"
+      },
+      "id": "27B4BA3BB3BF45B6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2B559174938E09C6",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7E8D97FE69F1739D",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:mithril_scrap"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "27B4BA3BB3BF45B6",
+        "2D8AE56A666C8B34"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:cast_time_ring"
+      },
+      "id": "5A789648CF740104",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "65981265D1366580",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "34060F3366B5315A",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:cast_time_ring"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "27B4BA3BB3BF45B6",
+        "68470D2ABF9DE232"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:emerald_stoneplate_ring"
+      },
+      "id": "591C9B9687467A27",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "23A7AA650BEF0CC6",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "16D3874A0A6CE6FD",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:emerald_stoneplate_ring"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "27B4BA3BB3BF45B6"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:fireward_ring"
+      },
+      "id": "6CA595DF18B28053",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6E5D4EC0B5D22540",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "251B1BDC630E7C50",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:fireward_ring"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "27B4BA3BB3BF45B6"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:frostward_ring"
+      },
+      "id": "2B25310D33FE7F27",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "00808BCE3EC4DB60",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "42770D6D0E1E1C38",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:frostward_ring"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "27B4BA3BB3BF45B6",
+        "35517B0A4D3FE0B0"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:affinity_ring"
+      },
+      "id": "0A23A978A4856A2E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "61E6E39B4D992C88",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "63C82576E6ED13D6",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:affinity_ring"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "27B4BA3BB3BF45B6",
+        "58730606FF4172B0",
+        "109408EDD6F9D508"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:concentration_amulet"
+      },
+      "id": "204DB9A051F45099",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2DA6CB882EA846D6",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6618505FB48E3E4F",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:concentration_amulet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "4A074C545AA68A6D"
+      ],
+      "icon": {
+        "components": {
+          "irons_spellbooks:spell_container": {
+            "data": [],
+            "maxSpells": 12,
+            "mustEquip": 1,
+            "spellWheel": 1
+          }
+        },
+        "id": "irons_spellbooks:dragonskin_spell_book"
+      },
+      "id": "2D66C1BDEC8711BD",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4B5814ED3C601A73",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "02E49547A2FB61A5",
+          "item": {
+            "components": {
+              "irons_spellbooks:spell_container": {
+                "data": [],
+                "maxSpells": 12,
+                "mustEquip": 1,
+                "spellWheel": 1
+              }
+            },
+            "count": 1,
+            "id": "irons_spellbooks:dragonskin_spell_book"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "06ACFE3EBE027BF7"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:fire_rune"
+      },
+      "id": "040DDC6156C3CC82",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "709F709875DE0439",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1A434925ABE56B38",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:fire_rune"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "502347B1B74F7B06"
+      ],
+      "icon": {
+        "components": {
+          "irons_spellbooks:spell_container": {
+            "data": [],
+            "maxSpells": 8,
+            "mustEquip": 1,
+            "spellWheel": 1
+          }
+        },
+        "id": "irons_spellbooks:gold_spell_book"
+      },
+      "id": "15312575FC31AAD2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "242150C29F571497",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6098CEAA1C3D1ED8",
+          "item": {
+            "components": {
+              "irons_spellbooks:spell_container": {
+                "data": [],
+                "maxSpells": 8,
+                "mustEquip": 1,
+                "spellWheel": 1
+              }
+            },
+            "count": 1,
+            "id": "irons_spellbooks:gold_spell_book"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "0780C4906F2D1A28"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:magic_cloth"
+      },
+      "id": "356C56D6A08424E7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2D5A69B70D94B42A",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "565566E9D17D3062",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:magic_cloth"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "040DDC6156C3CC82"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:blank_rune"
+      },
+      "id": "6675A61D9D761898",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7F15BE8E3C76E999",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "23984175BED4198E",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:blank_rune"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "27B4BA3BB3BF45B6"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:conjurers_talisman"
+      },
+      "id": "0DB3C4DD1465B546",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "21741EFF6CE4504E",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "79B003BE562BB38C",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:conjurers_talisman"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "07C7247D3615CD7F"
+      ],
+      "icon": {
+        "components": {
+          "irons_spellbooks:affinity_data": {
+            "bonuses": {
+              "irons_spellbooks:blood_slash": 1,
+              "irons_spellbooks:blood_step": 1
+            }
+          },
+          "irons_spellbooks:spell_container": {
+            "data": [],
+            "maxSpells": 10,
+            "mustEquip": 1,
+            "spellWheel": 1
+          }
+        },
+        "id": "irons_spellbooks:cursed_doll_spell_book"
+      },
+      "id": "7D7EBCF4FFBA2D7A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "16F4CC6CE7E850C4",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6FB606F0B54EB3DC",
+          "item": {
+            "components": {
+              "irons_spellbooks:affinity_data": {
+                "bonuses": {
+                  "irons_spellbooks:blood_slash": 1,
+                  "irons_spellbooks:blood_step": 1
+                }
+              },
+              "irons_spellbooks:spell_container": {
+                "data": [],
+                "maxSpells": 10,
+                "mustEquip": 1,
+                "spellWheel": 1
+              }
+            },
+            "count": 1,
+            "id": "irons_spellbooks:cursed_doll_spell_book"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "356C56D6A08424E7",
+        "27B4BA3BB3BF45B6"
+      ],
+      "icon": {
+        "components": {
+          "irons_spellbooks:spell_container": {
+            "data": [],
+            "maxSpells": 12,
+            "mustEquip": 1,
+            "spellWheel": 1
+          }
+        },
+        "id": "irons_spellbooks:ice_spell_book"
+      },
+      "id": "43710EEA802C1787",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "32937F75D2930945",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "14D3CC51DEC0AF9F",
+          "item": {
+            "components": {
+              "irons_spellbooks:spell_container": {
+                "data": [],
+                "maxSpells": 12,
+                "mustEquip": 1,
+                "spellWheel": 1
+              }
+            },
+            "count": 1,
+            "id": "irons_spellbooks:ice_spell_book"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "356C56D6A08424E7",
+        "7265AB96DC2F34A1"
+      ],
+      "icon": {
+        "components": {
+          "irons_spellbooks:spell_container": {
+            "data": [],
+            "maxSpells": 12,
+            "mustEquip": 1,
+            "spellWheel": 1
+          }
+        },
+        "id": "irons_spellbooks:netherite_spell_book"
+      },
+      "id": "69869F6819C9B5AB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "211B7C54477FFD0B",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7907BAF014DD00FE",
+          "item": {
+            "components": {
+              "irons_spellbooks:spell_container": {
+                "data": [],
+                "maxSpells": 12,
+                "mustEquip": 1,
+                "spellWheel": 1
+              }
+            },
+            "count": 1,
+            "id": "irons_spellbooks:netherite_spell_book"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "356C56D6A08424E7",
+        "42469F040AFE8CF1"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:pumpkin_boots"
+      },
+      "id": "67F2146BFE8FDC15",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "40E0F7A53BC4B773",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7E7BBE54D4EB7371",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:pumpkin_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "07C7247D3615CD7F",
+        "58730606FF4172B0"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:upgrade_orb"
+      },
+      "id": "078B1F52E9AC6170",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2326B92550D3686B",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1DB9C78FCB6C68A2",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:upgrade_orb"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "07C7247D3615CD7F",
+        "58730606FF4172B0"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:weapon_parts"
+      },
+      "id": "2E91F20C6A2933A4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4F7CD5811EEDCB89",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "409D6B75914E2A8B",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:weapon_parts"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "356C56D6A08424E7"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:wizard_boots"
+      },
+      "id": "747A79E86D6EE16A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "21B6E2A79E2AAFC3",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "09EE79A22DD348A9",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:wizard_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "356C56D6A08424E7"
+      ],
+      "icon": {
+        "components": {
+          "irons_spellbooks:spell_container": {
+            "data": [],
+            "maxSpells": 1,
+            "mustEquip": 1,
+            "spellWheel": 1
+          }
+        },
+        "id": "irons_spellbooks:wizard_chestplate"
+      },
+      "id": "2859D695A3A05D4F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "127019B88ABC1BB3",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5B18E1FF6D6FEF34",
+          "item": {
+            "components": {
+              "irons_spellbooks:spell_container": {
+                "data": [],
+                "maxSpells": 1,
+                "mustEquip": 1,
+                "spellWheel": 1
+              }
+            },
+            "count": 1,
+            "id": "irons_spellbooks:wizard_chestplate"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "356C56D6A08424E7"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:wizard_helmet"
+      },
+      "id": "56F6A82D6B9BB343",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5C28D775ECCA0795",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "154047BF1782B36E",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:wizard_helmet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "356C56D6A08424E7"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:wizard_leggings"
+      },
+      "id": "590AF50ECEFB0FF0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "56991B7D72B7B8EB",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0D3EAE71416603A2",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:wizard_leggings"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "2E91F20C6A2933A4",
+        "2D8AE56A666C8B34",
+        "109408EDD6F9D508"
+      ],
+      "icon": {
+        "components": {
+          "irons_spellbooks:spell_container": {
+            "data": [
+              {
+                "id": "irons_spellbooks:echoing_strikes",
+                "index": 0,
+                "level": 5,
+                "locked": 1
+              }
+            ],
+            "maxSpells": 1,
+            "mustEquip": 0,
+            "spellWheel": 1
+          }
+        },
+        "id": "irons_spellbooks:amethyst_rapier"
+      },
+      "id": "35B8615FE21A3A96",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3837393890E1B376",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7830439B753375DE",
+          "item": {
+            "components": {
+              "irons_spellbooks:spell_container": {
+                "data": [
+                  {
+                    "id": "irons_spellbooks:echoing_strikes",
+                    "index": 0,
+                    "level": 5,
+                    "locked": 1
+                  }
+                ],
+                "maxSpells": 1,
+                "mustEquip": 0,
+                "spellWheel": 1
+              }
+            },
+            "count": 1,
+            "id": "irons_spellbooks:amethyst_rapier"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "6675A61D9D761898"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:blood_rune"
+      },
+      "id": "7A0DE3BA1E9C0D14",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "64011028C6D24800",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "02F20A3B0722C3A1",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:blood_rune"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "2E91F20C6A2933A4",
+        "58730606FF4172B0",
+        "41C9B730AFD4441C"
+      ],
+      "icon": {
+        "components": {
+          "irons_spellbooks:spell_container": {
+            "data": [
+              {
+                "id": "irons_spellbooks:frostbite",
+                "index": 0,
+                "level": 3,
+                "locked": 1
+              }
+            ],
+            "maxSpells": 1,
+            "mustEquip": 0,
+            "spellWheel": 1
+          }
+        },
+        "id": "irons_spellbooks:boreal_blade"
+      },
+      "id": "05A591C419E341E1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "74E5488F45F20272",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2B54A3CD260F9EED",
+          "item": {
+            "components": {
+              "irons_spellbooks:spell_container": {
+                "data": [
+                  {
+                    "id": "irons_spellbooks:frostbite",
+                    "index": 0,
+                    "level": 3,
+                    "locked": 1
+                  }
+                ],
+                "maxSpells": 1,
+                "mustEquip": 0,
+                "spellWheel": 1
+              }
+            },
+            "count": 1,
+            "id": "irons_spellbooks:boreal_blade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "356C56D6A08424E7",
+        "3C4EBD4452B9D614",
+        "3A7103EAB9527745"
+      ],
+      "icon": {
+        "components": {
+          "irons_spellbooks:spell_container": {
+            "data": [],
+            "maxSpells": 10,
+            "mustEquip": 1,
+            "spellWheel": 1
+          }
+        },
+        "id": "irons_spellbooks:druidic_spell_book"
+      },
+      "id": "0BAE80A377C951D3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "52CD17C6BD89A506",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7E07E5036F3FF6EE",
+          "item": {
+            "components": {
+              "irons_spellbooks:spell_container": {
+                "data": [],
+                "maxSpells": 10,
+                "mustEquip": 1,
+                "spellWheel": 1
+              }
+            },
+            "count": 1,
+            "id": "irons_spellbooks:druidic_spell_book"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "6675A61D9D761898"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:ender_rune"
+      },
+      "id": "708C750B8572E0DF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "53F4282803F834F3",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1E43526749BEB6B5",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:ender_rune"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "27B4BA3BB3BF45B6",
+        "566FD900EFBFF91F"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:expulsion_ring"
+      },
+      "id": "27DD038F5BC038F6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4E69EC683D66419B",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "33404C7F4A7B08C8",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:expulsion_ring"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "6675A61D9D761898"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:holy_rune"
+      },
+      "id": "59306B076D18E4DC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "644965FFA3ED6EE1",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "34A74AA245CE81F3",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:holy_rune"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "6675A61D9D761898"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:ice_rune"
+      },
+      "id": "76ED9F305DF9AD22",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1E4D34DED589DA7F",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "62329512286D4D96",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:ice_rune"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "6675A61D9D761898"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:lightning_rune"
+      },
+      "id": "70B39DF55FA6D05D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6072D00DC9937892",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7E2B55DA176B85FF",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:lightning_rune"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "6675A61D9D761898",
+        "3304C6E16A8954AB"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:nature_rune"
+      },
+      "id": "748A88084C581D30",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "445373E9B377FBA8",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5DF53EF1D82B2AD6",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:nature_rune"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "040DDC6156C3CC82",
+        "2859D695A3A05D4F"
+      ],
+      "icon": {
+        "components": {
+          "irons_spellbooks:spell_container": {
+            "data": [],
+            "maxSpells": 1,
+            "mustEquip": 1,
+            "spellWheel": 1
+          }
+        },
+        "id": "irons_spellbooks:pyromancer_chestplate"
+      },
+      "id": "592155D5B22005AA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "47792B5FC6335EB1",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "69FC40B36633FF34",
+          "item": {
+            "components": {
+              "irons_spellbooks:spell_container": {
+                "data": [],
+                "maxSpells": 1,
+                "mustEquip": 1,
+                "spellWheel": 1
+              }
+            },
+            "count": 1,
+            "id": "irons_spellbooks:pyromancer_chestplate"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "2E91F20C6A2933A4",
+        "58730606FF4172B0",
+        "4C9D2389E7D598D4"
+      ],
+      "icon": {
+        "components": {
+          "irons_spellbooks:spell_container": {
+            "data": [
+              {
+                "id": "irons_spellbooks:volt_strike",
+                "index": 0,
+                "level": 5,
+                "locked": 1
+              }
+            ],
+            "maxSpells": 1,
+            "mustEquip": 0,
+            "spellWheel": 1
+          }
+        },
+        "id": "irons_spellbooks:twilight_gale"
+      },
+      "id": "0B1223964F681FE2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "73DA767BD2ACB113",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "66139AA89C2E7A2C",
+          "item": {
+            "components": {
+              "irons_spellbooks:spell_container": {
+                "data": [
+                  {
+                    "id": "irons_spellbooks:volt_strike",
+                    "index": 0,
+                    "level": 5,
+                    "locked": 1
+                  }
+                ],
+                "maxSpells": 1,
+                "mustEquip": 0,
+                "spellWheel": 1
+              }
+            },
+            "count": 1,
+            "id": "irons_spellbooks:twilight_gale"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "2D8AE56A666C8B34"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:amethyst_resonance_charm"
+      },
+      "id": "08F3010A24328386",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0EBA8778E782C9E1",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "01F387498B2AB5BF",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:amethyst_resonance_charm"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "76ED9F305DF9AD22",
+        "747A79E86D6EE16A"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:cryomancer_boots"
+      },
+      "id": "18804DB6BA99170A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2CC637AEABD5303A",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6D70B318A62EBA8C",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:cryomancer_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "7A0DE3BA1E9C0D14",
+        "747A79E86D6EE16A"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:cultist_boots"
+      },
+      "id": "2FB57FEA2BBB4961",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "487F83D8A1763A2C",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "61761B04C26450FE",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:cultist_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "7A0DE3BA1E9C0D14",
+        "56F6A82D6B9BB343"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:cultist_helmet"
+      },
+      "id": "6E1F2EA9119A520C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "17EC11E31A9F5814",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "013ECDF9E17BDAB3",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:cultist_helmet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "7A0DE3BA1E9C0D14",
+        "590AF50ECEFB0FF0"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:cultist_leggings"
+      },
+      "id": "726D8B647339FDB1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2F5C9011BDFF304E",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "479B1FA809706E44",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:cultist_leggings"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "109408EDD6F9D508",
+        "6285764DFE51A4BB"
+      ],
+      "icon": {
+        "components": {
+          "irons_spellbooks:spell_container": {
+            "data": [],
+            "maxSpells": 6,
+            "mustEquip": 1,
+            "spellWheel": 1
+          }
+        },
+        "id": "irons_spellbooks:iron_spell_book"
+      },
+      "id": "69B1871BDA01C046",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "237127293580183B",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7255BFEB0F2BCC78",
+          "item": {
+            "components": {
+              "irons_spellbooks:spell_container": {
+                "data": [],
+                "maxSpells": 6,
+                "mustEquip": 1,
+                "spellWheel": 1
+              }
+            },
+            "count": 1,
+            "id": "irons_spellbooks:iron_spell_book"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "748A88084C581D30",
+        "747A79E86D6EE16A"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:plagued_boots"
+      },
+      "id": "1D459E69C6605D8C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "35720469A3DABB73",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "562AB2639CA6EE0D",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:plagued_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "748A88084C581D30",
+        "56F6A82D6B9BB343"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:plagued_helmet"
+      },
+      "id": "43E782CB009C5572",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6D88622721164C23",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "72F49149E77BFF43",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:plagued_helmet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "748A88084C581D30",
+        "590AF50ECEFB0FF0"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:plagued_leggings"
+      },
+      "id": "20A6CE1FD8B904B7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "49B85D39E30A9912",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "76324A07B8F76A9A",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:plagued_leggings"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "27B4BA3BB3BF45B6",
+        "748A88084C581D30"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:poisonward_ring"
+      },
+      "id": "45C546BD1DC51D66",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0F32CDA8CD38D1CA",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1B392076849D226B",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:poisonward_ring"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "59306B076D18E4DC",
+        "747A79E86D6EE16A"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:priest_boots"
+      },
+      "id": "0814AAC96C3551A9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "304F26801C743A0C",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "071F898FC5285B05",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:priest_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "59306B076D18E4DC",
+        "2859D695A3A05D4F"
+      ],
+      "icon": {
+        "components": {
+          "irons_spellbooks:spell_container": {
+            "data": [],
+            "maxSpells": 1,
+            "mustEquip": 1,
+            "spellWheel": 1
+          }
+        },
+        "id": "irons_spellbooks:priest_chestplate"
+      },
+      "id": "312FEAED59B43E82",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "52EE6DCC033592C2",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5A98DB261F9FD9E8",
+          "item": {
+            "components": {
+              "irons_spellbooks:spell_container": {
+                "data": [],
+                "maxSpells": 1,
+                "mustEquip": 1,
+                "spellWheel": 1
+              }
+            },
+            "count": 1,
+            "id": "irons_spellbooks:priest_chestplate"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "59306B076D18E4DC",
+        "56F6A82D6B9BB343"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:priest_helmet"
+      },
+      "id": "18C2BA0C115AD4BA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6E0FE5B959B46C09",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6AA58BC5CBAC8EAF",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:priest_helmet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "59306B076D18E4DC",
+        "590AF50ECEFB0FF0"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:priest_leggings"
+      },
+      "id": "77FA621DE9917EDC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6029F4E145032704",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "608DD7C84651BB8E",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:priest_leggings"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "356C56D6A08424E7",
+        "42469F040AFE8CF1"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:pumpkin_chestplate"
+      },
+      "id": "5D0205B6FCD6FAE4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "194F89CDFBBC0FC1",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "14CD91E92FCFFC90",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:pumpkin_chestplate"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "356C56D6A08424E7",
+        "42469F040AFE8CF1"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:pumpkin_leggings"
+      },
+      "id": "426642621E90B235",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "07599A4690B6C045",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7EBE01E6EC7ED5DE",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:pumpkin_leggings"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "356C56D6A08424E7",
+        "5B6F8FE8436D63A1"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:pumpkin_helmet"
+      },
+      "id": "56ED13412AC7CD19",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7AD7AFD260AC1A35",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6B903AD9A5FD9BB8",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:pumpkin_helmet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "7243C483EE316696"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:wandering_magician_boots"
+      },
+      "id": "2AB6B6AA97792445",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5D9F7A384F7455A2",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6B5086798DC33924",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:wandering_magician_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "3CD9CB6BA2C5E373"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:wandering_magician_chestplate"
+      },
+      "id": "5E43AA7F7E51B8C8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "607915BFF538B30C",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "670F810240722777",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:wandering_magician_chestplate"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "5B6F8FE8436D63A1"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:wandering_magician_helmet"
+      },
+      "id": "4B695FF8EAA115CB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "31C40AD464DA3FC4",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5AE71DB81DBB0733",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:wandering_magician_helmet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "1DA71E987D8D8251"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:wandering_magician_leggings"
+      },
+      "id": "3EE9FCA5AABDF9E1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "44FC5053F24BF34E",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7E756344B854880B",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:wandering_magician_leggings"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "356C56D6A08424E7",
+        "243FEDBD8D446415"
+      ],
+      "icon": {
+        "components": {
+          "irons_spellbooks:spell_container": {
+            "data": [],
+            "maxSpells": 10,
+            "mustEquip": 1,
+            "spellWheel": 1
+          }
+        },
+        "id": "irons_spellbooks:diamond_spell_book"
+      },
+      "id": "490D55362113D654",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "11ABE2485E08CC0E",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1C4542C6BA080750",
+          "item": {
+            "components": {
+              "irons_spellbooks:spell_container": {
+                "data": [],
+                "maxSpells": 10,
+                "mustEquip": 1,
+                "spellWheel": 1
+              }
+            },
+            "count": 1,
+            "id": "irons_spellbooks:diamond_spell_book"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "6675A61D9D761898",
+        "0463EE64E57844EF"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:evocation_rune"
+      },
+      "id": "65CD84DD98C2E0B7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "508925C5256C5D20",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1B1E46A87B84AB12",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:evocation_rune"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "07C7247D3615CD7F",
+        "243FEDBD8D446415"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:mana_ring"
+      },
+      "id": "2A00F7AAF2EA818C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "37559CCC8723A8A7",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1E5206B1AE782B76",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:mana_ring"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "2E91F20C6A2933A4",
+        "58730606FF4172B0",
+        "243FEDBD8D446415"
+      ],
+      "icon": {
+        "components": {
+          "irons_spellbooks:spell_container": {
+            "data": [
+              {
+                "id": "irons_spellbooks:counterspell",
+                "index": 0,
+                "level": 1,
+                "locked": 1
+              }
+            ],
+            "maxSpells": 1,
+            "mustEquip": 0,
+            "spellWheel": 1
+          }
+        },
+        "id": "irons_spellbooks:spellbreaker"
+      },
+      "id": "7A0C352A36D984C5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "37950F8D80FE3DA3",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "451B35519B591ED0",
+          "item": {
+            "components": {
+              "irons_spellbooks:spell_container": {
+                "data": [
+                  {
+                    "id": "irons_spellbooks:counterspell",
+                    "index": 0,
+                    "level": 1,
+                    "locked": 1
+                  }
+                ],
+                "maxSpells": 1,
+                "mustEquip": 0,
+                "spellWheel": 1
+              }
+            },
+            "count": 1,
+            "id": "irons_spellbooks:spellbreaker"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "65CD84DD98C2E0B7",
+        "747A79E86D6EE16A"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:archevoker_boots"
+      },
+      "id": "3F02557A9CE9494B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3ABCCA5F6BE79070",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0EEEEC93A32C2D5F",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:archevoker_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "3F02557A9CE9494B"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:speed_boots"
+      },
+      "id": "2FB7424BE578201A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "70070056EA8972D0",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "28D36FEFBEDB2290",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:speed_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "27B4BA3BB3BF45B6",
+        "64EBB97CE2544ED6"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:cooldown_ring"
+      },
+      "id": "6E7215BF0C557E01",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4830598EA2605711",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1240E48B61C6AD8D",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:cooldown_ring"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "64EBB97CE2544ED6",
+        "6285764DFE51A4BB"
+      ],
+      "icon": {
+        "components": {
+          "irons_spellbooks:spell_container": {
+            "data": [],
+            "maxSpells": 5,
+            "mustEquip": 1,
+            "spellWheel": 1
+          }
+        },
+        "id": "irons_spellbooks:copper_spell_book"
+      },
+      "id": "1C98B1FE19F4994B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2E30135987E607A6",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "32E151BC75168A90",
+          "item": {
+            "components": {
+              "irons_spellbooks:spell_container": {
+                "data": [],
+                "maxSpells": 5,
+                "mustEquip": 1,
+                "spellWheel": 1
+              }
+            },
+            "count": 1,
+            "id": "irons_spellbooks:copper_spell_book"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "27B4BA3BB3BF45B6"
+      ],
+      "icon": {
+        "id": "irons_spellbooks:visibility_ring"
+      },
+      "id": "29F3BDE8FF97192A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2021FA7BF55E4B37",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "76A6AE35A0A797F9",
+          "item": {
+            "count": 1,
+            "id": "irons_spellbooks:visibility_ring"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": -6.75
+    }
+  ]
+}

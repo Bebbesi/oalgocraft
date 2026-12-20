@@ -1,0 +1,214 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_11_landmarks_0",
+  "group": "025B03CD49D4D474",
+  "icon": {
+    "id": "minecraft:map"
+  },
+  "id": "7A6CDA86B9893FC1",
+  "images": [],
+  "order_index": 6,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "7EAF66B585AA4FD1"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "5B1B1F5002F5278A",
+      "tasks": [
+        {
+          "id": "2595F4A12DBB3239",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "5B1B1F5002F5278A"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "58CB89B6213D9987",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6FC59F4FD6380DEB",
+          "type": "xp",
+          "xp": 69
+        }
+      ],
+      "tasks": [
+        {
+          "id": "48534B278F6294E7",
+          "structure": "ad_astra:lunar_tower",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "5B1B1F5002F5278A"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "50DDDBA3A0476DFC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "589A84C33C97B0BF",
+          "type": "xp",
+          "xp": 69
+        }
+      ],
+      "tasks": [
+        {
+          "id": "03427BDEDC4CC6FD",
+          "structure": "ad_astra:lunarian_village",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "5B1B1F5002F5278A"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "0DADDABDC71558AB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "61C331A6453BEDA8",
+          "type": "xp",
+          "xp": 69
+        }
+      ],
+      "tasks": [
+        {
+          "id": "42022FC3DA198EB2",
+          "structure": "ad_astra:moon_dungeon",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "5B1B1F5002F5278A"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "365C4C09E25E34A5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7ECCF1001CFBC7FD",
+          "type": "xp",
+          "xp": 69
+        }
+      ],
+      "tasks": [
+        {
+          "id": "40433E6D0D47474F",
+          "structure": "ae2:meteorite",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "5B1B1F5002F5278A"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "3331797B08E0EBBC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3626E579818796F1",
+          "type": "xp",
+          "xp": 69
+        }
+      ],
+      "tasks": [
+        {
+          "id": "5C36A60637EDA735",
+          "structure": "deeperdarker:ancient_temple",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "5B1B1F5002F5278A"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "365015CDEE8196A0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7CDE02FBDBC1E866",
+          "type": "xp",
+          "xp": 69
+        }
+      ],
+      "tasks": [
+        {
+          "id": "1D3FD282385C184F",
+          "structure": "minecraft:ancient_city",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "5B1B1F5002F5278A"
+      ],
+      "icon": {
+        "id": "minecraft:map"
+      },
+      "id": "603B186388BD7E1D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "22BEC20358253FCD",
+          "type": "xp",
+          "xp": 69
+        }
+      ],
+      "tasks": [
+        {
+          "id": "6CC81A29804E56FB",
+          "structure": "repurposed_structures:ancient_city_end",
+          "type": "structure"
+        }
+      ],
+      "x": 1.5,
+      "y": 2.25
+    }
+  ]
+}

@@ -1,0 +1,986 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_02_w_neapolitan_0",
+  "group": "470B1EC264886407",
+  "icon": {
+    "id": "neapolitan:vanilla_ice_cream"
+  },
+  "id": "23AFDAC2D40546E9",
+  "images": [],
+  "order_index": 4,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "236F5A1AF96CB766"
+      ],
+      "icon": {
+        "id": "neapolitan:vanilla_ice_cream"
+      },
+      "id": "6C56994451F04CDB",
+      "tasks": [
+        {
+          "id": "4412744044F972CE",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "6C56994451F04CDB"
+      ],
+      "icon": {
+        "id": "neapolitan:adzuki_beans"
+      },
+      "id": "60390CE673CE4853",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1B125D803C754E97",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "68F2EC076F6F71E2",
+          "item": {
+            "count": 1,
+            "id": "neapolitan:adzuki_beans"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "6C56994451F04CDB"
+      ],
+      "icon": {
+        "id": "neapolitan:banana"
+      },
+      "id": "3A408392EFD75F61",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7144F498A4A49C11",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "62D2F6BBA3B22BC9",
+          "item": {
+            "count": 1,
+            "id": "neapolitan:banana"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "6C56994451F04CDB"
+      ],
+      "icon": {
+        "id": "neapolitan:chocolate_bar"
+      },
+      "id": "5F63FE97E2AFA422",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2D7502DC65C3F448",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "63744E4FCAB6E8EE",
+          "item": {
+            "count": 1,
+            "id": "neapolitan:chocolate_bar"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "6C56994451F04CDB"
+      ],
+      "icon": {
+        "id": "neapolitan:mint_leaves"
+      },
+      "id": "1608100333632FB5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1EB602728744FA77",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4F17E8F1973120EE",
+          "item": {
+            "count": 1,
+            "id": "neapolitan:mint_leaves"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "6C56994451F04CDB"
+      ],
+      "icon": {
+        "id": "neapolitan:strawberries"
+      },
+      "id": "6362330F37D9E597",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "49A867CC8F2335AB",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7180AAC5AEFF0305",
+          "item": {
+            "count": 1,
+            "id": "neapolitan:strawberries"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "6C56994451F04CDB"
+      ],
+      "icon": {
+        "id": "neapolitan:vanilla_pods"
+      },
+      "id": "1FFCEB8E1CB5BD44",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2D177B8799406CA5",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "605494449620057B",
+          "item": {
+            "count": 1,
+            "id": "neapolitan:vanilla_pods"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "5F63FE97E2AFA422"
+      ],
+      "icon": {
+        "id": "neapolitan:chocolate_bricks"
+      },
+      "id": "7F946BA04FD15FB0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "31E0CB8CD6CF2C51",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4B0A0A86857AFBE8",
+          "item": {
+            "count": 1,
+            "id": "neapolitan:chocolate_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "3A408392EFD75F61"
+      ],
+      "icon": {
+        "id": "neapolitan:dried_banana"
+      },
+      "id": "72E0D3F47BD5979B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "67A71F3BF8E8C900",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "165DE63881E1AEB3",
+          "item": {
+            "count": 1,
+            "id": "neapolitan:dried_banana"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "1FFCEB8E1CB5BD44"
+      ],
+      "icon": {
+        "id": "neapolitan:dried_vanilla_pods"
+      },
+      "id": "613D6DF95AD46812",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7A121B6AE5DACF2A",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "26D2EE401D696D08",
+          "item": {
+            "count": 1,
+            "id": "neapolitan:dried_vanilla_pods"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "5F63FE97E2AFA422",
+        "1608100333632FB5"
+      ],
+      "icon": {
+        "id": "neapolitan:mint_chocolate"
+      },
+      "id": "1A898278E36CACF7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0B73EE1125F26D9D",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0AB322E8A3A5F523",
+          "item": {
+            "count": 1,
+            "id": "neapolitan:mint_chocolate"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "1608100333632FB5"
+      ],
+      "icon": {
+        "id": "neapolitan:mint_chops"
+      },
+      "id": "12A3BD950BF1AC1D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6E65345DCA85D9F9",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "32C07C8D79CFFBED",
+          "item": {
+            "count": 1,
+            "id": "neapolitan:mint_chops"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "60390CE673CE4853"
+      ],
+      "icon": {
+        "id": "neapolitan:roasted_adzuki_beans"
+      },
+      "id": "354DAB0F15F27FE0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0D03825294842E31",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7D8FCF0A850DF385",
+          "item": {
+            "count": 1,
+            "id": "neapolitan:roasted_adzuki_beans"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "354DAB0F15F27FE0"
+      ],
+      "icon": {
+        "id": "neapolitan:adzuki_bun"
+      },
+      "id": "7CA1F6F994C6700E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5722744042BFD73B",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2DB76336D7543F4D",
+          "item": {
+            "count": 1,
+            "id": "neapolitan:adzuki_bun"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "354DAB0F15F27FE0",
+        "48F98556E4AA8106"
+      ],
+      "icon": {
+        "id": "neapolitan:adzuki_cake"
+      },
+      "id": "3D738C57520CF5EB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3AD133F9C166A142",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "42897926FABDE200",
+          "item": {
+            "count": 1,
+            "id": "neapolitan:adzuki_cake"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "72E0D3F47BD5979B",
+        "354DAB0F15F27FE0",
+        "258BE8CD5F3CA9F9"
+      ],
+      "icon": {
+        "id": "neapolitan:adzuki_curry"
+      },
+      "id": "3C81E336BC25D8DB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1319BFC61B757A8B",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "609731CE4C2014CA",
+          "item": {
+            "count": 1,
+            "id": "neapolitan:adzuki_curry"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "354DAB0F15F27FE0",
+        "258BE8CD5F3CA9F9"
+      ],
+      "icon": {
+        "id": "neapolitan:adzuki_stew"
+      },
+      "id": "5B1822B75AFC395F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "63924151E8CB3863",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5424A8290F252E57",
+          "item": {
+            "count": 1,
+            "id": "neapolitan:adzuki_stew"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "3A408392EFD75F61",
+        "48F98556E4AA8106"
+      ],
+      "icon": {
+        "id": "neapolitan:banana_bread"
+      },
+      "id": "22FCC0B7158FCF29",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "63B7D37AFA20C2CD",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3112269488BC347B",
+          "item": {
+            "count": 1,
+            "id": "neapolitan:banana_bread"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "3A408392EFD75F61",
+        "48F98556E4AA8106"
+      ],
+      "icon": {
+        "id": "neapolitan:banana_cake"
+      },
+      "id": "24C032F8DDFEE4F2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "77D91D589C55AD76",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5047EB6D4F9511B1",
+          "item": {
+            "count": 1,
+            "id": "neapolitan:banana_cake"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "5F63FE97E2AFA422",
+        "48F98556E4AA8106"
+      ],
+      "icon": {
+        "id": "neapolitan:chocolate_cake"
+      },
+      "id": "43C8D8E3537EC85E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0DE9F7EC47E8688B",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7C4A2BF8F2DA9AA2",
+          "item": {
+            "count": 1,
+            "id": "neapolitan:chocolate_cake"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "7F946BA04FD15FB0"
+      ],
+      "icon": {
+        "id": "neapolitan:chocolate_tiles"
+      },
+      "id": "75FA7AA59E38CAC9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2166D369DFE154F4",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "48C461D8A65950C4",
+          "item": {
+            "count": 1,
+            "id": "neapolitan:chocolate_tiles"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "1608100333632FB5",
+        "48F98556E4AA8106"
+      ],
+      "icon": {
+        "id": "neapolitan:mint_cake"
+      },
+      "id": "2A9EFE06E16C58F9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "17B80D43477EC934",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3B3A42BCE764EF5E",
+          "item": {
+            "count": 1,
+            "id": "neapolitan:mint_cake"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "1608100333632FB5",
+        "48F98556E4AA8106"
+      ],
+      "icon": {
+        "id": "neapolitan:mint_candies"
+      },
+      "id": "0E2967C661B07491",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3A6AFB558AFF0D19",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "205664BF531C07CE",
+          "item": {
+            "count": 1,
+            "id": "neapolitan:mint_candies"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "613D6DF95AD46812",
+        "48F98556E4AA8106"
+      ],
+      "icon": {
+        "id": "neapolitan:vanilla_cake"
+      },
+      "id": "45F0F250DD8F0F3F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "54D80662D802202A",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6792FDAA7F662FF9",
+          "item": {
+            "count": 1,
+            "id": "neapolitan:vanilla_cake"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "613D6DF95AD46812",
+        "48F98556E4AA8106"
+      ],
+      "icon": {
+        "id": "neapolitan:vanilla_fudge"
+      },
+      "id": "2842C568F9ABEFE6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "418146241DEA3162",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "346C67A74F60C8CA",
+          "item": {
+            "count": 1,
+            "id": "neapolitan:vanilla_fudge"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "41C9B730AFD4441C"
+      ],
+      "icon": {
+        "id": "neapolitan:ice_cubes"
+      },
+      "id": "6DE37708BAA1FA1E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0EB76D913DB94092",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5FEB39A659AFD69E",
+          "item": {
+            "count": 1,
+            "id": "neapolitan:ice_cubes"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "6DE37708BAA1FA1E",
+        "354DAB0F15F27FE0",
+        "258BE8CD5F3CA9F9"
+      ],
+      "icon": {
+        "id": "neapolitan:adzuki_ice_cream"
+      },
+      "id": "5E5F92B8EE98D71A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "65D56C5AD182DD28",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4DD57DFDDFCC1B73",
+          "item": {
+            "count": 1,
+            "id": "neapolitan:adzuki_ice_cream"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "3A408392EFD75F61",
+        "6DE37708BAA1FA1E",
+        "258BE8CD5F3CA9F9"
+      ],
+      "icon": {
+        "id": "neapolitan:banana_ice_cream"
+      },
+      "id": "6CF79C03774D4E1D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6523A22122234774",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "75DBDB04C2CF6B09",
+          "item": {
+            "count": 1,
+            "id": "neapolitan:banana_ice_cream"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "5F63FE97E2AFA422",
+        "6DE37708BAA1FA1E",
+        "258BE8CD5F3CA9F9"
+      ],
+      "icon": {
+        "id": "neapolitan:chocolate_ice_cream"
+      },
+      "id": "4A0BD0C1CC7FDF0A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "661BA64339B6BFE2",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "37CB8C9F3EA410FB",
+          "item": {
+            "count": 1,
+            "id": "neapolitan:chocolate_ice_cream"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "6DE37708BAA1FA1E",
+        "1608100333632FB5",
+        "258BE8CD5F3CA9F9"
+      ],
+      "icon": {
+        "id": "neapolitan:mint_ice_cream"
+      },
+      "id": "1FB3704A73A7BBF7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2DCB2590BFA6E878",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0FB048D1236507BA",
+          "item": {
+            "count": 1,
+            "id": "neapolitan:mint_ice_cream"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "6DE37708BAA1FA1E",
+        "6362330F37D9E597",
+        "258BE8CD5F3CA9F9"
+      ],
+      "icon": {
+        "id": "neapolitan:strawberry_ice_cream"
+      },
+      "id": "261E32B31760466B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6D3F7D82D0DE8098",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "798111B37C9D7858",
+          "item": {
+            "count": 1,
+            "id": "neapolitan:strawberry_ice_cream"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "613D6DF95AD46812",
+        "6DE37708BAA1FA1E",
+        "258BE8CD5F3CA9F9"
+      ],
+      "icon": {
+        "id": "neapolitan:vanilla_ice_cream"
+      },
+      "id": "36DB1ED319884743",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1AA89F8E934E32C8",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "251E34321ECEF6AC",
+          "item": {
+            "count": 1,
+            "id": "neapolitan:vanilla_ice_cream"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 0.75
+    }
+  ]
+}

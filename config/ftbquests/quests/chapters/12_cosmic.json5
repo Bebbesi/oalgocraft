@@ -1,0 +1,804 @@
+{
+  "id": "6ECA0ACDE091B6FE",
+  "group": "",
+  "order_index": 11,
+  "filename": "12_cosmic",
+  "icon": {
+    "id": "eternal_starlight:starlit_diamond",
+    "count": 1
+  },
+  "tags": [
+    "age_12"
+  ],
+  "default_quest_shape": "",
+  "default_hide_dependency_lines": false,
+  "quests": [
+    {
+      "id": "66A36EF439DCE1CB",
+      "x": 0.0,
+      "y": 0.0,
+      "icon": {
+        "id": "eternal_starlight:starlit_diamond",
+        "count": 1
+      },
+      "dependencies": [
+        "2652B47108916206"
+      ],
+      "tasks": [
+        {
+          "id": "01C88F607473069F",
+          "type": "checkmark"
+        }
+      ]
+    },
+    {
+      "id": "17E9C77B1F729E56",
+      "x": -2.0,
+      "y": 2.0,
+      "icon": {
+        "id": "minecraft:torch",
+        "count": 1
+      },
+      "dependencies": [
+        "66A36EF439DCE1CB"
+      ],
+      "tasks": [
+        {
+          "id": "2B8DFBB6A4FFD9E4",
+          "type": "item",
+          "item": {
+            "id": "minecraft:torch",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "3139087CD4369A25",
+          "type": "item",
+          "item": {
+            "id": "minecraft:torch",
+            "count": 1
+          },
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "153EF027E3DD3AB0",
+      "x": 0.0,
+      "y": 2.0,
+      "icon": {
+        "id": "oalgocraft:quantum_crystal",
+        "count": 1
+      },
+      "dependencies": [
+        "17E9C77B1F729E56"
+      ],
+      "tasks": [
+        {
+          "id": "4B30537B92E510FA",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:quantum_crystal",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "31797EE77CCFF666",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:quantum_crystal",
+            "count": 1
+          },
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "31E81FF8A7441FAF",
+      "x": -6.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:quantum_pickaxe",
+        "count": 1
+      },
+      "dependencies": [
+        "153EF027E3DD3AB0"
+      ],
+      "tasks": [
+        {
+          "id": "60FFED56EF517B9D",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:quantum_pickaxe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "2DEC32B31EC5A0E9",
+      "x": -3.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:quantum_axe",
+        "count": 1
+      },
+      "dependencies": [
+        "153EF027E3DD3AB0"
+      ],
+      "tasks": [
+        {
+          "id": "0374CB6E5A179056",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:quantum_axe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "27026C060C27AE01",
+      "x": 0.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:quantum_shovel",
+        "count": 1
+      },
+      "dependencies": [
+        "153EF027E3DD3AB0"
+      ],
+      "tasks": [
+        {
+          "id": "4A6FBEC30B8CD83B",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:quantum_shovel",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "7C6807E5C7D548A3",
+      "x": 3.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:quantum_hoe",
+        "count": 1
+      },
+      "dependencies": [
+        "17E9C77B1F729E56"
+      ],
+      "tasks": [
+        {
+          "id": "7FC0484B87F57656",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:quantum_hoe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "446FD1C7AC0C9E04",
+      "x": 6.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:quantum_sword",
+        "count": 1
+      },
+      "dependencies": [
+        "31E81FF8A7441FAF"
+      ],
+      "tasks": [
+        {
+          "id": "115A963F2132C93A",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:quantum_sword",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "25BE48B9CFD10643",
+      "x": 9.0,
+      "y": 6.0,
+      "icon": {
+        "id": "oalgocraft:quantum_spear",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "446FD1C7AC0C9E04"
+      ],
+      "tasks": [
+        {
+          "id": "0FB30F9C11DED06E",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:quantum_spear",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "5D8987C2BE17FEC4",
+      "x": -6.0,
+      "y": 6.0,
+      "icon": {
+        "id": "oalgocraft:quantum_helmet",
+        "count": 1
+      },
+      "dependencies": [
+        "2DEC32B31EC5A0E9"
+      ],
+      "tasks": [
+        {
+          "id": "0AD691FFBA0E90BF",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:quantum_helmet",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "5C2BA7443D233515",
+      "x": -3.0,
+      "y": 8.0,
+      "icon": {
+        "id": "oalgocraft:quantum_chestplate",
+        "count": 1
+      },
+      "dependencies": [
+        "5D8987C2BE17FEC4"
+      ],
+      "tasks": [
+        {
+          "id": "05D7E5679FC7936F",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:quantum_chestplate",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "1578651AF6E3FEC3",
+      "x": 0.0,
+      "y": 10.0,
+      "icon": {
+        "id": "oalgocraft:quantum_leggings",
+        "count": 1
+      },
+      "dependencies": [
+        "5C2BA7443D233515"
+      ],
+      "tasks": [
+        {
+          "id": "43E2473F2FCB3881",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:quantum_leggings",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "4E44B83CA809C94E",
+      "x": 3.0,
+      "y": 12.0,
+      "icon": {
+        "id": "oalgocraft:quantum_boots",
+        "count": 1
+      },
+      "dependencies": [
+        "1578651AF6E3FEC3"
+      ],
+      "tasks": [
+        {
+          "id": "21140ACAEE620967",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:quantum_boots",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "4847F68FB29F3718",
+      "x": 6.0,
+      "y": 2.0,
+      "icon": {
+        "id": "eternal_starlight:starlit_diamond",
+        "count": 1
+      },
+      "dependencies": [
+        "153EF027E3DD3AB0"
+      ],
+      "tasks": [
+        {
+          "id": "56E2530F365CEA87",
+          "type": "item",
+          "item": {
+            "id": "eternal_starlight:starlit_diamond",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "3D697D2CED30F530",
+          "type": "item",
+          "item": {
+            "id": "eternal_starlight:starlit_diamond",
+            "count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "09AC1B94D0D1D53E",
+      "x": -1.0,
+      "y": 6.0,
+      "icon": {
+        "id": "minecraft:bread",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "7C6807E5C7D548A3"
+      ],
+      "tasks": [
+        {
+          "id": "27B044F83DA54B49",
+          "type": "item",
+          "item": {
+            "id": "minecraft:bread",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0289C52D6B465D33",
+      "x": 9.0,
+      "y": 3.0,
+      "icon": {
+        "id": "minecraft:chest",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "2DEC32B31EC5A0E9"
+      ],
+      "tasks": [
+        {
+          "id": "0EF7513FE74AB3C7",
+          "type": "item",
+          "item": {
+            "id": "minecraft:chest",
+            "count": 1
+          },
+          "count": 2,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "65D24FEDC08FDEC0",
+      "x": 12.0,
+      "y": 8.0,
+      "icon": {
+        "id": "minecraft:compass",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "446FD1C7AC0C9E04",
+        "4847F68FB29F3718"
+      ],
+      "tasks": [
+        {
+          "id": "1BFD2205EDA0DD98",
+          "type": "item",
+          "item": {
+            "id": "minecraft:compass",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "6DE9F2B3A2361FB9",
+      "x": 9.0,
+      "y": 10.0,
+      "icon": {
+        "id": "eternal_starlight:starlit_diamond",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "4847F68FB29F3718"
+      ],
+      "tasks": [
+        {
+          "id": "308F142219D35B8D",
+          "type": "item",
+          "item": {
+            "id": "eternal_starlight:starlit_diamond",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "4B4CC8ECE75E27DA",
+      "x": -10.0,
+      "y": 2.0,
+      "icon": {
+        "id": "ad_astra:desh_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "4847F68FB29F3718"
+      ],
+      "tasks": [
+        {
+          "id": "7D360EE1CD4BF756",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:desh_ingot",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "5A3F474AFAF1B73A",
+      "x": -13.0,
+      "y": 4.0,
+      "icon": {
+        "id": "ad_astra:tier_2_rocket",
+        "count": 1
+      },
+      "dependencies": [
+        "4B4CC8ECE75E27DA"
+      ],
+      "tasks": [
+        {
+          "id": "6C453F54C0028875",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:tier_2_rocket",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "69708B9CF5246832",
+      "x": -10.0,
+      "y": 6.0,
+      "icon": {
+        "id": "ad_astra:ostrum_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "5A3F474AFAF1B73A"
+      ],
+      "tasks": [
+        {
+          "id": "473E24D920159613",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:ostrum_ingot",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "046BC41ECDA06012",
+      "x": -13.0,
+      "y": 8.0,
+      "icon": {
+        "id": "eternal_starlight:starlit_diamond",
+        "count": 1
+      },
+      "dependencies": [
+        "69708B9CF5246832"
+      ],
+      "tasks": [
+        {
+          "id": "0F984B1C25D969CC",
+          "type": "item",
+          "item": {
+            "id": "eternal_starlight:starlit_diamond",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "2D6C409DC6988557",
+      "x": -10.0,
+      "y": 10.0,
+      "icon": {
+        "id": "oalgocraft:quantum_crystal",
+        "count": 1
+      },
+      "dependencies": [
+        "046BC41ECDA06012"
+      ],
+      "tasks": [
+        {
+          "id": "2E9F3178A2E9EBC5",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:quantum_crystal",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "6692A32B9EE22C4F",
+      "x": 15.0,
+      "y": 3.0,
+      "icon": {
+        "id": "eternal_starlight:music_disc_optimized_option",
+        "count": 1
+      },
+      "dependencies": [
+        "446FD1C7AC0C9E04",
+        "4E44B83CA809C94E"
+      ],
+      "tasks": [
+        {
+          "id": "7D518680342367BE",
+          "type": "item",
+          "item": {
+            "id": "eternal_starlight:music_disc_optimized_option",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0A839AB06F346373",
+      "x": 15.0,
+      "y": 8.0,
+      "icon": {
+        "id": "eternal_starlight:starlit_diamond",
+        "count": 1
+      },
+      "dependencies": [
+        "4847F68FB29F3718"
+      ],
+      "tasks": [
+        {
+          "id": "508D124BEAE48C2C",
+          "type": "dimension",
+          "dimension": "ad_astra:glacio"
+        }
+      ]
+    },
+    {
+      "id": "3EFD9E5FBC276151",
+      "x": 18.0,
+      "y": 8.0,
+      "icon": {
+        "id": "eternal_starlight:starlit_diamond",
+        "count": 1
+      },
+      "dependencies": [
+        "4847F68FB29F3718"
+      ],
+      "tasks": [
+        {
+          "id": "43AF545736E6B350",
+          "type": "dimension",
+          "dimension": "ad_astra:mars"
+        }
+      ]
+    },
+    {
+      "id": "16E15267C5AF1566",
+      "x": 21.0,
+      "y": 8.0,
+      "icon": {
+        "id": "eternal_starlight:starlit_diamond",
+        "count": 1
+      },
+      "dependencies": [
+        "4847F68FB29F3718"
+      ],
+      "tasks": [
+        {
+          "id": "5269C37F7B213D06",
+          "type": "dimension",
+          "dimension": "ad_astra:mercury"
+        }
+      ]
+    },
+    {
+      "id": "523FB5EDE129A7B3",
+      "x": 24.0,
+      "y": 8.0,
+      "icon": {
+        "id": "eternal_starlight:starlit_diamond",
+        "count": 1
+      },
+      "dependencies": [
+        "4847F68FB29F3718"
+      ],
+      "tasks": [
+        {
+          "id": "7B96C618BAA1F4D6",
+          "type": "dimension",
+          "dimension": "ad_astra:venus"
+        }
+      ]
+    },
+    {
+      "id": "2B1ABCBF6F176C51",
+      "x": 15.0,
+      "y": 11.0,
+      "icon": {
+        "id": "eternal_starlight:starlit_diamond",
+        "count": 1
+      },
+      "dependencies": [
+        "4847F68FB29F3718"
+      ],
+      "tasks": [
+        {
+          "id": "2116C5D5CA5A6CAB",
+          "type": "dimension",
+          "dimension": "eternal_starlight:starlight"
+        }
+      ]
+    },
+    {
+      "id": "02256AF1DF9E3ACC",
+      "x": 15.0,
+      "y": 12.0,
+      "icon": {
+        "id": "eternal_starlight:starlit_diamond",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "4847F68FB29F3718"
+      ],
+      "tasks": [
+        {
+          "id": "1E9E2FC9519E11B4",
+          "type": "dimension",
+          "dimension": "ad_astra:glacio_orbit"
+        },
+        {
+          "id": "3A6AEA41D933CE82",
+          "type": "dimension",
+          "dimension": "ad_astra:mars_orbit"
+        },
+        {
+          "id": "57091D08DA67ED24",
+          "type": "dimension",
+          "dimension": "ad_astra:mercury_orbit"
+        },
+        {
+          "id": "143170920B7F432C",
+          "type": "dimension",
+          "dimension": "ad_astra:venus_orbit"
+        }
+      ]
+    },
+    {
+      "id": "75468DEAD31CB89B",
+      "x": 0.0,
+      "y": 15.0,
+      "icon": {
+        "id": "oalgocraft:relic_cosmic",
+        "count": 1
+      },
+      "dependencies": [
+        "66A36EF439DCE1CB",
+        "17E9C77B1F729E56",
+        "153EF027E3DD3AB0",
+        "31E81FF8A7441FAF",
+        "2DEC32B31EC5A0E9",
+        "27026C060C27AE01",
+        "7C6807E5C7D548A3",
+        "446FD1C7AC0C9E04",
+        "5D8987C2BE17FEC4",
+        "5C2BA7443D233515",
+        "1578651AF6E3FEC3",
+        "4E44B83CA809C94E",
+        "4847F68FB29F3718",
+        "4B4CC8ECE75E27DA",
+        "5A3F474AFAF1B73A",
+        "69708B9CF5246832",
+        "046BC41ECDA06012",
+        "2D6C409DC6988557",
+        "6692A32B9EE22C4F",
+        "0A839AB06F346373",
+        "3EFD9E5FBC276151",
+        "16E15267C5AF1566",
+        "523FB5EDE129A7B3",
+        "2B1ABCBF6F176C51"
+      ],
+      "tasks": [
+        {
+          "id": "1FA7A79B418BC716",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:relic_cosmic",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6822DBCE33132D06",
+          "type": "command",
+          "command": "/oalgocraft age unlock @s 13",
+          "silent": true,
+          "permission_level": 2
+        },
+        {
+          "id": "3D4FAE2945D49D9A",
+          "type": "command",
+          "command": "/puffish_skills points add @s puffish_skills:classes 2",
+          "silent": true,
+          "auto": "enabled",
+          "permission_level": 2
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,624 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_06_w_simplyswords_0",
+  "group": "7C47CA493D74265B",
+  "icon": {
+    "id": "simplyswords:iron_spear"
+  },
+  "id": "376262A12B123D83",
+  "images": [],
+  "order_index": 5,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "6C7DABB751D9360A"
+      ],
+      "icon": {
+        "id": "simplyswords:iron_spear"
+      },
+      "id": "2F4C4A083A0A1DF5",
+      "tasks": [
+        {
+          "id": "3B899CC9ADA0458A",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "2F4C4A083A0A1DF5"
+      ],
+      "icon": {
+        "id": "simplyswords:empowered_remnant"
+      },
+      "id": "53897CCDB84CCB3D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "303164720A4B3678",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "14EC9DEC2A32EB56",
+          "item": {
+            "count": 1,
+            "id": "simplyswords:empowered_remnant"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "502347B1B74F7B06",
+        "7B47A9C31AE5DB21",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "simplyswords:gold_chakram"
+      },
+      "id": "18EF53CD3EE8D4B1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "455E177755BD3B1D",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "220458A4ED4320D7",
+          "item": {
+            "count": 1,
+            "id": "simplyswords:gold_chakram"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "502347B1B74F7B06",
+        "7B47A9C31AE5DB21",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "simplyswords:gold_cutlass"
+      },
+      "id": "6E3E63DB8029E325",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4654BA956190DF09",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2007C62A4329AE76",
+          "item": {
+            "count": 1,
+            "id": "simplyswords:gold_cutlass"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "502347B1B74F7B06",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "simplyswords:gold_glaive"
+      },
+      "id": "222EABD376F5876A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3CE35EC51D55FAE2",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "622FF7A597585D78",
+          "item": {
+            "count": 1,
+            "id": "simplyswords:gold_glaive"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "502347B1B74F7B06",
+        "7B47A9C31AE5DB21",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "simplyswords:gold_halberd"
+      },
+      "id": "3B56EE90D7E0791C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "62657AD96EC1F903",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2AD43AE2BEEC4E7A",
+          "item": {
+            "count": 1,
+            "id": "simplyswords:gold_halberd"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "502347B1B74F7B06",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "simplyswords:gold_katana"
+      },
+      "id": "299540BFBB75B00C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "516C512F829EDE3E",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5373FCD42ADFCABF",
+          "item": {
+            "count": 1,
+            "id": "simplyswords:gold_katana"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "502347B1B74F7B06",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "simplyswords:gold_rapier"
+      },
+      "id": "1F30A9452658F97D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4C9EAC7B63010381",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3F939144E689B1FC",
+          "item": {
+            "count": 1,
+            "id": "simplyswords:gold_rapier"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "502347B1B74F7B06",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "simplyswords:gold_sai"
+      },
+      "id": "353A3985D46F4993",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "15056D8A57175711",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4A5C561BC5CE7158",
+          "item": {
+            "count": 1,
+            "id": "simplyswords:gold_sai"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "502347B1B74F7B06",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "simplyswords:gold_scythe"
+      },
+      "id": "5C8A595B9EFBD1CD",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6B29E1E69212CFB1",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3F003092C66413D8",
+          "item": {
+            "count": 1,
+            "id": "simplyswords:gold_scythe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "502347B1B74F7B06",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "simplyswords:gold_spear"
+      },
+      "id": "3F6903CB0CBAB382",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0181A3AF28F33EE9",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "68FBAB6B741F98FC",
+          "item": {
+            "count": 1,
+            "id": "simplyswords:gold_spear"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "243FEDBD8D446415",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "simplyswords:diamond_sai"
+      },
+      "id": "01DEA50157B2DCBD",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4F44BEE0CD5C6E53",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "481185B197F7A4B2",
+          "item": {
+            "count": 1,
+            "id": "simplyswords:diamond_sai"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC",
+        "7B47A9C31AE5DB21",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "simplyswords:iron_chakram"
+      },
+      "id": "34E9773376CEDF05",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "32C6AE6E39F7AD41",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1C85C84EBE33BED3",
+          "item": {
+            "count": 1,
+            "id": "simplyswords:iron_chakram"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "simplyswords:iron_glaive"
+      },
+      "id": "2A0831149A4A848E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "22E123DC376A2B38",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6AECBFADB8D293E1",
+          "item": {
+            "count": 1,
+            "id": "simplyswords:iron_glaive"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "simplyswords:iron_katana"
+      },
+      "id": "205C0B6CDCEC1517",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "351318D080433785",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "19E25DCDEBDEF415",
+          "item": {
+            "count": 1,
+            "id": "simplyswords:iron_katana"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "simplyswords:iron_longsword"
+      },
+      "id": "2A464A1C243840C0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2FA2883B7C7DEE23",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "43011DCC4080AE90",
+          "item": {
+            "count": 1,
+            "id": "simplyswords:iron_longsword"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "simplyswords:iron_rapier"
+      },
+      "id": "42D6213155E01C4B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7C56171EEF265656",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "72F071075882252A",
+          "item": {
+            "count": 1,
+            "id": "simplyswords:iron_rapier"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "simplyswords:iron_sai"
+      },
+      "id": "3F50171B5F75FB34",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "348C2EE54F28E3A9",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "053A88944FE70A71",
+          "item": {
+            "count": 1,
+            "id": "simplyswords:iron_sai"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "simplyswords:iron_scythe"
+      },
+      "id": "4379C44B814BA52F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "71A35B18A3721C1F",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1CE1C2E14E45F8AE",
+          "item": {
+            "count": 1,
+            "id": "simplyswords:iron_scythe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "simplyswords:iron_spear"
+      },
+      "id": "6F4792665BC8AD40",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6635D5C43E23C0FD",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "601519A6F7C72166",
+          "item": {
+            "count": 1,
+            "id": "simplyswords:iron_spear"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 5.25
+    }
+  ]
+}

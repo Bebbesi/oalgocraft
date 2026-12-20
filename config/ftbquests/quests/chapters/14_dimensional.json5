@@ -1,0 +1,661 @@
+{
+  "id": "543541EFB79BC74E",
+  "group": "",
+  "order_index": 13,
+  "filename": "14_dimensional",
+  "icon": {
+    "id": "draconicevolution:awakened_draconium_ingot",
+    "count": 1
+  },
+  "tags": [
+    "age_14"
+  ],
+  "default_quest_shape": "",
+  "default_hide_dependency_lines": false,
+  "quests": [
+    {
+      "id": "7E8BD298124682F3",
+      "x": 0.0,
+      "y": 0.0,
+      "icon": {
+        "id": "draconicevolution:awakened_draconium_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "64AAA3EAEFB59898"
+      ],
+      "tasks": [
+        {
+          "id": "2A07FDED376A3F0A",
+          "type": "checkmark"
+        }
+      ]
+    },
+    {
+      "id": "1E8C48911B339D4A",
+      "x": -2.0,
+      "y": 2.0,
+      "icon": {
+        "id": "minecraft:torch",
+        "count": 1
+      },
+      "dependencies": [
+        "7E8BD298124682F3"
+      ],
+      "tasks": [
+        {
+          "id": "2A72B2F8E758CD8D",
+          "type": "item",
+          "item": {
+            "id": "minecraft:torch",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6DCD00042DA7DCE8",
+          "type": "item",
+          "item": {
+            "id": "minecraft:torch",
+            "count": 1
+          },
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "00D54E7E98062781",
+      "x": 0.0,
+      "y": 2.0,
+      "icon": {
+        "id": "oalgocraft:dimensional_alloy_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "1E8C48911B339D4A"
+      ],
+      "tasks": [
+        {
+          "id": "66F13B9A27B19442",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:dimensional_alloy_ingot",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2B091FDB3DFE3CB4",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:dimensional_alloy_ingot",
+            "count": 1
+          },
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "4EB73D3347161672",
+      "x": -6.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:dimensional_pickaxe",
+        "count": 1
+      },
+      "dependencies": [
+        "00D54E7E98062781"
+      ],
+      "tasks": [
+        {
+          "id": "420972910D656B7F",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:dimensional_pickaxe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "20BE92F39295C978",
+      "x": -3.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:dimensional_axe",
+        "count": 1
+      },
+      "dependencies": [
+        "00D54E7E98062781"
+      ],
+      "tasks": [
+        {
+          "id": "3E76CEF3632B0086",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:dimensional_axe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "1F36A25C1B536AF7",
+      "x": 0.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:dimensional_shovel",
+        "count": 1
+      },
+      "dependencies": [
+        "00D54E7E98062781"
+      ],
+      "tasks": [
+        {
+          "id": "6BC13CB2BC2D1C67",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:dimensional_shovel",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "6053A7C645072082",
+      "x": 3.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:dimensional_hoe",
+        "count": 1
+      },
+      "dependencies": [
+        "1E8C48911B339D4A"
+      ],
+      "tasks": [
+        {
+          "id": "3801D40B583F6FF1",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:dimensional_hoe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "58730A24183E0B00",
+      "x": 6.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:dimensional_sword",
+        "count": 1
+      },
+      "dependencies": [
+        "4EB73D3347161672"
+      ],
+      "tasks": [
+        {
+          "id": "583BE3D3DC20C288",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:dimensional_sword",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "698B9A36FA835C9B",
+      "x": 9.0,
+      "y": 6.0,
+      "icon": {
+        "id": "oalgocraft:dimensional_spear",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "58730A24183E0B00"
+      ],
+      "tasks": [
+        {
+          "id": "29DC034D195CBAE9",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:dimensional_spear",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "62926F832C02A99F",
+      "x": -6.0,
+      "y": 6.0,
+      "icon": {
+        "id": "oalgocraft:dimensional_helmet",
+        "count": 1
+      },
+      "dependencies": [
+        "20BE92F39295C978"
+      ],
+      "tasks": [
+        {
+          "id": "668D67C22AF59C10",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:dimensional_helmet",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "6C05DE8D032068A2",
+      "x": -3.0,
+      "y": 8.0,
+      "icon": {
+        "id": "oalgocraft:dimensional_chestplate",
+        "count": 1
+      },
+      "dependencies": [
+        "62926F832C02A99F"
+      ],
+      "tasks": [
+        {
+          "id": "643F9FF9FD978C5C",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:dimensional_chestplate",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "70F0CBF2A1B0DA87",
+      "x": 0.0,
+      "y": 10.0,
+      "icon": {
+        "id": "oalgocraft:dimensional_leggings",
+        "count": 1
+      },
+      "dependencies": [
+        "6C05DE8D032068A2"
+      ],
+      "tasks": [
+        {
+          "id": "2418BCEED4913053",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:dimensional_leggings",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "703FA717A64C4422",
+      "x": 3.0,
+      "y": 12.0,
+      "icon": {
+        "id": "oalgocraft:dimensional_boots",
+        "count": 1
+      },
+      "dependencies": [
+        "70F0CBF2A1B0DA87"
+      ],
+      "tasks": [
+        {
+          "id": "78B190567BB480E0",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:dimensional_boots",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "40EDDA7B9B025B63",
+      "x": 6.0,
+      "y": 2.0,
+      "icon": {
+        "id": "draconicevolution:awakened_draconium_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "00D54E7E98062781"
+      ],
+      "tasks": [
+        {
+          "id": "770AFFF9C2AB3D79",
+          "type": "item",
+          "item": {
+            "id": "draconicevolution:awakened_draconium_ingot",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "7CA8626DE10C3BEA",
+          "type": "item",
+          "item": {
+            "id": "draconicevolution:awakened_draconium_ingot",
+            "count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "437C030EC1CDF84B",
+      "x": -1.0,
+      "y": 6.0,
+      "icon": {
+        "id": "minecraft:bread",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "6053A7C645072082"
+      ],
+      "tasks": [
+        {
+          "id": "2103E0F05DD6FA31",
+          "type": "item",
+          "item": {
+            "id": "minecraft:bread",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "2C1EB5D0390CE569",
+      "x": 9.0,
+      "y": 3.0,
+      "icon": {
+        "id": "minecraft:chest",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "20BE92F39295C978"
+      ],
+      "tasks": [
+        {
+          "id": "1CD090AD12A2993C",
+          "type": "item",
+          "item": {
+            "id": "minecraft:chest",
+            "count": 1
+          },
+          "count": 2,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "639234699D59F1A9",
+      "x": 12.0,
+      "y": 8.0,
+      "icon": {
+        "id": "draconicevolution:awakened_draconium_ingot",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "58730A24183E0B00",
+        "40EDDA7B9B025B63"
+      ],
+      "tasks": [
+        {
+          "id": "7BF0B45E79D59CE4",
+          "type": "dimension",
+          "dimension": "oalgocraft:age14"
+        }
+      ]
+    },
+    {
+      "id": "00A3F83814AA923D",
+      "x": 9.0,
+      "y": 10.0,
+      "icon": {
+        "id": "draconicevolution:awakened_draconium_ingot",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "40EDDA7B9B025B63"
+      ],
+      "tasks": [
+        {
+          "id": "22FCC7A090BA0914",
+          "type": "item",
+          "item": {
+            "id": "draconicevolution:awakened_draconium_ingot",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "7C0619057A299424",
+      "x": -10.0,
+      "y": 2.0,
+      "icon": {
+        "id": "draconicevolution:draconium_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "40EDDA7B9B025B63"
+      ],
+      "tasks": [
+        {
+          "id": "35D3E6D4067D0456",
+          "type": "item",
+          "item": {
+            "id": "draconicevolution:draconium_ingot",
+            "count": 1
+          },
+          "count": 16,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "59B9E72096743D55",
+      "x": -13.0,
+      "y": 4.0,
+      "icon": {
+        "id": "draconicevolution:draconium_core",
+        "count": 1
+      },
+      "dependencies": [
+        "7C0619057A299424"
+      ],
+      "tasks": [
+        {
+          "id": "09692A188E15CBA2",
+          "type": "item",
+          "item": {
+            "id": "draconicevolution:draconium_core",
+            "count": 1
+          },
+          "count": 2,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "77546ECBAFD0E52E",
+      "x": -10.0,
+      "y": 6.0,
+      "icon": {
+        "id": "draconicevolution:crafting_core",
+        "count": 1
+      },
+      "dependencies": [
+        "59B9E72096743D55"
+      ],
+      "tasks": [
+        {
+          "id": "6ED90104AB9B880D",
+          "type": "item",
+          "item": {
+            "id": "draconicevolution:crafting_core",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "5E8F94996855D7E8",
+      "x": -13.0,
+      "y": 8.0,
+      "icon": {
+        "id": "draconicevolution:wyvern_core",
+        "count": 1
+      },
+      "dependencies": [
+        "77546ECBAFD0E52E"
+      ],
+      "tasks": [
+        {
+          "id": "788CAA8AC41A9580",
+          "type": "item",
+          "item": {
+            "id": "draconicevolution:wyvern_core",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "71AFCFDB871EEC98",
+      "x": -10.0,
+      "y": 10.0,
+      "icon": {
+        "id": "oalgocraft:dimensional_alloy_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "5E8F94996855D7E8"
+      ],
+      "tasks": [
+        {
+          "id": "1FFE46A46325D706",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:dimensional_alloy_ingot",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "143F1CC6D7BEBC75",
+      "x": 18.0,
+      "y": 3.0,
+      "icon": {
+        "id": "draconicevolution:awakened_draconium_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "58730A24183E0B00",
+        "703FA717A64C4422"
+      ],
+      "tasks": [
+        {
+          "id": "6AD82747A9B65F79",
+          "type": "kill",
+          "entity": "draconicevolution:draconic_guardian",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "3028B26511698791",
+      "x": 0.0,
+      "y": 15.0,
+      "icon": {
+        "id": "oalgocraft:relic_dimensional",
+        "count": 1
+      },
+      "dependencies": [
+        "7E8BD298124682F3",
+        "1E8C48911B339D4A",
+        "00D54E7E98062781",
+        "4EB73D3347161672",
+        "20BE92F39295C978",
+        "1F36A25C1B536AF7",
+        "6053A7C645072082",
+        "58730A24183E0B00",
+        "62926F832C02A99F",
+        "6C05DE8D032068A2",
+        "70F0CBF2A1B0DA87",
+        "703FA717A64C4422",
+        "40EDDA7B9B025B63",
+        "7C0619057A299424",
+        "59B9E72096743D55",
+        "77546ECBAFD0E52E",
+        "5E8F94996855D7E8",
+        "71AFCFDB871EEC98",
+        "143F1CC6D7BEBC75"
+      ],
+      "tasks": [
+        {
+          "id": "277254576A410812",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:relic_dimensional",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "720D99665D67F2E9",
+          "type": "command",
+          "command": "/oalgocraft age unlock @s 15",
+          "silent": true,
+          "permission_level": 2
+        },
+        {
+          "id": "4079CCC58E0144B9",
+          "type": "command",
+          "command": "/puffish_skills points add @s puffish_skills:classes 2",
+          "silent": true,
+          "auto": "enabled",
+          "permission_level": 2
+        }
+      ]
+    }
+  ]
+}

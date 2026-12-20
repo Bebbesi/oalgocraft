@@ -1,0 +1,1765 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_04_w_misc_1",
+  "group": "433449FAFBCF76A2",
+  "icon": {
+    "id": "alexsmobs:void_worm_effigy"
+  },
+  "id": "31692CFF2AFC623D",
+  "images": [],
+  "order_index": 6,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "2194586097F58338"
+      ],
+      "icon": {
+        "id": "alexsmobs:void_worm_effigy"
+      },
+      "id": "70418AA2A4AD299D",
+      "tasks": [
+        {
+          "id": "7EBE36EA5D506F14",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "3BF7CB7F26C80411",
+        "605CB4420AE5AB21"
+      ],
+      "icon": {
+        "id": "alexsmobs:void_worm_effigy"
+      },
+      "id": "23B3FFE6DCC31D83",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2C13F39332CCE06E",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6A3B96C7E1EA0A22",
+          "item": {
+            "count": 1,
+            "id": "alexsmobs:void_worm_effigy"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "70418AA2A4AD299D"
+      ],
+      "icon": {
+        "id": "alexsmobs:endolocator"
+      },
+      "id": "2D43ECD403CB9D1A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7CDCE2A93164462A",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "602FDAF1674AAD0E",
+          "item": {
+            "count": 1,
+            "id": "alexsmobs:endolocator"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "70418AA2A4AD299D"
+      ],
+      "icon": {
+        "id": "block_factorys_bosses:dragon_bones_boots"
+      },
+      "id": "46A33E9EE7DE3FD7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "71754307ED8097D5",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "54C3741F9AAF70D2",
+          "item": {
+            "count": 1,
+            "id": "block_factorys_bosses:dragon_bones_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "70418AA2A4AD299D"
+      ],
+      "icon": {
+        "id": "block_factorys_bosses:dragon_bones_chestplate"
+      },
+      "id": "3C64A99B74B0E174",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7C4429161CA009C3",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0B796EBF6468F9D1",
+          "item": {
+            "count": 1,
+            "id": "block_factorys_bosses:dragon_bones_chestplate"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "70418AA2A4AD299D"
+      ],
+      "icon": {
+        "id": "block_factorys_bosses:dragon_bones_leggings"
+      },
+      "id": "6EB05B0CA4F47301",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "22D92C09C0B9C057",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3C50A2A11FB5491E",
+          "item": {
+            "count": 1,
+            "id": "block_factorys_bosses:dragon_bones_leggings"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "block_factorys_bosses:kraken_trident"
+      },
+      "id": "275B52DDE6B25F65",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0798D056F6F8C613",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2324D7F2FA5FDF85",
+          "item": {
+            "count": 1,
+            "id": "block_factorys_bosses:kraken_trident"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "67D1F2A17615878E"
+      ],
+      "icon": {
+        "id": "block_factorys_bosses:plank"
+      },
+      "id": "323D90A48B1D5A02",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6D0C9212A9206A80",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "53003EE20AB1363E",
+          "item": {
+            "count": 1,
+            "id": "block_factorys_bosses:plank"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "323D90A48B1D5A02"
+      ],
+      "icon": {
+        "id": "block_factorys_bosses:big_oak_planks"
+      },
+      "id": "41D51539E19B110A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "623A4FF1A0C18AB5",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "495B408A3269F0B4",
+          "item": {
+            "count": 1,
+            "id": "block_factorys_bosses:big_oak_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "502347B1B74F7B06",
+        "4FBEDF8BDB6B1A36",
+        "566D33CF662C6810"
+      ],
+      "icon": {
+        "id": "block_factorys_bosses:tall_candles_cross"
+      },
+      "id": "1A7AD6A909B6FCDF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "046B2DE80FBA2077",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "633B37B54691C1F7",
+          "item": {
+            "count": 1,
+            "id": "block_factorys_bosses:tall_candles_cross"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "41D51539E19B110A"
+      ],
+      "icon": {
+        "id": "block_factorys_bosses:big_oak_planks_broken"
+      },
+      "id": "1BA059932C2256AC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "15D9DBC585D32B06",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "39FA40225728E9F7",
+          "item": {
+            "count": 1,
+            "id": "block_factorys_bosses:big_oak_planks_broken"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "41D51539E19B110A"
+      ],
+      "icon": {
+        "id": "block_factorys_bosses:big_oak_planks_cracked"
+      },
+      "id": "009478CABE785118",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1D97D261BDD0E047",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "389A0D3F3EF9C0E8",
+          "item": {
+            "count": 1,
+            "id": "block_factorys_bosses:big_oak_planks_cracked"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "41D51539E19B110A"
+      ],
+      "icon": {
+        "id": "block_factorys_bosses:big_oak_planks_wet"
+      },
+      "id": "21A3B7CB150177BA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6507DB507BEE9EB0",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2442398BA8C4B488",
+          "item": {
+            "count": 1,
+            "id": "block_factorys_bosses:big_oak_planks_wet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "604393339638C4A9",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "bronze:bronze_axe"
+      },
+      "id": "0A5559A0FBBA8EE2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3747615DECFDA12E",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "469535618DEBD928",
+          "item": {
+            "count": 1,
+            "id": "bronze:bronze_axe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "604393339638C4A9"
+      ],
+      "icon": {
+        "id": "bronze:bronze_boots"
+      },
+      "id": "3C7B9A487772DC83",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "769709D8EC620D49",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "20E17C27FFED7082",
+          "item": {
+            "count": 1,
+            "id": "bronze:bronze_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "604393339638C4A9"
+      ],
+      "icon": {
+        "id": "bronze:bronze_chestplate"
+      },
+      "id": "18EE92423E7DBBFA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3293479EFA0DF993",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "40D0E420AD9F1E8E",
+          "item": {
+            "count": 1,
+            "id": "bronze:bronze_chestplate"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "604393339638C4A9"
+      ],
+      "icon": {
+        "id": "bronze:bronze_helmet"
+      },
+      "id": "2040FCECFCCEC4F7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7921C63F37285817",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6ABAFE45CD69900E",
+          "item": {
+            "count": 1,
+            "id": "bronze:bronze_helmet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "604393339638C4A9",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "bronze:bronze_hoe"
+      },
+      "id": "4C2CFA2D8BF2CB51",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "22DF7FA7002C3695",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6685976284F87056",
+          "item": {
+            "count": 1,
+            "id": "bronze:bronze_hoe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "604393339638C4A9",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "bronze:bronze_knife"
+      },
+      "id": "07F8FFF817D2D669",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0AF36FB6836AC66D",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "790DEB9DDE43D94D",
+          "item": {
+            "count": 1,
+            "id": "bronze:bronze_knife"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "604393339638C4A9"
+      ],
+      "icon": {
+        "id": "bronze:bronze_leggings"
+      },
+      "id": "640E2A069B22E9E2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "551179090DC618FB",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "42062BE8B965745E",
+          "item": {
+            "count": 1,
+            "id": "bronze:bronze_leggings"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "604393339638C4A9",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "bronze:bronze_pickaxe"
+      },
+      "id": "62CDF57E6950945C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0ADA1A2D034CEF38",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2B61D06EC1EAA6B8",
+          "item": {
+            "count": 1,
+            "id": "bronze:bronze_pickaxe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "604393339638C4A9",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "bronze:bronze_shovel"
+      },
+      "id": "22F9195BDA6201CB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6CC9EF96EAE245D1",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "05F284AD803C985A",
+          "item": {
+            "count": 1,
+            "id": "bronze:bronze_shovel"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "604393339638C4A9",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "bronze:bronze_sword"
+      },
+      "id": "382BF995AB1E6CA5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "29125CE1CD959957",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "15CAE0FD2002021B",
+          "item": {
+            "count": 1,
+            "id": "bronze:bronze_sword"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "72B3AD82F2C5DD5C"
+      ],
+      "icon": {
+        "id": "constructionstick:template_replacement"
+      },
+      "id": "3F550F02DE85652E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "737E442B52050EB3",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5C34E63E9848F657",
+          "item": {
+            "count": 1,
+            "id": "constructionstick:template_replacement"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "70418AA2A4AD299D"
+      ],
+      "icon": {
+        "id": "dramaticdoors:short_kousa_door"
+      },
+      "id": "00426050AE5FE55A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4DAB3DD84EA433F8",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1E03DB10524336C8",
+          "item": {
+            "count": 1,
+            "id": "dramaticdoors:short_kousa_door"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "70418AA2A4AD299D"
+      ],
+      "icon": {
+        "id": "dramaticdoors:tall_kousa_door"
+      },
+      "id": "3A1A4A2FAD441F0C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "65B2DCD574BDFB70",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7E6A3E2880471E1F",
+          "item": {
+            "count": 1,
+            "id": "dramaticdoors:tall_kousa_door"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "78B0001435C0E1A5"
+      ],
+      "icon": {
+        "id": "dramaticdoors:short_aspen_door"
+      },
+      "id": "70AA58C127BB9791",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "74508A86679399A0",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "32ADEAD007CA6B52",
+          "item": {
+            "count": 1,
+            "id": "dramaticdoors:short_aspen_door"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "78B0001435C0E1A5"
+      ],
+      "icon": {
+        "id": "dramaticdoors:tall_aspen_door"
+      },
+      "id": "431F8101B71424A5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3351138CA2D77026",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1DF9E6ADF72BEAEB",
+          "item": {
+            "count": 1,
+            "id": "dramaticdoors:tall_aspen_door"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "70418AA2A4AD299D"
+      ],
+      "icon": {
+        "id": "dramaticdoors:short_yucca_door"
+      },
+      "id": "571332DC7A117983",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3F08860D149C50A4",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0AE41BA691558C6B",
+          "item": {
+            "count": 1,
+            "id": "dramaticdoors:short_yucca_door"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "70418AA2A4AD299D"
+      ],
+      "icon": {
+        "id": "dramaticdoors:tall_yucca_door"
+      },
+      "id": "6CD77F5C940176E6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "72B6524EC9BEC34D",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5D705CF4EEE2E35C",
+          "item": {
+            "count": 1,
+            "id": "dramaticdoors:tall_yucca_door"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "604393339638C4A9",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "oalgocraft:bronze_axe"
+      },
+      "id": "0D26BBDACAD58E07",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1216C80D06180428",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2DEC2428F6FE4DAB",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:bronze_axe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "604393339638C4A9"
+      ],
+      "icon": {
+        "id": "oalgocraft:bronze_boots"
+      },
+      "id": "657064B825193327",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "710CF032EE42FEC7",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "294C24ACB91EF8D2",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:bronze_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "604393339638C4A9",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "oalgocraft:bronze_dagger"
+      },
+      "id": "14F9E6169943A8E0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6D0B5B62EE2F820E",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4992F28999ADB649",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:bronze_dagger"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "604393339638C4A9",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "oalgocraft:bronze_halberd"
+      },
+      "id": "1CF5BF65A71AB69F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "46EAC733FAE691C3",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "72B5FCD4BD20A4C3",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:bronze_halberd"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "604393339638C4A9"
+      ],
+      "icon": {
+        "id": "oalgocraft:bronze_helmet"
+      },
+      "id": "35A2D049822E458C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4B982EF266E0AA52",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "08A2F912F046C118",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:bronze_helmet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "604393339638C4A9",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "oalgocraft:bronze_hoe"
+      },
+      "id": "49EB0D6167453C8A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "30910D0DFAEAA08E",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "082DB287D35F5D81",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:bronze_hoe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "604393339638C4A9",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "oalgocraft:bronze_pickaxe"
+      },
+      "id": "665C059EBB0CBB12",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "049CDBDA13B46C75",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "28FBA4D8F92AFC74",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:bronze_pickaxe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "604393339638C4A9",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "oalgocraft:bronze_shovel"
+      },
+      "id": "6748A0FE599FE892",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2EF5892A4F676BCC",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "42B5DE06ED9A6CC2",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:bronze_shovel"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "604393339638C4A9",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "oalgocraft:bronze_spear"
+      },
+      "id": "218F3AF31BB95889",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2224B48C38A582A7",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0B446D9CBD76F662",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:bronze_spear"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "604393339638C4A9",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "oalgocraft:bronze_sword"
+      },
+      "id": "01072B943834CB5A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0977311FD6824598",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "039A6F46F669EAED",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:bronze_sword"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "007ED693B0A8441D"
+      ],
+      "icon": {
+        "id": "quark:duskbound_lantern"
+      },
+      "id": "5895701E87BC21CA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "138E6FDE2F18B766",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1331228826B0C43E",
+          "item": {
+            "count": 1,
+            "id": "quark:duskbound_lantern"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "70418AA2A4AD299D"
+      ],
+      "icon": {
+        "id": "quark:gravisand"
+      },
+      "id": "2FD5AC6F47D37483",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0D178668FA3C57AB",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "74B8C835710D4144",
+          "item": {
+            "count": 1,
+            "id": "quark:gravisand"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "14FF842AB77955F3",
+        "694792C905E2A281",
+        "3FBC9E43B9223EC7"
+      ],
+      "icon": {
+        "id": "sophisticatedbackpacks:feeding_upgrade"
+      },
+      "id": "08B1C1F1FD17EFBE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7E0CF334B68CA4F5",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0E4CD6161A08E25E",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedbackpacks:feeding_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "4BD643F2FBCBB4F7",
+        "4A074C545AA68A6D"
+      ],
+      "icon": {
+        "id": "sophisticatedbackpacks:void_upgrade"
+      },
+      "id": "1EA5555A4EA40BEA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1E9ABCD6C1D85B4D",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6CD3F6A593EB0839",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedbackpacks:void_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "70418AA2A4AD299D"
+      ],
+      "icon": {
+        "id": "the_bumblezone:honey_crystal_shield"
+      },
+      "id": "4BD59AD86888EA80",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "46FAEB2A6DBF9F99",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "744866946908CA8E",
+          "item": {
+            "count": 1,
+            "id": "the_bumblezone:honey_crystal_shield"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "70418AA2A4AD299D"
+      ],
+      "icon": {
+        "id": "the_bumblezone:luminescent_wax_corner_red"
+      },
+      "id": "06D706CD77E920A6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "083D89694B33154E",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "567B9BF836A54313",
+          "item": {
+            "count": 1,
+            "id": "the_bumblezone:luminescent_wax_corner_red"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "06D706CD77E920A6"
+      ],
+      "icon": {
+        "id": "the_bumblezone:luminescent_wax_channel_red"
+      },
+      "id": "2969FA35BA5B2F2C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "07BC54DB13C60604",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6B9B6815C2CBD218",
+          "item": {
+            "count": 1,
+            "id": "the_bumblezone:luminescent_wax_channel_red"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "06D706CD77E920A6"
+      ],
+      "icon": {
+        "id": "the_bumblezone:luminescent_wax_node_red"
+      },
+      "id": "3FF835BAE0D8434B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4A54C943B06F5BA2",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "786EB98195B6C11F",
+          "item": {
+            "count": 1,
+            "id": "the_bumblezone:luminescent_wax_node_red"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "the_bumblezone:stinger_spear"
+      },
+      "id": "54AF2ED25850CEFD",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "088628B70B7BF4ED",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4BEAAF1EDE54A7B0",
+          "item": {
+            "count": 1,
+            "id": "the_bumblezone:stinger_spear"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "2497BC64660D3020"
+      ],
+      "icon": {
+        "id": "the_bumblezone:bee_cannon"
+      },
+      "id": "587ED20155E5E25C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3D2355EE41B3F3C4",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "45E62AE6896E71D8",
+          "item": {
+            "count": 1,
+            "id": "the_bumblezone:bee_cannon"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "3A7103EAB9527745"
+      ],
+      "icon": {
+        "id": "the_bumblezone:bee_bread"
+      },
+      "id": "4FD68D64F79B0321",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "196017ADC8471C81",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "38DB8098133BA9CF",
+          "item": {
+            "count": 1,
+            "id": "the_bumblezone:bee_bread"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "587ED20155E5E25C"
+      ],
+      "icon": {
+        "id": "the_bumblezone:crystal_cannon"
+      },
+      "id": "3A512C54ED9D8371",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7EC82A4833E1BCCA",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "46BBE5C40CD599CE",
+          "item": {
+            "count": 1,
+            "id": "the_bumblezone:crystal_cannon"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "37A96DD78E5B065F"
+      ],
+      "icon": {
+        "id": "the_bumblezone:royal_jelly_bottle"
+      },
+      "id": "6C708DEC931D1A2E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "18FAA97690442C32",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "54C098F5B13E3119",
+          "item": {
+            "count": 1,
+            "id": "the_bumblezone:royal_jelly_bottle"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "70418AA2A4AD299D"
+      ],
+      "icon": {
+        "id": "the_bumblezone:super_candle"
+      },
+      "id": "2AC3A415F395B297",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "142C8EC0CA58702E",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4BDDD005D112F684",
+          "item": {
+            "count": 1,
+            "id": "the_bumblezone:super_candle"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "4FD68D64F79B0321",
+        "258BE8CD5F3CA9F9",
+        "0F68A000A820A3BD"
+      ],
+      "icon": {
+        "id": "the_bumblezone:bee_soup"
+      },
+      "id": "67116577D6E74794",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6B50C8FEF9989247",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3F36E220A17A9A94",
+          "item": {
+            "count": 1,
+            "id": "the_bumblezone:bee_soup"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "5B6F8FE8436D63A1"
+      ],
+      "icon": {
+        "id": "the_bumblezone:flower_headwear"
+      },
+      "id": "0279FCFBD001F9C4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "00327B4D7DD0F357",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "45E2768EC7C709C3",
+          "item": {
+            "count": 1,
+            "id": "the_bumblezone:flower_headwear"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "72B3AD82F2C5DD5C",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "the_bumblezone:string_curtain_black"
+      },
+      "id": "7F2B3A30F2D3A405",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "36B3E4131F2BDFE7",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0AFF83CC4198C384",
+          "item": {
+            "count": 1,
+            "id": "the_bumblezone:string_curtain_black"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "41C9B730AFD4441C"
+      ],
+      "icon": {
+        "id": "torchmaster:frozen_pearl"
+      },
+      "id": "33DF196663B5D387",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "41878B760E5CDA0E",
+          "type": "xp",
+          "xp": 12
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0C3C988C4C880C96",
+          "item": {
+            "count": 1,
+            "id": "torchmaster:frozen_pearl"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": 0.75
+    }
+  ]
+}

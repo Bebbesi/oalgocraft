@@ -1,0 +1,663 @@
+{
+  "id": "20DB44CAD3CA0EEC",
+  "group": "",
+  "order_index": 2,
+  "filename": "03_copper",
+  "icon": {
+    "id": "minecraft:copper_ingot",
+    "count": 1
+  },
+  "tags": [
+    "age_03"
+  ],
+  "default_quest_shape": "",
+  "default_hide_dependency_lines": false,
+  "quests": [
+    {
+      "id": "27EB1B19CF6D6BFD",
+      "x": 0.0,
+      "y": 0.0,
+      "icon": {
+        "id": "minecraft:copper_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "7538E49A0E823B7B"
+      ],
+      "tasks": [
+        {
+          "id": "57EA338FEE89D897",
+          "type": "checkmark"
+        }
+      ]
+    },
+    {
+      "id": "2794ABC79BD5A05B",
+      "x": -2.0,
+      "y": 2.0,
+      "icon": {
+        "id": "minecraft:torch",
+        "count": 1
+      },
+      "dependencies": [
+        "27EB1B19CF6D6BFD"
+      ],
+      "tasks": [
+        {
+          "id": "075783774F457DAB",
+          "type": "item",
+          "item": {
+            "id": "minecraft:torch",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4335E1DD0E380D98",
+          "type": "item",
+          "item": {
+            "id": "minecraft:torch",
+            "count": 1
+          },
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "2A2A61FC5A4A04A5",
+      "x": 0.0,
+      "y": 2.0,
+      "icon": {
+        "id": "minecraft:copper_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "2794ABC79BD5A05B"
+      ],
+      "tasks": [
+        {
+          "id": "062F20078739C477",
+          "type": "item",
+          "item": {
+            "id": "minecraft:copper_ingot",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "79A7D1F0D37228CC",
+          "type": "item",
+          "item": {
+            "id": "minecraft:copper_ingot",
+            "count": 1
+          },
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "1863C98CAA42D616",
+      "x": -6.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:copper_pickaxe",
+        "count": 1
+      },
+      "dependencies": [
+        "2A2A61FC5A4A04A5"
+      ],
+      "tasks": [
+        {
+          "id": "07DC7951950397E7",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:copper_pickaxe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "3A22F65DEF639A5B",
+      "x": -3.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:copper_axe",
+        "count": 1
+      },
+      "dependencies": [
+        "2A2A61FC5A4A04A5"
+      ],
+      "tasks": [
+        {
+          "id": "674F81E772CE509B",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:copper_axe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "3AEA5876F4A6D4F5",
+      "x": 0.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:copper_shovel",
+        "count": 1
+      },
+      "dependencies": [
+        "2A2A61FC5A4A04A5"
+      ],
+      "tasks": [
+        {
+          "id": "7E13C9860827FB13",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:copper_shovel",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "2B87D073763FAAB5",
+      "x": 3.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:copper_hoe",
+        "count": 1
+      },
+      "dependencies": [
+        "2794ABC79BD5A05B"
+      ],
+      "tasks": [
+        {
+          "id": "1ECCBD9C1C50D7E9",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:copper_hoe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "550B7B0108561891",
+      "x": 6.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:copper_sword",
+        "count": 1
+      },
+      "dependencies": [
+        "1863C98CAA42D616"
+      ],
+      "tasks": [
+        {
+          "id": "081449C288A9EAB8",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:copper_sword",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "1DF9F83ECB95BFB6",
+      "x": 9.0,
+      "y": 6.0,
+      "icon": {
+        "id": "oalgocraft:copper_spear",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "550B7B0108561891"
+      ],
+      "tasks": [
+        {
+          "id": "6B5C26DB83D76171",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:copper_spear",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "5C19E5EC3E87770B",
+      "x": -6.0,
+      "y": 6.0,
+      "icon": {
+        "id": "oalgocraft:copper_helmet",
+        "count": 1
+      },
+      "dependencies": [
+        "3A22F65DEF639A5B"
+      ],
+      "tasks": [
+        {
+          "id": "4E61B02AC54826D0",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:copper_helmet",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "711E07C40E4EF3BA",
+      "x": -3.0,
+      "y": 8.0,
+      "icon": {
+        "id": "oalgocraft:copper_chestplate",
+        "count": 1
+      },
+      "dependencies": [
+        "5C19E5EC3E87770B"
+      ],
+      "tasks": [
+        {
+          "id": "2E9309B6BD73CBBA",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:copper_chestplate",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "6DE923C865676BC7",
+      "x": 0.0,
+      "y": 10.0,
+      "icon": {
+        "id": "oalgocraft:copper_leggings",
+        "count": 1
+      },
+      "dependencies": [
+        "711E07C40E4EF3BA"
+      ],
+      "tasks": [
+        {
+          "id": "2C10BB373E7998AA",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:copper_leggings",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "6E0DE19DC453ADF8",
+      "x": 3.0,
+      "y": 12.0,
+      "icon": {
+        "id": "oalgocraft:copper_boots",
+        "count": 1
+      },
+      "dependencies": [
+        "6DE923C865676BC7"
+      ],
+      "tasks": [
+        {
+          "id": "6ECBD7EC38EF7E01",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:copper_boots",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "571F611194C1D3B3",
+      "x": 6.0,
+      "y": 2.0,
+      "icon": {
+        "id": "minecraft:copper_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "2A2A61FC5A4A04A5"
+      ],
+      "tasks": [
+        {
+          "id": "2057C7C62A4EF869",
+          "type": "item",
+          "item": {
+            "id": "minecraft:copper_ingot",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "38D4A1AC49BCE066",
+          "type": "item",
+          "item": {
+            "id": "minecraft:copper_ingot",
+            "count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "092D5C288D0E147F",
+      "x": -1.0,
+      "y": 6.0,
+      "icon": {
+        "id": "minecraft:bread",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "2B87D073763FAAB5"
+      ],
+      "tasks": [
+        {
+          "id": "5EB23654E5672A2F",
+          "type": "item",
+          "item": {
+            "id": "minecraft:bread",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "62F496D3E464EC9E",
+      "x": 9.0,
+      "y": 3.0,
+      "icon": {
+        "id": "minecraft:chest",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "3A22F65DEF639A5B"
+      ],
+      "tasks": [
+        {
+          "id": "2C5BC0E2635EF647",
+          "type": "item",
+          "item": {
+            "id": "minecraft:chest",
+            "count": 1
+          },
+          "count": 2,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "4310568418391802",
+      "x": 12.0,
+      "y": 8.0,
+      "icon": {
+        "id": "minecraft:compass",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "550B7B0108561891",
+        "571F611194C1D3B3"
+      ],
+      "tasks": [
+        {
+          "id": "209FF08D4B48C1FF",
+          "type": "item",
+          "item": {
+            "id": "minecraft:compass",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "62F4609BB00C6166",
+      "x": 9.0,
+      "y": 10.0,
+      "icon": {
+        "id": "minecraft:copper_ingot",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "571F611194C1D3B3"
+      ],
+      "tasks": [
+        {
+          "id": "2F084F522DF16D09",
+          "type": "item",
+          "item": {
+            "id": "minecraft:copper_ingot",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "5A7708D3B6581C70",
+      "x": -10.0,
+      "y": 2.0,
+      "icon": {
+        "id": "minecraft:copper_block",
+        "count": 1
+      },
+      "dependencies": [
+        "571F611194C1D3B3"
+      ],
+      "tasks": [
+        {
+          "id": "7A9FCB1C675A1FBE",
+          "type": "item",
+          "item": {
+            "id": "minecraft:copper_block",
+            "count": 1
+          },
+          "count": 2,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "57EAA03B854E7399",
+      "x": -13.0,
+      "y": 4.0,
+      "icon": {
+        "id": "minecraft:lightning_rod",
+        "count": 1
+      },
+      "dependencies": [
+        "5A7708D3B6581C70"
+      ],
+      "tasks": [
+        {
+          "id": "5A462C05B1452B85",
+          "type": "item",
+          "item": {
+            "id": "minecraft:lightning_rod",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "6335F4AB22685D21",
+      "x": -10.0,
+      "y": 6.0,
+      "icon": {
+        "id": "minecraft:spyglass",
+        "count": 1
+      },
+      "dependencies": [
+        "57EAA03B854E7399"
+      ],
+      "tasks": [
+        {
+          "id": "12E57F9E9CEC73C5",
+          "type": "item",
+          "item": {
+            "id": "minecraft:spyglass",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "4B3397CB251B72C8",
+      "x": -13.0,
+      "y": 8.0,
+      "icon": {
+        "id": "minecraft:brush",
+        "count": 1
+      },
+      "dependencies": [
+        "6335F4AB22685D21"
+      ],
+      "tasks": [
+        {
+          "id": "474BA8C38FDC67DF",
+          "type": "item",
+          "item": {
+            "id": "minecraft:brush",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "4B3C07248DB8D907",
+      "x": -10.0,
+      "y": 10.0,
+      "icon": {
+        "id": "botanypots:terracotta_botany_pot",
+        "count": 1
+      },
+      "dependencies": [
+        "4B3397CB251B72C8"
+      ],
+      "tasks": [
+        {
+          "id": "3FB0CCA004FB0B65",
+          "type": "item",
+          "item": {
+            "id": "botanypots:terracotta_botany_pot",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "34A30A7CEE80CBFA",
+      "x": 18.0,
+      "y": 3.0,
+      "icon": {
+        "id": "minecraft:copper_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "550B7B0108561891",
+        "6E0DE19DC453ADF8"
+      ],
+      "tasks": [
+        {
+          "id": "1D11C896D5EDED3B",
+          "type": "kill",
+          "entity": "minecraft:elder_guardian",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "592957F72F957DA5",
+      "x": 0.0,
+      "y": 15.0,
+      "icon": {
+        "id": "oalgocraft:relic_copper",
+        "count": 1
+      },
+      "dependencies": [
+        "27EB1B19CF6D6BFD",
+        "2794ABC79BD5A05B",
+        "2A2A61FC5A4A04A5",
+        "1863C98CAA42D616",
+        "3A22F65DEF639A5B",
+        "3AEA5876F4A6D4F5",
+        "2B87D073763FAAB5",
+        "550B7B0108561891",
+        "5C19E5EC3E87770B",
+        "711E07C40E4EF3BA",
+        "6DE923C865676BC7",
+        "6E0DE19DC453ADF8",
+        "571F611194C1D3B3",
+        "5A7708D3B6581C70",
+        "57EAA03B854E7399",
+        "6335F4AB22685D21",
+        "4B3397CB251B72C8",
+        "4B3C07248DB8D907",
+        "34A30A7CEE80CBFA"
+      ],
+      "tasks": [
+        {
+          "id": "72DFD64893E234BD",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:relic_copper",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0A87DD383E80F163",
+          "type": "command",
+          "command": "/oalgocraft age unlock @s 4",
+          "silent": true,
+          "permission_level": 2
+        },
+        {
+          "id": "1CD7294B2D336403",
+          "type": "command",
+          "command": "/puffish_skills points add @s puffish_skills:classes 2",
+          "silent": true,
+          "auto": "enabled",
+          "permission_level": 2
+        }
+      ]
+    }
+  ]
+}

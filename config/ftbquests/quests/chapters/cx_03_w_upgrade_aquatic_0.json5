@@ -1,0 +1,1059 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_03_w_upgrade_aquatic_0",
+  "group": "7470A6CCC629D3FC",
+  "icon": {
+    "id": "upgrade_aquatic:tooth_tiles"
+  },
+  "id": "6CBF21017EE71047",
+  "images": [],
+  "order_index": 2,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "27EB1B19CF6D6BFD"
+      ],
+      "icon": {
+        "id": "upgrade_aquatic:tooth_tiles"
+      },
+      "id": "1613812FB7C8ED8B",
+      "tasks": [
+        {
+          "id": "61F6AA7784F17238",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "1613812FB7C8ED8B"
+      ],
+      "icon": {
+        "id": "upgrade_aquatic:beachgrass_thatch"
+      },
+      "id": "392C8A18A5C0699B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "517BEE296508D907",
+          "type": "xp",
+          "xp": 10
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "26EB30E51CDF1D4F",
+          "item": {
+            "count": 1,
+            "id": "upgrade_aquatic:beachgrass_thatch"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "1613812FB7C8ED8B"
+      ],
+      "icon": {
+        "id": "upgrade_aquatic:cooked_lionfish"
+      },
+      "id": "18FD3592F2D33201",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7A4808D625A0B348",
+          "type": "xp",
+          "xp": 10
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6E4ED78CC86F2F38",
+          "item": {
+            "count": 1,
+            "id": "upgrade_aquatic:cooked_lionfish"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "1613812FB7C8ED8B"
+      ],
+      "icon": {
+        "id": "upgrade_aquatic:cooked_perch"
+      },
+      "id": "665A8C4B8490913C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1E662E7C99352F9F",
+          "type": "xp",
+          "xp": 10
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "367572ECD756562B",
+          "item": {
+            "count": 1,
+            "id": "upgrade_aquatic:cooked_perch"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "1613812FB7C8ED8B"
+      ],
+      "icon": {
+        "id": "upgrade_aquatic:cooked_pike"
+      },
+      "id": "0373B4556B336BA4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5E129623F146763F",
+          "type": "xp",
+          "xp": 10
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "547412E8C9183C8A",
+          "item": {
+            "count": 1,
+            "id": "upgrade_aquatic:cooked_pike"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "1613812FB7C8ED8B"
+      ],
+      "icon": {
+        "id": "upgrade_aquatic:kelp_block"
+      },
+      "id": "682227A6D8094949",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "607D5C76F7B0A5E6",
+          "type": "xp",
+          "xp": 10
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "601279CC631BBF7A",
+          "item": {
+            "count": 1,
+            "id": "upgrade_aquatic:kelp_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "1613812FB7C8ED8B"
+      ],
+      "icon": {
+        "id": "upgrade_aquatic:pickerelweed_block"
+      },
+      "id": "53EC35C141E458C3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "330E8AC51A71BD61",
+          "type": "xp",
+          "xp": 10
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "015293A9226F3105",
+          "item": {
+            "count": 1,
+            "id": "upgrade_aquatic:pickerelweed_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "1613812FB7C8ED8B"
+      ],
+      "icon": {
+        "id": "upgrade_aquatic:prismarine_rod"
+      },
+      "id": "4FE3284D59C32B57",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "38609CC78ED8B1D0",
+          "type": "xp",
+          "xp": 10
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7C802BB72E02BB64",
+          "item": {
+            "count": 1,
+            "id": "upgrade_aquatic:prismarine_rod"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "1613812FB7C8ED8B"
+      ],
+      "icon": {
+        "id": "upgrade_aquatic:scute_block"
+      },
+      "id": "0C7673AF2D5FA197",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "390E5B6EEE9FB3DB",
+          "type": "xp",
+          "xp": 10
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "47BC96C5425643A5",
+          "item": {
+            "count": 1,
+            "id": "upgrade_aquatic:scute_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "1613812FB7C8ED8B"
+      ],
+      "icon": {
+        "id": "upgrade_aquatic:tooth_block"
+      },
+      "id": "3F1D9B2A4FB58FD2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "451464A276A3F3E9",
+          "type": "xp",
+          "xp": 10
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "78258E24CBA9B390",
+          "item": {
+            "count": 1,
+            "id": "upgrade_aquatic:tooth_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "53EC35C141E458C3"
+      ],
+      "icon": {
+        "id": "upgrade_aquatic:pickerelweed"
+      },
+      "id": "32118B2CD57705B4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "31F03CE8C6262CF0",
+          "type": "xp",
+          "xp": 10
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "44396A7F23A653B2",
+          "item": {
+            "count": 1,
+            "id": "upgrade_aquatic:pickerelweed"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "4FE3284D59C32B57"
+      ],
+      "icon": {
+        "id": "upgrade_aquatic:prismarine_rod_bundle"
+      },
+      "id": "49C5A89CEB2DCF62",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7C6C02F80185BA7D",
+          "type": "xp",
+          "xp": 10
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "50580C6F68B773C4",
+          "item": {
+            "count": 1,
+            "id": "upgrade_aquatic:prismarine_rod_bundle"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "1613812FB7C8ED8B"
+      ],
+      "icon": {
+        "id": "upgrade_aquatic:river_planks"
+      },
+      "id": "02C5A5C1242993B4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5A08AFD583CA2C93",
+          "type": "xp",
+          "xp": 10
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6EB520F5B525B11E",
+          "item": {
+            "count": 1,
+            "id": "upgrade_aquatic:river_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "3F1D9B2A4FB58FD2"
+      ],
+      "icon": {
+        "id": "upgrade_aquatic:thrasher_tooth"
+      },
+      "id": "2B11F36253CD8FCE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "70AD98B44B0B51E7",
+          "type": "xp",
+          "xp": 10
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3D891B5FDC611156",
+          "item": {
+            "count": 1,
+            "id": "upgrade_aquatic:thrasher_tooth"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "32118B2CD57705B4"
+      ],
+      "icon": {
+        "id": "upgrade_aquatic:boiled_pickerelweed"
+      },
+      "id": "7DEAD882ACC2358A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7E25F9BD9BA46670",
+          "type": "xp",
+          "xp": 10
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "27B974B099B5646E",
+          "item": {
+            "count": 1,
+            "id": "upgrade_aquatic:boiled_pickerelweed"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "1613812FB7C8ED8B"
+      ],
+      "icon": {
+        "id": "upgrade_aquatic:driftwood_planks"
+      },
+      "id": "39570FB8B9503243",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "33C1C31EE7E28294",
+          "type": "xp",
+          "xp": 10
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1CA822A0392B447F",
+          "item": {
+            "count": 1,
+            "id": "upgrade_aquatic:driftwood_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "02C5A5C1242993B4"
+      ],
+      "icon": {
+        "id": "upgrade_aquatic:river_boat"
+      },
+      "id": "5CBCAB41DE508837",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0FF2B2B8320ABF7F",
+          "type": "xp",
+          "xp": 10
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "24001097CC940F1B",
+          "item": {
+            "count": 1,
+            "id": "upgrade_aquatic:river_boat"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "02C5A5C1242993B4"
+      ],
+      "icon": {
+        "id": "upgrade_aquatic:river_door"
+      },
+      "id": "2F0694B7A469B33C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "39450B127499D238",
+          "type": "xp",
+          "xp": 10
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6B2169ECE348FF5A",
+          "item": {
+            "count": 1,
+            "id": "upgrade_aquatic:river_door"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "02C5A5C1242993B4"
+      ],
+      "icon": {
+        "id": "upgrade_aquatic:river_sign"
+      },
+      "id": "2DA9E7C15F334680",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "39A8F2711849FB29",
+          "type": "xp",
+          "xp": 10
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7DE521FE0576B1DF",
+          "item": {
+            "count": 1,
+            "id": "upgrade_aquatic:river_sign"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "2B11F36253CD8FCE"
+      ],
+      "icon": {
+        "id": "upgrade_aquatic:tooth_door"
+      },
+      "id": "3F0550FE06D3AE74",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7EF595A0A8F11F35",
+          "type": "xp",
+          "xp": 10
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3ECD1054867030D1",
+          "item": {
+            "count": 1,
+            "id": "upgrade_aquatic:tooth_door"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "39570FB8B9503243"
+      ],
+      "icon": {
+        "id": "upgrade_aquatic:driftwood_boat"
+      },
+      "id": "1EE469F2DA6DAE26",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "76CE3FB86AEA7E68",
+          "type": "xp",
+          "xp": 10
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "26E0803CB9EAF23A",
+          "item": {
+            "count": 1,
+            "id": "upgrade_aquatic:driftwood_boat"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "39570FB8B9503243"
+      ],
+      "icon": {
+        "id": "upgrade_aquatic:driftwood_door"
+      },
+      "id": "1906BA403C85DC42",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "206469F2ADD2162B",
+          "type": "xp",
+          "xp": 10
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1A2A63AACB70E6E6",
+          "item": {
+            "count": 1,
+            "id": "upgrade_aquatic:driftwood_door"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "39570FB8B9503243"
+      ],
+      "icon": {
+        "id": "upgrade_aquatic:driftwood_sign"
+      },
+      "id": "0098FAC1851B4D17",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "465BD540638EF590",
+          "type": "xp",
+          "xp": 10
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "152941ED3DD0D8DB",
+          "item": {
+            "count": 1,
+            "id": "upgrade_aquatic:driftwood_sign"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "4354E4606E4EB9FD"
+      ],
+      "icon": {
+        "id": "upgrade_aquatic:kelpy_cobblestone"
+      },
+      "id": "41CF3C1A0FF7D885",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "383AC95A7373506B",
+          "type": "xp",
+          "xp": 10
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3F10FDD1458B440D",
+          "item": {
+            "count": 1,
+            "id": "upgrade_aquatic:kelpy_cobblestone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "0CB5C8258F39F380",
+        "3C4EBD4452B9D614"
+      ],
+      "icon": {
+        "id": "upgrade_aquatic:luminous_prismarine"
+      },
+      "id": "39264939D47831BB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "214592584C0F8E19",
+          "type": "xp",
+          "xp": 10
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6B5C5FE65DC740C0",
+          "item": {
+            "count": 1,
+            "id": "upgrade_aquatic:luminous_prismarine"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "37A96DD78E5B065F",
+        "48F98556E4AA8106"
+      ],
+      "icon": {
+        "id": "upgrade_aquatic:mulberry_jam_bottle"
+      },
+      "id": "2E90CA18F2868F35",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "217722D7834FAF90",
+          "type": "xp",
+          "xp": 10
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "74A7D5E5F10EDA64",
+          "item": {
+            "count": 1,
+            "id": "upgrade_aquatic:mulberry_jam_bottle"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "48F98556E4AA8106"
+      ],
+      "icon": {
+        "id": "upgrade_aquatic:mulberry_pie"
+      },
+      "id": "651F5F239879BDC4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "25ACD519CF1A156A",
+          "type": "xp",
+          "xp": 10
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "26738F69286D49EA",
+          "item": {
+            "count": 1,
+            "id": "upgrade_aquatic:mulberry_pie"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "2E90CA18F2868F35",
+        "20D664E600BE9D7F"
+      ],
+      "icon": {
+        "id": "upgrade_aquatic:mulberry_bread"
+      },
+      "id": "0D24A5F54BBBA3CF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "74974B9F1CC4D168",
+          "type": "xp",
+          "xp": 10
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0DF0CD52260F3166",
+          "item": {
+            "count": 1,
+            "id": "upgrade_aquatic:mulberry_bread"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "2E90CA18F2868F35"
+      ],
+      "icon": {
+        "id": "upgrade_aquatic:mulberry_jam_block"
+      },
+      "id": "4967377702CC3CA4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5A770DFD3CDD48CA",
+          "type": "xp",
+          "xp": 10
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0DEAAD52B6AE6BC4",
+          "item": {
+            "count": 1,
+            "id": "upgrade_aquatic:mulberry_jam_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "678AC1002473D95A",
+        "45E004EB39A7D1AE"
+      ],
+      "icon": {
+        "id": "upgrade_aquatic:coralstone"
+      },
+      "id": "5B0DC57CEFA4735D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3844ECFD3111DA4E",
+          "type": "xp",
+          "xp": 10
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "71829DE498AED4EC",
+          "item": {
+            "count": 1,
+            "id": "upgrade_aquatic:coralstone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "4354E4606E4EB9FD",
+        "45E004EB39A7D1AE"
+      ],
+      "icon": {
+        "id": "upgrade_aquatic:kelpy_stone_bricks"
+      },
+      "id": "09E794323DAA766A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7F1D025C4250E69D",
+          "type": "xp",
+          "xp": 10
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "462E28CB7AA5DE80",
+          "item": {
+            "count": 1,
+            "id": "upgrade_aquatic:kelpy_stone_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "45E004EB39A7D1AE",
+        "77E473141C58A2E7"
+      ],
+      "icon": {
+        "id": "upgrade_aquatic:scute_shingles"
+      },
+      "id": "7CA5D8182F765D1B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3EA7AE1DC3082E6C",
+          "type": "xp",
+          "xp": 10
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "54C3273BDF4C6A34",
+          "item": {
+            "count": 1,
+            "id": "upgrade_aquatic:scute_shingles"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "2B11F36253CD8FCE",
+        "45E004EB39A7D1AE"
+      ],
+      "icon": {
+        "id": "upgrade_aquatic:tooth_bricks"
+      },
+      "id": "4F10AAADFF892E99",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7BA7815845D7556D",
+          "type": "xp",
+          "xp": 10
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "78B707BCF22C6440",
+          "item": {
+            "count": 1,
+            "id": "upgrade_aquatic:tooth_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "7CA5D8182F765D1B"
+      ],
+      "icon": {
+        "id": "upgrade_aquatic:scute_pavement"
+      },
+      "id": "4C86994373BAE728",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5883D9F8EC1025F3",
+          "type": "xp",
+          "xp": 10
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6A93CC2AC0D4E978",
+          "item": {
+            "count": 1,
+            "id": "upgrade_aquatic:scute_pavement"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "4F10AAADFF892E99"
+      ],
+      "icon": {
+        "id": "upgrade_aquatic:tooth_tiles"
+      },
+      "id": "66AFD5166DBEDAA5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0A8DD53C7638D240",
+          "type": "xp",
+          "xp": 10
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1643DCC569008F1D",
+          "item": {
+            "count": 1,
+            "id": "upgrade_aquatic:tooth_tiles"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -5.25
+    }
+  ]
+}

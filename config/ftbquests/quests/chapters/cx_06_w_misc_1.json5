@@ -1,0 +1,2616 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_06_w_misc_1",
+  "group": "7C47CA493D74265B",
+  "icon": {
+    "id": "aquamirae:abyssal_tiara"
+  },
+  "id": "3E9A4632CA719755",
+  "images": [],
+  "order_index": 10,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "6C7DABB751D9360A"
+      ],
+      "icon": {
+        "id": "aquamirae:abyssal_tiara"
+      },
+      "id": "1965DC0FD828ECE1",
+      "tasks": [
+        {
+          "id": "7B08B1AF4C41AE88",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "1965DC0FD828ECE1"
+      ],
+      "icon": {
+        "id": "aquamirae:abyssal_tiara"
+      },
+      "id": "6FE6989A2A949A8E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "12668CD010FAA5DE",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "759B074AEDF991F4",
+          "item": {
+            "count": 1,
+            "id": "aquamirae:abyssal_tiara"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "aquamirae:dreadwake"
+      },
+      "id": "38E09902C44E3364",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "472EF96218485AF0",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2084D772A19F46F5",
+          "item": {
+            "count": 1,
+            "id": "aquamirae:dreadwake"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "aquamirae:remnant_saber"
+      },
+      "id": "375BCA3D1D6FBE39",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "44A338E58DCE1416",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "52E423C4367EA783",
+          "item": {
+            "count": 1,
+            "id": "aquamirae:remnant_saber"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC"
+      ],
+      "icon": {
+        "id": "aquamirae:salvager_boots"
+      },
+      "id": "422F3330EAE1057D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3297C60198DCE49C",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "435957F1DD558C6D",
+          "item": {
+            "count": 1,
+            "id": "aquamirae:salvager_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC"
+      ],
+      "icon": {
+        "id": "aquamirae:salvager_suit"
+      },
+      "id": "11E05C0D623511CC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4142DA9592D39D00",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "520B9D085B47A998",
+          "item": {
+            "count": 1,
+            "id": "aquamirae:salvager_suit"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC"
+      ],
+      "icon": {
+        "id": "aquamirae:salvager_waders"
+      },
+      "id": "79181471DD64D36C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "21BF87C3D7DCC23F",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6B932183CCABABDF",
+          "item": {
+            "count": 1,
+            "id": "aquamirae:salvager_waders"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "243FEDBD8D446415",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "aquamirae:shatterblade"
+      },
+      "id": "4DEA890AF3E29C49",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "34D6B1D6260D4DA9",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "143BB757F40DD873",
+          "item": {
+            "count": 1,
+            "id": "aquamirae:shatterblade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "243FEDBD8D446415",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "aquamirae:shatterspike"
+      },
+      "id": "54BE75591A605FF0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "78EA4861E1AF9019",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3AB16CC707C72695",
+          "item": {
+            "count": 1,
+            "id": "aquamirae:shatterspike"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "aquamirae:terrible_blade"
+      },
+      "id": "011E2A2DA3F0044F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "054C42218920CA82",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6A1CB5C5734B4830",
+          "item": {
+            "count": 1,
+            "id": "aquamirae:terrible_blade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "aquamirae:terrible_fang"
+      },
+      "id": "14593F0EBDD75FE3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0EEFC6FB47AEC8E1",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "503CD9406F16633A",
+          "item": {
+            "count": 1,
+            "id": "aquamirae:terrible_fang"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "1965DC0FD828ECE1"
+      ],
+      "icon": {
+        "id": "armoroftheages:raijin_armor_legs"
+      },
+      "id": "6DB0503689DFAED7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0385228B6C65BD05",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "338F4F09DF12AC8B",
+          "item": {
+            "count": 1,
+            "id": "armoroftheages:raijin_armor_legs"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC",
+        "28B80A2E3096D96F"
+      ],
+      "icon": {
+        "id": "armoroftheages:holy_armor_feet"
+      },
+      "id": "1C1F0DDE33AA148D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "31B36D209B8A191C",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "43A09B94C8BFFD5F",
+          "item": {
+            "count": 1,
+            "id": "armoroftheages:holy_armor_feet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC",
+        "0EDE002CFCB1E782",
+        "7ADE46ECF5C2A440"
+      ],
+      "icon": {
+        "id": "armoroftheages:o_yoroi_armor_feet"
+      },
+      "id": "2F97DEB94578C286",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0ED2353AAD18A9F6",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "248A924A9FFF6233",
+          "item": {
+            "count": 1,
+            "id": "armoroftheages:o_yoroi_armor_feet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "0EDE002CFCB1E782",
+        "1741C45B5255D9F9",
+        "5EFA7B493C9AD6FD"
+      ],
+      "icon": {
+        "id": "armoroftheages:o_yoroi_armor_legs"
+      },
+      "id": "24A999429A63E785",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4B6BCD2B9C14F255",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7F2850CF8B41DF55",
+          "item": {
+            "count": 1,
+            "id": "armoroftheages:o_yoroi_armor_legs"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "6989B6567C0DE857",
+        "18411B40A23D2C57"
+      ],
+      "icon": {
+        "id": "armoroftheages:anubis_armor_chest"
+      },
+      "id": "7590B113FA1229AF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "28EC09380857E9BF",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "468CEA4A3A3B711D",
+          "item": {
+            "count": 1,
+            "id": "armoroftheages:anubis_armor_chest"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "6989B6567C0DE857",
+        "18411B40A23D2C57"
+      ],
+      "icon": {
+        "id": "armoroftheages:anubis_armor_feet"
+      },
+      "id": "433C486ED5386470",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "44D229688AD64489",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1B869D985B2566AA",
+          "item": {
+            "count": 1,
+            "id": "armoroftheages:anubis_armor_feet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "0EDE002CFCB1E782",
+        "6989B6567C0DE857",
+        "18411B40A23D2C57"
+      ],
+      "icon": {
+        "id": "armoroftheages:anubis_armor_head"
+      },
+      "id": "321BE97B88F75A18",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "616241C0E3929D13",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5E399AAEC9CCF487",
+          "item": {
+            "count": 1,
+            "id": "armoroftheages:anubis_armor_head"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "6989B6567C0DE857",
+        "18411B40A23D2C57"
+      ],
+      "icon": {
+        "id": "armoroftheages:anubis_armor_legs"
+      },
+      "id": "36B1591EE66E57CD",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7FDDE63827453D33",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3BD2C156CE0F517F",
+          "item": {
+            "count": 1,
+            "id": "armoroftheages:anubis_armor_legs"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "6989B6567C0DE857",
+        "28B80A2E3096D96F"
+      ],
+      "icon": {
+        "id": "armoroftheages:holy_armor_chest"
+      },
+      "id": "30605C078981D95B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1802CD596816E6F1",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0B23F231586B5C91",
+          "item": {
+            "count": 1,
+            "id": "armoroftheages:holy_armor_chest"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "6989B6567C0DE857",
+        "0780C4906F2D1A28"
+      ],
+      "icon": {
+        "id": "armoroftheages:holy_armor_head"
+      },
+      "id": "25CA2C7D5E2A7720",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "59EB66C508CF9975",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7D93CC0A832F3880",
+          "item": {
+            "count": 1,
+            "id": "armoroftheages:holy_armor_head"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "6989B6567C0DE857",
+        "28B80A2E3096D96F"
+      ],
+      "icon": {
+        "id": "armoroftheages:holy_armor_legs"
+      },
+      "id": "7117E3063B60862D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "78EC64F73E0848E7",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "14384423DEDCA9DA",
+          "item": {
+            "count": 1,
+            "id": "armoroftheages:holy_armor_legs"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "6989B6567C0DE857",
+        "28B80A2E3096D96F",
+        "4A79F26C005172C9"
+      ],
+      "icon": {
+        "id": "armoroftheages:o_yoroi_armor_head"
+      },
+      "id": "3E963555013E732F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4B87CE282478232B",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "10718D94C532B17A",
+          "item": {
+            "count": 1,
+            "id": "armoroftheages:o_yoroi_armor_head"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "502347B1B74F7B06",
+        "4AEF2735849D0AC2",
+        "6989B6567C0DE857"
+      ],
+      "icon": {
+        "id": "armoroftheages:pharaoh_armor_feet"
+      },
+      "id": "073A05AEBB57915F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "37425D166B8E2286",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7077631CF198614F",
+          "item": {
+            "count": 1,
+            "id": "armoroftheages:pharaoh_armor_feet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "077168D46323488C",
+        "6989B6567C0DE857",
+        "18411B40A23D2C57"
+      ],
+      "icon": {
+        "id": "armoroftheages:pharaoh_armor_head"
+      },
+      "id": "3882E53EBBA94AED",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "26DF67C68BD0E2A6",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4649A02838FDA34E",
+          "item": {
+            "count": 1,
+            "id": "armoroftheages:pharaoh_armor_head"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "6989B6567C0DE857"
+      ],
+      "icon": {
+        "id": "armoroftheages:raijin_armor_feet"
+      },
+      "id": "1A83DFBF8E11F804",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "25A184DB88E8FBCB",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0CD6BEE2EDEA34A5",
+          "item": {
+            "count": 1,
+            "id": "armoroftheages:raijin_armor_feet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "502347B1B74F7B06",
+        "6989B6567C0DE857"
+      ],
+      "icon": {
+        "id": "armoroftheages:raijin_armor_head"
+      },
+      "id": "1F12314909B004C6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "69E35C411DD99A2B",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3ADE73460B14B77F",
+          "item": {
+            "count": 1,
+            "id": "armoroftheages:raijin_armor_head"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "14D50729ECF5DF2B",
+        "08DB532E0AC9FDCC",
+        "7B47A9C31AE5DB21"
+      ],
+      "icon": {
+        "id": "block_factorys_bosses:ship_lantern"
+      },
+      "id": "40E494F0DE5B3B4C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4BA73FE3C72E3363",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2288AEE619B5C7B4",
+          "item": {
+            "count": 1,
+            "id": "block_factorys_bosses:ship_lantern"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "4C9D2389E7D598D4",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "garnished:nether_quartz_hatchet"
+      },
+      "id": "23FC923DC52C9069",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "61DB231BEBFD15BF",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2F67BC4E3ECBA740",
+          "item": {
+            "count": 1,
+            "id": "garnished:nether_quartz_hatchet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "14D50729ECF5DF2B",
+        "08EDBD4B3ADAD68A",
+        "485C747FCD92DEB8"
+      ],
+      "icon": {
+        "id": "garnished:molten_stew"
+      },
+      "id": "6A1DEC5836F46271",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6081E10225A6787F",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "619951D40F8D3CCD",
+          "item": {
+            "count": 1,
+            "id": "garnished:molten_stew"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "1965DC0FD828ECE1"
+      ],
+      "icon": {
+        "id": "immersive_armors:slime_boots"
+      },
+      "id": "1C04BFA741BA80B9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "074A3A5AA7C262B7",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "42E615BFF5FF09B7",
+          "item": {
+            "count": 1,
+            "id": "immersive_armors:slime_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "1965DC0FD828ECE1"
+      ],
+      "icon": {
+        "id": "immersive_armors:slime_helmet"
+      },
+      "id": "4CEDB27424D39DB0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "64347FA19D508325",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "26E057032553E407",
+          "item": {
+            "count": 1,
+            "id": "immersive_armors:slime_helmet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "1965DC0FD828ECE1"
+      ],
+      "icon": {
+        "id": "immersive_armors:wooden_boots"
+      },
+      "id": "4630AF39139AD759",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "35329610F4802680",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "621C0496EA834EB4",
+          "item": {
+            "count": 1,
+            "id": "immersive_armors:wooden_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "1965DC0FD828ECE1"
+      ],
+      "icon": {
+        "id": "immersive_armors:bone_boots"
+      },
+      "id": "38450B9FB095FDF3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "510E7CE67ACE04E2",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4492056E589239EB",
+          "item": {
+            "count": 1,
+            "id": "immersive_armors:bone_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "1965DC0FD828ECE1"
+      ],
+      "icon": {
+        "id": "immersive_armors:bone_chestplate"
+      },
+      "id": "0610FD9C53B27230",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0609F0655B788EC5",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "209F777E468E11B6",
+          "item": {
+            "count": 1,
+            "id": "immersive_armors:bone_chestplate"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "1965DC0FD828ECE1"
+      ],
+      "icon": {
+        "id": "immersive_armors:bone_helmet"
+      },
+      "id": "4443E81322EBF7D5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "437C0181A87C75BE",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "770BEDB78CA49577",
+          "item": {
+            "count": 1,
+            "id": "immersive_armors:bone_helmet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "1965DC0FD828ECE1"
+      ],
+      "icon": {
+        "id": "immersive_armors:bone_leggings"
+      },
+      "id": "4FB509064BA3332C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "243163FE18AD4D55",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6EBC979A035ECCB5",
+          "item": {
+            "count": 1,
+            "id": "immersive_armors:bone_leggings"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "14D50729ECF5DF2B",
+        "0780C4906F2D1A28"
+      ],
+      "icon": {
+        "id": "immersive_armors:robe_boots"
+      },
+      "id": "1DB042B68B9DFF52",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "61506C4E6FF76333",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1694A20F0E373E0A",
+          "item": {
+            "count": 1,
+            "id": "immersive_armors:robe_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "14D50729ECF5DF2B",
+        "0780C4906F2D1A28"
+      ],
+      "icon": {
+        "id": "immersive_armors:robe_chestplate"
+      },
+      "id": "6CB3BD60931D83D0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "27765BA593F69E49",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5C92D847DE6F4E50",
+          "item": {
+            "count": 1,
+            "id": "immersive_armors:robe_chestplate"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "14D50729ECF5DF2B",
+        "0780C4906F2D1A28"
+      ],
+      "icon": {
+        "id": "immersive_armors:robe_helmet"
+      },
+      "id": "1D5C39B5A386DB72",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1EE4241E8B4477A1",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2116FB71138CFC50",
+          "item": {
+            "count": 1,
+            "id": "immersive_armors:robe_helmet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "14D50729ECF5DF2B",
+        "0780C4906F2D1A28"
+      ],
+      "icon": {
+        "id": "immersive_armors:robe_leggings"
+      },
+      "id": "27EF1DCAEF97E2DE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7CAE411EE4CD3C63",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "66B4CB7AE40728B6",
+          "item": {
+            "count": 1,
+            "id": "immersive_armors:robe_leggings"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "1DB042B68B9DFF52",
+        "502347B1B74F7B06"
+      ],
+      "icon": {
+        "id": "immersive_armors:divine_boots"
+      },
+      "id": "2BF64A9961524CA9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "17C9D05B6D1316E0",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "12C7443189774955",
+          "item": {
+            "count": 1,
+            "id": "immersive_armors:divine_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "38450B9FB095FDF3",
+        "439F654C5AD65239"
+      ],
+      "icon": {
+        "id": "immersive_armors:wither_boots"
+      },
+      "id": "44CA5E75E333CAE6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "73D867E9187012F3",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2F263AD76D05C3B0",
+          "item": {
+            "count": 1,
+            "id": "immersive_armors:wither_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "1D5C39B5A386DB72",
+        "0463EE64E57844EF",
+        "502347B1B74F7B06"
+      ],
+      "icon": {
+        "id": "immersive_armors:divine_helmet"
+      },
+      "id": "0C55B9763985DC52",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "757A5D6AC28015CE",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "188130966523DBAC",
+          "item": {
+            "count": 1,
+            "id": "immersive_armors:divine_helmet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC",
+        "28B80A2E3096D96F"
+      ],
+      "icon": {
+        "id": "immersive_armors:heavy_boots"
+      },
+      "id": "7CE78485CA114E80",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "33E9E5B494975D60",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4D0F149E3EC16D4C",
+          "item": {
+            "count": 1,
+            "id": "immersive_armors:heavy_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC",
+        "28B80A2E3096D96F"
+      ],
+      "icon": {
+        "id": "immersive_armors:heavy_helmet"
+      },
+      "id": "0257826D5ED8C468",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "11A2E181B6E5F27D",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "08411934D2FFAD79",
+          "item": {
+            "count": 1,
+            "id": "immersive_armors:heavy_helmet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "1965DC0FD828ECE1"
+      ],
+      "icon": {
+        "id": "minecraft:blaze_powder"
+      },
+      "id": "14D50729ECF5DF2B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3216A9C1C02F01A9",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "11131395BD5154AC",
+          "item": {
+            "count": 1,
+            "id": "minecraft:blaze_powder"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "1965DC0FD828ECE1"
+      ],
+      "icon": {
+        "id": "minecraft:netherite_scrap"
+      },
+      "id": "077CB96A54B5B6F9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2B0E129D5DBA9E78",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "54E40269F80F7FE8",
+          "item": {
+            "count": 1,
+            "id": "minecraft:netherite_scrap"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "14D50729ECF5DF2B"
+      ],
+      "icon": {
+        "id": "minecraft:blaze_rod"
+      },
+      "id": "06ACFE3EBE027BF7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "40E60C8A21C4D9C3",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "678390793EE6DED3",
+          "item": {
+            "count": 1,
+            "id": "minecraft:blaze_rod"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "7265AB96DC2F34A1"
+      ],
+      "icon": {
+        "id": "minecraft:netherite_block"
+      },
+      "id": "5DA00EE0C8AF0B96",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "51E7FD45A5AEDC36",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4FF5DDEB293A98A2",
+          "item": {
+            "count": 1,
+            "id": "minecraft:netherite_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "1965DC0FD828ECE1"
+      ],
+      "icon": {
+        "id": "mutantmonsters:mutant_skeleton_arms"
+      },
+      "id": "18398B95AA31961F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5740875D91D8CFA2",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7338310B9BDF1850",
+          "item": {
+            "count": 1,
+            "id": "mutantmonsters:mutant_skeleton_arms"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "1965DC0FD828ECE1"
+      ],
+      "icon": {
+        "id": "mutantmonsters:mutant_skeleton_boots"
+      },
+      "id": "1786581B486979C3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "22121A4A3961055A",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1A36D46CC1934148",
+          "item": {
+            "count": 1,
+            "id": "mutantmonsters:mutant_skeleton_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "1965DC0FD828ECE1"
+      ],
+      "icon": {
+        "id": "mutantmonsters:mutant_skeleton_leggings"
+      },
+      "id": "390ACFCA3716516F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "106D1DEC4EA88453",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6BD9BA212EDD5884",
+          "item": {
+            "count": 1,
+            "id": "mutantmonsters:mutant_skeleton_leggings"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "1965DC0FD828ECE1"
+      ],
+      "icon": {
+        "id": "mutantmonsters:mutant_skeleton_rib_cage"
+      },
+      "id": "798AECDB663681BE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "60FDDA58EF73A87A",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "067927A35C83847F",
+          "item": {
+            "count": 1,
+            "id": "mutantmonsters:mutant_skeleton_rib_cage"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "18398B95AA31961F",
+        "798AECDB663681BE"
+      ],
+      "icon": {
+        "id": "mutantmonsters:mutant_skeleton_chestplate"
+      },
+      "id": "51E1009DA8FC1043",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "63693D941483E623",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "31D538B2C19718EC",
+          "item": {
+            "count": 1,
+            "id": "mutantmonsters:mutant_skeleton_chestplate"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC"
+      ],
+      "icon": {
+        "id": "mutantmonsters:creeper_minion_tracker"
+      },
+      "id": "24C94C17C8BA745F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0A39D5A8943D8568",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "400DD3FC9FE0CBE0",
+          "item": {
+            "count": 1,
+            "id": "mutantmonsters:creeper_minion_tracker"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "4E264374B681B303",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "oalgocraft:medieval_steel_axe"
+      },
+      "id": "7D3D2F248F45AEE7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "692BA05F046E8621",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "62F1907452D03CB8",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:medieval_steel_axe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "4E264374B681B303"
+      ],
+      "icon": {
+        "id": "oalgocraft:medieval_steel_boots"
+      },
+      "id": "0EB640FB67D12A1A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "387BF58FAAF9C5D0",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "04DA6D3D8B577082",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:medieval_steel_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "4E264374B681B303",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "oalgocraft:medieval_steel_dagger"
+      },
+      "id": "4398FFCFFDF08312",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "275890DC09EB533F",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "42C2A33CA6206142",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:medieval_steel_dagger"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "4E264374B681B303",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "oalgocraft:medieval_steel_halberd"
+      },
+      "id": "19FB90846CE92894",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "72ACE8CF452B9AF8",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5CFCF0A3FE3003B4",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:medieval_steel_halberd"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "4E264374B681B303"
+      ],
+      "icon": {
+        "id": "oalgocraft:medieval_steel_helmet"
+      },
+      "id": "22027BD5AE2BB5F9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "57AA7F65C5823D0F",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "509357764A26A5D5",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:medieval_steel_helmet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "4E264374B681B303",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "oalgocraft:medieval_steel_hoe"
+      },
+      "id": "78C2F8F7DF8773E7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6A446F8770B0DEF7",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7329605937AD2B09",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:medieval_steel_hoe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "4E264374B681B303",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "oalgocraft:medieval_steel_pickaxe"
+      },
+      "id": "22E859689B29437E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4A57C49279C071A1",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "592AA67A46289247",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:medieval_steel_pickaxe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "4E264374B681B303",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "oalgocraft:medieval_steel_shovel"
+      },
+      "id": "695386227B9D9C3E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "347DC00D6186DDBD",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0FB99997814A4C5D",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:medieval_steel_shovel"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "4E264374B681B303",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "oalgocraft:medieval_steel_spear"
+      },
+      "id": "3D63B0B77B3EAB35",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "558EB5BF98B8E98A",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "471C61E058545643",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:medieval_steel_spear"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "4E264374B681B303",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "oalgocraft:medieval_steel_sword"
+      },
+      "id": "68AB284CB94B3CDE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6ACE457A16FF9A89",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3F7FF5C8093A2229",
+          "item": {
+            "count": 1,
+            "id": "oalgocraft:medieval_steel_sword"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "4C9D2389E7D598D4",
+        "6FA0756842693D4B"
+      ],
+      "icon": {
+        "id": "productivebees:quartz_netherrack"
+      },
+      "id": "562F2DD4EDF52A75",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "663913B9507571BF",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4D996FA4D8F9C1B6",
+          "item": {
+            "count": 1,
+            "id": "productivebees:quartz_netherrack"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "06ACFE3EBE027BF7",
+        "08DB532E0AC9FDCC",
+        "4DEEA808B66A5AB4"
+      ],
+      "icon": {
+        "id": "sophisticatedbackpacks:alchemy_upgrade"
+      },
+      "id": "7E919A6149B02C27",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "24186025D493DBE7",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "55BC48FC50B17E43",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedbackpacks:alchemy_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC",
+        "2163734D387832D8"
+      ],
+      "icon": {
+        "id": "sophisticatedbackpacks:mob_catcher_upgrade"
+      },
+      "id": "0A03A30C7B1B9F29",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2C58AE72C2E546A0",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1AC2520466C80F75",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedbackpacks:mob_catcher_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "139BFE93EC415AF6"
+      ],
+      "icon": {
+        "id": "sophisticatedbackpacks:stack_upgrade_tier_2_to_tier_3_conversion"
+      },
+      "id": "3683ABF00E8A35D2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2A07AFED7E191DF0",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "54D735D4B721ECB7",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedbackpacks:stack_upgrade_tier_2_to_tier_3_conversion"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "7E919A6149B02C27",
+        "243FEDBD8D446415",
+        "502347B1B74F7B06"
+      ],
+      "icon": {
+        "id": "sophisticatedbackpacks:advanced_alchemy_upgrade"
+      },
+      "id": "7B7CF536AB2AFBD9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "772C2123DEAF3029",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4C5C2A00DDD4A37D",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedbackpacks:advanced_alchemy_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "243FEDBD8D446415",
+        "502347B1B74F7B06",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "sophisticatedbackpacks:advanced_pump_upgrade"
+      },
+      "id": "3C6F5C03E12B07CE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "30746D08FC9A87DA",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "23BDD1BE8B260A8C",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedbackpacks:advanced_pump_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "139BFE93EC415AF6"
+      ],
+      "icon": {
+        "id": "sophisticatedbackpacks:stack_upgrade_starter_tier_to_tier_3_conversion"
+      },
+      "id": "22CA55FFD295B818",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6622DAACB7906C35",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "78F83CE63681618E",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedbackpacks:stack_upgrade_starter_tier_to_tier_3_conversion"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "502347B1B74F7B06",
+        "1510D4F907CFFE60"
+      ],
+      "icon": {
+        "id": "sophisticatedbackpacks:gold_backpack"
+      },
+      "id": "264C0240B5635DAE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "293DB7D7F973E402",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "09887CECA0F7B2F2",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedbackpacks:gold_backpack"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "139BFE93EC415AF6",
+        "0622E2F3D96ACA2E"
+      ],
+      "icon": {
+        "id": "sophisticatedbackpacks:stack_upgrade_tier_3"
+      },
+      "id": "4D75BDE2FFBCA89D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "20ACFB750C0034A7",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4C0F7FFDBC1D918B",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedbackpacks:stack_upgrade_tier_3"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "566D33CF662C6810",
+        "6285764DFE51A4BB"
+      ],
+      "icon": {
+        "id": "waystones:blank_scroll"
+      },
+      "id": "718DB3C5E45BE7F1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "48BFD6172E3EDEA0",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6C6321D067D0C1D6",
+          "item": {
+            "count": 1,
+            "id": "waystones:blank_scroll"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "566D33CF662C6810",
+        "6285764DFE51A4BB"
+      ],
+      "icon": {
+        "id": "waystones:return_scroll"
+      },
+      "id": "5B99F62236FDCCF4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "79FFFFBD420B561F",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "41EBF34CF3D00FF8",
+          "item": {
+            "count": 1,
+            "id": "waystones:return_scroll"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "566D33CF662C6810",
+        "6285764DFE51A4BB"
+      ],
+      "icon": {
+        "id": "waystones:warp_scroll"
+      },
+      "id": "07A23293C387E0B6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5FA8143FBAE9164E",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "12B92D9D558775C2",
+          "item": {
+            "count": 1,
+            "id": "waystones:warp_scroll"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "29CAD5BA83E0DDEB"
+      ],
+      "icon": {
+        "id": "waystones:dormant_shard"
+      },
+      "id": "7D73AE58B0D4A26F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "49DB096214A9E3A9",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "603BC8C0A23D90A1",
+          "item": {
+            "count": 1,
+            "id": "waystones:dormant_shard"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "7D73AE58B0D4A26F",
+        "45E004EB39A7D1AE"
+      ],
+      "icon": {
+        "id": "waystones:warp_plate"
+      },
+      "id": "4FEBA326D6A7BEAB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6BAFFB849DB23C0C",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "344353FB63456062",
+          "item": {
+            "count": 1,
+            "id": "waystones:warp_plate"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "45E004EB39A7D1AE"
+      ],
+      "icon": {
+        "id": "waystones:red_portstone"
+      },
+      "id": "1621B1C223E8C459",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "78F90498427CA03E",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "616EF3BF1C5042DB",
+          "item": {
+            "count": 1,
+            "id": "waystones:red_portstone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "4A074C545AA68A6D",
+        "45E004EB39A7D1AE"
+      ],
+      "icon": {
+        "id": "waystones:red_sharestone"
+      },
+      "id": "68A23EC631ED3091",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "38EB577DE87F3D26",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6A7DDD3630A8A669",
+          "item": {
+            "count": 1,
+            "id": "waystones:red_sharestone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "4A074C545AA68A6D"
+      ],
+      "icon": {
+        "id": "waystones:sandy_waystone"
+      },
+      "id": "6C5D3134060BD8E1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3EE4A47EAF649BEB",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2FFA9CDCB3A11D49",
+          "item": {
+            "count": 1,
+            "id": "waystones:sandy_waystone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "4A074C545AA68A6D",
+        "45E004EB39A7D1AE"
+      ],
+      "icon": {
+        "id": "waystones:waystone"
+      },
+      "id": "64297E0D3D11E742",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "07737DDE0A1C6997",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "050FFEF7665A9E9F",
+          "item": {
+            "count": 1,
+            "id": "waystones:waystone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "64297E0D3D11E742"
+      ],
+      "icon": {
+        "id": "waystones:mossy_waystone"
+      },
+      "id": "44641CF28877EAC9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "52EBF2F4F7820029",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1A229888C2031723",
+          "item": {
+            "count": 1,
+            "id": "waystones:mossy_waystone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": -0.75
+    }
+  ]
+}

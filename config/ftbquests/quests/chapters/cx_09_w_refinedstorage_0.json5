@@ -1,0 +1,1035 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_09_w_refinedstorage_0",
+  "group": "036AC3AF9E4AA6E6",
+  "icon": {
+    "id": "refinedstorage:cable"
+  },
+  "id": "76B13286E3D1A591",
+  "images": [],
+  "order_index": 5,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "1E4EEB38F0CE5E25"
+      ],
+      "icon": {
+        "id": "refinedstorage:cable"
+      },
+      "id": "6861BFC5535C6D64",
+      "tasks": [
+        {
+          "id": "2CC2522F58378020",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "6861BFC5535C6D64"
+      ],
+      "icon": {
+        "id": "refinedstorage:autocrafter"
+      },
+      "id": "284BCA92803BE798",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "76C80AD0F107E3FE",
+          "type": "xp",
+          "xp": 22
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7D2E5BB3EC786897",
+          "item": {
+            "count": 1,
+            "id": "refinedstorage:autocrafter"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "6861BFC5535C6D64"
+      ],
+      "icon": {
+        "id": "refinedstorage:processor_binding"
+      },
+      "id": "263CDDE46D5E9688",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "22FB2D09B9C52FE4",
+          "type": "xp",
+          "xp": 22
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "77EB945A0A540003",
+          "item": {
+            "count": 1,
+            "id": "refinedstorage:processor_binding"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "4C9D2389E7D598D4"
+      ],
+      "icon": {
+        "id": "refinedstorage:silicon"
+      },
+      "id": "418DCA12B43FEC77",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2122C9E2A60699FA",
+          "type": "xp",
+          "xp": 22
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0163A08F94112373",
+          "item": {
+            "count": 1,
+            "id": "refinedstorage:silicon"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "263CDDE46D5E9688",
+        "418DCA12B43FEC77",
+        "243FEDBD8D446415"
+      ],
+      "icon": {
+        "id": "refinedstorage:raw_advanced_processor"
+      },
+      "id": "4FF7975DD6235A19",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "06F87C3D2F15A487",
+          "type": "xp",
+          "xp": 22
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7684F060442DFA02",
+          "item": {
+            "count": 1,
+            "id": "refinedstorage:raw_advanced_processor"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "263CDDE46D5E9688",
+        "418DCA12B43FEC77",
+        "08DB532E0AC9FDCC"
+      ],
+      "icon": {
+        "id": "refinedstorage:raw_basic_processor"
+      },
+      "id": "26F0986A35505A8C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5B7D483FF2C80210",
+          "type": "xp",
+          "xp": 22
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2C1E8FBC000D49BE",
+          "item": {
+            "count": 1,
+            "id": "refinedstorage:raw_basic_processor"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "263CDDE46D5E9688",
+        "418DCA12B43FEC77",
+        "502347B1B74F7B06"
+      ],
+      "icon": {
+        "id": "refinedstorage:raw_improved_processor"
+      },
+      "id": "5BBAB3D2F9E45AA7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "69FF874F3BE3F596",
+          "type": "xp",
+          "xp": 22
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "01EDA2D808A20EDA",
+          "item": {
+            "count": 1,
+            "id": "refinedstorage:raw_improved_processor"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "418DCA12B43FEC77",
+        "4BD643F2FBCBB4F7",
+        "1C652D977A4FAD19"
+      ],
+      "icon": {
+        "id": "refinedstorage:1k_storage_part"
+      },
+      "id": "3A94352CC78AF3CF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2564E29A90B3DCD8",
+          "type": "xp",
+          "xp": 22
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "29CAC0FAE5E65AEC",
+          "item": {
+            "count": 1,
+            "id": "refinedstorage:1k_storage_part"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "418DCA12B43FEC77",
+        "1C652D977A4FAD19",
+        "35517B0A4D3FE0B0"
+      ],
+      "icon": {
+        "id": "refinedstorage:64b_fluid_storage_part"
+      },
+      "id": "75BB64FEBCB7FEF2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2E9FBAA1799D423E",
+          "type": "xp",
+          "xp": 22
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7E42BF4B5BAB5912",
+          "item": {
+            "count": 1,
+            "id": "refinedstorage:64b_fluid_storage_part"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "4FF7975DD6235A19"
+      ],
+      "icon": {
+        "id": "refinedstorage:advanced_processor"
+      },
+      "id": "76E55FBD1B68877E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "07525817A500CAB3",
+          "type": "xp",
+          "xp": 22
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7D838F3BF009AE38",
+          "item": {
+            "count": 1,
+            "id": "refinedstorage:advanced_processor"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "26F0986A35505A8C"
+      ],
+      "icon": {
+        "id": "refinedstorage:basic_processor"
+      },
+      "id": "69F803CE220E6950",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7969546FBA403DEC",
+          "type": "xp",
+          "xp": 22
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "770EDC265BBE98BF",
+          "item": {
+            "count": 1,
+            "id": "refinedstorage:basic_processor"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "5BBAB3D2F9E45AA7"
+      ],
+      "icon": {
+        "id": "refinedstorage:improved_processor"
+      },
+      "id": "2D0DCE4E14CDFE75",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0FA35437D96099E7",
+          "type": "xp",
+          "xp": 22
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4C549DF51B67F465",
+          "item": {
+            "count": 1,
+            "id": "refinedstorage:improved_processor"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "1C652D977A4FAD19"
+      ],
+      "icon": {
+        "id": "refinedstorage:machine_casing"
+      },
+      "id": "0FC91B38A873FAE5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1EB628CEEC2651C8",
+          "type": "xp",
+          "xp": 22
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7836EA30E11D8364",
+          "item": {
+            "count": 1,
+            "id": "refinedstorage:machine_casing"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "4BD643F2FBCBB4F7",
+        "1C652D977A4FAD19",
+        "72B3AD82F2C5DD5C"
+      ],
+      "icon": {
+        "id": "refinedstorage:storage_housing"
+      },
+      "id": "1D3B64C19E9FC3A3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "25B0A4530CBA1E01",
+          "type": "xp",
+          "xp": 22
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0B0A349EE6BB6A28",
+          "item": {
+            "count": 1,
+            "id": "refinedstorage:storage_housing"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "75BB64FEBCB7FEF2",
+        "69F803CE220E6950",
+        "1C652D977A4FAD19"
+      ],
+      "icon": {
+        "id": "refinedstorage:256b_fluid_storage_part"
+      },
+      "id": "37AF31A5B7F6C112",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "42E459C69F41E435",
+          "type": "xp",
+          "xp": 22
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3821EBD3011DF2D0",
+          "item": {
+            "count": 1,
+            "id": "refinedstorage:256b_fluid_storage_part"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "3A94352CC78AF3CF",
+        "69F803CE220E6950",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "refinedstorage:4k_storage_part"
+      },
+      "id": "1D8EB025F9384592",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "739D8C0D9B4E4CA7",
+          "type": "xp",
+          "xp": 22
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4455751449D8D0F5",
+          "item": {
+            "count": 1,
+            "id": "refinedstorage:4k_storage_part"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "69F803CE220E6950",
+        "28C252789FF182B9"
+      ],
+      "icon": {
+        "id": "refinedstorage:construction_core"
+      },
+      "id": "0648DA86ECAE76C9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "482E5C12667A893E",
+          "type": "xp",
+          "xp": 22
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0207E01BF9011BF4",
+          "item": {
+            "count": 1,
+            "id": "refinedstorage:construction_core"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "76E55FBD1B68877E",
+        "0FC91B38A873FAE5",
+        "418DCA12B43FEC77"
+      ],
+      "icon": {
+        "id": "refinedstorage:controller"
+      },
+      "id": "7B111000DCEAAE84",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5E2B93A14652C192",
+          "type": "xp",
+          "xp": 22
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7C0F49E91D86D943",
+          "item": {
+            "count": 1,
+            "id": "refinedstorage:controller"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "69F803CE220E6950",
+        "4C9D2389E7D598D4"
+      ],
+      "icon": {
+        "id": "refinedstorage:destruction_core"
+      },
+      "id": "0CF95539ED19AD40",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4CE6605095988C96",
+          "type": "xp",
+          "xp": 22
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6313FFA9165FDB79",
+          "item": {
+            "count": 1,
+            "id": "refinedstorage:destruction_core"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "76E55FBD1B68877E",
+        "0FC91B38A873FAE5",
+        "1C652D977A4FAD19"
+      ],
+      "icon": {
+        "id": "refinedstorage:disk_drive"
+      },
+      "id": "6FD147A628727266",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3ED5CA1498695495",
+          "type": "xp",
+          "xp": 22
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "01823221A2FE769F",
+          "item": {
+            "count": 1,
+            "id": "refinedstorage:disk_drive"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "0FC91B38A873FAE5",
+        "4BD643F2FBCBB4F7",
+        "1C652D977A4FAD19"
+      ],
+      "icon": {
+        "id": "refinedstorage:interface"
+      },
+      "id": "525343C9661905F9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "669DFD8B063F139B",
+          "type": "xp",
+          "xp": 22
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0A490333FC92E975",
+          "item": {
+            "count": 1,
+            "id": "refinedstorage:interface"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "2D0DCE4E14CDFE75",
+        "1C652D977A4FAD19",
+        "72B3AD82F2C5DD5C"
+      ],
+      "icon": {
+        "id": "refinedstorage:upgrade"
+      },
+      "id": "19ED5CA723A497CF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2CEF8A3863436C3C",
+          "type": "xp",
+          "xp": 22
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7452C526227674B5",
+          "item": {
+            "count": 1,
+            "id": "refinedstorage:upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "76E55FBD1B68877E",
+        "1C652D977A4FAD19"
+      ],
+      "icon": {
+        "id": "refinedstorage:wireless_grid"
+      },
+      "id": "1C61B397358EA47B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3559E1411B841533",
+          "type": "xp",
+          "xp": 22
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3C9681CF129C3A4C",
+          "item": {
+            "count": 1,
+            "id": "refinedstorage:wireless_grid"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "69F803CE220E6950",
+        "1C652D977A4FAD19"
+      ],
+      "icon": {
+        "id": "refinedstorage:wrench"
+      },
+      "id": "31402D2894C5787A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7C19C6C7605ADA9E",
+          "type": "xp",
+          "xp": 22
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "30608302F9D5743A",
+          "item": {
+            "count": 1,
+            "id": "refinedstorage:wrench"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "37AF31A5B7F6C112",
+        "2D0DCE4E14CDFE75",
+        "1C652D977A4FAD19"
+      ],
+      "icon": {
+        "id": "refinedstorage:1024b_fluid_storage_part"
+      },
+      "id": "23B8BB2BE58D5EAA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0FCD69A0E0DD66E0",
+          "type": "xp",
+          "xp": 22
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "530C6CBC50405F19",
+          "item": {
+            "count": 1,
+            "id": "refinedstorage:1024b_fluid_storage_part"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "1D8EB025F9384592",
+        "2D0DCE4E14CDFE75",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "refinedstorage:16k_storage_part"
+      },
+      "id": "4A97E50E68B4D1F9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "10262BF6964D08BC",
+          "type": "xp",
+          "xp": 22
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "745C4B5EDAC67821",
+          "item": {
+            "count": 1,
+            "id": "refinedstorage:16k_storage_part"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "7B111000DCEAAE84",
+        "1C652D977A4FAD19"
+      ],
+      "icon": {
+        "id": "refinedstorage:portable_grid"
+      },
+      "id": "150983000FBD96C9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "12B2522125D0B96F",
+          "type": "xp",
+          "xp": 22
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "19D8C2DDF151CBDA",
+          "item": {
+            "count": 1,
+            "id": "refinedstorage:portable_grid"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "19ED5CA723A497CF",
+        "1C652D977A4FAD19"
+      ],
+      "icon": {
+        "id": "refinedstorage:range_upgrade"
+      },
+      "id": "644DFD99C5A2E794",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5E42878120BE5A9C",
+          "type": "xp",
+          "xp": 22
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "078D2B4EA778B526",
+          "item": {
+            "count": 1,
+            "id": "refinedstorage:range_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "19ED5CA723A497CF",
+        "1C652D977A4FAD19",
+        "48F98556E4AA8106"
+      ],
+      "icon": {
+        "id": "refinedstorage:speed_upgrade"
+      },
+      "id": "2FFB3B860DA02028",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "412E9AB43686BB97",
+          "type": "xp",
+          "xp": 22
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "54EF14CFDD32E1FF",
+          "item": {
+            "count": 1,
+            "id": "refinedstorage:speed_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "23B8BB2BE58D5EAA",
+        "76E55FBD1B68877E",
+        "1C652D977A4FAD19"
+      ],
+      "icon": {
+        "id": "refinedstorage:4096b_fluid_storage_part"
+      },
+      "id": "04E2915D3D66CF29",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "53EC28BEC5F72F86",
+          "type": "xp",
+          "xp": 22
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "17EB347879305585",
+          "item": {
+            "count": 1,
+            "id": "refinedstorage:4096b_fluid_storage_part"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "4A97E50E68B4D1F9",
+        "76E55FBD1B68877E",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "refinedstorage:64k_storage_part"
+      },
+      "id": "2466457AE1B63130",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7900A85C7C5AC75B",
+          "type": "xp",
+          "xp": 22
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "42EF437826FD5A3A",
+          "item": {
+            "count": 1,
+            "id": "refinedstorage:64k_storage_part"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "2FFB3B860DA02028",
+        "48F98556E4AA8106"
+      ],
+      "icon": {
+        "id": "refinedstorage:stack_upgrade"
+      },
+      "id": "4DF3EDC02088C5FA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0ECAB9C595EF987B",
+          "type": "xp",
+          "xp": 22
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0A0520F06C59BBE6",
+          "item": {
+            "count": 1,
+            "id": "refinedstorage:stack_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "4BD643F2FBCBB4F7",
+        "5550142E06C00DCA",
+        "72B3AD82F2C5DD5C"
+      ],
+      "icon": {
+        "id": "refinedstorage:cable"
+      },
+      "id": "3126A3D0F62561B8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3A7F341293C6E520",
+          "type": "xp",
+          "xp": 22
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "252E3AB8A57637BF",
+          "item": {
+            "count": 1,
+            "id": "refinedstorage:cable"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -6.75
+    }
+  ]
+}

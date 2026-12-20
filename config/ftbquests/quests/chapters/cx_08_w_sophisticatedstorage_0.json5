@@ -1,0 +1,1711 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_08_w_sophisticatedstorage_0",
+  "group": "17F46DE1FBC98A19",
+  "icon": {
+    "id": "sophisticatedstorage:stack_upgrade_omega_tier"
+  },
+  "id": "4804A2D40299326A",
+  "images": [],
+  "order_index": 5,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "784DE22624552D0D"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:stack_upgrade_omega_tier"
+      },
+      "id": "7D082CD402DDEB58",
+      "tasks": [
+        {
+          "id": "5FF03BEB7FF0F2E0",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "140CFCBDDBD50AD4",
+        "22B8610C212BF05D"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:chest"
+      },
+      "id": "74BD6B8F32BD49B7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4D8B8E8DC3CBCEDA",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "49C8A2A5AD936F7D",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:chest"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "502347B1B74F7B06",
+        "22B8610C212BF05D"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:iron_to_gold_tier_upgrade"
+      },
+      "id": "1A61BE23A8EF34EA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "63E4DDF50656F1B0",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "579A608480F84076",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:iron_to_gold_tier_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC",
+        "22B8610C212BF05D"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:copper_to_iron_tier_upgrade"
+      },
+      "id": "0ACF97732680FBB9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0422BEB321C292A6",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "49BC33AEA5AB0138",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:copper_to_iron_tier_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "243FEDBD8D446415",
+        "22B8610C212BF05D"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:gold_to_diamond_tier_upgrade"
+      },
+      "id": "08FC24B730069881",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "300233ED0B606C63",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4287545332961452",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:gold_to_diamond_tier_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "1A61BE23A8EF34EA",
+        "243FEDBD8D446415"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:iron_to_diamond_tier_upgrade"
+      },
+      "id": "2C33E8CEF097F413",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "666864225E229B62",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "26BD967C3943B278",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:iron_to_diamond_tier_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC",
+        "72B3AD82F2C5DD5C"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:tank"
+      },
+      "id": "0EFD2264076F4CC1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "760B4520A64BE061",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2C3627D984611C4D",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:tank"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC",
+        "67D1F2A17615878E"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:upgrade_base"
+      },
+      "id": "59960C165A818F92",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "595EDA8D24FB4223",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "42BD3445F1F8EC65",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:upgrade_base"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "59960C165A818F92",
+        "08DB532E0AC9FDCC",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:chipped/loom_table_upgrade"
+      },
+      "id": "3446208D80337808",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "771747EC9B749D56",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "46B5F6B17EA63414",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:chipped/loom_table_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "59960C165A818F92",
+        "08DB532E0AC9FDCC",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:chipped/mason_table_upgrade"
+      },
+      "id": "770FB5DDDBDA1CB9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "59CEBF3B4ED40C6A",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "52B7E2187B1F26B8",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:chipped/mason_table_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "0ACF97732680FBB9",
+        "502347B1B74F7B06"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:copper_to_gold_tier_upgrade"
+      },
+      "id": "334D723B2B35A3F9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4973F71CA1FC3D91",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4A213D08835D0B9B",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:copper_to_gold_tier_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "59960C165A818F92",
+        "14FF842AB77955F3",
+        "694792C905E2A281"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:feeding_upgrade"
+      },
+      "id": "1A8675592C4CB0AB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "11D83B711E2C4867",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "333EF2248C7D4DBB",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:feeding_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "59960C165A818F92",
+        "08DB532E0AC9FDCC",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:hopper_upgrade"
+      },
+      "id": "56BB45F572EF4621",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "317DE9A985EAFB5D",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5CC3314A1B2B1C16",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:hopper_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "59960C165A818F92",
+        "08DB532E0AC9FDCC",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:jukebox_upgrade"
+      },
+      "id": "2AB6743E458D52EF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2729424B0479F03F",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7BAD6798E5806E6F",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:jukebox_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "59960C165A818F92",
+        "35517B0A4D3FE0B0",
+        "72B3AD82F2C5DD5C"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:pump_upgrade"
+      },
+      "id": "0A14FF5ABCCBA402",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6375BB93FD5CFD12",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "24E00A4A1F0EAA35",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:pump_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "59960C165A818F92"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:stack_upgrade_tier_1"
+      },
+      "id": "6AE59BC03C9D322B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1D845D3EB5159EE9",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "45C3CC3331B693A5",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:stack_upgrade_tier_1"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "59960C165A818F92",
+        "08DB532E0AC9FDCC",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:stonecutter_upgrade"
+      },
+      "id": "6D7C481504619C3A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2B69811F45CBF1ED",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5ABC0E415C7239CB",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:stonecutter_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC",
+        "4D1A01511C2DF552",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:storage_tool"
+      },
+      "id": "22E0F8E4B192811F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "685BF346B198D656",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5B74D053771A3362",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:storage_tool"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "0A14FF5ABCCBA402",
+        "243FEDBD8D446415",
+        "502347B1B74F7B06"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:advanced_pump_upgrade"
+      },
+      "id": "47685A44FBEC796D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5494BEA297A21413",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "310F943DB6354AE3",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:advanced_pump_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "67D1F2A17615878E",
+        "7E919A6149B02C27"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:alchemy_upgrade"
+      },
+      "id": "5C106DC436ABBF1A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4B067B1C43722545",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4BEE3CB61828D6CF",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:alchemy_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "67D1F2A17615878E",
+        "325F2C87AAEBF83A"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:blasting_upgrade"
+      },
+      "id": "0FA6D5C032BA024D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "043A48CE5E8A6950",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "73CADE735846B483",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:blasting_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "59960C165A818F92",
+        "08DB532E0AC9FDCC",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:chipped/glassblower_upgrade"
+      },
+      "id": "08E3DC7043314954",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "258BB1F7E9F91142",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "49B06F86DC9F9D5C",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:chipped/glassblower_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "67D1F2A17615878E",
+        "43BCE49EC28BD342"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:compacting_upgrade"
+      },
+      "id": "51408A0C8AB06674",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "16BDDB0F501AA7C1",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4E65E79E42111053",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:compacting_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "74BD6B8F32BD49B7",
+        "67D1F2A17615878E"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:controller"
+      },
+      "id": "64DECECF9EAE0089",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3C844F955BC9B0D0",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4F0A04D7CB22D8F2",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:controller"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "59960C165A818F92",
+        "08DB532E0AC9FDCC",
+        "6C3E49C51F7FEACB"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:crafting_upgrade"
+      },
+      "id": "456F1D857797076D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2C5AB4D004FA8048",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "30FE2AC08914C1CB",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:crafting_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "67D1F2A17615878E",
+        "45663BEE886A9D82"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:filter_upgrade"
+      },
+      "id": "61305709CC47CF55",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6E86A2413510177C",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "584B0C921BAEC1E7",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:filter_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "67D1F2A17615878E",
+        "0B155511E36CF373"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:pickup_upgrade"
+      },
+      "id": "52B9413AB153B79C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "784C11B02B79C895",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "34652371813501D4",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:pickup_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "67D1F2A17615878E",
+        "78840E0A9F7A8A4A"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:smelting_upgrade"
+      },
+      "id": "2B6B33CAB0B9D50A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2C9CD2C76231C70A",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "76AB05E58F70576E",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:smelting_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "67D1F2A17615878E",
+        "1EA5555A4EA40BEA"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:void_upgrade"
+      },
+      "id": "5864376315D0BF5C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "16CF04E77E00C2F1",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "11F309DADB323B45",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:void_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "67D1F2A17615878E",
+        "7B7CF536AB2AFBD9"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:advanced_alchemy_upgrade"
+      },
+      "id": "46A1955631CB1150",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2FA16B0AD86E40E5",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "45073D4ADE37B786",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:advanced_alchemy_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "67D1F2A17615878E"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:advanced_compacting_upgrade"
+      },
+      "id": "1317EFBCF59F555F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "65A1727F07BDCE5D",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5759A5DFBDE80E12",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:advanced_compacting_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "67D1F2A17615878E"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:advanced_feeding_upgrade"
+      },
+      "id": "05F0896BE152A69F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3696E8C7225428AC",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "33C078BBBBFACE39",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:advanced_feeding_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "61305709CC47CF55",
+        "502347B1B74F7B06",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:advanced_filter_upgrade"
+      },
+      "id": "5238BC66ABD4E5F1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5A8BA00B26C93064",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2A4DDB707FA7BB85",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:advanced_filter_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "67D1F2A17615878E"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:advanced_jukebox_upgrade"
+      },
+      "id": "2F200365702FCE02",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "46EC02401402B36D",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "62BADE248C269821",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:advanced_jukebox_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "67D1F2A17615878E",
+        "5C5B20E5C711381F"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:advanced_pickup_upgrade"
+      },
+      "id": "0928C684C8309953",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2307AD824AD013CF",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4C4824629C8A416B",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:advanced_pickup_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "67D1F2A17615878E",
+        "5FCFAECA2A2476B6"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:advanced_void_upgrade"
+      },
+      "id": "06323B92ECD56FCE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3E4FE2655198FDF0",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3E41FD139AFC19D8",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:advanced_void_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "67D1F2A17615878E",
+        "50BEDBFD90978983"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:auto_smelting_upgrade"
+      },
+      "id": "54F2C5FBD762BDA6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3D48A186028E7901",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "27C979A8ADACEB92",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:auto_smelting_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "67D1F2A17615878E",
+        "6B1043DCEA094ED6"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:magnet_upgrade"
+      },
+      "id": "46C74792F2A9C70D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7940331EC47BEEAE",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7AA3D836531AA7B7",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:magnet_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "2B6B33CAB0B9D50A"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:smoking_upgrade"
+      },
+      "id": "51BC49FDFA4A87A5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4785BCE0E30F87A6",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "53B870FC00E80355",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:smoking_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "67D1F2A17615878E"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:advanced_magnet_upgrade"
+      },
+      "id": "26357625A8E1EA04",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "40794DBAB6B5CD5E",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2FE6A5913959FBF1",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:advanced_magnet_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "67D1F2A17615878E",
+        "600BEBA8C21C4254"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:auto_blasting_upgrade"
+      },
+      "id": "75A638611561DCDF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "11C634ACAB404604",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0FC36ED7FE189AF2",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:auto_blasting_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "54F2C5FBD762BDA6"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:auto_smoking_upgrade"
+      },
+      "id": "0BA4845351E5101A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "453EBDA52E1668FE",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7C6D2D022580030C",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:auto_smoking_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "64EBB97CE2544ED6",
+        "22B8610C212BF05D"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:basic_to_copper_tier_upgrade"
+      },
+      "id": "091AE05E06B7BF8F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0F1EC8BF0D181F1F",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "410B687C70F7A850",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:basic_to_copper_tier_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "0EFD2264076F4CC1",
+        "64EBB97CE2544ED6"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:copper_tank"
+      },
+      "id": "10DF8F1B9F789954",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4213A5D070AA0319",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0A476B281D9C1BAE",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:copper_tank"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "67D1F2A17615878E",
+        "49475831A0DAB245"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:stack_upgrade_tier_1_plus"
+      },
+      "id": "5ED1138288CAC3F3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "01213A9FE1B457F6",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "117213B547798AE0",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:stack_upgrade_tier_1_plus"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "091AE05E06B7BF8F",
+        "08DB532E0AC9FDCC"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:basic_to_iron_tier_upgrade"
+      },
+      "id": "16F5EB6F30FB2D6B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "04A883E5D0278EBF",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "58E8F1E541109338",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:basic_to_iron_tier_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "10DF8F1B9F789954",
+        "08DB532E0AC9FDCC"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:iron_tank"
+      },
+      "id": "395D4182E2DF9AC6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3421F2FCF3EC99D6",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "52836282F7F80C0A",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:iron_tank"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "5ED1138288CAC3F3",
+        "08DB532E0AC9FDCC",
+        "28B80A2E3096D96F"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:stack_upgrade_tier_2"
+      },
+      "id": "218CA6F12425305B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0506AF3FDECBBBAD",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4E761AC972E6106F",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:stack_upgrade_tier_2"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "16F5EB6F30FB2D6B",
+        "502347B1B74F7B06"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:basic_to_gold_tier_upgrade"
+      },
+      "id": "72207638F4700379",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0F2FEE58657FD389",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "00137A9491E694C3",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:basic_to_gold_tier_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "395D4182E2DF9AC6",
+        "502347B1B74F7B06"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:gold_tank"
+      },
+      "id": "35073E8B2E1B7E41",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "640CB5766DF44DAC",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "298B29918259A6D6",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:gold_tank"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "67D1F2A17615878E",
+        "0622E2F3D96ACA2E"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:stack_upgrade_tier_3"
+      },
+      "id": "715CFFCEEE64C8A6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "15303EED8BDF5F06",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "19A5C2BA66FD12D8",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:stack_upgrade_tier_3"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "35073E8B2E1B7E41",
+        "243FEDBD8D446415"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:diamond_tank"
+      },
+      "id": "417DF01D116B6607",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "10FA48EFC524D1D1",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "149F0AFD1B1646D7",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:diamond_tank"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "67D1F2A17615878E",
+        "4D75BDE2FFBCA89D"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:stack_upgrade_tier_4"
+      },
+      "id": "05F2C5C79BD29013",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6C718E44044753E9",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "42CDA2524ED51DBE",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:stack_upgrade_tier_4"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "67D1F2A17615878E",
+        "5B934EA1EC4294D4"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:stack_upgrade_tier_5"
+      },
+      "id": "5A5264E2D2F127E4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6B93C4C08D0CD8B7",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5833ACFEBBBE9700",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:stack_upgrade_tier_5"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "5A5264E2D2F127E4"
+      ],
+      "icon": {
+        "id": "sophisticatedstorage:stack_upgrade_omega_tier"
+      },
+      "id": "0EDE87A3BF3EF8FB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "588695417ABF6085",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1C8A38A8E29E639F",
+          "item": {
+            "count": 1,
+            "id": "sophisticatedstorage:stack_upgrade_omega_tier"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -6.75
+    }
+  ]
+}

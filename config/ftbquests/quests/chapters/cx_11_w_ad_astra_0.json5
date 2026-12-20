@@ -1,0 +1,2274 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_11_w_ad_astra_0",
+  "group": "025B03CD49D4D474",
+  "icon": {
+    "id": "ad_astra:jet_suit"
+  },
+  "id": "165AD393E6D89354",
+  "images": [],
+  "order_index": 5,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "7EAF66B585AA4FD1"
+      ],
+      "icon": {
+        "id": "ad_astra:jet_suit"
+      },
+      "id": "750A765E6CE13065",
+      "tasks": [
+        {
+          "id": "0213840B201DD664",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "750A765E6CE13065"
+      ],
+      "icon": {
+        "id": "ad_astra:aeronos_planks"
+      },
+      "id": "0B344A3F2A0E6304",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1B1AA832EE9C603A",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "330D4CC684BF7950",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:aeronos_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "750A765E6CE13065"
+      ],
+      "icon": {
+        "id": "ad_astra:glacio_stone"
+      },
+      "id": "00B04709E8E21805",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2276EAD668FD4240",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4643515FD4145B31",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:glacio_stone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "750A765E6CE13065"
+      ],
+      "icon": {
+        "id": "ad_astra:mars_stone"
+      },
+      "id": "669B74754935DA6F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "18BFFAB60D46D365",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3DB30EAEA7147F75",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:mars_stone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "750A765E6CE13065"
+      ],
+      "icon": {
+        "id": "ad_astra:mercury_stone"
+      },
+      "id": "1F5FE86F6E6831EF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2244B10293A4CA60",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6EDD074B6FB75856",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:mercury_stone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "750A765E6CE13065"
+      ],
+      "icon": {
+        "id": "ad_astra:moon_stone"
+      },
+      "id": "54FF71F5EF8641A5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "143550C3B83B41BF",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "720804949551770C",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:moon_stone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "750A765E6CE13065"
+      ],
+      "icon": {
+        "id": "ad_astra:permafrost_bricks"
+      },
+      "id": "7E4149438085D040",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "398A84E76653ED8A",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4E6F32ECA9D2940B",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:permafrost_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "750A765E6CE13065"
+      ],
+      "icon": {
+        "id": "ad_astra:strophar_planks"
+      },
+      "id": "604FC3BC1B2200AD",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "367C19E7E53E2A7F",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5FF3AC8540F44EDC",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:strophar_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "750A765E6CE13065"
+      ],
+      "icon": {
+        "id": "ad_astra:venus_stone"
+      },
+      "id": "1D44ADA4D41EDCC4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6F8AEB20F3305D5E",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "69CE4535C3B84A24",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:venus_stone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "0B17FC0D2EAA6170"
+      ],
+      "icon": {
+        "id": "ad_astra:calorite_block"
+      },
+      "id": "79E5D7D6436FD5FF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7602A3A1F220CCC3",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "170E1B8FA0DA51E5",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:calorite_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "0B17FC0D2EAA6170"
+      ],
+      "icon": {
+        "id": "ad_astra:calorite_plate"
+      },
+      "id": "5C7FCC55036181E0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "47D0B07D955F4E78",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6BE6C36CC2EA98F7",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:calorite_plate"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "1F5FE86F6E6831EF"
+      ],
+      "icon": {
+        "id": "ad_astra:chiseled_mercury_stone_bricks"
+      },
+      "id": "32C00DEC41C3AB31",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1C17D3174B176763",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3AA62F8050C9F596",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:chiseled_mercury_stone_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "7E4149438085D040"
+      ],
+      "icon": {
+        "id": "ad_astra:chiseled_permafrost_bricks"
+      },
+      "id": "0664B1C418561A5A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1E4DBD8FB11DCF78",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "048C3AD3384DBC31",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:chiseled_permafrost_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "1D44ADA4D41EDCC4"
+      ],
+      "icon": {
+        "id": "ad_astra:chiseled_venus_stone_bricks"
+      },
+      "id": "209D3EC326912F88",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3235B86C8EB4E949",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "26A465CEF803B163",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:chiseled_venus_stone_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "3085C5F4D8702EF7"
+      ],
+      "icon": {
+        "id": "ad_astra:desh_plate"
+      },
+      "id": "1D5B28D1ED5BFB54",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "714D8C764F1C3BA0",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "77287B7FC9092F95",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:desh_plate"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "750A765E6CE13065"
+      ],
+      "icon": {
+        "id": "ad_astra:glacian_planks"
+      },
+      "id": "40FA13A319F7D2FA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "738F3406374A58E7",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4C139F6BBD358E58",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:glacian_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "00B04709E8E21805"
+      ],
+      "icon": {
+        "id": "ad_astra:glacio_stone_bricks"
+      },
+      "id": "2FCADFC8914A0C80",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "391DD49AE2E8AE1E",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "42E06D6E076DA529",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:glacio_stone_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "669B74754935DA6F"
+      ],
+      "icon": {
+        "id": "ad_astra:mars_stone_bricks"
+      },
+      "id": "5E2C8DF83C8010FD",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "65D4084140FB6FA5",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1BDA84B58E26EDF7",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:mars_stone_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "1F5FE86F6E6831EF"
+      ],
+      "icon": {
+        "id": "ad_astra:mercury_stone_bricks"
+      },
+      "id": "0C7792E9FA385AB3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5569A80F6C7C123C",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "791BA9AFD1C2E736",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:mercury_stone_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "54FF71F5EF8641A5"
+      ],
+      "icon": {
+        "id": "ad_astra:moon_stone_bricks"
+      },
+      "id": "50024F217DF72FA1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "463DE68D3A4D75D7",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6A07E1C286C2CF26",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:moon_stone_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "44BF40C2BE127221"
+      ],
+      "icon": {
+        "id": "ad_astra:ostrum_plate"
+      },
+      "id": "4671D5EFA43F31F5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2731078AD3DE0F8C",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "280ADEB80A8281A7",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:ostrum_plate"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "00B04709E8E21805"
+      ],
+      "icon": {
+        "id": "ad_astra:polished_glacio_stone"
+      },
+      "id": "1C6F454E407ACD98",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "171D799544556F21",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "364D867FEA04842E",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:polished_glacio_stone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "669B74754935DA6F"
+      ],
+      "icon": {
+        "id": "ad_astra:polished_mars_stone"
+      },
+      "id": "799905A4B3839496",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "58E5D07BA444C8A2",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6E529ED84CA0D5A6",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:polished_mars_stone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "54FF71F5EF8641A5"
+      ],
+      "icon": {
+        "id": "ad_astra:polished_moon_stone"
+      },
+      "id": "4C37B9A573714E2C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6F7374D6A4A6FE7D",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "09821C3264349FA9",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:polished_moon_stone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "7E4149438085D040"
+      ],
+      "icon": {
+        "id": "ad_astra:polished_permafrost"
+      },
+      "id": "4AA64ADEA629D51E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0A7324E8B3E30076",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "54C9716A75778659",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:polished_permafrost"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "1D44ADA4D41EDCC4"
+      ],
+      "icon": {
+        "id": "ad_astra:polished_venus_stone"
+      },
+      "id": "4919406B74D68ACF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "09C06959CEEB86C6",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "591C3AE6F11B9119",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:polished_venus_stone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "1D44ADA4D41EDCC4"
+      ],
+      "icon": {
+        "id": "ad_astra:venus_stone_bricks"
+      },
+      "id": "302DD2C10239D289",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1E29D4DB9B8DD99A",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6C2648CAE04AE0D4",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:venus_stone_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "5C7FCC55036181E0",
+        "0B17FC0D2EAA6170"
+      ],
+      "icon": {
+        "id": "ad_astra:calorite_factory_block"
+      },
+      "id": "571FD2A8B04190F4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1AA223C8AF75B626",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7BDD458ACC2C92AF",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:calorite_factory_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "5C7FCC55036181E0"
+      ],
+      "icon": {
+        "id": "ad_astra:calorite_plating"
+      },
+      "id": "42BC8D122CB2EDF2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "384A2360803AD2A0",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "28C3FBD728F0E2AE",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:calorite_plating"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "2FCADFC8914A0C80"
+      ],
+      "icon": {
+        "id": "ad_astra:chiseled_glacio_stone_bricks"
+      },
+      "id": "606C9E77B2E434BB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2156CA18E366B3D3",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4A6E3CF37CA9A467",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:chiseled_glacio_stone_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "5E2C8DF83C8010FD"
+      ],
+      "icon": {
+        "id": "ad_astra:chiseled_mars_stone_bricks"
+      },
+      "id": "052D22772BBCA498",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "591C12AC4E815B16",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "43BEF273E7F43C0A",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:chiseled_mars_stone_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "50024F217DF72FA1"
+      ],
+      "icon": {
+        "id": "ad_astra:chiseled_moon_stone_bricks"
+      },
+      "id": "0A0A56274C3E1F1B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "60D3452D81AF07DA",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6F00803B6B9D1717",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:chiseled_moon_stone_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "1D5B28D1ED5BFB54",
+        "3085C5F4D8702EF7"
+      ],
+      "icon": {
+        "id": "ad_astra:desh_factory_block"
+      },
+      "id": "2E82A2E9C5318BD4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3418380EBCA26EB4",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3A5E0AC21F09DF5B",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:desh_factory_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "1D5B28D1ED5BFB54"
+      ],
+      "icon": {
+        "id": "ad_astra:desh_plating"
+      },
+      "id": "5095906A6EF1E134",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4F98590C3233D410",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4DB308909F747A66",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:desh_plating"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "1D5B28D1ED5BFB54",
+        "4671D5EFA43F31F5"
+      ],
+      "icon": {
+        "id": "ad_astra:netherite_space_boots"
+      },
+      "id": "77DD336771806B5B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "14C396EB2F6FBEF6",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3D88C00D4BDFD19A",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:netherite_space_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "1D5B28D1ED5BFB54",
+        "4671D5EFA43F31F5"
+      ],
+      "icon": {
+        "id": "ad_astra:netherite_space_pants"
+      },
+      "id": "20B3009CAEA65BA9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "033CECD35E382C0A",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "45ED2278E05FF5FA",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:netherite_space_pants"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "4671D5EFA43F31F5",
+        "44BF40C2BE127221"
+      ],
+      "icon": {
+        "id": "ad_astra:ostrum_factory_block"
+      },
+      "id": "5F3CF69CE7803244",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7C211FDB6AB49453",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "579F9E32C39ECFF4",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:ostrum_factory_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "4671D5EFA43F31F5"
+      ],
+      "icon": {
+        "id": "ad_astra:ostrum_plating"
+      },
+      "id": "1BE99827A1C0857F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7DD14967FFAF308A",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "49CC87668751B9B5",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:ostrum_plating"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "0C7792E9FA385AB3"
+      ],
+      "icon": {
+        "id": "ad_astra:polished_mercury_stone"
+      },
+      "id": "176DA3838DB5D0A0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1EEAE2E5B751BEB8",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "195E5CA474F539F0",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:polished_mercury_stone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "750A765E6CE13065"
+      ],
+      "icon": {
+        "id": "ad_astra:venus_sandstone_bricks"
+      },
+      "id": "66B4396E19B358CA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "21D66F566B238F65",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1C09C18619915410",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:venus_sandstone_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "79E5D7D6436FD5FF",
+        "5C7FCC55036181E0",
+        "77DD336771806B5B"
+      ],
+      "icon": {
+        "id": "ad_astra:jet_suit_boots"
+      },
+      "id": "26DBC3BD15B19B0E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "103B435708567985",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1D7913E342AB355C",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:jet_suit_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "79E5D7D6436FD5FF",
+        "5C7FCC55036181E0",
+        "20B3009CAEA65BA9"
+      ],
+      "icon": {
+        "id": "ad_astra:jet_suit_pants"
+      },
+      "id": "1062223478E642D9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "07AFCFAD810FC013",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "77ADAB85FB8A8AD7",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:jet_suit_pants"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "4671D5EFA43F31F5",
+        "72B3AD82F2C5DD5C"
+      ],
+      "icon": {
+        "id": "ad_astra:netherite_space_helmet"
+      },
+      "id": "7756747BC95FF52B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5C147BBE77287634",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "728D84F8F1AD9CA1",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:netherite_space_helmet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "5C7FCC55036181E0",
+        "7756747BC95FF52B",
+        "4061D92301312236"
+      ],
+      "icon": {
+        "id": "ad_astra:jet_suit_helmet"
+      },
+      "id": "236F79193A046569",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "13CB8588FEDFBB37",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3B477BC2B81F3A1E",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:jet_suit_helmet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "5518321AC25275EE",
+        "0780C4906F2D1A28"
+      ],
+      "icon": {
+        "id": "ad_astra:space_boots"
+      },
+      "id": "5B29D1ACBF4ECA2C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "497EF374D40E242F",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "799BA1F13A05B452",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:space_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "5518321AC25275EE"
+      ],
+      "icon": {
+        "id": "ad_astra:space_helmet"
+      },
+      "id": "4016849BAFA7CB1F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1D5E9DCF448A8E89",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2F80654FB2EDAF60",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:space_helmet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "5518321AC25275EE",
+        "0780C4906F2D1A28"
+      ],
+      "icon": {
+        "id": "ad_astra:space_pants"
+      },
+      "id": "62B977DCD5496B82",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "28D7159863215B11",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "19C27D53ED5CCFEA",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:space_pants"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "4E264374B681B303",
+        "5518321AC25275EE"
+      ],
+      "icon": {
+        "id": "ad_astra:steel_factory_block"
+      },
+      "id": "68FA772E4A8D782D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "25CAE2E893A62A33",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "00848F41037515BB",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:steel_factory_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "5518321AC25275EE"
+      ],
+      "icon": {
+        "id": "ad_astra:steel_plating"
+      },
+      "id": "6392C1CEDFC64DEC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6860F250D74B93A3",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "342E720FB7AF047B",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:steel_plating"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "3DF3F9A2598642FE",
+        "5518321AC25275EE"
+      ],
+      "icon": {
+        "id": "ad_astra:engine_frame"
+      },
+      "id": "1B1C7FD87CF7651B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "34D705BE87C9557B",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "50188507EC1BE0A4",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:engine_frame"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "3DF3F9A2598642FE",
+        "5518321AC25275EE"
+      ],
+      "icon": {
+        "id": "ad_astra:fan"
+      },
+      "id": "69F1F385DE6394CA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3BA16C77A91CFA9C",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "77A6780A0F76F981",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:fan"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "1B1C7FD87CF7651B",
+        "69F1F385DE6394CA",
+        "5518321AC25275EE"
+      ],
+      "icon": {
+        "id": "ad_astra:steel_engine"
+      },
+      "id": "2BB8685C44164243",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "06433319015C8B08",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "26AB4B4D9A7716BE",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:steel_engine"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "1D5B28D1ED5BFB54",
+        "69F1F385DE6394CA",
+        "2BB8685C44164243"
+      ],
+      "icon": {
+        "id": "ad_astra:desh_engine"
+      },
+      "id": "3F76E60C7A5C95CA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "367600C61A52662A",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1E32F9E12B9A707D",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:desh_engine"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "3F76E60C7A5C95CA",
+        "69F1F385DE6394CA",
+        "4671D5EFA43F31F5"
+      ],
+      "icon": {
+        "id": "ad_astra:ostrum_engine"
+      },
+      "id": "10F2EE45FFC53CCD",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "333E095FB61BFCE9",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2B74E6ACCE849DD9",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:ostrum_engine"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "5C7FCC55036181E0",
+        "69F1F385DE6394CA",
+        "10F2EE45FFC53CCD"
+      ],
+      "icon": {
+        "id": "ad_astra:calorite_engine"
+      },
+      "id": "7DE1A03F68B03A23",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5426E960751B94B7",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3AD464162E1784C2",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:calorite_engine"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC",
+        "117222428E8E7A7C"
+      ],
+      "icon": {
+        "id": "ad_astra:compressor"
+      },
+      "id": "0E7A0E57B8B61525",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "11885B72403D919F",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "11B88CF55A45790A",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:compressor"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "243FEDBD8D446415",
+        "4BD643F2FBCBB4F7",
+        "5518321AC25275EE"
+      ],
+      "icon": {
+        "id": "ad_astra:etrionic_capacitor"
+      },
+      "id": "01FE9B911B1A5107",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "30DD6347C4835FF2",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "44FA4A25DDBA035F",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:etrionic_capacitor"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "1D5B28D1ED5BFB54",
+        "243FEDBD8D446415"
+      ],
+      "icon": {
+        "id": "ad_astra:photovoltaic_etrium_cell"
+      },
+      "id": "05E607E01D8DABEE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "169447A75D4B8426",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "73D4C606F7E53A89",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:photovoltaic_etrium_cell"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC",
+        "0EDE002CFCB1E782",
+        "08EBE6022F2F8D5A"
+      ],
+      "icon": {
+        "id": "ad_astra:coal_generator"
+      },
+      "id": "130534B53E9F683B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "431314BA628F91F1",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3ECA0E4B28297773",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:coal_generator"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "1BFFFECA2927BF16",
+        "5518321AC25275EE"
+      ],
+      "icon": {
+        "id": "ad_astra:nasa_workbench"
+      },
+      "id": "69FFAC4E09252438",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5386BE6E3FE6B626",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4610BE1007BE0386",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:nasa_workbench"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "4BD643F2FBCBB4F7",
+        "73EAD1BCD35A4F0E"
+      ],
+      "icon": {
+        "id": "ad_astra:etrionic_blast_furnace"
+      },
+      "id": "0A2A07531EC4DDA5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "23F938CADF5C8D0F",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1F6F74EE2B41EA35",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:etrionic_blast_furnace"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC",
+        "73EAD1BCD35A4F0E"
+      ],
+      "icon": {
+        "id": "ad_astra:iron_factory_block"
+      },
+      "id": "4CF5F21C536C9938",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "71E8FA76155159EF",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "50C8B472B8062100",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:iron_factory_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "73EAD1BCD35A4F0E"
+      ],
+      "icon": {
+        "id": "ad_astra:iron_plating"
+      },
+      "id": "35CC28CE2FDC52D6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3AC9149D464442E7",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "65C3D54436F14DBD",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:iron_plating"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "73EAD1BCD35A4F0E",
+        "1BFFFECA2927BF16"
+      ],
+      "icon": {
+        "id": "ad_astra:wrench"
+      },
+      "id": "39C3F9BABE582AE1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "210DDE41C4284780",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "32484302C31EF766",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:wrench"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "73EAD1BCD35A4F0E"
+      ],
+      "icon": {
+        "id": "ad_astra:gas_tank"
+      },
+      "id": "71BDE0E53E91D4E5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2F6C188A2C9AC555",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "35B618D4F6150535",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:gas_tank"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 25.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "71BDE0E53E91D4E5",
+        "3DF3F9A2598642FE",
+        "5518321AC25275EE"
+      ],
+      "icon": {
+        "id": "ad_astra:large_gas_tank"
+      },
+      "id": "5E8D33DBC8EE85E7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "321ED90755B1F190",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7A471A3974B2A62A",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:large_gas_tank"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 27.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "71BDE0E53E91D4E5",
+        "5518321AC25275EE",
+        "0780C4906F2D1A28"
+      ],
+      "icon": {
+        "id": "ad_astra:space_suit"
+      },
+      "id": "5B68F0A973A66AC4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5CB543C0D7E2F351",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6FE16E3F6BF74CD4",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:space_suit"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 27.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "71BDE0E53E91D4E5",
+        "3DF3F9A2598642FE",
+        "5518321AC25275EE"
+      ],
+      "icon": {
+        "id": "ad_astra:steel_tank"
+      },
+      "id": "54F04FAFF07E90BA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "252563C646BC5BE8",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5CD5522256B9D33A",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:steel_tank"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 27.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "1D5B28D1ED5BFB54",
+        "71BDE0E53E91D4E5",
+        "5518321AC25275EE"
+      ],
+      "icon": {
+        "id": "ad_astra:water_pump"
+      },
+      "id": "161A757FDEE3D0BC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "23EDC06655CAC5EF",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2FF6ABF390323465",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:water_pump"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 27.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "1D5B28D1ED5BFB54",
+        "3DF3F9A2598642FE",
+        "54F04FAFF07E90BA"
+      ],
+      "icon": {
+        "id": "ad_astra:desh_tank"
+      },
+      "id": "07BE79FE4B3E2744",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7EFC2F527E997E68",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "27F37E435124D034",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:desh_tank"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 28.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "5E8D33DBC8EE85E7",
+        "4671D5EFA43F31F5"
+      ],
+      "icon": {
+        "id": "ad_astra:netherite_space_suit"
+      },
+      "id": "740689419FA04130",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1445105DAB1E9A8E",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "59406957D25A52B6",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:netherite_space_suit"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 28.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "07BE79FE4B3E2744",
+        "4671D5EFA43F31F5",
+        "3DF3F9A2598642FE"
+      ],
+      "icon": {
+        "id": "ad_astra:ostrum_tank"
+      },
+      "id": "0EF0F4FFF26F4E0D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "17D97012D463ACD8",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5BE3E9214846C6C2",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:ostrum_tank"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 30.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "5C7FCC55036181E0",
+        "0EF0F4FFF26F4E0D",
+        "3DF3F9A2598642FE"
+      ],
+      "icon": {
+        "id": "ad_astra:calorite_tank"
+      },
+      "id": "4586E21F8F9B6E36",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4DCD24555C107CC0",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2B5AD2267FAFE374",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:calorite_tank"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 31.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "7DE1A03F68B03A23",
+        "5C7FCC55036181E0",
+        "4586E21F8F9B6E36"
+      ],
+      "icon": {
+        "id": "ad_astra:jet_suit"
+      },
+      "id": "510371D5CB357BEA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2767865FFC16E790",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "46EF25B35DE6042F",
+          "item": {
+            "count": 1,
+            "id": "ad_astra:jet_suit"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 33.0,
+      "y": -6.75
+    }
+  ]
+}

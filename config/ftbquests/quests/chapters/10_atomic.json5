@@ -1,0 +1,684 @@
+{
+  "id": "15089907B3AC841F",
+  "group": "",
+  "order_index": 9,
+  "filename": "10_atomic",
+  "icon": {
+    "id": "oalgocraft:irradiated_alloy_ingot",
+    "count": 1
+  },
+  "tags": [
+    "age_10"
+  ],
+  "default_quest_shape": "",
+  "default_hide_dependency_lines": false,
+  "quests": [
+    {
+      "id": "73C75CFE5917CDDD",
+      "x": 0.0,
+      "y": 0.0,
+      "icon": {
+        "id": "oalgocraft:irradiated_alloy_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "1A605C0C5308B4EF"
+      ],
+      "tasks": [
+        {
+          "id": "2384C7DBEBB3C4B1",
+          "type": "checkmark"
+        }
+      ]
+    },
+    {
+      "id": "64EE2A3324CFB133",
+      "x": -2.0,
+      "y": 2.0,
+      "icon": {
+        "id": "minecraft:torch",
+        "count": 1
+      },
+      "dependencies": [
+        "73C75CFE5917CDDD"
+      ],
+      "tasks": [
+        {
+          "id": "5A82AEDEFC6FADCE",
+          "type": "item",
+          "item": {
+            "id": "minecraft:torch",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "630E8E627A2D4611",
+          "type": "item",
+          "item": {
+            "id": "minecraft:torch",
+            "count": 1
+          },
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "548F82900C5BE05A",
+      "x": 0.0,
+      "y": 2.0,
+      "icon": {
+        "id": "oalgocraft:irradiated_alloy_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "64EE2A3324CFB133"
+      ],
+      "tasks": [
+        {
+          "id": "2F198F7AFC7C589C",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:irradiated_alloy_ingot",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "5F5D729E398DA389",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:irradiated_alloy_ingot",
+            "count": 1
+          },
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "0ECEE9A9B96308B9",
+      "x": -6.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:irradiated_pickaxe",
+        "count": 1
+      },
+      "dependencies": [
+        "548F82900C5BE05A"
+      ],
+      "tasks": [
+        {
+          "id": "23A7B41D1A0B66B8",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:irradiated_pickaxe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "2D943E2454910AAA",
+      "x": -3.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:irradiated_axe",
+        "count": 1
+      },
+      "dependencies": [
+        "548F82900C5BE05A"
+      ],
+      "tasks": [
+        {
+          "id": "2C4C243553653FCC",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:irradiated_axe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "523A90842160B189",
+      "x": 0.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:irradiated_shovel",
+        "count": 1
+      },
+      "dependencies": [
+        "548F82900C5BE05A"
+      ],
+      "tasks": [
+        {
+          "id": "28409E3509D0718D",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:irradiated_shovel",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "2B89DEFE3587EE79",
+      "x": 3.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:irradiated_hoe",
+        "count": 1
+      },
+      "dependencies": [
+        "64EE2A3324CFB133"
+      ],
+      "tasks": [
+        {
+          "id": "54FBCE05F5CE3F82",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:irradiated_hoe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "2483CD1FC5F17C21",
+      "x": 6.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:irradiated_sword",
+        "count": 1
+      },
+      "dependencies": [
+        "0ECEE9A9B96308B9"
+      ],
+      "tasks": [
+        {
+          "id": "0779928C5CCE2B01",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:irradiated_sword",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "091BBCC794215B1D",
+      "x": 9.0,
+      "y": 6.0,
+      "icon": {
+        "id": "oalgocraft:irradiated_spear",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "2483CD1FC5F17C21"
+      ],
+      "tasks": [
+        {
+          "id": "35AC77A816FB5767",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:irradiated_spear",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "2CA98DF593EEC218",
+      "x": -6.0,
+      "y": 6.0,
+      "icon": {
+        "id": "oalgocraft:irradiated_helmet",
+        "count": 1
+      },
+      "dependencies": [
+        "2D943E2454910AAA"
+      ],
+      "tasks": [
+        {
+          "id": "39B7CFFA5D14F797",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:irradiated_helmet",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "04ED2F756AD52A1D",
+      "x": -3.0,
+      "y": 8.0,
+      "icon": {
+        "id": "oalgocraft:irradiated_chestplate",
+        "count": 1
+      },
+      "dependencies": [
+        "2CA98DF593EEC218"
+      ],
+      "tasks": [
+        {
+          "id": "1DD1F0FAFCBB6B1F",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:irradiated_chestplate",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "5AD482BE0E39C338",
+      "x": 0.0,
+      "y": 10.0,
+      "icon": {
+        "id": "oalgocraft:irradiated_leggings",
+        "count": 1
+      },
+      "dependencies": [
+        "04ED2F756AD52A1D"
+      ],
+      "tasks": [
+        {
+          "id": "5047411E6B124226",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:irradiated_leggings",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "15CEB55AF63C9557",
+      "x": 3.0,
+      "y": 12.0,
+      "icon": {
+        "id": "oalgocraft:irradiated_boots",
+        "count": 1
+      },
+      "dependencies": [
+        "5AD482BE0E39C338"
+      ],
+      "tasks": [
+        {
+          "id": "1E0F0A7483F48E97",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:irradiated_boots",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "077DB91CCD5DE53E",
+      "x": 6.0,
+      "y": 2.0,
+      "icon": {
+        "id": "oalgocraft:irradiated_alloy_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "548F82900C5BE05A"
+      ],
+      "tasks": [
+        {
+          "id": "058E4F791A0BCFF9",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:irradiated_alloy_ingot",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "27FACD747EE7588F",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:irradiated_alloy_ingot",
+            "count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "7129A0511730AB2E",
+      "x": -1.0,
+      "y": 6.0,
+      "icon": {
+        "id": "minecraft:bread",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "2B89DEFE3587EE79"
+      ],
+      "tasks": [
+        {
+          "id": "570E774F707C7442",
+          "type": "item",
+          "item": {
+            "id": "minecraft:bread",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "7F582EEAE8E41015",
+      "x": 9.0,
+      "y": 3.0,
+      "icon": {
+        "id": "minecraft:chest",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "2D943E2454910AAA"
+      ],
+      "tasks": [
+        {
+          "id": "0B2E4E8CA54DE62B",
+          "type": "item",
+          "item": {
+            "id": "minecraft:chest",
+            "count": 1
+          },
+          "count": 2,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "3306E6CB957C8FFD",
+      "x": 12.0,
+      "y": 8.0,
+      "icon": {
+        "id": "oalgocraft:irradiated_alloy_ingot",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "2483CD1FC5F17C21",
+        "077DB91CCD5DE53E"
+      ],
+      "tasks": [
+        {
+          "id": "1D703D970551C3BC",
+          "type": "dimension",
+          "dimension": "minecraft:the_end"
+        }
+      ]
+    },
+    {
+      "id": "5AB796F36C143DFD",
+      "x": 9.0,
+      "y": 10.0,
+      "icon": {
+        "id": "oalgocraft:irradiated_alloy_ingot",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "077DB91CCD5DE53E"
+      ],
+      "tasks": [
+        {
+          "id": "7163CA77BC34DDCD",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:irradiated_alloy_ingot",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "7AEE2174798B2252",
+      "x": -10.0,
+      "y": 2.0,
+      "icon": {
+        "id": "mekanism:ingot_osmium",
+        "count": 1
+      },
+      "dependencies": [
+        "077DB91CCD5DE53E"
+      ],
+      "tasks": [
+        {
+          "id": "23AAC55B91D86F46",
+          "type": "item",
+          "item": {
+            "id": "mekanism:ingot_osmium",
+            "count": 1
+          },
+          "count": 16,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "508D49C708D06880",
+      "x": -13.0,
+      "y": 4.0,
+      "icon": {
+        "id": "mekanism:metallurgic_infuser",
+        "count": 1
+      },
+      "dependencies": [
+        "7AEE2174798B2252"
+      ],
+      "tasks": [
+        {
+          "id": "6785ABFA864003F0",
+          "type": "item",
+          "item": {
+            "id": "mekanism:metallurgic_infuser",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "00F761A37211A7DC",
+      "x": -10.0,
+      "y": 6.0,
+      "icon": {
+        "id": "mekanism:steel_casing",
+        "count": 1
+      },
+      "dependencies": [
+        "508D49C708D06880"
+      ],
+      "tasks": [
+        {
+          "id": "30A3D353CA3502BA",
+          "type": "item",
+          "item": {
+            "id": "mekanism:steel_casing",
+            "count": 1
+          },
+          "count": 2,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0C49C77B372B0F34",
+      "x": -13.0,
+      "y": 8.0,
+      "icon": {
+        "id": "mekanism:enrichment_chamber",
+        "count": 1
+      },
+      "dependencies": [
+        "00F761A37211A7DC"
+      ],
+      "tasks": [
+        {
+          "id": "4B733B951CA0BD85",
+          "type": "item",
+          "item": {
+            "id": "mekanism:enrichment_chamber",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "63E42FF446059B6E",
+      "x": -10.0,
+      "y": 10.0,
+      "icon": {
+        "id": "mekanism:basic_energy_cube",
+        "count": 1
+      },
+      "dependencies": [
+        "0C49C77B372B0F34"
+      ],
+      "tasks": [
+        {
+          "id": "21CC18E0B2C57A08",
+          "type": "item",
+          "item": {
+            "id": "mekanism:basic_energy_cube",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "2A7EC390C35794ED",
+      "x": 15.0,
+      "y": 3.0,
+      "icon": {
+        "id": "mekanismgenerators:fission_reactor_port",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "077DB91CCD5DE53E"
+      ],
+      "tasks": [
+        {
+          "id": "292626A1EC9F61FF",
+          "type": "item",
+          "item": {
+            "id": "mekanismgenerators:fission_reactor_port",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "07D9396E8F463D11",
+      "x": 18.0,
+      "y": 3.0,
+      "icon": {
+        "id": "oalgocraft:irradiated_alloy_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "2483CD1FC5F17C21",
+        "15CEB55AF63C9557"
+      ],
+      "tasks": [
+        {
+          "id": "5C067B4935D90D68",
+          "type": "kill",
+          "entity": "minecraft:ender_dragon",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "5A0E6BE7C8AC59FC",
+      "x": 0.0,
+      "y": 15.0,
+      "icon": {
+        "id": "oalgocraft:relic_atomic",
+        "count": 1
+      },
+      "dependencies": [
+        "73C75CFE5917CDDD",
+        "64EE2A3324CFB133",
+        "548F82900C5BE05A",
+        "0ECEE9A9B96308B9",
+        "2D943E2454910AAA",
+        "523A90842160B189",
+        "2B89DEFE3587EE79",
+        "2483CD1FC5F17C21",
+        "2CA98DF593EEC218",
+        "04ED2F756AD52A1D",
+        "5AD482BE0E39C338",
+        "15CEB55AF63C9557",
+        "077DB91CCD5DE53E",
+        "7AEE2174798B2252",
+        "508D49C708D06880",
+        "00F761A37211A7DC",
+        "0C49C77B372B0F34",
+        "63E42FF446059B6E",
+        "07D9396E8F463D11"
+      ],
+      "tasks": [
+        {
+          "id": "19AD790E8D91E8DE",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:relic_atomic",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "7F05384B60849F25",
+          "type": "command",
+          "command": "/oalgocraft age unlock @s 11",
+          "silent": true,
+          "permission_level": 2
+        },
+        {
+          "id": "7EE3D0797E0B2318",
+          "type": "command",
+          "command": "/puffish_skills points add @s puffish_skills:classes 2",
+          "silent": true,
+          "auto": "enabled",
+          "permission_level": 2
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,195 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_03_bestiary_0",
+  "group": "7470A6CCC629D3FC",
+  "icon": {
+    "id": "minecraft:iron_sword"
+  },
+  "id": "119CF6A9502E7BA7",
+  "images": [],
+  "order_index": 8,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "27EB1B19CF6D6BFD"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "6F49BDB0EA9C6D18",
+      "tasks": [
+        {
+          "id": "5501D901D0DDE459",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "6F49BDB0EA9C6D18"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "2BE181519126B5DF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "357AC1D52FB33D38",
+          "type": "xp",
+          "xp": 17
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "galosphere:berserker",
+          "id": "5FC87B7C45B7560D",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "6F49BDB0EA9C6D18"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "0B5CC8614D16DC29",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "526966CA2D941322",
+          "type": "xp",
+          "xp": 17
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "galosphere:preserved",
+          "id": "5CBE501C107F5DCE",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "6F49BDB0EA9C6D18"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "0CA33D749E819499",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "40666D38E2EBEC7C",
+          "type": "xp",
+          "xp": 90
+        }
+      ],
+      "shape": "gear",
+      "tasks": [
+        {
+          "entity": "minecraft:elder_guardian",
+          "id": "3376784A8411D0DC",
+          "type": "kill",
+          "value": 1
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "6F49BDB0EA9C6D18"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "793D63FF99BAA920",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "15E904230901306A",
+          "type": "xp",
+          "xp": 17
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "upgrade_aquatic:flare",
+          "id": "7FABA57907D5CEAF",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "6F49BDB0EA9C6D18"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "730984DBAD1B2261",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "345E31B47DE2B3C7",
+          "type": "xp",
+          "xp": 17
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "upgrade_aquatic:great_thrasher",
+          "id": "283121AC3770E7BD",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "6F49BDB0EA9C6D18"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "7751F29A2300206A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7C788C9D58378C22",
+          "type": "xp",
+          "xp": 17
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "upgrade_aquatic:thrasher",
+          "id": "688F6565343B157F",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": 0.75
+    }
+  ]
+}

@@ -1,0 +1,819 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_02_w_farm_and_charm_0",
+  "group": "470B1EC264886407",
+  "icon": {
+    "id": "farm_and_charm:roasted_chicken"
+  },
+  "id": "57103F4E37A3FD30",
+  "images": [],
+  "order_index": 7,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "236F5A1AF96CB766"
+      ],
+      "icon": {
+        "id": "farm_and_charm:roasted_chicken"
+      },
+      "id": "74D7D59C8447A55D",
+      "tasks": [
+        {
+          "id": "3F34A80B382A5BCB",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "2736348E498D9F44"
+      ],
+      "icon": {
+        "id": "farm_and_charm:bacon"
+      },
+      "id": "24DDD352198932E8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0CE111981A2F5DC5",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1DB9BD34FAA603F7",
+          "item": {
+            "count": 1,
+            "id": "farm_and_charm:bacon"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "74D7D59C8447A55D"
+      ],
+      "icon": {
+        "id": "farm_and_charm:chicken_parts"
+      },
+      "id": "36751265B6FE26BE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6BDDE050E13D4AB9",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6FB1447EC1CB480E",
+          "item": {
+            "count": 1,
+            "id": "farm_and_charm:chicken_parts"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "74D7D59C8447A55D"
+      ],
+      "icon": {
+        "id": "farm_and_charm:flour"
+      },
+      "id": "50CEAB727368E621",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2969B0754FE39258",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0149209D7111BEF5",
+          "item": {
+            "count": 1,
+            "id": "farm_and_charm:flour"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "74D7D59C8447A55D"
+      ],
+      "icon": {
+        "id": "farm_and_charm:lamb_ham"
+      },
+      "id": "339D57679431975B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4A62F4B5D239B352",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1A2C95AF901A0040",
+          "item": {
+            "count": 1,
+            "id": "farm_and_charm:lamb_ham"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "74D7D59C8447A55D"
+      ],
+      "icon": {
+        "id": "farm_and_charm:minced_beef"
+      },
+      "id": "251C0F84BAD397A2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "216731BC7189AD36",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7212CACC4FA63CD6",
+          "item": {
+            "count": 1,
+            "id": "farm_and_charm:minced_beef"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "50CEAB727368E621"
+      ],
+      "icon": {
+        "id": "farm_and_charm:corn_grits"
+      },
+      "id": "2BF8974B9C52F675",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3E1E1E04F79DFC53",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "644EBA278C78E175",
+          "item": {
+            "count": 1,
+            "id": "farm_and_charm:corn_grits"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "74D7D59C8447A55D"
+      ],
+      "icon": {
+        "id": "farm_and_charm:farmer_salad"
+      },
+      "id": "6EBE3170CC1F2131",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "582C238D2E4A4B71",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3E3DFAC4905791D7",
+          "item": {
+            "count": 1,
+            "id": "farm_and_charm:farmer_salad"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "20D664E600BE9D7F"
+      ],
+      "icon": {
+        "id": "farm_and_charm:onion_soup"
+      },
+      "id": "61C91A179A4A4517",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3BC96D06FC5792CA",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2B7100336CE32A84",
+          "item": {
+            "count": 1,
+            "id": "farm_and_charm:onion_soup"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "74D7D59C8447A55D"
+      ],
+      "icon": {
+        "id": "farm_and_charm:potato_soup"
+      },
+      "id": "6099202FEB1EA034",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "426FB46E5DEDC55C",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1EE874F4EAA1B49C",
+          "item": {
+            "count": 1,
+            "id": "farm_and_charm:potato_soup"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "74D7D59C8447A55D"
+      ],
+      "icon": {
+        "id": "farm_and_charm:barley_soup"
+      },
+      "id": "518CF10A7968A25D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6D8FD516EC59DE45",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4C01D1D365339B3E",
+          "item": {
+            "count": 1,
+            "id": "farm_and_charm:barley_soup"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "74D7D59C8447A55D"
+      ],
+      "icon": {
+        "id": "farm_and_charm:butter"
+      },
+      "id": "33DCCB68376B9CB3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "487B43C24750BAF6",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "41F0CA85681FB8B6",
+          "item": {
+            "count": 1,
+            "id": "farm_and_charm:butter"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "74D7D59C8447A55D"
+      ],
+      "icon": {
+        "id": "farm_and_charm:oatmeal_with_strawberries"
+      },
+      "id": "0CBFB37ADBDF8192",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0F5D756382539EC7",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "653F349185A7E95F",
+          "item": {
+            "count": 1,
+            "id": "farm_and_charm:oatmeal_with_strawberries"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "48F98556E4AA8106"
+      ],
+      "icon": {
+        "id": "farm_and_charm:simple_tomato_soup"
+      },
+      "id": "2D6C3BBCB291E44F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4448801BD375354A",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4226A4194C849BE0",
+          "item": {
+            "count": 1,
+            "id": "farm_and_charm:simple_tomato_soup"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "24DDD352198932E8",
+        "33DCCB68376B9CB3"
+      ],
+      "icon": {
+        "id": "farm_and_charm:bacon_with_eggs"
+      },
+      "id": "7DA43BBF820B45F4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3091EE977534DEB3",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "336A34C5D9864738",
+          "item": {
+            "count": 1,
+            "id": "farm_and_charm:bacon_with_eggs"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "33DCCB68376B9CB3"
+      ],
+      "icon": {
+        "id": "farm_and_charm:barley_patties_with_potatoes"
+      },
+      "id": "417379D1897F7010",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "39963D05163D2F09",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "28E112CA41F59235",
+          "item": {
+            "count": 1,
+            "id": "farm_and_charm:barley_patties_with_potatoes"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "33DCCB68376B9CB3"
+      ],
+      "icon": {
+        "id": "farm_and_charm:beef_patty_with_vegetables"
+      },
+      "id": "631251202FB791FA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5E4DBDADF8F467B2",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "70E97F73DB6422EF",
+          "item": {
+            "count": 1,
+            "id": "farm_and_charm:beef_patty_with_vegetables"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "33DCCB68376B9CB3"
+      ],
+      "icon": {
+        "id": "farm_and_charm:cooked_cod"
+      },
+      "id": "4F4F05B3A258422F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4C7D03D0AC755318",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1C670DE13D2A6030",
+          "item": {
+            "count": 1,
+            "id": "farm_and_charm:cooked_cod"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "33DCCB68376B9CB3"
+      ],
+      "icon": {
+        "id": "farm_and_charm:cooked_salmon"
+      },
+      "id": "3D81180B97DA19E6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4B0F498C6434E769",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "10B389525D6ABB17",
+          "item": {
+            "count": 1,
+            "id": "farm_and_charm:cooked_salmon"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "50CEAB727368E621"
+      ],
+      "icon": {
+        "id": "farm_and_charm:dough"
+      },
+      "id": "468D84308567CA18",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2779CD91E3C597CA",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "14C95AED614FBFC4",
+          "item": {
+            "count": 1,
+            "id": "farm_and_charm:dough"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "2D6C3BBCB291E44F",
+        "2612D0AA729A0A7D"
+      ],
+      "icon": {
+        "id": "farm_and_charm:goulash"
+      },
+      "id": "68337A04C05DFAC6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "433DB3E825438788",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "740ED149290E8280",
+          "item": {
+            "count": 1,
+            "id": "farm_and_charm:goulash"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "33DCCB68376B9CB3",
+        "339D57679431975B"
+      ],
+      "icon": {
+        "id": "farm_and_charm:lamb_with_corn"
+      },
+      "id": "741AF287C0C09D9C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "00073194711A3F6C",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "16A3E25AC5F14E94",
+          "item": {
+            "count": 1,
+            "id": "farm_and_charm:lamb_with_corn"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "33DCCB68376B9CB3",
+        "251C0F84BAD397A2"
+      ],
+      "icon": {
+        "id": "farm_and_charm:sausage_with_oat_patty"
+      },
+      "id": "34A26E37A53E0643",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3FACA0D0E13D2218",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "093DE9CF265C87B1",
+          "item": {
+            "count": 1,
+            "id": "farm_and_charm:sausage_with_oat_patty"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "468D84308567CA18"
+      ],
+      "icon": {
+        "id": "farm_and_charm:raw_pasta"
+      },
+      "id": "027F4B6B396C3655",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4E912052DD6F0333",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "42025A310C415F1E",
+          "item": {
+            "count": 1,
+            "id": "farm_and_charm:raw_pasta"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "24DDD352198932E8",
+        "33DCCB68376B9CB3",
+        "36751265B6FE26BE"
+      ],
+      "icon": {
+        "id": "farm_and_charm:chicken_wrapped_in_bacon"
+      },
+      "id": "30F0A0781CECD9F8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4240D924000C77F3",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3E67F26D3FFEFED8",
+          "item": {
+            "count": 1,
+            "id": "farm_and_charm:chicken_wrapped_in_bacon"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "027F4B6B396C3655"
+      ],
+      "icon": {
+        "id": "farm_and_charm:pasta_with_onion_sauce"
+      },
+      "id": "384F0006B5EBA4AF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "13DABC3DA20A3D00",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0077196D1E63A32C",
+          "item": {
+            "count": 1,
+            "id": "farm_and_charm:pasta_with_onion_sauce"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "36751265B6FE26BE",
+        "027F4B6B396C3655"
+      ],
+      "icon": {
+        "id": "farm_and_charm:roasted_chicken"
+      },
+      "id": "42F15759028A10A9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "121D94D0D80AA75C",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1AFB85D6AB690951",
+          "item": {
+            "count": 1,
+            "id": "farm_and_charm:roasted_chicken"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -3.75
+    }
+  ]
+}

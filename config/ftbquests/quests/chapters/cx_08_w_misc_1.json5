@@ -1,0 +1,2780 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_08_w_misc_1",
+  "group": "17F46DE1FBC98A19",
+  "icon": {
+    "id": "bellsandwhistles:corrugated_metro_panel"
+  },
+  "id": "64A72D496DC8775C",
+  "images": [],
+  "order_index": 11,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "784DE22624552D0D"
+      ],
+      "icon": {
+        "id": "bellsandwhistles:corrugated_metro_panel"
+      },
+      "id": "3BBBECCD53561E57",
+      "tasks": [
+        {
+          "id": "2FCE1953B3905796",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "3BBBECCD53561E57"
+      ],
+      "icon": {
+        "id": "bellsandwhistles:corrugated_metro_panel"
+      },
+      "id": "6D2AED5114836A23",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "125BEA327AF5919A",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4A616256A454196A",
+          "item": {
+            "count": 1,
+            "id": "bellsandwhistles:corrugated_metro_panel"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "6D2AED5114836A23"
+      ],
+      "icon": {
+        "id": "bellsandwhistles:metro_panel"
+      },
+      "id": "109ADD22A827E882",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "39B2E0D6D0793E6C",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5A329765B7B9CB79",
+          "item": {
+            "count": 1,
+            "id": "bellsandwhistles:metro_panel"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "3A79B79E8E28A21C"
+      ],
+      "icon": {
+        "id": "bellsandwhistles:andesite_pilot"
+      },
+      "id": "5C03E5588C3BF092",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "225517598816DF33",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1F113363914D000C",
+          "item": {
+            "count": 1,
+            "id": "bellsandwhistles:andesite_pilot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "299C00EE369FA576"
+      ],
+      "icon": {
+        "id": "bellsandwhistles:brass_door_step"
+      },
+      "id": "62D1C92041E6BA15",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "180A39334F664423",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "13B4989A547B6666",
+          "item": {
+            "count": 1,
+            "id": "bellsandwhistles:brass_door_step"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "299C00EE369FA576"
+      ],
+      "icon": {
+        "id": "bellsandwhistles:brass_grab_rails"
+      },
+      "id": "6B9B5C931EB70982",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "76E9DFC0E6AB7EBB",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "074062F14C85B6F6",
+          "item": {
+            "count": 1,
+            "id": "bellsandwhistles:brass_grab_rails"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "0079A136D839F8CF",
+        "55D3CC1A904D417B"
+      ],
+      "icon": {
+        "id": "bellsandwhistles:brass_pilot"
+      },
+      "id": "2E666550C17A8ADD",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "32944A57A6981CD7",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "061521FD53F3CAC3",
+          "item": {
+            "count": 1,
+            "id": "bellsandwhistles:brass_pilot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "09BA3D2F0BE14495"
+      ],
+      "icon": {
+        "id": "bellsandwhistles:station_platform"
+      },
+      "id": "02DEBF2FF4F6D9F4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "77663BA253B7D0F4",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3F10CC8278D9E4F2",
+          "item": {
+            "count": 1,
+            "id": "bellsandwhistles:station_platform"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "73EAD1BCD35A4F0E",
+        "7B47A9C31AE5DB21"
+      ],
+      "icon": {
+        "id": "bellsandwhistles:metal_pilot"
+      },
+      "id": "0FEA8491C6F59E2E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "234985345C3505D7",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "02C714E9501127E3",
+          "item": {
+            "count": 1,
+            "id": "bellsandwhistles:metal_pilot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "73EAD1BCD35A4F0E"
+      ],
+      "icon": {
+        "id": "bellsandwhistles:metro_casing"
+      },
+      "id": "180A12242C874091",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0E148447537C52D1",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0D464EFD69B31C97",
+          "item": {
+            "count": 1,
+            "id": "bellsandwhistles:metro_casing"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "180A12242C874091"
+      ],
+      "icon": {
+        "id": "bellsandwhistles:corrugated_metro_casing"
+      },
+      "id": "53084C5DE1F105F5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "29B26172293F45F5",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3BDF41F1986E6F86",
+          "item": {
+            "count": 1,
+            "id": "bellsandwhistles:corrugated_metro_casing"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "180A12242C874091"
+      ],
+      "icon": {
+        "id": "bellsandwhistles:metro_trapdoor"
+      },
+      "id": "053F21EC9B9D6182",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "710F8EF7E5D27048",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "661B7A079C7F4361",
+          "item": {
+            "count": 1,
+            "id": "bellsandwhistles:metro_trapdoor"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "180A12242C874091",
+        "72B3AD82F2C5DD5C"
+      ],
+      "icon": {
+        "id": "bellsandwhistles:metro_window"
+      },
+      "id": "3D61BAACD408F9DE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5FFA8F0561F30763",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4A939A80F6B8F4C0",
+          "item": {
+            "count": 1,
+            "id": "bellsandwhistles:metro_window"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "64EBB97CE2544ED6"
+      ],
+      "icon": {
+        "id": "bellsandwhistles:copper_door_step"
+      },
+      "id": "7F6F5D7CF8549312",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4ACE8E572C039C39",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1A5F6388A5F45EA3",
+          "item": {
+            "count": 1,
+            "id": "bellsandwhistles:copper_door_step"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "33F012CDF8FE8474"
+      ],
+      "icon": {
+        "id": "bellsandwhistles:copper_pilot"
+      },
+      "id": "401161495507349F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "348A1A7F5D7A88AC",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "330EDEC5A5D7FDF2",
+          "item": {
+            "count": 1,
+            "id": "bellsandwhistles:copper_pilot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "3BBBECCD53561E57"
+      ],
+      "icon": {
+        "id": "copycats:copycat_box"
+      },
+      "id": "6C46987F5788ECA2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "200D7EA14611BCA0",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "62AAFB995264A7C9",
+          "item": {
+            "count": 1,
+            "id": "copycats:copycat_box"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "3BBBECCD53561E57"
+      ],
+      "icon": {
+        "id": "copycats:copycat_vertical_slice"
+      },
+      "id": "23EDE6992AD47F2A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "543704087E990D64",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6A63E47CA92047C0",
+          "item": {
+            "count": 1,
+            "id": "copycats:copycat_vertical_slice"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "3BBBECCD53561E57"
+      ],
+      "icon": {
+        "id": "copycats:copycat_vertical_slope"
+      },
+      "id": "09EED30D3FF7CDE2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "19A3F952AB7BB2E0",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "03EEBD83C1B39AD7",
+          "item": {
+            "count": 1,
+            "id": "copycats:copycat_vertical_slope"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "23EDE6992AD47F2A"
+      ],
+      "icon": {
+        "id": "copycats:copycat_slice"
+      },
+      "id": "45C3AD93E0679946",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6EBF33A7B543CD44",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2367FAD8EDBA0045",
+          "item": {
+            "count": 1,
+            "id": "copycats:copycat_slice"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "09EED30D3FF7CDE2"
+      ],
+      "icon": {
+        "id": "copycats:copycat_slope"
+      },
+      "id": "722FDF428AC49603",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "04621B144CA0F592",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1CE6FF47DC046C90",
+          "item": {
+            "count": 1,
+            "id": "copycats:copycat_slope"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "38E27A13177100E1"
+      ],
+      "icon": {
+        "id": "copycats:copycat_folding_door"
+      },
+      "id": "28CA99350AC6BCC1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4F6E5A423C034155",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0B032F6924C490BE",
+          "item": {
+            "count": 1,
+            "id": "copycats:copycat_folding_door"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "38E27A13177100E1"
+      ],
+      "icon": {
+        "id": "copycats:copycat_half_layer"
+      },
+      "id": "30CDBC142C67C30F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "212C250EDA19B7E4",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7957A4D132EC90BA",
+          "item": {
+            "count": 1,
+            "id": "copycats:copycat_half_layer"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "38E27A13177100E1"
+      ],
+      "icon": {
+        "id": "copycats:copycat_half_panel"
+      },
+      "id": "04813144CCA67B2E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "30C3B7C169EE3A73",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "79BA0D6CBE8C9D5A",
+          "item": {
+            "count": 1,
+            "id": "copycats:copycat_half_panel"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "38E27A13177100E1"
+      ],
+      "icon": {
+        "id": "copycats:copycat_trapdoor"
+      },
+      "id": "3C14B4BC86671E48",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4C4890716311E9AE",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0CC2021DA5B7639E",
+          "item": {
+            "count": 1,
+            "id": "copycats:copycat_trapdoor"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "28CA99350AC6BCC1"
+      ],
+      "icon": {
+        "id": "copycats:copycat_sliding_door"
+      },
+      "id": "41E554EC6C0DFCB2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "38ABA77932D81192",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "147D0FDDBDA6A7E4",
+          "item": {
+            "count": 1,
+            "id": "copycats:copycat_sliding_door"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "30CDBC142C67C30F"
+      ],
+      "icon": {
+        "id": "copycats:copycat_vertical_half_layer"
+      },
+      "id": "02AB492C7D2E6B0B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4E44B404AA460758",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5B1ECE99582B3838",
+          "item": {
+            "count": 1,
+            "id": "copycats:copycat_vertical_half_layer"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "02AB492C7D2E6B0B"
+      ],
+      "icon": {
+        "id": "copycats:copycat_stacked_half_layer"
+      },
+      "id": "7E16C22C63214D80",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "13DDF5B4427C368C",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "539EF2449CDB0A42",
+          "item": {
+            "count": 1,
+            "id": "copycats:copycat_stacked_half_layer"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 27.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "3BBBECCD53561E57"
+      ],
+      "icon": {
+        "id": "create_connected:fluid_vessel"
+      },
+      "id": "4D5628DA7A366605",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "365EDFF29717D70E",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "51D7C51CDE74BADE",
+          "item": {
+            "count": 1,
+            "id": "create_connected:fluid_vessel"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "3BBBECCD53561E57"
+      ],
+      "icon": {
+        "id": "create_connected:kinetic_battery"
+      },
+      "id": "6244903F39E34F9F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "56D2654BD3B36FDD",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "674645865F267865",
+          "item": {
+            "count": 1,
+            "id": "create_connected:kinetic_battery"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "3BBBECCD53561E57"
+      ],
+      "icon": {
+        "id": "create_connected:brass_gearbox"
+      },
+      "id": "01E1ABF539A5BECB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1B517DE1B9EFC7AD",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7C112F6BC1293945",
+          "item": {
+            "count": 1,
+            "id": "create_connected:brass_gearbox"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "3BBBECCD53561E57"
+      ],
+      "icon": {
+        "id": "create_connected:inverted_clutch"
+      },
+      "id": "57E8BF8F3A163BD6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "40DC438065419179",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1B236C3116795829",
+          "item": {
+            "count": 1,
+            "id": "create_connected:inverted_clutch"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "3BBBECCD53561E57"
+      ],
+      "icon": {
+        "id": "create_connected:inverted_gearshift"
+      },
+      "id": "21205031C5C691E7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6A6B3222A6B5AEEE",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "38AB9375A4AB0B00",
+          "item": {
+            "count": 1,
+            "id": "create_connected:inverted_gearshift"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "0ACF699AE9E8D912"
+      ],
+      "icon": {
+        "id": "create_connected:item_silo"
+      },
+      "id": "33270AEC3565FE3B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "70B0F9C5F5DDC606",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "666969107FB1D2FF",
+          "item": {
+            "count": 1,
+            "id": "create_connected:item_silo"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "3BBBECCD53561E57"
+      ],
+      "icon": {
+        "id": "create_connected:linked_transmitter"
+      },
+      "id": "514397B20EAB99E9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "27FFAC421946EEAB",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "262B464C376AA162",
+          "item": {
+            "count": 1,
+            "id": "create_connected:linked_transmitter"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "3BBBECCD53561E57"
+      ],
+      "icon": {
+        "id": "create_connected:parallel_gearbox"
+      },
+      "id": "6EF36A74F9C4F92C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "40D0274CE035D409",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "712FEFEAC755E3AF",
+          "item": {
+            "count": 1,
+            "id": "create_connected:parallel_gearbox"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "3BBBECCD53561E57"
+      ],
+      "icon": {
+        "id": "create_connected:six_way_gearbox"
+      },
+      "id": "75C6ECDECF777C09",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1BF47629826AD74E",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "606553A35657AE93",
+          "item": {
+            "count": 1,
+            "id": "create_connected:six_way_gearbox"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "6FA0756842693D4B"
+      ],
+      "icon": {
+        "id": "create_connected:fan_smoking_catalyst"
+      },
+      "id": "7350DBD3A8332952",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0C4FDE01C981F80C",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "604D1FB85475C6C1",
+          "item": {
+            "count": 1,
+            "id": "create_connected:fan_smoking_catalyst"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "7350DBD3A8332952"
+      ],
+      "icon": {
+        "id": "create_connected:empty_fan_catalyst"
+      },
+      "id": "7BD327854B5DC9C9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4FB08981FA49B981",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "10F085EAD9FF0396",
+          "item": {
+            "count": 1,
+            "id": "create_connected:empty_fan_catalyst"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "7BD327854B5DC9C9"
+      ],
+      "icon": {
+        "id": "create_connected:fan_blasting_catalyst"
+      },
+      "id": "53CFDA9C9DB67E95",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "293607084DA3779C",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5797E458B552652D",
+          "item": {
+            "count": 1,
+            "id": "create_connected:fan_blasting_catalyst"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "7BD327854B5DC9C9",
+        "36B1A4E701A2D954"
+      ],
+      "icon": {
+        "id": "create_connected:fan_freezing_catalyst"
+      },
+      "id": "188FD5E3819A2720",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5E6F01197FEC9792",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0BB87C7FBE350306",
+          "item": {
+            "count": 1,
+            "id": "create_connected:fan_freezing_catalyst"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "7BD327854B5DC9C9"
+      ],
+      "icon": {
+        "id": "create_connected:fan_sanding_catalyst"
+      },
+      "id": "00775E86D25C49B3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "19C1102972813EAE",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0481C7AE2EF9CDCB",
+          "item": {
+            "count": 1,
+            "id": "create_connected:fan_sanding_catalyst"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "55D3CC1A904D417B",
+        "03605A0831298A02",
+        "4D1A01511C2DF552"
+      ],
+      "icon": {
+        "id": "create_connected:sequenced_pulse_generator"
+      },
+      "id": "37DE7516CFA896B4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1939808EB768A7AB",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5B26545FEB88E60B",
+          "item": {
+            "count": 1,
+            "id": "create_connected:sequenced_pulse_generator"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "64EBB97CE2544ED6"
+      ],
+      "icon": {
+        "id": "create_dragons_plus:fluid_hatch"
+      },
+      "id": "04F02D12765D0FC2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "488F8587244E433A",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "29A608BBB2E1DF2D",
+          "item": {
+            "count": 1,
+            "id": "create_dragons_plus:fluid_hatch"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "3BBBECCD53561E57"
+      ],
+      "icon": {
+        "id": "create_enchantment_industry:super_experience_nugget"
+      },
+      "id": "2C5F8CC87BB49679",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "29B96C7B4B33EBB1",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3B8409298B77A041",
+          "item": {
+            "count": 1,
+            "id": "create_enchantment_industry:super_experience_nugget"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "26A7C3F25736818A"
+      ],
+      "icon": {
+        "id": "create_enchantment_industry:enchanting_template"
+      },
+      "id": "7515BF852643CCBC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "16A03CD258AB3FD7",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4E1C06B2A003CFB6",
+          "item": {
+            "count": 1,
+            "id": "create_enchantment_industry:enchanting_template"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "2C5F8CC87BB49679"
+      ],
+      "icon": {
+        "id": "create_enchantment_industry:super_experience_block"
+      },
+      "id": "7EB8B73004A71877",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "29044FDBA1F47A45",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "26D428F772796E22",
+          "item": {
+            "count": 1,
+            "id": "create_enchantment_industry:super_experience_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "6F0C72A805BB9427",
+        "48F98556E4AA8106"
+      ],
+      "icon": {
+        "id": "create_enchantment_industry:experience_cake_base"
+      },
+      "id": "0FE3370B467943A5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "110E3DF4D74E76D7",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "41093C3453E25C7C",
+          "item": {
+            "count": 1,
+            "id": "create_enchantment_industry:experience_cake_base"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "3A79B79E8E28A21C",
+        "027278976F312928"
+      ],
+      "icon": {
+        "id": "create_enchantment_industry:mechanical_grindstone"
+      },
+      "id": "3FDC40F55101D528",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5D167678AE3F1D29",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2AC15FFF627620D3",
+          "item": {
+            "count": 1,
+            "id": "create_enchantment_industry:mechanical_grindstone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "0FE3370B467943A5"
+      ],
+      "icon": {
+        "id": "create_enchantment_industry:experience_cake"
+      },
+      "id": "1038EF2E9FA045AB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6105C1EF733CD3A4",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "379AE38376DDDA5A",
+          "item": {
+            "count": 1,
+            "id": "create_enchantment_industry:experience_cake"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "1038EF2E9FA045AB"
+      ],
+      "icon": {
+        "id": "create_enchantment_industry:experience_cake_slice"
+      },
+      "id": "358225B1085E59F5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2D9BEB12B29B6823",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "260474498224EC1A",
+          "item": {
+            "count": 1,
+            "id": "create_enchantment_industry:experience_cake_slice"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "55E8F7C017800ED6",
+        "26A7C3F25736818A"
+      ],
+      "icon": {
+        "id": "create_enchantment_industry:experience_lantern"
+      },
+      "id": "2FCA07E3FE6C10BC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "346D2EE57E33C68B",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5E8D7920A684EF4A",
+          "item": {
+            "count": 1,
+            "id": "create_enchantment_industry:experience_lantern"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "55D3CC1A904D417B",
+        "28B80A2E3096D96F"
+      ],
+      "icon": {
+        "id": "create_enchantment_industry:printer"
+      },
+      "id": "4D6A6DF72B5AD95B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "480503046AFD705E",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5C28A1977BF59491",
+          "item": {
+            "count": 1,
+            "id": "create_enchantment_industry:printer"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "04F02D12765D0FC2",
+        "26A7C3F25736818A"
+      ],
+      "icon": {
+        "id": "create_enchantment_industry:experience_hatch"
+      },
+      "id": "57A47B49FB390270",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "367EE2CBB228BCAF",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "646EB08F15F9DE2B",
+          "item": {
+            "count": 1,
+            "id": "create_enchantment_industry:experience_hatch"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 27.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "05F752C3ED30B9A4",
+        "027278976F312928",
+        "72B3AD82F2C5DD5C"
+      ],
+      "icon": {
+        "id": "create_mechanical_extruder:mechanical_extruder"
+      },
+      "id": "4E9A76A735B3A0EC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0429AD16C645DD2A",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2400CEC67EDBB6E9",
+          "item": {
+            "count": 1,
+            "id": "create_mechanical_extruder:mechanical_extruder"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "33576788C41BC8CB",
+        "55D3CC1A904D417B",
+        "011F8C323E8833EB"
+      ],
+      "icon": {
+        "id": "create_mechanical_extruder:mechanical_brass_extruder"
+      },
+      "id": "1F345BE8DBA6354D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "73265B54BE413531",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "797A3ED2D6FFAEB5",
+          "item": {
+            "count": 1,
+            "id": "create_mechanical_extruder:mechanical_brass_extruder"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "05F752C3ED30B9A4",
+        "027278976F312928",
+        "72B3AD82F2C5DD5C"
+      ],
+      "icon": {
+        "id": "create_power_loader:empty_andesite_chunk_loader"
+      },
+      "id": "23756B9FCECA4E08",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5E033E884842D051",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "72F27C3BA6B7FEEB",
+          "item": {
+            "count": 1,
+            "id": "create_power_loader:empty_andesite_chunk_loader"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "33576788C41BC8CB",
+        "027278976F312928",
+        "72B3AD82F2C5DD5C"
+      ],
+      "icon": {
+        "id": "create_power_loader:empty_brass_chunk_loader"
+      },
+      "id": "64B958DC6B349828",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "799D6F47304CF049",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6EA5BF694F1109B2",
+          "item": {
+            "count": 1,
+            "id": "create_power_loader:empty_brass_chunk_loader"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "3BBBECCD53561E57"
+      ],
+      "icon": {
+        "id": "create_things_and_misc:sturdy_sheet_block"
+      },
+      "id": "4D7CE38F3AEF100E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "354FF2233D064742",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "79B110094C940521",
+          "item": {
+            "count": 1,
+            "id": "create_things_and_misc:sturdy_sheet_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "299C00EE369FA576",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "create_things_and_misc:brass_knife"
+      },
+      "id": "2F00FA3F51615FC2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6B5E83936781841D",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6ACA40FBBDB79E1C",
+          "item": {
+            "count": 1,
+            "id": "create_things_and_misc:brass_knife"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "4D4D9B5E061F70CF"
+      ],
+      "icon": {
+        "id": "create_things_and_misc:sticky_boots_boots"
+      },
+      "id": "330CDFDAE1A8BB3B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "204D82596DC556E5",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3A11E466734F0E26",
+          "item": {
+            "count": 1,
+            "id": "create_things_and_misc:sticky_boots_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "64EBB97CE2544ED6",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "create_things_and_misc:copper_knife"
+      },
+      "id": "0E3B2B1DB8A209B7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "10C5E19A1539AA50",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "60C893C43670B98B",
+          "item": {
+            "count": 1,
+            "id": "create_things_and_misc:copper_knife"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "38E27A13177100E1",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "create_things_and_misc:zinc_knife"
+      },
+      "id": "7054EE71F7746BCC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "26173C88F25497D1",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0A97DC13707EE5C6",
+          "item": {
+            "count": 1,
+            "id": "create_things_and_misc:zinc_knife"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "33F012CDF8FE8474",
+        "6646B2D2DAD2117B",
+        "75B83845E14FD8E9"
+      ],
+      "icon": {
+        "id": "create_things_and_misc:spout_gun"
+      },
+      "id": "0F6A1853F2E30FDD",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "656774C0D52FB623",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3FFC8E0EE895B373",
+          "item": {
+            "count": 1,
+            "id": "create_things_and_misc:spout_gun"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "05F752C3ED30B9A4",
+        "027278976F312928"
+      ],
+      "icon": {
+        "id": "create_train_parts:pole"
+      },
+      "id": "6D4543432B1BAED8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4B20BBEC2585EBFF",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "73A98E2E46F492ED",
+          "item": {
+            "count": 1,
+            "id": "create_train_parts:pole"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "39ACC35E532D7620"
+      ],
+      "icon": {
+        "id": "create_train_parts:bellow_1x2"
+      },
+      "id": "33BCFD3DC0ED9286",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3E044F7F933C3625",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2FB6224A369854FF",
+          "item": {
+            "count": 1,
+            "id": "create_train_parts:bellow_1x2"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "39ACC35E532D7620"
+      ],
+      "icon": {
+        "id": "create_train_parts:bellow_2x2"
+      },
+      "id": "6485EEA7D40F119E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "58B6AD49309E509E",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "326CB8F0500A0415",
+          "item": {
+            "count": 1,
+            "id": "create_train_parts:bellow_2x2"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "39ACC35E532D7620"
+      ],
+      "icon": {
+        "id": "create_train_parts:bellow_2x3"
+      },
+      "id": "4D4384508AE87D93",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "315B30839F823517",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7614F1EA149A7ACB",
+          "item": {
+            "count": 1,
+            "id": "create_train_parts:bellow_2x3"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "39ACC35E532D7620"
+      ],
+      "icon": {
+        "id": "create_train_parts:bellow_3x2"
+      },
+      "id": "41CD1489795BBBE0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0BF2A837E47502DB",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4DC6FB17F89D1DC5",
+          "item": {
+            "count": 1,
+            "id": "create_train_parts:bellow_3x2"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "05F752C3ED30B9A4"
+      ],
+      "icon": {
+        "id": "create_train_parts:train_step_andesite"
+      },
+      "id": "0446A0963D037C60",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4209133A4130AEAF",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5B719B5D9264514D",
+          "item": {
+            "count": 1,
+            "id": "create_train_parts:train_step_andesite"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "33576788C41BC8CB"
+      ],
+      "icon": {
+        "id": "create_train_parts:train_step_brass"
+      },
+      "id": "36A71AA153604623",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4D20364166FCBBB6",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4A823CAB1143E0B4",
+          "item": {
+            "count": 1,
+            "id": "create_train_parts:train_step_brass"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "62EBABC1EB3635C5"
+      ],
+      "icon": {
+        "id": "create_train_parts:train_step_train"
+      },
+      "id": "5A6369924C803D67",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "66BCCD85EFA13A92",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0D78F5007DE87C92",
+          "item": {
+            "count": 1,
+            "id": "create_train_parts:train_step_train"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "05F752C3ED30B9A4",
+        "03605A0831298A02",
+        "73EAD1BCD35A4F0E"
+      ],
+      "icon": {
+        "id": "create_train_parts:crossing"
+      },
+      "id": "605AF0A9959C24F8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2614E23910A3C16E",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "77CB1AD44BF5AC79",
+          "item": {
+            "count": 1,
+            "id": "create_train_parts:crossing"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "55E8F7C017800ED6"
+      ],
+      "icon": {
+        "id": "create_train_parts:train_step_copper"
+      },
+      "id": "28E15EFE2495E1A7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "40BBC4674541B454",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7AA3B5E84BF24F2C",
+          "item": {
+            "count": 1,
+            "id": "create_train_parts:train_step_copper"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "3BBBECCD53561E57"
+      ],
+      "icon": {
+        "id": "createdeco:dean_bricks"
+      },
+      "id": "047AE2F58E7E72B0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "46C4E59E01F62D9A",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "60DC683E09D8C7F8",
+          "item": {
+            "count": 1,
+            "id": "createdeco:dean_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "3BBBECCD53561E57"
+      ],
+      "icon": {
+        "id": "createdeco:scarlet_bricks"
+      },
+      "id": "54B82DDDCF0A6F0C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4C48CE68B5958801",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4BA464D5D2631CE7",
+          "item": {
+            "count": 1,
+            "id": "createdeco:scarlet_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "3BBBECCD53561E57"
+      ],
+      "icon": {
+        "id": "createdeco:blue_bricks"
+      },
+      "id": "072DAD55966D6C68",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "76EA22E894591101",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "24E28E88A62C6A77",
+          "item": {
+            "count": 1,
+            "id": "createdeco:blue_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "3BBBECCD53561E57"
+      ],
+      "icon": {
+        "id": "createdeco:dusk_bricks"
+      },
+      "id": "65F98EB511E272F6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "74AE0F0B78F298F1",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0723F10FF4A955B4",
+          "item": {
+            "count": 1,
+            "id": "createdeco:dusk_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "3BBBECCD53561E57"
+      ],
+      "icon": {
+        "id": "createdeco:pearl_bricks"
+      },
+      "id": "7FB84DEEA39F410A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "59914C9E566A4CFB",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "064370BAEE5B83D3",
+          "item": {
+            "count": 1,
+            "id": "createdeco:pearl_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "3BBBECCD53561E57"
+      ],
+      "icon": {
+        "id": "createdeco:umber_bricks"
+      },
+      "id": "6F5C5E366678365F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5219B55357707DEA",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "64722C7D99B3645A",
+          "item": {
+            "count": 1,
+            "id": "createdeco:umber_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "3A79B79E8E28A21C",
+        "027278976F312928",
+        "5B013A7A93DDCDB8"
+      ],
+      "icon": {
+        "id": "createdieselgenerators:engine_piston"
+      },
+      "id": "0ACBBBC8EBA21660",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "214D57BF0A05E258",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5A0E200DDE6B1685",
+          "item": {
+            "count": 1,
+            "id": "createdieselgenerators:engine_piston"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "3BBBECCD53561E57"
+      ],
+      "icon": {
+        "id": "createdieselgenerators:asphalt_block"
+      },
+      "id": "038DF4B65ED80086",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "66914EB4F134A0E1",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7FDD5412F5CC0F57",
+          "item": {
+            "count": 1,
+            "id": "createdieselgenerators:asphalt_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "0ACBBBC8EBA21660",
+        "30E361D93BA0BFC4",
+        "75B83845E14FD8E9"
+      ],
+      "icon": {
+        "id": "createdieselgenerators:diesel_engine"
+      },
+      "id": "7ECFBE863F685355",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "54FB9F2D99D8F89E",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "017D7509FEDAA340",
+          "item": {
+            "count": 1,
+            "id": "createdieselgenerators:diesel_engine"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "7ECFBE863F685355",
+        "3A79B79E8E28A21C",
+        "55D3CC1A904D417B"
+      ],
+      "icon": {
+        "id": "createdieselgenerators:large_diesel_engine"
+      },
+      "id": "59F1731D917490F6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5A76FC749C169482",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5147957691D5DA7B",
+          "item": {
+            "count": 1,
+            "id": "createdieselgenerators:large_diesel_engine"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "3A79B79E8E28A21C",
+        "38E27A13177100E1"
+      ],
+      "icon": {
+        "id": "createdieselgenerators:pumpjack_bearing"
+      },
+      "id": "097F3AE66C9C990A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "148E7C4317F1558A",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "438B4686C32FE0FF",
+          "item": {
+            "count": 1,
+            "id": "createdieselgenerators:pumpjack_bearing"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "3A79B79E8E28A21C",
+        "38E27A13177100E1",
+        "027278976F312928"
+      ],
+      "icon": {
+        "id": "createdieselgenerators:pumpjack_crank"
+      },
+      "id": "7522F74572491A13",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "38608DBC389B7C51",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "27F71FBCD0E3C467",
+          "item": {
+            "count": 1,
+            "id": "createdieselgenerators:pumpjack_crank"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "3A79B79E8E28A21C",
+        "38E27A13177100E1",
+        "0162C215A58E14C6"
+      ],
+      "icon": {
+        "id": "createdieselgenerators:pumpjack_head"
+      },
+      "id": "6ECA0F9D91A93F5E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7BFFAD5FC867E43F",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "242B28499E2578AA",
+          "item": {
+            "count": 1,
+            "id": "createdieselgenerators:pumpjack_head"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "3A79B79E8E28A21C",
+        "6646B2D2DAD2117B",
+        "73EAD1BCD35A4F0E"
+      ],
+      "icon": {
+        "id": "createdieselgenerators:distillation_controller"
+      },
+      "id": "602AE08686B166BD",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "43D0489FB58F0C43",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "04047920CE82BDAC",
+          "item": {
+            "count": 1,
+            "id": "createdieselgenerators:distillation_controller"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "3A79B79E8E28A21C",
+        "6646B2D2DAD2117B",
+        "73EAD1BCD35A4F0E"
+      ],
+      "icon": {
+        "id": "createdieselgenerators:engine_silencer"
+      },
+      "id": "6229F54CDA9E38BE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3BFDE23C30EC5B1F",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0CAD617C46E51CB7",
+          "item": {
+            "count": 1,
+            "id": "createdieselgenerators:engine_silencer"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "3A79B79E8E28A21C",
+        "38E27A13177100E1",
+        "6646B2D2DAD2117B"
+      ],
+      "icon": {
+        "id": "createdieselgenerators:engine_turbocharger"
+      },
+      "id": "208DD1925A8A3612",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "05489D6B571F2BD3",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4B0E16978DD0AA5D",
+          "item": {
+            "count": 1,
+            "id": "createdieselgenerators:engine_turbocharger"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "3A79B79E8E28A21C",
+        "30E361D93BA0BFC4",
+        "55D3CC1A904D417B"
+      ],
+      "icon": {
+        "id": "createdieselgenerators:huge_diesel_engine"
+      },
+      "id": "78BFBCA71662BA66",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "426D59D206FB9F4E",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "33A8E8C4C752CD7D",
+          "item": {
+            "count": 1,
+            "id": "createdieselgenerators:huge_diesel_engine"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "55E8F7C017800ED6",
+        "6646B2D2DAD2117B",
+        "109408EDD6F9D508"
+      ],
+      "icon": {
+        "id": "createdieselgenerators:pumpjack_hole"
+      },
+      "id": "40218A089888A238",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0CACBE801F2AD215",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2B4FE205A3BE1A7C",
+          "item": {
+            "count": 1,
+            "id": "createdieselgenerators:pumpjack_hole"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 25.5,
+      "y": -6.75
+    }
+  ]
+}

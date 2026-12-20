@@ -1,0 +1,2271 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_10_w_mekanism_0",
+  "group": "6C1FC4D4D2E7783F",
+  "icon": {
+    "id": "mekanism:elite_injecting_factory"
+  },
+  "id": "15BA54B36B643261",
+  "images": [],
+  "order_index": 6,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "73C75CFE5917CDDD"
+      ],
+      "icon": {
+        "id": "mekanism:elite_injecting_factory"
+      },
+      "id": "272FB575AD990C69",
+      "tasks": [
+        {
+          "id": "7F422652446B453C",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "272FB575AD990C69"
+      ],
+      "icon": {
+        "id": "mekanism:advanced_control_circuit"
+      },
+      "id": "7CCD135A47F62AAA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "703014D342B087EC",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "403D8FE6C4ABF88D",
+          "item": {
+            "count": 1,
+            "id": "mekanism:advanced_control_circuit"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "7CCD135A47F62AAA"
+      ],
+      "icon": {
+        "id": "mekanism:elite_control_circuit"
+      },
+      "id": "47A1803B5B7F6AC4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "499DC733D881EFBF",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7F45627A523C9F71",
+          "item": {
+            "count": 1,
+            "id": "mekanism:elite_control_circuit"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "272FB575AD990C69"
+      ],
+      "icon": {
+        "id": "mekanism:hdpe_stick"
+      },
+      "id": "62B65167C8CB4DB8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0BEE41CA3DFA04A8",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "763919F660F4D6BE",
+          "item": {
+            "count": 1,
+            "id": "mekanism:hdpe_stick"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "47A1803B5B7F6AC4"
+      ],
+      "icon": {
+        "id": "mekanism:ultimate_control_circuit"
+      },
+      "id": "236C1FBAD6A1C8E8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "11C969A14456AF14",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4759826631D43E15",
+          "item": {
+            "count": 1,
+            "id": "mekanism:ultimate_control_circuit"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "09DD3E3E432FAAC3"
+      ],
+      "icon": {
+        "id": "mekanism:hazmat_boots"
+      },
+      "id": "49F8BD6B8C1A4C14",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "106F92E2152CDC20",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "29914E1C1B66D79A",
+          "item": {
+            "count": 1,
+            "id": "mekanism:hazmat_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "09DD3E3E432FAAC3"
+      ],
+      "icon": {
+        "id": "mekanism:hazmat_gown"
+      },
+      "id": "687D22451BFAC1AE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6E46280BF02E913D",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "064F3AC02869ADD7",
+          "item": {
+            "count": 1,
+            "id": "mekanism:hazmat_gown"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "09DD3E3E432FAAC3"
+      ],
+      "icon": {
+        "id": "mekanism:hazmat_mask"
+      },
+      "id": "1F564BFDD8DA1619",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4FC813C857EF3339",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "18A186C75A46284E",
+          "item": {
+            "count": 1,
+            "id": "mekanism:hazmat_mask"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "09DD3E3E432FAAC3"
+      ],
+      "icon": {
+        "id": "mekanism:hazmat_pants"
+      },
+      "id": "36AE5D2EB001438A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "16E1810CF28495F2",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "36DB4A8CE81A1F7D",
+          "item": {
+            "count": 1,
+            "id": "mekanism:hazmat_pants"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "236C1FBAD6A1C8E8",
+        "09DD3E3E432FAAC3"
+      ],
+      "icon": {
+        "id": "mekanism:qio_drive_base"
+      },
+      "id": "22FCC72A0D2D533F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "24FD79643CEF7D00",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "35A8BA74CABD740D",
+          "item": {
+            "count": 1,
+            "id": "mekanism:qio_drive_base"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "4E264374B681B303",
+        "72B3AD82F2C5DD5C"
+      ],
+      "icon": {
+        "id": "mekanism:basic_pressurized_tube"
+      },
+      "id": "2A437D0E41F5AEB8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5309C4075CA27867",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6EBD9BA605AD6689",
+          "item": {
+            "count": 1,
+            "id": "mekanism:basic_pressurized_tube"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "4E264374B681B303",
+        "35517B0A4D3FE0B0"
+      ],
+      "icon": {
+        "id": "mekanism:dynamic_tank"
+      },
+      "id": "69329D9FFF2592D8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7535D971D6CFED4A",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0A12EC84AD386D64",
+          "item": {
+            "count": 1,
+            "id": "mekanism:dynamic_tank"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "4E264374B681B303",
+        "0B3738FB14BEE7ED",
+        "72B3AD82F2C5DD5C"
+      ],
+      "icon": {
+        "id": "mekanism:personal_barrel"
+      },
+      "id": "0A898E7AB3D843FA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1890B6321AAB98D5",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4EFEBCC5B1B7F9EC",
+          "item": {
+            "count": 1,
+            "id": "mekanism:personal_barrel"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "2A437D0E41F5AEB8"
+      ],
+      "icon": {
+        "id": "mekanism:advanced_pressurized_tube"
+      },
+      "id": "2F65AFF73143ECF3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "78159F517C45FA4C",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3A8A08037E81630B",
+          "item": {
+            "count": 1,
+            "id": "mekanism:advanced_pressurized_tube"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "2F65AFF73143ECF3"
+      ],
+      "icon": {
+        "id": "mekanism:elite_pressurized_tube"
+      },
+      "id": "03D7A53193462039",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5C62F7787AD8975D",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "568DE3D22B55B1F8",
+          "item": {
+            "count": 1,
+            "id": "mekanism:elite_pressurized_tube"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "mekanism:basic_fluid_tank"
+      },
+      "id": "711D0D0C8C1738D2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1910A99DC4134C4A",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "564614644B2BF42D",
+          "item": {
+            "count": 1,
+            "id": "mekanism:basic_fluid_tank"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "502347B1B74F7B06",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "mekanism:energy_tablet"
+      },
+      "id": "08AD001B02610677",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1AEBFA3C8EF1CB17",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "78B88BE285FDB531",
+          "item": {
+            "count": 1,
+            "id": "mekanism:energy_tablet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "243FEDBD8D446415",
+        "502347B1B74F7B06"
+      ],
+      "icon": {
+        "id": "mekanism:teleportation_core"
+      },
+      "id": "6ED6FD2A7DC506B8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6AE13C4E0611997F",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "26C96341670A9678",
+          "item": {
+            "count": 1,
+            "id": "mekanism:teleportation_core"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "711D0D0C8C1738D2",
+        "08DB532E0AC9FDCC"
+      ],
+      "icon": {
+        "id": "mekanism:advanced_fluid_tank"
+      },
+      "id": "726864702790D4FB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0E67E59E281CE4B3",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7F3207ED63296E3D",
+          "item": {
+            "count": 1,
+            "id": "mekanism:advanced_fluid_tank"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "08AD001B02610677",
+        "651BB8C5A90A1A94"
+      ],
+      "icon": {
+        "id": "mekanism:atomic_disassembler"
+      },
+      "id": "5E7C8D9B93D16927",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "46466FA81F436510",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "40778C04DFB51ED1",
+          "item": {
+            "count": 1,
+            "id": "mekanism:atomic_disassembler"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "08AD001B02610677"
+      ],
+      "icon": {
+        "id": "mekanism:electric_bow"
+      },
+      "id": "7C00C5A29B97DD1D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "02C29B6A423B8E54",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5716F4A6EE82871C",
+          "item": {
+            "count": 1,
+            "id": "mekanism:electric_bow"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "08AD001B02610677",
+        "6ED6FD2A7DC506B8"
+      ],
+      "icon": {
+        "id": "mekanism:portable_teleporter"
+      },
+      "id": "4EBC4EB669EFEF55",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1092E4B198B44A87",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "47FA2B36E14424FB",
+          "item": {
+            "count": 1,
+            "id": "mekanism:portable_teleporter"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "22FCC72A0D2D533F",
+        "6ED6FD2A7DC506B8"
+      ],
+      "icon": {
+        "id": "mekanism:qio_drive_hyper_dense"
+      },
+      "id": "5EB7E45166351F04",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3601224D9D1FDBDC",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "348A1A07900D2177",
+          "item": {
+            "count": 1,
+            "id": "mekanism:qio_drive_hyper_dense"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "726864702790D4FB",
+        "08DB532E0AC9FDCC"
+      ],
+      "icon": {
+        "id": "mekanism:elite_fluid_tank"
+      },
+      "id": "573EDB5724A14808",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5FFE4B06BBA3FB5A",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "271FE0E998B40212",
+          "item": {
+            "count": 1,
+            "id": "mekanism:elite_fluid_tank"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "6ED6FD2A7DC506B8"
+      ],
+      "icon": {
+        "id": "mekanism:portable_qio_dashboard"
+      },
+      "id": "46DEB2402DAD55BB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "78420753C106646F",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5C5840D1B6255AE5",
+          "item": {
+            "count": 1,
+            "id": "mekanism:portable_qio_dashboard"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "272FB575AD990C69"
+      ],
+      "icon": {
+        "id": "mekanism:qio_drive_supermassive"
+      },
+      "id": "19D012FA078F075F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "464053EE0595382F",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6B3031EC66B2A49C",
+          "item": {
+            "count": 1,
+            "id": "mekanism:qio_drive_supermassive"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "573EDB5724A14808",
+        "08DB532E0AC9FDCC"
+      ],
+      "icon": {
+        "id": "mekanism:ultimate_fluid_tank"
+      },
+      "id": "4FD2B31D8C003C17",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "28C4250DC818057C",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1EA882A8D9DDD5CB",
+          "item": {
+            "count": 1,
+            "id": "mekanism:ultimate_fluid_tank"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "1CD1A3AFC04A298A",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "mekanism:basic_chemical_tank"
+      },
+      "id": "095D4B96FD5F7870",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6EEF24F45E0A1995",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "12346AAE31A59ED7",
+          "item": {
+            "count": 1,
+            "id": "mekanism:basic_chemical_tank"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "4E264374B681B303",
+        "1CD1A3AFC04A298A",
+        "08DB532E0AC9FDCC"
+      ],
+      "icon": {
+        "id": "mekanism:configurator"
+      },
+      "id": "6440F86CC5A15B34",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7F27267013375926",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1B9FBC07FBF9C8BC",
+          "item": {
+            "count": 1,
+            "id": "mekanism:configurator"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "39234F83950FAEED",
+        "226F0CE6403457C1",
+        "7B196B9EA828515E"
+      ],
+      "icon": {
+        "id": "mekanism:electrolytic_core"
+      },
+      "id": "05E5583E9340FFA6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3A3553D8B9D22A52",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3BBB2D122ABCA5E2",
+          "item": {
+            "count": 1,
+            "id": "mekanism:electrolytic_core"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "1CD1A3AFC04A298A",
+        "08DB532E0AC9FDCC",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "mekanism:metallurgic_infuser"
+      },
+      "id": "394473E55FE6F04F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0FD02838D97A7209",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7B73427AEC252399",
+          "item": {
+            "count": 1,
+            "id": "mekanism:metallurgic_infuser"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "4E264374B681B303",
+        "1CD1A3AFC04A298A",
+        "72B3AD82F2C5DD5C"
+      ],
+      "icon": {
+        "id": "mekanism:steel_casing"
+      },
+      "id": "7F443F16F05044A2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0DDBFBC3C561B395",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "385F6358B3388840",
+          "item": {
+            "count": 1,
+            "id": "mekanism:steel_casing"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "095D4B96FD5F7870",
+        "1CD1A3AFC04A298A"
+      ],
+      "icon": {
+        "id": "mekanism:advanced_chemical_tank"
+      },
+      "id": "37CE6BF6C766480D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "62710C72690F3891",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2ECC546BB08E63E9",
+          "item": {
+            "count": 1,
+            "id": "mekanism:advanced_chemical_tank"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "08AD001B02610677",
+        "7F443F16F05044A2",
+        "08DB532E0AC9FDCC"
+      ],
+      "icon": {
+        "id": "mekanism:basic_energy_cube"
+      },
+      "id": "461C087C14DE4550",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7D2427925240BC45",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "675BABB001597C96",
+          "item": {
+            "count": 1,
+            "id": "mekanism:basic_energy_cube"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "394473E55FE6F04F",
+        "08DB532E0AC9FDCC",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "mekanism:basic_infusing_factory"
+      },
+      "id": "445B10C7B9A8FB56",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5E21AD1D7759BDB6",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "46C26036FEA82B61",
+          "item": {
+            "count": 1,
+            "id": "mekanism:basic_infusing_factory"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "7F443F16F05044A2",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "mekanism:crusher"
+      },
+      "id": "0B0AEABC6B3ACE34",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0298ED428B9C82B3",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6E3CE30040D1797D",
+          "item": {
+            "count": 1,
+            "id": "mekanism:crusher"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "7F443F16F05044A2",
+        "1CD1A3AFC04A298A",
+        "35517B0A4D3FE0B0"
+      ],
+      "icon": {
+        "id": "mekanism:electric_pump"
+      },
+      "id": "46F17BB0D14982D4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0982D16D0E800107",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5B5B0108B2FDD490",
+          "item": {
+            "count": 1,
+            "id": "mekanism:electric_pump"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "7F443F16F05044A2",
+        "4BD643F2FBCBB4F7",
+        "72B3AD82F2C5DD5C"
+      ],
+      "icon": {
+        "id": "mekanism:energized_smelter"
+      },
+      "id": "52286AD70C5C34CE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "42FA94032F6EBC2C",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "409869FA536D15D1",
+          "item": {
+            "count": 1,
+            "id": "mekanism:energized_smelter"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "095D4B96FD5F7870",
+        "4E264374B681B303",
+        "15C6AA12A508A4D7"
+      ],
+      "icon": {
+        "id": "mekanism:jetpack"
+      },
+      "id": "7559B875F1D528CF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "533B6D95FA680F20",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2AE1A15EE383FC89",
+          "item": {
+            "count": 1,
+            "id": "mekanism:jetpack"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "7CCD135A47F62AAA",
+        "7F443F16F05044A2",
+        "35517B0A4D3FE0B0"
+      ],
+      "icon": {
+        "id": "mekanism:osmium_compressor"
+      },
+      "id": "07EE4EC8DEBC8979",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7B4D5D92C4FE07BB",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4D9960A481BDFA1F",
+          "item": {
+            "count": 1,
+            "id": "mekanism:osmium_compressor"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "7CCD135A47F62AAA",
+        "7F443F16F05044A2"
+      ],
+      "icon": {
+        "id": "mekanism:painting_machine"
+      },
+      "id": "4D91B821CA31D92F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "33BED9B990288590",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "233AA2DDBE520354",
+          "item": {
+            "count": 1,
+            "id": "mekanism:painting_machine"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "47A1803B5B7F6AC4",
+        "7F443F16F05044A2"
+      ],
+      "icon": {
+        "id": "mekanism:pigment_mixer"
+      },
+      "id": "153F4E7F575C2918",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "08AE049A10B797A9",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5D4497F7E07362B6",
+          "item": {
+            "count": 1,
+            "id": "mekanism:pigment_mixer"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "7F443F16F05044A2",
+        "08DB532E0AC9FDCC"
+      ],
+      "icon": {
+        "id": "mekanism:precision_sawmill"
+      },
+      "id": "216F7DF94544B50D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5BB220C10D35D807",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "127DD4ECE3A4FBC4",
+          "item": {
+            "count": 1,
+            "id": "mekanism:precision_sawmill"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "mekanism:basic_combining_factory"
+      },
+      "id": "503CC98DCCF55A78",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "23E1B76DE5C36487",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "77D9572A499BCB95",
+          "item": {
+            "count": 1,
+            "id": "mekanism:basic_combining_factory"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "0B0AEABC6B3ACE34",
+        "08DB532E0AC9FDCC",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "mekanism:basic_crushing_factory"
+      },
+      "id": "3F5B37AD8F86520B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6CF52A242D6E6584",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0CD6A5FA0E8B5F45",
+          "item": {
+            "count": 1,
+            "id": "mekanism:basic_crushing_factory"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "mekanism:basic_enriching_factory"
+      },
+      "id": "623DC38AD37020C2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "39BBA2E862C89CA6",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "25903BC8F2B9C5BE",
+          "item": {
+            "count": 1,
+            "id": "mekanism:basic_enriching_factory"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "461C087C14DE4550",
+        "08AD001B02610677",
+        "39327AD86D6ED26F"
+      ],
+      "icon": {
+        "id": "mekanism:basic_induction_cell"
+      },
+      "id": "053EAA7A2411C958",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "34A602E9D471E845",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5B353FFCD82582C3",
+          "item": {
+            "count": 1,
+            "id": "mekanism:basic_induction_cell"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "216F7DF94544B50D",
+        "08DB532E0AC9FDCC",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "mekanism:basic_sawing_factory"
+      },
+      "id": "443D5AE105B6875D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "525BC4D23BA60CC7",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3B70E260784EBDD7",
+          "item": {
+            "count": 1,
+            "id": "mekanism:basic_sawing_factory"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "52286AD70C5C34CE",
+        "08DB532E0AC9FDCC",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "mekanism:basic_smelting_factory"
+      },
+      "id": "4FB4E6D66C79F5C9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5FFE0D5CBC7CE927",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4A694520F3A30E95",
+          "item": {
+            "count": 1,
+            "id": "mekanism:basic_smelting_factory"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "37CE6BF6C766480D",
+        "1CD1A3AFC04A298A"
+      ],
+      "icon": {
+        "id": "mekanism:elite_chemical_tank"
+      },
+      "id": "06167BA72B400E7A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "712BF3533F57608E",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0990A44D8C58A572",
+          "item": {
+            "count": 1,
+            "id": "mekanism:elite_chemical_tank"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "7559B875F1D528CF",
+        "604393339638C4A9",
+        "17FB6CA8D055782C"
+      ],
+      "icon": {
+        "id": "mekanism:jetpack_armored"
+      },
+      "id": "5F9CE854D023EC0F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5BAD49A5FA245ED4",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "381991839C1AFDB3",
+          "item": {
+            "count": 1,
+            "id": "mekanism:jetpack_armored"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "15C6AA12A508A4D7",
+        "5C09530221655CA8"
+      ],
+      "icon": {
+        "id": "mekanism:module_base"
+      },
+      "id": "6A8D2DF2D5C48E07",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1A69203499A72BB0",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "75777E1DF6D6A2D7",
+          "item": {
+            "count": 1,
+            "id": "mekanism:module_base"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "053EAA7A2411C958",
+        "08AD001B02610677"
+      ],
+      "icon": {
+        "id": "mekanism:advanced_induction_cell"
+      },
+      "id": "02DB404D6A2D378E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "313976C70EF1B2A1",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "27C715D0DF34D518",
+          "item": {
+            "count": 1,
+            "id": "mekanism:advanced_induction_cell"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "7CCD135A47F62AAA",
+        "443D5AE105B6875D",
+        "1CD1A3AFC04A298A"
+      ],
+      "icon": {
+        "id": "mekanism:advanced_sawing_factory"
+      },
+      "id": "7513885BD6033A28",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6418C07474388A08",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "41CA49DBEEFE31FE",
+          "item": {
+            "count": 1,
+            "id": "mekanism:advanced_sawing_factory"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "mekanism:basic_purifying_factory"
+      },
+      "id": "093A91D4E2267EC1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "38C4C84DCB0D9073",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "14047641805EFC53",
+          "item": {
+            "count": 1,
+            "id": "mekanism:basic_purifying_factory"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "47A1803B5B7F6AC4",
+        "502347B1B74F7B06"
+      ],
+      "icon": {
+        "id": "mekanism:elite_infusing_factory"
+      },
+      "id": "12BD97EDCFF64E16",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "17D2C0B1EBBAE1C5",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "40C2603A1DDBEE36",
+          "item": {
+            "count": 1,
+            "id": "mekanism:elite_infusing_factory"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "5E7C8D9B93D16927",
+        "053EAA7A2411C958",
+        "6440F86CC5A15B34"
+      ],
+      "icon": {
+        "id": "mekanism:meka_tool"
+      },
+      "id": "769976A6C410AE5E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "723FE2C23055D460",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3D9A62307BFE7714",
+          "item": {
+            "count": 1,
+            "id": "mekanism:meka_tool"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "053EAA7A2411C958",
+        "236C1FBAD6A1C8E8"
+      ],
+      "icon": {
+        "id": "mekanism:mekasuit_bodyarmor"
+      },
+      "id": "052BE205431A83A8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5215227104D69383",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "04DEDC2DB624EE93",
+          "item": {
+            "count": 1,
+            "id": "mekanism:mekasuit_bodyarmor"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "053EAA7A2411C958",
+        "236C1FBAD6A1C8E8"
+      ],
+      "icon": {
+        "id": "mekanism:mekasuit_boots"
+      },
+      "id": "3E6E8DEFF0114390",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "609AEB8C937F0698",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4C3E9CAE6BCBF174",
+          "item": {
+            "count": 1,
+            "id": "mekanism:mekasuit_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "053EAA7A2411C958",
+        "236C1FBAD6A1C8E8"
+      ],
+      "icon": {
+        "id": "mekanism:mekasuit_helmet"
+      },
+      "id": "3B2BA005B566CE87",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5CBC7D8F322A3551",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "353FAF1C794466D6",
+          "item": {
+            "count": 1,
+            "id": "mekanism:mekasuit_helmet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "053EAA7A2411C958",
+        "236C1FBAD6A1C8E8"
+      ],
+      "icon": {
+        "id": "mekanism:mekasuit_pants"
+      },
+      "id": "4BB7CEEB4F9B922F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1A1F869593E39295",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "640BC6928FAC195F",
+          "item": {
+            "count": 1,
+            "id": "mekanism:mekasuit_pants"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "06167BA72B400E7A",
+        "1CD1A3AFC04A298A"
+      ],
+      "icon": {
+        "id": "mekanism:ultimate_chemical_tank"
+      },
+      "id": "446858CA86557DB7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "56C0DE29067B8964",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2BC8F6783457D220",
+          "item": {
+            "count": 1,
+            "id": "mekanism:ultimate_chemical_tank"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "mekanism:basic_injecting_factory"
+      },
+      "id": "7BF99A3038EC7ED0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "25C746BE78233983",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0C42F86904BB9FB9",
+          "item": {
+            "count": 1,
+            "id": "mekanism:basic_injecting_factory"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 25.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "47A1803B5B7F6AC4",
+        "502347B1B74F7B06"
+      ],
+      "icon": {
+        "id": "mekanism:elite_combining_factory"
+      },
+      "id": "57E8B4BA8ABD955A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "09276EAC131CDEA0",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "35BA27C213D85CFA",
+          "item": {
+            "count": 1,
+            "id": "mekanism:elite_combining_factory"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 25.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "47A1803B5B7F6AC4",
+        "502347B1B74F7B06"
+      ],
+      "icon": {
+        "id": "mekanism:elite_crushing_factory"
+      },
+      "id": "7A0EC7C7A3FC531A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "479839F87FDFEDA2",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "61DBCE7EF76E7BC0",
+          "item": {
+            "count": 1,
+            "id": "mekanism:elite_crushing_factory"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 25.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "47A1803B5B7F6AC4",
+        "502347B1B74F7B06"
+      ],
+      "icon": {
+        "id": "mekanism:elite_enriching_factory"
+      },
+      "id": "15FD2B6224A15807",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "731A3DE9E1648091",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "51CFBBA7D1CE1D47",
+          "item": {
+            "count": 1,
+            "id": "mekanism:elite_enriching_factory"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 25.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "02DB404D6A2D378E",
+        "08AD001B02610677"
+      ],
+      "icon": {
+        "id": "mekanism:elite_induction_cell"
+      },
+      "id": "0D278C151A10B240",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6051746C1E2329DE",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "320AB7F4CB7B186F",
+          "item": {
+            "count": 1,
+            "id": "mekanism:elite_induction_cell"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 25.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "7513885BD6033A28",
+        "47A1803B5B7F6AC4",
+        "502347B1B74F7B06"
+      ],
+      "icon": {
+        "id": "mekanism:elite_sawing_factory"
+      },
+      "id": "57D5A4B9133B12E1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "315D02C970149E3A",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "33F1E392B10F1570",
+          "item": {
+            "count": 1,
+            "id": "mekanism:elite_sawing_factory"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 25.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "47A1803B5B7F6AC4",
+        "502347B1B74F7B06"
+      ],
+      "icon": {
+        "id": "mekanism:elite_smelting_factory"
+      },
+      "id": "6C083AFEEC074CB6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "159F65C78BE52AB3",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "01B31A5F295E8D32",
+          "item": {
+            "count": 1,
+            "id": "mekanism:elite_smelting_factory"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 25.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "08AD001B02610677",
+        "243FEDBD8D446415"
+      ],
+      "icon": {
+        "id": "mekanism:ultimate_energy_cube"
+      },
+      "id": "523F01F77734AF39",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6425F3CDB6F994FA",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "10CFDBB2C1FD2402",
+          "item": {
+            "count": 1,
+            "id": "mekanism:ultimate_energy_cube"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 25.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "47A1803B5B7F6AC4",
+        "502347B1B74F7B06"
+      ],
+      "icon": {
+        "id": "mekanism:elite_purifying_factory"
+      },
+      "id": "5196458E60B4B64E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "49BA654B1F9FDC70",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1A951E5EDC201F34",
+          "item": {
+            "count": 1,
+            "id": "mekanism:elite_purifying_factory"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 27.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "0D278C151A10B240",
+        "08AD001B02610677",
+        "523F01F77734AF39"
+      ],
+      "icon": {
+        "id": "mekanism:ultimate_induction_cell"
+      },
+      "id": "01A11D00FD0770D9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "360C01882C49CA09",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "153FF677E6C54130",
+          "item": {
+            "count": 1,
+            "id": "mekanism:ultimate_induction_cell"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 27.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "47A1803B5B7F6AC4",
+        "502347B1B74F7B06"
+      ],
+      "icon": {
+        "id": "mekanism:elite_injecting_factory"
+      },
+      "id": "371A85C1A20B21C0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "57D1E45A15166F58",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "441CFF81233DBBC8",
+          "item": {
+            "count": 1,
+            "id": "mekanism:elite_injecting_factory"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 28.5,
+      "y": -6.75
+    }
+  ]
+}

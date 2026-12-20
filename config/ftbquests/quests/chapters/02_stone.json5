@@ -1,0 +1,688 @@
+{
+  "id": "2BC6CD85DCA1F542",
+  "group": "",
+  "order_index": 1,
+  "filename": "02_stone",
+  "icon": {
+    "id": "minecraft:cobblestone",
+    "count": 1
+  },
+  "tags": [
+    "age_02"
+  ],
+  "default_quest_shape": "",
+  "default_hide_dependency_lines": false,
+  "quests": [
+    {
+      "id": "236F5A1AF96CB766",
+      "x": 0.0,
+      "y": 0.0,
+      "icon": {
+        "id": "minecraft:cobblestone",
+        "count": 1
+      },
+      "dependencies": [
+        "0A6B4B78A4849343"
+      ],
+      "tasks": [
+        {
+          "id": "6AF38F3E4DAE8339",
+          "type": "checkmark"
+        }
+      ]
+    },
+    {
+      "id": "5A738162D838ADE5",
+      "x": -2.0,
+      "y": 2.0,
+      "icon": {
+        "id": "minecraft:torch",
+        "count": 1
+      },
+      "dependencies": [
+        "236F5A1AF96CB766"
+      ],
+      "tasks": [
+        {
+          "id": "1E17B43B7B5471A9",
+          "type": "item",
+          "item": {
+            "id": "minecraft:torch",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6D4492B30632D8BE",
+          "type": "item",
+          "item": {
+            "id": "minecraft:torch",
+            "count": 1
+          },
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "70057E10C632F96A",
+      "x": 0.0,
+      "y": 2.0,
+      "icon": {
+        "id": "minecraft:stone",
+        "count": 1
+      },
+      "dependencies": [
+        "5A738162D838ADE5"
+      ],
+      "tasks": [
+        {
+          "id": "57A411C367D6A6E5",
+          "type": "item",
+          "item": {
+            "id": "minecraft:stone",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "313E609638ACF68F",
+          "type": "item",
+          "item": {
+            "id": "minecraft:stone",
+            "count": 1
+          },
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "6B2EC04D0A69C271",
+      "x": -6.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:stone_pickaxe",
+        "count": 1
+      },
+      "dependencies": [
+        "70057E10C632F96A"
+      ],
+      "tasks": [
+        {
+          "id": "273D2B72DC26FA88",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:stone_pickaxe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "10E8992854AEF5A5",
+      "x": -3.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:stone_axe",
+        "count": 1
+      },
+      "dependencies": [
+        "70057E10C632F96A"
+      ],
+      "tasks": [
+        {
+          "id": "0349DE6B35BB9626",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:stone_axe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "717F5FA857D2A77F",
+      "x": 0.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:stone_shovel",
+        "count": 1
+      },
+      "dependencies": [
+        "70057E10C632F96A"
+      ],
+      "tasks": [
+        {
+          "id": "1D8BFCB874193CF3",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:stone_shovel",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0C68672C3D2D231B",
+      "x": 3.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:stone_hoe",
+        "count": 1
+      },
+      "dependencies": [
+        "5A738162D838ADE5"
+      ],
+      "tasks": [
+        {
+          "id": "0C64CEA255BCD674",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:stone_hoe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "12AF43B5D95B68D9",
+      "x": 6.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:stone_sword",
+        "count": 1
+      },
+      "dependencies": [
+        "6B2EC04D0A69C271"
+      ],
+      "tasks": [
+        {
+          "id": "517680B6B9CE681C",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:stone_sword",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "4B93B176EBD02956",
+      "x": 9.0,
+      "y": 6.0,
+      "icon": {
+        "id": "oalgocraft:stone_spear",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "12AF43B5D95B68D9"
+      ],
+      "tasks": [
+        {
+          "id": "043FEEC04B4862A8",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:stone_spear",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "298768DC67A70E79",
+      "x": -6.0,
+      "y": 6.0,
+      "icon": {
+        "id": "oalgocraft:stone_helmet",
+        "count": 1
+      },
+      "dependencies": [
+        "10E8992854AEF5A5"
+      ],
+      "tasks": [
+        {
+          "id": "66056199591605FE",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:stone_helmet",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "34E4D6C1F1F67008",
+      "x": -3.0,
+      "y": 8.0,
+      "icon": {
+        "id": "oalgocraft:stone_chestplate",
+        "count": 1
+      },
+      "dependencies": [
+        "298768DC67A70E79"
+      ],
+      "tasks": [
+        {
+          "id": "0FEE66E2268A55D1",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:stone_chestplate",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "4B39C256C3CB1725",
+      "x": 0.0,
+      "y": 10.0,
+      "icon": {
+        "id": "oalgocraft:stone_leggings",
+        "count": 1
+      },
+      "dependencies": [
+        "34E4D6C1F1F67008"
+      ],
+      "tasks": [
+        {
+          "id": "789D5FD3619091B3",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:stone_leggings",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "5FD61D97D9544681",
+      "x": 3.0,
+      "y": 12.0,
+      "icon": {
+        "id": "oalgocraft:stone_boots",
+        "count": 1
+      },
+      "dependencies": [
+        "4B39C256C3CB1725"
+      ],
+      "tasks": [
+        {
+          "id": "14BA0AE0CCA522A2",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:stone_boots",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "7ABAAEFBF5FB4906",
+      "x": 6.0,
+      "y": 2.0,
+      "icon": {
+        "id": "minecraft:cobblestone",
+        "count": 1
+      },
+      "dependencies": [
+        "70057E10C632F96A"
+      ],
+      "tasks": [
+        {
+          "id": "46A5648F30392428",
+          "type": "item",
+          "item": {
+            "id": "minecraft:cobblestone",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "3DD778AA97A3FFB3",
+          "type": "item",
+          "item": {
+            "id": "minecraft:cobblestone",
+            "count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "3CF8846E62308704",
+      "x": -1.0,
+      "y": 6.0,
+      "icon": {
+        "id": "minecraft:bread",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "0C68672C3D2D231B"
+      ],
+      "tasks": [
+        {
+          "id": "0860839C064CF5FC",
+          "type": "item",
+          "item": {
+            "id": "minecraft:bread",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "1FF4AEFA2D273966",
+      "x": 9.0,
+      "y": 3.0,
+      "icon": {
+        "id": "minecraft:chest",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "10E8992854AEF5A5"
+      ],
+      "tasks": [
+        {
+          "id": "7207C2DF7B9491A8",
+          "type": "item",
+          "item": {
+            "id": "minecraft:chest",
+            "count": 1
+          },
+          "count": 2,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "18D3A22BD60C5223",
+      "x": 12.0,
+      "y": 8.0,
+      "icon": {
+        "id": "minecraft:compass",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "12AF43B5D95B68D9",
+        "7ABAAEFBF5FB4906"
+      ],
+      "tasks": [
+        {
+          "id": "420F50ACAC774E88",
+          "type": "item",
+          "item": {
+            "id": "minecraft:compass",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "6FBA6C90A0B438CB",
+      "x": 9.0,
+      "y": 10.0,
+      "icon": {
+        "id": "minecraft:cobblestone",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "7ABAAEFBF5FB4906"
+      ],
+      "tasks": [
+        {
+          "id": "445ECCF2FB80D892",
+          "type": "item",
+          "item": {
+            "id": "minecraft:cobblestone",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "013F6F2D11D9704B",
+      "x": -10.0,
+      "y": 2.0,
+      "icon": {
+        "id": "minecraft:furnace",
+        "count": 1
+      },
+      "dependencies": [
+        "7ABAAEFBF5FB4906"
+      ],
+      "tasks": [
+        {
+          "id": "19F5EC5C99CFA7E8",
+          "type": "item",
+          "item": {
+            "id": "minecraft:furnace",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0D7723F08017AB4E",
+      "x": -13.0,
+      "y": 4.0,
+      "icon": {
+        "id": "minecraft:stone_bricks",
+        "count": 1
+      },
+      "dependencies": [
+        "013F6F2D11D9704B"
+      ],
+      "tasks": [
+        {
+          "id": "7483C3D50AD7D8CC",
+          "type": "item",
+          "item": {
+            "id": "minecraft:stone_bricks",
+            "count": 1
+          },
+          "count": 32,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "11680627F656C3F5",
+      "x": -10.0,
+      "y": 6.0,
+      "icon": {
+        "id": "minecraft:barrel",
+        "count": 1
+      },
+      "dependencies": [
+        "0D7723F08017AB4E"
+      ],
+      "tasks": [
+        {
+          "id": "6F731BE7746F817B",
+          "type": "item",
+          "item": {
+            "id": "minecraft:barrel",
+            "count": 1
+          },
+          "count": 2,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "730716032ACAB003",
+      "x": -13.0,
+      "y": 8.0,
+      "icon": {
+        "id": "minecraft:composter",
+        "count": 1
+      },
+      "dependencies": [
+        "11680627F656C3F5"
+      ],
+      "tasks": [
+        {
+          "id": "4C7E9F68B96FB916",
+          "type": "item",
+          "item": {
+            "id": "minecraft:composter",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "57BEDB5160369639",
+      "x": -10.0,
+      "y": 10.0,
+      "icon": {
+        "id": "farmersdelight:cooking_pot",
+        "count": 1
+      },
+      "dependencies": [
+        "730716032ACAB003"
+      ],
+      "tasks": [
+        {
+          "id": "66A422743EA38C97",
+          "type": "item",
+          "item": {
+            "id": "farmersdelight:cooking_pot",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "51FAA742163B2C5B",
+      "x": 15.0,
+      "y": 3.0,
+      "icon": {
+        "id": "nourished:nourished_book",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "3CF8846E62308704"
+      ],
+      "tasks": [
+        {
+          "id": "3ACC46EA61626827",
+          "type": "item",
+          "item": {
+            "id": "nourished:nourished_book",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "529BAC81C570B164",
+      "x": 18.0,
+      "y": 3.0,
+      "icon": {
+        "id": "minecraft:cobblestone",
+        "count": 1
+      },
+      "dependencies": [
+        "12AF43B5D95B68D9",
+        "5FD61D97D9544681"
+      ],
+      "tasks": [
+        {
+          "id": "5EA5B3430AAE7822",
+          "type": "kill",
+          "entity": "minecraft:evoker",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "7538E49A0E823B7B",
+      "x": 0.0,
+      "y": 15.0,
+      "icon": {
+        "id": "oalgocraft:relic_stone",
+        "count": 1
+      },
+      "dependencies": [
+        "236F5A1AF96CB766",
+        "5A738162D838ADE5",
+        "70057E10C632F96A",
+        "6B2EC04D0A69C271",
+        "10E8992854AEF5A5",
+        "717F5FA857D2A77F",
+        "0C68672C3D2D231B",
+        "12AF43B5D95B68D9",
+        "298768DC67A70E79",
+        "34E4D6C1F1F67008",
+        "4B39C256C3CB1725",
+        "5FD61D97D9544681",
+        "7ABAAEFBF5FB4906",
+        "013F6F2D11D9704B",
+        "0D7723F08017AB4E",
+        "11680627F656C3F5",
+        "730716032ACAB003",
+        "57BEDB5160369639",
+        "529BAC81C570B164"
+      ],
+      "tasks": [
+        {
+          "id": "2F091B878697A4F1",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:relic_stone",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "3FC9061C75C346ED",
+          "type": "command",
+          "command": "/oalgocraft age unlock @s 3",
+          "silent": true,
+          "permission_level": 2
+        },
+        {
+          "id": "3777AE397C4E3434",
+          "type": "command",
+          "command": "/puffish_skills points add @s puffish_skills:classes 2",
+          "silent": true,
+          "auto": "enabled",
+          "permission_level": 2
+        }
+      ]
+    }
+  ]
+}

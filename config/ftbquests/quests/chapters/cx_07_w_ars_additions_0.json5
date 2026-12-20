@@ -1,0 +1,593 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_07_w_ars_additions_0",
+  "group": "4AECA2D0A6FFC5B3",
+  "icon": {
+    "id": "ars_additions:unstable_reliquary"
+  },
+  "id": "50AE589AAF514E40",
+  "images": [],
+  "order_index": 6,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "45FB9D3778A3CE97"
+      ],
+      "icon": {
+        "id": "ars_additions:unstable_reliquary"
+      },
+      "id": "4D09C40D4BF6F9EA",
+      "tasks": [
+        {
+          "id": "6CD90073DB450AF5",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "4D09C40D4BF6F9EA"
+      ],
+      "icon": {
+        "id": "ars_additions:cracked_sourcestone"
+      },
+      "id": "16AF1A8DD7C55537",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2FEE904D861E4379",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "65C0172474E4A512",
+          "item": {
+            "count": 1,
+            "id": "ars_additions:cracked_sourcestone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "4D09C40D4BF6F9EA"
+      ],
+      "icon": {
+        "id": "ars_additions:sourcestone_chain"
+      },
+      "id": "2D545068C93537E2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2B2CB4B3E7C512B7",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "55E2CD4E60DB07F0",
+          "item": {
+            "count": 1,
+            "id": "ars_additions:sourcestone_chain"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "4D09C40D4BF6F9EA"
+      ],
+      "icon": {
+        "id": "ars_additions:sourcestone_lantern"
+      },
+      "id": "52BB912156B11763",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "22253441B385D4BD",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "724A5B15D4C330A2",
+          "item": {
+            "count": 1,
+            "id": "ars_additions:sourcestone_lantern"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "37A96DD78E5B065F",
+        "4354E4606E4EB9FD"
+      ],
+      "icon": {
+        "id": "ars_additions:water_breathing_charm"
+      },
+      "id": "3CB66D36D356373F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "41D7EAE25EFE85E1",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "68F98311E40DFEF0",
+          "item": {
+            "count": 1,
+            "id": "ars_additions:water_breathing_charm"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "337859A7E6893918",
+        "37A96DD78E5B065F"
+      ],
+      "icon": {
+        "id": "ars_additions:ender_mask_charm"
+      },
+      "id": "05C0743CFF133F09",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0C73E03131B650FE",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7129A27179DD0575",
+          "item": {
+            "count": 1,
+            "id": "ars_additions:ender_mask_charm"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "71C159C53C8EBD6E",
+        "37A96DD78E5B065F"
+      ],
+      "icon": {
+        "id": "ars_additions:undying_charm"
+      },
+      "id": "00D330D46D2E9443",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "24A6805D530EA533",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4C08C2B61F9C0EFE",
+          "item": {
+            "count": 1,
+            "id": "ars_additions:undying_charm"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "37A96DD78E5B065F"
+      ],
+      "icon": {
+        "id": "ars_additions:wither_protection_charm"
+      },
+      "id": "183924A193D95EBE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6AEBF4CD9F12D3EC",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0F815B2EB191B9BA",
+          "item": {
+            "count": 1,
+            "id": "ars_additions:wither_protection_charm"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "502347B1B74F7B06",
+        "2798568EECE99F9E",
+        "2A78961545B98CC4"
+      ],
+      "icon": {
+        "id": "ars_additions:advanced_dominion_wand"
+      },
+      "id": "05F9AA14298634FC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "23BB25516BF69688",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7CAF3CB92EAF2C08",
+          "item": {
+            "count": 1,
+            "id": "ars_additions:advanced_dominion_wand"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "0A729F4A242F08CA",
+        "37A96DD78E5B065F",
+        "117162B07D4DCDF1"
+      ],
+      "icon": {
+        "id": "ars_additions:golden_charm"
+      },
+      "id": "5CA276213BA31667",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "66F7D2061F5FD9CE",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "036E1FD56954EC24",
+          "item": {
+            "count": 1,
+            "id": "ars_additions:golden_charm"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "22E861EAD2E341A4",
+        "6763DD97927308DF",
+        "37A96DD78E5B065F"
+      ],
+      "icon": {
+        "id": "ars_additions:void_protection_charm"
+      },
+      "id": "00555416753451F5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "320E13B82F0AFD28",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5370B952699B174B",
+          "item": {
+            "count": 1,
+            "id": "ars_additions:void_protection_charm"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "37A96DD78E5B065F",
+        "2EB3AFF39C87256D"
+      ],
+      "icon": {
+        "id": "ars_additions:fall_prevention_charm"
+      },
+      "id": "07CA4C20D4701479",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3B0FC0B1A48290D6",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "47BA3721DA788BEB",
+          "item": {
+            "count": 1,
+            "id": "ars_additions:fall_prevention_charm"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "37A96DD78E5B065F",
+        "7243C483EE316696",
+        "36B1A4E701A2D954"
+      ],
+      "icon": {
+        "id": "ars_additions:powdered_snow_walk_charm"
+      },
+      "id": "0BEF7608EEF38920",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0EDAD36C5274D4E4",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "21F267FC1E4349A6",
+          "item": {
+            "count": 1,
+            "id": "ars_additions:powdered_snow_walk_charm"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "291E5E93A0607FA5",
+        "324ABDCDDB89464D"
+      ],
+      "icon": {
+        "id": "ars_additions:warp_index"
+      },
+      "id": "1C85AEB96BBBD6B9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "495F76B597431211",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6613D68CCEAECFE9",
+          "item": {
+            "count": 1,
+            "id": "ars_additions:warp_index"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "1F15C187B2CEACD9",
+        "37A96DD78E5B065F",
+        "485C747FCD92DEB8"
+      ],
+      "icon": {
+        "id": "ars_additions:fire_resistance_charm"
+      },
+      "id": "111DB97928C8675C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "38F53C9B871D55A9",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "472BD2407250CC85",
+          "item": {
+            "count": 1,
+            "id": "ars_additions:fire_resistance_charm"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "37A96DD78E5B065F",
+        "35448DEC3A5C4FB5"
+      ],
+      "icon": {
+        "id": "ars_additions:dispel_protection_charm"
+      },
+      "id": "64D9715A7FEB878F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6B92F5BAF4B62B96",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "058F8F537138B754",
+          "item": {
+            "count": 1,
+            "id": "ars_additions:dispel_protection_charm"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "37A96DD78E5B065F",
+        "35448DEC3A5C4FB5",
+        "0780C4906F2D1A28"
+      ],
+      "icon": {
+        "id": "ars_additions:sonic_boom_protection_charm"
+      },
+      "id": "577B134871C09241",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3880C45AA30CA6F8",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3661D2DF08ABC814",
+          "item": {
+            "count": 1,
+            "id": "ars_additions:sonic_boom_protection_charm"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "37A96DD78E5B065F",
+        "76B748315CCDE7A1",
+        "26A112924439DD3E"
+      ],
+      "icon": {
+        "id": "ars_additions:night_vision_charm"
+      },
+      "id": "5A66DD4368CC4EAF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "26A51B1D4363D6C2",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "60BE3A2A2A8BF514",
+          "item": {
+            "count": 1,
+            "id": "ars_additions:night_vision_charm"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "178CB83E1AEFD720",
+        "5738095E8260CA13"
+      ],
+      "icon": {
+        "id": "ars_additions:unstable_reliquary"
+      },
+      "id": "52CE35870522234C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "483273BADEFE6FAE",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "07B2311683DF1A52",
+          "item": {
+            "count": 1,
+            "id": "ars_additions:unstable_reliquary"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -5.25
+    }
+  ]
+}

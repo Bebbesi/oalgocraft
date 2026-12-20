@@ -1,0 +1,878 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_06_w_mynethersdelight_0",
+  "group": "7C47CA493D74265B",
+  "icon": {
+    "id": "mynethersdelight:zoglin_trophy"
+  },
+  "id": "455B6933C92F1160",
+  "images": [],
+  "order_index": 2,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "6C7DABB751D9360A"
+      ],
+      "icon": {
+        "id": "mynethersdelight:zoglin_trophy"
+      },
+      "id": "11B7903911244467",
+      "tasks": [
+        {
+          "id": "16D7C60AFF9EBDCA",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "11B7903911244467"
+      ],
+      "icon": {
+        "id": "mynethersdelight:bullet_pepper"
+      },
+      "id": "252BC61F20730EA5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6039832383AD91D2",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6A4B0B78690CDB7B",
+          "item": {
+            "count": 1,
+            "id": "mynethersdelight:bullet_pepper"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "11B7903911244467"
+      ],
+      "icon": {
+        "id": "mynethersdelight:cooked_loin"
+      },
+      "id": "775552BF2E7DD033",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4E087327A5E92E6B",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "65BFB3F2BB213E26",
+          "item": {
+            "count": 1,
+            "id": "mynethersdelight:cooked_loin"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "11B7903911244467"
+      ],
+      "icon": {
+        "id": "mynethersdelight:hoglin_sausage"
+      },
+      "id": "233E7D79F58C4F9B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6472828BB1111B2F",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "16A0A18FC023B6B0",
+          "item": {
+            "count": 1,
+            "id": "mynethersdelight:hoglin_sausage"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "11B7903911244467"
+      ],
+      "icon": {
+        "id": "mynethersdelight:magma_cake_slice"
+      },
+      "id": "4491C4FE85265046",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3A42F0DF7ACC84DC",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4D4A39389BF8A2BD",
+          "item": {
+            "count": 1,
+            "id": "mynethersdelight:magma_cake_slice"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "11B7903911244467"
+      ],
+      "icon": {
+        "id": "mynethersdelight:minced_strider"
+      },
+      "id": "75E1C37DD4BD83CB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "05B24494CE7847C8",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3E32DEDDF775EBE2",
+          "item": {
+            "count": 1,
+            "id": "mynethersdelight:minced_strider"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "11B7903911244467"
+      ],
+      "icon": {
+        "id": "mynethersdelight:powdery_block"
+      },
+      "id": "76742474451767C3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "323227F8B9642F3D",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4097089B98114900",
+          "item": {
+            "count": 1,
+            "id": "mynethersdelight:powdery_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "11B7903911244467"
+      ],
+      "icon": {
+        "id": "mynethersdelight:slices_of_bread"
+      },
+      "id": "0BD591B4F64FFF31",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "52ABEB91AB4D728D",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1EBCA9CB84419C92",
+          "item": {
+            "count": 1,
+            "id": "mynethersdelight:slices_of_bread"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "11B7903911244467"
+      ],
+      "icon": {
+        "id": "mynethersdelight:boiled_egg"
+      },
+      "id": "4ACCE34D18121B97",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7E875DDE738F40BC",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4737F31E08561097",
+          "item": {
+            "count": 1,
+            "id": "mynethersdelight:boiled_egg"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "11B7903911244467"
+      ],
+      "icon": {
+        "id": "mynethersdelight:ghast_sourdough"
+      },
+      "id": "24B3039C57D5D757",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "63416034405341F6",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "16B36F83960DBD84",
+          "item": {
+            "count": 1,
+            "id": "mynethersdelight:ghast_sourdough"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "4491C4FE85265046"
+      ],
+      "icon": {
+        "id": "mynethersdelight:magma_cake_block"
+      },
+      "id": "590C1F3B790D9ADF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1F82467DC1DFC94F",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7304D2FB8CB47A52",
+          "item": {
+            "count": 1,
+            "id": "mynethersdelight:magma_cake_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "252BC61F20730EA5"
+      ],
+      "icon": {
+        "id": "mynethersdelight:pepper_powder"
+      },
+      "id": "4F558EF2C7164221",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2A076C34959A385B",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "36793A5850A56F81",
+          "item": {
+            "count": 1,
+            "id": "mynethersdelight:pepper_powder"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "233E7D79F58C4F9B"
+      ],
+      "icon": {
+        "id": "mynethersdelight:roasted_sausage"
+      },
+      "id": "60C02ED6C8251F2D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5A59CA7709A2913A",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "070C5D1AAD781B57",
+          "item": {
+            "count": 1,
+            "id": "mynethersdelight:roasted_sausage"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "76742474451767C3"
+      ],
+      "icon": {
+        "id": "mynethersdelight:stripped_powdery_block"
+      },
+      "id": "186D44ED6C035BC7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "78D077B00FA98EA1",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "63FBE480D19480EF",
+          "item": {
+            "count": 1,
+            "id": "mynethersdelight:stripped_powdery_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "0BD591B4F64FFF31"
+      ],
+      "icon": {
+        "id": "mynethersdelight:toasts"
+      },
+      "id": "3EF02BF8FCBC5B59",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "43DF59E116E655FD",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "08E72E4BA3AD6D8D",
+          "item": {
+            "count": 1,
+            "id": "mynethersdelight:toasts"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "485C747FCD92DEB8"
+      ],
+      "icon": {
+        "id": "mynethersdelight:burnt_roll"
+      },
+      "id": "5BAA374BBD3B211C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "26D10F1C65855C6E",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "707B19D8DC11450D",
+          "item": {
+            "count": 1,
+            "id": "mynethersdelight:burnt_roll"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "4ACCE34D18121B97",
+        "0E193C7305DE7505"
+      ],
+      "icon": {
+        "id": "mynethersdelight:egg_soup"
+      },
+      "id": "5F0674E6B1447F37",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "192E990689DF820F",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7A64AE5B3776F44D",
+          "item": {
+            "count": 1,
+            "id": "mynethersdelight:egg_soup"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "24B3039C57D5D757"
+      ],
+      "icon": {
+        "id": "mynethersdelight:ghast_dough"
+      },
+      "id": "4D7929C319C009AF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4CF1991B45EAB048",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "53B2EEB8DCB0A787",
+          "item": {
+            "count": 1,
+            "id": "mynethersdelight:ghast_dough"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "4ACCE34D18121B97",
+        "502347B1B74F7B06"
+      ],
+      "icon": {
+        "id": "mynethersdelight:golden_egg"
+      },
+      "id": "121AE0AA4F286CD4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5C21FD972D5A2D14",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "08E59B0921679E69",
+          "item": {
+            "count": 1,
+            "id": "mynethersdelight:golden_egg"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "35517B0A4D3FE0B0"
+      ],
+      "icon": {
+        "id": "mynethersdelight:hot_cream"
+      },
+      "id": "23282D322CEA1DC5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "75E40CA3DC43C974",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7ACAE76C29A736C3",
+          "item": {
+            "count": 1,
+            "id": "mynethersdelight:hot_cream"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "60C02ED6C8251F2D",
+        "20D664E600BE9D7F"
+      ],
+      "icon": {
+        "id": "mynethersdelight:hotdog"
+      },
+      "id": "778A7C1528CEBF35",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6F2D031860152C90",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "676ED3AB30B57EB3",
+          "item": {
+            "count": 1,
+            "id": "mynethersdelight:hotdog"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "186D44ED6C035BC7"
+      ],
+      "icon": {
+        "id": "mynethersdelight:powdery_planks"
+      },
+      "id": "0E7004EDDB352D56",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1152FDA0DB6D015E",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5166CF182DCF6A35",
+          "item": {
+            "count": 1,
+            "id": "mynethersdelight:powdery_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "485C747FCD92DEB8"
+      ],
+      "icon": {
+        "id": "mynethersdelight:rock_soup"
+      },
+      "id": "6013C6AC7038B37D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "771BA8AA13F60222",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3C09B8C1442B3B62",
+          "item": {
+            "count": 1,
+            "id": "mynethersdelight:rock_soup"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "252BC61F20730EA5",
+        "0E193C7305DE7505"
+      ],
+      "icon": {
+        "id": "mynethersdelight:spicy_noodle_soup"
+      },
+      "id": "4FFE5DC3727C37E4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "685E6BFAA552D871",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "37B456C56C3F7E74",
+          "item": {
+            "count": 1,
+            "id": "mynethersdelight:spicy_noodle_soup"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "11B7903911244467"
+      ],
+      "icon": {
+        "id": "mynethersdelight:hoglin_trophy"
+      },
+      "id": "6025E18DAA665914",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7C383ADBDE943C2F",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6C180975CCFBD06F",
+          "item": {
+            "count": 1,
+            "id": "mynethersdelight:hoglin_trophy"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "0E7004EDDB352D56"
+      ],
+      "icon": {
+        "id": "mynethersdelight:powdery_door"
+      },
+      "id": "3985DAEBFDFFEE0E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4FD3CFB8EED2310C",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5261EF4F996682AA",
+          "item": {
+            "count": 1,
+            "id": "mynethersdelight:powdery_door"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "11B7903911244467"
+      ],
+      "icon": {
+        "id": "mynethersdelight:powdery_mosaic"
+      },
+      "id": "0531968FDBEFEB74",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7DD6F5BDF79A4AFC",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2D43DF7F441F665A",
+          "item": {
+            "count": 1,
+            "id": "mynethersdelight:powdery_mosaic"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "6025E18DAA665914"
+      ],
+      "icon": {
+        "id": "mynethersdelight:skoglin_trophy"
+      },
+      "id": "0B65BA20A0C4550C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "58A51DCC4C672719",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "31EF76ADCC6EC7C1",
+          "item": {
+            "count": 1,
+            "id": "mynethersdelight:skoglin_trophy"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "6025E18DAA665914",
+        "012FE8085EACEE85",
+        "678242B51B284212"
+      ],
+      "icon": {
+        "id": "mynethersdelight:zoglin_trophy"
+      },
+      "id": "6677F2C444D4356A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "737DC78955F0F561",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5EDE52E47D6E7C66",
+          "item": {
+            "count": 1,
+            "id": "mynethersdelight:zoglin_trophy"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -3.75
+    }
+  ]
+}

@@ -1,0 +1,1324 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_01_w_bloomingnature_0",
+  "group": "2D950BD6F8A33163",
+  "icon": {
+    "id": "bloomingnature:swamp_cypress_window"
+  },
+  "id": "5D6B8904C8C245F8",
+  "images": [],
+  "order_index": 3,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "1F508E844C6C08EA"
+      ],
+      "icon": {
+        "id": "bloomingnature:swamp_cypress_window"
+      },
+      "id": "205E49F94C249B27",
+      "tasks": [
+        {
+          "id": "3A4E00B27C8BEB80",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "205E49F94C249B27"
+      ],
+      "icon": {
+        "id": "bloomingnature:aspen_planks"
+      },
+      "id": "510966B55E691F51",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "50098CDF43469238",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4EC433C0D9A736C1",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:aspen_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "205E49F94C249B27"
+      ],
+      "icon": {
+        "id": "bloomingnature:baobab_planks"
+      },
+      "id": "131E098D43C35F25",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2057A7595334DD9B",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7BE048620AE15C18",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:baobab_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "205E49F94C249B27"
+      ],
+      "icon": {
+        "id": "bloomingnature:cactus_planks"
+      },
+      "id": "2FA180763EF45925",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "01155C01D423F26D",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6105BF9386AA5A3C",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:cactus_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "205E49F94C249B27"
+      ],
+      "icon": {
+        "id": "bloomingnature:ebony_planks"
+      },
+      "id": "1329BC38E77E5C25",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2F886400312247BE",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2096E4BE46657A23",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:ebony_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "205E49F94C249B27"
+      ],
+      "icon": {
+        "id": "bloomingnature:fir_planks"
+      },
+      "id": "038FF655E8F5BCE0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "06D444E1AACC0BB8",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7CCD8FD17D900D0A",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:fir_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "205E49F94C249B27"
+      ],
+      "icon": {
+        "id": "bloomingnature:mushroom_bricks"
+      },
+      "id": "2F396584A19BB2B6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "34555A190FE7D5EE",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3DADF2764A0EA435",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:mushroom_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "205E49F94C249B27"
+      ],
+      "icon": {
+        "id": "bloomingnature:swamp_oak_planks"
+      },
+      "id": "38C671DC597A355F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7387B40763349CC6",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5F2A169A28583937",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:swamp_oak_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "510966B55E691F51"
+      ],
+      "icon": {
+        "id": "bloomingnature:aspen_boat"
+      },
+      "id": "60E9A8937EFF32D6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0A4E45A5CCAAE670",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6F9A798CD9888C7F",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:aspen_boat"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "131E098D43C35F25"
+      ],
+      "icon": {
+        "id": "bloomingnature:baobab_boat"
+      },
+      "id": "70F61D549C1DB00D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "28AC63551A777078",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6AE71DDA4E329CE7",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:baobab_boat"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "205E49F94C249B27"
+      ],
+      "icon": {
+        "id": "bloomingnature:chestnut_planks"
+      },
+      "id": "6A5F00B027EDB511",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2DE8BA965DA1F963",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "60FDD80753663DB1",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:chestnut_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "205E49F94C249B27"
+      ],
+      "icon": {
+        "id": "bloomingnature:cypress_planks"
+      },
+      "id": "32396BB897ECFD02",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "77E5D809C227DE18",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1E1AEBC6936C6744",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:cypress_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "1329BC38E77E5C25"
+      ],
+      "icon": {
+        "id": "bloomingnature:ebony_boat"
+      },
+      "id": "262535D64AD1EB3D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0B84850355D8D050",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "280C6404C116C9C5",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:ebony_boat"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "038FF655E8F5BCE0"
+      ],
+      "icon": {
+        "id": "bloomingnature:fir_boat"
+      },
+      "id": "0F4C9005CFF24FC1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "733FA367032DB9DA",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4ACFC72D892CFB07",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:fir_boat"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "205E49F94C249B27"
+      ],
+      "icon": {
+        "id": "bloomingnature:laterit_bricks"
+      },
+      "id": "0DE026FF2286C138",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2D7BD39354514F5B",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "42670F03C35108E5",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:laterit_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "205E49F94C249B27"
+      ],
+      "icon": {
+        "id": "bloomingnature:marlstone_bricks"
+      },
+      "id": "72ABA26CBBB51DE7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4F4E3603BA98EFBA",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6E918E3976942DDF",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:marlstone_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "205E49F94C249B27"
+      ],
+      "icon": {
+        "id": "bloomingnature:mossy_travertin"
+      },
+      "id": "6813D730506D0757",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "652F2A2DF8016716",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1C2F1F8A837896F7",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:mossy_travertin"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "205E49F94C249B27"
+      ],
+      "icon": {
+        "id": "bloomingnature:polished_cragstone"
+      },
+      "id": "42F6FDDF7895FA0D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4F21A7BDB1EF9A13",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0E92D4AE2F59687A",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:polished_cragstone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "205E49F94C249B27"
+      ],
+      "icon": {
+        "id": "bloomingnature:slate_bricks"
+      },
+      "id": "69D4E8B2645C35DF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "31AB00950C11B6E7",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "13F26AC965536ABC",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:slate_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "205E49F94C249B27"
+      ],
+      "icon": {
+        "id": "bloomingnature:swamp_cypress_planks"
+      },
+      "id": "19176315BEA246DA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5655E3856D44EED4",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0C999B025656392C",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:swamp_cypress_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "205E49F94C249B27"
+      ],
+      "icon": {
+        "id": "bloomingnature:travertin_bricks"
+      },
+      "id": "1BBDB8DF504A8370",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7DE4CA66D1915B89",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "23E4741F8BF9D6EF",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:travertin_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "42F6FDDF7895FA0D"
+      ],
+      "icon": {
+        "id": "bloomingnature:cragstone_bricks"
+      },
+      "id": "2B8DA86EE4535C38",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "17F9CAD365EEA316",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "12AA4531F8F7FC38",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:cragstone_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "32396BB897ECFD02"
+      ],
+      "icon": {
+        "id": "bloomingnature:cypress_boat"
+      },
+      "id": "204D2EBB50725906",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "747BB77570333679",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "57149A7EDBDDD31E",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:cypress_boat"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "32396BB897ECFD02"
+      ],
+      "icon": {
+        "id": "bloomingnature:cypress_door"
+      },
+      "id": "60C8CCBA665BB0C2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "49E11DC2087CD0BB",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "158DEA71F396B33A",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:cypress_door"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "32396BB897ECFD02"
+      ],
+      "icon": {
+        "id": "bloomingnature:cypress_sign"
+      },
+      "id": "1BEF6BE9A2551F27",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1C5C5FD7E6BA5C07",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "022A1A583DD530FE",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:cypress_sign"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "32396BB897ECFD02"
+      ],
+      "icon": {
+        "id": "bloomingnature:cypress_trapdoor"
+      },
+      "id": "0A5FA67583EC1D46",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7CCCE73D45D8F1A5",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2C951B848F0A9734",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:cypress_trapdoor"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "205E49F94C249B27"
+      ],
+      "icon": {
+        "id": "bloomingnature:fan_palm_planks"
+      },
+      "id": "481D003EBA5393BA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "21B0B19265A50283",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5CE804F92F400048",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:fan_palm_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "205E49F94C249B27"
+      ],
+      "icon": {
+        "id": "bloomingnature:larch_planks"
+      },
+      "id": "5189C3B3BFC07CD0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "23D46D607821AE9D",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7CC38418BB219462",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:larch_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "0DE026FF2286C138"
+      ],
+      "icon": {
+        "id": "bloomingnature:mossy_laterit_bricks"
+      },
+      "id": "74EF4E09DD17BB3B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7ADD64449A711936",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "28FE399A091428CD",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:mossy_laterit_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "205E49F94C249B27"
+      ],
+      "icon": {
+        "id": "bloomingnature:mossy_laterit_stone"
+      },
+      "id": "3248FE1C30CCCC8F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6E9BC60488CD00D8",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "732D0833669EFF17",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:mossy_laterit_stone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "205E49F94C249B27"
+      ],
+      "icon": {
+        "id": "bloomingnature:mossy_marlstone"
+      },
+      "id": "3BA2570171C92299",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "64C8E1142E040587",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2350F038BC576BA3",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:mossy_marlstone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "72ABA26CBBB51DE7"
+      ],
+      "icon": {
+        "id": "bloomingnature:mossy_marlstone_bricks"
+      },
+      "id": "0033E753710B2B2A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "500721FCB20C4F55",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "438BC4048655A2C5",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:mossy_marlstone_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "205E49F94C249B27"
+      ],
+      "icon": {
+        "id": "bloomingnature:mossy_slate"
+      },
+      "id": "6B0605C1F3E0DEA0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "63E2210D99EA69C2",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5717320D3A4C3B66",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:mossy_slate"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "69D4E8B2645C35DF"
+      ],
+      "icon": {
+        "id": "bloomingnature:mossy_slate_bricks"
+      },
+      "id": "0ABB43913DFB048D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "115DDED1720DF7F7",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3C4C91425057CB3A",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:mossy_slate_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "1BBDB8DF504A8370"
+      ],
+      "icon": {
+        "id": "bloomingnature:mossy_travertin_bricks"
+      },
+      "id": "271DC6B62258EB15",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6574524A80C28DF6",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "242FB0FA14CFA4E3",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:mossy_travertin_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "19176315BEA246DA"
+      ],
+      "icon": {
+        "id": "bloomingnature:swamp_cypress_boat"
+      },
+      "id": "2C3CC3E84036DB3F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "539305D84E4756AF",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2A6524543B31A1FE",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:swamp_cypress_boat"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "19176315BEA246DA"
+      ],
+      "icon": {
+        "id": "bloomingnature:swamp_cypress_door"
+      },
+      "id": "25176E9ED3D370EC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "700A0E90BE9D97A7",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2D0AEE997FE20966",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:swamp_cypress_door"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "19176315BEA246DA"
+      ],
+      "icon": {
+        "id": "bloomingnature:swamp_cypress_sign"
+      },
+      "id": "715F849BA9B02051",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "293AA7735CBF903D",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1BEAD52070808C1F",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:swamp_cypress_sign"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "19176315BEA246DA"
+      ],
+      "icon": {
+        "id": "bloomingnature:swamp_cypress_trapdoor"
+      },
+      "id": "403E33CE2C6B765D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6B2D992AACAAEA88",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "72115F611238F94B",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:swamp_cypress_trapdoor"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "204D2EBB50725906",
+        "140CFCBDDBD50AD4"
+      ],
+      "icon": {
+        "id": "bloomingnature:cypress_chest_boat"
+      },
+      "id": "46F6B6319D336ED6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "74BCA23E548F37E2",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6F5BD7339D1AE335",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:cypress_chest_boat"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "5189C3B3BFC07CD0"
+      ],
+      "icon": {
+        "id": "bloomingnature:larch_boat"
+      },
+      "id": "0F057EBA8DC872D3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "000AEF07C044AB05",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "19E5DAA43A1F2E17",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:larch_boat"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "2C3CC3E84036DB3F",
+        "140CFCBDDBD50AD4"
+      ],
+      "icon": {
+        "id": "bloomingnature:swamp_cypress_chest_boat"
+      },
+      "id": "0F6B1ACA6E0414D5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "68931EAB178A4B9B",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1CB4F5384D5A1943",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:swamp_cypress_chest_boat"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "32396BB897ECFD02"
+      ],
+      "icon": {
+        "id": "bloomingnature:cypress_window"
+      },
+      "id": "6F9D8A51210CF968",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0A80216D93A72159",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2340241FC2749C66",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:cypress_window"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "19176315BEA246DA"
+      ],
+      "icon": {
+        "id": "bloomingnature:swamp_cypress_window"
+      },
+      "id": "52FED1D68570F58E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1BA62BADFA16F323",
+          "type": "xp",
+          "xp": 6
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "637AD055152C72D7",
+          "item": {
+            "count": 1,
+            "id": "bloomingnature:swamp_cypress_window"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -5.25
+    }
+  ]
+}

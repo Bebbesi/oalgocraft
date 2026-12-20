@@ -1,0 +1,1130 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_10_w_born_in_chaos_v1_0",
+  "group": "6C1FC4D4D2E7783F",
+  "icon": {
+    "id": "born_in_chaos_v1:black_argillite_brick"
+  },
+  "id": "7E85D7265B5B705C",
+  "images": [],
+  "order_index": 1,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "73C75CFE5917CDDD"
+      ],
+      "icon": {
+        "id": "born_in_chaos_v1:black_argillite_brick"
+      },
+      "id": "63150559F41E4EDB",
+      "tasks": [
+        {
+          "id": "16DCC9D6B18E2013",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "63150559F41E4EDB"
+      ],
+      "icon": {
+        "id": "born_in_chaos_v1:smoked_monster_flesh"
+      },
+      "id": "6D4F180210FCB620",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "43BFF025071DDE84",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "18B9D2E794B145E9",
+          "item": {
+            "count": 1,
+            "id": "born_in_chaos_v1:smoked_monster_flesh"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "63150559F41E4EDB"
+      ],
+      "icon": {
+        "id": "born_in_chaos_v1:spiny_shell_armor_chestplate"
+      },
+      "id": "3405F0E397BFACB4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3109193F584EE0D2",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5898A5C82BEAA5F3",
+          "item": {
+            "count": 1,
+            "id": "born_in_chaos_v1:spiny_shell_armor_chestplate"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "63150559F41E4EDB"
+      ],
+      "icon": {
+        "id": "born_in_chaos_v1:spiny_shell_armor_helmet"
+      },
+      "id": "1938C90737BEBEB0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4A2DB371D30DBFF7",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4C9AC011964B36F5",
+          "item": {
+            "count": 1,
+            "id": "born_in_chaos_v1:spiny_shell_armor_helmet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "63150559F41E4EDB"
+      ],
+      "icon": {
+        "id": "born_in_chaos_v1:dark_metal_ingot"
+      },
+      "id": "4B4515EF38D03B71",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4490A8B780019FFC",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3BA33ECFE42E058E",
+          "item": {
+            "count": 1,
+            "id": "born_in_chaos_v1:dark_metal_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "63150559F41E4EDB"
+      ],
+      "icon": {
+        "id": "born_in_chaos_v1:shattered_skull"
+      },
+      "id": "303CD9C297C59143",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "783ADEF4CCF895ED",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6991B448EE0BC78F",
+          "item": {
+            "count": 1,
+            "id": "born_in_chaos_v1:shattered_skull"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "63150559F41E4EDB"
+      ],
+      "icon": {
+        "id": "born_in_chaos_v1:dark_metal_nugget"
+      },
+      "id": "50BA4682BF2BC5BE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6314DB5C4C1865AF",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7D11938A072C9890",
+          "item": {
+            "count": 1,
+            "id": "born_in_chaos_v1:dark_metal_nugget"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "4B4515EF38D03B71"
+      ],
+      "icon": {
+        "id": "born_in_chaos_v1:nightmare_mantleofthe_night_chestplate"
+      },
+      "id": "117F1E820F81642C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1FD1FF92D4B2DC34",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "328B7A35CC194147",
+          "item": {
+            "count": 1,
+            "id": "born_in_chaos_v1:nightmare_mantleofthe_night_chestplate"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "4B4515EF38D03B71"
+      ],
+      "icon": {
+        "id": "born_in_chaos_v1:nightmare_mantleofthe_night_leggings"
+      },
+      "id": "285A28B413CD0B26",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0397F07580939367",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2CDA64EF1977F1F7",
+          "item": {
+            "count": 1,
+            "id": "born_in_chaos_v1:nightmare_mantleofthe_night_leggings"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "4C9D2389E7D598D4",
+        "06C029C9A603894E"
+      ],
+      "icon": {
+        "id": "born_in_chaos_v1:black_argillite"
+      },
+      "id": "12C5086DCE68C768",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "53E24DA22F46F48F",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6709CECCC00E05A9",
+          "item": {
+            "count": 1,
+            "id": "born_in_chaos_v1:black_argillite"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "50BA4682BF2BC5BE"
+      ],
+      "icon": {
+        "id": "born_in_chaos_v1:bone_handle"
+      },
+      "id": "106A6BD2114D955C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3973ED4B014DFB8A",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3C497CD4FF23025E",
+          "item": {
+            "count": 1,
+            "id": "born_in_chaos_v1:bone_handle"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "5CE069DB4906550F"
+      ],
+      "icon": {
+        "id": "born_in_chaos_v1:cultivated_pumpkin"
+      },
+      "id": "7092CF8EA1805962",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "09B8E0829A18D7FA",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1397A8EF4D9A9939",
+          "item": {
+            "count": 1,
+            "id": "born_in_chaos_v1:cultivated_pumpkin"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "4FBEDF8BDB6B1A36"
+      ],
+      "icon": {
+        "id": "born_in_chaos_v1:flaming_evil_pumpkin"
+      },
+      "id": "27B0B0BB7BB19091",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2952186C82D78550",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "45B95E818D87AF1D",
+          "item": {
+            "count": 1,
+            "id": "born_in_chaos_v1:flaming_evil_pumpkin"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "50BA4682BF2BC5BE"
+      ],
+      "icon": {
+        "id": "born_in_chaos_v1:nightmare_mantleofthe_night_boots"
+      },
+      "id": "79175AEDF4DEDBF2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "165DB31A8E8E6994",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "009E5D5F7B4BFD0E",
+          "item": {
+            "count": 1,
+            "id": "born_in_chaos_v1:nightmare_mantleofthe_night_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "50BA4682BF2BC5BE"
+      ],
+      "icon": {
+        "id": "born_in_chaos_v1:nightmare_mantleofthe_night_helmet"
+      },
+      "id": "3191FB261ED55D89",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "791B809737C6E070",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "12D6390D58A1525D",
+          "item": {
+            "count": 1,
+            "id": "born_in_chaos_v1:nightmare_mantleofthe_night_helmet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "50BA4682BF2BC5BE",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "born_in_chaos_v1:nut_hammer"
+      },
+      "id": "0A91E5512C876FCC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "069DB39899180ACC",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7DBE591A68346A70",
+          "item": {
+            "count": 1,
+            "id": "born_in_chaos_v1:nut_hammer"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "106A6BD2114D955C",
+        "50BA4682BF2BC5BE",
+        "303CD9C297C59143"
+      ],
+      "icon": {
+        "id": "born_in_chaos_v1:bonescaller_staff"
+      },
+      "id": "5DA9CDB62FCAED9D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5775D21ABF3B17BC",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7007B89B54C079FC",
+          "item": {
+            "count": 1,
+            "id": "born_in_chaos_v1:bonescaller_staff"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "106A6BD2114D955C",
+        "50BA4682BF2BC5BE"
+      ],
+      "icon": {
+        "id": "born_in_chaos_v1:dark_ritual_dagger"
+      },
+      "id": "7E38C29A106BEF71",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3DA30B37BAAEADC3",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "39EA94E3E0264270",
+          "item": {
+            "count": 1,
+            "id": "born_in_chaos_v1:dark_ritual_dagger"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "106A6BD2114D955C"
+      ],
+      "icon": {
+        "id": "born_in_chaos_v1:darkwarblade"
+      },
+      "id": "0D7F28BD7F9D2DBF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6C8A6F404BD56EA7",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "194B58B6272564EC",
+          "item": {
+            "count": 1,
+            "id": "born_in_chaos_v1:darkwarblade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "12C5086DCE68C768"
+      ],
+      "icon": {
+        "id": "born_in_chaos_v1:fired_black_argillite"
+      },
+      "id": "3B195F9D003A1EA8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "162F655F334E6BD4",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "793886E2C5AF749A",
+          "item": {
+            "count": 1,
+            "id": "born_in_chaos_v1:fired_black_argillite"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "106A6BD2114D955C",
+        "4B4515EF38D03B71"
+      ],
+      "icon": {
+        "id": "born_in_chaos_v1:frostbitten_blade"
+      },
+      "id": "617509F7D188C300",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "56D144A1C62048C2",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1A228210CEE7C7B9",
+          "item": {
+            "count": 1,
+            "id": "born_in_chaos_v1:frostbitten_blade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "106A6BD2114D955C",
+        "4B4515EF38D03B71"
+      ],
+      "icon": {
+        "id": "born_in_chaos_v1:great_reaper_axe"
+      },
+      "id": "58C47E24B377BEE4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3F444FD122D5DFE7",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "418BBC4BEA3F2E14",
+          "item": {
+            "count": 1,
+            "id": "born_in_chaos_v1:great_reaper_axe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "27B0B0BB7BB19091"
+      ],
+      "icon": {
+        "id": "born_in_chaos_v1:infernal_evil_pumpkin"
+      },
+      "id": "164D571D9B2AE421",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "618348DF6E6B65DB",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "062ABC561F409349",
+          "item": {
+            "count": 1,
+            "id": "born_in_chaos_v1:infernal_evil_pumpkin"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "106A6BD2114D955C",
+        "4B4515EF38D03B71"
+      ],
+      "icon": {
+        "id": "born_in_chaos_v1:intoxicating_dagger"
+      },
+      "id": "0314C92108234387",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "09C67A5073350BC8",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "11268153974D3FEA",
+          "item": {
+            "count": 1,
+            "id": "born_in_chaos_v1:intoxicating_dagger"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "106A6BD2114D955C",
+        "4B4515EF38D03B71"
+      ],
+      "icon": {
+        "id": "born_in_chaos_v1:nightmare_scythe"
+      },
+      "id": "38DE26AB24936FFE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2C83697D8CEB3029",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "373C3632BA52E46E",
+          "item": {
+            "count": 1,
+            "id": "born_in_chaos_v1:nightmare_scythe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "7092CF8EA1805962",
+        "2497BC64660D3020"
+      ],
+      "icon": {
+        "id": "born_in_chaos_v1:pumpkin_bullet"
+      },
+      "id": "76C4BD8B8A534536",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "33603EBE5E670E36",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "161F3BC8D535110D",
+          "item": {
+            "count": 1,
+            "id": "born_in_chaos_v1:pumpkin_bullet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "63150559F41E4EDB"
+      ],
+      "icon": {
+        "id": "born_in_chaos_v1:scorched_planks"
+      },
+      "id": "5570A2A30A31085B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "36433EE4ACC5EE64",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "62BE6AFC1B9BD38F",
+          "item": {
+            "count": 1,
+            "id": "born_in_chaos_v1:scorched_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "106A6BD2114D955C",
+        "4B4515EF38D03B71"
+      ],
+      "icon": {
+        "id": "born_in_chaos_v1:sharpened_dark_metal_sword"
+      },
+      "id": "6A4620D1ACBAFA40",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "58BFCAF747962254",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2AF8A5610B603C37",
+          "item": {
+            "count": 1,
+            "id": "born_in_chaos_v1:sharpened_dark_metal_sword"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "106A6BD2114D955C"
+      ],
+      "icon": {
+        "id": "born_in_chaos_v1:shell_mace"
+      },
+      "id": "176CE9EC4CF0D544",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2A11FF2B58533AF7",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4246917E2D6E9F16",
+          "item": {
+            "count": 1,
+            "id": "born_in_chaos_v1:shell_mace"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "106A6BD2114D955C"
+      ],
+      "icon": {
+        "id": "born_in_chaos_v1:skullbreaker_hammer"
+      },
+      "id": "5E4437604165FE58",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "10571DDAF9105E09",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7676039D221ECB25",
+          "item": {
+            "count": 1,
+            "id": "born_in_chaos_v1:skullbreaker_hammer"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "106A6BD2114D955C",
+        "4B4515EF38D03B71",
+        "50BA4682BF2BC5BE"
+      ],
+      "icon": {
+        "id": "born_in_chaos_v1:soul_cutlass"
+      },
+      "id": "146A905B190CF044",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2EA012A7DEBFA49A",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5ECBBF7AD5E396B5",
+          "item": {
+            "count": 1,
+            "id": "born_in_chaos_v1:soul_cutlass"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "106A6BD2114D955C",
+        "4B4515EF38D03B71"
+      ],
+      "icon": {
+        "id": "born_in_chaos_v1:spider_bite_sword"
+      },
+      "id": "01C62C19690F3FDB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "60B4A1A02FB5D424",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "329367293812D49C",
+          "item": {
+            "count": 1,
+            "id": "born_in_chaos_v1:spider_bite_sword"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "106A6BD2114D955C",
+        "50BA4682BF2BC5BE"
+      ],
+      "icon": {
+        "id": "born_in_chaos_v1:spiritual_sword"
+      },
+      "id": "4A3288D8303C3784",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0B3332EA3B1D3C84",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "396B84263AD2CC22",
+          "item": {
+            "count": 1,
+            "id": "born_in_chaos_v1:spiritual_sword"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "106A6BD2114D955C",
+        "303CD9C297C59143"
+      ],
+      "icon": {
+        "id": "born_in_chaos_v1:staff_of_magic_arrows"
+      },
+      "id": "162FC9109AF83492",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "60320342D9616FDC",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "770B93D5897BC384",
+          "item": {
+            "count": 1,
+            "id": "born_in_chaos_v1:staff_of_magic_arrows"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "7092CF8EA1805962",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "born_in_chaos_v1:sweet_axe"
+      },
+      "id": "1F48E11FA123BEEF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "06C020690D38062B",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "54B77A3AF87D47D7",
+          "item": {
+            "count": 1,
+            "id": "born_in_chaos_v1:sweet_axe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "7092CF8EA1805962",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "born_in_chaos_v1:sweet_sword"
+      },
+      "id": "2E3D93DDFF6938C2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2FECADB6A7C83888",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "49C1FC9914BBAD03",
+          "item": {
+            "count": 1,
+            "id": "born_in_chaos_v1:sweet_sword"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "3B195F9D003A1EA8"
+      ],
+      "icon": {
+        "id": "born_in_chaos_v1:black_argillite_brick"
+      },
+      "id": "1D5D3CB14035BDA7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5DDCAD119D30695E",
+          "type": "xp",
+          "xp": 24
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4905CEC8CB8934A6",
+          "item": {
+            "count": 1,
+            "id": "born_in_chaos_v1:black_argillite_brick"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -6.75
+    }
+  ]
+}

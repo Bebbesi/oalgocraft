@@ -1,0 +1,2755 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_15_w_goety_0",
+  "group": "292C7CC162AF63A0",
+  "icon": {
+    "id": "goety:cursed_ingot"
+  },
+  "id": "5BE466DEAD55B173",
+  "images": [],
+  "order_index": 0,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "0FDAD90A41D397C4"
+      ],
+      "icon": {
+        "id": "goety:cursed_ingot"
+      },
+      "id": "628AFAFF21D8CDE8",
+      "tasks": [
+        {
+          "id": "425D89F17391BDCA",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "628AFAFF21D8CDE8"
+      ],
+      "icon": {
+        "id": "goety:chorus_planks"
+      },
+      "id": "7510C00085154C09",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6426614A61E867B0",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4FC3AE54394E0325",
+          "item": {
+            "count": 1,
+            "id": "goety:chorus_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "628AFAFF21D8CDE8"
+      ],
+      "icon": {
+        "id": "goety:corrupt_chorus_planks"
+      },
+      "id": "40D6849EC97762B5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4270186BA1CDA537",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4D5EC7D9162CA1D4",
+          "item": {
+            "count": 1,
+            "id": "goety:corrupt_chorus_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "628AFAFF21D8CDE8"
+      ],
+      "icon": {
+        "id": "goety:dark_metal_block"
+      },
+      "id": "3E06E3523296EB18",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7D374F7D86E0D16F",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "63767342828D4999",
+          "item": {
+            "count": 1,
+            "id": "goety:dark_metal_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "628AFAFF21D8CDE8"
+      ],
+      "icon": {
+        "id": "goety:ectoplasm"
+      },
+      "id": "33DE8911C940F51A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6A71AECE9FBDD622",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4DF05C3C7CFA8B16",
+          "item": {
+            "count": 1,
+            "id": "goety:ectoplasm"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "628AFAFF21D8CDE8"
+      ],
+      "icon": {
+        "id": "goety:end_basalt_bricks"
+      },
+      "id": "47DFEEE9815CF2EA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "395277F07DF534CF",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6BE63A6CC5AA6D91",
+          "item": {
+            "count": 1,
+            "id": "goety:end_basalt_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "628AFAFF21D8CDE8"
+      ],
+      "icon": {
+        "id": "goety:end_rock_bricks"
+      },
+      "id": "3C4167E6456A72AD",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0AFD439C20FBCD0D",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6C7E9F3D22291405",
+          "item": {
+            "count": 1,
+            "id": "goety:end_rock_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "628AFAFF21D8CDE8"
+      ],
+      "icon": {
+        "id": "goety:end_soil_debris"
+      },
+      "id": "230C90A698F045A8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "01A7AC132D2E0DDD",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "397465FA1CF0496D",
+          "item": {
+            "count": 1,
+            "id": "goety:end_soil_debris"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "628AFAFF21D8CDE8"
+      ],
+      "icon": {
+        "id": "goety:pine_planks"
+      },
+      "id": "08584EDE35790B13",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7ED615F502DB12B2",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7731CEB47669ACDB",
+          "item": {
+            "count": 1,
+            "id": "goety:pine_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "628AFAFF21D8CDE8"
+      ],
+      "icon": {
+        "id": "goety:smooth_siltstone"
+      },
+      "id": "78ED31898594FD70",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "599676C7EB25243D",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0366DBBFED3F54A8",
+          "item": {
+            "count": 1,
+            "id": "goety:smooth_siltstone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "628AFAFF21D8CDE8"
+      ],
+      "icon": {
+        "id": "goety:snowy_highrock_bricks"
+      },
+      "id": "2C6A8C7D4213988B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "26353E5B3C6703F5",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5EE76D0E488837F3",
+          "item": {
+            "count": 1,
+            "id": "goety:snowy_highrock_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "628AFAFF21D8CDE8"
+      ],
+      "icon": {
+        "id": "goety:void_block"
+      },
+      "id": "2F6B5C71C63BABA3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5305ECD435E16D33",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1FFAF9BD8F6FDBBB",
+          "item": {
+            "count": 1,
+            "id": "goety:void_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "628AFAFF21D8CDE8"
+      ],
+      "icon": {
+        "id": "goety:windswept_planks"
+      },
+      "id": "20AED54065115C8F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "63A4EA861B8909EC",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0C15B1FC0CF04FC7",
+          "item": {
+            "count": 1,
+            "id": "goety:windswept_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "3E06E3523296EB18"
+      ],
+      "icon": {
+        "id": "goety:dark_ingot"
+      },
+      "id": "009B1C093E0995B7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "563681381886A521",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0DBE863CA87F3631",
+          "item": {
+            "count": 1,
+            "id": "goety:dark_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "628AFAFF21D8CDE8"
+      ],
+      "icon": {
+        "id": "goety:dark_robe"
+      },
+      "id": "7D964E5A0395BFCA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "63AF173147645FC2",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4A7A346643C5D320",
+          "item": {
+            "count": 1,
+            "id": "goety:dark_robe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "2D8AE56A666C8B34"
+      ],
+      "icon": {
+        "id": "goety:empty_focus"
+      },
+      "id": "3EF9D583BEFD2374",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "11802DE8A7130D8E",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "011DA8D07861C38C",
+          "item": {
+            "count": 1,
+            "id": "goety:empty_focus"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "628AFAFF21D8CDE8"
+      ],
+      "icon": {
+        "id": "goety:end_limestone"
+      },
+      "id": "055504500984F6A6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6F8AD9ADA99830DB",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0C238E04876C76E2",
+          "item": {
+            "count": 1,
+            "id": "goety:end_limestone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "628AFAFF21D8CDE8"
+      ],
+      "icon": {
+        "id": "goety:forbidden_piece"
+      },
+      "id": "14DB30D59434C369",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0F8B353618F59A4E",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4F364DD16A3BE02C",
+          "item": {
+            "count": 1,
+            "id": "goety:forbidden_piece"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "628AFAFF21D8CDE8"
+      ],
+      "icon": {
+        "id": "goety:pale_steel_ingot"
+      },
+      "id": "4D31845F910D41C3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6682B4B1D4DDDA55",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "007A46893D23D400",
+          "item": {
+            "count": 1,
+            "id": "goety:pale_steel_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "78ED31898594FD70"
+      ],
+      "icon": {
+        "id": "goety:siltstone_bricks"
+      },
+      "id": "034CE902F451481E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "79FE3F9968A54AD2",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "18FD62441068DD3A",
+          "item": {
+            "count": 1,
+            "id": "goety:siltstone_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "437DFD52641DC7FD"
+      ],
+      "icon": {
+        "id": "goety:snowy_cobbled_siltstone"
+      },
+      "id": "7F3B217556EBA4F5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "550B9FF03FEC408D",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7D81743E97E5F272",
+          "item": {
+            "count": 1,
+            "id": "goety:snowy_cobbled_siltstone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "628AFAFF21D8CDE8"
+      ],
+      "icon": {
+        "id": "goety:witch_hat"
+      },
+      "id": "3E2565B8E935F395",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "68560F9038E133F0",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0CFC4C4BE1682831",
+          "item": {
+            "count": 1,
+            "id": "goety:witch_hat"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "4A074C545AA68A6D"
+      ],
+      "icon": {
+        "id": "goety:crypt_stone"
+      },
+      "id": "18BD22D0168AD1D0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "47F08AACA07672F1",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3847F4C3049D31FC",
+          "item": {
+            "count": 1,
+            "id": "goety:crypt_stone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "628AFAFF21D8CDE8"
+      ],
+      "icon": {
+        "id": "goety:haunted_planks"
+      },
+      "id": "7BB6F74AE1E950FC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3B7554C0FAC8CBF9",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5106CA6C41DCBFCB",
+          "item": {
+            "count": 1,
+            "id": "goety:haunted_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "628AFAFF21D8CDE8"
+      ],
+      "icon": {
+        "id": "goety:marsh_planks"
+      },
+      "id": "47AD22B20A05F2B2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5914DB891C191810",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5DFD7894D2D06BAD",
+          "item": {
+            "count": 1,
+            "id": "goety:marsh_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "628AFAFF21D8CDE8"
+      ],
+      "icon": {
+        "id": "goety:rotten_planks"
+      },
+      "id": "3643D89503582A10",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1762BF633BA8F244",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2C68F413299EDEC3",
+          "item": {
+            "count": 1,
+            "id": "goety:rotten_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "6D75DB7D5CFACB43"
+      ],
+      "icon": {
+        "id": "goety:savage_tooth"
+      },
+      "id": "3B10D4AB7B7FEBB5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "226A423D6E6CDFF1",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "73D59FE8F76C2132",
+          "item": {
+            "count": 1,
+            "id": "goety:savage_tooth"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "502347B1B74F7B06",
+        "5F094B86D5A7827E"
+      ],
+      "icon": {
+        "id": "goety:sea_amulet"
+      },
+      "id": "7E6CDC19DB9DDCA7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4182C553C985773D",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "024B80D0197BB2CC",
+          "item": {
+            "count": 1,
+            "id": "goety:sea_amulet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "628AFAFF21D8CDE8"
+      ],
+      "icon": {
+        "id": "goety:shade_stone"
+      },
+      "id": "2799E2903EF425E4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "47E73A39F8D4B6B0",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "60039AB69AD38687",
+          "item": {
+            "count": 1,
+            "id": "goety:shade_stone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "034CE902F451481E"
+      ],
+      "icon": {
+        "id": "goety:siltstone_tiles"
+      },
+      "id": "1E831A1531508F54",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6F1E506A9B8EA150",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "407FD07FDBC9D5F2",
+          "item": {
+            "count": 1,
+            "id": "goety:siltstone_tiles"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "437DFD52641DC7FD"
+      ],
+      "icon": {
+        "id": "goety:snow_bricks"
+      },
+      "id": "04E9BF8D5AA09C75",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3A23A434242A762B",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4A49FC8C9D21A970",
+          "item": {
+            "count": 1,
+            "id": "goety:snow_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "034CE902F451481E",
+        "437DFD52641DC7FD"
+      ],
+      "icon": {
+        "id": "goety:snowy_siltstone_bricks"
+      },
+      "id": "02A24BF74A069B06",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3279AB89FD4FB491",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6B7425F7481B5071",
+          "item": {
+            "count": 1,
+            "id": "goety:snowy_siltstone_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "33DE8911C940F51A",
+        "6F0C72A805BB9427",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "goety:totem_of_roots"
+      },
+      "id": "315247BE7A6060CA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "622922602FC6BAD8",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6C1F9350A5A6157F",
+          "item": {
+            "count": 1,
+            "id": "goety:totem_of_roots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "5CE069DB4906550F"
+      ],
+      "icon": {
+        "id": "goety:chorus_growth"
+      },
+      "id": "1D41DF219B498A87",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "697F90EE4A477AD1",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "42FADF94C264F9A0",
+          "item": {
+            "count": 1,
+            "id": "goety:chorus_growth"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "6F0C72A805BB9427"
+      ],
+      "icon": {
+        "id": "goety:cobbled_ominous_stone"
+      },
+      "id": "239710D778162ACD",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "63E77192379F5D22",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "46F9F1910DA0AD1C",
+          "item": {
+            "count": 1,
+            "id": "goety:cobbled_ominous_stone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "18BD22D0168AD1D0"
+      ],
+      "icon": {
+        "id": "goety:crypt_stone_polished"
+      },
+      "id": "644E03DA238B40C0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5F7E7BEBEB7098F8",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "773131A1C0FC95E5",
+          "item": {
+            "count": 1,
+            "id": "goety:crypt_stone_polished"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "18BD22D0168AD1D0"
+      ],
+      "icon": {
+        "id": "goety:crypt_tiles"
+      },
+      "id": "00DB5F104134E5AC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "33D3135537B754ED",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7ADC8740EE863664",
+          "item": {
+            "count": 1,
+            "id": "goety:crypt_tiles"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "2D8AE56A666C8B34",
+        "6F0C72A805BB9427"
+      ],
+      "icon": {
+        "id": "goety:dark_fabric"
+      },
+      "id": "14BD5A82A64EC110",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4ECF966751BB5EB4",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7544D9648909DFCB",
+          "item": {
+            "count": 1,
+            "id": "goety:dark_fabric"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "3B10D4AB7B7FEBB5",
+        "012FE8085EACEE85",
+        "52943B96974946D9"
+      ],
+      "icon": {
+        "id": "goety:hunger_core"
+      },
+      "id": "5D384AEE6A56BC33",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3E07498C9CA25E6C",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5A39C55F189E4E75",
+          "item": {
+            "count": 1,
+            "id": "goety:hunger_core"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "502347B1B74F7B06",
+        "6F0C72A805BB9427"
+      ],
+      "icon": {
+        "id": "goety:magic_fabric"
+      },
+      "id": "19CB947DEE6A23C9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "78E766B7794A6F38",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "382B3CCEDEC4744C",
+          "item": {
+            "count": 1,
+            "id": "goety:magic_fabric"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "3D9D754715AB6824"
+      ],
+      "icon": {
+        "id": "goety:marble"
+      },
+      "id": "554EA8D591CA041D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "741AC16B46A88F57",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4E7873456F6A34AD",
+          "item": {
+            "count": 1,
+            "id": "goety:marble"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "5CE069DB4906550F"
+      ],
+      "icon": {
+        "id": "goety:red_moss_growth"
+      },
+      "id": "7A51AD80FD8D12E0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "473B1D20E9FE8916",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "44F0A75ADB241724",
+          "item": {
+            "count": 1,
+            "id": "goety:red_moss_growth"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "2799E2903EF425E4"
+      ],
+      "icon": {
+        "id": "goety:shade_stone_polished"
+      },
+      "id": "639E8F6795EEBE2F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "170AA5F542283C1C",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "577CEA6BD8491A6D",
+          "item": {
+            "count": 1,
+            "id": "goety:shade_stone_polished"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "2799E2903EF425E4"
+      ],
+      "icon": {
+        "id": "goety:shade_tiles"
+      },
+      "id": "59BF24702EF09D19",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4BF7C4A2A5A8AE1E",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5F9382FD5AC713CC",
+          "item": {
+            "count": 1,
+            "id": "goety:shade_tiles"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "1E831A1531508F54"
+      ],
+      "icon": {
+        "id": "goety:siltstone_pavement"
+      },
+      "id": "4782586F638EE416",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "364001B4DD9AF3F3",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "26150E25B92F5F20",
+          "item": {
+            "count": 1,
+            "id": "goety:siltstone_pavement"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "1E831A1531508F54"
+      ],
+      "icon": {
+        "id": "goety:siltstone_pillar"
+      },
+      "id": "1E4DE3AB4A483777",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "77E86CDD03332847",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5BFA3BEA73E8B846",
+          "item": {
+            "count": 1,
+            "id": "goety:siltstone_pillar"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "33DE8911C940F51A",
+        "6F0C72A805BB9427"
+      ],
+      "icon": {
+        "id": "goety:spirit_fabric"
+      },
+      "id": "28BD31A6817E28F6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5F6CCAF7036EBAB2",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "799940496C8706F1",
+          "item": {
+            "count": 1,
+            "id": "goety:spirit_fabric"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "6F0C72A805BB9427"
+      ],
+      "icon": {
+        "id": "goety:star_amulet"
+      },
+      "id": "1DE2BC15D9045E0F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "64B83B12386C6DCE",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3847527D03A68141",
+          "item": {
+            "count": 1,
+            "id": "goety:star_amulet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "628AFAFF21D8CDE8"
+      ],
+      "icon": {
+        "id": "goety:steep_planks"
+      },
+      "id": "5A063C4AC1408E05",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "191A981E201FD8F9",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "79DF8BF7D6CE9011",
+          "item": {
+            "count": 1,
+            "id": "goety:steep_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "628AFAFF21D8CDE8"
+      ],
+      "icon": {
+        "id": "goety:corpse_blossom"
+      },
+      "id": "6324A405D7C91F2D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1FD524D2C1E94881",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4CD2B153BFC4DB04",
+          "item": {
+            "count": 1,
+            "id": "goety:corpse_blossom"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "644E03DA238B40C0"
+      ],
+      "icon": {
+        "id": "goety:crypt_bricks"
+      },
+      "id": "4515AB6806787074",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4DA779E64B83444C",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3D8C9DAB42D0DD83",
+          "item": {
+            "count": 1,
+            "id": "goety:crypt_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "28B80A2E3096D96F"
+      ],
+      "icon": {
+        "id": "goety:cursed_metal_block"
+      },
+      "id": "45ED2EB851312E0D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2667EE1741E627FB",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "170704594D4BE389",
+          "item": {
+            "count": 1,
+            "id": "goety:cursed_metal_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "67A5CFA5CB42F464"
+      ],
+      "icon": {
+        "id": "goety:end_stone_tiles"
+      },
+      "id": "39BF61691FEB1062",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "00D3BA47D5776F09",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4B26B97FCDE089CB",
+          "item": {
+            "count": 1,
+            "id": "goety:end_stone_tiles"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "6F0C72A805BB9427",
+        "2163734D387832D8"
+      ],
+      "icon": {
+        "id": "goety:feline_amulet"
+      },
+      "id": "180D75B2182A75C5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "410DC89B1505577A",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4D49591B58275B23",
+          "item": {
+            "count": 1,
+            "id": "goety:feline_amulet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "502347B1B74F7B06",
+        "4FBEDF8BDB6B1A36",
+        "566D33CF662C6810"
+      ],
+      "icon": {
+        "id": "goety:gold_candlestick"
+      },
+      "id": "0481CCC9ED01141E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "525F47FCDC6125DA",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2F29413696259911",
+          "item": {
+            "count": 1,
+            "id": "goety:gold_candlestick"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "628AFAFF21D8CDE8"
+      ],
+      "icon": {
+        "id": "goety:highrock"
+      },
+      "id": "679722667B676DE5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4BD4CD08B63910FC",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "67AB8BE0A1353D3E",
+          "item": {
+            "count": 1,
+            "id": "goety:highrock"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "6F0C72A805BB9427",
+        "4DEEA808B66A5AB4"
+      ],
+      "icon": {
+        "id": "goety:occult_fabric"
+      },
+      "id": "6092E79B37776444",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2BAC351ADE82BE7F",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "08D1EAF97048DC75",
+          "item": {
+            "count": 1,
+            "id": "goety:occult_fabric"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "239710D778162ACD"
+      ],
+      "icon": {
+        "id": "goety:ominous_stone"
+      },
+      "id": "565B5D9190E39D28",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "35EA6010BBB1DB01",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0E67E56044ACEFCB",
+          "item": {
+            "count": 1,
+            "id": "goety:ominous_stone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "5CE069DB4906550F"
+      ],
+      "icon": {
+        "id": "goety:overgrown_roots"
+      },
+      "id": "7008382A2DAF3B40",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "11853EE85C19D4DC",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "56D099F01EC34E04",
+          "item": {
+            "count": 1,
+            "id": "goety:overgrown_roots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "2799E2903EF425E4"
+      ],
+      "icon": {
+        "id": "goety:pedestal"
+      },
+      "id": "14BCCBE2BF0AE2D5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4B035BE57F6ABC51",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "69EAE574B09DA6B1",
+          "item": {
+            "count": 1,
+            "id": "goety:pedestal"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "639E8F6795EEBE2F"
+      ],
+      "icon": {
+        "id": "goety:shade_stone_bricks"
+      },
+      "id": "1128661ED6A39402",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2CAB4782B309B563",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4BEBFE073D71EF1A",
+          "item": {
+            "count": 1,
+            "id": "goety:shade_stone_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "554EA8D591CA041D",
+        "6F0C72A805BB9427"
+      ],
+      "icon": {
+        "id": "goety:slate_marble"
+      },
+      "id": "013C79EB0CE013F3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4C5E32035D8E8E19",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "422A4129FB73F95E",
+          "item": {
+            "count": 1,
+            "id": "goety:slate_marble"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "67A5CFA5CB42F464"
+      ],
+      "icon": {
+        "id": "goety:smooth_end_stone"
+      },
+      "id": "30684A2C534CC62B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4E06867DC71F892E",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6B6D92EEA5DCDDE5",
+          "item": {
+            "count": 1,
+            "id": "goety:smooth_end_stone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "28C252789FF182B9",
+        "566FD900EFBFF91F"
+      ],
+      "icon": {
+        "id": "goety:wind_core"
+      },
+      "id": "634128C6B1228748",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "02F72CFDC2134DFB",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5A546AC3B2BEA7A5",
+          "item": {
+            "count": 1,
+            "id": "goety:wind_core"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "679722667B676DE5"
+      ],
+      "icon": {
+        "id": "goety:cragrocks"
+      },
+      "id": "6AC9132B78F927F5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5526CFD2AE0F9B62",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1141B9B60E77A02D",
+          "item": {
+            "count": 1,
+            "id": "goety:cragrocks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "3EF9D583BEFD2374",
+        "502347B1B74F7B06"
+      ],
+      "icon": {
+        "id": "goety:focus_bag"
+      },
+      "id": "317A6D53B6CDC8F6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5D8348CA4448C747",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "57E996E82895F32B",
+          "item": {
+            "count": 1,
+            "id": "goety:focus_bag"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "33DE8911C940F51A",
+        "6092E79B37776444",
+        "28BD31A6817E28F6"
+      ],
+      "icon": {
+        "id": "goety:necro_crown"
+      },
+      "id": "759C164BC28993AD",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "11C4F822EF264F1F",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "72F79D8C5B1134C2",
+          "item": {
+            "count": 1,
+            "id": "goety:necro_crown"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "565B5D9190E39D28"
+      ],
+      "icon": {
+        "id": "goety:ominous_stone_pavement"
+      },
+      "id": "691ED6E289687019",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6F136138D9C69968",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "394562144CF218D7",
+          "item": {
+            "count": 1,
+            "id": "goety:ominous_stone_pavement"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "565B5D9190E39D28"
+      ],
+      "icon": {
+        "id": "goety:ominous_stone_tiles"
+      },
+      "id": "539B0DFAF752D2A9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "380A7AD841C7D665",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "249EB8AD746C252C",
+          "item": {
+            "count": 1,
+            "id": "goety:ominous_stone_tiles"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "679722667B676DE5"
+      ],
+      "icon": {
+        "id": "goety:polished_highrock"
+      },
+      "id": "4B20028BC3EDB9FB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "714D70073F1BD243",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1A0FEC4596DBDCAE",
+          "item": {
+            "count": 1,
+            "id": "goety:polished_highrock"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "565B5D9190E39D28"
+      ],
+      "icon": {
+        "id": "goety:polished_ominous_stone"
+      },
+      "id": "23EA3FDB606EF63C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "77E3C7C6EE8F0198",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "30B0121A0F25CAA3",
+          "item": {
+            "count": 1,
+            "id": "goety:polished_ominous_stone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "1128661ED6A39402"
+      ],
+      "icon": {
+        "id": "goety:shade_bricks"
+      },
+      "id": "0FA77D812939F15E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "012744AE39E3FE66",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0E643F7B981CFF12",
+          "item": {
+            "count": 1,
+            "id": "goety:shade_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "6F0C72A805BB9427"
+      ],
+      "icon": {
+        "id": "goety:chill_fabric"
+      },
+      "id": "6FEB3BC440724051",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "020FFEA5BC5C3D85",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7E06C36E2FAE33DA",
+          "item": {
+            "count": 1,
+            "id": "goety:chill_fabric"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "6AC9132B78F927F5"
+      ],
+      "icon": {
+        "id": "goety:crag_bricks"
+      },
+      "id": "0A48B62190AE1675",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "48A0232A0B9F3D5A",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0FC974C6CCFC211E",
+          "item": {
+            "count": 1,
+            "id": "goety:crag_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "6AC9132B78F927F5"
+      ],
+      "icon": {
+        "id": "goety:crag_pavement"
+      },
+      "id": "104F6D74D43D0F23",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0BCE69A424A3F095",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "37C0EB41BB90E4A4",
+          "item": {
+            "count": 1,
+            "id": "goety:crag_pavement"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "6AC9132B78F927F5"
+      ],
+      "icon": {
+        "id": "goety:crag_tiles"
+      },
+      "id": "27C521C357E6486B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3F2CE65E0146D907",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "25543B8CE2D9F426",
+          "item": {
+            "count": 1,
+            "id": "goety:crag_tiles"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "317A6D53B6CDC8F6"
+      ],
+      "icon": {
+        "id": "goety:focus_pack"
+      },
+      "id": "616BE7E54AC8AF69",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "43A45E0F7F31C764",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "42C6BDF728826BF9",
+          "item": {
+            "count": 1,
+            "id": "goety:focus_pack"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "4B20028BC3EDB9FB"
+      ],
+      "icon": {
+        "id": "goety:highrock_bricks"
+      },
+      "id": "699540F6C6B650FF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0B6E5D0CB42C0CDC",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "46CFD46415CAC216",
+          "item": {
+            "count": 1,
+            "id": "goety:highrock_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "23EA3FDB606EF63C"
+      ],
+      "icon": {
+        "id": "goety:ominous_stone_bricks"
+      },
+      "id": "2BC2BCFD7F40C8FA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0F3D9F065701FA8D",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1B623F35CCE4AF6D",
+          "item": {
+            "count": 1,
+            "id": "goety:ominous_stone_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "502347B1B74F7B06",
+        "6F0C72A805BB9427",
+        "117222428E8E7A7C"
+      ],
+      "icon": {
+        "id": "goety:ring_of_force"
+      },
+      "id": "2C9829A755920065",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2862414B34A1A617",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "10B876BD435C3660",
+          "item": {
+            "count": 1,
+            "id": "goety:ring_of_force"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "29CAD5BA83E0DDEB",
+        "6843611379B3ECE8"
+      ],
+      "icon": {
+        "id": "goety:waystone"
+      },
+      "id": "7D61EEFCDDA6680F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "51C1924D7E6A2182",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2CE50D6131A2FFE4",
+          "item": {
+            "count": 1,
+            "id": "goety:waystone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "628AFAFF21D8CDE8"
+      ],
+      "icon": {
+        "id": "goety:end_dirt"
+      },
+      "id": "0F2A6D7423BBD1A3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "011984A49B5C55EA",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "69D9C90A2D0CD80A",
+          "item": {
+            "count": 1,
+            "id": "goety:end_dirt"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "41599EFC93382AE4"
+      ],
+      "icon": {
+        "id": "goety:siltstone"
+      },
+      "id": "1C1721B0AE321961",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "45CEC8BD242C218E",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "24FD6E76D050D34E",
+          "item": {
+            "count": 1,
+            "id": "goety:siltstone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "0A48B62190AE1675"
+      ],
+      "icon": {
+        "id": "goety:snowy_crag_bricks"
+      },
+      "id": "7B849E0FC3B3715D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "04E8DE72418E83DC",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "20CEDC4ABF228926",
+          "item": {
+            "count": 1,
+            "id": "goety:snowy_crag_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "628AFAFF21D8CDE8"
+      ],
+      "icon": {
+        "id": "goety:jade"
+      },
+      "id": "50AE530CF2F89380",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4E243280391DD21D",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "128A648204B7A6F4",
+          "item": {
+            "count": 1,
+            "id": "goety:jade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "50AE530CF2F89380",
+        "6F0C72A805BB9427"
+      ],
+      "icon": {
+        "id": "goety:gale_fabric"
+      },
+      "id": "44EAF9ECFB9EB45A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6F97242F5FD19843",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "069D24C5CB69449B",
+          "item": {
+            "count": 1,
+            "id": "goety:gale_fabric"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "50AE530CF2F89380"
+      ],
+      "icon": {
+        "id": "goety:jade_tiles"
+      },
+      "id": "1C86061E02192897",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1E63E8F1312987A7",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3B05B46813A540AC",
+          "item": {
+            "count": 1,
+            "id": "goety:jade_tiles"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "1C86061E02192897",
+        "1C1721B0AE321961"
+      ],
+      "icon": {
+        "id": "goety:silt_jade_tiles"
+      },
+      "id": "15F75605DE2FDE50",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0808136D382CD7FE",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "764DCC2A85814FBC",
+          "item": {
+            "count": 1,
+            "id": "goety:silt_jade_tiles"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "1C86061E02192897"
+      ],
+      "icon": {
+        "id": "goety:snowy_jade_tiles"
+      },
+      "id": "3AD4A98C4BCD89BA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7E85DCFC0719DEAC",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "324FE148B66F11F6",
+          "item": {
+            "count": 1,
+            "id": "goety:snowy_jade_tiles"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "0463EE64E57844EF"
+      ],
+      "icon": {
+        "id": "goety:alarming_charm"
+      },
+      "id": "0F38E0E1A07A350D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2027863E5410C314",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "76CB8CA6215928F4",
+          "item": {
+            "count": 1,
+            "id": "goety:alarming_charm"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC"
+      ],
+      "icon": {
+        "id": "goety:cursed_ingot"
+      },
+      "id": "1111BA81F8B6B417",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0436E6F6942DC73E",
+          "type": "xp",
+          "xp": 34
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "02864BC814EBEF55",
+          "item": {
+            "count": 1,
+            "id": "goety:cursed_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": -5.25
+    }
+  ]
+}

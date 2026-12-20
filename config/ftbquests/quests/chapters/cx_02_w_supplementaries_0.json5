@@ -1,0 +1,880 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_02_w_supplementaries_0",
+  "group": "470B1EC264886407",
+  "icon": {
+    "id": "supplementaries:jar"
+  },
+  "id": "54E8D8B006314E1D",
+  "images": [],
+  "order_index": 6,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "236F5A1AF96CB766"
+      ],
+      "icon": {
+        "id": "supplementaries:jar"
+      },
+      "id": "4A67BA5A8B1FD757",
+      "tasks": [
+        {
+          "id": "77C9E35C2A07E620",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "5C9CE659A74A1832"
+      ],
+      "icon": {
+        "id": "supplementaries:ash_brick"
+      },
+      "id": "170CC97378D5D0CB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "78A4576C50313E30",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "08BBF2690E962CBF",
+          "item": {
+            "count": 1,
+            "id": "supplementaries:ash_brick"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "4A67BA5A8B1FD757"
+      ],
+      "icon": {
+        "id": "supplementaries:feather_block"
+      },
+      "id": "627BD0A745CEB543",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "75B412703BD77093",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "499F3999C39F6D72",
+          "item": {
+            "count": 1,
+            "id": "supplementaries:feather_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "4A67BA5A8B1FD757"
+      ],
+      "icon": {
+        "id": "supplementaries:flax_block"
+      },
+      "id": "6FC0BB68EDF6C6B2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1038AF22631A4972",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1733F1197D8411A1",
+          "item": {
+            "count": 1,
+            "id": "supplementaries:flax_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "4A67BA5A8B1FD757"
+      ],
+      "icon": {
+        "id": "supplementaries:globe_sepia"
+      },
+      "id": "7F2F9DEE18C5EBBB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6B62681DACF34D1C",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "07D6B797F2986A12",
+          "item": {
+            "count": 1,
+            "id": "supplementaries:globe_sepia"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "4A67BA5A8B1FD757"
+      ],
+      "icon": {
+        "id": "supplementaries:soap_block"
+      },
+      "id": "7E730DE9B114A554",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0BE92DBF633FBB88",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2555DBCBF8FEFCA3",
+          "item": {
+            "count": 1,
+            "id": "supplementaries:soap_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "170CC97378D5D0CB"
+      ],
+      "icon": {
+        "id": "supplementaries:ash_bricks"
+      },
+      "id": "636EC7733D4AD0C3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "056EA2D01362085C",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1584ECB44974330F",
+          "item": {
+            "count": 1,
+            "id": "supplementaries:ash_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "1B1AF6DFEB22D04C"
+      ],
+      "icon": {
+        "id": "supplementaries:daub"
+      },
+      "id": "5E02F31CA807B351",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7B81B9DA65E7161D",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "31ECEB1C84C06783",
+          "item": {
+            "count": 1,
+            "id": "supplementaries:daub"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "7E730DE9B114A554"
+      ],
+      "icon": {
+        "id": "supplementaries:soap"
+      },
+      "id": "2E3797F188D42E40",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "38535504BE16D7C5",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3C7B27F24838CF78",
+          "item": {
+            "count": 1,
+            "id": "supplementaries:soap"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "supplementaries:awning"
+      },
+      "id": "7FA08DD39EF7EB18",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "303ABC14213E8B9A",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7B1E010E67D424C8",
+          "item": {
+            "count": 1,
+            "id": "supplementaries:awning"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "5E02F31CA807B351",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "supplementaries:daub_frame"
+      },
+      "id": "7828E52C06B9E086",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "175F4A2D04623428",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3F2092180674ED7F",
+          "item": {
+            "count": 1,
+            "id": "supplementaries:daub_frame"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "0F68A000A820A3BD"
+      ],
+      "icon": {
+        "id": "supplementaries:fine_wood"
+      },
+      "id": "0A9FF80C83249719",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7A86715785F50CB7",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4E7E73EA0B8D2F2D",
+          "item": {
+            "count": 1,
+            "id": "supplementaries:fine_wood"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "7F2F9DEE18C5EBBB",
+        "2E3797F188D42E40"
+      ],
+      "icon": {
+        "id": "supplementaries:globe"
+      },
+      "id": "329DB9CC788570DB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4F17A8E43236A8E4",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4548B013EC938E05",
+          "item": {
+            "count": 1,
+            "id": "supplementaries:globe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "502347B1B74F7B06"
+      ],
+      "icon": {
+        "id": "supplementaries:gold_door"
+      },
+      "id": "2B78302296AC4999",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "703DBDBC0D103C2D",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6D9CC33A83004A3E",
+          "item": {
+            "count": 1,
+            "id": "supplementaries:gold_door"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "502347B1B74F7B06"
+      ],
+      "icon": {
+        "id": "supplementaries:gold_trapdoor"
+      },
+      "id": "2395A5228E727422",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "755DF564C2DFA1A2",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3FFF53BBD2BB470E",
+          "item": {
+            "count": 1,
+            "id": "supplementaries:gold_trapdoor"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "6F0C72A805BB9427"
+      ],
+      "icon": {
+        "id": "supplementaries:lapis_bricks"
+      },
+      "id": "41DCE81843F3BF31",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "64C063E8DBAF531E",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "25594B8E9C1EE976",
+          "item": {
+            "count": 1,
+            "id": "supplementaries:lapis_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "146BB69F2D254217"
+      ],
+      "icon": {
+        "id": "supplementaries:blackstone_tile"
+      },
+      "id": "5EB8A5336005D269",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5E40202EF9E1DF5E",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5B7DBF41E04A56A1",
+          "item": {
+            "count": 1,
+            "id": "supplementaries:blackstone_tile"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "0780C4906F2D1A28"
+      ],
+      "icon": {
+        "id": "supplementaries:bunting_white"
+      },
+      "id": "2F5C0A193A0D73E8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7293D58BA3A46D9C",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "549C11A06B0DA75C",
+          "item": {
+            "count": 1,
+            "id": "supplementaries:bunting_white"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "3A7103EAB9527745",
+        "6285764DFE51A4BB",
+        "48F98556E4AA8106"
+      ],
+      "icon": {
+        "id": "supplementaries:candy"
+      },
+      "id": "067AEE3AE0E3074B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "05AC8BD3A98A43DE",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0199FBACB3D7311E",
+          "item": {
+            "count": 1,
+            "id": "supplementaries:candy"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "47E9675826863919"
+      ],
+      "icon": {
+        "id": "supplementaries:checker_block"
+      },
+      "id": "70BB7ADCB8A96F18",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "60A7328A965E74A7",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3972AC7E90B11C98",
+          "item": {
+            "count": 1,
+            "id": "supplementaries:checker_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "7A9EFE8F42639863",
+        "48F98556E4AA8106"
+      ],
+      "icon": {
+        "id": "supplementaries:pancake"
+      },
+      "id": "4A832B0EA6547D69",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2D72D8AF5012C668",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "615C2551C87AD3C5",
+          "item": {
+            "count": 1,
+            "id": "supplementaries:pancake"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "2227F68B63E65587",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "supplementaries:slingshot"
+      },
+      "id": "003FE5F847B679B0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "531FF4860670669D",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "28817C85C62BC120",
+          "item": {
+            "count": 1,
+            "id": "supplementaries:slingshot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "48F98556E4AA8106"
+      ],
+      "icon": {
+        "id": "supplementaries:sugar_cube"
+      },
+      "id": "7A0C48BED1002802",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "547911BD0278729E",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0F50051983BC678E",
+          "item": {
+            "count": 1,
+            "id": "supplementaries:sugar_cube"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "47E9675826863919",
+        "05433AE29647FD86"
+      ],
+      "icon": {
+        "id": "supplementaries:blackboard"
+      },
+      "id": "446AFBD6D49164B3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0B0A70B1EAF4B672",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3FE2C355A44DA544",
+          "item": {
+            "count": 1,
+            "id": "supplementaries:blackboard"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "502347B1B74F7B06",
+        "566D33CF662C6810"
+      ],
+      "icon": {
+        "id": "supplementaries:key"
+      },
+      "id": "3499865DAEB6BCFC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "56263DAF11E57211",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "054CD1A95123A9BA",
+          "item": {
+            "count": 1,
+            "id": "supplementaries:key"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "45E004EB39A7D1AE"
+      ],
+      "icon": {
+        "id": "supplementaries:stone_tile"
+      },
+      "id": "40659849867E7A4D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3F48A7810946B044",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "383DC71AB016FCD3",
+          "item": {
+            "count": 1,
+            "id": "supplementaries:stone_tile"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "29CAD5BA83E0DDEB"
+      ],
+      "icon": {
+        "id": "supplementaries:flint_block"
+      },
+      "id": "2EEE676E4BE0799C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5E1CFD661D78F28E",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "75875D354EE66E50",
+          "item": {
+            "count": 1,
+            "id": "supplementaries:flint_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "39F0CF6F077D42A1"
+      ],
+      "icon": {
+        "id": "supplementaries:pedestal"
+      },
+      "id": "16EC6520426570EB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "708C517F74D387EE",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "020146F47FF826E3",
+          "item": {
+            "count": 1,
+            "id": "supplementaries:pedestal"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "72B3AD82F2C5DD5C"
+      ],
+      "icon": {
+        "id": "supplementaries:jar"
+      },
+      "id": "3618BB91FA9CE8C4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "60D22451E099B712",
+          "type": "xp",
+          "xp": 8
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3EA6430A65A84792",
+          "item": {
+            "count": 1,
+            "id": "supplementaries:jar"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -6.75
+    }
+  ]
+}

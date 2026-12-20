@@ -1,0 +1,156 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_16_resources_0",
+  "group": "117F4885232EC92D",
+  "icon": {
+    "id": "minecraft:raw_iron"
+  },
+  "id": "196BCA30A976C219",
+  "images": [],
+  "order_index": 2,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "2441BAB501C00CFB"
+      ],
+      "icon": {
+        "id": "minecraft:raw_iron"
+      },
+      "id": "0FF978DA7F69E98D",
+      "tasks": [
+        {
+          "id": "509F7A51C0EA665C",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "0FF978DA7F69E98D"
+      ],
+      "icon": {
+        "id": "avaritia:crystal_matrix"
+      },
+      "id": "24928BDC3A2521B1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "502B4224E0291386",
+          "type": "xp",
+          "xp": 37
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 4,
+          "id": "04BF5FAF831C9273",
+          "item": {
+            "count": 1,
+            "id": "avaritia:crystal_matrix"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "0FF978DA7F69E98D"
+      ],
+      "icon": {
+        "id": "avaritia:crystal_matrix_ingot"
+      },
+      "id": "1563AC6C3D86420B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "018A14E0B1C13EC3",
+          "type": "xp",
+          "xp": 37
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "6580F63FD0920332",
+          "item": {
+            "count": 1,
+            "id": "avaritia:crystal_matrix_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "0FF978DA7F69E98D"
+      ],
+      "icon": {
+        "id": "avaritia:infinity_ingot"
+      },
+      "id": "0FB5E54F5941C158",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "17B3131CE9123B5B",
+          "type": "xp",
+          "xp": 37
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "219B516797BD2276",
+          "item": {
+            "count": 1,
+            "id": "avaritia:infinity_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "0FF978DA7F69E98D"
+      ],
+      "icon": {
+        "id": "avaritia:neutron_ingot"
+      },
+      "id": "539DF6E881027272",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4078D181D35604C1",
+          "type": "xp",
+          "xp": 37
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "3D2B9561E3B89557",
+          "item": {
+            "count": 1,
+            "id": "avaritia:neutron_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -2.25
+    }
+  ]
+}

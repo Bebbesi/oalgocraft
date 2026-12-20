@@ -1,0 +1,2222 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_08_w_pneumaticcraft_0",
+  "group": "17F46DE1FBC98A19",
+  "icon": {
+    "id": "pneumaticcraft:scuba_upgrade"
+  },
+  "id": "2EF7FC0C7C71D625",
+  "images": [],
+  "order_index": 3,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "784DE22624552D0D"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:scuba_upgrade"
+      },
+      "id": "5EA9EFCFF728CD68",
+      "tasks": [
+        {
+          "id": "63F56E9DC5AF15DA",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "41C141914ADD0762"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:compressed_iron_block"
+      },
+      "id": "23F3D606446971E5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "201055CF0E07CA78",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "031DCD787ADB8400",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:compressed_iron_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "5EA9EFCFF728CD68"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:printed_circuit_board"
+      },
+      "id": "05587EFB8934F1F7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "79D06B6E0BFC413C",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "26CD975CFB6A6CC3",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:printed_circuit_board"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "5EA9EFCFF728CD68"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:display_table"
+      },
+      "id": "12842CEB107C5F02",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "72AEA87D8B96CF58",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "31D2C9A00FF52168",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:display_table"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "5EA9EFCFF728CD68"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:gps_tool"
+      },
+      "id": "6D2319D9CE5A9F4E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3ED2387B94D0AB8A",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "75C15532891F2363",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:gps_tool"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "5EA9EFCFF728CD68"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:sourdough_bread"
+      },
+      "id": "5717321ADB09DAB6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "706F5A7524BCAC56",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4D2197D198581A88",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:sourdough_bread"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "5EA9EFCFF728CD68"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:compressed_bricks"
+      },
+      "id": "2A340902CE1DF4A4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1A55B25BD15DDBA8",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5F40C341DB64D247",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:compressed_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "5EA9EFCFF728CD68"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:plastic"
+      },
+      "id": "368E83A7C90FD43A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7B0E760F09ABDD39",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "28EFC723C2D5052D",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:plastic"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "5EA9EFCFF728CD68"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:reinforced_bricks"
+      },
+      "id": "476B23411DC715D2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "33048BE590E26A70",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "73122039B8D44F6A",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:reinforced_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "6F0C72A805BB9427"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:speed_upgrade"
+      },
+      "id": "527E37DCF7989486",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1E825D676CE3492C",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1CC455580E686527",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:speed_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "41C141914ADD0762"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:turbine_rotor"
+      },
+      "id": "3F3AD4E41E2870DB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "304D57282B0CC493",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "31A32D9596429EEB",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:turbine_rotor"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "2A340902CE1DF4A4"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:compressed_brick_tile"
+      },
+      "id": "3F131A5E4BE89B9D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "44B528CF086CC7F3",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6630CD83CA5EB75D",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:compressed_brick_tile"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "368E83A7C90FD43A",
+        "6F0C72A805BB9427"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:flippers_upgrade"
+      },
+      "id": "566577D2E1EAEA1F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "685E6148E327F931",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2605D57C7F287893",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:flippers_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "368E83A7C90FD43A",
+        "6F0C72A805BB9427",
+        "41C141914ADD0762"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:magnet_upgrade"
+      },
+      "id": "2E77F197624A4D15",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "62E68CEA7909E3FF",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6500A020EE7B486E",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:magnet_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "6F0C72A805BB9427",
+        "0780C4906F2D1A28"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:muffler_upgrade"
+      },
+      "id": "0725A8E83846D7F1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "563556B689D6181E",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5DDECD37668602ED",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:muffler_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "6F0C72A805BB9427",
+        "5807C7AFDB830278",
+        "3B54BA588E4A8217"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:range_upgrade"
+      },
+      "id": "061AC488FBDBCB77",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "56E85A08AB4D5552",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0AF75794D008743E",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:range_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "502347B1B74F7B06",
+        "6F0C72A805BB9427",
+        "0A729F4A242F08CA"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:gilded_upgrade"
+      },
+      "id": "603A5AA79BB79CA3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "48C157076C90375B",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1A687EABAC16C7D8",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:gilded_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "41C141914ADD0762",
+        "7243C483EE316696"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:compressed_iron_boots"
+      },
+      "id": "5DF9E83A1097D7FB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5CCA97A827E3E1EC",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "57C44B3C91CF4E5C",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:compressed_iron_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "41C141914ADD0762",
+        "3CD9CB6BA2C5E373"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:compressed_iron_chestplate"
+      },
+      "id": "3D8B220EA5DC9BED",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "765921494D531617",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "071B5F1F5FF323FB",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:compressed_iron_chestplate"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "41C141914ADD0762",
+        "5B6F8FE8436D63A1"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:compressed_iron_helmet"
+      },
+      "id": "6AE0E7A2073E7F5C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5C25847584B1B253",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0EBAC025B31FDBE1",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:compressed_iron_helmet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "41C141914ADD0762",
+        "1DA71E987D8D8251"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:compressed_iron_leggings"
+      },
+      "id": "2E5618E28366E32C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3EBB3D46AE68CF66",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "05AF199B398F2A1E",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:compressed_iron_leggings"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "72B3AD82F2C5DD5C"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:pressure_chamber_glass"
+      },
+      "id": "34B2C5E42F0BC0D2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4DD36447CB16BADD",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6B04F8CB22518CEB",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:pressure_chamber_glass"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "41C141914ADD0762",
+        "72B3AD82F2C5DD5C"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:pressure_tube"
+      },
+      "id": "366D96DD0806D120",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "05A491C40B649889",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7F25A0C3A2E88236",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:pressure_tube"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "6F0C72A805BB9427",
+        "117222428E8E7A7C",
+        "294052ADDDEC9519"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:stomp_upgrade"
+      },
+      "id": "4930D644B11F56EF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4D4079C0C26FDC59",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7D8AE6ADDDB138B3",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:stomp_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "12842CEB107C5F02",
+        "1F5C020003A6D69A"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:tag_workbench"
+      },
+      "id": "2945B8AC643D9679",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6906BBF9BDED828A",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "30D7D2F268F06AC0",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:tag_workbench"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "366D96DD0806D120",
+        "476B23411DC715D2",
+        "08EBE6022F2F8D5A"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:air_compressor"
+      },
+      "id": "531134E198DA98B7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "791E596444E36E11",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6934879AC88925A3",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:air_compressor"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "366D96DD0806D120"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:drill_pipe"
+      },
+      "id": "512F1A8E718EA892",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "180455A3444603C4",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3E14353E768DEC44",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:drill_pipe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "366D96DD0806D120"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:pressure_chamber_valve"
+      },
+      "id": "3B2E287CCBC0D476",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "24A2961151B7437B",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "73927DBC3987A504",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:pressure_chamber_valve"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "531134E198DA98B7",
+        "41C141914ADD0762"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:advanced_air_compressor"
+      },
+      "id": "6AC56EDA99D60A62",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "32D176E841FFF3E1",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7E250B19F79A3B55",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:advanced_air_compressor"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "366D96DD0806D120"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:charging_module"
+      },
+      "id": "28CBD62D734A52D7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4B51448D6FB352FF",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "269750523D244C8E",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:charging_module"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "368E83A7C90FD43A",
+        "41C141914ADD0762"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:pneumatic_cylinder"
+      },
+      "id": "154D5DDA487853EB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "35BD4540434D1835",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "01BB8B2AFD49640B",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:pneumatic_cylinder"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "28CBD62D734A52D7",
+        "366D96DD0806D120",
+        "6F0C72A805BB9427"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:charging_upgrade"
+      },
+      "id": "280FC826C9F9648D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4AAFDE601088942B",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "76213334CAFB0D19",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:charging_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "366D96DD0806D120",
+        "4BD643F2FBCBB4F7",
+        "41C141914ADD0762"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:air_canister"
+      },
+      "id": "2A4092662168D584",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6360636079BE2576",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1A57867923CB0935",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:air_canister"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "243FEDBD8D446415",
+        "6F0C72A805BB9427",
+        "41C141914ADD0762"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:armor_upgrade"
+      },
+      "id": "513A13DC9B309DDF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0066D7A6ADFF40F1",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "054FFFE480BD7C0D",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:armor_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "154D5DDA487853EB",
+        "05587EFB8934F1F7",
+        "243FEDBD8D446415"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:assembly_drill"
+      },
+      "id": "5520B118793C71EA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5CBAE0176BCBD799",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5CDD07E76BDE5008",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:assembly_drill"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC",
+        "41C141914ADD0762"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:compressed_iron_gear"
+      },
+      "id": "4A8069391F812A48",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "75F82AC6D04C0E9C",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "41F2A2F571C807DA",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:compressed_iron_gear"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:logistics_core"
+      },
+      "id": "4DBC7AAF7A4C0D58",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "20B35791DA4A4D13",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "14F6F660B52EF2DF",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:logistics_core"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "368E83A7C90FD43A",
+        "243FEDBD8D446415",
+        "0463EE64E57844EF"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:memory_stick"
+      },
+      "id": "1124F769551C4CB7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "02161B463FE3A89A",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "25D4C5B28AA3DDB6",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:memory_stick"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "366D96DD0806D120",
+        "3431B79E0E601994"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:air_grate_module"
+      },
+      "id": "66F9CC870C3F3933",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "37372A41B3039921",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "153FFDBCC6692336",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:air_grate_module"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "2A4092662168D584",
+        "6D2319D9CE5A9F4E",
+        "368E83A7C90FD43A"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:amadron_tablet"
+      },
+      "id": "4C24E5039735B348",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3CFA05CDFE383044",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "701F980DF57620E9",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:amadron_tablet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "4A8069391F812A48",
+        "05587EFB8934F1F7",
+        "3F3AD4E41E2870DB"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:flux_compressor"
+      },
+      "id": "3FB029CDDA4630A5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4DF91A271A095820",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2F7EB6346F806E49",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:flux_compressor"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "2A4092662168D584",
+        "5DF9E83A1097D7FB",
+        "05587EFB8934F1F7"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:pneumatic_boots"
+      },
+      "id": "2C4A3BF8ECF50050",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "56D9D0D15D0CAC50",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5EDAE26DEC9F20AA",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:pneumatic_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "2A4092662168D584",
+        "3D8B220EA5DC9BED",
+        "05587EFB8934F1F7"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:pneumatic_chestplate"
+      },
+      "id": "1B809CD1B6A2762F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7AB8DF55AD7126AD",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "404457872DBE4FF0",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:pneumatic_chestplate"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "2A4092662168D584",
+        "6AE0E7A2073E7F5C",
+        "05587EFB8934F1F7"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:pneumatic_helmet"
+      },
+      "id": "0DA3A00948300ABB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "619ABF0B3DFA8893",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6FCBBAC2EE6F68BF",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:pneumatic_helmet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "2A4092662168D584",
+        "2E5618E28366E32C",
+        "05587EFB8934F1F7"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:pneumatic_leggings"
+      },
+      "id": "372A82B80882CA01",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5DDD3CAC85359C6F",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "72D53D0099D897DD",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:pneumatic_leggings"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "2A4092662168D584",
+        "41C141914ADD0762",
+        "22B8610C212BF05D"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:pneumatic_wrench"
+      },
+      "id": "687E8E4110EFE89F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "28F1074A20A8765E",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6A4E0DD7340CA969",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:pneumatic_wrench"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "41C141914ADD0762",
+        "72B3AD82F2C5DD5C",
+        "3431B79E0E601994"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:small_tank"
+      },
+      "id": "12545E2FAA3A8DAB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "200BFB7F2C655935",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "092C24E7CF4D06A3",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:small_tank"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "6F0C72A805BB9427",
+        "1034A70C346D6277",
+        "4D1A01511C2DF552"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:standby_upgrade"
+      },
+      "id": "42FC4E7AA52A6C4D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "637E03E224A385C3",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4AAE77FA00DAC9D7",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:standby_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "2A4092662168D584",
+        "6F0C72A805BB9427",
+        "41C141914ADD0762"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:volume_upgrade"
+      },
+      "id": "0E44102C0A915AD4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7A5652B42DDAECA8",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "47F07BB2DB43469B",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:volume_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "2A4092662168D584",
+        "41C141914ADD0762",
+        "22B8610C212BF05D"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:vortex_cannon"
+      },
+      "id": "7968DB6C661F520B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6CE1CFD4DA7264C1",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "00795484FE000D8B",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:vortex_cannon"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "12545E2FAA3A8DAB",
+        "4A074C545AA68A6D"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:etching_tank"
+      },
+      "id": "366DB1DCCC43A1CE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "27C6CA7CCA0E7DE1",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "12B63328EB909068",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:etching_tank"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "366D96DD0806D120",
+        "12545E2FAA3A8DAB",
+        "3F3AD4E41E2870DB"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:fluid_mixer"
+      },
+      "id": "79DFAF3E47DA127F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "05327CA38A5C8D4A",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4C8A2CB28D382A6D",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:fluid_mixer"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "6AC56EDA99D60A62",
+        "7968DB6C661F520B",
+        "6F0C72A805BB9427"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:jet_boots_upgrade_1"
+      },
+      "id": "57B1DBD1D9CA0E25",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4ABF727F86D4DB8E",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "22DC35560BFEB959",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:jet_boots_upgrade_1"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "154D5DDA487853EB",
+        "366D96DD0806D120",
+        "7968DB6C661F520B"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:jumping_upgrade_1"
+      },
+      "id": "017AB85FD3D83481",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "15DB2F7F278B5283",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7DF0A19FC389BD73",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:jumping_upgrade_1"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "531134E198DA98B7",
+        "366D96DD0806D120",
+        "12545E2FAA3A8DAB"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:liquid_compressor"
+      },
+      "id": "6C7557BA9BDE82F3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "049243A4BCC07465",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7C2D414A9380EDE1",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:liquid_compressor"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "368E83A7C90FD43A",
+        "366D96DD0806D120",
+        "12545E2FAA3A8DAB"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:medium_tank"
+      },
+      "id": "542320158685140E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0C2C608B56FDE484",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5DE8DCEE37BC10ED",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:medium_tank"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "366D96DD0806D120",
+        "4BD643F2FBCBB4F7",
+        "6DA7AEEBABE76B9D"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:redstone_module"
+      },
+      "id": "5E46DC36CF9C1C9F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "27D546159DAE295C",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "79DDD4D09B56F0DE",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:redstone_module"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "57B1DBD1D9CA0E25",
+        "154D5DDA487853EB",
+        "7968DB6C661F520B"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:jet_boots_upgrade_2"
+      },
+      "id": "680F704E39970139",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3CA0AE86D9B33A2D",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "60C60F211599FA07",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:jet_boots_upgrade_2"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "017AB85FD3D83481",
+        "154D5DDA487853EB",
+        "117222428E8E7A7C"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:jumping_upgrade_2"
+      },
+      "id": "31A8AB876F471286",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5AA4B3CAACABDB01",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "27DEBFDB99F1BD48",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:jumping_upgrade_2"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "542320158685140E",
+        "368E83A7C90FD43A",
+        "243FEDBD8D446415"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:large_tank"
+      },
+      "id": "58B484E3241B4542",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4315A6A96C03BDA3",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "08FC3F5563BACDDA",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:large_tank"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "64EBB97CE2544ED6",
+        "41C141914ADD0762",
+        "2497BC64660D3020"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:gun_ammo"
+      },
+      "id": "5F344CA0C5AE7361",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6CA3A225611D3E56",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "43B95143C8F2172B",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:gun_ammo"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 25.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "58B484E3241B4542",
+        "7265AB96DC2F34A1"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:huge_tank"
+      },
+      "id": "1846C748B35C753B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3E80D613B55380E1",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "323C348D0BCD147C",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:huge_tank"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 25.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "680F704E39970139",
+        "7968DB6C661F520B",
+        "06ACFE3EBE027BF7"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:jet_boots_upgrade_3"
+      },
+      "id": "1B55A3C0320AE2AE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "02F186F81DF5C429",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "15AE49F82D685686",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:jet_boots_upgrade_3"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 25.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "31A8AB876F471286",
+        "154D5DDA487853EB",
+        "117222428E8E7A7C"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:jumping_upgrade_3"
+      },
+      "id": "734F15D356B4AFD8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5FDECE3AD53CEC77",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5D853AA9D0A38107",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:jumping_upgrade_3"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 25.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "64EBB97CE2544ED6",
+        "41C141914ADD0762"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:pressure_gauge"
+      },
+      "id": "0A0681537139EEB8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "25735EF9BBC3724E",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3A3622961A91008E",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:pressure_gauge"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 25.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "6F0C72A805BB9427",
+        "2497BC64660D3020"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:minigun_upgrade"
+      },
+      "id": "03F78EBF15B97D7D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4565BD5819B9C85C",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "00FA8CD0DE7B883F",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:minigun_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 27.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "0A0681537139EEB8",
+        "366D96DD0806D120",
+        "22B8610C212BF05D"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:safety_tube_module"
+      },
+      "id": "7064EF6F4A2DC987",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "74127E25BEFF93B3",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5CEBBAC6E3B6C6F0",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:safety_tube_module"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 27.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "0A0681537139EEB8",
+        "366D96DD0806D120",
+        "3F3AD4E41E2870DB"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:vacuum_pump"
+      },
+      "id": "7C8F0DDE89D5F3A2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "486CB1913C30F0AA",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6DF83F27EF26521C",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:vacuum_pump"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 27.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "366D96DD0806D120",
+        "7064EF6F4A2DC987"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:regulator_tube_module"
+      },
+      "id": "7A5BE0BF937CA21F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "305ED0AF271F483C",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6C651F3AF161B0C2",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:regulator_tube_module"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 28.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "366D96DD0806D120",
+        "7C8F0DDE89D5F3A2"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:vacuum_module"
+      },
+      "id": "7A844D9DEEAE5D81",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "04DF6490A6312550",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1FD81FA415BA2C1F",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:vacuum_module"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 28.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "368E83A7C90FD43A",
+        "7A5BE0BF937CA21F",
+        "6F0C72A805BB9427"
+      ],
+      "icon": {
+        "id": "pneumaticcraft:scuba_upgrade"
+      },
+      "id": "37E9B7A65368B1F1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2FFEB60B981D12C2",
+          "type": "xp",
+          "xp": 20
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "43C5BA846B307948",
+          "item": {
+            "count": 1,
+            "id": "pneumaticcraft:scuba_upgrade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 30.0,
+      "y": -6.75
+    }
+  ]
+}

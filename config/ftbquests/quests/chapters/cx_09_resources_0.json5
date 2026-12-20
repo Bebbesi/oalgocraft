@@ -1,0 +1,2078 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_09_resources_0",
+  "group": "036AC3AF9E4AA6E6",
+  "icon": {
+    "id": "minecraft:raw_iron"
+  },
+  "id": "7597B8FADB9F25DE",
+  "images": [],
+  "order_index": 9,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "1E4EEB38F0CE5E25"
+      ],
+      "icon": {
+        "id": "minecraft:raw_iron"
+      },
+      "id": "44849AA79FBEB3F9",
+      "tasks": [
+        {
+          "id": "511BD63805A8FC42",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:advanced_composite_tough_alloy"
+      },
+      "id": "42E5D749F4611785",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "08F6E71E8F4D4535",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "2203C2CA3956179B",
+          "item": {
+            "count": 1,
+            "id": "chemica:advanced_composite_tough_alloy"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:ammonium_persulfate"
+      },
+      "id": "1BDD2396463E2942",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0AE870CC6BFA8441",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "444B9049821004E3",
+          "item": {
+            "count": 1,
+            "id": "chemica:ammonium_persulfate"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:antimony_dust"
+      },
+      "id": "37E77317F0ED40E8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3BE241C57B4E2683",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "2935B2553596C98A",
+          "item": {
+            "count": 1,
+            "id": "chemica:antimony_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:antimony_ingot"
+      },
+      "id": "59A73C185EB0DD13",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "55E9E07A078D9EB3",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "04F5D83B19A7C0FF",
+          "item": {
+            "count": 1,
+            "id": "chemica:antimony_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:arsenic_dust"
+      },
+      "id": "387534205530EDB7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "489B19AEC32D969A",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "31EBBFD8A0F2CFE1",
+          "item": {
+            "count": 1,
+            "id": "chemica:arsenic_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:ash"
+      },
+      "id": "588F4E079E1A5DE9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "44EB230899201583",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "3A6D2F41A2DF712E",
+          "item": {
+            "count": 1,
+            "id": "chemica:ash"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:caustic_soda_dust"
+      },
+      "id": "4C6E56A579A51206",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "50FD8185374B7A30",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "4F4A04A7B1DD2984",
+          "item": {
+            "count": 1,
+            "id": "chemica:caustic_soda_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:charcoal_dust"
+      },
+      "id": "5AD4CA01583FD92F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4D9A7ED2EF053B48",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "15D4C5C0737F92D4",
+          "item": {
+            "count": 1,
+            "id": "chemica:charcoal_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:chromium_dust"
+      },
+      "id": "4440F21647C197D9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "38583270577CE5B7",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "7AF7832F7895BE09",
+          "item": {
+            "count": 1,
+            "id": "chemica:chromium_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:chromium_ingot"
+      },
+      "id": "6B5BC10CAA0B29DE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7852FBB7A3D98BB6",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "534C5991912AD3A5",
+          "item": {
+            "count": 1,
+            "id": "chemica:chromium_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:cobalt_dust"
+      },
+      "id": "4F9E759F8D04A279",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4EA249174F5D9847",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "70FB97A91C805FF6",
+          "item": {
+            "count": 1,
+            "id": "chemica:cobalt_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:cobalt_ingot"
+      },
+      "id": "1D8E9FF862E4064C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "594E5F6D8B3F8C57",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "67DA0660110F1AA5",
+          "item": {
+            "count": 1,
+            "id": "chemica:cobalt_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:fluorite_dust"
+      },
+      "id": "1D71A4A511918A48",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "74FDFB4A5860C5CA",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "6F7ACEE9DAF397FE",
+          "item": {
+            "count": 1,
+            "id": "chemica:fluorite_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:graphite_ingot"
+      },
+      "id": "3B1B21F6E29D24EE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "39B8AD57D86AE1EF",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "3E8AFD11CA24FE97",
+          "item": {
+            "count": 1,
+            "id": "chemica:graphite_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:heat_resistant_tough_alloy"
+      },
+      "id": "39CDE4B517E64C26",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6E9FE00A7017F48C",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "1A4C2B4AFCA17B94",
+          "item": {
+            "count": 1,
+            "id": "chemica:heat_resistant_tough_alloy"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:iridium_dust"
+      },
+      "id": "5ACA6B4458CE7582",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "661BE70BF224A2E1",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "677C56C6A1A82A22",
+          "item": {
+            "count": 1,
+            "id": "chemica:iridium_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:iridium_ingot"
+      },
+      "id": "0C565739FFEA8E77",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "072A01B6BC68A295",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "62FBB83A09D42177",
+          "item": {
+            "count": 1,
+            "id": "chemica:iridium_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:lightweight_tough_alloy"
+      },
+      "id": "3595182DBDC49D20",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "300A693C6AB6B388",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "2F1CFF39FCDECC7B",
+          "item": {
+            "count": 1,
+            "id": "chemica:lightweight_tough_alloy"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:magnesium_dust"
+      },
+      "id": "538950C49F653FD6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3CF783A2F7D4D024",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "25423F5CCF6EBE92",
+          "item": {
+            "count": 1,
+            "id": "chemica:magnesium_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:magnesium_ingot"
+      },
+      "id": "1B9DA58BF2E7DDC3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "166603218313B9B2",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "3E277B0F95F48C3C",
+          "item": {
+            "count": 1,
+            "id": "chemica:magnesium_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:molybdenum_ingot"
+      },
+      "id": "38CE0C985ED02DA7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6E1BACCB058647EE",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "2BB17B7382839572",
+          "item": {
+            "count": 1,
+            "id": "chemica:molybdenum_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:nylon_ingot"
+      },
+      "id": "4FB9463C92C36538",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "186137E6F13CFE2E",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "3EFF20B36B78FCE9",
+          "item": {
+            "count": 1,
+            "id": "chemica:nylon_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:nylon_salt"
+      },
+      "id": "760FAFD93B983D46",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "69B7CA0ADCBB8AC5",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "3454248B0D84B890",
+          "item": {
+            "count": 1,
+            "id": "chemica:nylon_salt"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:phosphorus_dust"
+      },
+      "id": "53098BBDA7DEB27A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7D416DB1194289BD",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "50DADE9B0FCA2654",
+          "item": {
+            "count": 1,
+            "id": "chemica:phosphorus_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:raw_antimony"
+      },
+      "id": "39CD22C3B374C0F2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "23E50E7579DD9B79",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "7D90732F9AACADDB",
+          "item": {
+            "count": 1,
+            "id": "chemica:raw_antimony"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:raw_chromite"
+      },
+      "id": "672EEBA1EBB5AE26",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "15BA032639527AD5",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "7EC5855735EA23AF",
+          "item": {
+            "count": 1,
+            "id": "chemica:raw_chromite"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:raw_cobalt"
+      },
+      "id": "5378B97968F4911A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4EF713EEDDFD18D7",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "354B27C654246C18",
+          "item": {
+            "count": 1,
+            "id": "chemica:raw_cobalt"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:raw_molybdenum"
+      },
+      "id": "5558CBDC08FC8358",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6A40309E7028DD70",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "65EB845A4954BE33",
+          "item": {
+            "count": 1,
+            "id": "chemica:raw_molybdenum"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:raw_tungsten"
+      },
+      "id": "7B54DF15B4F549E5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "620DDF894413605F",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "73F776FE7D6A31F6",
+          "item": {
+            "count": 1,
+            "id": "chemica:raw_tungsten"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:raw_vanadium"
+      },
+      "id": "7361B1BDC2A5E627",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7027EC7D1C998870",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "5864BF9B65D25D6B",
+          "item": {
+            "count": 1,
+            "id": "chemica:raw_vanadium"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:rutile_dust"
+      },
+      "id": "1CBEC75EFF6563CC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "664ACF6C4B06CB68",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "6925EF80AEA791A6",
+          "item": {
+            "count": 1,
+            "id": "chemica:rutile_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:silicon_dust"
+      },
+      "id": "22A0AA404F670E84",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "47B005325B93884E",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "7E6B72A56EB54812",
+          "item": {
+            "count": 1,
+            "id": "chemica:silicon_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:soda_ash"
+      },
+      "id": "0A6185357F9C3D7D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3A6D357AEAF9EB93",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "0C30D1B5676374F3",
+          "item": {
+            "count": 1,
+            "id": "chemica:soda_ash"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:sodium_bisulfate_dust"
+      },
+      "id": "274ACF4AD377FBB3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "12ACBE5C77845AB4",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "2F0EF1194186ACB2",
+          "item": {
+            "count": 1,
+            "id": "chemica:sodium_bisulfate_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:sodium_dust"
+      },
+      "id": "712016BB4BFABBF7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4B4768F484748896",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "6FA86C6922E25E2A",
+          "item": {
+            "count": 1,
+            "id": "chemica:sodium_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:sodium_ingot"
+      },
+      "id": "6331FD33C4614B54",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2FD250770E501AE2",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "00EF5B1B9403E7CA",
+          "item": {
+            "count": 1,
+            "id": "chemica:sodium_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:sodium_persulfate"
+      },
+      "id": "2285C785446AB435",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5A9B1673B2E23079",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "2B3861BA2AC78914",
+          "item": {
+            "count": 1,
+            "id": "chemica:sodium_persulfate"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:steel_based_tough_alloy"
+      },
+      "id": "20D9E3DD187A270C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0DF72A5A14D7395B",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "7865EB163B7CE3EF",
+          "item": {
+            "count": 1,
+            "id": "chemica:steel_based_tough_alloy"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:tantalum_dust"
+      },
+      "id": "424E9826771250CD",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "766A725141364F40",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "27C3BB38D47B3A59",
+          "item": {
+            "count": 1,
+            "id": "chemica:tantalum_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:tantalum_ingot"
+      },
+      "id": "1C2F7307529593EF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "58218204A1903672",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "0CC0EED525759857",
+          "item": {
+            "count": 1,
+            "id": "chemica:tantalum_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:titanium_dust"
+      },
+      "id": "6C5C381847A5BDE6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2BC2CD5901C9D1D9",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "571BBAF88DFB76DA",
+          "item": {
+            "count": 1,
+            "id": "chemica:titanium_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:tungsten_carbide_dust"
+      },
+      "id": "37096175E477FE31",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "39A15691DE51B8C3",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "41B44331730E5802",
+          "item": {
+            "count": 1,
+            "id": "chemica:tungsten_carbide_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:tungsten_carbide_ingot"
+      },
+      "id": "672FA361CB69F5A0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3CBEDAE2EAED5FCF",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "390E8F6BACCACC3F",
+          "item": {
+            "count": 1,
+            "id": "chemica:tungsten_carbide_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:tungsten_dust"
+      },
+      "id": "33753ED4D2D1CB71",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "49ED231C8E484E5D",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "7A04CCB96C23BA2A",
+          "item": {
+            "count": 1,
+            "id": "chemica:tungsten_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:tungsten_ingot"
+      },
+      "id": "08A029E6EC843813",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3C213D18F7AADF9E",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "3A8717CB2A116F12",
+          "item": {
+            "count": 1,
+            "id": "chemica:tungsten_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:vanadium_dust"
+      },
+      "id": "133F501C50211926",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "229CEF3CDD39F1A9",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "3AFB82CD24673559",
+          "item": {
+            "count": 1,
+            "id": "chemica:vanadium_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:vanadium_ingot"
+      },
+      "id": "622996B51C3B7C32",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "719F6F25CCC16957",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "785D6EC2AF5581CF",
+          "item": {
+            "count": 1,
+            "id": "chemica:vanadium_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "chemica:zinc_dust"
+      },
+      "id": "65E2E189A854AF4D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0BC3CCEE57947652",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "315DABA952D3BA21",
+          "item": {
+            "count": 1,
+            "id": "chemica:zinc_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "createaddition:diamond_grit"
+      },
+      "id": "17FB6CA8D055782C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2D5676B904B8E2F7",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "18BE8B2206C5C723",
+          "item": {
+            "count": 1,
+            "id": "createaddition:diamond_grit"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "enderio:conductive_alloy_ingot"
+      },
+      "id": "2EA4F0505F3C8EAF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "667A79E868EDF67F",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "757BD0CBF0DD61ED",
+          "item": {
+            "count": 1,
+            "id": "enderio:conductive_alloy_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "enderio:dark_steel_ingot"
+      },
+      "id": "5DE938A8AF8C03BA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "28CBA0A6B2C5AC86",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "4F71F8209622A931",
+          "item": {
+            "count": 1,
+            "id": "enderio:dark_steel_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "enderio:end_steel_ingot"
+      },
+      "id": "2C2018BA0AE8E017",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "78F31ACE4D80A50F",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "6D7115DBA0D7E030",
+          "item": {
+            "count": 1,
+            "id": "enderio:end_steel_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "enderio:ender_crystal"
+      },
+      "id": "64D7DB0BAB79F63E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "714F68F5E3C62A01",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 4,
+          "id": "185DBB0AA60861F7",
+          "item": {
+            "count": 1,
+            "id": "enderio:ender_crystal"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "enderio:ender_crystal_powder"
+      },
+      "id": "5200929466EFB1F6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5E9891C80A85322C",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "3833C3885493180E",
+          "item": {
+            "count": 1,
+            "id": "enderio:ender_crystal_powder"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "enderio:energetic_alloy_ingot"
+      },
+      "id": "5231C5C66D0A191E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4C6006D596BA2087",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "3E1AAF9487115E4B",
+          "item": {
+            "count": 1,
+            "id": "enderio:energetic_alloy_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "enderio:enticing_crystal"
+      },
+      "id": "4C5DECF24022905F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2FCB7B6D15C15C4B",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 4,
+          "id": "6B6C6A9637C969D2",
+          "item": {
+            "count": 1,
+            "id": "enderio:enticing_crystal"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "enderio:grains_of_infinity"
+      },
+      "id": "46ABDCFD0751D7AD",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "30D137BBAA91EE5B",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "33740F654CB6A881",
+          "item": {
+            "count": 1,
+            "id": "enderio:grains_of_infinity"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "enderio:powdered_ender_pearl"
+      },
+      "id": "0DE26A6168D7D5DF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "095803FA2B383831",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "2C76C4076D869CB5",
+          "item": {
+            "count": 1,
+            "id": "enderio:powdered_ender_pearl"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "enderio:powdered_lapis_lazuli"
+      },
+      "id": "692417523743F7FD",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6A310A2F577804F6",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "125638A62B783069",
+          "item": {
+            "count": 1,
+            "id": "enderio:powdered_lapis_lazuli"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "enderio:powdered_tin"
+      },
+      "id": "3B659E56DC347D02",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4139D15586125EA6",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "5538022F891D8693",
+          "item": {
+            "count": 1,
+            "id": "enderio:powdered_tin"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "enderio:prescient_crystal"
+      },
+      "id": "66D85C9CA6B2A6E0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "06086EA6AAFDBDFE",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 4,
+          "id": "5EF481C7D9CA0A75",
+          "item": {
+            "count": 1,
+            "id": "enderio:prescient_crystal"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "enderio:prescient_powder"
+      },
+      "id": "0A914D3C88634FA8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "76C53CF859A5282E",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "1523CBFB27B02129",
+          "item": {
+            "count": 1,
+            "id": "enderio:prescient_powder"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "enderio:pulsating_alloy_ingot"
+      },
+      "id": "2C8B867F275D34B4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5C8A02EE0D313B76",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "17A5ED41122254C7",
+          "item": {
+            "count": 1,
+            "id": "enderio:pulsating_alloy_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "enderio:pulsating_crystal"
+      },
+      "id": "3E0C8571784E48F4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "77F96532975DA600",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 4,
+          "id": "7954AA8E8858A74E",
+          "item": {
+            "count": 1,
+            "id": "enderio:pulsating_crystal"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "enderio:pulsating_powder"
+      },
+      "id": "0EA0EC1593698CC8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5045B91B1DC9EF39",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "1D3CF1E4755B7E39",
+          "item": {
+            "count": 1,
+            "id": "enderio:pulsating_powder"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "44849AA79FBEB3F9"
+      ],
+      "icon": {
+        "id": "enderio:redstone_alloy_ingot"
+      },
+      "id": "3DBC0C3E1CD09955",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "49969C201A502E1D",
+          "type": "xp",
+          "xp": 23
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "78BF6434B32790F7",
+          "item": {
+            "count": 1,
+            "id": "enderio:redstone_alloy_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": 0.75
+    }
+  ]
+}

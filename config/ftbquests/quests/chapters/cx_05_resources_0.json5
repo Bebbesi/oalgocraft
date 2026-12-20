@@ -1,0 +1,311 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_05_resources_0",
+  "group": "51839654F6377732",
+  "icon": {
+    "id": "minecraft:raw_iron"
+  },
+  "id": "35915D170BCA9AFD",
+  "images": [],
+  "order_index": 6,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "22BB60641D9645D5"
+      ],
+      "icon": {
+        "id": "minecraft:raw_iron"
+      },
+      "id": "77B3BB1E486F211B",
+      "tasks": [
+        {
+          "id": "68A5CB8ECC4B55BE",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "77B3BB1E486F211B"
+      ],
+      "icon": {
+        "id": "aether:ambrosium_shard"
+      },
+      "id": "7544A8276C9F36BA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2A543B3473F37CC4",
+          "type": "xp",
+          "xp": 15
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 4,
+          "id": "39A1A7AEC96B29A1",
+          "item": {
+            "count": 1,
+            "id": "aether:ambrosium_shard"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "77B3BB1E486F211B"
+      ],
+      "icon": {
+        "id": "aether:zanite_gemstone"
+      },
+      "id": "2A11747D30BAB855",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4BA35AF29CFA834B",
+          "type": "xp",
+          "xp": 15
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 4,
+          "id": "5406D236A6ADCF7F",
+          "item": {
+            "count": 1,
+            "id": "aether:zanite_gemstone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "77B3BB1E486F211B"
+      ],
+      "icon": {
+        "id": "deep_aether:skyjade"
+      },
+      "id": "360DCFA1EAF0FE21",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7EDB79484733FEE6",
+          "type": "xp",
+          "xp": 15
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 4,
+          "id": "6551BE5B12EACDB6",
+          "item": {
+            "count": 1,
+            "id": "deep_aether:skyjade"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "77B3BB1E486F211B"
+      ],
+      "icon": {
+        "id": "deep_aether:stratus_ingot"
+      },
+      "id": "3592A17A2F7EBC7B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6DA3F939FE0F6CF2",
+          "type": "xp",
+          "xp": 15
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "233ED689FC29F127",
+          "item": {
+            "count": 1,
+            "id": "deep_aether:stratus_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "77B3BB1E486F211B"
+      ],
+      "icon": {
+        "id": "garnished:crushed_ender_pearl"
+      },
+      "id": "627AC8C97576E868",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "78BB834E59A343A3",
+          "type": "xp",
+          "xp": 15
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "541003C510BDA3ED",
+          "item": {
+            "count": 1,
+            "id": "garnished:crushed_ender_pearl"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "77B3BB1E486F211B"
+      ],
+      "icon": {
+        "id": "minecraft:diamond"
+      },
+      "id": "243FEDBD8D446415",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "35C046B1F2546AB8",
+          "type": "xp",
+          "xp": 15
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 4,
+          "id": "7E2C93BCF00AB3C0",
+          "item": {
+            "count": 1,
+            "id": "minecraft:diamond"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "77B3BB1E486F211B"
+      ],
+      "icon": {
+        "id": "minecraft:glowstone_dust"
+      },
+      "id": "28C252789FF182B9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1F44CF976EFEE2C8",
+          "type": "xp",
+          "xp": 15
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "6FF56437A08E8FB2",
+          "item": {
+            "count": 1,
+            "id": "minecraft:glowstone_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "77B3BB1E486F211B"
+      ],
+      "icon": {
+        "id": "minecraft:iron_ingot"
+      },
+      "id": "08DB532E0AC9FDCC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "09FF19A391EF7099",
+          "type": "xp",
+          "xp": 15
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "432ED0E313F52789",
+          "item": {
+            "count": 1,
+            "id": "minecraft:iron_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "77B3BB1E486F211B"
+      ],
+      "icon": {
+        "id": "minecraft:raw_iron"
+      },
+      "id": "3A980510D597B785",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "779961BB0CD94A51",
+          "type": "xp",
+          "xp": 15
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "7B011DF0416954F6",
+          "item": {
+            "count": 1,
+            "id": "minecraft:raw_iron"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 5.25
+    }
+  ]
+}

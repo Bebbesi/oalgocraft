@@ -1,0 +1,1428 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_06_w_undergarden_0",
+  "group": "7C47CA493D74265B",
+  "icon": {
+    "id": "undergarden:utherium_shovel"
+  },
+  "id": "11ECD783B050C6D2",
+  "images": [],
+  "order_index": 1,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "6C7DABB751D9360A"
+      ],
+      "icon": {
+        "id": "undergarden:utherium_shovel"
+      },
+      "id": "772032F33BD6681F",
+      "tasks": [
+        {
+          "id": "1A76F5F1D0E08E2D",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "772032F33BD6681F"
+      ],
+      "icon": {
+        "id": "undergarden:ancient_root_planks"
+      },
+      "id": "0AD866D53D518120",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1E7DBD2C4DF15E76",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3C48ED5E7A279680",
+          "item": {
+            "count": 1,
+            "id": "undergarden:ancient_root_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "772032F33BD6681F"
+      ],
+      "icon": {
+        "id": "undergarden:cooked_gwibling"
+      },
+      "id": "0AAFEF2B469A8AC9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0FC86386D3D836A3",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "656D54D215E92FC4",
+          "item": {
+            "count": 1,
+            "id": "undergarden:cooked_gwibling"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "772032F33BD6681F"
+      ],
+      "icon": {
+        "id": "undergarden:dreadrock_bricks"
+      },
+      "id": "0AB937638527B22A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2D119550BD20FFB1",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1ACA12123811AAD2",
+          "item": {
+            "count": 1,
+            "id": "undergarden:dreadrock_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "772032F33BD6681F"
+      ],
+      "icon": {
+        "id": "undergarden:dweller_steak"
+      },
+      "id": "6BBB1242DC189500",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "49477F8E729E5ECA",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1389A388588FEC6E",
+          "item": {
+            "count": 1,
+            "id": "undergarden:dweller_steak"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "772032F33BD6681F"
+      ],
+      "icon": {
+        "id": "undergarden:gloomgourd_pie"
+      },
+      "id": "2288D02596044A58",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "36E81C520BB91DD4",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5542BF4DEB38A623",
+          "item": {
+            "count": 1,
+            "id": "undergarden:gloomgourd_pie"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "772032F33BD6681F"
+      ],
+      "icon": {
+        "id": "undergarden:gloomper_leg"
+      },
+      "id": "722E7816F56082E5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7A7006D3367A8810",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "351CE615CA772BDF",
+          "item": {
+            "count": 1,
+            "id": "undergarden:gloomper_leg"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "772032F33BD6681F"
+      ],
+      "icon": {
+        "id": "undergarden:roasted_underbeans"
+      },
+      "id": "3A1D603F895B8624",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7E867854EBA09294",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "09A94BC1CB079BD9",
+          "item": {
+            "count": 1,
+            "id": "undergarden:roasted_underbeans"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "772032F33BD6681F"
+      ],
+      "icon": {
+        "id": "undergarden:shiverstone_bricks"
+      },
+      "id": "70781964B766D2A4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "79E10CE28B3A8371",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3A0F379DD58FA2B1",
+          "item": {
+            "count": 1,
+            "id": "undergarden:shiverstone_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "772032F33BD6681F"
+      ],
+      "icon": {
+        "id": "undergarden:tremblecrust_bricks"
+      },
+      "id": "41C080613A266F9D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "674504138DE0DFB9",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "55A4FFE54CB9451D",
+          "item": {
+            "count": 1,
+            "id": "undergarden:tremblecrust_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "258BE8CD5F3CA9F9"
+      ],
+      "icon": {
+        "id": "undergarden:bloody_stew"
+      },
+      "id": "415DAE8CAB72E960",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1AB3E5FE9A8D14BB",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "03AF655559279501",
+          "item": {
+            "count": 1,
+            "id": "undergarden:bloody_stew"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "772032F33BD6681F"
+      ],
+      "icon": {
+        "id": "undergarden:depthrock_bricks"
+      },
+      "id": "57F99ADD738CABB7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0A0842B273FC2374",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "56E3431453098F43",
+          "item": {
+            "count": 1,
+            "id": "undergarden:depthrock_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "772032F33BD6681F"
+      ],
+      "icon": {
+        "id": "undergarden:depthrock_tiles"
+      },
+      "id": "393D9365908FACA1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "073EEF9862A5EC83",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "18FFEAEA8C5A3242",
+          "item": {
+            "count": 1,
+            "id": "undergarden:depthrock_tiles"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "695610CEA6BCDB21",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "undergarden:froststeel_sword"
+      },
+      "id": "791817550D0BC280",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "175C33F14D415EB7",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "66E4A43905FC5840",
+          "item": {
+            "count": 1,
+            "id": "undergarden:froststeel_sword"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "772032F33BD6681F"
+      ],
+      "icon": {
+        "id": "undergarden:grongle_planks"
+      },
+      "id": "46F0EBDC878140E7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1672B7053CA6A3C2",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "47281D48811240B9",
+          "item": {
+            "count": 1,
+            "id": "undergarden:grongle_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "258BE8CD5F3CA9F9"
+      ],
+      "icon": {
+        "id": "undergarden:indigo_stew"
+      },
+      "id": "211FF8E1CA1A69BE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5DB17968953966CF",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7B07222E00D813B0",
+          "item": {
+            "count": 1,
+            "id": "undergarden:indigo_stew"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "258BE8CD5F3CA9F9"
+      ],
+      "icon": {
+        "id": "undergarden:inky_stew"
+      },
+      "id": "592F66127062EC19",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0F743356232CEB22",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "487EFDE0FD04BF7B",
+          "item": {
+            "count": 1,
+            "id": "undergarden:inky_stew"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "772032F33BD6681F"
+      ],
+      "icon": {
+        "id": "undergarden:polished_depthrock"
+      },
+      "id": "62DFF24FB239851F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4463CA2E2BAFB78C",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "71F8ABC432940CC0",
+          "item": {
+            "count": 1,
+            "id": "undergarden:polished_depthrock"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "258BE8CD5F3CA9F9"
+      ],
+      "icon": {
+        "id": "undergarden:slop_bowl"
+      },
+      "id": "4F6DE506CFE30E44",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "41B47FB1BEC56411",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "789DE859B4D42F9B",
+          "item": {
+            "count": 1,
+            "id": "undergarden:slop_bowl"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "772032F33BD6681F"
+      ],
+      "icon": {
+        "id": "undergarden:smogstem_planks"
+      },
+      "id": "03BAEE3C55B4EE39",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5A36AE1649674470",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "639B9A91D67BED60",
+          "item": {
+            "count": 1,
+            "id": "undergarden:smogstem_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "502152C0D97AF08F",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "undergarden:utherium_sword"
+      },
+      "id": "77EE535332C9ADAE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6CB5CF42EBBB7AEF",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "37FD5303352914C6",
+          "item": {
+            "count": 1,
+            "id": "undergarden:utherium_sword"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "258BE8CD5F3CA9F9"
+      ],
+      "icon": {
+        "id": "undergarden:veiled_stew"
+      },
+      "id": "2455E0B8B254FF64",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0BDD567298DA4B5C",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7856A147BB3022F4",
+          "item": {
+            "count": 1,
+            "id": "undergarden:veiled_stew"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "29178ACC37DC30DA",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "undergarden:cloggrum_axe"
+      },
+      "id": "6492AD13578B980F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "176A7BB19043385D",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "367F12A393B7C813",
+          "item": {
+            "count": 1,
+            "id": "undergarden:cloggrum_axe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "29178ACC37DC30DA"
+      ],
+      "icon": {
+        "id": "undergarden:cloggrum_boots"
+      },
+      "id": "61DF31F99800E1B0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "27E90202AAA199A2",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7915418212667D65",
+          "item": {
+            "count": 1,
+            "id": "undergarden:cloggrum_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "29178ACC37DC30DA"
+      ],
+      "icon": {
+        "id": "undergarden:cloggrum_chestplate"
+      },
+      "id": "2B4B71D923FA5E13",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5F2F2B5C1CC88440",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "79CF72B800394DC7",
+          "item": {
+            "count": 1,
+            "id": "undergarden:cloggrum_chestplate"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "29178ACC37DC30DA"
+      ],
+      "icon": {
+        "id": "undergarden:cloggrum_helmet"
+      },
+      "id": "7AA6062FD47DC8E5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3F07730B6504CB27",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0D9B65544B111A77",
+          "item": {
+            "count": 1,
+            "id": "undergarden:cloggrum_helmet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "29178ACC37DC30DA",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "undergarden:cloggrum_hoe"
+      },
+      "id": "0ABC5B80DEB84118",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5CEFF811704FC14A",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4D3E87436C975261",
+          "item": {
+            "count": 1,
+            "id": "undergarden:cloggrum_hoe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "29178ACC37DC30DA"
+      ],
+      "icon": {
+        "id": "undergarden:cloggrum_leggings"
+      },
+      "id": "5157A39DD0A6EB23",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "77D2A4A42927EA9B",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "022B448124598075",
+          "item": {
+            "count": 1,
+            "id": "undergarden:cloggrum_leggings"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "29178ACC37DC30DA",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "undergarden:cloggrum_pickaxe"
+      },
+      "id": "574B31CC44380648",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "02D055636E70A25A",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "449428B65CE990E0",
+          "item": {
+            "count": 1,
+            "id": "undergarden:cloggrum_pickaxe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "29178ACC37DC30DA",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "undergarden:cloggrum_shovel"
+      },
+      "id": "687C18657BA1FAC9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0DBA2914CFE56B17",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5B98A84E38BCD652",
+          "item": {
+            "count": 1,
+            "id": "undergarden:cloggrum_shovel"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "29178ACC37DC30DA",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "undergarden:cloggrum_sword"
+      },
+      "id": "0B642317D19C7C5B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6EE2A3EA8CB6CA5C",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6741BE15A0F95C3A",
+          "item": {
+            "count": 1,
+            "id": "undergarden:cloggrum_sword"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "772032F33BD6681F"
+      ],
+      "icon": {
+        "id": "undergarden:wigglewood_planks"
+      },
+      "id": "673CC5CB500EC2D5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "52EAC5C45E2D6D19",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "76CE933CA3517C3E",
+          "item": {
+            "count": 1,
+            "id": "undergarden:wigglewood_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "29178ACC37DC30DA",
+        "67D1F2A17615878E"
+      ],
+      "icon": {
+        "id": "undergarden:cloggrum_shield"
+      },
+      "id": "69590FB264BCE4A0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0C75D1A98E94F525",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "28C4E9B5482A44E8",
+          "item": {
+            "count": 1,
+            "id": "undergarden:cloggrum_shield"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "695610CEA6BCDB21",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "undergarden:froststeel_axe"
+      },
+      "id": "75228353C5C4DCE1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "04283066D41C78B9",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5E3A6CFBD7CACDE4",
+          "item": {
+            "count": 1,
+            "id": "undergarden:froststeel_axe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "695610CEA6BCDB21"
+      ],
+      "icon": {
+        "id": "undergarden:froststeel_boots"
+      },
+      "id": "23B10FBB52C2753C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "133AE6861F35C769",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "43D5F4ADC6FEC565",
+          "item": {
+            "count": 1,
+            "id": "undergarden:froststeel_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "695610CEA6BCDB21"
+      ],
+      "icon": {
+        "id": "undergarden:froststeel_helmet"
+      },
+      "id": "5C5A2BD89481188D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "02BCE65A614DA289",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "625F6A80E81AC7D6",
+          "item": {
+            "count": 1,
+            "id": "undergarden:froststeel_helmet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "695610CEA6BCDB21",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "undergarden:froststeel_hoe"
+      },
+      "id": "4F5A7C6BC010790E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1E042A434F8393F0",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7A604DE6333EFF3E",
+          "item": {
+            "count": 1,
+            "id": "undergarden:froststeel_hoe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "695610CEA6BCDB21"
+      ],
+      "icon": {
+        "id": "undergarden:froststeel_leggings"
+      },
+      "id": "57304B400A110595",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0C38726850E15790",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4400C7C96FEAC0E0",
+          "item": {
+            "count": 1,
+            "id": "undergarden:froststeel_leggings"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "695610CEA6BCDB21",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "undergarden:froststeel_pickaxe"
+      },
+      "id": "08FB08B91F5F379E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7EA740F334303ECF",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "30F7E27BE5A9D95B",
+          "item": {
+            "count": 1,
+            "id": "undergarden:froststeel_pickaxe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "695610CEA6BCDB21",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "undergarden:froststeel_shovel"
+      },
+      "id": "4FF24A649BF72314",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6D077A50C1662C05",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0530D92EFDD44D91",
+          "item": {
+            "count": 1,
+            "id": "undergarden:froststeel_shovel"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "502152C0D97AF08F",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "undergarden:utherium_axe"
+      },
+      "id": "43C8204CFD8EC432",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3F26CCEDFCD090B4",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0F4549466756D132",
+          "item": {
+            "count": 1,
+            "id": "undergarden:utherium_axe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "502152C0D97AF08F"
+      ],
+      "icon": {
+        "id": "undergarden:utherium_boots"
+      },
+      "id": "59DED98E4013C1EA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4343256283C591FC",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "509018D2CBF3335C",
+          "item": {
+            "count": 1,
+            "id": "undergarden:utherium_boots"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "502152C0D97AF08F"
+      ],
+      "icon": {
+        "id": "undergarden:utherium_helmet"
+      },
+      "id": "2A51DBEE291952CD",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "61B91F20073083AF",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "097CBB2DE88ADB50",
+          "item": {
+            "count": 1,
+            "id": "undergarden:utherium_helmet"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "502152C0D97AF08F",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "undergarden:utherium_hoe"
+      },
+      "id": "770B92A7D64F6517",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "69C4E263B9B67413",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "35D23156E5C07601",
+          "item": {
+            "count": 1,
+            "id": "undergarden:utherium_hoe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "502152C0D97AF08F"
+      ],
+      "icon": {
+        "id": "undergarden:utherium_leggings"
+      },
+      "id": "46A219D3FCF87AC1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "593301A8609D847B",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "72453CC4FE838187",
+          "item": {
+            "count": 1,
+            "id": "undergarden:utherium_leggings"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "502152C0D97AF08F",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "undergarden:utherium_pickaxe"
+      },
+      "id": "0DDEFD8DD58A8E99",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2D878C53B7230BA3",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "51305094370E7F0A",
+          "item": {
+            "count": 1,
+            "id": "undergarden:utherium_pickaxe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "502152C0D97AF08F",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "undergarden:utherium_shovel"
+      },
+      "id": "49A48EA1626783FB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7FBD9BBE5A8B6538",
+          "type": "xp",
+          "xp": 16
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2DDB9D1745870C5C",
+          "item": {
+            "count": 1,
+            "id": "undergarden:utherium_shovel"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -0.75
+    }
+  ]
+}

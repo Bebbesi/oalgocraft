@@ -1,0 +1,602 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_07_bestiary_0",
+  "group": "4AECA2D0A6FFC5B3",
+  "icon": {
+    "id": "minecraft:iron_sword"
+  },
+  "id": "3A33C6929970C77E",
+  "images": [],
+  "order_index": 9,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "45FB9D3778A3CE97"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "3B0A7B15E6023500",
+      "tasks": [
+        {
+          "id": "3C4AA7AF992EBAB7",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "3B0A7B15E6023500"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "5ED04CBBE8EFCE8F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "230A5DC847D99140",
+          "type": "xp",
+          "xp": 130
+        }
+      ],
+      "shape": "gear",
+      "tasks": [
+        {
+          "entity": "ars_nouveau:wilden_boss",
+          "id": "28FC636C55134A23",
+          "type": "kill",
+          "value": 1
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "3B0A7B15E6023500"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "74BC1BCEC1C92D3B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5CF3B8CCE7155260",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "ars_nouveau:wilden_guardian",
+          "id": "5A71621E0FA38F14",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "3B0A7B15E6023500"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "7ADAFB592B099BC0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0CFD3430321C258F",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "ars_nouveau:wilden_hunter",
+          "id": "5E81390B33DAB5DE",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "3B0A7B15E6023500"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "3362AFA65E8BD86B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0DF8403041744AA4",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "ars_nouveau:wilden_stalker",
+          "id": "6BA017AEAB6DB3B7",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "3B0A7B15E6023500"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "28214E2F53DA4B5E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5B98667BF0839B8B",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "eidolon_repraised:giant_skeleton",
+          "id": "3E46A09758BA644E",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "3B0A7B15E6023500"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "1F8607B00B7DB848",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6CDF0DB15DE15EF4",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "eidolon_repraised:necromancer",
+          "id": "13B149CBA27A21A5",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "3B0A7B15E6023500"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "2DFE6518E928D228",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "752EF71F555CCA3B",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "eidolon_repraised:wraith",
+          "id": "577D686FB45B8C23",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "3B0A7B15E6023500"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "3EB8CC5907F9FAB5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "18275502C75F6F29",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "eidolon_repraised:zombie_brute",
+          "id": "62785C0414C7BAED",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "3B0A7B15E6023500"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "757427C9A11BC9EC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4A44B2596F637E1E",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "irons_spellbooks:apothecarist",
+          "id": "572BB9028065097E",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "3B0A7B15E6023500"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "1B3031427E80C069",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4BBBD7C721A9D185",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "irons_spellbooks:archevoker",
+          "id": "06876D832830B7D8",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 1.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "3B0A7B15E6023500"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "3B74BECC6D701CBC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "31F78491EC64D6FE",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "irons_spellbooks:catacombs_zombie",
+          "id": "14FDE13C81753EA8",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "3B0A7B15E6023500"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "5A2F22BCD3EC02AA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "51ADABEDC85FB1EA",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "irons_spellbooks:citadel_keeper",
+          "id": "128FF83E6C910259",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "3B0A7B15E6023500"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "4D7EA3A6B58EDAA5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "527D86B2E16BCF6C",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "irons_spellbooks:cryomancer",
+          "id": "17803888F935ECB4",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 3.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "3B0A7B15E6023500"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "43F946CE47B4FA71",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2B4786FCC1862B8A",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "irons_spellbooks:cultist",
+          "id": "016A4E7B27FCF6AA",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 3.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "3B0A7B15E6023500"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "23A37ECDC1E77C38",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "73497974BEF1B4F8",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "irons_spellbooks:cursed_armor_stand",
+          "id": "1EE5B79917180619",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 3.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "3B0A7B15E6023500"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "1DB6A41C01FF1B63",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "73901EFCCDF14943",
+          "type": "xp",
+          "xp": 130
+        }
+      ],
+      "shape": "gear",
+      "tasks": [
+        {
+          "entity": "irons_spellbooks:dead_king",
+          "id": "7F63E197A659F4F3",
+          "type": "kill",
+          "value": 1
+        }
+      ],
+      "x": 3.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "3B0A7B15E6023500"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "23B22A4D78A64E08",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2C392E001D91CEF2",
+          "type": "xp",
+          "xp": 130
+        }
+      ],
+      "shape": "gear",
+      "tasks": [
+        {
+          "entity": "irons_spellbooks:fire_boss",
+          "id": "0AB793C7CF356C80",
+          "type": "kill",
+          "value": 1
+        }
+      ],
+      "x": 3.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "3B0A7B15E6023500"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "58426AC7EC62F8E5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4B5FD68FA42BC2AC",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "irons_spellbooks:ice_spider",
+          "id": "66A5027E83E4D797",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 3.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "3B0A7B15E6023500"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "63A93548B62F7AC3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1C08CA60C5F0EBA3",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "irons_spellbooks:magehunter_vindicator",
+          "id": "16D7B45C9ECF5F0A",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 3.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "3B0A7B15E6023500"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "3406DCE735685AF9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "73918F0C86B91B3F",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "irons_spellbooks:necromancer",
+          "id": "5C57A52E8C1C09C7",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 3.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "3B0A7B15E6023500"
+      ],
+      "icon": {
+        "id": "minecraft:iron_sword"
+      },
+      "id": "582EA0820268CB37",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "325567F4CEB5D285",
+          "type": "xp",
+          "xp": 29
+        }
+      ],
+      "tasks": [
+        {
+          "entity": "irons_spellbooks:pyromancer",
+          "id": "2029CE3C7B5AD069",
+          "type": "kill",
+          "value": 5
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    }
+  ]
+}

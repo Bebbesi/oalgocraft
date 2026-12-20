@@ -1,0 +1,2299 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_11_w_ae2_0",
+  "group": "025B03CD49D4D474",
+  "icon": {
+    "id": "ae2:portable_item_cell_256k"
+  },
+  "id": "4893CEC7C6243B3D",
+  "images": [],
+  "order_index": 1,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "7EAF66B585AA4FD1"
+      ],
+      "icon": {
+        "id": "ae2:portable_item_cell_256k"
+      },
+      "id": "5D1A03FEA84258F5",
+      "tasks": [
+        {
+          "id": "575D0C8ED41762E6",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "5D1A03FEA84258F5"
+      ],
+      "icon": {
+        "id": "ae2:interface"
+      },
+      "id": "3235FBDD442523AE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4E9F4CF62DF89641",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "38E1BEB519D118FC",
+          "item": {
+            "count": 1,
+            "id": "ae2:interface"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "1557D5637304A6F2"
+      ],
+      "icon": {
+        "id": "ae2:quartz_block"
+      },
+      "id": "6B75CEA9006D0E4E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "22089EE2EF41F7DF",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1E1150457427CB8F",
+          "item": {
+            "count": 1,
+            "id": "ae2:quartz_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "3235FBDD442523AE"
+      ],
+      "icon": {
+        "id": "ae2:cable_interface"
+      },
+      "id": "3C4F1914A37B0F89",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "51B880E5C3CF6F4E",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "298D9D46CA889C3F",
+          "item": {
+            "count": 1,
+            "id": "ae2:cable_interface"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "6B75CEA9006D0E4E"
+      ],
+      "icon": {
+        "id": "ae2:cut_quartz_block"
+      },
+      "id": "5E55A3C590061495",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "63297D9CB9B785CE",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1C79EF7D265ABB2B",
+          "item": {
+            "count": 1,
+            "id": "ae2:cut_quartz_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "4BDFC4DB2A0D3646"
+      ],
+      "icon": {
+        "id": "ae2:fluix_block"
+      },
+      "id": "256AD99FB54CA641",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "265716C9AB4DEE00",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "469FDD8E1B7BBAB0",
+          "item": {
+            "count": 1,
+            "id": "ae2:fluix_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "3BFDD49E9CC3AFF9"
+      ],
+      "icon": {
+        "id": "ae2:sky_stone_block"
+      },
+      "id": "7AC6F08FEB3BFB13",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2DD423A220847E05",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "686389A62BC58D13",
+          "item": {
+            "count": 1,
+            "id": "ae2:sky_stone_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "05433AE29647FD86"
+      ],
+      "icon": {
+        "id": "ae2:white_paint_ball"
+      },
+      "id": "146CE3D81223B342",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "59378B3341EA87E6",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "01E6EE3F051952AD",
+          "item": {
+            "count": 1,
+            "id": "ae2:white_paint_ball"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "5E55A3C590061495"
+      ],
+      "icon": {
+        "id": "ae2:chiseled_quartz_block"
+      },
+      "id": "6F360823015226DB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2324424676095052",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3ED8B165004F0993",
+          "item": {
+            "count": 1,
+            "id": "ae2:chiseled_quartz_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "5D1A03FEA84258F5"
+      ],
+      "icon": {
+        "id": "ae2:monitor"
+      },
+      "id": "61515104AF00A5A8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2B9F8F7996EF11E4",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "50B9910FB677FD7A",
+          "item": {
+            "count": 1,
+            "id": "ae2:monitor"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "5E55A3C590061495"
+      ],
+      "icon": {
+        "id": "ae2:quartz_bricks"
+      },
+      "id": "148118ED68B202C4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "30FC4BD66EDF546C",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "388432F62E0966E6",
+          "item": {
+            "count": 1,
+            "id": "ae2:quartz_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "5E55A3C590061495"
+      ],
+      "icon": {
+        "id": "ae2:quartz_pillar"
+      },
+      "id": "7210F3D95D1A3E18",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6EDE6ACB2D8BC710",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "353CDF73605235FF",
+          "item": {
+            "count": 1,
+            "id": "ae2:quartz_pillar"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "5E55A3C590061495"
+      ],
+      "icon": {
+        "id": "ae2:smooth_quartz_block"
+      },
+      "id": "542D62590FF068E1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "18DE24BBE9501DD9",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0ACEC7848B4B4518",
+          "item": {
+            "count": 1,
+            "id": "ae2:smooth_quartz_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "7AC6F08FEB3BFB13"
+      ],
+      "icon": {
+        "id": "ae2:smooth_sky_stone_block"
+      },
+      "id": "7B84045F67BA0381",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "710BF5BE0ABC6394",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "75CC99EEF4B29804",
+          "item": {
+            "count": 1,
+            "id": "ae2:smooth_sky_stone_block"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "5D1A03FEA84258F5"
+      ],
+      "icon": {
+        "id": "ae2:fluix_covered_dense_cable"
+      },
+      "id": "5CA6F34F62C6F2F8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "41D2A5186AC46921",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "44C55E7AD5ADF6BD",
+          "item": {
+            "count": 1,
+            "id": "ae2:fluix_covered_dense_cable"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "5D1A03FEA84258F5"
+      ],
+      "icon": {
+        "id": "ae2:fluix_glass_cable"
+      },
+      "id": "3B426845CE5D50E6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "14381F6ACB4D07E4",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2C9558AD76F12748",
+          "item": {
+            "count": 1,
+            "id": "ae2:fluix_glass_cable"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "5D1A03FEA84258F5"
+      ],
+      "icon": {
+        "id": "ae2:fluix_smart_cable"
+      },
+      "id": "06132E612CE54A15",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "10748C9FAA24A3B0",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2BE0B58E38CAF8C8",
+          "item": {
+            "count": 1,
+            "id": "ae2:fluix_smart_cable"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "5D1A03FEA84258F5"
+      ],
+      "icon": {
+        "id": "ae2:fluix_smart_dense_cable"
+      },
+      "id": "125BABA70832406C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "752DDB3A485E9E0D",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "750F7CD4B317DB93",
+          "item": {
+            "count": 1,
+            "id": "ae2:fluix_smart_dense_cable"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "4C9D2389E7D598D4",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "ae2:nether_quartz_axe"
+      },
+      "id": "05D59B8EE529E23C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "72CFCD63AC96EB58",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "386D642A7C0E2C3D",
+          "item": {
+            "count": 1,
+            "id": "ae2:nether_quartz_axe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "4C9D2389E7D598D4",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "ae2:nether_quartz_hoe"
+      },
+      "id": "03676CADBA3DC17C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "11410DDA61A3E5D5",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "770E1919D69A30D6",
+          "item": {
+            "count": 1,
+            "id": "ae2:nether_quartz_hoe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "7B84045F67BA0381"
+      ],
+      "icon": {
+        "id": "ae2:sky_stone_brick"
+      },
+      "id": "0AB8F63C5AED1FD5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "590A0BDC367DC2CE",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "764035005931B8F6",
+          "item": {
+            "count": 1,
+            "id": "ae2:sky_stone_brick"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "7B84045F67BA0381"
+      ],
+      "icon": {
+        "id": "ae2:sky_stone_small_brick"
+      },
+      "id": "4952C1971D13F6FC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "27B8264A3F3CAB7D",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4501C595EF848FEA",
+          "item": {
+            "count": 1,
+            "id": "ae2:sky_stone_small_brick"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "1557D5637304A6F2",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "ae2:certus_quartz_axe"
+      },
+      "id": "562DB75786F47DEB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7C8EB3AF5FC9D5F8",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6B05556A33589B11",
+          "item": {
+            "count": 1,
+            "id": "ae2:certus_quartz_axe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "1557D5637304A6F2",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "ae2:certus_quartz_hoe"
+      },
+      "id": "61803D9DF0FEF22C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7164ADABE673AD70",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "03B91B1573FF6E80",
+          "item": {
+            "count": 1,
+            "id": "ae2:certus_quartz_hoe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "1557D5637304A6F2",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "ae2:certus_quartz_sword"
+      },
+      "id": "7766E5C23A62B483",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "72209A017E34AC78",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1B8EAA4CA204FA64",
+          "item": {
+            "count": 1,
+            "id": "ae2:certus_quartz_sword"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "1557D5637304A6F2"
+      ],
+      "icon": {
+        "id": "ae2:certus_quartz_wrench"
+      },
+      "id": "6A67BAD3EDB75B1E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "65EB8E586AE0AE7D",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "468BA1AEA6AAF8B1",
+          "item": {
+            "count": 1,
+            "id": "ae2:certus_quartz_wrench"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "3B426845CE5D50E6",
+        "0780C4906F2D1A28"
+      ],
+      "icon": {
+        "id": "ae2:fluix_covered_cable"
+      },
+      "id": "71E6311A1D8938AF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0B2DD46F27136E46",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3B5D6A9B2681D7C0",
+          "item": {
+            "count": 1,
+            "id": "ae2:fluix_covered_cable"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "418DCA12B43FEC77"
+      ],
+      "icon": {
+        "id": "ae2:printed_silicon"
+      },
+      "id": "05806798894AA9C8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "78F7363CAD09987A",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "44BE6B633D57CD2C",
+          "item": {
+            "count": 1,
+            "id": "ae2:printed_silicon"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "5EB85FE438F87978",
+        "72B3AD82F2C5DD5C"
+      ],
+      "icon": {
+        "id": "ae2:quartz_glass"
+      },
+      "id": "62544FE8137391CD",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "40AEEBBCB2382CB2",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4F237BEFDEEFED09",
+          "item": {
+            "count": 1,
+            "id": "ae2:quartz_glass"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "62544FE8137391CD",
+        "1557D5637304A6F2",
+        "6C1EDF88C807CA67"
+      ],
+      "icon": {
+        "id": "ae2:energy_cell"
+      },
+      "id": "4F15C0AD361672CD",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "633304AF81228422",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "540B4D8C83BF7285",
+          "item": {
+            "count": 1,
+            "id": "ae2:energy_cell"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "05806798894AA9C8",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "ae2:calculation_processor"
+      },
+      "id": "0A109A07F4763E3C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "645BE600FDA2B8A2",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "37386CE0FC2CE8E6",
+          "item": {
+            "count": 1,
+            "id": "ae2:calculation_processor"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "05806798894AA9C8",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "ae2:logic_processor"
+      },
+      "id": "6A720AA2F9964580",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "506D5C178332C386",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7756626FE348B4BC",
+          "item": {
+            "count": 1,
+            "id": "ae2:logic_processor"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "08DB532E0AC9FDCC"
+      ],
+      "icon": {
+        "id": "ae2:wireless_receiver"
+      },
+      "id": "40077AB14B24BECE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "52C0460D02C1E0B8",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "369199AC3A165799",
+          "item": {
+            "count": 1,
+            "id": "ae2:wireless_receiver"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "0A109A07F4763E3C",
+        "243FEDBD8D446415",
+        "08DB532E0AC9FDCC"
+      ],
+      "icon": {
+        "id": "ae2:advanced_card"
+      },
+      "id": "630A70B19B64C59F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2FD34E656AB8DC3B",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0EBC52A49397B5DC",
+          "item": {
+            "count": 1,
+            "id": "ae2:advanced_card"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "6A720AA2F9964580",
+        "6C1EDF88C807CA67",
+        "4C9D2389E7D598D4"
+      ],
+      "icon": {
+        "id": "ae2:annihilation_core"
+      },
+      "id": "6325CFB742B29B4D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "32FA0A5D2C2DDBCC",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2F09637EF37414A8",
+          "item": {
+            "count": 1,
+            "id": "ae2:annihilation_core"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "0A109A07F4763E3C",
+        "502347B1B74F7B06",
+        "08DB532E0AC9FDCC"
+      ],
+      "icon": {
+        "id": "ae2:basic_card"
+      },
+      "id": "458DA7EA5AAB3974",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "72AF208966A085F6",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "482E0CBA7ED9131F",
+          "item": {
+            "count": 1,
+            "id": "ae2:basic_card"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "6A720AA2F9964580",
+        "1557D5637304A6F2",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "ae2:cell_component_1k"
+      },
+      "id": "2299BBA2115E3210",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4EFB301F7C384E8C",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "32CA468CA3F698ED",
+          "item": {
+            "count": 1,
+            "id": "ae2:cell_component_1k"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "0A109A07F4763E3C",
+        "3B426845CE5D50E6",
+        "6A720AA2F9964580"
+      ],
+      "icon": {
+        "id": "ae2:crafting_unit"
+      },
+      "id": "588BCAB5E17A5550",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0ACFCD6162032DC6",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "35072E1595284592",
+          "item": {
+            "count": 1,
+            "id": "ae2:crafting_unit"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "0A109A07F4763E3C",
+        "4F15C0AD361672CD"
+      ],
+      "icon": {
+        "id": "ae2:dense_energy_cell"
+      },
+      "id": "210539209BCD8FB7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "445E0B229D746EB8",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "17274E47BA3F7F3E",
+          "item": {
+            "count": 1,
+            "id": "ae2:dense_energy_cell"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "6A720AA2F9964580",
+        "1557D5637304A6F2",
+        "6C1EDF88C807CA67"
+      ],
+      "icon": {
+        "id": "ae2:formation_core"
+      },
+      "id": "4C6E9396176D87AB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "19ACD65261C6A758",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "446F9CC0A22C04A8",
+          "item": {
+            "count": 1,
+            "id": "ae2:formation_core"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "0A109A07F4763E3C",
+        "6A67BAD3EDB75B1E",
+        "61515104AF00A5A8"
+      ],
+      "icon": {
+        "id": "ae2:network_tool"
+      },
+      "id": "78E982F66504A410",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "40D1059CF0F217D3",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "157DA0D127784E3B",
+          "item": {
+            "count": 1,
+            "id": "ae2:network_tool"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "0A109A07F4763E3C",
+        "3B426845CE5D50E6",
+        "40077AB14B24BECE"
+      ],
+      "icon": {
+        "id": "ae2:wireless_access_point"
+      },
+      "id": "580D271D32058A19",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "018C5C3E8787935E",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5F7DBB57AEE82793",
+          "item": {
+            "count": 1,
+            "id": "ae2:wireless_access_point"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "0A109A07F4763E3C",
+        "2299BBA2115E3210",
+        "62544FE8137391CD"
+      ],
+      "icon": {
+        "id": "ae2:cell_component_4k"
+      },
+      "id": "4826B87F4AAA5E04",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "177F36A5948A016A",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "44CDD8AF27F0FA9F",
+          "item": {
+            "count": 1,
+            "id": "ae2:cell_component_4k"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "05806798894AA9C8",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "ae2:engineering_processor"
+      },
+      "id": "0A90E51685976020",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "28DDB23F53F229E9",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "43CF9D109FF6A506",
+          "item": {
+            "count": 1,
+            "id": "ae2:engineering_processor"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "4C6E9396176D87AB",
+        "08DB532E0AC9FDCC",
+        "117222428E8E7A7C"
+      ],
+      "icon": {
+        "id": "ae2:export_bus"
+      },
+      "id": "33FB4D0F5B96A263",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "48FFF0F5F9F36A7F",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "115364ED4C2FD1A2",
+          "item": {
+            "count": 1,
+            "id": "ae2:export_bus"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "630A70B19B64C59F",
+        "4BDFC4DB2A0D3646"
+      ],
+      "icon": {
+        "id": "ae2:speed_card"
+      },
+      "id": "5EABED57E73F2EF7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6E4CD1BF0ADD3694",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1FC26A2F8FED02FC",
+          "item": {
+            "count": 1,
+            "id": "ae2:speed_card"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "6325CFB742B29B4D",
+        "4C6E9396176D87AB",
+        "6A720AA2F9964580"
+      ],
+      "icon": {
+        "id": "ae2:terminal"
+      },
+      "id": "2D3A4415ED8583F7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "65F0E6800C4E4194",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1137D354D7768F6A",
+          "item": {
+            "count": 1,
+            "id": "ae2:terminal"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "0A109A07F4763E3C",
+        "4826B87F4AAA5E04",
+        "62544FE8137391CD"
+      ],
+      "icon": {
+        "id": "ae2:cell_component_16k"
+      },
+      "id": "50BEB2A03C6EB20D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6E591E725391E77C",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "567CA03C821E0F61",
+          "item": {
+            "count": 1,
+            "id": "ae2:cell_component_16k"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "0A90E51685976020",
+        "7B84045F67BA0381",
+        "4BDFC4DB2A0D3646"
+      ],
+      "icon": {
+        "id": "ae2:controller"
+      },
+      "id": "6CA66432E03D7C74",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3ABD9A68525A1AED",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "16B71B3D7751B022",
+          "item": {
+            "count": 1,
+            "id": "ae2:controller"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "0A109A07F4763E3C",
+        "2D3A4415ED8583F7",
+        "6C3E49C51F7FEACB"
+      ],
+      "icon": {
+        "id": "ae2:crafting_terminal"
+      },
+      "id": "0C32138C344732A6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "29B6B9539D31E540",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "164AE321EA65EE5D",
+          "item": {
+            "count": 1,
+            "id": "ae2:crafting_terminal"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "0A90E51685976020",
+        "28C252789FF182B9"
+      ],
+      "icon": {
+        "id": "ae2:spatial_cell_component_2"
+      },
+      "id": "46CD060FB7D54BB1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "50AD7EC8A9013E4A",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5E7768199C7F6ECC",
+          "item": {
+            "count": 1,
+            "id": "ae2:spatial_cell_component_2"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "210539209BCD8FB7",
+        "2D3A4415ED8583F7",
+        "40077AB14B24BECE"
+      ],
+      "icon": {
+        "id": "ae2:wireless_terminal"
+      },
+      "id": "0A9E2A6CEEA6BB24",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3DD0BCFE91296A5E",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3C32A2113CF68859",
+          "item": {
+            "count": 1,
+            "id": "ae2:wireless_terminal"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "0A109A07F4763E3C",
+        "50BEB2A03C6EB20D",
+        "62544FE8137391CD"
+      ],
+      "icon": {
+        "id": "ae2:cell_component_64k"
+      },
+      "id": "185B1F2BE5FAD110",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4340F884A040F3EE",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "60FC9AED987387D2",
+          "item": {
+            "count": 1,
+            "id": "ae2:cell_component_64k"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "3B426845CE5D50E6",
+        "2D3A4415ED8583F7",
+        "64EBB97CE2544ED6"
+      ],
+      "icon": {
+        "id": "ae2:chest"
+      },
+      "id": "3798C4511D6E4B2B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "67D6981A65A37BE1",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "686426DF48A23228",
+          "item": {
+            "count": 1,
+            "id": "ae2:chest"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "62544FE8137391CD",
+        "64EBB97CE2544ED6",
+        "4BD643F2FBCBB4F7"
+      ],
+      "icon": {
+        "id": "ae2:fluid_cell_housing"
+      },
+      "id": "313F81D6C117E0B6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3430D5367A396028",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "720E9F29CD105870",
+          "item": {
+            "count": 1,
+            "id": "ae2:fluid_cell_housing"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "62544FE8137391CD",
+        "64EBB97CE2544ED6",
+        "08DB532E0AC9FDCC"
+      ],
+      "icon": {
+        "id": "ae2:item_cell_housing"
+      },
+      "id": "269E8BFAD0382C15",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0206C3F3AD3BF349",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7A0474C8BC9144DE",
+          "item": {
+            "count": 1,
+            "id": "ae2:item_cell_housing"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "0A90E51685976020",
+        "46CD060FB7D54BB1",
+        "28C252789FF182B9"
+      ],
+      "icon": {
+        "id": "ae2:spatial_cell_component_16"
+      },
+      "id": "012A8C2301EB2894",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2BE8ECF028011445",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "020187A31CD5B91B",
+          "item": {
+            "count": 1,
+            "id": "ae2:spatial_cell_component_16"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "0C32138C344732A6",
+        "210539209BCD8FB7",
+        "40077AB14B24BECE"
+      ],
+      "icon": {
+        "id": "ae2:wireless_crafting_terminal"
+      },
+      "id": "077CF5F9DB39B8F2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6EC1C559A355A37A",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2389E4CD4A4A7B4D",
+          "item": {
+            "count": 1,
+            "id": "ae2:wireless_crafting_terminal"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 18.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "0A109A07F4763E3C",
+        "185B1F2BE5FAD110",
+        "62544FE8137391CD"
+      ],
+      "icon": {
+        "id": "ae2:cell_component_256k"
+      },
+      "id": "201EF2CD69EF73E9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6D45AAB27287646E",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "55D5D4F747D745D2",
+          "item": {
+            "count": 1,
+            "id": "ae2:cell_component_256k"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "2299BBA2115E3210",
+        "313F81D6C117E0B6"
+      ],
+      "icon": {
+        "id": "ae2:fluid_storage_cell_1k"
+      },
+      "id": "4E8A9D2553CB4876",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4EC3FB93EF420FC5",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4C3D40899FBB4909",
+          "item": {
+            "count": 1,
+            "id": "ae2:fluid_storage_cell_1k"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "4826B87F4AAA5E04",
+        "313F81D6C117E0B6"
+      ],
+      "icon": {
+        "id": "ae2:fluid_storage_cell_4k"
+      },
+      "id": "405BBB0DF1D2F396",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0BD11375286D9260",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2530DC1E28002F2E",
+          "item": {
+            "count": 1,
+            "id": "ae2:fluid_storage_cell_4k"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "2299BBA2115E3210",
+        "269E8BFAD0382C15"
+      ],
+      "icon": {
+        "id": "ae2:item_storage_cell_1k"
+      },
+      "id": "69151AF4266F490D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "47A595A2784BEA95",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4E14DDF1A8AE97F3",
+          "item": {
+            "count": 1,
+            "id": "ae2:item_storage_cell_1k"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "2299BBA2115E3210",
+        "3798C4511D6E4B2B",
+        "4F15C0AD361672CD"
+      ],
+      "icon": {
+        "id": "ae2:portable_fluid_cell_1k"
+      },
+      "id": "47221EA1FE89410E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0D327A4D2F2B61C7",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6AD3BD626551DF5C",
+          "item": {
+            "count": 1,
+            "id": "ae2:portable_fluid_cell_1k"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "2299BBA2115E3210",
+        "3798C4511D6E4B2B",
+        "4F15C0AD361672CD"
+      ],
+      "icon": {
+        "id": "ae2:portable_item_cell_1k"
+      },
+      "id": "6A36CCD3DC4A92E2",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7CDF68E906209896",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "046BED9954D08B70",
+          "item": {
+            "count": 1,
+            "id": "ae2:portable_item_cell_1k"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "0A90E51685976020",
+        "012A8C2301EB2894",
+        "28C252789FF182B9"
+      ],
+      "icon": {
+        "id": "ae2:spatial_cell_component_128"
+      },
+      "id": "2D27874CD206350E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4AF9E46F59A747A5",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "22AF6D0FA8997B03",
+          "item": {
+            "count": 1,
+            "id": "ae2:spatial_cell_component_128"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 19.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "4826B87F4AAA5E04",
+        "69151AF4266F490D"
+      ],
+      "icon": {
+        "id": "ae2:item_storage_cell_4k"
+      },
+      "id": "553156652EC5B893",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "26F6BE31E77F88FE",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1DA84D9799478FBA",
+          "item": {
+            "count": 1,
+            "id": "ae2:item_storage_cell_4k"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "50BEB2A03C6EB20D",
+        "47221EA1FE89410E"
+      ],
+      "icon": {
+        "id": "ae2:portable_fluid_cell_16k"
+      },
+      "id": "43FC2A2DE10B58BA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7890BBCE8B12EEB1",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "58744CB642457348",
+          "item": {
+            "count": 1,
+            "id": "ae2:portable_fluid_cell_16k"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "4826B87F4AAA5E04",
+        "47221EA1FE89410E"
+      ],
+      "icon": {
+        "id": "ae2:portable_fluid_cell_4k"
+      },
+      "id": "74D497550D42842C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1C276775E766B20A",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "37F731452F75397B",
+          "item": {
+            "count": 1,
+            "id": "ae2:portable_fluid_cell_4k"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "185B1F2BE5FAD110",
+        "47221EA1FE89410E"
+      ],
+      "icon": {
+        "id": "ae2:portable_fluid_cell_64k"
+      },
+      "id": "7A659D304C69EA8A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5422D907C348E5B7",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7CC5ED3C1A5FC906",
+          "item": {
+            "count": 1,
+            "id": "ae2:portable_fluid_cell_64k"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "4826B87F4AAA5E04",
+        "6A36CCD3DC4A92E2"
+      ],
+      "icon": {
+        "id": "ae2:portable_item_cell_4k"
+      },
+      "id": "02164A01F731F725",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1EE769C57D7464C9",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "418C30DEE5188BB2",
+          "item": {
+            "count": 1,
+            "id": "ae2:portable_item_cell_4k"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 21.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "201EF2CD69EF73E9",
+        "43FC2A2DE10B58BA"
+      ],
+      "icon": {
+        "id": "ae2:portable_fluid_cell_256k"
+      },
+      "id": "09F610F9C2933F53",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4A1CDAC7E4A77250",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3416CF775EBDB5BC",
+          "item": {
+            "count": 1,
+            "id": "ae2:portable_fluid_cell_256k"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "50BEB2A03C6EB20D",
+        "02164A01F731F725"
+      ],
+      "icon": {
+        "id": "ae2:portable_item_cell_16k"
+      },
+      "id": "1F47FCB53AC49DE0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6AC454D8C5E3BF16",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "70EAB73F3896C01F",
+          "item": {
+            "count": 1,
+            "id": "ae2:portable_item_cell_16k"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "185B1F2BE5FAD110",
+        "02164A01F731F725"
+      ],
+      "icon": {
+        "id": "ae2:portable_item_cell_64k"
+      },
+      "id": "3BCEE4FC195D0A8A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "28F52F3C8DDC43AB",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6013EFF746BF4F4B",
+          "item": {
+            "count": 1,
+            "id": "ae2:portable_item_cell_64k"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 22.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "201EF2CD69EF73E9",
+        "3BCEE4FC195D0A8A"
+      ],
+      "icon": {
+        "id": "ae2:portable_item_cell_256k"
+      },
+      "id": "1A590C04DFF4EC65",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2991767F6B7746EE",
+          "type": "xp",
+          "xp": 26
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0EEE0569110EF079",
+          "item": {
+            "count": 1,
+            "id": "ae2:portable_item_cell_256k"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 24.0,
+      "y": -6.75
+    }
+  ]
+}

@@ -1,0 +1,2372 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_01_atlas_1",
+  "group": "2D950BD6F8A33163",
+  "icon": {
+    "id": "minecraft:compass"
+  },
+  "id": "5DADAADEED085B68",
+  "images": [],
+  "order_index": 10,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "1F508E844C6C08EA"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "529DC963A5992BFC",
+      "tasks": [
+        {
+          "id": "61A606ABA28FACA0",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "0514609A57B4A10C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "505D417927DCA46E",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "bloomingnature:highland_woods",
+          "id": "60D938B19D4E6C31",
+          "type": "biome"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "21613DD561672AEE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4DC81F4E3AB0A8FA",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "bloomingnature:jungle_river",
+          "id": "2CE19129538D68DD",
+          "type": "biome"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "34B7E0F33C5BD783",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "243AB445F8C69E2D",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "bloomingnature:larch_forest",
+          "id": "24005509EBA5FE49",
+          "type": "biome"
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "7EDA778EB097EBBC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "58142E375BA8199E",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "bloomingnature:marshland",
+          "id": "6BCCF88D9EF34D27",
+          "type": "biome"
+        }
+      ],
+      "x": 1.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "2A7214C5B11794BF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4FCEDD50F34D6E4B",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "environmental:blossom_valleys",
+          "id": "7F3DF59268A9AF61",
+          "type": "biome"
+        }
+      ],
+      "x": 1.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "645B902BD106A039",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4BD87F66118EF81F",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "environmental:blossom_woods",
+          "id": "1CB8AF750E4F8961",
+          "type": "biome"
+        }
+      ],
+      "x": 1.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "7BD3AEAA8376FC80",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5F005865539F10B7",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "environmental:marsh",
+          "id": "502140C6FF290A51",
+          "type": "biome"
+        }
+      ],
+      "x": 1.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "10EAD81DA2B3BEE5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0070E0D5EF7314C2",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "environmental:old_growth_pine_barrens",
+          "id": "617BFEAF55448307",
+          "type": "biome"
+        }
+      ],
+      "x": 1.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "65F2B056623C8B80",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5980108DE20D6675",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "environmental:pine_barrens",
+          "id": "2A5D88DAA8C9973C",
+          "type": "biome"
+        }
+      ],
+      "x": 1.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "376433FED27DE821",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "021A893074F0FF22",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "environmental:pine_slopes",
+          "id": "2C9FDEC507CA14A5",
+          "type": "biome"
+        }
+      ],
+      "x": 1.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "45F40CA46FD3C6AB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "251DF6E48924AC58",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "environmental:snowy_old_growth_pine_barrens",
+          "id": "04D42C5D20B20A11",
+          "type": "biome"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "4A23BA0D153DEB1D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3283CB34790BBAA3",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "environmental:snowy_pine_barrens",
+          "id": "3AAFDBED661B936F",
+          "type": "biome"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "0979445D4E4DE3BB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1E483E5FFFA8E7E6",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "galosphere:crystal_canyons",
+          "id": "58B30C9A60546E39",
+          "type": "biome"
+        }
+      ],
+      "x": 3.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "4AA47AF1B9ED5964",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4F9BC6875BEF7240",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "galosphere:lichen_caves",
+          "id": "525DB9FF39758ED6",
+          "type": "biome"
+        }
+      ],
+      "x": 3.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "187046DF29ECE20E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6577C051CFBE8ECB",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "galosphere:pink_salt_caves",
+          "id": "7759BF2F60B170B5",
+          "type": "biome"
+        }
+      ],
+      "x": 3.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "30A8DD6236DC5BFC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1C7C2CA0543661E0",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "hybrid_aquatic:cold_trench",
+          "id": "5B5129E0FE7FB666",
+          "type": "biome"
+        }
+      ],
+      "x": 3.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "48B519C85BCE3995",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1EA7E802ECB51800",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "hybrid_aquatic:coral_reef",
+          "id": "423A38FB3961AF07",
+          "type": "biome"
+        }
+      ],
+      "x": 3.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "3EF0445D23595817",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6E5CC1BF0CBE26A3",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "hybrid_aquatic:deep_coral_reef",
+          "id": "07FEF47AADF172DD",
+          "type": "biome"
+        }
+      ],
+      "x": 3.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "27D69D63D4A06D25",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "000C13B8B41A15A6",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "hybrid_aquatic:deep_warm_ocean",
+          "id": "6FE19343B8AEF8F4",
+          "type": "biome"
+        }
+      ],
+      "x": 3.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "3645A62DBF255C6D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0EEAC08DD569026A",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "hybrid_aquatic:frozen_trench",
+          "id": "78EC81D9E153C58C",
+          "type": "biome"
+        }
+      ],
+      "x": 3.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "030BD3AF2EDAAC6E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "632C4BD0BEBAB4C0",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "hybrid_aquatic:lukewarm_trench",
+          "id": "132B20392244CE50",
+          "type": "biome"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "416DC7DFD4FFDC12",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "63B1FFB3F9E153A7",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "hybrid_aquatic:red_meadow",
+          "id": "4E3A37E3373404E3",
+          "type": "biome"
+        }
+      ],
+      "x": 4.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "610A7D267231781B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6EC0946BD784F6A0",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "hybrid_aquatic:seagrass_bed",
+          "id": "13935A099F417529",
+          "type": "biome"
+        }
+      ],
+      "x": 4.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "3DFE8AC1AC10B23A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "24C797FC6B46B01F",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "hybrid_aquatic:sulfuric_caves",
+          "id": "7C303DD9AC9CE26F",
+          "type": "biome"
+        }
+      ],
+      "x": 4.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "38449D6FC317A05E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "28584024A508FAEF",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "hybrid_aquatic:tide_pools",
+          "id": "32F6EF533190764F",
+          "type": "biome"
+        }
+      ],
+      "x": 4.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "23639747466ED0EF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4B36F73D1E7F71DB",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "hybrid_aquatic:trench",
+          "id": "6B31171F115BEEF6",
+          "type": "biome"
+        }
+      ],
+      "x": 4.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "5DFDA6FF9F6C2294",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "067BD805BBF685A8",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "hybrid_aquatic:tropical_deep_coral_reef",
+          "id": "47903936887FFF63",
+          "type": "biome"
+        }
+      ],
+      "x": 4.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "6537676A3B76C624",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6CD48EAD5ECC9FE6",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "hybrid_aquatic:tropical_river",
+          "id": "4C4DE14811734679",
+          "type": "biome"
+        }
+      ],
+      "x": 4.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "726AF89E46AD3DEE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "01DD767FE16B3B53",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "hybrid_aquatic:warm_trench",
+          "id": "22B19FEC1F3872EF",
+          "type": "biome"
+        }
+      ],
+      "x": 4.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "73E4691661D0B9C5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "11583AC9A2C53DDA",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:badlands",
+          "id": "48FAA0486290A777",
+          "type": "biome"
+        }
+      ],
+      "x": 4.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "314F1B6E9AA5AFCC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0397290E27F96798",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:bamboo_jungle",
+          "id": "1A35A33C7DE67F94",
+          "type": "biome"
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "071083BFEC90480C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1CF9E38093D617FE",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:beach",
+          "id": "22B0480E6B8F4BBC",
+          "type": "biome"
+        }
+      ],
+      "x": 6.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "3EAFA30C7E544998",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5F38BE0652C5523A",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:birch_forest",
+          "id": "34EDC8633827C332",
+          "type": "biome"
+        }
+      ],
+      "x": 6.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "03F03B97202A97C1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7E91642D257CA3C4",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:cherry_grove",
+          "id": "30600FDF69819906",
+          "type": "biome"
+        }
+      ],
+      "x": 6.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "0F885CECFD33F732",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "07C18E6163AF5E25",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:cold_ocean",
+          "id": "20D983524960665F",
+          "type": "biome"
+        }
+      ],
+      "x": 6.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "554356814F942E6A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "79408239D31F86C0",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:dark_forest",
+          "id": "278070D06C770F58",
+          "type": "biome"
+        }
+      ],
+      "x": 6.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "7A42D7E39C9665B4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "18DAAAEB351748A7",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:deep_cold_ocean",
+          "id": "35D8D7FBB5A05E5C",
+          "type": "biome"
+        }
+      ],
+      "x": 6.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "63C54244DABF9F54",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6BFFAFB6FF2DAC25",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:deep_dark",
+          "id": "41895463A9C1BC20",
+          "type": "biome"
+        }
+      ],
+      "x": 6.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "730125775A59F02C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "781240A18808D219",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:deep_frozen_ocean",
+          "id": "6A4E53FBA6475A81",
+          "type": "biome"
+        }
+      ],
+      "x": 6.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "5654FF3F7EA38113",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6CE5B3E6AB282A27",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:deep_lukewarm_ocean",
+          "id": "641C762B23F6035F",
+          "type": "biome"
+        }
+      ],
+      "x": 6.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "41DAE10FE9B3002B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "035E68662EA8E360",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:deep_ocean",
+          "id": "03644DBAC706F4A1",
+          "type": "biome"
+        }
+      ],
+      "x": 7.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "0CE590430C1345B4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6C0F3700143E08BF",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:desert",
+          "id": "7198B3B3E5620579",
+          "type": "biome"
+        }
+      ],
+      "x": 7.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "4ACF4D98379F3806",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5586E90827E3457C",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:dripstone_caves",
+          "id": "356621141DBA8265",
+          "type": "biome"
+        }
+      ],
+      "x": 7.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "208613364FFE058F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0007B6DCEEAAB8A5",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:eroded_badlands",
+          "id": "0066FDDB1A508E0A",
+          "type": "biome"
+        }
+      ],
+      "x": 7.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "60C8581FB53AC167",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "17207DA7A34C564F",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:flower_forest",
+          "id": "479744E7D599B4D8",
+          "type": "biome"
+        }
+      ],
+      "x": 7.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "0B785381D6DBE5D9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "56269CB67EC0FD07",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:forest",
+          "id": "7B93F15B8542B2BA",
+          "type": "biome"
+        }
+      ],
+      "x": 7.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "3D0AED7F0C78E6B3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5DAE2B4834549BEF",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:frozen_ocean",
+          "id": "412657F1C9F43F37",
+          "type": "biome"
+        }
+      ],
+      "x": 7.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "7FFEAF78FB1E9D7B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6844CB0B9BD729A3",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:frozen_peaks",
+          "id": "25A636239B816133",
+          "type": "biome"
+        }
+      ],
+      "x": 7.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "107B09B90D3EDA4D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4F3275F7F8E911CF",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:frozen_river",
+          "id": "56A30C5BC161D171",
+          "type": "biome"
+        }
+      ],
+      "x": 7.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "1F1B2AB8409CB4F3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "52C72ECB6448C6DD",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:grove",
+          "id": "0BA8E64A2AA9BE71",
+          "type": "biome"
+        }
+      ],
+      "x": 7.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "7CD242E9484BB18D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7336A18ADD8EF43C",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:ice_spikes",
+          "id": "01EF38D644D339DA",
+          "type": "biome"
+        }
+      ],
+      "x": 9.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "58F715A11ABF0FE5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4C71A65ED9DBE7EA",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:jagged_peaks",
+          "id": "36CB8842D9F0616B",
+          "type": "biome"
+        }
+      ],
+      "x": 9.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "5AC6E29FD8726239",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "65AF373F4E9A427F",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:jungle",
+          "id": "0C793DD5B158C437",
+          "type": "biome"
+        }
+      ],
+      "x": 9.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "6148DA74F2B348AB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6BDEACE825E77CD3",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:lukewarm_ocean",
+          "id": "2DB73698E6BCA747",
+          "type": "biome"
+        }
+      ],
+      "x": 9.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "13F8EE128AD23666",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "70BDF8E2FBD03622",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:lush_caves",
+          "id": "3BAC2C6EC2583270",
+          "type": "biome"
+        }
+      ],
+      "x": 9.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "13E683642D1125C5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "523ED83DDB0658C5",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:mangrove_swamp",
+          "id": "5B74B88511DEDE28",
+          "type": "biome"
+        }
+      ],
+      "x": 9.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "2AA2C929FF42E590",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "281A792A68E8D1B3",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:meadow",
+          "id": "4AE11FEA7B847E84",
+          "type": "biome"
+        }
+      ],
+      "x": 9.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "2A2DE4EC9990A0A9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1B2F4285DF9C403C",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:mushroom_fields",
+          "id": "6044AC2C3195B92C",
+          "type": "biome"
+        }
+      ],
+      "x": 9.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "6844B218315D0254",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0AEA5FCA801D2583",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:ocean",
+          "id": "79DF46CF79BAE5BF",
+          "type": "biome"
+        }
+      ],
+      "x": 9.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "45E470B302B5600B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "61C495A7EB706F41",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:old_growth_birch_forest",
+          "id": "39433F797405034B",
+          "type": "biome"
+        }
+      ],
+      "x": 9.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "28AF1B5F4AAAB225",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2C1776DFDF08795D",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:old_growth_pine_taiga",
+          "id": "2BADD010768D6D05",
+          "type": "biome"
+        }
+      ],
+      "x": 10.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "267F16E7A89523A6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "29E0640465A6FF3C",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:old_growth_spruce_taiga",
+          "id": "542AB43CC8B6B079",
+          "type": "biome"
+        }
+      ],
+      "x": 10.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "4AB38933B85D72DD",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "39D118642B5E427B",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:plains",
+          "id": "63027BB81ACC75A8",
+          "type": "biome"
+        }
+      ],
+      "x": 10.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "0C9BE91C8C066C01",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "604EE35C8B3A355E",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:river",
+          "id": "54B7B6452A37DF29",
+          "type": "biome"
+        }
+      ],
+      "x": 10.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "31CB5BB31A81EBAA",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6C376E3506B5C65D",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:savanna",
+          "id": "4FDEE037605F2201",
+          "type": "biome"
+        }
+      ],
+      "x": 10.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "4293DEBBDF0650BC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6A455E08CD2E49E3",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:savanna_plateau",
+          "id": "0D71D7A8AF4A819D",
+          "type": "biome"
+        }
+      ],
+      "x": 10.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "4A8BCBDC57BE2023",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7055F9354C73168F",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:snowy_beach",
+          "id": "12AA1E5DFA6DB0D3",
+          "type": "biome"
+        }
+      ],
+      "x": 10.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "32E57B1CB641765D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3CAEEAFD15B49C8A",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:snowy_plains",
+          "id": "61843F1F47116135",
+          "type": "biome"
+        }
+      ],
+      "x": 10.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "24C0E846EF5F0E61",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2B5C81B90010717A",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:snowy_slopes",
+          "id": "32B9D541C6928D25",
+          "type": "biome"
+        }
+      ],
+      "x": 10.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "35318A076B791E30",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "489E6FF1976F24AE",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:snowy_taiga",
+          "id": "0F41F9CE1E0A3203",
+          "type": "biome"
+        }
+      ],
+      "x": 10.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "3CB8C199A0DC9E7D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3C33DAE36891958B",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:sparse_jungle",
+          "id": "76AB10A27704C329",
+          "type": "biome"
+        }
+      ],
+      "x": 12.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "7288C53D2893AA46",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6083E6EA553C71A8",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:stony_peaks",
+          "id": "256559DD537ACD9F",
+          "type": "biome"
+        }
+      ],
+      "x": 12.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "0C1BD8D6CAFF423F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7FB62F6110AC80FE",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:stony_shore",
+          "id": "0F3D62F8AA4EC391",
+          "type": "biome"
+        }
+      ],
+      "x": 12.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "57E1CACF40B9C9CF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "606F25AC5EED1FCE",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:sunflower_plains",
+          "id": "1E99EC219C94598F",
+          "type": "biome"
+        }
+      ],
+      "x": 12.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "7A8148884519B293",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6E65A93CEF5E5839",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:swamp",
+          "id": "42E3128B46A1E924",
+          "type": "biome"
+        }
+      ],
+      "x": 12.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "07B2BC05CA8055D0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5DF9DD92A583B050",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:taiga",
+          "id": "11F20CEDBD48B214",
+          "type": "biome"
+        }
+      ],
+      "x": 12.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "1B4AD8CA619F7736",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "52532C7F9F96892F",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:warm_ocean",
+          "id": "72AD6A9941FCB94C",
+          "type": "biome"
+        }
+      ],
+      "x": 12.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "475046A74855ADFC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3ABED90652E1B743",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:windswept_forest",
+          "id": "5E83E5E3B3E33AC4",
+          "type": "biome"
+        }
+      ],
+      "x": 12.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "096099C8E0D792F1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "14F0B12C97BA8148",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:windswept_gravelly_hills",
+          "id": "1764E1B9604C5376",
+          "type": "biome"
+        }
+      ],
+      "x": 12.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "08263C77A1D78735",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "10DA5C713849AEE1",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:windswept_hills",
+          "id": "36F622C98D29784A",
+          "type": "biome"
+        }
+      ],
+      "x": 12.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "6BCCEC1613D518C0",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "01EB997B243EC259",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:windswept_savanna",
+          "id": "29F87137B785AD1C",
+          "type": "biome"
+        }
+      ],
+      "x": 13.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "13664E7CBBC4F72E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "42835B01EA631AFC",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "minecraft:wooded_badlands",
+          "id": "521C19B60ACF5838",
+          "type": "biome"
+        }
+      ],
+      "x": 13.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "36E1265AD02F704A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "62C4F6DE78AE275A",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "neapolitan:strawberry_fields",
+          "id": "462C062F4CF540C8",
+          "type": "biome"
+        }
+      ],
+      "x": 13.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "553E33279934070B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3C0706A81439F5B9",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "quark:glimmering_weald",
+          "id": "67F62093B81DFC05",
+          "type": "biome"
+        }
+      ],
+      "x": 13.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "1D13AF94C65CF65B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5C38CA8507E4ECB5",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "terralith:alpha_islands",
+          "id": "145938A00768B809",
+          "type": "biome"
+        }
+      ],
+      "x": 13.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "609A278175CAC7CE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "31A1189ED8DFC5C7",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "terralith:alpha_islands_winter",
+          "id": "39B7B00A09FB8DD4",
+          "type": "biome"
+        }
+      ],
+      "x": 13.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "3A1B9656C790F3C4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2DFE374BF87596F7",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "terralith:alpine_grove",
+          "id": "5C4E0B904623ADAB",
+          "type": "biome"
+        }
+      ],
+      "x": 13.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "55AD307A0DFF63FF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "447502D3CBE044D1",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "terralith:alpine_highlands",
+          "id": "501A4BA9BE77C53A",
+          "type": "biome"
+        }
+      ],
+      "x": 13.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "1371A5C27505627A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "64D867ECCBCF7AC8",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "terralith:amethyst_canyon",
+          "id": "5050CFDAC6ACA1D6",
+          "type": "biome"
+        }
+      ],
+      "x": 13.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "529DC963A5992BFC"
+      ],
+      "icon": {
+        "id": "minecraft:compass"
+      },
+      "id": "0FFAC8398DC70AFE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "670C26D4F47F7904",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "biome": "terralith:amethyst_rainforest",
+          "id": "70692619D9A4E1E8",
+          "type": "biome"
+        }
+      ],
+      "x": 13.5,
+      "y": 6.75
+    }
+  ]
+}

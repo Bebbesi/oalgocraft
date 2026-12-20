@@ -1,0 +1,1241 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_13_resources_0",
+  "group": "0AB39AD052D86A27",
+  "icon": {
+    "id": "minecraft:raw_iron"
+  },
+  "id": "3149A985F9BBEE03",
+  "images": [],
+  "order_index": 7,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "3F38CC1516A0F697"
+      ],
+      "icon": {
+        "id": "minecraft:raw_iron"
+      },
+      "id": "1E0CAEDD80080FE7",
+      "tasks": [
+        {
+          "id": "4CB1B6629ACA2B19",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "mysticalagradditions:insanium_gemstone"
+      },
+      "id": "2C8C6CA717353048",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0845283E05DCA83E",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 4,
+          "id": "3C7FA987734982BA",
+          "item": {
+            "count": 1,
+            "id": "mysticalagradditions:insanium_gemstone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "mysticalagradditions:insanium_ingot"
+      },
+      "id": "508CA4779CDCD5AD",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "00F95D0741B76DB3",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "7BDB6A1992D04218",
+          "item": {
+            "count": 1,
+            "id": "mysticalagradditions:insanium_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "mysticalagriculture:awakened_supremium_gemstone"
+      },
+      "id": "0BEF50E891DD67C1",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "12E19E90571E3F3C",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 4,
+          "id": "10FFDC353E5514B4",
+          "item": {
+            "count": 1,
+            "id": "mysticalagriculture:awakened_supremium_gemstone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "mysticalagriculture:awakened_supremium_ingot"
+      },
+      "id": "298F8528C49331BF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "66B283F7F85A0036",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "1959689AB907E05F",
+          "item": {
+            "count": 1,
+            "id": "mysticalagriculture:awakened_supremium_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "mysticalagriculture:imperium_gemstone"
+      },
+      "id": "7C74C3E3E6D44140",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "63E2D391985ABD98",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 4,
+          "id": "43F74FF5FD0938B8",
+          "item": {
+            "count": 1,
+            "id": "mysticalagriculture:imperium_gemstone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "mysticalagriculture:imperium_ingot"
+      },
+      "id": "370E1A9DF2D53BFC",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7CC151AE8C459B8C",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "2472FC2FB4217EDA",
+          "item": {
+            "count": 1,
+            "id": "mysticalagriculture:imperium_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "mysticalagriculture:inferium_gemstone"
+      },
+      "id": "1D885D09CEC5862C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "50693DE6D114899B",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 4,
+          "id": "5B34C78378C85F2B",
+          "item": {
+            "count": 1,
+            "id": "mysticalagriculture:inferium_gemstone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "mysticalagriculture:inferium_ingot"
+      },
+      "id": "29E3F87CE55FFE10",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6EAB4520913C259B",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "4A60E6C2A174523A",
+          "item": {
+            "count": 1,
+            "id": "mysticalagriculture:inferium_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "mysticalagriculture:prosperity_gemstone"
+      },
+      "id": "17DBD889F9753CDB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0150BAB9CCFA3175",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 4,
+          "id": "44360A01E4D55B3B",
+          "item": {
+            "count": 1,
+            "id": "mysticalagriculture:prosperity_gemstone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "mysticalagriculture:prosperity_ingot"
+      },
+      "id": "4509BB48801F5219",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5FB3ABB90EB5F6E6",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "17A4D8A4CACED902",
+          "item": {
+            "count": 1,
+            "id": "mysticalagriculture:prosperity_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "mysticalagriculture:prudentium_gemstone"
+      },
+      "id": "74CE4EE05E7697D8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "784D72935A07690B",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 4,
+          "id": "4C977EC0E8071163",
+          "item": {
+            "count": 1,
+            "id": "mysticalagriculture:prudentium_gemstone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "mysticalagriculture:prudentium_ingot"
+      },
+      "id": "365F3A68607AE8A9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5E8C14BB0A1B1320",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "778B9BF7202DE655",
+          "item": {
+            "count": 1,
+            "id": "mysticalagriculture:prudentium_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "mysticalagriculture:soulium_gemstone"
+      },
+      "id": "591F5EA71AD8084A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "477D37AB6362A507",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 4,
+          "id": "2C67970A23365ED1",
+          "item": {
+            "count": 1,
+            "id": "mysticalagriculture:soulium_gemstone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "mysticalagriculture:soulium_ingot"
+      },
+      "id": "2F8D0C0E6EDAA45D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4B155390A3614AB8",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "0890B8AF1BFE491D",
+          "item": {
+            "count": 1,
+            "id": "mysticalagriculture:soulium_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "mysticalagriculture:supremium_gemstone"
+      },
+      "id": "70A760DD3A577F39",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1BEBB4D071B045A2",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 4,
+          "id": "78A9EEB76234CE8E",
+          "item": {
+            "count": 1,
+            "id": "mysticalagriculture:supremium_gemstone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "mysticalagriculture:supremium_ingot"
+      },
+      "id": "7CA02BAFE6866743",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1B4A2DBF33A53669",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "6C62B2D9796BB0E2",
+          "item": {
+            "count": 1,
+            "id": "mysticalagriculture:supremium_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "mysticalagriculture:tertium_gemstone"
+      },
+      "id": "552F2F3C6E84DFDB",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6CA48B6E2D41FA43",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 4,
+          "id": "3C5EF6999B11C5E3",
+          "item": {
+            "count": 1,
+            "id": "mysticalagriculture:tertium_gemstone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "mysticalagriculture:tertium_ingot"
+      },
+      "id": "2B580BD341BEC636",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2DF97EB52B2745DA",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "49E3AFB63C884C37",
+          "item": {
+            "count": 1,
+            "id": "mysticalagriculture:tertium_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "naturesaura:depth_ingot"
+      },
+      "id": "4B42372EBCB9844C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1F469C837299F7C8",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "2C56987CFA4F19A1",
+          "item": {
+            "count": 1,
+            "id": "naturesaura:depth_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "naturesaura:infused_iron"
+      },
+      "id": "0F321BED933C4511",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5DED68ADE4DE1A21",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "6ABED4594CF48EA7",
+          "item": {
+            "count": 1,
+            "id": "naturesaura:infused_iron"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "naturesaura:sky_ingot"
+      },
+      "id": "6B515DFA2F52F7D6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "42B1A577DF08AC25",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "3C6584A503109438",
+          "item": {
+            "count": 1,
+            "id": "naturesaura:sky_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "occultism:burnt_otherrock"
+      },
+      "id": "2B9C68034BEC4B6D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2F63BCE7B14032A3",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "0DD29B1DC7F10F0B",
+          "item": {
+            "count": 1,
+            "id": "occultism:burnt_otherrock"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "occultism:burnt_otherstone"
+      },
+      "id": "106965553A649009",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "18B1A2CFA4F81F60",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "74F7412441029594",
+          "item": {
+            "count": 1,
+            "id": "occultism:burnt_otherstone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "occultism:crushed_blackstone"
+      },
+      "id": "5BD53AE3D8AE3D1D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5083A7B63F8230B9",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "72B9ECC18DA3FF68",
+          "item": {
+            "count": 1,
+            "id": "occultism:crushed_blackstone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "occultism:crushed_blue_ice"
+      },
+      "id": "6047A4D58DE449B6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0900DF13FE8EFF8C",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "046A7A166F56A1DD",
+          "item": {
+            "count": 1,
+            "id": "occultism:crushed_blue_ice"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "occultism:crushed_calcite"
+      },
+      "id": "1F7CFF47B7B04859",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "44E3956BDDB6374C",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "00AD44F3972F16A3",
+          "item": {
+            "count": 1,
+            "id": "occultism:crushed_calcite"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "occultism:crushed_end_stone"
+      },
+      "id": "161315985AE1E46A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0A32E3F441D6C080",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "6E5D3015311DF618",
+          "item": {
+            "count": 1,
+            "id": "occultism:crushed_end_stone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "occultism:crushed_ice"
+      },
+      "id": "6C15092EBF4098FF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7107B6A62755A51E",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "6EDCF8F438ABF6CF",
+          "item": {
+            "count": 1,
+            "id": "occultism:crushed_ice"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "occultism:crushed_packed_ice"
+      },
+      "id": "6E948EEE5DD19F5C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7997F676E3E08D2D",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "624B15153F324ACC",
+          "item": {
+            "count": 1,
+            "id": "occultism:crushed_packed_ice"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "occultism:dragonyst_dust"
+      },
+      "id": "1021B20FCACD0F0F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "047D63CB3E02C552",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "572588D555FE3E6A",
+          "item": {
+            "count": 1,
+            "id": "occultism:dragonyst_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "occultism:echo_dust"
+      },
+      "id": "69721EE078E5A2B5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0A1A296D5F6A5325",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "513F94893921C94C",
+          "item": {
+            "count": 1,
+            "id": "occultism:echo_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "occultism:iesnium_dust"
+      },
+      "id": "660F35E263FBCBC4",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0ABBA2D4381380E4",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "61250512C1375BAA",
+          "item": {
+            "count": 1,
+            "id": "occultism:iesnium_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "occultism:iesnium_ingot"
+      },
+      "id": "7813220FA72FA3B7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6A4FE7AB31EA4658",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "11D286B5644AE574",
+          "item": {
+            "count": 1,
+            "id": "occultism:iesnium_ingot"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "occultism:netherite_scrap_dust"
+      },
+      "id": "2DA3189A65296EAE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "66966413B410658A",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "622B5129D271FC0D",
+          "item": {
+            "count": 1,
+            "id": "occultism:netherite_scrap_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "occultism:otherworld_ashes"
+      },
+      "id": "13D653B557DEE389",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "51DE5A2C9D392290",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "7C7C6600E03436F1",
+          "item": {
+            "count": 1,
+            "id": "occultism:otherworld_ashes"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "occultism:raw_iesnium"
+      },
+      "id": "1A89D2CB66A078E5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0CA20621C4FB9880",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "6EB3A39D31E2C6FF",
+          "item": {
+            "count": 1,
+            "id": "occultism:raw_iesnium"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "occultism:research_fragment_dust"
+      },
+      "id": "4A50BE2A846F2D0D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1F418C6050E7587C",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "2AC2EA3E633E1F9A",
+          "item": {
+            "count": 1,
+            "id": "occultism:research_fragment_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "occultism:spirit_attuned_gem"
+      },
+      "id": "3AE3FCF96557F22F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "11C5E0F2F62C54AC",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 4,
+          "id": "464EB26617EB4280",
+          "item": {
+            "count": 1,
+            "id": "occultism:spirit_attuned_gem"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "1E0CAEDD80080FE7"
+      ],
+      "icon": {
+        "id": "occultism:witherite_dust"
+      },
+      "id": "382ABB3DC763A45D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "13FBCA1AE5AE525B",
+          "type": "xp",
+          "xp": 31
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "count": 8,
+          "id": "227781CC224441DE",
+          "item": {
+            "count": 1,
+            "id": "occultism:witherite_dust"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": 5.25
+    }
+  ]
+}

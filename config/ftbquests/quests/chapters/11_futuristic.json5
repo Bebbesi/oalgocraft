@@ -1,0 +1,743 @@
+{
+  "id": "3E9C474D0B686976",
+  "group": "",
+  "order_index": 10,
+  "filename": "11_futuristic",
+  "icon": {
+    "id": "computercraft:computer_normal",
+    "count": 1
+  },
+  "tags": [
+    "age_11"
+  ],
+  "default_quest_shape": "",
+  "default_hide_dependency_lines": false,
+  "quests": [
+    {
+      "id": "7EAF66B585AA4FD1",
+      "x": 0.0,
+      "y": 0.0,
+      "icon": {
+        "id": "computercraft:computer_normal",
+        "count": 1
+      },
+      "dependencies": [
+        "5A0E6BE7C8AC59FC"
+      ],
+      "tasks": [
+        {
+          "id": "11D30D504B1F749B",
+          "type": "checkmark"
+        }
+      ]
+    },
+    {
+      "id": "008E06B9A1CCEB9C",
+      "x": -2.0,
+      "y": 2.0,
+      "icon": {
+        "id": "minecraft:torch",
+        "count": 1
+      },
+      "dependencies": [
+        "7EAF66B585AA4FD1"
+      ],
+      "tasks": [
+        {
+          "id": "690F1151D3073605",
+          "type": "item",
+          "item": {
+            "id": "minecraft:torch",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2AC0DDBA87DF3E2D",
+          "type": "item",
+          "item": {
+            "id": "minecraft:torch",
+            "count": 1
+          },
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "3DEA4ECB4212AA53",
+      "x": 0.0,
+      "y": 2.0,
+      "icon": {
+        "id": "oalgocraft:titanium_ingot",
+        "count": 1
+      },
+      "dependencies": [
+        "008E06B9A1CCEB9C"
+      ],
+      "tasks": [
+        {
+          "id": "59A2AA7A53755145",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:titanium_ingot",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6E7D8C9048D9196F",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:titanium_ingot",
+            "count": 1
+          },
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "774758F766312749",
+      "x": -6.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:titanium_pickaxe",
+        "count": 1
+      },
+      "dependencies": [
+        "3DEA4ECB4212AA53"
+      ],
+      "tasks": [
+        {
+          "id": "4D8AF0BE2627BC3A",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:titanium_pickaxe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "711C7063AA352D2E",
+      "x": -3.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:titanium_axe",
+        "count": 1
+      },
+      "dependencies": [
+        "3DEA4ECB4212AA53"
+      ],
+      "tasks": [
+        {
+          "id": "59BF1460F993E9AA",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:titanium_axe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "0A351A6810252F0A",
+      "x": 0.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:titanium_shovel",
+        "count": 1
+      },
+      "dependencies": [
+        "3DEA4ECB4212AA53"
+      ],
+      "tasks": [
+        {
+          "id": "16C2850D69F7AD18",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:titanium_shovel",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "12B4DDB9A6DE5C29",
+      "x": 3.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:titanium_hoe",
+        "count": 1
+      },
+      "dependencies": [
+        "008E06B9A1CCEB9C"
+      ],
+      "tasks": [
+        {
+          "id": "36E953F258BFAD04",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:titanium_hoe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "3D1A3F65ECDCB83D",
+      "x": 6.0,
+      "y": 4.0,
+      "icon": {
+        "id": "oalgocraft:titanium_sword",
+        "count": 1
+      },
+      "dependencies": [
+        "774758F766312749"
+      ],
+      "tasks": [
+        {
+          "id": "4996E78538BCE62A",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:titanium_sword",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "2949453D28F60003",
+      "x": 9.0,
+      "y": 6.0,
+      "icon": {
+        "id": "oalgocraft:titanium_spear",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "3D1A3F65ECDCB83D"
+      ],
+      "tasks": [
+        {
+          "id": "6B5F4040072A1477",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:titanium_spear",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "23368EC762D2696A",
+      "x": -6.0,
+      "y": 6.0,
+      "icon": {
+        "id": "oalgocraft:titanium_helmet",
+        "count": 1
+      },
+      "dependencies": [
+        "711C7063AA352D2E"
+      ],
+      "tasks": [
+        {
+          "id": "527273D34E5597EA",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:titanium_helmet",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "3A9DA8281BC23327",
+      "x": -3.0,
+      "y": 8.0,
+      "icon": {
+        "id": "oalgocraft:titanium_chestplate",
+        "count": 1
+      },
+      "dependencies": [
+        "23368EC762D2696A"
+      ],
+      "tasks": [
+        {
+          "id": "1B4C20C2DDEE7A0E",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:titanium_chestplate",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "261C4924D65C2BFE",
+      "x": 0.0,
+      "y": 10.0,
+      "icon": {
+        "id": "oalgocraft:titanium_leggings",
+        "count": 1
+      },
+      "dependencies": [
+        "3A9DA8281BC23327"
+      ],
+      "tasks": [
+        {
+          "id": "116436512B5F2A34",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:titanium_leggings",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "52B717F049D96508",
+      "x": 3.0,
+      "y": 12.0,
+      "icon": {
+        "id": "oalgocraft:titanium_boots",
+        "count": 1
+      },
+      "dependencies": [
+        "261C4924D65C2BFE"
+      ],
+      "tasks": [
+        {
+          "id": "6E06B4E9FD45751A",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:titanium_boots",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "2C5C6C380ABEFC45",
+      "x": 6.0,
+      "y": 2.0,
+      "icon": {
+        "id": "computercraft:computer_normal",
+        "count": 1
+      },
+      "dependencies": [
+        "3DEA4ECB4212AA53"
+      ],
+      "tasks": [
+        {
+          "id": "025913D62983418A",
+          "type": "item",
+          "item": {
+            "id": "computercraft:computer_normal",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "18A996330CBCCD3C",
+          "type": "item",
+          "item": {
+            "id": "computercraft:computer_normal",
+            "count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "539BA78D3ED36DF0",
+      "x": -1.0,
+      "y": 6.0,
+      "icon": {
+        "id": "minecraft:bread",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "12B4DDB9A6DE5C29"
+      ],
+      "tasks": [
+        {
+          "id": "18DCB4CEC1A449A6",
+          "type": "item",
+          "item": {
+            "id": "minecraft:bread",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "5C068909D2354636",
+      "x": 9.0,
+      "y": 3.0,
+      "icon": {
+        "id": "minecraft:chest",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "711C7063AA352D2E"
+      ],
+      "tasks": [
+        {
+          "id": "5F9E2E03F561BD89",
+          "type": "item",
+          "item": {
+            "id": "minecraft:chest",
+            "count": 1
+          },
+          "count": 2,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "493F5D79FD949EA0",
+      "x": 12.0,
+      "y": 8.0,
+      "icon": {
+        "id": "minecraft:compass",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "3D1A3F65ECDCB83D",
+        "2C5C6C380ABEFC45"
+      ],
+      "tasks": [
+        {
+          "id": "0A849CD05BC0DED7",
+          "type": "item",
+          "item": {
+            "id": "minecraft:compass",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "2E81302E5224EFF7",
+      "x": 9.0,
+      "y": 10.0,
+      "icon": {
+        "id": "computercraft:computer_normal",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "2C5C6C380ABEFC45"
+      ],
+      "tasks": [
+        {
+          "id": "1D077D2EAE36C474",
+          "type": "item",
+          "item": {
+            "id": "computercraft:computer_normal",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "77E723F6CDCA8A2E",
+      "x": -10.0,
+      "y": 2.0,
+      "icon": {
+        "id": "ae2:certus_quartz_crystal",
+        "count": 1
+      },
+      "dependencies": [
+        "2C5C6C380ABEFC45"
+      ],
+      "tasks": [
+        {
+          "id": "0D2FE5929EE2937B",
+          "type": "item",
+          "item": {
+            "id": "ae2:certus_quartz_crystal",
+            "count": 1
+          },
+          "count": 16,
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "530F840283DB3CA4",
+      "x": -13.0,
+      "y": 4.0,
+      "icon": {
+        "id": "ae2:controller",
+        "count": 1
+      },
+      "dependencies": [
+        "77E723F6CDCA8A2E"
+      ],
+      "tasks": [
+        {
+          "id": "1DFD659E66A37387",
+          "type": "item",
+          "item": {
+            "id": "ae2:controller",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "164DE88AAE66E516",
+      "x": -10.0,
+      "y": 6.0,
+      "icon": {
+        "id": "ae2:drive",
+        "count": 1
+      },
+      "dependencies": [
+        "530F840283DB3CA4"
+      ],
+      "tasks": [
+        {
+          "id": "3B870FB73275E75D",
+          "type": "item",
+          "item": {
+            "id": "ae2:drive",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "695EA1C041FA4EF1",
+      "x": -13.0,
+      "y": 8.0,
+      "icon": {
+        "id": "computercraft:turtle_normal",
+        "count": 1
+      },
+      "dependencies": [
+        "164DE88AAE66E516"
+      ],
+      "tasks": [
+        {
+          "id": "060F2BABC96DBC4D",
+          "type": "item",
+          "item": {
+            "id": "computercraft:turtle_normal",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "24F2A17F5C07BBDC",
+      "x": -10.0,
+      "y": 10.0,
+      "icon": {
+        "id": "ad_astra:tier_1_rocket",
+        "count": 1
+      },
+      "dependencies": [
+        "695EA1C041FA4EF1"
+      ],
+      "tasks": [
+        {
+          "id": "545A9A18944BB2A6",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:tier_1_rocket",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ]
+    },
+    {
+      "id": "59985B385DBF349F",
+      "x": 18.0,
+      "y": 3.0,
+      "icon": {
+        "id": "computercraft:computer_normal",
+        "count": 1
+      },
+      "dependencies": [
+        "3D1A3F65ECDCB83D",
+        "52B717F049D96508"
+      ],
+      "tasks": [
+        {
+          "id": "3DD8243092820BED",
+          "type": "kill",
+          "entity": "minecraft:warden",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "44CE29EF498AC378",
+      "x": 15.0,
+      "y": 8.0,
+      "icon": {
+        "id": "computercraft:computer_normal",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "2C5C6C380ABEFC45"
+      ],
+      "tasks": [
+        {
+          "id": "1010E5F7E36062DC",
+          "type": "dimension",
+          "dimension": "ad_astra:earth_orbit"
+        }
+      ]
+    },
+    {
+      "id": "2E8A6DA7925CC3CE",
+      "x": 18.0,
+      "y": 8.0,
+      "icon": {
+        "id": "computercraft:computer_normal",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "2C5C6C380ABEFC45"
+      ],
+      "tasks": [
+        {
+          "id": "7052BF34DD86A472",
+          "type": "dimension",
+          "dimension": "ad_astra:moon"
+        }
+      ]
+    },
+    {
+      "id": "4579B08F97B5DF55",
+      "x": 21.0,
+      "y": 8.0,
+      "icon": {
+        "id": "computercraft:computer_normal",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "2C5C6C380ABEFC45"
+      ],
+      "tasks": [
+        {
+          "id": "68467CA446FA7693",
+          "type": "dimension",
+          "dimension": "ad_astra:moon_orbit"
+        }
+      ]
+    },
+    {
+      "id": "44DF1D968E39C9BF",
+      "x": 24.0,
+      "y": 8.0,
+      "icon": {
+        "id": "computercraft:computer_normal",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "2C5C6C380ABEFC45"
+      ],
+      "tasks": [
+        {
+          "id": "7C9883674B5E1C54",
+          "type": "dimension",
+          "dimension": "deeperdarker:otherside"
+        }
+      ]
+    },
+    {
+      "id": "2652B47108916206",
+      "x": 0.0,
+      "y": 15.0,
+      "icon": {
+        "id": "oalgocraft:relic_futuristic",
+        "count": 1
+      },
+      "dependencies": [
+        "7EAF66B585AA4FD1",
+        "008E06B9A1CCEB9C",
+        "3DEA4ECB4212AA53",
+        "774758F766312749",
+        "711C7063AA352D2E",
+        "0A351A6810252F0A",
+        "12B4DDB9A6DE5C29",
+        "3D1A3F65ECDCB83D",
+        "23368EC762D2696A",
+        "3A9DA8281BC23327",
+        "261C4924D65C2BFE",
+        "52B717F049D96508",
+        "2C5C6C380ABEFC45",
+        "77E723F6CDCA8A2E",
+        "530F840283DB3CA4",
+        "164DE88AAE66E516",
+        "695EA1C041FA4EF1",
+        "24F2A17F5C07BBDC",
+        "59985B385DBF349F"
+      ],
+      "tasks": [
+        {
+          "id": "5E24FC239115B898",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:relic_futuristic",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "44F9FB6F9D0EF5F9",
+          "type": "command",
+          "command": "/oalgocraft age unlock @s 12",
+          "silent": true,
+          "permission_level": 2
+        },
+        {
+          "id": "139AF784A2411D17",
+          "type": "command",
+          "command": "/puffish_skills points add @s puffish_skills:classes 2",
+          "silent": true,
+          "auto": "enabled",
+          "permission_level": 2
+        }
+      ]
+    }
+  ]
+}

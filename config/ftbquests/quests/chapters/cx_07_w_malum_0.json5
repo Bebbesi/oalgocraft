@@ -1,0 +1,2148 @@
+{
+  "default_hide_dependency_lines": false,
+  "default_quest_shape": "",
+  "filename": "cx_07_w_malum_0",
+  "group": "4AECA2D0A6FFC5B3",
+  "icon": {
+    "id": "malum:crude_scythe"
+  },
+  "id": "003C78A53CF103D9",
+  "images": [],
+  "order_index": 1,
+  "quest_links": [],
+  "quests": [
+    {
+      "dependencies": [
+        "45FB9D3778A3CE97"
+      ],
+      "icon": {
+        "id": "malum:crude_scythe"
+      },
+      "id": "351942DA5AE68761",
+      "tasks": [
+        {
+          "id": "61D359FE90ADC4A3",
+          "type": "checkmark"
+        }
+      ],
+      "x": 0.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "351942DA5AE68761"
+      ],
+      "icon": {
+        "id": "malum:arcane_charcoal"
+      },
+      "id": "15CF867AD3B577BD",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "199B3558631D5EA1",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1905802A834A13B7",
+          "item": {
+            "count": 1,
+            "id": "malum:arcane_charcoal"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "351942DA5AE68761"
+      ],
+      "icon": {
+        "id": "malum:astral_weave"
+      },
+      "id": "60E483B4E406B532",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "18CE8839C9F36F8F",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "407FCA7E6729BD6D",
+          "item": {
+            "count": 1,
+            "id": "malum:astral_weave"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "351942DA5AE68761"
+      ],
+      "icon": {
+        "id": "malum:crushed_brilliance"
+      },
+      "id": "0349A18ECA2FE96E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "108C3AB7D82F4DB5",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1F86B651420B5317",
+          "item": {
+            "count": 1,
+            "id": "malum:crushed_brilliance"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "351942DA5AE68761"
+      ],
+      "icon": {
+        "id": "malum:crushed_soulstone"
+      },
+      "id": "0C4B1BED2D29D649",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6B75311DCA78300C",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0837511109EA1C33",
+          "item": {
+            "count": 1,
+            "id": "malum:crushed_soulstone"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "351942DA5AE68761"
+      ],
+      "icon": {
+        "id": "malum:cut_tainted_rock"
+      },
+      "id": "47366A159C46D963",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "18612C3EBEF2A993",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "796A31701AB45EB7",
+          "item": {
+            "count": 1,
+            "id": "malum:cut_tainted_rock"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "351942DA5AE68761"
+      ],
+      "icon": {
+        "id": "malum:polished_tainted_rock"
+      },
+      "id": "4259FC8538EBF05E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3238E103179A2577",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6170557F94C07EA7",
+          "item": {
+            "count": 1,
+            "id": "malum:polished_tainted_rock"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "351942DA5AE68761"
+      ],
+      "icon": {
+        "id": "malum:polished_twisted_rock"
+      },
+      "id": "0AF9BF30E2036393",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "254166C7EF794E9E",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0C8860215FFA4FFA",
+          "item": {
+            "count": 1,
+            "id": "malum:polished_twisted_rock"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "351942DA5AE68761"
+      ],
+      "icon": {
+        "id": "malum:rotting_essence"
+      },
+      "id": "395286A4A646A5BE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1BABB3D6E1ED3ED3",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "043D2760C65F3442",
+          "item": {
+            "count": 1,
+            "id": "malum:rotting_essence"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "351942DA5AE68761"
+      ],
+      "icon": {
+        "id": "malum:smooth_tainted_rock"
+      },
+      "id": "30EB4CD975365AEE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "70FE5DE724A880C2",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1E1ED461AE9A3C0D",
+          "item": {
+            "count": 1,
+            "id": "malum:smooth_tainted_rock"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "351942DA5AE68761"
+      ],
+      "icon": {
+        "id": "malum:smooth_twisted_rock"
+      },
+      "id": "48F7170ABD30ACDF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6264C251B5143A84",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6E25DB0DF18E254E",
+          "item": {
+            "count": 1,
+            "id": "malum:smooth_twisted_rock"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 1.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "351942DA5AE68761"
+      ],
+      "icon": {
+        "id": "malum:tainted_rock_bricks"
+      },
+      "id": "05596F3077E8B60B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "462EDDCE3F390A19",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "36F1E974012C6F15",
+          "item": {
+            "count": 1,
+            "id": "malum:tainted_rock_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "351942DA5AE68761"
+      ],
+      "icon": {
+        "id": "malum:tainted_rock_item_pedestal"
+      },
+      "id": "3FE946738D451337",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "60C062B7B096D644",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "135C086B25B84C38",
+          "item": {
+            "count": 1,
+            "id": "malum:tainted_rock_item_pedestal"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "351942DA5AE68761"
+      ],
+      "icon": {
+        "id": "malum:twisted_rock_item_pedestal"
+      },
+      "id": "5908C0BEDE46F439",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7CAE3B866E7192BE",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1B573B29A3BDC482",
+          "item": {
+            "count": 1,
+            "id": "malum:twisted_rock_item_pedestal"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "351942DA5AE68761"
+      ],
+      "icon": {
+        "id": "malum:twisted_rock_tiles"
+      },
+      "id": "65753F0403AC8C9E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7418C801F8EB414B",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "084F598224DF56EB",
+          "item": {
+            "count": 1,
+            "id": "malum:twisted_rock_tiles"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "351942DA5AE68761"
+      ],
+      "icon": {
+        "id": "malum:vertical_runewood_boards"
+      },
+      "id": "5B44DF7C988BB95D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "58B4CC7F3C9599D5",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "01DC31257F2F5A5A",
+          "item": {
+            "count": 1,
+            "id": "malum:vertical_runewood_boards"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "351942DA5AE68761"
+      ],
+      "icon": {
+        "id": "malum:vertical_rustic_runewood_planks"
+      },
+      "id": "610244A3CCFB6B72",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6A0637AFF2163871",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "45E07D6D66CD56AF",
+          "item": {
+            "count": 1,
+            "id": "malum:vertical_rustic_runewood_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "351942DA5AE68761"
+      ],
+      "icon": {
+        "id": "malum:vertical_rustic_soulwood_planks"
+      },
+      "id": "4651C803829A106E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "541DF0EA06D01323",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1A1A52F9843FDA2B",
+          "item": {
+            "count": 1,
+            "id": "malum:vertical_rustic_soulwood_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "351942DA5AE68761"
+      ],
+      "icon": {
+        "id": "malum:vertical_soulwood_boards"
+      },
+      "id": "7E0ACD824662E261",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5A63803A21831241",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "40BC39F4008E992F",
+          "item": {
+            "count": 1,
+            "id": "malum:vertical_soulwood_boards"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "351942DA5AE68761"
+      ],
+      "icon": {
+        "id": "malum:warp_flux"
+      },
+      "id": "6A4097322AAE82AF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "26612577D11FCFA6",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7E016AA1EE4FFEAC",
+          "item": {
+            "count": 1,
+            "id": "malum:warp_flux"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 3.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "351942DA5AE68761"
+      ],
+      "icon": {
+        "id": "malum:blighted_gunk"
+      },
+      "id": "2C70ADF81C452E61",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "52ACAA1AAA43A45E",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7E3382E3570707FB",
+          "item": {
+            "count": 1,
+            "id": "malum:blighted_gunk"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "0AF9BF30E2036393"
+      ],
+      "icon": {
+        "id": "malum:cut_twisted_rock"
+      },
+      "id": "26CCA1FF0E82C72E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "4696197D436A0980",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "782CDBF2E2AC5DB0",
+          "item": {
+            "count": 1,
+            "id": "malum:cut_twisted_rock"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "351942DA5AE68761"
+      ],
+      "icon": {
+        "id": "malum:grim_talc"
+      },
+      "id": "028C914D3DCA6E7D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6B0F100FB0601720",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7C9737A04DE0EA82",
+          "item": {
+            "count": 1,
+            "id": "malum:grim_talc"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "351942DA5AE68761"
+      ],
+      "icon": {
+        "id": "malum:hex_ash"
+      },
+      "id": "14D5606FDE39B621",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7A77D2385EB49871",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6784048EF36ACA14",
+          "item": {
+            "count": 1,
+            "id": "malum:hex_ash"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "5B44DF7C988BB95D"
+      ],
+      "icon": {
+        "id": "malum:runewood_boards"
+      },
+      "id": "3105380C37154410",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3106316F6369ECE5",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5B98911A3FE15F98",
+          "item": {
+            "count": 1,
+            "id": "malum:runewood_boards"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "351942DA5AE68761"
+      ],
+      "icon": {
+        "id": "malum:runewood_planks"
+      },
+      "id": "0AE70E8AC030BB0F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "232DDB40CD0C3AEE",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "69A4A664367B6996",
+          "item": {
+            "count": 1,
+            "id": "malum:runewood_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "05596F3077E8B60B"
+      ],
+      "icon": {
+        "id": "malum:runic_tainted_rock_bricks"
+      },
+      "id": "26EF6BE06245D193",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "26206B31A9368E2C",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "29DA3BE4C8807095",
+          "item": {
+            "count": 1,
+            "id": "malum:runic_tainted_rock_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "65753F0403AC8C9E"
+      ],
+      "icon": {
+        "id": "malum:runic_twisted_rock_tiles"
+      },
+      "id": "36D0010FBDE8CFBF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "54C8E8A55E730E7A",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "126F69F0F3DAD09D",
+          "item": {
+            "count": 1,
+            "id": "malum:runic_twisted_rock_tiles"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "610244A3CCFB6B72"
+      ],
+      "icon": {
+        "id": "malum:rustic_runewood_tiles"
+      },
+      "id": "1B1DE7F0B5B60069",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6E208C02AEED9017",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2FDFC968F3F37085",
+          "item": {
+            "count": 1,
+            "id": "malum:rustic_runewood_tiles"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "4651C803829A106E"
+      ],
+      "icon": {
+        "id": "malum:rustic_soulwood_tiles"
+      },
+      "id": "2D3890A14560FBB5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "41D25B8BF14D7076",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "477D0631795DCF1C",
+          "item": {
+            "count": 1,
+            "id": "malum:rustic_soulwood_tiles"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 4.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "65753F0403AC8C9E"
+      ],
+      "icon": {
+        "id": "malum:small_twisted_rock_bricks"
+      },
+      "id": "37678EC44851E004",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "253E93AED1763038",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "379E0E471CCECD1A",
+          "item": {
+            "count": 1,
+            "id": "malum:small_twisted_rock_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "7E0ACD824662E261"
+      ],
+      "icon": {
+        "id": "malum:soulwood_boards"
+      },
+      "id": "3A2153B9CC16DC89",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "24AEC1F891DA50A9",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "64E0BA898FED6711",
+          "item": {
+            "count": 1,
+            "id": "malum:soulwood_boards"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "351942DA5AE68761"
+      ],
+      "icon": {
+        "id": "malum:soulwood_planks"
+      },
+      "id": "75DDD1230C7FF134",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2600E20DCB1D6899",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "75E78ED4985C3503",
+          "item": {
+            "count": 1,
+            "id": "malum:soulwood_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "05596F3077E8B60B"
+      ],
+      "icon": {
+        "id": "malum:tainted_rock_tiles"
+      },
+      "id": "62A10F8B38DC5125",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7A6BC62BFD151B83",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "235698E2652584F7",
+          "item": {
+            "count": 1,
+            "id": "malum:tainted_rock_tiles"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 6.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "4B1435EECA22A25C"
+      ],
+      "icon": {
+        "id": "malum:hallowed_gold_nugget"
+      },
+      "id": "2E385EBAC4E50519",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0DBE8758D4F26680",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2A439F729175298E",
+          "item": {
+            "count": 1,
+            "id": "malum:hallowed_gold_nugget"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "0AE70E8AC030BB0F"
+      ],
+      "icon": {
+        "id": "malum:runewood_door"
+      },
+      "id": "288704888227A619",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1850E32BBCD9AA09",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2AA2FDE0DA83C01B",
+          "item": {
+            "count": 1,
+            "id": "malum:runewood_door"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "37678EC44851E004"
+      ],
+      "icon": {
+        "id": "malum:runic_small_twisted_rock_bricks"
+      },
+      "id": "1B543A6271CF4E7C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2CC24BCE73F00A08",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "70B84837CF5CD8CE",
+          "item": {
+            "count": 1,
+            "id": "malum:runic_small_twisted_rock_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "26EF6BE06245D193"
+      ],
+      "icon": {
+        "id": "malum:runic_tainted_rock_tiles"
+      },
+      "id": "3A8B00888607DAB8",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "1F46E95404F6894A",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6236F509F4B25EDA",
+          "item": {
+            "count": 1,
+            "id": "malum:runic_tainted_rock_tiles"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "1B1DE7F0B5B60069"
+      ],
+      "icon": {
+        "id": "malum:rustic_runewood_planks"
+      },
+      "id": "2D755E0EFA002E78",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "137C404A22D7399B",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "1204D9216F277F90",
+          "item": {
+            "count": 1,
+            "id": "malum:rustic_runewood_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "2D3890A14560FBB5"
+      ],
+      "icon": {
+        "id": "malum:rustic_soulwood_planks"
+      },
+      "id": "256DE224BE72616F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "36BFE7AE04C72801",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7021D0761E9A9025",
+          "item": {
+            "count": 1,
+            "id": "malum:rustic_soulwood_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "62A10F8B38DC5125"
+      ],
+      "icon": {
+        "id": "malum:small_tainted_rock_bricks"
+      },
+      "id": "5B2F0554A716DE29",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "745B9E5D055A07F3",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "336FAA70CF6C34D1",
+          "item": {
+            "count": 1,
+            "id": "malum:small_tainted_rock_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "38D55F23CEC5CC8D",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "malum:soul_stained_steel_axe"
+      },
+      "id": "2558B3470797647B",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "0080AB9B7D2D84F7",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2C050C2E2CB79C8F",
+          "item": {
+            "count": 1,
+            "id": "malum:soul_stained_steel_axe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "38D55F23CEC5CC8D",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "malum:soul_stained_steel_hoe"
+      },
+      "id": "24D73BAEBB0F997E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3D8639B40B0250F9",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3A9078E04A727078",
+          "item": {
+            "count": 1,
+            "id": "malum:soul_stained_steel_hoe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "38D55F23CEC5CC8D",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "malum:soul_stained_steel_knife"
+      },
+      "id": "111572E912DBF961",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "35E33A510EF1DD66",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "080232A8F436BDAA",
+          "item": {
+            "count": 1,
+            "id": "malum:soul_stained_steel_knife"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 7.5,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "38D55F23CEC5CC8D"
+      ],
+      "icon": {
+        "id": "malum:soul_stained_steel_nugget"
+      },
+      "id": "22EDD1AE3E1BD153",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "69544F4155616FCD",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2F7577B7EB506B7B",
+          "item": {
+            "count": 1,
+            "id": "malum:soul_stained_steel_nugget"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "38D55F23CEC5CC8D",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "malum:soul_stained_steel_pickaxe"
+      },
+      "id": "0DA3445CE12F9C4D",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "32619336F9F8ED78",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "000245953511B465",
+          "item": {
+            "count": 1,
+            "id": "malum:soul_stained_steel_pickaxe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "38D55F23CEC5CC8D",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "malum:soul_stained_steel_shovel"
+      },
+      "id": "6F4E94A1ECEC2804",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2DCACBE234E5548D",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2E5F65F7D2E45EAB",
+          "item": {
+            "count": 1,
+            "id": "malum:soul_stained_steel_shovel"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "38D55F23CEC5CC8D",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "malum:soul_stained_steel_sword"
+      },
+      "id": "2118CC2AA77976EF",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "63D806ADF7EA3084",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0F56B5D7F3A6D471",
+          "item": {
+            "count": 1,
+            "id": "malum:soul_stained_steel_sword"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "75DDD1230C7FF134"
+      ],
+      "icon": {
+        "id": "malum:soulwood_door"
+      },
+      "id": "260E128604E4846A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "7A1425C638A13D2A",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "20CBCDFB54E5A946",
+          "item": {
+            "count": 1,
+            "id": "malum:soulwood_door"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "0AE70E8AC030BB0F"
+      ],
+      "icon": {
+        "id": "malum:soulwoven_banner"
+      },
+      "id": "4BC666EC29232B69",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "201BE82F9AE058BF",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "729EE30157FE6BBF",
+          "item": {
+            "count": 1,
+            "id": "malum:soulwoven_banner"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "0AE70E8AC030BB0F",
+        "374887F9CDFBB959",
+        "502347B1B74F7B06"
+      ],
+      "icon": {
+        "id": "malum:spirit_altar"
+      },
+      "id": "22614C861453296F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "48FD29B42B5080A8",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "10E49D91C975ABFD",
+          "item": {
+            "count": 1,
+            "id": "malum:spirit_altar"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "0AE70E8AC030BB0F",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "malum:totemic_staff"
+      },
+      "id": "1F8DF331EB1E2CB3",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "488DD171002429C5",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "2FE66222553869A7",
+          "item": {
+            "count": 1,
+            "id": "malum:totemic_staff"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 3.75
+    },
+    {
+      "dependencies": [
+        "37678EC44851E004"
+      ],
+      "icon": {
+        "id": "malum:twisted_rock_bricks"
+      },
+      "id": "58CDACA8CB37BD0E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2497033DBCF74D6F",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3EC3609F1ECB7733",
+          "item": {
+            "count": 1,
+            "id": "malum:twisted_rock_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 5.25
+    },
+    {
+      "dependencies": [
+        "0AE70E8AC030BB0F"
+      ],
+      "icon": {
+        "id": "malum:vertical_runewood_planks"
+      },
+      "id": "1814104518DA3428",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3D93CCD5A3930C03",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5D5AF9002966A667",
+          "item": {
+            "count": 1,
+            "id": "malum:vertical_runewood_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 9.0,
+      "y": 6.75
+    },
+    {
+      "dependencies": [
+        "75DDD1230C7FF134"
+      ],
+      "icon": {
+        "id": "malum:vertical_soulwood_planks"
+      },
+      "id": "6BBFB931B690DC3E",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "588F8311B8005915",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7A1C8A8C0DB0D2BA",
+          "item": {
+            "count": 1,
+            "id": "malum:vertical_soulwood_planks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "14D5606FDE39B621",
+        "0AE70E8AC030BB0F",
+        "4B1435EECA22A25C"
+      ],
+      "icon": {
+        "id": "malum:weavers_workbench"
+      },
+      "id": "0499AF974F5A5BA9",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "11CBE51CE731E1A8",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "16BBA94E018472B6",
+          "item": {
+            "count": 1,
+            "id": "malum:weavers_workbench"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 10.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "38D55F23CEC5CC8D"
+      ],
+      "icon": {
+        "id": "malum:ornate_necklace"
+      },
+      "id": "5CA1DC615145416C",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "5F1E57B4931265B2",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7A9D76D41D7C54DF",
+          "item": {
+            "count": 1,
+            "id": "malum:ornate_necklace"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "0AE70E8AC030BB0F"
+      ],
+      "icon": {
+        "id": "malum:runewood_item_pedestal"
+      },
+      "id": "3F00B1136CD7DFDE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6119C12DE8206171",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7A46F8EED6620399",
+          "item": {
+            "count": 1,
+            "id": "malum:runewood_item_pedestal"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "1814104518DA3428"
+      ],
+      "icon": {
+        "id": "malum:runewood_tiles"
+      },
+      "id": "2593C6F453925E48",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6187A240268FD8E1",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "355BEEA6CF6FA0A7",
+          "item": {
+            "count": 1,
+            "id": "malum:runewood_tiles"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "5B2F0554A716DE29"
+      ],
+      "icon": {
+        "id": "malum:runic_small_tainted_rock_bricks"
+      },
+      "id": "31F21F4195626663",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "6B170999944DDFC0",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "7FE6B47EEF9DF390",
+          "item": {
+            "count": 1,
+            "id": "malum:runic_small_tainted_rock_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "1B543A6271CF4E7C"
+      ],
+      "icon": {
+        "id": "malum:runic_twisted_rock_bricks"
+      },
+      "id": "7393CD5177B5F95A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "65AF77AA2BE71D39",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "6258B1519BF26D78",
+          "item": {
+            "count": 1,
+            "id": "malum:runic_twisted_rock_bricks"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "75DDD1230C7FF134"
+      ],
+      "icon": {
+        "id": "malum:soulwood_item_pedestal"
+      },
+      "id": "4FAAEA0014A0AD43",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "30A37918A3EFFEF5",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "533BE4CCCD9AABCB",
+          "item": {
+            "count": 1,
+            "id": "malum:soulwood_item_pedestal"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": 0.75
+    },
+    {
+      "dependencies": [
+        "6BBFB931B690DC3E"
+      ],
+      "icon": {
+        "id": "malum:soulwood_tiles"
+      },
+      "id": "507E668C6C81E6AE",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "2D7EEEC5F8400B35",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "01CA5252036F1A22",
+          "item": {
+            "count": 1,
+            "id": "malum:soulwood_tiles"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 12.0,
+      "y": 2.25
+    },
+    {
+      "dependencies": [
+        "2E385EBAC4E50519",
+        "3F00B1136CD7DFDE"
+      ],
+      "icon": {
+        "id": "malum:gilded_runewood_item_pedestal"
+      },
+      "id": "7A2B04DCCE83E164",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "11B3CC9BDCE7FC04",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "120EF78BA1824444",
+          "item": {
+            "count": 1,
+            "id": "malum:gilded_runewood_item_pedestal"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "22EDD1AE3E1BD153",
+        "4FAAEA0014A0AD43"
+      ],
+      "icon": {
+        "id": "malum:ornate_soulwood_item_pedestal"
+      },
+      "id": "6519BCD2B19814C5",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "02EB7EF4922703D8",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "0610C132B84E5106",
+          "item": {
+            "count": 1,
+            "id": "malum:ornate_soulwood_item_pedestal"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 13.5,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "38D55F23CEC5CC8D"
+      ],
+      "icon": {
+        "id": "malum:elaborate_brooch"
+      },
+      "id": "4D9C60FC52836285",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "247DE199518A6A4A",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "3451693B787E1B75",
+          "item": {
+            "count": 1,
+            "id": "malum:elaborate_brooch"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -6.75
+    },
+    {
+      "dependencies": [
+        "4B1435EECA22A25C",
+        "374887F9CDFBB959"
+      ],
+      "icon": {
+        "id": "malum:gilded_belt"
+      },
+      "id": "3E04334B74F9A41F",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "158C79B479C7B2D3",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "4CD29D5703E6F881",
+          "item": {
+            "count": 1,
+            "id": "malum:gilded_belt"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -5.25
+    },
+    {
+      "dependencies": [
+        "4B1435EECA22A25C"
+      ],
+      "icon": {
+        "id": "malum:gilded_ring"
+      },
+      "id": "20F1BA01DA927ED6",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "68DB95B64C0094C3",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "141BA0CC979C694C",
+          "item": {
+            "count": 1,
+            "id": "malum:gilded_ring"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -3.75
+    },
+    {
+      "dependencies": [
+        "38D55F23CEC5CC8D"
+      ],
+      "icon": {
+        "id": "malum:ornate_ring"
+      },
+      "id": "31301EF7C30BF1D7",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "3E396593887ABEBD",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "792B03A39EBF6A19",
+          "item": {
+            "count": 1,
+            "id": "malum:ornate_ring"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -2.25
+    },
+    {
+      "dependencies": [
+        "4B1435EECA22A25C"
+      ],
+      "icon": {
+        "id": "malum:runic_brooch"
+      },
+      "id": "6F5A5C15B1C3519A",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "779DB4343924AB72",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "20E0E7650579A52D",
+          "item": {
+            "count": 1,
+            "id": "malum:runic_brooch"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 15.0,
+      "y": -0.75
+    },
+    {
+      "dependencies": [
+        "374887F9CDFBB959",
+        "08DB532E0AC9FDCC",
+        "2445F3606ACFBCCD"
+      ],
+      "icon": {
+        "id": "malum:crude_scythe"
+      },
+      "id": "7046AF628C057A92",
+      "optional": true,
+      "rewards": [
+        {
+          "id": "76884053C2955F60",
+          "type": "xp",
+          "xp": 18
+        }
+      ],
+      "tasks": [
+        {
+          "consume_items": false,
+          "id": "5577CD936B7E3EE4",
+          "item": {
+            "count": 1,
+            "id": "malum:crude_scythe"
+          },
+          "type": "item"
+        }
+      ],
+      "x": 16.5,
+      "y": -6.75
+    }
+  ]
+}
