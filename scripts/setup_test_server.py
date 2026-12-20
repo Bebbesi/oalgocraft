@@ -40,6 +40,9 @@ if "allow-flight=true" not in text:   # flight items (jetpacks, spells) and void
 if "max-tick-time=180000" not in text:   # Biolith's first-chunk feature indexing can block a tick for 30-50 s (see package.py)
     text = re.sub(r"(?m)^max-tick-time=.*\n?", "", text)
     open(props, "w").write(text.rstrip("\n") + "\nmax-tick-time=180000\n")
+if "pause-when-empty-seconds=0" not in text:   # pausing empty servers skips VS2 POST_TICK_* stages and crashes on next tick
+    text = re.sub(r"(?m)^pause-when-empty-seconds=.*\n?", "", text)
+    open(props, "w").write(text.rstrip("\n") + "\npause-when-empty-seconds=0\n")
 # Storage settings the benchmarks compare (OALGO_PROPS="region-file-compression=lz4;sync-chunk-writes=false").
 # Unset keys go back to the pack defaults so one benchmark never leaks into the next.
 managed = {"region-file-compression": "deflate", "sync-chunk-writes": "true", "difficulty": "normal"}

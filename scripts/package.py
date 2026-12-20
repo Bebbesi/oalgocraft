@@ -14,6 +14,8 @@ SERVER_PROPERTIES = (
     "# The first chunk generation after a start or /reload blocks the server thread for 30-50 s while Biolith resolves\n"
     "# the biome feature-order cycles between the worldgen mods; the vanilla 60 s watchdog crashed the test server once.\n"
     "max-tick-time=180000\n"
+    "# Keep the server ticking when empty: pausing skips Valkyrien Skies' POST_TICK_* stages and crashes on the next tick.\n"
+    "pause-when-empty-seconds=0\n"
     "# Easy raids stop at wave 3 and never bring an Evoker, the Age 2 boss (Evokers come from wave 5, Normal or Hard).\n"
     "difficulty=normal\n"
 )
