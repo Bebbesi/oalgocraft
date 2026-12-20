@@ -9,7 +9,7 @@
     <RootNamespace>OalgoCraft.Launcher</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\oalgocraft.ico</ApplicationIcon>
-    <Version>1.0.7</Version>
+    <Version>1.0.8</Version>
     <Product>OalgoCraft Launcher</Product>
     <!-- dotnet publish -c Release -r win-x64 makes one self-installing exe (see launcher/README.md). -->
     <SelfContained Condition="'$(RuntimeIdentifier)' != ''">true</SelfContained>

@@ -1,0 +1,11 @@
+{
+  "id": "port-26-quark-dev-cape",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "26.4: Quark dev cape crashes the client when it draws a contributor without a cape",
+  "description": "Drawing a player Quark counts as a developer (contributors.properties tier >= 99, by player name, e.g. offline 'Dev') who has no Mojang cape crashed the client: NullPointerException on PlayerSkin.cape().texturePath() in CapeLayer.submit:58. MC 26.4 calls cape() twice (null check, then texture) and Quark's CapeLayerMixin.quark$useDevCape (@ModifyExpressionValue, ordinal = 0) replaced only the first. Done: port/tools/patch_swarm_p2z_quark_dev_cape_26_4.py drops ordinal = 0 so both calls get the same value; --check reports an unpatched jar.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Tested: --check/--apply/--check/--apply on a copy of the production (v1.0.6) jar (1 issue, then 0; second apply changes nothing; two runs give the same SHA-256; only CapeLayerMixin.class differs, 11058 entries in the same order). In game: production client offline as 'Dev' (contributors.properties has Dev=99) with the patched jar, third-person view drawing the player for over 10 s and the inventory opened, no crash and no CapeLayer error, clean shutdown; the same path crashed on the first frame before (crash-2026-12-19_20.14.50). Not seen: the dev cape itself (the middle of the screen was covered during the test). The patched jar is not in the download bucket yet."
+}

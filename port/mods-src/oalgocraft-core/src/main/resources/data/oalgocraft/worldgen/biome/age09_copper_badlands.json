@@ -126,10 +126,10 @@
       "oalgocraft:age09_copper_vein_rich",
       "oalgocraft:age09_copper_vein_deep",
       "oalgocraft:age09_redstone_rich",
-      "minecraft:ore_iron_middle",
+      "minecraft:ore_gravel",
       "minecraft:ore_coal_upper",
-      "minecraft:ore_gold_lower",
-      "minecraft:ore_gravel"
+      "minecraft:ore_iron_middle",
+      "minecraft:ore_gold_lower"
     ],
     [],
     [
