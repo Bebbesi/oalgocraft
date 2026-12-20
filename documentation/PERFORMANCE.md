@@ -181,6 +181,37 @@ Findings:
   from y 144 to y 180 and hovered, and Sable's own `jenga` stack ran with 15 sub-levels at 20 TPS. The core mod builds
   on JDK 25 and still targets Java 21 bytecode. Not tested: client FPS.
 
+### MC 26.4 client boot-time pass (JVM flags, PackForge, JDK 25 AOT)
+
+2026-12-20, secondary Windows test machine (GTX 1060, Temurin `25.0.5.1+2-LTS`, `-Xmx8G`, 332 client mods). Each row
+measures `T0` (first log line) to `Connecting to` (title screen / quick-play start) in an interactive session:
+
+| Variant | PackForge 1.4.3 | Client JVM flags | `build_cl` | `setting_user` | `reload_start` | `sound_done` | Boot to title | Errors |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| Cold baseline | No | `-Xms1G`, dedup, `8M`, `IHOP=15` | 17.11 s | 116.62 s | 129.71 s | 176.71 s | 229.91 s | 5 |
+| `pf_default_timed` | Default + timings | `-Xms1G`, dedup, `8M`, `IHOP=15` | 9.42 s | 97.31 s | 109.93 s | 155.74 s | 216.76 s | 4 |
+| `pf_tuned` | Tuned (`atlasCap=false`) | `-Xms1G`, dedup, `8M`, `IHOP=15` | 9.50 s | 98.03 s | 110.87 s | 152.24 s | 216.88 s | 4 |
+| `pf_tuned_xms4g_nodedup` | Tuned (`atlasCap=false`) | `-Xms4G`, no dedup, `16M`, `IHOP=35` | 9.16 s | 96.65 s | 111.09 s | 153.49 s | 209.05 s | 4 |
+| Warm baseline | No | `-Xms1G`, dedup, `8M`, `IHOP=15` | 8.63 s | 94.74 s | 108.36 s | 149.17 s | 200.79 s | 4 |
+| **Shipped (`no_pf_xms4g_nodedup`)** | **No** | **`-Xms4G`, no dedup, `16M`, `IHOP=35`** | **8.09 s** | **88.62 s** | **99.88 s** | **142.98 s** | **193.95 s** | **4** |
+| Optional JEP 483 AOT cache | No | shipped + `-XX:AOTCache=<file>` (805 MB) | 7.48 s | 85.59 s | 95.76 s | 134.80 s | **181.44 s** | 4 |
+
+Findings:
+- **Shipped:** `scripts/jvm_flags.py` (`client_args`) and `launcher/Services/MinecraftLaunchService.cs` (`ClientGcFlags`)
+  now use `-Xms4G` (clamped to `-Xmx`), `-XX:G1HeapRegionSize=16M`, `-XX:InitiatingHeapOccupancyPercent=35`, and drop
+  `-XX:+UseStringDeduplication`. Warm boot-to-title improved by **−6.84 s** (`200.79 → 193.95 s`), with FML/mod loading
+  dropping **−6.12 s** (`94.74 → 88.62 s`).
+- **PackForge 1.4.3 rejected:** +15–16 s slower than vanilla warm controls on MC 26.4 (with `FONT_BITMAP_CACHE`,
+  `MODEL_ADAPTIVE_BATCHING`, `MODEL_DUPLICATE_CACHE`, and `ATLAS_CAP` reported unavailable on 26.4).
+- **Reload breakdown captured during profiling:** `ModelManager` ~124 s CPU (`63,983` tasks, `101,930` resolved model
+  files), `AtlasManager` ~89 s CPU (`items.png` source enumeration 29.3 s, `blocks.png` decode 21.3 s / stitch 14.0 s),
+  Tinkers' `DynamicTextureLoader` 27.0 s CPU, `ModelGatherer` 10.4 s, `LazyJsonDataManager` 9.3 s, `GuideME` 6.1 s,
+  `Shader Loader` 5.9 s.
+- **JDK 25 JEP 483 AOT cache (follow-up candidate, not yet automated in launcher):** recording a clean exit once
+  (`-XX:AOTMode=record`) and dumping with the exact profile `--add-exports`/`--add-opens`/`--enable-native-access` flags
+  (`-XX:AOTMode=create`, 40.9 s, 805 MB) cut another **−12.51 s** (`193.95 → 181.44 s`, **−19.35 s / −9.6%** vs warm
+  baseline) with zero AOT errors.
+
 ## What runs in the pack for performance
 
 **Server and client:**
