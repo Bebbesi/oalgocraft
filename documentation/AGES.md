@@ -13,7 +13,7 @@ Learn to read the land, keep a fire, and shape flint with bone.
 - Quests: 25 (20 mandatory, 5 optional)
 - Boss: `minecraft:ravager`
 - Dimensions unlocked: `minecraft:overworld`
-- Mods whose items unlock here: antiqueatlas, autumnity, beachparty, bloomingnature, buzzier_bees, cluttered, comforts, crittersandcompanions, ecologics, ftblibrary, ftbquests, gravestone, guideme, lootr, minecraft, naturalist, notreepunchingremastered, nourished, patchouli, primity, rottencreatures, simple_flint_tools, spearsmod, species, toughasnails, twigs, wildernature
+- Mods whose items unlock here: antiqueatlas, autumnity, beachparty, bloomingnature, buzzier_bees, cluttered, comforts, crittersandcompanions, ecologics, ftblibrary, ftbquests, gravestone, guideme, minecraft, naturalist, notreepunchingremastered, nourished, patchouli, primity, rottencreatures, simple_flint_tools, spearsmod, species, toughasnails, twigs, wildernature
 - Structures that open here: 855 (additionalstructures 130, adorabuild_structures 59, atmospheric 1, autumnity 1, bettermineshafts 13, betterwitchhuts 2, bloomingnature 8, ctov 74, dungeons_arise 3, ecologics 1, environmental 1, explorify 21, formationsoverworld 30, hopo 21, hybrid_aquatic 1, ivp 5, meadow 5, minecraft 28, mvs 126, nova_structures 62, philipsruins 12, repurposed_structures 57, species 3, structory 15, supplementaries 1, terralith 19, towns_and_towers 57, trek 99)
 
 ## 2. Stone Age
@@ -54,7 +54,7 @@ Wrought iron brings deep mining, stronger protection, and formal craft.
 - Boss: `aether:slider`, `mowziesmobs:frostmaw`
 - Dimensions unlocked: `aether:the_aether`, `bloxysstructures:adventure_realm`
 - Mods whose items unlock here: aether, artifacts, bloxysstructures, deep_aether, explorerscompass, garnished, mowziesmobs, unionlib
-- Structures that open here: 29 (aether 4, aether_villages 1, battle_towers 1, bloxysstructures 6, deep_aether 1, dungeons_arise 5, explore_ruins_aether 6, mowziesmobs 3, nova_structures 1, tlc 1); boss structures: `aether:bronze_dungeon`, `mowziesmobs:frostmaw_spawn`
+- Structures that open here: 28 (aether 4, aether_villages 1, bloxysstructures 6, deep_aether 1, dungeons_arise 5, explore_ruins_aether 6, mowziesmobs 3, nova_structures 1, tlc 1); boss structures: `aether:bronze_dungeon`, `mowziesmobs:frostmaw_spawn`
 
 ## 6. Medieval Age
 
@@ -64,7 +64,7 @@ Steel arms the medieval realm and opens routes through the Nether.
 - Boss: `minecraft:wither`
 - Dimensions unlocked: `minecraft:the_nether`, `undergarden:undergarden`
 - Mods whose items unlock here: aquamirae, armoroftheages, ends_delight, guardvillagers, immersive_armors, legendary_monsters, magistuarmory, mutantmonsters, mynethersdelight, simplyswords, undergarden, waystones
-- Structures that open here: 225 (additionalstructures 16, adorabuild_structures 20, aquamirae 6, awesomedungeonocean 3, battle_towers 1, betterdungeons 1, betterfortresses 1, betterstrongholds 1, block_factorys_bosses 2, bloxysstructures 1, dungeons_arise 1, dungeons_arise_seven_seas 5, explore_ruins_aether 1, explorify 1, formationsnether 21, friendsandfoes 1, hopo 1, incendium 9, legendary_monsters 9, medieval_nether 5, minecraft 6, mns 58, mvs 4, nova_structures 15, repurposed_structures 27, species 1, supplementaries 1, the_bumblezone 1, trek 1, twigs 1, undergarden 4); boss structures: `minecraft:fortress`
+- Structures that open here: 224 (additionalstructures 16, adorabuild_structures 20, aquamirae 6, awesomedungeonocean 3, betterdungeons 1, betterfortresses 1, betterstrongholds 1, block_factorys_bosses 2, bloxysstructures 1, dungeons_arise 1, dungeons_arise_seven_seas 5, explore_ruins_aether 1, explorify 1, formationsnether 21, friendsandfoes 1, hopo 1, incendium 9, legendary_monsters 9, medieval_nether 5, minecraft 6, mns 58, mvs 4, nova_structures 15, repurposed_structures 27, species 1, supplementaries 1, the_bumblezone 1, trek 1, twigs 1, undergarden 4); boss structures: `minecraft:fortress`
 
 ## 7. Renaissance Age
 

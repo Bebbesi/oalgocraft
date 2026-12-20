@@ -63,7 +63,6 @@ Original OalgoCraft content (the core and branding mods, KubeJS gear, textures, 
 | AzureLib | MIT | https://cdn.modrinth.com/data/7zlUOZvb |
 | BadOptimizations | ISC | https://cdn.modrinth.com/data/g96Z4WVZ |
 | Balm | LicenseRef-All-Rights-Reserved | https://cdn.modrinth.com/data/MBAkmtvl |
-| Battle Towers | GPL-2.0-or-later | https://cdn.modrinth.com/data/LSxfjfLO |
 | Better Advanced Tooltips | MIT | https://cdn.modrinth.com/data/iHLDc0eo |
 | Better Advancements | LicenseRef-Dont-Be-a-Jerk | https://cdn.modrinth.com/data/Q2OqKxDG |
 | Better Combat | LicenseRef-All-Rights-Reserved | https://cdn.modrinth.com/data/5sy6g3kz |
@@ -375,7 +374,6 @@ Original OalgoCraft content (the core and branding mods, KubeJS gear, textures, 
 | Lithostitched | MIT | https://cdn.modrinth.com/data/XaDC71GB |
 | Lodestone | LGPL-3.0-only | https://cdn.modrinth.com/data/bN3xUWdo |
 | LootJS: KubeJS Addon | LGPL-3.0-only | https://cdn.modrinth.com/data/fJFETWDN |
-| Lootr | LicenseRef-All-Rights-Reserved | https://cdn.modrinth.com/data/EltpO5cN |
 | Luki's Crazy Chambers | LicenseRef-All-Rights-Reserved | https://cdn.modrinth.com/data/JeZoobNU |
 | Luki's Grand Capitals | LicenseRef-All-Rights-Reserved | https://cdn.modrinth.com/data/8Lw09aLb |
 | Luki's Strongholds | LicenseRef-All-Rights-Reserved | https://cdn.modrinth.com/data/reQ63xx3 |
