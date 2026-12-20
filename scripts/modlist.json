@@ -79,10 +79,6 @@
    "role": "spider variants"
   },
   {
-   "slug": "lootr",
-   "role": "per-player loot"
-  },
-  {
    "slug": "sodium",
    "role": "performance"
   },
@@ -697,10 +693,6 @@
   {
    "slug": "lukis-woodland-mansions",
    "role": "Mansions"
-  },
-  {
-   "slug": "battle-towers",
-   "role": "Battle towers"
   },
   {
    "slug": "integrated-dungeons-arise",
