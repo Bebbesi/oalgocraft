@@ -57,7 +57,6 @@ from pathlib import Path
 BATCH4_35_JARS = (
     "[neoforge]ctov-26-4-4.2.2b-dev-shadow.jar",
     "AetherVillages-26.4-1.0.8-neoforge.jar",
-    "battle-towers-1.3.0+26.4-neoforge.jar",
     "biolith-neoforge-3.8.0-beta.2+26.3.99cccd3.jar",
     "BiomesOPlenty-neoforge-26.4-26.3.0.0.31.jar",
     "cristellib-neoforge-26.4-3.1.13.jar",
@@ -909,7 +908,6 @@ def apply_resource_patches(mods_dir: Path) -> None:
                     continue
                 data = zin.read(fn)
                 if fn == "pack.mcmeta" and jar_name in (
-                    "battle-towers-1.3.0+26.4-neoforge.jar",
                     "improved-village-placement-1.1.0+26.4-neoforge.jar",
                     "lithostitched-2.0.8+beta1-neoforge-26.4.jar",
                 ):
@@ -964,7 +962,6 @@ def check_resource_patches(mods_dir: Path) -> int:
                     print(f"SIGNATURE_LEFT: {jar_name} :: {fn}")
                     problems += 1
             if jar_name in (
-                "battle-towers-1.3.0+26.4-neoforge.jar",
                 "improved-village-placement-1.1.0+26.4-neoforge.jar",
                 "lithostitched-2.0.8+beta1-neoforge-26.4.jar",
             ):

@@ -91,7 +91,6 @@ BATCH8_JARS = (
     "justzoom_neoforge_3.1.1_MC_26.4.jar",
     "Ksyxis-1.4.6.jar",
     "letmedespawn-neoforge-26.4-1.26.11.1.jar",
-    "lootr-neoforge-26.4-1.26.43.126.jar",
     "modelfix-neoforge-26.4-26.4-1.12.jar",
     "moreculling-neoforge-26.4-1.10.0-beta.1.jar",
     "MouseTweaks-neoforge-mc26.4-2.32.jar",

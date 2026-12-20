@@ -1,0 +1,11 @@
+{
+  "id": "port-26-pb-entity-ids",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "26.4: Productive Bees crashes the client when it draws a bee in a jar or an entity in amber",
+  "description": "Same crash as the JEI bee page (IllegalStateException 'Tried to access entity ID before ID assignment' from ItemModelResolver.updateForLiving via EntityRenderDispatcher.extractEntity), from the other 3 places Productive Bees draws entities it never adds to a level: a jar holding a bee as an item (JarBlockItemRenderer) and placed (JarBlockEntityRenderer), and amber holding an entity (AmberBlockEntityRenderer). In MC 26.4 Entity.getId() throws while the id is 0. The JEI case (BeeRenderer) is fixed on main by patch_swarm_p2t_jei_dh_fixes_26_4.py. Done: port/tools/patch_swarm_p2y_pb_entity_ids_26_4.py gives such entities a unique negative id before extractEntity at those 3 call sites, without touching BeeRenderer; --check reports an unpatched jar.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Tested on copies of the production (v1.0.6) jar: p2y alone (4 issues, then 0; second apply changes nothing), p2t then p2y, and p2y then p2t (both --check report 0 in either order); the helper, BeeRenderer and the 3 renderers pass the HotSpot verifier in both orders with MC, NeoForge and productivelib on the classpath; ensureId against a stub Entity with the 26.4 getId/setId semantics. Not tested in game with a filled jar or amber block. The patched jar is not in the download bucket yet: the launcher compares sizes and would replace a locally patched jar."
+}

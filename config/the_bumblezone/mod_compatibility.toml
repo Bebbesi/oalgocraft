@@ -231,7 +231,7 @@
 	#
 	# Allow loot Cocoons to have compat with Lootr
 	#
-	allowLootrCompat = true
+	allowLootrCompat = false
 
 ["Create Compat"]
 	#----------------------------

@@ -210,9 +210,6 @@
   "eidolon_repraised": {
     "enthrall_tooltip": true
   },
-  "jadeaddons.lootr": {
-    "info": true
-  },
   "toms_storage": {
     "inventory_hopper": true,
     "inventory_config": true,

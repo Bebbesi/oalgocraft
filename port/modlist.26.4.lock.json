@@ -1210,7 +1210,7 @@
     },
     {
       "slug": "jade",
-      "title": "Jade \ud83d\udd0d",
+      "title": "Jade 🔍",
       "role": "block/entity tooltips",
       "explicit": true,
       "version": "26.4.1+neoforge",
@@ -1435,24 +1435,6 @@
           "dependency_type": "required"
         }
       ]
-    },
-    {
-      "slug": "lootr",
-      "title": "Lootr",
-      "role": "per-player loot",
-      "explicit": true,
-      "version": "1.26.43.126",
-      "version_id": "IKC7sS5P",
-      "version_type": "release",
-      "channel": "release",
-      "client_side": "required",
-      "server_side": "required",
-      "license": "LicenseRef-All-Rights-Reserved",
-      "filename": "lootr-neoforge-26.4-1.26.43.126.jar",
-      "url": "https://cdn.modrinth.com/data/EltpO5cN/versions/IKC7sS5P/lootr-neoforge-26.4-1.26.43.126.jar",
-      "sha512": "0e5b03a307a13c786b286a09aa65ce2ebdd369edb4b105e38ac8214d29daea1723f8b0862af8e51c724b5f48b3c5354bd8e01faea0a4eb586dc209587f5d447c",
-      "size": 1527419,
-      "modrinth_dependencies": []
     },
     {
       "slug": "mes-moogs-end-structures",
