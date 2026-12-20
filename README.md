@@ -1,5 +1,14 @@
 # OalgoCraft
 
+> [!CAUTION]
+> **PRIVATE LAN PACK — NOT PUBLIC, NOT FOR DISTRIBUTION**
+>
+> **This modpack is NOT public and will NOT be made public.** It is created solely for a private group of friends to play together on LAN. It is **not distributed** and **will not be distributed** anywhere.
+>
+> **AVVISO — PACK PRIVATO PER LAN, NON PUBBLICO E NON DISTRIBUITO**
+>
+> *Questo modpack **non è pubblico e non sarà pubblico**: è realizzato esclusivamente per un gruppo privato di amici per giocarci insieme in LAN e **non è né sarà distribuito**.*
+
 OalgoCraft is a Minecraft 26.4 NeoForge pack built around sixteen Age chapters, survival and technology progression, exploration dimensions, and server-side item access rules.
 
 ## Install the client
