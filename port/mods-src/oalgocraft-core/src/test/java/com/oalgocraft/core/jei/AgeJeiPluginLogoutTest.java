@@ -67,6 +67,28 @@ final class AgeJeiPluginLogoutTest {
     }
 
     @Test
+    void creativeFlipFiresListenersButJoinLeaveAndRepeatsDoNot() {
+        ClientState.setCreative(false); // first observation after join
+        ClientState.setCreative(false);
+        assertEquals(0, listenerCalls.get());
+
+        ClientState.setCreative(true); // /gamemode creative: Age-exempt, JEI must restore hidden items
+        ClientState.setCreative(true);
+        assertEquals(1, listenerCalls.get());
+
+        ClientState.setCreative(false); // back to survival: hide again
+        assertEquals(2, listenerCalls.get());
+
+        ClientState.setCreative(null); // no player (logout/world switch)
+        ClientState.setCreative(true); // next join in creative is a first observation, not a flip
+        assertEquals(2, listenerCalls.get());
+
+        ClientState.reset();
+        ClientState.setCreative(false);
+        assertEquals(2, listenerCalls.get());
+    }
+
+    @Test
     void canRefreshRequiresRuntimePlayerLevelAndActiveConnection() {
         assertTrue(AgeJeiVisibility.canRefresh(true, true, true, true));
         assertFalse(AgeJeiVisibility.canRefresh(false, true, true, true));

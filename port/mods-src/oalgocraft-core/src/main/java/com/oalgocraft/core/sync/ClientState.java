@@ -12,6 +12,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  */
 public final class ClientState {
     private static volatile int age = 1;
+    private static volatile int creativeState; // 0 = no player, 1 = not creative, 2 = creative
     private static final List<Runnable> LISTENERS = new CopyOnWriteArrayList<>();
 
     private ClientState() {
@@ -29,6 +30,18 @@ public final class ClientState {
 
     public static void reset() {
         age = 1;
+        creativeState = 0;
+    }
+
+    /**
+     * Tracks the local player's creative flag (null = no player). Creative players are Age-exempt, so a game-mode
+     * flip must re-run the listeners like an age change; nothing else fires on /gamemode.
+     */
+    public static void setCreative(Boolean creative) {
+        int now = creative == null ? 0 : creative ? 2 : 1;
+        int old = creativeState;
+        creativeState = now;
+        if (old != 0 && now != 0 && old != now) fireChanged();
     }
 
     /** Called whenever the client's age, rules or exemption state changes. */
