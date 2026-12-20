@@ -141,7 +141,7 @@ NAMESPACE_AGE = {
     "twilightforest": 5, "alexscaves": 5, "tconstruct": 5, "citadel": 2, "xpbook": 3, "delightful": 2,
     "storagedelight": 2, "culturaldelights": 2, "ubesdelight": 2, "veggiesdelight": 2, "moredelight": 2,
     "barbequesdelight": 2, "cratedelight": 2, "cuisinedelight": 2, "dungeonsdelight": 2, "endersdelight": 6,
-    "easy_villagers": 5, "jeg": 8, "tacz": 8, "mts": 8, "easy_mob_farm": 9, "modularrouters": 9, "pipez": 9,
+    "easy_villagers": 5, "jeg": 8, "tacz": 8, "mts": 8, "valkyrienskies": 8, "vs_eureka": 8, "man_of_many_planes": 8, "easy_mob_farm": 9, "modularrouters": 9, "pipez": 9,
     "buildinggadgets2": 9, "bigreactors": 10, "zerocore": 10, "mekanism_lasers": 10, "mekaweapons": 10,
     "mekanism_turrets": 10, "compactmekanismmachinesplus": 10, "mekanisticrouters": 10, "megacells": 11,
     "appflux": 11, "ae2netanalyser": 11, "aeinfinitybooster": 11, "fluxnetworks": 11, "compactmachines": 11,
