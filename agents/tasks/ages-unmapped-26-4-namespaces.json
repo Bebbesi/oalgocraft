@@ -1,0 +1,11 @@
+{
+  "id": "ages-unmapped-26-4-namespaces",
+  "block": "ages",
+  "priority": 1,
+  "status": "done",
+  "title": "40 mod namespaces of the 26.4 pack fall back to Age 16",
+  "description": "The 26.4 server logs '3825 items in 40 namespaces fall back to fallback_age=16' (tconstruct, twilightforest, alexscaves, the Farmer's Delight add-ons, AE2 and Mekanism add-ons, guns, routers...). Those items were Age 16 and hidden from JEI until the last Age. The registry snapshot in ci/registry predates these mods, so validate_ages.py did not report them. Map every namespace to the Age of the mod it extends.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "40 namespaces mapped in ages.json and gen_ages.py; Alex's Caves nuclear content raised to Age 10 and Extended Crafting singularities kept at 16 by patterns. The ci/registry snapshot still needs a fresh /oalgocraft dump from the 26.4 pack so validate_ages.py can see these namespaces."
+}

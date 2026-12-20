@@ -137,6 +137,15 @@ NAMESPACE_AGE = {
     "puffish_attributes": 1, "almanac": 1, "letmedespawn": 1, "particle_core": 1,
     "smartbounds": 1, "enchdesc": 1, "overflowingbars": 1, "leavesbegone": 1,
     "alternate_current": 1,
+    # 2026-12-20: the 40 namespaces the 26.4 server logged as falling back to Age 16
+    "twilightforest": 5, "alexscaves": 5, "tconstruct": 5, "citadel": 2, "xpbook": 3, "delightful": 2,
+    "storagedelight": 2, "culturaldelights": 2, "ubesdelight": 2, "veggiesdelight": 2, "moredelight": 2,
+    "barbequesdelight": 2, "cratedelight": 2, "cuisinedelight": 2, "dungeonsdelight": 2, "endersdelight": 6,
+    "easy_villagers": 5, "jeg": 8, "tacz": 8, "mts": 8, "easy_mob_farm": 9, "modularrouters": 9, "pipez": 9,
+    "buildinggadgets2": 9, "bigreactors": 10, "zerocore": 10, "mekanism_lasers": 10, "mekaweapons": 10,
+    "mekanism_turrets": 10, "compactmekanismmachinesplus": 10, "mekanisticrouters": 10, "megacells": 11,
+    "appflux": 11, "ae2netanalyser": 11, "aeinfinitybooster": 11, "fluxnetworks": 11, "compactmachines": 11,
+    "extendedcrafting": 11, "codedefinedgui": 13, "rftoolsbuilder": 14,
 }
 
 # Backpacks are a core QoL item: the basic one comes early and every tier follows the metal of its Age.
@@ -188,7 +197,17 @@ VANILLA_PATTERNS = [
     {"pattern": "moremekanismprocessing:*calorite*", "age": 11},
     {"pattern": "moremekanismprocessing:*titanium*", "age": 11},     # titanium comes from Ad Astra planets
     {"pattern": "moremekanismprocessing:*draconium*", "age": 14},    # Draconic Evolution is Age 14
-    {"pattern": "bronze:*tin*", "age": 3},   # tin is mined in the Copper Age so bronze can be made on entering Age 4
+    {"pattern": "bronze:*tin*", "age": 3},
+    # Alex's Caves' Toxic Caves are its nuclear content: same Age as Mekanism's uranium
+    {"pattern": "alexscaves:*nuclear*", "age": 10},
+    {"pattern": "alexscaves:*uranium*", "age": 10},
+    {"pattern": "alexscaves:*fissile*", "age": 10},
+    {"pattern": "alexscaves:*radon*", "age": 10},
+    {"pattern": "alexscaves:*hazmat*", "age": 10},
+    {"pattern": "alexscaves:*waste*", "age": 10},
+    {"pattern": "alexscaves:*tremorzilla*", "age": 10},
+    {"pattern": "alexscaves:raygun", "age": 10},
+    {"pattern": "extendedcrafting:*singularity*", "age": 16},   # tin is mined in the Copper Age so bronze can be made on entering Age 4
     {"pattern": "minecraft:stone_*", "age": 2},
     {"pattern": "minecraft:cobblestone_*", "age": 2},
     {"pattern": "minecraft:stone", "age": 2},
