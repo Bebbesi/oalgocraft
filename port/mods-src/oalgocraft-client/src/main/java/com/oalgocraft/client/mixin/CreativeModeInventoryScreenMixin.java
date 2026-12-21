@@ -92,6 +92,9 @@ public abstract class CreativeModeInventoryScreenMixin
     @Shadow
     private float scrollOffs;
 
+    @Shadow
+    private boolean hasClickedOutside;
+
     private CreativeModeInventoryScreenMixin(
             CreativeModeInventoryScreen.ItemPickerMenu menu,
             Inventory inventory,
@@ -358,6 +361,7 @@ public abstract class CreativeModeInventoryScreenMixin
         if (cir.getReturnValueZ()
                 && CreateUnifiedTabRegistry.isMasterTab(selectedTab)
                 && this.oalgocraft$isOverSidebar(mx, my)) {
+            this.hasClickedOutside = false;
             cir.setReturnValue(false);
         }
     }
