@@ -501,7 +501,7 @@
   },
   {
    "slug": "ars-energistique",
-   "title": "Ars Énergistique",
+   "title": "Ars \u00c9nergistique",
    "role": "AE2 x Ars Nouveau",
    "explicit": true,
    "version": "2.1.1-beta",
@@ -3381,7 +3381,7 @@
   },
   {
    "slug": "dragons-plus-dyeable-components-compat",
-   "title": "Create: Dragons Plus — Aeronautics Coloring Compat",
+   "title": "Create: Dragons Plus \u2014 Aeronautics Coloring Compat",
    "role": "Aeronautics addon\r",
    "explicit": true,
    "version": "1.0.0",
@@ -4851,7 +4851,7 @@
   },
   {
    "slug": "jade",
-   "title": "Jade 🔍",
+   "title": "Jade \ud83d\udd0d",
    "role": "block/entity tooltips",
    "explicit": true,
    "version": "15.10.6+neoforge",
@@ -6516,7 +6516,7 @@
   },
   {
    "slug": "owo-lib",
-   "title": "oωo (owo-lib)",
+   "title": "o\u03c9o (owo-lib)",
    "role": "dependency of aether",
    "explicit": false,
    "version": "0.12.15.6-beta.1+1.21",

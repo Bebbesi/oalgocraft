@@ -554,10 +554,6 @@ Original OalgoCraft content (the core and branding mods, KubeJS gear, textures, 
 | Waystones: Sable (Create Aeronautics Addon) | MIT | https://cdn.modrinth.com/data/BxhPGfcK |
 | When Dungeons Arise | LicenseRef-All-Rights-Reserved | https://cdn.modrinth.com/data/8DfbfASn |
 | When Dungeons Arise: Seven Seas | LicenseRef-All-Rights-Reserved | https://cdn.modrinth.com/data/ZsrrjDbP |
-| Xaero Train Map | MIT | https://cdn.modrinth.com/data/Ov2r3aVY |
-| Xaero's Minimap | LicenseRef-All-Rights-Reserved | https://cdn.modrinth.com/data/1bokaNcj |
-| Xaero's Minimap & World Map - Waystones Compatibility | LicenseRef-All-Rights-Reserved | https://cdn.modrinth.com/data/7mLhyqIY |
-| Xaero's World Map | LicenseRef-All-Rights-Reserved | https://cdn.modrinth.com/data/NcUtCpym |
 | XNet | MIT | https://cdn.modrinth.com/data/iu1jkWqa |
 | XNet Gases | MIT | https://cdn.modrinth.com/data/H1x2EwLg |
 | YetAnotherConfigLib (YACL) | LGPL-3.0-or-later | https://cdn.modrinth.com/data/1eAoo2KR |
