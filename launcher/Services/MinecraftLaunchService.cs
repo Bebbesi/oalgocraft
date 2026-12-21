@@ -102,13 +102,56 @@ public sealed class MinecraftLaunchService
             logWriter.WriteLine($"[AOT] Training Project Leyden cache on clean exit: {aotPlan.TempOutputPath}");
 
         var process = new Process { StartInfo = startInfo, EnableRaisingEvents = true };
-        process.OutputDataReceived += (_, eventArgs) => logWriter.WriteLine(eventArgs.Data);
-        process.ErrorDataReceived += (_, eventArgs) => logWriter.WriteLine(eventArgs.Data);
+        var logStateLock = new object();
+        var processExited = false;
+        var stdoutClosed = false;
+        var stderrClosed = false;
+        var logDisposed = false;
+        void TryDisposeLogWriter()
+        {
+            var shouldDispose = false;
+            lock (logStateLock)
+            {
+                if (!logDisposed && processExited && stdoutClosed && stderrClosed)
+                {
+                    logDisposed = true;
+                    shouldDispose = true;
+                }
+            }
+            if (shouldDispose)
+                logWriter.Dispose();
+        }
+
+        process.OutputDataReceived += (_, eventArgs) =>
+        {
+            if (eventArgs.Data is null)
+            {
+                lock (logStateLock)
+                    stdoutClosed = true;
+                TryDisposeLogWriter();
+                return;
+            }
+            logWriter.WriteLine(eventArgs.Data);
+        };
+        process.ErrorDataReceived += (_, eventArgs) =>
+        {
+            if (eventArgs.Data is null)
+            {
+                lock (logStateLock)
+                    stderrClosed = true;
+                TryDisposeLogWriter();
+                return;
+            }
+            logWriter.WriteLine(eventArgs.Data);
+        };
         process.Exited += (_, _) =>
         {
             var exitCode = -1;
             try { exitCode = process.ExitCode; }
             catch (Exception e) when (e is InvalidOperationException or ObjectDisposedException) { }
+
+            if (exitCode != 0)
+                logWriter.WriteLine($"[Launcher] Minecraft exited with code {exitCode}");
 
             if (AotCacheService.FinalizeAfterExit(aotPlan, exitCode))
                 logWriter.WriteLine($"[AOT] Promoted Project Leyden cache to {aotPlan.CachePath}");
@@ -118,7 +161,9 @@ public sealed class MinecraftLaunchService
                 if (ReferenceEquals(_activeProcess, process))
                     _activeProcess = null;
             }
-            logWriter.Dispose();
+            lock (logStateLock)
+                processExited = true;
+            TryDisposeLogWriter();
         };
 
         if (!process.Start())
