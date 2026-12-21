@@ -6,10 +6,27 @@ using Microsoft.Win32;
 
 namespace NeoForgeServerManager.Services;
 
-public sealed record HostSnapshot(string CpuName, int PhysicalCores, int LogicalProcessors, double CpuPercent, double MemoryUsedGb, double MemoryTotalGb, string GpuName, string GpuUtilization, string GpuTemperature, string GpuClock, string GpuMemory, string GpuPower, string DriverVersion, string ComputeCapability);
+public sealed record HostSnapshot(
+    string CpuName,
+    int PhysicalCores,
+    int LogicalProcessors,
+    double CpuPercent,
+    double MemoryUsedGb,
+    double MemoryTotalGb,
+    string GpuName,
+    string GpuUtilization,
+    string GpuTemperature,
+    string GpuClock,
+    string GpuMemory,
+    string GpuPower,
+    string DriverVersion,
+    string ComputeCapability,
+    string CpuTemperature,
+    string CpuTemperatureDetail);
 
-public sealed class HostMonitorService
+public sealed class HostMonitorService : IDisposable
 {
+    private readonly CpuTemperatureService _cpuTemp = new();
     private ulong _previousIdle;
     private ulong _previousKernel;
     private ulong _previousUser;
@@ -25,9 +42,13 @@ public sealed class HostMonitorService
         var (cpuName, coreCount) = ReadCpuInfo();
         var gpu = QueryNvidiaSmi();
         var cuda = CudaDriverProbe.Inspect();
+        var cpuTemp = _cpuTemp.Read();
         return new HostSnapshot(cpuName, coreCount, Environment.ProcessorCount, cpu, Math.Max(0, totalGb - freeGb), totalGb,
-            gpu.Name, gpu.Utilization, gpu.Temperature, gpu.Clock, gpu.Memory, gpu.Power, gpu.Driver, cuda.ComputeCapability);
+            gpu.Name, gpu.Utilization, gpu.Temperature, gpu.Clock, gpu.Memory, gpu.Power, gpu.Driver, cuda.ComputeCapability,
+            cpuTemp.DisplayText, cpuTemp.Detail);
     }
+
+    public void Dispose() => _cpuTemp.Dispose();
 
     private static (string Name, int Cores) ReadCpuInfo()
     {

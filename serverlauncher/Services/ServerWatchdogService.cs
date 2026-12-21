@@ -1,0 +1,216 @@
+namespace NeoForgeServerManager.Services;
+
+public sealed record WatchdogStatus(
+    string StateText,
+    bool IsHealthy,
+    bool IsWarning,
+    TimeSpan? Uptime,
+    DateTimeOffset? LastHealthyCheckUtc,
+    TimeSpan? NextScheduledRestartIn,
+    int RecentCrashCount,
+    string Detail);
+
+/// <summary>
+/// Monitors managed Minecraft server health, unexpected crashes (with crash-loop breaker),
+/// freeze timeouts, and scheduled periodic graceful restarts with in-game /say warnings.
+/// </summary>
+public sealed class ServerWatchdogService
+{
+    private const int StartupGraceSeconds = 180;
+    private const int CrashLoopLimit = 3;
+    private static readonly TimeSpan CrashLoopWindow = TimeSpan.FromMinutes(10);
+    private static readonly int[] WarningSeconds = { 300, 60, 30, 10 };
+
+    private readonly Queue<DateTimeOffset> _recentCrashes = new();
+    private readonly HashSet<int> _sentWarnings = new();
+    private DateTimeOffset? _sessionStartedUtc;
+    private DateTimeOffset? _lastHealthyUtc;
+    private DateTimeOffset? _nextScheduledRestartUtc;
+    private bool _restartTriggeredThisSession;
+    private bool _crashLoopTripped;
+    private int _configuredIntervalMinutes;
+    private string _lastDetail = "Standing by.";
+
+    public void OnServerStarted(int scheduledRestartMinutes)
+    {
+        var now = DateTimeOffset.UtcNow;
+        _sessionStartedUtc = now;
+        _lastHealthyUtc = now;
+        _restartTriggeredThisSession = false;
+        _sentWarnings.Clear();
+        _configuredIntervalMinutes = Math.Clamp(scheduledRestartMinutes, 0, 10080);
+        _nextScheduledRestartUtc = _configuredIntervalMinutes > 0
+            ? now.AddMinutes(_configuredIntervalMinutes)
+            : null;
+        _lastDetail = _configuredIntervalMinutes > 0
+            ? $"Monitoring active · scheduled restart every {_configuredIntervalMinutes} min."
+            : "Monitoring active · scheduled restart disabled.";
+    }
+
+    public void UpdateScheduledRestartMinutes(int minutes, bool serverRunning)
+    {
+        var clamped = Math.Clamp(minutes, 0, 10080);
+        if (clamped == _configuredIntervalMinutes && (!serverRunning || _nextScheduledRestartUtc is not null == (clamped > 0)))
+            return;
+
+        _configuredIntervalMinutes = clamped;
+        _sentWarnings.Clear();
+        if (!serverRunning || clamped <= 0)
+        {
+            _nextScheduledRestartUtc = null;
+            _lastDetail = clamped > 0
+                ? $"Scheduled restart set to {clamped} min (starts on next launch)."
+                : "Scheduled restart disabled.";
+        }
+        else
+        {
+            _nextScheduledRestartUtc = DateTimeOffset.UtcNow.AddMinutes(clamped);
+            _restartTriggeredThisSession = false;
+            _lastDetail = $"Scheduled restart updated: next restart in {clamped} min.";
+        }
+    }
+
+    public void ResetCrashLoop()
+    {
+        _recentCrashes.Clear();
+        _crashLoopTripped = false;
+    }
+
+    public void OnServerStopped(bool expectedStop)
+    {
+        _sessionStartedUtc = null;
+        _nextScheduledRestartUtc = null;
+        _sentWarnings.Clear();
+        _restartTriggeredThisSession = false;
+        if (expectedStop)
+        {
+            _lastDetail = "Server stopped cleanly.";
+        }
+    }
+
+    /// <summary>Records an unexpected crash and returns true if Watchdog should auto-restart the server.</summary>
+    public bool ShouldAutoRestartAfterUnexpectedExit(AppSettings settings)
+    {
+        var now = DateTimeOffset.UtcNow;
+        while (_recentCrashes.Count > 0 && now - _recentCrashes.Peek() > CrashLoopWindow)
+            _recentCrashes.Dequeue();
+
+        _recentCrashes.Enqueue(now);
+        if (!settings.WatchdogEnabled || !settings.WatchdogAutoRestartOnCrash)
+        {
+            _lastDetail = "Unexpected exit detected (auto-restart disabled).";
+            return false;
+        }
+        if (_recentCrashes.Count >= CrashLoopLimit)
+        {
+            _crashLoopTripped = true;
+            _lastDetail = $"Crash loop protection tripped ({_recentCrashes.Count} crashes in 10 min) — manual intervention required.";
+            return false;
+        }
+        _lastDetail = $"Unexpected exit detected — Watchdog auto-restarting (crash {_recentCrashes.Count}/{CrashLoopLimit} in 10m).";
+        return true;
+    }
+
+    public WatchdogStatus Evaluate(
+        AppSettings settings,
+        bool isManagedRunning,
+        bool isExternalActive,
+        bool metricsOrStatusResponsive,
+        Action<string> sendInGameSay,
+        Action triggerGracefulRestart,
+        Action triggerFreezeForceRestart)
+    {
+        var now = DateTimeOffset.UtcNow;
+        while (_recentCrashes.Count > 0 && now - _recentCrashes.Peek() > CrashLoopWindow)
+            _recentCrashes.Dequeue();
+
+        if (!isManagedRunning)
+        {
+            if (_crashLoopTripped)
+            {
+                return new WatchdogStatus("CRASH LOOP", false, true, null, _lastHealthyUtc, null, _recentCrashes.Count, _lastDetail);
+            }
+            if (isExternalActive)
+            {
+                return new WatchdogStatus("EXTERNAL", true, false, null, metricsOrStatusResponsive ? now : _lastHealthyUtc, null, _recentCrashes.Count,
+                    "Monitoring external server (auto-restart requires starting inside manager).");
+            }
+            return new WatchdogStatus(settings.WatchdogEnabled ? "ARMED · IDLE" : "DISABLED", true, false, null, _lastHealthyUtc, null, _recentCrashes.Count,
+                settings.WatchdogScheduledRestartMinutes > 0
+                    ? $"Idle · scheduled restart armed for every {settings.WatchdogScheduledRestartMinutes} min once running."
+                    : "Idle · ready to monitor on server start.");
+        }
+
+        if (_sessionStartedUtc is null)
+            OnServerStarted(settings.WatchdogScheduledRestartMinutes);
+
+        var uptime = now - _sessionStartedUtc!.Value;
+        if (metricsOrStatusResponsive)
+            _lastHealthyUtc = now;
+
+        if (!settings.WatchdogEnabled)
+        {
+            return new WatchdogStatus("PAUSED", true, false, uptime, _lastHealthyUtc, null, _recentCrashes.Count, "Watchdog monitoring disabled.");
+        }
+
+        // 1. Freeze / Unresponsive detection (after startup grace period)
+        var freezeTimeout = Math.Max(30, settings.WatchdogFreezeTimeoutSeconds);
+        if (settings.WatchdogAutoRestartOnCrash &&
+            uptime.TotalSeconds > StartupGraceSeconds &&
+            _lastHealthyUtc is { } lastOk &&
+            (now - lastOk).TotalSeconds >= freezeTimeout &&
+            !_restartTriggeredThisSession)
+        {
+            _restartTriggeredThisSession = true;
+            _lastDetail = $"Server unresponsive for {(int)(now - lastOk).TotalSeconds}s — Watchdog initiating restart.";
+            triggerFreezeForceRestart();
+            return new WatchdogStatus("FREEZE RECOVERY", false, true, uptime, _lastHealthyUtc, TimeSpan.Zero, _recentCrashes.Count, _lastDetail);
+        }
+
+        // 2. Scheduled restart timer + in-game /say warnings
+        TimeSpan? remaining = null;
+        if (_nextScheduledRestartUtc is { } nextRestart)
+        {
+            remaining = nextRestart - now;
+            if (remaining.Value <= TimeSpan.Zero)
+            {
+                remaining = TimeSpan.Zero;
+                if (!_restartTriggeredThisSession)
+                {
+                    _restartTriggeredThisSession = true;
+                    _lastDetail = "Scheduled restart timer reached — saving world and restarting cleanly…";
+                    sendInGameSay("[OalgoCraft Watchdog] Scheduled server restart starting now — saving world...");
+                    triggerGracefulRestart();
+                }
+                return new WatchdogStatus("RESTARTING", true, true, uptime, _lastHealthyUtc, TimeSpan.Zero, _recentCrashes.Count, _lastDetail);
+            }
+
+            foreach (var warnSec in WarningSeconds)
+            {
+                if (remaining.Value.TotalSeconds <= warnSec &&
+                    _configuredIntervalMinutes * 60 > warnSec &&
+                    _sentWarnings.Add(warnSec))
+                {
+                    var text = warnSec >= 60
+                        ? $"[OalgoCraft Watchdog] Scheduled server restart in {warnSec / 60} minute(s)!"
+                        : $"[OalgoCraft Watchdog] Scheduled server restart in {warnSec} seconds!";
+                    sendInGameSay(text);
+                }
+            }
+        }
+
+        var detail = remaining is { } rem
+            ? $"Healthy · auto-restart {(settings.WatchdogAutoRestartOnCrash ? "ON" : "OFF")} · next restart in {FormatDuration(rem)}."
+            : $"Healthy · auto-restart on crash/freeze {(settings.WatchdogAutoRestartOnCrash ? "ON" : "OFF")} · scheduled restart OFF.";
+        _lastDetail = detail;
+
+        return new WatchdogStatus("HEALTHY", true, false, uptime, _lastHealthyUtc, remaining, _recentCrashes.Count, detail);
+    }
+
+    public static string FormatDuration(TimeSpan span)
+    {
+        if (span.TotalSeconds < 0) span = TimeSpan.Zero;
+        if (span.TotalHours >= 1) return $"{(int)span.TotalHours}h {span.Minutes:D2}m {span.Seconds:D2}s";
+        return $"{span.Minutes:D2}m {span.Seconds:D2}s";
+    }
+}

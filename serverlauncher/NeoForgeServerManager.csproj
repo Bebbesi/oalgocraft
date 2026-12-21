@@ -6,10 +6,20 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\launcher\Assets\oalgocraft.ico</ApplicationIcon>
     <!-- OalgoCraft Server: GPUcraft (github.com/Bebbesi/GPUcraft, 9a30726) with an OalgoCraft pack layer. -->
     <AssemblyName>OalgoCraft.Server</AssemblyName>
     <AssemblyTitle>OalgoCraft Server</AssemblyTitle>
     <Product>OalgoCraft Server</Product>
     <RootNamespace>NeoForgeServerManager</RootNamespace>
   </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.6" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\launcher\Assets\sky.png" Link="Assets\sky.png" LogicalName="OalgoCraft.Assets.sky.png" />
+    <EmbeddedResource Include="..\launcher\Assets\far.png" Link="Assets\far.png" LogicalName="OalgoCraft.Assets.far.png" />
+    <EmbeddedResource Include="..\launcher\Assets\near.png" Link="Assets\near.png" LogicalName="OalgoCraft.Assets.near.png" />
+    <EmbeddedResource Include="..\launcher\Assets\oalgocraft.ico" Link="Assets\oalgocraft.ico" LogicalName="OalgoCraft.Assets.oalgocraft.ico" />
+  </ItemGroup>
 </Project>

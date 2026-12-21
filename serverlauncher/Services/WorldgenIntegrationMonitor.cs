@@ -1,56 +1,188 @@
+using System.IO.Compression;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace NeoForgeServerManager.Services;
 
-public sealed record WorldgenIntegrationStatus(bool ModuleFound, bool ServerLwjglFound, string Backend, bool ParitySelfTestPassed, bool WorkloadObserved, string Summary);
+public sealed record WorldgenIntegrationStatus(
+    bool ModInstalled,
+    bool NativeDllBundled,
+    bool ParityPassed,
+    bool WorkloadObserved,
+    string Summary,
+    string? ObservedTps = null,
+    string? ObservedMspt = null);
 
-/// <summary>Observes the optional WGAccel server module and its log evidence; it does not install or control that third-party mod.</summary>
+/// <summary>Inspects and installs the custom GPUCraft NeoForge mod and its bundled CUDA C++ native DLL.</summary>
 public static class WorldgenIntegrationMonitor
 {
     private const int MaximumLogBytes = 4 * 1024 * 1024;
+    private const string NativeDllEntryPath = "META-INF/native/windows-x86_64/gpucraft_cuda.dll";
 
     public static WorldgenIntegrationStatus Read(string serverDirectory)
     {
         try
         {
             var modsDirectory = Path.Combine(serverDirectory, "mods");
-            var moduleFound = Directory.Exists(modsDirectory) && Directory.GetFiles(modsDirectory, "wgaccel-neoforge-*+mc1.21.1.jar", SearchOption.TopDirectoryOnly).Length > 0;
-            var lwjglFound = Directory.Exists(modsDirectory) && Directory.GetFiles(modsDirectory, "wgaccel-lwjgl-server-3.3.*.jar", SearchOption.TopDirectoryOnly).Length > 0;
-            if (!moduleFound) return new(false, lwjglFound, "Unknown", false, false, "No WGAccel server mod detected. Minecraft world-generation GPU acceleration is not connected.");
-            if (!lwjglFound) return new(true, false, "Unknown", false, false, "WGAccel is present, but its dedicated-server LWJGL companion jar is missing.");
+            var modJar = FindInstalledModJar(modsDirectory);
+            var text = ReadTail(Path.Combine(serverDirectory, "logs", "latest.log"));
+            var (tps, mspt) = ParseTickTelemetry(text);
 
-            var logDirectory = Path.Combine(serverDirectory, "logs");
-            var text = ReadTail(Path.Combine(logDirectory, "latest.log"));
-            var wgAccelLogDirectory = Path.Combine(logDirectory, "wgaccel");
-            if (Directory.Exists(wgAccelLogDirectory))
+            if (modJar is null)
             {
-                foreach (var path in Directory.GetFiles(wgAccelLogDirectory, "*.log", SearchOption.TopDirectoryOnly)
-                             .OrderByDescending(File.GetLastWriteTimeUtc).Take(4))
-                    text += "\n" + ReadTail(path);
+                var built = TryFindBuiltGpuCraftJar();
+                var hint = built is not null
+                    ? "Built gpucraft mod jar is ready — click 'Install / update GPUCraft mod' to deploy it."
+                    : "Build port/mods-src/gpucraft first, then install it into the server's mods folder.";
+                return new(false, false, false, false, $"Custom GPUCraft mod not installed in mods\\. {hint}", tps, mspt);
             }
-            var backend = LastValueAfter(text, "WGA GPU backend:");
-            var selfTest = text.Contains("WGA GPU self-test: BIT-IDENTICAL", StringComparison.OrdinalIgnoreCase);
-            var workObserved = new[]
-            {
-                "noise fill done", "surface done", "WGA GPU noise check", "WGA GPU erosion filter check",
-                "WGA GPU noise fill check", "WGA GPU biome check", "WGA GPU biomes", "WGA GPU surface"
-            }.Any(marker => text.Contains(marker, StringComparison.OrdinalIgnoreCase));
-            if (string.IsNullOrWhiteSpace(backend))
-                return new(true, true, "Unknown", selfTest, workObserved, "WGAccel is installed; its active GPU backend is not confirmed in logs yet.");
-            var backendName = backend.Trim();
-            var recognizedBackend = backendName.Contains("CUDA", StringComparison.OrdinalIgnoreCase) || backendName.Contains("OPENCL", StringComparison.OrdinalIgnoreCase);
-            if (!recognizedBackend)
-                return new(true, true, backendName, selfTest, workObserved, $"WGAccel reports {backendName} as the active backend; NVIDIA GPU execution is not confirmed.");
-            if (!selfTest)
-                return new(true, true, backendName, false, workObserved, $"WGAccel reports {backendName}, but its bit-identical GPU self-check is not confirmed.");
-            if (!workObserved)
-                return new(true, true, backendName, true, false, $"WGAccel {backendName} self-check passed; no completed world-generation workload is present in recent logs.");
-            return new(true, true, backendName, true, true, $"Latest WGAccel logs confirm {backendName}, a bit-identical self-check, and a completed world-generation GPU pass.");
+
+            var dllBundled = JarContainsEntry(modJar, NativeDllEntryPath);
+            var parityPassed = text.Contains("GPUCraft", StringComparison.OrdinalIgnoreCase) &&
+                               (text.Contains("GPU dispatch CERTIFIED", StringComparison.OrdinalIgnoreCase) ||
+                                text.Contains("CUDA GPU: PASS", StringComparison.OrdinalIgnoreCase) ||
+                                ((text.Contains("parity", StringComparison.OrdinalIgnoreCase) || text.Contains("certified", StringComparison.OrdinalIgnoreCase)) &&
+                                 (text.Contains("PASSED", StringComparison.OrdinalIgnoreCase) || text.Contains("verified", StringComparison.OrdinalIgnoreCase))));
+            var workObserved = text.Contains("terrain acceleration ACTIVE", StringComparison.OrdinalIgnoreCase) ||
+                               text.Contains("gpuActive=", StringComparison.OrdinalIgnoreCase) ||
+                               text.Contains("gpuDispatches=", StringComparison.OrdinalIgnoreCase);
+
+            var dispatchStats = ParseDispatchStats(text);
+
+            if (!dllBundled)
+                return new(true, false, parityPassed, workObserved,
+                    $"{Path.GetFileName(modJar)} installed (CPU fallback mode — native gpucraft_cuda.dll not bundled yet; build native/cuda/build-windows.ps1 with CUDA 12.x).",
+                    tps, mspt);
+
+            if (parityPassed)
+                return new(true, true, true, workObserved,
+                    $"{Path.GetFileName(modJar)} + gpucraft_cuda.dll active; CUDA parity CERTIFIED{dispatchStats}.",
+                    tps, mspt);
+
+            return new(true, true, false, workObserved,
+                $"{Path.GetFileName(modJar)} + gpucraft_cuda.dll bundled and ready for server launch.",
+                tps, mspt);
         }
         catch (Exception ex)
         {
-            return new(false, false, "Unknown", false, false, $"Could not inspect GPU world-generation integration: {ex.Message}");
+            return new(false, false, false, false, $"Could not inspect GPUCraft integration: {ex.Message}");
         }
+    }
+
+    private static string ParseDispatchStats(string text)
+    {
+        var v2Matches = Regex.Matches(text,
+            @"vram=([0-9.]+/\d+MB).*?gpuActive=(\d+),\s*gpuPassive=(\d+).*?cpuUnisonOverflow=(\d+).*?gpuCells=(\d+)");
+        if (v2Matches.Count > 0)
+        {
+            var last = v2Matches[^1];
+            var vram = last.Groups[1].Value;
+            if (long.TryParse(last.Groups[2].Value, out var active) &&
+                long.TryParse(last.Groups[3].Value, out var passive) &&
+                long.TryParse(last.Groups[4].Value, out var overflow) &&
+                long.TryParse(last.Groups[5].Value, out var cells))
+            {
+                return $" ({active:N0} active + {passive:N0} passive GPU / {overflow:N0} CPU unison / {cells:N0} cells / VRAM {vram})";
+            }
+        }
+
+        var v1Matches = Regex.Matches(text, @"gpuDispatches=(\d+).*?gpuCells=(\d+)");
+        if (v1Matches.Count > 0)
+        {
+            var last = v1Matches[^1];
+            if (long.TryParse(last.Groups[1].Value, out var dispatches) && long.TryParse(last.Groups[2].Value, out var cells))
+            {
+                return $" ({dispatches:N0} GPU dispatches / {cells:N0} cells)";
+            }
+        }
+
+        var passiveDisc = Regex.Matches(text, @"GPUCraft passive discovery: (\d+) dimension\(s\) scanned \((\d+) UNEXPLORED, (\d+) PARTIAL");
+        if (passiveDisc.Count > 0)
+        {
+            var last = passiveDisc[^1];
+            return $" (Mode 2 passive: {last.Groups[2].Value} unexplored, {last.Groups[3].Value} partial dims)";
+        }
+        return "";
+    }
+
+    private static (string? Tps, string? Mspt) ParseTickTelemetry(string text)
+    {
+        string? tps = null;
+        string? mspt = null;
+
+        var tpsMatches = Regex.Matches(text, @"Overall:\s*Mean tick time:\s*([0-9.]+)\s*ms\.\s*Mean TPS:\s*([0-9.]+)");
+        if (tpsMatches.Count > 0)
+        {
+            var last = tpsMatches[^1];
+            mspt = $"{last.Groups[1].Value} ms";
+            tps = last.Groups[2].Value;
+            return (tps, mspt);
+        }
+
+        var lastTickMatches = Regex.Matches(text, @"lastTick=([0-9.]+)ms");
+        if (lastTickMatches.Count > 0 && double.TryParse(lastTickMatches[^1].Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture, out var ms))
+        {
+            mspt = $"{ms:F1} ms";
+            var estTps = ms <= 50.0 ? 20.0 : Math.Max(0.1, 1000.0 / ms);
+            tps = $"{estTps:F1}";
+        }
+        return (tps, mspt);
+    }
+
+    public static string? TryFindBuiltGpuCraftJar()
+    {
+        var roots = new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() };
+        foreach (var start in roots)
+        {
+            var dir = new DirectoryInfo(start);
+            for (var depth = 0; depth < 8 && dir is not null; depth++, dir = dir.Parent)
+            {
+                var libsDir = Path.Combine(dir.FullName, "port", "mods-src", "gpucraft", "build", "libs");
+                if (!Directory.Exists(libsDir)) continue;
+                var jar = Directory.GetFiles(libsDir, "gpucraft-*.jar", SearchOption.TopDirectoryOnly)
+                    .Where(p => !p.EndsWith("-sources.jar", StringComparison.OrdinalIgnoreCase) &&
+                                !p.EndsWith("-javadoc.jar", StringComparison.OrdinalIgnoreCase))
+                    .OrderByDescending(File.GetLastWriteTimeUtc)
+                    .FirstOrDefault();
+                if (jar is not null) return jar;
+            }
+        }
+        return null;
+    }
+
+    public static string InstallGpuCraftMod(string serverDirectory)
+    {
+        var sourceJar = TryFindBuiltGpuCraftJar()
+            ?? throw new FileNotFoundException("Built gpucraft-*.jar was not found under port/mods-src/gpucraft/build/libs. Run the Gradle build first.");
+        var modsDirectory = Path.Combine(serverDirectory, "mods");
+        Directory.CreateDirectory(modsDirectory);
+
+        foreach (var oldJar in Directory.GetFiles(modsDirectory, "gpucraft-*.jar", SearchOption.TopDirectoryOnly))
+        {
+            File.Delete(oldJar);
+        }
+
+        var destination = Path.Combine(modsDirectory, Path.GetFileName(sourceJar));
+        File.Copy(sourceJar, destination, overwrite: true);
+        return destination;
+    }
+
+    private static string? FindInstalledModJar(string modsDirectory)
+    {
+        if (!Directory.Exists(modsDirectory)) return null;
+        return Directory.GetFiles(modsDirectory, "gpucraft-*.jar", SearchOption.TopDirectoryOnly)
+            .OrderByDescending(File.GetLastWriteTimeUtc)
+            .FirstOrDefault();
+    }
+
+    private static bool JarContainsEntry(string jarPath, string entryPath)
+    {
+        try
+        {
+            using var archive = ZipFile.OpenRead(jarPath);
+            return archive.GetEntry(entryPath) is not null;
+        }
+        catch { return false; }
     }
 
     private static string ReadTail(string path)
@@ -67,19 +199,5 @@ public static class WorldgenIntegrationMonitor
             if (firstBreak >= 0) text = text[(firstBreak + 1)..];
         }
         return text;
-    }
-
-    private static string LastValueAfter(string text, string marker)
-    {
-        var value = "";
-        foreach (var line in text.Split('\n'))
-        {
-            var index = line.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
-            if (index < 0) continue;
-            value = line[(index + marker.Length)..].Trim().TrimEnd('\r', ']', ' ');
-            if (value.Contains(']')) value = value[(value.LastIndexOf(']') + 1)..].Trim();
-            if (value.Contains(' ')) value = value.Split(' ', StringSplitOptions.RemoveEmptyEntries)[0];
-        }
-        return value;
     }
 }
