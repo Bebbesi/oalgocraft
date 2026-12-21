@@ -40,6 +40,26 @@ index 23449a2..fa8eaad 100644
  networkTimeout=10000
  validateDistributionUrl=true
  zipStoreBase=GRADLE_USER_HOME
+diff --git a/src/main/java/plus/dragons/visuality/Visuality.java b/src/main/java/plus/dragons/visuality/Visuality.java
+index 9816091..c0b63cc 100644
+--- a/src/main/java/plus/dragons/visuality/Visuality.java
++++ b/src/main/java/plus/dragons/visuality/Visuality.java
+@@ -9,7 +9,6 @@ import net.neoforged.fml.config.ModConfig;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ import plus.dragons.visuality.config.Config;
+-import plus.dragons.visuality.registry.VisualityParticles;
+ import plus.dragons.visuality.registry.VisualityRegistries;
+ 
+ @Mod(value = Visuality.ID, dist = Dist.CLIENT)
+@@ -27,7 +26,6 @@ public class Visuality {
+     public void onInitialize(IEventBus modBus, ModContainer container) {
+         VisualityRegistries.Registers.register(modBus);
+         modBus.addListener(Config::registerClientResourceListener);
+-        modBus.addListener(VisualityParticles::registerProviders);
+         container.registerConfig(ModConfig.Type.CLIENT, Config.SPEC, ID + "/config.toml");
+     }
+     
 diff --git a/src/main/java/plus/dragons/visuality/config/EntityHitParticleConfig.java b/src/main/java/plus/dragons/visuality/config/EntityHitParticleConfig.java
 index 221b0a9..e21f85a 100644
 --- a/src/main/java/plus/dragons/visuality/config/EntityHitParticleConfig.java
@@ -105,10 +125,10 @@ index c125ad4..506e42e 100644
 +
  }
 diff --git a/src/main/java/plus/dragons/visuality/mixin/ParticleResourcesMixin.java b/src/main/java/plus/dragons/visuality/mixin/ParticleResourcesMixin.java
-index 273d166..dfaf93e 100644
+index 273d166..e0a6861 100644
 --- a/src/main/java/plus/dragons/visuality/mixin/ParticleResourcesMixin.java
 +++ b/src/main/java/plus/dragons/visuality/mixin/ParticleResourcesMixin.java
-@@ -1,10 +1,11 @@
+@@ -1,30 +1,40 @@
  package plus.dragons.visuality.mixin;
  
 +import net.minecraft.client.core.registries.ClientRegistries;
@@ -121,7 +141,15 @@ index 273d166..dfaf93e 100644
  import net.neoforged.neoforge.registries.DeferredHolder;
  import org.spongepowered.asm.mixin.Final;
  import org.spongepowered.asm.mixin.Mixin;
-@@ -16,15 +17,15 @@ import java.util.Map;
+ import org.spongepowered.asm.mixin.Shadow;
++import org.spongepowered.asm.mixin.injection.At;
++import org.spongepowered.asm.mixin.injection.Inject;
++import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+ import plus.dragons.visuality.particle.VisualityParticleResources;
++import plus.dragons.visuality.registry.VisualityParticles;
+ 
+ import java.util.Map;
+ 
  @Mixin(ParticleResources.class)
  public class ParticleResourcesMixin implements VisualityParticleResources {
  
@@ -129,6 +157,11 @@ index 273d166..dfaf93e 100644
 -    @Shadow @Final private Map<Identifier, ParticleProvider<?>> providers;
 +    @Shadow @Final private static Map<ResourceKey<ParticleProvider<?>>, ParticleResources.MutableSpriteSet> SPRITE_SETS;
 +    @Shadow @Final private Map<ParticleType<?>, ParticleProvider<?>> providers;
++
++    @Inject(method = "<init>", at = @At("RETURN"))
++    private void visuality$registerProviders(CallbackInfo ci) {
++        VisualityParticles.registerProviders(this);
++    }
  
      @Override
      public <O extends ParticleOptions, T extends ParticleType<O>> void registerVisuality(
@@ -140,7 +173,7 @@ index 273d166..dfaf93e 100644
      }
  
      @Override
-@@ -33,7 +34,7 @@ public class ParticleResourcesMixin implements VisualityParticleResources {
+@@ -33,7 +43,7 @@ public class ParticleResourcesMixin implements VisualityParticleResources {
          ParticleResources.SpriteParticleRegistration<O> registration
      ) {
          ParticleResources.MutableSpriteSet spriteSet = new ParticleResources.MutableSpriteSet();
@@ -151,27 +184,57 @@ index 273d166..dfaf93e 100644
      }
  }
 diff --git a/src/main/java/plus/dragons/visuality/registry/VisualityParticles.java b/src/main/java/plus/dragons/visuality/registry/VisualityParticles.java
-index fb72bd4..9377950 100644
+index fb72bd4..af7845d 100644
 --- a/src/main/java/plus/dragons/visuality/registry/VisualityParticles.java
 +++ b/src/main/java/plus/dragons/visuality/registry/VisualityParticles.java
-@@ -4,7 +4,7 @@ import net.minecraft.client.Minecraft;
+@@ -1,10 +1,8 @@
+ package plus.dragons.visuality.registry;
+ 
+-import net.minecraft.client.Minecraft;
  import net.minecraft.core.particles.ParticleOptions;
  import net.minecraft.core.particles.ParticleType;
  import net.minecraft.core.particles.SimpleParticleType;
 -import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
-+import net.neoforged.neoforge.client.event.RegisterParticleGroupsEvent;
  import net.neoforged.neoforge.registries.DeferredHolder;
  import plus.dragons.visuality.particle.*;
  import plus.dragons.visuality.particle.type.ColorParticleType;
-@@ -38,7 +38,7 @@ public class VisualityParticles {
+@@ -38,21 +36,21 @@ public class VisualityParticles {
      
      public static void register() {}
      
 -    public static void registerProviders(RegisterParticleProvidersEvent event) {
-+    public static void registerProviders(RegisterParticleGroupsEvent event) {
-         VisualityParticleEngine engine = ((VisualityParticleEngine)Minecraft.getInstance().particleEngine);
-         engine.registerVisuality(SPARKLE, SparkleParticle.Provider::new);
-         engine.registerVisuality(BONE, SolidFallingParticle.Provider::new);
+-        VisualityParticleEngine engine = ((VisualityParticleEngine)Minecraft.getInstance().particleEngine);
+-        engine.registerVisuality(SPARKLE, SparkleParticle.Provider::new);
+-        engine.registerVisuality(BONE, SolidFallingParticle.Provider::new);
+-        engine.registerVisuality(WITHER_BONE, SolidFallingParticle.Provider::new);
+-        engine.registerVisuality(FEATHER, FeatherParticle.Provider::new);
+-        engine.registerVisuality(COLD_FEATHER, FeatherParticle.Provider::new);
+-        engine.registerVisuality(WARM_FEATHER, FeatherParticle.Provider::new);
+-        engine.registerVisuality(SMALL_SLIME_BLOB, SlimeParticle.Provider::new);
+-        engine.registerVisuality(MEDIUM_SLIME_BLOB, SlimeParticle.Provider::new);
+-        engine.registerVisuality(BIG_SLIME_BLOB, SlimeParticle.Provider::new);
+-        engine.registerVisuality(CHARGE, ChargeParticle.Provider::new);
+-        engine.registerVisuality(WATER_CIRCLE, WaterCircleParticle.Provider::new);
+-        engine.registerVisuality(EMERALD, SolidFallingParticle.Provider::new);
+-        engine.registerVisuality(SOUL, SoulParticle.Provider::new);
++    public static void registerProviders(VisualityParticleResources resources) {
++        if (!SPARKLE.isBound()) return;
++        resources.registerVisuality(SPARKLE, SparkleParticle.Provider::new);
++        resources.registerVisuality(BONE, SolidFallingParticle.Provider::new);
++        resources.registerVisuality(WITHER_BONE, SolidFallingParticle.Provider::new);
++        resources.registerVisuality(FEATHER, FeatherParticle.Provider::new);
++        resources.registerVisuality(COLD_FEATHER, FeatherParticle.Provider::new);
++        resources.registerVisuality(WARM_FEATHER, FeatherParticle.Provider::new);
++        resources.registerVisuality(SMALL_SLIME_BLOB, SlimeParticle.Provider::new);
++        resources.registerVisuality(MEDIUM_SLIME_BLOB, SlimeParticle.Provider::new);
++        resources.registerVisuality(BIG_SLIME_BLOB, SlimeParticle.Provider::new);
++        resources.registerVisuality(CHARGE, ChargeParticle.Provider::new);
++        resources.registerVisuality(WATER_CIRCLE, WaterCircleParticle.Provider::new);
++        resources.registerVisuality(EMERALD, SolidFallingParticle.Provider::new);
++        resources.registerVisuality(SOUL, SoulParticle.Provider::new);
+     }
+     
+ }
 diff --git a/src/main/java/plus/dragons/visuality/registry/VisualityRegistries.java b/src/main/java/plus/dragons/visuality/registry/VisualityRegistries.java
 index ca828fb..1b58a75 100644
 --- a/src/main/java/plus/dragons/visuality/registry/VisualityRegistries.java
