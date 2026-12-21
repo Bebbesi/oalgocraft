@@ -73,7 +73,7 @@ SIG_RE = re.compile(r"^META-INF/[^/]+\.(?:SF|RSA|DSA|EC)$", re.IGNORECASE)
 
 DEFAULT_ASM_DIRS = [
     os.path.join(os.environ.get("LOCALAPPDATA", ""), "OalgoCraft", "_client", "libraries", "org", "ow2", "asm"),
-    r"C:\Users\ludov\Documents\OalgoCraft Server\libraries\org\ow2\asm",
+    os.path.join(os.environ.get("USERPROFILE", os.path.expanduser("~")), "Documents", "OalgoCraft Server", "libraries", "org", "ow2", "asm"),
 ]
 
 JAVA_SRC = r"""
@@ -195,7 +195,10 @@ def find_jdk() -> tuple[str, str]:
     java = os.environ.get("JAVA") or shutil.which("java")
     if javac and java and Path(javac).is_file() and Path(java).is_file():
         return javac, java
-    for root in (Path(r"C:\oalgocraft\_build\jdk25"), Path(r"C:\Program Files\Eclipse Adoptium"), Path(r"C:\Program Files\Java")):
+    roots = [Path(r"C:\Program Files\Eclipse Adoptium"), Path(r"C:\Program Files\Java")]
+    if os.environ.get("JAVA_HOME"):
+        roots.insert(0, Path(os.environ["JAVA_HOME"]))
+    for root in roots:
         if not root.is_dir():
             continue
         for bin_dir in [root / "bin", *sorted(root.glob("jdk-25*/bin"), reverse=True), *sorted(root.glob("jdk-21*/bin"), reverse=True)]:
