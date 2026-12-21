@@ -83,7 +83,7 @@ Industrial steel powers moving machinery, rails, and repeatable production.
 - Quests: 26 (20 mandatory, 6 optional)
 - Boss: `mowziesmobs:ferrous_wroughtnaut`
 - Dimensions unlocked: —
-- Mods whose items unlock here: aeroencasedpipe, aeronautics, aeronautics_dyeable_components, aeronautics_utility_objects, aeroworks, azimuth, ballastmod, bellsandwhistles, bits_n_bobs, cgs, cmpackagecouriers, cms, copycats, create, create_aeronautics_automated_logistics, create_aeronautics_throwable_rope_connector, create_aeronautics_toolgun, create_connected, create_connected_encased, create_dragons_plus, create_enchantment_industry, create_flight_control, create_hypertube, create_integrated_farming, create_jetpack, create_mechanical_chicken, create_mechanical_extruder, create_mechanical_spawner, create_mixed_casing, create_mobile_packages, create_power_loader, create_radar, create_sa, create_security, create_simulated_additions, create_things_and_misc, create_train_parts, create_tweaked_controllers, createadditionallogistics, createaerophysicsgantry, createbigcannons, createcasing, createcobblestone, createcopycatcasing, createdeco, createdieselgenerators, createfactorycontroller, createfood, createframed, createlazytick, createlogisticscontrol, createmetallurgy, createmetalogistics, createmoregirder, createoreexcavation, createprism, createpropulsion, createrailwaysnavigator, createshufflefilter, createsifter, createthrusters, createutilities, ctl, deployer, direct_chute, dndecor, dyeable_ropes, extendedwrenches, extra_gauges, fluidlogistics, garnished_additions, immersive_aircraft, immersive_machinery, immersiveengineering, jeg, linearbearing, man_of_many_planes, mechanical_botany, mechanicals, mts, ntgl, numismatics, offroad, pneumaticcraft, pointblank, pretty_in_pink, railways, ratatouille, rechiseledcreate, s_a_b, sim_copycats, simulated, sliceanddice, solarpunk, sophisticatedbackpacks, sophisticatedcore, sophisticatedstorage, steampowered, storagedrawers, storagenetwork, tacz, tfmg, tracksta, trading_floor, trainutilities, turbines, valkyrienskies, vintage, vs_eureka
+- Mods whose items unlock here: aeroencasedpipe, aeronautics, aeronautics_dyeable_components, aeronautics_utility_objects, aeroworks, almostunified_ie, azimuth, ballastmod, bellsandwhistles, bits_n_bobs, cgs, cmpackagecouriers, cms, copycats, create, create_aeronautics_automated_logistics, create_aeronautics_throwable_rope_connector, create_aeronautics_toolgun, create_connected, create_connected_encased, create_dragons_plus, create_enchantment_industry, create_flight_control, create_hypertube, create_integrated_farming, create_jetpack, create_mechanical_chicken, create_mechanical_extruder, create_mechanical_spawner, create_mixed_casing, create_mobile_packages, create_power_loader, create_radar, create_sa, create_security, create_simulated_additions, create_things_and_misc, create_train_parts, create_tweaked_controllers, createadditionallogistics, createaerophysicsgantry, createbigcannons, createcasing, createcobblestone, createcopycatcasing, createdeco, createdieselgenerators, createfactorycontroller, createfood, createframed, createlazytick, createlogisticscontrol, createmetallurgy, createmetalogistics, createmoregirder, createoreexcavation, createprism, createpropulsion, createrailwaysnavigator, createshufflefilter, createsifter, createthrusters, createutilities, ctl, deployer, direct_chute, dndecor, dyeable_ropes, engineered_schematics, extendedwrenches, extra_gauges, fluidlogistics, garnished_additions, iaie, ie_pb_processing, immersive_aircraft, immersive_machinery, immersiveconvergence, immersiveengineering, immersivegeology, immersivepetroleum, immersiveposts, jeg, jeimultiblocks, linearbearing, man_of_many_planes, mechanical_botany, mechanicals, mts, ntgl, numismatics, offroad, pneumaticcraft, pointblank, pretty_in_pink, railways, ratatouille, rechiseledcreate, s_a_b, sim_copycats, simulated, sliceanddice, solarpunk, sophisticatedbackpacks, sophisticatedcore, sophisticatedstorage, steampowered, storagedrawers, storagenetwork, tacz, tfmg, tmted, tracksta, trading_floor, trainutilities, turbines, valkyrienskies, vintage, vs_eureka
 - Structures that open here: 5 (createendergateway 1, dungeons_arise 3, mowziesmobs 1); boss structures: `mowziesmobs:wrought_chamber`
 
 ## 9. Electrical Age
@@ -93,7 +93,7 @@ Voltaic alloy carries electricity into storage, motors, and automation.
 - Quests: 26 (20 mandatory, 6 optional)
 - Boss: `undergarden:forgotten_guardian`
 - Dimensions unlocked: `oalgocraft:age09`
-- Mods whose items unlock here: buildinggadgets2, chemica, chunkloaders, create_better_motors, create_new_age, createaddition, createendertransmission, createphotomovement, createsolar, createterminal, easy_mob_farm, electroenergetics, enderio, functionalstorage, merequester, modularrouters, oritech, pantographsandwires, pipez, powah, powergrid, refinedstorage, simplemagnets, toms_storage
+- Mods whose items unlock here: buildinggadgets2, chemica, chunkloaders, create_better_motors, create_new_age, createaddition, createendertransmission, createphotomovement, createsolar, createterminal, easy_mob_farm, electroenergetics, enderio, functionalstorage, immersivetechnology, merequester, modularrouters, more_immersive_wires, oritech, pantographsandwires, pipez, powah, powergrid, refinedstorage, simplemagnets, toms_storage
 - Structures that open here: 1 (legendary_monsters 1); boss structures: `legendary_monsters:mossy_temple`
 
 ## 10. Atomic Age
@@ -113,7 +113,7 @@ Titanium, computers, and orbital engineering define the Futuristic Age.
 - Quests: 30 (20 mandatory, 10 optional)
 - Boss: `minecraft:warden`
 - Dimensions unlocked: `ad_astra:earth_orbit`, `ad_astra:moon`, `ad_astra:moon_orbit`, `ae2:spatial_storage`, `compactmachines:compact_world`, `deeperdarker:otherside`
-- Mods whose items unlock here: ad_astra, advancedperipherals, ae2, ae2netanalyser, ae2wtlib, aeinfinitybooster, appflux, cccbridge, compactmachines, computercraft, createbionics, createstockbridge, extendedcrafting, fluxnetworks, ironjetpacks, megacells, mekanismaaa, sfm
+- Mods whose items unlock here: ad_astra, advancedperipherals, ae2, ae2_auto_pattern_upload, ae2_toggleable_view_cell, ae2cs, ae2helpers, ae2netanalyser, ae2wtlib, aeinfinitybooster, appex, appflux, appliedtacz, cccbridge, compactmachines, computercraft, createbionics, createstockbridge, experiencelib, extendedcrafting, fluxnetworks, fulleng, immeng, ironjetpacks, megacells, mekanismaaa, schematicenergistics, sfm, wcwt
 - Structures that open here: 10 (ad_astra 4, ae2 1, deeperdarker 1, minecraft 1, repurposed_structures 3); boss structures: `minecraft:ancient_city`
 
 ## 12. Cosmic Age
@@ -123,7 +123,7 @@ Quantum materials and alien worlds push engineering beyond familiar physics.
 - Quests: 31 (24 mandatory, 7 optional)
 - Boss: `aether:sun_spirit`
 - Dimensions unlocked: `ad_astra:glacio`, `ad_astra:glacio_orbit`, `ad_astra:mars`, `ad_astra:mars_orbit`, `ad_astra:mercury`, `ad_astra:mercury_orbit`, `ad_astra:venus`, `ad_astra:venus_orbit`, `eternal_starlight:starlight`
-- Mods whose items unlock here: advanced_ae, appmek, bosses_of_mass_destruction, eternal_starlight, extendedae, mekanism_extras
+- Mods whose items unlock here: advanced_ae, ae2lt, ae2omnicells, appmek, bosses_of_mass_destruction, eternal_starlight, extendedae, extendedae_plus, mekanism_extras, thunderbolt
 - Structures that open here: 15 (ad_astra 4, bosses_of_mass_destruction 3, eternal_starlight 8)
 
 ## 13. Divine Age
@@ -133,7 +133,7 @@ Celestial gold binds divine relics, sacred gardens, and powerful magic.
 - Quests: 25 (20 mandatory, 5 optional)
 - Boss: `aether:valkyrie_queen`
 - Dimensions unlocked: `oalgocraft:age13`
-- Mods whose items unlock here: codedefinedgui, mysticalagradditions, mysticalagriculture, naturesaura, occultism, relics, summoningrituals
+- Mods whose items unlock here: codedefinedgui, mystical_garden_cloches, mysticalagradditions, mysticalagriculture, naturesaura, occultism, relics, summoningrituals
 - Structures that open here: 1 (bosses_of_mass_destruction 1); boss structures: `bosses_of_mass_destruction:lich_tower`
 
 ## 14. Dimensional Age
