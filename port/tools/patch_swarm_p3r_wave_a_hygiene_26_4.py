@@ -58,14 +58,23 @@ FLYWHEEL_JAR = "flywheel-neoforge-1.0.7-mc26.4.jar"
 MARKER_ENTRY = "META-INF/oalgo-p3r-wave-a-hygiene-26.4.marker"
 
 _LOCAL = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local"))
-DEFAULT_JAVA_CANDIDATES: tuple[str, ...] = (
-    r"C:\oalgocraft\_build\jdk25\bin\java.exe",
-    str(_LOCAL / "OalgoCraft" / "_client" / "runtime" / "java-25" / "bin" / "java.exe"),
-    r"C:\Program Files\Eclipse Adoptium\jdk-21.0.12.8-hotspot\bin\java.exe",
+_JAVA_HOME = Path(os.environ["JAVA_HOME"]) if os.environ.get("JAVA_HOME") else None
+DEFAULT_JAVA_CANDIDATES: tuple[str, ...] = tuple(
+    p
+    for p in (
+        str(_JAVA_HOME / "bin" / "java.exe") if _JAVA_HOME else None,
+        str(_LOCAL / "OalgoCraft" / "_client" / "runtime" / "java-25" / "bin" / "java.exe"),
+        r"C:\Program Files\Eclipse Adoptium\jdk-21.0.12.8-hotspot\bin\java.exe",
+    )
+    if p
 )
-DEFAULT_JAVAC_CANDIDATES: tuple[str, ...] = (
-    r"C:\oalgocraft\_build\jdk25\bin\javac.exe",
-    r"C:\Program Files\Eclipse Adoptium\jdk-21.0.12.8-hotspot\bin\javac.exe",
+DEFAULT_JAVAC_CANDIDATES: tuple[str, ...] = tuple(
+    p
+    for p in (
+        str(_JAVA_HOME / "bin" / "javac.exe") if _JAVA_HOME else None,
+        r"C:\Program Files\Eclipse Adoptium\jdk-21.0.12.8-hotspot\bin\javac.exe",
+    )
+    if p
 )
 DEFAULT_ASM_ROOTS: tuple[str, ...] = (
     str(Path.home() / ".gradle" / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm"),
