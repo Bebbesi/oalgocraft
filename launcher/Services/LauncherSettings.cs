@@ -17,7 +17,7 @@ public static class LauncherSettings
 {
     public const int MinMemoryGb = 4;
     public const int DefaultMemoryGb = 8;
-    public const GarbageCollector DefaultGarbageCollector = GarbageCollector.Zgc;
+    public const GarbageCollector DefaultGarbageCollector = GarbageCollector.G1;
 
     private static readonly string SettingsFilePath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
@@ -45,7 +45,7 @@ public static class LauncherSettings
         set => Write("memoryGb", JsonValue.Create(Math.Clamp(value, MinMemoryGb, MaxMemoryGb)));
     }
 
-    /// <summary>The collector the game runs with: ZGC unless the player picked another; an unknown value means ZGC.</summary>
+    /// <summary>The collector the game runs with: G1 unless the player picked another; an unknown value means G1.</summary>
     public static GarbageCollector GarbageCollector
     {
         get => Read()["garbageCollector"] is JsonValue value && value.TryGetValue(out string? name) &&

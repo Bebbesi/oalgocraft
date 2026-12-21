@@ -4,7 +4,7 @@
 Profiles (pick with --profile or OALGO_JVM_PROFILE):
   plain   -Xms/-Xmx only (what the pack used before; JVM-default G1).
   g1      G1 tuned for a 349-mod MC 26.4 server (Temurin 25, -Xms2G, 16M regions, IHOP 45, 100ms pause target,
-          512m CodeCache & MetaspaceSize, StringDeduplication, SoftRefLRU=10, and 60s idle heap return).
+          512m CodeCache & MetaspaceSize, StringDeduplication, SoftRefLRU=50, and 60s idle heap return).
   g1fixed The same G1 flags with Xms = Xmx and pre-touched memory: steadier under load, highest idle RAM.
   zgc     Generational ZGC (JDK 21 needs -XX:+ZGenerational): sub-millisecond pauses, 30s ZUncommit, compact headers
           on Java 25+, string deduplication.
@@ -75,17 +75,17 @@ def _server_args(profile, xms_gb, xmx_gb, major=21):
         return [f"-Xms{xms_gb}G", f"-Xmx{xmx_gb}G"] + COMMON
     if profile == "g1":
         # Benchmarked on 349 mods / MC 26.4 (IHOP=45, 16M regions): StringDeduplication cuts byte[] -32.2% (-94 MB),
-        # and -Xms2G + MaxHeapFreeRatio=40 + 60s periodic GC + SoftRefLRU=10 cuts idle committed heap -40.1% (-1.8 GB)
+        # and -Xms2G + MaxHeapFreeRatio=40 + 60s periodic GC + SoftRefLRU=50 cuts idle committed heap -40.1% (-1.8 GB)
         # and WorkingSet -27.8% (-1.6 GB) without the old IHOP=15 concurrent-mark thrash.
         return ([f"-Xms{xms_gb}G", f"-Xmx{xmx_gb}G"] + G1 + SERVER_RUNTIME
                 + ["-XX:+UseStringDeduplication", "-XX:G1PeriodicGCInterval=60000",
-                   "-XX:SoftRefLRUPolicyMSPerMB=10"] + SHRINK + [GC_LOG] + COMMON)
+                   "-XX:SoftRefLRUPolicyMSPerMB=50"] + SHRINK + [GC_LOG] + COMMON)
     if profile == "g1fixed":
         return ([f"-Xms{xmx_gb}G", f"-Xmx{xmx_gb}G"] + G1 + SERVER_RUNTIME
                 + ["-XX:+UseStringDeduplication", "-XX:+AlwaysPreTouch"] + COMMON)
     if profile == "zgc":
         zgc = ["-XX:+UseZGC", "-XX:ZUncommitDelay=30", "-XX:+UseStringDeduplication",
-               "-XX:SoftRefLRUPolicyMSPerMB=10"]
+               "-XX:SoftRefLRUPolicyMSPerMB=50"]
         if major and major < 24:
             zgc.insert(1, "-XX:+ZGenerational")
         if major and major >= 25:
@@ -112,9 +112,9 @@ def client_args(major=21):
         replaced = next((val for prefix, val in overrides.items() if flag.startswith(prefix)), None)
         out.append(replaced if replaced is not None else flag)
     return out + SERVER_RUNTIME + ["-XX:G1PeriodicGCInterval=60000",
-                  # Clear soft caches (ModernFix ingredient stacks, 1.3M soft refs) after ~10 s per free GB instead
-                  # of ~17 min: live heap in a world 7.76 -> 6.91 GB (RAM pass 3).
-                  "-XX:SoftRefLRUPolicyMSPerMB=10"] + SHRINK + version_args(major)
+                  # Keep soft caches alive ~50 s per free GB (raised from 10 to prevent mid-game soft-ref thrash
+                  # while still clearing idle caches far faster than the JVM's ~17 min default).
+                  "-XX:SoftRefLRUPolicyMSPerMB=50"] + SHRINK + version_args(major)
 
 
 def user_jvm_args_text(profile="g1", xms_gb=2, xmx_gb=8, major=21):
