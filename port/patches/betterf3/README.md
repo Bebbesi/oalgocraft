@@ -4,7 +4,7 @@
 - **Branch/Base**: `architectury/26.3`
 - **License**: `MIT` (verified in repo `LICENSE.txt`)
 - **Status**: `PASS` (`BUILD SUCCESSFUL in 35s`, 0 errors, 1 deprecation note in `ModConfigFile.java`)
-- **Built jar**: `_build/port-26-jars/BetterF3-NeoForge-26.4-20.0.0+mc26.4.jar` (492,058 bytes)
+- **Built jar**: `_build/port-26-jars/BetterF3-NeoForge-26.4-20.0.0+mc26.4.jar` (492,596 bytes, SHA256 `e4e1dcd6023765655021dc73c1eb57cd2ab4a484e0f541e89f75e4d7dbf8959f`, `0/0/0/0/0 GL11=0`, `VerifyJars 62 cls / 280 mth / fail=0`)
 - **Standalone project**: `_build/port-src/betterf3-nf26.4/`
 - **Toolchain**: JDK 25 (`Temurin 25.0.5.1`), Gradle `9.2.1`, ModDevGradle `2.0.150`, NeoForge `26.4.0.32-beta`
 - **Local dep**: `_build/port-26-bump-jars/cloth-config-neoforge-26.4.173.jar`
@@ -17,3 +17,5 @@
 - `KeyboardMixin.java`: `Mth.clamp(...)` -> `Math.clamp(...)`.
 - `SoundModule.java`: removed `SoundManager.getChannelDebugString()` call (placeholder `"0"/"0"` arrays).
 - `DebugMixin.java`: `Collection<ResourceKey<DebugScreenEntry>>` and empty `BETTERF3_LIST` (removed `DebugScreenEntries.register`).
+- `NeoForgeDebugMixin.java`: retargeted removed `DebugScreenOverlay.extractLines` injection to MC 26.4 `DebugScreenOverlay.extractRenderState` at `INVOKE DebugScreenOverlay.clearColumnCache()V` (`ordinal = 0`, `shift = At.Shift.AFTER`), so BetterF3 left and right columns render right after `DebugMixin` returns empty `BETTERF3_LIST` and scales the pose (before the early return skips vanilla column rendering).
+- `ScoreboardMixin.java`: updated `Hud.displayScoreboardSidebar` `@Inject` signature to match MC 26.4 `(GuiGraphicsExtractor, Objective, CallbackInfo)`.

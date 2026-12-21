@@ -154,6 +154,34 @@ index a8d487e..8311940 100644
                                  (this.minecraft.options.renderDistance().get() + (event.hasShiftDown() ? -1 : 1)),
                                  2,
                                  32));
+diff --git a/common/src/main/java/me/cominixo/betterf3/mixin/scoreboard/ScoreboardMixin.java b/common/src/main/java/me/cominixo/betterf3/mixin/scoreboard/ScoreboardMixin.java
+index ffc249e..d3c96e4 100644
+--- a/common/src/main/java/me/cominixo/betterf3/mixin/scoreboard/ScoreboardMixin.java
++++ b/common/src/main/java/me/cominixo/betterf3/mixin/scoreboard/ScoreboardMixin.java
+@@ -2,7 +2,9 @@ package me.cominixo.betterf3.mixin.scoreboard;
+ 
+ import me.cominixo.betterf3.config.GeneralOptions;
+ import net.minecraft.client.Minecraft;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.Hud;
++import net.minecraft.world.scores.Objective;
+ import org.spongepowered.asm.mixin.Final;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.Shadow;
+@@ -24,10 +26,12 @@ public class ScoreboardMixin {
+     /**
+      * Cancels sidebar rendering if the {@link GeneralOptions#hideSidebar} setting is true.
+      *
++     * @param graphics Draw context extractor
++     * @param objective Scoreboard objective
+      * @param info Callback info
+      */
+     @Inject(at = @At("HEAD"), method = "displayScoreboardSidebar", cancellable = true)
+-    public void init(final CallbackInfo info) {
++    public void init(final GuiGraphicsExtractor graphics, final Objective objective, final CallbackInfo info) {
+         if (!GeneralOptions.disableMod
+                 && GeneralOptions.hideSidebar
+                 && this.minecraft.debugEntries.isOverlayVisible()) {
 diff --git a/common/src/main/java/me/cominixo/betterf3/modules/SoundModule.java b/common/src/main/java/me/cominixo/betterf3/modules/SoundModule.java
 index fb7f654..737f6de 100644
 --- a/common/src/main/java/me/cominixo/betterf3/modules/SoundModule.java
@@ -177,6 +205,66 @@ index fb7f654..737f6de 100644
  
          final String playing = I18n.get("text.betterf3.line.playing");
          final String maximum = I18n.get("text.betterf3.line.maximum");
+diff --git a/neoforge/src/main/java/me/treyruffy/betterf3/mixin/NeoForgeDebugMixin.java b/neoforge/src/main/java/me/treyruffy/betterf3/mixin/NeoForgeDebugMixin.java
+index e6a10e1..65b98a3 100644
+--- a/neoforge/src/main/java/me/treyruffy/betterf3/mixin/NeoForgeDebugMixin.java
++++ b/neoforge/src/main/java/me/treyruffy/betterf3/mixin/NeoForgeDebugMixin.java
+@@ -32,36 +32,31 @@ public abstract class NeoForgeDebugMixin {
+     private Font font;
+ 
+     /**
+-     * Renders the text on the screen.
++     * Renders BetterF3 left and right debug columns on MC 26.4 DebugScreenOverlay.
+      *
+-     * @param graphics    the draw context
+-     * @param lines       the list of strings
+-     * @param alignLeft   the left side
+-     * @param width       the debug overlay width
+-     * @param ci          the callback info
++     * @param graphics the draw context
++     * @param ci       the callback info
+      */
+-    @Inject(method = "extractLines", at = @At(value = "HEAD"), cancellable = true, order = 2000)
+-    public void drawText(
+-            final GuiGraphicsExtractor graphics,
+-            final List<String> lines,
+-            final boolean alignLeft,
+-            final int width,
+-            final CallbackInfo ci) {
+-
++    @Inject(
++            method = "extractRenderState",
++            at = @At(
++                    value = "INVOKE",
++                    target = "Lnet/minecraft/client/gui/components/DebugScreenOverlay;clearColumnCache()V",
++                    ordinal = 0,
++                    shift = At.Shift.AFTER),
++            order = 2000)
++    public void drawText(final GuiGraphicsExtractor graphics, final CallbackInfo ci) {
+         if (GeneralOptions.disableMod || !this.minecraft.debugEntries.isOverlayVisible()) {
+             return;
+         }
+ 
+-        if (alignLeft) {
+-            final List<Component> leftList =
+-                    DebugRenderer.newText(this.minecraft, true, lines, Collections.emptyList());
+-            DebugRenderer.drawLeftText(leftList, graphics, width, this.font, null);
+-        } else {
+-            final List<Component> rightList =
+-                    DebugRenderer.newText(this.minecraft, false, Collections.emptyList(), lines);
+-            DebugRenderer.drawRightText(rightList, graphics, width, this.font, null);
+-        }
++        final int width = graphics.guiWidth();
++        final List<Component> leftList =
++                DebugRenderer.newText(this.minecraft, true, Collections.emptyList(), Collections.emptyList());
++        DebugRenderer.drawLeftText(leftList, graphics, width, this.font, null);
+ 
+-        ci.cancel();
++        final List<Component> rightList =
++                DebugRenderer.newText(this.minecraft, false, Collections.emptyList(), Collections.emptyList());
++        DebugRenderer.drawRightText(rightList, graphics, width, this.font, null);
+     }
+ }
 diff --git a/neoforge/src/main/resources/META-INF/neoforge.mods.toml b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
 index a45fae2..7cb7628 100644
 --- a/neoforge/src/main/resources/META-INF/neoforge.mods.toml
