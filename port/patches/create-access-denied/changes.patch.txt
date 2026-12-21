@@ -1,0 +1,892 @@
+diff --git a/build.gradle b/build.gradle
+index 20baf73..b176708 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -1,7 +1,7 @@
+ plugins {
+     id 'java-library'
+     id 'idea'
+-    id 'net.neoforged.moddev' version '2.0.107'
++    id 'net.neoforged.moddev' version '2.0.150'
+ }
+ 
+ group = mod_group_id
+@@ -11,51 +11,16 @@ def formatted_mod_version = "${mod_version}+c${create_version}.mc${minecraft_ver
+ version = formatted_mod_version
+ 
+ java {
+-    toolchain.languageVersion = JavaLanguageVersion.of(21)
++    toolchain.languageVersion = JavaLanguageVersion.of(25)
+ }
+ 
+ base {
+     archivesName = mod_id
+ }
+ 
+-neoForge { 
++neoForge {
+     version = neoforge_version
+ 
+-    parchment {
+-        mappingsVersion = project.parchment_mappings_version
+-        minecraftVersion = project.parchment_minecraft_version
+-    }
+-
+-    runs {
+-        configureEach {
+-            systemProperty 'forge.logging.markers', 'REGISTRIES'
+-            systemProperty 'forge.logging.console.level', 'debug'
+-        }
+-
+-        client {
+-            client()
+-            programArgument '-XX:+AllowEnhancedClassRedefinition'
+-            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+-        }
+-
+-        server {
+-            server()
+-            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+-            programArgument '--nogui'
+-        }
+-
+-        gameTestServer {
+-            type = "gameTestServer"
+-            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+-        }
+-
+-        data {
+-            data()
+-
+-//            programArguments.addAll '--mod', mod_id, '--all', '--output', file('src/generated/resources/'), '--existing', file('src/main/resources/')
+-        }
+-    }
+-
+     mods {
+         "${mod_id}" {
+             sourceSet(sourceSets.main)
+@@ -66,46 +31,32 @@ neoForge {
+ sourceSets.main.resources { srcDir 'src/generated/resources' }
+ 
+ repositories {
+-    maven {
+-        name = "Modrinth"
+-        url = "https://api.modrinth.com/maven"
+-    }
+-
+-    maven { url = "https://maven.createmod.net" }
+-}
+-
+-configurations {
+-    createMod
+-}
+-
+-def extractedPonderJar = layout.buildDirectory.file("create-subjars/ponder.jar")
+-def extractPonderJar = tasks.register("extractPonderJar", Copy) {
+-    from({ zipTree(configurations.createMod.singleFile) }) {
+-        include "META-INF/jarjar/ponder-neoforge-*.jar"
+-        eachFile { path = name }
+-        includeEmptyDirs = false
+-        rename { "ponder.jar" }
+-    }
+-    into extractedPonderJar.get().asFile.parentFile
++    mavenCentral()
++    maven { url = "https://maven.neoforged.net/releases" }
+ }
+ 
+ dependencies {
+-    implementation "net.neoforged:neoforge:${neoforge_version}"
+-
+-    createMod "maven.modrinth:create:${create_version}+mc${minecraft_version}"
+-    implementation "maven.modrinth:create:${create_version}+mc${minecraft_version}"
+-    compileOnly(files(extractedPonderJar).builtBy(extractPonderJar))
+-
+-    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+-}
+-
+-tasks.named('compileJava').configure {
+-    dependsOn extractPonderJar
++    def portJars = providers.environmentVariable("OALGO_PORT_JARS").orElse("C:/oalgocraft/_build/port-26-jars").get()
++    def createJar = file("${portJars}/create-26.4-6.0.11.jar")
++    def extractedDeps = layout.buildDirectory.dir("create-subjars").get().asFile
++    if (createJar.exists()) {
++        extractedDeps.mkdirs()
++        copy {
++            from(zipTree(createJar)) {
++                include "META-INF/jarjar/*.jar"
++                eachFile { it.path = it.name }
++                includeEmptyDirs = false
++            }
++            into extractedDeps
++        }
++    }
++    compileOnly files(createJar)
++    compileOnly fileTree(dir: extractedDeps, include: ['*.jar'])
+ }
+ 
+ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+     var replaceProperties = [minecraft_version   : minecraft_version, minecraft_version_range: minecraft_version_range,
+-                             neoforge_version    : neoforge_version, 
++                             neoforge_version    : neoforge_version,
+                              loader_version_range: loader_version_range,
+                              mod_id              : mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: formatted_mod_version,
+                              mod_authors         : mod_authors, mod_description: mod_description,
+@@ -127,8 +78,7 @@ tasks.named('jar', Jar).configure {
+                     "Specification-Version"   : "1",
+                     "Implementation-Title"    : project.name,
+                     "Implementation-Version"  : project.jar.archiveVersion,
+-                    "Implementation-Vendor"   : mod_authors,
+-                    "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")])
++                    "Implementation-Vendor"   : mod_authors])
+     }
+ 
+     archiveBaseName.set(mod_id.replaceAll("_", "-"))
+@@ -138,4 +88,3 @@ tasks.named('jar', Jar).configure {
+ tasks.withType(JavaCompile).configureEach {
+     options.encoding = 'UTF-8'
+ }
+-
+diff --git a/gradle.properties b/gradle.properties
+index 78f517d..0f71904 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -1,9 +1,9 @@
+-org.gradle.jvmargs=-Xmx3G
++org.gradle.jvmargs=-Xmx1536m
+ org.gradle.daemon=false
+-minecraft_version=1.21.1
+-minecraft_version_range=[1.21.1,1.22)
+-neoforge_version=21.1.219
+-loader_version_range=[1,)
++minecraft_version=26.4
++minecraft_version_range=[26.4,26.5)
++neoforge_version=26.4.0.32-beta
++loader_version_range=[4,)
+ mod_id=create_access_denied
+ mod_name=Create: Access Denied
+ mod_license=MIT
+diff --git a/gradle/wrapper/gradle-wrapper.properties b/gradle/wrapper/gradle-wrapper.properties
+index 002b867..fb5199d 100644
+--- a/gradle/wrapper/gradle-wrapper.properties
++++ b/gradle/wrapper/gradle-wrapper.properties
+@@ -1,6 +1,6 @@
+ distributionBase=GRADLE_USER_HOME
+ distributionPath=wrapper/dists
+-distributionUrl=https\://services.gradle.org/distributions/gradle-8.14.1-bin.zip
++distributionUrl=https\://services.gradle.org/distributions/gradle-9.9.3-bin.zip
+ networkTimeout=10000
+ validateDistributionUrl=true
+ zipStoreBase=GRADLE_USER_HOME
+diff --git a/src/main/java/net/fw14/createAddons/accessDenied/AccessDenied.java b/src/main/java/net/fw14/createAddons/accessDenied/AccessDenied.java
+index 6f9a631..80d0d0b 100644
+--- a/src/main/java/net/fw14/createAddons/accessDenied/AccessDenied.java
++++ b/src/main/java/net/fw14/createAddons/accessDenied/AccessDenied.java
+@@ -3,7 +3,7 @@ package net.fw14.createAddons.accessDenied;
+ import com.mojang.logging.LogUtils;
+ import net.fw14.createAddons.accessDenied.networking.C2SModifyAllowedPlayersPacket;
+ import net.fw14.createAddons.accessDenied.networking.S2CAllowedPlayersSyncPacket;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.EventBusSubscriber;
+ import net.neoforged.fml.common.Mod;
+@@ -37,7 +37,7 @@ public class AccessDenied {
+     }
+ 
+ 
+-    public static ResourceLocation resLoc(String location) {
+-        return ResourceLocation.fromNamespaceAndPath(MODID, location);
++    public static Identifier resLoc(String location) {
++        return Identifier.fromNamespaceAndPath(MODID, location);
+     }
+ }
+diff --git a/src/main/java/net/fw14/createAddons/accessDenied/client/AccessDeniedClient.java b/src/main/java/net/fw14/createAddons/accessDenied/client/AccessDeniedClient.java
+index 667265a..b2a9264 100644
+--- a/src/main/java/net/fw14/createAddons/accessDenied/client/AccessDeniedClient.java
++++ b/src/main/java/net/fw14/createAddons/accessDenied/client/AccessDeniedClient.java
+@@ -3,7 +3,6 @@ package net.fw14.createAddons.accessDenied.client;
+ import com.mojang.authlib.GameProfile;
+ import com.mojang.authlib.GameProfileRepository;
+ import com.mojang.authlib.ProfileLookupCallback;
+-import net.fw14.createAddons.accessDenied.mixin.MinecraftAccessor;
+ import net.minecraft.client.Minecraft;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.api.distmarker.OnlyIn;
+@@ -15,22 +14,19 @@ public class AccessDeniedClient {
+     static GameProfileRepository gameProfileRepository;
+     public static CompletableFuture<GameProfile> fetchProfileByUsername(String username) {
+         if (gameProfileRepository == null) {
+-            var service = ((MinecraftAccessor) Minecraft.getInstance()).getAuthenticationService();
+-            gameProfileRepository = service.createProfileRepository();
++            gameProfileRepository = Minecraft.getInstance().services().profileRepository();
+         }
+ 
+         var future = new CompletableFuture<GameProfile>();
+         gameProfileRepository.findProfilesByNames(new String[]{username}, new ProfileLookupCallback() {
+             @Override
+-            public void onProfileLookupSucceeded(GameProfile gameProfile) {
+-
+-                future.complete(gameProfile);
++            public void onProfileLookupSucceeded(String name, java.util.UUID id) {
++                future.complete(new GameProfile(id, name));
+             }
+ 
+             @Override
+             public void onProfileLookupFailed(String s, Exception e) {
+                 future.completeExceptionally(e);
+-
+             }
+         });
+         return future;
+diff --git a/src/main/java/net/fw14/createAddons/accessDenied/mixin/LogisticNetworkMixin.java b/src/main/java/net/fw14/createAddons/accessDenied/mixin/LogisticNetworkMixin.java
+index 2a01773..1756873 100644
+--- a/src/main/java/net/fw14/createAddons/accessDenied/mixin/LogisticNetworkMixin.java
++++ b/src/main/java/net/fw14/createAddons/accessDenied/mixin/LogisticNetworkMixin.java
+@@ -4,9 +4,10 @@ import com.simibubi.create.content.logistics.packagerLink.LogisticsNetwork;
+ import net.fw14.createAddons.accessDenied.AccessDenied;
+ import net.fw14.createAddons.accessDenied.extensions.LogisticNetworkExtensions;
+ import net.minecraft.core.HolderLookup;
++import net.minecraft.core.UUIDUtil;
+ import net.minecraft.nbt.CompoundTag;
++import net.minecraft.nbt.IntArrayTag;
+ import net.minecraft.nbt.ListTag;
+-import net.minecraft.nbt.NbtUtils;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.Unique;
+ import org.spongepowered.asm.mixin.injection.At;
+@@ -30,9 +31,14 @@ public class LogisticNetworkMixin implements LogisticNetworkExtensions {
+         if (!tag.contains("AllowedPlayers"))
+             return;
+ 
+-        ListTag list = (ListTag) tag.get("AllowedPlayers");
++        ListTag list = tag.getListOrEmpty("AllowedPlayers");
+         Set<UUID> players = new HashSet<>();
+-        players.addAll(list.stream().map(NbtUtils::loadUUID).toList());
++        for (int i = 0; i < list.size(); i++) {
++            int[] arr = list.getIntArray(i).orElse(null);
++            if (arr != null && arr.length == 4) {
++                players.add(UUIDUtil.uuidFromIntArray(arr));
++            }
++        }
+ 
+         ((LogisticNetworkMixin)(Object)network).accessDenied$allowedPlayers = players;
+     }
+@@ -40,8 +46,9 @@ public class LogisticNetworkMixin implements LogisticNetworkExtensions {
+     @ModifyVariable(at = @At("STORE"), method = "write", remap = false)
+     public CompoundTag writeAllowedPlayers(CompoundTag tag) {
+         var list = new ListTag();
+-        var uuids = accessDenied$allowedPlayers.stream().map(NbtUtils::createUUID).toList();
+-        list.addAll(uuids);
++        for (UUID uuid : accessDenied$allowedPlayers) {
++            list.add(new IntArrayTag(UUIDUtil.uuidToIntArray(uuid)));
++        }
+         tag.put("AllowedPlayers", list);
+         return tag;
+     }
+diff --git a/src/main/java/net/fw14/createAddons/accessDenied/mixin/MinecraftAccessor.java b/src/main/java/net/fw14/createAddons/accessDenied/mixin/MinecraftAccessor.java
+deleted file mode 100644
+index 82c302d..0000000
+--- a/src/main/java/net/fw14/createAddons/accessDenied/mixin/MinecraftAccessor.java
++++ /dev/null
+@@ -1,12 +0,0 @@
+-package net.fw14.createAddons.accessDenied.mixin;
+-
+-import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
+-import net.minecraft.client.Minecraft;
+-import org.spongepowered.asm.mixin.Mixin;
+-import org.spongepowered.asm.mixin.gen.Accessor;
+-
+-@Mixin(Minecraft.class)
+-public interface MinecraftAccessor {
+-    @Accessor
+-    YggdrasilAuthenticationService getAuthenticationService();
+-}
+diff --git a/src/main/java/net/fw14/createAddons/accessDenied/mixin/StockKeeperRequestScreenMixin.java b/src/main/java/net/fw14/createAddons/accessDenied/mixin/StockKeeperRequestScreenMixin.java
+index 1848820..9a148fb 100644
+--- a/src/main/java/net/fw14/createAddons/accessDenied/mixin/StockKeeperRequestScreenMixin.java
++++ b/src/main/java/net/fw14/createAddons/accessDenied/mixin/StockKeeperRequestScreenMixin.java
+@@ -1,15 +1,13 @@
+ package net.fw14.createAddons.accessDenied.mixin;
+ 
+-import com.mojang.blaze3d.systems.RenderSystem;
+ import com.simibubi.create.content.logistics.stockTicker.StockKeeperRequestScreen;
+ import com.simibubi.create.content.logistics.stockTicker.StockTickerBlockEntity;
+-import net.createmod.catnip.animation.LerpedFloat;
+-import net.createmod.catnip.gui.UIRenderHelper;
+-import net.createmod.catnip.theme.Color;
++import net.createmod.catnip.api.animation.LerpedFloat;
+ import net.fw14.createAddons.accessDenied.AccessDenied;
+ import net.fw14.createAddons.accessDenied.screen.AccessControlScreen;
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.client.gui.GuiGraphics;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.gui.GuiPipeline;
+ import net.minecraft.client.gui.screens.Screen;
+ import net.minecraft.network.chat.Component;
+ import org.joml.Math;
+@@ -36,7 +34,7 @@ public class StockKeeperRequestScreenMixin extends Screen {
+     protected StockKeeperRequestScreenMixin(Component p_96550_) { super(p_96550_); }
+ 
+     @Inject(at= @At(value = "RETURN"), method = "renderForeground", remap = false)
+-    public void renderFg(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks, CallbackInfo ci) {
++    public void renderFg(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks, CallbackInfo ci) {
+         if (!isAdmin || !isLocked) return;
+ 
+         var cScroll = itemScroll.getValue(partialTicks);
+@@ -46,17 +44,19 @@ public class StockKeeperRequestScreenMixin extends Screen {
+         int posX = lockX + 17;
+ 
+         float progress = Math.min(cScroll / 0.5f, 1f);
++        int alpha = Math.max(0, Math.min(255, java.lang.Math.round((1f - progress) * 255f)));
++        int argb = (alpha << 24) | 0x00FFFFFF;
+ 
+-        graphics.pose().pushPose();
+-        graphics.pose().translate(0f - 4f * progress, 0f, 0f);
++        graphics.pose().pushMatrix();
++        graphics.pose().translate(0f - 4f * progress, 0f);
+ 
+-        RenderSystem.setShaderTexture(0, AccessDenied.resLoc("textures/gui/configure_button.png"));
+-        UIRenderHelper.drawColoredTexture(graphics, Color.WHITE.setAlpha(1f - progress), posX, besideSearchButtonY, 0, 0, 0, 16, 16, 16, 16);
++        graphics.blit(GuiPipeline.TEXTURED, AccessDenied.resLoc("textures/gui/configure_button.png"),
++                posX, besideSearchButtonY, 0f, 0f, 16, 16, 16, 16, argb);
+ 
+-        graphics.pose().popPose();
++        graphics.pose().popMatrix();
+ 
+         if (mouseX > posX && mouseX <= posX + 16 && mouseY > besideSearchButtonY && mouseY <= besideSearchButtonY + 16) {
+-            graphics.renderComponentTooltip(Minecraft.getInstance().font,
++            graphics.setComponentTooltipForNextFrame(Minecraft.getInstance().font,
+                     List.of(Component.translatable("create_access_denied.configure_button")),
+                     mouseX, mouseY);
+         }
+@@ -68,7 +68,7 @@ public class StockKeeperRequestScreenMixin extends Screen {
+         if (itemScroll.getValue() > 0.5f) return;
+         int posX = lockX + 17;
+         if (mouseX > posX && mouseX <= posX + 16 && mouseY > besideSearchButtonY && mouseY <= besideSearchButtonY + 16) {
+-            this.minecraft.setScreen(new AccessControlScreen(this.blockEntity.behaviour.freqId, this));
++            this.minecraft.gui.setScreen(new AccessControlScreen(this.blockEntity.behaviour.freqId, this));
+             this.scrollHandleActive = false;
+             cir.cancel();
+         }
+diff --git a/src/main/java/net/fw14/createAddons/accessDenied/mixin/StockTickerInteractionHandlerMixin.java b/src/main/java/net/fw14/createAddons/accessDenied/mixin/StockTickerInteractionHandlerMixin.java
+index 1516c8f..67988a6 100644
+--- a/src/main/java/net/fw14/createAddons/accessDenied/mixin/StockTickerInteractionHandlerMixin.java
++++ b/src/main/java/net/fw14/createAddons/accessDenied/mixin/StockTickerInteractionHandlerMixin.java
+@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+ 
+ @Mixin(StockTickerInteractionHandler.class)
+ public class StockTickerInteractionHandlerMixin {
+-    @Inject(at= @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;openMenu(Lnet/minecraft/world/MenuProvider;Ljava/util/function/Consumer;)Ljava/util/OptionalInt;"),
++    @Inject(at= @At(value = "INVOKE", target = "Lcom/simibubi/create/foundation/gui/menu/MenuBase;openMenu(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/MenuProvider;Ljava/util/function/Consumer;)V"),
+             method = "interactWithLogisticsManagerAt", remap = false, cancellable = true)
+     private static void sendExtraPacket(Player player, Level level, BlockPos targetPos, CallbackInfoReturnable<Boolean> cir) {
+         var ticker = (StockTickerBlockEntity) level.getBlockEntity(targetPos);
+diff --git a/src/main/java/net/fw14/createAddons/accessDenied/screen/AccessControlScreen.java b/src/main/java/net/fw14/createAddons/accessDenied/screen/AccessControlScreen.java
+index ae3f43a..0f264f5 100644
+--- a/src/main/java/net/fw14/createAddons/accessDenied/screen/AccessControlScreen.java
++++ b/src/main/java/net/fw14/createAddons/accessDenied/screen/AccessControlScreen.java
+@@ -1,6 +1,7 @@
+ package net.fw14.createAddons.accessDenied.screen;
+ 
+ import com.mojang.authlib.GameProfile;
++import com.mojang.blaze3d.platform.InputConstants;
+ import com.simibubi.create.content.trains.station.NoShadowFontWrapper;
+ import net.fw14.createAddons.accessDenied.AccessDenied;
+ import net.fw14.createAddons.accessDenied.client.AccessDeniedClient;
+@@ -8,17 +9,21 @@ import net.fw14.createAddons.accessDenied.networking.C2SModifyAllowedPlayersPack
+ import net.minecraft.ChatFormatting;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.gui.Font;
+-import net.minecraft.client.gui.GuiGraphics;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.gui.GuiPipeline;
+ import net.minecraft.client.gui.screens.Screen;
++import net.minecraft.client.input.KeyEvent;
++import net.minecraft.client.input.MouseButtonEvent;
++import net.minecraft.client.resources.DefaultPlayerSkin;
+ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.sounds.SoundEvents;
+-import net.neoforged.neoforge.network.PacketDistributor;
+-import org.lwjgl.glfw.GLFW;
++import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+ 
+ import java.util.List;
+ import java.util.Map;
++import java.util.Set;
+ import java.util.UUID;
+ import java.util.concurrent.CompletableFuture;
+ import java.util.concurrent.ConcurrentHashMap;
+@@ -27,7 +32,7 @@ public class AccessControlScreen extends Screen {
+     private final UUID networkId;
+     private final Screen parent;
+ 
+-    private static final ResourceLocation UI_RL = AccessDenied.resLoc("textures/gui/ui_background.png");
++    private static final Identifier UI_RL = AccessDenied.resLoc("textures/gui/ui_background.png");
+     private static final int UI_WIDTH = 192;
+     private static final int UI_HEIGHT = 119;
+ 
+@@ -43,40 +48,41 @@ public class AccessControlScreen extends Screen {
+ 
+     private static final Map<UUID, ProfileCache> profileCache = new ConcurrentHashMap<>();
+ 
+-    public record ProfileCache(GameProfile profile, ResourceLocation skinLocation) {
++    public record ProfileCache(GameProfile profile, Identifier skinLocation) {
+         public static ProfileCache get(UUID uuid, Minecraft minecraft) {
+             if (profileCache.containsKey(uuid))
+                 return profileCache.get(uuid);
+ 
+-            var profileFetched = minecraft.getMinecraftSessionService().fetchProfile(uuid, false);
+-            if (profileFetched == null)
+-                return new ProfileCache(new GameProfile(uuid, uuid.toString()),
+-                        minecraft.getSkinManager().getInsecureSkin(new GameProfile(uuid, uuid.toString())).texture());
++            var profileFetched = minecraft.services().sessionService().fetchProfile(uuid, false);
++            if (profileFetched == null) {
++                var fallback = new GameProfile(uuid, uuid.toString());
++                return new ProfileCache(fallback, DefaultPlayerSkin.get(uuid).body().texturePath());
++            }
+ 
+             return addFetched(profileFetched.profile(), minecraft);
+         }
+ 
+         public static void preCache(UUID playerUUID, Minecraft minecraft) {
+-            CompletableFuture.runAsync(() -> {
+-                get(playerUUID, minecraft);
+-            });
++            CompletableFuture.runAsync(() -> get(playerUUID, minecraft));
+         }
+ 
+         public static ProfileCache addFetched(GameProfile profile, Minecraft minecraft) {
+-            var skin = minecraft.getSkinManager().getInsecureSkin(profile);
+-            var toCache = new ProfileCache(profile, skin.texture());
+-            profileCache.put(profile.getId(), toCache);
+-
+-            minecraft.getSkinManager().getOrLoad(profile).whenComplete((fetchedSkin, throwable) -> {
+-                profileCache.put(profile.getId(), new ProfileCache(profile, fetchedSkin.texture()));
++            var defaultSkin = DefaultPlayerSkin.get(profile).body().texturePath();
++            var toCache = new ProfileCache(profile, defaultSkin);
++            profileCache.put(profile.id(), toCache);
++
++            minecraft.getSkinManager().get(profile).whenComplete((fetchedOpt, throwable) -> {
++                if (throwable == null && fetchedOpt != null && fetchedOpt.isPresent()) {
++                    profileCache.put(profile.id(), new ProfileCache(profile, fetchedOpt.get().body().texturePath()));
++                }
+             });
+ 
+             return toCache;
+         }
+ 
+-       public void renderSkin(GuiGraphics guiGraphics, int x, int y, int k) {
+-            guiGraphics.blit(this.skinLocation, x, y, k, k, 8, 8, 8, 8, 64, 64);
+-            guiGraphics.blit(this.skinLocation, x-1, y-1, k+2, k+2, 40, 8, 8, 8, 64, 64);
++        public void renderSkin(GuiGraphicsExtractor guiGraphics, int x, int y, int k) {
++            guiGraphics.blit(GuiPipeline.TEXTURED, this.skinLocation, x, y, 8f, 8f, k, k, 8, 8, 64, 64);
++            guiGraphics.blit(GuiPipeline.TEXTURED, this.skinLocation, x - 1, y - 1, 40f, 8f, k + 2, k + 2, 8, 8, 64, 64);
+         }
+     }
+ 
+@@ -88,18 +94,18 @@ public class AccessControlScreen extends Screen {
+ 
+     @Override
+     protected void init() {
+-        GLFW.glfwSetInputMode(minecraft.getWindow().getWindow(), GLFW.GLFW_CURSOR, GLFW.GLFW_CURSOR_NORMAL);
++        minecraft.mouseHandler.releaseMouse();
+ 
+-        int uiStartX = this.width / 2 - UI_WIDTH / 2 ;
++        int uiStartX = this.width / 2 - UI_WIDTH / 2;
+         int uiStartY = this.height / 2 - UI_HEIGHT / 2;
+ 
+         font = new NoShadowFontWrapper(minecraft.font);
+ 
+-        var box = addRenderableWidget( new PlayerEditBox(this, font, uiStartX + 10, uiStartY + 103, 157, 16, false) );
++        var box = addRenderableWidget(new PlayerEditBox(this, font, uiStartX + 10, uiStartY + 103, 157, 16, false));
+         box.setBordered(false);
+         box.setFocused(true);
+         box.setMaxLength(16);
+-        box.setTextColor(0xFFFFFF);
++        box.setTextColor(0xFFFFFFFF);
+         this.playerUsernameBox = box;
+     }
+ 
+@@ -114,34 +120,36 @@ public class AccessControlScreen extends Screen {
+     }
+ 
+     @Override
+-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float f) {
+-        super.renderBackground(graphics, mouseX, mouseY, f);
++    public void extractRenderState(GuiGraphicsExtractor graphics) {
++        super.extractBackground(graphics);
+ 
+-        int uiStartX = this.width / 2 - UI_WIDTH / 2 ;
++        int mouseX = graphics.mouseX();
++        int mouseY = graphics.mouseY();
++
++        int uiStartX = this.width / 2 - UI_WIDTH / 2;
+         int uiStartY = this.height / 2 - UI_HEIGHT / 2;
+ 
+-        graphics.blit(UI_RL, uiStartX, uiStartY, 0, 0, UI_WIDTH, UI_HEIGHT);
+-        graphics.blit(UI_RL, uiStartX - 16, uiStartY - 16, 208, 0, 48, 48);
++        graphics.blit(GuiPipeline.TEXTURED, UI_RL, uiStartX, uiStartY, 0f, 0f, UI_WIDTH, UI_HEIGHT, 256, 256);
++        graphics.blit(GuiPipeline.TEXTURED, UI_RL, uiStartX - 16, uiStartY - 16, 208f, 0f, 48, 48, 256, 256);
+ 
+-        graphics.drawCenteredString(font, Component.translatable("create_access_denied.screen.access_control"), this.width / 2, uiStartY + 4, 0x3d473b);
++        graphics.centeredText(font, Component.translatable("create_access_denied.screen.access_control"), this.width / 2, uiStartY + 4, 0xFF3d473b);
+ 
+         if (atLimit()) {
+-            graphics.blit(UI_RL, uiStartX + 170, uiStartY + 98, 208, 80, 18, 18);
++            graphics.blit(GuiPipeline.TEXTURED, UI_RL, uiStartX + 170, uiStartY + 98, 208f, 80f, 18, 18, 256, 256);
+ 
+             if (isHoveringButton(mouseX, mouseY)) {
+-                graphics.renderComponentTooltip(minecraft.font,
++                graphics.setComponentTooltipForNextFrame(minecraft.font,
+                         List.of(Component.translatable("create_access_denied.screen.at_limit", AccessDenied.PLAYER_LIMIT)), mouseX, mouseY);
+             }
+         } else if (isHoveringButton(mouseX, mouseY)) {
+-            graphics.blit(UI_RL, uiStartX + 170, uiStartY + 98, 208, 48, 18, 18);
++            graphics.blit(GuiPipeline.TEXTURED, UI_RL, uiStartX + 170, uiStartY + 98, 208f, 48f, 18, 18, 256, 256);
+         }
+ 
+-
+-        graphics.drawString(font, Component.translatable("create_access_denied.screen.players"), uiStartX + 12, uiStartY + 23, 0xedcdbd);
++        graphics.text(font, Component.translatable("create_access_denied.screen.players"), uiStartX + 12, uiStartY + 23, 0xFFedcdbd);
+ 
+         var playerRenderX = uiStartX - 6;
+         var playerRenderY = uiStartY + 36;
+-        var networkAllowedPlayers = AccessDenied.AllowedPlayersClientState.get(networkId);
++        var networkAllowedPlayers = AccessDenied.AllowedPlayersClientState.getOrDefault(networkId, Set.of());
+         int playerIdx = 0;
+         for (var player : networkAllowedPlayers) {
+             var profile = ProfileCache.get(player, minecraft);
+@@ -155,9 +163,9 @@ public class AccessControlScreen extends Screen {
+                 graphics.fill(x - 3, playerRenderY - 3, x + HEAD_SIZE + 3,
+                         playerRenderY + HEAD_SIZE + 3, 0x22000000);
+                 profile.renderSkin(graphics, x, playerRenderY, HEAD_SIZE);
+-                graphics.renderComponentTooltip(minecraft.font,
++                graphics.setComponentTooltipForNextFrame(minecraft.font,
+                         List.of(
+-                                Component.literal(profile.profile.getName()),
++                                Component.literal(profile.profile.name()),
+                                 Component.translatable("create_access_denied.screen.remove_hint")
+                                         .withStyle(ChatFormatting.GRAY)), mouseX, mouseY);
+             } else {
+@@ -172,21 +180,21 @@ public class AccessControlScreen extends Screen {
+         }
+ 
+         if (networkAllowedPlayers.isEmpty()) {
+-            graphics.drawCenteredString(font, Component.translatable("create_access_denied.screen.no_players").withStyle(ChatFormatting.ITALIC), this.width / 2, this.height / 2 - 4, 0x88edcdbd);
++            graphics.centeredText(font, Component.translatable("create_access_denied.screen.no_players").withStyle(ChatFormatting.ITALIC), this.width / 2, this.height / 2 - 4, 0x88edcdbd);
+         }
+ 
+         // Back button
+         if (isHovering(mouseX, mouseY, uiStartX - 7, uiStartY + UI_HEIGHT + 4, 55, 15)) {
+-            graphics.blit(UI_RL, uiStartX - 7, uiStartY + UI_HEIGHT + 4, 0, 160, 55, 15);
+-            graphics.drawCenteredString(font, Component.translatable("gui.done"), uiStartX + 22, uiStartY + UI_HEIGHT + 8, 0x3d473b);
++            graphics.blit(GuiPipeline.TEXTURED, UI_RL, uiStartX - 7, uiStartY + UI_HEIGHT + 4, 0f, 160f, 55, 15, 256, 256);
++            graphics.centeredText(font, Component.translatable("gui.done"), uiStartX + 22, uiStartY + UI_HEIGHT + 8, 0xFF3d473b);
+         } else {
+-            graphics.blit(UI_RL, uiStartX - 7, uiStartY + UI_HEIGHT + 4, 0, 144, 55, 15);
+-            graphics.drawCenteredString(font, Component.translatable("gui.done"), uiStartX + 22, uiStartY + UI_HEIGHT + 8, 0x323232);
++            graphics.blit(GuiPipeline.TEXTURED, UI_RL, uiStartX - 7, uiStartY + UI_HEIGHT + 4, 0f, 144f, 55, 15, 256, 256);
++            graphics.centeredText(font, Component.translatable("gui.done"), uiStartX + 22, uiStartY + UI_HEIGHT + 8, 0xFF323232);
+         }
+ 
+         playerUsernameBox.active = !atLimit();
+ 
+-        playerUsernameBox.render(graphics, mouseX, mouseY, f);
++        playerUsernameBox.extractRenderState(graphics);
+     }
+ 
+     boolean isHovering(double mouseX, double mouseY, int x, int y, int w, int h) {
+@@ -194,34 +202,37 @@ public class AccessControlScreen extends Screen {
+     }
+ 
+     @Override
+-    protected void renderBlurredBackground(float partialTick) {
++    protected void extractBlurredBackground(GuiGraphicsExtractor graphics) {
+     }
+ 
+     @Override
+-    public boolean mouseClicked(double mouseX, double mouseY, int mouseButton) {
+-        int uiStartX = this.width / 2 - UI_WIDTH / 2 ;
++    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
++        double mouseX = event.x();
++        double mouseY = event.y();
++        int mouseButton = event.button();
++        int uiStartX = this.width / 2 - UI_WIDTH / 2;
+         int uiStartY = this.height / 2 - UI_HEIGHT / 2;
+ 
+         if (isHovering(mouseX, mouseY, uiStartX - 7, uiStartY + UI_HEIGHT + 4, 55, 15) && mouseButton == 0) {
+-            minecraft.setScreen(parent);
++            minecraft.gui.setScreen(parent);
+             Minecraft.getInstance().getSoundManager().
+-                    play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0f, 0.8f * 0.25F));
++                    play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f, 0.8f * 0.25F));
+             return true;
+         }
+ 
+         if (isHoveringButton(mouseX, mouseY) && mouseButton == 0) {
+             submitToAdd();
+             Minecraft.getInstance().getSoundManager().
+-                    play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0f, 0.8f * 0.25F));
++                    play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f, 0.8f * 0.25F));
+             return true;
+         }
+ 
+-        if (!hasShiftDown())
+-            return super.mouseClicked(mouseX, mouseY, mouseButton);
++        if (!minecraft.hasShiftDown())
++            return super.mouseClicked(event, doubleClick);
+ 
+         var playerRenderX = uiStartX - 6;
+         var playerRenderY = uiStartY + 36;
+-        var networkAllowedPlayers = AccessDenied.AllowedPlayersClientState.get(networkId);
++        var networkAllowedPlayers = AccessDenied.AllowedPlayersClientState.getOrDefault(networkId, Set.of());
+         int playerIdx = 0;
+         for (var player : networkAllowedPlayers) {
+             var profile = ProfileCache.get(player, minecraft);
+@@ -233,7 +244,7 @@ public class AccessControlScreen extends Screen {
+             if (isHovering) {
+                 submitToRemove(profile);
+                 Minecraft.getInstance().getSoundManager().
+-                        play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0f, 0.8f * 0.25F));
++                        play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f, 0.8f * 0.25F));
+                 return true;
+             }
+ 
+@@ -244,29 +255,29 @@ public class AccessControlScreen extends Screen {
+             }
+         }
+ 
+-        return super.mouseClicked(mouseX, mouseY, mouseButton);
++        return super.mouseClicked(event, doubleClick);
+     }
+ 
+     @Override
+-    public boolean keyPressed(int keyCode, int p_96553_, int p_96554_) {
+-        if (keyCode == GLFW.GLFW_KEY_ENTER
++    public boolean keyPressed(KeyEvent event) {
++        if (event.key() == InputConstants.KEY_RETURN
+                 && this.playerUsernameBox.isFocused()) {
+             this.submitToAdd();
+             return true;
+         }
+ 
+-        return super.keyPressed(keyCode, p_96553_, p_96554_);
++        return super.keyPressed(event);
+     }
+ 
+     boolean isHoveringButton(double mouseX, double mouseY) {
+-        int uiStartX = this.width / 2 - UI_WIDTH / 2 ;
++        int uiStartX = this.width / 2 - UI_WIDTH / 2;
+         int uiStartY = this.height / 2 - UI_HEIGHT / 2;
+         return isHovering(mouseX, mouseY, uiStartX + ADD_BUTTON_START_X, uiStartY + ADD_BUTTON_START_Y,
+                 ADD_BUTTON_SIZE, ADD_BUTTON_SIZE);
+     }
+ 
+     boolean atLimit() {
+-        var networkAllowedPlayers = AccessDenied.AllowedPlayersClientState.get(networkId);
++        var networkAllowedPlayers = AccessDenied.AllowedPlayersClientState.getOrDefault(networkId, Set.of());
+         return networkAllowedPlayers.size() >= AccessDenied.PLAYER_LIMIT;
+     }
+ 
+@@ -282,9 +293,9 @@ public class AccessControlScreen extends Screen {
+ 
+         // Skip UUID lookup for known players
+         var cachedProfile = profileCache.values().stream().filter(v ->
+-                v.profile.getName().equalsIgnoreCase(value)).findFirst();
++                v.profile.name().equalsIgnoreCase(value)).findFirst();
+         if (cachedProfile.isPresent()) {
+-            PacketDistributor.sendToServer(C2SModifyAllowedPlayersPacket.add(this.networkId, cachedProfile.get().profile().getId()));
++            ClientPacketDistributor.sendToServer(C2SModifyAllowedPlayersPacket.add(this.networkId, cachedProfile.get().profile().id()));
+             return;
+         }
+ 
+@@ -293,14 +304,14 @@ public class AccessControlScreen extends Screen {
+                 if (exception != null || profile == null)
+                     return;
+ 
+-                ProfileCache.preCache(profile.getId(), this.minecraft);
+-                PacketDistributor.sendToServer(C2SModifyAllowedPlayersPacket.add(this.networkId, profile.getId()));
++                ProfileCache.preCache(profile.id(), this.minecraft);
++                ClientPacketDistributor.sendToServer(C2SModifyAllowedPlayersPacket.add(this.networkId, profile.id()));
+             });
+         });
+     }
+ 
+     private void submitToRemove(ProfileCache cached) {
+-        PacketDistributor.sendToServer(C2SModifyAllowedPlayersPacket.remove(this.networkId, cached.profile().getId()));
++        ClientPacketDistributor.sendToServer(C2SModifyAllowedPlayersPacket.remove(this.networkId, cached.profile().id()));
+     }
+ 
+     @Override
+diff --git a/src/main/java/net/fw14/createAddons/accessDenied/screen/PlayerEditBox.java b/src/main/java/net/fw14/createAddons/accessDenied/screen/PlayerEditBox.java
+index 2527d80..ef4eb27 100644
+--- a/src/main/java/net/fw14/createAddons/accessDenied/screen/PlayerEditBox.java
++++ b/src/main/java/net/fw14/createAddons/accessDenied/screen/PlayerEditBox.java
+@@ -1,15 +1,16 @@
+ package net.fw14.createAddons.accessDenied.screen;
+-//
+ 
+ import com.mojang.authlib.GameProfile;
+-import com.mojang.blaze3d.vertex.PoseStack;
+ import com.simibubi.create.content.trains.schedule.DestinationSuggestions;
+-import net.createmod.catnip.data.IntAttached;
++import net.createmod.catnip.api.data.IntAttached;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.gui.Font;
+-import net.minecraft.client.gui.GuiGraphics;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.components.EditBox;
+ import net.minecraft.client.gui.screens.Screen;
++import net.minecraft.client.input.KeyEvent;
++import net.minecraft.client.input.MouseButtonEvent;
++import net.minecraft.client.input.MouseButtonInfo;
+ import net.minecraft.client.multiplayer.PlayerInfo;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.util.Mth;
+@@ -27,13 +28,14 @@ public class PlayerEditBox extends EditBox {
+         super(pFont, pX, pY, pWidth, pHeight, Component.empty());
+         this.prevValue = "=)";
+ 
+-
+         var intAttachedList = new ArrayList<IntAttached<String>>();
+         int idx = 0;
+-        var server = Minecraft.getInstance().isSingleplayer() ? List.<GameProfile>of() : Minecraft.getInstance().getConnection().getOnlinePlayers()
+-                .stream().map(PlayerInfo::getProfile).toList();
++        var conn = Minecraft.getInstance().getConnection();
++        var server = (Minecraft.getInstance().hasSingleplayerServer() || conn == null)
++                ? List.<GameProfile>of()
++                : conn.getOnlinePlayers().stream().map(PlayerInfo::getProfile).toList();
+         for (GameProfile player : server)
+-            intAttachedList.add(IntAttached.with(idx++, player.getName()));
++            intAttachedList.add(IntAttached.with(idx++, player.name()));
+ 
+         this.destinationSuggestions = new DestinationSuggestions(Minecraft.getInstance(),
+                 screen, this, pFont, intAttachedList, false, -72 + this.getY() + (anchorToBottom ? 0 : this.getHeight()));
+@@ -50,34 +52,40 @@ public class PlayerEditBox extends EditBox {
+         this.setResponder(this.mainResponder);
+         this.setBordered(false);
+         this.setFocused(false);
+-        this.mouseClicked((double)0.0F, (double)0.0F, 0);
++        this.mouseClicked(new MouseButtonEvent(0.0, 0.0, new MouseButtonInfo(0, 0)), false);
+         this.setMaxLength(25);
+     }
+ 
+-    public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
+-        if (this.destinationSuggestions.keyPressed(pKeyCode, pScanCode, pModifiers)) {
++    @Override
++    public boolean keyPressed(KeyEvent event) {
++        if (this.destinationSuggestions.keyPressed(event)) {
+             return true;
+-        } else if (this.isFocused() && pKeyCode == 257) {
++        } else if (this.isFocused() && event.key() == 257) {
+             this.setFocused(false);
+             this.moveCursorToEnd(false);
+-            this.mouseClicked((double)0.0F, (double)0.0F, 0);
++            this.mouseClicked(new MouseButtonEvent(0.0, 0.0, new MouseButtonInfo(0, 0)), false);
+             return true;
+         } else {
+-            return super.keyPressed(pKeyCode, pScanCode, pModifiers);
++            return super.keyPressed(event);
+         }
+     }
+ 
++    @Override
+     public boolean mouseScrolled(double pMouseX, double pMouseY, double pDelta, double scrollY) {
+-        return this.destinationSuggestions.mouseScrolled(Mth.clamp(pDelta, (double) -1.0F, (double) 1.0F)) || super.mouseScrolled(pMouseX, pMouseY, pDelta, scrollY);
++        return this.destinationSuggestions.mouseScrolled(Math.clamp(pDelta, -1.0, 1.0)) || super.mouseScrolled(pMouseX, pMouseY, pDelta, scrollY);
+     }
+ 
+-    public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
++    @Override
++    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
++        double pMouseX = event.x();
++        double pMouseY = event.y();
++        int pButton = event.button();
+         if (pButton == 1 && this.isMouseOver(pMouseX, pMouseY)) {
+             this.setValue("");
+             return true;
+         } else {
+             boolean wasFocused = this.isFocused();
+-            if (super.mouseClicked(pMouseX, pMouseY, pButton)) {
++            if (super.mouseClicked(event, doubleClick)) {
+                 if (!wasFocused) {
+                     this.setHighlightPos(0);
+                     this.setCursorPosition(this.getValue().length());
+@@ -85,32 +93,32 @@ public class PlayerEditBox extends EditBox {
+ 
+                 return true;
+             } else {
+-                return this.destinationSuggestions.mouseClicked((double)((int)pMouseX), (double)((int)pMouseY), pButton);
++                return this.destinationSuggestions.mouseClicked(event);
+             }
+         }
+     }
+ 
++    @Override
+     public void setValue(String text) {
+         this.setHighlightPos(0);
+         super.setValue(text);
+     }
+ 
++    @Override
+     public void setFocused(boolean focused) {
+         super.setFocused(focused);
+     }
+ 
+-    public void renderWidget(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+-        super.renderWidget(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+-        PoseStack matrixStack = pGuiGraphics.pose();
+-        matrixStack.pushPose();
+-        matrixStack.translate(0.0F, 0.0F, 500.0F);
+-        this.destinationSuggestions.render(pGuiGraphics, pMouseX, pMouseY);
+-        matrixStack.popPose();
++    @Override
++    public void extractWidgetRenderState(GuiGraphicsExtractor pGuiGraphics) {
++        super.extractWidgetRenderState(pGuiGraphics);
++        this.destinationSuggestions.extractRenderState(pGuiGraphics);
+         if (this.destinationSuggestions.isEmpty()) {
+             this.destinationSuggestions.updateCommandInfo();
+         }
+     }
+ 
++    @Override
+     public void setResponder(Consumer<String> pResponder) {
+         super.setResponder(pResponder == this.mainResponder ? this.mainResponder : this.mainResponder.andThen(pResponder));
+     }
+diff --git a/src/main/resources/create_access_denied.mixins.json b/src/main/resources/create_access_denied.mixins.json
+index d85f98d..63ec9a4 100644
+--- a/src/main/resources/create_access_denied.mixins.json
++++ b/src/main/resources/create_access_denied.mixins.json
+@@ -2,15 +2,13 @@
+   "required": true,
+   "minVersion": "0.8",
+   "package": "net.fw14.createAddons.accessDenied.mixin",
+-  "compatibilityLevel": "JAVA_21",
+-  "refmap": "create_access_denied.refmap.json",
++  "compatibilityLevel": "JAVA_25",
+   "mixins": [
+     "LogisticNetworkMixin",
+     "LogisticsMixin",
+     "StockTickerInteractionHandlerMixin"
+   ],
+   "client": [
+-    "MinecraftAccessor",
+     "StockKeeperRequestScreenMixin"
+   ],
+   "injectors": {
+diff --git a/src/main/templates/META-INF/neoforge.mods.toml b/src/main/templates/META-INF/neoforge.mods.toml
+index f447051..c6b8af6 100644
+--- a/src/main/templates/META-INF/neoforge.mods.toml
++++ b/src/main/templates/META-INF/neoforge.mods.toml
+@@ -17,7 +17,7 @@ description = '''${mod_description}'''
+ [[dependencies."${mod_id}"]]
+ modId = "neoforge"
+ type = "required"
+-versionRange = "${neoforge_version}"
++versionRange = "[${neoforge_version},)"
+ ordering = "NONE"
+ side = "BOTH"
+ 
