@@ -22,6 +22,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public final class AgeJeiPlugin implements IModPlugin {
     private static final Identifier UID = Identifier.fromNamespaceAndPath(OalgoCraft.MOD_ID, "age_lock");
     private static final AtomicBoolean LISTENER_REGISTERED = new AtomicBoolean(false);
+    private static final AtomicBoolean REFRESH_QUEUED = new AtomicBoolean(false);
     private static final AgeJeiVisibility<Object, ItemStack> VISIBILITY =
             new AgeJeiVisibility<>(ItemAges::visibilityKey, ItemStack::isEmpty);
     private static volatile IJeiRuntime runtime;
@@ -38,11 +39,12 @@ public final class AgeJeiPlugin implements IModPlugin {
         if (LISTENER_REGISTERED.compareAndSet(false, true)) {
             ClientState.addListener(AgeJeiPlugin::refreshVisibility);
         }
-        // Defer via mc.execute so all other JEI plugins (AE2 facade hiding, AlmostUnified,
-        // Tinkers, EnderIO) finish their onRuntimeAvailable removals before AgeJeiPlugin
-        // snapshots manager.getAllItemStacks(). The initialSyncDone guard in AgeJeiVisibility
-        // refreshes any unlocked Age > 1 stacks on that first pass if an AgeSyncPacket or
-        // Creative-mode flag arrived before JEI finished indexing.
+        // Defer via mc.schedule (NOT mc.execute, which runs synchronously on the Render thread
+        // inside JeiStarter's Sending Runtime) so all other JEI plugins (AE2 facade hiding,
+        // KubeJS jei_cleanup, Tinkers, Sophisticated, AlmostUnified) finish their
+        // onRuntimeAvailable removals before AgeJeiPlugin snapshots manager.getAllItemStacks().
+        // The initialSyncDone guard in AgeJeiVisibility refreshes any unlocked Age > 1 stacks on
+        // that first pass if an AgeSyncPacket or Creative-mode flag arrived before JEI finished.
         refreshVisibility();
     }
 
@@ -55,7 +57,12 @@ public final class AgeJeiPlugin implements IModPlugin {
     public static void refreshVisibility() {
         Minecraft mc = Minecraft.getInstance();
         if (!isSessionActive(mc, runtime != null)) return;
-        mc.execute(AgeJeiPlugin::applyVisibility);
+        if (REFRESH_QUEUED.compareAndSet(false, true)) {
+            mc.schedule(() -> {
+                REFRESH_QUEUED.set(false);
+                applyVisibility();
+            });
+        }
     }
 
     private static boolean isSessionActive(Minecraft mc, boolean hasRuntime) {
