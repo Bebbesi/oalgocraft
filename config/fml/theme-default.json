@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "extends": "builtin:default",
+  "loadingScreen": {
+    "mojangLogo": {
+      "visible": false
+    }
+  }
+}
