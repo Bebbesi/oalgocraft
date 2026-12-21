@@ -1,0 +1,11 @@
+{
+  "id": "ages-ceramics",
+  "block": "ages",
+  "priority": 2,
+  "status": "done",
+  "title": "Give the Ceramics mod its Ages",
+  "description": "Map the ceramics namespace: Age 2 for everything made from clay and brick, later Ages for the items whose ingredients are later. Done: validate_ages.py passes and every Ceramics item resolves through an explicit rule.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "120 items: 43 in Age 2, 4 in Age 5, 69 in Age 6, 4 in Age 10. documentation/AGES.md belongs to docs and is not updated here (docs-ages-ceramics), so ci_generated.py reports it as stale until that is done."
+}

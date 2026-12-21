@@ -1,0 +1,13 @@
+{
+  "id": "docs-ages-ceramics",
+  "block": "docs",
+  "priority": 2,
+  "status": "todo",
+  "title": "Regenerate AGES.md with the Ceramics namespace",
+  "description": "ages-ceramics adds the ceramics namespace to Age 2 in config/oalgocraft/ages.json. documentation/AGES.md is generated from it and belongs to docs, so run python scripts/gen_docs.py and commit the result (one changed line). Done: python scripts/ci_generated.py passes.",
+  "depends_on": [
+    "ages-ceramics"
+  ],
+  "touches": [],
+  "notes": ""
+}
