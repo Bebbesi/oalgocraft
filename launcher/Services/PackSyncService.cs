@@ -94,7 +94,11 @@ public sealed class PackSyncService : IDisposable
     /// to postpone a mod update), R2 mod downloads/removals are skipped while pack files are still checked.
     /// Throws AccessDeniedException when the server says no.
     /// </summary>
-    public async Task<PackSyncResult> SyncAsync(AccessService access, bool reinstall, IProgress<string> progress,
+    public Task<PackSyncResult> SyncAsync(AccessService access, bool reinstall, IProgress<string> progress,
+        CancellationToken ct, bool syncMods = true) =>
+        SyncAsync((IModListingClient)access, reinstall, progress, ct, syncMods);
+
+    internal async Task<PackSyncResult> SyncAsync(IModListingClient access, bool reinstall, IProgress<string> progress,
         CancellationToken ct, bool syncMods = true)
     {
         Directory.CreateDirectory(GameDirectory);
@@ -119,7 +123,7 @@ public sealed class PackSyncService : IDisposable
             IReadOnlyList<RemoteMod>? mods = null;
             try
             {
-                mods = await access.GetModFilesAsync(ct);
+                mods = await GetModFilesAsync(access, ct);
             }
             catch (AccessUnavailableException exception) when (!reinstall)
             {
@@ -128,7 +132,23 @@ public sealed class PackSyncService : IDisposable
 
             if (mods is not null)
             {
-                var (downloaded, removed) = await SyncModsAsync(mods, manifest, reinstall, progress, ct);
+                var sessionDownloaded = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                int removed;
+                try
+                {
+                    (_, removed) = await SyncModsAsync(mods, manifest, reinstall, sessionDownloaded, progress, ct);
+                }
+                catch (InvalidDataException) when (!ct.IsCancellationRequested)
+                {
+                    // R2 can be updated mid-sync (for example a rolling mod upload changes a jar's byte length
+                    // after the listing was fetched). Refresh the listing and retry once, skipping jars that
+                    // already match the fresh listing from this sync.
+                    progress.Report("Mod list changed during download; refreshing…");
+                    mods = await GetModFilesAsync(access, ct);
+                    (_, removed) = await SyncModsAsync(mods, manifest, reinstall, sessionDownloaded, progress, ct);
+                }
+
+                var downloaded = sessionDownloaded.Count;
                 syncedMods = mods;
                 if (downloaded > 0)
                     done.Add($"{downloaded} mod{(downloaded == 1 ? "" : "s")} downloaded");
@@ -142,6 +162,12 @@ public sealed class PackSyncService : IDisposable
             ? (reinstall ? "Pack reinstalled." : "The pack is up to date.")
             : char.ToUpperInvariant(done[0][0]) + string.Join(", ", done)[1..] + ".";
         return new PackSyncResult(summary, warnings.Count == 0 ? null : string.Join(" ", warnings), syncedMods);
+    }
+
+    private static async Task<IReadOnlyList<RemoteMod>> GetModFilesAsync(IModListingClient access, CancellationToken ct)
+    {
+        var result = await access.GetModListingAsync(ifNoneMatch: null, ct);
+        return result.Mods ?? [];
     }
 
     // ------------------------------------------------------------------ GitHub release
@@ -255,15 +281,20 @@ public sealed class PackSyncService : IDisposable
     // ------------------------------------------------------------------ R2 mods
 
     private async Task<(int Downloaded, int Removed)> SyncModsAsync(IReadOnlyList<RemoteMod> mods,
-        InstallManifest manifest, bool reinstall, IProgress<string> progress, CancellationToken ct)
+        InstallManifest manifest, bool reinstall, Dictionary<string, string> sessionDownloaded,
+        IProgress<string> progress, CancellationToken ct)
     {
         Directory.CreateDirectory(ModsDirectory);
         var wanted = mods.Where(m => IsPlainJarName(m.Name)).ToList();
         var toFetch = wanted.Where(m =>
         {
             var path = Path.Combine(ModsDirectory, m.Name);
-            return reinstall || !manifest.Mods.TryGetValue(m.Name, out var etag) || etag != m.ETag ||
-                   !File.Exists(path) || new FileInfo(path).Length != m.Size;
+            if (!File.Exists(path) || new FileInfo(path).Length != m.Size)
+                return true;
+            var alreadyCurrent = reinstall
+                ? sessionDownloaded.TryGetValue(m.Name, out var sessionEtag) && sessionEtag == m.ETag
+                : manifest.Mods.TryGetValue(m.Name, out var etag) && etag == m.ETag;
+            return !alreadyCurrent;
         }).ToList();
 
         // Several jars at once: most are small, so one at a time spends most of its time waiting for each request.
@@ -296,6 +327,7 @@ public sealed class PackSyncService : IDisposable
                 lock (gate)
                 {
                     manifest.Mods[mod.Name] = mod.ETag;
+                    sessionDownloaded[mod.Name] = mod.ETag;
                     SaveManifest(manifest);
                 }
                 Interlocked.Increment(ref downloaded);
@@ -310,6 +342,7 @@ public sealed class PackSyncService : IDisposable
             if (IsPlainJarName(gone) && TryDeleteFile(Path.Combine(ModsDirectory, gone)))
                 removed++;
             manifest.Mods.Remove(gone);
+            sessionDownloaded.Remove(gone);
         }
         SaveManifest(manifest);
         return (downloaded, removed);

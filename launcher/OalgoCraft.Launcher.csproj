@@ -16,6 +16,7 @@
     <PublishSingleFile Condition="'$(RuntimeIdentifier)' != ''">true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DefaultItemExcludes>$(DefaultItemExcludes);OalgoCraft.Launcher.Tests\**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>
     <Resource Include="..\documentation\assets\logo.png" Link="Assets\logo.png" />
