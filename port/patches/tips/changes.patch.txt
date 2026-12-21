@@ -716,10 +716,10 @@ index 343536f..4fdf52e 100644
  }
 \ No newline at end of file
 diff --git a/common/src/main/resources/tipsmod.mixins.json b/common/src/main/resources/tipsmod.mixins.json
-index 2028e1e..7627a46 100644
+index 2028e1e..ea5c449 100644
 --- a/common/src/main/resources/tipsmod.mixins.json
 +++ b/common/src/main/resources/tipsmod.mixins.json
-@@ -2,7 +2,6 @@
+@@ -2,12 +2,10 @@
    "required": true,
    "minVersion": "0.8",
    "package": "net.darkhax.tipsmod.common.mixin",
@@ -727,6 +727,11 @@ index 2028e1e..7627a46 100644
    "compatibilityLevel": "JAVA_18",
    "mixins": [],
    "client": [
+     "AccessorClientAdvancements",
+-    "MixinTextureManager",
+     "MixinScreen"
+   ],
+   "server": [],
 diff --git a/gradle.properties b/gradle.properties
 index a5a06ba..bfb44d1 100644
 --- a/gradle.properties
@@ -856,6 +861,43 @@ index 27b6912..31bef30 100644
 -        required.project("prickle")
 -    }
 +    compileOnly files('C:/oalgocraft/_build/port-26-jars/Darkhax-Suite-26.4.jar')
+ }
+\ No newline at end of file
+diff --git a/neoforge/src/main/java/net/darkhax/tipsmod/impl/NeoForgeMod.java b/neoforge/src/main/java/net/darkhax/tipsmod/impl/NeoForgeMod.java
+index 050320f..27f73c5 100644
+--- a/neoforge/src/main/java/net/darkhax/tipsmod/impl/NeoForgeMod.java
++++ b/neoforge/src/main/java/net/darkhax/tipsmod/impl/NeoForgeMod.java
+@@ -1,12 +1,29 @@
+ package net.darkhax.tipsmod.impl;
+ 
+ import net.darkhax.tipsmod.common.impl.TipsMod;
+-import net.minecraft.client.Minecraft;
++import net.darkhax.tipsmod.common.impl.client.TipManager;
++import net.minecraft.resources.Identifier;
++import net.neoforged.api.distmarker.Dist;
++import net.neoforged.bus.api.IEventBus;
+ import net.neoforged.fml.common.Mod;
++import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
+ 
+ @Mod(TipsMod.MOD_ID)
+ public class NeoForgeMod {
+-    public NeoForgeMod() {
++    public NeoForgeMod(IEventBus modBus, Dist dist) {
+         TipsMod.init();
++        if (dist.isClient()) {
++            ClientHooks.init(modBus);
++        }
++    }
++
++    private static final class ClientHooks {
++        private static void init(IEventBus modBus) {
++            modBus.addListener(AddClientReloadListenersEvent.class, ClientHooks::onAddClientReloadListeners);
++        }
++
++        private static void onAddClientReloadListeners(AddClientReloadListenersEvent event) {
++            event.addListener(Identifier.fromNamespaceAndPath(TipsMod.MOD_ID, "tips"), TipManager.INSTANCE);
++        }
+     }
  }
 \ No newline at end of file
 diff --git a/settings.gradle b/settings.gradle
