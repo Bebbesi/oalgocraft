@@ -161,6 +161,32 @@ NAMESPACE_AGE = {
     # Ceramics: clay buckets, cisterns, channels, plate armour and the kiln need only clay, brick and a furnace.
     # Its porcelain, lava and dragon bricks are later, see VANILLA_PATTERNS
     "ceramics": 2,
+    # 2026-12-22: v1.0.16 Wave 1, Wave 2, and user extra mod namespaces
+    "polymorph": 1, "lootjs": 1, "jeed": 1, "jeresources": 1,
+    "justenoughbreeding": 1, "justenoughprofessions": 1, "travelerstitles": 1,
+    "nyfsspiders": 1, "fastfurnace": 1, "fastsuite": 1, "placebo": 1,
+    "bookshelf": 1, "prickle": 1, "attributefix": 1, "tipsmod": 1,
+    "shatterlib": 1, "flib": 1, "glodium": 1, "catnip": 1, "ponder": 1,
+    "smart_bounds": 1, "unionlib_potionfluid": 1,
+    "lithostitched": 1, "sparsestructures": 1, "tectonic": 1,
+    "improved_village_placement": 1, "t_and_t": 1, "ctov": 1, "explorify": 1,
+    "structory": 1, "repurposed_structures": 1, "mr_trek": 1,
+    "terralith": 1, "philipsruins": 1, "additionalstructures": 1,
+    "adorabuild_structures": 1, "mr_lukis_grandcapitals": 1,
+    "mr_lukis_crazychambers": 1, "mr_lukis_woodlandmansions": 1,
+    "mr_lukis_strongholds": 1, "crazy_chambers": 1, "mansions": 1, "strongholds": 1,
+    "botanytrees": 3, "awesomedungeonocean": 3, "lios_seafaring_dungeons": 3,
+    "dungeons_arise": 4, "integrated_dungeons_arise": 4,
+    "tlc": 5, "mantle": 5,
+    "dungeons_arise_seven_seas": 6, "incendium": 6, "medieval_nether": 6,
+    "iceandfire": 6, "rampart": 6,
+    "arphex": 7, "macabre": 7, "mr_crimson_curse": 7, "crimson_curse": 7,
+    "create_bb": 8, "create_central_kitchen": 8, "create_access_denied": 8,
+    "createthreadedtrains": 8, "sophisticatedbackpackscreateintegration": 8,
+    "medieval_end": 10, "nullscape": 10,
+    "jei_mekanism_multiblocks": 10, "mekagenjei": 10, "mekajadeupgrade": 10,
+    "mekanism_unleashed": 10, "mekanismcurios": 10, "morenucleosynthesizerrecipes": 10,
+    "ae2importexportcard": 11, "ae2tb": 11, "aeqc": 11,
 }
 
 # Backpacks are a core QoL item: the basic one comes early and every tier follows the metal of its Age.
