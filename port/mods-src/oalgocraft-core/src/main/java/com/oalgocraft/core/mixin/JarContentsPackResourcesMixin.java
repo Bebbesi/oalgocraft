@@ -19,15 +19,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.io.InputStream;
-import java.lang.ref.SoftReference;
 import java.util.Arrays;
 import java.util.Set;
 
 /**
  * Accelerates {@link JarContentsPackResources#getNamespaces} and
  * {@link JarContentsPackResources#listResources} for strictly archive-backed/empty
- * {@link JarContents} instances using a lazy, per-{@link PackType}, {@link SoftReference}-backed
- * {@link ArchivePackIndex}.
+ * {@link JarContents} instances using a lazy, per-{@link PackType} {@link ArchivePackIndex}
+ * cleared on {@code close()}.
  *
  * <p>Folder-backed, composite-folder, and unknown custom {@link JarContents} implementations are
  * never indexed and always execute vanilla {@code JarContentsPackResources} logic.
@@ -50,10 +49,10 @@ public abstract class JarContentsPackResourcesMixin {
     private volatile byte oalgocraft$indexableState;
 
     @Unique
-    private volatile SoftReference<ArchivePackIndex> oalgocraft$clientIndex;
+    private volatile ArchivePackIndex oalgocraft$clientIndex;
 
     @Unique
-    private volatile SoftReference<ArchivePackIndex> oalgocraft$dataIndex;
+    private volatile ArchivePackIndex oalgocraft$dataIndex;
 
     @Inject(
             method = "getResource(Lnet/minecraft/server/packs/PackType;Lnet/minecraft/resources/Identifier;)Lnet/minecraft/server/packs/resources/IoSupplier;",
@@ -72,11 +71,7 @@ public abstract class JarContentsPackResourcesMixin {
             return;
         }
         boolean isClient = type == PackType.CLIENT_RESOURCES;
-        SoftReference<ArchivePackIndex> ref = isClient ? this.oalgocraft$clientIndex : this.oalgocraft$dataIndex;
-        if (ref == null) {
-            return;
-        }
-        ArchivePackIndex index = ref.get();
+        ArchivePackIndex index = isClient ? this.oalgocraft$clientIndex : this.oalgocraft$dataIndex;
         if (index == null || !index.matchesSource(this.contents)) {
             return;
         }
@@ -184,29 +179,22 @@ public abstract class JarContentsPackResourcesMixin {
     @Unique
     private ArchivePackIndex oalgocraft$getOrBuildIndex(PackType type) {
         boolean isClient = type == PackType.CLIENT_RESOURCES;
-        SoftReference<ArchivePackIndex> ref = isClient ? this.oalgocraft$clientIndex : this.oalgocraft$dataIndex;
-        if (ref != null) {
-            ArchivePackIndex cached = ref.get();
-            if (cached != null && cached.matchesSource(this.contents)) {
-                return cached;
-            }
+        ArchivePackIndex cached = isClient ? this.oalgocraft$clientIndex : this.oalgocraft$dataIndex;
+        if (cached != null && cached.matchesSource(this.contents)) {
+            return cached;
         }
 
         synchronized (this) {
-            ref = isClient ? this.oalgocraft$clientIndex : this.oalgocraft$dataIndex;
-            if (ref != null) {
-                ArchivePackIndex cached = ref.get();
-                if (cached != null && cached.matchesSource(this.contents)) {
-                    return cached;
-                }
+            cached = isClient ? this.oalgocraft$clientIndex : this.oalgocraft$dataIndex;
+            if (cached != null && cached.matchesSource(this.contents)) {
+                return cached;
             }
             String rootPrefix = ArchivePackIndex.rootPrefix(this.prefix, type);
             ArchivePackIndex built = ArchivePackIndex.fromJarContents(this.contents, rootPrefix, LOGGER);
-            SoftReference<ArchivePackIndex> wrapped = new SoftReference<>(built);
             if (isClient) {
-                this.oalgocraft$clientIndex = wrapped;
+                this.oalgocraft$clientIndex = built;
             } else {
-                this.oalgocraft$dataIndex = wrapped;
+                this.oalgocraft$dataIndex = built;
             }
             return built;
         }

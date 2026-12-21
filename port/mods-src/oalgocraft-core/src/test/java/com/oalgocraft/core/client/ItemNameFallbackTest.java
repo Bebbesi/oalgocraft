@@ -125,6 +125,21 @@ class ItemNameFallbackTest {
     }
 
     @Test
+    void cachesPlainFallbackPerLanguageAndInvalidatesOnLanguageSwitch() {
+        ItemNameFallback.clearCacheForTesting();
+        Language lang1 = fakeLanguage(Map.of("block.minecraft.stone", "Stone"));
+        Component orig = Component.translatable("item.cataclysm.blazing_bone");
+
+        Component first = ItemNameFallback.resolveWithLanguage(null, orig, (TranslatableContents) orig.getContents(), lang1);
+        Component second = ItemNameFallback.resolveWithLanguage(null, orig, (TranslatableContents) orig.getContents(), lang1);
+        assertSame(first, second, "Repeated plain fallback lookups must reuse the cached Component");
+
+        Language lang2 = fakeLanguage(Map.of("item.cataclysm.blazing_bone", "Blazing Bone (Translated)"));
+        Component afterReload = ItemNameFallback.resolveWithLanguage(null, orig, (TranslatableContents) orig.getContents(), lang2);
+        assertSame(orig, afterReload, "Switching Language must invalidate cached fallbacks");
+    }
+
+    @Test
     void mixinsRegisteredClientOnlyNotCommon() throws Exception {
         try (var stream = ItemNameFallbackTest.class.getResourceAsStream("/oalgocraft.mixins.json")) {
             assertNotNull(stream, "oalgocraft.mixins.json must be on classpath");

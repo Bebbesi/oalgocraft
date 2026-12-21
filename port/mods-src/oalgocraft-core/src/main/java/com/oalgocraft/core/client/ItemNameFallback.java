@@ -8,6 +8,8 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 
+import java.util.concurrent.ConcurrentHashMap;
+
 /**
  * Client-side display-name fallback for MC 26.4 items whose {@code item.<ns>.<path>} translation
  * key is missing from the loaded language table.
@@ -34,8 +36,44 @@ import net.minecraft.world.level.block.Block;
 public final class ItemNameFallback {
     private static final String ITEM_PREFIX = "item.";
     private static final String BLOCK_PREFIX = "block.";
+    private static final int MAX_CACHE_ENTRIES = 32_768;
+    private static final Component KEEP_ORIGINAL = Component.empty();
+
+    private record BlockItemCacheEntry(String sourceKey, Component resolved) {
+    }
+
+    private record ResolvedTarget(String key, String fallback, Object[] overrideArgs) {
+        static final ResolvedTarget NONE = new ResolvedTarget(null, null, null);
+    }
+
+    private static final class LangCache {
+        final Language language;
+        final ConcurrentHashMap<String, Component> plainByKey = new ConcurrentHashMap<>();
+        final ConcurrentHashMap<Item, BlockItemCacheEntry> plainByBlockItem = new ConcurrentHashMap<>();
+        final ConcurrentHashMap<String, ResolvedTarget> targetByKey = new ConcurrentHashMap<>();
+
+        LangCache(Language language) {
+            this.language = language;
+        }
+    }
+
+    private static volatile LangCache langCache;
 
     private ItemNameFallback() {
+    }
+
+    private static LangCache cacheFor(Language lang) {
+        LangCache current = langCache;
+        if (current != null && current.language == lang) {
+            return current;
+        }
+        LangCache fresh = new LangCache(lang);
+        langCache = fresh;
+        return fresh;
+    }
+
+    static void clearCacheForTesting() {
+        langCache = null;
     }
 
     public static Component resolve(Item item, Component original) {
@@ -63,20 +101,75 @@ public final class ItemNameFallback {
         }
 
         Object[] args = tc.getArgs();
+        boolean noArgs = args == null || args.length == 0;
+        boolean plain = noArgs && original.getStyle().isEmpty() && original.getSiblings().isEmpty();
+        LangCache cache = cacheFor(lang);
 
+        if (plain) {
+            if (item instanceof BlockItem) {
+                BlockItemCacheEntry cached = cache.plainByBlockItem.get(item);
+                if (cached != null && cached.sourceKey().equals(key)) {
+                    return cached.resolved() == KEEP_ORIGINAL ? original : cached.resolved();
+                }
+                ResolvedTarget target = computeTarget(item, key, true, lang);
+                Component built = target == ResolvedTarget.NONE
+                        ? KEEP_ORIGINAL
+                        : rebuild(target.key(), target.fallback(), target.overrideArgs(), original);
+                if (cache.plainByBlockItem.size() < MAX_CACHE_ENTRIES) {
+                    cache.plainByBlockItem.put(item, new BlockItemCacheEntry(key, built));
+                }
+                return built == KEEP_ORIGINAL ? original : built;
+            }
+            Component cached = cache.plainByKey.get(key);
+            if (cached != null) {
+                return cached == KEEP_ORIGINAL ? original : cached;
+            }
+            ResolvedTarget target = computeTarget(null, key, true, lang);
+            Component built = target == ResolvedTarget.NONE
+                    ? KEEP_ORIGINAL
+                    : rebuild(target.key(), target.fallback(), target.overrideArgs(), original);
+            if (cache.plainByKey.size() < MAX_CACHE_ENTRIES) {
+                cache.plainByKey.putIfAbsent(key, built);
+            }
+            return built == KEEP_ORIGINAL ? original : built;
+        }
+
+        ResolvedTarget target;
+        if (item instanceof BlockItem) {
+            target = computeTarget(item, key, noArgs, lang);
+        } else {
+            target = cache.targetByKey.get(key);
+            if (target == null) {
+                target = computeTarget(null, key, true, lang);
+                if (cache.targetByKey.size() < MAX_CACHE_ENTRIES) {
+                    cache.targetByKey.putIfAbsent(key, target);
+                }
+            }
+            if (!noArgs && target.fallback() != null) {
+                return original;
+            }
+        }
+        if (target == ResolvedTarget.NONE) {
+            return original;
+        }
+        Object[] effectiveArgs = target.overrideArgs() != null ? target.overrideArgs() : args;
+        return rebuild(target.key(), target.fallback(), effectiveArgs, original);
+    }
+
+    private static ResolvedTarget computeTarget(Item item, String key, boolean allowHumanize, Language lang) {
         if (item instanceof BlockItem blockItem) {
             Block block = blockItem.getBlock();
             if (block != null) {
                 String blockKey = block.getDescriptionId();
                 if (blockKey != null && !blockKey.equals(key) && lang.has(blockKey)) {
-                    return rebuild(blockKey, null, args, original);
+                    return new ResolvedTarget(blockKey, null, null);
                 }
                 try {
                     Component blockName = block.getName();
                     if (blockName != null && blockName.getContents() instanceof TranslatableContents btc) {
                         String altKey = btc.getKey();
                         if (altKey != null && !altKey.equals(key) && lang.has(altKey)) {
-                            return rebuild(altKey, null, btc.getArgs(), original);
+                            return new ResolvedTarget(altKey, null, btc.getArgs());
                         }
                     }
                 } catch (RuntimeException ignored) {
@@ -88,18 +181,18 @@ public final class ItemNameFallback {
         if (key.startsWith(ITEM_PREFIX)) {
             String altBlockKey = BLOCK_PREFIX + key.substring(ITEM_PREFIX.length());
             if (lang.has(altBlockKey)) {
-                return rebuild(altBlockKey, null, args, original);
+                return new ResolvedTarget(altBlockKey, null, null);
             }
         }
 
-        if (args == null || args.length == 0) {
+        if (allowHumanize) {
             String humanized = humanizeKey(key);
             if (humanized != null) {
-                return rebuild(key, humanized, null, original);
+                return new ResolvedTarget(key, humanized, null);
             }
         }
 
-        return original;
+        return ResolvedTarget.NONE;
     }
 
     static String humanizeKey(String key) {

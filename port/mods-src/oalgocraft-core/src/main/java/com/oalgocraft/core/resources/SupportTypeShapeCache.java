@@ -7,7 +7,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.lang.ref.SoftReference;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicLongFieldUpdater;
 
 /**
  * Lock-free, identity-keyed cache for {@link net.minecraft.world.level.block.SupportType#FULL},
@@ -20,9 +20,10 @@ import java.util.concurrent.atomic.AtomicLong;
  * voxel-join tests on the exact same immutable {@link VoxelShape} instances.
  *
  * <p>This cache is strictly identity-keyed on known-immutable vanilla/Lithium {@link VoxelShape}
- * classes, packs all 6 directions x 3 support types (36 bits) into a single {@link AtomicLong}
- * per slot, and stores the fixed 16384-slot table behind a {@link SoftReference} so it remains
- * GC-reclaimable under memory pressure.
+ * classes (cached via {@link ClassValue}), packs all 6 directions x 3 support types (36 bits)
+ * into a single {@code volatile long} updated via {@link AtomicLongFieldUpdater}, and stores the
+ * fixed 16384-slot table behind a {@link SoftReference} so it remains GC-reclaimable under memory
+ * pressure.
  */
 public final class SupportTypeShapeCache {
     public static final int TYPE_CENTER = 0;
@@ -34,6 +35,18 @@ public final class SupportTypeShapeCache {
     private static final int TABLE_MASK = TABLE_SIZE - 1;
     private static final int HASH_SHIFT = 32 - 14; // log2(16384) == 14
 
+    private static final ClassValue<Boolean> KNOWN_IMMUTABLE = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            String name = type.getName();
+            return name.startsWith("net.minecraft.world.phys.shapes.")
+                    || name.startsWith("net.caffeinemc.mods.lithium.common.shapes.");
+        }
+    };
+
+    private static final AtomicLongFieldUpdater<Entry> BITS_UPDATER =
+            AtomicLongFieldUpdater.newUpdater(Entry.class, "bits");
+
     private static volatile SoftReference<Entry[]> tableRef = new SoftReference<>(new Entry[TABLE_SIZE]);
 
     private SupportTypeShapeCache() {
@@ -41,12 +54,22 @@ public final class SupportTypeShapeCache {
 
     private static final class Entry {
         final VoxelShape shape;
-        final AtomicLong bits;
+        volatile long bits;
 
         Entry(VoxelShape shape, long initialBits) {
             this.shape = shape;
-            this.bits = new AtomicLong(initialBits);
+            this.bits = initialBits;
         }
+    }
+
+    private static void orBits(Entry entry, long bitsToSet) {
+        long prev;
+        do {
+            prev = entry.bits;
+            if ((prev & bitsToSet) == bitsToSet) {
+                return;
+            }
+        } while (!BITS_UPDATER.compareAndSet(entry, prev, prev | bitsToSet));
     }
 
     public static boolean isSupporting(
@@ -73,13 +96,13 @@ public final class SupportTypeShapeCache {
         int slot = ((System.identityHashCode(shape) * 0x9E3779B9) >>> HASH_SHIFT) & TABLE_MASK;
         Entry entry = table[slot];
         if (entry != null && entry.shape == shape) {
-            long mask = entry.bits.get();
+            long mask = entry.bits;
             if ((mask & computedBit) != 0L) {
                 return (mask & valueBit) != 0L;
             }
             boolean result = compute(shape, direction, supportShape);
             long update = computedBit | (result ? valueBit : 0L);
-            entry.bits.getAndAccumulate(update, (prev, u) -> prev | u);
+            orBits(entry, update);
             return result;
         }
 
@@ -108,13 +131,13 @@ public final class SupportTypeShapeCache {
         int slot = ((System.identityHashCode(shape) * 0x9E3779B9) >>> HASH_SHIFT) & TABLE_MASK;
         Entry entry = table[slot];
         if (entry != null && entry.shape == shape) {
-            long mask = entry.bits.get();
+            long mask = entry.bits;
             if ((mask & computedBit) != 0L) {
                 return (mask & valueBit) != 0L;
             }
             boolean result = computeFull(shape, direction);
             long update = computedBit | (result ? valueBit : 0L);
-            entry.bits.getAndAccumulate(update, (prev, u) -> prev | u);
+            orBits(entry, update);
             return result;
         }
 
@@ -133,9 +156,7 @@ public final class SupportTypeShapeCache {
     }
 
     static boolean isKnownImmutableShape(VoxelShape shape) {
-        String name = shape.getClass().getName();
-        return name.startsWith("net.minecraft.world.phys.shapes.")
-                || name.startsWith("net.caffeinemc.mods.lithium.common.shapes.");
+        return KNOWN_IMMUTABLE.get(shape.getClass());
     }
 
     static void clearForTesting() {

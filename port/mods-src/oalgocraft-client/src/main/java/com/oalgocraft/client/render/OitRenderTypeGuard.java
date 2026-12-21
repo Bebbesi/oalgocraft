@@ -30,6 +30,7 @@ public final class OitRenderTypeGuard {
     public static final byte OIT_UNKNOWN = 0;
     public static final byte OIT_SUPPORTED = 1;
     public static final byte OIT_UNSUPPORTED = -1;
+    public static final byte OIT_UNSUPPORTED_LOGGED = -2;
 
     private OitRenderTypeGuard() {}
 
@@ -79,10 +80,30 @@ public final class OitRenderTypeGuard {
         if (renderType.forceSolidModelPhase()) {
             return true;
         }
-        if (useOit && !supportsOit(renderType)) {
-            String name = (renderType instanceof OitSupportCache cache)
-                    ? cache.oalgocraft$getName()
-                    : renderType.toString();
+        if (!useOit) {
+            return false;
+        }
+        if (renderType instanceof OitSupportCache cache) {
+            byte state = cache.oalgocraft$getOitSupport();
+            if (state == OIT_SUPPORTED) {
+                return false;
+            }
+            if (state == OIT_UNSUPPORTED_LOGGED) {
+                return true;
+            }
+            if (state == OIT_UNKNOWN && hasAllOitPipelines(extractProvider(cache.oalgocraft$getState()))) {
+                cache.oalgocraft$setOitSupport(OIT_SUPPORTED);
+                return false;
+            }
+            cache.oalgocraft$setOitSupport(OIT_UNSUPPORTED_LOGGED);
+            String name = cache.oalgocraft$getName();
+            if (name != null && ROUTED_LOGGED.add(name)) {
+                LOGGER.debug("Routing non-OIT render type '{}' to solid phase while Vulkan OIT is active", name);
+            }
+            return true;
+        }
+        if (!supportsOit(renderType)) {
+            String name = renderType.toString();
             if (name != null && ROUTED_LOGGED.add(name)) {
                 LOGGER.debug("Routing non-OIT render type '{}' to solid phase while Vulkan OIT is active", name);
             }
