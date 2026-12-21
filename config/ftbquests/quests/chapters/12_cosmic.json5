@@ -4,7 +4,7 @@
   "order_index": 11,
   "filename": "12_cosmic",
   "icon": {
-    "id": "eternal_starlight:starlit_diamond",
+    "id": "ad_astra:calorite_ingot",
     "count": 1
   },
   "tags": [
@@ -18,7 +18,7 @@
       "x": 0.0,
       "y": 0.0,
       "icon": {
-        "id": "eternal_starlight:starlit_diamond",
+        "id": "ad_astra:calorite_ingot",
         "count": 1
       },
       "dependencies": [
@@ -337,7 +337,7 @@
       "x": 6.0,
       "y": 2.0,
       "icon": {
-        "id": "eternal_starlight:starlit_diamond",
+        "id": "ad_astra:calorite_ingot",
         "count": 1
       },
       "dependencies": [
@@ -348,7 +348,7 @@
           "id": "56E2530F365CEA87",
           "type": "item",
           "item": {
-            "id": "eternal_starlight:starlit_diamond",
+            "id": "ad_astra:calorite_ingot",
             "count": 1
           },
           "consume_items": false
@@ -359,7 +359,7 @@
           "id": "3D697D2CED30F530",
           "type": "item",
           "item": {
-            "id": "eternal_starlight:starlit_diamond",
+            "id": "ad_astra:calorite_ingot",
             "count": 1
           }
         }
@@ -445,7 +445,7 @@
       "x": 9.0,
       "y": 10.0,
       "icon": {
-        "id": "eternal_starlight:starlit_diamond",
+        "id": "ad_astra:calorite_ingot",
         "count": 1
       },
       "optional": true,
@@ -457,7 +457,7 @@
           "id": "308F142219D35B8D",
           "type": "item",
           "item": {
-            "id": "eternal_starlight:starlit_diamond",
+            "id": "ad_astra:calorite_ingot",
             "count": 1
           },
           "consume_items": false
@@ -540,7 +540,7 @@
       "x": -13.0,
       "y": 8.0,
       "icon": {
-        "id": "eternal_starlight:starlit_diamond",
+        "id": "extendedae:entro_crystal",
         "count": 1
       },
       "dependencies": [
@@ -551,7 +551,7 @@
           "id": "0F984B1C25D969CC",
           "type": "item",
           "item": {
-            "id": "eternal_starlight:starlit_diamond",
+            "id": "extendedae:entro_crystal",
             "count": 1
           },
           "count": 4,
@@ -588,7 +588,7 @@
       "x": 15.0,
       "y": 3.0,
       "icon": {
-        "id": "eternal_starlight:music_disc_optimized_option",
+        "id": "ad_astra:calorite_ingot",
         "count": 1
       },
       "dependencies": [
@@ -598,12 +598,9 @@
       "tasks": [
         {
           "id": "7D518680342367BE",
-          "type": "item",
-          "item": {
-            "id": "eternal_starlight:music_disc_optimized_option",
-            "count": 1
-          },
-          "consume_items": false
+          "type": "kill",
+          "entity": "aether:sun_spirit",
+          "value": 1
         }
       ]
     },
@@ -612,7 +609,7 @@
       "x": 15.0,
       "y": 8.0,
       "icon": {
-        "id": "eternal_starlight:starlit_diamond",
+        "id": "ad_astra:calorite_ingot",
         "count": 1
       },
       "dependencies": [
@@ -631,7 +628,7 @@
       "x": 18.0,
       "y": 8.0,
       "icon": {
-        "id": "eternal_starlight:starlit_diamond",
+        "id": "ad_astra:calorite_ingot",
         "count": 1
       },
       "dependencies": [
@@ -650,7 +647,7 @@
       "x": 21.0,
       "y": 8.0,
       "icon": {
-        "id": "eternal_starlight:starlit_diamond",
+        "id": "ad_astra:calorite_ingot",
         "count": 1
       },
       "dependencies": [
@@ -669,7 +666,7 @@
       "x": 24.0,
       "y": 8.0,
       "icon": {
-        "id": "eternal_starlight:starlit_diamond",
+        "id": "ad_astra:calorite_ingot",
         "count": 1
       },
       "dependencies": [
@@ -688,9 +685,10 @@
       "x": 15.0,
       "y": 11.0,
       "icon": {
-        "id": "eternal_starlight:starlit_diamond",
+        "id": "ad_astra:calorite_ingot",
         "count": 1
       },
+      "optional": true,
       "dependencies": [
         "4847F68FB29F3718"
       ],
@@ -707,7 +705,7 @@
       "x": 15.0,
       "y": 12.0,
       "icon": {
-        "id": "eternal_starlight:starlit_diamond",
+        "id": "ad_astra:calorite_ingot",
         "count": 1
       },
       "optional": true,
@@ -768,8 +766,7 @@
         "0A839AB06F346373",
         "3EFD9E5FBC276151",
         "16E15267C5AF1566",
-        "523FB5EDE129A7B3",
-        "2B1ABCBF6F176C51"
+        "523FB5EDE129A7B3"
       ],
       "tasks": [
         {
@@ -787,16 +784,16 @@
           "id": "6822DBCE33132D06",
           "type": "command",
           "command": "/oalgocraft age unlock @s 13",
-          "silent": true,
-          "permission_level": 2
+          "permission_level": 2,
+          "silent": true
         },
         {
           "id": "3D4FAE2945D49D9A",
           "type": "command",
           "command": "/puffish_skills points add @s puffish_skills:classes 2",
+          "permission_level": 2,
           "silent": true,
-          "auto": "enabled",
-          "permission_level": 2
+          "auto": "enabled"
         }
       ]
     }

@@ -595,7 +595,7 @@
         {
           "id": "03F5832661A39471",
           "type": "kill",
-          "entity": "bosses_of_mass_destruction:lich",
+          "entity": "aether:valkyrie_queen",
           "value": 1
         }
       ]
@@ -645,16 +645,16 @@
           "id": "258AEEAE1E130354",
           "type": "command",
           "command": "/oalgocraft age unlock @s 14",
-          "silent": true,
-          "permission_level": 2
+          "permission_level": 2,
+          "silent": true
         },
         {
           "id": "5F85E5CE0B4F0726",
           "type": "command",
           "command": "/puffish_skills points add @s puffish_skills:classes 2",
+          "permission_level": 2,
           "silent": true,
-          "auto": "enabled",
-          "permission_level": 2
+          "auto": "enabled"
         }
       ]
     }

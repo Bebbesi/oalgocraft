@@ -702,16 +702,16 @@
     },
     {
       "key": "a04_age_boss",
-      "title": "Defeat the Yeti",
-      "title_it": "Sconfiggi lo Yeti",
+      "title": "Defeat Umvuthi, the Sunbird",
+      "title_it": "Sconfiggi Umvuthi, l'Uccello del Sole",
       "subtitle": "Bronze Age",
       "description": [
         "Bronze joins the first guilds and turns the frontier into a trade route.",
-        "The Bronze Age ends with a trial of strength: defeat the Yeti."
+        "The Bronze Age ends with a trial of strength: defeat Umvuthi, the Sunbird."
       ],
       "description_it": [
         "Il bronzo unisce le prime gilde e trasforma la frontiera in una via commerciale.",
-        "L'Età del Bronzo si chiude con una prova di forza: sconfiggi lo Yeti."
+        "L'Età del Bronzo si chiude con una prova di forza: sconfiggi Umvuthi, l'Uccello del Sole."
       ],
       "category": "Bosses",
       "mandatory": true,
@@ -723,8 +723,8 @@
       "tasks": [
         {
           "type": "kill",
-          "title": "Defeat the Yeti",
-          "entity": "block_factorys_bosses:yeti",
+          "title": "Defeat Umvuthi, the Sunbird",
+          "entity": "mowziesmobs:umvuthi",
           "count": 1
         }
       ],

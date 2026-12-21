@@ -594,7 +594,7 @@
         {
           "id": "309D745FA339EC80",
           "type": "kill",
-          "entity": "block_factorys_bosses:yeti",
+          "entity": "mowziesmobs:umvuthi",
           "value": 1
         }
       ]
@@ -644,16 +644,16 @@
           "id": "71B2B40816146E31",
           "type": "command",
           "command": "/oalgocraft age unlock @s 5",
-          "silent": true,
-          "permission_level": 2
+          "permission_level": 2,
+          "silent": true
         },
         {
           "id": "63726348C6257614",
           "type": "command",
           "command": "/puffish_skills points add @s puffish_skills:classes 2",
+          "permission_level": 2,
           "silent": true,
-          "auto": "enabled",
-          "permission_level": 2
+          "auto": "enabled"
         }
       ]
     }

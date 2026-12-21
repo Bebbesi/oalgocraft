@@ -137,6 +137,16 @@ NAMESPACE_AGE = {
     "puffish_attributes": 1, "almanac": 1, "letmedespawn": 1, "particle_core": 1,
     "smartbounds": 1, "enchdesc": 1, "overflowingbars": 1, "leavesbegone": 1,
     "alternate_current": 1,
+    # 2026-12-20: 43 namespaces of the MC 26.4 pack (eliminates all fallback_age=16 defaults)
+    "twilightforest": 5, "alexscaves": 5, "tconstruct": 5, "citadel": 2, "xpbook": 3, "delightful": 2,
+    "storagedelight": 2, "culturaldelights": 2, "ubesdelight": 2, "veggiesdelight": 2, "moredelight": 2,
+    "barbequesdelight": 2, "cratedelight": 2, "cuisinedelight": 2, "dungeonsdelight": 2, "endersdelight": 6,
+    "easy_villagers": 5, "jeg": 8, "tacz": 8, "mts": 8, "valkyrienskies": 8, "vs_eureka": 8,
+    "man_of_many_planes": 8, "easy_mob_farm": 9, "modularrouters": 9, "pipez": 9, "buildinggadgets2": 9,
+    "bigreactors": 10, "zerocore": 10, "mekanism_lasers": 10, "mekaweapons": 10, "mekanism_turrets": 10,
+    "compactmekanismmachinesplus": 10, "mekanisticrouters": 10, "megacells": 11, "appflux": 11,
+    "ae2netanalyser": 11, "aeinfinitybooster": 11, "fluxnetworks": 11, "compactmachines": 11,
+    "extendedcrafting": 11, "codedefinedgui": 13, "rftoolsbuilder": 14,
 }
 
 # Backpacks are a core QoL item: the basic one comes early and every tier follows the metal of its Age.
@@ -172,7 +182,7 @@ BACKPACK_AGES = {
 SIGNATURE_ITEMS = {
     1: "minecraft:flint", 2: "minecraft:stone", 3: "minecraft:copper_ingot",
     4: "mekanism:ingot_bronze", 5: "oalgocraft:wrought_iron_ingot",
-    6: "immersiveengineering:ingot_steel", 7: "oalgocraft:arcane_steel_ingot",
+    6: "mekanism:ingot_steel", 7: "oalgocraft:arcane_steel_ingot",
     8: "oalgocraft:industrial_steel_ingot", 9: "oalgocraft:voltaic_alloy_ingot",
     10: "oalgocraft:irradiated_alloy_ingot", 11: "oalgocraft:titanium_ingot",
     12: "oalgocraft:quantum_crystal", 13: "oalgocraft:celestial_gold_ingot",
@@ -189,6 +199,16 @@ VANILLA_PATTERNS = [
     {"pattern": "moremekanismprocessing:*titanium*", "age": 11},     # titanium comes from Ad Astra planets
     {"pattern": "moremekanismprocessing:*draconium*", "age": 14},    # Draconic Evolution is Age 14
     {"pattern": "bronze:*tin*", "age": 3},   # tin is mined in the Copper Age so bronze can be made on entering Age 4
+    # Alex's Caves' Toxic Caves are its nuclear content: same Age as Mekanism's uranium
+    {"pattern": "alexscaves:*nuclear*", "age": 10},
+    {"pattern": "alexscaves:*uranium*", "age": 10},
+    {"pattern": "alexscaves:*fissile*", "age": 10},
+    {"pattern": "alexscaves:*radon*", "age": 10},
+    {"pattern": "alexscaves:*hazmat*", "age": 10},
+    {"pattern": "alexscaves:*waste*", "age": 10},
+    {"pattern": "alexscaves:*tremorzilla*", "age": 10},
+    {"pattern": "alexscaves:raygun", "age": 10},
+    {"pattern": "extendedcrafting:*singularity*", "age": 16},        # singularities are endgame Age 16 items
     {"pattern": "minecraft:stone_*", "age": 2},
     {"pattern": "minecraft:cobblestone_*", "age": 2},
     {"pattern": "minecraft:stone", "age": 2},
@@ -298,6 +318,7 @@ def main() -> None:
     config["items"]["oalgocraft:singularity_core"] = 16
     config["items"].update({
         "mekanism:ingot_bronze": 4,
+        "mekanism:ingot_steel": 6,
         "immersiveengineering:ingot_steel": 6,
         "ars_nouveau:source_gem": 7,
         "create:andesite_alloy": 8,
@@ -319,11 +340,12 @@ def main() -> None:
         "c:ingots/steel": 6, "c:ingots/tin": 3, "c:ingots/lead": 10,
         "c:ingots/uranium": 10, "c:ingots/titanium": 11,
     }
-    config["namespaces"] = {ns: NAMESPACE_AGE.get(ns, 16) for ns in namespaces}
+    all_namespaces = sorted(set(namespaces) | set(NAMESPACE_AGE))
+    config["namespaces"] = {ns: NAMESPACE_AGE.get(ns, 16) for ns in all_namespaces}
     config.setdefault("_comment", "Age locks resolve exempt_items -> exact item -> ordered patterns -> tags -> namespace -> fallback. Unknown namespaces default to Age 16 until mapped.")
     AGES_FILE.write_text(json.dumps(config, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     unknown = [ns for ns in namespaces if ns not in NAMESPACE_AGE]
-    print(f"Wrote {AGES_FILE.relative_to(ROOT)}: {len(registered)} known items, {len(namespaces)} explicit namespaces, {len(unknown)} fail-closed namespace defaults, 16 Ages.")
+    print(f"Wrote {AGES_FILE.relative_to(ROOT)}: {len(registered)} known items, {len(all_namespaces)} explicit namespaces, {len(unknown)} fail-closed namespace defaults, 16 Ages.")
     if unknown:
         print("Review fail-closed namespaces: " + ", ".join(unknown))
 

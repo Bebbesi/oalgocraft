@@ -210,16 +210,186 @@ public final class AgeCommands {
         return BuiltInRegistries.ITEM.size();
     }
 
+    private record RecipeReflectionHandles(
+            java.lang.reflect.Method outputDisplay,
+            java.lang.reflect.Method resultItemWithProvider,
+            java.lang.reflect.Method resultItemNoArgs,
+            java.lang.reflect.Method resultNoArgs,
+            java.lang.reflect.Method legacyIngredients
+    ) {
+        static RecipeReflectionHandles forClass(Class<?> cls) {
+            return new RecipeReflectionHandles(
+                    findMethod(cls, "getOutputDisplay"),
+                    findMethod(cls, "getResultItem", net.minecraft.core.HolderLookup.Provider.class),
+                    findMethod(cls, "getResultItem"),
+                    findMethod(cls, "result"),
+                    findMethod(cls, "getIngredients")
+            );
+        }
+
+        private static java.lang.reflect.Method findMethod(Class<?> cls, String name, Class<?>... params) {
+            try {
+                java.lang.reflect.Method m = cls.getMethod(name, params);
+                m.setAccessible(true);
+                return m;
+            } catch (NoSuchMethodException | RuntimeException ignored) {
+                return null;
+            }
+        }
+    }
+
+    private static final java.util.concurrent.ConcurrentHashMap<Class<?>, RecipeReflectionHandles> RECIPE_HANDLES =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
     /**
-     * Recipe graph for the quest generator: one line per recipe with its type, result and one representative item per
-     * ingredient (the earliest-Age item the ingredient accepts). Recipes whose result can't be computed outside a crafting
-     * context are skipped.
+     * Recipe graph for the quest generator and Age-gap checker: one line per recipe with its type, result and one
+     * representative item per ingredient (the earliest-Age item the ingredient accepts). Recipes whose result cannot
+     * be computed outside a crafting context are skipped.
      */
     private static int writeRecipes(CommandSourceStack source, java.nio.file.Path path) throws java.io.IOException {
-        // MC 26.4 PORT GUARD: Recipe.getResultItem was removed in MC 1.21.2+/26.x in favor of dynamic recipe displays.
-        // Emit header only so /oalgocraft dump succeeds cleanly until the offline recipe validator is updated for 26.4.
-        java.nio.file.Files.writeString(path, "recipe\ttype\tresult\tcount\tingredients\n");
-        return 0;
+        var server = source.getServer();
+        net.minecraft.util.context.ContextMap displayCtx = net.minecraft.world.item.crafting.display.SlotDisplayContext
+                .fromLevel(server.overworld());
+        return writeRecipes(
+                server.getRecipeManager().getRecipes(),
+                displayCtx,
+                server.registryAccess(),
+                RulesManager.server(),
+                path
+        );
+    }
+
+    static int writeRecipes(
+            Collection<net.minecraft.world.item.crafting.RecipeHolder<?>> recipes,
+            net.minecraft.util.context.ContextMap displayCtx,
+            net.minecraft.core.HolderLookup.Provider registries,
+            ItemAges ages,
+            java.nio.file.Path path
+    ) throws java.io.IOException {
+        java.util.List<String> rows = new java.util.ArrayList<>();
+        for (net.minecraft.world.item.crafting.RecipeHolder<?> holder : recipes) {
+            try {
+                var recipe = holder.value();
+                net.minecraft.world.item.ItemStack result = resolveRecipeResult(recipe, displayCtx, registries);
+                if (result == null || result.isEmpty()) continue;
+                Identifier type = BuiltInRegistries.RECIPE_TYPE.getKey(recipe.getType());
+                StringBuilder ingredients = new StringBuilder();
+                for (net.minecraft.world.item.crafting.Ingredient ingredient : resolveRecipeIngredients(recipe)) {
+                    if (ingredient == null || ingredient.isEmpty()) continue;
+                    var options = ingredient.items().toList();
+                    if (options.isEmpty()) continue;
+                    if (ingredients.length() > 0) ingredients.append(',');
+                    // A tag ingredient accepts several items: record the one from the earliest Age, i.e. the
+                    // earliest point at which a player can satisfy it.
+                    Item best = options.get(0).value();
+                    int bestAge = ages.age(best);
+                    for (int o = 1; o < options.size() && bestAge > 1; o++) {
+                        Item candidate = options.get(o).value();
+                        int a = ages.age(candidate);
+                        if (a < bestAge) {
+                            best = candidate;
+                            bestAge = a;
+                        }
+                    }
+                    ingredients.append(BuiltInRegistries.ITEM.getKey(best));
+                }
+                rows.add(holder.id().identifier() + "\t" + type + "\t"
+                        + BuiltInRegistries.ITEM.getKey(result.getItem()) + "\t" + result.getCount()
+                        + "\t" + ingredients);
+            } catch (RuntimeException ignored) {
+                // special recipes (map cloning, fireworks, mod dynamic recipes) have no static result
+            }
+        }
+        java.util.Collections.sort(rows);
+        StringBuilder out = new StringBuilder("recipe\ttype\tresult\tcount\tingredients\n");
+        for (String row : rows) out.append(row).append('\n');
+        java.nio.file.Files.writeString(path, out.toString());
+        return rows.size();
+    }
+
+    static net.minecraft.world.item.ItemStack resolveRecipeResult(
+            net.minecraft.world.item.crafting.Recipe<?> recipe,
+            net.minecraft.util.context.ContextMap displayCtx,
+            net.minecraft.core.HolderLookup.Provider registries
+    ) {
+        if (recipe == null) return net.minecraft.world.item.ItemStack.EMPTY;
+        if (displayCtx != null) {
+            try {
+                for (var display : recipe.display()) {
+                    if (display == null || display.result() == null) continue;
+                    net.minecraft.world.item.ItemStack stack = display.result().resolveForFirstStack(displayCtx);
+                    if (stack != null && !stack.isEmpty()) return stack;
+                }
+            } catch (RuntimeException ignored) {
+            }
+        }
+        RecipeReflectionHandles h = RECIPE_HANDLES.computeIfAbsent(recipe.getClass(), RecipeReflectionHandles::forClass);
+        if (h.outputDisplay() != null && displayCtx != null) {
+            try {
+                Object sd = h.outputDisplay().invoke(recipe);
+                if (sd instanceof net.minecraft.world.item.crafting.display.SlotDisplay slotDisplay) {
+                    net.minecraft.world.item.ItemStack stack = slotDisplay.resolveForFirstStack(displayCtx);
+                    if (stack != null && !stack.isEmpty()) return stack;
+                }
+            } catch (ReflectiveOperationException | RuntimeException ignored) {
+            }
+        }
+        if (h.resultItemWithProvider() != null && registries != null) {
+            try {
+                net.minecraft.world.item.ItemStack stack = coerceStack(h.resultItemWithProvider().invoke(recipe, registries));
+                if (!stack.isEmpty()) return stack;
+            } catch (ReflectiveOperationException | RuntimeException ignored) {
+            }
+        }
+        if (h.resultItemNoArgs() != null) {
+            try {
+                net.minecraft.world.item.ItemStack stack = coerceStack(h.resultItemNoArgs().invoke(recipe));
+                if (!stack.isEmpty()) return stack;
+            } catch (ReflectiveOperationException | RuntimeException ignored) {
+            }
+        }
+        if (h.resultNoArgs() != null) {
+            try {
+                net.minecraft.world.item.ItemStack stack = coerceStack(h.resultNoArgs().invoke(recipe));
+                if (!stack.isEmpty()) return stack;
+            } catch (ReflectiveOperationException | RuntimeException ignored) {
+            }
+        }
+        return net.minecraft.world.item.ItemStack.EMPTY;
+    }
+
+    private static net.minecraft.world.item.ItemStack coerceStack(Object obj) {
+        if (obj instanceof net.minecraft.world.item.ItemStack stack) return stack;
+        if (obj instanceof net.minecraft.world.item.ItemStackTemplate template) return template.create();
+        return net.minecraft.world.item.ItemStack.EMPTY;
+    }
+
+    static java.util.List<net.minecraft.world.item.crafting.Ingredient> resolveRecipeIngredients(
+            net.minecraft.world.item.crafting.Recipe<?> recipe
+    ) {
+        if (recipe == null) return java.util.List.of();
+        try {
+            var info = recipe.placementInfo();
+            if (info != null && !info.ingredients().isEmpty()) {
+                return info.ingredients();
+            }
+        } catch (RuntimeException ignored) {
+        }
+        RecipeReflectionHandles h = RECIPE_HANDLES.computeIfAbsent(recipe.getClass(), RecipeReflectionHandles::forClass);
+        if (h.legacyIngredients() != null) {
+            try {
+                Object raw = h.legacyIngredients().invoke(recipe);
+                if (raw instanceof Collection<?> col && !col.isEmpty()) {
+                    java.util.List<net.minecraft.world.item.crafting.Ingredient> out = new java.util.ArrayList<>(col.size());
+                    for (Object o : col) {
+                        if (o instanceof net.minecraft.world.item.crafting.Ingredient ing) out.add(ing);
+                    }
+                    return out;
+                }
+            } catch (ReflectiveOperationException | RuntimeException ignored) {
+            }
+        }
+        return java.util.List.of();
     }
 
     /** Entity types with their spawn category, so generated kill tasks only target real creatures. */

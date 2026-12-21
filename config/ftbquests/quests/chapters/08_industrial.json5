@@ -563,7 +563,7 @@
       "x": -10.0,
       "y": 10.0,
       "icon": {
-        "id": "immersiveengineering:cokebrick",
+        "id": "create:blaze_burner",
         "count": 1
       },
       "dependencies": [
@@ -574,10 +574,9 @@
           "id": "1D288865CCC14795",
           "type": "item",
           "item": {
-            "id": "immersiveengineering:cokebrick",
+            "id": "create:blaze_burner",
             "count": 1
           },
-          "count": 27,
           "consume_items": false
         }
       ]
@@ -672,16 +671,16 @@
           "id": "48BFCA8A8E77DD69",
           "type": "command",
           "command": "/oalgocraft age unlock @s 9",
-          "silent": true,
-          "permission_level": 2
+          "permission_level": 2,
+          "silent": true
         },
         {
           "id": "0FC63E8C96BA8B00",
           "type": "command",
           "command": "/puffish_skills points add @s puffish_skills:classes 2",
+          "permission_level": 2,
           "silent": true,
-          "auto": "enabled",
-          "permission_level": 2
+          "auto": "enabled"
         }
       ]
     }

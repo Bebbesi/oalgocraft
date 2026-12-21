@@ -101,7 +101,8 @@ final class ItemAgesBookTest {
 
         assertEquals(1, shipped.resolveBook("nourished:nourished_guide").age());
         assertEquals(9, shipped.resolveBook("enderio:guide").age());
+        assertEquals(9, shipped.resolveBook("buildinggadgets2:buildinggadgets2book").age());
         assertEquals(13, shipped.resolveBook("occultism:dictionary_of_spirits").age());
-        assertEquals(16, shipped.resolveBook("buildinggadgets2:buildinggadgets2book").age());
+        assertEquals(16, shipped.resolveBook("unmapped_test_mod:guide").age());
     }
 }

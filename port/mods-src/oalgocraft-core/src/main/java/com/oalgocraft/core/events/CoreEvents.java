@@ -266,12 +266,8 @@ public final class CoreEvents {
      * once per slot (each read is a scoreboard lookup), and players at the top Age skip the scan: every rule is
      * clamped to the highest Age when ages.json is parsed, so nothing can be locked for them.
      */
-    /**
-     * MC 26.4 PORT GUARD: NeoForge 26.4 removed {@code net.neoforged.neoforge.items.IItemHandler} in favor of
-     * {@code net.neoforged.neoforge.transfer.ResourceHandler<ItemResource>}. Curios 26.4 capability eject is temporarily
-     * guarded until the Curios 26.4 capability identifier/type is verified at runtime.
-     */
-    /** Accessories has its own slots next to Curios'; its API is only touched when the mod is present. */
+    /** Curios and Accessories keep their own slots outside the vanilla inventory; only touched when loaded. */
+    private static final boolean CURIOS_LOADED = net.neoforged.fml.ModList.get().isLoaded("curios");
     private static final boolean ACCESSORIES_LOADED = net.neoforged.fml.ModList.get().isLoaded("accessories");
 
     private static void ejectLockedInventory(ServerPlayer player) {
@@ -289,6 +285,11 @@ public final class CoreEvents {
             stack.setCount(0);
             dropPreserved(player, preserved);
             found = true;
+        }
+        if (CURIOS_LOADED) {
+            final int age = playerAge;
+            found |= com.oalgocraft.core.compat.CuriosCompat.eject(player, stack -> ages.age(stack) > age,
+                    stack -> dropPreserved(player, stack));
         }
         if (ACCESSORIES_LOADED) {
             final int age = playerAge;

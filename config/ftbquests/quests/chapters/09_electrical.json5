@@ -616,7 +616,7 @@
         {
           "id": "09750574AB2F7A73",
           "type": "kill",
-          "entity": "legendary_monsters:overgrown_colossus",
+          "entity": "undergarden:forgotten_guardian",
           "value": 1
         }
       ]
@@ -666,16 +666,16 @@
           "id": "6D74B264082D2ADB",
           "type": "command",
           "command": "/oalgocraft age unlock @s 10",
-          "silent": true,
-          "permission_level": 2
+          "permission_level": 2,
+          "silent": true
         },
         {
           "id": "7FF0209D6F041737",
           "type": "command",
           "command": "/puffish_skills points add @s puffish_skills:classes 2",
+          "permission_level": 2,
           "silent": true,
-          "auto": "enabled",
-          "permission_level": 2
+          "auto": "enabled"
         }
       ]
     }

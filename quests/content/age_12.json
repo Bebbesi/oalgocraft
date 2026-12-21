@@ -5,7 +5,7 @@
   "chapter_title_it": "Età Cosmica",
   "chapter_subtitle": "Quantum materials and alien worlds push engineering beyond familiar physics.",
   "chapter_subtitle_it": "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-  "icon": "eternal_starlight:starlit_diamond",
+  "icon": "ad_astra:calorite_ingot",
   "quests": [
     {
       "key": "a12_start",
@@ -25,7 +25,7 @@
       "depends_on": [
         "a11_complete"
       ],
-      "icon": "eternal_starlight:starlit_diamond",
+      "icon": "ad_astra:calorite_ingot",
       "tasks": [
         {
           "type": "checkmark",
@@ -40,12 +40,12 @@
       "title_it": "Prepara un kit da campo",
       "subtitle": "Cosmic Age",
       "description": [
-        "Secure a starlit diamond and chart a route through the cosmic frontier.",
+        "Refine calorite and chart a route through the cosmic frontier.",
         "Quantum materials and alien worlds push engineering beyond familiar physics."
       ],
       "description_it": [
         "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Ottieni un diamante stellato e traccia una rotta nella frontiera cosmica."
+        "Raffina la calorite e traccia una rotta nella frontiera cosmica."
       ],
       "category": "Survival",
       "mandatory": true,
@@ -75,12 +75,12 @@
       "title_it": "Ottieni quantum crystal",
       "subtitle": "Cosmic Age",
       "description": [
-        "Secure a starlit diamond and chart a route through the cosmic frontier.",
+        "Refine calorite and chart a route through the cosmic frontier.",
         "Quantum materials and alien worlds push engineering beyond familiar physics."
       ],
       "description_it": [
         "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Ottieni un diamante stellato e traccia una rotta nella frontiera cosmica."
+        "Raffina la calorite e traccia una rotta nella frontiera cosmica."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -110,12 +110,12 @@
       "title_it": "Crea uno strumento da miniera",
       "subtitle": "Cosmic Age",
       "description": [
-        "Secure a starlit diamond and chart a route through the cosmic frontier.",
+        "Refine calorite and chart a route through the cosmic frontier.",
         "Quantum materials and alien worlds push engineering beyond familiar physics."
       ],
       "description_it": [
         "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Ottieni un diamante stellato e traccia una rotta nella frontiera cosmica."
+        "Raffina la calorite e traccia una rotta nella frontiera cosmica."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -138,12 +138,12 @@
       "title_it": "Preparati a lavorare il legno",
       "subtitle": "Cosmic Age",
       "description": [
-        "Secure a starlit diamond and chart a route through the cosmic frontier.",
+        "Refine calorite and chart a route through the cosmic frontier.",
         "Quantum materials and alien worlds push engineering beyond familiar physics."
       ],
       "description_it": [
         "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Ottieni un diamante stellato e traccia una rotta nella frontiera cosmica."
+        "Raffina la calorite e traccia una rotta nella frontiera cosmica."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -166,12 +166,12 @@
       "title_it": "Modella il terreno",
       "subtitle": "Cosmic Age",
       "description": [
-        "Secure a starlit diamond and chart a route through the cosmic frontier.",
+        "Refine calorite and chart a route through the cosmic frontier.",
         "Quantum materials and alien worlds push engineering beyond familiar physics."
       ],
       "description_it": [
         "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Ottieni un diamante stellato e traccia una rotta nella frontiera cosmica."
+        "Raffina la calorite e traccia una rotta nella frontiera cosmica."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -194,12 +194,12 @@
       "title_it": "Assicura un raccolto",
       "subtitle": "Cosmic Age",
       "description": [
-        "Secure a starlit diamond and chart a route through the cosmic frontier.",
+        "Refine calorite and chart a route through the cosmic frontier.",
         "Quantum materials and alien worlds push engineering beyond familiar physics."
       ],
       "description_it": [
         "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Ottieni un diamante stellato e traccia una rotta nella frontiera cosmica."
+        "Raffina la calorite e traccia una rotta nella frontiera cosmica."
       ],
       "category": "Farming",
       "mandatory": true,
@@ -222,12 +222,12 @@
       "title_it": "Addestrati con la nuova lama",
       "subtitle": "Cosmic Age",
       "description": [
-        "Secure a starlit diamond and chart a route through the cosmic frontier.",
+        "Refine calorite and chart a route through the cosmic frontier.",
         "Quantum materials and alien worlds push engineering beyond familiar physics."
       ],
       "description_it": [
         "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Ottieni un diamante stellato e traccia una rotta nella frontiera cosmica."
+        "Raffina la calorite e traccia una rotta nella frontiera cosmica."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -250,12 +250,12 @@
       "title_it": "Scegli un'arma dalla lunga portata",
       "subtitle": "Cosmic Age",
       "description": [
-        "Secure a starlit diamond and chart a route through the cosmic frontier.",
+        "Refine calorite and chart a route through the cosmic frontier.",
         "Quantum materials and alien worlds push engineering beyond familiar physics."
       ],
       "description_it": [
         "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Ottieni un diamante stellato e traccia una rotta nella frontiera cosmica."
+        "Raffina la calorite e traccia una rotta nella frontiera cosmica."
       ],
       "category": "Weapons and Armor",
       "mandatory": false,
@@ -278,12 +278,12 @@
       "title_it": "Proteggi la testa",
       "subtitle": "Cosmic Age",
       "description": [
-        "Secure a starlit diamond and chart a route through the cosmic frontier.",
+        "Refine calorite and chart a route through the cosmic frontier.",
         "Quantum materials and alien worlds push engineering beyond familiar physics."
       ],
       "description_it": [
         "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Ottieni un diamante stellato e traccia una rotta nella frontiera cosmica."
+        "Raffina la calorite e traccia una rotta nella frontiera cosmica."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -306,12 +306,12 @@
       "title_it": "Crea una corazza resistente",
       "subtitle": "Cosmic Age",
       "description": [
-        "Secure a starlit diamond and chart a route through the cosmic frontier.",
+        "Refine calorite and chart a route through the cosmic frontier.",
         "Quantum materials and alien worlds push engineering beyond familiar physics."
       ],
       "description_it": [
         "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Ottieni un diamante stellato e traccia una rotta nella frontiera cosmica."
+        "Raffina la calorite e traccia una rotta nella frontiera cosmica."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -334,12 +334,12 @@
       "title_it": "Proteggi le gambe",
       "subtitle": "Cosmic Age",
       "description": [
-        "Secure a starlit diamond and chart a route through the cosmic frontier.",
+        "Refine calorite and chart a route through the cosmic frontier.",
         "Quantum materials and alien worlds push engineering beyond familiar physics."
       ],
       "description_it": [
         "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Ottieni un diamante stellato e traccia una rotta nella frontiera cosmica."
+        "Raffina la calorite e traccia una rotta nella frontiera cosmica."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -362,12 +362,12 @@
       "title_it": "Completa il set d'armatura",
       "subtitle": "Cosmic Age",
       "description": [
-        "Secure a starlit diamond and chart a route through the cosmic frontier.",
+        "Refine calorite and chart a route through the cosmic frontier.",
         "Quantum materials and alien worlds push engineering beyond familiar physics."
       ],
       "description_it": [
         "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Ottieni un diamante stellato e traccia una rotta nella frontiera cosmica."
+        "Raffina la calorite e traccia una rotta nella frontiera cosmica."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -390,30 +390,30 @@
       "title_it": "Studia la firma dell'Età",
       "subtitle": "Cosmic Age",
       "description": [
-        "Secure a starlit diamond and chart a route through the cosmic frontier.",
+        "Refine calorite and chart a route through the cosmic frontier.",
         "Quantum materials and alien worlds push engineering beyond familiar physics."
       ],
       "description_it": [
         "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Ottieni un diamante stellato e traccia una rotta nella frontiera cosmica."
+        "Raffina la calorite e traccia una rotta nella frontiera cosmica."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
         "a12_signature_material"
       ],
-      "icon": "eternal_starlight:starlit_diamond",
+      "icon": "ad_astra:calorite_ingot",
       "tasks": [
         {
           "type": "item",
           "title": "Secure the Age research item",
-          "item": "eternal_starlight:starlit_diamond"
+          "item": "ad_astra:calorite_ingot"
         }
       ],
       "rewards": [
         {
           "type": "item",
-          "item": "eternal_starlight:starlit_diamond",
+          "item": "ad_astra:calorite_ingot",
           "count": 1
         }
       ]
@@ -424,12 +424,12 @@
       "title_it": "Migliora le scorte di cibo",
       "subtitle": "Cosmic Age",
       "description": [
-        "Secure a starlit diamond and chart a route through the cosmic frontier.",
+        "Refine calorite and chart a route through the cosmic frontier.",
         "Quantum materials and alien worlds push engineering beyond familiar physics."
       ],
       "description_it": [
         "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Ottieni un diamante stellato e traccia una rotta nella frontiera cosmica."
+        "Raffina la calorite e traccia una rotta nella frontiera cosmica."
       ],
       "category": "Farming",
       "mandatory": false,
@@ -453,12 +453,12 @@
       "title_it": "Organizza il laboratorio",
       "subtitle": "Cosmic Age",
       "description": [
-        "Secure a starlit diamond and chart a route through the cosmic frontier.",
+        "Refine calorite and chart a route through the cosmic frontier.",
         "Quantum materials and alien worlds push engineering beyond familiar physics."
       ],
       "description_it": [
         "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Ottieni un diamante stellato e traccia una rotta nella frontiera cosmica."
+        "Raffina la calorite e traccia una rotta nella frontiera cosmica."
       ],
       "category": "Storage",
       "mandatory": false,
@@ -482,12 +482,12 @@
       "title_it": "Esplora la frontiera",
       "subtitle": "Cosmic Age",
       "description": [
-        "Secure a starlit diamond and chart a route through the cosmic frontier.",
+        "Refine calorite and chart a route through the cosmic frontier.",
         "Quantum materials and alien worlds push engineering beyond familiar physics."
       ],
       "description_it": [
         "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Ottieni un diamante stellato e traccia una rotta nella frontiera cosmica."
+        "Raffina la calorite e traccia una rotta nella frontiera cosmica."
       ],
       "category": "Exploration",
       "mandatory": false,
@@ -511,24 +511,24 @@
       "title_it": "Imposta un lavoro ripetibile",
       "subtitle": "Cosmic Age",
       "description": [
-        "Secure a starlit diamond and chart a route through the cosmic frontier.",
+        "Refine calorite and chart a route through the cosmic frontier.",
         "Quantum materials and alien worlds push engineering beyond familiar physics."
       ],
       "description_it": [
         "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Ottieni un diamante stellato e traccia una rotta nella frontiera cosmica."
+        "Raffina la calorite e traccia una rotta nella frontiera cosmica."
       ],
       "category": "Automation",
       "mandatory": false,
       "depends_on": [
         "a12_research"
       ],
-      "icon": "eternal_starlight:starlit_diamond",
+      "icon": "ad_astra:calorite_ingot",
       "tasks": [
         {
           "type": "item",
           "title": "Apply the Age signature to a working station",
-          "item": "eternal_starlight:starlit_diamond"
+          "item": "ad_astra:calorite_ingot"
         }
       ],
       "rewards": []
@@ -634,8 +634,8 @@
     },
     {
       "key": "a12_step_starlit",
-      "title": "Cut starlit diamonds",
-      "title_it": "Taglia diamanti stellati",
+      "title": "Grow entro crystals",
+      "title_it": "Coltiva cristalli entro",
       "subtitle": "Cosmic Age",
       "description": [
         "Quantum materials and alien worlds push engineering beyond familiar physics.",
@@ -650,12 +650,12 @@
       "depends_on": [
         "a12_step_ostrum"
       ],
-      "icon": "eternal_starlight:starlit_diamond",
+      "icon": "extendedae:entro_crystal",
       "tasks": [
         {
           "type": "item",
-          "title": "Cut starlit diamonds",
-          "item": "eternal_starlight:starlit_diamond",
+          "title": "Grow entro crystals",
+          "item": "extendedae:entro_crystal",
           "count": 4
         }
       ],
@@ -700,18 +700,18 @@
     },
     {
       "key": "a12_gatekeeper_trial",
-      "title": "Confront the Gatekeeper",
-      "title_it": "Affronta il Guardiano",
+      "title": "Confront the Sun Spirit",
+      "title_it": "Affronta lo Spirito del Sole",
       "subtitle": "Cosmic Age",
       "description": [
         "Quantum materials and alien worlds push engineering beyond familiar physics.",
         "This trial of strength closes the Age.",
-        "The Gatekeeper yields instead of dying: every defeat drops the music disc \"Optimized Option\", the proof of victory this quest asks for."
+        "The Sun Spirit rules the Gold Dungeon in the Aether: speak to it to begin the fight and reflect its ice balls."
       ],
       "description_it": [
         "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
         "Questa prova di forza chiude l'Età.",
-        "Il Guardiano si arrende invece di morire: ogni sconfitta lascia il disco \"Optimized Option\", la prova di vittoria che questa missione richiede."
+        "Lo Spirito del Sole domina il Dungeon d'Oro nell'Aether: parlagli per iniziare lo scontro e respingi le sue sfere di ghiaccio."
       ],
       "category": "Bosses",
       "mandatory": true,
@@ -719,13 +719,13 @@
         "a12_sword",
         "a12_boots"
       ],
-      "icon": "eternal_starlight:music_disc_optimized_option",
+      "icon": "ad_astra:calorite_ingot",
       "tasks": [
         {
-          "type": "item",
-          "title": "Defeat the Gatekeeper and claim its disc",
-          "item": "eternal_starlight:music_disc_optimized_option",
-          "boss": true
+          "type": "kill",
+          "title": "Defeat the Sun Spirit in the Aether Gold Dungeon",
+          "entity": "aether:sun_spirit",
+          "count": 1
         }
       ],
       "rewards": [],
@@ -752,7 +752,7 @@
       "depends_on": [
         "a12_research"
       ],
-      "icon": "eternal_starlight:starlit_diamond",
+      "icon": "ad_astra:calorite_ingot",
       "tasks": [
         {
           "type": "dimension",
@@ -784,7 +784,7 @@
       "depends_on": [
         "a12_research"
       ],
-      "icon": "eternal_starlight:starlit_diamond",
+      "icon": "ad_astra:calorite_ingot",
       "tasks": [
         {
           "type": "dimension",
@@ -816,7 +816,7 @@
       "depends_on": [
         "a12_research"
       ],
-      "icon": "eternal_starlight:starlit_diamond",
+      "icon": "ad_astra:calorite_ingot",
       "tasks": [
         {
           "type": "dimension",
@@ -848,7 +848,7 @@
       "depends_on": [
         "a12_research"
       ],
-      "icon": "eternal_starlight:starlit_diamond",
+      "icon": "ad_astra:calorite_ingot",
       "tasks": [
         {
           "type": "dimension",
@@ -876,11 +876,11 @@
         "Trova un percorso sicuro per Eternal Starlight."
       ],
       "category": "Dimensions",
-      "mandatory": true,
+      "mandatory": false,
       "depends_on": [
         "a12_research"
       ],
-      "icon": "eternal_starlight:starlit_diamond",
+      "icon": "ad_astra:calorite_ingot",
       "tasks": [
         {
           "type": "dimension",
@@ -912,7 +912,7 @@
       "depends_on": [
         "a12_research"
       ],
-      "icon": "eternal_starlight:starlit_diamond",
+      "icon": "ad_astra:calorite_ingot",
       "tasks": [
         {
           "type": "dimension",
@@ -979,8 +979,7 @@
         "a12_frontier_extra_ad_astra_glacio",
         "a12_frontier_extra_ad_astra_mars",
         "a12_frontier_extra_ad_astra_mercury",
-        "a12_frontier_extra_ad_astra_venus",
-        "a12_frontier_extra_eternal_starlight_starlight"
+        "a12_frontier_extra_ad_astra_venus"
       ],
       "icon": "oalgocraft:relic_cosmic",
       "tasks": [

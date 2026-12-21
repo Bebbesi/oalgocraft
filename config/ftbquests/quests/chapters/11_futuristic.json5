@@ -662,9 +662,29 @@
       ]
     },
     {
-      "id": "44DF1D968E39C9BF",
+      "id": "209AD7A9B0521D0E",
       "x": 24.0,
       "y": 8.0,
+      "icon": {
+        "id": "computercraft:computer_normal",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "2C5C6C380ABEFC45"
+      ],
+      "tasks": [
+        {
+          "id": "7A84EA137B8BBC5F",
+          "type": "dimension",
+          "dimension": "ae2:spatial_storage"
+        }
+      ]
+    },
+    {
+      "id": "44DF1D968E39C9BF",
+      "x": 15.0,
+      "y": 11.0,
       "icon": {
         "id": "computercraft:computer_normal",
         "count": 1
@@ -726,16 +746,16 @@
           "id": "44F9FB6F9D0EF5F9",
           "type": "command",
           "command": "/oalgocraft age unlock @s 12",
-          "silent": true,
-          "permission_level": 2
+          "permission_level": 2,
+          "silent": true
         },
         {
           "id": "139AF784A2411D17",
           "type": "command",
           "command": "/puffish_skills points add @s puffish_skills:classes 2",
+          "permission_level": 2,
           "silent": true,
-          "auto": "enabled",
-          "permission_level": 2
+          "auto": "enabled"
         }
       ]
     }

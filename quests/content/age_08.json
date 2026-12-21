@@ -667,8 +667,8 @@
     },
     {
       "key": "a08_step_coke_brick",
-      "title": "Fire coke bricks",
-      "title_it": "Cuoci mattoni da coke",
+      "title": "Capture a blaze burner",
+      "title_it": "Cattura un bruciatore blaze",
       "subtitle": "Industrial Age",
       "description": [
         "Industrial steel powers moving machinery, rails, and repeatable production.",
@@ -683,13 +683,13 @@
       "depends_on": [
         "a08_step_brass"
       ],
-      "icon": "immersiveengineering:cokebrick",
+      "icon": "create:blaze_burner",
       "tasks": [
         {
           "type": "item",
-          "title": "Fire coke bricks",
-          "item": "immersiveengineering:cokebrick",
-          "count": 27
+          "title": "Capture a blaze burner",
+          "item": "create:blaze_burner",
+          "count": 1
         }
       ],
       "rewards": [],
