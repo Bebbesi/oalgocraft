@@ -37,9 +37,8 @@ public final class ItemNameFallback {
     private static final String ITEM_PREFIX = "item.";
     private static final String BLOCK_PREFIX = "block.";
     private static final int MAX_CACHE_ENTRIES = 32_768;
-    private static final Component KEEP_ORIGINAL = Component.empty();
 
-    private record BlockItemCacheEntry(String sourceKey, Component resolved) {
+    private record BlockItemTargetEntry(String sourceKey, ResolvedTarget target) {
     }
 
     private record ResolvedTarget(String key, String fallback, Object[] overrideArgs) {
@@ -48,9 +47,8 @@ public final class ItemNameFallback {
 
     private static final class LangCache {
         final Language language;
-        final ConcurrentHashMap<String, Component> plainByKey = new ConcurrentHashMap<>();
-        final ConcurrentHashMap<Item, BlockItemCacheEntry> plainByBlockItem = new ConcurrentHashMap<>();
         final ConcurrentHashMap<String, ResolvedTarget> targetByKey = new ConcurrentHashMap<>();
+        final ConcurrentHashMap<Item, BlockItemTargetEntry> targetByBlockItem = new ConcurrentHashMap<>();
 
         LangCache(Language language) {
             this.language = language;
@@ -102,41 +100,21 @@ public final class ItemNameFallback {
 
         Object[] args = tc.getArgs();
         boolean noArgs = args == null || args.length == 0;
-        boolean plain = noArgs && original.getStyle().isEmpty() && original.getSiblings().isEmpty();
         LangCache cache = cacheFor(lang);
 
-        if (plain) {
-            if (item instanceof BlockItem) {
-                BlockItemCacheEntry cached = cache.plainByBlockItem.get(item);
-                if (cached != null && cached.sourceKey().equals(key)) {
-                    return cached.resolved() == KEEP_ORIGINAL ? original : cached.resolved();
-                }
-                ResolvedTarget target = computeTarget(item, key, true, lang);
-                Component built = target == ResolvedTarget.NONE
-                        ? KEEP_ORIGINAL
-                        : rebuild(target.key(), target.fallback(), target.overrideArgs(), original);
-                if (cache.plainByBlockItem.size() < MAX_CACHE_ENTRIES) {
-                    cache.plainByBlockItem.put(item, new BlockItemCacheEntry(key, built));
-                }
-                return built == KEEP_ORIGINAL ? original : built;
-            }
-            Component cached = cache.plainByKey.get(key);
-            if (cached != null) {
-                return cached == KEEP_ORIGINAL ? original : cached;
-            }
-            ResolvedTarget target = computeTarget(null, key, true, lang);
-            Component built = target == ResolvedTarget.NONE
-                    ? KEEP_ORIGINAL
-                    : rebuild(target.key(), target.fallback(), target.overrideArgs(), original);
-            if (cache.plainByKey.size() < MAX_CACHE_ENTRIES) {
-                cache.plainByKey.putIfAbsent(key, built);
-            }
-            return built == KEEP_ORIGINAL ? original : built;
-        }
-
+        // Cache only the immutable ResolvedTarget (never a shared MutableComponent) so every caller
+        // receives a fresh MutableComponent safe to mutate via withStyle()/append() across threads.
         ResolvedTarget target;
         if (item instanceof BlockItem) {
-            target = computeTarget(item, key, noArgs, lang);
+            BlockItemTargetEntry cached = cache.targetByBlockItem.get(item);
+            if (cached != null && cached.sourceKey().equals(key)) {
+                target = cached.target();
+            } else {
+                target = computeTarget(item, key, true, lang);
+                if (cache.targetByBlockItem.size() < MAX_CACHE_ENTRIES) {
+                    cache.targetByBlockItem.put(item, new BlockItemTargetEntry(key, target));
+                }
+            }
         } else {
             target = cache.targetByKey.get(key);
             if (target == null) {
@@ -145,11 +123,8 @@ public final class ItemNameFallback {
                     cache.targetByKey.putIfAbsent(key, target);
                 }
             }
-            if (!noArgs && target.fallback() != null) {
-                return original;
-            }
         }
-        if (target == ResolvedTarget.NONE) {
+        if (target == ResolvedTarget.NONE || (!noArgs && target.fallback() != null)) {
             return original;
         }
         Object[] effectiveArgs = target.overrideArgs() != null ? target.overrideArgs() : args;
