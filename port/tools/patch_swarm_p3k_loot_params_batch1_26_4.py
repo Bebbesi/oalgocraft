@@ -1,0 +1,722 @@
+#!/usr/bin/env python3
+"""p3k MC 26.4 patcher (batch 1): fix LootParams$Builder.create ContextKeySet crashes in Oritech, Lodestone, and Productive Bees.
+
+Root cause (board #507 / #508):
+  MC 26.4 `ContextMap$Builder.buildAndValidate(ContextKeySet)` throws
+  `IllegalArgumentException: Parameters not allowed in this parameter set` whenever
+  a `LootParams$Builder` registers a `LootContextParams` key outside the target
+  `LootContextParamSets` allowed set:
+    1. `oritech-2.0.0-exp18.jar`:
+       `rearth/oritech/block/entity/generators/BasicGeneratorEntity#consumeInput(Transaction)Z`
+       registers `LootContextParams.ORIGIN` and `LootContextParams.TOOL` and then calls
+       `.create(LootContextParamSets.EMPTY)` (allowed=[]), crashing whenever a Basic
+       Generator consumes fuel.
+    2. `lodestone-26.4-1.8.2.jar`:
+       `team/lodestar/lodestone/systems/enchanting/LodestoneEnchantmentEffectActivator`
+       `#entityContext(...)` and `#damageContext(...)` both pass
+       `.withOptionalParameter(LootContextParams.TOOL, stack)` before
+       `.create(LootContextParamSets.ENCHANTED_ENTITY)` / `ENCHANTED_DAMAGE`, neither of
+       which permits `TOOL` in MC 26.4 (crashing whenever `stack != null`).
+    3. `productivebees-26.4-13.13.0.jar`:
+       `cy/jdkdigital/productivebees/util/BeeHelper#getBeeProduce(...)` passes
+       `.withParameter(LootContextParams.TOOL, new ItemStack(Items.DIAMOND_AXE))` before
+       `.create(LootContextParamSets.ENTITY)`, which forbids `TOOL` in MC 26.4 (crashing
+       mob-drop bee hive production).
+
+Fix (deterministic, idempotent OW2 ASM 9.x across all 3 jars):
+  1. `oritech-2.0.0-exp18.jar` (`BasicGeneratorEntity.class`):
+     In `consumeInput`, swap `LootContextParamSets.EMPTY` -> `LootContextParamSets.FISHING`
+     (`required=[ORIGIN, TOOL]`, preserving both `ORIGIN` and `TOOL` for `COOKING_FUEL`
+     `ResolvableInt` evaluation).
+  2. `lodestone-26.4-1.8.2.jar` (`LodestoneEnchantmentEffectActivator.class`):
+     In `entityContext` and `damageContext`, remove the 3-instruction disallowed
+     `getstatic LootContextParams.TOOL; aload 4; invokevirtual withOptionalParameter`
+     call (leaving the `LootParams$Builder` receiver intact on the operand stack).
+  3. `productivebees-26.4-13.13.0.jar` (`BeeHelper.class`):
+     In `getBeeProduce`, remove the disallowed 8-instruction
+     `builder.withParameter(LootContextParams.TOOL, new ItemStack(Items.DIAMOND_AXE));`
+     statement (net stack delta 0).
+
+Usage:
+  python -B port/tools/patch_swarm_p3k_loot_params_batch1_26_4.py --check <mods_dir|jar>... [--asm-dir <dir>]
+  python -B port/tools/patch_swarm_p3k_loot_params_batch1_26_4.py --apply <mods_dir|jar>... [--asm-dir <dir>]
+Exit code: 0 up to date or applied, 1 pending changes (--check), 2 error.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import zipfile
+from pathlib import Path
+
+ORITECH_JAR = "oritech-2.0.0-exp18.jar"
+LODESTONE_JAR = "lodestone-26.4-1.8.2.jar"
+PRODUCTIVEBEES_JAR = "productivebees-26.4-13.13.0.jar"
+TARGET_JARS = (ORITECH_JAR, LODESTONE_JAR, PRODUCTIVEBEES_JAR)
+TARGET_SET = set(TARGET_JARS)
+
+JAVA_PATCHER_SOURCE = r"""
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.Enumeration;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.regex.Pattern;
+import java.util.zip.CRC32;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
+import java.util.zip.ZipOutputStream;
+
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.AbstractInsnNode;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldInsnNode;
+import org.objectweb.asm.tree.InsnList;
+import org.objectweb.asm.tree.MethodInsnNode;
+import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.TypeInsnNode;
+import org.objectweb.asm.tree.VarInsnNode;
+import org.objectweb.asm.util.CheckClassAdapter;
+
+public final class SwarmP3kLootParamsBatch1Patcher {
+    private static final String ORITECH_JAR = "oritech-2.0.0-exp18.jar";
+    private static final String LODESTONE_JAR = "lodestone-26.4-1.8.2.jar";
+    private static final String PRODUCTIVEBEES_JAR = "productivebees-26.4-13.13.0.jar";
+
+    private static final String ORITECH_ENTRY =
+        "rearth/oritech/block/entity/generators/BasicGeneratorEntity.class";
+    private static final String LODESTONE_ENTRY =
+        "team/lodestar/lodestone/systems/enchanting/LodestoneEnchantmentEffectActivator.class";
+    private static final String BEEHELPER_ENTRY =
+        "cy/jdkdigital/productivebees/util/BeeHelper.class";
+
+    private static final String LOOT_BUILDER =
+        "net/minecraft/world/level/storage/loot/LootParams$Builder";
+    private static final String LOOT_PARAMS =
+        "net/minecraft/world/level/storage/loot/parameters/LootContextParams";
+    private static final String LOOT_PARAM_SETS =
+        "net/minecraft/world/level/storage/loot/parameters/LootContextParamSets";
+    private static final String CONTEXT_KEY_DESC = "Lnet/minecraft/util/context/ContextKey;";
+    private static final String CONTEXT_KEY_SET_DESC = "Lnet/minecraft/util/context/ContextKeySet;";
+    private static final String WITH_PARAM_DESC =
+        "(" + CONTEXT_KEY_DESC + "Ljava/lang/Object;)L" + LOOT_BUILDER + ";";
+    private static final String CREATE_DESC =
+        "(" + CONTEXT_KEY_SET_DESC + ")Lnet/minecraft/world/level/storage/loot/LootParams;";
+
+    private static final String ITEM_STACK = "net/minecraft/world/item/ItemStack";
+    private static final String ITEMS = "net/minecraft/world/item/Items";
+
+    private static final Pattern DIGEST_LINE =
+        Pattern.compile("^(SHA-256|SHA-384|SHA-512|SHA1|MD5)-Digest:.*", Pattern.CASE_INSENSITIVE);
+
+    @FunctionalInterface
+    private interface BytePatcher {
+        byte[] patch(byte[] original);
+    }
+
+    public static void main(String[] args) throws Exception {
+        if (args.length < 2) {
+            System.err.println("Usage: SwarmP3kLootParamsBatch1Patcher <apply|check> <jar>...");
+            System.exit(2);
+        }
+        String mode = args[0];
+        if (!"apply".equals(mode) && !"check".equals(mode)) {
+            System.err.println("Invalid mode: " + mode);
+            System.exit(2);
+        }
+        boolean apply = "apply".equals(mode);
+        int pending = 0;
+        boolean hardError = false;
+
+        for (int i = 1; i < args.length; i++) {
+            Path jarPath = Path.of(args[i]);
+            String jarName = jarPath.getFileName().toString();
+            int rc = 0;
+            if (ORITECH_JAR.equals(jarName)) {
+                rc = processJar(jarPath, jarName, ORITECH_ENTRY, apply, SwarmP3kLootParamsBatch1Patcher::patchOritech);
+            } else if (LODESTONE_JAR.equals(jarName)) {
+                rc = processJar(jarPath, jarName, LODESTONE_ENTRY, apply, SwarmP3kLootParamsBatch1Patcher::patchLodestone);
+            } else if (PRODUCTIVEBEES_JAR.equals(jarName)) {
+                rc = processJar(jarPath, jarName, BEEHELPER_ENTRY, apply, SwarmP3kLootParamsBatch1Patcher::patchProductiveBees);
+            }
+            if (rc < 0) {
+                hardError = true;
+            } else if (rc > 0) {
+                pending += rc;
+            }
+        }
+        if (hardError) {
+            System.exit(2);
+        }
+        if (pending > 0) {
+            System.exit(1);
+        }
+    }
+
+    private static int processJar(
+        Path jarPath,
+        String jarName,
+        String entryName,
+        boolean apply,
+        BytePatcher patcher
+    ) throws IOException {
+        Map<String, byte[]> replacements = new LinkedHashMap<>();
+        boolean hasSignatures = false;
+        int pending = 0;
+
+        try (ZipFile zf = new ZipFile(jarPath.toFile(), StandardCharsets.UTF_8)) {
+            Enumeration<? extends ZipEntry> entries = zf.entries();
+            while (entries.hasMoreElements()) {
+                if (isSignatureEntry(entries.nextElement().getName())) {
+                    hasSignatures = true;
+                }
+            }
+            ZipEntry ze = zf.getEntry(entryName);
+            if (ze == null) {
+                System.err.println("MISSING_CLASS: " + jarName + " :: " + entryName);
+                return -1;
+            }
+            byte[] orig = readEntry(zf, ze);
+            try {
+                byte[] updated = patcher.patch(orig);
+                if (updated != null) {
+                    if (apply) {
+                        verifyClassStructure(updated, jarName + " :: " + entryName);
+                        replacements.put(entryName, updated);
+                    } else {
+                        System.err.println("UNPATCHED_CLASS: " + jarName + " :: " + entryName);
+                        pending++;
+                    }
+                } else if (!apply) {
+                    verifyClassStructure(orig, jarName + " :: " + entryName);
+                }
+            } catch (RuntimeException ex) {
+                System.err.println("PATCH_ERROR: " + jarName + " :: " + entryName + " -> " + ex.getMessage());
+                return -1;
+            }
+        }
+
+        if (!apply || (replacements.isEmpty() && !hasSignatures)) {
+            return pending > 0 ? 1 : 0;
+        }
+
+        Path tmp = jarPath.resolveSibling(jarPath.getFileName().toString() + ".swarmp3klp1.tmp");
+        try {
+            try (ZipFile zf = new ZipFile(jarPath.toFile(), StandardCharsets.UTF_8);
+                 ZipOutputStream zos = new ZipOutputStream(Files.newOutputStream(tmp), StandardCharsets.UTF_8)) {
+                Enumeration<? extends ZipEntry> entries = zf.entries();
+                while (entries.hasMoreElements()) {
+                    ZipEntry in = entries.nextElement();
+                    String name = in.getName();
+                    if (isSignatureEntry(name)) {
+                        continue;
+                    }
+                    byte[] data = replacements.get(name);
+                    if (data == null) {
+                        data = readEntry(zf, in);
+                    }
+                    if (hasSignatures && "META-INF/MANIFEST.MF".equals(name)) {
+                        data = stripManifestDigests(data);
+                    }
+                    writeEntry(zos, in, data, in.getMethod() == ZipEntry.STORED || name.endsWith(".jar"));
+                }
+            }
+            moveReplace(tmp, jarPath);
+            System.out.println("ASM-patched " + jarName + " (" + String.join(", ", replacements.keySet()) + ")");
+        } finally {
+            Files.deleteIfExists(tmp);
+        }
+        return pending > 0 ? 1 : 0;
+    }
+
+    // --- 1. Oritech: BasicGeneratorEntity.consumeInput EMPTY -> FISHING ---
+
+    private static byte[] patchOritech(byte[] bytes) {
+        ClassNode cn = readClass(bytes);
+        MethodNode mn = findMethod(
+            cn, "consumeInput", "(Lnet/neoforged/neoforge/transfer/transaction/Transaction;)Z");
+        if (mn == null) {
+            throw new IllegalStateException("Missing BasicGeneratorEntity.consumeInput(Transaction)");
+        }
+        List<AbstractInsnNode> ops = realInsns(mn.instructions);
+        int unpatched = 0;
+        int patched = 0;
+        for (int i = 0; i + 1 < ops.size(); i++) {
+            AbstractInsnNode n0 = ops.get(i);
+            AbstractInsnNode n1 = ops.get(i + 1);
+            if (isMethod(n1, Opcodes.INVOKEVIRTUAL, LOOT_BUILDER, "create", CREATE_DESC)
+                    && n0 instanceof FieldInsnNode fi
+                    && fi.getOpcode() == Opcodes.GETSTATIC
+                    && LOOT_PARAM_SETS.equals(fi.owner)
+                    && CONTEXT_KEY_SET_DESC.equals(fi.desc)) {
+                if ("EMPTY".equals(fi.name)) {
+                    fi.name = "FISHING";
+                    unpatched++;
+                } else if ("FISHING".equals(fi.name)) {
+                    patched++;
+                }
+            }
+        }
+        if (unpatched == 0 && patched == 1) {
+            return null;
+        }
+        if (unpatched != 1 || patched != 0) {
+            throw new IllegalStateException(
+                "Expected 1 LootContextParamSets.EMPTY->FISHING site in BasicGeneratorEntity.consumeInput, "
+                    + "found unpatched=" + unpatched + " patched=" + patched);
+        }
+        return writeClass(cn);
+    }
+
+    // --- 2. Lodestone: LodestoneEnchantmentEffectActivator.{entityContext, damageContext} ---
+
+    private static byte[] patchLodestone(byte[] bytes) {
+        ClassNode cn = readClass(bytes);
+        boolean changed = false;
+
+        MethodNode entityCtx = findMethod(
+            cn,
+            "entityContext",
+            "(Lnet/minecraft/server/level/ServerLevel;ILnet/minecraft/world/entity/Entity;"
+                + "Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/item/ItemStack;)"
+                + "Lnet/minecraft/world/level/storage/loot/LootContext;");
+        if (entityCtx == null) {
+            throw new IllegalStateException("Missing LodestoneEnchantmentEffectActivator.entityContext");
+        }
+        changed |= stripLodestoneOptionalTool(entityCtx, "ENCHANTED_ENTITY");
+
+        MethodNode damageCtx = findMethod(
+            cn,
+            "damageContext",
+            "(Lnet/minecraft/server/level/ServerLevel;ILnet/minecraft/world/entity/Entity;"
+                + "Lnet/minecraft/world/damagesource/DamageSource;Lnet/minecraft/world/item/ItemStack;)"
+                + "Lnet/minecraft/world/level/storage/loot/LootContext;");
+        if (damageCtx == null) {
+            throw new IllegalStateException("Missing LodestoneEnchantmentEffectActivator.damageContext");
+        }
+        changed |= stripLodestoneOptionalTool(damageCtx, "ENCHANTED_DAMAGE");
+
+        return changed ? writeClass(cn) : null;
+    }
+
+    private static boolean stripLodestoneOptionalTool(MethodNode mn, String expectedSet) {
+        List<AbstractInsnNode> ops = realInsns(mn.instructions);
+        boolean hasExpectedCreate = false;
+        int removed = 0;
+        for (int i = 0; i + 1 < ops.size(); i++) {
+            if (isField(ops.get(i), Opcodes.GETSTATIC, LOOT_PARAM_SETS, expectedSet, CONTEXT_KEY_SET_DESC)
+                    && isMethod(ops.get(i + 1), Opcodes.INVOKEVIRTUAL, LOOT_BUILDER, "create", CREATE_DESC)) {
+                hasExpectedCreate = true;
+            }
+        }
+        if (!hasExpectedCreate) {
+            throw new IllegalStateException("Missing create(" + expectedSet + ") in " + mn.name);
+        }
+        for (int i = 0; i + 2 < ops.size(); i++) {
+            if (isField(ops.get(i), Opcodes.GETSTATIC, LOOT_PARAMS, "TOOL", CONTEXT_KEY_DESC)
+                    && isVar(ops.get(i + 1), Opcodes.ALOAD, 4)
+                    && isMethod(
+                        ops.get(i + 2), Opcodes.INVOKEVIRTUAL, LOOT_BUILDER, "withOptionalParameter", WITH_PARAM_DESC)) {
+                mn.instructions.remove(ops.get(i));
+                mn.instructions.remove(ops.get(i + 1));
+                mn.instructions.remove(ops.get(i + 2));
+                removed++;
+            }
+        }
+        if (removed > 1) {
+            throw new IllegalStateException("Unexpected multiple TOOL calls in " + mn.name);
+        }
+        return removed == 1;
+    }
+
+    // --- 3. Productive Bees: BeeHelper.getBeeProduce remove disallowed TOOL (DIAMOND_AXE) on ENTITY ---
+
+    private static byte[] patchProductiveBees(byte[] bytes) {
+        ClassNode cn = readClass(bytes);
+        MethodNode mn = findMethodByName(cn, "getBeeProduce");
+        if (mn == null) {
+            throw new IllegalStateException("Missing BeeHelper.getBeeProduce");
+        }
+        List<AbstractInsnNode> ops = realInsns(mn.instructions);
+        boolean hasEntityCreate = false;
+        for (int i = 0; i + 1 < ops.size(); i++) {
+            if (isField(ops.get(i), Opcodes.GETSTATIC, LOOT_PARAM_SETS, "ENTITY", CONTEXT_KEY_SET_DESC)
+                    && isMethod(ops.get(i + 1), Opcodes.INVOKEVIRTUAL, LOOT_BUILDER, "create", CREATE_DESC)) {
+                hasEntityCreate = true;
+            }
+        }
+        if (!hasEntityCreate) {
+            throw new IllegalStateException("Missing create(ENTITY) in BeeHelper.getBeeProduce");
+        }
+        int removed = 0;
+        for (int i = 0; i + 7 < ops.size(); i++) {
+            if (ops.get(i) instanceof VarInsnNode v && v.getOpcode() == Opcodes.ALOAD
+                    && isField(ops.get(i + 1), Opcodes.GETSTATIC, LOOT_PARAMS, "TOOL", CONTEXT_KEY_DESC)
+                    && ops.get(i + 2) instanceof TypeInsnNode ti
+                    && ti.getOpcode() == Opcodes.NEW
+                    && ITEM_STACK.equals(ti.desc)
+                    && ops.get(i + 3).getOpcode() == Opcodes.DUP
+                    && isField(
+                        ops.get(i + 4), Opcodes.GETSTATIC, ITEMS, "DIAMOND_AXE", "Lnet/minecraft/world/item/Item;")
+                    && isMethod(
+                        ops.get(i + 5),
+                        Opcodes.INVOKESPECIAL,
+                        ITEM_STACK,
+                        "<init>",
+                        "(Lnet/minecraft/world/level/ItemLike;)V")
+                    && isMethod(
+                        ops.get(i + 6), Opcodes.INVOKEVIRTUAL, LOOT_BUILDER, "withParameter", WITH_PARAM_DESC)
+                    && ops.get(i + 7).getOpcode() == Opcodes.POP) {
+                for (int k = 0; k < 8; k++) {
+                    mn.instructions.remove(ops.get(i + k));
+                }
+                removed++;
+            }
+        }
+        if (removed > 1) {
+            throw new IllegalStateException("Unexpected multiple DIAMOND_AXE TOOL calls in BeeHelper.getBeeProduce");
+        }
+        return removed == 1 ? writeClass(cn) : null;
+    }
+
+    // --- Helpers ---
+
+    private static ClassNode readClass(byte[] bytes) {
+        ClassNode cn = new ClassNode();
+        new ClassReader(bytes).accept(cn, 0);
+        return cn;
+    }
+
+    private static byte[] writeClass(ClassNode cn) {
+        ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        cn.accept(cw);
+        return cw.toByteArray();
+    }
+
+    private static MethodNode findMethod(ClassNode cn, String name, String desc) {
+        for (MethodNode mn : cn.methods) {
+            if (name.equals(mn.name) && desc.equals(mn.desc)) {
+                return mn;
+            }
+        }
+        return null;
+    }
+
+    private static MethodNode findMethodByName(ClassNode cn, String name) {
+        for (MethodNode mn : cn.methods) {
+            if (name.equals(mn.name)) {
+                return mn;
+            }
+        }
+        return null;
+    }
+
+    private static boolean isVar(AbstractInsnNode n, int opcode, int var) {
+        return n instanceof VarInsnNode v && v.getOpcode() == opcode && v.var == var;
+    }
+
+    private static boolean isField(AbstractInsnNode n, int opcode, String owner, String name, String desc) {
+        return n instanceof FieldInsnNode f
+            && f.getOpcode() == opcode
+            && owner.equals(f.owner)
+            && name.equals(f.name)
+            && desc.equals(f.desc);
+    }
+
+    private static boolean isMethod(AbstractInsnNode n, int opcode, String owner, String name, String desc) {
+        return n instanceof MethodInsnNode m
+            && m.getOpcode() == opcode
+            && owner.equals(m.owner)
+            && name.equals(m.name)
+            && desc.equals(m.desc);
+    }
+
+    private static List<AbstractInsnNode> realInsns(InsnList list) {
+        List<AbstractInsnNode> out = new ArrayList<>();
+        for (AbstractInsnNode n = list.getFirst(); n != null; n = n.getNext()) {
+            if (n.getOpcode() >= 0) {
+                out.add(n);
+            }
+        }
+        return out;
+    }
+
+    private static void verifyClassStructure(byte[] classBytes, String label) {
+        try {
+            ClassReader cr = new ClassReader(classBytes);
+            ClassWriter cw = new ClassWriter(0);
+            cr.accept(new CheckClassAdapter(cw, true), 0);
+        } catch (RuntimeException ex) {
+            throw new IllegalStateException("CheckClassAdapter failed for " + label + ": " + ex.getMessage(), ex);
+        }
+    }
+
+    private static void writeEntry(ZipOutputStream zos, ZipEntry in, byte[] data, boolean stored) throws IOException {
+        ZipEntry out = new ZipEntry(in.getName());
+        if (in.getExtra() != null) {
+            out.setExtra(in.getExtra());
+        }
+        if (in.getLastModifiedTime() != null) {
+            out.setLastModifiedTime(in.getLastModifiedTime());
+        } else if (in.getTime() != -1L) {
+            out.setTime(in.getTime());
+        }
+        if (in.getComment() != null) {
+            out.setComment(in.getComment());
+        }
+        if (stored) {
+            out.setMethod(ZipEntry.STORED);
+            out.setSize(data.length);
+            out.setCompressedSize(data.length);
+            CRC32 crc = new CRC32();
+            crc.update(data);
+            out.setCrc(crc.getValue());
+        } else {
+            out.setMethod(ZipEntry.DEFLATED);
+        }
+        zos.putNextEntry(out);
+        if (data.length > 0) {
+            zos.write(data);
+        }
+        zos.closeEntry();
+    }
+
+    private static boolean isSignatureEntry(String name) {
+        if (!name.startsWith("META-INF/")) {
+            return false;
+        }
+        String u = name.toUpperCase(Locale.ROOT);
+        return u.endsWith(".SF") || u.endsWith(".RSA") || u.endsWith(".DSA") || u.endsWith(".EC");
+    }
+
+    private static byte[] stripManifestDigests(byte[] raw) {
+        String text = new String(raw, StandardCharsets.UTF_8).replace("\r\n", "\n");
+        String[] sections = text.split("\n\n", -1);
+        List<String> kept = new ArrayList<>();
+        for (int i = 0; i < sections.length; i++) {
+            String sec = sections[i];
+            if (i == 0) {
+                kept.add(sec.replaceAll("^\n+|\n+$", ""));
+                continue;
+            }
+            String[] lines = sec.split("\n", -1);
+            List<String> filtered = new ArrayList<>();
+            boolean hasName = false;
+            for (String ln : lines) {
+                if (ln.isEmpty() || DIGEST_LINE.matcher(ln).matches()) {
+                    continue;
+                }
+                if (ln.startsWith("Name:")) {
+                    hasName = true;
+                }
+                filtered.add(ln);
+            }
+            if (hasName && filtered.size() > 1) {
+                kept.add(String.join("\r\n", filtered));
+            }
+        }
+        return (String.join("\r\n\r\n", kept) + "\r\n").getBytes(StandardCharsets.UTF_8);
+    }
+
+    private static byte[] readEntry(ZipFile zf, ZipEntry ze) throws IOException {
+        try (InputStream is = zf.getInputStream(ze);
+             ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+            byte[] buf = new byte[16384];
+            int r;
+            while ((r = is.read(buf)) != -1) {
+                baos.write(buf, 0, r);
+            }
+            return baos.toByteArray();
+        }
+    }
+
+    private static void moveReplace(Path src, Path dst) throws IOException {
+        try {
+            Files.move(src, dst, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } catch (AtomicMoveNotSupportedException ex) {
+            Files.move(src, dst, StandardCopyOption.REPLACE_EXISTING);
+        }
+    }
+}
+"""
+
+
+def default_client_root() -> Path:
+    local_app_data = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local"))
+    return local_app_data / "OalgoCraft" / "_client"
+
+
+def find_asm_jars(explicit_dir: str | None) -> list[str]:
+    candidates: list[Path] = []
+    if explicit_dir:
+        candidates.append(Path(explicit_dir))
+    repo_root = Path(__file__).resolve().parents[2]
+    candidates.append(repo_root / "_client" / "libraries" / "org" / "ow2" / "asm")
+    candidates.append(default_client_root() / "libraries" / "org" / "ow2" / "asm")
+    for base in candidates:
+        if base.is_dir():
+            jars = sorted(str(p) for p in base.rglob("*.jar"))
+            if jars:
+                return jars
+    return []
+
+
+def find_jdk_executable(name: str, extra_fallbacks: list[Path]) -> str:
+    found = shutil.which(name)
+    if found:
+        return found
+    exe = f"{name}.exe" if os.name == "nt" else name
+    java_home = os.environ.get("JAVA_HOME")
+    if java_home:
+        cand = Path(java_home) / "bin" / exe
+        if cand.is_file():
+            return str(cand)
+    for cand in extra_fallbacks:
+        if cand.is_file():
+            return str(cand)
+    if os.name == "nt":
+        prog = Path(os.environ.get("ProgramFiles") or "C:/Program Files")
+        for vendor in ("Eclipse Adoptium", "Java", "Microsoft", "Zulu"):
+            vdir = prog / vendor
+            if vdir.is_dir():
+                for cand in sorted(vdir.glob(f"jdk-*/bin/{exe}"), reverse=True):
+                    if cand.is_file():
+                        return str(cand)
+    return name
+
+
+def run_asm_tool(mode: str, jars: list[Path], asm_dir: str | None) -> int:
+    if not jars:
+        return 0
+    lib_jars = find_asm_jars(asm_dir)
+    if not lib_jars:
+        print("ERROR: OW2 ASM jars not found. Pass --asm-dir pointing to libraries/org/ow2/asm.", file=sys.stderr)
+        return 2
+
+    client_root = default_client_root()
+    exe_suffix = ".exe" if os.name == "nt" else ""
+    javac_bin = find_jdk_executable(
+        "javac",
+        [client_root / "runtime" / "java-25" / "bin" / f"javac{exe_suffix}"],
+    )
+    java_bin = find_jdk_executable(
+        "java",
+        [client_root / "runtime" / "java-25" / "bin" / f"java{exe_suffix}"],
+    )
+
+    cp = os.pathsep.join(lib_jars)
+    with tempfile.TemporaryDirectory(prefix="swarm_p3k_lp1_") as tmp:
+        src = Path(tmp) / "SwarmP3kLootParamsBatch1Patcher.java"
+        src.write_text(JAVA_PATCHER_SOURCE, encoding="utf-8", newline="\n")
+        res = subprocess.run([javac_bin, "-cp", cp, str(src)], capture_output=True, text=True)
+        if res.returncode != 0:
+            if res.stdout:
+                print(res.stdout, file=sys.stderr)
+            if res.stderr:
+                print(res.stderr, file=sys.stderr)
+            return 2
+        run_cp = cp + os.pathsep + tmp
+        cmd = [java_bin, "-cp", run_cp, "SwarmP3kLootParamsBatch1Patcher", mode] + [str(j) for j in jars]
+        return subprocess.run(cmd).returncode
+
+
+def is_signature_entry(name: str) -> bool:
+    if not name.startswith("META-INF/"):
+        return False
+    upper = name.upper()
+    return upper.endswith(".SF") or upper.endswith(".RSA") or upper.endswith(".DSA") or upper.endswith(".EC")
+
+
+def check_archives(jars: list[Path]) -> int:
+    issues = 0
+    for jp in jars:
+        fname = jp.name
+        with zipfile.ZipFile(jp, "r") as zf:
+            bad = zf.testzip()
+            if bad is not None:
+                print(f"CORRUPT_ZIP_ENTRY: {fname} :: {bad}", file=sys.stderr)
+                issues += 1
+                continue
+            for info in zf.infolist():
+                if is_signature_entry(info.filename):
+                    print(f"SIGNATURE_PRESENT: {fname} :: {info.filename}", file=sys.stderr)
+                    issues += 1
+                if info.filename.endswith(".jar") and info.compress_type != zipfile.ZIP_STORED:
+                    print(f"NESTED_JAR_NOT_STORED: {fname} :: {info.filename}", file=sys.stderr)
+                    issues += 1
+    return issues
+
+
+def collect_target_jars(paths: list[str]) -> list[Path]:
+    jars: list[Path] = []
+    seen: set[Path] = set()
+    for raw in paths:
+        p = Path(raw)
+        if p.is_dir():
+            for name in TARGET_JARS:
+                cand = p / name
+                if cand.is_file():
+                    res = cand.resolve()
+                    if res not in seen:
+                        seen.add(res)
+                        jars.append(cand)
+        elif p.is_file() and p.suffix.lower() == ".jar" and p.name in TARGET_SET:
+            res = p.resolve()
+            if res not in seen:
+                seen.add(res)
+                jars.append(p)
+    return jars
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="p3k (MC 26.4) LootParams batch1 patcher (oritech, lodestone, productivebees)."
+    )
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--apply", nargs="+", metavar="PATH", help="Target jar(s) or mods/ directory to patch in place.")
+    group.add_argument("--check", nargs="+", metavar="PATH", help="Verify target jar(s) or mods/ directory.")
+    parser.add_argument("--asm-dir", help="Directory containing OW2 ASM 9.x jars.")
+    args = parser.parse_args()
+
+    jars = collect_target_jars(args.apply if args.apply else args.check)
+    if not jars:
+        print("No target .jar files found.", file=sys.stderr)
+        return 2
+
+    if args.apply:
+        rc = run_asm_tool("apply", jars, args.asm_dir)
+        if rc != 0:
+            return rc
+        rc_zip = check_archives(jars)
+        if rc_zip != 0:
+            return 2
+        print(f"p3k LootParams batch1 --apply completed on {len(jars)} jar(s).")
+        return 0
+
+    rc_asm = run_asm_tool("check", jars, args.asm_dir)
+    rc_zip = check_archives(jars)
+    if rc_asm == 2:
+        return 2
+    problems = (1 if rc_asm != 0 else 0) + rc_zip
+    print(f"Checked {len(jars)} target jar(s): {problems} problem(s).")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
