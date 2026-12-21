@@ -155,6 +155,7 @@ internal static class DiskMaintenanceService
         RunBestEffort(() => CleanCrashAssistant(Path.Combine(gameDirectory, "local", "crash_assistant")));
         RunBestEffort(() => PruneNewestFiles(Path.Combine(gameDirectory, "crash-reports"), "*.txt", KeepCrashReports));
         RunBestEffort(() => CleanConfigBackups(Path.Combine(gameDirectory, "config")));
+        RunBestEffort(() => AotCacheService.CleanOrphanedTempFiles(clientRoot));
     }
 
     internal static void PruneJijCache(string clientRoot, string gameDirectory, string neoForgeVersion)

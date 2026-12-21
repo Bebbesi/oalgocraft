@@ -31,6 +31,8 @@ public sealed class ServerProcessService : IDisposable
             var argsFile = OalgoPackService.FindArgsFile(serverDirectory)
                 ?? throw new InvalidOperationException("NeoForge's argument file was not found in libraries/. Install the server first.");
             var resolvedJava = JavaDiscovery.ResolveExecutable(javaPath);
+            var javaMajor = AotCacheService.ReadJavaMajorFromRelease(resolvedJava);
+            var aotPlan = AotCacheService.Prepare(serverDirectory, resolvedJava, argsFile);
             var start = new ProcessStartInfo
             {
                 FileName = resolvedJava,
@@ -44,6 +46,10 @@ public sealed class ServerProcessService : IDisposable
                 StandardErrorEncoding = Encoding.UTF8
             };
             start.ArgumentList.Add("@user_jvm_args.txt");
+            if (javaMajor >= 25 && !AotCacheService.HasFlagPrefix(Path.Combine(serverDirectory, "user_jvm_args.txt"), "--enable-native-access"))
+                start.ArgumentList.Add("--enable-native-access=ALL-UNNAMED");
+            foreach (var aotArg in aotPlan.JvmArgs)
+                start.ArgumentList.Add(aotArg);
             start.ArgumentList.Add("@" + Path.GetRelativePath(serverDirectory, argsFile).Replace('\\', '/'));
             start.ArgumentList.Add("nogui");
             var pathEntries = new[] { Path.GetDirectoryName(resolvedJava), additionalPath, Environment.GetEnvironmentVariable("PATH") }
@@ -55,10 +61,18 @@ public sealed class ServerProcessService : IDisposable
             launchedProcess.ErrorDataReceived += (_, e) => { if (e.Data is not null) OutputReceived?.Invoke(e.Data); };
             launchedProcess.Exited += (_, _) =>
             {
-                OutputReceived?.Invoke($"Server process exited with code {launchedProcess.ExitCode}.");
+                var exitCode = launchedProcess.ExitCode;
+                var promotedBytes = AotCacheService.FinalizeAfterExit(aotPlan, exitCode);
+                if (promotedBytes > 0)
+                    OutputReceived?.Invoke($"Project Leyden AOT cache trained ({promotedBytes / (1024.0 * 1024.0):F1} MiB) — subsequent restarts will boot faster.");
+                OutputReceived?.Invoke($"Server process exited with code {exitCode}.");
                 RunningChanged?.Invoke(false);
             };
             if (!launchedProcess.Start()) throw new InvalidOperationException("The server process could not be started.");
+            if (aotPlan.Action == ServerAotAction.UseCache)
+                OutputReceived?.Invoke($"Using Project Leyden AOT cache ({Path.GetFileName(aotPlan.CachePath)}).");
+            else if (aotPlan.Action == ServerAotAction.TrainCache)
+                OutputReceived?.Invoke("Training Project Leyden AOT cache on this run (saved automatically on clean /stop).");
             launchedProcess.BeginOutputReadLine();
             launchedProcess.BeginErrorReadLine();
         }

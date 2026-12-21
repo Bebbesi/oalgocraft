@@ -4,6 +4,7 @@ import com.oalgocraft.core.resources.ArchivePackIndex;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.resources.IoSupplier;
 import net.neoforged.fml.jarcontents.JarContents;
 import net.neoforged.fml.jarcontents.JarResource;
 import net.neoforged.neoforge.resource.JarContentsPackResources;
@@ -17,7 +18,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import java.io.InputStream;
 import java.lang.ref.SoftReference;
+import java.util.Arrays;
 import java.util.Set;
 
 /**
@@ -51,6 +54,41 @@ public abstract class JarContentsPackResourcesMixin {
 
     @Unique
     private volatile SoftReference<ArchivePackIndex> oalgocraft$dataIndex;
+
+    @Inject(
+            method = "getResource(Lnet/minecraft/server/packs/PackType;Lnet/minecraft/resources/Identifier;)Lnet/minecraft/server/packs/resources/IoSupplier;",
+            at = @At("HEAD"),
+            cancellable = true
+    )
+    private void oalgocraft$getIndexedResource(
+            PackType type,
+            Identifier location,
+            CallbackInfoReturnable<IoSupplier<InputStream>> cir
+    ) {
+        if ((type != PackType.CLIENT_RESOURCES && type != PackType.SERVER_DATA)
+                || location == null
+                || !ArchivePackIndex.isSimpleRelativePath(location.getPath())
+                || !this.oalgocraft$isIndexable()) {
+            return;
+        }
+        boolean isClient = type == PackType.CLIENT_RESOURCES;
+        SoftReference<ArchivePackIndex> ref = isClient ? this.oalgocraft$clientIndex : this.oalgocraft$dataIndex;
+        if (ref == null) {
+            return;
+        }
+        ArchivePackIndex index = ref.get();
+        if (index == null || !index.matchesSource(this.contents)) {
+            return;
+        }
+        String[] entries = index.entriesForNamespace(location.getNamespace());
+        if (entries == null || Arrays.binarySearch(entries, location.getPath()) < 0) {
+            cir.setReturnValue(null);
+            return;
+        }
+        String fullPath = ArchivePackIndex.rootPrefix(this.prefix, type) + location.getNamespace() + "/" + location.getPath();
+        JarResource resource = this.contents.get(fullPath);
+        cir.setReturnValue(resource == null ? null : resource::open);
+    }
 
     @Inject(method = "getNamespaces", at = @At("HEAD"), cancellable = true)
     private void oalgocraft$getIndexedNamespaces(PackType type, CallbackInfoReturnable<Set<String>> cir) {

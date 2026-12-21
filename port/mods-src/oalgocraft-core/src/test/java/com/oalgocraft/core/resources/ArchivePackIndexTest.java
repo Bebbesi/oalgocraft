@@ -195,6 +195,15 @@ final class ArchivePackIndexTest {
             assertEquals(Map.of(), collect(pack, PackType.SERVER_DATA, "demo", "models"));
             assertEquals(Map.of("demo:models/item/sword.json", "model"),
                     collect(pack, PackType.CLIENT_RESOURCES, "demo", "models"));
+            // Indexed getResource fast-path parity: hit, missing path, missing namespace, wrong PackType
+            IoSupplier<InputStream> hitSup = pack.getResource(PackType.SERVER_DATA, Identifier.fromNamespaceAndPath("demo", "tags/block/a.json"));
+            assertNotNull(hitSup);
+            try (InputStream in = hitSup.get()) {
+                assertEquals("a", new String(in.readAllBytes(), StandardCharsets.UTF_8));
+            }
+            assertNull(pack.getResource(PackType.SERVER_DATA, Identifier.fromNamespaceAndPath("demo", "tags/block/missing.json")));
+            assertNull(pack.getResource(PackType.SERVER_DATA, Identifier.fromNamespaceAndPath("unknown", "tags/block/a.json")));
+            assertNull(pack.getResource(PackType.CLIENT_RESOURCES, Identifier.fromNamespaceAndPath("demo", "tags/block/a.json")));
             // Empty path falls through to vanilla FilePackResources (s1 ends with "//" -> no match).
             assertEquals(Map.of(), collect(pack, PackType.SERVER_DATA, "demo", ""));
 
@@ -313,6 +322,13 @@ final class ArchivePackIndexTest {
             assertEquals(Map.of("demo:tags/block/a.json", "a"),
                     collect(jarPack, PackType.SERVER_DATA, "demo", "tags/block"));
             assertEquals(Map.of(), collect(jarPack, PackType.SERVER_DATA, "demo", "tags/missing"));
+            IoSupplier<InputStream> jarHit = jarPack.getResource(PackType.SERVER_DATA, Identifier.fromNamespaceAndPath("demo", "tags/block/a.json"));
+            assertNotNull(jarHit);
+            try (InputStream in = jarHit.get()) {
+                assertEquals("a", new String(in.readAllBytes(), StandardCharsets.UTF_8));
+            }
+            assertNull(jarPack.getResource(PackType.SERVER_DATA, Identifier.fromNamespaceAndPath("demo", "tags/block/missing.json")));
+            assertNull(jarPack.getResource(PackType.SERVER_DATA, Identifier.fromNamespaceAndPath("unknown", "tags/block/a.json")));
             // Path traversal falls through to vanilla PathNormalization and throws.
             assertThrows(IllegalArgumentException.class,
                     () -> collect(jarPack, PackType.SERVER_DATA, "demo", "tags/../block"));

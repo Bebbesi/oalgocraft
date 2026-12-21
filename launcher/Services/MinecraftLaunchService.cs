@@ -90,17 +90,29 @@ public sealed class MinecraftLaunchService
         if (!IsTrackedGameRunning())
             DiskMaintenanceService.CleanPreLaunch(Paths.ClientRoot, Paths.GameDirectory, Paths.Platform.NeoForge);
 
-        var startInfo = CreateStartInfo(session);
+        var (startInfo, aotPlan) = CreateStartInfo(session);
         var logDirectory = Path.Combine(Paths.GameDirectory, "logs");
         Directory.CreateDirectory(logDirectory);
         var logPath = Path.Combine(logDirectory, "oalgocraft-launcher.log");
         var logWriter = new RotatingLogWriter(logPath);
+
+        if (aotPlan.Action == AotAction.UseCache)
+            logWriter.WriteLine($"[AOT] Reusing Project Leyden cache: {aotPlan.CachePath}");
+        else if (aotPlan.Action == AotAction.TrainCache)
+            logWriter.WriteLine($"[AOT] Training Project Leyden cache on clean exit: {aotPlan.TempOutputPath}");
 
         var process = new Process { StartInfo = startInfo, EnableRaisingEvents = true };
         process.OutputDataReceived += (_, eventArgs) => logWriter.WriteLine(eventArgs.Data);
         process.ErrorDataReceived += (_, eventArgs) => logWriter.WriteLine(eventArgs.Data);
         process.Exited += (_, _) =>
         {
+            var exitCode = -1;
+            try { exitCode = process.ExitCode; }
+            catch (Exception e) when (e is InvalidOperationException or ObjectDisposedException) { }
+
+            if (AotCacheService.FinalizeAfterExit(aotPlan, exitCode))
+                logWriter.WriteLine($"[AOT] Promoted Project Leyden cache to {aotPlan.CachePath}");
+
             lock (_activeProcessLock)
             {
                 if (ReferenceEquals(_activeProcess, process))
@@ -142,7 +154,7 @@ public sealed class MinecraftLaunchService
         }
     }
 
-    private ProcessStartInfo CreateStartInfo(GameSession session)
+    private (ProcessStartInfo StartInfo, AotPlan AotPlan) CreateStartInfo(GameSession session)
     {
         if (!OperatingSystem.IsWindows())
             throw new PlatformNotSupportedException("This launcher currently starts the prepared Windows client.");
@@ -220,6 +232,21 @@ public sealed class MinecraftLaunchService
         AddLoggingArgument(startInfo, baseVersion, assetsDirectory);
         AddMetadataArguments(startInfo, forgeVersion, "jvm", placeholders);
 
+        var javaMajor = JavaMajorVersion(javaPath);
+        if (javaMajor >= 25)
+            startInfo.ArgumentList.Add("--enable-native-access=ALL-UNNAMED");
+
+        var jvmArgsSnapshot = startInfo.ArgumentList.ToArray();
+        var aotPlan = AotCacheService.Prepare(
+            Paths.ClientRoot,
+            gameDirectory,
+            javaPath,
+            javaMajor,
+            versionName,
+            jvmArgsSnapshot);
+        foreach (var aotArg in aotPlan.JvmArgs)
+            startInfo.ArgumentList.Add(aotArg);
+
         var mainClass = forgeVersion.GetProperty("mainClass").GetString();
         if (string.IsNullOrWhiteSpace(mainClass))
             throw new InvalidOperationException("The NeoForge profile has no main class.");
@@ -231,7 +258,7 @@ public sealed class MinecraftLaunchService
         var existingPath = Environment.GetEnvironmentVariable("PATH") ?? "";
         startInfo.Environment["PATH"] = string.Join(Path.PathSeparator,
             new[] { javaDirectory, nativesDirectory, existingPath }.Where(x => !string.IsNullOrWhiteSpace(x)));
-        return startInfo;
+        return (startInfo, aotPlan);
     }
 
     private static List<string> ResolveLibraries(JsonElement baseVersion, JsonElement forgeVersion, string libraryDirectory)
