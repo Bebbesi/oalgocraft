@@ -66,13 +66,23 @@
 		"spacing": 200
 	},
 	"illager_manor": {
-		"salt": 10387319,
+		"salt": 194827319,
 		"separation": 90,
 		"spacing": 180
 	},
 	"jungle_ruins": {
 		"salt": 239021,
 		"separation": 12,
+		"spacing": 80
+	},
+	"minecraft:ancient_cities": {
+		"salt": 20083232,
+		"separation": 20,
+		"spacing": 24
+	},
+	"minecraft:woodland_mansions": {
+		"salt": 10387319,
+		"separation": 20,
 		"spacing": 80
 	},
 	"nether_encampments": {
@@ -146,7 +156,7 @@
 		"spacing": 200
 	},
 	"villages": {
-		"salt": 10387312,
+		"salt": 194827311,
 		"separation": 16,
 		"spacing": 51
 	},
