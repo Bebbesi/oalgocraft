@@ -127,18 +127,20 @@ index f5309d7..6c05f43 100644
  
      public static void init() {
 diff --git a/common/src/main/java/net/darkhax/tipsmod/common/impl/client/TipManager.java b/common/src/main/java/net/darkhax/tipsmod/common/impl/client/TipManager.java
-index fc89a74..d75c36f 100644
+index fc89a74..5adb98b 100644
 --- a/common/src/main/java/net/darkhax/tipsmod/common/impl/client/TipManager.java
 +++ b/common/src/main/java/net/darkhax/tipsmod/common/impl/client/TipManager.java
-@@ -1,37 +1,37 @@
+@@ -1,37 +1,39 @@
  package net.darkhax.tipsmod.common.impl.client;
  
 -import com.google.gson.Gson;
  import com.google.gson.JsonElement;
++import com.google.gson.JsonObject;
  import com.mojang.serialization.JsonOps;
  import net.darkhax.tipsmod.common.api.TipsAPI;
  import net.darkhax.tipsmod.common.api.tips.ITip;
  import net.darkhax.tipsmod.common.impl.TipsMod;
++import net.darkhax.tipsmod.common.impl.client.tips.SimpleTip;
  import net.darkhax.tipsmod.common.impl.config.Config;
 -import net.minecraft.resources.ResourceLocation;
 +import net.minecraft.resources.FileToIdConverter;
@@ -175,7 +177,7 @@ index fc89a74..d75c36f 100644
      }
  
      public List<ITip> getTips() {
-@@ -39,18 +39,18 @@ public class TipManager extends SimpleJsonResourceReloadListener {
+@@ -39,21 +41,22 @@ public class TipManager extends SimpleJsonResourceReloadListener {
      }
  
      @Nullable
@@ -196,7 +198,37 @@ index fc89a74..d75c36f 100644
 +        for (Map.Entry<Identifier, JsonElement> entry : map.entrySet()) {
              if (!config.ignored_namespaces.contains(entry.getKey().getNamespace()) && !config.ignored_tip_ids.contains(entry.getKey().toString())) {
                  try {
-                     final ITip tip = TipsAPI.TIP_CODEC.decode(JsonOps.INSTANCE, entry.getValue()).getOrThrow().getFirst();
+-                    final ITip tip = TipsAPI.TIP_CODEC.decode(JsonOps.INSTANCE, entry.getValue()).getOrThrow().getFirst();
++                    final JsonElement element = normalizeLegacyTip(entry.getValue());
++                    final ITip tip = TipsAPI.TIP_CODEC.decode(JsonOps.INSTANCE, element).getOrThrow().getFirst();
+                     this.loadedTips.put(entry.getKey(), tip);
+                     this.reverseLookup.put(tip, entry.getKey());
+                     this.randomAccess.add(tip);
+@@ -66,4 +69,23 @@ public class TipManager extends SimpleJsonResourceReloadListener {
+         Collections.shuffle(this.randomAccess);
+         TipsMod.LOG.info("Loaded {} tips. Took {}ms.", this.loadedTips.size(), (double) (System.nanoTime() - startTime) / 1000000d);
+     }
++
++    private static JsonElement normalizeLegacyTip(JsonElement raw) {
++        if (!raw.isJsonObject()) {
++            return raw;
++        }
++        final JsonObject obj = raw.getAsJsonObject();
++        if (obj.has("type")) {
++            return raw;
++        }
++        if (obj.has("tip") || obj.has("text")) {
++            final JsonObject normalized = obj.deepCopy();
++            normalized.addProperty("type", SimpleTip.TYPE_ID.toString());
++            if (!normalized.has("text") && normalized.has("tip")) {
++                normalized.add("text", normalized.get("tip"));
++            }
++            return normalized;
++        }
++        return raw;
++    }
+ }
+\ No newline at end of file
 diff --git a/common/src/main/java/net/darkhax/tipsmod/common/impl/client/TipRenderer.java b/common/src/main/java/net/darkhax/tipsmod/common/impl/client/TipRenderer.java
 index b907398..501e593 100644
 --- a/common/src/main/java/net/darkhax/tipsmod/common/impl/client/TipRenderer.java
