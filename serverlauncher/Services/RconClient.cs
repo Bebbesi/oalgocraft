@@ -1,0 +1,84 @@
+using System.Buffers.Binary;
+using System.Net.Sockets;
+using System.Text;
+
+namespace NeoForgeServerManager.Services;
+
+public sealed record RconConfig(bool Enabled, int Port, string Password);
+
+/// <summary>
+/// Minimal, allocation-light Source RCON client for fallback metrics (/tick query, /list)
+/// and sending admin commands when the server is running outside the manager process.
+/// </summary>
+public static class RconClient
+{
+    public static RconConfig ReadConfig(string serverDirectory)
+    {
+        try
+        {
+            var props = ServerFilesService.ReadProperties(serverDirectory);
+            var enabled = props.TryGetValue("enable-rcon", out var en) && en.Equals("true", StringComparison.OrdinalIgnoreCase);
+            var port = props.TryGetValue("rcon.port", out var p) && int.TryParse(p, out var parsed) && parsed is > 0 and <= 65535 ? parsed : 25575;
+            var password = props.GetValueOrDefault("rcon.password", "");
+            return new RconConfig(enabled && !string.IsNullOrEmpty(password), port, password);
+        }
+        catch
+        {
+            return new RconConfig(false, 25575, "");
+        }
+    }
+
+    public static async Task<string?> ExecuteAsync(string serverDirectory, string command, CancellationToken cancellationToken = default)
+    {
+        var cfg = ReadConfig(serverDirectory);
+        if (!cfg.Enabled) return null;
+        return await ExecuteAsync("127.0.0.1", cfg.Port, cfg.Password, command, cancellationToken);
+    }
+
+    public static async Task<string?> ExecuteAsync(string host, int port, string password, string command, CancellationToken cancellationToken = default)
+    {
+        using var client = new TcpClient();
+        await client.ConnectAsync(host, port, cancellationToken);
+        await using var stream = client.GetStream();
+
+        const int authId = 101;
+        await WritePacketAsync(stream, authId, 3, password, cancellationToken);
+        var (respId, _, _) = await ReadPacketAsync(stream, cancellationToken);
+        if (respId == -1) throw new UnauthorizedAccessException("RCON authentication failed.");
+
+        const int cmdId = 102;
+        await WritePacketAsync(stream, cmdId, 2, command, cancellationToken);
+        var (_, _, payload) = await ReadPacketAsync(stream, cancellationToken);
+        return payload;
+    }
+
+    private static async Task WritePacketAsync(NetworkStream stream, int requestId, int type, string payload, CancellationToken ct)
+    {
+        var body = Encoding.UTF8.GetBytes(payload);
+        var packetLength = 4 + 4 + body.Length + 2;
+        var buffer = new byte[4 + packetLength];
+        BinaryPrimitives.WriteInt32LittleEndian(buffer.AsSpan(0, 4), packetLength);
+        BinaryPrimitives.WriteInt32LittleEndian(buffer.AsSpan(4, 4), requestId);
+        BinaryPrimitives.WriteInt32LittleEndian(buffer.AsSpan(8, 4), type);
+        Buffer.BlockCopy(body, 0, buffer, 12, body.Length);
+        buffer[^2] = 0;
+        buffer[^1] = 0;
+        await stream.WriteAsync(buffer, ct);
+        await stream.FlushAsync(ct);
+    }
+
+    private static async Task<(int Id, int Type, string Payload)> ReadPacketAsync(NetworkStream stream, CancellationToken ct)
+    {
+        var lenBytes = new byte[4];
+        await stream.ReadExactlyAsync(lenBytes, ct);
+        var len = BinaryPrimitives.ReadInt32LittleEndian(lenBytes);
+        if (len is < 10 or > 1_048_576) throw new InvalidDataException($"Invalid RCON packet length {len}.");
+        var data = new byte[len];
+        await stream.ReadExactlyAsync(data, ct);
+        var id = BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(0, 4));
+        var type = BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(4, 4));
+        var payloadLen = Math.Max(0, len - 10);
+        var payload = Encoding.UTF8.GetString(data, 8, payloadLen);
+        return (id, type, payload);
+    }
+}

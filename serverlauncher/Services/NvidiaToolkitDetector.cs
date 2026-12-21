@@ -6,7 +6,7 @@ namespace NeoForgeServerManager.Services;
 public sealed record NvrtcInfo(bool Available, string? DllPath, string? Version)
 {
     public string? BinDirectory => DllPath is null ? null : Path.GetDirectoryName(DllPath);
-    public bool SupportedForWgAccel => Version?.StartsWith("12.", StringComparison.Ordinal) == true || Version?.StartsWith("13.", StringComparison.Ordinal) == true;
+    public bool SupportedForGpuCraft => Version?.StartsWith("12.", StringComparison.Ordinal) == true;
 }
 
 public static class NvidiaToolkitDetector
@@ -28,8 +28,8 @@ public static class NvidiaToolkitDetector
 
     public static (bool Passed, string Message) ValidateRuntime(NvrtcInfo runtime, string computeCapability)
     {
-        if (!runtime.SupportedForWgAccel || string.IsNullOrWhiteSpace(runtime.DllPath))
-            return (false, "A supported CUDA Toolkit NVRTC 12.x or 13.x was not found.");
+        if (!runtime.SupportedForGpuCraft || string.IsNullOrWhiteSpace(runtime.DllPath))
+            return (false, "CUDA Toolkit 12.x was not found (CUDA 13.x is not supported for sm_61).");
         nint library = 0;
         try
         {
@@ -38,12 +38,12 @@ public static class NvidiaToolkitDetector
             var versionFunction = Marshal.GetDelegateForFunctionPointer<NvrtcVersion>(NativeLibrary.GetExport(library, "nvrtcVersion"));
             var result = versionFunction(out var major, out var minor);
             if (result != 0) return (false, $"NVRTC could not report its version (error {result}).");
-            if (major is not (12 or 13)) return (false, $"NVRTC {major}.{minor} is outside WGAccel's supported 12.x/13.x range.");
-            if (computeCapability.StartsWith("12.", StringComparison.Ordinal) && major == 12 && minor < 8)
-                return (false, $"RTX 50-series CUDA requires NVRTC 12.8 or later; detected {major}.{minor}.");
-            return (true, $"NVRTC {major}.{minor} loaded successfully.");
+            if (major != 12) return (false, $"CUDA Toolkit {major}.{minor} is not supported; GPUCraft requires CUDA 12.x for sm_61.");
+            if (computeCapability.StartsWith("12.", StringComparison.Ordinal) && minor < 8)
+                return (false, $"Blackwell CUDA requires CUDA 12.8 or later; detected {major}.{minor}.");
+            return (true, $"CUDA {major}.{minor} runtime loaded successfully.");
         }
-        catch (Exception ex) { return (false, $"NVRTC could not load: {ex.Message}"); }
+        catch (Exception ex) { return (false, $"CUDA runtime could not load: {ex.Message}"); }
         finally { if (library != 0) NativeLibrary.Free(library); }
     }
 

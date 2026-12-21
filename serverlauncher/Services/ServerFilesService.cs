@@ -7,8 +7,6 @@ namespace NeoForgeServerManager.Services;
 
 public static class ServerFilesService
 {
-    private const string WgAccelMarker = "# NeoForge Server Manager: WGAccel backend preference";
-    private const string LegacyWgAccelCudaMarker = "# NeoForge Server Manager: WGAccel CUDA preference";
     private const int RestartManagerMoreData = 234;
     public static bool IsInstalled(string directory) => File.Exists(Path.Combine(directory, "run.bat"));
     /// <summary>True when the folder holds a NeoForge server for the pack's Minecraft version (scripts/platform.json).</summary>
@@ -182,23 +180,6 @@ public static class ServerFilesService
         lines.Insert(0, $"-Xmx{gigabytes}G");
         lines.Insert(0, $"-Xms{Math.Min(4, gigabytes)}G");
         File.WriteAllLines(path, lines, new UTF8Encoding(false));
-    }
-
-    public static void ClearWgAccelBackendOverride(string directory)
-    {
-        var path = Path.Combine(directory, "user_jvm_args.txt");
-        if (!File.Exists(path)) return;
-        var lines = File.ReadAllLines(path).ToList();
-        var changed = false;
-        for (var index = lines.Count - 1; index >= 0; index--)
-        {
-            var line = lines[index].Trim();
-            if (!line.Equals(WgAccelMarker, StringComparison.OrdinalIgnoreCase) && !line.Equals(LegacyWgAccelCudaMarker, StringComparison.OrdinalIgnoreCase)) continue;
-            lines.RemoveAt(index);
-            changed = true;
-            if (index < lines.Count && Regex.IsMatch(lines[index].Trim(), @"^-Dwgaccel\.gpuBackend=(cuda|opencl)$", RegexOptions.IgnoreCase)) lines.RemoveAt(index);
-        }
-        if (changed) File.WriteAllLines(path, lines, new UTF8Encoding(false));
     }
 
     public static Dictionary<string, string> ReadProperties(string directory)

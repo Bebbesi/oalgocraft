@@ -8,15 +8,19 @@ public sealed class AppSettings
     public string JavaPath { get; set; } = "java";
     public string NeoForgeVersion { get; set; } = "";
     public int HeapGigabytes { get; set; } = 8;   // OalgoCraft: 8 GB is the tested minimum (documentation/SERVER.md)
-    public string AccelerationMode { get; set; } = "CpuOnly";   // OalgoCraft: WGAccel is not trialled with this pack yet
-    public string AccelerationModeServerDirectory { get; set; } = "";
+
+    // Watchdog settings
+    public bool WatchdogEnabled { get; set; } = true;
+    public bool WatchdogAutoRestartOnCrash { get; set; } = true;
+    public int WatchdogFreezeTimeoutSeconds { get; set; } = 120;
+    public int WatchdogScheduledRestartMinutes { get; set; } = 0; // 0 = disabled, 1..10080 minutes
 }
 
 public static class SettingsStore
 {
     private static readonly string SettingsPath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "OalgoCraftServer", "settings.json");   // OalgoCraft: separate from GPUcraft's own settings
+        "OalgoCraftServer", "settings.json");   // OalgoCraft: separate from client launcher settings
 
     public static AppSettings Load()
     {
