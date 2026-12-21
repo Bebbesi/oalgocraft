@@ -3,9 +3,11 @@ package com.oalgocraft.client.mixin;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.inventory.SlotGroup;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.NonNullList;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import org.spongepowered.asm.mixin.Final;
@@ -33,7 +35,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * only when a mismatch is detected, preserving keyboard focus during normal frames.
  */
 @Mixin(AbstractContainerScreen.class)
-public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMenu> {
+public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMenu> extends Screen {
+    protected AbstractContainerScreenMixin(Component title) {
+        super(title);
+    }
+
     @Shadow
     protected int leftPos;
 
@@ -80,6 +86,9 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
     @Unique
     private int oalgocraft$syncedSlotCoordHash;
 
+    @Unique
+    private boolean oalgocraft$retriedEmptyGroups;
+
     @Inject(method = "init", at = @At("RETURN"))
     private void oalgocraft$syncSlotWidgetsAfterInit(CallbackInfo ci) {
         this.oalgocraft$recordSnapshot();
@@ -97,22 +106,29 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
 
     @Unique
     private void oalgocraft$ensureSlotWidgetsSynced() {
-        if (this.menu == null) {
+        if (this.menu == null || this.minecraft == null) {
             return;
         }
         NonNullList<Slot> slots = this.menu.slots;
         int slotCount = slots.size();
         int coordHash = oalgocraft$computeSlotCoordHash(slots);
-        boolean emptyMismatch = slotCount > 0 && (this.slotGroups == null || this.slotGroups.isEmpty());
+        boolean snapshotChanged = !this.oalgocraft$hasSlotSyncSnapshot
+                || this.oalgocraft$syncedLeftPos != this.leftPos
+                || this.oalgocraft$syncedTopPos != this.topPos
+                || this.oalgocraft$syncedImageWidth != this.imageWidth
+                || this.oalgocraft$syncedImageHeight != this.imageHeight
+                || this.oalgocraft$syncedSlotCount != slotCount
+                || this.oalgocraft$syncedSlotCoordHash != coordHash;
 
-        if (!emptyMismatch
-                && this.oalgocraft$hasSlotSyncSnapshot
-                && this.oalgocraft$syncedLeftPos == this.leftPos
-                && this.oalgocraft$syncedTopPos == this.topPos
-                && this.oalgocraft$syncedImageWidth == this.imageWidth
-                && this.oalgocraft$syncedImageHeight == this.imageHeight
-                && this.oalgocraft$syncedSlotCount == slotCount
-                && this.oalgocraft$syncedSlotCoordHash == coordHash) {
+        if (snapshotChanged) {
+            this.oalgocraft$retriedEmptyGroups = false;
+        }
+
+        boolean emptyMismatch = slotCount > 0
+                && (this.slotGroups == null || this.slotGroups.isEmpty())
+                && !this.oalgocraft$retriedEmptyGroups;
+
+        if (!snapshotChanged && !emptyMismatch) {
             return;
         }
 
@@ -124,12 +140,15 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
         this.oalgocraft$syncedSlotCount = slotCount;
         this.oalgocraft$syncedSlotCoordHash = coordHash;
         this.oalgocraft$hasSlotSyncSnapshot = true;
+        this.oalgocraft$retriedEmptyGroups = slotCount > 0
+                && (this.slotGroups == null || this.slotGroups.isEmpty());
     }
 
     @Unique
     private void oalgocraft$recordSnapshot() {
         if (this.menu == null) {
             this.oalgocraft$hasSlotSyncSnapshot = false;
+            this.oalgocraft$retriedEmptyGroups = false;
             return;
         }
         NonNullList<Slot> slots = this.menu.slots;
@@ -140,6 +159,7 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
         this.oalgocraft$syncedSlotCount = slots.size();
         this.oalgocraft$syncedSlotCoordHash = oalgocraft$computeSlotCoordHash(slots);
         this.oalgocraft$hasSlotSyncSnapshot = true;
+        this.oalgocraft$retriedEmptyGroups = false;
     }
 
     @Unique

@@ -42,9 +42,9 @@ ENTRY_TIME = (2026, 4, 1, 0, 0, 0)
 SIG_RE = re.compile(r"^META-INF/[^/]+\.(?:SF|RSA|DSA|EC)$", re.IGNORECASE)
 
 DEFAULT_ASM_DIRS = [
+    os.environ.get("ASM_DIR", ""),
     os.path.join(os.environ.get("LOCALAPPDATA", ""), "OalgoCraft", "_client", "libraries", "org", "ow2", "asm"),
     os.path.join(os.environ.get("USERPROFILE", os.path.expanduser("~")), "Documents", "OalgoCraft Server", "libraries", "org", "ow2", "asm"),
-    r"F:\oalgo_cli_test\libraries\org\ow2\asm",
 ]
 
 JAVA_SRC = r"""
@@ -159,10 +159,12 @@ def find_asm_cp(explicit: str | None) -> str:
 
 
 def find_jdk_tool(name: str) -> str:
-    candidates = [
-        Path(r"C:\oalgocraft\_build\jdk25\bin") / f"{name}.exe",
-        Path(r"C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot\bin") / f"{name}.exe",
-    ]
+    java_home = os.environ.get("JAVA_HOME", "")
+    candidates = []
+    if java_home:
+        candidates.append(Path(java_home) / "bin" / f"{name}.exe")
+        candidates.append(Path(java_home) / "bin" / name)
+    candidates.append(Path(r"C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot\bin") / f"{name}.exe")
     for c in candidates:
         if c.exists():
             return str(c)
@@ -240,25 +242,34 @@ def process_jar(jar: Path, apply: bool, asm_cp: str, javac: str, java: str) -> i
             patched_map[rel] = p.read_bytes()
 
         tmp_jar = jar.with_suffix(".jar.tmp")
-        with zipfile.ZipFile(jar, "r") as zin, zipfile.ZipFile(tmp_jar, "w") as zout:
-            for info in zin.infolist():
-                if SIG_RE.match(info.filename):
-                    continue
-                data = patched_map.get(info.filename)
-                if data is None:
-                    data = zin.read(info.filename)
-                zi = zipfile.ZipInfo(info.filename, date_time=ENTRY_TIME)
-                zi.compress_type = (
-                    zipfile.ZIP_STORED
-                    if info.filename.startswith("META-INF/jarjar/") or info.compress_type == zipfile.ZIP_STORED
-                    else zipfile.ZIP_DEFLATED
-                )
-                zi.external_attr = info.external_attr
-                if zi.compress_type == zipfile.ZIP_DEFLATED:
-                    zout.writestr(zi, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=DEFLATE_LEVEL)
-                else:
-                    zout.writestr(zi, data, compress_type=zipfile.ZIP_STORED)
-        os.replace(tmp_jar, jar)
+        try:
+            with zipfile.ZipFile(jar, "r") as zin, zipfile.ZipFile(tmp_jar, "w") as zout:
+                for info in zin.infolist():
+                    if SIG_RE.match(info.filename):
+                        continue
+                    data = patched_map.get(info.filename)
+                    if data is None:
+                        data = zin.read(info.filename)
+                    zi = zipfile.ZipInfo(info.filename, date_time=ENTRY_TIME)
+                    zi.compress_type = (
+                        zipfile.ZIP_STORED
+                        if info.filename.endswith(".jar")
+                        or info.compress_type == zipfile.ZIP_STORED
+                        else zipfile.ZIP_DEFLATED
+                    )
+                    zi.external_attr = info.external_attr
+                    if zi.compress_type == zipfile.ZIP_DEFLATED:
+                        zout.writestr(zi, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=DEFLATE_LEVEL)
+                    else:
+                        zout.writestr(zi, data, compress_type=zipfile.ZIP_STORED)
+            with zipfile.ZipFile(tmp_jar, "r") as zv:
+                bad = zv.testzip()
+                if bad is not None:
+                    raise RuntimeError(f"ZIP integrity check failed on {bad}")
+            os.replace(tmp_jar, jar)
+        finally:
+            if tmp_jar.exists():
+                tmp_jar.unlink(missing_ok=True)
         return 0
 
 
