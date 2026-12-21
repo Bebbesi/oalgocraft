@@ -63,6 +63,20 @@ Sign-in uses the Minecraft Java title client on Microsoft's consumer endpoints (
 
 The launcher starts Minecraft with `-Xms1G` and the `-Xmx` chosen on the memory slider (8 GB by default). 8 GB is enough to join a server; singleplayer needs 10 GB ([INSTALL.md](../documentation/INSTALL.md)). Minecraft uses about 2 GB of RAM more than the heap.
 
+**Garbage collector.** The button under the memory slider picks the Java garbage collector; each click moves to the
+next one and the choice applies from the next start (`garbageCollector` in `settings.json`):
+
+* **ZGC** (default): generational ZGC (`-XX:+UseZGC`; Java 24+ has only the generational mode, so no
+  `-XX:+ZGenerational`). Pauses under a millisecond and no GC stutter, but it needs more RAM headroom than G1.
+* **G1**: the G1 flags tuned for the client and measured in [PERFORMANCE.md](../documentation/PERFORMANCE.md); the
+  least RAM.
+* **Shenandoah**: short pauses with less overhead than ZGC. Some Java builds lack it (Temurin has it, Oracle's
+  does not); the launcher checks the chosen Java with `java -XX:+UseShenandoahGC -version` and starts with ZGC when it
+  is refused.
+
+Every collector also gets `-XX:+DisableExplicitGC -XX:+PerfDisableSharedMem -XX:+UseStringDeduplication
+-XX:SoftRefLRUPolicyMSPerMB=10`.
+
 ## Access (whitelist)
 
 The launcher opens only for an **OalgoCraft account on the whitelist**. At start it asks for a username and password

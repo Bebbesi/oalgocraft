@@ -4,11 +4,20 @@ using System.Text.Json.Nodes;
 
 namespace OalgoCraft.Launcher.Services;
 
+/// <summary>The Java garbage collectors the player can pick; the launcher's flags for each are in MinecraftLaunchService.</summary>
+public enum GarbageCollector
+{
+    Zgc,
+    G1,
+    Shenandoah
+}
+
 /// <summary>Launcher preferences, kept next to the account file in %APPDATA%\OalgoCraftLauncher.</summary>
 public static class LauncherSettings
 {
     public const int MinMemoryGb = 4;
     public const int DefaultMemoryGb = 8;
+    public const GarbageCollector DefaultGarbageCollector = GarbageCollector.Zgc;
 
     private static readonly string SettingsFilePath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
@@ -31,6 +40,17 @@ public static class LauncherSettings
             ? Math.Clamp(gb, MinMemoryGb, MaxMemoryGb)
             : Math.Clamp(DefaultMemoryGb, MinMemoryGb, MaxMemoryGb);
         set => Write("memoryGb", JsonValue.Create(Math.Clamp(value, MinMemoryGb, MaxMemoryGb)));
+    }
+
+    /// <summary>The collector the game runs with: ZGC unless the player picked another; an unknown value means ZGC.</summary>
+    public static GarbageCollector GarbageCollector
+    {
+        get => Read()["garbageCollector"] is JsonValue value && value.TryGetValue(out string? name) &&
+               Enum.TryParse(name, ignoreCase: true, out GarbageCollector collector) &&
+               Enum.IsDefined(collector)
+            ? collector
+            : DefaultGarbageCollector;
+        set => Write("garbageCollector", JsonValue.Create(value.ToString()));
     }
 
     /// <summary>

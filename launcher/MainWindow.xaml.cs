@@ -74,6 +74,7 @@ public partial class MainWindow : Window
         MemorySlider.Value = LauncherSettings.MemoryGb;
         ShowMemory();
         _memoryReady = true;
+        ShowGarbageCollector();
         ShowGameFolder();
 
         _account = AccountStore.Load();
@@ -925,6 +926,19 @@ public partial class MainWindow : Window
 
     private void ShowMemory() => MemorySlider.Tag = $"Memory: {(int)MemorySlider.Value} GB";
 
+    // ------------------------------------------------------------------ garbage collector
+    // Each click moves to the next collector, like a Minecraft options button; it applies from the next start.
+
+    private void GcButton_Click(object sender, RoutedEventArgs e)
+    {
+        var all = Enum.GetValues<GarbageCollector>();
+        LauncherSettings.GarbageCollector = all[(Array.IndexOf(all, LauncherSettings.GarbageCollector) + 1) % all.Length];
+        ShowGarbageCollector();
+    }
+
+    private void ShowGarbageCollector() =>
+        GcButton.Content = $"Garbage collector: {MinecraftLaunchService.GcName(LauncherSettings.GarbageCollector)}";
+
     // ------------------------------------------------------------------ game folder
     // An installed launcher keeps the game in %LOCALAPPDATA%\OalgoCraft unless the player picks another folder here.
     // A developer's copy always uses the project's _client.
@@ -1056,6 +1070,7 @@ public partial class MainWindow : Window
         ModUpdateLinkButton.IsEnabled = open;
         FilesButton.IsEnabled = _accessGranted;
         MemorySlider.IsEnabled = usable;
+        GcButton.IsEnabled = usable;
         ChangeFolderButton.IsEnabled = open;
         AccountActionButton.IsEnabled = usable;
         LauncherLogoutButton.IsEnabled = idle;

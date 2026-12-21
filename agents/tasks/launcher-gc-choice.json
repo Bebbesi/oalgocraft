@@ -1,0 +1,11 @@
+{
+  "id": "launcher-gc-choice",
+  "block": "launcher",
+  "priority": 2,
+  "status": "done",
+  "title": "Let the player choose the garbage collector, ZGC by default",
+  "description": "Add a launcher option to pick the Java garbage collector the game starts with: ZGC (default), G1 (the tuned client flags) or Shenandoah (falls back to ZGC on a Java without it). Kept in settings.json; applies from the next start.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "No launcher test project exists yet (task launcher-unit-tests); GcFlags is a pure internal static so that task can cover it. Verified each flag set with Temurin 25 `java <flags> -Xms1G -Xmx8G -version`."
+}

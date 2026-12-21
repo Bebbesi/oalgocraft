@@ -11,21 +11,53 @@ namespace OalgoCraft.Launcher.Services;
 public sealed class MinecraftLaunchService
 {
 
-    // G1 tuned for the client (scripts/jvm_flags.py client_args); measured in documentation/PERFORMANCE.md.
-    // On MC 26.4 / Temurin 25, 16 MB regions, IHOP 35, no string deduplication and -Xms4G (capped at -Xmx)
-    // shaved 6.84 s off warm boot-to-title compared with the previous -Xms1G / dedup / 8M / IHOP 15 profile.
-    private static readonly string[] ClientGcFlags =
+    // The player picks the collector in the launcher (LauncherSettings.GarbageCollector, ZGC by default); GcFlags
+    // turns that choice into JVM flags. Only one collector flag may be given: two make the JVM refuse to start.
+
+    // Flags every collector takes.
+    private static readonly string[] CommonGcFlags =
     {
-        "-XX:+UseG1GC", "-XX:+ParallelRefProcEnabled", "-XX:+UnlockExperimentalVMOptions", "-XX:+DisableExplicitGC",
-        "-XX:G1NewSizePercent=30", "-XX:G1MaxNewSizePercent=40", "-XX:G1HeapRegionSize=16M", "-XX:G1ReservePercent=20",
-        "-XX:G1HeapWastePercent=5", "-XX:G1MixedGCCountTarget=4", "-XX:InitiatingHeapOccupancyPercent=35",
-        "-XX:G1MixedGCLiveThresholdPercent=90", "-XX:G1RSetUpdatingPauseTimePercent=5", "-XX:SurvivorRatio=32",
-        "-XX:+PerfDisableSharedMem", "-XX:MaxTenuringThreshold=1", "-XX:MaxGCPauseMillis=50",
-        "-XX:MinHeapFreeRatio=20", "-XX:MaxHeapFreeRatio=40",
-        "-XX:G1PeriodicGCInterval=60000", // give idle heap back to Windows in menus
+        "-XX:+DisableExplicitGC", "-XX:+PerfDisableSharedMem", "-XX:+UseStringDeduplication",
         // Clear soft caches (ModernFix keeps recipe ingredient stacks behind 1.3M soft references) after ~10 s per free
         // GB instead of ~17 min; documentation/PERFORMANCE.md, RAM pass 3.
         "-XX:SoftRefLRUPolicyMSPerMB=10"
+    };
+
+    // Generational ZGC, the only ZGC mode since Java 24 (so no -XX:+ZGenerational): pauses under a millisecond, and it
+    // gives unused heap back to Windows by itself (ZUncommit). It needs more RAM headroom than G1.
+    private static readonly string[] ZgcFlags = { "-XX:+UseZGC" };
+
+    // G1 tuned for the client (scripts/jvm_flags.py client_args); measured with scripts/bench_client.py, see
+    // documentation/PERFORMANCE.md. Together with ModernFix's dynamic resources (config/modernfix-mixins.properties)
+    // the client reached the title screen in 83 s instead of 97 s with 9.5 GB instead of 11.5 GB resident.
+    private static readonly string[] G1Flags =
+    {
+        "-XX:+UseG1GC", "-XX:+ParallelRefProcEnabled", "-XX:+UnlockExperimentalVMOptions",
+        "-XX:G1NewSizePercent=30", "-XX:G1MaxNewSizePercent=40", "-XX:G1HeapRegionSize=8M", "-XX:G1ReservePercent=20",
+        "-XX:G1HeapWastePercent=5", "-XX:G1MixedGCCountTarget=4", "-XX:InitiatingHeapOccupancyPercent=15",
+        "-XX:G1MixedGCLiveThresholdPercent=90", "-XX:G1RSetUpdatingPauseTimePercent=5", "-XX:SurvivorRatio=32",
+        "-XX:MaxTenuringThreshold=1", "-XX:MaxGCPauseMillis=50", "-XX:MinHeapFreeRatio=20", "-XX:MaxHeapFreeRatio=40",
+        "-XX:G1PeriodicGCInterval=60000" // give idle heap back to Windows in menus
+    };
+
+    // Shenandoah: short pauses like ZGC with less memory overhead. Not every Java build has it (Temurin does, Oracle's
+    // does not), so CreateStartInfo falls back to ZGC when the chosen Java refuses it.
+    private static readonly string[] ShenandoahFlags = { "-XX:+UseShenandoahGC" };
+
+    /// <summary>The JVM flags for a collector: its own flags, then the ones every collector takes.</summary>
+    internal static IReadOnlyList<string> GcFlags(GarbageCollector collector) => (collector switch
+    {
+        GarbageCollector.G1 => G1Flags,
+        GarbageCollector.Shenandoah => ShenandoahFlags,
+        _ => ZgcFlags
+    }).Concat(CommonGcFlags).ToArray();
+
+    /// <summary>Display name of a collector, for the launcher's button.</summary>
+    public static string GcName(GarbageCollector collector) => collector switch
+    {
+        GarbageCollector.G1 => "G1",
+        GarbageCollector.Shenandoah => "Shenandoah",
+        _ => "ZGC"
     };
 
     private readonly object _activeProcessLock = new();
@@ -175,7 +207,10 @@ public sealed class MinecraftLaunchService
         var xmsGb = Math.Min(4, Math.Max(1, LauncherSettings.MemoryGb));
         startInfo.ArgumentList.Add($"-Xms{xmsGb}G");
         startInfo.ArgumentList.Add($"-Xmx{LauncherSettings.MemoryGb}G"); // chosen in the launcher, 8 GB by default
-        foreach (var flag in ClientGcFlags)
+        var collector = LauncherSettings.GarbageCollector;
+        if (collector == GarbageCollector.Shenandoah && !JavaAcceptsFlags(javaPath, GcFlags(collector)))
+            collector = GarbageCollector.Zgc; // e.g. Shenandoah on a Java build without it
+        foreach (var flag in GcFlags(collector))
             startInfo.ArgumentList.Add(flag);
         // Intentionally omit -XX:+UseCompactObjectHeaders (JEP 519): triggers a Temurin 25.0.5.1+2-LTS G1GC concurrent-mark nKlass segfault.
         // NeoForge's early loading window reads this before Default Options has copied options.txt, so without it the
@@ -466,6 +501,37 @@ public sealed class MinecraftLaunchService
         catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or IOException)
         {
             return 0;
+        }
+    }
+
+    /// <summary>Whether this Java starts with these flags (runs <c>java FLAGS -version</c>).</summary>
+    private static bool JavaAcceptsFlags(string javaPath, IEnumerable<string> flags)
+    {
+        try
+        {
+            var info = new ProcessStartInfo(javaPath)
+            {
+                UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true, RedirectStandardOutput = true
+            };
+            foreach (var flag in flags)
+                info.ArgumentList.Add(flag);
+            info.ArgumentList.Add("-version");
+            using var process = Process.Start(info);
+            if (process is null)
+                return false;
+            var stdout = process.StandardOutput.ReadToEndAsync();
+            _ = process.StandardError.ReadToEnd();
+            if (!process.WaitForExit(30_000))
+            {
+                process.Kill(true);
+                return false;
+            }
+            _ = stdout.Result;
+            return process.ExitCode == 0;
+        }
+        catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or IOException)
+        {
+            return false;
         }
     }
 
