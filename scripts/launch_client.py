@@ -121,6 +121,10 @@ def prepare_game(game, fresh_options=False):
     # the pack's resource packs, copied like a real install (the game folder already has its own resourcepacks/)
     if os.path.isdir(os.path.join(ROOT, "resourcepacks")):
         shutil.copytree(os.path.join(ROOT, "resourcepacks"), os.path.join(game, "resourcepacks"), dirs_exist_ok=True)
+    if os.path.isdir(os.path.join(ROOT, "shaders")):
+        shutil.copytree(os.path.join(ROOT, "shaders"),
+                        os.path.join(game, "shaderpacks", "OalgoCraft-Bliss-Vulkan", "shaders"),
+                        dirs_exist_ok=True)
     for name in ("defaultconfigs", "kubejs"):
         dst = os.path.join(game, name)
         if not os.path.exists(dst):

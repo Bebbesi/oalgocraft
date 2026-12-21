@@ -89,7 +89,7 @@ def main() -> int:
         parser.error("mods/ is missing locked jars (run fetch_mods.py download): " + ", ".join(missing[:10]))
 
     def server_side(jar: Path) -> bool:
-        if jar.name.startswith("oalgocraft-client"):
+        if jar.name.startswith(("oalgocraft-client", "iris-neoforge")):
             return False
         m = locked.get(jar.name)
         return m is None or m.get("server_side") != "unsupported"
@@ -105,6 +105,10 @@ def main() -> int:
             for dirname in RUNTIME_DIRS:
                 count += add_tree(archive, ROOT / dirname, dirname)
             count += add_tree(archive, ROOT / "resourcepacks", "resourcepacks")
+            if kind == "client" and (ROOT / "shaders").is_dir():
+                archive.writestr("shaderpacks/", "")
+                archive.writestr("shaderpacks/OalgoCraft-Bliss-Vulkan/", "")
+                count += add_tree(archive, ROOT / "shaders", "shaderpacks/OalgoCraft-Bliss-Vulkan/shaders")
             add_file(archive, ROOT / "README.md", "README.md")
             count += 1
             if kind == "server":
