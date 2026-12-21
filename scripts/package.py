@@ -43,7 +43,9 @@ def add_file(archive: zipfile.ZipFile, source: Path, name: str) -> None:
 
 # Runtime state that test instances write into the shared config/ folder: never part of a release.
 RUNTIME_STATE = ("config/jei/world/", "config/ars_nouveau/search_index/", "config/voicechat/username-cache.json",
-                 "config/voicechat/player-volumes.properties", "config/voicechat/category-volumes.properties")
+                 "config/voicechat/player-volumes.properties", "config/voicechat/category-volumes.properties",
+                 "config/spark/tmp/", "config/spark/tmp-client/", "config/sodium-fingerprint.json",
+                 "config/armoroftheages_patrons_cache.json", "config/voicespells/stats.dat")
 
 
 def add_tree(archive: zipfile.ZipFile, source_dir: Path, archive_dir: str) -> int:

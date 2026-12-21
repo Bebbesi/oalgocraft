@@ -2,9 +2,9 @@
 version = 1
 disableParticles = false
 byTypeReductions = {  }
-maxParticlesPerSheet = 16384
-particleRenderDistanceMultiplier = 1.0
-asynchronousTicking = false
+maxParticlesPerSheet = 6144
+particleRenderDistanceMultiplier = 0.75
+asynchronousTicking = true
 reduceAllChance = 0.0
 reduceDecreasedChance = 0.0
 turnOffPotionParticlesV2 = [

@@ -19,12 +19,12 @@
     "mts:builder_rendering",
     "mts:builder_seat"
   ],
-  "tracingDistance": 128,
+  "tracingDistance": 64,
   "debugMode": false,
   "sleepDelay": 10,
   "hitboxLimit": 50,
   "captureRate": 5,
-  "tickCulling": false,
+  "tickCulling": true,
   "tickCullingWhitelist": [
     "cinematiccataclysm:scylla_cutscene",
     "minecraft:block_display",
@@ -77,5 +77,5 @@
   "skipBlockEntityCulling": false,
   "blockEntityFrustumCulling": true,
   "forceDisplayCulling": false,
-  "solidLeaves": false
+  "solidLeaves": true
 }

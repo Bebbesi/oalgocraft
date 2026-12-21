@@ -1,7 +1,7 @@
 #When enabled, NeoForge will show any warnings that occurred during loading.
 showLoadWarnings = true
 #A config option mainly for developers. Logs out configuration values that do not have translations when running a client in a development environment.
-logUntranslatedConfigurationWarnings = true
+logUntranslatedConfigurationWarnings = false
 #Enable the enhanced block model lighting pipeline - fixes the lighting of custom models, as well as many vanilla bugs.
 enhancedLighting = true
 #A config option mainly for developers. Logs out modded item tags that do not have translations when running on integrated server. Format desired is tag.item.<namespace>.<path> for the translation key. Defaults to SILENCED.

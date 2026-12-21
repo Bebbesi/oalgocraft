@@ -12,10 +12,10 @@ itemFrameLODRange = 16
 useItemFrame3FaceCulling = true
 itemFrame3FaceCullingRange = 2.0
 paintingCulling = true
-leavesCullingMode = "DEFAULT"
+leavesCullingMode = "DEPTH"
 leavesCullingAmount = 2
 includeMangroveRoots = false
-endGatewayCulling = false
+endGatewayCulling = true
 beaconBeamCulling = true
 useOnModdedBlocksByDefault = true
 

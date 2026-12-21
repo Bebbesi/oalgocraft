@@ -8,10 +8,10 @@ _version = 6
 		[client.advanced.graphics]
 			#
 			# Enable Screen Space Ambient Occlusion
-			enableSsao = true
+			enableSsao = false
 			#
 			# Enabling Anti-Aliasing smooths edges and reduces flickering when moving.
-			enableAntiAliasing = true
+			enableAntiAliasing = false
 			#
 			# If true some vanilla graphics settings will be automatically changed 
 			# during DH setup to provide a better experience. 
@@ -27,7 +27,7 @@ _version = 6
 				# Note: this is a best effort number. 
 				# The actual render distance may be above or below this number 
 				# depending on your other graphic settings.
-				lodChunkRenderDistanceRadius = 64
+				lodChunkRenderDistanceRadius = 48
 				#
 				# This indicates how far apart drops in LOD quality are. 
 				# 
@@ -46,7 +46,7 @@ _version = 6
 				# 
 				# Fastest: CHUNK
 				# Fanciest: BLOCK
-				maxHorizontalResolution = "BLOCK"
+				maxHorizontalResolution = "TWO_BLOCKS"
 				#
 				# This indicates how well LODs will represent 
 				# overhangs, caves, floating islands, etc. 
@@ -355,7 +355,7 @@ _version = 6
 				# also render with their block model. 
 				#  
 				# Turned off when LOD block models are turned off.
-				enableNonCollidingBlockModels = true
+				enableNonCollidingBlockModels = false
 				#
 				# A comma separated list of block resource locations 
 				# that DH won't render with their model. 
@@ -503,7 +503,7 @@ _version = 6
 				# Note:
 				# Some DH settings will be disabled and/or changed to improve 
 				# visuals when DH rendering is disabled.
-				ignoredDimensionCsv = "ae2:spatial_storage,compactmachines:compact_world,irons_spellbooks:pocket_dimension"
+				ignoredDimensionCsv = "ae2:spatial_storage,compactmachines:compact_world,irons_spellbooks:pocket_dimension,undergarden:undergarden"
 				#
 				# Requires a restart to change. 
 				#  
@@ -984,14 +984,14 @@ _version = 6
 	enableRealTimeUpdates = true
 	#
 	# Defines the distance the player will receive updates around.
-	realTimeUpdateDistanceRadiusInChunks = 64
+	realTimeUpdateDistanceRadiusInChunks = 32
 	#
 	# If true, clients will receive updated LODs when joining or loading new LODs.
 	synchronizeOnLoad = true
 	#
 	# How many LOD sync requests per second should a client send? 
 	# Also limits the amount of player's requests allowed to stay in the server's queue.
-	syncOnLoadRateLimit = 50
+	syncOnLoadRateLimit = 25
 	#
 	# Defines the distance allowed to be synchronized around the player. 
 	# Should be the same or larger than maxGenerationRequestDistance in most cases.
