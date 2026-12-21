@@ -105,6 +105,10 @@ def main() -> int:
             for dirname in RUNTIME_DIRS:
                 count += add_tree(archive, ROOT / dirname, dirname)
             count += add_tree(archive, ROOT / "resourcepacks", "resourcepacks")
+            if kind == "client" and (ROOT / "shaders").is_dir():
+                archive.writestr("shaderpacks/", "")
+                archive.writestr("shaderpacks/OalgoCraft-Bliss-Vulkan/", "")
+                count += add_tree(archive, ROOT / "shaders", "shaderpacks/OalgoCraft-Bliss-Vulkan/shaders")
             add_file(archive, ROOT / "README.md", "README.md")
             count += 1
             if kind == "server":
