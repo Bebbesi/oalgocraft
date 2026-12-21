@@ -45,6 +45,23 @@ rendering & animation defects in `mowziesmobs-26.4-1.8.2.jar`:
      synchronizes `lastAnimatableAge` from `renderState.getAnimatableAge()` naturally while
      `initializeNewAnimation` preserves exact start offset via `pendingStartTick`.
 
+4. **`UmvuthanaSunLayer.class` — Directional diffuse lighting darkening glowing sun to olive-grey:**
+   - **Root cause:** `submitRenderTask` submitted the `sun_no_glow.png` billboard with
+     `RenderTypes.entityTranslucent(SUN_TEX, true)` and `head.getWorldSpaceNormal()`, which applies
+     directional entity diffuse shading and turns the glowing yellow sun into a dark olive-grey
+     square at side/back angles and on death tint.
+   - **Fix:** Switch `submitRenderTask` to `MMRenderType.getGlowingEffect(SUN_TEX)` (translucent,
+     unlit `RenderPipelines.beaconBeam` with `withCull(false)` and OIT support) so the sun remains
+     fullbright yellow from every angle.
+
+5. **`ItemUmvuthanaMask.class` — `IS_UMVUTHANA` set too late for `predicate` animation selection:**
+   - **Root cause:** `UmvuthanaArmorLayer.addRenderData` writes `IS_UMVUTHANA` only AFTER
+     `super.addRenderData` -> `GeoArmorRenderer.captureRenderStates` -> `extractControllerStates`
+     invokes `ItemUmvuthanaMask.predicate`, so Umvuthana always received `PLAYER_ANIM`
+     (`scale=0.75, pos=[0,0,-1]`) instead of `UMVUTHANA_ANIM` (`scale=0.9, pos=[0,0,0]`).
+   - **Fix:** Check `GeoArmorRenderer.IS_GECKOLIB_WEARER` (populated by `captureDefaultRenderState`
+     before `extractControllerStates`) in `ItemUmvuthanaMask.predicate`.
+
 Preserves `ZIP_STORED` on all nested `.jar` archives and directories and strips JAR signatures.
 
 Usage:
@@ -148,8 +165,25 @@ public final class SwarmP3rMowziesMobsModelsPatcher {
     private static final String PLAY_ANIM_DESC =
             "(Lcom/geckolib/animatable/GeoAnimatable;Lcom/geckolib/animation/RawAnimation;)V";
 
+    private static final String UMVUTHANA_SUN_CLASS =
+            "com/bobmowzie/mowziesmobs/client/render/entity/layer/UmvuthanaSunLayer.class";
+    private static final String UMVUTHANA_SUN_SUBMIT_DESC =
+            "(Lcom/geckolib/renderer/base/RenderPassInfo;"
+            + "Lnet/minecraft/client/renderer/SubmitNodeCollector;)V";
+    private static final String MM_RENDER_TYPE =
+            "com/bobmowzie/mowziesmobs/client/render/MMRenderType";
+    private static final String GLOWING_EFFECT_DESC =
+            "(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/renderer/rendertype/RenderType;";
+
+    private static final String MASK_ITEM_CLASS =
+            "com/bobmowzie/mowziesmobs/server/item/ItemUmvuthanaMask.class";
+    private static final String MASK_ITEM_OWNER =
+            "com/bobmowzie/mowziesmobs/server/item/ItemUmvuthanaMask";
+    private static final String MASK_PREDICATE_DESC =
+            "(Lcom/geckolib/animation/state/AnimationTest;)Lcom/geckolib/animation/object/PlayState;";
+
     private static final String MARKER_ENTRY = "META-INF/oalgo-p3r-mowziesmobs-models-26.4.marker";
-    private static final byte[] MARKER_BYTES = "p3r-mowziesmobs-models-26.4\n".getBytes(StandardCharsets.UTF_8);
+    private static final byte[] MARKER_BYTES = "p3r-mowziesmobs-models-26.4-v2\n".getBytes(StandardCharsets.UTF_8);
     private static final LocalDateTime FIXED_TIME = LocalDateTime.of(2026, 1, 1, 0, 0, 0);
     private static final int IO_BUF = 65536;
 
@@ -177,6 +211,8 @@ public final class SwarmP3rMowziesMobsModelsPatcher {
         byte[] armorRaw;
         byte[] sunRaw;
         byte[] ctrlRaw;
+        byte[] umvSunRaw;
+        byte[] maskRaw;
         boolean hasMarker;
         boolean hasSignatures = false;
 
@@ -184,7 +220,9 @@ public final class SwarmP3rMowziesMobsModelsPatcher {
             armorRaw = readEntry(zf, ARMOR_LAYER_CLASS);
             sunRaw = readEntry(zf, SUN_LAYER_CLASS);
             ctrlRaw = readEntry(zf, ANIM_CTRL_CLASS);
-            if (armorRaw == null || sunRaw == null || ctrlRaw == null) {
+            umvSunRaw = readEntry(zf, UMVUTHANA_SUN_CLASS);
+            maskRaw = readEntry(zf, MASK_ITEM_CLASS);
+            if (armorRaw == null || sunRaw == null || ctrlRaw == null || umvSunRaw == null || maskRaw == null) {
                 throw new IllegalStateException("Missing required Mowzie target class in " + jarPath);
             }
             byte[] markerBytes = readEntry(zf, MARKER_ENTRY);
@@ -201,22 +239,30 @@ public final class SwarmP3rMowziesMobsModelsPatcher {
         ClassNode armorCn = readClass(armorRaw);
         ClassNode sunCn = readClass(sunRaw);
         ClassNode ctrlCn = readClass(ctrlRaw);
+        ClassNode umvSunCn = readClass(umvSunRaw);
+        ClassNode maskCn = readClass(maskRaw);
 
         boolean armorPatched = isArmorLayerPatched(armorCn);
         boolean sunPatched = isSunLayerPatched(sunCn);
         boolean ctrlPatched = isAnimCtrlPatched(ctrlCn);
+        boolean umvSunPatched = isUmvuthanaSunPatched(umvSunCn);
+        boolean maskPatched = isMaskItemPatched(maskCn);
 
         if (checkOnly) {
             System.out.println(
                     "MOWZIE: armorLayer=" + (armorPatched ? "PATCHED" : "PENDING")
                     + " sunLayer=" + (sunPatched ? "PATCHED" : "PENDING")
                     + " animCtrl=" + (ctrlPatched ? "PATCHED" : "PENDING")
+                    + " umvSun=" + (umvSunPatched ? "PATCHED" : "PENDING")
+                    + " maskAnim=" + (maskPatched ? "PATCHED" : "PENDING")
                     + " marker=" + (hasMarker ? "OK" : "PENDING")
                     + " sigs=" + (hasSignatures ? "PRESENT" : "NONE"));
-            return armorPatched && sunPatched && ctrlPatched && hasMarker && !hasSignatures;
+            return armorPatched && sunPatched && ctrlPatched && umvSunPatched && maskPatched
+                    && hasMarker && !hasSignatures;
         }
 
-        if (armorPatched && sunPatched && ctrlPatched && hasMarker && !hasSignatures) {
+        if (armorPatched && sunPatched && ctrlPatched && umvSunPatched && maskPatched
+                && hasMarker && !hasSignatures) {
             System.out.println("MOWZIE: already patched (no-op)");
             return true;
         }
@@ -233,6 +279,14 @@ public final class SwarmP3rMowziesMobsModelsPatcher {
         if (!ctrlPatched) {
             patchAnimCtrl(ctrlCn);
             replacements.put(ANIM_CTRL_CLASS, writeAndVerify(ctrlCn));
+        }
+        if (!umvSunPatched) {
+            patchUmvuthanaSun(umvSunCn);
+            replacements.put(UMVUTHANA_SUN_CLASS, writeAndVerify(umvSunCn));
+        }
+        if (!maskPatched) {
+            patchMaskItem(maskCn);
+            replacements.put(MASK_ITEM_CLASS, writeAndVerify(maskCn));
         }
         if (!hasMarker) {
             replacements.put(MARKER_ENTRY, MARKER_BYTES);
@@ -823,6 +877,105 @@ public final class SwarmP3rMowziesMobsModelsPatcher {
         }
         if (removed != 1) {
             throw new IllegalStateException("Expected 1 lastAnimatableAge write in playAnimation, removed " + removed);
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. UmvuthanaSunLayer: switch entityTranslucent -> MMRenderType.getGlowingEffect
+    // -------------------------------------------------------------------------
+
+    private static boolean isUmvuthanaSunPatched(ClassNode cn) {
+        MethodNode mn = findMethod(cn, "submitRenderTask", UMVUTHANA_SUN_SUBMIT_DESC);
+        if (mn == null) {
+            return false;
+        }
+        boolean usesGlow = hasMethodCall(
+                mn, Opcodes.INVOKESTATIC, MM_RENDER_TYPE, "getGlowingEffect", GLOWING_EFFECT_DESC);
+        boolean usesLit = hasMethodCall(
+                mn, Opcodes.INVOKESTATIC, "net/minecraft/client/renderer/rendertype/RenderTypes",
+                "entityTranslucent", "(Lnet/minecraft/resources/Identifier;Z)Lnet/minecraft/client/renderer/rendertype/RenderType;");
+        return usesGlow && !usesLit;
+    }
+
+    private static void patchUmvuthanaSun(ClassNode cn) {
+        MethodNode mn = findMethod(cn, "submitRenderTask", UMVUTHANA_SUN_SUBMIT_DESC);
+        if (mn == null) {
+            throw new IllegalStateException("submitRenderTask not found in UmvuthanaSunLayer");
+        }
+        int replaced = 0;
+        for (AbstractInsnNode insn = mn.instructions.getFirst(); insn != null; ) {
+            AbstractInsnNode next = insn.getNext();
+            if (insn.getOpcode() == Opcodes.INVOKESTATIC && insn instanceof MethodInsnNode m
+                    && m.owner.equals("net/minecraft/client/renderer/rendertype/RenderTypes")
+                    && m.name.equals("entityTranslucent")
+                    && m.desc.equals("(Lnet/minecraft/resources/Identifier;Z)Lnet/minecraft/client/renderer/rendertype/RenderType;")) {
+                AbstractInsnNode p1 = prevReal(insn);
+                if (p1 == null || (p1.getOpcode() != Opcodes.ICONST_1 && p1.getOpcode() != Opcodes.ICONST_0)) {
+                    throw new IllegalStateException("Unexpected boolean constant before RenderTypes.entityTranslucent");
+                }
+                mn.instructions.remove(p1);
+                mn.instructions.set(
+                        insn,
+                        new MethodInsnNode(
+                                Opcodes.INVOKESTATIC,
+                                MM_RENDER_TYPE,
+                                "getGlowingEffect",
+                                GLOWING_EFFECT_DESC,
+                                false));
+                replaced++;
+            }
+            insn = next;
+        }
+        if (replaced != 1) {
+            throw new IllegalStateException("Expected 1 RenderTypes.entityTranslucent in UmvuthanaSunLayer, replaced " + replaced);
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. ItemUmvuthanaMask: read GeoArmorRenderer.IS_GECKOLIB_WEARER in predicate
+    // -------------------------------------------------------------------------
+
+    private static boolean isMaskItemPatched(ClassNode cn) {
+        MethodNode mn = findMethod(cn, "predicate", MASK_PREDICATE_DESC);
+        if (mn == null) {
+            return false;
+        }
+        boolean usesGeoWearer = false;
+        boolean usesLateTicket = false;
+        for (AbstractInsnNode insn = mn.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+            if (insn.getOpcode() == Opcodes.GETSTATIC && insn instanceof FieldInsnNode f) {
+                if (f.owner.equals("com/geckolib/renderer/GeoArmorRenderer")
+                        && f.name.equals("IS_GECKOLIB_WEARER")
+                        && f.desc.equals("Lcom/geckolib/constant/dataticket/DataTicket;")) {
+                    usesGeoWearer = true;
+                } else if (f.owner.equals(MASK_ITEM_OWNER)
+                        && f.name.equals("IS_UMVUTHANA")
+                        && f.desc.equals("Lcom/geckolib/constant/dataticket/DataTicket;")) {
+                    usesLateTicket = true;
+                }
+            }
+        }
+        return usesGeoWearer && !usesLateTicket;
+    }
+
+    private static void patchMaskItem(ClassNode cn) {
+        MethodNode mn = findMethod(cn, "predicate", MASK_PREDICATE_DESC);
+        if (mn == null) {
+            throw new IllegalStateException("predicate not found in ItemUmvuthanaMask");
+        }
+        int replaced = 0;
+        for (AbstractInsnNode insn = mn.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+            if (insn.getOpcode() == Opcodes.GETSTATIC && insn instanceof FieldInsnNode f
+                    && f.owner.equals(MASK_ITEM_OWNER)
+                    && f.name.equals("IS_UMVUTHANA")
+                    && f.desc.equals("Lcom/geckolib/constant/dataticket/DataTicket;")) {
+                f.owner = "com/geckolib/renderer/GeoArmorRenderer";
+                f.name = "IS_GECKOLIB_WEARER";
+                replaced++;
+            }
+        }
+        if (replaced != 1) {
+            throw new IllegalStateException("Expected 1 IS_UMVUTHANA read in ItemUmvuthanaMask.predicate, replaced " + replaced);
         }
     }
 
