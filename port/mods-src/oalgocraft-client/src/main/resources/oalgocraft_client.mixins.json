@@ -8,7 +8,11 @@
     "TitleButtonMixin",
     "LogoRendererMixin",
     "SplashRendererMixin",
-    "RenderTargetMixin"
+    "RenderTargetMixin",
+    "RenderSetupAccessor",
+    "RenderTypeMixin",
+    "SubmitNodeCollectionMixin",
+    "PreparedRenderTypeMixin"
   ],
   "injectors": {
     "defaultRequire": 1
