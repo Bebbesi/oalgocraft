@@ -460,6 +460,14 @@ public final class SwarmP3rWaveAHygienePatcher {
                 while (en.hasMoreElements()) {
                     ZipEntry in = en.nextElement();
                     String name = in.getName();
+                    String upper = name.toUpperCase(Locale.ROOT);
+                    if (upper.startsWith("META-INF/")
+                            && (upper.endsWith(".SF")
+                                    || upper.endsWith(".RSA")
+                                    || upper.endsWith(".DSA")
+                                    || upper.endsWith(".EC"))) {
+                        continue;
+                    }
                     if (!written.add(name)) {
                         continue;
                     }
