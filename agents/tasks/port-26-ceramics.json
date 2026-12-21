@@ -1,0 +1,13 @@
+{
+  "id": "port-26-ceramics",
+  "block": "port-26",
+  "priority": 2,
+  "status": "todo",
+  "title": "Record the Ceramics 1.9.0-oalgo.1 build in the port",
+  "description": "The Age rules for Ceramics are in ages.json (task ages-ceramics). The stock 26.4 port of Ceramics needs Mantle 1.12 and cannot load with the pack's Mantle 1.11-port.5, which Tinkers' Construct depends on. The pack build (1.9.0-oalgo.1) carries a renamed private copy of the Mantle 1.12 classes it uses. Add its source patch and README under port/patches/ceramics, add it to port/modlist.26.4.lock.json, and have a human upload the jar to the bucket. After the jar is in the pack, refresh the ci/registry snapshot (/oalgocraft dump, ci_registry.py pack).",
+  "depends_on": [
+    "ages-ceramics"
+  ],
+  "touches": [],
+  "notes": "With Ceramics installed, three recipes of TinkersConstruct 3.12.1-port.11 (smeltery/seared/seared_brick_kiln, smeltery/scorched/scorched_brick_kiln, compat/ceramics/porcelain/blocks) fail to parse and no world loads. The Ceramics build loads after Tinkers and replaces them; fixing them in port/patches/tinkers21 would make that unnecessary."
+}

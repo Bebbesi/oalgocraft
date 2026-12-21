@@ -158,6 +158,9 @@ NAMESPACE_AGE = {
     "almostunified_ie": 8, "tmted": 8, "iaie": 8, "ie_pb_processing": 8,
     "immersivetechnology": 9, "more_immersive_wires": 9,
     "immeng": 11, "mystical_garden_cloches": 13,
+    # Ceramics: clay buckets, cisterns, channels, plate armour and the kiln need only clay, brick and a furnace.
+    # Its porcelain, lava and dragon bricks are later, see VANILLA_PATTERNS
+    "ceramics": 2,
     # 2026-12-22: v1.0.16 Wave 1, Wave 2, and user extra mod namespaces
     "polymorph": 1, "lootjs": 1, "jeed": 1, "jeresources": 1,
     "justenoughbreeding": 1, "justenoughprofessions": 1, "travelerstitles": 1,
@@ -246,6 +249,17 @@ VANILLA_PATTERNS = [
     {"pattern": "alexscaves:*tremorzilla*", "age": 10},
     {"pattern": "alexscaves:raygun", "age": 10},
     {"pattern": "extendedcrafting:*singularity*", "age": 16},        # singularities are endgame Age 16 items
+    # Ceramics is Age 2 (namespace); these follow the Age of the ingredient they cannot be made without
+    {"pattern": "ceramics:lava_bricks*", "age": 5},          # an iron bucket of lava
+    {"pattern": "ceramics:*porcelain*", "age": 6},           # quartz
+    {"pattern": "ceramics:unfired_cistern", "age": 6},       # unfired porcelain, unlike the clay_* parts
+    {"pattern": "ceramics:unfired_faucet", "age": 6},
+    {"pattern": "ceramics:unfired_channel", "age": 6},
+    {"pattern": "ceramics:golden_bricks*", "age": 6},        # porcelain bricks
+    {"pattern": "ceramics:marine_bricks*", "age": 6},
+    {"pattern": "ceramics:monochrome_bricks*", "age": 6},
+    {"pattern": "ceramics:rainbow_bricks*", "age": 6},
+    {"pattern": "ceramics:dragon_bricks*", "age": 10},       # dragon's breath
     {"pattern": "minecraft:stone_*", "age": 2},
     {"pattern": "minecraft:cobblestone_*", "age": 2},
     {"pattern": "minecraft:stone", "age": 2},

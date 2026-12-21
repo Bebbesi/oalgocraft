@@ -185,6 +185,7 @@
     "cataclysm_spellbooks": 15,
     "catnip": 1,
     "cccbridge": 11,
+    "ceramics": 2,
     "cgs": 8,
     "chemica": 9,
     "chipped": 2,
@@ -1171,6 +1172,46 @@
     {
       "pattern": "extendedcrafting:*singularity*",
       "age": 16
+    },
+    {
+      "pattern": "ceramics:lava_bricks*",
+      "age": 5
+    },
+    {
+      "pattern": "ceramics:*porcelain*",
+      "age": 6
+    },
+    {
+      "pattern": "ceramics:unfired_cistern",
+      "age": 6
+    },
+    {
+      "pattern": "ceramics:unfired_faucet",
+      "age": 6
+    },
+    {
+      "pattern": "ceramics:unfired_channel",
+      "age": 6
+    },
+    {
+      "pattern": "ceramics:golden_bricks*",
+      "age": 6
+    },
+    {
+      "pattern": "ceramics:marine_bricks*",
+      "age": 6
+    },
+    {
+      "pattern": "ceramics:monochrome_bricks*",
+      "age": 6
+    },
+    {
+      "pattern": "ceramics:rainbow_bricks*",
+      "age": 6
+    },
+    {
+      "pattern": "ceramics:dragon_bricks*",
+      "age": 10
     },
     {
       "pattern": "minecraft:stone_*",
