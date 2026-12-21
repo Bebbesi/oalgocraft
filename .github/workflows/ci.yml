@@ -153,6 +153,7 @@ jobs:
           }
           exit $bad
       - run: dotnet build launcher/OalgoCraft.Launcher.csproj -c Release
+      - run: dotnet test launcher/OalgoCraft.Launcher.Tests/OalgoCraft.Launcher.Tests.csproj -c Release
       - if: hashFiles('serverlauncher/NeoForgeServerManager.csproj') != ''
         run: dotnet build serverlauncher/NeoForgeServerManager.csproj -c Release
 

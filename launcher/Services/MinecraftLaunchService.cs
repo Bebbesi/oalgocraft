@@ -734,7 +734,7 @@ public sealed class LauncherPaths
     public static string DataRoot =>
         (SelfInstaller.TestRoot is null ? LauncherSettings.GameFolder : null) ?? DefaultDataRoot;
 
-    private LauncherPaths(string projectRoot, bool developerCopy)
+    internal LauncherPaths(string projectRoot, bool developerCopy)
     {
         ProjectRoot = projectRoot;
         IsDeveloperCopy = developerCopy;
