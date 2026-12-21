@@ -3,7 +3,10 @@
 - **Upstream**: https://github.com/Reggarfgod/Better_Lib
 - **Branch/Base**: `Multi-Ver` (commit `0390813 Add Minecraft 26.3 multi-loader support (Fabric, NeoForge, Forge)`, `26.3/neoforge` + `26.3/common`, 0 GL/LWJGL calls)
 - **License**: `MIT` (verified locally)
-- **Status**: `COMPILED`
+- **Status**: `LIVE_VERIFIED` (`Done (1.119s)!` on isolated NeoForge `26.4.0.32-beta` server)
+- **Additional MC 26.4 runtime fixes (2026-12-21):**
+  - `WelcomePopupCommands.java`: migrated raw Brigadier `StringArgumentType.string()` -> MC 26.4 `net.minecraft.commands.arguments.StringArgument.string()` (fixes `UnsupportedOperationException: Invalid argument type: string()` in `SerializableArgument.castOrThrow` during `Commands.createVanilla`).
+  - `26.3/neoforge/src/generated/resources/data/minecraft/tags/point_of_interest_type/acquirable_job_site.json`: marked example POIs `better_lib:andesite_worker` and `better_lib:ore_trader` as `"required": false` (fixes `TagLoader` missing reference errors).
 
 ## Build
 - Toolchain: JDK 25, Gradle `9.6.0`, `net.neoforged.moddev:2.0.150`, `neoforge:26.4.0.32-beta`
