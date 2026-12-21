@@ -1,0 +1,385 @@
+diff --git a/build.gradle b/build.gradle
+index 5dc87a8..5edc065 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -1,7 +1,7 @@
+ plugins {
+     id 'java-library'
+     id 'maven-publish'
+-    id 'net.neoforged.moddev' version '1.0.21'
++    id 'net.neoforged.moddev' version '2.0.150'
+ }
+ 
+ tasks.named('wrapper', Wrapper).configure {
+@@ -32,17 +32,12 @@ base {
+ }
+ 
+ // Mojang ships Java 21 to end users starting in 1.20.5, so mods should target Java 21.
+-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
++java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+ 
+ neoForge {
+     // Specify the version of NeoForge to use.
+     version = project.neo_version
+ 
+-    parchment {
+-        mappingsVersion = project.parchment_mappings_version
+-        minecraftVersion = project.parchment_minecraft_version
+-    }
+-
+     // This line is optional. Access Transformers are automatically detected
+     // accessTransformers = project.files('src/main/resources/META-INF/accesstransformer.cfg')
+ 
+@@ -119,17 +114,10 @@ configurations {
+ }
+ 
+ dependencies {
+-implementation "curse.maven:meka-268560:7132168"
+-implementation "curse.maven:mekaextra-1026040:7404505"
+-implementation "curse.maven:jade-324717:6853386"
+-
+-implementation "curse.maven:empo-1256390:7373610"
+-implementation "curse.maven:empocore-1256399:7373611"
+-implementation "curse.maven:kotlin-351264:7471280"
+-
+-implementation "curse.maven:iglee-541199:7000755"
+-implementation "curse.maven:evo-1230085:7321395"
+-
++    def portJars = providers.environmentVariable("OALGO_PORT_JARS").orElse("C:/oalgocraft/_build/port-26-jars").get()
++    def liveMods = providers.environmentVariable("OALGO_LIVE_MODS").orElse(portJars).get()
++    compileOnly files("${liveMods}/Mekanism-Suite-26.4.jar")
++    compileOnly files("${portJars}/Jade-mc26.4-NeoForge-26.4.1.jar")
+ }
+ 
+ // This block of code expands all declared replace properties in the specified resource targets.
+@@ -178,11 +166,3 @@ publishing {
+ tasks.withType(JavaCompile).configureEach {
+     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
+ }
+-
+-// IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.
+-idea {
+-    module {
+-        downloadSources = true
+-        downloadJavadoc = true
+-    }
+-}
+diff --git a/gradle.properties b/gradle.properties
+index 04bc24b..f8f235a 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -4,13 +4,11 @@ org.gradle.parallel=true
+ org.gradle.caching=true
+ org.gradle.configuration-cache=true
+ 
+-parchment_minecraft_version=1.21.1
+-parchment_mappings_version=2024.11.13
+ # Environment Properties
+-minecraft_version=1.21.1
+-minecraft_version_range=[1.21.1, 1.22)
+-neo_version=21.1.217
+-neo_version_range=[21.1.170,)
++minecraft_version=26.4
++minecraft_version_range=[26.4, 26.5)
++neo_version=26.4.0.32-beta
++neo_version_range=[26.4.0.32-beta,)
+ loader_version_range=[4,)
+ 
+ ## Mod Properties
+@@ -18,11 +16,11 @@ loader_version_range=[4,)
+ mod_id=mekajadeupgrade
+ mod_name=MekaJadeUpgrades
+ mod_license=MIT
+-mod_version=1.5-21.1
++mod_version=1.5-26.4
+ mod_group_id=com.devdyna.mekajadeupgrade
+ mod_authors=DevDyna
+ mod_description=Mekanism addon to add extra tooltips on Jade to show installed upgrades
+ 
+-meka_version_range=[10.7.15,)
++meka_version_range=[10.8,)
+ 
+ jade_version_range=*
+\ No newline at end of file
+diff --git a/src/main/java/com/devdyna/mekajadeupgrade/client/provider/UpgradeProvider.java b/src/main/java/com/devdyna/mekajadeupgrade/client/provider/UpgradeProvider.java
+index 504344e..77552e1 100644
+--- a/src/main/java/com/devdyna/mekajadeupgrade/client/provider/UpgradeProvider.java
++++ b/src/main/java/com/devdyna/mekajadeupgrade/client/provider/UpgradeProvider.java
+@@ -2,154 +2,89 @@ package com.devdyna.mekajadeupgrade.client.provider;
+ 
+ import java.util.ArrayList;
+ import java.util.List;
++import java.util.Optional;
++
+ import com.devdyna.mekajadeupgrade.Main;
+ 
++import mekanism.api.MekanismRegistries;
++import mekanism.api.upgrade.IUpgradeHelper;
++import mekanism.api.upgrade.Upgrade;
+ import mekanism.common.tile.base.TileEntityMekanism;
++import net.minecraft.core.Holder;
++import net.minecraft.core.Registry;
+ import net.minecraft.nbt.CompoundTag;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
++import net.minecraft.resources.ResourceKey;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.Items;
+-import net.minecraft.world.phys.Vec2;
+-import net.neoforged.fml.ModList;
++import snownee.jade.api.BlockAccessor;
++import snownee.jade.api.IBlockComponentProvider;
++import snownee.jade.api.IServerDataProvider;
++import snownee.jade.api.ITooltip;
+ import snownee.jade.api.config.IPluginConfig;
+-import snownee.jade.api.ui.IElement;
+-import snownee.jade.api.ui.IElementHelper;
+-import snownee.jade.api.*;
+-import mekanism.api.Upgrade;
+-import mekanism.common.item.ItemUpgrade;
+-import mekanism.common.registration.impl.ItemRegistryObject;
+-import mekanism.common.registries.MekanismItems;
+-import com.jerry.mekextras.api.ExtraUpgrade;
+-import com.jerry.mekextras.common.registries.ExtraItems;
+-
+-import dev.lapis256.mekanism_empowered.api.MekEmpUpgrade;
+-import dev.lapis256.mekanism_empowered.common.init.MekEmpItems;
++import snownee.jade.api.ui.Element;
++import snownee.jade.api.ui.JadeUI;
+ 
+-@SuppressWarnings("null")
+ public enum UpgradeProvider implements IBlockComponentProvider, IServerDataProvider<BlockAccessor> {
+     INSTANCE;
+ 
++    private static final String UPGRADES_TAG = "mekajade_upgrades";
++
+     @Override
+     public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+-        CompoundTag tag = accessor.getServerData();
+-        List<IElement> elements = new ArrayList<>();
+-
+-        int x = 0;
+-
+-        for (Upgrade upgrade : Upgrade.values()) {
+-            if (tag.contains(upgrade.getSerializedName())) {
+-                int count = tag.getInt(upgrade.getSerializedName());
+-
+-                elements.add(item(upgrade, x));
+-                elements.add(countText(count, x));
+-                x += 10;
++        CompoundTag serverData = accessor.getServerData();
++        Optional<CompoundTag> upgradesOpt = serverData.getCompound(UPGRADES_TAG);
++        if (upgradesOpt.isEmpty()) {
++            return;
++        }
++        CompoundTag upgradesTag = upgradesOpt.get();
++        Optional<Registry<Upgrade>> lookupOpt = accessor.getLevel()
++                .registryAccess()
++                .lookup(MekanismRegistries.Keys.UPGRADES);
++
++        List<Element> elements = new ArrayList<>();
++        for (String keyStr : upgradesTag.keySet()) {
++            int count = upgradesTag.getIntOr(keyStr, 0);
++            if (count <= 0) {
++                continue;
++            }
++            ItemStack iconStack = new ItemStack(Items.BARRIER);
++            Identifier id = Identifier.tryParse(keyStr);
++            if (id != null && lookupOpt.isPresent()) {
++                Optional<Holder.Reference<Upgrade>> holderOpt = lookupOpt.get()
++                        .get(ResourceKey.create(MekanismRegistries.Keys.UPGRADES, id));
++                if (holderOpt.isPresent()) {
++                    iconStack = IUpgradeHelper.INSTANCE.asStack(holderOpt.get());
++                }
+             }
++            elements.add(JadeUI.item(iconStack, 0.55f).narration((Component) null));
++            elements.add(JadeUI.text(Component.literal("x" + count)).narration((Component) null));
+         }
+ 
+-        tooltip.add(elements);
+-    }
+-
+-    public IElement item(Upgrade upgrade, int x) {
+-        try {
+-
+-            return IElementHelper.get()
+-                    .item(new ItemStack(getUpgrade(upgrade).get()), 0.55f)
+-                    .size(new Vec2(10, 10))
+-                    .translate(new Vec2(x, -2))
+-                    .message(null);
+-
+-        } catch (NullPointerException e) {
+-            // catch eventual crashes with a dummy item render
+-            return IElementHelper.get()
+-                    .item(new ItemStack(Items.BARRIER), 0.55f)
+-                    .size(new Vec2(10, 10))
+-                    .translate(new Vec2(x, -2))
+-                    .message(null);
++        if (!elements.isEmpty()) {
++            tooltip.add(elements);
+         }
+     }
+ 
+-    public IElement countText(int count, int x) {
+-        return IElementHelper.get()
+-                .text(Component.literal("x" + count))
+-                .size(new Vec2(5, 5))
+-                .translate(new Vec2(x, -1))
+-                .message(null);
+-    }
+-
+     @Override
+     public void appendServerData(CompoundTag data, BlockAccessor accessor) {
+-
+-        if (accessor.getBlockEntity() != null)
+-            if (accessor.getBlockEntity() instanceof TileEntityMekanism be)
+-                for (Upgrade upgrade : Upgrade.values())
+-                    if (be.getComponent() != null)
+-                        if (be.getComponent().isUpgradeInstalled(upgrade))
+-                            data.putInt(upgrade.getSerializedName(), be.getComponent().getUpgrades(upgrade));
+-
++        if (accessor.getBlockEntity() instanceof TileEntityMekanism be && be.getComponent() != null) {
++            CompoundTag upgradesTag = new CompoundTag();
++            for (Holder<Upgrade> holder : be.getComponent().getInstalledTypes()) {
++                int count = be.getComponent().getUpgrades(holder);
++                if (count > 0) {
++                    holder.unwrapKey().ifPresent(rk -> upgradesTag.putInt(rk.identifier().toString(), count));
++                }
++            }
++            if (!upgradesTag.isEmpty()) {
++                data.put(UPGRADES_TAG, upgradesTag);
++            }
++        }
+     }
+ 
+     @Override
+-    public ResourceLocation getUid() {
+-        return ResourceLocation.fromNamespaceAndPath(Main.MODID, "upgrades");
+-    }
+-
+-    public ItemRegistryObject<ItemUpgrade> getUpgrade(Upgrade upgrade) {
+-
+-        if (Upgrade.SPEED.equals(upgrade))
+-            return MekanismItems.SPEED_UPGRADE;
+-        if (Upgrade.ENERGY.equals(upgrade))
+-            return MekanismItems.ENERGY_UPGRADE;
+-        if (Upgrade.CHEMICAL.equals(upgrade))
+-            return MekanismItems.CHEMICAL_UPGRADE;
+-        if (Upgrade.ANCHOR.equals(upgrade))
+-            return MekanismItems.ANCHOR_UPGRADE;
+-        if (Upgrade.FILTER.equals(upgrade))
+-            return MekanismItems.FILTER_UPGRADE;
+-
+-        if (Upgrade.MUFFLING.equals(upgrade))
+-            return MekanismItems.MUFFLING_UPGRADE;
+-
+-        if (Upgrade.STONE_GENERATOR.equals(upgrade))
+-            return MekanismItems.STONE_GENERATOR_UPGRADE;
+-
+-        if (ModList.get().isLoaded("mekanism_extras")) {
+-
+-            if (ExtraUpgrade.STACK.equals(upgrade))
+-                return ExtraItems.STACK;
+-
+-            if (ExtraUpgrade.CREATIVE.equals(upgrade))
+-                return ExtraItems.CREATIVE;
+-
+-            if (ExtraUpgrade.IONIC_MEMBRANE.equals(upgrade))
+-                return ExtraItems.IONIC_MEMBRANE;
+-
+-        }
+-
+-        if (ModList.get().isLoaded("mekanism_empowered")) {
+-
+-            if (MekEmpUpgrade.getAUTO_INSERTER().equals(upgrade))
+-                return MekEmpItems.INSTANCE.getAUTO_INSERTER();
+-
+-            if (MekEmpUpgrade.getEMPOWERED_ENERGY().equals(upgrade))
+-                return MekEmpItems.INSTANCE.getEMPOWERED_ENERGY();
+-
+-            if (MekEmpUpgrade.getEMPOWERED_SPEED().equals(upgrade))
+-                return MekEmpItems.INSTANCE.getEMPOWERED_SPEED();
+-
+-            if (MekEmpUpgrade.getFAST_ITEM_EJECT().equals(upgrade))
+-                return MekEmpItems.INSTANCE.getFAST_ITEM_EJECT();
+-
+-            if (MekEmpUpgrade.getFAST_ITEM_INSERT().equals(upgrade))
+-                return MekEmpItems.INSTANCE.getFAST_ITEM_INSERT();
+-
+-            if (MekEmpUpgrade.getIO_CAPACITY().equals(upgrade))
+-                return MekEmpItems.INSTANCE.getIO_CAPACITY();
+-
+-        }
+-
+-        return null;
+-
++    public Identifier getUid() {
++        return Identifier.fromNamespaceAndPath(Main.MODID, "upgrades");
+     }
+-
+-}
+\ No newline at end of file
++}
+diff --git a/src/main/java/com/devdyna/mekajadeupgrade/datagen/Controller.java b/src/main/java/com/devdyna/mekajadeupgrade/datagen/Controller.java
+deleted file mode 100644
+index b871d81..0000000
+--- a/src/main/java/com/devdyna/mekajadeupgrade/datagen/Controller.java
++++ /dev/null
+@@ -1,29 +0,0 @@
+-package com.devdyna.mekajadeupgrade.datagen;
+-
+-import com.devdyna.mekajadeupgrade.datagen.client.DataLang;
+-import static com.devdyna.mekajadeupgrade.Main.MODID;
+-
+-import net.minecraft.data.PackOutput;
+-import net.minecraft.data.DataGenerator;
+-import net.minecraft.data.DataProvider;
+-import net.neoforged.bus.api.SubscribeEvent;
+-import net.neoforged.fml.common.EventBusSubscriber;
+-import net.neoforged.neoforge.data.event.GatherDataEvent;
+-
+-@SuppressWarnings({ "removal", "null", "deprecation" })
+-@EventBusSubscriber(bus = EventBusSubscriber.Bus.MOD, modid = MODID)
+-public class Controller {
+-    @SubscribeEvent
+-    public static void gatherData(GatherDataEvent e) {
+-        DataGenerator g = e.getGenerator();
+-        PackOutput po = g.getPackOutput();
+-
+-        providerGen(e, g, new DataLang(po));
+-
+-    }
+-
+-    private static <T extends DataProvider> void providerGen(GatherDataEvent e, DataGenerator g, T f) {
+-        g.addProvider(e.includeClient(), f);
+-    }
+-
+-}
+diff --git a/src/main/java/com/devdyna/mekajadeupgrade/datagen/client/DataLang.java b/src/main/java/com/devdyna/mekajadeupgrade/datagen/client/DataLang.java
+deleted file mode 100644
+index 5dbe096..0000000
+--- a/src/main/java/com/devdyna/mekajadeupgrade/datagen/client/DataLang.java
++++ /dev/null
+@@ -1,21 +0,0 @@
+-package com.devdyna.mekajadeupgrade.datagen.client;
+-
+-import static com.devdyna.mekajadeupgrade.Main.MODID;
+-
+-import com.devdyna.mekajadeupgrade.Main;
+-
+-import net.minecraft.data.PackOutput;
+-import net.neoforged.neoforge.common.data.LanguageProvider;
+-
+-public class DataLang extends LanguageProvider {
+-
+-    public DataLang(PackOutput o) {
+-        super(o, MODID, "en_us");
+-    }
+-
+-    @Override
+-    protected void addTranslations() {
+-        add("config.jade.plugin_" + Main.MODID + ".upgrades", "MekaJadeUpgrades Info");
+-    }
+-
+-}
