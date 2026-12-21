@@ -1,0 +1,24 @@
+{
+  "category": "misc",
+  "key": {
+    "D": "minecraft:diamond",
+    "R": "minecraft:redstone",
+    "S": "#c:ingots/steel"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    "SDS",
+    "DRD",
+    "SDS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:titanium_ingot"
+  },
+  "type": "minecraft:crafting_shaped"
+}

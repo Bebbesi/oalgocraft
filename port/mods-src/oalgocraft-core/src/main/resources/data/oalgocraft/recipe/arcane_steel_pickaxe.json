@@ -1,0 +1,23 @@
+{
+  "category": "equipment",
+  "key": {
+    "H": "minecraft:stick",
+    "M": "oalgocraft:arcane_steel_ingot"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    "MMM",
+    " H ",
+    " H "
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:arcane_steel_pickaxe"
+  },
+  "type": "minecraft:crafting_shaped"
+}

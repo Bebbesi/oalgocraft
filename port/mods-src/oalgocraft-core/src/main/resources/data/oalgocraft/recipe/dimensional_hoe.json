@@ -1,0 +1,23 @@
+{
+  "category": "equipment",
+  "key": {
+    "H": "minecraft:stick",
+    "M": "oalgocraft:dimensional_alloy_ingot"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    "MM ",
+    " H ",
+    " H "
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:dimensional_hoe"
+  },
+  "type": "minecraft:crafting_shaped"
+}

@@ -1,0 +1,22 @@
+{
+  "category": "equipment",
+  "key": {
+    "H": "minecraft:stick",
+    "M": "oalgocraft:wrought_iron_ingot"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    "M",
+    "H"
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:wrought_iron_dagger"
+  },
+  "type": "minecraft:crafting_shaped"
+}

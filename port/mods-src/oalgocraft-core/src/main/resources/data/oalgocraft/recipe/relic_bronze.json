@@ -1,0 +1,23 @@
+{
+  "category": "misc",
+  "key": {
+    "B": "#c:ingots/bronze",
+    "G": "minecraft:gold_nugget"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    " B ",
+    "BGB",
+    " B "
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:relic_bronze"
+  },
+  "type": "minecraft:crafting_shaped"
+}

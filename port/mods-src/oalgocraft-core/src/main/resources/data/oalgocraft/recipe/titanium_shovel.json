@@ -1,0 +1,23 @@
+{
+  "category": "equipment",
+  "key": {
+    "H": "minecraft:stick",
+    "M": "oalgocraft:titanium_ingot"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    "M",
+    "H",
+    "H"
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:titanium_shovel"
+  },
+  "type": "minecraft:crafting_shaped"
+}

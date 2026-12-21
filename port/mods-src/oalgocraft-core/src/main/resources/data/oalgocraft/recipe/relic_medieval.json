@@ -1,0 +1,23 @@
+{
+  "category": "misc",
+  "key": {
+    "P": "minecraft:shield",
+    "S": "#c:ingots/steel"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    " S ",
+    "SPS",
+    " S "
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:relic_medieval"
+  },
+  "type": "minecraft:crafting_shaped"
+}

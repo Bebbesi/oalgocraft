@@ -1,0 +1,21 @@
+{
+  "category": "equipment",
+  "key": {
+    "M": "oalgocraft:quantum_crystal"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    "MMM",
+    "M M"
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:quantum_helmet"
+  },
+  "type": "minecraft:crafting_shaped"
+}

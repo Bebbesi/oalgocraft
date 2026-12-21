@@ -437,7 +437,7 @@
     "temperature": "minecraft:overworld/temperature",
     "vegetation": "minecraft:overworld/vegetation"
   },
-  "sea_level": 50,
+  "sea_level": 24,
   "spawn_target": [
     {
       "minecraft:overworld/continents": [

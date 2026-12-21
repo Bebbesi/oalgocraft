@@ -1,0 +1,24 @@
+{
+  "category": "misc",
+  "key": {
+    "D": "minecraft:dragon_breath",
+    "G": "minecraft:nether_star",
+    "N": "minecraft:netherite_ingot"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    "NDN",
+    "DGD",
+    "NDN"
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:singularity_core"
+  },
+  "type": "minecraft:crafting_shaped"
+}

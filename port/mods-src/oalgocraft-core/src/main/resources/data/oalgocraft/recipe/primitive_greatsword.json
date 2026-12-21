@@ -1,0 +1,23 @@
+{
+  "category": "equipment",
+  "key": {
+    "H": "minecraft:bone",
+    "M": "minecraft:flint"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    "MMM",
+    "MMM",
+    " H "
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:primitive_greatsword"
+  },
+  "type": "minecraft:crafting_shaped"
+}

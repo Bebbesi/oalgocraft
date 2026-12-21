@@ -1,0 +1,22 @@
+{
+  "category": "equipment",
+  "key": {
+    "M": "#c:ingots/steel"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    "M M",
+    "MMM",
+    "MMM"
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:medieval_steel_chestplate"
+  },
+  "type": "minecraft:crafting_shaped"
+}

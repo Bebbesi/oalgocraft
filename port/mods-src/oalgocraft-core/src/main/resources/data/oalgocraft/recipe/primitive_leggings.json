@@ -1,0 +1,22 @@
+{
+  "category": "equipment",
+  "key": {
+    "M": "minecraft:flint"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    "MMM",
+    "M M",
+    "M M"
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:primitive_leggings"
+  },
+  "type": "minecraft:crafting_shaped"
+}

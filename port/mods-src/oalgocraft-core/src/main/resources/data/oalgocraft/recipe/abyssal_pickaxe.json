@@ -1,0 +1,23 @@
+{
+  "category": "equipment",
+  "key": {
+    "H": "minecraft:stick",
+    "M": "oalgocraft:abyssal_ingot"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    "MMM",
+    " H ",
+    " H "
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:abyssal_pickaxe"
+  },
+  "type": "minecraft:crafting_shaped"
+}

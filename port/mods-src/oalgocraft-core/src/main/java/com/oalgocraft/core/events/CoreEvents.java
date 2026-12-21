@@ -426,21 +426,9 @@ public final class CoreEvents {
             event.setCanceled(true);
             return;
         }
-        BlockPos spawn = destination.getRespawnData().pos();
-        // Level.getHeight answers the minimum build height for chunks that are not loaded yet: generate the arrival chunk first.
-        destination.getChunk(spawn.getX() >> 4, spawn.getZ() >> 4);
-        int y = destination.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn.getX(), spawn.getZ());
-        if (y <= destination.getMinY() + 2) {
-            // Void column (e.g. between the Fractured Realm's floating islands): build a landing pad instead of a fall.
-            y = Math.max(destination.getSeaLevel() + 1, 80);
-            BlockState pad = net.minecraft.world.level.block.Blocks.OBSIDIAN.defaultBlockState();
-            for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
-                BlockPos padPos = new BlockPos(spawn.getX() + dx, y - 1, spawn.getZ() + dz);
-                if (destination.getBlockState(padPos).isAir()) destination.setBlockAndUpdate(padPos, pad);
-            }
-            y -= 1; // the player is placed at y + 1, i.e. standing on the pad
-        }
-        player.teleportTo(destination, spawn.getX() + 0.5, y + 1, spawn.getZ() + 0.5, Set.of(), player.getYRot(), player.getXRot(), false);
+        BlockPos landing = com.oalgocraft.core.progression.AttunementSpawnSafety.resolveAndPrepareLanding(destination, target);
+        player.resetFallDistance();
+        player.teleportTo(destination, landing.getX() + 0.5, landing.getY(), landing.getZ() + 0.5, Set.of(), player.getYRot(), player.getXRot(), false);
         player.sendSystemMessage(Component.literal(target == Level.OVERWORLD ? "Returned to the Overworld." : "Attunement carried you to " + target.identifier() + "."));
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);

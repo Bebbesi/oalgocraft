@@ -1,0 +1,27 @@
+{
+  "category": "misc",
+  "key": {
+    "C": "computercraft:computer_normal",
+    "T": "oalgocraft:titanium_ingot"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    },
+    {
+      "modid": "computercraft",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    " T ",
+    "TCT",
+    " T "
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:relic_futuristic"
+  },
+  "type": "minecraft:crafting_shaped"
+}

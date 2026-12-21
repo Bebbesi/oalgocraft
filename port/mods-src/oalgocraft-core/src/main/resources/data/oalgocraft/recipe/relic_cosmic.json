@@ -1,0 +1,23 @@
+{
+  "category": "misc",
+  "key": {
+    "D": "minecraft:echo_shard",
+    "Q": "oalgocraft:quantum_crystal"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    " Q ",
+    "QDQ",
+    " Q "
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:relic_cosmic"
+  },
+  "type": "minecraft:crafting_shaped"
+}

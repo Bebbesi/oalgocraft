@@ -1,0 +1,22 @@
+{
+  "category": "equipment",
+  "key": {
+    "M": "oalgocraft:wrought_iron_ingot"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    "MMM",
+    "M M",
+    "M M"
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:wrought_iron_leggings"
+  },
+  "type": "minecraft:crafting_shaped"
+}

@@ -1,0 +1,27 @@
+{
+  "category": "misc",
+  "key": {
+    "I": "avaritia:infinity_ingot",
+    "S": "oalgocraft:singularity_core"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    },
+    {
+      "modid": "avaritia",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    " S ",
+    "SIS",
+    " S "
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:relic_singularity"
+  },
+  "type": "minecraft:crafting_shaped"
+}

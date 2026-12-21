@@ -1,0 +1,24 @@
+{
+  "category": "misc",
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "D": "minecraft:diamond",
+    "E": "minecraft:echo_shard"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    "DED",
+    "EAE",
+    "DED"
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:quantum_crystal"
+  },
+  "type": "minecraft:crafting_shaped"
+}

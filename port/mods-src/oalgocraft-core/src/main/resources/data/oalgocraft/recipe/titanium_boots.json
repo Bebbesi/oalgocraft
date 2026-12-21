@@ -1,0 +1,21 @@
+{
+  "category": "equipment",
+  "key": {
+    "M": "oalgocraft:titanium_ingot"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    "M M",
+    "M M"
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:titanium_boots"
+  },
+  "type": "minecraft:crafting_shaped"
+}

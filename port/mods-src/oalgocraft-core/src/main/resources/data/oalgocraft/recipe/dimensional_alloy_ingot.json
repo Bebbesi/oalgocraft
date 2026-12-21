@@ -1,0 +1,24 @@
+{
+  "category": "misc",
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "E": "minecraft:ender_pearl",
+    "N": "minecraft:netherite_scrap"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    "NEN",
+    "EAE",
+    "NEN"
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:dimensional_alloy_ingot"
+  },
+  "type": "minecraft:crafting_shaped"
+}

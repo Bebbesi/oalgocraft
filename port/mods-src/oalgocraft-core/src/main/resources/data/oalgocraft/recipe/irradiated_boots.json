@@ -1,0 +1,21 @@
+{
+  "category": "equipment",
+  "key": {
+    "M": "oalgocraft:irradiated_alloy_ingot"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    "M M",
+    "M M"
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:irradiated_boots"
+  },
+  "type": "minecraft:crafting_shaped"
+}

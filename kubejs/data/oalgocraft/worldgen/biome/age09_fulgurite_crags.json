@@ -55,9 +55,9 @@
       "oalgocraft:age09_copper_vein_rich",
       "oalgocraft:age09_copper_vein_deep",
       "oalgocraft:age09_redstone_rich",
+      "minecraft:ore_tuff",
       "minecraft:ore_iron_upper",
-      "minecraft:ore_diamond_large",
-      "minecraft:ore_tuff"
+      "minecraft:ore_diamond_large"
     ],
     [],
     [

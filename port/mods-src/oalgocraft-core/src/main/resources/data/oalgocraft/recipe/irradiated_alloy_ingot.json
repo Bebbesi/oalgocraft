@@ -1,0 +1,24 @@
+{
+  "category": "misc",
+  "key": {
+    "G": "minecraft:glowstone_dust",
+    "L": "#c:ingots/lead",
+    "U": "#c:ingots/uranium"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    "LUL",
+    "UGU",
+    "LUL"
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:irradiated_alloy_ingot"
+  },
+  "type": "minecraft:crafting_shaped"
+}
