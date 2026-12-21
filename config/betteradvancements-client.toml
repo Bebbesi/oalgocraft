@@ -22,3 +22,12 @@ defaultHideLines = false
 defaultCompletedLineColor = "#FFFFFF"
 defaultUncompletedLineColor = "#FFFFFF"
 onlyUseAboveAdvancementTabs = false
+#UI zoom steps are 0.1
+# Default: 1.0
+# Range: 0.4000000059604645 ~ 2.0
+defaultZoom = 1.0
+colorWholeCriteriaText = false
+# Default: 3
+# Range: 1 ~ 10
+criteriaRotationSpeed = 3
+keepAdvancementsTitle = false

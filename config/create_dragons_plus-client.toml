@@ -1,10 +1,12 @@
-#.
 #The vision range through Dye Fluids will be multiplied by this factor
+# 
+#[in Range: 1.0 to 256.0]
 # Default: 1.0
 # Range: 1.0 ~ 256.0
 dyeVisionMultiplier = 1.0
-#.
 #The vision range through Dragon's Breath Fluid will be multiplied by this factor
+# 
+#[in Range: 1.0 to 256.0]
 # Default: 1.0
 # Range: 1.0 ~ 256.0
 dragonBreathVisionMultiplier = 1.0

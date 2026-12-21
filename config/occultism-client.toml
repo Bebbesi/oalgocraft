@@ -2,12 +2,10 @@
 [visual]
 	#Shows all tags an item has in the tooltip on hover if advanced tooltips (F3+H) are enabled.
 	showItemTagsInTooltip = false
-	#Disables the headache- and possibly seizure-inducing visual effects of Demon's Dream.
-	disableDemonsDreamShaders = false
 	#Disables holiday themed visual content such as familiar skins.
 	disableHolidayTheming = false
-	#When true the old divination rod selected block renderer will be used.
-	#May work for some people that do not see selected block outlines when using the divination rod.
+	#When true, the divination rod uses Occultism's old block outline renderer instead of the particle trail effect.
+	#When false, the divination rod sends a particle trail toward the target block.
 	useAlternativeDivinationRodRenderer = false
 	#The integer code of the color of the white chalk glyph in world.
 	#This is intended to allow people with color blindness to change the color of the glyph.
@@ -105,6 +103,10 @@
 	# Default: 15961002
 	# Range: 0 ~ 16777215
 	pinkChalkGlyphColor = 15961002
+	#Reach of True Sight Staff uncover otherworld blocks. High values cause lag.
+	# Default: 30
+	# Range: 8 ~ 256
+	trueSightStaffRange = 30
 
 #Misc Settings
 [misc]
@@ -116,9 +118,6 @@
 	# Default: 4
 	# Range: 1 ~ 9
 	storageRows = 4
-	#If true, divination rod will render all matching blocks with an outline. Disable if it causes lag.
-	#This setting will be unused, if Theurgy is installed alongside, as Occultism will use Theurgy's divination rod result rendering instead.
-	divinationRodHighlightAllResults = false
 	#The scan range in blocks for the divination rod. Too high might cause lags
 	# Default: 129
 	# Range: > 1
@@ -133,3 +132,7 @@
 	# Default: 40
 	# Range: > 1
 	pentagramInBowlInfoTicks = 40
+	#If set, books of binding and items that inherit their spirit name from them are shown with this spirit name in recipe viewers such as JEI.
+	#Set this to the name of your (renamed) Dictionary of Spirits so that e.g. AE2 patterns encoded from JEI ritual recipes match your actual items.
+	#Leave empty to keep the default behaviour of random spirit names.
+	recipeViewerDefaultSpiritName = ""
