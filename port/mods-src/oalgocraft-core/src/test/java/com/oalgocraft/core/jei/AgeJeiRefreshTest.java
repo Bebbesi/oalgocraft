@@ -159,4 +159,48 @@ class AgeJeiRefreshTest {
         assertEquals(2, refreshes.size());
         assertEquals(List.of("iron_ingot", "seared_tank"), refreshes.get(1));
     }
+
+    @Test
+    void deferredInitialSnapshotDoesNotResurrectStacksRemovedByPeerPlugins() {
+        AgeJeiVisibility<String, String> visibility = new AgeJeiVisibility<>(s -> s, String::isEmpty);
+        // JEI starts with vanilla/mod items plus AE2 facades and EnderIO soul vials.
+        Set<String> jeiVisible = new LinkedHashSet<>(List.of(
+                "oak_log", "iron_ingot", "ae2:facade#stone", "enderio:filled_soul_vial#zombie"));
+        Set<String> locked = new LinkedHashSet<>(List.of(
+                "iron_ingot", "ae2:facade#stone", "enderio:filled_soul_vial#zombie"));
+
+        // Peer plugins (ae2:core, kubejs:jei) remove facades and soul vials during Sending Runtime
+        // BEFORE AgeJeiPlugin's mc.schedule(...) callback runs on the next Render tick.
+        jeiVisible.remove("ae2:facade#stone");
+        jeiVisible.remove("enderio:filled_soul_vial#zombie");
+
+        List<String> restored = new ArrayList<>();
+        visibility.refresh(
+                true,
+                true,
+                () -> List.copyOf(jeiVisible),
+                locked::contains,
+                restored::addAll,
+                show -> {},
+                jeiVisible::removeAll
+        );
+        assertEquals(Set.of("oak_log"), jeiVisible);
+
+        // Entering Creative / advancing Ages must restore ONLY iron_ingot — NEVER facades or soul vials.
+        locked.clear();
+        visibility.refresh(
+                true,
+                true,
+                () -> List.copyOf(jeiVisible),
+                locked::contains,
+                show -> {
+                    restored.addAll(show);
+                    jeiVisible.addAll(show);
+                },
+                show -> {},
+                jeiVisible::removeAll
+        );
+        assertEquals(List.of("iron_ingot"), restored);
+        assertEquals(Set.of("oak_log", "iron_ingot"), jeiVisible);
+    }
 }
