@@ -3,6 +3,7 @@ package com.oalgocraft.core.jei;
 import com.oalgocraft.core.OalgoCraft;
 import com.oalgocraft.core.rules.AgeLock;
 import com.oalgocraft.core.rules.ItemAges;
+import com.oalgocraft.core.rules.RulesManager;
 import com.oalgocraft.core.sync.ClientState;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
@@ -37,6 +38,11 @@ public final class AgeJeiPlugin implements IModPlugin {
         if (LISTENER_REGISTERED.compareAndSet(false, true)) {
             ClientState.addListener(AgeJeiPlugin::refreshVisibility);
         }
+        // Defer via mc.execute so all other JEI plugins (AE2 facade hiding, AlmostUnified,
+        // Tinkers, EnderIO) finish their onRuntimeAvailable removals before AgeJeiPlugin
+        // snapshots manager.getAllItemStacks(). The initialSyncDone guard in AgeJeiVisibility
+        // refreshes any unlocked Age > 1 stacks on that first pass if an AgeSyncPacket or
+        // Creative-mode flag arrived before JEI finished indexing.
         refreshVisibility();
     }
 
@@ -70,12 +76,16 @@ public final class AgeJeiPlugin implements IModPlugin {
 
         Player player = mc.player;
         var manager = currentRuntime.getIngredientManager();
+        boolean checkInitialPoison = player.isCreative() || ClientState.age() > 1;
+        ItemAges clientAges = checkInitialPoison ? RulesManager.forSide(true) : null;
         VISIBILITY.refresh(
                 true,
                 true,
                 manager::getAllItemStacks,
                 stack -> AgeLock.isLocked(player, stack),
+                clientAges == null ? null : stack -> clientAges.age(stack) > 1,
                 stacks -> manager.addIngredientsAtRuntime(VanillaTypes.ITEM_STACK, stacks),
+                stacks -> manager.refreshIngredientsAtRuntime(VanillaTypes.ITEM_STACK, stacks),
                 stacks -> manager.removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, stacks)
         );
     }
