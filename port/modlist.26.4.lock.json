@@ -185,6 +185,24 @@
       "modrinth_dependencies": []
     },
     {
+      "slug": "better-advancements",
+      "title": "Better Advancements",
+      "role": "Advancements UI",
+      "explicit": true,
+      "version": "0.6.0.82",
+      "version_id": "rD5bzxVA",
+      "version_type": "alpha",
+      "channel": "alpha",
+      "client_side": "required",
+      "server_side": "unsupported",
+      "license": "LicenseRef-Dont-Be-a-Jerk",
+      "filename": "BetterAdvancements-NeoForge-26.4-0.6.0.82.jar",
+      "url": "https://cdn.modrinth.com/data/Q2OqKxDG/versions/rD5bzxVA/BetterAdvancements-NeoForge-26.4-0.6.0.82.jar",
+      "sha512": "e404dafcbb26317df60aa899fe7915093eea935c9fe7171e56b78123d5e1aa226170789498e916ef26901b05bf182db63ae75cb127cc9132d20dd110b92e0496",
+      "size": 105669,
+      "modrinth_dependencies": []
+    },
+    {
       "slug": "biomes-o-plenty",
       "title": "Biomes O' Plenty",
       "role": "Biomes O' Plenty worldgen",
@@ -1178,6 +1196,31 @@
       "modrinth_dependencies": []
     },
     {
+      "slug": "inventory-profiles-next",
+      "title": "Inventory Profiles Next",
+      "role": "inventory sorting",
+      "explicit": true,
+      "version": "neoforge-26.4-2.3.9",
+      "version_id": "EBjahiIY",
+      "version_type": "release",
+      "channel": "release",
+      "client_side": "required",
+      "server_side": "unsupported",
+      "license": "AGPL-3.0-or-later",
+      "filename": "InventoryProfilesNext-neoforge-26.4-2.3.9.jar",
+      "url": "https://cdn.modrinth.com/data/O7RBXm3n/versions/EBjahiIY/InventoryProfilesNext-neoforge-26.4-2.3.9.jar",
+      "sha512": "d790ce9e9cf0ec1dfa58e6349f1b83b6fd6a2ee1084226aa036d138defd6259bd778307c335d9ef551638deb414cc9225bd99f41e276098b81ac4edbd86604c8",
+      "size": 1447097,
+      "modrinth_dependencies": [
+        {
+          "version_id": null,
+          "project_id": "onSQdWhM",
+          "file_name": null,
+          "dependency_type": "required"
+        }
+      ]
+    },
+    {
       "slug": "item-collectors",
       "title": "Item Collectors",
       "role": "Item collectors",
@@ -1391,6 +1434,24 @@
       "url": "https://cdn.modrinth.com/data/2ecVyZ49/versions/kzLBJQLn/Ksyxis-1.4.6.jar",
       "sha512": "1571cd9b15b6733002dd164beab4ad1022fab2c904414b39db6fb609a41c48cca394f1751e5634ebc555795d9bd9dba48c2c280c152d9e0f570795d47a91c1d5",
       "size": 23873,
+      "modrinth_dependencies": []
+    },
+    {
+      "slug": "libipn",
+      "title": "libIPN",
+      "role": "dependency of inventory-profiles-next",
+      "explicit": false,
+      "version": "neoforge-26.4-6.10.0",
+      "version_id": "zSQ289tE",
+      "version_type": "release",
+      "channel": "release",
+      "client_side": "required",
+      "server_side": "unsupported",
+      "license": "AGPL-3.0-or-later",
+      "filename": "libIPN-neoforge-26.4-6.10.0.jar",
+      "url": "https://cdn.modrinth.com/data/onSQdWhM/versions/zSQ289tE/libIPN-neoforge-26.4-6.10.0.jar",
+      "sha512": "7e3fce63b8ec5466d9d51008a10d7d82ce4d1c5c47486df814a7e9febff34219384bab0bf46691461e73fb1668eea0a25e973443aa193d5d21bd437c515a8d77",
+      "size": 7782888,
       "modrinth_dependencies": []
     },
     {
