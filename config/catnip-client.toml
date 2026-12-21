@@ -1,0 +1,12 @@
+#Change the size of the Indicator by this multiplier.
+#
+# Default: 1.0
+# Min: 0.0
+# Max: 3.4028235E38
+indicatorScale = 1.0
+#What indicator should be used when showing where the assisted placement ends up relative to your crosshair.
+#Choose 'NONE' to disable the Indicator altogether.
+#
+# Default: TEXTURE
+# Allowed values: [TEXTURE, TRIANGLE, NONE]
+indicatorType = "TEXTURE"

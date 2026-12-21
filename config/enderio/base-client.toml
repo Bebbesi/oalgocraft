@@ -13,3 +13,7 @@
 	anchorBackgroundColor = "0B4D42"
 	#The color of the travel anchor background when selected
 	anchorActiveColor = "55FFFF"
+	#Always show the name of the stored mob as scrolling blue text, rather than a small spawn egg.
+	nostalgicSoulNameOverlay = false
+	#Fall back onto the classic blue text overlay if no spawn egg exists for the stored mob.
+	soulNameOverlayFallback = true

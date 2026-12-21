@@ -1,2 +1,4 @@
 showLabelGunReminderOverlay = true
 showNetworkToolReminderOverlay = true
+terminalRustServerAddress = "127.0.0.1:63946"
+terminalRustServerExecutable = "teamy-terminal.exe"
