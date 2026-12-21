@@ -1116,6 +1116,18 @@ index 3a6d86f..c88db73 100644
  
          gfx.fillGradient(0, 0, width, height, 0xAA000000, 0xAA000000);
  
+diff --git a/26.3/common/src/main/resources/better_lib.mixins.json b/26.3/common/src/main/resources/better_lib.mixins.json
+index c5d8596..226c11c 100644
+--- a/26.3/common/src/main/resources/better_lib.mixins.json
++++ b/26.3/common/src/main/resources/better_lib.mixins.json
+@@ -2,7 +2,6 @@
+   "required": true,
+   "minVersion": "0.8",
+   "package": "com.reggarf.mods.mixin",
+-  "refmap": "${mod_id}.refmap.json",
+   "compatibilityLevel": "JAVA_18",
+   "mixins": [],
+   "client": [
 diff --git a/26.3/neoforge/build.gradle b/26.3/neoforge/build.gradle
 index e6a80f3..2a72aac 100644
 --- a/26.3/neoforge/build.gradle

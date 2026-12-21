@@ -715,6 +715,18 @@ index 343536f..4fdf52e 100644
      }
  }
 \ No newline at end of file
+diff --git a/common/src/main/resources/tipsmod.mixins.json b/common/src/main/resources/tipsmod.mixins.json
+index 2028e1e..7627a46 100644
+--- a/common/src/main/resources/tipsmod.mixins.json
++++ b/common/src/main/resources/tipsmod.mixins.json
+@@ -2,7 +2,6 @@
+   "required": true,
+   "minVersion": "0.8",
+   "package": "net.darkhax.tipsmod.common.mixin",
+-  "refmap": "${mod_id}.refmap.json",
+   "compatibilityLevel": "JAVA_18",
+   "mixins": [],
+   "client": [
 diff --git a/gradle.properties b/gradle.properties
 index a5a06ba..bfb44d1 100644
 --- a/gradle.properties
