@@ -136,11 +136,29 @@ public abstract class JarContentsPackResourcesMixin {
                 if (resource != null) {
                     resourceOutput.accept(id, resource::open);
                 }
-            } else {
+            } else if (!ArchivePackIndex.isIgnorableDocumentationPath(relPath)) {
                 LOGGER.warn("Invalid path in datapack: {}:{}, ignoring", namespace, relPath);
             }
         }
         ci.cancel();
+    }
+
+    @Inject(
+            method = "lambda$listResources$0(Ljava/lang/String;Ljava/lang/String;Lnet/minecraft/server/packs/PackResources$ResourceOutput;Ljava/lang/String;Lnet/neoforged/fml/jarcontents/JarResource;)V",
+            at = @At("HEAD"),
+            cancellable = true
+    )
+    private static void oalgocraft$skipDocumentationReadmesInFallback(
+            String prefix,
+            String namespace,
+            PackResources.ResourceOutput output,
+            String relativePath,
+            JarResource resource,
+            CallbackInfo ci
+    ) {
+        if (ArchivePackIndex.isIgnorableDocumentationPath(relativePath)) {
+            ci.cancel();
+        }
     }
 
     @Inject(method = "close", at = @At("HEAD"))

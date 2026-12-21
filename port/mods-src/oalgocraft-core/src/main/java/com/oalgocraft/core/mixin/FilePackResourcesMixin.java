@@ -156,7 +156,7 @@ public abstract class FilePackResourcesMixin {
                 if (entry != null) {
                     resourceOutput.accept(id, IoSupplier.create(zipFile, entry));
                 }
-            } else {
+            } else if (!ArchivePackIndex.isIgnorableDocumentationPath(relPath)) {
                 LOGGER.warn("Invalid path in datapack: {}:{}, ignoring", namespace, relPath);
             }
         }

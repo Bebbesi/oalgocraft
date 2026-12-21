@@ -130,6 +130,33 @@ final class ArchivePackIndexTest {
     }
 
     @Test
+    void identifiesIgnorableDocumentationReadmes() throws Exception {
+        assertTrue(ArchivePackIndex.isIgnorableDocumentationPath("lang/README.txt"));
+        assertTrue(ArchivePackIndex.isIgnorableDocumentationPath("lang/README.md"));
+        assertTrue(ArchivePackIndex.isIgnorableDocumentationPath("custom/tacz_default_gun/README.txt"));
+        assertTrue(ArchivePackIndex.isIgnorableDocumentationPath("README.txt"));
+        assertTrue(ArchivePackIndex.isIgnorableDocumentationPath("README.md"));
+
+        assertFalse(ArchivePackIndex.isIgnorableDocumentationPath(null));
+        assertFalse(ArchivePackIndex.isIgnorableDocumentationPath(""));
+        assertFalse(ArchivePackIndex.isIgnorableDocumentationPath("lang/en_us.json"));
+        assertFalse(ArchivePackIndex.isIgnorableDocumentationPath("lang/readme.txt"));
+        assertFalse(ArchivePackIndex.isIgnorableDocumentationPath("textures/BadCaps.png"));
+
+        Path zipPath = writeZip(tempDir.resolve("neoforge_readme.jar"), Map.of(
+                "assets/neoforge/lang/README.txt", "upstream readme",
+                "assets/neoforge/lang/en_us.json", "{\"ok\":\"yes\"}"
+        ));
+        try (JarFileContents jfc = new JarFileContents(zipPath);
+             JarContentsPackResources pack = new JarContentsPackResources(info("neoforge_readme"), jfc, "")) {
+            assertEquals(
+                    Map.of("neoforge:lang/en_us.json", "{\"ok\":\"yes\"}"),
+                    collect(pack, PackType.CLIENT_RESOURCES, "neoforge", "lang")
+            );
+        }
+    }
+
+    @Test
     void prefixSliceDisambiguatesAdjacentAsciiCharacters() {
         String[] sorted = {
                 "tags/block-extra/a.json",

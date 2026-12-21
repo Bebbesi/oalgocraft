@@ -64,6 +64,12 @@
 	"jungle_ruins": {
 		"jungle_ruins": true
 	},
+	"minecraft:ancient_cities": {
+		"minecraft:ancient_city": true
+	},
+	"minecraft:woodland_mansions": {
+		"minecraft:mansion": true
+	},
 	"nether_encampments": {
 		"nether_skeleton_camp_crimson": true,
 		"nether_skeleton_camp_fort": true,

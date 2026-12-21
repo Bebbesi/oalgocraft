@@ -102,6 +102,22 @@ public final class ArchivePackIndex {
     }
 
     /**
+     * Returns {@code true} for upstream documentation README files ({@code README.txt} /
+     * {@code README.md}) bundled inside pack {@code assets/} or {@code data/} trees (such as
+     * NeoForge's own {@code assets/neoforge/lang/README.txt}). Uppercase filenames can never form
+     * valid Minecraft {@link Identifier} paths, so skipping them quietly avoids misleading
+     * {@code Invalid path in datapack} boot warnings while still warning on genuine invalid assets.
+     */
+    public static boolean isIgnorableDocumentationPath(String relPath) {
+        if (relPath == null || relPath.isEmpty()) {
+            return false;
+        }
+        int lastSlash = relPath.lastIndexOf('/');
+        String fileName = lastSlash >= 0 ? relPath.substring(lastSlash + 1) : relPath;
+        return "README.txt".equals(fileName) || "README.md".equals(fileName);
+    }
+
+    /**
      * Returns {@code true} if {@code path} is a non-empty, slash-separated relative path with no
      * leading/trailing {@code '/'}, no empty segments ({@code "//"}), no backslashes, and no
      * {@code "."} or {@code ".."} segments. Non-simple paths (including {@code ""}) fall through
