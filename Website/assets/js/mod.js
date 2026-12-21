@@ -6,7 +6,7 @@
   if (!OC || !body) return;
   var D = OC.D, el = OC.el;
 
-  var SIDE = {both: "Entrambi", client: "Client", server: "Server"};
+  var SIDE = {both: "Both", client: "Client", server: "Server"};
 
   function norm(s) { return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
 
@@ -17,10 +17,10 @@
 
   var rows = D.mods.map(function (m) {
     var name = m.url
-      ? el("a", {href: m.url, rel: "noopener", target: "_blank", title: "Pagina della mod su Modrinth"}, m.title)
+      ? el("a", {href: m.url, rel: "noopener", target: "_blank", title: "Mod page on Modrinth"}, m.title)
       : el("span", {text: m.title});
     var tr = el("tr", null, [
-      el("td", null, [name, m.library ? [" ", el("span", {class: "badge opt", text: "libreria"})] : null]),
+      el("td", null, [name, m.library ? [" ", el("span", {class: "badge opt", text: "library"})] : null]),
       el("td", {class: "small mono", text: m.version}),
       el("td", {text: SIDE[m.side] || "—"}),
       el("td", null, m.age ? OC.agePill(m.age) : el("span", {class: "muted", text: "—"})),
@@ -51,8 +51,8 @@
       if (ok) shown++;
     });
     if (count) count.textContent = shown === rows.length
-      ? OC.num(rows.length) + " mod."
-      : shown + " di " + OC.num(rows.length) + " mod.";
+      ? OC.num(rows.length) + " mods."
+      : shown + " of " + OC.num(rows.length) + " mods.";
   }
 
   [search, ageSelect, side, libs].forEach(function (c) {

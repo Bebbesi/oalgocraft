@@ -4,7 +4,7 @@
 Everything the site shows about quests, recipes, gear, Ages, dimensions and mods is read here from the pack sources,
 so the pages never repeat numbers by hand:
 
-  quests/content/age_*.json            quest chapters (Italian text, tasks, rewards, dependencies)
+  quests/content/age_*.json            quest chapters (English text, tasks, rewards, dependencies)
   config/oalgocraft/ages.json          Age names, colours, item/namespace/dimension Ages
   kubejs/server_scripts/*.js           recipes, captured by running the script in Node with a stub `event`
   kubejs/startup_scripts/*.js          gear registration, captured the same way and checked against gear_spec.json
@@ -13,7 +13,7 @@ so the pages never repeat numbers by hand:
   config/defaultoptions/keybindings.txt  the pack's curated keys
   port/modlist.26.4.lock.json          Minecraft and NeoForge versions
   the installed client (OALGO_CLIENT)  shipped mod jars, vanilla client jar and asset index: the mod list and the
-                                       English and Italian names (text only, no textures)
+                                       English names (text only, no textures)
 
 Rules in ages.json for mods that are not in the installed client are left off the pages.
 
@@ -46,8 +46,6 @@ MC_VERSION = json.loads(PORT_LOCK.read_text(encoding="utf-8"))["mc"]
 CLIENT = Path(os.environ.get("OALGO_CLIENT") or Path(os.environ.get("LOCALAPPDATA", "")) / "OalgoCraft" / "_client")
 MODS = CLIENT / "game" / "mods"
 CLIENT_JAR = CLIENT / "versions" / MC_VERSION / f"{MC_VERSION}.jar"
-CLIENT_JSON = CLIENT / "versions" / MC_VERSION / f"{MC_VERSION}.json"
-MC_ASSETS = CLIENT / "assets"
 TITLE_TEX = ROOT / "modsrc" / "oalgocraft-client" / "src" / "main" / "resources" / "assets" / "oalgocraft_client" / "textures" / "gui" / "title"
 ITEM_TEX = ROOT / "kubejs" / "assets" / "oalgocraft" / "textures" / "item"
 
@@ -56,19 +54,13 @@ GEAR_TYPES = ["pickaxe", "axe", "shovel", "hoe", "sword", "spear", "dagger", "gr
 ARMOR_TYPES = {"helmet", "chestplate", "leggings", "boots"}
 TOOL_TYPES = {"pickaxe", "axe", "shovel", "hoe"}
 
-# Italian wording of the gear piece as it ends every Italian gear name in the pack's it_it.json.
-GEAR_TYPE_IT = {"pickaxe": "Piccone", "axe": "Ascia", "shovel": "Pala", "hoe": "Zappa", "sword": "Spada",
-                "spear": "Lancia", "dagger": "Pugnale", "greatsword": "Spadone", "halberd": "Alabarda",
-                "battle_axe": "Ascia da battaglia", "helmet": "Elmo", "chestplate": "Pettorale",
-                "leggings": "Gambali", "boots": "Stivali"}
-
 # Common tags used by the recipes: not translatable from a lang file.
 TAG_NAMES = {
-    "#c:ingots/copper": ("Lingotto di rame (qualsiasi)", "Any copper ingot"),
-    "#c:ingots/bronze": ("Lingotto di bronzo (qualsiasi)", "Any bronze ingot"),
-    "#c:ingots/steel": ("Lingotto d'acciaio (qualsiasi)", "Any steel ingot"),
-    "#c:ingots/lead": ("Lingotto di piombo (qualsiasi)", "Any lead ingot"),
-    "#c:ingots/uranium": ("Lingotto di uranio (qualsiasi)", "Any uranium ingot"),
+    "#c:ingots/copper": "Any copper ingot",
+    "#c:ingots/bronze": "Any bronze ingot",
+    "#c:ingots/steel": "Any steel ingot",
+    "#c:ingots/lead": "Any lead ingot",
+    "#c:ingots/uranium": "Any uranium ingot",
 }
 
 # Items whose name is not under item.<ns>.<path>: the Nourished guide is a Modonomicon book named by its book key.
@@ -86,20 +78,20 @@ DIMENSION_NAMES = {
     "irons_spellbooks:pocket_dimension": "Pocket Dimension",
     "deeperdarker:otherside": "Otherside",
     "eternal_starlight:starlight": "Starlight",
-    "ad_astra:earth_orbit": "Orbita terrestre",
-    "ad_astra:moon": "Luna",
-    "ad_astra:moon_orbit": "Orbita lunare",
-    "ad_astra:mars": "Marte",
-    "ad_astra:mars_orbit": "Orbita di Marte",
-    "ad_astra:venus": "Venere",
-    "ad_astra:venus_orbit": "Orbita di Venere",
-    "ad_astra:mercury": "Mercurio",
-    "ad_astra:mercury_orbit": "Orbita di Mercurio",
+    "ad_astra:earth_orbit": "Earth Orbit",
+    "ad_astra:moon": "Moon",
+    "ad_astra:moon_orbit": "Moon Orbit",
+    "ad_astra:mars": "Mars",
+    "ad_astra:mars_orbit": "Mars Orbit",
+    "ad_astra:venus": "Venus",
+    "ad_astra:venus_orbit": "Venus Orbit",
+    "ad_astra:mercury": "Mercury",
+    "ad_astra:mercury_orbit": "Mercury Orbit",
     "ad_astra:glacio": "Glacio",
-    "ad_astra:glacio_orbit": "Orbita di Glacio",
+    "ad_astra:glacio_orbit": "Glacio Orbit",
     "twilightforest:twilight_forest": "Twilight Forest",
     "compactmachines:compact_world": "Compact Machines",
-    "ae2:spatial_storage": "Deposito spaziale AE2",
+    "ae2:spatial_storage": "AE2 Spatial Storage",
     "oalgocraft:age07": "The Alchemist's Reach",
     "oalgocraft:age09": "The Voltaic Wastes",
     "oalgocraft:age13": "The Celestial Realm",
@@ -111,12 +103,12 @@ DIMENSION_NAMES = {
 # Keybinds whose translation key is not in any lang file (Create Jetpack's toggles come from its bundled flight library;
 # documentation/INSTALL.md lists them as the second jetpack mod's engine and hover keys).
 KEY_FALLBACK = {
-    "key.jetpack.toggle_active.description": ("Create Jetpack", "Jetpack: motore on/off"),
+    "key.jetpack.toggle_active.description": ("Create Jetpack", "Jetpack: engine on/off"),
     "key.jetpack.toggle_hover.description": ("Create Jetpack", "Jetpack: hover on/off"),
 }
 
 KEY_NAMES = {"grave.accent": "`", "comma": ",", "period": ".", "semicolon": ";", "right.bracket": "]",
-             "keypad.multiply": "* (tastierino)", "left.bracket": "[", "backslash": "\\", "slash": "/",
+             "keypad.multiply": "* (numpad)", "left.bracket": "[", "backslash": "\\", "slash": "/",
              "apostrophe": "'", "minus": "-", "equal": "="}
 MODIFIER_NAMES = {"ALT": "Alt", "CONTROL": "Ctrl", "SHIFT": "Shift"}
 
@@ -221,28 +213,21 @@ def run_node(stub: str, script: Path):
 # --------------------------------------------------------------------------------------------- names
 
 class Names:
-    """English and Italian translations from the vanilla client, every mod jar and the KubeJS lang files."""
+    """English translations from the vanilla client, every mod jar and the KubeJS lang files."""
 
     def __init__(self):
         self.en: dict[str, str] = {}
-        self.it: dict[str, str] = {}
         self.source: dict[str, str] = {}  # lang key -> jar that translates it
         self.mod_ids: dict[str, dict] = {}  # jar file name -> {"ids": [...], "name": ..., "version": ...}
         self._load_vanilla()
         self._load_mods()
-        for lang, target in (("en_us", self.en), ("it_it", self.it)):
-            for base in (ROOT / "kubejs" / "assets").glob(f"*/lang/{lang}.json"):
-                target.update(load_json(base))
+        for base in (ROOT / "kubejs" / "assets").glob("*/lang/en_us.json"):
+            self.en.update(load_json(base))
 
     def _load_vanilla(self):
         check(CLIENT_JAR.exists(), f"missing {CLIENT_JAR} (vanilla English names)")
         with zipfile.ZipFile(CLIENT_JAR) as z:
             self.en.update(json.loads(z.read("assets/minecraft/lang/en_us.json").decode("utf-8")))
-        index_id = load_json(CLIENT_JSON)["assetIndex"]["id"]
-        index = MC_ASSETS / "indexes" / f"{index_id}.json"
-        check(index.exists(), f"missing {index} (vanilla Italian names)")
-        h = load_json(index)["objects"]["minecraft/lang/it_it.json"]["hash"]
-        self.it.update(load_json(MC_ASSETS / "objects" / h[:2] / h))
 
     def _load_mods(self):
         check(MODS.is_dir(), f"missing {MODS} (mod names)")
@@ -253,7 +238,7 @@ class Names:
                 continue
             with z:
                 for n in z.namelist():
-                    m = re.fullmatch(r"assets/[^/]+/lang/(en_us|it_it)\.json", n)
+                    m = re.fullmatch(r"assets/[^/]+/lang/en_us\.json", n)
                     if not m:
                         continue
                     try:
@@ -261,10 +246,9 @@ class Names:
                     except (ValueError, UnicodeDecodeError):
                         continue
                     if isinstance(data, dict):
-                        target = self.en if m.group(1) == "en_us" else self.it
                         for k, v in data.items():
                             if isinstance(v, str):
-                                target.setdefault(k, v)
+                                self.en.setdefault(k, v)
                                 self.source.setdefault(k, jar.name)
                 toml = "META-INF/neoforge.mods.toml"
                 if toml in z.namelist():
@@ -287,28 +271,26 @@ class Names:
 
     def item(self, ident: str) -> dict:
         if ident in TAG_NAMES:
-            it, en = TAG_NAMES[ident]
-            return {"it": it, "en": en}
+            return {"name": TAG_NAMES[ident]}
         ns, path = ident.split(":", 1)
         for key in [f"item.{ns}.{path}", f"block.{ns}.{path}"] + ([NAME_KEYS[ident]] if ident in NAME_KEYS else []):
-            if key in self.en or key in self.it:
-                en = self.en.get(key) or self.it.get(key)
-                return {"it": self.it.get(key) or en, "en": en}
+            if key in self.en:
+                return {"name": self.en[key]}
         fail(f"no name for item {ident}")
 
     def has_item(self, ident: str) -> bool:
         ns, path = ident.split(":", 1)
         keys = [f"item.{ns}.{path}", f"block.{ns}.{path}", NAME_KEYS.get(ident, "")]
-        return any(k in self.en or k in self.it for k in keys)
+        return any(k in self.en for k in keys)
 
     def entity(self, ident: str) -> dict:
         ns, path = ident.split(":", 1)
         key = f"entity.{ns}.{path}"
         check(key in self.en, f"no name for entity {ident}")
-        return {"it": self.it.get(key) or self.en[key], "en": self.en[key]}
+        return {"name": self.en[key]}
 
     def key_label(self, key: str) -> str:
-        return self.it.get(key) or self.en.get(key) or key
+        return self.en.get(key) or key
 
 
 # --------------------------------------------------------------------------------------------- Ages of items
@@ -566,18 +548,11 @@ def main() -> None:
                     check(abs(tier_reg["speed"] - st["mining_speed"]) < 1e-9, f"mining speed differs for {ident}")
             check(tier_reg["enchantmentValue"] == st["enchantability"], f"enchantability differs for {ident}")
             pieces[kind] = st
-        # Italian names agree in gender with the piece, so the set is named after the (masculine) pickaxe
-        it_pick = names.it[f"item.oalgocraft.{tier}_pickaxe"]
-        check(it_pick.startswith(GEAR_TYPE_IT["pickaxe"] + " "), f"unexpected Italian name {it_pick}")
-        it_prefix = "Equipaggiamento " + it_pick[len(GEAR_TYPE_IT["pickaxe"]) + 1:]
         en_pick = names.en[f"item.oalgocraft.{tier}_pickaxe"]
-        en_prefix = en_pick[: -len(" Pickaxe")]
-        for kind in GEAR_TYPES:
-            check(names.it.get(f"item.oalgocraft.{tier}_{kind}", "").startswith(GEAR_TYPE_IT[kind] + " "),
-                  f"unexpected Italian gear name for {tier}_{kind}")
+        check(en_pick.endswith(" Pickaxe"), f"unexpected gear name {en_pick}")
         pick = by_output[f"oalgocraft:{tier}_pickaxe"]
         gear.append({
-            "age": age, "tier": tier, "name_it": it_prefix, "name_en": en_prefix,
+            "age": age, "tier": tier, "name": en_pick[: -len(" Pickaxe")],
             "material": pick["key"]["M"], "handle": pick["key"]["H"],
             "harvest_level": gear_spec[f"oalgocraft:{tier}_pickaxe"]["stats"]["harvest_level"],
             "mining_speed": tier_reg["speed"], "damage_bonus": tier_reg["attackDamageBonus"],
@@ -656,9 +631,9 @@ def main() -> None:
                 else:
                     fail(f"unknown reward type {r['type']}")
             item_ids.add(q["icon"])
-            qs.append({"key": q["key"], "title": q["title_it"], "category": q["category"],
+            qs.append({"key": q["key"], "title": q["title"], "category": q["category"],
                        "mandatory": bool(q["mandatory"]), "deps": q["depends_on"], "icon": q["icon"],
-                       "desc": q["description_it"], "tasks": tasks, "rewards": rewards})
+                       "desc": q["description"], "tasks": tasks, "rewards": rewards})
         quest_total += len(qs)
         mandatory = sum(1 for q in qs if q["mandatory"])
         final = [q for q in qs if any(r["type"] in ("age", "boss_unlock") for r in q["rewards"])]
@@ -686,8 +661,8 @@ def main() -> None:
                 else:
                     r["kind"] = "pattern"  # no translation to show: print the id
         ages_out.append({
-            "n": n, "key": ch["key"], "name": ch["chapter_title_it"], "name_en": ch["chapter_title"],
-            "subtitle": ch["chapter_subtitle_it"], "color": age_names[n]["color"], "icon": ch["icon"],
+            "n": n, "key": ch["key"], "name": ch["chapter_title"],
+            "subtitle": ch["chapter_subtitle"], "color": age_names[n]["color"], "icon": ch["icon"],
             "tier": tier_ids[n - 1], "quests": qs, "count": len(qs), "mandatory": mandatory,
             "optional": len(qs) - mandatory, "final": final[0]["key"], "bosses": kills,
             "dimensions": dims, "namespaces": namespaces, "rules": rules, "relic": f"oalgocraft:relic_{ch['key']}",
@@ -786,9 +761,9 @@ def main() -> None:
         if ident in KEY_FALLBACK:
             mod, label = KEY_FALLBACK[ident]
         else:
-            if ident not in names.en and ident not in names.it:
+            if ident not in names.en:
                 continue  # a key of a mod the client does not have
-            label = names.it.get(ident) or names.en[ident]
+            label = names.en[ident]
             mod = title_by_file.get(names.source.get(ident, ""), None)
             if mod is None:
                 continue

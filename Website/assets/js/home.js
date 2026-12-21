@@ -72,9 +72,9 @@
   D.ages.forEach(function (a) {
     var boss = a.bosses.filter(function (b) { return b.mandatory; })[0] || a.bosses[0];
     if (strip) {
-      strip.appendChild(el("li", null, el("a", {href: "eta.html#eta-" + a.n, "aria-label": "Età " + a.n + ": " + a.name}, [
+      strip.appendChild(el("li", null, el("a", {href: "eta.html#eta-" + a.n, "aria-label": "Age " + a.n + ": " + a.name}, [
         el("span", {class: "n", text: String(a.n)}),
-        el("span", {class: "nm", text: a.name.replace(/^Età (del |della |dell'|delle |dei )?/, "")})
+        el("span", {class: "nm", text: OC.shortAge(a.name)})
       ])));
     }
     if (index) {

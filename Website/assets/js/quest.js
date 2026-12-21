@@ -6,14 +6,6 @@
   if (!OC || !root) return;
   var D = OC.D, el = OC.el;
 
-  // Category labels as the quest files name them, in Italian.
-  var CATEGORY = {
-    "Getting Started": "Inizio", "Survival": "Sopravvivenza", "Mining": "Miniera", "Crafting": "Fabbricazione",
-    "Farming": "Agricoltura", "Weapons and Armor": "Armi e armatura", "Research": "Ricerca", "Storage": "Magazzino",
-    "Exploration": "Esplorazione", "Automation": "Automazione", "Bosses": "Boss", "Dimensions": "Dimensioni",
-    "Magic": "Magia", "Technology": "Tecnologia", "Endgame": "Finale"
-  };
-
   var byKey = {};
   D.ages.forEach(function (a) { a.quests.forEach(function (q) { byKey[q.key] = {q: q, age: a}; }); });
 
@@ -23,10 +15,10 @@
 
   function taskNode(t) {
     switch (t.type) {
-      case "item": return el("li", null, ["Avere nell'inventario ", OC.chip(t.item, t.count)]);
-      case "kill": return el("li", null, ["Uccidere ", el("strong", {text: OC.entityName(t.entity)}), t.count > 1 ? " ×" + t.count : null]);
-      case "dimension": return el("li", null, ["Entrare in ", OC.dimLink(t.dimension)]);
-      case "checkmark": return el("li", null, "Spuntare la casella nel libro");
+      case "item": return el("li", null, ["Have in your inventory ", OC.chip(t.item, t.count)]);
+      case "kill": return el("li", null, ["Kill ", el("strong", {text: OC.entityName(t.entity)}), t.count > 1 ? " ×" + t.count : null]);
+      case "dimension": return el("li", null, ["Enter ", OC.dimLink(t.dimension)]);
+      case "checkmark": return el("li", null, "Tick the box in the book");
       default: return el("li", {text: t.type});
     }
   }
@@ -34,17 +26,17 @@
   function rewardNode(r) {
     switch (r.type) {
       case "item": return el("li", null, OC.chip(r.item, r.count));
-      case "age": return el("li", null, ["Sblocca ", OC.agePill(r.age)]);
-      case "boss_unlock": return el("li", null, ["Sblocca ", el("a", {href: "boss.html#finale"}, "lo scontro finale")]);
-      case "class_points": return el("li", null, r.count + (r.count === 1 ? " punto classe" : " punti classe"));
+      case "age": return el("li", null, ["Unlocks ", OC.agePill(r.age)]);
+      case "boss_unlock": return el("li", null, ["Unlocks ", el("a", {href: "boss.html#finale"}, "the final fight")]);
+      case "class_points": return el("li", null, r.count + (r.count === 1 ? " class point" : " class points"));
       default: return el("li", {text: r.type});
     }
   }
 
   function searchText(q, a) {
-    var parts = [q.title, q.desc.join(" "), CATEGORY[q.category] || q.category, a.name];
+    var parts = [q.title, q.desc.join(" "), q.category, a.name];
     q.tasks.forEach(function (t) {
-      if (t.item) parts.push(OC.itemName(t.item), OC.item(t.item).en, t.item);
+      if (t.item) parts.push(OC.itemName(t.item), t.item);
       if (t.entity) parts.push(OC.entityName(t.entity), t.entity);
       if (t.dimension) parts.push(OC.dimension(t.dimension).name);
     });
@@ -66,9 +58,9 @@
       var isFinal = q.key === a.final;
       var isBoss = q.tasks.some(function (t) { return t.type === "kill"; });
       var tags = [];
-      if (isFinal) tags.push(el("span", {class: "badge final", text: "Finale"}));
+      if (isFinal) tags.push(el("span", {class: "badge final", text: "Final"}));
       if (isBoss) tags.push(el("span", {class: "badge boss", text: "Boss"}));
-      tags.push(q.mandatory ? el("span", {class: "badge", text: "Obbligatoria"}) : el("span", {class: "badge opt", text: "Facoltativa"}));
+      tags.push(q.mandatory ? el("span", {class: "badge", text: "Mandatory"}) : el("span", {class: "badge opt", text: "Optional"}));
 
       var ico = OC.icon(q.icon, 24);
       var deps = q.deps.map(function (k) {
@@ -79,13 +71,13 @@
       var body = el("div", {class: "q-body"}, [
         q.desc.map(function (p) { return el("p", {class: "q-desc", text: p}); }),
         el("dl", null, [
-          el("dt", {text: "Obiettivi"}), el("dd", null, el("ul", {class: "plain-list"}, q.tasks.map(taskNode))),
-          el("dt", {text: "Ricompense"}), el("dd", null, q.rewards.length
+          el("dt", {text: "Objectives"}), el("dd", null, el("ul", {class: "plain-list"}, q.tasks.map(taskNode))),
+          el("dt", {text: "Rewards"}), el("dd", null, q.rewards.length
             ? el("ul", {class: "plain-list"}, q.rewards.map(rewardNode))
-            : el("span", {class: "muted", text: "nessuna"})),
-          el("dt", {text: "Richiede"}), el("dd", null, deps.length
+            : el("span", {class: "muted", text: "none"})),
+          el("dt", {text: "Requires"}), el("dd", null, deps.length
             ? el("ul", {class: "plain-list"}, deps)
-            : el("span", {class: "muted", text: "nessuna quest"}))
+            : el("span", {class: "muted", text: "no quests"}))
         ])
       ]);
 
@@ -94,7 +86,7 @@
           el("span", {class: "q-ico"}, ico || el("span", {class: "dot"})),
           el("span", {class: "q-title", text: q.title}),
           el("span", {class: "q-tags"}, tags),
-          el("span", {class: "q-sub", text: CATEGORY[q.category] || q.category})
+          el("span", {class: "q-sub", text: q.category})
         ]),
         body
       ]));
@@ -110,7 +102,7 @@
         el("span", {class: "age-num small", style: "--c:" + a.color, text: a.n}),
         el("h2", {id: "eta-" + a.n + "-t", text: a.name}),
         chapter.count,
-        el("a", {class: "small", href: "eta.html#eta-" + a.n}, "Scheda dell'Età")
+        el("a", {class: "small", href: "eta.html#eta-" + a.n}, "Age sheet")
       ]),
       el("p", {class: "muted chapter-sub", text: a.subtitle}),
       list
@@ -119,7 +111,7 @@
     root.appendChild(chapter.section);
   });
 
-  var empty = el("p", {class: "empty", hidden: true, text: "Nessuna quest corrisponde alla ricerca."});
+  var empty = el("p", {class: "empty", hidden: true, text: "No quest matches your search."});
   root.appendChild(empty);
 
   // ---------------------------------------------------------------- filters
@@ -143,14 +135,14 @@
         if (ok) visible++;
       });
       c.section.hidden = visible === 0;
-      c.count.textContent = visible === c.entries.length ? c.entries.length + " quest" : visible + " di " + c.entries.length + " quest";
+      c.count.textContent = visible === c.entries.length ? c.entries.length + " quests" : visible + " of " + c.entries.length + " quests";
       shown += visible;
     });
     empty.hidden = shown > 0;
     if (countLine) {
       countLine.textContent = shown === entries.length
-        ? OC.num(entries.length) + " quest in 16 capitoli."
-        : shown + (shown === 1 ? " quest trovata." : " quest trovate.");
+        ? OC.num(entries.length) + " quests in 16 chapters."
+        : shown + (shown === 1 ? " quest found." : " quests found.");
     }
   }
 
