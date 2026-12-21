@@ -1,0 +1,76 @@
+package com.oalgocraft.core.client;
+
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.resources.Identifier;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ForkJoinTask;
+import java.util.concurrent.RecursiveAction;
+import java.util.function.IntConsumer;
+
+/**
+ * Parallelizes per-sprite CPU mipmap generation in {@code SpriteLoader.stitch()}.
+ *
+ * <p>In MC 26.4, {@code SpriteLoader} runs {@code map.values().forEach(s -> s.contents().increaseMipLevel(mip))}
+ * on a single worker thread for all sprites in an atlas (25k+ sprites in {@code blocks.png-atlas}
+ * at {@code mip=4}). {@code SpriteContents.increaseMipLevel} / {@code MipmapGenerator.generateMipLevels}
+ * operates solely on each sprite's own {@code NativeImage[]} with zero shared mutable state, so
+ * chunked ForkJoin work-stealing produces bit-identical mipmaps across all available cores.
+ */
+public final class ParallelMipmapRunner {
+    static final int MIN_PARALLEL_SPRITES = 64;
+    static final int MIN_CHUNK_SIZE = 16;
+
+    private ParallelMipmapRunner() {
+    }
+
+    /**
+     * Generates mipmaps for all sprites in parallel when the atlas is large enough to benefit.
+     *
+     * @return {@code true} if handled in parallel; {@code false} to let vanilla sequential loop run.
+     */
+    public static boolean generateMipmaps(Map<Identifier, TextureAtlasSprite> sprites, int mipLevel) {
+        if (sprites == null || mipLevel <= 0 || sprites.size() < MIN_PARALLEL_SPRITES) {
+            return false;
+        }
+        int cores = Runtime.getRuntime().availableProcessors();
+        if (cores <= 1) {
+            return false;
+        }
+
+        TextureAtlasSprite[] array = sprites.values().toArray(TextureAtlasSprite[]::new);
+        runIndexed(array.length, cores, index -> array[index].contents().increaseMipLevel(mipLevel));
+        return true;
+    }
+
+    static void runIndexed(int count, int parallelism, IntConsumer action) {
+        if (count <= 0) {
+            return;
+        }
+        int targetChunks = Math.max(1, parallelism * 4);
+        int chunkSize = Math.max(MIN_CHUNK_SIZE, (count + targetChunks - 1) / targetChunks);
+        if (chunkSize >= count) {
+            for (int i = 0; i < count; i++) {
+                action.accept(i);
+            }
+            return;
+        }
+
+        List<RecursiveAction> tasks = new ArrayList<>((count + chunkSize - 1) / chunkSize);
+        for (int start = 0; start < count; start += chunkSize) {
+            final int from = start;
+            final int to = Math.min(count, start + chunkSize);
+            tasks.add(new RecursiveAction() {
+                @Override
+                protected void compute() {
+                    for (int i = from; i < to; i++) {
+                        action.accept(i);
+                    }
+                }
+            });
+        }
+        ForkJoinTask.invokeAll(tasks);
+    }
+}

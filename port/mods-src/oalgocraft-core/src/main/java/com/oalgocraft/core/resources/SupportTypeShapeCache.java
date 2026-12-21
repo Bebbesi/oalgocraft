@@ -1,35 +1,38 @@
 package com.oalgocraft.core.resources;
 
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.lang.ref.SoftReference;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * Lock-free, identity-keyed cache for {@link net.minecraft.world.level.block.SupportType#CENTER}
- * and {@link net.minecraft.world.level.block.SupportType#RIGID} face support tests.
+ * Lock-free, identity-keyed cache for {@link net.minecraft.world.level.block.SupportType#FULL},
+ * {@link net.minecraft.world.level.block.SupportType#CENTER}, and
+ * {@link net.minecraft.world.level.block.SupportType#RIGID} face support tests.
  *
- * <p>During {@code BlockStateBase.initCache()} at boot (across ~2M+ modded block states) and
- * dynamic shape queries at runtime, {@code SupportType.CENTER} and {@code SupportType.RIGID}
- * execute {@code Shapes.joinIsNotEmpty(shape.getFaceShape(dir), supportShape, BooleanOp.ONLY_SECOND)}
- * repeatedly on the exact same immutable {@link VoxelShape} instances. Vanilla caches
- * {@code SupportType.FULL} via {@code Block.SHAPE_FULL_BLOCK_CACHE}, but neither {@code CENTER}
- * nor {@code RIGID} is cached.
+ * <p>During {@code BlockStateBase.initCache()} at boot (across ~1.3M+ modded block states) and
+ * dynamic shape queries at runtime, {@code SupportType.FULL}, {@code CENTER}, and {@code RIGID}
+ * repeatedly call {@code shape.getFaceShape(dir)} (allocating a {@code SliceShape}) and run
+ * voxel-join tests on the exact same immutable {@link VoxelShape} instances.
  *
  * <p>This cache is strictly identity-keyed on known-immutable vanilla/Lithium {@link VoxelShape}
- * classes, packs all 6 directions x 2 support types (24 bits) into a single {@link AtomicInteger}
- * per slot, and stores the fixed 4096-slot table behind a {@link SoftReference} so it remains
+ * classes, packs all 6 directions x 3 support types (36 bits) into a single {@link AtomicLong}
+ * per slot, and stores the fixed 16384-slot table behind a {@link SoftReference} so it remains
  * GC-reclaimable under memory pressure.
  */
 public final class SupportTypeShapeCache {
     public static final int TYPE_CENTER = 0;
     public static final int TYPE_RIGID = 1;
+    public static final int TYPE_FULL = 2;
 
-    private static final int TABLE_SIZE = 4096;
+    private static final int SUPPORT_TYPES = 3;
+    private static final int TABLE_SIZE = 16384;
     private static final int TABLE_MASK = TABLE_SIZE - 1;
+    private static final int HASH_SHIFT = 32 - 14; // log2(16384) == 14
 
     private static volatile SoftReference<Entry[]> tableRef = new SoftReference<>(new Entry[TABLE_SIZE]);
 
@@ -38,11 +41,11 @@ public final class SupportTypeShapeCache {
 
     private static final class Entry {
         final VoxelShape shape;
-        final AtomicInteger bits;
+        final AtomicLong bits;
 
-        Entry(VoxelShape shape, int initialBits) {
+        Entry(VoxelShape shape, long initialBits) {
             this.shape = shape;
-            this.bits = new AtomicInteger(initialBits);
+            this.bits = new AtomicLong(initialBits);
         }
     }
 
@@ -62,32 +65,71 @@ public final class SupportTypeShapeCache {
             return compute(shape, direction, supportShape);
         }
 
-        int shift = (direction.ordinal() * 2 + typeIndex) * 2;
-        int computedBit = 1 << shift;
-        int valueBit = computedBit << 1;
+        int shift = (direction.ordinal() * SUPPORT_TYPES + typeIndex) * 2;
+        long computedBit = 1L << shift;
+        long valueBit = computedBit << 1;
 
         Entry[] table = getOrCreateTable();
-        int slot = ((System.identityHashCode(shape) * 0x9E3779B9) >>> 20) & TABLE_MASK;
+        int slot = ((System.identityHashCode(shape) * 0x9E3779B9) >>> HASH_SHIFT) & TABLE_MASK;
         Entry entry = table[slot];
         if (entry != null && entry.shape == shape) {
-            int mask = entry.bits.get();
-            if ((mask & computedBit) != 0) {
-                return (mask & valueBit) != 0;
+            long mask = entry.bits.get();
+            if ((mask & computedBit) != 0L) {
+                return (mask & valueBit) != 0L;
             }
             boolean result = compute(shape, direction, supportShape);
-            int update = computedBit | (result ? valueBit : 0);
+            long update = computedBit | (result ? valueBit : 0L);
             entry.bits.getAndAccumulate(update, (prev, u) -> prev | u);
             return result;
         }
 
         boolean result = compute(shape, direction, supportShape);
-        int initial = computedBit | (result ? valueBit : 0);
+        long initial = computedBit | (result ? valueBit : 0L);
+        table[slot] = new Entry(shape, initial);
+        return result;
+    }
+
+    public static boolean isSupportingFull(VoxelShape shape, Direction direction) {
+        if (shape == Shapes.block()) {
+            return true;
+        }
+        if (shape.isEmpty()) {
+            return false;
+        }
+        if (!isKnownImmutableShape(shape)) {
+            return computeFull(shape, direction);
+        }
+
+        int shift = (direction.ordinal() * SUPPORT_TYPES + TYPE_FULL) * 2;
+        long computedBit = 1L << shift;
+        long valueBit = computedBit << 1;
+
+        Entry[] table = getOrCreateTable();
+        int slot = ((System.identityHashCode(shape) * 0x9E3779B9) >>> HASH_SHIFT) & TABLE_MASK;
+        Entry entry = table[slot];
+        if (entry != null && entry.shape == shape) {
+            long mask = entry.bits.get();
+            if ((mask & computedBit) != 0L) {
+                return (mask & valueBit) != 0L;
+            }
+            boolean result = computeFull(shape, direction);
+            long update = computedBit | (result ? valueBit : 0L);
+            entry.bits.getAndAccumulate(update, (prev, u) -> prev | u);
+            return result;
+        }
+
+        boolean result = computeFull(shape, direction);
+        long initial = computedBit | (result ? valueBit : 0L);
         table[slot] = new Entry(shape, initial);
         return result;
     }
 
     static boolean compute(VoxelShape shape, Direction direction, VoxelShape supportShape) {
         return !Shapes.joinIsNotEmpty(shape.getFaceShape(direction), supportShape, BooleanOp.ONLY_SECOND);
+    }
+
+    static boolean computeFull(VoxelShape shape, Direction direction) {
+        return Block.isFaceFull(shape, direction);
     }
 
     static boolean isKnownImmutableShape(VoxelShape shape) {

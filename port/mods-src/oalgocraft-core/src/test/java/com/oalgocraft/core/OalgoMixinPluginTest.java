@@ -21,6 +21,10 @@ class OalgoMixinPluginTest {
                     "com.oalgocraft.core.mixin.SpringlingEggBlockMixin"},
             {"quek.undergarden.compat.jei.category.InfusingJEIRecipeCategory",
                     "com.oalgocraft.core.mixin.client.UndergardenInfusingRecipeTypeMixin"},
+            {"com.niko.voicespells.client.ClientEvents",
+                    "com.oalgocraft.core.mixin.client.VoiceSpellsClientEventsMixin"},
+            {"com.niko.voicespells.client.VoiceController",
+                    "com.oalgocraft.core.mixin.client.VoiceSpellsControllerMixin"},
     };
 
     @Test
