@@ -12,7 +12,8 @@
     "RenderSetupAccessor",
     "RenderTypeMixin",
     "SubmitNodeCollectionMixin",
-    "PreparedRenderTypeMixin"
+    "PreparedRenderTypeMixin",
+    "LevelRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1
