@@ -1,0 +1,862 @@
+diff --git a/build.gradle b/build.gradle
+index 6982ad6..c212c25 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -1,9 +1,6 @@
+ plugins {
+     id 'secret-loader'
+-    id 'fabric-loom' version '1.7-SNAPSHOT' apply false
+-    id 'net.neoforged.moddev' version '2.0.30-beta' apply false
+-    id 'net.darkhax.curseforgegradle' version '1.1.24' apply(false)
+-    id 'com.modrinth.minotaur' version '2.8.7' apply(false)
++    id 'net.neoforged.moddev' version '2.0.150' apply false
+     id 'project_validation'
+     id 'build-number'
+     id 'git-changelog'
+diff --git a/common/build.gradle b/common/build.gradle
+index 24ffc06..d713010 100644
+--- a/common/build.gradle
++++ b/common/build.gradle
+@@ -5,24 +5,15 @@ plugins {
+ 
+ neoForge {
+     neoFormVersion = neo_form_version
+-    parchment {
+-        minecraftVersion = parchment_minecraft
+-        mappingsVersion = parchment_version
+-    }
+ }
+ 
+ dependencies {
+     compileOnly group: 'org.spongepowered', name: 'mixin', version: '0.8.5'
+     compileOnly group: 'io.github.llamalad7', name: 'mixinextras-common', version: '0.4.0'
+ 
+-    compileOnly group: 'net.darkhax.bookshelf', name: 'bookshelf-common-1.21.1', version: bookshelf_version
+-    compileOnly group: 'net.darkhax.pricklemc', name: 'prickle-common-1.21.1', version: prickle_version
++    compileOnly files('C:/oalgocraft/_build/port-26-jars/Darkhax-Suite-26.4.jar')
+ 
+     annotationProcessor group: 'io.github.llamalad7', name: 'mixinextras-common', version: '0.4.0'
+-
+-    if (project.hasProperty('jei_version')) {
+-        compileOnly("mezz.jei:jei-${minecraft_version}-common-api:${jei_version}")
+-    }
+ }
+ 
+ configurations {
+diff --git a/common/src/main/java/net/darkhax/tipsmod/common/api/TipsAPI.java b/common/src/main/java/net/darkhax/tipsmod/common/api/TipsAPI.java
+index 5d88017..cf8b091 100644
+--- a/common/src/main/java/net/darkhax/tipsmod/common/api/TipsAPI.java
++++ b/common/src/main/java/net/darkhax/tipsmod/common/api/TipsAPI.java
+@@ -7,7 +7,7 @@ import net.darkhax.tipsmod.common.api.tips.TipType;
+ import net.darkhax.tipsmod.common.impl.TipsMod;
+ import net.darkhax.tipsmod.common.impl.client.TipManager;
+ import net.minecraft.client.gui.screens.Screen;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import org.jetbrains.annotations.Nullable;
+ 
+ import java.util.HashMap;
+@@ -19,17 +19,17 @@ import java.util.Set;
+ 
+ public class TipsAPI {
+ 
+-    private static final Map<ResourceLocation, TipType> TIP_TYPES = new HashMap<>();
+-    private static final Codec<TipType> TIP_TYPE_CODEC = ResourceLocation.CODEC.xmap(TIP_TYPES::get, TipType::id);
++    private static final Map<Identifier, TipType> TIP_TYPES = new HashMap<>();
++    private static final Codec<TipType> TIP_TYPE_CODEC = Identifier.CODEC.xmap(TIP_TYPES::get, TipType::id);
+     public static final Codec<ITip> TIP_CODEC = TIP_TYPE_CODEC.dispatch(ITip::getType, TipType::codec);
+     private static final Set<Class<? extends Screen>> DEFAULT_SCREENS = new HashSet<>();
+ 
+     @Nullable
+-    public static TipType getType(ResourceLocation id) {
++    public static TipType getType(Identifier id) {
+         return TIP_TYPES.get(id);
+     }
+ 
+-    public static <T extends ITip> TipType registerType(ResourceLocation id, MapCodec<T> codec) {
++    public static <T extends ITip> TipType registerType(Identifier id, MapCodec<T> codec) {
+         if (TIP_TYPES.containsKey(id)) {
+             TipsMod.LOG.warn("Tip type {} has already been registered as {}. It will be replace by {}.", id, Objects.requireNonNull(getType(id)).codec(), codec);
+         }
+@@ -51,7 +51,7 @@ public class TipsAPI {
+     }
+ 
+     @Nullable
+-    public ResourceLocation getTipId(ITip tip) {
++    public Identifier getTipId(ITip tip) {
+         return TipManager.INSTANCE.getKey(tip);
+     }
+ }
+\ No newline at end of file
+diff --git a/common/src/main/java/net/darkhax/tipsmod/common/api/tips/TipType.java b/common/src/main/java/net/darkhax/tipsmod/common/api/tips/TipType.java
+index 4792059..47c738f 100644
+--- a/common/src/main/java/net/darkhax/tipsmod/common/api/tips/TipType.java
++++ b/common/src/main/java/net/darkhax/tipsmod/common/api/tips/TipType.java
+@@ -1,7 +1,7 @@
+ package net.darkhax.tipsmod.common.api.tips;
+ 
+ import com.mojang.serialization.MapCodec;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ 
+-public record TipType(ResourceLocation id, MapCodec<? extends ITip> codec) {
++public record TipType(Identifier id, MapCodec<? extends ITip> codec) {
+ }
+diff --git a/common/src/main/java/net/darkhax/tipsmod/common/impl/TipsMod.java b/common/src/main/java/net/darkhax/tipsmod/common/impl/TipsMod.java
+index f5309d7..6c05f43 100644
+--- a/common/src/main/java/net/darkhax/tipsmod/common/impl/TipsMod.java
++++ b/common/src/main/java/net/darkhax/tipsmod/common/impl/TipsMod.java
+@@ -16,7 +16,7 @@ import net.minecraft.client.gui.screens.LevelLoadingScreen;
+ import net.minecraft.client.gui.screens.PauseScreen;
+ import net.minecraft.client.gui.screens.ProgressScreen;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+@@ -29,8 +29,8 @@ public class TipsMod {
+     public static final CachedSupplier<Config> CONFIG = CachedSupplier.cache(() -> ConfigManager.load(MOD_ID, new Config()));
+     public static final TipType SIMPLE_TYPE = TipsAPI.registerType(SimpleTip.TYPE_ID, SimpleTip.CODEC);
+ 
+-    public static ResourceLocation id(String path) {
+-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
++    public static Identifier id(String path) {
++        return Identifier.fromNamespaceAndPath(MOD_ID, path);
+     }
+ 
+     public static void init() {
+diff --git a/common/src/main/java/net/darkhax/tipsmod/common/impl/client/TipManager.java b/common/src/main/java/net/darkhax/tipsmod/common/impl/client/TipManager.java
+index fc89a74..d75c36f 100644
+--- a/common/src/main/java/net/darkhax/tipsmod/common/impl/client/TipManager.java
++++ b/common/src/main/java/net/darkhax/tipsmod/common/impl/client/TipManager.java
+@@ -1,37 +1,37 @@
+ package net.darkhax.tipsmod.common.impl.client;
+ 
+-import com.google.gson.Gson;
+ import com.google.gson.JsonElement;
+ import com.mojang.serialization.JsonOps;
+ import net.darkhax.tipsmod.common.api.TipsAPI;
+ import net.darkhax.tipsmod.common.api.tips.ITip;
+ import net.darkhax.tipsmod.common.impl.TipsMod;
+ import net.darkhax.tipsmod.common.impl.config.Config;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.FileToIdConverter;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.server.packs.resources.ResourceManager;
+ import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
++import net.minecraft.util.ExtraCodecs;
+ import net.minecraft.util.profiling.ProfilerFiller;
+ import org.jetbrains.annotations.NotNull;
+ import org.jetbrains.annotations.Nullable;
+ 
+-import java.util.ArrayList;
+ import java.util.Collections;
+ import java.util.HashMap;
+ import java.util.LinkedList;
+ import java.util.List;
+ import java.util.Map;
+ 
+-public class TipManager extends SimpleJsonResourceReloadListener {
++public class TipManager extends SimpleJsonResourceReloadListener<JsonElement> {
+ 
+     public static final TipManager INSTANCE = new TipManager();
+ 
+-    private final Map<ResourceLocation, ITip> loadedTips = new HashMap<>();
+-    private final Map<ITip, ResourceLocation> reverseLookup = new HashMap<>();
++    private final Map<Identifier, ITip> loadedTips = new HashMap<>();
++    private final Map<ITip, Identifier> reverseLookup = new HashMap<>();
+     private final List<ITip> randomAccess = new LinkedList<>();
+     private final List<ITip> immutableAccess = Collections.unmodifiableList(randomAccess);
+ 
+     private TipManager() {
+-        super(new Gson(), "tips");
++        super(ExtraCodecs.JSON, FileToIdConverter.json("tips"));
+     }
+ 
+     public List<ITip> getTips() {
+@@ -39,18 +39,18 @@ public class TipManager extends SimpleJsonResourceReloadListener {
+     }
+ 
+     @Nullable
+-    public ResourceLocation getKey(ITip tip) {
++    public Identifier getKey(ITip tip) {
+         return this.reverseLookup.get(tip);
+     }
+ 
+     @Override
+-    protected void apply(Map<ResourceLocation, JsonElement> map, @NotNull ResourceManager resourceManager, @NotNull ProfilerFiller profilerFiller) {
++    protected void apply(Map<Identifier, JsonElement> map, @NotNull ResourceManager resourceManager, @NotNull ProfilerFiller profilerFiller) {
+         this.loadedTips.clear();
+         this.reverseLookup.clear();
+         this.randomAccess.clear();
+         final long startTime = System.nanoTime();
+         final Config config = TipsMod.CONFIG.get();
+-        for (Map.Entry<ResourceLocation, JsonElement> entry : map.entrySet()) {
++        for (Map.Entry<Identifier, JsonElement> entry : map.entrySet()) {
+             if (!config.ignored_namespaces.contains(entry.getKey().getNamespace()) && !config.ignored_tip_ids.contains(entry.getKey().toString())) {
+                 try {
+                     final ITip tip = TipsAPI.TIP_CODEC.decode(JsonOps.INSTANCE, entry.getValue()).getOrThrow().getFirst();
+diff --git a/common/src/main/java/net/darkhax/tipsmod/common/impl/client/TipRenderer.java b/common/src/main/java/net/darkhax/tipsmod/common/impl/client/TipRenderer.java
+index b907398..501e593 100644
+--- a/common/src/main/java/net/darkhax/tipsmod/common/impl/client/TipRenderer.java
++++ b/common/src/main/java/net/darkhax/tipsmod/common/impl/client/TipRenderer.java
+@@ -4,7 +4,7 @@ import net.darkhax.tipsmod.common.api.tips.ITip;
+ import net.darkhax.tipsmod.common.impl.TipsMod;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.gui.Font;
+-import net.minecraft.client.gui.GuiGraphics;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.screens.Screen;
+ import net.minecraft.network.chat.FormattedText;
+ import net.minecraft.util.FormattedCharSequence;
+@@ -42,7 +42,7 @@ public class TipRenderer {
+         return shuffledTips.isEmpty() ? null : shuffledTips.get(rngIndex++);
+      }
+ 
+-    public void drawTip(GuiGraphics graphics, Screen parentScreen) {
++    public void drawTip(GuiGraphicsExtractor graphics, Screen parentScreen) {
+         // If the tip is null, and we're on a new screen try to load a new tip.
+         if (tip == null && (lastScreen == null || !lastScreen.refersTo(parentScreen))) {
+             setTip(getNextTip(parentScreen));
+@@ -66,20 +66,20 @@ public class TipRenderer {
+         }
+     }
+ 
+-    private static int renderLinesReversed(GuiGraphics graphics, int x, int y, FormattedText text, int textWidth) {
++    private static int renderLinesReversed(GuiGraphicsExtractor graphics, int x, int y, FormattedText text, int textWidth) {
+         final Font font = Minecraft.getInstance().font;
+-        return renderLinesReversed(graphics, font, x, y, font.lineHeight, 0xffffff, text, textWidth);
++        return renderLinesReversed(graphics, font, x, y, font.lineHeight, 0xffffffff, text, textWidth);
+     }
+ 
+-    private static int renderLinesReversed(GuiGraphics graphics, Font font, int x, int y, int spacing, int defaultColor, FormattedText text, int textWidth) {
++    private static int renderLinesReversed(GuiGraphicsExtractor graphics, Font font, int x, int y, int spacing, int defaultColor, FormattedText text, int textWidth) {
+         return renderLinesReversed(graphics, font, x, y, spacing, defaultColor, font.split(text, textWidth));
+     }
+ 
+-    private static int renderLinesReversed(GuiGraphics graphics, Font font, int x, int y, int spacing, int defaultColor, List<FormattedCharSequence> lines) {
++    private static int renderLinesReversed(GuiGraphicsExtractor graphics, Font font, int x, int y, int spacing, int defaultColor, List<FormattedCharSequence> lines) {
+         final int lineCount = lines.size();
+         for (int lineNum = lineCount - 1; lineNum >= 0; lineNum--) {
+             final FormattedCharSequence lineFragment = lines.get(lineCount - 1 - lineNum);
+-            graphics.drawString(font, lineFragment, x, y - (lineNum + 1) * (spacing + 1), defaultColor);
++            graphics.text(font, lineFragment, x, y - (lineNum + 1) * (spacing + 1), defaultColor);
+         }
+         return lineCount * (spacing + 1);
+     }
+diff --git a/common/src/main/java/net/darkhax/tipsmod/common/impl/client/tips/SimpleTip.java b/common/src/main/java/net/darkhax/tipsmod/common/impl/client/tips/SimpleTip.java
+index f393486..4c49a6b 100644
+--- a/common/src/main/java/net/darkhax/tipsmod/common/impl/client/tips/SimpleTip.java
++++ b/common/src/main/java/net/darkhax/tipsmod/common/impl/client/tips/SimpleTip.java
+@@ -16,7 +16,7 @@ import net.minecraft.client.gui.screens.Screen;
+ import net.minecraft.client.player.LocalPlayer;
+ import net.minecraft.core.Holder;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.level.biome.Biome;
+ import net.minecraft.world.level.dimension.DimensionType;
+ 
+@@ -28,7 +28,7 @@ import java.util.Set;
+  */
+ public class SimpleTip implements ITip {
+ 
+-    public static final ResourceLocation TYPE_ID = TipsMod.id("simple");
++    public static final Identifier TYPE_ID = TipsMod.id("simple");
+     public static final MapCodec<SimpleTip> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+             MapCodecs.TEXT.get("title", ITip::getTitle, TipsMod.CONFIG.get().default_title),
+             MapCodecs.TEXT.get("text", ITip::getText),
+@@ -77,14 +77,14 @@ public class SimpleTip implements ITip {
+         return this.conditions.canDisplayOnScreen(screen);
+     }
+ 
+-    public record Conditions(Optional<ConditionRules<Screen>> screens, Optional<ConditionRules<Holder<Biome>>> biome, Optional<ConditionRules<Holder<DimensionType>>> dimension, Optional<ConditionRules<Set<ResourceLocation>>> advancements) {
++    public record Conditions(Optional<ConditionRules<Screen>> screens, Optional<ConditionRules<Holder<Biome>>> biome, Optional<ConditionRules<Holder<DimensionType>>> dimension, Optional<ConditionRules<Set<Identifier>>> advancements) {
+ 
+         public static final Conditions EMPTY = new Conditions(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
+         public static final MapCodecHelper<Conditions> CODEC = new MapCodecHelper<>(RecordCodecBuilder.create(instance -> instance.group(
+-                ConditionRules.codecOf(RuleBuilders.SCREEN).getOptional("screens", Conditions::screens),
+-                ConditionRules.codecOf(RuleBuilders.BIOME).getOptional("biomes", Conditions::biome),
+-                ConditionRules.codecOf(RuleBuilders.DIMENSION).getOptional("dimensions", Conditions::dimension),
+-                ConditionRules.codecOf(RuleBuilders.RESOURCE_LOCATION_SET).getOptional("advancements", Conditions::advancements)
++                ConditionRules.codecOf(RuleBuilders.SCREEN).optionalCodec("screens", Conditions::screens),
++                ConditionRules.codecOf(RuleBuilders.BIOME).optionalCodec("biomes", Conditions::biome),
++                ConditionRules.codecOf(RuleBuilders.DIMENSION).optionalCodec("dimensions", Conditions::dimension),
++                ConditionRules.codecOf(RuleBuilders.RESOURCE_LOCATION_SET).optionalCodec("advancements", Conditions::advancements)
+         ).apply(instance, Conditions::new)));
+ 
+         public boolean isEmpty() {
+diff --git a/common/src/main/java/net/darkhax/tipsmod/common/impl/client/tips/conditions/ConditionRules.java b/common/src/main/java/net/darkhax/tipsmod/common/impl/client/tips/conditions/ConditionRules.java
+index 00f5a9b..af73e61 100644
+--- a/common/src/main/java/net/darkhax/tipsmod/common/impl/client/tips/conditions/ConditionRules.java
++++ b/common/src/main/java/net/darkhax/tipsmod/common/impl/client/tips/conditions/ConditionRules.java
+@@ -40,9 +40,9 @@ public record ConditionRules<T>(Optional<RuleGroup<T>> any, Optional<RuleGroup<T
+     public static <T> MapCodecHelper<ConditionRules<T>> codecOf(IRuleBuilder<T> ruleBuilder) {
+         final MapCodecHelper<RuleGroup<T>> rulesCodec = new MapCodecHelper<>(RuleGroup.codecOf(ruleBuilder));
+         return new MapCodecHelper<>(RecordCodecBuilder.create(instance -> instance.group(
+-                rulesCodec.getOptional("any_of", ConditionRules::any),
+-                rulesCodec.getOptional("all_of", ConditionRules::all),
+-                rulesCodec.getOptional("none_of", ConditionRules::none)
++                rulesCodec.optionalCodec("any_of", ConditionRules::any),
++                rulesCodec.optionalCodec("all_of", ConditionRules::all),
++                rulesCodec.optionalCodec("none_of", ConditionRules::none)
+         ).apply(instance, ConditionRules::new)));
+     }
+ }
+\ No newline at end of file
+diff --git a/common/src/main/java/net/darkhax/tipsmod/common/impl/client/tips/conditions/RuleBuilders.java b/common/src/main/java/net/darkhax/tipsmod/common/impl/client/tips/conditions/RuleBuilders.java
+index d1a0940..c46c19d 100644
+--- a/common/src/main/java/net/darkhax/tipsmod/common/impl/client/tips/conditions/RuleBuilders.java
++++ b/common/src/main/java/net/darkhax/tipsmod/common/impl/client/tips/conditions/RuleBuilders.java
+@@ -8,7 +8,7 @@ import net.minecraft.core.Holder;
+ import net.minecraft.core.Registry;
+ import net.minecraft.core.registries.Registries;
+ import net.minecraft.resources.ResourceKey;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.tags.TagKey;
+ import net.minecraft.world.level.biome.Biome;
+ import net.minecraft.world.level.dimension.DimensionType;
+@@ -27,7 +27,7 @@ public class RuleBuilders {
+         }
+         // Match by VanillaScreenIds class
+         else if (Helpers.isValid(rule)) {
+-            final ResourceLocation targetScreen = ResourceLocation.tryParse(rule);
++            final Identifier targetScreen = Identifier.tryParse(rule);
+             if (targetScreen != null && "minecraft".equalsIgnoreCase(targetScreen.getNamespace())) {
+                 return screen -> VanillaScreenIds.is(targetScreen, screen.getClass());
+             }
+@@ -49,10 +49,10 @@ public class RuleBuilders {
+      * and regex matches if the rule starts with a tilda. If a valid rule can not be compiled from the input a predicate
+      * that always returns false will be used.
+      */
+-    public static final IRuleBuilder<ResourceLocation> RESOURCE_LOCATION = rule -> {
++    public static final IRuleBuilder<Identifier> RESOURCE_LOCATION = rule -> {
+         // Match by ID
+         if (Helpers.isValid(rule)) {
+-            final ResourceLocation targetEntryID = ResourceLocation.tryParse(rule);
++            final Identifier targetEntryID = Identifier.tryParse(rule);
+             return targetEntryID == null ? entry -> false : entry -> entry.equals(targetEntryID);
+         }
+         // Match by Namespace
+@@ -77,8 +77,8 @@ public class RuleBuilders {
+     /**
+      * A rule builder that applies resource location rules to an entire set of resource locations.
+      */
+-    public static final IRuleBuilder<Set<ResourceLocation>> RESOURCE_LOCATION_SET = rule -> {
+-        final Predicate<ResourceLocation> rlRule = RESOURCE_LOCATION.build(rule);
++    public static final IRuleBuilder<Set<Identifier>> RESOURCE_LOCATION_SET = rule -> {
++        final Predicate<Identifier> rlRule = RESOURCE_LOCATION.build(rule);
+         return set -> set.stream().anyMatch(rlRule);
+     };
+ 
+@@ -103,16 +103,16 @@ public class RuleBuilders {
+     private static <T> Predicate<Holder<T>> buildRegistryRule(ResourceKey<? extends Registry<T>> regKey, String rule) {
+         // Match by ID
+         if (Helpers.isValid(rule)) {
+-            final ResourceLocation targetEntryID = ResourceLocation.tryParse(rule);
++            final Identifier targetEntryID = Identifier.tryParse(rule);
+             return targetEntryID == null ? entry -> false : entry -> entry.is(targetEntryID);
+         }
+         // Match by Namespace
+         else if (Helpers.isNamespace(rule)) {
+-            return entry -> entry.unwrapKey().map(id -> rule.equalsIgnoreCase(id.location().getNamespace())).orElse(false);
++            return entry -> entry.unwrapKey().map(id -> rule.equalsIgnoreCase(id.identifier().getNamespace())).orElse(false);
+         }
+         // Match by tag
+         else if (rule.startsWith("#") && Helpers.isValid(rule.substring(1))) {
+-            final TagKey<T> tag = TagKey.create(regKey, Objects.requireNonNull(ResourceLocation.tryParse(rule.substring(1))));
++            final TagKey<T> tag = TagKey.create(regKey, Objects.requireNonNull(Identifier.tryParse(rule.substring(1))));
+             return entry -> entry.is(tag);
+         }
+         // Try with Regex
+diff --git a/common/src/main/java/net/darkhax/tipsmod/common/impl/client/tips/conditions/RuleGroup.java b/common/src/main/java/net/darkhax/tipsmod/common/impl/client/tips/conditions/RuleGroup.java
+index 58bc4b0..854ab9c 100644
+--- a/common/src/main/java/net/darkhax/tipsmod/common/impl/client/tips/conditions/RuleGroup.java
++++ b/common/src/main/java/net/darkhax/tipsmod/common/impl/client/tips/conditions/RuleGroup.java
+@@ -55,7 +55,7 @@ public record RuleGroup<T>(List<Predicate<T>> predicates, Set<String> rawRules)
+      * @return A codec for the rule builder.
+      */
+     public static <T> Codec<RuleGroup<T>> codecOf(IRuleBuilder<T> ruleBuilder) {
+-        return MapCodecs.STRING.getSet().xmap(
++        return MapCodecs.STRING.setCodec().xmap(
+                 to -> new RuleGroup<>(to.stream().map(ruleBuilder::build).collect(Collectors.toList()), to),
+                 from -> from.rawRules
+         );
+diff --git a/common/src/main/java/net/darkhax/tipsmod/common/impl/client/tips/conditions/VanillaScreenIds.java b/common/src/main/java/net/darkhax/tipsmod/common/impl/client/tips/conditions/VanillaScreenIds.java
+index 217ebab..3b08b5f 100644
+--- a/common/src/main/java/net/darkhax/tipsmod/common/impl/client/tips/conditions/VanillaScreenIds.java
++++ b/common/src/main/java/net/darkhax/tipsmod/common/impl/client/tips/conditions/VanillaScreenIds.java
+@@ -13,10 +13,8 @@ import net.minecraft.client.gui.screens.CreateFlatWorldScreen;
+ import net.minecraft.client.gui.screens.CreditsAndAttributionScreen;
+ import net.minecraft.client.gui.screens.DatapackLoadFailureScreen;
+ import net.minecraft.client.gui.screens.DeathScreen;
+-import net.minecraft.client.gui.screens.DemoIntroScreen;
+ import net.minecraft.client.gui.screens.DirectJoinServerScreen;
+ import net.minecraft.client.gui.screens.DisconnectedScreen;
+-import net.minecraft.client.gui.screens.EditServerScreen;
+ import net.minecraft.client.gui.screens.ErrorScreen;
+ import net.minecraft.client.gui.screens.GenericMessageScreen;
+ import net.minecraft.client.gui.screens.GenericWaitingScreen;
+@@ -26,8 +24,6 @@ import net.minecraft.client.gui.screens.OutOfMemoryScreen;
+ import net.minecraft.client.gui.screens.PauseScreen;
+ import net.minecraft.client.gui.screens.PresetFlatWorldScreen;
+ import net.minecraft.client.gui.screens.ProgressScreen;
+-import net.minecraft.client.gui.screens.ReceivingLevelScreen;
+-import net.minecraft.client.gui.screens.ShareToLanScreen;
+ import net.minecraft.client.gui.screens.TitleScreen;
+ import net.minecraft.client.gui.screens.WinScreen;
+ import net.minecraft.client.gui.screens.achievement.StatsScreen;
+@@ -49,7 +45,6 @@ import net.minecraft.client.gui.screens.inventory.ContainerScreen;
+ import net.minecraft.client.gui.screens.inventory.CraftingScreen;
+ import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+ import net.minecraft.client.gui.screens.inventory.DispenserScreen;
+-import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
+ import net.minecraft.client.gui.screens.inventory.EnchantmentScreen;
+ import net.minecraft.client.gui.screens.inventory.FurnaceScreen;
+ import net.minecraft.client.gui.screens.inventory.GrindstoneScreen;
+@@ -92,14 +87,12 @@ import net.minecraft.client.gui.screens.social.SocialInteractionsScreen;
+ import net.minecraft.client.gui.screens.telemetry.TelemetryInfoScreen;
+ import net.minecraft.client.gui.screens.worldselection.ConfirmExperimentalFeaturesScreen;
+ import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
+-import net.minecraft.client.gui.screens.worldselection.EditGameRulesScreen;
+ import net.minecraft.client.gui.screens.worldselection.EditWorldScreen;
+ import net.minecraft.client.gui.screens.worldselection.ExperimentsScreen;
+ import net.minecraft.client.gui.screens.worldselection.OptimizeWorldScreen;
+ import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
+-import net.minecraft.realms.DisconnectedRealmsScreen;
+ import net.minecraft.realms.RealmsScreen;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ 
+ import net.darkhax.bookshelf.common.api.function.CachedSupplier;
+ import org.jetbrains.annotations.Nullable;
+@@ -125,123 +118,116 @@ import java.util.Map;
+  */
+ public class VanillaScreenIds {
+ 
+-    private static final CachedSupplier<Map<ResourceLocation, CachedSupplier<Class<?>>>> SCREEN_IDS = CachedSupplier.cache(VanillaScreenIds::buildScreenMap);
++    private static final CachedSupplier<Map<Identifier, CachedSupplier<Class<?>>>> SCREEN_IDS = CachedSupplier.cache(VanillaScreenIds::buildScreenMap);
+ 
+-    public static boolean has(ResourceLocation id) {
++    public static boolean has(Identifier id) {
+         return SCREEN_IDS.get().containsKey(id);
+     }
+ 
+     @Nullable
+-    public static Class<?> getScreen(ResourceLocation id) {
++    public static Class<?> getScreen(Identifier id) {
+         return SCREEN_IDS.get().containsKey(id) ? SCREEN_IDS.get().get(id).get() : null;
+     }
+ 
+-    public static boolean is(ResourceLocation screenId, Class<?> screenClass) {
++    public static boolean is(Identifier screenId, Class<?> screenClass) {
+         return SCREEN_IDS.get().containsKey(screenId) && SCREEN_IDS.get().get(screenId).get() == screenClass;
+     }
+ 
+-    private static Map<ResourceLocation, CachedSupplier<Class<?>>> buildScreenMap() {
+-        final Map<ResourceLocation, CachedSupplier<Class<?>>> screenMap = new HashMap<>();
+-        screenMap.put(ResourceLocation.withDefaultNamespace("abstract_command_block_edit_screen"), CachedSupplier.cache(() -> AbstractCommandBlockEditScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("abstract_container_screen"), CachedSupplier.cache(() -> AbstractContainerScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("abstract_furnace_screen"), CachedSupplier.cache(() -> AbstractFurnaceScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("abstract_sign_edit_screen"), CachedSupplier.cache(() -> AbstractSignEditScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("accessibility_onboarding_screen"), CachedSupplier.cache(() -> AccessibilityOnboardingScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("accessibility_options_screen"), CachedSupplier.cache(() -> AccessibilityOptionsScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("advancements_screen"), CachedSupplier.cache(() -> AdvancementsScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("alert_screen"), CachedSupplier.cache(() -> AlertScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("anvil_screen"), CachedSupplier.cache(() -> AnvilScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("backup_confirm_screen"), CachedSupplier.cache(() -> BackupConfirmScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("beacon_screen"), CachedSupplier.cache(() -> BeaconScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("blast_furnace_screen"), CachedSupplier.cache(() -> BlastFurnaceScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("book_edit_screen"), CachedSupplier.cache(() -> BookEditScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("book_view_screen"), CachedSupplier.cache(() -> BookViewScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("brewing_stand_screen"), CachedSupplier.cache(() -> BrewingStandScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("cartography_table_screen"), CachedSupplier.cache(() -> CartographyTableScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("chat_options_screen"), CachedSupplier.cache(() -> ChatOptionsScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("chat_report_screen"), CachedSupplier.cache(() -> ChatReportScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("chat_screen"), CachedSupplier.cache(() -> ChatScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("chat_selection_screen"), CachedSupplier.cache(() -> ChatSelectionScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("command_block_edit_screen"), CachedSupplier.cache(() -> CommandBlockEditScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("confirm_experimental_features_screen"), CachedSupplier.cache(() -> ConfirmExperimentalFeaturesScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("confirm_link_screen"), CachedSupplier.cache(() -> ConfirmLinkScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("confirm_screen"), CachedSupplier.cache(() -> ConfirmScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("connect_screen"), CachedSupplier.cache(() -> ConnectScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("container_screen"), CachedSupplier.cache(() -> ContainerScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("controls_screen"), CachedSupplier.cache(() -> ControlsScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("crafting_screen"), CachedSupplier.cache(() -> CraftingScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("create_buffet_world_screen"), CachedSupplier.cache(() -> CreateBuffetWorldScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("create_flat_world_screen"), CachedSupplier.cache(() -> CreateFlatWorldScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("create_world_screen"), CachedSupplier.cache(() -> CreateWorldScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("creative_mode_inventory_screen"), CachedSupplier.cache(() -> CreativeModeInventoryScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("credits_and_attribution_screen"), CachedSupplier.cache(() -> CreditsAndAttributionScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("datapack_load_failure_screen"), CachedSupplier.cache(() -> DatapackLoadFailureScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("death_screen"), CachedSupplier.cache(() -> DeathScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("demo_intro_screen"), CachedSupplier.cache(() -> DemoIntroScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("direct_join_server_screen"), CachedSupplier.cache(() -> DirectJoinServerScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("disconnected_realms_screen"), CachedSupplier.cache(() -> DisconnectedRealmsScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("disconnected_screen"), CachedSupplier.cache(() -> DisconnectedScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("dispenser_screen"), CachedSupplier.cache(() -> DispenserScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("edit_game_rules_screen"), CachedSupplier.cache(() -> EditGameRulesScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("edit_server_screen"), CachedSupplier.cache(() -> EditServerScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("edit_world_screen"), CachedSupplier.cache(() -> EditWorldScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("effect_rendering_inventory_screen"), CachedSupplier.cache(() -> EffectRenderingInventoryScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("enchantment_screen"), CachedSupplier.cache(() -> EnchantmentScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("error_screen"), CachedSupplier.cache(() -> ErrorScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("experiments_screen"), CachedSupplier.cache(() -> ExperimentsScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("furnace_screen"), CachedSupplier.cache(() -> FurnaceScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("game_mode_switcher_screen"), CachedSupplier.cache(() -> GameModeSwitcherScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("generic_message_screen"), CachedSupplier.cache(() -> GenericMessageScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("generic_waiting_screen"), CachedSupplier.cache(() -> GenericWaitingScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("grindstone_screen"), CachedSupplier.cache(() -> GrindstoneScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("hanging_sign_edit_screen"), CachedSupplier.cache(() -> HangingSignEditScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("hopper_screen"), CachedSupplier.cache(() -> HopperScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("horse_inventory_screen"), CachedSupplier.cache(() -> HorseInventoryScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("in_bed_chat_screen"), CachedSupplier.cache(() -> InBedChatScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("inventory_screen"), CachedSupplier.cache(() -> InventoryScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("item_combiner_screen"), CachedSupplier.cache(() -> ItemCombinerScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("jigsaw_block_edit_screen"), CachedSupplier.cache(() -> JigsawBlockEditScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("join_multiplayer_screen"), CachedSupplier.cache(() -> JoinMultiplayerScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("key_binds_screen"), CachedSupplier.cache(() -> KeyBindsScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("language_select_screen"), CachedSupplier.cache(() -> LanguageSelectScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("lectern_screen"), CachedSupplier.cache(() -> LecternScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("level_loading_screen"), CachedSupplier.cache(() -> LevelLoadingScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("loom_screen"), CachedSupplier.cache(() -> LoomScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("merchant_screen"), CachedSupplier.cache(() -> MerchantScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("minecart_command_block_edit_screen"), CachedSupplier.cache(() -> MinecartCommandBlockEditScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("mouse_settings_screen"), CachedSupplier.cache(() -> MouseSettingsScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("online_options_screen"), CachedSupplier.cache(() -> OnlineOptionsScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("optimize_world_screen"), CachedSupplier.cache(() -> OptimizeWorldScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("options_screen"), CachedSupplier.cache(() -> OptionsScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("options_sub_screen"), CachedSupplier.cache(() -> OptionsSubScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("out_of_memory_screen"), CachedSupplier.cache(() -> OutOfMemoryScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("pack_selection_screen"), CachedSupplier.cache(() -> PackSelectionScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("pause_screen"), CachedSupplier.cache(() -> PauseScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("popup_screen"), CachedSupplier.cache(() -> PopupScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("preset_flat_world_screen"), CachedSupplier.cache(() -> PresetFlatWorldScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("progress_screen"), CachedSupplier.cache(() -> ProgressScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("realms_screen"), CachedSupplier.cache(() -> RealmsScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("receiving_level_screen"), CachedSupplier.cache(() -> ReceivingLevelScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("report_reason_selection_screen"), CachedSupplier.cache(() -> ReportReasonSelectionScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("safety_screen"), CachedSupplier.cache(() -> SafetyScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("select_world_screen"), CachedSupplier.cache(() -> SelectWorldScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("share_to_lan_screen"), CachedSupplier.cache(() -> ShareToLanScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("shulker_box_screen"), CachedSupplier.cache(() -> ShulkerBoxScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("sign_edit_screen"), CachedSupplier.cache(() -> SignEditScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("skin_customization_screen"), CachedSupplier.cache(() -> SkinCustomizationScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("smithing_screen"), CachedSupplier.cache(() -> SmithingScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("smoker_screen"), CachedSupplier.cache(() -> SmokerScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("social_interactions_screen"), CachedSupplier.cache(() -> SocialInteractionsScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("sound_options_screen"), CachedSupplier.cache(() -> SoundOptionsScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("stats_screen"), CachedSupplier.cache(() -> StatsScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("stonecutter_screen"), CachedSupplier.cache(() -> StonecutterScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("structure_block_edit_screen"), CachedSupplier.cache(() -> StructureBlockEditScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("telemetry_info_screen"), CachedSupplier.cache(() -> TelemetryInfoScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("title_confirm_screen"), CachedSupplier.cache(() -> DeathScreen.TitleConfirmScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("title_screen"), CachedSupplier.cache(() -> TitleScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("video_settings_screen"), CachedSupplier.cache(() -> VideoSettingsScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("warning_screen"), CachedSupplier.cache(() -> WarningScreen.class));
+-        screenMap.put(ResourceLocation.withDefaultNamespace("win_screen"), CachedSupplier.cache(() -> WinScreen.class));
++    private static Map<Identifier, CachedSupplier<Class<?>>> buildScreenMap() {
++        final Map<Identifier, CachedSupplier<Class<?>>> screenMap = new HashMap<>();
++        screenMap.put(Identifier.withDefaultNamespace("abstract_command_block_edit_screen"), CachedSupplier.cache(() -> AbstractCommandBlockEditScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("abstract_container_screen"), CachedSupplier.cache(() -> AbstractContainerScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("abstract_furnace_screen"), CachedSupplier.cache(() -> AbstractFurnaceScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("abstract_sign_edit_screen"), CachedSupplier.cache(() -> AbstractSignEditScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("accessibility_onboarding_screen"), CachedSupplier.cache(() -> AccessibilityOnboardingScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("accessibility_options_screen"), CachedSupplier.cache(() -> AccessibilityOptionsScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("advancements_screen"), CachedSupplier.cache(() -> AdvancementsScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("alert_screen"), CachedSupplier.cache(() -> AlertScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("anvil_screen"), CachedSupplier.cache(() -> AnvilScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("backup_confirm_screen"), CachedSupplier.cache(() -> BackupConfirmScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("beacon_screen"), CachedSupplier.cache(() -> BeaconScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("blast_furnace_screen"), CachedSupplier.cache(() -> BlastFurnaceScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("book_edit_screen"), CachedSupplier.cache(() -> BookEditScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("book_view_screen"), CachedSupplier.cache(() -> BookViewScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("brewing_stand_screen"), CachedSupplier.cache(() -> BrewingStandScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("cartography_table_screen"), CachedSupplier.cache(() -> CartographyTableScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("chat_options_screen"), CachedSupplier.cache(() -> ChatOptionsScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("chat_report_screen"), CachedSupplier.cache(() -> ChatReportScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("chat_screen"), CachedSupplier.cache(() -> ChatScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("chat_selection_screen"), CachedSupplier.cache(() -> ChatSelectionScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("command_block_edit_screen"), CachedSupplier.cache(() -> CommandBlockEditScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("confirm_experimental_features_screen"), CachedSupplier.cache(() -> ConfirmExperimentalFeaturesScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("confirm_link_screen"), CachedSupplier.cache(() -> ConfirmLinkScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("confirm_screen"), CachedSupplier.cache(() -> ConfirmScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("connect_screen"), CachedSupplier.cache(() -> ConnectScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("container_screen"), CachedSupplier.cache(() -> ContainerScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("controls_screen"), CachedSupplier.cache(() -> ControlsScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("crafting_screen"), CachedSupplier.cache(() -> CraftingScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("create_buffet_world_screen"), CachedSupplier.cache(() -> CreateBuffetWorldScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("create_flat_world_screen"), CachedSupplier.cache(() -> CreateFlatWorldScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("create_world_screen"), CachedSupplier.cache(() -> CreateWorldScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("creative_mode_inventory_screen"), CachedSupplier.cache(() -> CreativeModeInventoryScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("credits_and_attribution_screen"), CachedSupplier.cache(() -> CreditsAndAttributionScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("datapack_load_failure_screen"), CachedSupplier.cache(() -> DatapackLoadFailureScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("death_screen"), CachedSupplier.cache(() -> DeathScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("direct_join_server_screen"), CachedSupplier.cache(() -> DirectJoinServerScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("disconnected_screen"), CachedSupplier.cache(() -> DisconnectedScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("dispenser_screen"), CachedSupplier.cache(() -> DispenserScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("edit_world_screen"), CachedSupplier.cache(() -> EditWorldScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("enchantment_screen"), CachedSupplier.cache(() -> EnchantmentScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("error_screen"), CachedSupplier.cache(() -> ErrorScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("experiments_screen"), CachedSupplier.cache(() -> ExperimentsScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("furnace_screen"), CachedSupplier.cache(() -> FurnaceScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("game_mode_switcher_screen"), CachedSupplier.cache(() -> GameModeSwitcherScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("generic_message_screen"), CachedSupplier.cache(() -> GenericMessageScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("generic_waiting_screen"), CachedSupplier.cache(() -> GenericWaitingScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("grindstone_screen"), CachedSupplier.cache(() -> GrindstoneScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("hanging_sign_edit_screen"), CachedSupplier.cache(() -> HangingSignEditScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("hopper_screen"), CachedSupplier.cache(() -> HopperScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("horse_inventory_screen"), CachedSupplier.cache(() -> HorseInventoryScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("in_bed_chat_screen"), CachedSupplier.cache(() -> InBedChatScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("inventory_screen"), CachedSupplier.cache(() -> InventoryScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("item_combiner_screen"), CachedSupplier.cache(() -> ItemCombinerScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("jigsaw_block_edit_screen"), CachedSupplier.cache(() -> JigsawBlockEditScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("join_multiplayer_screen"), CachedSupplier.cache(() -> JoinMultiplayerScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("key_binds_screen"), CachedSupplier.cache(() -> KeyBindsScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("language_select_screen"), CachedSupplier.cache(() -> LanguageSelectScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("lectern_screen"), CachedSupplier.cache(() -> LecternScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("level_loading_screen"), CachedSupplier.cache(() -> LevelLoadingScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("loom_screen"), CachedSupplier.cache(() -> LoomScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("merchant_screen"), CachedSupplier.cache(() -> MerchantScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("minecart_command_block_edit_screen"), CachedSupplier.cache(() -> MinecartCommandBlockEditScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("mouse_settings_screen"), CachedSupplier.cache(() -> MouseSettingsScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("online_options_screen"), CachedSupplier.cache(() -> OnlineOptionsScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("optimize_world_screen"), CachedSupplier.cache(() -> OptimizeWorldScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("options_screen"), CachedSupplier.cache(() -> OptionsScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("options_sub_screen"), CachedSupplier.cache(() -> OptionsSubScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("out_of_memory_screen"), CachedSupplier.cache(() -> OutOfMemoryScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("pack_selection_screen"), CachedSupplier.cache(() -> PackSelectionScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("pause_screen"), CachedSupplier.cache(() -> PauseScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("popup_screen"), CachedSupplier.cache(() -> PopupScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("preset_flat_world_screen"), CachedSupplier.cache(() -> PresetFlatWorldScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("progress_screen"), CachedSupplier.cache(() -> ProgressScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("realms_screen"), CachedSupplier.cache(() -> RealmsScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("report_reason_selection_screen"), CachedSupplier.cache(() -> ReportReasonSelectionScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("safety_screen"), CachedSupplier.cache(() -> SafetyScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("select_world_screen"), CachedSupplier.cache(() -> SelectWorldScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("shulker_box_screen"), CachedSupplier.cache(() -> ShulkerBoxScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("sign_edit_screen"), CachedSupplier.cache(() -> SignEditScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("skin_customization_screen"), CachedSupplier.cache(() -> SkinCustomizationScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("smithing_screen"), CachedSupplier.cache(() -> SmithingScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("smoker_screen"), CachedSupplier.cache(() -> SmokerScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("social_interactions_screen"), CachedSupplier.cache(() -> SocialInteractionsScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("sound_options_screen"), CachedSupplier.cache(() -> SoundOptionsScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("stats_screen"), CachedSupplier.cache(() -> StatsScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("stonecutter_screen"), CachedSupplier.cache(() -> StonecutterScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("structure_block_edit_screen"), CachedSupplier.cache(() -> StructureBlockEditScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("telemetry_info_screen"), CachedSupplier.cache(() -> TelemetryInfoScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("title_confirm_screen"), CachedSupplier.cache(() -> DeathScreen.TitleConfirmScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("title_screen"), CachedSupplier.cache(() -> TitleScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("video_settings_screen"), CachedSupplier.cache(() -> VideoSettingsScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("warning_screen"), CachedSupplier.cache(() -> WarningScreen.class));
++        screenMap.put(Identifier.withDefaultNamespace("win_screen"), CachedSupplier.cache(() -> WinScreen.class));
+         return Collections.unmodifiableMap(screenMap);
+     }
+ }
+\ No newline at end of file
+diff --git a/common/src/main/java/net/darkhax/tipsmod/common/impl/resources/Helpers.java b/common/src/main/java/net/darkhax/tipsmod/common/impl/resources/Helpers.java
+index 91ad09f..27b2918 100644
+--- a/common/src/main/java/net/darkhax/tipsmod/common/impl/resources/Helpers.java
++++ b/common/src/main/java/net/darkhax/tipsmod/common/impl/resources/Helpers.java
+@@ -4,7 +4,7 @@ import net.darkhax.tipsmod.common.mixin.AccessorClientAdvancements;
+ import net.minecraft.advancements.AdvancementHolder;
+ import net.minecraft.advancements.AdvancementProgress;
+ import net.minecraft.client.player.LocalPlayer;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ 
+ import java.util.HashSet;
+ import java.util.Map;
+@@ -13,7 +13,7 @@ import java.util.Set;
+ public class Helpers {
+ 
+     public static boolean isValid(String path) {
+-        return ResourceLocation.tryParse(path) != null;
++        return Identifier.tryParse(path) != null;
+     }
+ 
+     public static boolean isNamespace(String input) {
+@@ -29,9 +29,9 @@ public class Helpers {
+         return input == '_' || input == '-' || input >= 'a' && input <= 'z' || input >= '0' && input <= '9' || input == '.';
+     }
+ 
+-    public static Set<ResourceLocation> getCompletedAdvancements(LocalPlayer player) {
++    public static Set<Identifier> getCompletedAdvancements(LocalPlayer player) {
+         if (player.connection.getAdvancements() instanceof AccessorClientAdvancements access) {
+-            final Set<ResourceLocation> completed = new HashSet<>();
++            final Set<Identifier> completed = new HashSet<>();
+             for (Map.Entry<AdvancementHolder, AdvancementProgress> entry : access.bookshelf$getProgress().entrySet()) {
+                 if (entry.getValue().isDone()) {
+                     completed.add(entry.getKey().id());
+diff --git a/common/src/main/java/net/darkhax/tipsmod/common/mixin/MixinScreen.java b/common/src/main/java/net/darkhax/tipsmod/common/mixin/MixinScreen.java
+index 343536f..4fdf52e 100644
+--- a/common/src/main/java/net/darkhax/tipsmod/common/mixin/MixinScreen.java
++++ b/common/src/main/java/net/darkhax/tipsmod/common/mixin/MixinScreen.java
+@@ -1,7 +1,7 @@
+ package net.darkhax.tipsmod.common.mixin;
+ 
+ import net.darkhax.tipsmod.common.impl.client.TipRenderer;
+-import net.minecraft.client.gui.GuiGraphics;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.screens.Screen;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.injection.At;
+@@ -10,8 +10,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+ 
+ @Mixin(Screen.class)
+ public class MixinScreen {
+-    @Inject(method = "renderWithTooltip(Lnet/minecraft/client/gui/GuiGraphics;IIF)V", at = @At("RETURN"))
+-    private void renderWithTooltip(GuiGraphics graphics, int mouseX, int mouseY, float delta, CallbackInfo cbi) {
++    @Inject(method = "extractRenderStateWithTooltipAndSubtitles(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("RETURN"))
++    private void renderWithTooltip(GuiGraphicsExtractor graphics, CallbackInfo cbi) {
+         TipRenderer.INSTANCE.drawTip(graphics, (Screen) ((Object) this));
+     }
+ }
+\ No newline at end of file
+diff --git a/gradle.properties b/gradle.properties
+index a5a06ba..bfb44d1 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -1,7 +1,7 @@
+ # Project
+-version=21.1
++version=26.4.0
+ group=net.darkhax.tips
+-java_version=21
++java_version=25
+ 
+ # Mod
+ mod_name=Tips
+@@ -17,20 +17,16 @@ mod_item_icon=minecraft:spyglass
+ mod_client_only=true
+ 
+ # Common
+-minecraft_version=1.21.1
+-minecraft_version_range=[1.21.1, 1.22)
+-neo_form_version=1.21.1-20240808.144430
+-parchment_minecraft=1.21
+-parchment_version=2024.07.28
+-bookshelf_version=21.1.12
+-bookshelf_version_range=[21.1.10, 21.2)
+-prickle_version=21.1.4
+-prickle_version_range=[21.1, 21.2)
+-jei_version=19.18.10.218
+-crt_version=21.0.3
++minecraft_version=26.4
++minecraft_version_range=[26.4, 26.5)
++neo_form_version=26.4-1
++bookshelf_version=26.4.0.0
++bookshelf_version_range=[26.4, 26.5)
++prickle_version=26.4.0.1
++prickle_version_range=[26.4, 26.5)
+ 
+ # NeoForge
+-neoforge_version=21.1.61
++neoforge_version=26.4.0.32-beta
+ neoforge_loader_version_range=[4,)
+ 
+ # Fabric
+diff --git a/neoforge/build.gradle b/neoforge/build.gradle
+index 27b6912..31bef30 100644
+--- a/neoforge/build.gradle
++++ b/neoforge/build.gradle
+@@ -1,16 +1,10 @@
+ plugins {
+     id 'multiloader-loader'
+     id 'net.neoforged.moddev'
+-    id 'net.darkhax.curseforgegradle'
+-    id 'com.modrinth.minotaur'
+ }
+ 
+ neoForge {
+     version = neoforge_version
+-    parchment {
+-        minecraftVersion = parchment_minecraft
+-        mappingsVersion = parchment_version
+-    }
+     runs {
+         configureEach {
+             systemProperty('neoforge.enabledGameTestNamespaces', mod_id)
+@@ -31,64 +25,5 @@ neoForge {
+ }
+ 
+ dependencies {
+-    implementation group: 'net.darkhax.bookshelf', name: 'bookshelf-neoforge-1.21.1', version: bookshelf_version
+-    implementation group: 'net.darkhax.pricklemc', name: 'prickle-neoforge-1.21.1', version: prickle_version
+-    if (project.hasProperty('jei_version')) {
+-        compileOnly("mezz.jei:jei-${minecraft_version}-common-api:${jei_version}")
+-        compileOnly("mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}")
+-        runtimeOnly("mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}")
+-    }
+-}
+-
+-// CurseForge
+-task publishCurseForge(type: net.darkhax.curseforgegradle.TaskPublishCurseForge) {
+-
+-    apiToken = rootProject.findProperty('curse_auth')
+-
+-    var mainFile = upload(curse_project, jar)
+-    mainFile.changelogType = 'markdown'
+-    mainFile.changelog = rootProject.findProperty('mod_changelog')
+-    mainFile.addJavaVersion('Java 21')
+-    mainFile.releaseType = 'release'
+-    mainFile.addModLoader('NeoForge')
+-
+-    mainFile.addRequirement('bookshelf')
+-    mainFile.addRequirement('prickle')
+-
+-    if (rootProject.hasProperty('mod_client_only') && rootProject.findProperty('mod_client_only') == 'true') {
+-        mainFile.addGameVersion('Client')
+-    } else {
+-        mainFile.addGameVersion('Server', 'Client')
+-    }
+-
+-    // Append Patreon Supporters
+-    var patreonInfo = rootProject.findProperty('patreon')
+-    if (patreonInfo) {
+-        mainFile.changelog += "\n\nThis project is made possible by [Patreon](${patreonInfo.campaignUrl}?${mod_id}) support from players like you. Thank you!\n\n${patreonInfo.pledgeLog}"
+-    }
+-}
+-
+-// Modrinth
+-modrinth {
+-
+-    var patreonInfo = rootProject.findProperty('patreon')
+-    var changelogText = rootProject.findProperty('mod_changelog')
+-
+-    if (patreonInfo) {
+-        changelogText += "\n\nThis project is made possible by [Patreon](${patreonInfo.campaignUrl}?${mod_id}) support from players like you. Thank you!\n\n${patreonInfo.pledgeLog}"
+-    }
+-
+-    token.set(rootProject.findProperty('modrinth_auth'))
+-    projectId.set(modrinth_project)
+-    changelog = changelogText
+-    versionName.set("${mod_name}-neoforge-${minecraft_version}-${version}")
+-    versionType.set('release')
+-    loaders = ["neoforge"]
+-    gameVersions = ["${minecraft_version}"]
+-    uploadFile.set(tasks.jar)
+-
+-    dependencies {
+-        required.project("bookshelf-lib")
+-        required.project("prickle")
+-    }
++    compileOnly files('C:/oalgocraft/_build/port-26-jars/Darkhax-Suite-26.4.jar')
+ }
+\ No newline at end of file
+diff --git a/settings.gradle b/settings.gradle
+index 9d90878..e9626a5 100644
+--- a/settings.gradle
++++ b/settings.gradle
+@@ -46,6 +46,4 @@ plugins {
+ // This should match the folder name of the project, or else IDEA may complain (see https://youtrack.jetbrains.com/issue/IDEA-317606)
+ rootProject.name = 'Tips'
+ include('common')
+-include('neoforge')
+-include('fabric')
+-include('forge')
+\ No newline at end of file
++include('neoforge')
+\ No newline at end of file
