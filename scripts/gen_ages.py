@@ -147,6 +147,17 @@ NAMESPACE_AGE = {
     "compactmekanismmachinesplus": 10, "mekanisticrouters": 10, "megacells": 11, "appflux": 11,
     "ae2netanalyser": 11, "aeinfinitybooster": 11, "fluxnetworks": 11, "compactmachines": 11,
     "extendedcrafting": 11, "codedefinedgui": 13, "rftoolsbuilder": 14,
+    # 2026-12-21: 14 new AE2 addon namespaces (createstockbridge: 11 already mapped above)
+    "ae2_auto_pattern_upload": 11, "ae2_toggleable_view_cell": 11, "ae2helpers": 11,
+    "ae2cs": 11, "fulleng": 11, "schematicenergistics": 11, "appliedtacz": 11,
+    "experiencelib": 11, "appex": 11, "wcwt": 11,
+    "ae2omnicells": 12, "extendedae_plus": 12, "thunderbolt": 12, "ae2lt": 12,
+    # 2026-12-21: 14 new IE addon namespaces (immersiveengineering: 8 already mapped above)
+    "immersiveconvergence": 8, "immersivepetroleum": 8, "immersivegeology": 8,
+    "immersiveposts": 8, "engineered_schematics": 8, "jeimultiblocks": 8,
+    "almostunified_ie": 8, "tmted": 8, "iaie": 8, "ie_pb_processing": 8,
+    "immersivetechnology": 9, "more_immersive_wires": 9,
+    "immeng": 11, "mystical_garden_cloches": 13,
 }
 
 # Backpacks are a core QoL item: the basic one comes early and every tier follows the metal of its Age.
