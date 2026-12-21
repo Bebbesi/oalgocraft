@@ -37,7 +37,15 @@ public final class AgeJeiPlugin implements IModPlugin {
         if (LISTENER_REGISTERED.compareAndSet(false, true)) {
             ClientState.addListener(AgeJeiPlugin::refreshVisibility);
         }
-        refreshVisibility();
+        // Apply synchronously when already on the render thread so no AgeSyncPacket or game-mode
+        // flip can slip between JEI's initial index build (where locked stacks were indexed as "???")
+        // and the initial hide pass that caches them for later restore + search re-indexing.
+        Minecraft mc = Minecraft.getInstance();
+        if (mc != null && mc.isSameThread()) {
+            applyVisibility();
+        } else {
+            refreshVisibility();
+        }
     }
 
     @Override
@@ -76,6 +84,7 @@ public final class AgeJeiPlugin implements IModPlugin {
                 manager::getAllItemStacks,
                 stack -> AgeLock.isLocked(player, stack),
                 stacks -> manager.addIngredientsAtRuntime(VanillaTypes.ITEM_STACK, stacks),
+                stacks -> manager.refreshIngredientsAtRuntime(VanillaTypes.ITEM_STACK, stacks),
                 stacks -> manager.removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, stacks)
         );
     }

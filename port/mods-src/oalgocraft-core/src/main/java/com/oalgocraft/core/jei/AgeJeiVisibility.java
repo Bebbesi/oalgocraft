@@ -54,6 +54,25 @@ final class AgeJeiVisibility<K, S> {
             Consumer<List<S>> addAtRuntime,
             Consumer<List<S>> removeAtRuntime
     ) {
+        refresh(hasRuntime, sessionActive, visibleSupplier, isLocked, addAtRuntime, null, removeAtRuntime);
+    }
+
+    /**
+     * Reconciles visible and cached-hidden stacks against {@code isLocked}. When items are
+     * restored via {@code addAtRuntime}, {@code refreshAtRuntime} is invoked immediately afterwards
+     * so JEI rebuilds its {@code ListElementInfo} / Lucene search index now that locked items'
+     * real display names (previously masked to {@code "???"} by {@code ItemStackHoverNameMixin}
+     * at JEI startup) are exposed.
+     */
+    void refresh(
+            boolean hasRuntime,
+            boolean sessionActive,
+            Supplier<Collection<S>> visibleSupplier,
+            Predicate<S> isLocked,
+            Consumer<List<S>> addAtRuntime,
+            Consumer<List<S>> refreshAtRuntime,
+            Consumer<List<S>> removeAtRuntime
+    ) {
         if (!hasRuntime || !sessionActive) {
             return;
         }
@@ -81,7 +100,12 @@ final class AgeJeiVisibility<K, S> {
         }
         toRestore.forEach(hiddenStacks::remove);
 
-        if (!show.isEmpty()) addAtRuntime.accept(show);
+        if (!show.isEmpty()) {
+            addAtRuntime.accept(show);
+            if (refreshAtRuntime != null) {
+                refreshAtRuntime.accept(show);
+            }
+        }
         if (!hide.isEmpty()) removeAtRuntime.accept(hide);
     }
 }
