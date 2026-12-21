@@ -16,7 +16,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import java.io.InputStream;
 import java.lang.ref.SoftReference;
+import java.util.Arrays;
 import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
@@ -49,6 +51,55 @@ public abstract class FilePackResourcesMixin {
 
     @Unique
     private volatile SoftReference<ArchivePackIndex> oalgocraft$dataIndex;
+
+    @Inject(
+            method = "getResource(Lnet/minecraft/server/packs/PackType;Lnet/minecraft/resources/Identifier;)Lnet/minecraft/server/packs/resources/IoSupplier;",
+            at = @At("HEAD"),
+            cancellable = true
+    )
+    private void oalgocraft$getIndexedResource(
+            PackType type,
+            Identifier location,
+            CallbackInfoReturnable<IoSupplier<InputStream>> cir
+    ) {
+        if ((type != PackType.CLIENT_RESOURCES && type != PackType.SERVER_DATA)
+                || location == null
+                || !ArchivePackIndex.isSimpleRelativePath(location.getPath())) {
+            return;
+        }
+        ArchivePackIndex index = this.oalgocraft$getExistingIndex(type);
+        if (index == null) {
+            return;
+        }
+        String[] entries = index.entriesForNamespace(location.getNamespace());
+        if (entries == null || Arrays.binarySearch(entries, location.getPath()) < 0) {
+            cir.setReturnValue(null);
+            return;
+        }
+        Object source = index.source();
+        if (!(source instanceof ZipFile zipFile)) {
+            return;
+        }
+        String fullPath = ArchivePackIndex.rootPrefix(this.prefix, type) + location.getNamespace() + "/" + location.getPath();
+        ZipEntry entry = zipFile.getEntry(fullPath);
+        cir.setReturnValue(entry == null ? null : IoSupplier.create(zipFile, entry));
+    }
+
+    @Unique
+    private ArchivePackIndex oalgocraft$getExistingIndex(PackType type) {
+        boolean isClient = type == PackType.CLIENT_RESOURCES;
+        SoftReference<ArchivePackIndex> ref = isClient ? this.oalgocraft$clientIndex : this.oalgocraft$dataIndex;
+        if (ref == null) {
+            return null;
+        }
+        ArchivePackIndex cached = ref.get();
+        if (cached == null) {
+            return null;
+        }
+        Object src = cached.source();
+        SharedZipFileAccessAccessor accessor = (SharedZipFileAccessAccessor) this.zipFileAccess;
+        return (src instanceof ZipFile && accessor.oalgocraft$getZipFile() == src) ? cached : null;
+    }
 
     @Inject(method = "getNamespaces", at = @At("HEAD"), cancellable = true)
     private void oalgocraft$getIndexedNamespaces(PackType type, CallbackInfoReturnable<Set<String>> cir) {

@@ -30,7 +30,9 @@
     "TfmgEngineBlockStatesMixin",
     "SpringlingEggBlockMixin",
     "StructureTemplateManagerMixin",
-    "SuggestionBoxMixin"
+    "SuggestionBoxMixin",
+    "SupportTypeCenterMixin",
+    "SupportTypeRigidMixin"
   ],
   "client": [
     "client.ClientCommandHandlerMixin",
