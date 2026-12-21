@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SERVER_PROPERTIES = (
     "# OalgoCraft defaults. allow-flight must stay true: jetpacks, spells and dimension teleports\n"
     "# otherwise get players kicked with 'Flying is not enabled on this server'.\n"
-    "allow-flight=true\nmotd=OalgoCraft 26.4\nview-distance=8\nsimulation-distance=8\nspawn-protection=0\n"
+    "allow-flight=true\nmotd=OalgoCraft 26.4\nview-distance=10\nsimulation-distance=8\nspawn-protection=0\n"
     "# The first chunk generation after a start or /reload blocks the server thread for 30-50 s while Biolith resolves\n"
     "# the biome feature-order cycles between the worldgen mods; the vanilla 60 s watchdog crashed the test server once.\n"
     "max-tick-time=180000\n"
@@ -24,11 +24,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from jvm_flags import server_args  # noqa: E402
 
 SERVER_JVM_ARGS = (
-    "# OalgoCraft: 324 mods. -Xmx 8G is the minimum: the test server ran out of a 6G heap with four players\n"
-    "# joining at once next to a large loaded area (2.4 GB stays live when idle). The heap starts at 2 GB and grows\n"
-    "# only when needed. G1 settings and measurements: documentation/PERFORMANCE.md.\n"
+    "# OalgoCraft: 331 mods. -Xmx 8G is the minimum (10-12G recommended with multiple players). The heap starts at\n"
+    "# 4 GB to avoid early-boot G1 expansion and concurrent-mark churn. Settings and benchmarks: documentation/PERFORMANCE.md.\n"
     "# -Dneoforge.readTimeout=300: joining clients can spend minutes building JEI; it avoids spurious kicks.\n"
-    + "\n".join(server_args("g1", 2, 8)) + "\n"
+    + "\n".join(server_args("g1", 4, 8)) + "\n"
 )
 RUNTIME_DIRS = ("config", "defaultconfigs", "kubejs", "quests", "scripts", "documentation")
 CUSTOM_JARS = (

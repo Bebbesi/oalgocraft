@@ -368,7 +368,7 @@ def write_server_files(target: Path, xms: int | None, xmx: int | None, major: in
     old_xms = re.search(r"(?m)^-Xms(\d+)G", text)
     old_xmx = re.search(r"(?m)^-Xmx(\d+)G", text)
     new_xmx = xmx if xmx is not None else (int(old_xmx.group(1)) if managed and old_xmx else 8)
-    new_xms = xms if xms is not None else (int(old_xms.group(1)) if managed and old_xms else 2)
+    new_xms = xms if xms is not None else (int(old_xms.group(1)) if managed and old_xms else 4)
     if new_xmx < 8:
         log(f"user_jvm_args.txt: WARNING -Xmx{new_xmx}G is below the tested minimum of 8G (documentation/SERVER.md)")
     new_xms = min(new_xms, new_xmx)
@@ -426,7 +426,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dir", type=Path, default=ROOT / "_dedicated", help="server folder (default: _dedicated/ in this clone)")
     ap.add_argument("--java", default="java", help="java executable to use (default: java on PATH)")
-    ap.add_argument("--xms", type=int, help="initial heap in GB (default 2)")
+    ap.add_argument("--xms", type=int, help="initial heap in GB (default 4)")
     ap.add_argument("--xmx", type=int, help="maximum heap in GB (default 8, the tested minimum)")
     ap.add_argument("--update", action="store_true", help="git pull --ff-only this clone before installing")
     ap.add_argument("--accept-eula", action="store_true", help=f"accept the Minecraft EULA ({EULA_URL}) without asking")

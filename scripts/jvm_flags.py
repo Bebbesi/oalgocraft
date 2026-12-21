@@ -3,8 +3,8 @@
 
 Profiles (pick with --profile or OALGO_JVM_PROFILE):
   plain   -Xms/-Xmx only (what the pack used before; JVM-default G1).
-  g1      G1 tuned for a modded server (Aikar's well-known flags, PaperMC docs), heap grows from Xms to Xmx
-          and unused heap is given back to the OS, so idle RAM stays low.
+  g1      G1 tuned for a 331-mod MC 26.4 server (Temurin 25, 16M regions, IHOP 45, 100ms pause target,
+          512m CodeCache & MetaspaceSize, no string deduplication or aggressive idle shrinking).
   g1fixed The same G1 flags with Xms = Xmx and pre-touched memory: steadier under load, highest idle RAM.
   zgc     Generational ZGC (JDK 21 needs -XX:+ZGenerational): sub-millisecond pauses, more RAM headroom.
 Every profile adds -Dneoforge.readTimeout=300 (slow first chunk on a 400-mod server) and string deduplication
@@ -19,12 +19,15 @@ import os
 import re
 import subprocess
 
-G1 = ["-XX:+UseG1GC", "-XX:+ParallelRefProcEnabled", "-XX:MaxGCPauseMillis=200", "-XX:+UnlockExperimentalVMOptions",
-      "-XX:+DisableExplicitGC", "-XX:G1NewSizePercent=30", "-XX:G1MaxNewSizePercent=40", "-XX:G1HeapRegionSize=8M",
-      "-XX:G1ReservePercent=20", "-XX:G1HeapWastePercent=5", "-XX:G1MixedGCCountTarget=4",
-      "-XX:InitiatingHeapOccupancyPercent=15", "-XX:G1MixedGCLiveThresholdPercent=90",
+G1 = ["-XX:+UseG1GC", "-XX:+ParallelRefProcEnabled", "-XX:MaxGCPauseMillis=100", "-XX:+UnlockExperimentalVMOptions",
+      "-XX:+DisableExplicitGC", "-XX:G1NewSizePercent=20", "-XX:G1MaxNewSizePercent=40", "-XX:G1HeapRegionSize=16M",
+      "-XX:G1ReservePercent=15", "-XX:G1HeapWastePercent=5", "-XX:G1MixedGCCountTarget=4",
+      "-XX:InitiatingHeapOccupancyPercent=45", "-XX:G1MixedGCLiveThresholdPercent=90",
       "-XX:G1RSetUpdatingPauseTimePercent=5", "-XX:SurvivorRatio=32", "-XX:+PerfDisableSharedMem",
       "-XX:MaxTenuringThreshold=1"]
+# Avoid CodeCache GC Threshold pauses (default 240M overflows on 331 mods) and early boot Metadata GC churn
+# (steady-state server Metaspace is ~690 MB; MetaspaceSize only raises the first-GC threshold, not reserved RAM).
+SERVER_RUNTIME = ["-XX:ReservedCodeCacheSize=512m", "-XX:MetaspaceSize=512m"]
 COMMON = ["-Dneoforge.readTimeout=300"]
 # G1 shrinks the committed heap at Remark only down to occupancy / (1 - MaxHeapFreeRatio); the default 70 means
 # it practically never shrinks a modded heap. 40 lets idle heap go back to the OS (Xmx is unchanged).
@@ -66,17 +69,18 @@ def server_args(profile="g1", xms_gb=4, xmx_gb=8, major=21):
 
 
 def _server_args(profile, xms_gb, xmx_gb):
+    xms_gb = min(xms_gb, xmx_gb)
     if profile == "plain":
         return [f"-Xms{xms_gb}G", f"-Xmx{xmx_gb}G"] + COMMON
     if profile == "g1":
-        # G1PeriodicGCInterval returns committed-but-unused heap to the OS while the server idles.
-        return [f"-Xms{xms_gb}G", f"-Xmx{xmx_gb}G"] + G1 + ["-XX:G1PeriodicGCInterval=60000",
-                                                           "-XX:+UseStringDeduplication"] + SHRINK + [GC_LOG] + COMMON
+        # Omit UseStringDeduplication, G1PeriodicGCInterval and MaxHeapFreeRatio=40 on MC 26.4 servers: shrinking
+        # committed heap below ~6 GB while live Old Gen is ~2.3 GB trapped G1 in continuous Concurrent Mark cycles.
+        return [f"-Xms{xms_gb}G", f"-Xmx{xmx_gb}G"] + G1 + SERVER_RUNTIME + [GC_LOG] + COMMON
     if profile == "g1fixed":
-        return [f"-Xms{xmx_gb}G", f"-Xmx{xmx_gb}G"] + G1 + ["-XX:+AlwaysPreTouch"] + COMMON
+        return [f"-Xms{xmx_gb}G", f"-Xmx{xmx_gb}G"] + G1 + SERVER_RUNTIME + ["-XX:+AlwaysPreTouch"] + COMMON
     if profile == "zgc":
         return [f"-Xms{xms_gb}G", f"-Xmx{xmx_gb}G", "-XX:+UseZGC", "-XX:+ZGenerational",
-                "-XX:+DisableExplicitGC", "-XX:+PerfDisableSharedMem"] + COMMON
+                "-XX:+DisableExplicitGC", "-XX:+PerfDisableSharedMem"] + SERVER_RUNTIME + COMMON
     raise ValueError("unknown JVM profile " + profile)
 
 
@@ -87,7 +91,9 @@ def client_args(major=21):
     launcher/Services/MinecraftLaunchService.cs."""
     overrides = {
         "-XX:MaxGCPauseMillis=": "-XX:MaxGCPauseMillis=50",
+        "-XX:G1NewSizePercent=": "-XX:G1NewSizePercent=30",
         "-XX:G1HeapRegionSize=": "-XX:G1HeapRegionSize=16M",
+        "-XX:G1ReservePercent=": "-XX:G1ReservePercent=20",
         "-XX:InitiatingHeapOccupancyPercent=": "-XX:InitiatingHeapOccupancyPercent=35",
     }
     out = []
