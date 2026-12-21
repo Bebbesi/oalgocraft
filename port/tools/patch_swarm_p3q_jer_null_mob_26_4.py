@@ -273,13 +273,21 @@ def find_jdk() -> tuple[str, str]:
     java = os.environ.get("OALGO_JAVA_EXE") or shutil.which("java")
     if javac and java and Path(javac).is_file() and Path(java).is_file():
         return javac, java
-    for root in (Path(r"C:\Program Files\Eclipse Adoptium"), Path(r"C:\oalgocraft\_build")):
+    java_home = os.environ.get("JAVA_HOME")
+    if java_home:
+        bin_dir = Path(java_home) / "bin"
+        for ext in (".exe", ""):
+            jc = bin_dir / f"javac{ext}"
+            jv = bin_dir / f"java{ext}"
+            if jc.is_file() and jv.is_file():
+                return str(jc), str(jv)
+    for root in (Path(r"C:\Program Files\Eclipse Adoptium"),):
         if root.is_dir():
             for jc in sorted(root.rglob("javac.exe"), reverse=True):
                 jv = jc.with_name("java.exe")
                 if jv.is_file():
                     return str(jc), str(jv)
-    raise FileNotFoundError("JDK javac/java not found")
+    raise FileNotFoundError("JDK javac/java not found; set JAVA_HOME or OALGO_JAVAC_EXE/OALGO_JAVA_EXE")
 
 
 def compile_helper(tmp: Path, asm_cp: str, javac: str) -> str:
