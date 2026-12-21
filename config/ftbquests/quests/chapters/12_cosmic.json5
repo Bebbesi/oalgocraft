@@ -696,7 +696,7 @@
         {
           "id": "2116C5D5CA5A6CAB",
           "type": "dimension",
-          "dimension": "eternal_starlight:starlight"
+          "dimension": "ad_astra:glacio_orbit"
         }
       ]
     },
@@ -713,11 +713,6 @@
         "4847F68FB29F3718"
       ],
       "tasks": [
-        {
-          "id": "1E9E2FC9519E11B4",
-          "type": "dimension",
-          "dimension": "ad_astra:glacio_orbit"
-        },
         {
           "id": "3A6AEA41D933CE82",
           "type": "dimension",

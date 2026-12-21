@@ -2,7 +2,7 @@
   "id": "testing-untrack-pycache",
   "block": "testing",
   "priority": 2,
-  "status": "todo",
+  "status": "done",
   "title": "Stop tracking scripts/__pycache__",
   "description": "Five compiled .pyc files are committed. Remove them from git (__pycache__/ is ignored already). Done: `git ls-files scripts/__pycache__` is empty.",
   "depends_on": [],

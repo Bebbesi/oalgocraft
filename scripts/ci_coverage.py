@@ -440,7 +440,6 @@ RULES = [
     ("ci/registry/*.xz", check_xz),
     ("ci/registry/STAMP", check_text),
     ("ci/pinned.sha256", check_text),
-    ("scripts/__pycache__/*", excluded("stale compiled Python, task testing-untrack-pycache removes it")),
     ("*.py", check_python),
     ("*.java", in_workflow("gradle build")),
     ("*.gradle", in_workflow("gradle build")),

@@ -2243,20 +2243,19 @@
     "Trova un percorso sicuro per Venere."
   ],
   "task.7B96C618BAA1F4D6.title": "Travel to Venus",
-  "quest.2B1ABCBF6F176C51.title": "Esplora Eternal Starlight",
+  "quest.2B1ABCBF6F176C51.title": "Esplora l'orbita di Glacio",
   "quest.2B1ABCBF6F176C51.subtitle": "Cosmic Age",
   "quest.2B1ABCBF6F176C51.quest_desc": [
     "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-    "Trova un percorso sicuro per Eternal Starlight."
+    "Trova un percorso sicuro per l'orbita di Glacio."
   ],
-  "task.2116C5D5CA5A6CAB.title": "Travel to Eternal Starlight",
+  "task.2116C5D5CA5A6CAB.title": "Travel to Glacio orbit",
   "quest.02256AF1DF9E3ACC.title": "Mappa le rotte orbitali",
   "quest.02256AF1DF9E3ACC.subtitle": "Cosmic Age",
   "quest.02256AF1DF9E3ACC.quest_desc": [
     "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
     "Esplora ogni orbita prima di atterrare."
   ],
-  "task.1E9E2FC9519E11B4.title": "Travel to Glacio orbit",
   "task.3A6AEA41D933CE82.title": "Travel to Mars orbit",
   "task.57091D08DA67ED24.title": "Travel to Mercury orbit",
   "task.143170920B7F432C.title": "Travel to Venus orbit",
