@@ -25,7 +25,7 @@ features:
   item-merge-radius: 1.5
   lobotomize-villagers:
     # Makes villagers tick less often if they are stuck in a 1x1 space.
-    enabled: false
+    enabled: true
     # Decides the interval in between villager ticks when lobotomized.
     tick-interval: 20
 
@@ -33,7 +33,7 @@ features:
 # Automatically modifies dynamic settings based on the server performance.
 dynamic:
   # Enables dynamic performance checks.
-  enabled: false
+  enabled: true
   # The average MSPT to target.
   target-mspt: 35
   # The default values for dynamic settings.
@@ -50,45 +50,21 @@ dynamic:
   # ► increment = The amount the setting will be increased or decreased by.
   # ► interval = The amount of seconds between each check to increase or decrease.
   dynamic-settings:
-    - setting: 'CHUNK_TICK_DISTANCE'
-      max: 10
-      min: 6
+    - setting: 'SIMULATION_DISTANCE'
+      max: 12
+      min: 8
       increment: 1
       interval: 15
 
     - setting: 'MOBCAP_PERCENTAGE'
       max: 100
-      min: 50
+      min: 60
       increment: 10
-      interval: 15
-
-    - setting: 'SIMULATION_DISTANCE'
-      max: 10
-      min: 6
-      increment: 1
-      interval: 15
-
-    - setting: 'CHUNK_TICK_DISTANCE'
-      max: 6
-      min: 2
-      increment: 1
-      interval: 15
-
-    - setting: 'MOBCAP_PERCENTAGE'
-      max: 50
-      min: 30
-      increment: 10
-      interval: 15
-
-    - setting: 'SIMULATION_DISTANCE'
-      max: 6
-      min: 5
-      increment: 1
       interval: 15
 
     - setting: 'VIEW_DISTANCE'
-      max: 10
-      min: 5
+      max: 16
+      min: 10
       increment: 1
       interval: 150
 
@@ -96,7 +72,7 @@ dynamic:
 # A special mobcap that only affects the breeding of animals and villagers.
 breeding-cap:
   # Enables breeding caps.
-  enabled: false
+  enabled: true
   # The breeding cap for villagers.
   # ► limit = The limit of mobs of the same type within range. Setting this to negative will disable the breeding cap.
   # ► range = The range it will check for entities of the same type.
