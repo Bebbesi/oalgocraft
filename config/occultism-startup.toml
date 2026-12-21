@@ -7,14 +7,18 @@
 		# Default: 400
 		# Range: > 0
 		maxMiningTime = 400
-		#The amount of blocks the spirit will obtain per mining operation
+		#The amount of random blocks the spirit will obtain per mining operation
 		# Default: 1
 		# Range: > 0
 		rollsPerOperation = 1
 		#The amount of mining operations the spirit can perform before breaking.
-		# Default: 1000
+		# Default: 511
 		# Range: > 0
 		durability = 1000
+		#The amount of same block the spirit will obtain per mining operation
+		# Default: 1
+		# Range: > 0
+		outputMultiplier = 1
 
 	#Miner Spirit Settings
 	[dimensional_mineshaft.miner_djinni_ores]
@@ -22,14 +26,18 @@
 		# Default: 300
 		# Range: > 0
 		maxMiningTime = 300
-		#The amount of blocks the spirit will obtain per mining operation
+		#The amount of random blocks the spirit will obtain per mining operation
 		# Default: 1
 		# Range: > 0
 		rollsPerOperation = 1
 		#The amount of mining operations the spirit can perform before breaking.
-		# Default: 400
+		# Default: 1023
 		# Range: > 0
 		durability = 400
+		#The amount of same block the spirit will obtain per mining operation
+		# Default: 1
+		# Range: > 0
+		outputMultiplier = 1
 
 	#Miner Spirit Settings
 	[dimensional_mineshaft.miner_afrit_deeps]
@@ -37,14 +45,18 @@
 		# Default: 200
 		# Range: > 0
 		maxMiningTime = 200
-		#The amount of blocks the spirit will obtain per mining operation
+		#The amount of random blocks the spirit will obtain per mining operation
 		# Default: 1
 		# Range: > 0
 		rollsPerOperation = 1
 		#The amount of mining operations the spirit can perform before breaking.
-		# Default: 800
+		# Default: 2047
 		# Range: > 0
 		durability = 800
+		#The amount of same block the spirit will obtain per mining operation
+		# Default: 1
+		# Range: > 0
+		outputMultiplier = 1
 
 	#Miner Spirit Settings
 	[dimensional_mineshaft.miner_marid_master]
@@ -52,14 +64,18 @@
 		# Default: 100
 		# Range: > 0
 		maxMiningTime = 100
-		#The amount of blocks the spirit will obtain per mining operation
+		#The amount of random blocks the spirit will obtain per mining operation
 		# Default: 1
 		# Range: > 0
 		rollsPerOperation = 1
 		#The amount of mining operations the spirit can perform before breaking.
-		# Default: 1600
+		# Default: 4095
 		# Range: > 0
 		durability = 1600
+		#The amount of same block the spirit will obtain per mining operation
+		# Default: 1
+		# Range: > 0
+		outputMultiplier = 1
 
 	#Miner Spirit Settings
 	[dimensional_mineshaft.miner_ancient_eldritch]
@@ -67,14 +83,18 @@
 		# Default: 15
 		# Range: > 0
 		maxMiningTime = 15
-		#The amount of blocks the spirit will obtain per mining operation
+		#The amount of random blocks the spirit will obtain per mining operation
 		# Default: 1
 		# Range: > 0
 		rollsPerOperation = 1
 		#The amount of mining operations the spirit can perform before breaking.
-		# Default: 3200
+		# Default: 8191
 		# Range: > 0
 		durability = 3200
+		#The amount of same block the spirit will obtain per mining operation
+		# Default: 9
+		# Range: > 0
+		outputMultiplier = 9
 
 #Ritual Settings
 [rituals]

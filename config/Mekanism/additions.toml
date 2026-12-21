@@ -6,7 +6,7 @@
 	delay = 100
 	#Radius of the explosion of Obsidian TNT. Vanilla TNT has a radius of 4.
 	# Default: 12.0
-	# Range: 0.1 ~ 1000.0
+	# Range: 0.1 ~ 128.0
 	blastRadius = 12.0
 
 #Settings for configuring the Voice Server
@@ -29,14 +29,6 @@
 	[baby_mobs.baby_bogged]
 		#Enable the spawning of Baby Bogged. Think baby zombies.
 		shouldSpawn = true
-		#The multiplier for minimum group size of Baby Bogged spawns, compared to the adult mob.
-		# Default: 0.5
-		# Range: 0.0 ~ 100.0
-		minSizePercentage = 0.5
-		#The multiplier for maximum group size of Baby Bogged spawns, compared to the adult mob.
-		# Default: 0.5
-		# Range: 0.0 ~ 100.0
-		maxSizePercentage = 0.5
 		#The multiplier for weight of Baby Bogged spawns, compared to the adult mob.
 		# Default: 0.05
 		# Range: 0.0 ~ 100.0
@@ -49,19 +41,17 @@
 		# Default: 1.0
 		# Range: 0.0 ~ 100.0
 		maxSpawnCostPercentage = 1.0
+		#Disables armor from spawning on Baby Bogged.
+		disableArmorSpawning = false
+		#The multiplier for the group size of Baby Bogged spawns, compared to the adult mob.
+		# Default: 0.5
+		# Range: 0.0 ~ 10.0
+		sizePercentage = 0.5
 
 	#Config options regarding the spawning of Baby Creeper.
 	[baby_mobs.baby_creeper]
 		#Enable the spawning of Baby Creeper. Think baby zombies.
 		shouldSpawn = true
-		#The multiplier for minimum group size of Baby Creeper spawns, compared to the adult mob.
-		# Default: 0.5
-		# Range: 0.0 ~ 100.0
-		minSizePercentage = 0.5
-		#The multiplier for maximum group size of Baby Creeper spawns, compared to the adult mob.
-		# Default: 0.5
-		# Range: 0.0 ~ 100.0
-		maxSizePercentage = 0.5
 		#The multiplier for weight of Baby Creeper spawns, compared to the adult mob.
 		# Default: 0.05
 		# Range: 0.0 ~ 100.0
@@ -74,19 +64,15 @@
 		# Default: 1.0
 		# Range: 0.0 ~ 100.0
 		maxSpawnCostPercentage = 1.0
+		#The multiplier for the group size of Baby Creeper spawns, compared to the adult mob.
+		# Default: 0.5
+		# Range: 0.0 ~ 10.0
+		sizePercentage = 0.5
 
 	#Config options regarding the spawning of Baby Enderman.
 	[baby_mobs.baby_enderman]
 		#Enable the spawning of Baby Enderman. Think baby zombies.
 		shouldSpawn = true
-		#The multiplier for minimum group size of Baby Enderman spawns, compared to the adult mob.
-		# Default: 0.5
-		# Range: 0.0 ~ 100.0
-		minSizePercentage = 0.5
-		#The multiplier for maximum group size of Baby Enderman spawns, compared to the adult mob.
-		# Default: 0.5
-		# Range: 0.0 ~ 100.0
-		maxSizePercentage = 0.5
 		#The multiplier for weight of Baby Enderman spawns, compared to the adult mob.
 		# Default: 0.05
 		# Range: 0.0 ~ 100.0
@@ -99,19 +85,15 @@
 		# Default: 1.0
 		# Range: 0.0 ~ 100.0
 		maxSpawnCostPercentage = 1.0
+		#The multiplier for the group size of Baby Enderman spawns, compared to the adult mob.
+		# Default: 0.5
+		# Range: 0.0 ~ 10.0
+		sizePercentage = 0.5
 
 	#Config options regarding the spawning of Baby Skeleton.
 	[baby_mobs.baby_skeleton]
 		#Enable the spawning of Baby Skeleton. Think baby zombies.
 		shouldSpawn = true
-		#The multiplier for minimum group size of Baby Skeleton spawns, compared to the adult mob.
-		# Default: 0.5
-		# Range: 0.0 ~ 100.0
-		minSizePercentage = 0.5
-		#The multiplier for maximum group size of Baby Skeleton spawns, compared to the adult mob.
-		# Default: 0.5
-		# Range: 0.0 ~ 100.0
-		maxSizePercentage = 0.5
 		#The multiplier for weight of Baby Skeleton spawns, compared to the adult mob.
 		# Default: 0.05
 		# Range: 0.0 ~ 100.0
@@ -124,19 +106,17 @@
 		# Default: 1.0
 		# Range: 0.0 ~ 100.0
 		maxSpawnCostPercentage = 1.0
+		#Disables armor from spawning on Baby Skeleton.
+		disableArmorSpawning = false
+		#The multiplier for the group size of Baby Skeleton spawns, compared to the adult mob.
+		# Default: 0.5
+		# Range: 0.0 ~ 10.0
+		sizePercentage = 0.5
 
 	#Config options regarding the spawning of Baby Stray.
 	[baby_mobs.baby_stray]
 		#Enable the spawning of Baby Stray. Think baby zombies.
 		shouldSpawn = true
-		#The multiplier for minimum group size of Baby Stray spawns, compared to the adult mob.
-		# Default: 0.5
-		# Range: 0.0 ~ 100.0
-		minSizePercentage = 0.5
-		#The multiplier for maximum group size of Baby Stray spawns, compared to the adult mob.
-		# Default: 0.5
-		# Range: 0.0 ~ 100.0
-		maxSizePercentage = 0.5
 		#The multiplier for weight of Baby Stray spawns, compared to the adult mob.
 		# Default: 0.05
 		# Range: 0.0 ~ 100.0
@@ -149,19 +129,17 @@
 		# Default: 1.0
 		# Range: 0.0 ~ 100.0
 		maxSpawnCostPercentage = 1.0
+		#Disables armor from spawning on Baby Stray.
+		disableArmorSpawning = false
+		#The multiplier for the group size of Baby Stray spawns, compared to the adult mob.
+		# Default: 0.5
+		# Range: 0.0 ~ 10.0
+		sizePercentage = 0.5
 
 	#Config options regarding the spawning of Baby Wither Skeleton.
 	[baby_mobs.baby_wither_skeleton]
 		#Enable the spawning of Baby Wither Skeleton. Think baby zombies.
 		shouldSpawn = true
-		#The multiplier for minimum group size of Baby Wither Skeleton spawns, compared to the adult mob.
-		# Default: 0.5
-		# Range: 0.0 ~ 100.0
-		minSizePercentage = 0.5
-		#The multiplier for maximum group size of Baby Wither Skeleton spawns, compared to the adult mob.
-		# Default: 0.5
-		# Range: 0.0 ~ 100.0
-		maxSizePercentage = 0.5
 		#The multiplier for weight of Baby Wither Skeleton spawns, compared to the adult mob.
 		# Default: 0.05
 		# Range: 0.0 ~ 100.0
@@ -171,6 +149,33 @@
 		# Range: 0.0 ~ 100.0
 		spawnCostPerEntityPercentage = 1.0
 		#The multiplier for max spawn cost of Baby Wither Skeleton spawns, compared to the adult mob.
+		# Default: 1.0
+		# Range: 0.0 ~ 100.0
+		maxSpawnCostPercentage = 1.0
+		#The multiplier for the group size of Baby Wither Skeleton spawns, compared to the adult mob.
+		# Default: 0.5
+		# Range: 0.0 ~ 10.0
+		sizePercentage = 0.5
+
+	#Config options regarding the spawning of Baby Parched.
+	[baby_mobs.baby_parched]
+		#Enable the spawning of Baby Parched. Think baby zombies.
+		shouldSpawn = true
+		#Disables armor from spawning on Baby Parched.
+		disableArmorSpawning = false
+		#The multiplier for the group size of Baby Parched spawns, compared to the adult mob.
+		# Default: 0.5
+		# Range: 0.0 ~ 10.0
+		sizePercentage = 0.5
+		#The multiplier for weight of Baby Parched spawns, compared to the adult mob.
+		# Default: 0.05
+		# Range: 0.0 ~ 100.0
+		weightPercentage = 0.05
+		#The multiplier for spawn cost per entity of Baby Parched spawns, compared to the adult mob.
+		# Default: 1.0
+		# Range: 0.0 ~ 100.0
+		spawnCostPerEntityPercentage = 1.0
+		#The multiplier for max spawn cost of Baby Parched spawns, compared to the adult mob.
 		# Default: 1.0
 		# Range: 0.0 ~ 100.0
 		maxSpawnCostPercentage = 1.0

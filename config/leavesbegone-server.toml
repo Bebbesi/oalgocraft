@@ -8,6 +8,6 @@ maximum_decay_ticks = 20
 # Default: 5
 # Range: > 0
 minimum_decay_ticks = 5
-#Leaves not attached to their own kind will decay. Does not work properly with trees that generate different leave blocks like azalea.
+#Leaves not attached to their own kind will decay.
 #Default Value: false
 ignore_other_leave_types = false

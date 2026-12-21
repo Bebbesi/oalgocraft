@@ -34,11 +34,6 @@
 		# Range: 0.0 ~ 1.0
 		grow_speed = 0.4
 
-	[blocks.item_shelf]
-		#Translate down displayed 3d blocks so that they are touching the shelf.
-		#Note that they will not be centered vertically this way
-		supported_blocks = true
-
 	[blocks.wind_vane]
 		#Wind vane animation swings according to this equation: 
 		#pitch(time) = max_angle_1*sin(2pi*time*pow/period_1) + <max_angle_2>*sin(2pi*time*pow/<period_2>)
