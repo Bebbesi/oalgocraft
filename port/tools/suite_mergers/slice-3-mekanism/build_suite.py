@@ -41,6 +41,7 @@ import hashlib
 import json
 import os
 import re
+import struct
 import sys
 import time
 import tomllib
@@ -52,7 +53,6 @@ DEFAULT_OUT_DIR = Path(r"C:\oalgocraft\_build\merged-suites\slice-3-mekanism")
 DEFAULT_SUITE_NAME = "Mekanism-Suite-26.4.jar"
 
 DEFAULT_SEARCH_DIRS = [
-    Path(r"C:\oalgocraft\_worktrees\fix-p3k-loot-params-batch2\_test_jars"),
     Path(r"C:\oalgocraft\_build\port-26-jars"),
     Path(r"C:\oalgocraft\_release_staging\v1.0.11\mods"),
 ]
@@ -69,6 +69,8 @@ CANDIDATE_ADDONS = [
     "MoreMekanismProcessing-26.4-6.8.jar",
 ]
 
+EBS_DESC = "Lnet/neoforged/fml/common/EventBusSubscriber;"
+MOD_DESC = "Lnet/neoforged/fml/common/Mod;"
 SIGNATURE_EXTS = (".SF", ".RSA", ".DSA", ".EC")
 SKIPPED_META_NAMES = {
     "fabric.mod.json",
@@ -158,6 +160,208 @@ def pack_mcmeta_format(raw: bytes) -> int:
     except Exception:
         pass
     return -1
+
+
+# --- Pure-stdlib JVM Classfile @EventBusSubscriber Scoper ---
+
+def _skip_element_value(data: bytes, pos: int) -> int:
+    tag = chr(data[pos])
+    pos += 1
+    if tag in "BCDFIJSZs":
+        return pos + 2
+    if tag == "e":
+        return pos + 4
+    if tag == "c":
+        return pos + 2
+    if tag == "@":
+        return _skip_annotation(data, pos)
+    if tag == "[":
+        num_vals = struct.unpack_from(">H", data, pos)[0]
+        pos += 2
+        for _ in range(num_vals):
+            pos = _skip_element_value(data, pos)
+        return pos
+    raise ValueError(f"Unknown JVM annotation element_value tag: {tag!r}")
+
+
+def _skip_annotation(data: bytes, pos: int) -> int:
+    num_pairs = struct.unpack_from(">H", data, pos + 2)[0]
+    pos += 4
+    for _ in range(num_pairs):
+        pos += 2
+        pos = _skip_element_value(data, pos)
+    return pos
+
+
+def _inspect_class_ebs(class_bytes: bytes):
+    """Locate any unscoped non-@Mod @EventBusSubscriber in RuntimeVisibleAnnotations."""
+    if b"EventBusSubscriber" not in class_bytes:
+        return None
+    if len(class_bytes) < 10 or struct.unpack_from(">I", class_bytes, 0)[0] != 0xCAFEBABE:
+        return None
+
+    cp_count = struct.unpack_from(">H", class_bytes, 8)[0]
+    pos = 10
+    utf8_by_idx: dict[int, str] = {}
+    idx_by_utf8: dict[str, int] = {}
+    i = 1
+    while i < cp_count:
+        tag = class_bytes[pos]
+        pos += 1
+        if tag == 1:
+            length = struct.unpack_from(">H", class_bytes, pos)[0]
+            pos += 2
+            s = class_bytes[pos : pos + length].decode("utf-8", errors="replace")
+            utf8_by_idx[i] = s
+            idx_by_utf8.setdefault(s, i)
+            pos += length
+            i += 1
+        elif tag in (3, 4):
+            pos += 4
+            i += 1
+        elif tag in (5, 6):
+            pos += 8
+            i += 2
+        elif tag in (7, 8, 16, 19, 20):
+            pos += 2
+            i += 1
+        elif tag in (9, 10, 11, 12, 17, 18):
+            pos += 4
+            i += 1
+        elif tag == 15:
+            pos += 3
+            i += 1
+        else:
+            raise ValueError(f"Unsupported constant pool tag {tag} at index {i}")
+
+    cp_end_pos = pos
+    if EBS_DESC not in idx_by_utf8:
+        return None
+
+    pos += 6
+    iface_count = struct.unpack_from(">H", class_bytes, pos)[0]
+    pos += 2 + iface_count * 2
+
+    for _section in range(2):  # fields, methods
+        count = struct.unpack_from(">H", class_bytes, pos)[0]
+        pos += 2
+        for _ in range(count):
+            pos += 6
+            attr_count = struct.unpack_from(">H", class_bytes, pos)[0]
+            pos += 2
+            for _ in range(attr_count):
+                attr_len = struct.unpack_from(">I", class_bytes, pos + 2)[0]
+                pos += 6 + attr_len
+
+    class_attr_count = struct.unpack_from(">H", class_bytes, pos)[0]
+    pos += 2
+
+    has_mod_ann = False
+    found = None
+    for _ in range(class_attr_count):
+        attr_name_idx, attr_len = struct.unpack_from(">HI", class_bytes, pos)
+        attr_len_pos = pos + 2
+        attr_body_start = pos + 6
+        attr_body_end = attr_body_start + attr_len
+        if utf8_by_idx.get(attr_name_idx) == "RuntimeVisibleAnnotations":
+            num_anns = struct.unpack_from(">H", class_bytes, attr_body_start)[0]
+            apos = attr_body_start + 2
+            for _ in range(num_anns):
+                type_idx, num_pairs = struct.unpack_from(">HH", class_bytes, apos)
+                ann_start = apos
+                pairs_pos = apos + 2
+                apos += 4
+                ann_desc = utf8_by_idx.get(type_idx)
+                if ann_desc == MOD_DESC:
+                    has_mod_ann = True
+                is_ebs = ann_desc == EBS_DESC
+                has_nonempty_modid = False
+                empty_modid_val_pos = None
+                for _ in range(num_pairs):
+                    en_idx = struct.unpack_from(">H", class_bytes, apos)[0]
+                    apos += 2
+                    val_start = apos
+                    if is_ebs and utf8_by_idx.get(en_idx) == "modid":
+                        if chr(class_bytes[val_start]) == "s":
+                            cur_val_idx = struct.unpack_from(">H", class_bytes, val_start + 1)[0]
+                            if utf8_by_idx.get(cur_val_idx, ""):
+                                has_nonempty_modid = True
+                            else:
+                                empty_modid_val_pos = val_start + 1
+                    apos = _skip_element_value(class_bytes, apos)
+                if is_ebs and not has_nonempty_modid:
+                    found = (
+                        cp_count,
+                        cp_end_pos,
+                        idx_by_utf8,
+                        attr_len_pos,
+                        ann_start,
+                        pairs_pos,
+                        apos,
+                        empty_modid_val_pos,
+                    )
+        pos = attr_body_end
+
+    if has_mod_ann or found is None:
+        return None
+    return found
+
+
+def scope_event_bus_subscriber(class_bytes: bytes, mod_id: str) -> tuple[bytes, bool]:
+    """Add modid=<mod_id> to an unscoped non-@Mod @EventBusSubscriber class."""
+    info = _inspect_class_ebs(class_bytes)
+    if info is None:
+        return class_bytes, False
+
+    (
+        cp_count,
+        cp_end_pos,
+        idx_by_utf8,
+        rva_attr_len_pos,
+        _target_ann_pos,
+        target_ann_pairs_pos,
+        target_ann_end_pos,
+        existing_modid_val_idx_pos,
+    ) = info
+
+    new_cp_chunks = bytearray()
+    new_cp_count = cp_count
+
+    def ensure_utf8(s: str) -> int:
+        nonlocal new_cp_count
+        if s in idx_by_utf8:
+            return idx_by_utf8[s]
+        b = s.encode("utf-8")
+        new_cp_chunks.append(1)
+        new_cp_chunks.extend(struct.pack(">H", len(b)))
+        new_cp_chunks.extend(b)
+        idx = new_cp_count
+        new_cp_count += 1
+        idx_by_utf8[s] = idx
+        return idx
+
+    modid_key_idx = ensure_utf8("modid")
+    modid_val_idx = ensure_utf8(mod_id)
+
+    cp_delta = len(new_cp_chunks)
+    out = bytearray(class_bytes[:8])
+    out.extend(struct.pack(">H", new_cp_count))
+    out.extend(class_bytes[10:cp_end_pos])
+    out.extend(new_cp_chunks)
+    out.extend(class_bytes[cp_end_pos:])
+
+    if existing_modid_val_idx_pos is not None:
+        struct.pack_into(">H", out, existing_modid_val_idx_pos + cp_delta, modid_val_idx)
+    else:
+        old_attr_len = struct.unpack_from(">I", out, rva_attr_len_pos + cp_delta)[0]
+        struct.pack_into(">I", out, rva_attr_len_pos + cp_delta, old_attr_len + 5)
+        old_pairs = struct.unpack_from(">H", out, target_ann_pairs_pos + cp_delta)[0]
+        struct.pack_into(">H", out, target_ann_pairs_pos + cp_delta, old_pairs + 1)
+        pair_bytes = struct.pack(">HBH", modid_key_idx, ord("s"), modid_val_idx)
+        ins_at = target_ann_end_pos + cp_delta
+        out[ins_at:ins_at] = pair_bytes
+
+    return bytes(out), True
 
 
 # --- Stdlib TOML serializer (for META-INF/neoforge.mods.toml) ---
@@ -598,8 +802,17 @@ def load_jar_payload(path: Path) -> dict:
     }
     pkgs = set()
     gl11_refs = 0
-    for name, data in files.items():
+    ebs_scoped: list[str] = []
+    single_mod_id = mod_ids[0] if len(mod_ids) == 1 else None
+    for name in list(files.keys()):
+        data = files[name]
         if name.endswith(".class"):
+            if single_mod_id is not None:
+                patched_data, did_scope = scope_event_bus_subscriber(data, single_mod_id)
+                if did_scope:
+                    files[name] = patched_data
+                    data = patched_data
+                    ebs_scoped.append(f"{name} -> {single_mod_id}")
             pkgs.add(name.rsplit("/", 1)[0] if "/" in name else "")
             if b"org/lwjgl/opengl/GL11" in data:
                 gl11_refs += 1
@@ -619,6 +832,7 @@ def load_jar_payload(path: Path) -> dict:
         "pkgs": pkgs,
         "sigs_stripped": sigs,
         "gl11_refs": gl11_refs,
+        "ebs_scoped": ebs_scoped,
     }
 
 
@@ -883,10 +1097,19 @@ def build_suite(
             if info.filename.startswith("META-INF/jarjar/") and info.filename.endswith(".jar"):
                 if info.compress_type != zipfile.ZIP_STORED:
                     raise RuntimeError(f"Nested jar not ZIP_STORED: {info.filename}")
-        gl11_count = sum(
-            1 for n in zf.namelist() if n.endswith(".class") and b"org/lwjgl/opengl/GL11" in zf.read(n)
-        )
+        gl11_count = 0
+        unscoped_ebs: list[str] = []
+        for n in zf.namelist():
+            if n.endswith(".class"):
+                cls_bytes = zf.read(n)
+                if b"org/lwjgl/opengl/GL11" in cls_bytes:
+                    gl11_count += 1
+                if _inspect_class_ebs(cls_bytes) is not None:
+                    unscoped_ebs.append(n)
+        if unscoped_ebs:
+            raise RuntimeError(f"Post-write unscoped @EventBusSubscriber class(es) remain: {unscoped_ebs}")
 
+    ebs_scoped_all = [item for j in accepted for item in j.get("ebs_scoped", [])]
     out_sha = sha256_file(out_path)
     out_bytes = out_path.stat().st_size
     in_bytes = sum(j["size"] for j in accepted)
@@ -921,6 +1144,9 @@ def build_suite(
             "dedup_identical": dedup_identical,
             "skipped_metadata": skipped_meta,
             "stripped_signatures": stripped_signatures,
+            "ebs_scoped_count": len(ebs_scoped_all),
+            "ebs_scoped_classes": ebs_scoped_all,
+            "unscoped_ebs": 0,
             "gl11_refs": gl11_count,
             "testzip": None,
             "sigs": 0,

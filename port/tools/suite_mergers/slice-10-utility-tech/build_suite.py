@@ -26,7 +26,6 @@ import tomllib
 import zipfile
 
 DEFAULT_SEARCH_DIRS = [
-    r"C:\oalgocraft\_worktrees\fix-p3k-loot-params-batch2\_test_jars",
     r"C:\oalgocraft\_release_staging\v1.0.11\mods",
     r"C:\oalgocraft\_build\port-26-jars",
 ]

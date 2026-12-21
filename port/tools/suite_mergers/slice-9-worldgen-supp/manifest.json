@@ -177,7 +177,7 @@
       "merged_source_jars": [
         {
           "filename": "supplementaries-26.1.2-4.0.3-neoforge.jar",
-          "source_path": "C:\\oalgocraft\\_worktrees\\fix-p3k-loot-params-batch2\\_test_jars\\supplementaries-26.1.2-4.0.3-neoforge.jar",
+          "source_path": "C:\\oalgocraft\\_build\\port-26-jars\\supplementaries-26.1.2-4.0.3-neoforge.jar",
           "sha256": "404490062f641455f00242515c09a783f538388c92e8e256ccfd8e05de239666",
           "bytes": 13990946
         },

@@ -42,7 +42,6 @@ SUITE_JAR_NAME = "FarmersDelight-Suite-26.4.jar"
 SLICE_NAME = "slice-2-farmersdelight"
 
 DEFAULT_SEARCH_DIRS = [
-    r"C:\oalgocraft\_worktrees\fix-p3k-loot-params-batch2\_test_jars",
     r"C:\oalgocraft\_release_staging\v1.0.11\mods",
     r"C:\oalgocraft\_build\port-26-jars",
 ]

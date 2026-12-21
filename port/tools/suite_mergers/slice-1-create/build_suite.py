@@ -33,7 +33,7 @@ import tomllib
 import zipfile
 from pathlib import Path
 
-WORKTREE_JARS_DIR = Path(r"C:\oalgocraft\_worktrees\fix-p3k-loot-params-batch2\_test_jars")
+WORKTREE_JARS_DIR = Path(r"C:\oalgocraft\_build\port-26-jars")
 PORT_JARS_DIR = Path(r"C:\oalgocraft\_build\port-26-jars")
 STAGING_MODS_DIR = Path(r"C:\oalgocraft\_release_staging\v1.0.11\mods")
 

@@ -27,6 +27,7 @@ import hashlib
 import json
 import os
 import re
+import struct
 import sys
 import time
 import tomllib
@@ -34,11 +35,12 @@ import zipfile
 from pathlib import Path
 
 DEFAULT_SEARCH_DIRS = [
-    Path(r"C:\oalgocraft\_worktrees\fix-p3k-loot-params-batch2\_test_jars"),
     Path(r"C:\oalgocraft\_build\port-26-jars"),
     Path(r"C:\oalgocraft\_release_staging\v1.0.11\mods"),
 ]
 DEFAULT_OUT_DIR = Path(r"C:\oalgocraft\_build\merged-suites\slice-5-magic")
+
+EBS_DESC = "Lnet/neoforged/fml/common/EventBusSubscriber;"
 
 SUITE_SPECS = [
     {
@@ -474,6 +476,205 @@ def canonical_json_key(value) -> str:
     return json.dumps(value, sort_keys=True, separators=(",", ":"))
 
 
+# --- Pure-stdlib JVM Classfile @EventBusSubscriber Scoper ---
+
+def _skip_element_value(data: bytes, pos: int) -> int:
+    tag = chr(data[pos])
+    pos += 1
+    if tag in "BCDFIJSZs":
+        return pos + 2
+    if tag == "e":
+        return pos + 4
+    if tag == "c":
+        return pos + 2
+    if tag == "@":
+        return _skip_annotation(data, pos)
+    if tag == "[":
+        num_vals = struct.unpack_from(">H", data, pos)[0]
+        pos += 2
+        for _ in range(num_vals):
+            pos = _skip_element_value(data, pos)
+        return pos
+    raise ValueError(f"Unknown JVM annotation element_value tag: {tag!r}")
+
+
+def _skip_annotation(data: bytes, pos: int) -> int:
+    num_pairs = struct.unpack_from(">H", data, pos + 2)[0]
+    pos += 4
+    for _ in range(num_pairs):
+        pos += 2
+        pos = _skip_element_value(data, pos)
+    return pos
+
+
+def _inspect_class_ebs(class_bytes: bytes):
+    """Parse constant pool and locate any unscoped @EventBusSubscriber annotation."""
+    if b"EventBusSubscriber" not in class_bytes:
+        return None
+    if len(class_bytes) < 10 or struct.unpack_from(">I", class_bytes, 0)[0] != 0xCAFEBABE:
+        return None
+
+    cp_count = struct.unpack_from(">H", class_bytes, 8)[0]
+    pos = 10
+    utf8_by_idx: dict[int, str] = {}
+    idx_by_utf8: dict[str, int] = {}
+
+    i = 1
+    while i < cp_count:
+        tag = class_bytes[pos]
+        pos += 1
+        if tag == 1:  # Utf8
+            length = struct.unpack_from(">H", class_bytes, pos)[0]
+            pos += 2
+            s = class_bytes[pos : pos + length].decode("utf-8", errors="replace")
+            utf8_by_idx[i] = s
+            idx_by_utf8.setdefault(s, i)
+            pos += length
+            i += 1
+        elif tag in (3, 4):
+            pos += 4
+            i += 1
+        elif tag in (5, 6):
+            pos += 8
+            i += 2
+        elif tag in (7, 8, 16, 19, 20):
+            pos += 2
+            i += 1
+        elif tag in (9, 10, 11, 12, 17, 18):
+            pos += 4
+            i += 1
+        elif tag == 15:
+            pos += 3
+            i += 1
+        else:
+            raise ValueError(f"Unsupported constant pool tag {tag} at index {i}")
+
+    cp_end_pos = pos
+    if EBS_DESC not in idx_by_utf8:
+        return None
+
+    pos += 6  # access_flags, this_class, super_class
+    iface_count = struct.unpack_from(">H", class_bytes, pos)[0]
+    pos += 2 + iface_count * 2
+
+    for _section in range(2):  # fields, methods
+        count = struct.unpack_from(">H", class_bytes, pos)[0]
+        pos += 2
+        for _ in range(count):
+            pos += 6
+            attr_count = struct.unpack_from(">H", class_bytes, pos)[0]
+            pos += 2
+            for _ in range(attr_count):
+                attr_len = struct.unpack_from(">I", class_bytes, pos + 2)[0]
+                pos += 6 + attr_len
+
+    class_attr_count = struct.unpack_from(">H", class_bytes, pos)[0]
+    pos += 2
+
+    for _ in range(class_attr_count):
+        attr_name_idx, attr_len = struct.unpack_from(">HI", class_bytes, pos)
+        attr_len_pos = pos + 2
+        attr_body_start = pos + 6
+        attr_body_end = attr_body_start + attr_len
+        if utf8_by_idx.get(attr_name_idx) == "RuntimeVisibleAnnotations":
+            num_anns = struct.unpack_from(">H", class_bytes, attr_body_start)[0]
+            apos = attr_body_start + 2
+            for _ in range(num_anns):
+                type_idx, num_pairs = struct.unpack_from(">HH", class_bytes, apos)
+                pairs_pos = apos + 2
+                apos += 4
+                is_ebs = utf8_by_idx.get(type_idx) == EBS_DESC
+                has_nonempty_modid = False
+                empty_modid_val_pos = None
+                for _ in range(num_pairs):
+                    en_idx = struct.unpack_from(">H", class_bytes, apos)[0]
+                    apos += 2
+                    val_start = apos
+                    if is_ebs and utf8_by_idx.get(en_idx) == "modid":
+                        if chr(class_bytes[val_start]) == "s":
+                            cur_val_idx = struct.unpack_from(">H", class_bytes, val_start + 1)[0]
+                            if utf8_by_idx.get(cur_val_idx, ""):
+                                has_nonempty_modid = True
+                            else:
+                                empty_modid_val_pos = val_start + 1
+                    apos = _skip_element_value(class_bytes, apos)
+                if is_ebs and not has_nonempty_modid:
+                    return (
+                        cp_count,
+                        cp_end_pos,
+                        idx_by_utf8,
+                        attr_len_pos,
+                        pairs_pos,
+                        apos,
+                        empty_modid_val_pos,
+                    )
+        pos = attr_body_end
+
+    return None
+
+
+def scope_event_bus_subscriber(class_bytes: bytes, mod_id: str) -> tuple[bytes, bool]:
+    """If class_bytes has an unscoped @EventBusSubscriber, add modid=mod_id.
+
+    Pure stdlib JVM classfile editor (JVMS §4.1, §4.7.16). Only appends new
+    CONSTANT_Utf8 entries at the end of the constant pool (never shifting
+    existing CP indices) and inserts a 5-byte string element_value_pair into
+    the RuntimeVisibleAnnotations class attribute.
+    """
+    info = _inspect_class_ebs(class_bytes)
+    if info is None:
+        return class_bytes, False
+
+    (
+        cp_count,
+        cp_end_pos,
+        idx_by_utf8,
+        rva_attr_len_pos,
+        target_ann_pairs_pos,
+        target_ann_end_pos,
+        existing_modid_val_idx_pos,
+    ) = info
+
+    new_cp_chunks = bytearray()
+    new_cp_count = cp_count
+
+    def ensure_utf8(s: str) -> int:
+        nonlocal new_cp_count
+        if s in idx_by_utf8:
+            return idx_by_utf8[s]
+        b = s.encode("utf-8")
+        new_cp_chunks.append(1)
+        new_cp_chunks.extend(struct.pack(">H", len(b)))
+        new_cp_chunks.extend(b)
+        idx = new_cp_count
+        new_cp_count += 1
+        idx_by_utf8[s] = idx
+        return idx
+
+    modid_key_idx = ensure_utf8("modid")
+    modid_val_idx = ensure_utf8(mod_id)
+
+    cp_delta = len(new_cp_chunks)
+    out = bytearray(class_bytes[:8])
+    out.extend(struct.pack(">H", new_cp_count))
+    out.extend(class_bytes[10:cp_end_pos])
+    out.extend(new_cp_chunks)
+    out.extend(class_bytes[cp_end_pos:])
+
+    if existing_modid_val_idx_pos is not None:
+        struct.pack_into(">H", out, existing_modid_val_idx_pos + cp_delta, modid_val_idx)
+    else:
+        old_attr_len = struct.unpack_from(">I", out, rva_attr_len_pos + cp_delta)[0]
+        struct.pack_into(">I", out, rva_attr_len_pos + cp_delta, old_attr_len + 5)
+        old_pairs = struct.unpack_from(">H", out, target_ann_pairs_pos + cp_delta)[0]
+        struct.pack_into(">H", out, target_ann_pairs_pos + cp_delta, old_pairs + 1)
+        pair_bytes = struct.pack(">HBH", modid_key_idx, ord("s"), modid_val_idx)
+        ins_at = target_ann_end_pos + cp_delta
+        out[ins_at:ins_at] = pair_bytes
+
+    return bytes(out), True
+
+
 def merge_tag_json(chunks: list[tuple[str, bytes]], warnings: list[str], path: str) -> bytes:
     merged_values = []
     seen = set()
@@ -611,14 +812,22 @@ def verify_suite_jar(out_path: Path, expected_mod_ids: list[str]) -> dict:
                 raise RuntimeError(f"Missing enumExtensions file '{ee}' referenced by {m['modId']}")
         jarjar_jars = []
         gl11_refs = 0
+        unscoped_ebs = []
         for info in zf.infolist():
             if info.filename.startswith("META-INF/jarjar/") and info.filename.endswith(".jar"):
                 if info.compress_type != zipfile.ZIP_STORED:
                     raise RuntimeError(f"Nested jar {info.filename} is compressed ({info.compress_type}), must be ZIP_STORED (0)")
                 jarjar_jars.append(info.filename)
             elif info.filename.endswith(".class"):
-                if b"org/lwjgl/opengl/GL11" in zf.read(info.filename):
+                cls_data = zf.read(info.filename)
+                if b"org/lwjgl/opengl/GL11" in cls_data:
                     gl11_refs += 1
+                if _inspect_class_ebs(cls_data) is not None:
+                    unscoped_ebs.append(info.filename)
+        if unscoped_ebs:
+            raise RuntimeError(
+                f"Unscoped @EventBusSubscriber classes remain in {out_path.name}: {unscoped_ebs[:5]} (total {len(unscoped_ebs)})"
+            )
         return {
             "testzip": bad,
             "sigs": len(sigs),
@@ -626,6 +835,7 @@ def verify_suite_jar(out_path: Path, expected_mod_ids: list[str]) -> dict:
             "mod_ids": actual_mod_ids,
             "jarjar_stored": jarjar_jars,
             "gl11_refs": gl11_refs,
+            "unscoped_ebs": len(unscoped_ebs),
         }
 
 
@@ -650,15 +860,21 @@ def build_suite(suite_jar_name: str, jar_paths: list[Path], out_dir: Path) -> di
     resource_collisions = []
     stripped_sigs = 0
     dedup_identical = 0
+    ebs_scoped_count = 0
+    jar_primary_mod_id: dict[str, str] = {}
 
-    # First pass: inspect enumExtensions declarations per jar
+    # First pass: inspect modId & enumExtensions declarations per jar
     for jp in jar_paths:
         jname = jp.name
         with zipfile.ZipFile(jp, "r") as zf:
             if "META-INF/neoforge.mods.toml" not in zf.namelist():
                 raise ValueError(f"{jname} has no META-INF/neoforge.mods.toml")
             doc = tomllib.loads(zf.read("META-INF/neoforge.mods.toml").decode("utf-8-sig"))
-            for m in doc.get("mods", []):
+            jar_mods = doc.get("mods", [])
+            if not jar_mods or not jar_mods[0].get("modId"):
+                raise ValueError(f"{jname} declares no modId in META-INF/neoforge.mods.toml")
+            jar_primary_mod_id[jname] = jar_mods[0]["modId"]
+            for m in jar_mods:
                 ee = m.get("enumExtensions")
                 if ee:
                     enum_ext_owners.setdefault((jname, ee), []).append(m["modId"])
@@ -714,6 +930,9 @@ def build_suite(suite_jar_name: str, jar_paths: list[Path], out_dir: Path) -> di
                     continue
 
                 if name.endswith(".class"):
+                    data, was_scoped = scope_event_bus_subscriber(data, jar_primary_mod_id[jname])
+                    if was_scoped:
+                        ebs_scoped_count += 1
                     pkg = name.rsplit("/", 1)[0] if "/" in name else ""
                     if pkg in pkg_owner and pkg_owner[pkg] != jname:
                         split_packages.add((pkg, pkg_owner[pkg], jname))
@@ -835,6 +1054,7 @@ def build_suite(suite_jar_name: str, jar_paths: list[Path], out_dir: Path) -> di
         "stats": {
             "entries_written": written,
             "class_count": class_count,
+            "ebs_scoped_classes": ebs_scoped_count,
             "tags_json_merged": len(json_collisions),
             "services_merged": len(services),
             "accesstransformer_rules": at_lines,
@@ -871,7 +1091,7 @@ def main() -> int:
         "suites": suites_out,
     }
     manifest_path = args.out_dir / "manifest.json"
-    manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     print(f"[OK] Wrote {manifest_path}")
     return 0
 

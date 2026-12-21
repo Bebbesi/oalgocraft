@@ -1,8 +1,8 @@
 {
   "suite_jar": "Mekanism-Suite-26.4.jar",
   "suite_path": "C:\\oalgocraft\\_build\\merged-suites\\slice-3-mekanism\\Mekanism-Suite-26.4.jar",
-  "sha256": "740a691d25a59b981916ba3ea88e20cbd694d5bca578a4b8208faeb054721d49",
-  "output_bytes": 18633597,
+  "sha256": "07d18d3ea06e58097cc9d6987403b97d7e5bf00f39dd0a224a8ccb610671e84d",
+  "output_bytes": 18633628,
   "input_total_bytes": 18811266,
   "jar_count_reduction": "9 -> 1",
   "mod_count": 16,
@@ -124,10 +124,15 @@
     "dedup_identical": 0,
     "skipped_metadata": 23,
     "stripped_signatures": 0,
+    "ebs_scoped_count": 1,
+    "ebs_scoped_classes": [
+      "gisellevonbingen/mmp/common/config/MMPConfigs.class -> moremekanismprocessing"
+    ],
+    "unscoped_ebs": 0,
     "gl11_refs": 0,
     "testzip": null,
     "sigs": 0,
-    "elapsed_ms": 2291.1
+    "elapsed_ms": 1903.1
   },
   "warnings": []
 }

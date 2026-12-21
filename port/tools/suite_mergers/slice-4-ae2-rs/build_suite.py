@@ -29,7 +29,7 @@ import tomllib
 import zipfile
 from pathlib import Path
 
-BATCH2_DIR = Path(r"C:\oalgocraft\_worktrees\fix-p3k-loot-params-batch2\_test_jars")
+BATCH2_DIR = Path(r"C:\oalgocraft\_build\port-26-jars")
 PORT26_DIR = Path(r"C:\oalgocraft\_build\port-26-jars")
 STAGING_DIR = Path(r"C:\oalgocraft\_release_staging\v1.0.11\mods")
 OUT_DIR = Path(r"C:\oalgocraft\_build\merged-suites\slice-4-ae2-rs")

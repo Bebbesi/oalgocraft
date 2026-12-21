@@ -28,7 +28,7 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
-DEFAULT_WORKTREE_JARS = Path(r"C:\oalgocraft\_worktrees\fix-p3k-loot-params-batch2\_test_jars")
+DEFAULT_WORKTREE_JARS = Path(r"C:\oalgocraft\_build\port-26-jars")
 DEFAULT_PORT26_JARS = Path(r"C:\oalgocraft\_build\port-26-jars")
 DEFAULT_STAGING_JARS = Path(r"C:\oalgocraft\_release_staging\v1.0.11\mods")
 DEFAULT_OUT_DIR = Path(r"C:\oalgocraft\_build\merged-suites\slice-9-worldgen-supp")

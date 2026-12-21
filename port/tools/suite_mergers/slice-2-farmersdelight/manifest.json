@@ -265,7 +265,7 @@
     },
     {
       "jar": "dungeonsdelight-neoforge-26.4-1.5.2.jar",
-      "path": "C:\\oalgocraft\\_worktrees\\fix-p3k-loot-params-batch2\\_test_jars\\dungeonsdelight-neoforge-26.4-1.5.2.jar",
+      "path": "C:\\oalgocraft\\_build\\port-26-jars\\dungeonsdelight-neoforge-26.4-1.5.2.jar",
       "size": 7003593,
       "sha256": "459eecdae8284760bac144a904c04bcc0aff366cac052443d4f81322276c4c3b",
       "modIds": [
