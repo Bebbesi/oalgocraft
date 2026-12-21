@@ -22,7 +22,7 @@
     var tr = el("tr", null, [
       el("td", null, [name, m.library ? [" ", el("span", {class: "badge opt", text: "libreria"})] : null]),
       el("td", {class: "small mono", text: m.version}),
-      el("td", {text: SIDE[m.side] || m.side}),
+      el("td", {text: SIDE[m.side] || "—"}),
       el("td", null, m.age ? OC.agePill(m.age) : el("span", {class: "muted", text: "—"})),
       el("td", {class: "small"}, m.ids.map(function (id, i) { return [i ? " " : null, el("code", {text: id})]; }))
     ]);

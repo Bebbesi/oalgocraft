@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Installazione — OalgoCraft</title>
-<meta name="description" content="Come installare OalgoCraft con Prism Launcher o con il launcher ufficiale, e come preparare un server dedicato.">
+<meta name="description" content="Come i membri del gruppo installano OalgoCraft con l'OalgoCraft Launcher.">
 <meta name="theme-color" content="#120d0b">
 <link rel="icon" href="assets/img/favicon.png" type="image/png">
 <link rel="stylesheet" href="assets/css/site.css">
@@ -27,13 +27,16 @@
     </nav>
   </div>
 </header>
+<aside class="private" aria-label="Pack privato">
+  <div class="wrap"><strong>Pack privato.</strong> OalgoCraft non è pubblico e non sarà pubblico: è fatto solo per un gruppo privato di amici e non è né sarà distribuito.</div>
+</aside>
 
 <main id="main">
   <div class="pagehead" style="--head-x: 12%">
     <div class="wrap">
       <p class="eyebrow">Per iniziare</p>
       <h1>Installazione</h1>
-      <p class="lede">Il pack è distribuito come due archivi: uno per il client (<code>OalgoCraft-26.4-client.zip</code>) e uno per il server (<code>OalgoCraft-26.4-server.zip</code>).</p>
+      <p class="lede">Il pack è privato. Si installa con l'OalgoCraft Launcher per Windows, che l'amministratore passa direttamente ai membri del gruppo.</p>
     </div>
   </div>
 
@@ -42,41 +45,41 @@
       <div class="prose">
         <p class="eyebrow">Requisiti</p>
         <h2 id="req-t">Prima di installare</h2>
-        <p>Serve Minecraft Java Edition 26.4 con NeoForge 26.4.0.32-beta e Java 25. Il launcher ufficiale, Prism, CurseForge e Modrinth App includono già Java.</p>
-        <p>La memoria conta: con circa 410 mod, 5 GB non bastano e il gioco si blocca mentre JEI costruisce il suo indice.</p>
+        <p>Serve un PC Windows e un account OalgoCraft abilitato dall'amministratore. Java 25, Minecraft 26.4 e NeoForge li scarica il launcher.</p>
+        <p>La memoria conta: con circa <span data-meta="mods"></span> mod, 5 GB non bastano e il gioco si blocca mentre JEI costruisce il suo indice.</p>
       </div>
       <div class="panel gold">
         <dl class="facts">
           <dt>Minecraft</dt><dd>Java Edition <span data-meta="mc"></span></dd>
           <dt>Loader</dt><dd>NeoForge <span data-meta="neoforge"></span></dd>
-          <dt>Java</dt><dd>21</dd>
+          <dt>Java</dt><dd>25</dd>
           <dt>Memoria</dt><dd>8 GB per giocare su un server, 10 GB in singolo</dd>
-          <dt>Spazio</dt><dd>circa 2 GB</dd>
+          <dt>Spazio</dt><dd>circa 3 GB di download</dd>
         </dl>
       </div>
     </div>
   </section>
 
-  <section class="section" id="prism" aria-labelledby="prism-t">
+  <section class="section" id="launcher" aria-labelledby="launcher-t">
     <div class="wrap split">
       <div>
-        <p class="eyebrow">Consigliato</p>
-        <h2 id="prism-t">Prism Launcher o MultiMC</h2>
+        <p class="eyebrow">Installazione</p>
+        <h2 id="launcher-t">OalgoCraft Launcher</h2>
         <ol class="steps">
-          <li><strong>Crea l'istanza</strong><em>Add Instance</em> → Minecraft 26.4 → loader NeoForge 26.4.0.32-beta.</li>
-          <li><strong>Dai memoria</strong><em>Edit</em> → <em>Settings</em> → <em>Java</em>: memoria massima 8192 MB, oppure 10240 MB se giochi in singolo.</li>
-          <li><strong>Copia il pack</strong><em>Open folder</em>, poi estrai lo zip del client nella cartella <code>minecraft/</code> (o <code>.minecraft/</code>) dell'istanza, in modo che <code>mods/</code>, <code>config/</code>, <code>defaultconfigs/</code> e <code>kubejs/</code> stiano direttamente lì dentro.</li>
-          <li><strong>Avvia</strong>Il primo caricamento richiede qualche minuto.</li>
+          <li><strong>Apri il setup</strong>Avvia <code>OalgoCraft-Setup.exe</code> e conferma l'installazione. L'eseguibile non è firmato: se compare «Windows ha protetto il PC», scegli <em>Ulteriori informazioni</em> → <em>Esegui comunque</em>.</li>
+          <li><strong>Accedi a OalgoCraft</strong>Crea il tuo account (nome utente e password, niente email) e chiedi all'amministratore di abilitarlo.</li>
+          <li><strong>Scegli l'account di gioco</strong>Microsoft, oppure offline.</li>
+          <li><strong>Dai memoria</strong>Con il cursore: 8 GB per i server, 10 GB in singolo.</li>
+          <li><strong>Premi Play</strong>La prima volta scarica Java, Minecraft, NeoForge, il pack e le mod.</li>
         </ol>
       </div>
       <div>
-        <p class="eyebrow">In alternativa</p>
-        <h2>Launcher ufficiale</h2>
-        <ol class="steps">
-          <li><strong>Installa NeoForge</strong>Scarica l'installer di NeoForge 26.4.0.32-beta da <a href="https://neoforged.net" rel="noopener">neoforged.net</a> e scegli <em>Install client</em>.</li>
-          <li><strong>Crea un'installazione</strong>Versione <code>neoforge-26.4.0.32-beta</code>, una cartella di gioco separata (per esempio <code>%APPDATA%\.minecraft-oalgocraft</code>) e, in <em>Altre opzioni</em>, <code>-Xmx8G</code> negli argomenti JVM (<code>-Xmx10G</code> in singolo).</li>
-          <li><strong>Copia il pack</strong>Estrai lo zip del client in quella cartella di gioco e avvia.</li>
-        </ol>
+        <div class="note">
+          <p><strong>Cartella del gioco.</strong> <code>%LOCALAPPDATA%\OalgoCraft</code>, oppure quella che scegli nel launcher.</p>
+        </div>
+        <div class="note warn">
+          <p><strong>Non condividere il pack.</strong> Il setup, lo zip e le mod restano all'interno del gruppo.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -97,7 +100,7 @@
         </div>
         <div>
           <h3>Nel mondo</h3>
-          <p>Apri il libro delle quest con il pulsante in alto a sinistra nell'inventario e parti dal capitolo dell'Età Primitiva. <kbd>M</kbd> apre la mappa del mondo, <kbd>Y</kbd> le impostazioni della minimappa, <kbd>J</kbd> la nutrizione. Gli altri tasti spostati dal pack sono in <a href="meccaniche.html#tasti">Meccaniche</a>.</p>
+          <p>Apri il libro delle quest con il pulsante in alto a sinistra nell'inventario e parti dal capitolo dell'Età Primitiva. <kbd>J</kbd> apre la nutrizione, <kbd>Alt</kbd>+<kbd>J</kbd> la mappa, <kbd>Ctrl</kbd>+<kbd>N</kbd> crea un punto sulla mappa. Gli altri tasti spostati dal pack sono in <a href="meccaniche.html#tasti">Meccaniche</a>.</p>
         </div>
       </div>
       <div class="note" style="margin-top:22px">
@@ -110,20 +113,14 @@
     <div class="wrap split">
       <div>
         <p class="eyebrow">Multigiocatore</p>
-        <h2 id="server-t">Server dedicato</h2>
-        <ol class="steps">
-          <li><strong>Installa Java 25 e NeoForge</strong>In una cartella vuota esegui <code>java -jar neoforge-26.4.0.32-beta-installer.jar --installServer</code>.</li>
-          <li><strong>Copia il pack</strong>Estrai lo zip del server nella stessa cartella, lasciando che sovrascriva <code>user_jvm_args.txt</code>. Contiene solo le mod che servono al server, più <code>server.properties</code> e <code>user_jvm_args.txt</code> già pronti.</li>
-          <li><strong>Avvia due volte</strong>Avvia con <code>run.bat</code> o <code>run.sh</code>, accetta <code>eula.txt</code> e avvia di nuovo. Il primo avvio dura 2–3 minuti; il server è pronto quando il log mostra <code>Done (...)! For help, type "help"</code>.</li>
-        </ol>
+        <h2 id="server-t">Server</h2>
+        <p>Il server lo gestisce l'amministratore del gruppo con OalgoCraft Server. Ai giocatori basta il launcher: regole ed Età arrivano dal server.</p>
+        <p class="small muted">L'Età di ogni giocatore è salvata nel mondo, quindi il backup della cartella <code>world/</code> la conserva.</p>
       </div>
       <div>
         <div class="note warn">
-          <p><strong>Non togliere queste impostazioni.</strong></p>
-          <p><code>user_jvm_args.txt</code> contiene <code>-Xms4G -Xmx8G -Dneoforge.readTimeout=120</code>. 6 GB è il minimo. Il timeout serve perché un client che entra resta fermo 30–40 secondi a costruire l'indice di JEI: senza, il server lo disconnette con «Timed out».</p>
-          <p><code>server.properties</code> contiene <code>allow-flight=true</code>. Senza, jetpack, incantesimi di volo, l'Aether e i teletrasporti tra dimensioni fanno espellere i giocatori con «Flying is not enabled on this server».</p>
+          <p><strong>Per chi ospita.</strong> Servono almeno 8 GB di heap. Lascia <code>allow-flight=true</code> in <code>server.properties</code>: senza, jetpack, volo e teletrasporti fanno espellere i giocatori.</p>
         </div>
-        <p class="small muted">I giocatori si collegano con lo stesso zip del client. Regole ed Età arrivano dal server: non serve altro. L'Età di ogni giocatore è salvata nel mondo, quindi basta fare il backup della cartella <code>world/</code>.</p>
       </div>
     </div>
   </section>
@@ -132,7 +129,7 @@
     <div class="wrap">
       <p class="eyebrow">Aggiornamenti</p>
       <h2 id="upd-t">Aggiornare il pack</h2>
-      <p>Sostituisci <code>mods/</code>, <code>kubejs/</code> e <code>config/ftbquests/</code> con quelli del nuovo zip. Tieni <code>saves/</code> e il tuo <code>options.txt</code>. Prima di aggiornare un mondo, leggi nel changelog se sono cambiate le regole delle Età.</p>
+      <p>Ci pensa il launcher: quando ci sono mod nuove chiede di scaricarle, e prima di avviare il gioco aggiorna il pack. I tuoi mondi e le impostazioni restano. <em>Repair files</em> riscarica tutto se qualcosa si rompe.</p>
     </div>
   </section>
 </main>

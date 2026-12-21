@@ -97,7 +97,7 @@
       ]);
     });
     return el("div", {class: "table-wrap"}, el("table", null, [
-      el("caption", {class: "visually-hidden", text: "Statistiche del set " + g.name_it}),
+      el("caption", {class: "visually-hidden", text: "Statistiche: " + g.name_it}),
       el("thead", null, head), el("tbody", null, rows)
     ]));
   }

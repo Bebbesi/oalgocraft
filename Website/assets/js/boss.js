@@ -21,10 +21,6 @@
       where: "Nei monumenti oceanici, tre per monumento.",
       how: "Finché sono vivi, entro un raggio ampio attorno al monumento infliggono Affaticamento: basta ucciderne uno per la quest."
     },
-    "block_factorys_bosses:yeti": {
-      where: "Nel rifugio dello Yeti (Yeti Hideout), una struttura delle pianure innevate.",
-      how: "In gioco si chiama «Skor, The Yeti»."
-    },
     "mowziesmobs:frostmaw": {
       where: "Dorme nei biomi innevati, esclusi oceani, fiumi, spiagge, foreste e taighe. Mowzie's Mobs non genera i suoi boss nei biomi aggiunti da altre mod.",
       how: "Mentre dorme si rigenera. Se muori e rinasci nei paraggi, torna a vita piena."
@@ -46,10 +42,6 @@
       where: "Chiuso nella sua camera (Wrought Chamber), in qualunque bioma tranne gli oceani. Anche qui valgono solo i biomi di Minecraft.",
       how: "Se muori e rinasci nei paraggi, torna a vita piena."
     },
-    "legendary_monsters:overgrown_colossus": {
-      where: "Nel Mossy Temple, che si genera nella giungla, nella giungla rada e nella foresta pluviale di Biomes O' Plenty. Sono strutture rare: in un mondo di prova il primo tempio era a circa 10 km dallo spawn.",
-      how: "In italiano la quest lo chiama «Colosso Ricoperto»."
-    },
     "minecraft:ender_dragon": {
       where: "Nell'End, sull'isola centrale. Il portale si trova nelle roccaforti: gli Occhi di ender indicano la strada.",
       how: "Distruggi prima i cristalli dell'End sopra le colonne: rigenerano il drago."
@@ -57,14 +49,6 @@
     "minecraft:warden": {
       where: "Nelle città antiche, nell'Abisso oscuro. Compare quando gli Sculk urlatori vengono attivati più volte.",
       how: "È quasi cieco e si orienta col rumore: muoviti accovacciato."
-    },
-    "eternal_starlight:the_gatekeeper": {
-      where: "Nelle rovine del portale di Eternal Starlight, che si generano in pianure, savane, deserti, badlands, foreste, giungle e biomi freddi.",
-      how: "Parlagli, scegli «Challenge» e conferma con «Yes». Il dialogo è solo in inglese."
-    },
-    "bosses_of_mass_destruction:lich": {
-      where: "Nella torre del Lich, nei biomi freddi. Ogni 50 non morti uccisi (zombie, scheletri, phantom, annegati, randagi, husk e simili) cade una Soul Star: lanciala per vedere la direzione della torre.",
-      how: "Si evoca in cima alla torre posando una Soul Star su ciascuno dei quattro Chiseled Stone Altar: servono quattro stelle. Nel pack ha 300 punti vita e si rigenera quando non combatte."
     },
     "draconicevolution:draconic_guardian": {
       where: "Sull'isola del Caos, nell'End. Le isole stanno su una griglia di 10.000 blocchi: in un mondo di prova la prima era a X 10000, Z 0.",
@@ -118,7 +102,7 @@
             fact("Quest", q ? [el("a", {href: "quest.html#" + q.key}, q.title), b.mandatory ? " · obbligatoria" : " · facoltativa"] : "—"),
             depNodes.length ? fact("Si sblocca dopo", depNodes) : null,
             info.where ? fact("Dove", info.where) : null,
-            info.how ? fact("Da sapere", info.how) : null
+            info.how || (!info.where && q) ? fact("Da sapere", info.how || q.desc.join(" ")) : null
           ]),
           info.warn ? el("div", {class: "note warn"}, el("p", null, [el("strong", {text: "Attenzione. "}), info.warn])) : null
         ])
