@@ -1,0 +1,386 @@
+{
+  "slice": "slice-2-farmersdelight",
+  "suite_jar": "FarmersDelight-Suite-26.4.jar",
+  "suite_path": "C:\\oalgocraft\\_build\\merged-suites\\slice-2-farmersdelight\\FarmersDelight-Suite-26.4.jar",
+  "sha256": "91f16fd4c0b4b27b790b816a3d1d01112ff6a0b7a36fc0185fe3fb7d2969a0d3",
+  "output_bytes": 20765677,
+  "input_total_bytes": 22917447,
+  "bytes_saved": 2151770,
+  "jar_count_before": 23,
+  "jar_count_after": 1,
+  "merged_mod_count": 23,
+  "merged_mod_ids": [
+    "aquaculturedelight",
+    "barbequesdelight",
+    "chefsdelight",
+    "corn_delight",
+    "cratedelight",
+    "cuisinedelight",
+    "culturaldelights",
+    "delightful",
+    "delightlib",
+    "dungeonsdelight",
+    "endersdelight",
+    "ends_delight",
+    "expandeddelight",
+    "farmersdelight",
+    "fruitsdelight",
+    "minersdelight",
+    "moredelight",
+    "mynethersdelight",
+    "oceansdelight",
+    "rusticdelight",
+    "storagedelight",
+    "ubesdelight",
+    "veggiesdelight"
+  ],
+  "entries_written": 22270,
+  "class_count": 1705,
+  "jarjar_count": 5,
+  "accesstransformer_rules": 105,
+  "json_merged": 199,
+  "ebs_scoped": [
+    "net/mcreator/aquaculturedelight/procedures/EntityDiesProcedure.class -> modid=aquaculturedelight"
+  ],
+  "data_overrides": [
+    {
+      "path": "data/farmersdelight/recipe/apple_pie.json",
+      "overridden": "FarmersDelight-26.4-1.3.0.jar",
+      "winner": "culturaldelights-26.4-0.19.8.jar"
+    },
+    {
+      "path": "data/farmersdelight/recipe/chocolate_pie.json",
+      "overridden": "FarmersDelight-26.4-1.3.0.jar",
+      "winner": "culturaldelights-26.4-0.19.8.jar"
+    },
+    {
+      "path": "data/farmersdelight/recipe/mutton_wrap.json",
+      "overridden": "FarmersDelight-26.4-1.3.0.jar",
+      "winner": "culturaldelights-26.4-0.19.8.jar"
+    },
+    {
+      "path": "data/farmersdelight/recipe/pie_crust.json",
+      "overridden": "FarmersDelight-26.4-1.3.0.jar",
+      "winner": "culturaldelights-26.4-0.19.8.jar"
+    },
+    {
+      "path": "data/farmersdelight/recipe/stuffed_potato.json",
+      "overridden": "FarmersDelight-26.4-1.3.0.jar",
+      "winner": "culturaldelights-26.4-0.19.8.jar"
+    },
+    {
+      "path": "data/farmersdelight/recipe/sweet_berry_cheesecake.json",
+      "overridden": "FarmersDelight-26.4-1.3.0.jar",
+      "winner": "culturaldelights-26.4-0.19.8.jar"
+    },
+    {
+      "path": "data/farmersdelight/recipe/cooking/fried_rice.json",
+      "overridden": "FarmersDelight-26.4-1.3.0.jar",
+      "winner": "culturaldelights-26.4-0.19.8.jar"
+    },
+    {
+      "path": "data/farmersdelight/advancement/recipes/food/melon_juice.json",
+      "overridden": "FarmersDelight-26.4-1.3.0.jar",
+      "winner": "expandeddelight-0.1.4.jar"
+    },
+    {
+      "path": "data/farmersdelight/recipe/melon_juice.json",
+      "overridden": "FarmersDelight-26.4-1.3.0.jar",
+      "winner": "expandeddelight-0.1.4.jar"
+    },
+    {
+      "path": "data/farmersdelight/recipe/wheat_dough_from_water.json",
+      "overridden": "FarmersDelight-26.4-1.3.0.jar",
+      "winner": "expandeddelight-0.1.4.jar"
+    },
+    {
+      "path": "data/expandeddelight/recipe/cheese_sandwich.json",
+      "overridden": "expandeddelight-0.1.4.jar",
+      "winner": "moredelight-26.05.20a-26.4-neoforge.jar"
+    },
+    {
+      "path": "data/expandeddelight/recipe/glow_berry_jelly_sandwich.json",
+      "overridden": "expandeddelight-0.1.4.jar",
+      "winner": "moredelight-26.05.20a-26.4-neoforge.jar"
+    },
+    {
+      "path": "data/expandeddelight/recipe/peanut_butter_honey_sandwich.json",
+      "overridden": "expandeddelight-0.1.4.jar",
+      "winner": "moredelight-26.05.20a-26.4-neoforge.jar"
+    },
+    {
+      "path": "data/expandeddelight/recipe/peanut_butter_sandwich.json",
+      "overridden": "expandeddelight-0.1.4.jar",
+      "winner": "moredelight-26.05.20a-26.4-neoforge.jar"
+    },
+    {
+      "path": "data/expandeddelight/recipe/sweet_berry_jelly_sandwich.json",
+      "overridden": "expandeddelight-0.1.4.jar",
+      "winner": "moredelight-26.05.20a-26.4-neoforge.jar"
+    },
+    {
+      "path": "data/farmersdelight/advancement/main/craft_knife.json",
+      "overridden": "FarmersDelight-26.4-1.3.0.jar",
+      "winner": "moredelight-26.05.20a-26.4-neoforge.jar"
+    },
+    {
+      "path": "data/farmersdelight/recipe/bacon_sandwich.json",
+      "overridden": "FarmersDelight-26.4-1.3.0.jar",
+      "winner": "moredelight-26.05.20a-26.4-neoforge.jar"
+    },
+    {
+      "path": "data/farmersdelight/advancement/recipes/cooking/fried_rice.json",
+      "overridden": "FarmersDelight-26.4-1.3.0.jar",
+      "winner": "rusticdelight-neoforge-26.4-1.7.1.jar"
+    },
+    {
+      "path": "data/farmersdelight/recipe/cooking/baked_cod_stew.json",
+      "overridden": "FarmersDelight-26.4-1.3.0.jar",
+      "winner": "rusticdelight-neoforge-26.4-1.7.1.jar"
+    },
+    {
+      "path": "data/farmersdelight/recipe/cooking/beef_stew.json",
+      "overridden": "FarmersDelight-26.4-1.3.0.jar",
+      "winner": "rusticdelight-neoforge-26.4-1.7.1.jar"
+    },
+    {
+      "path": "data/farmersdelight/recipe/cooking/fried_rice.json",
+      "overridden": "culturaldelights-26.4-0.19.8.jar",
+      "winner": "rusticdelight-neoforge-26.4-1.7.1.jar"
+    },
+    {
+      "path": "data/farmersdelight/recipe/cooking/mushroom_rice.json",
+      "overridden": "FarmersDelight-26.4-1.3.0.jar",
+      "winner": "rusticdelight-neoforge-26.4-1.7.1.jar"
+    },
+    {
+      "path": "data/farmersdelight/recipe/cooking/vegetable_soup.json",
+      "overridden": "FarmersDelight-26.4-1.3.0.jar",
+      "winner": "rusticdelight-neoforge-26.4-1.7.1.jar"
+    }
+  ],
+  "logo_remaps": {
+    "MyNethersDelight-26.4-1.10.4.1.jar:logo.png": "META-INF/logos/mynethersdelight_logo.png",
+    "VeggiesDelight-26.4-1.9.3.jar:logo.png": "META-INF/logos/veggiesdelight_logo.png",
+    "dungeonsdelight-neoforge-26.4-1.5.2.jar:icon.png": "META-INF/logos/dungeonsdelight_icon.png",
+    "ends_delight-26.4-2.6.1+neoforge.1.21.1.jar:logo.png": "META-INF/logos/ends_delight_logo.png",
+    "expandeddelight-0.1.4.jar:logo.png": "META-INF/logos/expandeddelight_logo.png",
+    "fruitsdelight-1.2.14+2.jar:logo.png": "META-INF/logos/fruitsdelight_logo.png",
+    "rusticdelight-neoforge-26.4-1.7.1.jar:logo.png": "META-INF/logos/rusticdelight_logo.png"
+  },
+  "dedup_identical": 6,
+  "stripped_signatures": 0,
+  "skipped_metadata": 34,
+  "warnings": [],
+  "merged_source_jars": [
+    {
+      "jar": "FarmersDelight-26.4-1.3.0.jar",
+      "path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\FarmersDelight-26.4-1.3.0.jar",
+      "size": 2983510,
+      "sha256": "f8d4b17d0320c51b4494891268838c2e1e8985477c1f093a96e30869b37dbe3d",
+      "modIds": [
+        "farmersdelight"
+      ]
+    },
+    {
+      "jar": "delightlib-26.05.01-26.4-neoforge.jar",
+      "path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\delightlib-26.05.01-26.4-neoforge.jar",
+      "size": 53961,
+      "sha256": "9e7f1c04ce8793788ae82ba32acf94dae0f019138db25ace8554e41793853ce8",
+      "modIds": [
+        "delightlib"
+      ]
+    },
+    {
+      "jar": "aquaculturedelight-26.4-1.2.0.jar",
+      "path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\aquaculturedelight-26.4-1.2.0.jar",
+      "size": 215453,
+      "sha256": "8947969f069dda923066ce7874730c7f00b224f889b9706b99a46ca51b11ae0c",
+      "modIds": [
+        "aquaculturedelight"
+      ]
+    },
+    {
+      "jar": "barbequesdelight-1.3.0.jar",
+      "path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\barbequesdelight-1.3.0.jar",
+      "size": 907285,
+      "sha256": "a2c505c6a18a91636f3d6f0c3d0eb242b9eab98e8dcf6746307ef34499472213",
+      "modIds": [
+        "barbequesdelight"
+      ]
+    },
+    {
+      "jar": "chefsdelight-26.4-1.0.6.jar",
+      "path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\chefsdelight-26.4-1.0.6.jar",
+      "size": 121608,
+      "sha256": "697b8e7924ef8efdae4d40ebe2a6b026a45b668c68d20f27b19c69e038a04b97",
+      "modIds": [
+        "chefsdelight"
+      ]
+    },
+    {
+      "jar": "corn_delight-1.1.8-1.21.1.jar",
+      "path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\corn_delight-1.1.8-1.21.1.jar",
+      "size": 165246,
+      "sha256": "b0e6ffc4f037b3f5f36fb3863ed161b2de4c8e2e1c4da11203ea844eb13854fe",
+      "modIds": [
+        "corn_delight"
+      ]
+    },
+    {
+      "jar": "cratedelight-26.09.15-26.4-neoforge.jar",
+      "path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\cratedelight-26.09.15-26.4-neoforge.jar",
+      "size": 225111,
+      "sha256": "ed2d0da209000ebbeda6a0c3cbccdb3b7a7ef62bbe75967024f0f6eb4546ca57",
+      "modIds": [
+        "cratedelight"
+      ]
+    },
+    {
+      "jar": "cuisinedelight-1.2.11.jar",
+      "path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\cuisinedelight-1.2.11.jar",
+      "size": 967436,
+      "sha256": "9774b88edcda12755faaf9480959843ae1bc20886201d4c92fe25d233c4f17f7",
+      "modIds": [
+        "cuisinedelight"
+      ]
+    },
+    {
+      "jar": "culturaldelights-26.4-0.19.8.jar",
+      "path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\culturaldelights-26.4-0.19.8.jar",
+      "size": 1065059,
+      "sha256": "89543d5ce20ca085c25f420b12a5ccc2711fb681c4fc853e623c1577b473bf2e",
+      "modIds": [
+        "culturaldelights"
+      ]
+    },
+    {
+      "jar": "delightful-neoforge-26.4-3.8.1.jar",
+      "path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\delightful-neoforge-26.4-3.8.1.jar",
+      "size": 1490133,
+      "sha256": "01e57dcbda2f16987bd3773bc340df11acdf8e748149788b3aee0eada64f6303",
+      "modIds": [
+        "delightful"
+      ]
+    },
+    {
+      "jar": "dungeonsdelight-neoforge-26.4-1.5.2.jar",
+      "path": "C:\\oalgocraft\\_build\\port-26-jars\\dungeonsdelight-neoforge-26.4-1.5.2.jar",
+      "size": 7003593,
+      "sha256": "459eecdae8284760bac144a904c04bcc0aff366cac052443d4f81322276c4c3b",
+      "modIds": [
+        "dungeonsdelight"
+      ]
+    },
+    {
+      "jar": "endersdelight-26.4-1.3.0.jar",
+      "path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\endersdelight-26.4-1.3.0.jar",
+      "size": 159793,
+      "sha256": "ea4b68067a37a909f6535f32a08411aeaf1baf903ea36456e693d2220e457a57",
+      "modIds": [
+        "endersdelight"
+      ]
+    },
+    {
+      "jar": "ends_delight-26.4-2.6.1+neoforge.1.21.1.jar",
+      "path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\ends_delight-26.4-2.6.1+neoforge.1.21.1.jar",
+      "size": 254900,
+      "sha256": "afdc06f523e3a7d6c2b73e1c94c82c44cab8cffab901de833fb5616a14f0573d",
+      "modIds": [
+        "ends_delight"
+      ]
+    },
+    {
+      "jar": "expandeddelight-0.1.4.jar",
+      "path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\expandeddelight-0.1.4.jar",
+      "size": 496908,
+      "sha256": "8ef0dac89c542cf12b1b378a18ca7e3c88138944b425dc79c023c7009fbb4ce3",
+      "modIds": [
+        "expandeddelight"
+      ]
+    },
+    {
+      "jar": "fruitsdelight-1.2.14+2.jar",
+      "path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\fruitsdelight-1.2.14+2.jar",
+      "size": 2007761,
+      "sha256": "a9813e2f2d83871012a0e86fc785b5905215403212814f518c81890146014d2e",
+      "modIds": [
+        "fruitsdelight"
+      ]
+    },
+    {
+      "jar": "minersdelight-26.4-1.4.5.jar",
+      "path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\minersdelight-26.4-1.4.5.jar",
+      "size": 358045,
+      "sha256": "3087c4f9b7e8c0ea5d799ceacb0330b7a109ca736a329c1d1b70854ad732b924",
+      "modIds": [
+        "minersdelight"
+      ]
+    },
+    {
+      "jar": "moredelight-26.05.20a-26.4-neoforge.jar",
+      "path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\moredelight-26.05.20a-26.4-neoforge.jar",
+      "size": 150484,
+      "sha256": "e29628e6303a975e46af0b97b81c0bc07664b9eaf1899f168531768a68ee3678",
+      "modIds": [
+        "moredelight"
+      ]
+    },
+    {
+      "jar": "MyNethersDelight-26.4-1.10.4.1.jar",
+      "path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\MyNethersDelight-26.4-1.10.4.1.jar",
+      "size": 845389,
+      "sha256": "dc0433a2ab2b72248d6af4bd004d644eab0d8aee7e70de26ce112e68533cbdb9",
+      "modIds": [
+        "mynethersdelight"
+      ]
+    },
+    {
+      "jar": "oceansdelight-neoforge-26.4-1.0.4.jar",
+      "path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\oceansdelight-neoforge-26.4-1.0.4.jar",
+      "size": 100636,
+      "sha256": "82065f66412be8011c591ebb97d72b1532db28fa7ed800d699e429a5164711bf",
+      "modIds": [
+        "oceansdelight"
+      ]
+    },
+    {
+      "jar": "rusticdelight-neoforge-26.4-1.7.1.jar",
+      "path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\rusticdelight-neoforge-26.4-1.7.1.jar",
+      "size": 944201,
+      "sha256": "e1ab6b09964c1e95feb0c82f1afc42cd1f67af9c2c0827f75446e332e958fee8",
+      "modIds": [
+        "rusticdelight"
+      ]
+    },
+    {
+      "jar": "storagedelight-26.10.05-26.4-neoforge.jar",
+      "path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\storagedelight-26.10.05-26.4-neoforge.jar",
+      "size": 1027664,
+      "sha256": "c79bcead38e8a3c3a9c38e9e9891568637abafe1185d9fc20c95fb98b4410c4b",
+      "modIds": [
+        "storagedelight"
+      ]
+    },
+    {
+      "jar": "ubesdelight-neoforge-26.4-0.4.13.jar",
+      "path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\ubesdelight-neoforge-26.4-0.4.13.jar",
+      "size": 832934,
+      "sha256": "145f6eecb019ca7f352091fef3616c8b7c57ca50e05f1bbef103613033dffb1a",
+      "modIds": [
+        "ubesdelight"
+      ]
+    },
+    {
+      "jar": "VeggiesDelight-26.4-1.9.3.jar",
+      "path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\VeggiesDelight-26.4-1.9.3.jar",
+      "size": 540337,
+      "sha256": "64bd2779bebfa1dfaf8e9523f595d7bbf1a955aef551516ae4075865b7bb9241",
+      "modIds": [
+        "veggiesdelight"
+      ]
+    }
+  ],
+  "excluded_jars_with_reasons": [],
+  "elapsed_ms": 1524.7
+}

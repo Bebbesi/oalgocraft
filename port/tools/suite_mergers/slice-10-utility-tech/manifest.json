@@ -1,0 +1,315 @@
+{
+  "slice": "slice-10-utility-tech",
+  "port": 25590,
+  "neoforge_target": "26.4.0.32-beta",
+  "summary": {
+    "total_input_jars": 26,
+    "merged_source_jars": 25,
+    "output_suite_jars": 6,
+    "excluded_standalone_jars": 1,
+    "total_output_jars": 7,
+    "net_jar_reduction": 19,
+    "total_mod_ids_in_suites": 29
+  },
+  "suites": [
+    {
+      "slice_key": "A",
+      "suite_jar": "SuperMartijn642-Suite-26.4.jar",
+      "sha256": "c64dc1868b83c1f73ebd16a48e0f87743414adc2b34e88faaba8b3b2a8d19291",
+      "size_bytes": 16578948,
+      "mod_ids": [
+        "chunkloaders",
+        "connectedglass",
+        "fusion",
+        "itemcollectors",
+        "rechiseled",
+        "simplemagnets",
+        "supermartijn642configlib",
+        "supermartijn642corelib",
+        "trashcans"
+      ],
+      "mod_count": 9,
+      "class_count": 1117,
+      "merged_source_jars": [
+        {
+          "filename": "supermartijn642corelib-1.1.28.1-neoforge-mc26.4.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\supermartijn642corelib-1.1.28.1-neoforge-mc26.4.jar",
+          "sha256": "6b320fd8975eb0661707cc4cedfa07b9154897a140761f20e9825941253f4c18"
+        },
+        {
+          "filename": "supermartijn642configlib-1.1.8-neoforge-mc26.4.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\supermartijn642configlib-1.1.8-neoforge-mc26.4.jar",
+          "sha256": "05763b2ab74910414382359c397c49b23c58b6917920033cbf55e525715250d5"
+        },
+        {
+          "filename": "chunkloaders-1.2.9-neoforge-mc26.4.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\chunkloaders-1.2.9-neoforge-mc26.4.jar",
+          "sha256": "1f02485a7ac1ee1f3eb4295c02c782cb9aeec197d260f436d1e1040578d58ff4"
+        },
+        {
+          "filename": "connectedglass-1.1.14-neoforge-mc26.4.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\connectedglass-1.1.14-neoforge-mc26.4.jar",
+          "sha256": "bc38ef96c5f9af9510f3bedfeee86121ad35d4ae25b83088456de0081989891d"
+        },
+        {
+          "filename": "fusion-1.3.17-neoforge-mc26.4.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\fusion-1.3.17-neoforge-mc26.4.jar",
+          "sha256": "66a55de2210c6f91bc74e3c5d3cdf49598540ed11d5d8f478ef8faa73b3c6b66"
+        },
+        {
+          "filename": "itemcollectors-1.1.12-neoforge-mc26.4.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\itemcollectors-1.1.12-neoforge-mc26.4.jar",
+          "sha256": "637a88eb9f23aa0b1890b3aa129babc070965b2984be92dae6aabe54e524f908"
+        },
+        {
+          "filename": "rechiseled-1.3.0-neoforge-mc26.4.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\rechiseled-1.3.0-neoforge-mc26.4.jar",
+          "sha256": "107dbf9ca995a90d636777d8591d8cf23e7cb6de970154227a4f655746de0c6e"
+        },
+        {
+          "filename": "simplemagnets-1.1.12.2-neoforge-mc26.4.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\simplemagnets-1.1.12.2-neoforge-mc26.4.jar",
+          "sha256": "7f4cd9497d5b09899bd21851ecb7f008503b46bde83f50d60951f3460d021675"
+        },
+        {
+          "filename": "trashcans-1.1.2-neoforge-mc26.4.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\trashcans-1.1.2-neoforge-mc26.4.jar",
+          "sha256": "2dbac4f4365161ec59500ab3882bbff64d2da8811d7ca888911a93151fe8687e"
+        }
+      ],
+      "excluded_jars_with_reasons": [],
+      "json_merged": 9,
+      "services_merged": 0,
+      "accesstransformer_rules": 170,
+      "nested_jarjars_kept": [],
+      "stripped_signatures": 0,
+      "dedup_identical": 0,
+      "eventbus_modids_injected": 7,
+      "warnings": [],
+      "elapsed_ms": 3387.3
+    },
+    {
+      "slice_key": "B",
+      "suite_jar": "Balm-Suite-26.4.jar",
+      "sha256": "381f2cf03393e0e128cedbe325b62511cde0df6cd19edc9d4e8e963927c06dfb",
+      "size_bytes": 5455188,
+      "mod_ids": [
+        "balm",
+        "cookingforblockheads",
+        "defaultoptions",
+        "farmingforblockheads",
+        "inventoryessentials",
+        "waystones"
+      ],
+      "mod_count": 6,
+      "class_count": 1833,
+      "merged_source_jars": [
+        {
+          "filename": "balm-neoforge-26.4-26.4.0.3.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\balm-neoforge-26.4-26.4.0.3.jar",
+          "sha256": "ba0b8b1c853972366830f5b44a102a814e8cfbbe65b5ff1d14a60d5c1ca61f5d"
+        },
+        {
+          "filename": "cookingforblockheads-neoforge-26.4-26.4.0.1.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\cookingforblockheads-neoforge-26.4-26.4.0.1.jar",
+          "sha256": "e4bc2769e2f7aeeddafae51f3239fc5f319400e9632cd84695039547ed17adb7"
+        },
+        {
+          "filename": "defaultoptions-neoforge-26.4-26.4.0.1.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\defaultoptions-neoforge-26.4-26.4.0.1.jar",
+          "sha256": "49327be26c5dd536aafed31269dd05875fb9c600e47bfebb951c261ae27b8201"
+        },
+        {
+          "filename": "farmingforblockheads-neoforge-26.4-26.4.0.1.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\farmingforblockheads-neoforge-26.4-26.4.0.1.jar",
+          "sha256": "3073dc9288ee030d76b9e6d23f005d317b16a1667b3e243e90f2e36d1cb0f48d"
+        },
+        {
+          "filename": "inventoryessentials-neoforge-26.4-26.4.0.1.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\inventoryessentials-neoforge-26.4-26.4.0.1.jar",
+          "sha256": "edcb96679c0a3a9ef07a924986737c46deb563325b7e0839461045a74bc42c2f"
+        },
+        {
+          "filename": "waystones-neoforge-26.4-26.4.0.1.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\waystones-neoforge-26.4-26.4.0.1.jar",
+          "sha256": "2bd37f25ff9e13408033a6465d7c1e48d3d2f1d0a146f94a1fb7a7e46a73353a"
+        }
+      ],
+      "excluded_jars_with_reasons": [
+        {
+          "jar": "craftingtweaks-neoforge-26.4-26.4.0.1.jar",
+          "mod_id": "craftingtweaks",
+          "reason": "ModFileJsonCompatLoader.load() iterates Balm.platform().loadedPrimaryModIds() (every IModInfo in ModList.getMods(), not deduplicated per IModFile) and invokes visitModResources(modId, 'craftingtweaks/grids', ...), appending every grid JSON to ArrayList CraftingTweaksProviderManager.craftingGridProviders and ArrayList CraftingGridBuilderImpl.grids. Merging craftingtweaks into a multi-mod JAR causes craftingtweaks/grids/*.json (ae2, ae2_wireless, toms_storage, etc.) to register N times and spawn duplicate overlapping Crafting Tweaks buttons."
+        }
+      ],
+      "json_merged": 3,
+      "services_merged": 3,
+      "accesstransformer_rules": 1,
+      "nested_jarjars_kept": [
+        "META-INF/jarjar/kuma-api-neoforge-26.4.0.3.jar",
+        "META-INF/jarjar/shogi-api-26.4.0.1.jar"
+      ],
+      "stripped_signatures": 0,
+      "dedup_identical": 0,
+      "eventbus_modids_injected": 0,
+      "warnings": [],
+      "elapsed_ms": 453.1
+    },
+    {
+      "slice_key": "C",
+      "suite_jar": "FancyMenu-Suite-26.4.jar",
+      "sha256": "693dbe1adde86631bb0dcadf0e70365f999054c1bc4b7c35fbac8aac1bfafe6f",
+      "size_bytes": 38912910,
+      "mod_ids": [
+        "fancymenu",
+        "justzoom",
+        "konkrete",
+        "melody"
+      ],
+      "mod_count": 4,
+      "class_count": 3598,
+      "merged_source_jars": [
+        {
+          "filename": "fancymenu_neoforge_3.11.3_MC_26.4.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\fancymenu_neoforge_3.11.3_MC_26.4.jar",
+          "sha256": "6f991663dc3f2d4cc4579b445565e8e0e572b152438bf7a0591030daa9e57a97"
+        },
+        {
+          "filename": "konkrete_neoforge_1.11.2_MC_26.4.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\konkrete_neoforge_1.11.2_MC_26.4.jar",
+          "sha256": "7a0a9d705a8043bff89fabbeeecf4dbd2694f49b4d112b5943fd35bf3ff08824"
+        },
+        {
+          "filename": "melody_neoforge_1.0.18_MC_26.4.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\melody_neoforge_1.0.18_MC_26.4.jar",
+          "sha256": "b7a426fadbd909b07d17810f61e304a462ac8198d7336e152a56cb661309fd11"
+        },
+        {
+          "filename": "justzoom_neoforge_3.1.1_MC_26.4.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\justzoom_neoforge_3.1.1_MC_26.4.jar",
+          "sha256": "8c9f937178dcc236a8b29e58294c53d971fcb70dafe10725d7cf28eeeeec7a0a"
+        }
+      ],
+      "excluded_jars_with_reasons": [],
+      "json_merged": 0,
+      "services_merged": 8,
+      "accesstransformer_rules": 13,
+      "nested_jarjars_kept": [
+        "META-INF/jarjar/exp4j-0.4.8.jar"
+      ],
+      "stripped_signatures": 0,
+      "dedup_identical": 0,
+      "eventbus_modids_injected": 0,
+      "warnings": [],
+      "elapsed_ms": 1832.3
+    },
+    {
+      "slice_key": "D",
+      "suite_jar": "EnderIO-Suite-26.4.jar",
+      "sha256": "209936ceda8b97f656a2a0d7d94457f919c57c12181346334a32860e75fc9951",
+      "size_bytes": 6480559,
+      "mod_ids": [
+        "endercore",
+        "enderio"
+      ],
+      "mod_count": 2,
+      "class_count": 1373,
+      "merged_source_jars": [
+        {
+          "filename": "enderio-1.0.0.0-port-26.4+51b5c4ad37.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\enderio-1.0.0.0-port-26.4+51b5c4ad37.jar",
+          "sha256": "8265b5028cbc1ebcb96fa5140a970e11b173ca8b10951ec6c3eaa0113d63ec53"
+        },
+        {
+          "filename": "endercore-1.0.0.0-port-26.4+51b5c4ad37.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\endercore-1.0.0.0-port-26.4+51b5c4ad37.jar",
+          "sha256": "41b4bb370b26645fd589fd886238c7a3fd99771c476812c787d8d109b863e2ed"
+        }
+      ],
+      "excluded_jars_with_reasons": [],
+      "json_merged": 0,
+      "services_merged": 2,
+      "accesstransformer_rules": 13,
+      "nested_jarjars_kept": [],
+      "stripped_signatures": 0,
+      "dedup_identical": 0,
+      "eventbus_modids_injected": 45,
+      "warnings": [
+        "stripped redundant nested jarjar META-INF/jarjar/com.enderio.endercore-1.0.0.0-port-26.4+51b5c4ad37.jar (modIds ['endercore'] merged top-level)"
+      ],
+      "elapsed_ms": 601.4
+    },
+    {
+      "slice_key": "E",
+      "suite_jar": "Curios-Suite-26.4.jar",
+      "sha256": "e5094486ce86e243303308d678fa1e99199121d4232449d26c4c99f67a1ba261",
+      "size_bytes": 439432,
+      "mod_ids": [
+        "curios",
+        "curiousarmorstands"
+      ],
+      "mod_count": 2,
+      "class_count": 172,
+      "merged_source_jars": [
+        {
+          "filename": "curios-neoforge-18.0.0-beta.2+26.4.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\curios-neoforge-18.0.0-beta.2+26.4.jar",
+          "sha256": "57d1bfedb8520c92b95a13c003db877e9cd2ee15aba71ca689800d2fe9cc85d0"
+        },
+        {
+          "filename": "curiousarmorstands-8.0.0.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\curiousarmorstands-8.0.0.jar",
+          "sha256": "28f88f1de418930d53e94f4cd56b4f3e525022d4058ba3c6014f3db2090e3de7"
+        }
+      ],
+      "excluded_jars_with_reasons": [],
+      "json_merged": 0,
+      "services_merged": 6,
+      "accesstransformer_rules": 17,
+      "nested_jarjars_kept": [],
+      "stripped_signatures": 0,
+      "dedup_identical": 0,
+      "eventbus_modids_injected": 0,
+      "warnings": [],
+      "elapsed_ms": 40.8
+    },
+    {
+      "slice_key": "F",
+      "suite_jar": "McJty-Suite-26.4.jar",
+      "sha256": "ef137b3ad27e8ec110a11dfb09b0dd1b8a63dab88828310a64d2f9aa4bd4d286",
+      "size_bytes": 4624709,
+      "mod_ids": [
+        "mcjtylib",
+        "rftoolsbase",
+        "rftoolsbuilder",
+        "rftoolsutility",
+        "xnet",
+        "xnetgases"
+      ],
+      "mod_count": 6,
+      "class_count": 1387,
+      "merged_source_jars": [
+        {
+          "filename": "McJty-Suite-26.4.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\McJty-Suite-26.4.jar",
+          "sha256": "b66f498d728ee5447a545273d1d9dd370f5f19574ea9c4e1fd8179ec0e4a0ec1"
+        },
+        {
+          "filename": "xnetgases-26.4-6.0.2-26.4.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\xnetgases-26.4-6.0.2-26.4.jar",
+          "sha256": "018c8696f01022b1dbd54a09525722669a91ce726a6b04caf4c4b90ac29e457d"
+        }
+      ],
+      "excluded_jars_with_reasons": [],
+      "json_merged": 0,
+      "services_merged": 0,
+      "accesstransformer_rules": 4,
+      "nested_jarjars_kept": [],
+      "stripped_signatures": 0,
+      "dedup_identical": 0,
+      "eventbus_modids_injected": 0,
+      "warnings": [],
+      "elapsed_ms": 316.2
+    }
+  ]
+}

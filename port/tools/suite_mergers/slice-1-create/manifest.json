@@ -1,0 +1,215 @@
+{
+  "suite_jar": "C:\\oalgocraft\\_build\\merged-suites\\slice-1-create\\Create-Suite-26.4.jar",
+  "suite_filename": "Create-Suite-26.4.jar",
+  "sha256": "7e19f1206ac979da64aef5390ac865ba2df3760398466632b8e034a7c61e1d06",
+  "size_bytes": 63557554,
+  "merged_count": 19,
+  "mod_ids": [
+    "bellsandwhistles",
+    "copycats",
+    "create",
+    "create_access_denied",
+    "create_bb",
+    "create_connected",
+    "create_dragons_plus",
+    "create_enchantment_industry",
+    "create_new_age",
+    "create_power_loader",
+    "createaddition",
+    "createcasing",
+    "createdeco",
+    "createdieselgenerators",
+    "createoreexcavation",
+    "createthreadedtrains",
+    "direct_chute",
+    "garnished",
+    "railways"
+  ],
+  "merged_source_jars": [
+    {
+      "jar": "create-26.4-6.0.11.jar",
+      "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\create-26.4-6.0.11.jar",
+      "sha256": "a4783afdd6dde67e59736335ff13e84aecf75bca3e460a251f2f80a459217417",
+      "mod_ids": [
+        "create"
+      ]
+    },
+    {
+      "jar": "bellsandwhistles-0.4.7-1.21.1.jar",
+      "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\bellsandwhistles-0.4.7-1.21.1.jar",
+      "sha256": "79a17be60a637d6c85e722f027835f65331ec25a3d976bae264adae591fb16c1",
+      "mod_ids": [
+        "bellsandwhistles"
+      ]
+    },
+    {
+      "jar": "copycats-3.0.11+mc.26.4-neoforge.jar",
+      "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\copycats-3.0.11+mc.26.4-neoforge.jar",
+      "sha256": "27a969dc17a24513b7f42fd7bcc85a90634ddd958cdca98976d456ed79b81efc",
+      "mod_ids": [
+        "copycats"
+      ]
+    },
+    {
+      "jar": "Create Encased-26.4-1.10.1-fix1.jar",
+      "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\Create Encased-26.4-1.10.1-fix1.jar",
+      "sha256": "99c984c2118a19ec881e5f9a54bb09da3f16a1f965e12c80ea2ca8dc80c98114",
+      "mod_ids": [
+        "createcasing"
+      ]
+    },
+    {
+      "jar": "create_bb-1.0.8.jar",
+      "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\create_bb-1.0.8.jar",
+      "sha256": "543d008670441c429981dd598b0be1b1758bab7842dae164c9e833d3fa1c3e20",
+      "mod_ids": [
+        "create_bb"
+      ]
+    },
+    {
+      "jar": "create_connected-1.3.4-mc1.21.1.jar",
+      "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\create_connected-1.3.4-mc1.21.1.jar",
+      "sha256": "9a63e97b8ab8d5709816c51fb0dd161c02483c2704b55d419a94821dc9b5b54a",
+      "mod_ids": [
+        "create_connected"
+      ]
+    },
+    {
+      "jar": "create_power_loader-2.0.5-mc1.21.1.jar",
+      "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\create_power_loader-2.0.5-mc1.21.1.jar",
+      "sha256": "4ccc931fa2c20082f447c6c4762c26909e9c9f4d1271c73c50d632c5d98f7959",
+      "mod_ids": [
+        "create_power_loader"
+      ]
+    },
+    {
+      "jar": "create-access-denied-0.0.4+c6.0.10.mc26.4.jar",
+      "source_path": "C:\\oalgocraft\\_build\\port-26-jars\\create-access-denied-0.0.4+c6.0.10.mc26.4.jar",
+      "sha256": "850adecabdedda0cc8207e620f1fb22edf7803f6aa566d6af70caf04917ab33e",
+      "mod_ids": [
+        "create_access_denied"
+      ]
+    },
+    {
+      "jar": "createaddition-1.7.3.jar",
+      "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\createaddition-1.7.3.jar",
+      "sha256": "91021e3d23eef78a34d92a612e1dcae20fa5d0456d3b4f77a43c908490f7a3f8",
+      "mod_ids": [
+        "createaddition"
+      ]
+    },
+    {
+      "jar": "createdeco-2.1.4.jar",
+      "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\createdeco-2.1.4.jar",
+      "sha256": "ac0bcc13d88e276b14822a674e4f42b3b7b6f9b53f72bf1f84e38e62ca4dcc00",
+      "mod_ids": [
+        "createdeco"
+      ]
+    },
+    {
+      "jar": "createdieselgenerators-1.21.1-1.3.16.jar",
+      "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\createdieselgenerators-1.21.1-1.3.16.jar",
+      "sha256": "463acf9a6bb26bd550ec660640155731a56a791822cb2d352f1f7ad5564fcde2",
+      "mod_ids": [
+        "createdieselgenerators"
+      ]
+    },
+    {
+      "jar": "create-dragons-plus-1.11.9.jar",
+      "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\create-dragons-plus-1.11.9.jar",
+      "sha256": "537abd51fdaeee1f6120c247cd6a3697046e0cc38823aadd921fc52ff2888a65",
+      "mod_ids": [
+        "create_dragons_plus"
+      ]
+    },
+    {
+      "jar": "create-enchantment-industry-2.5.4b.jar",
+      "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\create-enchantment-industry-2.5.4b.jar",
+      "sha256": "ad3f81111a49d3855719a75171457af52b72ebd368d0a5cbbf5baa61bfcc8b69",
+      "mod_ids": [
+        "create_enchantment_industry"
+      ]
+    },
+    {
+      "jar": "create-new-age-1.2.1+neoforge-mc26.4.jar",
+      "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\create-new-age-1.2.1+neoforge-mc26.4.jar",
+      "sha256": "4cfad1791e2eb8f6453d04fe035112c4248802fd8555e73d6bc1cd4428d4bcb1",
+      "mod_ids": [
+        "create_new_age"
+      ]
+    },
+    {
+      "jar": "createoreexcavation-26.4-1.6.8.jar",
+      "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\createoreexcavation-26.4-1.6.8.jar",
+      "sha256": "655afe0436fcace9b6d69dfe4bd4cb0594c61d8e48fcb9e4d3a8504b6a7ae9ba",
+      "mod_ids": [
+        "createoreexcavation"
+      ]
+    },
+    {
+      "jar": "createthreadedtrains-neoforge-26.4-1.0.0-26.4.jar",
+      "source_path": "C:\\oalgocraft\\_build\\port-26-jars\\createthreadedtrains-neoforge-26.4-1.0.0-26.4.jar",
+      "sha256": "710e4ff571310751a663810fb6227eea1ababf4e45b4e63e3c160ddda9c8c130",
+      "mod_ids": [
+        "createthreadedtrains"
+      ]
+    },
+    {
+      "jar": "direct_chute-1.1.2-26.4.jar",
+      "source_path": "C:\\oalgocraft\\_build\\port-26-jars\\direct_chute-1.1.2-26.4.jar",
+      "sha256": "920d312abb7ec8330f530b93db211b7cb3725d6967f25820a5405efbef73a85b",
+      "mod_ids": [
+        "direct_chute"
+      ]
+    },
+    {
+      "jar": "garnished-2.1.9.2+26.4.jar",
+      "source_path": "C:\\oalgocraft\\_build\\port-26-jars\\garnished-2.1.9.2+26.4.jar",
+      "sha256": "8b4ca6af8080622997a7ac33cba9823f4b9fb462c7c384c9c5795ba8ad894112",
+      "mod_ids": [
+        "garnished"
+      ]
+    },
+    {
+      "jar": "railways-0.3.0-beta.2+neoforge-mc26.4-local.jar",
+      "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\railways-0.3.0-beta.2+neoforge-mc26.4-local.jar",
+      "sha256": "378985dfe5337e2fb024784f5a3ef9176d8d7110511d7653c3161169a93a04bc",
+      "mod_ids": [
+        "railways"
+      ]
+    }
+  ],
+  "excluded_jars_with_reasons": [
+    {
+      "jar": "sliceanddice-4.3.4+26.4.jar",
+      "source": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\sliceanddice-4.3.4+26.4.jar",
+      "reason": "Incompatible modLoader 'kotlinforforge' (loaderVersion='[5,)') vs parent 'javafml'; NEVER mix kotlinforforge with javafml"
+    }
+  ],
+  "stats": {
+    "ebs_scoped_classes": 77,
+    "declared_at_rules": 7,
+    "json_merged": 112,
+    "kubejs_plugins_merged": 2,
+    "jarjar_count": 8,
+    "jarjar_deduped": [
+      "META-INF/jarjar/Registrate-MC26.4-1.6.0+nknown.jar",
+      "META-INF/jarjar/catnip-neoforge-1.0.99999+mc26.4.jar",
+      "META-INF/jarjar/conditional-mixin-neoforge-0.6.4.jar",
+      "META-INF/jarjar/esl-neoforge-26.4-1.0.3+neoforge-mc26.4.jar",
+      "META-INF/jarjar/flywheel-neoforge-1.0.7-mc26.4.jar",
+      "META-INF/jarjar/mixinextras-neoforge-0.4.1.jar",
+      "META-INF/jarjar/ponder-neoforge-1.0.99999+mc26.4.jar",
+      "META-INF/jarjar/sable-companion-common-1.21.1-1.6.0.jar"
+    ],
+    "pack_format": 64,
+    "addon_overrides_applied": [
+      "data/create/recipe/crushing/ochrum.json (create-26.4-6.0.11.jar -> createaddition-1.7.3.jar)",
+      "data/create/recipe/crushing/ochrum_recycling.json (create-26.4-6.0.11.jar -> createaddition-1.7.3.jar)",
+      "data/create/recipe/crushing/tuff.json (create-26.4-6.0.11.jar -> createaddition-1.7.3.jar)",
+      "data/create/recipe/crushing/tuff_recycling.json (create-26.4-6.0.11.jar -> createaddition-1.7.3.jar)"
+    ],
+    "stripped_signatures": 0,
+    "warnings": []
+  }
+}
