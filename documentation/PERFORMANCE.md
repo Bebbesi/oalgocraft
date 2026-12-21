@@ -212,6 +212,38 @@ Findings:
   (`-XX:AOTMode=create`, 40.9 s, 805 MB) cut another **−12.51 s** (`193.95 → 181.44 s`, **−19.35 s / −9.6%** vs warm
   baseline) with zero AOT errors.
 
+### MC 26.4 dedicated server GC, chunk distance, and storage pass
+
+2026-12-21, isolated port `25567` on the test host (Ryzen 7 9700X, Temurin `25.0.5.1+2-LTS`, `-Xmx8G`, 331 live jars,
+fresh `level-seed=2026`, Chunky radius `240` = `961` chunks, `save-all flush`, + 25 s post-gen settle):
+
+| Variant | JVM flags (`-Xmx8G`) | `server.properties` & mod configs | Boot wall | MC `Done` | Chunky c/s | `save-all` | Region MB | MSPT med / max | GC pauses (Conc / Meta) | GC total / max | Peak RSS |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| A (`origin/main` baseline + heavy props) | `-Xms2G`, `8M`, `IHOP=15`, dedup, shrink | `vd=32`, `sd=16`, `deflate`, stock DH/SC | 120.09 s | 24.40 s | 30.22 | 5.83 s | 20.92 | 3.00 / 4.00 ms | 226 (37 / 18) | 3,279 ms / 83.9 ms | 5,739 MB |
+| B (live hotfix JVM + tuned props/configs) | `-Xms2G`, `16M`, `IHOP=35`, no dedup/shrink | `vd=12`, `sd=8`, `deflate`, tuned DH/SC | 77.63 s | 15.81 s | 36.74 | **1.10 s** | **20.94** | 2.51 / 4.04 ms | 159 (28 / 18) | 2,112 ms / 96.4 ms | 7,159 MB |
+| C (**shipped JVM** + `lz4` test) | `-Xms4G`, `16M`, `IHOP=45`, `MaxPause=100`, `New=20`, `Res=15`, `CC=512m`, `Meta=512m` | `vd=12`, `sd=8`, `lz4`, tuned DH/SC | 77.99 s | **12.69 s** | 36.22 | 1.91 s | 28.96 | **2.40 / 3.92 ms** | **100 (13 / 2)** | **1,966 ms / 89.3 ms** | 7,207 MB |
+
+Findings:
+- **G1GC server profile (`scripts/jvm_flags.py`):** moving from `8M`/`IHOP=15`/dedup/shrink to `-Xms4G`, `16M` regions,
+  `IHOP=45`, `MaxGCPauseMillis=100`, `G1NewSizePercent=20`, `G1ReservePercent=15`, `ReservedCodeCacheSize=512m`, and
+  `MetaspaceSize=512m` cut total GC pauses **−55.8%** (`226 → 100`), Concurrent Mark cycles **−64.9%** (`37 → 13`),
+  `Metadata GC Threshold` pauses **−88.9%** (`18 → 2`), `G1 Humongous Allocation` pauses (`2 → 0`), and total GC pause
+  time **−40.0%** (`3,279 → 1,966 ms`), while eliminating idle `CodeCache GC Threshold` pauses (`2 → 0`) and keeping max
+  GC pause under 90 ms (vs 227.5 ms at `MaxGCPauseMillis=200` / `G1NewSizePercent=30`).
+- **Chunk distances & storage:** lowering `view-distance` from `32` (`4,225` chunks/player) to `10`–`12` (`441`–`625`
+  chunks/player; Distant Horizons renders 64-chunk LODs beyond vanilla distance) and `simulation-distance` from `16`
+  (`1,089` ticking chunks) to `8` (`289` ticking chunks) cut `save-all flush` by **−81.1%** (`5.83 → 1.10 s`) and lifted
+  Chunky throughput **+20%**. With `sync-chunk-writes=true`, `deflate` beat `lz4` on both flush time (`1.10` vs `1.91 s`)
+  and disk footprint (`20.94` vs `28.96 MB`), so `region-file-compression=deflate` and `sync-chunk-writes=true` stay default.
+- **Mod configs:** `config/DistantHorizons.toml` now excludes pocket/spatial dimensions (`ae2:spatial_storage`,
+  `compactmachines:compact_world`, `irons_spellbooks:pocket_dimension`), caps `generationRequestRateLimit=20`,
+  `syncOnLoadRateLimit=50`, `threadRunTimeRatio="0.25"`, `threadPriority=3`, and sets client `lodBiomeBlending=1` (`3x3`);
+  `config/servercore/config.yml` enables `prevent-moving-into-unloaded-chunks: true` (mitigating fast-flight watchdog
+  stalls) and `item-merge-radius: 1.5` while leaving `activation-range` and `dynamic` disabled to protect modded machines.
+- **Host RAM headroom:** live `gc.log.1` showed a 24.7 s evacuation pause (`Sys=14.12 s`) caused by Windows paging when
+  `-Xmx20G` competed with other 32 GB host workloads; steady-state server live set is 2.3–3.5 GB (peak committed 6–7 GB),
+  so `-Xms4G -Xmx12G` is recommended on 32 GB multi-use hosts (`-Xms4G -Xmx8G` minimum default).
+
 ## What runs in the pack for performance
 
 **Server and client:**
