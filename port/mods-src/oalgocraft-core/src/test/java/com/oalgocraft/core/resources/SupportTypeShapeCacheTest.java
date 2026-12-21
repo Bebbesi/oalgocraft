@@ -64,6 +64,11 @@ final class SupportTypeShapeCacheTest {
                             shape, dir, RIGID_SUPPORT, SupportTypeShapeCache.TYPE_RIGID);
                     assertEquals(expectedRigid, actualRigid,
                             "RIGID mismatch on pass " + pass + " dir=" + dir + " shape=" + shape);
+
+                    boolean expectedFull = SupportTypeShapeCache.computeFull(shape, dir);
+                    boolean actualFull = SupportTypeShapeCache.isSupportingFull(shape, dir);
+                    assertEquals(expectedFull, actualFull,
+                            "FULL mismatch on pass " + pass + " dir=" + dir + " shape=" + shape);
                 }
             }
         }
@@ -71,8 +76,10 @@ final class SupportTypeShapeCacheTest {
         // Sanity checks on trivial fast paths
         assertTrue(SupportTypeShapeCache.isSupporting(Shapes.block(), Direction.UP, CENTER_SUPPORT, SupportTypeShapeCache.TYPE_CENTER));
         assertTrue(SupportTypeShapeCache.isSupporting(Shapes.block(), Direction.UP, RIGID_SUPPORT, SupportTypeShapeCache.TYPE_RIGID));
+        assertTrue(SupportTypeShapeCache.isSupportingFull(Shapes.block(), Direction.UP));
         assertFalse(SupportTypeShapeCache.isSupporting(Shapes.empty(), Direction.UP, CENTER_SUPPORT, SupportTypeShapeCache.TYPE_CENTER));
         assertFalse(SupportTypeShapeCache.isSupporting(Shapes.empty(), Direction.UP, RIGID_SUPPORT, SupportTypeShapeCache.TYPE_RIGID));
+        assertFalse(SupportTypeShapeCache.isSupportingFull(Shapes.empty(), Direction.UP));
     }
 
     @Test
@@ -96,6 +103,10 @@ final class SupportTypeShapeCacheTest {
                                 assertEquals(
                                         SupportTypeShapeCache.compute(shape, dir, RIGID_SUPPORT),
                                         SupportTypeShapeCache.isSupporting(shape, dir, RIGID_SUPPORT, SupportTypeShapeCache.TYPE_RIGID)
+                                );
+                                assertEquals(
+                                        SupportTypeShapeCache.computeFull(shape, dir),
+                                        SupportTypeShapeCache.isSupportingFull(shape, dir)
                                 );
                             }
                         }

@@ -32,6 +32,7 @@
     "StructureTemplateManagerMixin",
     "SuggestionBoxMixin",
     "SupportTypeCenterMixin",
+    "SupportTypeFullMixin",
     "SupportTypeRigidMixin"
   ],
   "client": [
@@ -45,7 +46,10 @@
     "client.ItemStackNameFallbackMixin",
     "client.GarnishedJeiCategoriesMixin",
     "client.MariesLibItemEditorJeiMixin",
-    "client.UndergardenInfusingRecipeTypeMixin"
+    "client.SpriteLoaderMixin",
+    "client.UndergardenInfusingRecipeTypeMixin",
+    "client.VoiceSpellsClientEventsMixin",
+    "client.VoiceSpellsControllerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
