@@ -100,7 +100,7 @@ def client_args(major=21):
     for flag in G1:
         replaced = next((val for prefix, val in overrides.items() if flag.startswith(prefix)), None)
         out.append(replaced if replaced is not None else flag)
-    return out + ["-XX:G1PeriodicGCInterval=60000",
+    return out + SERVER_RUNTIME + ["-XX:G1PeriodicGCInterval=60000",
                   # Clear soft caches (ModernFix ingredient stacks, 1.3M soft refs) after ~10 s per free GB instead
                   # of ~17 min: live heap in a world 7.76 -> 6.91 GB (RAM pass 3).
                   "-XX:SoftRefLRUPolicyMSPerMB=10"] + SHRINK + version_args(major)

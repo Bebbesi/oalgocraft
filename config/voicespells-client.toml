@@ -223,11 +223,11 @@
 	#cast, and that mode requires the key as well so speech never reaches the
 	#recognizer unless you asked for it. ALWAYS_ON is fully hands-free.
 	#Allowed Values: ALWAYS_ON, HOLD_KEY, HOLD_ITEM, HOLD_KEY_AND_ITEM
-	gatingMode = "HOLD_ITEM"
+	gatingMode = "HOLD_KEY_AND_ITEM"
 	#Close the microphone device entirely while the game window is unfocused or
 	#paused. Leave this on unless you specifically want to cast while tabbed out;
 	#it means the mic is not held open while you are doing something else.
-	suspendWhenUnfocused = true
+	suspendWhenUnfocused = false
 	#Minimum number of spell phrases in the speech grammar.
 	#The grammar is narrowed to spells you can actually cast, which is what makes
 	#recognition accurate. But a very small grammar is dangerous: the recognizer

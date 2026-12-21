@@ -18,6 +18,8 @@ public sealed class MinecraftLaunchService
     private static readonly string[] CommonGcFlags =
     {
         "-XX:+DisableExplicitGC", "-XX:+PerfDisableSharedMem",
+        // Avoid CodeCache GC Threshold pauses (default 240M overflows on 349 mods) and early boot Metadata GC churn.
+        "-XX:ReservedCodeCacheSize=512m", "-XX:MetaspaceSize=512m",
         // Clear soft caches (ModernFix keeps recipe ingredient stacks behind 1.3M soft references) after ~10 s per free
         // GB instead of ~17 min; documentation/PERFORMANCE.md, RAM pass 3.
         "-XX:SoftRefLRUPolicyMSPerMB=10"
