@@ -17,7 +17,7 @@ public sealed class MinecraftLaunchService
     // Flags every collector takes.
     private static readonly string[] CommonGcFlags =
     {
-        "-XX:+DisableExplicitGC", "-XX:+PerfDisableSharedMem", "-XX:+UseStringDeduplication",
+        "-XX:+DisableExplicitGC", "-XX:+PerfDisableSharedMem",
         // Clear soft caches (ModernFix keeps recipe ingredient stacks behind 1.3M soft references) after ~10 s per free
         // GB instead of ~17 min; documentation/PERFORMANCE.md, RAM pass 3.
         "-XX:SoftRefLRUPolicyMSPerMB=10"
@@ -27,14 +27,14 @@ public sealed class MinecraftLaunchService
     // gives unused heap back to Windows by itself (ZUncommit). It needs more RAM headroom than G1.
     private static readonly string[] ZgcFlags = { "-XX:+UseZGC" };
 
-    // G1 tuned for the client (scripts/jvm_flags.py client_args); measured with scripts/bench_client.py, see
-    // documentation/PERFORMANCE.md. Together with ModernFix's dynamic resources (config/modernfix-mixins.properties)
-    // the client reached the title screen in 83 s instead of 97 s with 9.5 GB instead of 11.5 GB resident.
+    // G1 tuned for the client (scripts/jvm_flags.py client_args); measured in documentation/PERFORMANCE.md.
+    // On MC 26.4 / Temurin 25, 16 MB regions, IHOP 35, no string deduplication and -Xms4G (capped at -Xmx)
+    // shaved 6.84 s off warm boot-to-title compared with the previous -Xms1G / dedup / 8M / IHOP 15 profile.
     private static readonly string[] G1Flags =
     {
         "-XX:+UseG1GC", "-XX:+ParallelRefProcEnabled", "-XX:+UnlockExperimentalVMOptions",
-        "-XX:G1NewSizePercent=30", "-XX:G1MaxNewSizePercent=40", "-XX:G1HeapRegionSize=8M", "-XX:G1ReservePercent=20",
-        "-XX:G1HeapWastePercent=5", "-XX:G1MixedGCCountTarget=4", "-XX:InitiatingHeapOccupancyPercent=15",
+        "-XX:G1NewSizePercent=30", "-XX:G1MaxNewSizePercent=40", "-XX:G1HeapRegionSize=16M", "-XX:G1ReservePercent=20",
+        "-XX:G1HeapWastePercent=5", "-XX:G1MixedGCCountTarget=4", "-XX:InitiatingHeapOccupancyPercent=35",
         "-XX:G1MixedGCLiveThresholdPercent=90", "-XX:G1RSetUpdatingPauseTimePercent=5", "-XX:SurvivorRatio=32",
         "-XX:MaxTenuringThreshold=1", "-XX:MaxGCPauseMillis=50", "-XX:MinHeapFreeRatio=20", "-XX:MaxHeapFreeRatio=40",
         "-XX:G1PeriodicGCInterval=60000" // give idle heap back to Windows in menus
