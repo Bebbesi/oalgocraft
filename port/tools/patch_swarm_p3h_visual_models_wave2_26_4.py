@@ -184,8 +184,17 @@ def encode_png_rgba(rows: list[list[tuple[int, int, int, int]]]) -> bytes:
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", idat) + chunk(b"IEND", b"")
 
 
-def crop_png(src_rows, x0: int, y0: int, cw: int, ch: int) -> bytes:
-    return encode_png_rgba([[src_rows[y0 + y][x0 + x] for x in range(cw)] for y in range(ch)])
+def crop_png_padded_16(src_rows, x0: int, y0: int, cw: int, ch: int) -> bytes:
+    tw = max(16, ((cw + 15) // 16) * 16)
+    th = max(16, ((ch + 15) // 16) * 16)
+    transparent = (0, 0, 0, 0)
+    out_rows: list[list[tuple[int, int, int, int]]] = []
+    for y in range(th):
+        if y < ch:
+            out_rows.append([src_rows[y0 + y][x0 + x] for x in range(cw)] + [transparent] * (tw - cw))
+        else:
+            out_rows.append([transparent] * tw)
+    return encode_png_rgba(out_rows)
 
 
 # ---------------------------------------------------------------------------
@@ -433,7 +442,7 @@ def plan_cataclysm(z: zipfile.ZipFile) -> tuple[dict[str, bytes], set[str]]:
         textures_map = {}
         for face, (rx, ry, rw, rh) in face_rects.items():
             tpath = f"assets/cataclysm/textures/block/gui_{item_id}_{face}.png"
-            png_bytes = crop_png(rows, rx, ry, rw, rh)
+            png_bytes = crop_png_padded_16(rows, rx, ry, rw, rh)
             if tpath not in names or z.read(tpath) != png_bytes:
                 changes[tpath] = png_bytes
             textures_map[face] = f"cataclysm:block/gui_{item_id}_{face}"
@@ -449,7 +458,7 @@ def plan_cataclysm(z: zipfile.ZipFile) -> tuple[dict[str, bytes], set[str]]:
                         "from": mfrom,
                         "to": mto,
                         "faces": {
-                            f: {"uv": [0, 0, 16, 16], "texture": f"#{f}"}
+                            f: {"uv": [0, 0, face_rects[f][2], face_rects[f][3]], "texture": f"#{f}"}
                             for f in ("north", "east", "south", "west", "up", "down")
                         },
                     }
