@@ -1943,6 +1943,28 @@ index 44481ff..30113e2 100644
          if (highlighted) {
              Blitter.texture(textures.getSecond(), 16, 16)
                      .src(0, 0, width, height)
+diff --git a/src/main/java/net/pedroksl/advanced_ae/client/renderer/QuantumComputerModel.java b/src/main/java/net/pedroksl/advanced_ae/client/renderer/QuantumComputerModel.java
+index 4b27efb..0cc6b96 100644
+--- a/src/main/java/net/pedroksl/advanced_ae/client/renderer/QuantumComputerModel.java
++++ b/src/main/java/net/pedroksl/advanced_ae/client/renderer/QuantumComputerModel.java
+@@ -31,7 +31,7 @@ public class QuantumComputerModel extends ConnectedTexturesBaseBakedModel {
+             Material.Baked faceAnimation,
+             Material.Baked faceTopAnimation,
+             Material.Baked faceBottomAnimation) {
+-        super(RenderTypes.entityCutout(null), face, side, poweredSides);
++        super(RenderTypes.cutoutMovingBlock(), face, side, poweredSides);
+ 
+         isStructure = false;
+ 
+@@ -49,7 +49,7 @@ public class QuantumComputerModel extends ConnectedTexturesBaseBakedModel {
+ 
+     public QuantumComputerModel(Material.Baked face, Material.Baked sides, Material.Baked poweredSides) {
+         // TODO: Fix Render Types for custom model
+-        super(RenderTypes.entityTranslucent(null), RenderTypes.entityCutout(null), face, sides, poweredSides);
++        super(RenderTypes.translucentMovingBlock(), RenderTypes.cutoutMovingBlock(), face, sides, poweredSides);
+ 
+         isStructure = true;
+ 
 diff --git a/src/main/java/net/pedroksl/advanced_ae/client/renderer/ReactionChamberRenderer.java b/src/main/java/net/pedroksl/advanced_ae/client/renderer/ReactionChamberRenderer.java
 index 22ca052..3423dbd 100644
 --- a/src/main/java/net/pedroksl/advanced_ae/client/renderer/ReactionChamberRenderer.java
@@ -2519,3 +2541,15 @@ index 0000000..86dde3d
 +{
 +  "values": []
 +}
+diff --git a/src/main/resources/mixins.aae.json b/src/main/resources/mixins.aae.json
+index 637fca3..98ce725 100644
+--- a/src/main/resources/mixins.aae.json
++++ b/src/main/resources/mixins.aae.json
+@@ -3,7 +3,6 @@
+     "minVersion": "0.8",
+     "package": "net.pedroksl.advanced_ae.mixins",
+     "plugin": "net.pedroksl.advanced_ae.mixins.AAEMixinPlugin",
+-    "refmap": "mixins.aae.refmap.json",
+     "compatibilityLevel": "JAVA_25",
+     "mixins": [
+         "MixinContainerPatternModifier",

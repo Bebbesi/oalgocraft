@@ -969,6 +969,19 @@ index 2f3976e..ea5b0e0 100644
      public FluidStack stack(int amount) {
          return new FluidStack(this.sourceHolder.get(), amount);
      }
+diff --git a/src/main/java/net/pedroksl/ae2addonlib/util/ColoredItemTintSource.java b/src/main/java/net/pedroksl/ae2addonlib/util/ColoredItemTintSource.java
+index 0a8e358..38998ee 100644
+--- a/src/main/java/net/pedroksl/ae2addonlib/util/ColoredItemTintSource.java
++++ b/src/main/java/net/pedroksl/ae2addonlib/util/ColoredItemTintSource.java
+@@ -12,7 +12,7 @@ import net.minecraft.world.item.ItemStack;
+ import net.pedroksl.ae2addonlib.core.AE2AddonLib;
+ 
+ public record ColoredItemTintSource(Colors color) implements net.minecraft.client.color.item.ItemTintSource {
+-    public static final Identifier ID = AE2AddonLib.makeId("fluidColor");
++    public static final Identifier ID = AE2AddonLib.makeId("fluid_color");
+ 
+     public static final MapCodec<ColoredItemTintSource> MAP_CODEC = RecordCodecBuilder.mapCodec(
+             builder -> builder.group(Colors.CODEC.fieldOf("color").forGetter(ColoredItemTintSource::color))
 diff --git a/src/main/neoforge.mods.toml b/src/main/neoforge.mods.toml
 index a9ab880..8aec002 100644
 --- a/src/main/neoforge.mods.toml

@@ -7,6 +7,7 @@
 - **Additional MC 26.4 runtime fixes (2026-12-21):**
   - `WelcomePopupCommands.java`: migrated raw Brigadier `StringArgumentType.string()` -> MC 26.4 `net.minecraft.commands.arguments.StringArgument.string()` (fixes `UnsupportedOperationException: Invalid argument type: string()` in `SerializableArgument.castOrThrow` during `Commands.createVanilla`).
   - `26.3/neoforge/src/generated/resources/data/minecraft/tags/point_of_interest_type/acquirable_job_site.json`: marked example POIs `better_lib:andesite_worker` and `better_lib:ore_trader` as `"required": false` (fixes `TagLoader` missing reference errors).
+  - `26.3/common/src/main/resources/better_lib.mixins.json`: removed unused `"refmap": "${mod_id}.refmap.json"` (silences missing refmap boot WARN; rebuilt jar `2,593,820 B`, SHA256 `08933df21975ca20531ea95a938f131225f0ce844866ccccd1a69c400addd3df`).
 
 ## Build
 - Toolchain: JDK 25, Gradle `9.6.0`, `net.neoforged.moddev:2.0.150`, `neoforge:26.4.0.32-beta`

@@ -171,3 +171,15 @@ index dc1e48d..7ff8ecc 100644
      }
  
      @Inject(method = "addDestroyBlockEffect", at = @At("HEAD"))
+diff --git a/src/main/resources/fallingleaves.mixins.json b/src/main/resources/fallingleaves.mixins.json
+index 3e388b3..bc16648 100644
+--- a/src/main/resources/fallingleaves.mixins.json
++++ b/src/main/resources/fallingleaves.mixins.json
+@@ -3,7 +3,6 @@
+   "minVersion": "0.8",
+   "package": "de.cheaterpaul.fallingleaves.mixin",
+   "compatibilityLevel": "JAVA_8",
+-  "refmap": "fallingleaves.refmap.json",
+   "mixins": [
+     "leaves.LeavesBlockMixin",
+     "snow.LeavesBlockMixin"

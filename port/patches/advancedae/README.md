@@ -8,14 +8,14 @@
 
 ## Build & Verification
 
-- **Artifact:** `AdvancedAE-26.4.0.jar` (`4,683,579` bytes)
-- **SHA-256:** `5fb20c8539ef0c351afe9b273929dde8de1f2254781be22fa3389c928ad2c65b`
-- **Embedded JiJ:** `META-INF/jarjar/ae2addonlib-26.4.0.jar` (`198,405` bytes, SHA-256 `d3e836ac85a4d0b162eeb7d34f3c29e78c5337552af8dded9dfe690eed4bff0f`)
+- **Artifact:** `AdvancedAE-26.4.0.jar` (`4,683,552` bytes)
+- **SHA-256:** `b110cbad79ab91bf69f1a78130ddebe695d078a6fe822c5c46631e54be5f8faa`
+- **Embedded JiJ:** `META-INF/jarjar/ae2addonlib-26.4.0.jar` (`198,406` bytes, SHA-256 `58b2cd80d7c2ca721048696437c166390b6d02a55fbb0a4704713c0027fbfddb`)
 - **Deep GL/Vulkan Bytecode Scan (incl. nested JiJ):** `0/0/0/0/0 GL11=0` (`371` total classes: `277` outer + `94` embedded `ae2addonlib`)
 - **ASM `VerifyJars` (ASM 9.11):** `classes=277 methods=2261 fail=0` (outer) + `classes=94 methods=716 fail=0` (embedded `ae2addonlib`) = `371 classes / 2977 methods / fail=0`
 - **Zip integrity:** `testzip=None`, `sigs=0`
 - **Isolated Headless Server Boot (NeoForge `26.4.0.32-beta` + `AE2-Suite-26.4.jar` + `Mekanism-Suite-26.4.jar` + `guideme-26.4.1-alpha.jar` + `geckolib-neoforge-26.4-5.6-alpha-1.jar` + `Jade-mc26.4-NeoForge-26.4.1.jar` + `jei-26.4-neoforge-32.4.0.8.jar` + `mezz_config-26.4-neoforge-0.7.4-standalone.jar` + `curios-neoforge-18.0.0-beta.2+26.4.jar`):** PASS (`Done (0.573s)!`, `0` mod loading errors, `0` datapack/recipe/advancement errors, clean `/stop` `rc=0`)
-- **Patch:** `changes.patch.txt` (`109,895` bytes, `2,521` lines, UTF-8 no-BOM LF `CR=0 NUL=0`)
+- **Patch:** `changes.patch.txt` (UTF-8 no-BOM LF `CR=0 NUL=0`)
 
 ## Summary of Changes
 
@@ -32,5 +32,6 @@
 3. **Client Registration, Screens & Rendering (MC 26.4 / Vulkan-Safe):**
    - Migrated `RegisterMenuScreensEvent`, `EntityRenderersEvent.RegisterRenderers`, `RegisterItemModelsEvent`, `RegisterColorHandlersEvent.ItemTintSources`, and `RegisterBlockStateModels` to `RegisterEvent` against `ClientRegistries.*` and `NeoForgeClientRegistries.Keys.BLOCK_STATE_MODEL_TYPE`.
    - Migrated screens/widgets to `GuiGraphicsExtractor`, `AbstractButton.extractContents`, `AbstractWidget.extractWidgetRenderState`, `AbstractWidget.isVisible()/setVisible(boolean)`, `GuiPipeline.{DEFAULT,TEXTURED}`, `Minecraft.getInstance().gui.screen()`, `AEBaseScreen.getSlotUnderMouse()`, `Sheets.translucentBlockItemSheet()`, and JEI 32.4 `ReactionChamberCategory`.
+   - Replaced `RenderTypes.entityCutout(null)` / `RenderTypes.entityTranslucent(null)` in `QuantumComputerModel` with non-null `RenderTypes.cutoutMovingBlock()` / `RenderTypes.translucentMovingBlock()`, removed unused `"refmap": "mixins.aae.refmap.json"` from `mixins.aae.json`, and re-embedded fixed `ae2addonlib-26.4.0.jar` (`ae2addonlib:fluid_color`).
 4. **Datapack Advancements (MC 26.4):**
    - Updated all 69 generated recipe advancements in `src/generated/resources/data/advanced_ae/advancement/recipes/misc/*.json` from `"recipe": "..."` to `"recipes": "..."` for MC 26.4's `minecraft:recipe_unlocked` trigger schema.
