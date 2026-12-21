@@ -97,7 +97,7 @@ index 192d80f..a018c07 100644
      }
  
 diff --git a/common/src/main/java/me/cominixo/betterf3/mixin/DebugMixin.java b/common/src/main/java/me/cominixo/betterf3/mixin/DebugMixin.java
-index 6a5a7d0..2e00da1 100644
+index 6a5a7d0..9c46b3b 100644
 --- a/common/src/main/java/me/cominixo/betterf3/mixin/DebugMixin.java
 +++ b/common/src/main/java/me/cominixo/betterf3/mixin/DebugMixin.java
 @@ -13,8 +13,10 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -123,6 +123,15 @@ index 6a5a7d0..2e00da1 100644
  
      @Unique
      private boolean betterf3$posePushed;
+@@ -63,7 +62,7 @@ public abstract class DebugMixin {
+         graphics.pose().pushMatrix();
+     }
+ 
+-    @Inject(method = "extractRenderState", at = @At("TAIL"))
++    @Inject(method = "extractRenderState", at = @At("RETURN"))
+     private void renderAfter(final GuiGraphicsExtractor graphics, final CallbackInfo ci) {
+         if (this.betterf3$posePushed) {
+             graphics.pose().popMatrix();
 @@ -78,7 +77,7 @@ public abstract class DebugMixin {
                              value = "INVOKE",
                              target =
@@ -132,6 +141,39 @@ index 6a5a7d0..2e00da1 100644
          if (!GeneralOptions.disableMod && this.minecraft.debugEntries.isOverlayVisible()) {
              return BETTERF3_LIST;
          }
+@@ -130,15 +129,19 @@ public abstract class DebugMixin {
+             at =
+                     @At(
+                             value = "INVOKE",
+-                            target = "Lnet/minecraft/util/profiling/ProfilerFiller;push(Ljava/lang/String;)V"))
++                            target = "Lnet/minecraft/client/gui/components/DebugScreenOverlay;clearColumnCache()V",
++                            ordinal = 0,
++                            shift = At.Shift.BEFORE))
+     public void renderAnimation(final GuiGraphicsExtractor graphics, final CallbackInfo ci) {
+ 
+-        if (GeneralOptions.disableMod) {
++        if (GeneralOptions.disableMod || !this.minecraft.debugEntries.isOverlayVisible()) {
+             return;
+         }
+         if (!GeneralOptions.enableAnimations) {
++            xPos = 0;
++            closingAnimation = false;
+             return;
+-        } // Only displays the animation if set to true
++        }
+ 
+         final long time = Util.getMillis();
+         if (time - lastAnimationUpdate >= 10 && (xPos != 0 || closingAnimation)) {
+@@ -148,6 +151,9 @@ public abstract class DebugMixin {
+             if (xPos != 0 && !closingAnimation) {
+                 xPos = (int) (xPos / GeneralOptions.animationSpeed);
+                 xPos -= i;
++                if (xPos < 0) {
++                    xPos = 0;
++                }
+             }
+ 
+             if (i == 0) {
 diff --git a/common/src/main/java/me/cominixo/betterf3/mixin/KeyboardMixin.java b/common/src/main/java/me/cominixo/betterf3/mixin/KeyboardMixin.java
 index a8d487e..8311940 100644
 --- a/common/src/main/java/me/cominixo/betterf3/mixin/KeyboardMixin.java
@@ -206,10 +248,10 @@ index fb7f654..737f6de 100644
          final String playing = I18n.get("text.betterf3.line.playing");
          final String maximum = I18n.get("text.betterf3.line.maximum");
 diff --git a/neoforge/src/main/java/me/treyruffy/betterf3/mixin/NeoForgeDebugMixin.java b/neoforge/src/main/java/me/treyruffy/betterf3/mixin/NeoForgeDebugMixin.java
-index e6a10e1..65b98a3 100644
+index e6a10e1..782f3ac 100644
 --- a/neoforge/src/main/java/me/treyruffy/betterf3/mixin/NeoForgeDebugMixin.java
 +++ b/neoforge/src/main/java/me/treyruffy/betterf3/mixin/NeoForgeDebugMixin.java
-@@ -32,36 +32,31 @@ public abstract class NeoForgeDebugMixin {
+@@ -32,36 +32,32 @@ public abstract class NeoForgeDebugMixin {
      private Font font;
  
      /**
@@ -254,6 +296,7 @@ index e6a10e1..65b98a3 100644
 -                    DebugRenderer.newText(this.minecraft, false, Collections.emptyList(), lines);
 -            DebugRenderer.drawRightText(rightList, graphics, width, this.font, null);
 -        }
++        graphics.nextStratum();
 +        final int width = graphics.guiWidth();
 +        final List<Component> leftList =
 +                DebugRenderer.newText(this.minecraft, true, Collections.emptyList(), Collections.emptyList());
