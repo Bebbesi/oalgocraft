@@ -51,6 +51,7 @@ KEY_CLASSES = {
 }
 TITLE_CLASSES = {
     "com/simibubi/create/content/logistics/filter/AbstractFilterScreen.class",
+    "com/simibubi/create/content/logistics/filter/FilterScreen.class",
     "com/simibubi/create/content/logistics/filter/AttributeFilterScreen.class",
     "com/simibubi/create/content/logistics/filter/PackageFilterScreen.class",
 }
@@ -79,8 +80,21 @@ public final class PatchCreateEscAndTitle {
     );
     static final Set<String> TITLE_CLASSES = Set.of(
         "com/simibubi/create/content/logistics/filter/AbstractFilterScreen",
+        "com/simibubi/create/content/logistics/filter/FilterScreen",
         "com/simibubi/create/content/logistics/filter/AttributeFilterScreen",
         "com/simibubi/create/content/logistics/filter/PackageFilterScreen"
+    );
+    static final Map<Integer, Integer> GLFW_TO_SDL = Map.of(
+        257, 40,  // RETURN
+        259, 42,  // BACKSPACE
+        261, 76,  // DELETE
+        262, 79,  // RIGHT
+        263, 80,  // LEFT
+        264, 81,  // DOWN
+        265, 82,  // UP
+        268, 74,  // HOME
+        269, 77,  // END
+        335, 88   // NUMPADENTER
     );
 
     static AbstractInsnNode prevReal(AbstractInsnNode insn) {
@@ -98,18 +112,47 @@ public final class PatchCreateEscAndTitle {
 
         if (KEY_CLASSES.contains(cn.name)) {
             for (MethodNode m : cn.methods) {
-                if (!"keyPressed".equals(m.name) || !"(III)Z".equals(m.desc)) continue;
-                for (AbstractInsnNode insn : m.instructions.toArray()) {
-                    if (!(insn instanceof IntInsnNode ii) || ii.getOpcode() != Opcodes.SIPUSH) continue;
-                    AbstractInsnNode prev = prevReal(ii);
-                    if (!(prev instanceof VarInsnNode vi) || vi.getOpcode() != Opcodes.ILOAD || vi.var != 1) continue;
-                    int newKey = -1;
-                    if (ii.operand == 256) newKey = 41;
-                    else if (CLIPBOARD.equals(cn.name) && ii.operand == 266) newKey = 75;
-                    else if (CLIPBOARD.equals(cn.name) && ii.operand == 267) newKey = 78;
-                    if (newKey != -1) {
-                        m.instructions.set(ii, new IntInsnNode(Opcodes.BIPUSH, newKey));
-                        patches++;
+                if ("keyPressed".equals(m.name) && "(III)Z".equals(m.desc)) {
+                    for (AbstractInsnNode insn : m.instructions.toArray()) {
+                        if (!(insn instanceof IntInsnNode ii) || ii.getOpcode() != Opcodes.SIPUSH) continue;
+                        AbstractInsnNode prev = prevReal(ii);
+                        if (!(prev instanceof VarInsnNode vi) || vi.getOpcode() != Opcodes.ILOAD || vi.var != 1) continue;
+                        int newKey = -1;
+                        if (ii.operand == 256) newKey = 41;
+                        else if (CLIPBOARD.equals(cn.name) && ii.operand == 266) newKey = 75;
+                        else if (CLIPBOARD.equals(cn.name) && ii.operand == 267) newKey = 78;
+                        if (newKey != -1) {
+                            m.instructions.set(ii, new IntInsnNode(Opcodes.BIPUSH, newKey));
+                            patches++;
+                        }
+                    }
+                } else if (CLIPBOARD.equals(cn.name) && "keyPressedWhileEditing".equals(m.name) && "(III)Z".equals(m.desc)) {
+                    for (AbstractInsnNode insn : m.instructions.toArray()) {
+                        if (!(insn instanceof LookupSwitchInsnNode lsi)) continue;
+                        boolean changed = false;
+                        List<int[]> pairs = new ArrayList<>();
+                        for (int i = 0; i < lsi.keys.size(); i++) {
+                            int oldKey = lsi.keys.get(i);
+                            Integer mapped = GLFW_TO_SDL.get(oldKey);
+                            if (mapped != null) {
+                                pairs.add(new int[] { mapped, i });
+                                changed = true;
+                            } else {
+                                pairs.add(new int[] { oldKey, i });
+                            }
+                        }
+                        if (changed) {
+                            pairs.sort(Comparator.comparingInt(a -> a[0]));
+                            List<Integer> newKeys = new ArrayList<>(pairs.size());
+                            List<LabelNode> newLabels = new ArrayList<>(pairs.size());
+                            for (int[] pair : pairs) {
+                                newKeys.add(pair[0]);
+                                newLabels.add(lsi.labels.get(pair[1]));
+                            }
+                            lsi.keys = newKeys;
+                            lsi.labels = newLabels;
+                            patches++;
+                        }
                     }
                 }
             }
