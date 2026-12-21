@@ -71,10 +71,10 @@ public final class PatchFtbTeamsSelfId {
         cr.accept(cn, ClassReader.EXPAND_FRAMES);
 
         MethodNode target = null;
+        MethodNode existingHelper = null;
         for (MethodNode m : cn.methods) {
             if (HELPER.equals(m.name) && HELPER_DESC.equals(m.desc)) {
-                System.out.println("0");
-                return;
+                existingHelper = m;
             }
             if ("initSelfDetails".equals(m.name) && "(Ljava/util/UUID;)V".equals(m.desc)) {
                 target = m;
@@ -83,34 +83,75 @@ public final class PatchFtbTeamsSelfId {
         if (target == null) {
             throw new IllegalStateException("Missing " + cn.name + ".initSelfDetails(UUID)V");
         }
-        int replaced = 0;
-        for (AbstractInsnNode n : target.instructions.toArray()) {
-            if (n instanceof MethodInsnNode mi && mi.getOpcode() == Opcodes.INVOKEVIRTUAL
-                    && USER.equals(mi.owner) && "getProfileId".equals(mi.name) && "()Ljava/util/UUID;".equals(mi.desc)) {
-                target.instructions.set(mi, new MethodInsnNode(Opcodes.INVOKESTATIC, cn.name, HELPER, HELPER_DESC, false));
-                replaced++;
+
+        // Check whether existing helper already has full null-guards (mc, connection, profile, id -> 4 IFNULLs).
+        if (existingHelper != null) {
+            int ifNullCount = 0;
+            for (AbstractInsnNode insn : existingHelper.instructions.toArray()) {
+                if (insn.getOpcode() == Opcodes.IFNULL) {
+                    ifNullCount++;
+                }
+            }
+            if (ifNullCount >= 4) {
+                System.out.println("0");
+                return;
+            }
+            // Upgrade unguarded v1 helper in-place
+            cn.methods.remove(existingHelper);
+        } else {
+            int replaced = 0;
+            for (AbstractInsnNode n : target.instructions.toArray()) {
+                if (n instanceof MethodInsnNode mi && mi.getOpcode() == Opcodes.INVOKEVIRTUAL
+                        && USER.equals(mi.owner) && "getProfileId".equals(mi.name) && "()Ljava/util/UUID;".equals(mi.desc)) {
+                    target.instructions.set(mi, new MethodInsnNode(Opcodes.INVOKESTATIC, cn.name, HELPER, HELPER_DESC, false));
+                    replaced++;
+                }
+            }
+            if (replaced != 1) {
+                throw new IllegalStateException("Expected 1 User.getProfileId() in initSelfDetails, found " + replaced);
             }
         }
-        if (replaced != 1) {
-            throw new IllegalStateException("Expected 1 User.getProfileId() in initSelfDetails, found " + replaced);
-        }
 
-        // static UUID oalgo$selfId(User u) { var c = Minecraft.getInstance().getConnection();
-        //   return c != null ? c.getLocalGameProfile().id() : u.getProfileId(); }
+        // static UUID oalgo$selfId(User u) {
+        //   Minecraft mc = Minecraft.getInstance();
+        //   if (mc != null) {
+        //     ClientPacketListener c = mc.getConnection();
+        //     if (c != null) {
+        //       GameProfile gp = c.getLocalGameProfile();
+        //       if (gp != null) {
+        //         UUID id = gp.id();
+        //         if (id != null) return id;
+        //       }
+        //     }
+        //   }
+        //   return u.getProfileId();
+        // }
         MethodNode h = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC | Opcodes.ACC_SYNTHETIC, HELPER, HELPER_DESC, null, null);
         InsnList il = h.instructions;
         LabelNode lFallback = new LabelNode();
         il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, MC, "getInstance", "()L" + MC + ";", false));
-        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, MC, "getConnection", "()L" + CPL + ";", false));
         il.add(new VarInsnNode(Opcodes.ASTORE, 1));
         il.add(new VarInsnNode(Opcodes.ALOAD, 1));
         il.add(new JumpInsnNode(Opcodes.IFNULL, lFallback));
         il.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, MC, "getConnection", "()L" + CPL + ";", false));
+        il.add(new VarInsnNode(Opcodes.ASTORE, 2));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        il.add(new JumpInsnNode(Opcodes.IFNULL, lFallback));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 2));
         il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, CPL, "getLocalGameProfile", "()L" + GP + ";", false));
+        il.add(new VarInsnNode(Opcodes.ASTORE, 3));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        il.add(new JumpInsnNode(Opcodes.IFNULL, lFallback));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 3));
         il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, GP, "id", "()Ljava/util/UUID;", false));
+        il.add(new VarInsnNode(Opcodes.ASTORE, 4));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 4));
+        il.add(new JumpInsnNode(Opcodes.IFNULL, lFallback));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 4));
         il.add(new InsnNode(Opcodes.ARETURN));
         il.add(lFallback);
-        il.add(new FrameNode(Opcodes.F_FULL, 2, new Object[] {USER, CPL}, 0, new Object[0]));
+        il.add(new FrameNode(Opcodes.F_FULL, 1, new Object[] {USER}, 0, new Object[0]));
         il.add(new VarInsnNode(Opcodes.ALOAD, 0));
         il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, USER, "getProfileId", "()Ljava/util/UUID;", false));
         il.add(new InsnNode(Opcodes.ARETURN));
