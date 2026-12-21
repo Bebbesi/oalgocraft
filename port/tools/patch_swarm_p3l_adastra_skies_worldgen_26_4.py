@@ -21,26 +21,38 @@ Root cause (board #597 / #599 / #602):
 
 Fix (deterministic, idempotent across `adastra-26.4-1.16.26-neoforge.jar` and
 `sky_aesthetics-neoforge-26.4-2.1.4.jar`):
-  1. `adastra-26.4-1.16.26-neoforge.jar` (64 managed entries, pure stdlib):
-     - Task 1A (19 entries):
+  1. `adastra-26.4-1.16.26-neoforge.jar` (78 managed entries, pure stdlib):
+     - Task 1A (33 entries):
        * `assets/minecraft/atlases/celestials.json` declaring 12 `ad_astra:environment/*` sprites.
        * 11 `assets/ad_astra/sky_aesthetics/<dim>.json` configs (6 orbits + 5 planets),
-         with explicit `moon.show=false`, calibrated star scale (`0.18-0.24`), and clean fog/sky.
+         with explicit `moon.show=false`, delicate pinpoint star scale (`0.07-0.085`),
+         vanilla-calibrated Sun (`22-52`) and planet (`4-90`) sizes, and clean fog/sky.
        * 6 `assets/ad_astra/items/{earth,moon,mars,venus,mercury,glacio}_globe.json` -> block models,
          plus idempotent merge of `globe_cube.json` into `assets/ad_astra/models/block/globe.json`.
+       * 9 planet biome JSONs + 5 planet `dimension_type/*.json`: eliminates Mercury's `#8b0000`
+         blood-red fog band (`#040406`), eliminates Moon's `#161614` horizon seam (`#000000`),
+         and harmonizes Mars (`#d9956a`), Venus (`#d4954a`), Glacio (`#9bc4f2`) daytime sky+fog.
      - Task 2 (45 entries):
        * 40 unique `data/ad_astra/worldgen/noise/<planet>_*.json` `NoiseParameters` (8 per planet)
          so MC 26.4 `RandomState` hashes each planet's unique `Identifier` with `worldSeed`.
        * 5 distinct, non-flat `data/ad_astra/worldgen/noise_settings/{moon,mars,venus,mercury,glacio}.json`
          using 100% pure MC 26.4 vanilla `DensityFunction` codecs (GPUCraft CUDA safe), preserving
          each planet's `material_rule`, `sea_level`, `default_fluid`, `noise` bounds, and biome selection.
-  2. `sky_aesthetics-neoforge-26.4-2.1.4.jar` (4 managed entries + remove orphaned `LevelRendererMixin.class`):
-     - Task 1B:
+  2. `sky_aesthetics-neoforge-26.4-2.1.4.jar` (10 managed entries + remove orphaned `LevelRendererMixin.class`):
+     - Task 1B (v3):
        * Replaces `client.LevelRendererMixin` with `client.SkyRendererMixin` injecting at `HEAD` of
          `SkyRenderer.render(SkyRenderState, RenderPass, Vector4f)` (fires for both `improvedFog=true`
          on `targets.sky` `COLOR_ONLY` and `improvedFog=false` on `targets.main` `COLOR_DEPTH`).
        * Updates `Compat264` to reuse the active `RenderPass` via a `Proxy`-based non-closing wrapper,
-         compile pipelines against `rp.activeSubpass()`, and restore shader fog + default uniforms in `finally`.
+         compile pipelines against `rp.activeSubpass()`, snapshot mutable `Matrix4fStack` via
+         `writeTransformCopy` (fixing MC 26.4 `DynamicGpuDataStorageMapped.lastData.equals` UBO aliasing
+         that caused Sun & all `SkyObject` planets to reuse the Stars' transform!), cache per-sprite
+         `SkyObject` vertex `GpuBuffer`s (eliminating mid-RenderPass GPU buffer UAF and per-frame churn),
+         defer closing any remaining temp buffers across 4 frames, and restore shader fog + default
+         uniforms in `finally`.
+       * ASM patches `SkyObject`, `DimensionRenderer`, `StarSettings$BufferHolder`, `ConstellationRenderer`,
+         `RenderPipelineRegistry.<clinit>` (translucent alpha blending on `CELESTIAL_NO_BLEND`), and
+         `StarSettings.buildCustomStars` (`0.1f -> 0.04f` jitter for crisp pinpoint stars).
 
 Usage:
   python -B port/tools/patch_swarm_p3l_adastra_skies_worldgen_26_4.py --check <mods_dir|jar>... [--lib-dir <dir>]
@@ -94,8 +106,36 @@ CELESTIAL_SPRITES = (
 SKY_MIXIN_JSON = "sky_aesthetics-neoforge.mixins.json"
 SKY_RENDERER_MIXIN_CLS = "fr/tathan/sky_aesthetics/neoforge/mixin/client/SkyRendererMixin.class"
 SKY_LEGACY_MIXIN_CLS = "fr/tathan/sky_aesthetics/neoforge/mixin/client/LevelRendererMixin.class"
+SKY_OBJECT_CLS = "fr/tathan/sky_aesthetics/client/settings/SkyObject.class"
+SKY_DIM_RENDERER_CLS = "fr/tathan/sky_aesthetics/client/DimensionRenderer.class"
+SKY_PIPELINE_REG_CLS = "fr/tathan/sky_aesthetics/client/registry/RenderPipelineRegistry.class"
+SKY_STAR_SETTINGS_CLS = "fr/tathan/sky_aesthetics/client/settings/StarSettings.class"
+SKY_STAR_BUFFER_CLS = "fr/tathan/sky_aesthetics/client/settings/StarSettings$BufferHolder.class"
+SKY_CONSTELLATION_CLS = "fr/tathan/sky_aesthetics/client/ConstellationRenderer.class"
 SKY_MARKER_ENTRY = "META-INF/oalgo-p3l-sky-renderpass-26.4.marker"
-SKY_MARKER_VALUE = b"p3l-sky-aesthetics-renderpass-v1\n"
+SKY_MARKER_VALUE = b"p3l-sky-aesthetics-renderpass-v3\n"
+
+# Planet biome & dimension_type sky/fog harmonization (eliminates Mercury #8b0000 blood-red band
+# and Moon #161614 horizon seam, harmonizes Mars/Venus/Glacio smooth atmospheric sky+fog).
+BIOME_SKY_FOG_OVERRIDES: dict[str, tuple[str, str]] = {
+    "data/ad_astra/worldgen/biome/mercury_deltas.json": ("#040406", "#040406"),
+    "data/ad_astra/worldgen/biome/lunar_wastelands.json": ("#000000", "#000000"),
+    "data/ad_astra/worldgen/biome/martian_canyon_creek.json": ("#d9956a", "#d9956a"),
+    "data/ad_astra/worldgen/biome/martian_polar_caps.json": ("#d9956a", "#d9956a"),
+    "data/ad_astra/worldgen/biome/martian_wastelands.json": ("#d9956a", "#d9956a"),
+    "data/ad_astra/worldgen/biome/infernal_venus_barrens.json": ("#d4954a", "#d4954a"),
+    "data/ad_astra/worldgen/biome/venus_wastelands.json": ("#d4954a", "#d4954a"),
+    "data/ad_astra/worldgen/biome/glacio_ice_peaks.json": ("#9bc4f2", "#9bc4f2"),
+    "data/ad_astra/worldgen/biome/glacio_snowy_barrens.json": ("#9bc4f2", "#9bc4f2"),
+}
+
+DIM_TYPE_SKY_FOG_OVERRIDES: dict[str, tuple[str, str]] = {
+    "data/ad_astra/dimension_type/mercury.json": ("#040406", "#040406"),
+    "data/ad_astra/dimension_type/moon.json": ("#000000", "#000000"),
+    "data/ad_astra/dimension_type/mars.json": ("#d9956a", "#d9956a"),
+    "data/ad_astra/dimension_type/venus.json": ("#d4954a", "#d4954a"),
+    "data/ad_astra/dimension_type/glacio.json": ("#9bc4f2", "#9bc4f2"),
+}
 
 SKY_MIXIN_JSON_CONTENT = (
     json.dumps(
@@ -128,6 +168,7 @@ import fr.tathan.sky_aesthetics.client.DimensionRenderer;
 import fr.tathan.sky_aesthetics.client.FogDataCapture;
 import fr.tathan.sky_aesthetics.client.data.SkiesRegistry;
 import fr.tathan.sky_aesthetics.client.settings.FogSettings;
+import fr.tathan.sky_aesthetics.client.settings.SkyObject;
 import fr.tathan.sky_aesthetics.client.settings.SkyProperties;
 import fr.tathan.sky_aesthetics.client.utils.SkyHelper;
 import net.minecraft.client.Minecraft;
@@ -136,6 +177,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.tabs.MenuTabBar;
 import net.minecraft.client.gui.components.tabs.Tab;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.DynamicGpuData;
 import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.SkyRenderer;
 import net.minecraft.client.renderer.fog.FogData;
@@ -143,20 +185,81 @@ import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.state.level.SkyRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.dimension.DimensionType;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+import org.joml.Vector4f;
 import org.joml.Vector4fc;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.function.Supplier;
 
 public final class Compat264 {
     private static final ThreadLocal<RenderPass> ACTIVE_PASS = new ThreadLocal<>();
+    private static TextureAtlas cachedSkyAtlas;
+    private static final Map<Identifier, GpuBuffer> SKY_OBJECT_CACHE = new HashMap<>();
+    private static final ArrayDeque<List<GpuBuffer>> DEFERRED_CLOSE_RING = new ArrayDeque<>();
+    private static final int DEFER_CLOSE_FRAMES = 4;
 
     private Compat264() {}
+
+    public static GpuBufferSlice writeTransformCopy(
+            DynamicGpuData dynamic,
+            Matrix4f modelView,
+            Vector4f colorModulator,
+            Vector3f modelOffset,
+            Matrix4f textureMatrix
+    ) {
+        return dynamic.writeTransform(
+                new Matrix4f(modelView),
+                new Vector4f(colorModulator),
+                new Vector3f(modelOffset),
+                new Matrix4f(textureMatrix)
+        );
+    }
+
+    public static GpuBuffer getOrBuildSkyObjectBuffer(SkyObject obj, TextureAtlas atlas) {
+        if (cachedSkyAtlas != atlas) {
+            if (!SKY_OBJECT_CACHE.isEmpty()) {
+                DEFERRED_CLOSE_RING.addLast(new ArrayList<>(SKY_OBJECT_CACHE.values()));
+                SKY_OBJECT_CACHE.clear();
+            }
+            cachedSkyAtlas = atlas;
+        }
+        return SKY_OBJECT_CACHE.computeIfAbsent(obj.texture(), id -> obj.buildSkyObject(atlas));
+    }
+
+    public static void deferCloseTempBuffers(List<GpuBuffer> buffers) {
+        if (buffers != null && !buffers.isEmpty()) {
+            DEFERRED_CLOSE_RING.addLast(new ArrayList<>(buffers));
+            buffers.clear();
+        }
+    }
+
+    private static void flushDeferredBuffers() {
+        while (DEFERRED_CLOSE_RING.size() >= DEFER_CLOSE_FRAMES) {
+            List<GpuBuffer> old = DEFERRED_CLOSE_RING.pollFirst();
+            if (old != null) {
+                for (GpuBuffer b : old) {
+                    if (b != null) {
+                        try {
+                            b.close();
+                        } catch (Throwable ignored) {}
+                    }
+                }
+            }
+        }
+    }
 
     public static RenderPipeline celestialPipeline() {
         return RenderPipelines.sky(new RenderPipelines.SkyParameters(SkyRenderer.SkyElement.CELESTIAL));
@@ -229,6 +332,7 @@ public final class Compat264 {
             SkyRenderer skyRenderer,
             RenderPass pass
     ) {
+        flushDeferredBuffers();
         DimensionRenderer renderer = SkiesRegistry.getOrBuildRenderer(props);
         GpuBufferSlice prevFog = RenderSystem.getShaderFog();
         GpuBuffer dynamicFog = null;
@@ -248,7 +352,7 @@ public final class Compat264 {
             RenderSystem.setShaderFog(prevFog);
             RenderSystem.bindDefaultUniforms(pass);
             if (dynamicFog != null) {
-                dynamicFog.close();
+                DEFERRED_CLOSE_RING.addLast(List.of(dynamicFog));
             }
         }
     }
@@ -313,6 +417,225 @@ public abstract class SkyRendererMixin {
 }
 """
 
+ASM_SKY_PATCHER_SRC = r"""import org.objectweb.asm.*;
+import org.objectweb.asm.tree.*;
+import org.objectweb.asm.tree.analysis.*;
+import org.objectweb.asm.util.CheckClassAdapter;
+import java.nio.file.*;
+import java.util.*;
+
+public final class PatchSkyAestheticsV2 implements Opcodes {
+    private static final String COMPAT = "fr/tathan/sky_aesthetics/Compat264";
+    private static final String SKY_OBJ = "fr/tathan/sky_aesthetics/client/settings/SkyObject";
+    private static final String BUILD_DESC =
+            "(Lnet/minecraft/client/renderer/texture/TextureAtlas;)Lcom/mojang/renderpearl/api/buffers/GpuBuffer;";
+    private static final String CACHED_DESC =
+            "(Lfr/tathan/sky_aesthetics/client/settings/SkyObject;Lnet/minecraft/client/renderer/texture/TextureAtlas;)Lcom/mojang/renderpearl/api/buffers/GpuBuffer;";
+    private static final String DYN_GPU = "net/minecraft/client/renderer/DynamicGpuData";
+    private static final String WT_DESC =
+            "(Lorg/joml/Matrix4f;Lorg/joml/Vector4f;Lorg/joml/Vector3f;Lorg/joml/Matrix4f;)Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;";
+    private static final String WT_COPY_DESC =
+            "(Lnet/minecraft/client/renderer/DynamicGpuData;Lorg/joml/Matrix4f;Lorg/joml/Vector4f;Lorg/joml/Vector3f;Lorg/joml/Matrix4f;)Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;";
+
+    private static int redirectWriteTransforms(ClassNode cn) {
+        int count = 0;
+        for (MethodNode mn : cn.methods) {
+            for (AbstractInsnNode insn : mn.instructions.toArray()) {
+                if (insn instanceof MethodInsnNode mi) {
+                    if (mi.getOpcode() == INVOKEVIRTUAL && DYN_GPU.equals(mi.owner)
+                            && "writeTransform".equals(mi.name) && WT_DESC.equals(mi.desc)) {
+                        mn.instructions.set(mi, new MethodInsnNode(INVOKESTATIC, COMPAT, "writeTransformCopy", WT_COPY_DESC, false));
+                        count++;
+                    } else if (mi.getOpcode() == INVOKESTATIC && COMPAT.equals(mi.owner)
+                            && "writeTransformCopy".equals(mi.name) && WT_COPY_DESC.equals(mi.desc)) {
+                        count++;
+                    }
+                }
+            }
+        }
+        return count;
+    }
+
+    private static ClassNode readClass(Path p) throws Exception {
+        ClassNode cn = new ClassNode(ASM9);
+        new ClassReader(Files.readAllBytes(p)).accept(cn, ClassReader.EXPAND_FRAMES);
+        return cn;
+    }
+
+    private static void writeVerified(Path p, ClassNode cn) throws Exception {
+        ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        cn.accept(new CheckClassAdapter(cw, true));
+        byte[] out = cw.toByteArray();
+        ClassNode vn = new ClassNode(ASM9);
+        new ClassReader(out).accept(vn, ClassReader.EXPAND_FRAMES);
+        for (MethodNode mn : vn.methods) {
+            new Analyzer<>(new BasicVerifier()).analyze(vn.name, mn);
+        }
+        Files.write(p, out);
+    }
+
+    private static void patchSkyObject(Path p) throws Exception {
+        ClassNode cn = readClass(p);
+        boolean patchedBuild = false;
+        boolean patchedAdd = false;
+        for (MethodNode mn : cn.methods) {
+            if (!"renderObject".equals(mn.name)) continue;
+            for (AbstractInsnNode insn : mn.instructions.toArray()) {
+                if (insn instanceof MethodInsnNode mi) {
+                    if (mi.getOpcode() == INVOKEVIRTUAL && SKY_OBJ.equals(mi.owner)
+                            && "buildSkyObject".equals(mi.name) && BUILD_DESC.equals(mi.desc)) {
+                        mn.instructions.set(mi, new MethodInsnNode(INVOKESTATIC, COMPAT, "getOrBuildSkyObjectBuffer", CACHED_DESC, false));
+                        patchedBuild = true;
+                    } else if (mi.getOpcode() == INVOKESTATIC && COMPAT.equals(mi.owner)
+                            && "getOrBuildSkyObjectBuffer".equals(mi.name) && CACHED_DESC.equals(mi.desc)) {
+                        patchedBuild = true;
+                    } else if (mi.getOpcode() == INVOKEINTERFACE && "java/util/List".equals(mi.owner)
+                            && "add".equals(mi.name) && "(Ljava/lang/Object;)Z".equals(mi.desc)) {
+                        InsnList rep = new InsnList();
+                        rep.add(new InsnNode(POP2));
+                        rep.add(new InsnNode(ICONST_0));
+                        mn.instructions.insertBefore(mi, rep);
+                        mn.instructions.remove(mi);
+                        patchedAdd = true;
+                    }
+                }
+            }
+        }
+        if (!patchedBuild) {
+            throw new IllegalStateException("SkyObject.renderObject buildSkyObject call not found");
+        }
+        if (!patchedAdd) {
+            // Already patched on an input jar that already had v2 applied
+            boolean hasListAdd = false;
+            for (MethodNode mn : cn.methods) {
+                if (!"renderObject".equals(mn.name)) continue;
+                for (AbstractInsnNode insn : mn.instructions.toArray()) {
+                    if (insn instanceof MethodInsnNode mi && "java/util/List".equals(mi.owner) && "add".equals(mi.name)) {
+                        hasListAdd = true;
+                    }
+                }
+            }
+            if (hasListAdd) {
+                throw new IllegalStateException("SkyObject.renderObject List.add not removed");
+            }
+        }
+        if (redirectWriteTransforms(cn) == 0) {
+            throw new IllegalStateException("SkyObject writeTransform call not found");
+        }
+        writeVerified(p, cn);
+    }
+
+    private static void patchDimensionRenderer(Path p) throws Exception {
+        ClassNode cn = readClass(p);
+        boolean patched = false;
+        for (MethodNode mn : cn.methods) {
+            if (!"render".equals(mn.name)) continue;
+            for (AbstractInsnNode insn : mn.instructions.toArray()) {
+                if (insn instanceof MethodInsnNode mi) {
+                    if (mi.getOpcode() == INVOKEINTERFACE && "java/util/List".equals(mi.owner)
+                            && "forEach".equals(mi.name) && "(Ljava/util/function/Consumer;)V".equals(mi.desc)) {
+                        InsnList rep = new InsnList();
+                        rep.add(new InsnNode(POP));
+                        rep.add(new MethodInsnNode(INVOKESTATIC, COMPAT, "deferCloseTempBuffers", "(Ljava/util/List;)V", false));
+                        mn.instructions.insertBefore(mi, rep);
+                        mn.instructions.remove(mi);
+                        patched = true;
+                    } else if (mi.getOpcode() == INVOKESTATIC && COMPAT.equals(mi.owner)
+                            && "deferCloseTempBuffers".equals(mi.name)) {
+                        patched = true;
+                    }
+                }
+            }
+        }
+        if (!patched) {
+            throw new IllegalStateException("DimensionRenderer.render tempBuffers.forEach not found");
+        }
+        if (redirectWriteTransforms(cn) == 0) {
+            throw new IllegalStateException("DimensionRenderer writeTransform calls not found");
+        }
+        writeVerified(p, cn);
+    }
+
+    private static void patchRenderPipelineRegistry(Path p) throws Exception {
+        ClassNode cn = readClass(p);
+        boolean patched = false;
+        for (MethodNode mn : cn.methods) {
+            if (!"<clinit>".equals(mn.name)) continue;
+            for (AbstractInsnNode insn : mn.instructions.toArray()) {
+                if (insn instanceof FieldInsnNode fi && fi.getOpcode() == GETSTATIC
+                        && "com/mojang/renderpearl/api/pipeline/ColorTargetState".equals(fi.owner)
+                        && "DEFAULT".equals(fi.name)) {
+                    InsnList rep = new InsnList();
+                    rep.add(new TypeInsnNode(NEW, "com/mojang/renderpearl/api/pipeline/ColorTargetState"));
+                    rep.add(new InsnNode(DUP));
+                    rep.add(new FieldInsnNode(GETSTATIC, "com/mojang/renderpearl/api/pipeline/BlendFunction",
+                            "TRANSLUCENT", "Lcom/mojang/renderpearl/api/pipeline/BlendFunction;"));
+                    rep.add(new MethodInsnNode(INVOKESPECIAL, "com/mojang/renderpearl/api/pipeline/ColorTargetState",
+                            "<init>", "(Lcom/mojang/renderpearl/api/pipeline/BlendFunction;)V", false));
+                    mn.instructions.insertBefore(fi, rep);
+                    mn.instructions.remove(fi);
+                    patched = true;
+                }
+            }
+        }
+        // Idempotent if already converted to BlendFunction.TRANSLUCENT
+        if (!patched) {
+            boolean hasDefault = false;
+            for (MethodNode mn : cn.methods) {
+                if (!"<clinit>".equals(mn.name)) continue;
+                for (AbstractInsnNode insn : mn.instructions.toArray()) {
+                    if (insn instanceof FieldInsnNode fi && "DEFAULT".equals(fi.name)) hasDefault = true;
+                }
+            }
+            if (hasDefault) throw new IllegalStateException("RenderPipelineRegistry ColorTargetState.DEFAULT not patched");
+        }
+        writeVerified(p, cn);
+    }
+
+    private static void patchStarSettings(Path p) throws Exception {
+        ClassNode cn = readClass(p);
+        boolean patched = false;
+        for (MethodNode mn : cn.methods) {
+            if (!"buildCustomStars".equals(mn.name)) continue;
+            for (AbstractInsnNode insn : mn.instructions.toArray()) {
+                if (insn instanceof LdcInsnNode ldc && ldc.cst instanceof Float f) {
+                    if (Math.abs(f - 0.1f) < 1e-6f) {
+                        ldc.cst = Float.valueOf(0.04f);
+                        patched = true;
+                    } else if (Math.abs(f - 0.04f) < 1e-6f) {
+                        patched = true;
+                    }
+                }
+            }
+        }
+        if (!patched) {
+            throw new IllegalStateException("StarSettings.buildCustomStars 0.1f jitter constant not found");
+        }
+        writeVerified(p, cn);
+    }
+
+    private static void patchWriteTransformsOnly(Path p, boolean requireAtLeastOne) throws Exception {
+        ClassNode cn = readClass(p);
+        int n = redirectWriteTransforms(cn);
+        if (requireAtLeastOne && n == 0) {
+            throw new IllegalStateException("writeTransform not found in " + cn.name);
+        }
+        if (n > 0) {
+            writeVerified(p, cn);
+        }
+    }
+
+    public static void main(String[] args) throws Exception {
+        patchSkyObject(Path.of(args[0]));
+        patchDimensionRenderer(Path.of(args[1]));
+        patchRenderPipelineRegistry(Path.of(args[2]));
+        patchStarSettings(Path.of(args[3]));
+        patchWriteTransformsOnly(Path.of(args[4]), true);
+        patchWriteTransformsOnly(Path.of(args[5]), false);
+    }
+}
+"""
+
 
 # ---------------------------------------------------------------------------
 # Task 1A: Ad Astra sky_aesthetics JSONs, celestials atlas, and globe icons
@@ -345,11 +668,11 @@ def _sky_obj(
 def _orbit_sky(
     dim: str,
     planet_tex: str,
-    sun_size: float,
+    sun_size: float = 28.0,
     extra_objects: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     objects = [
-        _sky_obj(planet_tex, size=76.0, rotation=[180.0, 0.0, 0.0], rotation_type="STATIC", blend=True),
+        _sky_obj(planet_tex, size=90.0, rotation=[180.0, 0.0, 0.0], rotation_type="STATIC", blend=True),
     ]
     if extra_objects:
         objects.extend(extra_objects)
@@ -368,10 +691,10 @@ def _orbit_sky(
         "stars": {
             "vanilla": False,
             "moving_stars": True,
-            "count": 8500,
+            "count": 2200,
             "all_days_visible": True,
-            "scale": 0.24,
-            "color": [240, 245, 255],
+            "scale": 0.085,
+            "color": [220, 232, 255],
         },
         "sky_color": {
             "sky_color": [0.0, 0.0, 0.0],
@@ -395,42 +718,44 @@ def build_celestials_atlas() -> dict[str, Any]:
 def build_all_sky_aesthetics() -> dict[str, dict[str, Any]]:
     skies: dict[str, dict[str, Any]] = {}
 
+    # 6 Orbits: crisp pinpoint starfields, Sun (28), massive parent planet below (90), companions
     skies["earth_orbit"] = _orbit_sky(
         "earth_orbit",
         "ad_astra:environment/earth",
-        sun_size=11.0,
+        sun_size=28.0,
         extra_objects=[
-            _sky_obj("ad_astra:environment/moon", size=9.0, rotation=[60.0, 0.0, 30.0], rotation_type="STATIC"),
+            _sky_obj("ad_astra:environment/moon", size=16.0, rotation=[50.0, 0.0, 25.0], rotation_type="STATIC"),
         ],
     )
     skies["moon_orbit"] = _orbit_sky(
         "moon_orbit",
         "ad_astra:environment/moon",
-        sun_size=10.0,
+        sun_size=28.0,
         extra_objects=[
-            _sky_obj("ad_astra:environment/earth", size=16.0, rotation=[55.0, 0.0, 25.0], rotation_type="STATIC"),
+            _sky_obj("ad_astra:environment/earth", size=28.0, rotation=[45.0, 0.0, 20.0], rotation_type="STATIC"),
         ],
     )
     skies["mars_orbit"] = _orbit_sky(
         "mars_orbit",
         "ad_astra:environment/mars",
-        sun_size=8.0,
+        sun_size=28.0,
         extra_objects=[
-            _sky_obj("ad_astra:environment/phobos", size=4.0, rotation=[50.0, 25.0, 20.0], rotation_type="STATIC"),
-            _sky_obj("ad_astra:environment/deimos", size=2.5, rotation=[65.0, -30.0, -15.0], rotation_type="STATIC"),
+            _sky_obj("ad_astra:environment/phobos", size=10.0, rotation=[40.0, 0.0, 20.0], rotation_type="STATIC"),
+            _sky_obj("ad_astra:environment/deimos", size=6.0, rotation=[55.0, 0.0, -25.0], rotation_type="STATIC"),
         ],
     )
-    skies["venus_orbit"] = _orbit_sky("venus_orbit", "ad_astra:environment/venus", sun_size=15.0)
-    skies["mercury_orbit"] = _orbit_sky("mercury_orbit", "ad_astra:environment/mercury", sun_size=24.0)
+    skies["venus_orbit"] = _orbit_sky("venus_orbit", "ad_astra:environment/venus", sun_size=28.0)
+    skies["mercury_orbit"] = _orbit_sky("mercury_orbit", "ad_astra:environment/mercury", sun_size=28.0)
     skies["glacio_orbit"] = _orbit_sky(
         "glacio_orbit",
         "ad_astra:environment/glacio",
-        sun_size=10.0,
+        sun_size=28.0,
         extra_objects=[
-            _sky_obj("ad_astra:environment/vicinus", size=46.0, rotation=[55.0, 0.0, 10.0], rotation_type="STATIC"),
+            _sky_obj("ad_astra:environment/vicinus", size=52.0, rotation=[45.0, 0.0, 15.0], rotation_type="STATIC"),
         ],
     )
 
+    # Moon: airless pitch-black space, delicate pinpoint stars, Sun (26), vivid Earth (28)
     skies["moon"] = {
         "world": "ad_astra:moon",
         "id": "ad_astra:moon",
@@ -439,17 +764,17 @@ def build_all_sky_aesthetics() -> dict[str, dict[str, Any]]:
         "sun": {
             "show": True,
             "texture": "ad_astra:environment/sun",
-            "size": 10.0,
+            "size": 26.0,
             "intensity": 1.0,
         },
         "moon": {"show": False},
         "stars": {
             "vanilla": False,
             "moving_stars": True,
-            "count": 8000,
+            "count": 1800,
             "all_days_visible": True,
-            "scale": 0.24,
-            "color": [240, 245, 255],
+            "scale": 0.08,
+            "color": [215, 228, 255],
         },
         "sky_color": {
             "sky_color": [0.0, 0.0, 0.0],
@@ -458,10 +783,11 @@ def build_all_sky_aesthetics() -> dict[str, dict[str, Any]]:
         },
         "fog_settings": {"fog": False},
         "sky_objects": [
-            _sky_obj("ad_astra:environment/earth", size=16.0, rotation=[55.0, 0.0, 25.0], rotation_type="STATIC"),
+            _sky_obj("ad_astra:environment/earth", size=28.0, rotation=[45.0, 0.0, 20.0], rotation_type="STATIC"),
         ],
     }
 
+    # Mercury: airless scorching world, massive blazing red Sun (52), delicate stars, Venus (6)
     skies["mercury"] = {
         "world": "ad_astra:mercury",
         "id": "ad_astra:mercury",
@@ -470,17 +796,17 @@ def build_all_sky_aesthetics() -> dict[str, dict[str, Any]]:
         "sun": {
             "show": True,
             "texture": "ad_astra:environment/red_sun",
-            "size": 24.0,
+            "size": 52.0,
             "intensity": 1.0,
         },
         "moon": {"show": False},
         "stars": {
             "vanilla": False,
             "moving_stars": True,
-            "count": 6500,
+            "count": 1800,
             "all_days_visible": True,
-            "scale": 0.22,
-            "color": [255, 245, 230],
+            "scale": 0.08,
+            "color": [215, 228, 255],
         },
         "sky_color": {
             "sky_color": [0.0, 0.0, 0.0],
@@ -489,10 +815,11 @@ def build_all_sky_aesthetics() -> dict[str, dict[str, Any]]:
         },
         "fog_settings": {"fog": False},
         "sky_objects": [
-            _sky_obj("ad_astra:environment/venus", size=2.0, rotation=[55.0, 0.0, 30.0], rotation_type="STATIC"),
+            _sky_obj("ad_astra:environment/venus", size=6.0, rotation=[50.0, 0.0, 25.0], rotation_type="STATIC"),
         ],
     }
 
+    # Mars: rich salmon atmosphere (#d9956a), blue Sun (22), Phobos (10), Deimos (6), Earth (4)
     skies["mars"] = {
         "world": "ad_astra:mars",
         "id": "ad_astra:mars",
@@ -501,57 +828,59 @@ def build_all_sky_aesthetics() -> dict[str, dict[str, Any]]:
         "sun": {
             "show": True,
             "texture": "ad_astra:environment/blue_sun",
-            "size": 8.0,
+            "size": 22.0,
             "intensity": 1.0,
         },
         "moon": {"show": False},
         "stars": {
             "vanilla": False,
             "moving_stars": True,
-            "count": 3000,
+            "count": 900,
             "all_days_visible": False,
-            "scale": 0.20,
-            "color": [255, 245, 235],
+            "scale": 0.08,
+            "color": [230, 210, 195],
         },
         "fog_settings": {"fog": True},
         "sky_objects": [
-            _sky_obj("ad_astra:environment/phobos", size=3.5, rotation=[0.0, 20.0, 15.0], rotation_type="NIGHT"),
-            _sky_obj("ad_astra:environment/deimos", size=2.2, rotation=[0.0, -25.0, -15.0], rotation_type="NIGHT"),
-            _sky_obj("ad_astra:environment/earth", size=1.4, rotation=[50.0, 0.0, -35.0], rotation_type="STATIC"),
+            _sky_obj("ad_astra:environment/phobos", size=10.0, rotation=[40.0, 0.0, 20.0], rotation_type="STATIC"),
+            _sky_obj("ad_astra:environment/deimos", size=6.0, rotation=[55.0, 0.0, -25.0], rotation_type="STATIC"),
+            _sky_obj("ad_astra:environment/earth", size=4.0, rotation=[48.0, 130.0, 15.0], rotation_type="STATIC"),
         ],
     }
 
+    # Venus: rich golden-amber atmosphere (#d4954a), blazing red Sun (34), golden cloud deck
     skies["venus"] = {
         "world": "ad_astra:venus",
         "id": "ad_astra:venus",
         "cloud_settings": {
             "cloud": True,
             "cloud_height": 192,
-            "cloud_color": [214, 158, 73],
+            "cloud_color": [212, 149, 74],
         },
         "weather": True,
         "sun": {
             "show": True,
             "texture": "ad_astra:environment/red_sun",
-            "size": 15.0,
+            "size": 34.0,
             "intensity": 1.0,
         },
         "moon": {"show": False},
         "stars": {
             "vanilla": False,
             "moving_stars": True,
-            "count": 1800,
+            "count": 350,
             "all_days_visible": False,
-            "scale": 0.18,
-            "color": [255, 235, 195],
+            "scale": 0.07,
+            "color": [240, 220, 185],
         },
         "fog_settings": {"fog": True},
         "sky_objects": [
-            _sky_obj("ad_astra:environment/earth", size=1.6, rotation=[55.0, 0.0, 35.0], rotation_type="STATIC"),
-            _sky_obj("ad_astra:environment/mercury", size=1.2, rotation=[45.0, 0.0, -25.0], rotation_type="STATIC"),
+            _sky_obj("ad_astra:environment/earth", size=4.5, rotation=[50.0, 0.0, 30.0], rotation_type="STATIC"),
+            _sky_obj("ad_astra:environment/mercury", size=3.5, rotation=[45.0, 0.0, -25.0], rotation_type="STATIC"),
         ],
     }
 
+    # Glacio: crisp glacial blue atmosphere (#9bc4f2), icy clouds, Sun (26), massive Vicinus (52)
     skies["glacio"] = {
         "world": "ad_astra:glacio",
         "id": "ad_astra:glacio",
@@ -564,21 +893,21 @@ def build_all_sky_aesthetics() -> dict[str, dict[str, Any]]:
         "sun": {
             "show": True,
             "texture": "ad_astra:environment/sun",
-            "size": 10.0,
+            "size": 26.0,
             "intensity": 1.0,
         },
         "moon": {"show": False},
         "stars": {
             "vanilla": False,
             "moving_stars": True,
-            "count": 3000,
+            "count": 1200,
             "all_days_visible": False,
-            "scale": 0.20,
-            "color": [230, 242, 255],
+            "scale": 0.08,
+            "color": [220, 238, 255],
         },
         "fog_settings": {"fog": True},
         "sky_objects": [
-            _sky_obj("ad_astra:environment/vicinus", size=44.0, rotation=[55.0, 0.0, 10.0], rotation_type="STATIC"),
+            _sky_obj("ad_astra:environment/vicinus", size=52.0, rotation=[45.0, 0.0, 15.0], rotation_type="STATIC"),
         ],
     }
 
@@ -625,6 +954,28 @@ def build_task1_entries(zf: zipfile.ZipFile) -> dict[str, bytes]:
                 }
             }
         )
+
+    # Fix B: Harmonize planet biome & dimension_type sky/fog colors (eliminates Mercury #8b0000
+    # blood-red band and Moon #161614 horizon seam; smooth daytime atmosphere on Mars/Venus/Glacio).
+    for path, (sky_hex, fog_hex) in BIOME_SKY_FOG_OVERRIDES.items():
+        if path not in existing:
+            raise RuntimeError(f"Missing Ad Astra biome entry: {path}")
+        obj = json.loads(zf.read(path).decode("utf-8"))
+        attrs = dict(obj.get("attributes", {}))
+        attrs["minecraft:visual/sky_color"] = sky_hex
+        attrs["minecraft:visual/fog_color"] = fog_hex
+        obj["attributes"] = attrs
+        entries[path] = _dump_json(obj)
+
+    for path, (sky_hex, fog_hex) in DIM_TYPE_SKY_FOG_OVERRIDES.items():
+        if path not in existing:
+            raise RuntimeError(f"Missing Ad Astra dimension_type entry: {path}")
+        obj = json.loads(zf.read(path).decode("utf-8"))
+        attrs = dict(obj.get("attributes", {}))
+        attrs["minecraft:visual/sky_color"] = sky_hex
+        attrs["minecraft:visual/fog_color"] = fog_hex
+        obj["attributes"] = attrs
+        entries[path] = _dump_json(obj)
 
     return entries
 
@@ -1131,17 +1482,56 @@ def is_sky_aesthetics_patched(zf: zipfile.ZipFile) -> bool:
     return True
 
 
+def find_java_from_javac(javac: str) -> str:
+    exe = "java.exe" if os.name == "nt" else "java"
+    cand = Path(javac).parent / exe
+    if cand.is_file():
+        return str(cand)
+    found = shutil.which("java")
+    if found:
+        return found
+    raise FileNotFoundError("JDK 25 java not found")
+
+
+def find_asm_classpath(extra_lib_dirs: list[Path] | None = None) -> list[str]:
+    cand_dirs: list[Path] = []
+    if extra_lib_dirs:
+        cand_dirs.extend(extra_lib_dirs)
+    repo_root = Path(__file__).resolve().parents[2]
+    cand_dirs.append(repo_root / "_client" / "libraries" / "org" / "ow2" / "asm")
+    cand_dirs.append(default_client_root() / "libraries" / "org" / "ow2" / "asm")
+    cand_dirs.append(Path.home() / "Documents" / "OalgoCraft Server" / "libraries" / "org" / "ow2" / "asm")
+    jars: list[str] = []
+    seen: set[Path] = set()
+    for d in cand_dirs:
+        if d.is_dir():
+            asm_hits = sorted(d.rglob("asm*.jar"))
+            for j in asm_hits:
+                r = j.resolve()
+                if r.is_file() and r not in seen and "sources" not in r.name and "javadoc" not in r.name:
+                    seen.add(r)
+                    jars.append(str(r))
+            if jars:
+                return jars
+    raise FileNotFoundError("OW2 ASM 9.x jars not found")
+
+
 def build_sky_aesthetics_entries(sky_jar: Path, extra_lib_dirs: list[Path] | None = None) -> dict[str, bytes]:
     javac = find_javac()
+    java = find_java_from_javac(javac)
     cp_list = find_compile_classpath(sky_jar, extra_lib_dirs)
+    asm_list = find_asm_classpath(extra_lib_dirs)
     sep = ";" if os.name == "nt" else ":"
     cp_str = sep.join(cp_list)
+    asm_str = sep.join(asm_list)
 
     with tempfile.TemporaryDirectory(prefix="oalgo_p3l_sky_") as td:
         tdir = Path(td)
         src_dir = tdir / "src"
         out_dir = tdir / "out"
+        asm_dir = tdir / "asm"
         out_dir.mkdir()
+        asm_dir.mkdir()
 
         compat_java = src_dir / "fr" / "tathan" / "sky_aesthetics" / "Compat264.java"
         compat_java.parent.mkdir(parents=True, exist_ok=True)
@@ -1160,6 +1550,9 @@ def build_sky_aesthetics_entries(sky_jar: Path, extra_lib_dirs: list[Path] | Non
         mixin_java.parent.mkdir(parents=True, exist_ok=True)
         mixin_java.write_text(SKY_RENDERER_MIXIN_SRC, encoding="utf-8", newline="\n")
 
+        asm_java = asm_dir / "PatchSkyAestheticsV2.java"
+        asm_java.write_text(ASM_SKY_PATCHER_SRC, encoding="utf-8", newline="\n")
+
         argfile = tdir / "cp.txt"
         argfile.write_text('-cp "' + cp_str.replace("\\", "\\\\") + '"\n', encoding="utf-8", newline="\n")
 
@@ -1167,6 +1560,46 @@ def build_sky_aesthetics_entries(sky_jar: Path, extra_lib_dirs: list[Path] | Non
         rc = subprocess.run(cmd, capture_output=True, text=True)
         if rc.returncode != 0:
             raise RuntimeError(f"javac failed for sky_aesthetics Task 1B:\n{rc.stdout}\n{rc.stderr}")
+
+        asm_af = tdir / "asm_cp.txt"
+        asm_af.write_text('-cp "' + asm_str.replace("\\", "\\\\") + '"\n', encoding="utf-8", newline="\n")
+        cmd_asm = [javac, "--release", "25", f"@{asm_af}", "-d", str(asm_dir), str(asm_java)]
+        rc_asm = subprocess.run(cmd_asm, capture_output=True, text=True)
+        if rc_asm.returncode != 0:
+            raise RuntimeError(f"javac failed for PatchSkyAestheticsV2:\n{rc_asm.stdout}\n{rc_asm.stderr}")
+
+        # Extract the 6 target classes from sky_jar, run ASM transforms + CheckClassAdapter + BasicVerifier
+        targets = [
+            SKY_OBJECT_CLS,
+            SKY_DIM_RENDERER_CLS,
+            SKY_PIPELINE_REG_CLS,
+            SKY_STAR_SETTINGS_CLS,
+            SKY_STAR_BUFFER_CLS,
+            SKY_CONSTELLATION_CLS,
+        ]
+        extracted: list[Path] = []
+        with zipfile.ZipFile(sky_jar, "r") as zf:
+            for rel in targets:
+                if rel not in zf.namelist():
+                    raise RuntimeError(f"Missing expected class {rel} in {sky_jar.name}")
+                dst_p = out_dir / rel
+                dst_p.parent.mkdir(parents=True, exist_ok=True)
+                dst_p.write_bytes(zf.read(rel))
+                extracted.append(dst_p)
+
+        run_af = tdir / "run_cp.txt"
+        run_af.write_text(
+            '-cp "' + (str(asm_dir) + sep + asm_str).replace("\\", "\\\\") + '"\n',
+            encoding="utf-8",
+            newline="\n",
+        )
+        rc_run = subprocess.run(
+            [java, f"@{run_af}", "PatchSkyAestheticsV2", *[str(p) for p in extracted]],
+            capture_output=True,
+            text=True,
+        )
+        if rc_run.returncode != 0:
+            raise RuntimeError(f"PatchSkyAestheticsV2 failed:\n{rc_run.stdout}\n{rc_run.stderr}")
 
         entries: dict[str, bytes] = {
             SKY_MIXIN_JSON: SKY_MIXIN_JSON_CONTENT,
