@@ -7206,31 +7206,6 @@
     "Find a Witch Tower (Formations Overworld).",
     "Explorer's Compass can locate structures."
   ],
-  "quest.7F1004C29E0243CC.title": "Locate: Mineshaft Biomes Dripstone Mineshaft",
-  "quest.7F1004C29E0243CC.quest_desc": [
-    "Find a Mineshaft Biomes Dripstone Mineshaft (HopoBetterMineshaft).",
-    "Explorer's Compass can locate structures."
-  ],
-  "quest.1D85D315F51195D3.title": "Locate: Mineshaft Biomes Lush Mineshaft",
-  "quest.1D85D315F51195D3.quest_desc": [
-    "Find a Mineshaft Biomes Lush Mineshaft (HopoBetterMineshaft).",
-    "Explorer's Compass can locate structures."
-  ],
-  "quest.49A2F4533607EFE2.title": "Locate: Mineshaft Deepslate Mineshaft",
-  "quest.49A2F4533607EFE2.quest_desc": [
-    "Find a Mineshaft Deepslate Mineshaft (HopoBetterMineshaft).",
-    "Explorer's Compass can locate structures."
-  ],
-  "quest.5D738D101031D121.title": "Locate: Mineshaft Mud Mineshaft",
-  "quest.5D738D101031D121.quest_desc": [
-    "Find a Mineshaft Mud Mineshaft (HopoBetterMineshaft).",
-    "Explorer's Compass can locate structures."
-  ],
-  "quest.6F6EA12C46BB6E10.title": "Locate: Mineshaft (HopoBetterMineshaft)",
-  "quest.6F6EA12C46BB6E10.quest_desc": [
-    "Find a Mineshaft (HopoBetterMineshaft).",
-    "Explorer's Compass can locate structures."
-  ],
   "quest.0D91F0333BB7EE02.title": "Locate: Portal Deepslate",
   "quest.0D91F0333BB7EE02.quest_desc": [
     "Find a Portal Deepslate (HopoBetterMineshaft).",

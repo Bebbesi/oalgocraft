@@ -1,0 +1,21 @@
+{
+  "category": "equipment",
+  "key": {
+    "M": "oalgocraft:abyssal_ingot"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    "MMM",
+    "M M"
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:abyssal_helmet"
+  },
+  "type": "minecraft:crafting_shaped"
+}

@@ -1,0 +1,27 @@
+{
+  "category": "misc",
+  "key": {
+    "I": "oalgocraft:industrial_steel_ingot",
+    "P": "create:precision_mechanism"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    },
+    {
+      "modid": "create",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    " I ",
+    "IPI",
+    " I "
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:relic_industrial"
+  },
+  "type": "minecraft:crafting_shaped"
+}

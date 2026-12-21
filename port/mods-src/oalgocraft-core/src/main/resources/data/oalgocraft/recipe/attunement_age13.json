@@ -1,0 +1,24 @@
+{
+  "category": "misc",
+  "key": {
+    "C": "minecraft:glowstone_dust",
+    "G": "oalgocraft:celestial_gold_ingot",
+    "N": "minecraft:nether_star"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    "CGC",
+    "GNG",
+    "CGC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:attunement_age13"
+  },
+  "type": "minecraft:crafting_shaped"
+}

@@ -1,0 +1,23 @@
+{
+  "category": "misc",
+  "key": {
+    "I": "oalgocraft:irradiated_alloy_ingot",
+    "U": "#c:ingots/uranium"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    " I ",
+    "IUI",
+    " I "
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:relic_atomic"
+  },
+  "type": "minecraft:crafting_shaped"
+}

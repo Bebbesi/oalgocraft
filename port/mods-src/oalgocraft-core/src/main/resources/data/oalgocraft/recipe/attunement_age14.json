@@ -1,0 +1,25 @@
+{
+  "category": "misc",
+  "key": {
+    "D": "oalgocraft:dimensional_alloy_ingot",
+    "E": "minecraft:ender_eye",
+    "O": "minecraft:crying_obsidian",
+    "P": "minecraft:ender_pearl"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    "ODO",
+    "DPE",
+    "ODO"
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:attunement_age14"
+  },
+  "type": "minecraft:crafting_shaped"
+}

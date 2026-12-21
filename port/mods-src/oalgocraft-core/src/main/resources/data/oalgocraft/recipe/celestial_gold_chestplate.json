@@ -1,0 +1,22 @@
+{
+  "category": "equipment",
+  "key": {
+    "M": "oalgocraft:celestial_gold_ingot"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    "M M",
+    "MMM",
+    "MMM"
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:celestial_gold_chestplate"
+  },
+  "type": "minecraft:crafting_shaped"
+}

@@ -1,0 +1,23 @@
+{
+  "category": "misc",
+  "key": {
+    "G": "oalgocraft:celestial_gold_ingot",
+    "N": "minecraft:nether_star"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    " G ",
+    "GNG",
+    " G "
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:relic_divine"
+  },
+  "type": "minecraft:crafting_shaped"
+}

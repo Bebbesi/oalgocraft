@@ -1,0 +1,24 @@
+{
+  "category": "misc",
+  "key": {
+    "C": "#c:ingots/copper",
+    "G": "minecraft:gold_ingot",
+    "R": "minecraft:redstone"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    "CGC",
+    " R ",
+    "CGC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:voltaic_alloy_ingot"
+  },
+  "type": "minecraft:crafting_shaped"
+}

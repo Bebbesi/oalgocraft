@@ -1,0 +1,22 @@
+{
+  "category": "equipment",
+  "key": {
+    "M": "oalgocraft:singularity_core"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    "M M",
+    "MMM",
+    "MMM"
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:singularity_chestplate"
+  },
+  "type": "minecraft:crafting_shaped"
+}

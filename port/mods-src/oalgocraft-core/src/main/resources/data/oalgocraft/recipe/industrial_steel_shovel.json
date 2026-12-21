@@ -1,0 +1,23 @@
+{
+  "category": "equipment",
+  "key": {
+    "H": "minecraft:stick",
+    "M": "oalgocraft:industrial_steel_ingot"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    "M",
+    "H",
+    "H"
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:industrial_steel_shovel"
+  },
+  "type": "minecraft:crafting_shaped"
+}

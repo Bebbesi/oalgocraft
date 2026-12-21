@@ -1,0 +1,21 @@
+{
+  "category": "equipment",
+  "key": {
+    "M": "#c:ingots/copper"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    "M M",
+    "M M"
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:copper_boots"
+  },
+  "type": "minecraft:crafting_shaped"
+}

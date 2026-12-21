@@ -1,0 +1,24 @@
+{
+  "category": "misc",
+  "key": {
+    "D": "oalgocraft:dimensional_alloy_ingot",
+    "E": "minecraft:ender_eye",
+    "P": "minecraft:ender_pearl"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    " D ",
+    "DPE",
+    " D "
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:relic_dimensional"
+  },
+  "type": "minecraft:crafting_shaped"
+}

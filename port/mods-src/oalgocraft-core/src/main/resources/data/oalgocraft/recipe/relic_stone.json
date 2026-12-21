@@ -1,0 +1,23 @@
+{
+  "category": "misc",
+  "key": {
+    "F": "minecraft:flint",
+    "S": "minecraft:stone"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    " S ",
+    "SFS",
+    " S "
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:relic_stone"
+  },
+  "type": "minecraft:crafting_shaped"
+}

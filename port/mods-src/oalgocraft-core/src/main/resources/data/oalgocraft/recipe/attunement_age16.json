@@ -1,0 +1,23 @@
+{
+  "category": "misc",
+  "key": {
+    "D": "minecraft:dragon_breath",
+    "S": "oalgocraft:singularity_core"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    " S ",
+    "SDS",
+    " S "
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:attunement_age16"
+  },
+  "type": "minecraft:crafting_shaped"
+}

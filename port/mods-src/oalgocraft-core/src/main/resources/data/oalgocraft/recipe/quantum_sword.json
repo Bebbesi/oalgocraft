@@ -1,0 +1,23 @@
+{
+  "category": "equipment",
+  "key": {
+    "H": "minecraft:stick",
+    "M": "oalgocraft:quantum_crystal"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    "M",
+    "M",
+    "H"
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:quantum_sword"
+  },
+  "type": "minecraft:crafting_shaped"
+}

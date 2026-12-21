@@ -1,0 +1,23 @@
+{
+  "category": "misc",
+  "key": {
+    "R": "minecraft:redstone",
+    "V": "oalgocraft:voltaic_alloy_ingot"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    " V ",
+    "VRV",
+    " V "
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:attunement_age09"
+  },
+  "type": "minecraft:crafting_shaped"
+}

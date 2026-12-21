@@ -1,0 +1,23 @@
+{
+  "category": "equipment",
+  "key": {
+    "H": "minecraft:stick",
+    "M": "oalgocraft:voltaic_alloy_ingot"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    "M",
+    "M",
+    "H"
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:voltaic_sword"
+  },
+  "type": "minecraft:crafting_shaped"
+}

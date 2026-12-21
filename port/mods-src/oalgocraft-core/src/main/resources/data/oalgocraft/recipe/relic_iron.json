@@ -1,0 +1,23 @@
+{
+  "category": "misc",
+  "key": {
+    "I": "oalgocraft:wrought_iron_ingot",
+    "R": "minecraft:redstone"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    " I ",
+    "IRI",
+    " I "
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:relic_iron"
+  },
+  "type": "minecraft:crafting_shaped"
+}

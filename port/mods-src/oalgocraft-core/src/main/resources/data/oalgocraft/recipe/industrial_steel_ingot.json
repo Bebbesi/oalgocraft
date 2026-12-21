@@ -1,0 +1,24 @@
+{
+  "category": "misc",
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "R": "minecraft:redstone",
+    "S": "#c:ingots/steel"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    "SCS",
+    " R ",
+    "SCS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:industrial_steel_ingot"
+  },
+  "type": "minecraft:crafting_shaped"
+}

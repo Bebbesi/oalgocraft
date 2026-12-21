@@ -1,0 +1,24 @@
+{
+  "category": "misc",
+  "key": {
+    "N": "minecraft:netherite_scrap",
+    "S": "minecraft:soul_sand",
+    "W": "minecraft:wither_skeleton_skull"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    "NSN",
+    "SWS",
+    "NSN"
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:abyssal_ingot"
+  },
+  "type": "minecraft:crafting_shaped"
+}

@@ -1,0 +1,23 @@
+{
+  "category": "equipment",
+  "key": {
+    "H": "minecraft:stick",
+    "M": "oalgocraft:celestial_gold_ingot"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    "MM ",
+    "MH ",
+    " H "
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:celestial_gold_axe"
+  },
+  "type": "minecraft:crafting_shaped"
+}

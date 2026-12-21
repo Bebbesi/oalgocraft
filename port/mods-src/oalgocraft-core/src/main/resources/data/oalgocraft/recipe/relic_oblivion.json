@@ -1,0 +1,23 @@
+{
+  "category": "misc",
+  "key": {
+    "A": "oalgocraft:abyssal_ingot",
+    "S": "minecraft:wither_skeleton_skull"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    " A ",
+    "ASA",
+    " A "
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:relic_oblivion"
+  },
+  "type": "minecraft:crafting_shaped"
+}

@@ -1,0 +1,23 @@
+{
+  "category": "misc",
+  "key": {
+    "A": "oalgocraft:arcane_steel_ingot",
+    "P": "minecraft:amethyst_shard"
+  },
+  "neoforge:conditions": [
+    {
+      "modid": "kubejs",
+      "type": "neoforge:mod_loaded"
+    }
+  ],
+  "pattern": [
+    " A ",
+    "APA",
+    " A "
+  ],
+  "result": {
+    "count": 1,
+    "id": "oalgocraft:attunement_age07"
+  },
+  "type": "minecraft:crafting_shaped"
+}
