@@ -13,7 +13,8 @@
     "RenderTypeMixin",
     "SubmitNodeCollectionMixin",
     "PreparedRenderTypeMixin",
-    "LevelRendererMixin"
+    "LevelRendererMixin",
+    "AbstractContainerScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1
