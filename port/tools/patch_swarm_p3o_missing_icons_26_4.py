@@ -170,10 +170,20 @@ public final class PatchP3oMissingIcons implements Opcodes {
         }
 
         // Helper 1: oalgo$registerBothFluidModels(event, primary, model)
+        // Wrap extra source/flowing registrations in try/catch(IllegalStateException) because
+        // NeoForge RegisterFluidModelsEvent.register throws on duplicate Fluid registration.
         MethodNode h1 = new MethodNode(ACC_PRIVATE | ACC_STATIC | ACC_SYNTHETIC, "oalgo$registerBothFluidModels",
                 "(L" + REG_MODEL_EVENT + ";L" + FLUID + ";L" + FLUID_MODEL_UNBAKED + ";)V", null, null);
+        Label h1SrcTryStart = new Label();
+        Label h1SrcTryEnd = new Label();
+        Label h1SrcCatch = new Label();
         Label h1CheckFlow = new Label();
+        Label h1FlowTryStart = new Label();
+        Label h1FlowTryEnd = new Label();
+        Label h1FlowCatch = new Label();
         Label h1Done = new Label();
+        h1.visitTryCatchBlock(h1SrcTryStart, h1SrcTryEnd, h1SrcCatch, "java/lang/IllegalStateException");
+        h1.visitTryCatchBlock(h1FlowTryStart, h1FlowTryEnd, h1FlowCatch, "java/lang/IllegalStateException");
         h1.visitCode();
         // event.register(primary, model);
         h1.visitVarInsn(ALOAD, 0);
@@ -200,14 +210,20 @@ public final class PatchP3oMissingIcons implements Opcodes {
         h1.visitVarInsn(ALOAD, 4);
         h1.visitVarInsn(ALOAD, 1);
         h1.visitJumpInsn(IF_ACMPEQ, h1CheckFlow);
+        h1.visitLabel(h1SrcTryStart);
         h1.visitVarInsn(ALOAD, 0);
         h1.visitVarInsn(ALOAD, 4);
         h1.visitVarInsn(ALOAD, 2);
         h1.visitMethodInsn(INVOKEVIRTUAL, REG_MODEL_EVENT, "register",
                 "(L" + FLUID + ";L" + FLUID_MODEL_UNBAKED + ";)V", false);
+        h1.visitLabel(h1SrcTryEnd);
+        h1.visitJumpInsn(GOTO, h1CheckFlow);
+        h1.visitLabel(h1SrcCatch);
+        h1.visitFrame(F_FULL, 5, new Object[]{REG_MODEL_EVENT, FLUID, FLUID_MODEL_UNBAKED, FLOWING_FLUID, FLUID}, 1, new Object[]{"java/lang/IllegalStateException"});
+        h1.visitInsn(POP);
         // Fluid flow = ff.getFlowing();
         h1.visitLabel(h1CheckFlow);
-        h1.visitFrame(F_APPEND, 2, new Object[]{FLOWING_FLUID, FLUID}, 0, null);
+        h1.visitFrame(F_FULL, 5, new Object[]{REG_MODEL_EVENT, FLUID, FLUID_MODEL_UNBAKED, FLOWING_FLUID, FLUID}, 0, new Object[]{});
         h1.visitVarInsn(ALOAD, 3);
         h1.visitMethodInsn(INVOKEVIRTUAL, FLOWING_FLUID, "getFlowing", "()L" + FLUID + ";", false);
         h1.visitVarInsn(ASTORE, 5);
@@ -222,11 +238,17 @@ public final class PatchP3oMissingIcons implements Opcodes {
         h1.visitVarInsn(ALOAD, 5);
         h1.visitVarInsn(ALOAD, 4);
         h1.visitJumpInsn(IF_ACMPEQ, h1Done);
+        h1.visitLabel(h1FlowTryStart);
         h1.visitVarInsn(ALOAD, 0);
         h1.visitVarInsn(ALOAD, 5);
         h1.visitVarInsn(ALOAD, 2);
         h1.visitMethodInsn(INVOKEVIRTUAL, REG_MODEL_EVENT, "register",
                 "(L" + FLUID + ";L" + FLUID_MODEL_UNBAKED + ";)V", false);
+        h1.visitLabel(h1FlowTryEnd);
+        h1.visitJumpInsn(GOTO, h1Done);
+        h1.visitLabel(h1FlowCatch);
+        h1.visitFrame(F_FULL, 6, new Object[]{REG_MODEL_EVENT, FLUID, FLUID_MODEL_UNBAKED, FLOWING_FLUID, FLUID, FLUID}, 1, new Object[]{"java/lang/IllegalStateException"});
+        h1.visitInsn(POP);
         h1.visitLabel(h1Done);
         h1.visitFrame(F_FULL, 3, new Object[]{REG_MODEL_EVENT, FLUID, FLUID_MODEL_UNBAKED}, 0, new Object[]{});
         h1.visitInsn(RETURN);
@@ -234,6 +256,7 @@ public final class PatchP3oMissingIcons implements Opcodes {
         cn.methods.add(h1);
 
         // Helper 2: oalgo$registerBothFluidExts(event, ext, fluids)
+        // Gate extra source/flowing registrations with event.isFluidRegistered(fluid) to avoid duplicates.
         MethodNode h2 = new MethodNode(ACC_PRIVATE | ACC_STATIC | ACC_SYNTHETIC, "oalgo$registerBothFluidExts",
                 "(L" + REG_EXT_EVENT + ";L" + ICLIENT_FLUID_EXT + ";[L" + FLUID + ";)V", null, null);
         Label h2CheckFlow = new Label();
@@ -274,6 +297,11 @@ public final class PatchP3oMissingIcons implements Opcodes {
         h2.visitVarInsn(ALOAD, 3);
         h2.visitJumpInsn(IF_ACMPEQ, h2CheckFlow);
         h2.visitVarInsn(ALOAD, 0);
+        h2.visitVarInsn(ALOAD, 5);
+        h2.visitMethodInsn(INVOKEVIRTUAL, REG_EXT_EVENT, "isFluidRegistered",
+                "(L" + FLUID + ";)Z", false);
+        h2.visitJumpInsn(IFNE, h2CheckFlow);
+        h2.visitVarInsn(ALOAD, 0);
         h2.visitVarInsn(ALOAD, 1);
         h2.visitInsn(ICONST_1);
         h2.visitTypeInsn(ANEWARRAY, FLUID);
@@ -285,7 +313,7 @@ public final class PatchP3oMissingIcons implements Opcodes {
                 "(L" + ICLIENT_FLUID_EXT + ";[L" + FLUID + ";)V", false);
         // Fluid flow = ff.getFlowing();
         h2.visitLabel(h2CheckFlow);
-        h2.visitFrame(F_APPEND, 3, new Object[]{FLUID, FLOWING_FLUID, FLUID}, 0, null);
+        h2.visitFrame(F_FULL, 6, new Object[]{REG_EXT_EVENT, ICLIENT_FLUID_EXT, "[L" + FLUID + ";", FLUID, FLOWING_FLUID, FLUID}, 0, new Object[]{});
         h2.visitVarInsn(ALOAD, 4);
         h2.visitMethodInsn(INVOKEVIRTUAL, FLOWING_FLUID, "getFlowing", "()L" + FLUID + ";", false);
         h2.visitVarInsn(ASTORE, 6);
@@ -300,6 +328,11 @@ public final class PatchP3oMissingIcons implements Opcodes {
         h2.visitVarInsn(ALOAD, 6);
         h2.visitVarInsn(ALOAD, 5);
         h2.visitJumpInsn(IF_ACMPEQ, h2Done);
+        h2.visitVarInsn(ALOAD, 0);
+        h2.visitVarInsn(ALOAD, 6);
+        h2.visitMethodInsn(INVOKEVIRTUAL, REG_EXT_EVENT, "isFluidRegistered",
+                "(L" + FLUID + ";)Z", false);
+        h2.visitJumpInsn(IFNE, h2Done);
         h2.visitVarInsn(ALOAD, 0);
         h2.visitVarInsn(ALOAD, 1);
         h2.visitInsn(ICONST_1);
@@ -412,31 +445,42 @@ def run_asm(tmp: Path, asm_cp: str, mode: str, raw: bytes) -> tuple[bytes, bool]
 
 def rewrite_jar(jar_path: Path, replacements: dict[str, bytes]) -> None:
     tmp_jar = jar_path.with_suffix(".jar.p3o_tmp")
-    with zipfile.ZipFile(jar_path, "r") as zin, zipfile.ZipFile(
-        tmp_jar, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=DEFLATE_LEVEL
-    ) as zout:
-        for info in zin.infolist():
-            if SIG_RE.match(info.filename):
-                continue
-            data = replacements.get(info.filename)
-            if data is None:
-                data = zin.read(info.filename)
-            zi = zipfile.ZipInfo(info.filename, date_time=ENTRY_TIME)
-            if info.filename.endswith(".jar"):
-                zi.compress_type = zipfile.ZIP_STORED
-            else:
-                zi.compress_type = zipfile.ZIP_DEFLATED
-            zi.external_attr = info.external_attr
-            zout.writestr(zi, data)
-    for attempt in range(5):
-        try:
-            os.replace(tmp_jar, jar_path)
-            return
-        except PermissionError:
-            if attempt == 4:
-                raise
-            import time
-            time.sleep(0.5)
+    try:
+        with zipfile.ZipFile(jar_path, "r") as zin, zipfile.ZipFile(
+            tmp_jar, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=DEFLATE_LEVEL
+        ) as zout:
+            for info in zin.infolist():
+                if SIG_RE.match(info.filename):
+                    continue
+                data = replacements.get(info.filename)
+                if data is None:
+                    data = zin.read(info.filename)
+                zi = zipfile.ZipInfo(info.filename, date_time=ENTRY_TIME)
+                if info.is_dir() or info.filename.endswith(".jar") or info.compress_type == zipfile.ZIP_STORED:
+                    zi.compress_type = zipfile.ZIP_STORED
+                else:
+                    zi.compress_type = zipfile.ZIP_DEFLATED
+                zi.external_attr = info.external_attr
+                zout.writestr(zi, data)
+        with zipfile.ZipFile(tmp_jar, "r") as zv:
+            bad = zv.testzip()
+            if bad is not None:
+                raise RuntimeError(f"corrupt zip entry {bad} in {tmp_jar}")
+        for attempt in range(5):
+            try:
+                os.replace(tmp_jar, jar_path)
+                return
+            except PermissionError:
+                if attempt == 4:
+                    raise
+                import time
+                time.sleep(0.5)
+    finally:
+        if tmp_jar.exists():
+            try:
+                tmp_jar.unlink()
+            except OSError:
+                pass
 
 
 def collect_targets(paths: list[str]) -> dict[str, list[Path]]:
