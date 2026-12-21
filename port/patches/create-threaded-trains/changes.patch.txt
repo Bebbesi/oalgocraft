@@ -1,0 +1,445 @@
+diff --git a/build.gradle b/build.gradle
+index c593bc3..3c367e9 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -1,116 +1,72 @@
+ plugins {
+-    id 'dev.architectury.loom' version '1.10-SNAPSHOT' apply false
+-    id 'architectury-plugin' version '3.4-SNAPSHOT'
+-    id 'com.github.johnrengelman.shadow' version '8.1.1' apply false
++    id 'java-library'
++    id 'net.neoforged.moddev' version '2.0.150'
+ }
+ 
+-architectury {
+-    minecraft = project.minecraft_version
+-}
++group = project.maven_group
++version = "${project.minecraft_version}-${project.mod_version}"
+ 
+-allprojects {
+-    group = rootProject.maven_group
+-    version = "$rootProject.minecraft_version${rootProject.release_channel != "release" ? "-$rootProject.release_channel" : ""}-$rootProject.mod_version"
++base {
++    archivesName = "${project.archives_name}-neoforge"
+ }
+ 
+-subprojects {
+-    apply plugin: 'dev.architectury.loom'
+-    apply plugin: 'architectury-plugin'
+-    apply plugin: 'maven-publish'
+-
+-    base {
+-        // Set up a suffixed format for the mod jar names, e.g. `example-fabric`.
+-        archivesName = "$rootProject.archives_name-$project.name"
+-    }
++java {
++    toolchain.languageVersion = JavaLanguageVersion.of(25)
++}
+ 
+-    repositories {
+-        maven { url = "file://${System.getProperty('user.home')}/.m2/github/modsrepo/maven" } // Local
+-        //maven { url = "https://raw.githubusercontent.com/MisterJulsen/modsrepo/main/maven" } // DragonLib
+-        maven { url = "https://maven.mrjulsen.net" } // DragonLib
+-        maven { url = "https://raw.githubusercontent.com/Fuzss/modresources/main/maven/" } // Forge Config API
+-        maven { url = "https://maven.parchmentmc.org" } // ParchmentMC
+-        maven { url = "https://maven.terraformersmc.com/" } // ModMenu
+-        maven { url = "https://maven.tterrag.com/" } // Flywheel        
+-        maven { url = "https://maven.shedaniel.me/" } // Cloth Config, REI
+-        maven { url = "https://maven.blamejared.com/" } // JEI
+-        maven { url = "https://maven.quiltmc.org/repository/release" } // Quilt Mappings
+-        maven { url = "https://api.modrinth.com/maven" } // LazyDFU
+-        maven { url = "https://mvn.devos.one/snapshots/" } // Create, Porting Lib, Forge Tags, Milk Lib, Registrate
+-        maven { url = "https://maven.jamieswhiteshirt.com/libs-release" } // Reach Entity Attributes
+-        maven { url = "https://jitpack.io/" } // Mixin Extras, Fabric ASM
+-        maven { url = "https://maven.tterrag.com/" } // Flywheel
+-        maven { url = "https://maven.blamejared.com" } // Embeddium
+-        maven { url = "https://api.modrinth.com/maven" } // Modrinth
+-        maven { url = "https://dvs1.progwml6.com/files/maven/" } // JEI
+-        maven { url = "https://maven.blamejared.com/" } // JEI
+-        maven { url = "https://modmaven.dev" } // JEI
+-        maven { url = 'https://maven.neoforged.net/releases' } // NeoForge
+-        maven { url = "https://maven.createmod.net" } // Create, Ponder, Flywheel
+-        maven { url = "https://cursemaven.com"
+-            content {
+-                includeGroup "curse.maven"
+-            }
++sourceSets {
++    main {
++        java {
++            srcDirs = ['common/src/main/java', 'neoforge/src/main/java']
+         }
+-    }
+-
+-    dependencies {
+-        minecraft "net.minecraft:minecraft:$rootProject.minecraft_version"
+-        mappings loom.layered() {
+-            officialMojangMappings()
+-            parchment("org.parchmentmc.data:parchment-${rootProject.minecraft_version}:${rootProject.parchment_version}@zip")
++        resources {
++            srcDirs = ['common/src/main/resources', 'neoforge/src/main/resources']
++            exclude 'architectury.common.json'
++            exclude 'createthreadedtrains.accesswidener'
++            exclude '.cache'
+         }
+     }
++}
++
++neoForge {
++    version = project.neoforge_version
+ 
+-    processResources {
+-        def expandProps = [
+-                "version": version,
+-                "minecraft_version": rootProject.minecraft_version,
+-                "issues": rootProject.issues,
+-                "source": rootProject.source,
+-                "license": rootProject.license,
+-                "modid": rootProject.archives_name,
+-                "display_name": rootProject.display_name,
+-                "homepage": rootProject.homepage,
+-                "authors": rootProject.authors,
+-                "description": rootProject.description,
+-                "icon": rootProject.icon,
+-                "discord": rootProject.discord,
+-                "neoforge_loader_version": rootProject.neoforge_loader_version,
+-                "java_version": rootProject.java_version,
+-                "maven_group": rootProject.maven_group,
+-                "create_neoforge_version": rootProject.create_neoforge_version,
+-                "create_neoforge_dependency_version": rootProject.create_neoforge_dependency_version,
+-                "main_class_name": rootProject.main_class_name
+-        ]
+-        filesMatching(['pack.mcmeta', 'fabric.mod.json', 'META-INF/mods.toml', 'createthreadedtrains.mixins.json']) {
+-            expand expandProps
++    mods {
++        "${project.archives_name}" {
++            sourceSet(sourceSets.main)
+         }
+-        inputs.properties(expandProps)
+-        exclude ".cache" // Remove cache from generated data
+     }
++}
+ 
+-    java {
+-        withSourcesJar()
++repositories {
++    mavenCentral()
++    maven { url = "https://maven.neoforged.net/releases" }
++}
+ 
+-        sourceCompatibility = JavaVersion.VERSION_21
+-        targetCompatibility = JavaVersion.VERSION_21
+-    }
++dependencies {
++    def portJars = providers.environmentVariable("OALGO_PORT_JARS").orElse("C:/oalgocraft/_build/port-26-jars").get()
++    compileOnly files(
++        "${portJars}/create-26.4-6.0.11.jar",
++        "${portJars}/ponder-neoforge-1.0.99999+mc26.4.jar",
++        "${portJars}/catnip-neoforge-1.0.99999+mc26.4.jar",
++        "${portJars}/flywheel-neoforge-1.0.7-mc26.4.jar",
++        "${portJars}/Registrate-MC26.4-1.6.0+nknown.jar"
++    )
++}
+ 
+-    tasks.withType(JavaCompile).configureEach {
+-        it.options.release = 21
+-    }
++tasks.withType(JavaCompile).configureEach {
++    options.encoding = 'UTF-8'
++}
+ 
+-    jar {
+-        manifest {
+-            attributes([
+-                    "Specification-Title"     : "${rootProject.display_name}",
+-                    "Specification-Vendor"    : "${rootProject.authors}",
+-                    "Specification-Version"   : "1",
+-                    "Implementation-Title"    : project.name,
+-                    "Implementation-Version"  : project.jar.archiveVersion,
+-                    "Implementation-Vendor"   : "${rootProject.authors}",
+-                    "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+-            ])
+-        }
++jar {
++    manifest {
++        attributes([
++            "Specification-Title"     : "${project.display_name}",
++            "Specification-Vendor"    : "${project.authors}",
++            "Specification-Version"   : "1",
++            "Implementation-Title"    : project.archives_name,
++            "Implementation-Version"  : project.version,
++            "Implementation-Vendor"   : "${project.authors}"
++        ])
+     }
+ }
+diff --git a/common/src/main/java/de/mrjulsen/ctt/CreateThreadedTrains.java b/common/src/main/java/de/mrjulsen/ctt/CreateThreadedTrains.java
+index 17f4932..0e8b82f 100644
+--- a/common/src/main/java/de/mrjulsen/ctt/CreateThreadedTrains.java
++++ b/common/src/main/java/de/mrjulsen/ctt/CreateThreadedTrains.java
+@@ -29,12 +29,16 @@ public final class CreateThreadedTrains {
+     }
+ 
+     public static void stop(MinecraftServer server) {
+-        thread.shutdown();
++        if (thread != null) {
++            thread.shutdown();
++            thread = null;
++        }
+         future = null;
+         serverInstance = null;
+     }
+ 
+     public static void preTick(MinecraftServer server) {
++        if (thread == null) return;
+         CreateThreadedTrains.future = CreateThreadedTrains.thread.submitTask(() -> {
+             Create.RAILWAYS.tick(server.overworld());
+         });
+diff --git a/common/src/main/java/de/mrjulsen/ctt/WorkerThread.java b/common/src/main/java/de/mrjulsen/ctt/WorkerThread.java
+index 9223f0e..69c159b 100644
+--- a/common/src/main/java/de/mrjulsen/ctt/WorkerThread.java
++++ b/common/src/main/java/de/mrjulsen/ctt/WorkerThread.java
+@@ -21,6 +21,7 @@ public class WorkerThread {
+                 }
+             }
+         }, name);
++        worker.setDaemon(true);
+         worker.start();
+     }
+ 
+diff --git a/common/src/main/java/de/mrjulsen/ctt/mixin/CarriageMixin.java b/common/src/main/java/de/mrjulsen/ctt/mixin/CarriageMixin.java
+index b5ad892..d06c2b3 100644
+--- a/common/src/main/java/de/mrjulsen/ctt/mixin/CarriageMixin.java
++++ b/common/src/main/java/de/mrjulsen/ctt/mixin/CarriageMixin.java
+@@ -7,25 +7,15 @@ import org.spongepowered.asm.mixin.injection.Redirect;
+ import com.simibubi.create.content.trains.entity.Carriage;
+ 
+ import de.mrjulsen.ctt.CreateThreadedTrains;
+-import dev.architectury.injectables.annotations.PlatformOnly;
+ import net.minecraft.world.level.Level;
+ 
+ @Mixin(Carriage.class)
+ public class CarriageMixin {
+ 
+-    @PlatformOnly("neoforge")
+     @Redirect(method = "travel", remap = false, at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/trains/entity/Carriage;manageEntities(Lnet/minecraft/world/level/Level;)V", remap = false))
+     public void onTravelForge(Carriage carriage, Level level) {
+         CreateThreadedTrains.getServer().ifPresent(x -> x.execute(() -> {
+             carriage.manageEntities(level);
+         }));
+     }
+-    
+-    @PlatformOnly(PlatformOnly.FABRIC)
+-    @Redirect(method = "travel", remap = false, at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/trains/entity/Carriage;manageEntities(Lnet/minecraft/class_1937;)V", remap = false))
+-    public void onTravelFabric(Carriage carriage, Level level) {
+-        CreateThreadedTrains.getServer().ifPresent(x -> x.execute(() -> {
+-            carriage.manageEntities(level);
+-        }));
+-    }
+ }
+diff --git a/common/src/main/java/de/mrjulsen/ctt/mixin/CommonEventsMixin.java b/common/src/main/java/de/mrjulsen/ctt/mixin/CommonEventsMixin.java
+index 6bac692..38bc92e 100644
+--- a/common/src/main/java/de/mrjulsen/ctt/mixin/CommonEventsMixin.java
++++ b/common/src/main/java/de/mrjulsen/ctt/mixin/CommonEventsMixin.java
+@@ -7,22 +7,13 @@ import org.spongepowered.asm.mixin.injection.Redirect;
+ import com.simibubi.create.content.trains.GlobalRailwayManager;
+ import com.simibubi.create.foundation.events.CommonEvents;
+ 
+-import dev.architectury.injectables.annotations.PlatformOnly;
+ import net.minecraft.world.level.Level;
+ 
+ @Mixin(CommonEvents.class)
+ public class CommonEventsMixin {
+ 
+-    @PlatformOnly("neoforge")
+     @Redirect(method = "onServerWorldTick", remap = false, at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/trains/GlobalRailwayManager;tick(Lnet/minecraft/world/level/Level;)V", remap = false))
+     private static void disableGlobalManagerTickForge(GlobalRailwayManager manager, Level level) {
+         // Disable default behaviour
+-	}
+-
+-    
+-    @PlatformOnly(PlatformOnly.FABRIC)
+-    @Redirect(method = "onServerWorldTick", remap = false, at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/trains/GlobalRailwayManager;tick(Lnet/minecraft/class_1937;)V", remap = false))
+-    private static void disableGlobalManagerTickFabric(GlobalRailwayManager manager, Level level) {
+-        // Disable default behaviour
+-	}
++    }
+ }
+diff --git a/common/src/main/java/de/mrjulsen/ctt/mixin/TrainMixin.java b/common/src/main/java/de/mrjulsen/ctt/mixin/TrainMixin.java
+index 4e5db37..713c9bf 100644
+--- a/common/src/main/java/de/mrjulsen/ctt/mixin/TrainMixin.java
++++ b/common/src/main/java/de/mrjulsen/ctt/mixin/TrainMixin.java
+@@ -11,9 +11,7 @@ import com.simibubi.create.content.trains.entity.Carriage;
+ import com.simibubi.create.content.trains.entity.Train;
+ 
+ import de.mrjulsen.ctt.CreateThreadedTrains;
+-import dev.architectury.injectables.annotations.PlatformOnly;
+ import net.minecraft.world.entity.Entity;
+-import net.minecraft.world.level.Explosion;
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.Level.ExplosionInteraction;
+ 
+@@ -22,28 +20,17 @@ public class TrainMixin {
+ 
+     @Redirect(method = "tick", at = @At(value = "INVOKE", target = "Ljava/util/List;forEach(Ljava/util/function/Consumer;)V"), remap = false)
+     private void onTickTrain(List<Carriage> carriages, Consumer<? super Carriage> consumer, Level level) {
+-        CreateThreadedTrains.getServer().ifPresent(x -> x.execute(() -> {            
++        CreateThreadedTrains.getServer().ifPresent(x -> x.execute(() -> {
+             for (Carriage c : carriages) {
+                 c.manageEntities(level);
+             }
+         }));
+     }
+-    
+-    @PlatformOnly("neoforge")
+-    @Redirect(method = "collideWithOtherTrains", remap = false, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;explode", remap = false))
+-    private Explosion redirectTrainExplosionForge(Level level, Entity source, double x, double y, double z, float power, ExplosionInteraction interaction) {
+-        CreateThreadedTrains.getServer().ifPresent(s -> s.execute(() -> {            
+-            level.explode(source, x, y, z, power, interaction);
+-        }));
+-        return null; // Not needed, because Create doesn't use the explosion result.
+-    }  
+-    
+-    @PlatformOnly(PlatformOnly.FABRIC)
+-    @Redirect(method = "collideWithOtherTrains", remap = false, at = @At(value = "INVOKE", target = "Lnet/minecraft/class_1937;method_8437", remap = false))
+-    private Explosion redirectTrainExplosionFabric(Level level, Entity source, double x, double y, double z, float power, ExplosionInteraction interaction) {
+-        CreateThreadedTrains.getServer().ifPresent(s -> s.execute(() -> {            
++
++    @Redirect(method = "collideWithOtherTrains", remap = false, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;explode(Lnet/minecraft/world/entity/Entity;DDDFLnet/minecraft/world/level/Level$ExplosionInteraction;)V", remap = false))
++    private void redirectTrainExplosionForge(Level level, Entity source, double x, double y, double z, float power, ExplosionInteraction interaction) {
++        CreateThreadedTrains.getServer().ifPresent(s -> s.execute(() -> {
+             level.explode(source, x, y, z, power, interaction);
+         }));
+-        return null; // Not needed, because Create doesn't use the explosion result.
+-    }        
++    }
+ }
+diff --git a/common/src/main/resources/createthreadedtrains.mixins.json b/common/src/main/resources/createthreadedtrains.mixins.json
+index e52e177..2d2f4fa 100644
+--- a/common/src/main/resources/createthreadedtrains.mixins.json
++++ b/common/src/main/resources/createthreadedtrains.mixins.json
+@@ -1,7 +1,7 @@
+ {
+   "required": true,
+   "package": "de.mrjulsen.ctt.mixin",
+-  "compatibilityLevel": "JAVA_17",
++  "compatibilityLevel": "JAVA_25",
+   "minVersion": "0.8",
+   "client": [
+   ],
+diff --git a/gradle.properties b/gradle.properties
+index c9a20bf..4d1235d 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -1,15 +1,15 @@
+ # Done to increase the memory available to Gradle.
+-org.gradle.jvmargs=-Xmx8G
++org.gradle.jvmargs=-Xmx1536m
+ org.gradle.parallel=true
+ 
+ # Mod properties
+-mod_version = 1.0.0
++mod_version = 1.0.0-26.4
+ release_channel = release
+ maven_group = de.mrjulsen.ctt
+ archives_name = createthreadedtrains
+ main_class_name = CreateThreadedTrains
+ enabled_platforms = neoforge
+-java_version = 17
++java_version = 25
+ datapack_version = 15
+ 
+ # Mod Info
+@@ -24,12 +24,12 @@ icon = icon.png
+ discord = https://discord.gg/AeSbNgvc7f
+ 
+ # Minecraft properties
+-minecraft_version = 1.21.1
++minecraft_version = 26.4
+ parchment_version = 2024.11.17
+ 
+ # Dependencies
+ architectury_api_version = 13.0.8
+-neoforge_version = 21.1.169
++neoforge_version = 26.4.0.32-beta
+ neoforge_loader_version = 4
+ 
+ create_neoforge_version = 6.0.4-53
+diff --git a/gradle/wrapper/gradle-wrapper.properties b/gradle/wrapper/gradle-wrapper.properties
+index 56c13af..4d3f353 100644
+--- a/gradle/wrapper/gradle-wrapper.properties
++++ b/gradle/wrapper/gradle-wrapper.properties
+@@ -1 +1 @@
+-distributionUrl=https\://services.gradle.org/distributions/gradle-8.12.1-bin.zip
++distributionUrl=https\://services.gradle.org/distributions/gradle-9.9.3-bin.zip
+diff --git a/neoforge/src/main/resources/META-INF/neoforge.mods.toml b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+index be47f02..3e71347 100644
+--- a/neoforge/src/main/resources/META-INF/neoforge.mods.toml
++++ b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+@@ -5,7 +5,7 @@ license = "GNU General Public License v3.0"
+ 
+ [[mods]]
+ modId = "createthreadedtrains"
+-version = "1.0.0"
++version = "1.0.0-26.4"
+ displayName = "Create: Threaded Trains"
+ displayUrl="https://www.curseforge.com/minecraft/mc-mods/create-threaded_trains"
+ authors = "MrJulsen"
+@@ -15,21 +15,21 @@ logoFile = "icon.png"
+ [[dependencies.createthreadedtrains]]
+ modId = "neoforge"
+ type = "required"
+-versionRange = "[21.0,)"
++versionRange = "[26.4.0.32-beta,)"
+ ordering = "NONE"
+ side = "BOTH"
+ 
+ [[dependencies.createthreadedtrains]]
+ modId = "minecraft"
+ type = "required"
+-versionRange = "[1.21,)"
++versionRange = "[26.4,26.5)"
+ ordering = "NONE"
+ side = "BOTH"
+ 
+ [[dependencies.createthreadedtrains]]
+ modId = "create"
+ type = "required"
+-versionRange = "[0.5.1.f,)"
++versionRange = "[6.0.0,)"
+ ordering = "BEFORE"
+ side = "BOTH"
+ 
+diff --git a/neoforge/src/main/resources/pack.mcmeta b/neoforge/src/main/resources/pack.mcmeta
+index 2eb93b4..1945bb4 100644
+--- a/neoforge/src/main/resources/pack.mcmeta
++++ b/neoforge/src/main/resources/pack.mcmeta
+@@ -1,7 +1,6 @@
+ {
+   "pack": {
+-    "description": "${display_name}",
+-    "forge:data_pack_format": 9,
+-    "pack_format": 9
++    "description": "Create: Threaded Trains",
++    "pack_format": 64
+   }
+ }
+diff --git a/settings.gradle b/settings.gradle
+index f76eaa4..603019a 100644
+--- a/settings.gradle
++++ b/settings.gradle
+@@ -1,13 +1,8 @@
+ pluginManagement {
+     repositories {
+-        maven { url "https://maven.fabricmc.net/" }
+-        maven { url "https://maven.architectury.dev/" }
+-        maven { url "https://files.minecraftforge.net/maven/" }
+         gradlePluginPortal()
++        maven { url = "https://maven.neoforged.net/releases" }
+     }
+ }
+ 
+-rootProject.name = 'Create Threaded Trains 1.21.1'
+-
+-include 'common'
+-include 'neoforge'
++rootProject.name = 'Create Threaded Trains 26.4'
