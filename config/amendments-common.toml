@@ -137,14 +137,6 @@
 	#Following pets teleport with you instantly when you teleport or go through a portal. Enderpearls will also keep you on your mount
 	pets_follow_teleports = true
 
-	[misc.smart_pickup_persistence]
-		#Mobs that pick up items stay for a while instead of forever. Tags amendments:persistent_on_pickup (entities) and amendments:keeps_mob_persistent (items) keep the vanilla behavior
-		enabled = true
-		#Seconds a loaded mob can't despawn for after picking something up
-		# Default: 600
-		# Range: 0 ~ 36000
-		timer = 600
-
 	[misc.treading_water_swim]
 		#Holding jump in water keeps players at the surface with their head out instead of bobbing up and down
 		surface_swimming = true

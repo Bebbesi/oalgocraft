@@ -551,11 +551,6 @@
 	[building.gold_bars]
 		enabled = true
 
-	[building.item_shelf]
-		enabled = true
-		#Makes item shelves climbable
-		climbable_shelves = false
-
 	[building.sugar_cube]
 		enabled = true
 		#Duration in seconts of speed effect garanted to horses that eat a sugar cube

@@ -17,10 +17,6 @@
 	[mobGearSpawnRate.bronze]
 		#If enabled, zombies can spawn with Bronze weapons.
 		canSpawnWeapon = true
-		#The chance that mobs will spawn with Bronze swords rather than Bronze shovels. Requires canSpawnWeapon to be enabled.
-		# Default: 0.33
-		# Range: 0.0 ~ 1.0
-		swordWeight = 0.33
 		#The chance that mobs can spawn with Bronze helmets.
 		# Default: 1.0
 		# Range: 0.0 ~ 1.0
@@ -53,15 +49,19 @@
 		# Default: 0.5
 		# Range: 0.0 ~ 1.0
 		armorEnchantmentChance = 0.5
+		#The chance that mobs will spawn with Bronze swords or spears rather than Bronze shovels. Requires canSpawnWeapon to be enabled.
+		# Default: 0.33
+		# Range: 0.0 ~ 1.0
+		sharpWeaponWeight = 0.33
+		#The chance that mobs will spawn with Bronze swords or spears rather than Bronze shovels. Requires canSpawnWeapon to be enabled.
+		# Default: 0.5
+		# Range: 0.0 ~ 1.0
+		swordChance = 0.5
 
 	#Spawn chances for pieces of Lapis Lazuli gear. Note: These values are after the general mobArmorSpawnRate (or corresponding weapon rate) has been checked, and after an even split between material types has been done.
 	[mobGearSpawnRate.lapis_lazuli]
 		#If enabled, zombies can spawn with Lapis Lazuli weapons.
 		canSpawnWeapon = true
-		#The chance that mobs will spawn with Lapis Lazuli swords rather than Lapis Lazuli shovels. Requires canSpawnWeapon to be enabled.
-		# Default: 0.33
-		# Range: 0.0 ~ 1.0
-		swordWeight = 0.33
 		#The chance that mobs can spawn with Lapis Lazuli helmets.
 		# Default: 1.0
 		# Range: 0.0 ~ 1.0
@@ -94,15 +94,19 @@
 		# Default: 0.5
 		# Range: 0.0 ~ 1.0
 		armorEnchantmentChance = 0.5
+		#The chance that mobs will spawn with Lapis Lazuli swords or spears rather than Lapis Lazuli shovels. Requires canSpawnWeapon to be enabled.
+		# Default: 0.33
+		# Range: 0.0 ~ 1.0
+		sharpWeaponWeight = 0.33
+		#The chance that mobs will spawn with Lapis Lazuli swords or spears rather than Lapis Lazuli shovels. Requires canSpawnWeapon to be enabled.
+		# Default: 0.5
+		# Range: 0.0 ~ 1.0
+		swordChance = 0.5
 
 	#Spawn chances for pieces of Osmium gear. Note: These values are after the general mobArmorSpawnRate (or corresponding weapon rate) has been checked, and after an even split between material types has been done.
 	[mobGearSpawnRate.osmium]
 		#If enabled, zombies can spawn with Osmium weapons.
 		canSpawnWeapon = true
-		#The chance that mobs will spawn with Osmium swords rather than Osmium shovels. Requires canSpawnWeapon to be enabled.
-		# Default: 0.33
-		# Range: 0.0 ~ 1.0
-		swordWeight = 0.33
 		#The chance that mobs can spawn with Osmium helmets.
 		# Default: 1.0
 		# Range: 0.0 ~ 1.0
@@ -135,15 +139,19 @@
 		# Default: 0.5
 		# Range: 0.0 ~ 1.0
 		armorEnchantmentChance = 0.5
+		#The chance that mobs will spawn with Osmium swords or spears rather than Osmium shovels. Requires canSpawnWeapon to be enabled.
+		# Default: 0.33
+		# Range: 0.0 ~ 1.0
+		sharpWeaponWeight = 0.33
+		#The chance that mobs will spawn with Osmium swords or spears rather than Osmium shovels. Requires canSpawnWeapon to be enabled.
+		# Default: 0.5
+		# Range: 0.0 ~ 1.0
+		swordChance = 0.5
 
 	#Spawn chances for pieces of Refined Glowstone gear. Note: These values are after the general mobArmorSpawnRate (or corresponding weapon rate) has been checked, and after an even split between material types has been done.
 	[mobGearSpawnRate.refined_glowstone]
 		#If enabled, zombies can spawn with Refined Glowstone weapons.
 		canSpawnWeapon = true
-		#The chance that mobs will spawn with Refined Glowstone swords rather than Refined Glowstone shovels. Requires canSpawnWeapon to be enabled.
-		# Default: 0.33
-		# Range: 0.0 ~ 1.0
-		swordWeight = 0.33
 		#The chance that mobs can spawn with Refined Glowstone helmets.
 		# Default: 1.0
 		# Range: 0.0 ~ 1.0
@@ -176,15 +184,19 @@
 		# Default: 0.5
 		# Range: 0.0 ~ 1.0
 		armorEnchantmentChance = 0.5
+		#The chance that mobs will spawn with Refined Glowstone swords or spears rather than Refined Glowstone shovels. Requires canSpawnWeapon to be enabled.
+		# Default: 0.33
+		# Range: 0.0 ~ 1.0
+		sharpWeaponWeight = 0.33
+		#The chance that mobs will spawn with Refined Glowstone swords or spears rather than Refined Glowstone shovels. Requires canSpawnWeapon to be enabled.
+		# Default: 0.5
+		# Range: 0.0 ~ 1.0
+		swordChance = 0.5
 
 	#Spawn chances for pieces of Refined Obsidian gear. Note: These values are after the general mobArmorSpawnRate (or corresponding weapon rate) has been checked, and after an even split between material types has been done.
 	[mobGearSpawnRate.refined_obsidian]
 		#If enabled, zombies can spawn with Refined Obsidian weapons.
 		canSpawnWeapon = true
-		#The chance that mobs will spawn with Refined Obsidian swords rather than Refined Obsidian shovels. Requires canSpawnWeapon to be enabled.
-		# Default: 0.33
-		# Range: 0.0 ~ 1.0
-		swordWeight = 0.33
 		#The chance that mobs can spawn with Refined Obsidian helmets.
 		# Default: 1.0
 		# Range: 0.0 ~ 1.0
@@ -217,15 +229,19 @@
 		# Default: 0.5
 		# Range: 0.0 ~ 1.0
 		armorEnchantmentChance = 0.5
+		#The chance that mobs will spawn with Refined Obsidian swords or spears rather than Refined Obsidian shovels. Requires canSpawnWeapon to be enabled.
+		# Default: 0.33
+		# Range: 0.0 ~ 1.0
+		sharpWeaponWeight = 0.33
+		#The chance that mobs will spawn with Refined Obsidian swords or spears rather than Refined Obsidian shovels. Requires canSpawnWeapon to be enabled.
+		# Default: 0.5
+		# Range: 0.0 ~ 1.0
+		swordChance = 0.5
 
 	#Spawn chances for pieces of Steel gear. Note: These values are after the general mobArmorSpawnRate (or corresponding weapon rate) has been checked, and after an even split between material types has been done.
 	[mobGearSpawnRate.steel]
 		#If enabled, zombies can spawn with Steel weapons.
 		canSpawnWeapon = true
-		#The chance that mobs will spawn with Steel swords rather than Steel shovels. Requires canSpawnWeapon to be enabled.
-		# Default: 0.33
-		# Range: 0.0 ~ 1.0
-		swordWeight = 0.33
 		#The chance that mobs can spawn with Steel helmets.
 		# Default: 1.0
 		# Range: 0.0 ~ 1.0
@@ -258,3 +274,11 @@
 		# Default: 0.5
 		# Range: 0.0 ~ 1.0
 		armorEnchantmentChance = 0.5
+		#The chance that mobs will spawn with Steel swords or spears rather than Steel shovels. Requires canSpawnWeapon to be enabled.
+		# Default: 0.33
+		# Range: 0.0 ~ 1.0
+		sharpWeaponWeight = 0.33
+		#The chance that mobs will spawn with Steel swords or spears rather than Steel shovels. Requires canSpawnWeapon to be enabled.
+		# Default: 0.5
+		# Range: 0.0 ~ 1.0
+		swordChance = 0.5

@@ -17,6 +17,8 @@
 		# Default: 118
 		# Range: > 1
 		woodPaxelDurability = 118
+		#The time in seconds that Wood paxels will disable a blocking shield on a successful attack. If set to 0, Wood paxels will not disable a blocking shield.
+		woodDisableBlockingSeconds = 5.0
 
 	#Vanilla Material Paxel Settings for Stone.
 	[materials.stone]
@@ -34,6 +36,8 @@
 		# Default: 262
 		# Range: > 1
 		stonePaxelDurability = 262
+		#The time in seconds that Stone paxels will disable a blocking shield on a successful attack. If set to 0, Stone paxels will not disable a blocking shield.
+		stoneDisableBlockingSeconds = 5.0
 
 	#Vanilla Material Paxel Settings for Gold.
 	[materials.gold]
@@ -51,6 +55,8 @@
 		# Default: 64
 		# Range: > 1
 		goldPaxelDurability = 64
+		#The time in seconds that Gold paxels will disable a blocking shield on a successful attack. If set to 0, Gold paxels will not disable a blocking shield.
+		goldDisableBlockingSeconds = 5.0
 
 	#Vanilla Material Paxel Settings for Iron.
 	[materials.iron]
@@ -68,6 +74,8 @@
 		# Default: 500
 		# Range: > 1
 		ironPaxelDurability = 500
+		#The time in seconds that Iron paxels will disable a blocking shield on a successful attack. If set to 0, Iron paxels will not disable a blocking shield.
+		ironDisableBlockingSeconds = 5.0
 
 	#Vanilla Material Paxel Settings for Diamond.
 	[materials.diamond]
@@ -85,6 +93,8 @@
 		# Default: 3122
 		# Range: > 1
 		diamondPaxelDurability = 3122
+		#The time in seconds that Diamond paxels will disable a blocking shield on a successful attack. If set to 0, Diamond paxels will not disable a blocking shield.
+		diamondDisableBlockingSeconds = 5.0
 
 	#Vanilla Material Paxel Settings for Netherite.
 	[materials.netherite]
@@ -102,6 +112,8 @@
 		# Default: 4062
 		# Range: > 1
 		netheritePaxelDurability = 4062
+		#The time in seconds that Netherite paxels will disable a blocking shield on a successful attack. If set to 0, Netherite paxels will not disable a blocking shield.
+		netheriteDisableBlockingSeconds = 5.0
 
 	#Material Settings for Lapis Lazuli
 	[materials.lapis_lazuli]
@@ -197,6 +209,50 @@
 		# Default: 1
 		# Range: > 0
 		lapis_lazuliHelmetArmor = 1
+		#The time in seconds that Lapis Lazuli paxels will disable a blocking shield on a successful attack. If set to 0, Lapis Lazuli paxels will not disable a blocking shield.
+		lapis_lazuliPaxelDisableBlockingSeconds = 5.0
+		#The duration that jab attacks with Lapis Lazuli spears take. The jab attack speed of a spear is equal to (1 / attack_duration) - 4
+		lapis_lazuliSpearAttackDuration = 0.800000011920929
+		#Amount to multiply the damage that was calculated from the relative speed of charge-type attacks performed by Lapis Lazuli spears.
+		lapis_lazuliSpearDamageMultiplier = 0.8199999928474426
+		#The time in seconds (rounded to the nearest number of ticks) Lapis Lazuli spears must be used to start being considered as performing a charge-type attack.
+		lapis_lazuliSpearDelay = 0.6499999761581421
+		#The time in seconds (rounded to the nearest number of ticks) that Lapis Lazuli spears should be able to dismount targets once a charge-type attack has started.
+		lapis_lazuliSpearDismountTime = 4.0
+		#Minimum speed in blocks per second of the entity attacking with Lapis Lazuli spears to have the attack dismount the attacked entity.
+		lapis_lazuliSpearDismountThreshold = 13.0
+		#The time in seconds (rounded to the nearest number of ticks) that Lapis Lazuli spears should be able to knockback targets once a charge-type attack has started.
+		lapis_lazuliSpearKnockbackTime = 8.75
+		#Minimum speed in blocks per second of the entity attacking with Lapis Lazuli spears to have the attack knock back the attacked entity.
+		lapis_lazuliSpearKnockbackThreshold = 5.099999904632568
+		#The time in seconds (rounded to the nearest number of ticks) that Lapis Lazuli spears can perform charge-type attacks.
+		lapis_lazuliSpearDamageTime = 13.25
+		#Minimum relative speed in blocks per second to consider the entity attacking with Lapis Lazuli spears to be charging the attacked entity.
+		lapis_lazuliSpearDamageThreshold = 4.599999904632568
+		#The amount of time (in seconds) that Lapis Lazuli shields must be actively used before being able to block an attack.
+		lapis_lazuliShieldBlockDelay = 0.10000000149011612
+		#The multiplier applied to the cooldown time for Lapis Lazuli shields when attacked by a disabling attack (the multiplier for disable_blocking_for_seconds on the minecraft:weapon component). If set to 0, Lapis Lazuli shields can never be disabled by attacks.
+		lapis_lazuliShieldDisableCooldownScale = 1.0
+		#The maximum horizontal angle between the Lapis Lazuli shield's user's facing direction and the direction of the incoming attack to be blocked.
+		lapis_lazuliShieldHorizontalBlockingAngle = 90.0
+		#The base amount of damage Lapis Lazuli shields will block regardless of the amount of damage being dealt.
+		lapis_lazuliShieldDamageReductionBase = 0.0
+		#The fraction of damage dealt that Lapis Lazuli shields will attempt to block.
+		lapis_lazuliShieldDamageReductionFactor = 0.800000011920929
+		#The minimum amount of damage dealt by the attack before item damage is applied to Lapis Lazuli shields. Damage under this amount will be blocked without damaging the shield.
+		lapis_lazuliShieldDamageThreshold = 1.0
+		#The flat amount of item damage applied to Lapis Lazuli shields if their damage threshold is passed.
+		lapis_lazuliShieldItemDamageBase = 1.0
+		#The fraction of dealt damage that should be applied as item damage to Lapis Lazuli shields if their damage threshold is passed.
+		lapis_lazuliShieldItemDamageFactor = 1.0
+		#Natural enchantability factor of Lapis Lazuli armor.
+		# Default: 35
+		# Range: > 0
+		lapis_lazuliArmorEnchantability = 35
+		#Protection value of Lapis Lazuli Horse and Nautilus Armor.
+		# Default: 4
+		# Range: > 0
+		lapis_lazuliBodyArmor = 4
 
 	#Material Settings for Bronze
 	[materials.bronze]
@@ -292,6 +348,50 @@
 		# Default: 3
 		# Range: > 0
 		bronzeHelmetArmor = 3
+		#The time in seconds that Bronze paxels will disable a blocking shield on a successful attack. If set to 0, Bronze paxels will not disable a blocking shield.
+		bronzePaxelDisableBlockingSeconds = 5.0
+		#The duration that jab attacks with Bronze spears take. The jab attack speed of a spear is equal to (1 / attack_duration) - 4
+		bronzeSpearAttackDuration = 0.8999999761581421
+		#Amount to multiply the damage that was calculated from the relative speed of charge-type attacks performed by Bronze spears.
+		bronzeSpearDamageMultiplier = 0.8799999952316284
+		#The time in seconds (rounded to the nearest number of ticks) Bronze spears must be used to start being considered as performing a charge-type attack.
+		bronzeSpearDelay = 0.6499999761581421
+		#The time in seconds (rounded to the nearest number of ticks) that Bronze spears should be able to dismount targets once a charge-type attack has started.
+		bronzeSpearDismountTime = 3.25
+		#Minimum speed in blocks per second of the entity attacking with Bronze spears to have the attack dismount the attacked entity.
+		bronzeSpearDismountThreshold = 11.5
+		#The time in seconds (rounded to the nearest number of ticks) that Bronze spears should be able to knockback targets once a charge-type attack has started.
+		bronzeSpearKnockbackTime = 7.5
+		#Minimum speed in blocks per second of the entity attacking with Bronze spears to have the attack knock back the attacked entity.
+		bronzeSpearKnockbackThreshold = 5.099999904632568
+		#The time in seconds (rounded to the nearest number of ticks) that Bronze spears can perform charge-type attacks.
+		bronzeSpearDamageTime = 11.75
+		#Minimum relative speed in blocks per second to consider the entity attacking with Bronze spears to be charging the attacked entity.
+		bronzeSpearDamageThreshold = 4.599999904632568
+		#The amount of time (in seconds) that Bronze shields must be actively used before being able to block an attack.
+		bronzeShieldBlockDelay = 0.20000000298023224
+		#The multiplier applied to the cooldown time for Bronze shields when attacked by a disabling attack (the multiplier for disable_blocking_for_seconds on the minecraft:weapon component). If set to 0, Bronze shields can never be disabled by attacks.
+		bronzeShieldDisableCooldownScale = 1.0
+		#The maximum horizontal angle between the Bronze shield's user's facing direction and the direction of the incoming attack to be blocked.
+		bronzeShieldHorizontalBlockingAngle = 90.0
+		#The base amount of damage Bronze shields will block regardless of the amount of damage being dealt.
+		bronzeShieldDamageReductionBase = 0.0
+		#The fraction of damage dealt that Bronze shields will attempt to block.
+		bronzeShieldDamageReductionFactor = 1.0
+		#The minimum amount of damage dealt by the attack before item damage is applied to Bronze shields. Damage under this amount will be blocked without damaging the shield.
+		bronzeShieldDamageThreshold = 2.5
+		#The flat amount of item damage applied to Bronze shields if their damage threshold is passed.
+		bronzeShieldItemDamageBase = 1.0
+		#The fraction of dealt damage that should be applied as item damage to Bronze shields if their damage threshold is passed.
+		bronzeShieldItemDamageFactor = 1.0
+		#Natural enchantability factor of Bronze armor.
+		# Default: 5
+		# Range: > 0
+		bronzeArmorEnchantability = 5
+		#Protection value of Bronze Horse and Nautilus Armor.
+		# Default: 6
+		# Range: > 0
+		bronzeBodyArmor = 6
 
 	#Material Settings for Osmium
 	[materials.osmium]
@@ -387,6 +487,50 @@
 		# Default: 4
 		# Range: > 0
 		osmiumHelmetArmor = 4
+		#The time in seconds that Osmium paxels will disable a blocking shield on a successful attack. If set to 0, Osmium paxels will not disable a blocking shield.
+		osmiumPaxelDisableBlockingSeconds = 5.0
+		#The duration that jab attacks with Osmium spears take. The jab attack speed of a spear is equal to (1 / attack_duration) - 4
+		osmiumSpearAttackDuration = 1.149999976158142
+		#Amount to multiply the damage that was calculated from the relative speed of charge-type attacks performed by Osmium spears.
+		osmiumSpearDamageMultiplier = 1.2000000476837158
+		#The time in seconds (rounded to the nearest number of ticks) Osmium spears must be used to start being considered as performing a charge-type attack.
+		osmiumSpearDelay = 0.699999988079071
+		#The time in seconds (rounded to the nearest number of ticks) that Osmium spears should be able to dismount targets once a charge-type attack has started.
+		osmiumSpearDismountTime = 2.5
+		#Minimum speed in blocks per second of the entity attacking with Osmium spears to have the attack dismount the attacked entity.
+		osmiumSpearDismountThreshold = 8.25
+		#The time in seconds (rounded to the nearest number of ticks) that Osmium spears should be able to knockback targets once a charge-type attack has started.
+		osmiumSpearKnockbackTime = 5.5
+		#Minimum speed in blocks per second of the entity attacking with Osmium spears to have the attack knock back the attacked entity.
+		osmiumSpearKnockbackThreshold = 5.099999904632568
+		#The time in seconds (rounded to the nearest number of ticks) that Osmium spears can perform charge-type attacks.
+		osmiumSpearDamageTime = 8.5
+		#Minimum relative speed in blocks per second to consider the entity attacking with Osmium spears to be charging the attacked entity.
+		osmiumSpearDamageThreshold = 4.599999904632568
+		#The amount of time (in seconds) that Osmium shields must be actively used before being able to block an attack.
+		osmiumShieldBlockDelay = 0.5
+		#The multiplier applied to the cooldown time for Osmium shields when attacked by a disabling attack (the multiplier for disable_blocking_for_seconds on the minecraft:weapon component). If set to 0, Osmium shields can never be disabled by attacks.
+		osmiumShieldDisableCooldownScale = 1.0
+		#The maximum horizontal angle between the Osmium shield's user's facing direction and the direction of the incoming attack to be blocked.
+		osmiumShieldHorizontalBlockingAngle = 90.0
+		#The base amount of damage Osmium shields will block regardless of the amount of damage being dealt.
+		osmiumShieldDamageReductionBase = 0.0
+		#The fraction of damage dealt that Osmium shields will attempt to block.
+		osmiumShieldDamageReductionFactor = 1.0
+		#The minimum amount of damage dealt by the attack before item damage is applied to Osmium shields. Damage under this amount will be blocked without damaging the shield.
+		osmiumShieldDamageThreshold = 4.5
+		#The flat amount of item damage applied to Osmium shields if their damage threshold is passed.
+		osmiumShieldItemDamageBase = 1.0
+		#The fraction of dealt damage that should be applied as item damage to Osmium shields if their damage threshold is passed.
+		osmiumShieldItemDamageFactor = 1.0
+		#Natural enchantability factor of Osmium armor.
+		# Default: 9
+		# Range: > 0
+		osmiumArmorEnchantability = 9
+		#Protection value of Osmium Horse and Nautilus Armor.
+		# Default: 11
+		# Range: > 0
+		osmiumBodyArmor = 11
 
 	#Material Settings for Steel
 	[materials.steel]
@@ -482,6 +626,50 @@
 		# Default: 3
 		# Range: > 0
 		steelHelmetArmor = 3
+		#The time in seconds that Steel paxels will disable a blocking shield on a successful attack. If set to 0, Steel paxels will not disable a blocking shield.
+		steelPaxelDisableBlockingSeconds = 5.0
+		#The duration that jab attacks with Steel spears take. The jab attack speed of a spear is equal to (1 / attack_duration) - 4
+		steelSpearAttackDuration = 1.0499999523162842
+		#Amount to multiply the damage that was calculated from the relative speed of charge-type attacks performed by Steel spears.
+		steelSpearDamageMultiplier = 1.0750000476837158
+		#The time in seconds (rounded to the nearest number of ticks) Steel spears must be used to start being considered as performing a charge-type attack.
+		steelSpearDelay = 0.550000011920929
+		#The time in seconds (rounded to the nearest number of ticks) that Steel spears should be able to dismount targets once a charge-type attack has started.
+		steelSpearDismountTime = 2.75
+		#Minimum speed in blocks per second of the entity attacking with Steel spears to have the attack dismount the attacked entity.
+		steelSpearDismountThreshold = 10.5
+		#The time in seconds (rounded to the nearest number of ticks) that Steel spears should be able to knockback targets once a charge-type attack has started.
+		steelSpearKnockbackTime = 6.5
+		#Minimum speed in blocks per second of the entity attacking with Steel spears to have the attack knock back the attacked entity.
+		steelSpearKnockbackThreshold = 5.099999904632568
+		#The time in seconds (rounded to the nearest number of ticks) that Steel spears can perform charge-type attacks.
+		steelSpearDamageTime = 10.5
+		#Minimum relative speed in blocks per second to consider the entity attacking with Steel spears to be charging the attacked entity.
+		steelSpearDamageThreshold = 4.599999904632568
+		#The amount of time (in seconds) that Steel shields must be actively used before being able to block an attack.
+		steelShieldBlockDelay = 0.30000001192092896
+		#The multiplier applied to the cooldown time for Steel shields when attacked by a disabling attack (the multiplier for disable_blocking_for_seconds on the minecraft:weapon component). If set to 0, Steel shields can never be disabled by attacks.
+		steelShieldDisableCooldownScale = 1.0
+		#The maximum horizontal angle between the Steel shield's user's facing direction and the direction of the incoming attack to be blocked.
+		steelShieldHorizontalBlockingAngle = 90.0
+		#The base amount of damage Steel shields will block regardless of the amount of damage being dealt.
+		steelShieldDamageReductionBase = 0.0
+		#The fraction of damage dealt that Steel shields will attempt to block.
+		steelShieldDamageReductionFactor = 1.0
+		#The minimum amount of damage dealt by the attack before item damage is applied to Steel shields. Damage under this amount will be blocked without damaging the shield.
+		steelShieldDamageThreshold = 4.0
+		#The flat amount of item damage applied to Steel shields if their damage threshold is passed.
+		steelShieldItemDamageBase = 1.0
+		#The fraction of dealt damage that should be applied as item damage to Steel shields if their damage threshold is passed.
+		steelShieldItemDamageFactor = 1.0
+		#Natural enchantability factor of Steel armor.
+		# Default: 11
+		# Range: > 0
+		steelArmorEnchantability = 11
+		#Protection value of Steel Horse and Nautilus Armor.
+		# Default: 7
+		# Range: > 0
+		steelBodyArmor = 7
 
 	#Material Settings for Refined Glowstone
 	[materials.refined_glowstone]
@@ -577,6 +765,50 @@
 		# Default: 3
 		# Range: > 0
 		refined_glowstoneHelmetArmor = 3
+		#The time in seconds that Refined Glowstone paxels will disable a blocking shield on a successful attack. If set to 0, Refined Glowstone paxels will not disable a blocking shield.
+		refined_glowstonePaxelDisableBlockingSeconds = 5.0
+		#The duration that jab attacks with Refined Glowstone spears take. The jab attack speed of a spear is equal to (1 / attack_duration) - 4
+		refined_glowstoneSpearAttackDuration = 0.949999988079071
+		#Amount to multiply the damage that was calculated from the relative speed of charge-type attacks performed by Refined Glowstone spears.
+		refined_glowstoneSpearDamageMultiplier = 0.949999988079071
+		#The time in seconds (rounded to the nearest number of ticks) Refined Glowstone spears must be used to start being considered as performing a charge-type attack.
+		refined_glowstoneSpearDelay = 0.6000000238418579
+		#The time in seconds (rounded to the nearest number of ticks) that Refined Glowstone spears should be able to dismount targets once a charge-type attack has started.
+		refined_glowstoneSpearDismountTime = 3.0
+		#Minimum speed in blocks per second of the entity attacking with Refined Glowstone spears to have the attack dismount the attacked entity.
+		refined_glowstoneSpearDismountThreshold = 12.0
+		#The time in seconds (rounded to the nearest number of ticks) that Refined Glowstone spears should be able to knockback targets once a charge-type attack has started.
+		refined_glowstoneSpearKnockbackTime = 7.5
+		#Minimum speed in blocks per second of the entity attacking with Refined Glowstone spears to have the attack knock back the attacked entity.
+		refined_glowstoneSpearKnockbackThreshold = 5.099999904632568
+		#The time in seconds (rounded to the nearest number of ticks) that Refined Glowstone spears can perform charge-type attacks.
+		refined_glowstoneSpearDamageTime = 12.5
+		#Minimum relative speed in blocks per second to consider the entity attacking with Refined Glowstone spears to be charging the attacked entity.
+		refined_glowstoneSpearDamageThreshold = 4.599999904632568
+		#The amount of time (in seconds) that Refined Glowstone shields must be actively used before being able to block an attack.
+		refined_glowstoneShieldBlockDelay = 0.15000000596046448
+		#The multiplier applied to the cooldown time for Refined Glowstone shields when attacked by a disabling attack (the multiplier for disable_blocking_for_seconds on the minecraft:weapon component). If set to 0, Refined Glowstone shields can never be disabled by attacks.
+		refined_glowstoneShieldDisableCooldownScale = 1.0
+		#The maximum horizontal angle between the Refined Glowstone shield's user's facing direction and the direction of the incoming attack to be blocked.
+		refined_glowstoneShieldHorizontalBlockingAngle = 90.0
+		#The base amount of damage Refined Glowstone shields will block regardless of the amount of damage being dealt.
+		refined_glowstoneShieldDamageReductionBase = 0.0
+		#The fraction of damage dealt that Refined Glowstone shields will attempt to block.
+		refined_glowstoneShieldDamageReductionFactor = 0.8999999761581421
+		#The minimum amount of damage dealt by the attack before item damage is applied to Refined Glowstone shields. Damage under this amount will be blocked without damaging the shield.
+		refined_glowstoneShieldDamageThreshold = 2.0
+		#The flat amount of item damage applied to Refined Glowstone shields if their damage threshold is passed.
+		refined_glowstoneShieldItemDamageBase = 1.0
+		#The fraction of dealt damage that should be applied as item damage to Refined Glowstone shields if their damage threshold is passed.
+		refined_glowstoneShieldItemDamageFactor = 1.0
+		#Natural enchantability factor of Refined Glowstone armor.
+		# Default: 23
+		# Range: > 0
+		refined_glowstoneArmorEnchantability = 23
+		#Protection value of Refined Glowstone Horse and Nautilus Armor.
+		# Default: 11
+		# Range: > 0
+		refined_glowstoneBodyArmor = 11
 
 	#Material Settings for Refined Obsidian
 	[materials.refined_obsidian]
@@ -672,3 +904,66 @@
 		# Default: 6
 		# Range: > 0
 		refined_obsidianHelmetArmor = 6
+		#The time in seconds that Refined Obsidian paxels will disable a blocking shield on a successful attack. If set to 0, Refined Obsidian paxels will not disable a blocking shield.
+		refined_obsidianPaxelDisableBlockingSeconds = 5.0
+		#The duration that jab attacks with Refined Obsidian spears take. The jab attack speed of a spear is equal to (1 / attack_duration) - 4
+		refined_obsidianSpearAttackDuration = 1.5499999523162842
+		#Amount to multiply the damage that was calculated from the relative speed of charge-type attacks performed by Refined Obsidian spears.
+		refined_obsidianSpearDamageMultiplier = 1.7000000476837158
+		#The time in seconds (rounded to the nearest number of ticks) Refined Obsidian spears must be used to start being considered as performing a charge-type attack.
+		refined_obsidianSpearDelay = 0.20000000298023224
+		#The time in seconds (rounded to the nearest number of ticks) that Refined Obsidian spears should be able to dismount targets once a charge-type attack has started.
+		refined_obsidianSpearDismountTime = 1.5
+		#Minimum speed in blocks per second of the entity attacking with Refined Obsidian spears to have the attack dismount the attacked entity.
+		refined_obsidianSpearDismountThreshold = 5.0
+		#The time in seconds (rounded to the nearest number of ticks) that Refined Obsidian spears should be able to knockback targets once a charge-type attack has started.
+		refined_obsidianSpearKnockbackTime = 2.75
+		#Minimum speed in blocks per second of the entity attacking with Refined Obsidian spears to have the attack knock back the attacked entity.
+		refined_obsidianSpearKnockbackThreshold = 5.099999904632568
+		#The time in seconds (rounded to the nearest number of ticks) that Refined Obsidian spears can perform charge-type attacks.
+		refined_obsidianSpearDamageTime = 3.75
+		#Minimum relative speed in blocks per second to consider the entity attacking with Refined Obsidian spears to be charging the attacked entity.
+		refined_obsidianSpearDamageThreshold = 4.599999904632568
+		#The amount of time (in seconds) that Refined Obsidian shields must be actively used before being able to block an attack.
+		refined_obsidianShieldBlockDelay = 0.6000000238418579
+		#The multiplier applied to the cooldown time for Refined Obsidian shields when attacked by a disabling attack (the multiplier for disable_blocking_for_seconds on the minecraft:weapon component). If set to 0, Refined Obsidian shields can never be disabled by attacks.
+		refined_obsidianShieldDisableCooldownScale = 1.0
+		#The maximum horizontal angle between the Refined Obsidian shield's user's facing direction and the direction of the incoming attack to be blocked.
+		refined_obsidianShieldHorizontalBlockingAngle = 90.0
+		#The base amount of damage Refined Obsidian shields will block regardless of the amount of damage being dealt.
+		refined_obsidianShieldDamageReductionBase = 0.0
+		#The fraction of damage dealt that Refined Obsidian shields will attempt to block.
+		refined_obsidianShieldDamageReductionFactor = 1.0
+		#The minimum amount of damage dealt by the attack before item damage is applied to Refined Obsidian shields. Damage under this amount will be blocked without damaging the shield.
+		refined_obsidianShieldDamageThreshold = 6.0
+		#The flat amount of item damage applied to Refined Obsidian shields if their damage threshold is passed.
+		refined_obsidianShieldItemDamageBase = 1.0
+		#The fraction of dealt damage that should be applied as item damage to Refined Obsidian shields if their damage threshold is passed.
+		refined_obsidianShieldItemDamageFactor = 1.0
+		#Natural enchantability factor of Refined Obsidian armor.
+		# Default: 13
+		# Range: > 0
+		refined_obsidianArmorEnchantability = 13
+		#Protection value of Refined Obsidian Horse and Nautilus Armor.
+		# Default: 25
+		# Range: > 0
+		refined_obsidianBodyArmor = 25
+
+	#Vanilla Material Paxel Settings for Copper.
+	[materials.copper]
+		#Attack damage modifier of Copper paxels. Must be greater than or equal to negative Base Damage.
+		copperPaxelDamage = 8.0
+		#Attack speed of Copper paxels.
+		copperPaxelAtkSpeed = -2.4000000953674316
+		#Efficiency of Copper paxels.
+		copperPaxelEfficiency = 5.0
+		#Natural enchantability factor of Copper paxels.
+		# Default: 13
+		# Range: > 0
+		copperPaxelEnchantability = 13
+		#Maximum durability of Copper paxels.
+		# Default: 380
+		# Range: > 1
+		copperPaxelDurability = 380
+		#The time in seconds that Copper paxels will disable a blocking shield on a successful attack. If set to 0, Copper paxels will not disable a blocking shield.
+		copperDisableBlockingSeconds = 5.0

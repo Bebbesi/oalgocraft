@@ -12,9 +12,6 @@
 	#Render the toughness bar on the left side above the hotbar (where health and armor is rendered).
 	#Default Value: false
 	left_side = false
-	#Add layers to this bar. When disabled any modifications to the bar from this mod will be turned off.
-	#Default Value: true
-	allow_layers = true
 	#Shift the bar up or down by specified number of icon rows. Allows for better mod compatibility.
 	#Default Value: 0
 	# Default: 0
@@ -26,14 +23,14 @@
 	#Use vanilla's icons on all front rows, use custom colored icons on the background row.
 	#Default Value: false
 	inverse_coloring = false
+	#Add layers to this bar. When disabled any modifications to the bar from this mod will be turned off.
+	#Default Value: true
+	allow_toughness_layers = true
 
 [health]
 	#Show colorful icons on the front row, not just on all subsequent rows.
 	#Default Value: false
 	colorize_first_row = false
-	#Add layers to this bar. When disabled any modifications to the bar from this mod will be turned off.
-	#Default Value: true
-	allow_layers = true
 	#Shift the bar up or down by specified number of icon rows. Allows for better mod compatibility.
 	#Default Value: 0
 	# Default: 0
@@ -45,6 +42,10 @@
 	#Use vanilla's icons on all front rows, use custom colored icons on the background row.
 	#Default Value: false
 	inverse_coloring = false
+	#Add layers to this bar. When disabled any modifications to the bar from this mod will be turned off.
+	#Default Value: true
+	#Requires Restart: Game
+	allow_health_layers = true
 
 [armor]
 	#Render row count to indicate total amount of rows since not all may be visible at once due to the stacked rendering.
@@ -56,9 +57,6 @@
 	#Show colorful icons on the front row, not just on all subsequent rows.
 	#Default Value: false
 	colorize_first_row = false
-	#Add layers to this bar. When disabled any modifications to the bar from this mod will be turned off.
-	#Default Value: true
-	allow_layers = true
 	#Shift the bar up or down by specified number of icon rows. Allows for better mod compatibility.
 	#Default Value: 0
 	# Default: 0
@@ -70,11 +68,15 @@
 	#Use vanilla's icons on all front rows, use custom colored icons on the background row.
 	#Default Value: false
 	inverse_coloring = false
+	#Add layers to this bar. When disabled any modifications to the bar from this mod will be turned off.
+	#Default Value: true
+	#Requires Restart: Game
+	allow_armor_layers = true
 
 [row_count]
 	#Color of row count, use any chat formatting color value.
 	#Default Value: WHITE
-	#Allowed Values: BLACK, DARK_BLUE, DARK_GREEN, DARK_AQUA, DARK_RED, DARK_PURPLE, GOLD, GRAY, DARK_GRAY, BLUE, GREEN, AQUA, RED, LIGHT_PURPLE, YELLOW, WHITE
+	#Allowed Values: WHITE, ORANGE, MAGENTA, LIGHT_BLUE, YELLOW, LIME, PINK, GRAY, LIGHT_GRAY, CYAN, PURPLE, BLUE, BROWN, GREEN, RED, BLACK
 	row_count_color = "WHITE"
 	#Only include completely filled rows for the row count.
 	#Default Value: false
