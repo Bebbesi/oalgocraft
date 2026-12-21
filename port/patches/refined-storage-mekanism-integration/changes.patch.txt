@@ -1,0 +1,3256 @@
+diff --git a/build.gradle.kts b/build.gradle.kts
+index e1c0bc7..5af33f4 100644
+--- a/build.gradle.kts
++++ b/build.gradle.kts
+@@ -1,72 +1,64 @@
+ plugins {
+-    id("com.refinedmods.refinedarchitect.root")
+-    id("com.refinedmods.refinedarchitect.neoforge")
++    id("java-library")
++    id("net.neoforged.moddev") version "2.0.150"
+ }
+ 
+-repositories {
+-    maven {
+-        name = "Refined Storage"
+-        url = uri("https://maven.creeperhost.net")
+-        content {
+-            includeGroup("com.refinedmods.refinedstorage")
+-        }
+-    }
+-    maven {
+-        name = "Modmaven"
+-        url = uri("https://modmaven.dev/")
+-        content {
+-            includeGroup("mekanism")
++val modVersion = providers.gradleProperty("mod_version").get()
++val neoVersion = providers.gradleProperty("neo_version").get()
++
++version = modVersion
++group = "com.refinedmods.refinedstorage"
++
++base {
++    archivesName.set("refinedstorage-mekanism-integration")
++}
++
++java {
++    toolchain.languageVersion.set(JavaLanguageVersion.of(25))
++}
++
++neoForge {
++    version = neoVersion
++
++    mods {
++        create("refinedstorage_mekanism_integration") {
++            sourceSet(sourceSets.main.get())
+         }
+     }
+-    maven {
+-        name = "JEI"
+-        url = uri("https://maven.blamejared.com/")
+-    }
+-    maven {
+-        name = "EMI"
+-        url = uri("https://maven.terraformersmc.com/")
+-    }
+ }
+ 
+-refinedarchitect {
+-    modId = "refinedstorage_mekanism_integration"
+-    neoForge()
+-    sonarQube("refinedmods_refinedstorage-mekanism-integration", "refinedmods")
+-    publishing {
+-        maven = true
+-        curseForge = "1230504"
+-        curseForgeRequiredDependencies = listOf("refined-storage", "mekanism")
+-        modrinth = "QHMDf0Sd"
+-        modrinthRequiredDependencies = listOf("refined-storage", "mekanism")
+-    }
++repositories {
++    mavenLocal()
++    mavenCentral()
+ }
+ 
+-group = "com.refinedmods.refinedstorage"
++dependencies {
++    api(files("libs/refinedstorage-neoforge-3.2.1-26.4.jar"))
++    compileOnlyApi(files("libs/Mekanism-Suite-26.4.jar"))
++    compileOnlyApi(files("libs/jei-26.4-neoforge-32.4.0.8.jar"))
++    compileOnly("org.jspecify:jspecify:1.0.0")
++    compileOnly("org.apiguardian:apiguardian-api:1.1.2")
++}
+ 
+-base {
+-    archivesName.set("refinedstorage-mekanism-integration")
++val generateModMetadata = tasks.register<ProcessResources>("generateModMetadata") {
++    val replaceProperties = mapOf(
++        "version" to project.version.toString()
++    )
++    inputs.properties(replaceProperties)
++    expand(replaceProperties)
++    from("src/main/templates")
++    into("build/generated/sources/modMetadata")
+ }
+ 
+-val refinedstorageVersion: String by project
+-val refinedstorageJeiIntegrationVersion: String by project
+-val minecraftVersion: String by project
+-val mekanismVersion: String by project
+-val jeiVersion: String by project
+-val emiVersion: String by project
++sourceSets.main.get().resources.srcDir(generateModMetadata)
++neoForge.ideSyncTask(generateModMetadata)
+ 
+-dependencies {
+-    api("com.refinedmods.refinedstorage:refinedstorage-neoforge:${refinedstorageVersion}")
+-    // runtimeOnly("com.refinedmods.refinedstorage:refinedstorage-jei-integration-neoforge:${refinedstorageJeiIntegrationVersion}")
+-    // runtimeOnly("com.refinedmods.refinedstorage:refinedstorage-emi-integration-neoforge:0.5.0")
+-    compileOnlyApi("mekanism:Mekanism:${minecraftVersion}-${mekanismVersion}:api")
+-    runtimeOnly("mekanism:Mekanism:${minecraftVersion}-${mekanismVersion}:all") {
+-        exclude(group = "com.blamejared.crafttweaker")
+-    }
+-    runtimeOnly("mezz.jei:jei-${minecraftVersion}-neoforge:${jeiVersion}")
+-    compileOnlyApi("mezz.jei:jei-${minecraftVersion}-common-api:${jeiVersion}")
+-    testCompileOnly("mezz.jei:jei-${minecraftVersion}-common:${jeiVersion}")
+-    compileOnlyApi("mezz.jei:jei-${minecraftVersion}-neoforge-api:${jeiVersion}")
+-    // runtimeOnly("dev.emi:emi-neoforge:${emiVersion}")
+-    compileOnlyApi("dev.emi:emi-neoforge:${emiVersion}")
++tasks.withType<JavaCompile>().configureEach {
++    options.encoding = "UTF-8"
++    options.compilerArgs.addAll(listOf("-Xmaxerrs", "500", "-Xmaxwarns", "50"))
++}
++
++tasks.named<ProcessResources>("processResources") {
++    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+ }
+ 
+diff --git a/gradle.properties b/gradle.properties
+index bc6e277..923f4b5 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -1,14 +1,11 @@
+-refinedarchitectVersion=1.4.1
+-refinedstorageVersion=2.0.0-beta.17
+-refinedstorageJeiIntegrationVersion=1.0.0
+-# https://www.curseforge.com/minecraft/mc-mods/mekanism/files/all
+-mekanismVersion=10.7.7.64
+-jeiVersion=19.20.0.241
+-emiVersion=1.1.11+1.21
+-minecraftVersion=1.21.1
++mod_version=1.2.0-26.4
++neo_version=26.4.0.32-beta
++refinedstorageVersion=3.2.1-26.4
++mekanismVersion=10.8.0
++jeiVersion=32.4.0.8
++minecraftVersion=26.4
+ # Gradle
+-org.gradle.jvmargs=-Xmx1G
++org.gradle.jvmargs=-Xmx1536m
+ org.gradle.configureondemand=true
+ org.gradle.caching=true
+-org.gradle.configuration-cache=true
+-org.gradle.configuration-cache.problems=warn
++org.gradle.configuration-cache=false
+diff --git a/gradle/wrapper/gradle-wrapper.properties b/gradle/wrapper/gradle-wrapper.properties
+index d4081da..dbc3ce4 100644
+--- a/gradle/wrapper/gradle-wrapper.properties
++++ b/gradle/wrapper/gradle-wrapper.properties
+@@ -1,6 +1,6 @@
+ distributionBase=GRADLE_USER_HOME
+ distributionPath=wrapper/dists
+-distributionUrl=https\://services.gradle.org/distributions/gradle-8.14.3-bin.zip
++distributionUrl=https\://services.gradle.org/distributions/gradle-9.4.0-bin.zip
+ networkTimeout=10000
+ validateDistributionUrl=true
+ zipStoreBase=GRADLE_USER_HOME
+diff --git a/settings.gradle.kts b/settings.gradle.kts
+index 2d7c3da..d8ac512 100644
+--- a/settings.gradle.kts
++++ b/settings.gradle.kts
+@@ -1,23 +1,11 @@
+ pluginManagement {
+     repositories {
+-        mavenCentral()
+         gradlePluginPortal()
+         maven {
+-            name = "Refined Architect"
+-            url = uri("https://maven.creeperhost.net")
+-            content {
+-                includeGroupAndSubgroups("com.refinedmods.refinedarchitect")
+-            }
+-        }
+-        maven {
+-            name = "Fabric"
+-            url = uri("https://maven.fabricmc.net/")
++            name = "NeoForged"
++            url = uri("https://maven.neoforged.net/releases")
+         }
+-    }
+-    val refinedarchitectVersion: String by settings
+-    plugins {
+-        id("com.refinedmods.refinedarchitect.root").version(refinedarchitectVersion)
+-        id("com.refinedmods.refinedarchitect.neoforge").version(refinedarchitectVersion)
++        mavenCentral()
+     }
+ }
+ 
+diff --git a/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalCapabilityCache.java b/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalCapabilityCache.java
+index beadea0..421a958 100644
+--- a/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalCapabilityCache.java
++++ b/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalCapabilityCache.java
+@@ -1,32 +1,29 @@
+ package com.refinedmods.refinedstorage.mekanism;
+ 
+-import com.refinedmods.refinedstorage.api.core.NullableType;
+ import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
+ import com.refinedmods.refinedstorage.api.resource.ResourceKey;
+ 
+ import java.util.Collections;
+ import java.util.Iterator;
+ import java.util.Optional;
+-import javax.annotation.Nullable;
+ 
+ import com.google.common.collect.AbstractIterator;
+-import mekanism.api.chemical.ChemicalStack;
+-import mekanism.api.chemical.IChemicalHandler;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+ import net.minecraft.server.level.ServerLevel;
+ import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
+-
+-import static com.refinedmods.refinedstorage.mekanism.ChemicalResource.ofChemicalStack;
++import net.neoforged.neoforge.transfer.ResourceHandler;
++import org.jspecify.annotations.Nullable;
+ 
+ public class ChemicalCapabilityCache {
+-    private final BlockCapabilityCache<IChemicalHandler, @NullableType Direction> cache;
++    private final BlockCapabilityCache<ResourceHandler<mekanism.api.chemical.ChemicalResource>, @Nullable Direction>
++        cache;
+ 
+     public ChemicalCapabilityCache(final ServerLevel level, final BlockPos pos, final Direction direction) {
+         this.cache = BlockCapabilityCache.create(ChemicalUtil.BLOCK_CAPABILITY, level, pos, direction);
+     }
+ 
+-    public Optional<IChemicalHandler> getCapability() {
++    public Optional<ResourceHandler<mekanism.api.chemical.ChemicalResource>> getCapability() {
+         return Optional.ofNullable(cache.getCapability());
+     }
+ 
+@@ -37,14 +34,17 @@ public class ChemicalCapabilityCache {
+             @Nullable
+             @Override
+             protected ResourceAmount computeNext() {
+-                if (index > handler.getChemicalTanks()) {
++                final int size = handler.size();
++                if (index > size) {
+                     return endOfData();
+                 }
+-                for (; index < handler.getChemicalTanks(); ++index) {
+-                    final ChemicalStack slot = handler.getChemicalInTank(index);
++                for (; index < size; ++index) {
++                    final mekanism.api.chemical.ChemicalResource slot = handler.getResource(index);
+                     if (!slot.isEmpty()) {
+-                        index++;
+-                        return new ResourceAmount(ofChemicalStack(slot), slot.getAmount());
++                        final long amount = handler.getAmountAsLong(index++);
++                        if (amount > 0) {
++                            return new ResourceAmount(ChemicalResource.ofPlatform(slot), amount);
++                        }
+                     }
+                 }
+                 return endOfData();
+@@ -59,14 +59,15 @@ public class ChemicalCapabilityCache {
+             @Nullable
+             @Override
+             protected ResourceKey computeNext() {
+-                if (index > handler.getChemicalTanks()) {
++                final int size = handler.size();
++                if (index > size) {
+                     return endOfData();
+                 }
+-                for (; index < handler.getChemicalTanks(); ++index) {
+-                    final ChemicalStack slot = handler.getChemicalInTank(index);
++                for (; index < size; ++index) {
++                    final mekanism.api.chemical.ChemicalResource slot = handler.getResource(index);
+                     if (!slot.isEmpty()) {
+                         index++;
+-                        return ofChemicalStack(slot);
++                        return ChemicalResource.ofPlatform(slot);
+                     }
+                 }
+                 return endOfData();
+diff --git a/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalExtractableStorage.java b/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalExtractableStorage.java
+index 72ee299..95aa367 100644
+--- a/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalExtractableStorage.java
++++ b/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalExtractableStorage.java
+@@ -5,9 +5,9 @@ import com.refinedmods.refinedstorage.api.resource.ResourceKey;
+ import com.refinedmods.refinedstorage.api.storage.Actor;
+ import com.refinedmods.refinedstorage.api.storage.ExtractableStorage;
+ 
+-import mekanism.api.chemical.ChemicalStack;
+-
+-import static com.refinedmods.refinedstorage.mekanism.ChemicalUtil.toMekanismAction;
++import com.google.common.primitives.Ints;
++import net.neoforged.neoforge.transfer.transaction.Transaction;
++import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+ 
+ public class ChemicalExtractableStorage implements ExtractableStorage {
+     private final ChemicalCapabilityCache capabilityCache;
+@@ -21,19 +21,25 @@ public class ChemicalExtractableStorage implements ExtractableStorage {
+             return 0;
+         }
+         return capabilityCache.getCapability()
+-            .map(fluidHandler -> ChemicalUtil.getCurrentAmount(fluidHandler, chemicalResource))
++            .map(handler -> ChemicalUtil.getCurrentAmount(handler, chemicalResource))
+             .orElse(0L);
+     }
+ 
+     @Override
++    @SuppressWarnings("deprecation")
+     public long extract(final ResourceKey resource, final long amount, final Action action, final Actor actor) {
+         if (!(resource instanceof ChemicalResource chemicalResource)) {
+             return 0;
+         }
+-        return capabilityCache.getCapability().map(chemicalHandler -> {
+-            final ChemicalStack toExtractStack = new ChemicalStack(chemicalResource.chemical(), amount);
+-            final ChemicalStack drained = chemicalHandler.extractChemical(toExtractStack, toMekanismAction(action));
+-            return drained.getAmount();
++        return capabilityCache.getCapability().map(handler -> {
++            final TransactionContext parent = Transaction.getCurrentOpenedTransaction();
++            try (Transaction tx = Transaction.open(parent)) {
++                final int drained = handler.extract(chemicalResource.toPlatform(), Ints.saturatedCast(amount), tx);
++                if (action == Action.EXECUTE) {
++                    tx.commit();
++                }
++                return (long) drained;
++            }
+         }).orElse(0L);
+     }
+ }
+diff --git a/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalInsertableStorage.java b/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalInsertableStorage.java
+index e455987..5bf8248 100644
+--- a/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalInsertableStorage.java
++++ b/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalInsertableStorage.java
+@@ -5,10 +5,10 @@ import com.refinedmods.refinedstorage.api.resource.ResourceKey;
+ import com.refinedmods.refinedstorage.api.storage.Actor;
+ import com.refinedmods.refinedstorage.api.storage.InsertableStorage;
+ 
+-import mekanism.api.chemical.ChemicalStack;
+-import mekanism.api.chemical.IChemicalHandler;
+-
+-import static com.refinedmods.refinedstorage.mekanism.ChemicalUtil.toMekanismAction;
++import com.google.common.primitives.Ints;
++import net.neoforged.neoforge.transfer.ResourceHandler;
++import net.neoforged.neoforge.transfer.transaction.Transaction;
++import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+ 
+ public class ChemicalInsertableStorage implements InsertableStorage {
+     private final ChemicalCapabilityCache capabilityCache;
+@@ -22,7 +22,7 @@ public class ChemicalInsertableStorage implements InsertableStorage {
+             return 0;
+         }
+         return capabilityCache.getCapability()
+-            .map(fluidHandler -> ChemicalUtil.getCurrentAmount(fluidHandler, chemicalResource))
++            .map(handler -> ChemicalUtil.getCurrentAmount(handler, chemicalResource))
+             .orElse(0L);
+     }
+ 
+@@ -36,12 +36,18 @@ public class ChemicalInsertableStorage implements InsertableStorage {
+             .orElse(0L);
+     }
+ 
++    @SuppressWarnings("deprecation")
+     private long insert(final ChemicalResource resource,
+                         final long amount,
+                         final Action action,
+-                        final IChemicalHandler chemicalHandler) {
+-        final ChemicalStack stack = new ChemicalStack(resource.chemical(), amount);
+-        final ChemicalStack remainder = chemicalHandler.insertChemical(stack, toMekanismAction(action));
+-        return amount - remainder.getAmount();
++                        final ResourceHandler<mekanism.api.chemical.ChemicalResource> handler) {
++        final TransactionContext parent = Transaction.getCurrentOpenedTransaction();
++        try (Transaction tx = Transaction.open(parent)) {
++            final int inserted = handler.insert(resource.toPlatform(), Ints.saturatedCast(amount), tx);
++            if (action == Action.EXECUTE) {
++                tx.commit();
++            }
++            return inserted;
++        }
+     }
+ }
+diff --git a/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalRenderer.java b/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalRenderer.java
+index 78ed6b4..c1fc3d0 100644
+--- a/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalRenderer.java
++++ b/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalRenderer.java
+@@ -1,117 +1,75 @@
+ package com.refinedmods.refinedstorage.mekanism;
+ 
+-import com.mojang.blaze3d.systems.RenderSystem;
+-import com.mojang.blaze3d.vertex.BufferBuilder;
+-import com.mojang.blaze3d.vertex.BufferUploader;
+-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+ import com.mojang.blaze3d.vertex.PoseStack;
+-import com.mojang.blaze3d.vertex.Tesselator;
+-import com.mojang.blaze3d.vertex.VertexConsumer;
+-import com.mojang.blaze3d.vertex.VertexFormat;
+ import mekanism.api.chemical.Chemical;
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.client.renderer.GameRenderer;
+-import net.minecraft.client.renderer.MultiBufferSource;
+-import net.minecraft.client.renderer.RenderType;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.gui.GuiPipeline;
++import net.minecraft.client.renderer.SubmitNodeCollector;
++import net.minecraft.client.renderer.rendertype.RenderTypes;
+ import net.minecraft.client.renderer.texture.OverlayTexture;
+ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+-import net.minecraft.resources.ResourceLocation;
+-import net.minecraft.world.inventory.InventoryMenu;
++import net.minecraft.core.Holder;
++import net.minecraft.data.AtlasIds;
+ 
+ public final class ChemicalRenderer {
+     private ChemicalRenderer() {
+     }
+ 
+-    public static void render(final PoseStack poseStack, final int x, final int y, final Chemical chemical) {
+-        final int packedRgb = chemical.getTint();
+-        final Minecraft minecraft = Minecraft.getInstance();
+-        final ResourceLocation icon = chemical.getIcon();
+-        final TextureAtlasSprite sprite = minecraft.getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(icon);
+-        render(poseStack, x, y, packedRgb, sprite);
++    private static TextureAtlasSprite getSprite(final Holder<Chemical> chemical) {
++        return Minecraft.getInstance()
++            .getAtlasManager()
++            .getAtlasOrThrow(AtlasIds.BLOCKS)
++            .getSprite(chemical.value().icon());
+     }
+ 
+-    public static void render(final PoseStack poseStack,
+-                              final MultiBufferSource renderTypeBuffer,
+-                              final int light,
+-                              final Chemical chemical) {
+-        final int packedRgb = chemical.getTint();
+-        final Minecraft minecraft = Minecraft.getInstance();
+-        final ResourceLocation icon = chemical.getIcon();
+-        final TextureAtlasSprite sprite = minecraft.getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(icon);
+-        render(poseStack, renderTypeBuffer, light, packedRgb, sprite);
++    private static int getArgbTint(final Holder<Chemical> chemical) {
++        return chemical.value().tint() | 0xFF000000;
+     }
+ 
+-    private static void render(final PoseStack poseStack,
+-                               final int x,
+-                               final int y,
+-                               final int packedRgb,
+-                               final TextureAtlasSprite sprite) {
+-        RenderSystem.setShaderTexture(0, sprite.atlasLocation());
+-
+-        final int r = packedRgb >> 16 & 255;
+-        final int g = packedRgb >> 8 & 255;
+-        final int b = packedRgb & 255;
+-
+-        final int slotXEnd = x + 16;
+-        final int slotYEnd = y + 16;
+-
+-        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+-        final Tesselator tesselator = Tesselator.getInstance();
+-        final BufferBuilder bufferBuilder = tesselator.begin(
+-            VertexFormat.Mode.QUADS,
+-            DefaultVertexFormat.POSITION_TEX_COLOR
+-        );
+-        bufferBuilder.addVertex(poseStack.last().pose(), x, slotYEnd, 0)
+-            .setUv(sprite.getU0(), sprite.getV1())
+-            .setColor(r, g, b, 255);
+-        bufferBuilder.addVertex(poseStack.last().pose(), slotXEnd, slotYEnd, 0)
+-            .setUv(sprite.getU1(), sprite.getV1())
+-            .setColor(r, g, b, 255);
+-        bufferBuilder.addVertex(poseStack.last().pose(), slotXEnd, y, 0)
+-            .setUv(sprite.getU1(), sprite.getV0())
+-            .setColor(r, g, b, 255);
+-        bufferBuilder.addVertex(poseStack.last().pose(), x, y, 0)
+-            .setUv(sprite.getU0(), sprite.getV0())
+-            .setColor(r, g, b, 255);
+-        BufferUploader.drawWithShader(bufferBuilder.buildOrThrow());
++    public static void render(final GuiGraphicsExtractor graphics, final int x, final int y,
++                              final Holder<Chemical> chemical) {
++        final TextureAtlasSprite sprite = getSprite(chemical);
++        final int tint = getArgbTint(chemical);
++        graphics.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, 16, 16, tint);
+     }
+ 
+-    private static void render(final PoseStack poseStack,
+-                               final MultiBufferSource buffers,
+-                               final int light,
+-                               final int packedRgb,
+-                               final TextureAtlasSprite sprite) {
+-        final VertexConsumer buffer = buffers.getBuffer(RenderType.solid());
+-        final float scale = 0.3F;
+-        // y is flipped here
+-        final var x0 = -scale / 2;
+-        final var y0 = scale / 2;
+-        final var x1 = scale / 2;
+-        final var y1 = -scale / 2;
+-        final var transform = poseStack.last().pose();
+-        buffer.addVertex(transform, x0, y1, 0)
+-            .setColor(packedRgb)
+-            .setUv(sprite.getU0(), sprite.getV1())
+-            .setOverlay(OverlayTexture.NO_OVERLAY)
+-            .setLight(light)
+-            .setNormal(0, 0, 1);
+-        buffer.addVertex(transform, x1, y1, 0)
+-            .setColor(packedRgb)
+-            .setUv(sprite.getU1(), sprite.getV1())
+-            .setOverlay(OverlayTexture.NO_OVERLAY)
+-            .setLight(light)
+-            .setNormal(0, 0, 1);
+-        buffer.addVertex(transform, x1, y0, 0)
+-            .setColor(packedRgb)
+-            .setUv(sprite.getU1(), sprite.getV0())
+-            .setOverlay(OverlayTexture.NO_OVERLAY)
+-            .setLight(light)
+-            .setNormal(0, 0, 1);
+-        buffer.addVertex(transform, x0, y0, 0)
+-            .setColor(packedRgb)
+-            .setUv(sprite.getU0(), sprite.getV0())
+-            .setOverlay(OverlayTexture.NO_OVERLAY)
+-            .setLight(light)
+-            .setNormal(0, 0, 1);
++    public static void render(final PoseStack poseStack,
++                              final SubmitNodeCollector nodes,
++                              final int light,
++                              final Holder<Chemical> chemical) {
++        final TextureAtlasSprite sprite = getSprite(chemical);
++        final int tint = getArgbTint(chemical);
++        nodes.submitCustomGeometry(poseStack, RenderTypes.entitySolid(sprite.atlasLocation()), (pose, buffer) -> {
++            final float scale = 0.3F;
++            final float x0 = -scale / 2;
++            final float y0 = scale / 2;
++            final float x1 = scale / 2;
++            final float y1 = -scale / 2;
++            buffer.addVertex(pose, x0, y1, 0)
++                .setColor(tint)
++                .setUv(sprite.getU0(), sprite.getV1())
++                .setOverlay(OverlayTexture.NO_OVERLAY)
++                .setLight(light)
++                .setNormal(0, 0, 1);
++            buffer.addVertex(pose, x1, y1, 0)
++                .setColor(tint)
++                .setUv(sprite.getU1(), sprite.getV1())
++                .setOverlay(OverlayTexture.NO_OVERLAY)
++                .setLight(light)
++                .setNormal(0, 0, 1);
++            buffer.addVertex(pose, x1, y0, 0)
++                .setColor(tint)
++                .setUv(sprite.getU1(), sprite.getV0())
++                .setOverlay(OverlayTexture.NO_OVERLAY)
++                .setLight(light)
++                .setNormal(0, 0, 1);
++            buffer.addVertex(pose, x0, y0, 0)
++                .setColor(tint)
++                .setUv(sprite.getU0(), sprite.getV0())
++                .setOverlay(OverlayTexture.NO_OVERLAY)
++                .setLight(light)
++                .setNormal(0, 0, 1);
++        });
+     }
+ }
+diff --git a/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalResource.java b/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalResource.java
+index ebb6018..a729ba4 100644
+--- a/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalResource.java
++++ b/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalResource.java
+@@ -8,13 +8,28 @@ import com.refinedmods.refinedstorage.common.support.resource.ResourceTypes;
+ 
+ import java.util.List;
+ 
+-import mekanism.api.MekanismAPI;
+ import mekanism.api.chemical.Chemical;
+ import mekanism.api.chemical.ChemicalStack;
++import net.minecraft.core.Holder;
++import net.minecraft.network.chat.Component;
++
++public record ChemicalResource(Holder<Chemical> chemical) implements PlatformResourceKey {
++    public static ChemicalResource ofPlatform(final mekanism.api.chemical.ChemicalResource resource) {
++        return new ChemicalResource(resource.typeHolder());
++    }
+ 
+-public record ChemicalResource(Chemical chemical) implements PlatformResourceKey {
+     public static ChemicalResource ofChemicalStack(final ChemicalStack stack) {
+-        return new ChemicalResource(stack.getChemical());
++        return new ChemicalResource(stack.typeHolder());
++    }
++
++    public mekanism.api.chemical.ChemicalResource toPlatform() {
++        return mekanism.api.chemical.ChemicalResource.of(chemical);
++    }
++
++    public Component getDisplayName() {
++        return chemical.unwrapKey()
++            .map(Chemical::getTranslatedName)
++            .orElse(Component.empty());
+     }
+ 
+     @Override
+@@ -29,13 +44,9 @@ public record ChemicalResource(Chemical chemical) implements PlatformResourceKey
+ 
+     @Override
+     public List<ResourceTag> getTags() {
+-        return MekanismAPI.CHEMICAL_REGISTRY.wrapAsHolder(chemical)
+-            .tags()
+-            .flatMap(tagKey -> MekanismAPI.CHEMICAL_REGISTRY.getTag(tagKey).stream())
+-            .map(tag -> new ResourceTag(
+-                tag.key(),
+-                tag.stream().map(holder -> (PlatformResourceKey) new ChemicalResource(holder.value())).toList()
+-            )).toList();
++        return chemical.tags()
++            .map(tagKey -> new ResourceTag(tagKey, List.of(this)))
++            .toList();
+     }
+ 
+     @Override
+diff --git a/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalResourceContainerInsertStrategy.java b/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalResourceContainerInsertStrategy.java
+index 1c3951f..7f9d970 100644
+--- a/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalResourceContainerInsertStrategy.java
++++ b/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalResourceContainerInsertStrategy.java
+@@ -4,42 +4,63 @@ import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
+ import com.refinedmods.refinedstorage.api.resource.ResourceKey;
+ import com.refinedmods.refinedstorage.common.Platform;
+ import com.refinedmods.refinedstorage.common.api.support.resource.ResourceContainerInsertStrategy;
++import com.refinedmods.refinedstorage.neoforge.support.resource.SimpleItemStackResourceHandler;
+ 
+ import java.util.Optional;
+ 
+-import mekanism.api.Action;
+-import mekanism.api.chemical.Chemical;
+-import mekanism.api.chemical.ChemicalStack;
++import com.google.common.primitives.Ints;
+ import net.minecraft.world.item.ItemStack;
++import net.neoforged.neoforge.transfer.ResourceHandler;
++import net.neoforged.neoforge.transfer.access.ItemAccess;
++import net.neoforged.neoforge.transfer.transaction.Transaction;
+ 
+ class ChemicalResourceContainerInsertStrategy implements ResourceContainerInsertStrategy {
+     @Override
+     public Optional<InsertResult> insert(final ItemStack container, final ResourceAmount resourceAmount) {
+-        if (!(resourceAmount.resource() instanceof ChemicalResource(Chemical chemical))) {
++        if (!(resourceAmount.resource() instanceof ChemicalResource chemicalResource)) {
+             return Optional.empty();
+         }
+-        final ItemStack modifiedContainer = container.copy();
+-        return Optional.ofNullable(modifiedContainer.getCapability(ChemicalUtil.ITEM_CAPABILITY))
+-            .map(handler -> handler.insertChemical(
+-                new ChemicalStack(chemical, resourceAmount.amount()),
+-                Action.EXECUTE
+-            ))
+-            .map(remainder -> resourceAmount.amount() - remainder.getAmount())
+-            .map(inserted -> new InsertResult(modifiedContainer, inserted));
++        final SimpleItemStackResourceHandler handler = SimpleItemStackResourceHandler.forStack(container.copy());
++        final ItemAccess access = ItemAccess.forHandlerIndex(handler, 0);
++        final ResourceHandler<mekanism.api.chemical.ChemicalResource> cap =
++            handler.getStack().getCapability(ChemicalUtil.ITEM_CAPABILITY, access);
++        if (cap == null) {
++            return Optional.empty();
++        }
++        try (Transaction tx = Transaction.openRoot()) {
++            final int inserted = cap.insert(
++                chemicalResource.toPlatform(),
++                Ints.saturatedCast(resourceAmount.amount()),
++                tx
++            );
++            if (inserted <= 0) {
++                return Optional.empty();
++            }
++            tx.commit();
++            return Optional.of(new InsertResult(handler.getStack(), inserted));
++        }
+     }
+ 
+     @Override
+     public Optional<ConversionInfo> getConversionInfo(final ResourceKey resource, final ItemStack carriedStack) {
+-        if (!(resource instanceof ChemicalResource(Chemical chemical))) {
++        if (!(resource instanceof ChemicalResource chemicalResource)) {
+             return Optional.empty();
+         }
+-        final ItemStack modifiedStack = carriedStack.copy();
+-        return Optional.ofNullable(modifiedStack.getCapability(ChemicalUtil.ITEM_CAPABILITY))
+-            .map(handler -> handler.insertChemical(
+-                new ChemicalStack(chemical, Platform.INSTANCE.getBucketAmount()),
+-                Action.EXECUTE
+-            ))
+-            .filter(ChemicalStack::isEmpty)
+-            .map(result -> new ConversionInfo(carriedStack, modifiedStack));
++        final SimpleItemStackResourceHandler handler = SimpleItemStackResourceHandler.forStack(carriedStack.copy());
++        final ItemAccess access = ItemAccess.forHandlerIndex(handler, 0);
++        final ResourceHandler<mekanism.api.chemical.ChemicalResource> cap =
++            handler.getStack().getCapability(ChemicalUtil.ITEM_CAPABILITY, access);
++        if (cap == null) {
++            return Optional.empty();
++        }
++        try (Transaction tx = Transaction.openRoot()) {
++            final int requested = Ints.saturatedCast(Platform.INSTANCE.getBucketAmount());
++            final int inserted = cap.insert(chemicalResource.toPlatform(), requested, tx);
++            if (inserted < requested) {
++                return Optional.empty();
++            }
++            tx.commit();
++            return Optional.of(new ConversionInfo(carriedStack, handler.getStack()));
++        }
+     }
+ }
+diff --git a/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalResourceFactory.java b/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalResourceFactory.java
+index ecedcad..ce8be80 100644
+--- a/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalResourceFactory.java
++++ b/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalResourceFactory.java
+@@ -6,20 +6,28 @@ import com.refinedmods.refinedstorage.common.api.support.resource.ResourceFactor
+ 
+ import java.util.Optional;
+ 
+-import mekanism.api.Action;
++import mekanism.common.capabilities.Capabilities;
+ import net.minecraft.world.item.ItemStack;
+-
+-import static com.refinedmods.refinedstorage.mekanism.ChemicalResource.ofChemicalStack;
++import net.neoforged.neoforge.transfer.ResourceHandler;
+ 
+ public enum ChemicalResourceFactory implements ResourceFactory {
+     INSTANCE;
+ 
+     @Override
+     public Optional<ResourceAmount> create(final ItemStack stack) {
+-        return Optional.ofNullable(stack.getCapability(ChemicalUtil.ITEM_CAPABILITY))
+-            .map(handler -> handler.extractChemical(Long.MAX_VALUE, Action.SIMULATE))
+-            .filter(chemicalStack -> !chemicalStack.isEmpty())
+-            .map(chemicalStack -> new ResourceAmount(ofChemicalStack(chemicalStack), chemicalStack.getAmount()));
++        final ResourceHandler<mekanism.api.chemical.ChemicalResource> handler =
++            Capabilities.CHEMICAL.getQueryOnlyCapability(stack);
++        if (handler == null) {
++            return Optional.empty();
++        }
++        for (int i = 0; i < handler.size(); ++i) {
++            final mekanism.api.chemical.ChemicalResource resource = handler.getResource(i);
++            final long amount = handler.getAmountAsLong(i);
++            if (!resource.isEmpty() && amount > 0) {
++                return Optional.of(new ResourceAmount(ChemicalResource.ofPlatform(resource), amount));
++            }
++        }
++        return Optional.empty();
+     }
+ 
+     @Override
+diff --git a/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalResourceRendering.java b/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalResourceRendering.java
+index 8cd3d25..bba6461 100644
+--- a/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalResourceRendering.java
++++ b/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalResourceRendering.java
+@@ -1,6 +1,7 @@
+ package com.refinedmods.refinedstorage.mekanism;
+ 
+ import com.refinedmods.refinedstorage.api.resource.ResourceKey;
++import com.refinedmods.refinedstorage.common.Platform;
+ import com.refinedmods.refinedstorage.common.api.support.resource.ResourceRendering;
+ import com.refinedmods.refinedstorage.common.util.IdentifierUtil;
+ 
+@@ -11,12 +12,9 @@ import java.util.List;
+ import java.util.Locale;
+ 
+ import com.mojang.blaze3d.vertex.PoseStack;
+-import mekanism.api.chemical.Chemical;
+-import net.minecraft.client.gui.GuiGraphics;
+-import net.minecraft.client.renderer.MultiBufferSource;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.renderer.SubmitNodeCollector;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.world.level.Level;
+-import net.neoforged.neoforge.fluids.FluidType;
+ 
+ public class ChemicalResourceRendering implements ResourceRendering {
+     private static final DecimalFormat FORMATTER = new DecimalFormat(
+@@ -31,35 +29,35 @@ public class ChemicalResourceRendering implements ResourceRendering {
+ 
+     @Override
+     public Component getDisplayName(final ResourceKey resourceKey) {
+-        if (resourceKey instanceof ChemicalResource(Chemical chemical)) {
+-            return chemical.getTextComponent();
++        if (resourceKey instanceof ChemicalResource chemicalResource) {
++            return chemicalResource.getDisplayName();
+         }
+         return Component.empty();
+     }
+ 
+     @Override
+     public List<Component> getTooltip(final ResourceKey resourceKey) {
+-        if (resourceKey instanceof ChemicalResource(Chemical chemical)) {
+-            return List.of(chemical.getTextComponent());
++        if (resourceKey instanceof ChemicalResource chemicalResource) {
++            return List.of(chemicalResource.getDisplayName());
+         }
+         return Collections.emptyList();
+     }
+ 
+     @Override
+-    public void render(final ResourceKey resourceKey, final GuiGraphics graphics, final int x, final int y) {
+-        if (resourceKey instanceof ChemicalResource(Chemical chemical)) {
+-            ChemicalRenderer.render(graphics.pose(), x, y, chemical);
++    public void render(final ResourceKey resourceKey, final GuiGraphicsExtractor graphics, final int x, final int y) {
++        if (resourceKey instanceof ChemicalResource chemicalResource) {
++            ChemicalRenderer.render(graphics, x, y, chemicalResource.chemical());
+         }
+     }
+ 
+     @Override
+     public void render(final ResourceKey resourceKey,
+                        final PoseStack poseStack,
+-                       final MultiBufferSource multiBufferSource,
++                       final SubmitNodeCollector nodes,
+                        final int light,
+-                       final Level level) {
+-        if (resourceKey instanceof ChemicalResource(Chemical chemical)) {
+-            ChemicalRenderer.render(poseStack, multiBufferSource, light, chemical);
++                       final long seed) {
++        if (resourceKey instanceof ChemicalResource chemicalResource) {
++            ChemicalRenderer.render(poseStack, nodes, light, chemicalResource.chemical());
+         }
+     }
+ 
+@@ -74,6 +72,6 @@ public class ChemicalResourceRendering implements ResourceRendering {
+     }
+ 
+     private static double convertToBuckets(final long mb) {
+-        return mb / (double) FluidType.BUCKET_VOLUME;
++        return mb / (double) Platform.INSTANCE.getBucketAmount();
+     }
+ }
+diff --git a/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalResourceType.java b/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalResourceType.java
+index add2769..dd67c7d 100644
+--- a/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalResourceType.java
++++ b/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalResourceType.java
+@@ -2,52 +2,41 @@ package com.refinedmods.refinedstorage.mekanism;
+ 
+ import com.refinedmods.refinedstorage.api.network.impl.node.grid.GridOperationsImpl;
+ import com.refinedmods.refinedstorage.api.network.node.grid.GridOperations;
++import com.refinedmods.refinedstorage.api.resource.ResourceKey;
+ import com.refinedmods.refinedstorage.api.storage.Actor;
+ import com.refinedmods.refinedstorage.api.storage.root.RootStorage;
+ import com.refinedmods.refinedstorage.common.Platform;
+ import com.refinedmods.refinedstorage.common.api.storage.StorageType;
+ import com.refinedmods.refinedstorage.common.api.support.resource.PlatformResourceKey;
+ import com.refinedmods.refinedstorage.common.api.support.resource.ResourceType;
+-import com.refinedmods.refinedstorage.common.storage.SameTypeStorageType;
++import com.refinedmods.refinedstorage.common.storage.ResourceStorageType;
+ 
+ import com.mojang.serialization.Codec;
+ import com.mojang.serialization.MapCodec;
+ import com.mojang.serialization.codecs.RecordCodecBuilder;
+-import mekanism.api.chemical.Chemical;
++import mekanism.api.chemical.ChemicalInstance;
+ import net.minecraft.network.RegistryFriendlyByteBuf;
+-import net.minecraft.network.chat.MutableComponent;
+ import net.minecraft.network.codec.StreamCodec;
+-import net.minecraft.resources.ResourceLocation;
+-
+-import static com.refinedmods.refinedstorage.mekanism.MekanismIntegrationIdentifierUtil.createMekanismIntegrationIdentifier;
+-import static com.refinedmods.refinedstorage.mekanism.MekanismIntegrationIdentifierUtil.createMekanismIntegrationTranslation;
+ 
+ public enum ChemicalResourceType implements ResourceType {
+     INSTANCE;
+ 
+     public static final MapCodec<ChemicalResource> MAP_CODEC = RecordCodecBuilder.mapCodec(ins -> ins.group(
+-        Chemical.CODEC.fieldOf("chemical").forGetter(ChemicalResource::chemical)
++        ChemicalInstance.CHEMICAL_HOLDER_CODEC.fieldOf("chemical").forGetter(ChemicalResource::chemical)
+     ).apply(ins, ChemicalResource::new));
+     public static final Codec<ChemicalResource> CODEC = MAP_CODEC.codec();
+     public static final StreamCodec<RegistryFriendlyByteBuf, ChemicalResource> STREAM_CODEC = StreamCodec.composite(
+-        Chemical.STREAM_CODEC, ChemicalResource::chemical,
++        ChemicalInstance.CHEMICAL_HOLDER_STREAM_CODEC, ChemicalResource::chemical,
+         ChemicalResource::new
+     );
+-    public static final StorageType STORAGE_TYPE = new SameTypeStorageType<>(
+-        CODEC,
+-        resource -> resource instanceof ChemicalResource(Chemical chemical)
+-            && !chemical.hasAttributesWithValidation(),
+-        ChemicalResource.class::cast,
++    @SuppressWarnings({"unchecked", "rawtypes"})
++    public static final StorageType STORAGE_TYPE = new ResourceStorageType(
++        (Codec<ResourceKey>) (Codec) CODEC,
++        ChemicalResource.class::isInstance,
+         Platform.INSTANCE.getBucketAmount(),
+         Platform.INSTANCE.getBucketAmount() * 16
+     );
+ 
+-    private static final MutableComponent TITLE = createMekanismIntegrationTranslation(
+-        "misc",
+-        "resource_type.chemical"
+-    );
+-    private static final ResourceLocation SPRITE = createMekanismIntegrationIdentifier("chemical_resource_type");
+-
+     @Override
+     @SuppressWarnings({"unchecked", "rawtypes"})
+     public MapCodec<PlatformResourceKey> getMapCodec() {
+@@ -60,16 +49,6 @@ public enum ChemicalResourceType implements ResourceType {
+         return (StreamCodec) STREAM_CODEC;
+     }
+ 
+-    @Override
+-    public MutableComponent getTitle() {
+-        return TITLE;
+-    }
+-
+-    @Override
+-    public ResourceLocation getSprite() {
+-        return SPRITE;
+-    }
+-
+     @Override
+     public long normalizeAmount(final double amount) {
+         return (long) (amount * Platform.INSTANCE.getBucketAmount());
+diff --git a/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalUtil.java b/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalUtil.java
+index c29a92f..4ab8374 100644
+--- a/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalUtil.java
++++ b/src/main/java/com/refinedmods/refinedstorage/mekanism/ChemicalUtil.java
+@@ -1,44 +1,44 @@
+ package com.refinedmods.refinedstorage.mekanism;
+ 
+-import com.refinedmods.refinedstorage.api.core.Action;
+-import com.refinedmods.refinedstorage.api.core.NullableType;
++import com.refinedmods.refinedstorage.api.resource.ResourceKey;
+ 
+-import mekanism.api.MekanismAPI;
+-import mekanism.api.chemical.ChemicalStack;
+-import mekanism.api.chemical.IChemicalHandler;
++import mekanism.common.capabilities.Capabilities;
+ import net.minecraft.core.Direction;
+-import net.minecraft.resources.ResourceLocation;
+ import net.neoforged.neoforge.capabilities.BlockCapability;
+ import net.neoforged.neoforge.capabilities.ItemCapability;
++import net.neoforged.neoforge.transfer.ResourceHandler;
++import net.neoforged.neoforge.transfer.access.ItemAccess;
++import org.jspecify.annotations.Nullable;
+ 
+-public class ChemicalUtil {
+-    private static final ResourceLocation CHEMICAL_HANDLER_ID = ResourceLocation.fromNamespaceAndPath(
+-        MekanismAPI.MEKANISM_MODID,
+-        "chemical_handler"
+-    );
+-    public static final BlockCapability<IChemicalHandler, @NullableType Direction> BLOCK_CAPABILITY = BlockCapability
+-        .createSided(CHEMICAL_HANDLER_ID, IChemicalHandler.class);
+-    public static final ItemCapability<IChemicalHandler, Void> ITEM_CAPABILITY = ItemCapability
+-        .createVoid(CHEMICAL_HANDLER_ID, IChemicalHandler.class);
++public final class ChemicalUtil {
++    public static final BlockCapability<ResourceHandler<mekanism.api.chemical.ChemicalResource>, @Nullable Direction>
++        BLOCK_CAPABILITY = Capabilities.CHEMICAL.block();
++    public static final ItemCapability<ResourceHandler<mekanism.api.chemical.ChemicalResource>, ItemAccess>
++        ITEM_CAPABILITY = Capabilities.CHEMICAL.item();
+ 
+     private ChemicalUtil() {
+     }
+ 
+-    public static long getCurrentAmount(final IChemicalHandler handler, final ChemicalResource resource) {
++    public static ChemicalResource ofPlatform(final mekanism.api.chemical.ChemicalResource resource) {
++        return ChemicalResource.ofPlatform(resource);
++    }
++
++    public static mekanism.api.chemical.@Nullable ChemicalResource optionalToPlatform(final ResourceKey resource) {
++        if (resource instanceof ChemicalResource chemicalResource) {
++            return chemicalResource.toPlatform();
++        }
++        return null;
++    }
++
++    public static long getCurrentAmount(final ResourceHandler<mekanism.api.chemical.ChemicalResource> handler,
++                                        final ChemicalResource resource) {
+         long amount = 0;
+-        for (int i = 0; i < handler.getChemicalTanks(); ++i) {
+-            final ChemicalStack tank = handler.getChemicalInTank(i);
+-            if (tank.getChemical() == resource.chemical()) {
+-                amount += tank.getAmount();
++        for (int i = 0; i < handler.size(); ++i) {
++            final mekanism.api.chemical.ChemicalResource tank = handler.getResource(i);
++            if (!tank.isEmpty() && tank.typeHolder().equals(resource.chemical())) {
++                amount += handler.getAmountAsLong(i);
+             }
+         }
+         return amount;
+     }
+-
+-    public static mekanism.api.Action toMekanismAction(final Action action) {
+-        return switch (action) {
+-            case EXECUTE -> mekanism.api.Action.EXECUTE;
+-            case SIMULATE -> mekanism.api.Action.SIMULATE;
+-        };
+-    }
+ }
+diff --git a/src/main/java/com/refinedmods/refinedstorage/mekanism/ClientModInitializer.java b/src/main/java/com/refinedmods/refinedstorage/mekanism/ClientModInitializer.java
+index 0ab1ff8..06a9456 100644
+--- a/src/main/java/com/refinedmods/refinedstorage/mekanism/ClientModInitializer.java
++++ b/src/main/java/com/refinedmods/refinedstorage/mekanism/ClientModInitializer.java
+@@ -6,15 +6,18 @@ import com.refinedmods.refinedstorage.mekanism.content.Menus;
+ import com.refinedmods.refinedstorage.mekanism.grid.ChemicalGridInsertionHint;
+ import com.refinedmods.refinedstorage.mekanism.storage.ChemicalStorageVariant;
+ 
++import net.minecraft.client.core.registries.ClientRegistries;
+ import net.minecraft.client.gui.screens.MenuScreens;
+ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
++import net.minecraft.core.registries.BuiltInRegistries;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
++import net.minecraft.resources.ResourceKey;
+ import net.minecraft.world.entity.player.Inventory;
+ import net.minecraft.world.inventory.AbstractContainerMenu;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
++import net.neoforged.neoforge.registries.RegisterEvent;
+ 
+ import static com.refinedmods.refinedstorage.mekanism.MekanismIntegrationIdentifierUtil.createMekanismIntegrationIdentifier;
+ 
+@@ -29,7 +32,7 @@ public final class ClientModInitializer {
+             new ChemicalResourceRendering()
+         );
+         RefinedStorageClientApi.INSTANCE.addAlternativeGridInsertionHint(new ChemicalGridInsertionHint());
+-        final ResourceLocation diskModel = createMekanismIntegrationIdentifier("block/disk/chemical_disk");
++        final Identifier diskModel = createMekanismIntegrationIdentifier("block/disk/chemical_disk");
+         for (final ChemicalStorageVariant variant : ChemicalStorageVariant.values()) {
+             RefinedStorageClientApi.INSTANCE.registerDiskModel(
+                 Items.getChemicalStorageDisk(variant),
+@@ -39,18 +42,23 @@ public final class ClientModInitializer {
+     }
+ 
+     @SubscribeEvent
+-    public static void onRegisterMenuScreens(final RegisterMenuScreensEvent e) {
+-        e.register(
+-            Menus.getChemicalStorage(),
+-            new MenuScreens.ScreenConstructor<AbstractContainerMenu, AbstractContainerScreen<AbstractContainerMenu>>() {
+-                @Override
+-                public AbstractContainerScreen<AbstractContainerMenu> create(final AbstractContainerMenu menu,
+-                                                                             final Inventory inventory,
+-                                                                             final Component title) {
+-                    return RefinedStorageClientApi.INSTANCE.createStorageBlockScreen(menu, inventory, title,
+-                        ChemicalResource.class);
+-                }
++    @SuppressWarnings({"unchecked", "rawtypes"})
++    public static void onRegisterClientRegistries(final RegisterEvent e) {
++        e.register(ClientRegistries.MENU_SCREEN, registry -> {
++            final Identifier id = BuiltInRegistries.MENU.getKey(Menus.getChemicalStorage());
++            if (id != null) {
++                registry.register(
++                    ResourceKey.create(ClientRegistries.MENU_SCREEN, id),
++                    (MenuScreens.ScreenConstructor<AbstractContainerMenu,
++                        AbstractContainerScreen<AbstractContainerMenu>>) (menu, inventory, title) ->
++                        RefinedStorageClientApi.INSTANCE.createStorageBlockScreen(
++                            menu,
++                            inventory,
++                            title,
++                            ChemicalResource.class
++                        )
++                );
+             }
+-        );
++        });
+     }
+ }
+diff --git a/src/main/java/com/refinedmods/refinedstorage/mekanism/MekanismIntegrationIdentifierUtil.java b/src/main/java/com/refinedmods/refinedstorage/mekanism/MekanismIntegrationIdentifierUtil.java
+index 45f3da5..0b647a5 100644
+--- a/src/main/java/com/refinedmods/refinedstorage/mekanism/MekanismIntegrationIdentifierUtil.java
++++ b/src/main/java/com/refinedmods/refinedstorage/mekanism/MekanismIntegrationIdentifierUtil.java
+@@ -2,7 +2,7 @@ package com.refinedmods.refinedstorage.mekanism;
+ 
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.network.chat.MutableComponent;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ 
+ public final class MekanismIntegrationIdentifierUtil {
+     public static final String MOD_ID = "refinedstorage_mekanism_integration";
+@@ -10,8 +10,8 @@ public final class MekanismIntegrationIdentifierUtil {
+     private MekanismIntegrationIdentifierUtil() {
+     }
+ 
+-    public static ResourceLocation createMekanismIntegrationIdentifier(final String value) {
+-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, value);
++    public static Identifier createMekanismIntegrationIdentifier(final String value) {
++        return Identifier.fromNamespaceAndPath(MOD_ID, value);
+     }
+ 
+     public static String createMekanismIntegrationTranslationKey(final String category, final String value) {
+diff --git a/src/main/java/com/refinedmods/refinedstorage/mekanism/ModInitializer.java b/src/main/java/com/refinedmods/refinedstorage/mekanism/ModInitializer.java
+index 075032a..4fda54f 100644
+--- a/src/main/java/com/refinedmods/refinedstorage/mekanism/ModInitializer.java
++++ b/src/main/java/com/refinedmods/refinedstorage/mekanism/ModInitializer.java
+@@ -1,10 +1,8 @@
+ package com.refinedmods.refinedstorage.mekanism;
+ 
+ import com.refinedmods.refinedstorage.common.api.RefinedStorageApi;
+-import com.refinedmods.refinedstorage.common.content.BlockConstants;
++import com.refinedmods.refinedstorage.common.content.BlockProperties;
+ import com.refinedmods.refinedstorage.common.content.ExtendedMenuTypeFactory;
+-import com.refinedmods.refinedstorage.common.storage.StorageContainerUpgradeRecipe;
+-import com.refinedmods.refinedstorage.common.storage.StorageContainerUpgradeRecipeSerializer;
+ import com.refinedmods.refinedstorage.common.support.SimpleItem;
+ import com.refinedmods.refinedstorage.mekanism.autocrafting.ChemicalPatternProviderExternalPatternSinkFactory;
+ import com.refinedmods.refinedstorage.mekanism.content.BlockEntities;
+@@ -18,7 +16,6 @@ import com.refinedmods.refinedstorage.mekanism.grid.ChemicalGridExtractionStrate
+ import com.refinedmods.refinedstorage.mekanism.grid.ChemicalGridInsertionStrategy;
+ import com.refinedmods.refinedstorage.mekanism.grid.ChemicalGridResourceRepositoryMapper;
+ import com.refinedmods.refinedstorage.mekanism.importer.ChemicalImporterTransferStrategyFactory;
+-import com.refinedmods.refinedstorage.mekanism.recipemod.EmiChemicalResourceModIngredientConverter;
+ import com.refinedmods.refinedstorage.mekanism.recipemod.JeiChemicalRecipeModIngredientConverter;
+ import com.refinedmods.refinedstorage.mekanism.storage.ChemicalStorageBlockBlockItem;
+ import com.refinedmods.refinedstorage.mekanism.storage.ChemicalStorageBlockProvider;
+@@ -26,6 +23,7 @@ import com.refinedmods.refinedstorage.mekanism.storage.ChemicalStorageDiskItem;
+ import com.refinedmods.refinedstorage.mekanism.storage.ChemicalStorageVariant;
+ import com.refinedmods.refinedstorage.mekanism.storagemonitor.ChemicalStorageMonitorInsertionStrategy;
+ import com.refinedmods.refinedstorage.neoforge.api.RefinedStorageNeoForgeApi;
++import com.refinedmods.refinedstorage.neoforge.autocrafting.ResourceHandlerExternalPatternSinkStrategyFactoryImpl;
+ 
+ import java.util.Set;
+ 
+@@ -33,13 +31,12 @@ import net.minecraft.core.registries.BuiltInRegistries;
+ import net.minecraft.core.registries.Registries;
+ import net.minecraft.network.RegistryFriendlyByteBuf;
+ import net.minecraft.network.codec.StreamCodec;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.resources.ResourceKey;
+-import net.minecraft.resources.ResourceLocation;
+ import net.minecraft.world.inventory.AbstractContainerMenu;
+ import net.minecraft.world.inventory.MenuType;
+ import net.minecraft.world.item.CreativeModeTab;
+ import net.minecraft.world.item.Item;
+-import net.minecraft.world.item.crafting.RecipeSerializer;
+ import net.minecraft.world.level.block.Block;
+ import net.minecraft.world.level.block.entity.BlockEntityType;
+ import net.neoforged.api.distmarker.Dist;
+@@ -61,15 +58,15 @@ import static com.refinedmods.refinedstorage.mekanism.MekanismIntegrationIdentif
+ 
+ @Mod(MekanismIntegrationIdentifierUtil.MOD_ID)
+ public final class ModInitializer {
+-    private static final ResourceLocation CHEMICAL_ID = createMekanismIntegrationIdentifier("chemical");
++    private static final Identifier CHEMICAL_ID = createMekanismIntegrationIdentifier("chemical");
+ 
+     private static final Config CONFIG = new Config();
+ 
+     public ModInitializer(final IEventBus eventBus, final ModContainer modContainer) {
+-        modContainer.registerConfig(ModConfig.Type.COMMON, CONFIG.getSpec());
+-        if (FMLEnvironment.dist == Dist.CLIENT) {
++        modContainer.registerConfig(ModConfig.Type.LOCAL, CONFIG.getSpec());
++        if (FMLEnvironment.getDist() == Dist.CLIENT) {
+             eventBus.addListener(ClientModInitializer::onClientSetup);
+-            eventBus.addListener(ClientModInitializer::onRegisterMenuScreens);
++            eventBus.addListener(ClientModInitializer::onRegisterClientRegistries);
+             modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+         }
+         eventBus.addListener(this::setup);
+@@ -114,13 +111,6 @@ public final class ModInitializer {
+         };
+         registerMenus(menuRegistry, extendedMenuTypeFactory);
+         menuRegistry.register(eventBus);
+-
+-        final DeferredRegister<RecipeSerializer<?>> recipeSerializerRegistry = DeferredRegister.create(
+-            BuiltInRegistries.RECIPE_SERIALIZER,
+-            MekanismIntegrationIdentifierUtil.MOD_ID
+-        );
+-        registerRecipeSerializers(recipeSerializerRegistry);
+-        recipeSerializerRegistry.register(eventBus);
+     }
+ 
+     private static void registerBlocks(final DeferredRegister<Block> registry) {
+@@ -128,7 +118,8 @@ public final class ModInitializer {
+             Blocks.setChemicalStorageBlock(
+                 variant,
+                 registry.register(variant.getStorageBlockId().getPath(),
+-                    () -> RefinedStorageApi.INSTANCE.createStorageBlock(BlockConstants.PROPERTIES,
++                    () -> RefinedStorageApi.INSTANCE.createStorageBlock(
++                        BlockProperties.stone(variant.getStorageBlockId()),
+                         new ChemicalStorageBlockProvider(variant)
+                     )));
+         }
+@@ -139,12 +130,16 @@ public final class ModInitializer {
+             if (variant.getStoragePartId() != null) {
+                 Items.setChemicalStoragePart(
+                     variant,
+-                    registry.register(variant.getStoragePartId().getPath(), SimpleItem::new)
++                    registry.register(
++                        variant.getStoragePartId().getPath(),
++                        () -> new SimpleItem(variant.getStoragePartId())
++                    )
+                 );
+             }
+             Items.setChemicalStorageDisk(
+                 variant,
+                 registry.register(variant.getStorageDiskId().getPath(), () -> new ChemicalStorageDiskItem(
++                    variant.getStorageDiskId(),
+                     RefinedStorageApi.INSTANCE.getStorageContainerItemHelper(),
+                     variant
+                 ))
+@@ -152,6 +147,7 @@ public final class ModInitializer {
+             Items.setChemicalStorageBlock(
+                 variant,
+                 registry.register(variant.getStorageBlockId().getPath(), () -> new ChemicalStorageBlockBlockItem(
++                    variant.getStorageBlockId(),
+                     Blocks.getChemicalStorageBlock(variant),
+                     variant
+                 ))
+@@ -170,8 +166,7 @@ public final class ModInitializer {
+                         state,
+                         new ChemicalStorageBlockProvider(variant)
+                     ),
+-                    Set.of(Blocks.getChemicalStorageBlock(variant)),
+-                    null
++                    Set.of(Blocks.getChemicalStorageBlock(variant))
+                 ))
+             );
+         }
+@@ -190,37 +185,18 @@ public final class ModInitializer {
+                     Menus.getChemicalStorage()), RefinedStorageApi.INSTANCE.getStorageBlockDataStreamCodec())));
+     }
+ 
+-    private static void registerRecipeSerializers(final DeferredRegister<RecipeSerializer<?>> registry) {
+-        registry.register(
+-            "chemical_storage_disk_upgrade",
+-            () -> new StorageContainerUpgradeRecipeSerializer<>(
+-                ChemicalStorageVariant.values(),
+-                to -> new StorageContainerUpgradeRecipe<>(
+-                    ChemicalStorageVariant.values(), to, Items::getChemicalStorageDisk
+-                )
+-            )
+-        );
+-        registry.register(
+-            "chemical_storage_block_upgrade",
+-            () -> new StorageContainerUpgradeRecipeSerializer<>(
+-                ChemicalStorageVariant.values(),
+-                to -> new StorageContainerUpgradeRecipe<>(
+-                    ChemicalStorageVariant.values(), to, Items::getChemicalStorageBlock
+-                )
+-            )
+-        );
+-    }
+-
+     private void setup(final FMLCommonSetupEvent e) {
+         e.enqueueWork(ModInitializer::registerExtensions);
+     }
+ 
+     private static void registerExtensions() {
+         RefinedStorageApi.INSTANCE.getResourceTypeRegistry().register(CHEMICAL_ID, ChemicalResourceType.INSTANCE);
+-        RefinedStorageApi.INSTANCE.getAlternativeResourceFactories().add(ChemicalResourceFactory.INSTANCE);
++        RefinedStorageApi.INSTANCE.addResourceFactory(ChemicalResourceFactory.INSTANCE);
+         RefinedStorageApi.INSTANCE.getStorageTypeRegistry().register(CHEMICAL_ID, ChemicalResourceType.STORAGE_TYPE);
+-        RefinedStorageApi.INSTANCE.addGridResourceRepositoryMapper(ChemicalResource.class,
+-            new ChemicalGridResourceRepositoryMapper());
++        RefinedStorageApi.INSTANCE.getGridResourceTypeRegistry().register(
++            CHEMICAL_ID,
++            ChemicalGridResourceRepositoryMapper.INSTANCE
++        );
+         RefinedStorageApi.INSTANCE.addGridInsertionStrategyFactory(ChemicalGridInsertionStrategy::new);
+         RefinedStorageApi.INSTANCE.addGridExtractionStrategyFactory(ChemicalGridExtractionStrategy::new);
+         RefinedStorageApi.INSTANCE.addStorageMonitorInsertionStrategy(new ChemicalStorageMonitorInsertionStrategy());
+@@ -239,12 +215,15 @@ public final class ModInitializer {
+         RefinedStorageApi.INSTANCE.addExternalStorageProviderFactory(
+             new QioExternalStorageProviderFactory()
+         );
+-        RefinedStorageApi.INSTANCE.addPatternProviderExternalPatternSinkFactory(
+-            new ChemicalPatternProviderExternalPatternSinkFactory()
++        RefinedStorageNeoForgeApi.INSTANCE.addResourceHandlerExternalPatternSinkStrategyFactory(
++            ChemicalResource.class,
++            new ResourceHandlerExternalPatternSinkStrategyFactoryImpl<>(
++                ChemicalUtil::optionalToPlatform,
++                ChemicalUtil::ofPlatform,
++                ChemicalUtil.BLOCK_CAPABILITY
++            )
+         );
+-        if (ModList.get().isLoaded("emi")) {
+-            RefinedStorageApi.INSTANCE.addIngredientConverter(new EmiChemicalResourceModIngredientConverter());
+-        } else if (ModList.get().isLoaded("jei")) {
++        if (ModList.get().isLoaded("jei")) {
+             RefinedStorageApi.INSTANCE.addIngredientConverter(new JeiChemicalRecipeModIngredientConverter());
+         }
+     }
+diff --git a/src/main/java/com/refinedmods/refinedstorage/mekanism/ResourceContainerChemicalHandlerAdapter.java b/src/main/java/com/refinedmods/refinedstorage/mekanism/ResourceContainerChemicalHandlerAdapter.java
+index b256ff3..629da34 100644
+--- a/src/main/java/com/refinedmods/refinedstorage/mekanism/ResourceContainerChemicalHandlerAdapter.java
++++ b/src/main/java/com/refinedmods/refinedstorage/mekanism/ResourceContainerChemicalHandlerAdapter.java
+@@ -1,15 +1,19 @@
+ package com.refinedmods.refinedstorage.mekanism;
+ 
++import com.refinedmods.refinedstorage.api.core.Action;
+ import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
+-import com.refinedmods.refinedstorage.api.resource.ResourceKey;
+ import com.refinedmods.refinedstorage.common.api.support.resource.ResourceContainer;
+ 
+-import mekanism.api.Action;
+-import mekanism.api.chemical.Chemical;
+-import mekanism.api.chemical.ChemicalStack;
+-import mekanism.api.chemical.IChemicalHandler;
++import java.util.Objects;
+ 
+-public class ResourceContainerChemicalHandlerAdapter implements IChemicalHandler {
++import net.neoforged.neoforge.transfer.ResourceHandler;
++import net.neoforged.neoforge.transfer.TransferPreconditions;
++import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
++import net.neoforged.neoforge.transfer.transaction.TransactionContext;
++
++public class ResourceContainerChemicalHandlerAdapter
++    extends SnapshotJournal<ResourceContainer>
++    implements ResourceHandler<mekanism.api.chemical.ChemicalResource> {
+     private final ResourceContainer container;
+ 
+     public ResourceContainerChemicalHandlerAdapter(final ResourceContainer container) {
+@@ -17,108 +21,84 @@ public class ResourceContainerChemicalHandlerAdapter implements IChemicalHandler
+     }
+ 
+     @Override
+-    public int getChemicalTanks() {
++    public int size() {
+         return container.size();
+     }
+ 
+     @Override
+-    public ChemicalStack getChemicalInTank(final int tank) {
+-        final ResourceAmount resourceAmount = container.get(tank);
+-        if (resourceAmount == null || !(resourceAmount.resource() instanceof ChemicalResource(Chemical chemical))) {
+-            return ChemicalStack.EMPTY;
++    public mekanism.api.chemical.ChemicalResource getResource(final int index) {
++        final ResourceAmount resourceAmount = container.get(index);
++        if (resourceAmount == null || !(resourceAmount.resource() instanceof ChemicalResource chemicalResource)) {
++            return mekanism.api.chemical.ChemicalResource.EMPTY;
+         }
+-        return new ChemicalStack(chemical, resourceAmount.amount());
++        return chemicalResource.toPlatform();
+     }
+ 
+     @Override
+-    public void setChemicalInTank(final int tank, final ChemicalStack chemicalStack) {
+-        if (chemicalStack.isEmpty()) {
+-            container.remove(tank);
+-        } else {
+-            final long amount = Math.min(chemicalStack.getAmount(),
+-                ChemicalResourceType.INSTANCE.getInterfaceExportLimit());
+-            container.set(tank, new ResourceAmount(ChemicalResource.ofChemicalStack(chemicalStack), amount));
++    public long getAmountAsLong(final int index) {
++        final ResourceAmount resourceAmount = container.get(index);
++        if (resourceAmount == null || !(resourceAmount.resource() instanceof ChemicalResource)) {
++            return 0;
+         }
++        return resourceAmount.amount();
+     }
+ 
+     @Override
+-    public long getChemicalTankCapacity(final int tank) {
+-        final ResourceKey resource = container.getResource(tank);
+-        if (resource == null || resource instanceof ChemicalResource) {
+-            return ChemicalResourceType.INSTANCE.getInterfaceExportLimit();
+-        }
+-        return 0;
++    public long getCapacityAsLong(final int index, final mekanism.api.chemical.ChemicalResource resource) {
++        return ChemicalResourceType.INSTANCE.getInterfaceExportLimit();
+     }
+ 
+     @Override
+-    public boolean isValid(final int tank, final ChemicalStack chemicalStack) {
++    public boolean isValid(final int index, final mekanism.api.chemical.ChemicalResource resource) {
+         return true;
+     }
+ 
+     @Override
+-    public ChemicalStack insertChemical(final int tank, final ChemicalStack chemicalStack, final Action action) {
+-        final ResourceAmount currentResource = container.get(tank);
+-        if (currentResource == null) {
+-            return insertChemicalInEmptyTank(tank, chemicalStack, action);
+-        } else if (currentResource.resource() instanceof ChemicalResource(Chemical otherChemical)
+-            && otherChemical == chemicalStack.getChemical()) {
+-            return insertChemicalInFilledTank(tank, chemicalStack, action, currentResource);
++    public int insert(final int index, final mekanism.api.chemical.ChemicalResource resource,
++                      final int amount, final TransactionContext transaction) {
++        Objects.checkIndex(index, size());
++        TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
++        if (amount == 0) {
++            return 0;
++        }
++        final ChemicalResource chemicalResource = ChemicalResource.ofPlatform(resource);
++        final long insertedSimulated = container.insert(chemicalResource, amount, Action.SIMULATE);
++        if (insertedSimulated > 0) {
++            updateSnapshots(transaction);
+         }
+-        return chemicalStack;
++        return (int) container.insert(chemicalResource, amount, Action.EXECUTE);
+     }
+ 
+-    private ChemicalStack insertChemicalInFilledTank(final int tank, final ChemicalStack chemicalStack,
+-                                                     final Action action, final ResourceAmount currentResource) {
+-        final long currentAmount = currentResource.amount();
+-        final long toInsert = Math.min(
+-            chemicalStack.getAmount(),
+-            ChemicalResourceType.INSTANCE.getInterfaceExportLimit() - currentAmount
+-        );
+-        if (toInsert <= 0) {
+-            return chemicalStack;
+-        }
+-        if (action == Action.EXECUTE) {
+-            container.set(tank, new ResourceAmount(currentResource.resource(), currentAmount + toInsert));
++    @Override
++    public int extract(final int index, final mekanism.api.chemical.ChemicalResource resource,
++                       final int amount, final TransactionContext transaction) {
++        Objects.checkIndex(index, size());
++        TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
++        if (amount == 0) {
++            return 0;
+         }
+-        final long remainder = chemicalStack.getAmount() - toInsert;
+-        if (remainder <= 0) {
+-            return ChemicalStack.EMPTY;
++        final ChemicalResource chemicalResource = ChemicalResource.ofPlatform(resource);
++        final long extractedSimulated = container.extract(chemicalResource, amount, Action.SIMULATE);
++        if (extractedSimulated > 0) {
++            updateSnapshots(transaction);
+         }
+-        return new ChemicalStack(chemicalStack.getChemical(), remainder);
++        return (int) container.extract(chemicalResource, amount, Action.EXECUTE);
+     }
+ 
+-    private ChemicalStack insertChemicalInEmptyTank(final int tank, final ChemicalStack chemicalStack,
+-                                                    final Action action) {
+-        final long toInsert = Math.min(
+-            chemicalStack.getAmount(),
+-            ChemicalResourceType.INSTANCE.getInterfaceExportLimit()
+-        );
+-        if (action == Action.EXECUTE) {
+-            container.set(tank, new ResourceAmount(ChemicalResource.ofChemicalStack(chemicalStack), toInsert));
+-        }
+-        final long remainder = chemicalStack.getAmount() - toInsert;
+-        if (remainder <= 0) {
+-            return ChemicalStack.EMPTY;
+-        }
+-        return new ChemicalStack(chemicalStack.getChemical(), remainder);
++    @Override
++    protected ResourceContainer createSnapshot() {
++        return container.copy();
+     }
+ 
+     @Override
+-    public ChemicalStack extractChemical(final int tank, final long amount, final Action action) {
+-        if (amount <= 0) {
+-            return ChemicalStack.EMPTY;
+-        }
+-        final ResourceAmount currentResource = container.get(tank);
+-        if (currentResource == null || !(currentResource.resource() instanceof ChemicalResource(Chemical chemical))) {
+-            return ChemicalStack.EMPTY;
+-        }
+-        final long toExtract = Math.min(amount, currentResource.amount());
+-        if (toExtract <= 0) {
+-            return ChemicalStack.EMPTY;
+-        }
+-        if (action == Action.EXECUTE) {
+-            container.shrink(tank, toExtract);
++    protected void revertToSnapshot(final ResourceContainer snapshot) {
++        for (int i = 0; i < snapshot.size(); ++i) {
++            final ResourceAmount snapshotSlot = snapshot.get(i);
++            if (snapshotSlot == null) {
++                container.remove(i);
++            } else {
++                container.set(i, snapshotSlot);
++            }
+         }
+-        return new ChemicalStack(chemical, toExtract);
+     }
+ }
+diff --git a/src/main/java/com/refinedmods/refinedstorage/mekanism/autocrafting/ChemicalPatternProviderExternalPatternSink.java b/src/main/java/com/refinedmods/refinedstorage/mekanism/autocrafting/ChemicalPatternProviderExternalPatternSink.java
+index ad3173f..acdaecd 100644
+--- a/src/main/java/com/refinedmods/refinedstorage/mekanism/autocrafting/ChemicalPatternProviderExternalPatternSink.java
++++ b/src/main/java/com/refinedmods/refinedstorage/mekanism/autocrafting/ChemicalPatternProviderExternalPatternSink.java
+@@ -10,13 +10,12 @@ import com.refinedmods.refinedstorage.mekanism.ChemicalResource;
+ 
+ import java.util.Collection;
+ 
+-import mekanism.api.chemical.ChemicalStack;
+-import mekanism.api.chemical.IChemicalHandler;
++import com.google.common.primitives.Ints;
++import net.neoforged.neoforge.transfer.ResourceHandler;
++import net.neoforged.neoforge.transfer.transaction.Transaction;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+-import static com.refinedmods.refinedstorage.mekanism.ChemicalUtil.toMekanismAction;
+-
+ class ChemicalPatternProviderExternalPatternSink implements PlatformPatternProviderExternalPatternSink {
+     private static final Logger LOGGER = LoggerFactory.getLogger(ChemicalPatternProviderExternalPatternSink.class);
+ 
+@@ -27,7 +26,7 @@ class ChemicalPatternProviderExternalPatternSink implements PlatformPatternProvi
+     }
+ 
+     @Override
+-    public ExternalPatternSink.Result accept(final Collection<ResourceAmount> resources, final Action action) {
++    public ExternalPatternSink.Result insertAll(final Collection<ResourceAmount> resources, final Action action) {
+         return capabilityCache.getCapability()
+             .map(handler -> accept(resources, action, handler))
+             .orElse(ExternalPatternSink.Result.SKIPPED);
+@@ -35,28 +34,36 @@ class ChemicalPatternProviderExternalPatternSink implements PlatformPatternProvi
+ 
+     private ExternalPatternSink.Result accept(final Collection<ResourceAmount> resources,
+                                               final Action action,
+-                                              final IChemicalHandler handler) {
+-        for (final ResourceAmount resource : resources) {
+-            if (resource.resource() instanceof ChemicalResource chemicalResource
+-                && !accept(action, handler, resource.amount(), chemicalResource)) {
+-                return ExternalPatternSink.Result.REJECTED;
++                                              final ResourceHandler<mekanism.api.chemical.ChemicalResource> handler) {
++        try (Transaction tx = Transaction.openRoot()) {
++            for (final ResourceAmount resource : resources) {
++                if (resource.resource() instanceof ChemicalResource chemicalResource
++                    && !accept(action, handler, resource.amount(), chemicalResource, tx)) {
++                    return ExternalPatternSink.Result.REJECTED;
++                }
++            }
++            if (action == Action.EXECUTE) {
++                tx.commit();
+             }
++            return ExternalPatternSink.Result.ACCEPTED;
+         }
+-        return ExternalPatternSink.Result.ACCEPTED;
+     }
+ 
+     private boolean accept(final Action action,
+-                           final IChemicalHandler handler,
++                           final ResourceHandler<mekanism.api.chemical.ChemicalResource> handler,
+                            final long amount,
+-                           final ChemicalResource chemicalResource) {
+-        final ChemicalStack stack = new ChemicalStack(chemicalResource.chemical(), amount);
+-        final ChemicalStack remainder = handler.insertChemical(stack, toMekanismAction(action));
+-        if (!remainder.isEmpty()) {
++                           final ChemicalResource chemicalResource,
++                           final Transaction tx) {
++        final int requested = Ints.saturatedCast(amount);
++        final int inserted = handler.insert(chemicalResource.toPlatform(), requested, tx);
++        if (inserted < requested) {
+             if (action == Action.EXECUTE) {
+                 LOGGER.warn(
+-                    "{} unexpectedly didn't accept all of {}, the remainder has been voided",
++                    "{} unexpectedly didn't accept all of {}, accepted {}/{}",
+                     handler,
+-                    stack
++                    chemicalResource,
++                    inserted,
++                    requested
+                 );
+             }
+             return false;
+@@ -67,17 +74,12 @@ class ChemicalPatternProviderExternalPatternSink implements PlatformPatternProvi
+     @Override
+     public boolean isEmpty() {
+         return capabilityCache.getCapability().map(handler -> {
+-            for (int i = 0; i < handler.getChemicalTanks(); i++) {
+-                if (!handler.getChemicalInTank(i).isEmpty()) {
++            for (int i = 0; i < handler.size(); i++) {
++                if (!handler.getResource(i).isEmpty()) {
+                     return false;
+                 }
+             }
+             return true;
+         }).orElse(true);
+     }
+-
+-    @Override
+-    public boolean applies(final ResourceKey resource) {
+-        return resource instanceof ChemicalResource;
+-    }
+ }
+diff --git a/src/main/java/com/refinedmods/refinedstorage/mekanism/autocrafting/package-info.java b/src/main/java/com/refinedmods/refinedstorage/mekanism/autocrafting/package-info.java
+index 9640a4b..7ebbb60 100644
+--- a/src/main/java/com/refinedmods/refinedstorage/mekanism/autocrafting/package-info.java
++++ b/src/main/java/com/refinedmods/refinedstorage/mekanism/autocrafting/package-info.java
+@@ -1,7 +1,7 @@
+ @ParametersAreNonnullByDefault
+-@FieldsAndMethodsAreNonnullByDefault
++@NullMarked
+ package com.refinedmods.refinedstorage.mekanism.autocrafting;
+ 
+-import com.refinedmods.refinedstorage.api.core.FieldsAndMethodsAreNonnullByDefault;
++import org.jspecify.annotations.NullMarked;
+ 
+ import javax.annotation.ParametersAreNonnullByDefault;
+diff --git a/src/main/java/com/refinedmods/refinedstorage/mekanism/content/package-info.java b/src/main/java/com/refinedmods/refinedstorage/mekanism/content/package-info.java
+index 4c1f342..d615c6b 100644
+--- a/src/main/java/com/refinedmods/refinedstorage/mekanism/content/package-info.java
++++ b/src/main/java/com/refinedmods/refinedstorage/mekanism/content/package-info.java
+@@ -1,7 +1,7 @@
+ @ParametersAreNonnullByDefault
+-@FieldsAndMethodsAreNonnullByDefault
++@NullMarked
+ package com.refinedmods.refinedstorage.mekanism.content;
+ 
+-import com.refinedmods.refinedstorage.api.core.FieldsAndMethodsAreNonnullByDefault;
++import org.jspecify.annotations.NullMarked;
+ 
+ import javax.annotation.ParametersAreNonnullByDefault;
+diff --git a/src/main/java/com/refinedmods/refinedstorage/mekanism/exporter/package-info.java b/src/main/java/com/refinedmods/refinedstorage/mekanism/exporter/package-info.java
+index d683242..45ae150 100644
+--- a/src/main/java/com/refinedmods/refinedstorage/mekanism/exporter/package-info.java
++++ b/src/main/java/com/refinedmods/refinedstorage/mekanism/exporter/package-info.java
+@@ -1,7 +1,7 @@
+ @ParametersAreNonnullByDefault
+-@FieldsAndMethodsAreNonnullByDefault
++@NullMarked
+ package com.refinedmods.refinedstorage.mekanism.exporter;
+ 
+-import com.refinedmods.refinedstorage.api.core.FieldsAndMethodsAreNonnullByDefault;
++import org.jspecify.annotations.NullMarked;
+ 
+ import javax.annotation.ParametersAreNonnullByDefault;
+diff --git a/src/main/java/com/refinedmods/refinedstorage/mekanism/externalstorage/QioExternalStorageProvider.java b/src/main/java/com/refinedmods/refinedstorage/mekanism/externalstorage/QioExternalStorageProvider.java
+index a7d4624..0422ff9 100644
+--- a/src/main/java/com/refinedmods/refinedstorage/mekanism/externalstorage/QioExternalStorageProvider.java
++++ b/src/main/java/com/refinedmods/refinedstorage/mekanism/externalstorage/QioExternalStorageProvider.java
+@@ -11,15 +11,15 @@ import java.util.ArrayList;
+ import java.util.Collections;
+ import java.util.Iterator;
+ import java.util.List;
+-import javax.annotation.Nullable;
+ 
+ import mekanism.api.inventory.qio.IQIOComponent;
+ import mekanism.api.inventory.qio.IQIOFrequency;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.world.level.block.entity.BlockEntity;
+-
+-import static com.refinedmods.refinedstorage.mekanism.ChemicalUtil.toMekanismAction;
++import net.neoforged.neoforge.transfer.transaction.Transaction;
++import net.neoforged.neoforge.transfer.transaction.TransactionContext;
++import org.jspecify.annotations.Nullable;
+ 
+ class QioExternalStorageProvider implements ExternalStorageProvider {
+     private final ServerLevel level;
+@@ -39,15 +39,16 @@ class QioExternalStorageProvider implements ExternalStorageProvider {
+             return Collections.emptyIterator();
+         }
+         final List<ResourceAmount> stored = new ArrayList<>();
+-        frequency.forAllHashedStored((type, amount) -> {
+-            if (amount > 0) {
+-                stored.add(new ResourceAmount(ItemResource.ofItemStack(type.getInternalStack()), amount));
++        frequency.forAllStoredTypes((type, amount) -> {
++            if (amount > 0 && !type.isEmpty()) {
++                stored.add(new ResourceAmount(ItemResource.ofItemStack(type.toStack()), amount));
+             }
+         });
+         return stored.iterator();
+     }
+ 
+     @Override
++    @SuppressWarnings("deprecation")
+     public long extract(final ResourceKey resource, final long amount, final Action action, final Actor actor) {
+         if (!(resource instanceof ItemResource itemResource)) {
+             return 0;
+@@ -56,10 +57,22 @@ class QioExternalStorageProvider implements ExternalStorageProvider {
+         if (frequency == null) {
+             return 0;
+         }
+-        return frequency.massExtract(itemResource.toItemStack(), amount, toMekanismAction(action));
++        final TransactionContext parent = Transaction.getCurrentOpenedTransaction();
++        try (Transaction tx = Transaction.open(parent)) {
++            final long extracted = frequency.massExtract(
++                net.neoforged.neoforge.transfer.item.ItemResource.of(itemResource.toItemStack()),
++                amount,
++                tx
++            );
++            if (action == Action.EXECUTE) {
++                tx.commit();
++            }
++            return extracted;
++        }
+     }
+ 
+     @Override
++    @SuppressWarnings("deprecation")
+     public long insert(final ResourceKey resource, final long amount, final Action action, final Actor actor) {
+         if (!(resource instanceof ItemResource itemResource)) {
+             return 0;
+@@ -68,7 +81,18 @@ class QioExternalStorageProvider implements ExternalStorageProvider {
+         if (frequency == null) {
+             return 0;
+         }
+-        return frequency.massInsert(itemResource.toItemStack(), amount, toMekanismAction(action));
++        final TransactionContext parent = Transaction.getCurrentOpenedTransaction();
++        try (Transaction tx = Transaction.open(parent)) {
++            final long inserted = frequency.massInsert(
++                net.neoforged.neoforge.transfer.item.ItemResource.of(itemResource.toItemStack()),
++                amount,
++                tx
++            );
++            if (action == Action.EXECUTE) {
++                tx.commit();
++            }
++            return inserted;
++        }
+     }
+ 
+     @Nullable
+diff --git a/src/main/java/com/refinedmods/refinedstorage/mekanism/externalstorage/package-info.java b/src/main/java/com/refinedmods/refinedstorage/mekanism/externalstorage/package-info.java
+index e554323..1ff52e7 100644
+--- a/src/main/java/com/refinedmods/refinedstorage/mekanism/externalstorage/package-info.java
++++ b/src/main/java/com/refinedmods/refinedstorage/mekanism/externalstorage/package-info.java
+@@ -1,7 +1,7 @@
+ @ParametersAreNonnullByDefault
+-@FieldsAndMethodsAreNonnullByDefault
++@NullMarked
+ package com.refinedmods.refinedstorage.mekanism.externalstorage;
+ 
+-import com.refinedmods.refinedstorage.api.core.FieldsAndMethodsAreNonnullByDefault;
++import org.jspecify.annotations.NullMarked;
+ 
+ import javax.annotation.ParametersAreNonnullByDefault;
+diff --git a/src/main/java/com/refinedmods/refinedstorage/mekanism/grid/ChemicalGridExtractionStrategy.java b/src/main/java/com/refinedmods/refinedstorage/mekanism/grid/ChemicalGridExtractionStrategy.java
+index 42a061f..027dfaa 100644
+--- a/src/main/java/com/refinedmods/refinedstorage/mekanism/grid/ChemicalGridExtractionStrategy.java
++++ b/src/main/java/com/refinedmods/refinedstorage/mekanism/grid/ChemicalGridExtractionStrategy.java
+@@ -1,5 +1,6 @@
+ package com.refinedmods.refinedstorage.mekanism.grid;
+ 
++import com.refinedmods.refinedstorage.api.core.Action;
+ import com.refinedmods.refinedstorage.api.network.node.grid.GridExtractMode;
+ import com.refinedmods.refinedstorage.api.network.node.grid.GridOperations;
+ import com.refinedmods.refinedstorage.common.api.grid.Grid;
+@@ -8,27 +9,28 @@ import com.refinedmods.refinedstorage.common.api.support.resource.PlatformResour
+ import com.refinedmods.refinedstorage.mekanism.ChemicalResource;
+ import com.refinedmods.refinedstorage.mekanism.ChemicalResourceType;
+ import com.refinedmods.refinedstorage.mekanism.ChemicalUtil;
++import com.refinedmods.refinedstorage.neoforge.support.resource.SimpleItemStackResourceHandler;
+ 
+-import javax.annotation.Nullable;
+-
+-import mekanism.api.chemical.Chemical;
+-import mekanism.api.chemical.ChemicalStack;
+-import mekanism.api.chemical.IChemicalHandler;
++import com.google.common.primitives.Ints;
+ import net.minecraft.server.level.ServerPlayer;
+ import net.minecraft.world.inventory.AbstractContainerMenu;
+ import net.minecraft.world.item.ItemStack;
+-
+-import static com.refinedmods.refinedstorage.mekanism.ChemicalUtil.toMekanismAction;
++import net.neoforged.neoforge.transfer.ResourceHandler;
++import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
++import net.neoforged.neoforge.transfer.access.ItemAccess;
++import net.neoforged.neoforge.transfer.item.CarriedSlotWrapper;
++import net.neoforged.neoforge.transfer.item.ItemResource;
++import net.neoforged.neoforge.transfer.transaction.Transaction;
+ 
+ public class ChemicalGridExtractionStrategy implements GridExtractionStrategy {
+-    private final AbstractContainerMenu menu;
+     private final GridOperations gridOperations;
++    private final ResourceHandler<ItemResource> playerCursor;
+ 
+     public ChemicalGridExtractionStrategy(final AbstractContainerMenu containerMenu,
+                                           final ServerPlayer player,
+                                           final Grid grid) {
+-        this.menu = containerMenu;
+         this.gridOperations = grid.createOperations(ChemicalResourceType.INSTANCE, player);
++        this.playerCursor = CarriedSlotWrapper.of(containerMenu);
+     }
+ 
+     @Override
+@@ -42,28 +44,55 @@ public class ChemicalGridExtractionStrategy implements GridExtractionStrategy {
+         return false;
+     }
+ 
+-    @Nullable
+-    private IChemicalHandler getChemicalStorage(final ItemStack stack) {
+-        return stack.getCapability(ChemicalUtil.ITEM_CAPABILITY);
+-    }
+-
+     private void extractWithContainerOnCursor(final ChemicalResource chemicalResource,
+                                               final GridExtractMode mode) {
+-        gridOperations.extract(chemicalResource, mode, (resource, amount, action, source) -> {
+-            if (!(resource instanceof ChemicalResource(Chemical chemical))) {
+-                return 0;
++        try (Transaction tx = Transaction.openRoot()) {
++            final var result = ResourceHandlerUtil.extractFirst(playerCursor, r -> true, 1, tx);
++            if (result == null || result.isEmpty()) {
++                return;
+             }
+-            final IChemicalHandler destination = getChemicalStorage(menu.getCarried());
+-            if (destination == null) {
+-                return 0;
++            final SimpleItemStackResourceHandler interceptingHandler =
++                SimpleItemStackResourceHandler.forStack(result.resource().toStack());
++            final ItemAccess access = ItemAccess.forHandlerIndex(interceptingHandler, 0);
++            final ResourceHandler<mekanism.api.chemical.ChemicalResource> dest =
++                interceptingHandler.getStack().getCapability(ChemicalUtil.ITEM_CAPABILITY, access);
++            if (dest == null) {
++                return;
+             }
+-            final ChemicalStack toInsert = new ChemicalStack(chemical, amount);
+-            final ChemicalStack remainder = destination.insertChemical(toInsert, toMekanismAction(action));
+-            return amount - remainder.getAmount();
+-        });
++            gridOperations.extract(chemicalResource, mode, (resource, amount, action, source) -> {
++                if (!(resource instanceof ChemicalResource chemicalResource2)) {
++                    return 0;
++                }
++                try (Transaction innerTx = Transaction.open(tx)) {
++                    final int inserted = dest.insert(
++                        chemicalResource2.toPlatform(),
++                        Ints.saturatedCast(amount),
++                        innerTx
++                    );
++                    if (inserted <= 0) {
++                        return 0;
++                    }
++                    final ItemResource modified = ItemResource.of(interceptingHandler.getStack());
++                    if (playerCursor.insert(modified, 1, innerTx) == 0) {
++                        return 0;
++                    }
++                    if (action == Action.EXECUTE) {
++                        innerTx.commit();
++                        tx.commit();
++                    }
++                    return inserted;
++                }
++            });
++        }
+     }
+ 
+     private boolean isChemicalContainerOnCursor() {
+-        return getChemicalStorage(menu.getCarried()) != null;
++        final ItemResource platformResource =
++            ResourceHandlerUtil.findExtractableResource(playerCursor, r -> true, null);
++        if (platformResource == null) {
++            return false;
++        }
++        final ItemStack stack = platformResource.toStack();
++        return stack.getCapability(ChemicalUtil.ITEM_CAPABILITY, ItemAccess.forStack(stack)) != null;
+     }
+ }
+diff --git a/src/main/java/com/refinedmods/refinedstorage/mekanism/grid/ChemicalGridInsertionHint.java b/src/main/java/com/refinedmods/refinedstorage/mekanism/grid/ChemicalGridInsertionHint.java
+index bcbc0d3..11a4cc5 100644
+--- a/src/main/java/com/refinedmods/refinedstorage/mekanism/grid/ChemicalGridInsertionHint.java
++++ b/src/main/java/com/refinedmods/refinedstorage/mekanism/grid/ChemicalGridInsertionHint.java
+@@ -5,34 +5,39 @@ import com.refinedmods.refinedstorage.common.api.RefinedStorageClientApi;
+ import com.refinedmods.refinedstorage.common.api.grid.GridInsertionHint;
+ import com.refinedmods.refinedstorage.common.support.tooltip.MouseClientTooltipComponent;
+ import com.refinedmods.refinedstorage.mekanism.ChemicalResource;
+-import com.refinedmods.refinedstorage.mekanism.ChemicalUtil;
+ 
+ import java.util.Optional;
+ 
+-import mekanism.api.Action;
+-import mekanism.api.chemical.ChemicalStack;
++import mekanism.common.capabilities.Capabilities;
+ import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+ import net.minecraft.world.item.ItemStack;
+-
+-import static com.refinedmods.refinedstorage.mekanism.ChemicalResource.ofChemicalStack;
++import net.neoforged.neoforge.transfer.ResourceHandler;
+ 
+ public class ChemicalGridInsertionHint implements GridInsertionHint {
+     @Override
+     public Optional<ClientTooltipComponent> getHint(final ItemStack stack) {
+-        return Optional.ofNullable(stack.getCapability(ChemicalUtil.ITEM_CAPABILITY))
+-            .map(handler -> handler.extractChemical(Long.MAX_VALUE, Action.SIMULATE))
+-            .filter(result -> !result.isEmpty())
+-            .map(this::createComponent);
++        final ResourceHandler<mekanism.api.chemical.ChemicalResource> handler =
++            Capabilities.CHEMICAL.getQueryOnlyCapability(stack);
++        if (handler == null) {
++            return Optional.empty();
++        }
++        for (int i = 0; i < handler.size(); ++i) {
++            final mekanism.api.chemical.ChemicalResource res = handler.getResource(i);
++            final long amt = handler.getAmountAsLong(i);
++            if (!res.isEmpty() && amt > 0) {
++                return Optional.of(createComponent(ChemicalResource.ofPlatform(res), amt));
++            }
++        }
++        return Optional.empty();
+     }
+ 
+-    private ClientTooltipComponent createComponent(final ChemicalStack result) {
+-        final ChemicalResource chemicalResource = ofChemicalStack(result);
+-        final String amount = result.getAmount() == Platform.INSTANCE.getBucketAmount() ? null : doFormat(result);
++    private ClientTooltipComponent createComponent(final ChemicalResource chemicalResource, final long rawAmount) {
++        final String amount = rawAmount == Platform.INSTANCE.getBucketAmount() ? null : doFormat(rawAmount);
+         return MouseClientTooltipComponent.resource(MouseClientTooltipComponent.Type.RIGHT, chemicalResource, amount);
+     }
+ 
+-    private static String doFormat(final ChemicalStack result) {
++    private static String doFormat(final long amount) {
+         return RefinedStorageClientApi.INSTANCE.getResourceRendering(ChemicalResource.class)
+-            .formatAmount(result.getAmount());
++            .formatAmount(amount);
+     }
+ }
+diff --git a/src/main/java/com/refinedmods/refinedstorage/mekanism/grid/ChemicalGridInsertionStrategy.java b/src/main/java/com/refinedmods/refinedstorage/mekanism/grid/ChemicalGridInsertionStrategy.java
+index 01317ab..3786967 100644
+--- a/src/main/java/com/refinedmods/refinedstorage/mekanism/grid/ChemicalGridInsertionStrategy.java
++++ b/src/main/java/com/refinedmods/refinedstorage/mekanism/grid/ChemicalGridInsertionStrategy.java
+@@ -1,5 +1,6 @@
+ package com.refinedmods.refinedstorage.mekanism.grid;
+ 
++import com.refinedmods.refinedstorage.api.core.Action;
+ import com.refinedmods.refinedstorage.api.network.node.grid.GridInsertMode;
+ import com.refinedmods.refinedstorage.api.network.node.grid.GridOperations;
+ import com.refinedmods.refinedstorage.common.api.grid.Grid;
+@@ -8,64 +9,60 @@ import com.refinedmods.refinedstorage.mekanism.ChemicalResource;
+ import com.refinedmods.refinedstorage.mekanism.ChemicalResourceType;
+ import com.refinedmods.refinedstorage.mekanism.ChemicalUtil;
+ 
+-import javax.annotation.Nullable;
+-
+-import mekanism.api.chemical.Chemical;
+-import mekanism.api.chemical.ChemicalStack;
+-import mekanism.api.chemical.IChemicalHandler;
++import com.google.common.primitives.Ints;
+ import net.minecraft.server.level.ServerPlayer;
+ import net.minecraft.world.inventory.AbstractContainerMenu;
+-import net.minecraft.world.item.ItemStack;
+-
+-import static com.refinedmods.refinedstorage.mekanism.ChemicalResource.ofChemicalStack;
+-import static com.refinedmods.refinedstorage.mekanism.ChemicalUtil.toMekanismAction;
++import net.neoforged.neoforge.transfer.ResourceHandler;
++import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
++import net.neoforged.neoforge.transfer.access.ItemAccess;
++import net.neoforged.neoforge.transfer.transaction.Transaction;
+ 
+ public class ChemicalGridInsertionStrategy implements GridInsertionStrategy {
+     private final AbstractContainerMenu menu;
++    private final ServerPlayer player;
+     private final GridOperations gridOperations;
+ 
+     public ChemicalGridInsertionStrategy(final AbstractContainerMenu menu,
+                                          final ServerPlayer player,
+                                          final Grid grid) {
+         this.menu = menu;
++        this.player = player;
+         this.gridOperations = grid.createOperations(ChemicalResourceType.INSTANCE, player);
+     }
+ 
+     @Override
+     public boolean onInsert(final GridInsertMode insertMode, final boolean tryAlternatives) {
+-        final IChemicalHandler cursorStorage = getChemicalCursorStorage();
+-        if (cursorStorage == null) {
++        final ItemAccess itemAccess = ItemAccess.forPlayerCursor(player, menu);
++        final ResourceHandler<mekanism.api.chemical.ChemicalResource> playerCursor =
++            menu.getCarried().getCapability(ChemicalUtil.ITEM_CAPABILITY, itemAccess);
++        if (playerCursor == null) {
+             return false;
+         }
+-        if (cursorStorage.getChemicalTanks() == 0) {
++        final mekanism.api.chemical.ChemicalResource extractableResource =
++            ResourceHandlerUtil.findExtractableResource(playerCursor, r -> true, null);
++        if (extractableResource == null || extractableResource.isEmpty()) {
+             return false;
+         }
+-        final ChemicalStack extractableResource = cursorStorage.getChemicalInTank(0);
+-        if (extractableResource.isEmpty()) {
+-            return false;
+-        }
+-        final ChemicalResource chemicalResource = ofChemicalStack(extractableResource);
++        final ChemicalResource chemicalResource = ChemicalResource.ofPlatform(extractableResource);
+         gridOperations.insert(chemicalResource, insertMode, (resource, amount, action, source) -> {
+-            if (!(resource instanceof ChemicalResource(Chemical chemical))) {
++            if (!(resource instanceof ChemicalResource chemicalResource2)) {
+                 return 0;
+             }
+-            final ChemicalStack toDrain = new ChemicalStack(chemical, amount);
+-            final ChemicalStack drained = cursorStorage.extractChemical(toDrain, toMekanismAction(action));
+-            return drained.getAmount();
++            try (Transaction tx = Transaction.openRoot()) {
++                final int drained = playerCursor.extract(
++                    chemicalResource2.toPlatform(),
++                    Ints.saturatedCast(amount),
++                    tx
++                );
++                if (action == Action.EXECUTE) {
++                    tx.commit();
++                }
++                return drained;
++            }
+         });
+         return true;
+     }
+ 
+-    @Nullable
+-    private IChemicalHandler getChemicalCursorStorage() {
+-        return getChemicalStorage(menu.getCarried());
+-    }
+-
+-    @Nullable
+-    private IChemicalHandler getChemicalStorage(final ItemStack stack) {
+-        return stack.getCapability(ChemicalUtil.ITEM_CAPABILITY);
+-    }
+-
+     @Override
+     public boolean onTransfer(final int slotIndex) {
+         throw new UnsupportedOperationException();
+diff --git a/src/main/java/com/refinedmods/refinedstorage/mekanism/grid/ChemicalGridResource.java b/src/main/java/com/refinedmods/refinedstorage/mekanism/grid/ChemicalGridResource.java
+index ba2fecd..0d92037 100644
+--- a/src/main/java/com/refinedmods/refinedstorage/mekanism/grid/ChemicalGridResource.java
++++ b/src/main/java/com/refinedmods/refinedstorage/mekanism/grid/ChemicalGridResource.java
+@@ -11,28 +11,29 @@ import com.refinedmods.refinedstorage.common.api.grid.strategy.GridScrollingStra
+ import com.refinedmods.refinedstorage.common.api.grid.view.AbstractGridResource;
+ import com.refinedmods.refinedstorage.common.api.grid.view.GridResource;
+ import com.refinedmods.refinedstorage.common.api.grid.view.GridResourceAttributeKey;
++import com.refinedmods.refinedstorage.common.api.grid.view.GridResourceType;
+ import com.refinedmods.refinedstorage.common.api.support.resource.ResourceRendering;
+-import com.refinedmods.refinedstorage.common.api.support.resource.ResourceType;
+ import com.refinedmods.refinedstorage.common.support.tooltip.MouseClientTooltipComponent;
+ import com.refinedmods.refinedstorage.mekanism.ChemicalRenderer;
+ import com.refinedmods.refinedstorage.mekanism.ChemicalResource;
+-import com.refinedmods.refinedstorage.mekanism.ChemicalResourceType;
+ import com.refinedmods.refinedstorage.mekanism.ChemicalUtil;
++import com.refinedmods.refinedstorage.neoforge.support.resource.SimpleItemStackResourceHandler;
+ 
+ import java.util.List;
+ import java.util.Optional;
+ import java.util.Set;
+ import java.util.function.Function;
+-import javax.annotation.Nullable;
+ 
+-import mekanism.api.Action;
+-import mekanism.api.MekanismAPI;
+-import mekanism.api.chemical.ChemicalStack;
+-import net.minecraft.client.gui.GuiGraphics;
++import com.google.common.primitives.Ints;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.world.inventory.tooltip.TooltipComponent;
+ import net.minecraft.world.item.ItemStack;
++import net.neoforged.neoforge.transfer.ResourceHandler;
++import net.neoforged.neoforge.transfer.access.ItemAccess;
++import net.neoforged.neoforge.transfer.transaction.Transaction;
++import org.jspecify.annotations.Nullable;
+ 
+ public class ChemicalGridResource extends AbstractGridResource<ChemicalResource> {
+     private final int id;
+@@ -43,9 +44,13 @@ public class ChemicalGridResource extends AbstractGridResource<ChemicalResource>
+                                 final String name,
+                                 final Function<GridResourceAttributeKey, Set<String>> attributes) {
+         super(resource, name, attributes);
+-        this.id = MekanismAPI.CHEMICAL_REGISTRY.getId(resource.chemical());
++        this.id = resource.chemical().getRegisteredName().hashCode();
+         this.rendering = RefinedStorageClientApi.INSTANCE.getResourceRendering(ChemicalResource.class);
+-        this.tooltip = List.of(resource.chemical().getTextComponent());
++        this.tooltip = List.of(resource.getDisplayName());
++    }
++
++    public ChemicalResource getChemicalResource() {
++        return resource;
+     }
+ 
+     @Override
+@@ -53,26 +58,45 @@ public class ChemicalGridResource extends AbstractGridResource<ChemicalResource>
+         return id;
+     }
+ 
++    @Override
++    public GridResourceType getType() {
++        return ChemicalGridResourceRepositoryMapper.INSTANCE;
++    }
++
+     @Override
+     public List<ClientTooltipComponent> getExtractionHints(final ItemStack carriedStack,
+                                                            final ResourceRepository<GridResource> repository) {
+-        final ItemStack modifiedStack = carriedStack.copy();
+-        return Optional.ofNullable(modifiedStack.getCapability(ChemicalUtil.ITEM_CAPABILITY))
+-            .map(handler -> handler.insertChemical(
+-                new ChemicalStack(resource.chemical(), Platform.INSTANCE.getBucketAmount()),
+-                Action.EXECUTE
+-            ))
+-            .filter(remainder -> remainder.getAmount() != Platform.INSTANCE.getBucketAmount())
+-            .map(remainder -> MouseClientTooltipComponent.item(
++        if (carriedStack.isEmpty()) {
++            return List.of();
++        }
++        final SimpleItemStackResourceHandler handler = SimpleItemStackResourceHandler.forStack(carriedStack.copy());
++        final ItemAccess access = ItemAccess.forHandlerIndex(handler, 0);
++        final ResourceHandler<mekanism.api.chemical.ChemicalResource> cap =
++            handler.getStack().getCapability(ChemicalUtil.ITEM_CAPABILITY, access);
++        if (cap == null) {
++            return List.of();
++        }
++        try (Transaction tx = Transaction.openRoot()) {
++            final int inserted = cap.insert(
++                resource.toPlatform(),
++                Ints.saturatedCast(Platform.INSTANCE.getBucketAmount()),
++                tx
++            );
++            if (inserted <= 0) {
++                return List.of();
++            }
++            tx.commit();
++            return List.of(MouseClientTooltipComponent.item(
+                 MouseClientTooltipComponent.Type.LEFT,
+-                modifiedStack,
++                handler.getStack(),
+                 null
+-            )).stream().toList();
++            ));
++        }
+     }
+ 
+     @Nullable
+     @Override
+-    public ResourceAmount getAutocraftingRequest() {
++    public ResourceAmount createAutocraftingRequest() {
+         return new ResourceAmount(resource, Platform.INSTANCE.getBucketAmount());
+     }
+ 
+@@ -84,11 +108,20 @@ public class ChemicalGridResource extends AbstractGridResource<ChemicalResource>
+         if (carriedStack.isEmpty()) {
+             return true;
+         }
+-        final ChemicalStack toFill = new ChemicalStack(resource.chemical(), repository.getAmount(resource));
+-        return Optional.ofNullable(carriedStack.getCapability(ChemicalUtil.ITEM_CAPABILITY))
+-            .map(handler -> handler.insertChemical(toFill, Action.SIMULATE))
+-            .map(remainder -> remainder.getAmount() != toFill.getAmount())
+-            .orElse(false);
++        final SimpleItemStackResourceHandler handler = SimpleItemStackResourceHandler.forStack(carriedStack.copy());
++        final ItemAccess access = ItemAccess.forHandlerIndex(handler, 0);
++        final ResourceHandler<mekanism.api.chemical.ChemicalResource> cap =
++            handler.getStack().getCapability(ChemicalUtil.ITEM_CAPABILITY, access);
++        if (cap == null) {
++            return false;
++        }
++        try (Transaction tx = Transaction.openRoot()) {
++            return cap.insert(
++                resource.toPlatform(),
++                Ints.saturatedCast(repository.getAmount(resource)),
++                tx
++            ) > 0;
++        }
+     }
+ 
+     @Override
+@@ -104,8 +137,8 @@ public class ChemicalGridResource extends AbstractGridResource<ChemicalResource>
+     }
+ 
+     @Override
+-    public void render(final GuiGraphics graphics, final int x, final int y) {
+-        ChemicalRenderer.render(graphics.pose(), x, y, resource.chemical());
++    public void render(final GuiGraphicsExtractor graphics, final int x, final int y) {
++        ChemicalRenderer.render(graphics, x, y, resource.chemical());
+     }
+ 
+     @Override
+@@ -118,11 +151,6 @@ public class ChemicalGridResource extends AbstractGridResource<ChemicalResource>
+         return rendering.formatAmount(getAmount(repository));
+     }
+ 
+-    @Override
+-    public boolean belongsToResourceType(final ResourceType resourceType) {
+-        return resourceType == ChemicalResourceType.INSTANCE;
+-    }
+-
+     @Override
+     public List<Component> getTooltip() {
+         return tooltip;
+@@ -132,4 +160,12 @@ public class ChemicalGridResource extends AbstractGridResource<ChemicalResource>
+     public Optional<TooltipComponent> getTooltipImage() {
+         return Optional.empty();
+     }
++
++    @Override
++    public boolean is(final GridResource other) {
++        if (other instanceof ChemicalGridResource otherChemical) {
++            return this.resource.equals(otherChemical.resource);
++        }
++        return false;
++    }
+ }
+diff --git a/src/main/java/com/refinedmods/refinedstorage/mekanism/grid/ChemicalGridResourceRepositoryMapper.java b/src/main/java/com/refinedmods/refinedstorage/mekanism/grid/ChemicalGridResourceRepositoryMapper.java
+index 01866a3..a15baec 100644
+--- a/src/main/java/com/refinedmods/refinedstorage/mekanism/grid/ChemicalGridResourceRepositoryMapper.java
++++ b/src/main/java/com/refinedmods/refinedstorage/mekanism/grid/ChemicalGridResourceRepositoryMapper.java
+@@ -1,25 +1,68 @@
+ package com.refinedmods.refinedstorage.mekanism.grid;
+ 
+ import com.refinedmods.refinedstorage.api.resource.ResourceKey;
+-import com.refinedmods.refinedstorage.api.resource.repository.ResourceRepositoryMapper;
++import com.refinedmods.refinedstorage.common.api.RefinedStorageApi;
+ import com.refinedmods.refinedstorage.common.api.grid.GridResourceAttributeKeys;
+ import com.refinedmods.refinedstorage.common.api.grid.view.GridResource;
+ import com.refinedmods.refinedstorage.common.api.grid.view.GridResourceAttributeKey;
++import com.refinedmods.refinedstorage.common.api.grid.view.GridResourceType;
+ import com.refinedmods.refinedstorage.mekanism.ChemicalResource;
++import com.refinedmods.refinedstorage.mekanism.ChemicalResourceType;
+ 
+ import java.util.Collections;
+ import java.util.Map;
+ import java.util.Set;
++import java.util.function.Supplier;
+ import java.util.stream.Collectors;
+ 
+-import com.google.common.base.Supplier;
+ import com.google.common.base.Suppliers;
++import com.mojang.serialization.MapCodec;
++import com.mojang.serialization.codecs.RecordCodecBuilder;
+ import mekanism.api.MekanismAPI;
+ import mekanism.api.chemical.Chemical;
+ import net.minecraft.core.Holder;
++import net.minecraft.network.chat.MutableComponent;
++import net.minecraft.resources.Identifier;
+ import net.neoforged.fml.ModList;
+ 
+-public class ChemicalGridResourceRepositoryMapper implements ResourceRepositoryMapper<GridResource> {
++import static com.refinedmods.refinedstorage.mekanism.MekanismIntegrationIdentifierUtil.createMekanismIntegrationIdentifier;
++import static com.refinedmods.refinedstorage.mekanism.MekanismIntegrationIdentifierUtil.createMekanismIntegrationTranslation;
++
++public class ChemicalGridResourceRepositoryMapper implements GridResourceType {
++    public static final ChemicalGridResourceRepositoryMapper INSTANCE = new ChemicalGridResourceRepositoryMapper();
++
++    private static final MutableComponent TITLE = createMekanismIntegrationTranslation(
++        "misc",
++        "resource_type.chemical"
++    );
++    private static final Identifier SPRITE = createMekanismIntegrationIdentifier("chemical_resource_type");
++    private static final MapCodec<GridResource> MAP_CODEC = RecordCodecBuilder.mapCodec(instance ->
++        instance.group(ChemicalResourceType.CODEC
++            .fieldOf("chemical")
++            .forGetter(g -> ((ChemicalGridResource) g).getChemicalResource())
++        ).apply(instance, chemicalResource -> RefinedStorageApi.INSTANCE.getGridResourceRepositoryMapper()
++            .apply(chemicalResource)));
++
++    @Override
++    public MapCodec<GridResource> getMapCodec() {
++        return MAP_CODEC;
++    }
++
++    @Override
++    public MutableComponent getTitle() {
++        return TITLE;
++    }
++
++    @Override
++    public Identifier getSprite() {
++        return SPRITE;
++    }
++
++    @Override
++    public Class<? extends ResourceKey> getResourceType() {
++        return ChemicalResource.class;
++    }
++
+     @Override
+     public GridResource apply(final ResourceKey resource) {
+         final ChemicalResource chemicalResource = (ChemicalResource) resource;
+@@ -38,17 +81,16 @@ public class ChemicalGridResourceRepositoryMapper implements ResourceRepositoryM
+             k -> attributes.getOrDefault(k, Collections::emptySet).get());
+     }
+ 
+-    private Set<String> getTags(final Chemical chemical) {
+-        return MekanismAPI.CHEMICAL_REGISTRY.getResourceKey(chemical)
+-            .flatMap(MekanismAPI.CHEMICAL_REGISTRY::getHolder)
+-            .stream()
+-            .flatMap(Holder::tags)
++    private Set<String> getTags(final Holder<Chemical> chemical) {
++        return chemical.tags()
+             .map(tagKey -> tagKey.location().getPath())
+             .collect(Collectors.toSet());
+     }
+ 
+     private String getModId(final ChemicalResource chemical) {
+-        return MekanismAPI.CHEMICAL_REGISTRY.getKey(chemical.chemical()).getNamespace();
++        return chemical.chemical().unwrapKey()
++            .map(key -> key.identifier().getNamespace())
++            .orElse(MekanismAPI.MEKANISM_MODID);
+     }
+ 
+     private String getTooltip(final ChemicalResource resource) {
+@@ -64,6 +106,6 @@ public class ChemicalGridResourceRepositoryMapper implements ResourceRepositoryM
+     }
+ 
+     private String getName(final ChemicalResource chemical) {
+-        return chemical.chemical().getTextComponent().getString();
++        return chemical.getDisplayName().getString();
+     }
+ }
+diff --git a/src/main/java/com/refinedmods/refinedstorage/mekanism/grid/package-info.java b/src/main/java/com/refinedmods/refinedstorage/mekanism/grid/package-info.java
+index 470a671..ddc927f 100644
+--- a/src/main/java/com/refinedmods/refinedstorage/mekanism/grid/package-info.java
++++ b/src/main/java/com/refinedmods/refinedstorage/mekanism/grid/package-info.java
+@@ -1,7 +1,7 @@
+ @ParametersAreNonnullByDefault
+-@FieldsAndMethodsAreNonnullByDefault
++@NullMarked
+ package com.refinedmods.refinedstorage.mekanism.grid;
+ 
+-import com.refinedmods.refinedstorage.api.core.FieldsAndMethodsAreNonnullByDefault;
++import org.jspecify.annotations.NullMarked;
+ 
+ import javax.annotation.ParametersAreNonnullByDefault;
+diff --git a/src/main/java/com/refinedmods/refinedstorage/mekanism/importer/ChemicalImporterTransferStrategyFactory.java b/src/main/java/com/refinedmods/refinedstorage/mekanism/importer/ChemicalImporterTransferStrategyFactory.java
+index 15dd015..3d9e20f 100644
+--- a/src/main/java/com/refinedmods/refinedstorage/mekanism/importer/ChemicalImporterTransferStrategyFactory.java
++++ b/src/main/java/com/refinedmods/refinedstorage/mekanism/importer/ChemicalImporterTransferStrategyFactory.java
+@@ -2,6 +2,7 @@ package com.refinedmods.refinedstorage.mekanism.importer;
+ 
+ import com.refinedmods.refinedstorage.api.network.impl.node.importer.ImporterTransferStrategyImpl;
+ import com.refinedmods.refinedstorage.api.network.node.importer.ImporterTransferStrategy;
++import com.refinedmods.refinedstorage.common.Platform;
+ import com.refinedmods.refinedstorage.common.api.importer.ImporterTransferStrategyFactory;
+ import com.refinedmods.refinedstorage.common.api.upgrade.UpgradeState;
+ import com.refinedmods.refinedstorage.common.content.Items;
+@@ -11,7 +12,6 @@ import com.refinedmods.refinedstorage.mekanism.ChemicalCapabilityCache;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+ import net.minecraft.server.level.ServerLevel;
+-import net.neoforged.neoforge.fluids.FluidType;
+ 
+ public class ChemicalImporterTransferStrategyFactory implements ImporterTransferStrategyFactory {
+     @Override
+@@ -24,9 +24,9 @@ public class ChemicalImporterTransferStrategyFactory implements ImporterTransfer
+             pos,
+             direction
+         ));
+-        final int singleAmount = upgradeState.has(Items.INSTANCE.getStackUpgrade())
+-            ? FluidType.BUCKET_VOLUME * 64
+-            : FluidType.BUCKET_VOLUME;
++        final long singleAmount = upgradeState.has(Items.INSTANCE.getStackUpgrade())
++            ? Platform.INSTANCE.getBucketAmount() * 64
++            : Platform.INSTANCE.getBucketAmount();
+         final ImporterTransferQuotaProvider transferQuotaProvider = new ImporterTransferQuotaProvider(
+             singleAmount,
+             upgradeState,
+diff --git a/src/main/java/com/refinedmods/refinedstorage/mekanism/importer/package-info.java b/src/main/java/com/refinedmods/refinedstorage/mekanism/importer/package-info.java
+index 3614419..4c256db 100644
+--- a/src/main/java/com/refinedmods/refinedstorage/mekanism/importer/package-info.java
++++ b/src/main/java/com/refinedmods/refinedstorage/mekanism/importer/package-info.java
+@@ -1,7 +1,7 @@
+ @ParametersAreNonnullByDefault
+-@FieldsAndMethodsAreNonnullByDefault
++@NullMarked
+ package com.refinedmods.refinedstorage.mekanism.importer;
+ 
+-import com.refinedmods.refinedstorage.api.core.FieldsAndMethodsAreNonnullByDefault;
++import org.jspecify.annotations.NullMarked;
+ 
+ import javax.annotation.ParametersAreNonnullByDefault;
+diff --git a/src/main/java/com/refinedmods/refinedstorage/mekanism/package-info.java b/src/main/java/com/refinedmods/refinedstorage/mekanism/package-info.java
+index b6f6ba8..fcdeba0 100644
+--- a/src/main/java/com/refinedmods/refinedstorage/mekanism/package-info.java
++++ b/src/main/java/com/refinedmods/refinedstorage/mekanism/package-info.java
+@@ -1,7 +1,7 @@
+ @ParametersAreNonnullByDefault
+-@FieldsAndMethodsAreNonnullByDefault
++@NullMarked
+ package com.refinedmods.refinedstorage.mekanism;
+ 
+-import com.refinedmods.refinedstorage.api.core.FieldsAndMethodsAreNonnullByDefault;
++import org.jspecify.annotations.NullMarked;
+ 
+ import javax.annotation.ParametersAreNonnullByDefault;
+diff --git a/src/main/java/com/refinedmods/refinedstorage/mekanism/recipemod/EmiChemicalResourceModIngredientConverter.java b/src/main/java/com/refinedmods/refinedstorage/mekanism/recipemod/EmiChemicalResourceModIngredientConverter.java
+deleted file mode 100644
+index d2c7d7e..0000000
+--- a/src/main/java/com/refinedmods/refinedstorage/mekanism/recipemod/EmiChemicalResourceModIngredientConverter.java
++++ /dev/null
+@@ -1,45 +0,0 @@
+-package com.refinedmods.refinedstorage.mekanism.recipemod;
+-
+-import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
+-import com.refinedmods.refinedstorage.common.api.support.resource.PlatformResourceKey;
+-import com.refinedmods.refinedstorage.common.api.support.resource.RecipeModIngredientConverter;
+-import com.refinedmods.refinedstorage.mekanism.ChemicalResource;
+-
+-import java.util.Optional;
+-
+-import dev.emi.emi.api.stack.EmiStack;
+-import mekanism.api.IMekanismAccess;
+-import mekanism.api.chemical.Chemical;
+-import net.neoforged.neoforge.fluids.FluidType;
+-
+-import static com.refinedmods.refinedstorage.mekanism.ChemicalResource.ofChemicalStack;
+-
+-public class EmiChemicalResourceModIngredientConverter implements RecipeModIngredientConverter {
+-    @Override
+-    public Optional<PlatformResourceKey> convertToResource(final Object ingredient) {
+-        if (ingredient instanceof EmiStack emiStack) {
+-            return IMekanismAccess.INSTANCE.emiHelper()
+-                .asChemicalStack(emiStack)
+-                .map(ChemicalResource::ofChemicalStack);
+-        }
+-        return Optional.empty();
+-    }
+-
+-    @Override
+-    public Optional<ResourceAmount> convertToResourceAmount(final Object ingredient) {
+-        if (ingredient instanceof EmiStack emiStack) {
+-            return IMekanismAccess.INSTANCE.emiHelper()
+-                .asChemicalStack(emiStack)
+-                .map(chemical -> new ResourceAmount(ofChemicalStack(chemical), emiStack.getAmount()));
+-        }
+-        return Optional.empty();
+-    }
+-
+-    @Override
+-    public Optional<Object> convertToIngredient(final PlatformResourceKey resourceKey) {
+-        if (resourceKey instanceof ChemicalResource(Chemical chemical)) {
+-            return Optional.of(IMekanismAccess.INSTANCE.emiHelper().createEmiStack(chemical, FluidType.BUCKET_VOLUME));
+-        }
+-        return Optional.empty();
+-    }
+-}
+diff --git a/src/main/java/com/refinedmods/refinedstorage/mekanism/recipemod/JeiChemicalRecipeModIngredientConverter.java b/src/main/java/com/refinedmods/refinedstorage/mekanism/recipemod/JeiChemicalRecipeModIngredientConverter.java
+index a08b08d..289a5ea 100644
+--- a/src/main/java/com/refinedmods/refinedstorage/mekanism/recipemod/JeiChemicalRecipeModIngredientConverter.java
++++ b/src/main/java/com/refinedmods/refinedstorage/mekanism/recipemod/JeiChemicalRecipeModIngredientConverter.java
+@@ -1,22 +1,22 @@
+ package com.refinedmods.refinedstorage.mekanism.recipemod;
+ 
+ import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
++import com.refinedmods.refinedstorage.common.Platform;
+ import com.refinedmods.refinedstorage.common.api.support.resource.PlatformResourceKey;
+ import com.refinedmods.refinedstorage.common.api.support.resource.RecipeModIngredientConverter;
+ import com.refinedmods.refinedstorage.mekanism.ChemicalResource;
+ 
+ import java.util.Optional;
+ 
+-import mekanism.api.chemical.Chemical;
++import com.google.common.primitives.Ints;
+ import mekanism.api.chemical.ChemicalStack;
+-import net.neoforged.neoforge.fluids.FluidType;
+ 
+ import static com.refinedmods.refinedstorage.mekanism.ChemicalResource.ofChemicalStack;
+ 
+ public class JeiChemicalRecipeModIngredientConverter implements RecipeModIngredientConverter {
+     @Override
+     public Optional<PlatformResourceKey> convertToResource(final Object ingredient) {
+-        if (ingredient instanceof ChemicalStack stack) {
++        if (ingredient instanceof ChemicalStack stack && !stack.isEmpty()) {
+             return Optional.of(ofChemicalStack(stack));
+         }
+         return Optional.empty();
+@@ -24,16 +24,19 @@ public class JeiChemicalRecipeModIngredientConverter implements RecipeModIngredi
+ 
+     @Override
+     public Optional<ResourceAmount> convertToResourceAmount(final Object ingredient) {
+-        if (ingredient instanceof ChemicalStack stack) {
+-            return Optional.of(new ResourceAmount(ofChemicalStack(stack), stack.getAmount()));
++        if (ingredient instanceof ChemicalStack stack && !stack.isEmpty()) {
++            return Optional.of(new ResourceAmount(ofChemicalStack(stack), stack.amount()));
+         }
+         return Optional.empty();
+     }
+ 
+     @Override
+     public Optional<Object> convertToIngredient(final PlatformResourceKey resourceKey) {
+-        if (resourceKey instanceof ChemicalResource(Chemical chemical)) {
+-            return Optional.of(new ChemicalStack(chemical, FluidType.BUCKET_VOLUME));
++        if (resourceKey instanceof ChemicalResource chemicalResource) {
++            return Optional.of(new ChemicalStack(
++                chemicalResource.chemical(),
++                Ints.saturatedCast(Platform.INSTANCE.getBucketAmount())
++            ));
+         }
+         return Optional.empty();
+     }
+diff --git a/src/main/java/com/refinedmods/refinedstorage/mekanism/recipemod/package-info.java b/src/main/java/com/refinedmods/refinedstorage/mekanism/recipemod/package-info.java
+index 86ae0f8..971ca25 100644
+--- a/src/main/java/com/refinedmods/refinedstorage/mekanism/recipemod/package-info.java
++++ b/src/main/java/com/refinedmods/refinedstorage/mekanism/recipemod/package-info.java
+@@ -1,7 +1,7 @@
+ @ParametersAreNonnullByDefault
+-@FieldsAndMethodsAreNonnullByDefault
++@NullMarked
+ package com.refinedmods.refinedstorage.mekanism.recipemod;
+ 
+-import com.refinedmods.refinedstorage.api.core.FieldsAndMethodsAreNonnullByDefault;
++import org.jspecify.annotations.NullMarked;
+ 
+ import javax.annotation.ParametersAreNonnullByDefault;
+diff --git a/src/main/java/com/refinedmods/refinedstorage/mekanism/storage/ChemicalStorageBlockBlockItem.java b/src/main/java/com/refinedmods/refinedstorage/mekanism/storage/ChemicalStorageBlockBlockItem.java
+index dda3c39..bf0be05 100644
+--- a/src/main/java/com/refinedmods/refinedstorage/mekanism/storage/ChemicalStorageBlockBlockItem.java
++++ b/src/main/java/com/refinedmods/refinedstorage/mekanism/storage/ChemicalStorageBlockBlockItem.java
+@@ -14,9 +14,11 @@ import com.refinedmods.refinedstorage.mekanism.ChemicalResourceType;
+ import com.refinedmods.refinedstorage.mekanism.content.Items;
+ 
+ import java.util.Optional;
+-import javax.annotation.Nullable;
+ 
++import net.minecraft.core.registries.Registries;
+ import net.minecraft.network.chat.Component;
++import net.minecraft.resources.Identifier;
++import net.minecraft.resources.ResourceKey;
+ import net.minecraft.server.level.ServerPlayer;
+ import net.minecraft.world.inventory.tooltip.TooltipComponent;
+ import net.minecraft.world.item.Item;
+@@ -24,6 +26,7 @@ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.context.BlockPlaceContext;
+ import net.minecraft.world.level.block.Block;
+ import net.minecraft.world.level.block.state.BlockState;
++import org.jspecify.annotations.Nullable;
+ 
+ import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.format;
+ import static com.refinedmods.refinedstorage.mekanism.MekanismIntegrationIdentifierUtil.createMekanismIntegrationTranslation;
+@@ -36,10 +39,12 @@ public class ChemicalStorageBlockBlockItem extends AbstractStorageContainerBlock
+     private final ChemicalStorageVariant variant;
+     private final Component helpText;
+ 
+-    public ChemicalStorageBlockBlockItem(final Block block, final ChemicalStorageVariant variant) {
++    public ChemicalStorageBlockBlockItem(final Identifier id, final Block block,
++                                         final ChemicalStorageVariant variant) {
+         super(
+             block,
+-            new Item.Properties().stacksTo(1).fireResistant(),
++            new Item.Properties().stacksTo(1).fireResistant().useBlockDescriptionPrefix()
++                .setId(ResourceKey.create(Registries.ITEM, id)),
+             RefinedStorageApi.INSTANCE.getStorageContainerItemHelper()
+         );
+         this.variant = variant;
+diff --git a/src/main/java/com/refinedmods/refinedstorage/mekanism/storage/ChemicalStorageDiskItem.java b/src/main/java/com/refinedmods/refinedstorage/mekanism/storage/ChemicalStorageDiskItem.java
+index ddcc53a..af47d19 100644
+--- a/src/main/java/com/refinedmods/refinedstorage/mekanism/storage/ChemicalStorageDiskItem.java
++++ b/src/main/java/com/refinedmods/refinedstorage/mekanism/storage/ChemicalStorageDiskItem.java
+@@ -11,12 +11,15 @@ import com.refinedmods.refinedstorage.mekanism.ChemicalResourceRendering;
+ import com.refinedmods.refinedstorage.mekanism.content.Items;
+ 
+ import java.util.Optional;
+-import javax.annotation.Nullable;
+ 
++import net.minecraft.core.registries.Registries;
+ import net.minecraft.network.chat.Component;
++import net.minecraft.resources.Identifier;
++import net.minecraft.resources.ResourceKey;
+ import net.minecraft.world.inventory.tooltip.TooltipComponent;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
++import org.jspecify.annotations.Nullable;
+ 
+ import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.format;
+ import static com.refinedmods.refinedstorage.mekanism.MekanismIntegrationIdentifierUtil.createMekanismIntegrationTranslation;
+@@ -30,9 +33,10 @@ public class ChemicalStorageDiskItem extends AbstractStorageContainerItem implem
+     private final ChemicalStorageVariant variant;
+     private final Component helpText;
+ 
+-    public ChemicalStorageDiskItem(final StorageContainerItemHelper helper,
++    public ChemicalStorageDiskItem(final Identifier id,
++                                   final StorageContainerItemHelper helper,
+                                    final ChemicalStorageVariant variant) {
+-        super(new Item.Properties().stacksTo(1).fireResistant(), helper);
++        super(new Item.Properties().stacksTo(1).fireResistant().setId(ResourceKey.create(Registries.ITEM, id)), helper);
+         this.variant = variant;
+         this.helpText = getHelpText(variant);
+     }
+diff --git a/src/main/java/com/refinedmods/refinedstorage/mekanism/storage/ChemicalStorageVariant.java b/src/main/java/com/refinedmods/refinedstorage/mekanism/storage/ChemicalStorageVariant.java
+index 4763e87..76e9403 100644
+--- a/src/main/java/com/refinedmods/refinedstorage/mekanism/storage/ChemicalStorageVariant.java
++++ b/src/main/java/com/refinedmods/refinedstorage/mekanism/storage/ChemicalStorageVariant.java
+@@ -4,11 +4,10 @@ import com.refinedmods.refinedstorage.common.Platform;
+ import com.refinedmods.refinedstorage.common.storage.StorageVariant;
+ import com.refinedmods.refinedstorage.mekanism.content.Items;
+ 
+-import javax.annotation.Nullable;
+-
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.util.StringRepresentable;
+ import net.minecraft.world.item.Item;
++import org.jspecify.annotations.Nullable;
+ 
+ import static com.refinedmods.refinedstorage.mekanism.MekanismIntegrationIdentifierUtil.createMekanismIntegrationIdentifier;
+ 
+@@ -20,10 +19,10 @@ public enum ChemicalStorageVariant implements StringRepresentable, StorageVarian
+     CREATIVE("creative", null);
+ 
+     private final String name;
+-    private final ResourceLocation storageDiskId;
+-    private final ResourceLocation storageBlockId;
++    private final Identifier storageDiskId;
++    private final Identifier storageBlockId;
+     @Nullable
+-    private final ResourceLocation storagePartId;
++    private final Identifier storagePartId;
+     @Nullable
+     private final Long capacityInBuckets;
+ 
+@@ -60,16 +59,16 @@ public enum ChemicalStorageVariant implements StringRepresentable, StorageVarian
+         return Items.getChemicalStoragePart(this);
+     }
+ 
+-    public ResourceLocation getStorageDiskId() {
++    public Identifier getStorageDiskId() {
+         return storageDiskId;
+     }
+ 
+-    public ResourceLocation getStorageBlockId() {
++    public Identifier getStorageBlockId() {
+         return storageBlockId;
+     }
+ 
+     @Nullable
+-    public ResourceLocation getStoragePartId() {
++    public Identifier getStoragePartId() {
+         return storagePartId;
+     }
+ 
+diff --git a/src/main/java/com/refinedmods/refinedstorage/mekanism/storage/package-info.java b/src/main/java/com/refinedmods/refinedstorage/mekanism/storage/package-info.java
+index fb91693..1034d1e 100644
+--- a/src/main/java/com/refinedmods/refinedstorage/mekanism/storage/package-info.java
++++ b/src/main/java/com/refinedmods/refinedstorage/mekanism/storage/package-info.java
+@@ -1,7 +1,7 @@
+ @ParametersAreNonnullByDefault
+-@FieldsAndMethodsAreNonnullByDefault
++@NullMarked
+ package com.refinedmods.refinedstorage.mekanism.storage;
+ 
+-import com.refinedmods.refinedstorage.api.core.FieldsAndMethodsAreNonnullByDefault;
++import org.jspecify.annotations.NullMarked;
+ 
+ import javax.annotation.ParametersAreNonnullByDefault;
+diff --git a/src/main/java/com/refinedmods/refinedstorage/mekanism/storagemonitor/ChemicalStorageMonitorInsertionStrategy.java b/src/main/java/com/refinedmods/refinedstorage/mekanism/storagemonitor/ChemicalStorageMonitorInsertionStrategy.java
+index 252df70..d73d203 100644
+--- a/src/main/java/com/refinedmods/refinedstorage/mekanism/storagemonitor/ChemicalStorageMonitorInsertionStrategy.java
++++ b/src/main/java/com/refinedmods/refinedstorage/mekanism/storagemonitor/ChemicalStorageMonitorInsertionStrategy.java
+@@ -9,15 +9,16 @@ import com.refinedmods.refinedstorage.api.storage.root.RootStorage;
+ import com.refinedmods.refinedstorage.common.api.storagemonitor.StorageMonitorInsertionStrategy;
+ import com.refinedmods.refinedstorage.mekanism.ChemicalResource;
+ import com.refinedmods.refinedstorage.mekanism.ChemicalUtil;
++import com.refinedmods.refinedstorage.neoforge.support.resource.SimpleItemStackResourceHandler;
+ 
+ import java.util.Optional;
+-import javax.annotation.Nullable;
+ 
+-import mekanism.api.chemical.ChemicalStack;
+-import mekanism.api.chemical.IChemicalHandler;
++import com.google.common.primitives.Ints;
+ import net.minecraft.world.item.ItemStack;
+-
+-import static com.refinedmods.refinedstorage.mekanism.ChemicalResource.ofChemicalStack;
++import net.neoforged.neoforge.transfer.ResourceHandler;
++import net.neoforged.neoforge.transfer.access.ItemAccess;
++import net.neoforged.neoforge.transfer.transaction.Transaction;
++import org.jspecify.annotations.Nullable;
+ 
+ public class ChemicalStorageMonitorInsertionStrategy implements StorageMonitorInsertionStrategy {
+     @Override
+@@ -31,54 +32,47 @@ public class ChemicalStorageMonitorInsertionStrategy implements StorageMonitorIn
+             return Optional.empty();
+         }
+         final RootStorage rootStorage = network.getComponent(StorageNetworkComponent.class);
+-        final ItemStack modifiedStack = stack.copy();
+-        return Optional.ofNullable(modifiedStack.getCapability(ChemicalUtil.ITEM_CAPABILITY))
+-            .map(handler -> handleInsert(actor, configuredChemicalResource, handler, rootStorage, modifiedStack));
++        final SimpleItemStackResourceHandler itemHandler = SimpleItemStackResourceHandler.forStack(stack.copy());
++        final ItemAccess access = ItemAccess.forHandlerIndex(itemHandler, 0);
++        final ResourceHandler<mekanism.api.chemical.ChemicalResource> handler =
++            itemHandler.getStack().getCapability(ChemicalUtil.ITEM_CAPABILITY, access);
++        if (handler == null) {
++            return Optional.empty();
++        }
++        return Optional.ofNullable(handleInsert(actor, configuredChemicalResource, handler, rootStorage, itemHandler));
+     }
+ 
+     @Nullable
+     private ItemStack handleInsert(final Actor actor,
+                                    final ChemicalResource configuredChemicalResource,
+-                                   final IChemicalHandler handler,
++                                   final ResourceHandler<mekanism.api.chemical.ChemicalResource> handler,
+                                    final RootStorage rootStorage,
+-                                   final ItemStack modifiedStack) {
+-        final ChemicalStack extractedSimulated = handler.extractChemical(Long.MAX_VALUE, mekanism.api.Action.SIMULATE);
+-        if (extractedSimulated.isEmpty()) {
+-            return null;
++                                   final SimpleItemStackResourceHandler itemHandler) {
++        final mekanism.api.chemical.ChemicalResource target = configuredChemicalResource.toPlatform();
++        final int simulatedAvailable;
++        try (Transaction sim = Transaction.openRoot()) {
++            simulatedAvailable = handler.extract(target, Integer.MAX_VALUE, sim);
+         }
+-        final long insertedSimulated = tryInsert(actor, configuredChemicalResource, extractedSimulated, rootStorage);
+-        if (insertedSimulated == 0) {
++        if (simulatedAvailable <= 0) {
+             return null;
+         }
+-        final ChemicalStack extracted = handler.extractChemical(insertedSimulated, mekanism.api.Action.EXECUTE);
+-        if (extracted.isEmpty()) {
+-            return null;
+-        }
+-        doInsert(actor, extracted, rootStorage);
+-        return modifiedStack;
+-    }
+-
+-    private long tryInsert(final Actor actor,
+-                           final ChemicalResource configuredResource,
+-                           final ChemicalStack result,
+-                           final RootStorage rootStorage) {
+-        if (!result.getChemical().equals(configuredResource.chemical())) {
+-            return 0;
+-        }
+-        return rootStorage.insert(
+-            ofChemicalStack(result),
+-            result.getAmount(),
++        final long insertedSimulated = rootStorage.insert(
++            configuredChemicalResource,
++            simulatedAvailable,
+             Action.SIMULATE,
+             actor
+         );
+-    }
+-
+-    private void doInsert(final Actor actor, final ChemicalStack result, final RootStorage rootStorage) {
+-        rootStorage.insert(
+-            ofChemicalStack(result),
+-            result.getAmount(),
+-            Action.EXECUTE,
+-            actor
+-        );
++        if (insertedSimulated <= 0) {
++            return null;
++        }
++        try (Transaction exec = Transaction.openRoot()) {
++            final int extracted = handler.extract(target, Ints.saturatedCast(insertedSimulated), exec);
++            if (extracted <= 0) {
++                return null;
++            }
++            exec.commit();
++            rootStorage.insert(configuredChemicalResource, extracted, Action.EXECUTE, actor);
++            return itemHandler.getStack();
++        }
+     }
+ }
+diff --git a/src/main/java/com/refinedmods/refinedstorage/mekanism/storagemonitor/package-info.java b/src/main/java/com/refinedmods/refinedstorage/mekanism/storagemonitor/package-info.java
+index 6b7befd..3d3a5d0 100644
+--- a/src/main/java/com/refinedmods/refinedstorage/mekanism/storagemonitor/package-info.java
++++ b/src/main/java/com/refinedmods/refinedstorage/mekanism/storagemonitor/package-info.java
+@@ -1,7 +1,7 @@
+ @ParametersAreNonnullByDefault
+-@FieldsAndMethodsAreNonnullByDefault
++@NullMarked
+ package com.refinedmods.refinedstorage.mekanism.storagemonitor;
+ 
+-import com.refinedmods.refinedstorage.api.core.FieldsAndMethodsAreNonnullByDefault;
++import org.jspecify.annotations.NullMarked;
+ 
+ import javax.annotation.ParametersAreNonnullByDefault;
+diff --git a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/1024b_chemical_storage_block.json b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/1024b_chemical_storage_block.json
+index b962c87..3906ab5 100644
+--- a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/1024b_chemical_storage_block.json
++++ b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/1024b_chemical_storage_block.json
+@@ -6,18 +6,10 @@
+     "ERE"
+   ],
+   "key": {
+-    "M": {
+-      "item": "refinedstorage:machine_casing"
+-    },
+-    "R": {
+-      "tag": "c:dusts/redstone"
+-    },
+-    "P": {
+-      "item": "refinedstorage_mekanism_integration:1024b_chemical_storage_part"
+-    },
+-    "E": {
+-      "tag": "c:ingots/osmium"
+-    }
++    "M": "refinedstorage:machine_casing",
++    "R": "#c:dusts/redstone",
++    "P": "refinedstorage_mekanism_integration:1024b_chemical_storage_part",
++    "E": "#c:ingots/osmium"
+   },
+   "result": {
+     "id": "refinedstorage_mekanism_integration:1024b_chemical_storage_block"
+diff --git a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/1024b_chemical_storage_block_upgrade.json b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/1024b_chemical_storage_block_upgrade.json
+index a8b53f8..af68e3b 100644
+--- a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/1024b_chemical_storage_block_upgrade.json
++++ b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/1024b_chemical_storage_block_upgrade.json
+@@ -1,4 +1,9 @@
+ {
+-  "type": "refinedstorage_mekanism_integration:chemical_storage_block_upgrade",
+-  "to": "1024b"
+-}
+\ No newline at end of file
++  "type": "refinedstorage:storage_container_upgrade",
++  "part": "refinedstorage_mekanism_integration:1024b_chemical_storage_part",
++  "result": "refinedstorage_mekanism_integration:1024b_chemical_storage_block",
++  "sources": [
++    "refinedstorage_mekanism_integration:64b_chemical_storage_block",
++    "refinedstorage_mekanism_integration:256b_chemical_storage_block"
++  ]
++}
+diff --git a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/1024b_chemical_storage_disk.json b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/1024b_chemical_storage_disk.json
+index aa7df89..3b08266 100644
+--- a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/1024b_chemical_storage_disk.json
++++ b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/1024b_chemical_storage_disk.json
+@@ -6,18 +6,10 @@
+     "EEE"
+   ],
+   "key": {
+-    "G": {
+-      "tag": "c:glass_blocks"
+-    },
+-    "R": {
+-      "tag": "c:dusts/redstone"
+-    },
+-    "P": {
+-      "item": "refinedstorage_mekanism_integration:1024b_chemical_storage_part"
+-    },
+-    "E": {
+-      "tag": "c:ingots/osmium"
+-    }
++    "G": "#c:glass_blocks",
++    "R": "#c:dusts/redstone",
++    "P": "refinedstorage_mekanism_integration:1024b_chemical_storage_part",
++    "E": "#c:ingots/osmium"
+   },
+   "result": {
+     "id": "refinedstorage_mekanism_integration:1024b_chemical_storage_disk"
+diff --git a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/1024b_chemical_storage_disk_from_storage_housing.json b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/1024b_chemical_storage_disk_from_storage_housing.json
+index d6cde0a..d9cf26f 100644
+--- a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/1024b_chemical_storage_disk_from_storage_housing.json
++++ b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/1024b_chemical_storage_disk_from_storage_housing.json
+@@ -1,12 +1,8 @@
+ {
+   "type": "minecraft:crafting_shapeless",
+   "ingredients": [
+-    {
+-      "item": "refinedstorage:storage_housing"
+-    },
+-    {
+-      "item": "refinedstorage_mekanism_integration:1024b_chemical_storage_part"
+-    }
++    "refinedstorage:storage_housing",
++    "refinedstorage_mekanism_integration:1024b_chemical_storage_part"
+   ],
+   "result": {
+     "id": "refinedstorage_mekanism_integration:1024b_chemical_storage_disk"
+diff --git a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/1024b_chemical_storage_disk_upgrade.json b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/1024b_chemical_storage_disk_upgrade.json
+index a7bc851..2c6ee07 100644
+--- a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/1024b_chemical_storage_disk_upgrade.json
++++ b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/1024b_chemical_storage_disk_upgrade.json
+@@ -1,4 +1,9 @@
+ {
+-  "type": "refinedstorage_mekanism_integration:chemical_storage_disk_upgrade",
+-  "to": "1024b"
+-}
+\ No newline at end of file
++  "type": "refinedstorage:storage_container_upgrade",
++  "part": "refinedstorage_mekanism_integration:1024b_chemical_storage_part",
++  "result": "refinedstorage_mekanism_integration:1024b_chemical_storage_disk",
++  "sources": [
++    "refinedstorage_mekanism_integration:64b_chemical_storage_disk",
++    "refinedstorage_mekanism_integration:256b_chemical_storage_disk"
++  ]
++}
+diff --git a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/1024b_chemical_storage_part.json b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/1024b_chemical_storage_part.json
+index 04feea5..91a973a 100644
+--- a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/1024b_chemical_storage_part.json
++++ b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/1024b_chemical_storage_part.json
+@@ -6,18 +6,10 @@
+     "PSP"
+   ],
+   "key": {
+-    "P": {
+-      "item": "refinedstorage:improved_processor"
+-    },
+-    "E": {
+-      "tag": "c:ingots/osmium"
+-    },
+-    "S": {
+-      "item": "refinedstorage_mekanism_integration:256b_chemical_storage_part"
+-    },
+-    "R": {
+-      "item": "mekanism:alloy_reinforced"
+-    }
++    "P": "refinedstorage:improved_processor",
++    "E": "#c:ingots/osmium",
++    "S": "refinedstorage_mekanism_integration:256b_chemical_storage_part",
++    "R": "mekanism:alloy_reinforced"
+   },
+   "result": {
+     "id": "refinedstorage_mekanism_integration:1024b_chemical_storage_part"
+diff --git a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/256b_chemical_storage_block.json b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/256b_chemical_storage_block.json
+index d7305f2..3d7c942 100644
+--- a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/256b_chemical_storage_block.json
++++ b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/256b_chemical_storage_block.json
+@@ -6,18 +6,10 @@
+     "ERE"
+   ],
+   "key": {
+-    "M": {
+-      "item": "refinedstorage:machine_casing"
+-    },
+-    "R": {
+-      "tag": "c:dusts/redstone"
+-    },
+-    "P": {
+-      "item": "refinedstorage_mekanism_integration:256b_chemical_storage_part"
+-    },
+-    "E": {
+-      "tag": "c:ingots/osmium"
+-    }
++    "M": "refinedstorage:machine_casing",
++    "R": "#c:dusts/redstone",
++    "P": "refinedstorage_mekanism_integration:256b_chemical_storage_part",
++    "E": "#c:ingots/osmium"
+   },
+   "result": {
+     "id": "refinedstorage_mekanism_integration:256b_chemical_storage_block"
+diff --git a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/256b_chemical_storage_block_upgrade.json b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/256b_chemical_storage_block_upgrade.json
+index c8ec699..f6476d8 100644
+--- a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/256b_chemical_storage_block_upgrade.json
++++ b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/256b_chemical_storage_block_upgrade.json
+@@ -1,4 +1,8 @@
+ {
+-  "type": "refinedstorage_mekanism_integration:chemical_storage_block_upgrade",
+-  "to": "256b"
+-}
+\ No newline at end of file
++  "type": "refinedstorage:storage_container_upgrade",
++  "part": "refinedstorage_mekanism_integration:256b_chemical_storage_part",
++  "result": "refinedstorage_mekanism_integration:256b_chemical_storage_block",
++  "sources": [
++    "refinedstorage_mekanism_integration:64b_chemical_storage_block"
++  ]
++}
+diff --git a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/256b_chemical_storage_disk.json b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/256b_chemical_storage_disk.json
+index 2d7cf5a..c74ea13 100644
+--- a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/256b_chemical_storage_disk.json
++++ b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/256b_chemical_storage_disk.json
+@@ -6,18 +6,10 @@
+     "EEE"
+   ],
+   "key": {
+-    "G": {
+-      "tag": "c:glass_blocks"
+-    },
+-    "R": {
+-      "tag": "c:dusts/redstone"
+-    },
+-    "P": {
+-      "item": "refinedstorage_mekanism_integration:256b_chemical_storage_part"
+-    },
+-    "E": {
+-      "tag": "c:ingots/osmium"
+-    }
++    "G": "#c:glass_blocks",
++    "R": "#c:dusts/redstone",
++    "P": "refinedstorage_mekanism_integration:256b_chemical_storage_part",
++    "E": "#c:ingots/osmium"
+   },
+   "result": {
+     "id": "refinedstorage_mekanism_integration:256b_chemical_storage_disk"
+diff --git a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/256b_chemical_storage_disk_from_storage_housing.json b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/256b_chemical_storage_disk_from_storage_housing.json
+index 44e6e04..58ce6ba 100644
+--- a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/256b_chemical_storage_disk_from_storage_housing.json
++++ b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/256b_chemical_storage_disk_from_storage_housing.json
+@@ -1,12 +1,8 @@
+ {
+   "type": "minecraft:crafting_shapeless",
+   "ingredients": [
+-    {
+-      "item": "refinedstorage:storage_housing"
+-    },
+-    {
+-      "item": "refinedstorage_mekanism_integration:256b_chemical_storage_part"
+-    }
++    "refinedstorage:storage_housing",
++    "refinedstorage_mekanism_integration:256b_chemical_storage_part"
+   ],
+   "result": {
+     "id": "refinedstorage_mekanism_integration:256b_chemical_storage_disk"
+diff --git a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/256b_chemical_storage_disk_upgrade.json b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/256b_chemical_storage_disk_upgrade.json
+index 2319b71..fcd57bb 100644
+--- a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/256b_chemical_storage_disk_upgrade.json
++++ b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/256b_chemical_storage_disk_upgrade.json
+@@ -1,4 +1,8 @@
+ {
+-  "type": "refinedstorage_mekanism_integration:chemical_storage_disk_upgrade",
+-  "to": "256b"
+-}
+\ No newline at end of file
++  "type": "refinedstorage:storage_container_upgrade",
++  "part": "refinedstorage_mekanism_integration:256b_chemical_storage_part",
++  "result": "refinedstorage_mekanism_integration:256b_chemical_storage_disk",
++  "sources": [
++    "refinedstorage_mekanism_integration:64b_chemical_storage_disk"
++  ]
++}
+diff --git a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/256b_chemical_storage_part.json b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/256b_chemical_storage_part.json
+index 41b6fa5..a98a5f7 100644
+--- a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/256b_chemical_storage_part.json
++++ b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/256b_chemical_storage_part.json
+@@ -6,18 +6,10 @@
+     "PSP"
+   ],
+   "key": {
+-    "P": {
+-      "item": "refinedstorage:basic_processor"
+-    },
+-    "E": {
+-      "tag": "c:ingots/osmium"
+-    },
+-    "S": {
+-      "item": "refinedstorage_mekanism_integration:64b_chemical_storage_part"
+-    },
+-    "R": {
+-      "item": "mekanism:alloy_infused"
+-    }
++    "P": "refinedstorage:basic_processor",
++    "E": "#c:ingots/osmium",
++    "S": "refinedstorage_mekanism_integration:64b_chemical_storage_part",
++    "R": "mekanism:alloy_infused"
+   },
+   "result": {
+     "id": "refinedstorage_mekanism_integration:256b_chemical_storage_part"
+diff --git a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/64b_chemical_storage_block.json b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/64b_chemical_storage_block.json
+index df09904..e3d5ef8 100644
+--- a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/64b_chemical_storage_block.json
++++ b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/64b_chemical_storage_block.json
+@@ -6,18 +6,10 @@
+     "ERE"
+   ],
+   "key": {
+-    "M": {
+-      "item": "refinedstorage:machine_casing"
+-    },
+-    "R": {
+-      "tag": "c:dusts/redstone"
+-    },
+-    "P": {
+-      "item": "refinedstorage_mekanism_integration:64b_chemical_storage_part"
+-    },
+-    "E": {
+-      "tag": "c:ingots/osmium"
+-    }
++    "M": "refinedstorage:machine_casing",
++    "R": "#c:dusts/redstone",
++    "P": "refinedstorage_mekanism_integration:64b_chemical_storage_part",
++    "E": "#c:ingots/osmium"
+   },
+   "result": {
+     "id": "refinedstorage_mekanism_integration:64b_chemical_storage_block"
+diff --git a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/64b_chemical_storage_disk.json b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/64b_chemical_storage_disk.json
+index 6ad3cc2..e61776a 100644
+--- a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/64b_chemical_storage_disk.json
++++ b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/64b_chemical_storage_disk.json
+@@ -6,18 +6,10 @@
+     "EEE"
+   ],
+   "key": {
+-    "G": {
+-      "tag": "c:glass_blocks"
+-    },
+-    "R": {
+-      "tag": "c:dusts/redstone"
+-    },
+-    "P": {
+-      "item": "refinedstorage_mekanism_integration:64b_chemical_storage_part"
+-    },
+-    "E": {
+-      "tag": "c:ingots/osmium"
+-    }
++    "G": "#c:glass_blocks",
++    "R": "#c:dusts/redstone",
++    "P": "refinedstorage_mekanism_integration:64b_chemical_storage_part",
++    "E": "#c:ingots/osmium"
+   },
+   "result": {
+     "id": "refinedstorage_mekanism_integration:64b_chemical_storage_disk"
+diff --git a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/64b_chemical_storage_disk_from_storage_housing.json b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/64b_chemical_storage_disk_from_storage_housing.json
+index f32cc35..e1b7074 100644
+--- a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/64b_chemical_storage_disk_from_storage_housing.json
++++ b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/64b_chemical_storage_disk_from_storage_housing.json
+@@ -1,12 +1,8 @@
+ {
+   "type": "minecraft:crafting_shapeless",
+   "ingredients": [
+-    {
+-      "item": "refinedstorage:storage_housing"
+-    },
+-    {
+-      "item": "refinedstorage_mekanism_integration:64b_chemical_storage_part"
+-    }
++    "refinedstorage:storage_housing",
++    "refinedstorage_mekanism_integration:64b_chemical_storage_part"
+   ],
+   "result": {
+     "id": "refinedstorage_mekanism_integration:64b_chemical_storage_disk"
+diff --git a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/64b_chemical_storage_part.json b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/64b_chemical_storage_part.json
+index d752e99..5924a45 100644
+--- a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/64b_chemical_storage_part.json
++++ b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/64b_chemical_storage_part.json
+@@ -6,18 +6,10 @@
+     "SGS"
+   ],
+   "key": {
+-    "S": {
+-      "tag": "c:silicon"
+-    },
+-    "E": {
+-      "tag": "c:ingots/osmium"
+-    },
+-    "G": {
+-      "tag": "c:glass_blocks"
+-    },
+-    "R": {
+-      "tag": "c:dusts/redstone"
+-    }
++    "S": "#c:silicon",
++    "E": "#c:ingots/osmium",
++    "G": "#c:glass_blocks",
++    "R": "#c:dusts/redstone"
+   },
+   "result": {
+     "id": "refinedstorage_mekanism_integration:64b_chemical_storage_part"
+diff --git a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/8192b_chemical_storage_block.json b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/8192b_chemical_storage_block.json
+index 04a149a..f61b4d7 100644
+--- a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/8192b_chemical_storage_block.json
++++ b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/8192b_chemical_storage_block.json
+@@ -6,18 +6,10 @@
+     "ERE"
+   ],
+   "key": {
+-    "M": {
+-      "item": "refinedstorage:machine_casing"
+-    },
+-    "R": {
+-      "tag": "c:dusts/redstone"
+-    },
+-    "P": {
+-      "item": "refinedstorage_mekanism_integration:8192b_chemical_storage_part"
+-    },
+-    "E": {
+-      "tag": "c:ingots/osmium"
+-    }
++    "M": "refinedstorage:machine_casing",
++    "R": "#c:dusts/redstone",
++    "P": "refinedstorage_mekanism_integration:8192b_chemical_storage_part",
++    "E": "#c:ingots/osmium"
+   },
+   "result": {
+     "id": "refinedstorage_mekanism_integration:8192b_chemical_storage_block"
+diff --git a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/8192b_chemical_storage_block_upgrade.json b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/8192b_chemical_storage_block_upgrade.json
+index 8ab0617..c942002 100644
+--- a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/8192b_chemical_storage_block_upgrade.json
++++ b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/8192b_chemical_storage_block_upgrade.json
+@@ -1,4 +1,10 @@
+ {
+-  "type": "refinedstorage_mekanism_integration:chemical_storage_block_upgrade",
+-  "to": "8192b"
+-}
+\ No newline at end of file
++  "type": "refinedstorage:storage_container_upgrade",
++  "part": "refinedstorage_mekanism_integration:8192b_chemical_storage_part",
++  "result": "refinedstorage_mekanism_integration:8192b_chemical_storage_block",
++  "sources": [
++    "refinedstorage_mekanism_integration:64b_chemical_storage_block",
++    "refinedstorage_mekanism_integration:256b_chemical_storage_block",
++    "refinedstorage_mekanism_integration:1024b_chemical_storage_block"
++  ]
++}
+diff --git a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/8192b_chemical_storage_disk.json b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/8192b_chemical_storage_disk.json
+index 8e578a9..0212bbd 100644
+--- a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/8192b_chemical_storage_disk.json
++++ b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/8192b_chemical_storage_disk.json
+@@ -6,18 +6,10 @@
+     "EEE"
+   ],
+   "key": {
+-    "G": {
+-      "tag": "c:glass_blocks"
+-    },
+-    "R": {
+-      "tag": "c:dusts/redstone"
+-    },
+-    "P": {
+-      "item": "refinedstorage_mekanism_integration:8192b_chemical_storage_part"
+-    },
+-    "E": {
+-      "tag": "c:ingots/osmium"
+-    }
++    "G": "#c:glass_blocks",
++    "R": "#c:dusts/redstone",
++    "P": "refinedstorage_mekanism_integration:8192b_chemical_storage_part",
++    "E": "#c:ingots/osmium"
+   },
+   "result": {
+     "id": "refinedstorage_mekanism_integration:8192b_chemical_storage_disk"
+diff --git a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/8192b_chemical_storage_disk_from_storage_housing.json b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/8192b_chemical_storage_disk_from_storage_housing.json
+index 3665faa..f8a117e 100644
+--- a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/8192b_chemical_storage_disk_from_storage_housing.json
++++ b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/8192b_chemical_storage_disk_from_storage_housing.json
+@@ -1,12 +1,8 @@
+ {
+   "type": "minecraft:crafting_shapeless",
+   "ingredients": [
+-    {
+-      "item": "refinedstorage:storage_housing"
+-    },
+-    {
+-      "item": "refinedstorage_mekanism_integration:8192b_chemical_storage_part"
+-    }
++    "refinedstorage:storage_housing",
++    "refinedstorage_mekanism_integration:8192b_chemical_storage_part"
+   ],
+   "result": {
+     "id": "refinedstorage_mekanism_integration:8192b_chemical_storage_disk"
+diff --git a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/8192b_chemical_storage_disk_upgrade.json b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/8192b_chemical_storage_disk_upgrade.json
+index 6d879f5..c35a388 100644
+--- a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/8192b_chemical_storage_disk_upgrade.json
++++ b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/8192b_chemical_storage_disk_upgrade.json
+@@ -1,4 +1,10 @@
+ {
+-  "type": "refinedstorage_mekanism_integration:chemical_storage_disk_upgrade",
+-  "to": "8192b"
+-}
+\ No newline at end of file
++  "type": "refinedstorage:storage_container_upgrade",
++  "part": "refinedstorage_mekanism_integration:8192b_chemical_storage_part",
++  "result": "refinedstorage_mekanism_integration:8192b_chemical_storage_disk",
++  "sources": [
++    "refinedstorage_mekanism_integration:64b_chemical_storage_disk",
++    "refinedstorage_mekanism_integration:256b_chemical_storage_disk",
++    "refinedstorage_mekanism_integration:1024b_chemical_storage_disk"
++  ]
++}
+diff --git a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/8192b_chemical_storage_part.json b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/8192b_chemical_storage_part.json
+index 9ea991a..5933286 100644
+--- a/src/main/resources/data/refinedstorage_mekanism_integration/recipe/8192b_chemical_storage_part.json
++++ b/src/main/resources/data/refinedstorage_mekanism_integration/recipe/8192b_chemical_storage_part.json
+@@ -6,18 +6,10 @@
+     "PSP"
+   ],
+   "key": {
+-    "P": {
+-      "item": "refinedstorage:advanced_processor"
+-    },
+-    "E": {
+-      "tag": "c:ingots/osmium"
+-    },
+-    "S": {
+-      "item": "refinedstorage_mekanism_integration:1024b_chemical_storage_part"
+-    },
+-    "R": {
+-      "item": "mekanism:alloy_atomic"
+-    }
++    "P": "refinedstorage:advanced_processor",
++    "E": "#c:ingots/osmium",
++    "S": "refinedstorage_mekanism_integration:1024b_chemical_storage_part",
++    "R": "mekanism:alloy_atomic"
+   },
+   "result": {
+     "id": "refinedstorage_mekanism_integration:8192b_chemical_storage_part"
+diff --git a/src/main/templates/META-INF/neoforge.mods.toml b/src/main/templates/META-INF/neoforge.mods.toml
+index 36242c6..898f614 100644
+--- a/src/main/templates/META-INF/neoforge.mods.toml
++++ b/src/main/templates/META-INF/neoforge.mods.toml
+@@ -14,10 +14,20 @@ Mekanism integration for Refined Storage.
+ [[dependencies.refinedstorage_mekanism_integration]]
+ modId = "refinedstorage"
+ type = "required"
+-versionRange = "2.0.0-beta.17"
++versionRange = "[3.0.0-beta.6,)"
+ side = "BOTH"
+ [[dependencies.refinedstorage_mekanism_integration]]
+ modId = "mekanism"
+ type = "required"
+-versionRange = "[10.6,11-)"
++versionRange = "[10.8,)"
++side = "BOTH"
++[[dependencies.refinedstorage_mekanism_integration]]
++modId = "neoforge"
++type = "required"
++versionRange = "[26.4.0.32-beta,)"
++side = "BOTH"
++[[dependencies.refinedstorage_mekanism_integration]]
++modId = "minecraft"
++type = "required"
++versionRange = "[26.4,26.5)"
+ side = "BOTH"
+\ No newline at end of file
