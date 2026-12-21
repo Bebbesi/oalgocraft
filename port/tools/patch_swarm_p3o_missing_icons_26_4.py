@@ -1,25 +1,15 @@
 #!/usr/bin/env python3
-"""p3o: Fix pack-wide missing FluidModels, cross-atlas CDG lighters, WarpNexus & AdAstra items.
+"""p3o: Fix cross-atlas CDG lighters, WarpNexus namespace & 2 AdAstra rendered_item defs.
 
 Root causes (verified against c:\\e\\latest.log + 237 JARs):
-  1. Registrate-MC26.4-1.6.0+nknown.jar (103 Missing FluidModel warnings across 7 mods):
-     ``FluidBuilder.lambda$registerModel$0`` and ``FluidBuilder.lambda$registerClientExtension$0``
-     only register ``this.getEntry()`` (the flowing fluid), leaving all 103 still fluids without
-     a ``FluidModel`` or ``IClientFluidExtensions``:
-       fruitsdelight (56), createdieselgenerators (22), create_dragons_plus (17),
-       create (4), createaddition (2), create_enchantment_industry (1), sliceanddice (1).
-     Fix: Route both event registration calls through private static helpers that also register
-     ``FlowingFluid.getSource()`` and ``FlowingFluid.getFlowing()`` when non-null, non-EMPTY, and
-     distinct from the primary fluid.
-
-  2. Create-Suite-26.4.jar (39 cross-atlas rejected block models):
+  1. Create-Suite-26.4.jar (39 cross-atlas rejected block models):
      ``createdieselgenerators`` ``LighterModel.<init>`` passes ``createdieselgenerators:item/lighter*``
      to Flywheel's ``PartialModel.of(...)`` (baked against ``minecraft:textures/atlas/blocks.png``),
      while the PNG sprites live under ``textures/item/lighter*.png`` (only on ``items.png`` atlas).
      Fix: Add the 39 ``createdieselgenerators:item/lighter*`` sprites as ``single`` sources in
      ``assets/minecraft/atlases/blocks.json`` (sorted, deduplicated, idempotent).
 
-  3. ArsNouveau-Suite-26.4.jar (placed ``ars_additions:warp_nexus`` magenta-black missing texture):
+  2. ArsNouveau-Suite-26.4.jar (placed ``ars_additions:warp_nexus`` magenta-black missing texture):
      ``WarpNexusRenderer.<clinit>`` instantiates
      ``com/hollingsworth/arsnouveau/client/renderer/tile/GenericModel("warp_nexus")`` (resolving to
      the wrong ``ars_nouveau:`` namespace) instead of
@@ -28,7 +18,7 @@ Root causes (verified against c:\\e\\latest.log + 237 JARs):
      Fix: Swap the single ``NEW`` + ``INVOKESPECIAL <init>`` owner in ``WarpNexusRenderer.<clinit>``.
      Touches ONLY ``WarpNexusRenderer.class`` (preserves ``LevelRendererMixin`` & all 54/54 EBS scopes).
 
-  4. adastra-26.4-1.16.26-neoforge.jar (2 active ``rendered_item`` -> ``builtin/entity`` items):
+  3. adastra-26.4-1.16.26-neoforge.jar (2 active ``rendered_item`` -> ``builtin/entity`` items):
      All 6 globes already reference ``ad_astra:block/*_globe`` in ``assets/ad_astra/items/*.json``,
      but ``oxygen_distributor`` and ``gravity_normalizer`` still point to ``ad_astra:item/*``
      (``parent: ad_astra:item/rendered_item`` -> ``builtin/entity``).
@@ -485,7 +475,7 @@ def rewrite_jar(jar_path: Path, replacements: dict[str, bytes]) -> None:
 
 def collect_targets(paths: list[str]) -> dict[str, list[Path]]:
     found: dict[str, list[Path]] = {}
-    wanted = {REGISTRATE_JAR, CREATE_SUITE_JAR, ARS_SUITE_JAR, ADASTRA_JAR}
+    wanted = {CREATE_SUITE_JAR, ARS_SUITE_JAR, ADASTRA_JAR}
     for raw in paths:
         p = Path(raw)
         if p.is_file() and p.name in wanted:
@@ -589,8 +579,6 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td)
         compile_helper(tmp, asm_cp)
-        for p in targets.get(REGISTRATE_JAR, []):
-            pending |= patch_registrate(p, args.apply, tmp, asm_cp)
         for p in targets.get(CREATE_SUITE_JAR, []):
             pending |= patch_create_suite_lighters(p, args.apply)
         for p in targets.get(ARS_SUITE_JAR, []):
