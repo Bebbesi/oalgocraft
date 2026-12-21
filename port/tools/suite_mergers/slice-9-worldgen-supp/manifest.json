@@ -1,0 +1,230 @@
+{
+  "slice": "slice-9-worldgen-supp",
+  "port": 25589,
+  "jar_count_before": 11,
+  "jar_count_after": 4,
+  "jar_count_saved": 7,
+  "suites": [
+    {
+      "suite_jar": "DungeonsAndTaverns-Suite-26.4.jar",
+      "sha256": "d6945ef755de12451a1809e1fd212782b052148ca9660e29a8191b20497ec1f6",
+      "output_bytes": 26298392,
+      "input_total_bytes": 26566225,
+      "mod_ids": [
+        "mr_dungeons_andtaverns",
+        "mr_dungeons_andtavernsancientcityoverhaul",
+        "mr_dungeons_andtavernswoodlandmansionoverhaul"
+      ],
+      "merged_source_jars": [
+        {
+          "filename": "dungeons-and-taverns-6.2.0.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\dungeons-and-taverns-6.2.0.jar",
+          "sha256": "ccba9a9bf0d365686e8d2c918f6d69bd30515dcac6060a1fedf8a1bc2bf4df2f",
+          "bytes": 22489106
+        },
+        {
+          "filename": "dungeons-and-taverns-ancient-city-overhaul-4.1.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\dungeons-and-taverns-ancient-city-overhaul-4.1.jar",
+          "sha256": "9da3b2290f8a6d83ad12aaee1dbe3ecd124df2dddb784dfc374d1909330efefe",
+          "bytes": 790501
+        },
+        {
+          "filename": "dungeons-and-taverns-woodland-mansion-overhaul-2.2.1.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\dungeons-and-taverns-woodland-mansion-overhaul-2.2.1.jar",
+          "sha256": "beb1cfe3c06d8434de6aa17d6028fb7d5426a21f8843c9afec538ef5ddcd7fd7",
+          "bytes": 3286618
+        }
+      ],
+      "excluded_jars_with_reasons": [],
+      "stats": {
+        "entries_written": 8648,
+        "class_count": 0,
+        "json_merged": 4,
+        "accesstransformer_rules": 0,
+        "services_merged": 0,
+        "nested_jarjar": [],
+        "dedup_identical": 7,
+        "stripped_signatures": 0,
+        "renamed_media": [],
+        "gl11_refs_in": 0,
+        "gl11_refs_out": 0,
+        "testzip": "None",
+        "sigs": 0,
+        "elapsed_ms": 1166.3
+      },
+      "warnings": [
+        "allowed primary-wins collision on data/minecraft/loot_table/chests/illager_mansion/ancient_city_raid_chest_base.json (dungeons-and-taverns-6.2.0.jar kept over dungeons-and-taverns-ancient-city-overhaul-4.1.jar)"
+      ]
+    },
+    {
+      "suite_jar": "Formations-Suite-26.4.jar",
+      "sha256": "6a41f10b30bee12f3d4a5059cdf53571f5b5dfd79489c077ca4894eb40e5b645",
+      "output_bytes": 1200607,
+      "input_total_bytes": 1231274,
+      "mod_ids": [
+        "formations",
+        "formationsnether",
+        "formationsoverworld"
+      ],
+      "merged_source_jars": [
+        {
+          "filename": "formations-1.0.4-neoforge-mc26.4.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\formations-1.0.4-neoforge-mc26.4.jar",
+          "sha256": "26588c786b65bde719b4f41d56a5cc896a6a60ce1e6a3a20282e5035841bfbde",
+          "bytes": 299742
+        },
+        {
+          "filename": "formationsnether-1.0.5b-mc1.21+.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\formationsnether-1.0.5b-mc1.21+.jar",
+          "sha256": "d737d60a76d3507f83534a8cc1f2d291548cb9fe196cf63c2077b6b286eab763",
+          "bytes": 329326
+        },
+        {
+          "filename": "formationsoverworld-1.0.5c-mc1.21+.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\formationsoverworld-1.0.5c-mc1.21+.jar",
+          "sha256": "d134765029b05b44a44a37f06a8f29355c001182b34d744c7b200af335456c73",
+          "bytes": 602206
+        }
+      ],
+      "excluded_jars_with_reasons": [],
+      "stats": {
+        "entries_written": 477,
+        "class_count": 128,
+        "json_merged": 0,
+        "accesstransformer_rules": 3,
+        "services_merged": 0,
+        "nested_jarjar": [],
+        "dedup_identical": 0,
+        "stripped_signatures": 0,
+        "renamed_media": [
+          {
+            "jar": "formationsnether-1.0.5b-mc1.21+.jar",
+            "from": "banner.png",
+            "to": "formationsnether_banner.png"
+          },
+          {
+            "jar": "formationsoverworld-1.0.5c-mc1.21+.jar",
+            "from": "banner.png",
+            "to": "formationsoverworld_banner.png"
+          }
+        ],
+        "gl11_refs_in": 0,
+        "gl11_refs_out": 0,
+        "testzip": "None",
+        "sigs": 0,
+        "elapsed_ms": 71.0
+      },
+      "warnings": []
+    },
+    {
+      "suite_jar": "Hopo-Suite-26.4.jar",
+      "sha256": "facbfed5da2a273a641df2f0daef265f7d9d5e0201332c9af9ad41c09afab785",
+      "output_bytes": 1148657,
+      "input_total_bytes": 1171330,
+      "mod_ids": [
+        "hoporp",
+        "hopour"
+      ],
+      "merged_source_jars": [
+        {
+          "filename": "HopoBetterRuinedPortals-[26.3]-1.5.2.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\HopoBetterRuinedPortals-[26.3]-1.5.2.jar",
+          "sha256": "e3b9f2617bc58f14f6a1de90ddb6eaceb33296b88dcca30840aa8bb221e97de9",
+          "bytes": 435604
+        },
+        {
+          "filename": "HopoBetterUnderwaterRuins-[26.3]-1.2.9.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\HopoBetterUnderwaterRuins-[26.3]-1.2.9.jar",
+          "sha256": "4bc7b16de61b74aa9653f293ba42049b8b6153cc7a08f9e49d858302bd75977b",
+          "bytes": 735726
+        }
+      ],
+      "excluded_jars_with_reasons": [],
+      "stats": {
+        "entries_written": 421,
+        "class_count": 0,
+        "json_merged": 0,
+        "accesstransformer_rules": 0,
+        "services_merged": 0,
+        "nested_jarjar": [],
+        "dedup_identical": 1,
+        "stripped_signatures": 0,
+        "renamed_media": [
+          {
+            "jar": "HopoBetterUnderwaterRuins-[26.3]-1.2.9.jar",
+            "from": "pack.png",
+            "to": "hopour_pack.png"
+          }
+        ],
+        "gl11_refs_in": 0,
+        "gl11_refs_out": 0,
+        "testzip": "None",
+        "sigs": 0,
+        "elapsed_ms": 53.9
+      },
+      "warnings": []
+    },
+    {
+      "suite_jar": "Supplementaries-Suite-26.4.jar",
+      "sha256": "066175c3dd421f6da06017aca5158a75640f919f93d777cf31e98bbca995fb9b",
+      "output_bytes": 15857110,
+      "input_total_bytes": 15976515,
+      "mod_ids": [
+        "amendments",
+        "supplementaries",
+        "suppsquared"
+      ],
+      "merged_source_jars": [
+        {
+          "filename": "supplementaries-26.1.2-4.0.3-neoforge.jar",
+          "source_path": "C:\\oalgocraft\\_worktrees\\fix-p3k-loot-params-batch2\\_test_jars\\supplementaries-26.1.2-4.0.3-neoforge.jar",
+          "sha256": "404490062f641455f00242515c09a783f538388c92e8e256ccfd8e05de239666",
+          "bytes": 13990946
+        },
+        {
+          "filename": "suppsquared-neoforge-26.4-1.2.18.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\suppsquared-neoforge-26.4-1.2.18.jar",
+          "sha256": "18866320ad79fd52dbc30f36592067139442190964bb41e882f18a4aa48322bc",
+          "bytes": 723196
+        },
+        {
+          "filename": "amendments-26.1.2-3.1.1-neoforge.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\amendments-26.1.2-3.1.1-neoforge.jar",
+          "sha256": "60522131576f95584d1de5d46b342ac27d569a56f5a3f684efcfe0f03fd15b1e",
+          "bytes": 1262373
+        }
+      ],
+      "excluded_jars_with_reasons": [],
+      "stats": {
+        "entries_written": 9065,
+        "class_count": 1583,
+        "json_merged": 53,
+        "accesstransformer_rules": 97,
+        "services_merged": 0,
+        "nested_jarjar": [
+          "META-INF/jarjar/mixinsquared-forge-0.3.9.jar"
+        ],
+        "dedup_identical": 6,
+        "stripped_signatures": 0,
+        "renamed_media": [
+          {
+            "jar": "suppsquared-neoforge-26.4-1.2.18.jar",
+            "from": "icon.png",
+            "to": "suppsquared_icon.png"
+          },
+          {
+            "jar": "amendments-26.1.2-3.1.1-neoforge.jar",
+            "from": "icon.png",
+            "to": "amendments_icon.png"
+          }
+        ],
+        "gl11_refs_in": 0,
+        "gl11_refs_out": 0,
+        "testzip": "None",
+        "sigs": 0,
+        "elapsed_ms": 841.1
+      },
+      "warnings": []
+    }
+  ]
+}

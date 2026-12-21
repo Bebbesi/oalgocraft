@@ -1,0 +1,133 @@
+{
+  "suite_jar": "Mekanism-Suite-26.4.jar",
+  "suite_path": "C:\\oalgocraft\\_build\\merged-suites\\slice-3-mekanism\\Mekanism-Suite-26.4.jar",
+  "sha256": "740a691d25a59b981916ba3ea88e20cbd694d5bca578a4b8208faeb054721d49",
+  "output_bytes": 18633597,
+  "input_total_bytes": 18811266,
+  "jar_count_reduction": "9 -> 1",
+  "mod_count": 16,
+  "mod_ids": [
+    "compactmekanismmachinesplus",
+    "mekagenjei",
+    "mekajadeupgrade",
+    "mekanism",
+    "mekanism_lasers",
+    "mekanism_turrets",
+    "mekanism_unleashed",
+    "mekanismaaa",
+    "mekanismadditions",
+    "mekanismcurios",
+    "mekanismgenerators",
+    "mekanismtools",
+    "mekanisticrouters",
+    "mekaweapons",
+    "moremekanismprocessing",
+    "morenucleosynthesizerrecipes"
+  ],
+  "merged_source_jars": [
+    {
+      "jar": "Mekanism-Suite-26.4.jar",
+      "source_path": "C:\\oalgocraft\\_build\\port-26-jars\\Mekanism-Suite-26.4.jar",
+      "sha256": "40d09a1c4969e2664a9f0f29375b3147390a318020a373a02c141220c1feb21f",
+      "bytes": 16927990,
+      "mod_ids": [
+        "mekanism",
+        "mekanismadditions",
+        "mekanismgenerators",
+        "mekanismtools",
+        "mekanismcurios",
+        "morenucleosynthesizerrecipes",
+        "mekanism_unleashed",
+        "mekagenjei"
+      ]
+    },
+    {
+      "jar": "CompactMekanismMachinesPlus-26.4-0.4.2.jar",
+      "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\CompactMekanismMachinesPlus-26.4-0.4.2.jar",
+      "sha256": "ba8b22d56fad945f9181c427b8ef7a36110c01d84c0252a2c0e17befdb111f6c",
+      "bytes": 122682,
+      "mod_ids": [
+        "compactmekanismmachinesplus"
+      ]
+    },
+    {
+      "jar": "mekajadeupgrade-1.5-26.4.jar",
+      "source_path": "C:\\oalgocraft\\_build\\port-26-jars\\mekajadeupgrade-1.5-26.4.jar",
+      "sha256": "956c907e0afe27dea541d63d1abfbc29cd7943388239e1592704185691b7ce6a",
+      "bytes": 6791,
+      "mod_ids": [
+        "mekajadeupgrade"
+      ]
+    },
+    {
+      "jar": "mekanism_lasers-1.1.10.3-c-prerelease.jar",
+      "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\mekanism_lasers-1.1.10.3-c-prerelease.jar",
+      "sha256": "711564ec9ca699b024cc3dcfb23d88b705c55648ff42b48e5a263feaa4083bd6",
+      "bytes": 193472,
+      "mod_ids": [
+        "mekanism_lasers"
+      ]
+    },
+    {
+      "jar": "mekanism_turrets-26.4-2.2.4.jar",
+      "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\mekanism_turrets-26.4-2.2.4.jar",
+      "sha256": "a958d3cc2d24009c31a25e5c19074416a6f2b94a6e994b0db2ae7c686101e1e1",
+      "bytes": 164236,
+      "mod_ids": [
+        "mekanism_turrets"
+      ]
+    },
+    {
+      "jar": "mekanism-ad-astra-ores-neoforge-26.4-1.1.0.jar",
+      "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\mekanism-ad-astra-ores-neoforge-26.4-1.1.0.jar",
+      "sha256": "2a82391d5d4f161252cf5762875ccd46457201247c989c69ab1bb57fb450e875",
+      "bytes": 111082,
+      "mod_ids": [
+        "mekanismaaa"
+      ]
+    },
+    {
+      "jar": "mekanisticrouters-1.2.0.jar",
+      "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\mekanisticrouters-1.2.0.jar",
+      "sha256": "68b62182c9c1e23be2b498862ea148b576d96b402d0042d45d344cf7973a4d5c",
+      "bytes": 245484,
+      "mod_ids": [
+        "mekanisticrouters"
+      ]
+    },
+    {
+      "jar": "MekaWeapons-26.4-4.4.jar",
+      "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\MekaWeapons-26.4-4.4.jar",
+      "sha256": "aaf5f53c51caf4e2c69033d5ccfbdb20bd4b784ce3cca85a2480d39cb3596062",
+      "bytes": 256585,
+      "mod_ids": [
+        "mekaweapons"
+      ]
+    },
+    {
+      "jar": "MoreMekanismProcessing-26.4-6.8.jar",
+      "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\MoreMekanismProcessing-26.4-6.8.jar",
+      "sha256": "b2519ff236ca8a4566e0426727331d7d83a61ea32ec68aabe9b144e12ee23208",
+      "bytes": 782944,
+      "mod_ids": [
+        "moremekanismprocessing"
+      ]
+    }
+  ],
+  "excluded_jars_with_reasons": [],
+  "stats": {
+    "entries_written": 19230,
+    "class_count": 3929,
+    "services_merged": 17,
+    "accesstransformer_rules": 139,
+    "json_merged": 43,
+    "dedup_identical": 0,
+    "skipped_metadata": 23,
+    "stripped_signatures": 0,
+    "gl11_refs": 0,
+    "testzip": null,
+    "sigs": 0,
+    "elapsed_ms": 2291.1
+  },
+  "warnings": []
+}

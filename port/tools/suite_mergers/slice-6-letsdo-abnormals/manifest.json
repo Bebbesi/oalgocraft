@@ -1,0 +1,154 @@
+{
+  "slice": "slice-6-letsdo-abnormals",
+  "jar_count_before": 15,
+  "jar_count_after": 2,
+  "suites": [
+    {
+      "suite_jar": "LetsDo-Suite-26.4.jar",
+      "sha256": "ba75f18dbae37ba14f66797e61629b05af4de78eb535b6b6cced0eda84b6c0b1",
+      "size_bytes": 23169263,
+      "mod_ids": [
+        "beachparty",
+        "bloomingnature",
+        "farm_and_charm",
+        "foundation",
+        "herbalbrews",
+        "meadow",
+        "vinery",
+        "wildernature"
+      ],
+      "mod_count": 8,
+      "class_count": 1677,
+      "entries_written": 14466,
+      "json_merged": 65,
+      "accesstransformer_rules": 3,
+      "logos_remapped": 7,
+      "dedup_identical": 0,
+      "stripped_signatures": 0,
+      "gl11_refs": 0,
+      "warnings": [],
+      "merged_source_jars": [
+        {
+          "filename": "letsdo-foundation-neoforge-26.4-1.1.0.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\letsdo-foundation-neoforge-26.4-1.1.0.jar",
+          "sha256": "68804d93a7f7bba3ca695f5d7793787fc9974d527671c993dfb5d24ca8449ba9",
+          "size_bytes": 784264
+        },
+        {
+          "filename": "letsdo-beachparty-neoforge-26.4-2.1.7.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\letsdo-beachparty-neoforge-26.4-2.1.7.jar",
+          "sha256": "e8c7733d6456d73498a0e725bad6d222572c4f53fbf8a747c96056c01448bec7",
+          "size_bytes": 7767508
+        },
+        {
+          "filename": "letsdo-bloomingnature-neoforge-26.4-1.1.15.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\letsdo-bloomingnature-neoforge-26.4-1.1.15.jar",
+          "sha256": "8f6f1119c27a669c9423cb0e863aa19f9955d864ce7aeb65d1d590342e4a6849",
+          "size_bytes": 3527886
+        },
+        {
+          "filename": "letsdo-farm_and_charm-neoforge-26.4-1.1.31.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\letsdo-farm_and_charm-neoforge-26.4-1.1.31.jar",
+          "sha256": "c7b16d15c8f6897fbac8a1ee62c3db4db81c1d34faf2499957cd31e6623d9b3c",
+          "size_bytes": 2855488
+        },
+        {
+          "filename": "letsdo-herbalbrews-neoforge-26.4-1.1.4.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\letsdo-herbalbrews-neoforge-26.4-1.1.4.jar",
+          "sha256": "c28177c16a90a4166c18148fdf4873f710e7478a87ae1d67e44bfaf70f57aa39",
+          "size_bytes": 674355
+        },
+        {
+          "filename": "letsdo-meadow-neoforge-26.4-1.4.12.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\letsdo-meadow-neoforge-26.4-1.4.12.jar",
+          "sha256": "c91151350a6a758fb8037f1513ce9a60d56f9e6721034ff95d67e6530d31cf02",
+          "size_bytes": 2327576
+        },
+        {
+          "filename": "letsdo-vinery-neoforge-26.4-1.5.6.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\letsdo-vinery-neoforge-26.4-1.5.6.jar",
+          "sha256": "a3ead51aa591c86e4b811157a5f1933baf304cf826508b68e9bd920298acc37b",
+          "size_bytes": 2052410
+        },
+        {
+          "filename": "letsdo-wildernature-neoforge-26.4-1.1.8.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\letsdo-wildernature-neoforge-26.4-1.1.8.jar",
+          "sha256": "c04364a6ca2b62da06855826b1322d41bc1fbe87fd3e3bc35296f95a285ea389",
+          "size_bytes": 3375006
+        }
+      ],
+      "excluded_jars_with_reasons": [],
+      "elapsed_ms": 1534.1
+    },
+    {
+      "suite_jar": "Abnormals-Suite-26.4.jar",
+      "sha256": "5b03a88e569982dc3a88c048832ea855fac055bf6dfd191ec7eeb5171b9089ed",
+      "size_bytes": 29547040,
+      "mod_ids": [
+        "atmospheric",
+        "autumnity",
+        "blueprint",
+        "buzzier_bees",
+        "environmental",
+        "neapolitan",
+        "upgrade_aquatic"
+      ],
+      "mod_count": 7,
+      "class_count": 1671,
+      "entries_written": 19325,
+      "json_merged": 165,
+      "accesstransformer_rules": 81,
+      "logos_remapped": 6,
+      "dedup_identical": 8,
+      "stripped_signatures": 0,
+      "gl11_refs": 0,
+      "warnings": [],
+      "merged_source_jars": [
+        {
+          "filename": "blueprint-26.4-8.2.6.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\blueprint-26.4-8.2.6.jar",
+          "sha256": "bf32c242fd13a6c2b0c02021322e180332e68d7c060fd1959b9c657362ad6d29",
+          "size_bytes": 1180866
+        },
+        {
+          "filename": "atmospheric-26.4-7.1.1.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\atmospheric-26.4-7.1.1.jar",
+          "sha256": "664bb86c555bb330aa1dd1b37b93933fd4b0144cc7aad3410b227615ee26e6b4",
+          "size_bytes": 8461840
+        },
+        {
+          "filename": "autumnity-26.4-6.1.1.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\autumnity-26.4-6.1.1.jar",
+          "sha256": "8f4f4710bb7fa2b1ccd83fcb46e2579d26a4d1572a4ecd59315fbb18a1092a0b",
+          "size_bytes": 1229812
+        },
+        {
+          "filename": "buzzier_bees-26.4-7.0.1.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\buzzier_bees-26.4-7.0.1.jar",
+          "sha256": "f505df60b899d6dd821435d6d6028743762349eb0d80cfa4fbe08ffcf0075bc7",
+          "size_bytes": 535001
+        },
+        {
+          "filename": "environmental-26.4-5.1.0.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\environmental-26.4-5.1.0.jar",
+          "sha256": "4911e875745623697f75a3517afb893f49af6dacfd4066783b30dfb13ef56cb7",
+          "size_bytes": 8201828
+        },
+        {
+          "filename": "neapolitan-26.4-6.1.0.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\neapolitan-26.4-6.1.0.jar",
+          "sha256": "98055801ffa42f0ab0292706ac62652f36ad99d77fef9806a063ab8030825bcf",
+          "size_bytes": 5359178
+        },
+        {
+          "filename": "upgrade_aquatic-26.4-7.0.4.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\upgrade_aquatic-26.4-7.0.4.jar",
+          "sha256": "636e987db82fc20110c66ece6d5e0b9ade362e0d7f36435e51b529f633a79a18",
+          "size_bytes": 4912704
+        }
+      ],
+      "excluded_jars_with_reasons": [],
+      "elapsed_ms": 2732.1
+    }
+  ]
+}

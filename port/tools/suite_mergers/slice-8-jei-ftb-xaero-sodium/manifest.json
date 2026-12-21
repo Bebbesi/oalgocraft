@@ -1,0 +1,211 @@
+{
+  "slice": "slice-8-jei-ftb-xaero-sodium",
+  "staging_dir": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods",
+  "jar_reduction": {
+    "assigned_inputs": 13,
+    "merged_inputs": 12,
+    "output_suites": 4,
+    "excluded_kept_separate": 1,
+    "net_before": 13,
+    "net_after": 5
+  },
+  "suites": [
+    {
+      "suite_jar": "JEI-Suite-26.4.jar",
+      "sha256": "d51a4fff1bea4f8fad8ac2a809074c26c11951c2b3ef30cff563f1bcc68c6e1d",
+      "output_bytes": 7865685,
+      "input_total_bytes": 8085000,
+      "merged_source_jars": [
+        "jei-26.4-neoforge-32.4.0.8.jar",
+        "justenoughbreeding-neoforge-26.4-3.4.1.jar",
+        "JustEnoughProfessions-neoforge-26.4-14.0.0.jar",
+        "JustEnoughResources-NeoForge-26.4-1.10.1.local.jar"
+      ],
+      "excluded_jars_with_reasons": {
+        "jegn-1.8.5+neoforge26.4.jar": "Not a JEI addon: Just Enough Guns (modId='jeg', 16.37 MB, 595 classes, 27 mixins) is a standalone firearms/vehicles mod with zero JEI dependency and a mandatory geckolib [5.5,) dependency (plus omitted modLoader/loaderVersion in neoforge.mods.toml). Excluded to preserve same-parent cohesion and avoid coupling JEI-Suite to geckolib."
+      },
+      "stats": {
+        "mod_ids": [
+          "jei",
+          "jeresources",
+          "justenoughbreeding",
+          "justenoughprofessions"
+        ],
+        "entries_written": 5473,
+        "class_count": 4135,
+        "services_merged": 9,
+        "accesstransformer_rules": 58,
+        "json_merged": 0,
+        "kubejs_classfilter_merged": false,
+        "dedup_identical": 0,
+        "skipped_metadata": 0,
+        "stripped_signatures": 0,
+        "warnings": [],
+        "elapsed_ms": 415.8
+      },
+      "verification": {
+        "jar": "JEI-Suite-26.4.jar",
+        "testzip": null,
+        "sigs": 0,
+        "mod_ids": [
+          "jei",
+          "jeresources",
+          "justenoughbreeding",
+          "justenoughprofessions"
+        ],
+        "jarjar_entries": [],
+        "gl11_refs": 0,
+        "errors": []
+      }
+    },
+    {
+      "suite_jar": "FTB-Suite-26.4.jar",
+      "sha256": "35e8f944fc57d3c301b215badbd12bc62b19b9451ad38a88fc461bb5e648bc6c",
+      "output_bytes": 3724360,
+      "input_total_bytes": 3737416,
+      "merged_source_jars": [
+        "FTB-Core-Suite-26.4.jar",
+        "ftb-quests-neoforge-2604.0.10.jar",
+        "ftb-xmod-compat-neoforge-26.4.0.jar"
+      ],
+      "excluded_jars_with_reasons": {},
+      "stats": {
+        "mod_ids": [
+          "ftblibrary",
+          "ftbquests",
+          "ftbteams",
+          "ftbxmodcompat"
+        ],
+        "entries_written": 1914,
+        "class_count": 1299,
+        "services_merged": 4,
+        "accesstransformer_rules": 14,
+        "json_merged": 0,
+        "kubejs_classfilter_merged": true,
+        "dedup_identical": 0,
+        "skipped_metadata": 0,
+        "stripped_signatures": 0,
+        "warnings": [],
+        "elapsed_ms": 173.5
+      },
+      "verification": {
+        "jar": "FTB-Suite-26.4.jar",
+        "testzip": null,
+        "sigs": 0,
+        "mod_ids": [
+          "ftblibrary",
+          "ftbquests",
+          "ftbteams",
+          "ftbxmodcompat"
+        ],
+        "jarjar_entries": [
+          [
+            "META-INF/jarjar/json5-java-3.0.0.jar",
+            0
+          ]
+        ],
+        "gl11_refs": 0,
+        "errors": []
+      }
+    },
+    {
+      "suite_jar": "Xaero-Suite-26.4.jar",
+      "sha256": "28a87991de61c3dce5213398cf278b12c8c1231ab4611b41c134bee5a4b1b9b8",
+      "output_bytes": 3136489,
+      "input_total_bytes": 3111497,
+      "merged_source_jars": [
+        "Xaero-Suite-26.4.jar",
+        "xaerotrainmap-1.0.0-26.4.jar"
+      ],
+      "excluded_jars_with_reasons": {},
+      "stats": {
+        "mod_ids": [
+          "xaerominimap",
+          "xaerotrainmap",
+          "xaeroworldmap"
+        ],
+        "entries_written": 1151,
+        "class_count": 1042,
+        "services_merged": 2,
+        "accesstransformer_rules": 0,
+        "json_merged": 0,
+        "kubejs_classfilter_merged": false,
+        "dedup_identical": 0,
+        "skipped_metadata": 0,
+        "stripped_signatures": 0,
+        "warnings": [],
+        "elapsed_ms": 118.7
+      },
+      "verification": {
+        "jar": "Xaero-Suite-26.4.jar",
+        "testzip": null,
+        "sigs": 0,
+        "mod_ids": [
+          "xaerominimap",
+          "xaerotrainmap",
+          "xaeroworldmap"
+        ],
+        "jarjar_entries": [
+          [
+            "META-INF/jarjar/xaerolib-neoforge-26.4-1.8.12.jar",
+            0
+          ]
+        ],
+        "gl11_refs": 0,
+        "errors": []
+      }
+    },
+    {
+      "suite_jar": "Sodium-Suite-26.4.jar",
+      "sha256": "df6c973e890639ddfa1c6665a2c35ef116bd41e8220f635e81423cd3523f1c1a",
+      "output_bytes": 2051815,
+      "input_total_bytes": 1946814,
+      "merged_source_jars": [
+        "sodium-neoforge-0.9.4+mc26.4.jar",
+        "sodium-extra-neoforge-0.9.9+mc26.4.jar",
+        "reeses-sodium-options-neoforge-2.2.9+mc26.4.jar"
+      ],
+      "excluded_jars_with_reasons": {},
+      "stats": {
+        "mod_ids": [
+          "reeses_sodium_options",
+          "sodium",
+          "sodium_extra"
+        ],
+        "entries_written": 1069,
+        "class_count": 930,
+        "services_merged": 10,
+        "accesstransformer_rules": 24,
+        "json_merged": 0,
+        "kubejs_classfilter_merged": false,
+        "dedup_identical": 0,
+        "skipped_metadata": 1,
+        "stripped_signatures": 0,
+        "warnings": [],
+        "elapsed_ms": 90.7
+      },
+      "verification": {
+        "jar": "Sodium-Suite-26.4.jar",
+        "testzip": null,
+        "sigs": 0,
+        "mod_ids": [
+          "reeses_sodium_options",
+          "sodium",
+          "sodium_extra"
+        ],
+        "jarjar_entries": [
+          [
+            "META-INF/jarjar/net.caffeinemc.sodium-neoforge-0.9.4+mc26.4-mod.jar",
+            0
+          ],
+          [
+            "META-INF/jarjar/greenlight-api-0.1.0+mc26.3.jar",
+            0
+          ]
+        ],
+        "gl11_refs": 1,
+        "errors": []
+      }
+    }
+  ]
+}

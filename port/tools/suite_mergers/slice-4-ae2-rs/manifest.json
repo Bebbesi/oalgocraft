@@ -1,0 +1,119 @@
+{
+  "slice": "slice-4-ae2-rs",
+  "port": 25584,
+  "jar_count_before": 7,
+  "jar_count_after": 2,
+  "suites": [
+    {
+      "suite_jar": "AE2-Suite-26.4.jar",
+      "output_path": "C:\\oalgocraft\\_build\\merged-suites\\slice-4-ae2-rs\\AE2-Suite-26.4.jar",
+      "sha256": "340f58a448424ace66c060562666e58aba212ba04157bf9db66eca8d6fd73096",
+      "size_bytes": 23127252,
+      "mod_ids": [
+        "ae2",
+        "ae2wtlib",
+        "aeinfinitybooster",
+        "appflux",
+        "extendedae",
+        "glodium",
+        "megacells",
+        "merequester",
+        "ae2netanalyser",
+        "advanced_ae",
+        "appmek",
+        "arseng"
+      ],
+      "jarjar_mod_ids": [
+        "ae2addonlib",
+        "ae2wtlib_api"
+      ],
+      "merged_source_jars": [
+        {
+          "filename": "AE2-Suite-26.4.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\AE2-Suite-26.4.jar",
+          "sha256": "6a2191227670385a2d42cd1b02afa827a935b4f2136c6a405664ffa19c7292a6",
+          "size_bytes": 18226118
+        },
+        {
+          "filename": "AdvancedAE-26.4.0.jar",
+          "source_path": "C:\\oalgocraft\\_build\\port-26-jars\\AdvancedAE-26.4.0.jar",
+          "sha256": "e344b38afba2ef85e3446bc2c97707ba5c67bf3029243070a6e4f0dafce303a2",
+          "size_bytes": 4683342
+        },
+        {
+          "filename": "Applied-Mekanistics-1.6.0+26.4.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\Applied-Mekanistics-1.6.0+26.4.jar",
+          "sha256": "79c3502951f259b2e00a008b45cf0bb90d9c46924b7d961c14f515cabc144c0f",
+          "size_bytes": 104343
+        },
+        {
+          "filename": "arseng-2.1.1-beta.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\arseng-2.1.1-beta.jar",
+          "sha256": "2774931ec7532d917915a473c9b7ed9236710b7f466f8dbd66a57b2a6c62c153",
+          "size_bytes": 132983
+        }
+      ],
+      "excluded_jars_with_reasons": [],
+      "static_checks": {
+        "testzip": null,
+        "sigs": 0,
+        "toml_valid": true,
+        "jarjar_all_stored": true,
+        "gl_refs": 0,
+        "accesstransformer_rules": 31,
+        "json_tags_merged": 10,
+        "logo_remaps": {
+          "AdvancedAE-26.4.0.jar": "logo_advanced_ae.png",
+          "Applied-Mekanistics-1.6.0+26.4.jar": "logo_appmek.png"
+        },
+        "warnings": [],
+        "elapsed_ms": 1363.4
+      }
+    },
+    {
+      "suite_jar": "RefinedStorage-Suite-26.4.jar",
+      "output_path": "C:\\oalgocraft\\_build\\merged-suites\\slice-4-ae2-rs\\RefinedStorage-Suite-26.4.jar",
+      "sha256": "d8ee38ec6fbaf3585884f0f93c012b83ab5619cb3da23ff0bde47d1b6ee78cd4",
+      "size_bytes": 4601038,
+      "mod_ids": [
+        "refinedstorage",
+        "refinedstorage_curios_integration",
+        "refinedstorage_mekanism_integration"
+      ],
+      "jarjar_mod_ids": [],
+      "merged_source_jars": [
+        {
+          "filename": "refinedstorage-neoforge-3.2.1-26.4.jar",
+          "source_path": "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\refinedstorage-neoforge-3.2.1-26.4.jar",
+          "sha256": "6df8b3fee464ea602107709d113ef9eccf2aa69cf7440dee8b01bbb5b7204c03",
+          "size_bytes": 4502993
+        },
+        {
+          "filename": "refinedstorage-curios-integration-2.0.1-26.4.jar",
+          "source_path": "C:\\oalgocraft\\_build\\port-26-jars\\refinedstorage-curios-integration-2.0.1-26.4.jar",
+          "sha256": "ba103f3e31876f68af3a9d8f6e851d612a2c9113eaa59729bc311345eba6cd35",
+          "size_bytes": 10684
+        },
+        {
+          "filename": "refinedstorage-mekanism-integration-1.2.0-26.4.jar",
+          "source_path": "C:\\oalgocraft\\_build\\port-26-jars\\refinedstorage-mekanism-integration-1.2.0-26.4.jar",
+          "sha256": "e7a822093cf29e632ad0def8bb3661a2f38bf2ba729e0b711be1b8b56836e9ec",
+          "size_bytes": 162662
+        }
+      ],
+      "excluded_jars_with_reasons": [],
+      "static_checks": {
+        "testzip": null,
+        "sigs": 0,
+        "toml_valid": true,
+        "jarjar_all_stored": true,
+        "gl_refs": 0,
+        "accesstransformer_rules": 7,
+        "json_tags_merged": 1,
+        "logo_remaps": {},
+        "warnings": [],
+        "elapsed_ms": 474.3
+      }
+    }
+  ]
+}

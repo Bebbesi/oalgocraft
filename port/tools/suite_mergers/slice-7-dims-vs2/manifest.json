@@ -1,0 +1,56 @@
+{
+  "slice": "slice-7-dims-vs2",
+  "jar_count_before": 8,
+  "jar_count_after": 3,
+  "suites": [
+    {
+      "suite_jar": "Aether-Suite-26.4.jar",
+      "sha256": "96c9c5a547be87ffa4ca7c8a9201b5cf2fc1b1285739cbc34b8ff8a3e7c8a69b",
+      "size_bytes": 85412994,
+      "mod_loader": "javafml",
+      "mod_ids": [
+        "aether",
+        "aether_villages",
+        "deep_aether",
+        "explore_ruins_aether"
+      ],
+      "merged_source_jars": [
+        "C:\\oalgocraft\\_build\\port-26-jars\\aether-26.4-1.5.10-neoforge.jar",
+        "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\deep_aether-26.4-1.1.5.1.jar",
+        "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\AetherVillages-26.4-1.0.8-neoforge.jar",
+        "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\explore_ruins_aether-1.0.0-neoforge-26.4.jar"
+      ],
+      "excluded_jars_with_reasons": {}
+    },
+    {
+      "suite_jar": "TwilightForest-Suite-26.4.jar",
+      "sha256": "44d2635f381e9a72adb9b2758900d66322e2d4163bb7ebef9738729cafb6a3a9",
+      "size_bytes": 26360624,
+      "mod_loader": "javafml",
+      "mod_ids": [
+        "twilight_treehouses",
+        "twilightforest"
+      ],
+      "merged_source_jars": [
+        "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\twilightforest-26.4.0-4.12-universal.jar",
+        "C:\\oalgocraft\\_release_staging\\v1.0.11\\mods\\TwilightTreehouses-1.0.2-26.4-neoforge.jar"
+      ],
+      "excluded_jars_with_reasons": {}
+    },
+    {
+      "suite_jar": "VS2-Suite-26.4.jar",
+      "sha256": "8a0c4189f1eb3a776ca7926c5a4e8d3ac48d7003260c2f9901917010f9203ad7",
+      "size_bytes": 27306020,
+      "mod_loader": "kotlinforforge",
+      "mod_ids": [
+        "valkyrienskies",
+        "vs_eureka"
+      ],
+      "merged_source_jars": [
+        "C:\\oalgocraft\\_build\\port-26-jars\\valkyrienskies-26.4-ported.jar",
+        "C:\\oalgocraft\\_build\\port-26-jars\\eureka-26.4-ported.jar"
+      ],
+      "excluded_jars_with_reasons": {}
+    }
+  ]
+}
