@@ -24,14 +24,16 @@ public sealed record ServerAotPlan(
 }
 
 /// <summary>
-/// Manages an automatic JDK 25/26 Project Leyden AOT cache (JEP 483/514/515) for the dedicated server JVM.
+/// Manages an automatic JDK 25/26 Project Leyden AOT cache (JEP 483/514) for the dedicated server JVM.
 /// Trains transparently during the first clean run via <c>-XX:AOTCacheOutput=</c> and reuses via
 /// <c>-XX:AOTMode=auto -XX:AOTCache=</c> on every subsequent start, invalidating automatically whenever
 /// Java, <c>user_jvm_args.txt</c>, NeoForge <c>win_args.txt</c>/<c>unix_args.txt</c>, or <c>mods/*.jar</c> change.
+/// Disables JEP 515 training profile recording/replay (<c>-XX:-AOTRecordTraining -XX:-AOTReplayTraining</c>)
+/// to avoid OpenJDK JDK-8397398 C2 SIGSEGV after dynamic class unloading while preserving full AOTClassLinking speedup.
 /// </summary>
 public static class AotCacheService
 {
-    private const string SchemaVersion = "leyden-server-aot-v1";
+    private const string SchemaVersion = "leyden-server-aot-v2";
     private const long MinFreeBytesForTraining = 2L * 1024 * 1024 * 1024; // 2 GiB
     private const long MinValidCacheBytes = 1024L * 1024; // 1 MiB
     private const string DisableEnvVar = "OALGO_DISABLE_AOT";
@@ -74,7 +76,13 @@ public static class AotCacheService
                     null,
                     stampPath,
                     fingerprint,
-                    new[] { "-XX:AOTMode=auto", $"-XX:AOTCache={cachePath}" });
+                    new[]
+                    {
+                        "-XX:+UnlockDiagnosticVMOptions",
+                        "-XX:-AOTReplayTraining",
+                        "-XX:AOTMode=auto",
+                        $"-XX:AOTCache={cachePath}"
+                    });
             }
 
             TryDeleteFile(cachePath);
@@ -90,7 +98,13 @@ public static class AotCacheService
                 tempOutputPath,
                 stampPath,
                 fingerprint,
-                new[] { $"-XX:AOTCacheOutput={tempOutputPath}" });
+                new[]
+                {
+                    "-XX:+UnlockDiagnosticVMOptions",
+                    "-XX:-AOTRecordTraining",
+                    "-XX:-AOTReplayTraining",
+                    $"-XX:AOTCacheOutput={tempOutputPath}"
+                });
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
         {
