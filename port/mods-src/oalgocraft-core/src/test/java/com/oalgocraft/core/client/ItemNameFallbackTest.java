@@ -125,6 +125,53 @@ class ItemNameFallbackTest {
     }
 
     @Test
+    void cachesResolvedTargetPerLanguageReturnsFreshMutableComponentAndInvalidatesOnLanguageSwitch() {
+        ItemNameFallback.clearCacheForTesting();
+        java.util.concurrent.atomic.AtomicInteger altKeyProbes = new java.util.concurrent.atomic.AtomicInteger();
+        Language lang1 = new Language() {
+            @Override
+            public String getOrDefault(String key, String defaultValue) {
+                return "block.minecraft.stone".equals(key) ? "Stone" : defaultValue;
+            }
+
+            @Override
+            public boolean has(String key) {
+                if ("block.cataclysm.blazing_bone".equals(key)) {
+                    altKeyProbes.incrementAndGet();
+                }
+                return "block.minecraft.stone".equals(key);
+            }
+
+            @Override
+            public boolean isDefaultRightToLeft() {
+                return false;
+            }
+
+            @Override
+            public FormattedCharSequence getVisualOrder(FormattedText text) {
+                return FormattedCharSequence.EMPTY;
+            }
+        };
+        Component orig = Component.translatable("item.cataclysm.blazing_bone");
+
+        Component first = ItemNameFallback.resolveWithLanguage(null, orig, (TranslatableContents) orig.getContents(), lang1);
+        Component second = ItemNameFallback.resolveWithLanguage(null, orig, (TranslatableContents) orig.getContents(), lang1);
+        assertEquals(first, second);
+        assertNotSame(first, second, "Each lookup must return a fresh MutableComponent safe to mutate");
+        assertEquals(1, altKeyProbes.get(), "Fallback target must be resolved once per Language");
+
+        // Mutating the returned component must never leak into subsequent lookups.
+        ((net.minecraft.network.chat.MutableComponent) first).withStyle(ChatFormatting.RED).append(Component.literal("!"));
+        Component third = ItemNameFallback.resolveWithLanguage(null, orig, (TranslatableContents) orig.getContents(), lang1);
+        assertEquals(Style.EMPTY, third.getStyle());
+        assertTrue(third.getSiblings().isEmpty());
+
+        Language lang2 = fakeLanguage(Map.of("item.cataclysm.blazing_bone", "Blazing Bone (Translated)"));
+        Component afterReload = ItemNameFallback.resolveWithLanguage(null, orig, (TranslatableContents) orig.getContents(), lang2);
+        assertSame(orig, afterReload, "Switching Language must invalidate cached fallbacks");
+    }
+
+    @Test
     void mixinsRegisteredClientOnlyNotCommon() throws Exception {
         try (var stream = ItemNameFallbackTest.class.getResourceAsStream("/oalgocraft.mixins.json")) {
             assertNotNull(stream, "oalgocraft.mixins.json must be on classpath");

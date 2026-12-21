@@ -17,7 +17,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.io.InputStream;
-import java.lang.ref.SoftReference;
 import java.util.Arrays;
 import java.util.Set;
 import java.util.zip.ZipEntry;
@@ -25,12 +24,13 @@ import java.util.zip.ZipFile;
 
 /**
  * Accelerates {@link FilePackResources#getNamespaces} and {@link FilePackResources#listResources}
- * with a lazy, per-{@link PackType}, {@link SoftReference}-backed {@link ArchivePackIndex}.
+ * with a lazy, per-{@link PackType} {@link ArchivePackIndex} cleared on {@code close()}.
  *
  * <p>Avoids repeated full {@link ZipFile#entries()} central-directory scans on every query while
  * preserving exact vanilla semantics. Non-simple paths (including {@code ""}) fall through to
  * vanilla so third-party root-enumeration hooks (e.g. FancyMenu's {@code @WrapOperation}) remain
- * untouched.
+ * untouched. Held directly (rather than behind a {@code SoftReference}) so aggressive soft-ref
+ * eviction ({@code -XX:SoftRefLRUPolicyMSPerMB=10}) does not evict and rebuild the index mid-game.
  */
 @Mixin(FilePackResources.class)
 public abstract class FilePackResourcesMixin {
@@ -47,10 +47,10 @@ public abstract class FilePackResourcesMixin {
     private String prefix;
 
     @Unique
-    private volatile SoftReference<ArchivePackIndex> oalgocraft$clientIndex;
+    private volatile ArchivePackIndex oalgocraft$clientIndex;
 
     @Unique
-    private volatile SoftReference<ArchivePackIndex> oalgocraft$dataIndex;
+    private volatile ArchivePackIndex oalgocraft$dataIndex;
 
     @Inject(
             method = "getResource(Lnet/minecraft/server/packs/PackType;Lnet/minecraft/resources/Identifier;)Lnet/minecraft/server/packs/resources/IoSupplier;",
@@ -88,11 +88,7 @@ public abstract class FilePackResourcesMixin {
     @Unique
     private ArchivePackIndex oalgocraft$getExistingIndex(PackType type) {
         boolean isClient = type == PackType.CLIENT_RESOURCES;
-        SoftReference<ArchivePackIndex> ref = isClient ? this.oalgocraft$clientIndex : this.oalgocraft$dataIndex;
-        if (ref == null) {
-            return null;
-        }
-        ArchivePackIndex cached = ref.get();
+        ArchivePackIndex cached = isClient ? this.oalgocraft$clientIndex : this.oalgocraft$dataIndex;
         if (cached == null) {
             return null;
         }
@@ -174,17 +170,14 @@ public abstract class FilePackResourcesMixin {
         boolean isClient = type == PackType.CLIENT_RESOURCES;
         SharedZipFileAccessAccessor accessor = (SharedZipFileAccessAccessor) this.zipFileAccess;
 
-        // Lock-free fast path: the volatile SoftReference safely publishes the ArchivePackIndex
+        // Lock-free fast path: the volatile field safely publishes the immutable ArchivePackIndex
         // and its backing ZipFile; verifying reference equality against zipFileAccess avoids stale
         // reads if SharedZipFileAccess.close() was invoked directly without closing this wrapper.
-        SoftReference<ArchivePackIndex> ref = isClient ? this.oalgocraft$clientIndex : this.oalgocraft$dataIndex;
-        if (ref != null) {
-            ArchivePackIndex cached = ref.get();
-            if (cached != null) {
-                Object src = cached.source();
-                if (src instanceof ZipFile && accessor.oalgocraft$getZipFile() == src) {
-                    return cached;
-                }
+        ArchivePackIndex cached = isClient ? this.oalgocraft$clientIndex : this.oalgocraft$dataIndex;
+        if (cached != null) {
+            Object src = cached.source();
+            if (src instanceof ZipFile && accessor.oalgocraft$getZipFile() == src) {
+                return cached;
             }
         }
 
@@ -194,15 +187,12 @@ public abstract class FilePackResourcesMixin {
                 zipFile = accessor.oalgocraft$getOrCreateZipFile();
             }
             if (zipFile == null) {
-                this.oalgocraft$setIndexRef(isClient, null);
+                this.oalgocraft$setIndex(isClient, null);
                 return null;
             }
-            ref = isClient ? this.oalgocraft$clientIndex : this.oalgocraft$dataIndex;
-            if (ref != null) {
-                ArchivePackIndex cached = ref.get();
-                if (cached != null && cached.matchesSource(zipFile)) {
-                    return cached;
-                }
+            cached = isClient ? this.oalgocraft$clientIndex : this.oalgocraft$dataIndex;
+            if (cached != null && cached.matchesSource(zipFile)) {
+                return cached;
             }
             String rootPrefix = ArchivePackIndex.rootPrefix(this.prefix, type);
             ArchivePackIndex built = ArchivePackIndex.fromZipFile(
@@ -211,17 +201,17 @@ public abstract class FilePackResourcesMixin {
                     accessor.oalgocraft$getFile(),
                     LOGGER
             );
-            this.oalgocraft$setIndexRef(isClient, new SoftReference<>(built));
+            this.oalgocraft$setIndex(isClient, built);
             return built;
         }
     }
 
     @Unique
-    private void oalgocraft$setIndexRef(boolean isClient, SoftReference<ArchivePackIndex> ref) {
+    private void oalgocraft$setIndex(boolean isClient, ArchivePackIndex index) {
         if (isClient) {
-            this.oalgocraft$clientIndex = ref;
+            this.oalgocraft$clientIndex = index;
         } else {
-            this.oalgocraft$dataIndex = ref;
+            this.oalgocraft$dataIndex = index;
         }
     }
 }

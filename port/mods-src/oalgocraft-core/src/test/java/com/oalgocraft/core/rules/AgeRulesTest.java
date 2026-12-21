@@ -123,6 +123,48 @@ class AgeRulesTest {
     }
 
     @Test
+    void globMatchesMatchesGlobToRegexAcrossEdgeCasesAndPackPatterns() throws Exception {
+        List<String> globs = new java.util.ArrayList<>(List.of(
+                "*", "**", "?", "??", "*:*", "minecraft:*_pickaxe", "minecraft:diamond_*",
+                "a.b:c+*", "a.b:c", "mod:item_?", "*:*_ingot*", "*:copper_?_block", "exact:id"
+        ));
+        Path p = Path.of("../../../config/oalgocraft/ages.json");
+        if (!Files.exists(p)) p = Path.of("../../config/oalgocraft/ages.json");
+        if (Files.exists(p)) {
+            var root = com.google.gson.JsonParser.parseString(Files.readString(p)).getAsJsonObject();
+            for (String key : List.of("patterns", "exempt_items")) {
+                var el = root.get(key);
+                if (el != null && el.isJsonObject()) {
+                    for (String k : el.getAsJsonObject().keySet()) globs.add(AgeRules.normalizeGlob(k));
+                } else if (el != null && el.isJsonArray()) {
+                    for (var item : el.getAsJsonArray()) {
+                        if (item.isJsonPrimitive()) globs.add(AgeRules.normalizeId(item.getAsString()));
+                        else if (item.isJsonObject() && item.getAsJsonObject().has("pattern")) {
+                            globs.add(AgeRules.normalizeGlob(item.getAsJsonObject().get("pattern").getAsString()));
+                        }
+                    }
+                }
+            }
+        }
+        List<String> samples = List.of(
+                "", "a", "ab", "exact:id", "a.b:c+anything", "aXb:c", "mod:item_1", "mod:item_12",
+                "minecraft:diamond_pickaxe", "minecraft:diamond_sword", "minecraft:iron_pickaxe",
+                "create:copper_a_block", "create:copper_ab_block", "mekanism:ingot_steel",
+                "oalgocraft:singularity_core", "minecraft:red_bed", "ftbquests:book"
+        );
+        for (String glob : globs) {
+            var regex = AgeRules.globToRegex(glob);
+            for (String sample : samples) {
+                assertEquals(
+                        regex.matcher(sample).matches(),
+                        AgeRules.globMatches(glob, sample),
+                        "Mismatch for glob=" + glob + " sample=" + sample
+                );
+            }
+        }
+    }
+
+    @Test
     void globWithoutNamespaceMatchesAnyNamespace() {
         AgeRules x = AgeRules.parse("{\"patterns\":{\"*_hammer\":7, \"steel_*\":6},\"fallback_age\":1}");
         assertEquals(7, x.resolve("anymod:iron_hammer", Set.of()).age());

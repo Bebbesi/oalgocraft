@@ -48,7 +48,7 @@ public final class AgeRules {
         }
     }
 
-    private record GlobRule(String glob, Pattern regex, int age) {
+    private record GlobRule(String glob, int age) {
     }
 
     private record TagRule(String tag, int age) {
@@ -153,7 +153,7 @@ public final class AgeRules {
             for (JsonElement e : o.getAsJsonArray("exempt_items")) {
                 if (!e.isJsonPrimitive()) continue;
                 String id = normalizeId(e.getAsString());
-                if (isGlob(id)) exemptGlobs.add(new GlobRule(id, globToRegex(id), 0));
+                if (isGlob(id)) exemptGlobs.add(new GlobRule(id, 0));
                 else exemptIds.add(id);
             }
         }
@@ -166,7 +166,7 @@ public final class AgeRules {
         List<GlobRule> patterns = new ArrayList<>();
         for (Map.Entry<String, Integer> en : readAgeMap(o.get("patterns"), max, warnings, "patterns").entrySet()) {
             String g = normalizeGlob(en.getKey());
-            patterns.add(new GlobRule(g, globToRegex(g), en.getValue()));
+            patterns.add(new GlobRule(g, en.getValue()));
         }
 
         List<TagRule> tags = new ArrayList<>();
@@ -309,6 +309,41 @@ public final class AgeRules {
         return s.indexOf('*') >= 0 || s.indexOf('?') >= 0;
     }
 
+    /**
+     * Zero-allocation wildcard glob matcher matching {@link #globToRegex} semantics exactly:
+     * {@code '*'} matches any run of characters, {@code '?'} matches one character, everything else literal.
+     */
+    static boolean globMatches(String glob, String text) {
+        int g = 0, t = 0;
+        int gLen = glob.length(), tLen = text.length();
+        int starIdx = -1, matchIdx = 0;
+        while (t < tLen) {
+            if (g < gLen) {
+                char gc = glob.charAt(g);
+                if (gc == '*') {
+                    starIdx = g++;
+                    matchIdx = t;
+                    continue;
+                }
+                if (gc == '?' || gc == text.charAt(t)) {
+                    g++;
+                    t++;
+                    continue;
+                }
+            }
+            if (starIdx != -1) {
+                g = starIdx + 1;
+                t = ++matchIdx;
+            } else {
+                return false;
+            }
+        }
+        while (g < gLen && glob.charAt(g) == '*') {
+            g++;
+        }
+        return g == gLen;
+    }
+
     /** Glob -> regex: '*' any run of characters, '?' one character, everything else literal. */
     static Pattern globToRegex(String glob) {
         StringBuilder sb = new StringBuilder();
@@ -351,12 +386,12 @@ public final class AgeRules {
         String id = normalizeId(itemId);
         if (exemptIds.contains(id)) return new Resolution(0, Source.EXEMPT, id);
         for (GlobRule g : exemptGlobs) {
-            if (g.regex().matcher(id).matches()) return new Resolution(0, Source.EXEMPT, g.glob());
+            if (globMatches(g.glob(), id)) return new Resolution(0, Source.EXEMPT, g.glob());
         }
         Integer exact = items.get(id);
         if (exact != null) return new Resolution(exact, Source.ITEM, id);
         for (GlobRule g : patterns) {
-            if (g.regex().matcher(id).matches()) return new Resolution(g.age(), Source.PATTERN, g.glob());
+            if (globMatches(g.glob(), id)) return new Resolution(g.age(), Source.PATTERN, g.glob());
         }
         if (!tags.isEmpty()) {
             Collection<String> resolvedTags = itemTags != null

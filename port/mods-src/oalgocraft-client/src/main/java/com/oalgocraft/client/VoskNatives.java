@@ -7,7 +7,10 @@ import net.neoforged.fml.loading.FMLPaths;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.IOException;
 import java.io.InputStream;
+import java.net.URL;
+import java.net.URLConnection;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -22,14 +25,26 @@ import java.util.List;
  * "Native library (win32-x86-64/libvosk.dll) not found in resource path", and voice casting stays off.
  *
  * <p>Before Incantation starts, this copies the natives out of Vosk's own jar (read through the game class loader,
- * which can see it) into {@code natives/vosk/<platform>/} in the game folder, preloads the runtime DLLs on Windows,
- * and registers that folder with JNA as a search path for {@code libvosk} only; Vosk's later change of the global
- * {@code jna.library.path} does not affect it. Does nothing when Incantation is not installed; never throws.
+ * which can see it) into {@code natives/vosk/<platform>/} in the game folder when missing or size-mismatched,
+ * preloads the runtime DLLs on Windows, and registers that folder with JNA as a search path for {@code libvosk} only;
+ * Vosk's later change of the global {@code jna.library.path} does not affect it. Does nothing when Incantation is not
+ * installed; never throws.
  */
 final class VoskNatives {
     private static final Logger LOG = LoggerFactory.getLogger("OalgoCraft/VoskNatives");
 
     private VoskNatives() {
+    }
+
+    static boolean needsExtract(Path target, long expectedSize) {
+        if (expectedSize <= 0L || !Files.isRegularFile(target)) {
+            return true;
+        }
+        try {
+            return Files.size(target) != expectedSize;
+        } catch (IOException ignored) {
+            return true;
+        }
     }
 
     static void prepare() {
@@ -47,12 +62,18 @@ final class VoskNatives {
             Path dir = FMLPaths.GAMEDIR.get().resolve("natives").resolve("vosk").resolve(Platform.RESOURCE_PREFIX);
             Files.createDirectories(dir);
             for (String name : files) {
-                try (InputStream in = vosk.getResourceAsStream("/" + Platform.RESOURCE_PREFIX + "/" + name)) {
-                    if (in == null) {
-                        LOG.warn("Vosk native {} is not in its jar for {}; voice casting may stay off", name, Platform.RESOURCE_PREFIX);
-                        return;
+                URL resourceUrl = vosk.getResource("/" + Platform.RESOURCE_PREFIX + "/" + name);
+                if (resourceUrl == null) {
+                    LOG.warn("Vosk native {} is not in its jar for {}; voice casting may stay off", name, Platform.RESOURCE_PREFIX);
+                    return;
+                }
+                Path target = dir.resolve(name);
+                URLConnection conn = resourceUrl.openConnection();
+                long expectedSize = conn.getContentLengthLong();
+                if (needsExtract(target, expectedSize)) {
+                    try (InputStream in = conn.getInputStream()) {
+                        Files.copy(in, target, StandardCopyOption.REPLACE_EXISTING);
                     }
-                    Files.copy(in, dir.resolve(name), StandardCopyOption.REPLACE_EXISTING);
                 }
             }
             if (Platform.isWindows()) {

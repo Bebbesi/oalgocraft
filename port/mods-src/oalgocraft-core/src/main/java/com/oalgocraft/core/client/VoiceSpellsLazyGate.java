@@ -1,5 +1,7 @@
 package com.oalgocraft.core.client;
 
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
@@ -24,7 +26,7 @@ public final class VoiceSpellsLazyGate {
     private static Field sessionField;
     private static Field holdingFocusField;
     private static Field gatingModeField;
-    private static Method pushToTalkDownMethod;
+    private static MethodHandle pushToTalkDownHandle;
 
     private VoiceSpellsLazyGate() {
     }
@@ -34,13 +36,19 @@ public final class VoiceSpellsLazyGate {
             return true;
         }
         try {
-            boolean diagnosticOverride = diagnosticOverrideField.getBoolean(null);
-            boolean sessionLoaded = sessionField.get(null) != null;
+            if (diagnosticOverrideField.getBoolean(null)) {
+                return true;
+            }
             Object gatingMode = gatingModeField.get(null);
             String modeName = gatingMode instanceof Enum<?> e ? e.name() : null;
-            boolean holdingFocus = holdingFocusField.getBoolean(null);
-            boolean pushToTalkDown = Boolean.TRUE.equals(pushToTalkDownMethod.invoke(null));
-            return shouldAllowCapture(diagnosticOverride, sessionLoaded, modeName, holdingFocus, pushToTalkDown);
+            if (modeName == null || "ALWAYS_ON".equals(modeName)) {
+                return true;
+            }
+            return switch (modeName) {
+                case "HOLD_ITEM", "HOLD_KEY_AND_ITEM" -> holdingFocusField.getBoolean(null);
+                case "HOLD_KEY" -> sessionField.get(null) != null || (boolean) pushToTalkDownHandle.invokeExact();
+                default -> true;
+            };
         } catch (Throwable ignored) {
             return true;
         }
@@ -88,12 +96,14 @@ public final class VoiceSpellsLazyGate {
                 Field mode = configCls.getDeclaredField("cGatingMode");
                 mode.setAccessible(true);
                 Method ptt = clientEventsCls.getMethod("isPushToTalkDown");
+                MethodHandle pttHandle = MethodHandles.publicLookup().unreflect(ptt)
+                        .asType(java.lang.invoke.MethodType.methodType(boolean.class));
 
                 diagnosticOverrideField = diag;
                 sessionField = sess;
                 holdingFocusField = focus;
                 gatingModeField = mode;
-                pushToTalkDownMethod = ptt;
+                pushToTalkDownHandle = pttHandle;
                 reflectionOk = true;
             } catch (Throwable ignored) {
                 reflectionOk = false;
