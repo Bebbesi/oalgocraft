@@ -14,7 +14,9 @@
     "SubmitNodeCollectionMixin",
     "PreparedRenderTypeMixin",
     "LevelRendererMixin",
-    "AbstractContainerScreenMixin"
+    "AbstractContainerScreenMixin",
+    "CreativeModeTabAccessor",
+    "CreativeModeTabsMixin"
   ],
   "injectors": {
     "defaultRequire": 1
