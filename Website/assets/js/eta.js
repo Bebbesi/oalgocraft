@@ -61,7 +61,7 @@
     titles.sort(function (x, y) { return x.toLowerCase() < y.toLowerCase() ? -1 : 1; });
     if (!titles.length) return el("span", {class: "muted", text: "none"});
     return el("p", {class: "mods-line"}, [
-      el("strong", {text: titles.length + " mod: "}),
+      el("strong", {text: titles.length + " mods: "}),
       titles.join(" · ")
     ]);
   }

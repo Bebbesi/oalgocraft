@@ -83,7 +83,7 @@
   }
 
   function item(id) {
-    return D.items[id] || {it: id, en: id};
+    return D.items[id] || {name: id};
   }
 
   function itemName(id) { return item(id).name; }
