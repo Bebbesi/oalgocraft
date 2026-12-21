@@ -1,0 +1,281 @@
+diff --git a/build.gradle b/build.gradle
+index ff4ee9a..c5e48b3 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -1,7 +1,7 @@
+ plugins {
+     id 'java-library'
+     id 'maven-publish'
+-    id 'net.neoforged.moddev' version '2.0.80'
++    id 'net.neoforged.moddev' version '2.0.150'
+ }
+ 
+ tasks.named('wrapper', Wrapper).configure {
+@@ -15,16 +15,11 @@ base {
+     archivesName = mod_id
+ }
+ 
+-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
++java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+ 
+ neoForge {
+     version = project.neo_version
+ 
+-    parchment {
+-        mappingsVersion = project.parchment_mappings_version
+-        minecraftVersion = project.parchment_minecraft_version
+-    }
+-
+     runs {
+         client {
+             client()
+@@ -87,14 +82,29 @@ repositories {
+ }
+ 
+ dependencies {
+-
+-    implementation "maven.modrinth:xaeros-world-map:1.39.9_NeoForge_1.21"
+-    runtimeOnly "maven.modrinth:better-modlist:1.1.19"
+-    implementation("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }
+-    implementation("net.createmod.ponder:Ponder-NeoForge-${minecraft_version}:${ponder_version}")
+-    compileOnly("dev.engine-room.flywheel:flywheel-neoforge-api-${minecraft_version}:${flywheel_version}")
+-    runtimeOnly("dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}")
+-    implementation("com.tterrag.registrate:Registrate:${registrate_version}")
++    def portJars = providers.environmentVariable("OALGO_PORT_JARS").orElse("C:/oalgocraft/_build/port-26-jars").get()
++    def xaeroSuite = file("${portJars}/Xaero-Suite-26.4.jar")
++    def extractedDeps = layout.buildDirectory.dir("extracted-deps").get().asFile
++    if (xaeroSuite.exists()) {
++        extractedDeps.mkdirs()
++        copy {
++            from(zipTree(xaeroSuite)) {
++                include "META-INF/jarjar/xaerolib-*.jar"
++                eachFile { it.path = it.name }
++                includeEmptyDirs = false
++            }
++            into extractedDeps
++        }
++    }
++    compileOnly fileTree(dir: extractedDeps, include: ['xaerolib-*.jar'])
++    compileOnly files(
++        "${portJars}/Xaero-Suite-26.4.jar",
++        "${portJars}/create-26.4-6.0.11.jar",
++        "${portJars}/ponder-neoforge-1.0.99999+mc26.4.jar",
++        "${portJars}/catnip-neoforge-1.0.99999+mc26.4.jar",
++        "${portJars}/flywheel-neoforge-1.0.7-mc26.4.jar",
++        "${portJars}/Registrate-MC26.4-1.6.0+nknown.jar"
++    )
+ }
+ 
+ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+diff --git a/gradle.properties b/gradle.properties
+index cf27212..fff1d40 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -8,10 +8,10 @@ org.gradle.configuration-cache=true
+ ## Minecraft Properties
+ parchment_minecraft_version=1.21
+ parchment_mappings_version=2024.07.28
+-minecraft_version=1.21.1
+-minecraft_version_range=[1.21.1, 1.22)
+-neo_version=21.1.180
+-neo_version_range=[21.1.0,)
++minecraft_version=26.4
++minecraft_version_range=[26.4, 26.5)
++neo_version=26.4.0.32-beta
++neo_version_range=[26.4.0.32-beta,)
+ loader_version_range=[4,)
+ 
+ ponder_version = 1.0.56
+@@ -23,7 +23,7 @@ flywheel_version = 1.0.4
+ mod_id=xaerotrainmap
+ mod_name=Xaero Train Map
+ mod_license=mit
+-mod_version=1.0.0
++mod_version=1.0.0-26.4
+ mod_group_id=net.foxy.xaerotrainmap
+ mod_authors=1Foxy2
+ mod_description=Adds train map to xaero's world map just like in journey map
+diff --git a/gradle/wrapper/gradle-wrapper.properties b/gradle/wrapper/gradle-wrapper.properties
+index 09523c0..fb5199d 100644
+--- a/gradle/wrapper/gradle-wrapper.properties
++++ b/gradle/wrapper/gradle-wrapper.properties
+@@ -1,6 +1,6 @@
+ distributionBase=GRADLE_USER_HOME
+ distributionPath=wrapper/dists
+-distributionUrl=https\://services.gradle.org/distributions/gradle-8.9-bin.zip
++distributionUrl=https\://services.gradle.org/distributions/gradle-9.9.3-bin.zip
+ networkTimeout=10000
+ validateDistributionUrl=true
+ zipStoreBase=GRADLE_USER_HOME
+diff --git a/src/main/java/net/foxy/xaerotrainmap/TrainMap.java b/src/main/java/net/foxy/xaerotrainmap/TrainMap.java
+index 80f31c9..caf74d9 100644
+--- a/src/main/java/net/foxy/xaerotrainmap/TrainMap.java
++++ b/src/main/java/net/foxy/xaerotrainmap/TrainMap.java
+@@ -1,21 +1,19 @@
+ package net.foxy.xaerotrainmap;
+ 
+ import com.mojang.blaze3d.platform.Window;
+-import com.mojang.blaze3d.vertex.PoseStack;
+-import com.mojang.logging.LogUtils;
+-import com.simibubi.create.CreateClient;
+ import com.simibubi.create.compat.trainmap.TrainMapManager;
+ import com.simibubi.create.compat.trainmap.TrainMapSyncClient;
+ import com.simibubi.create.foundation.gui.RemovedGuiUtils;
+ import com.simibubi.create.infrastructure.config.AllConfigs;
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.client.gui.GuiGraphics;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.screens.Screen;
+ import net.minecraft.client.renderer.Rect2i;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.network.chat.FormattedText;
+ import net.minecraft.util.Mth;
+ import net.neoforged.neoforge.client.event.InputEvent.MouseButton.Pre;
++import org.joml.Matrix3x2fStack;
+ import xaero.map.gui.GuiMap;
+ 
+ import java.util.List;
+@@ -28,7 +26,7 @@ public class TrainMap {
+ 	}
+ 
+ 	public static void tick() {
+-		if (!AllConfigs.client().showTrainMapOverlay.get() || !(Minecraft.getInstance().screen instanceof GuiMap)) {
++		if (!AllConfigs.client().showTrainMapOverlay.get() || !(Minecraft.getInstance().gui.screen() instanceof GuiMap)) {
+ 			if (requesting)
+ 				TrainMapSyncClient.stopRequesting();
+ 			requesting = false;
+@@ -41,54 +39,53 @@ public class TrainMap {
+ 
+ 	public static void mouseClick(Pre event) {
+ 		Minecraft mc = Minecraft.getInstance();
+-		if (!(mc.screen instanceof GuiMap screen))
++		if (!(mc.gui.screen() instanceof GuiMap))
+ 			return;
+ 
+ 		Window window = mc.getWindow();
+-		double mX = mc.mouseHandler.xpos() * window.getGuiScaledWidth() / window.getScreenWidth();
+-		double mY = mc.mouseHandler.ypos() * window.getGuiScaledHeight() / window.getScreenHeight();
++		double mX = mc.mouseHandler.getScaledXPos(window);
++		double mY = mc.mouseHandler.getScaledYPos(window);
+ 
+ 		if (TrainMapManager.handleToggleWidgetClick(Mth.floor(mX), Mth.floor(mY), 3, 30))
+ 			event.setCanceled(true);
+ 	}
+ 
+-	// GuiGraphics graphics, Fullscreen screen, double x, double z, int mX, int mY, float pt
+-	public static void onRender(Screen screen, GuiGraphics graphics, int mX,
+-								int mY, float pt, double mapScale, double x, double z, int mPosX, int mPosZ) {
++	public static void onRender(Screen screen, GuiGraphicsExtractor graphics, double mapScale,
++								double x, double z, int mPosX, int mPosZ) {
++
++		Minecraft mc = Minecraft.getInstance();
++		Window window = mc.getWindow();
++		int mX = Mth.floor(mc.mouseHandler.getScaledXPos(window));
++		int mY = Mth.floor(mc.mouseHandler.getScaledYPos(window));
+ 
+ 		if (!AllConfigs.client().showTrainMapOverlay.get()) {
+ 			renderToggleWidgetAndTooltip(graphics, screen, mX, mY);
+ 			return;
+ 		}
+ 
+-		Minecraft mc = Minecraft.getInstance();
+-		Window window = mc.getWindow();
+-
+ 		double guiScale = (double) window.getScreenWidth() / window.getGuiScaledWidth();
+ 		double scale = mapScale / guiScale;
+ 
+-		PoseStack pose = graphics.pose();
+-		pose.pushPose();
++		Matrix3x2fStack pose = graphics.pose();
++		pose.pushMatrix();
+ 
+-		pose.translate(screen.width / 2.0f, screen.height / 2.0f, 0);
+-		pose.scale((float) scale, (float) scale, 1);
+-		pose.translate(-x, -z, 0);
++		pose.translate(screen.width / 2.0f, screen.height / 2.0f);
++		pose.scale((float) scale, (float) scale);
++		pose.translate((float) -x, (float) -z);
+ 
+ 		Rect2i bounds =
+ 			new Rect2i(Mth.floor(-screen.width / 2.0f / scale + x), Mth.floor(-screen.height / 2.0f / scale + z),
+ 				Mth.floor(screen.width / scale), Mth.floor(screen.height / scale));
+-		//LogUtils.getLogger().warn(bounds.getX() + " " + bounds.getY() + " " + bounds.getWidth() + " " + bounds.getHeight());
+-		//LogUtils.getLogger().warn(String.valueOf(CreateClient.RAILWAYS.trains.values()));
+ 		List<FormattedText> tooltip =
+-			TrainMapManager.renderAndPick(graphics, Mth.floor(mPosX), Mth.floor(mPosZ), false, bounds);
++			TrainMapManager.renderAndPick(graphics, mPosX, mPosZ, false, bounds);
+ 
+-		pose.popPose();
++		pose.popMatrix();
+ 
+ 		if (!renderToggleWidgetAndTooltip(graphics, screen, mX, mY) && tooltip != null)
+ 			RemovedGuiUtils.drawHoveringText(graphics, tooltip, mX, mY, screen.width, screen.height, 256, mc.font);
+ 	}
+ 
+-	private static boolean renderToggleWidgetAndTooltip(GuiGraphics graphics, Screen screen, int mouseX, int mouseY) {
++	private static boolean renderToggleWidgetAndTooltip(GuiGraphicsExtractor graphics, Screen screen, int mouseX, int mouseY) {
+ 		TrainMapManager.renderToggleWidget(graphics, 3, 30);
+ 		if (!TrainMapManager.isToggleWidgetHovered(mouseX, mouseY, 3, 30))
+ 			return false;
+diff --git a/src/main/java/net/foxy/xaerotrainmap/mixin/GuiMapMixin.java b/src/main/java/net/foxy/xaerotrainmap/mixin/GuiMapMixin.java
+index 45be634..651ca42 100644
+--- a/src/main/java/net/foxy/xaerotrainmap/mixin/GuiMapMixin.java
++++ b/src/main/java/net/foxy/xaerotrainmap/mixin/GuiMapMixin.java
+@@ -1,7 +1,7 @@
+ package net.foxy.xaerotrainmap.mixin;
+ 
+ import net.foxy.xaerotrainmap.TrainMap;
+-import net.minecraft.client.gui.GuiGraphics;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.screens.Screen;
+ import net.minecraft.network.chat.Component;
+ import org.spongepowered.asm.mixin.Mixin;
+@@ -28,13 +28,11 @@ public class GuiMapMixin extends Screen {
+     }
+ 
+     @Inject(
+-            method = "render",
++            method = "extractRenderState",
+             at = @At("TAIL")
+     )
+-    public void renderTrain(GuiGraphics guiGraphics, int scaledMouseX,
+-                            int scaledMouseY, float partialTicks, CallbackInfo ci) {
+-        TrainMap.onRender(this, guiGraphics, scaledMouseX, scaledMouseY,
+-                partialTicks, this.scale, this.cameraX, this.cameraZ, mouseBlockPosX, mouseBlockPosZ);
++    public void renderTrain(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
++        TrainMap.onRender(this, guiGraphics, this.scale, this.cameraX, this.cameraZ, mouseBlockPosX, mouseBlockPosZ);
+     }
+ 
+     @Override
+diff --git a/src/main/java/net/foxy/xaerotrainmap/mixin/StationScreenMixin.java b/src/main/java/net/foxy/xaerotrainmap/mixin/StationScreenMixin.java
+index 0efb85b..d9e362e 100644
+--- a/src/main/java/net/foxy/xaerotrainmap/mixin/StationScreenMixin.java
++++ b/src/main/java/net/foxy/xaerotrainmap/mixin/StationScreenMixin.java
+@@ -1,14 +1,9 @@
+ package net.foxy.xaerotrainmap.mixin;
+ 
+ import com.simibubi.create.content.trains.station.StationScreen;
+-import net.foxy.xaerotrainmap.TrainMap;
+-import net.minecraft.client.gui.GuiGraphics;
+-import net.minecraft.client.gui.screens.Screen;
+ import org.spongepowered.asm.mixin.Mixin;
+-import org.spongepowered.asm.mixin.Shadow;
+ import org.spongepowered.asm.mixin.injection.At;
+ import org.spongepowered.asm.mixin.injection.Inject;
+-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+ 
+ @Mixin(StationScreen.class)
+diff --git a/src/main/resources/xaerotrainmap.mixins.json b/src/main/resources/xaerotrainmap.mixins.json
+index f191aee..5cbb776 100644
+--- a/src/main/resources/xaerotrainmap.mixins.json
++++ b/src/main/resources/xaerotrainmap.mixins.json
+@@ -2,7 +2,7 @@
+   "required": true,
+   "minVersion": "0.8",
+   "package": "net.foxy.xaerotrainmap.mixin",
+-  "compatibilityLevel": "JAVA_21",
++  "compatibilityLevel": "JAVA_25",
+   "client": [
+     "GuiMapMixin",
+     "StationScreenMixin"

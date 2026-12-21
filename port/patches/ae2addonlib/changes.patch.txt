@@ -1,0 +1,984 @@
+diff --git a/build.gradle b/build.gradle
+index c445f93..df97651 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -1,15 +1,10 @@
+ plugins {
+     id 'idea'
++    id 'java-library'
+     id 'maven-publish'
+     id 'net.neoforged.moddev'
+-    id 'com.diffplug.spotless'
+-    id "com.hypherionmc.modutils.modpublisher" version '2.2.1'
+-    id 'com.vanniktech.maven.publish'
+ }
+ 
+-import com.diffplug.spotless.LineEnding
+-import com.hypherionmc.modpublisher.properties.ModLoader
+-
+ version = mod_version
+ group = mod_group_id
+ neoForge.version = project.neoforge_version
+@@ -22,6 +17,12 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+ 
+ sourceSets {
+     main {
++        java {
++            exclude '**/datagen/AE2AddonModelProvider.java'
++            exclude '**/datagen/DataGen.java'
++            exclude '**/datagen/LibLanguageProvider.java'
++            exclude '**/datagen/TestModelProvider.java'
++        }
+         resources {
+             srcDir 'src/generated/resources'
+         }
+@@ -36,53 +37,13 @@ neoForge {
+             sourceSet sourceSets.main
+         }
+     }
+-
+-    runs {
+-        client {
+-            client()
+-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+-        }
+-
+-        server {
+-            server()
+-        }
+-
+-        gameTestServer {
+-            type = "gameTestServer"
+-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+-        }
+-
+-        data {
+-            clientData()
+-            programArguments = [
+-                    '--mod', project.mod_id,
+-                    '--all',
+-                    '--output', file('src/generated/resources/').absolutePath,
+-                    '--existing', file('src/main/resources').absolutePath
+-            ]
+-        }
+-
+-        configureEach {
+-            systemProperty 'forge.logging.markers', 'REGISTRIES'
+-            logLevel = org.slf4j.event.Level.INFO
+-        }
+-    }
+-}
+-
+-configurations {
+-    localRuntimeOnly
+-    buildtoolsImplementation.extendsFrom(compileClasspath)
+-    runtimeClasspath.extendsFrom localRuntime
+-    clientRuntimeClasspath.extendsFrom localRuntimeOnly
+ }
+ 
+ dependencies {
+-    implementation "org.appliedenergistics:guideme:${guide_me_version}"
+-    api "org.appliedenergistics:appliedenergistics2:${ae2_version}"
++    implementation files('libs/guideme-26.4.1-alpha.jar')
++    api files('libs/AE2-Suite-26.4.jar')
+ }
+ 
+-// This block of code expands all declared replace properties in the specified resource targets.
+-// A missing property will result in an error. Properties are expanded using ${} Groovy notation.
+ final generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+     group = 'build'
+     from('src/main/neoforge.mods.toml') {
+@@ -90,7 +51,6 @@ final generateModMetadata = tasks.register("generateModMetadata", ProcessResourc
+     }
+     into 'build/generated/modMetadata'
+ 
+-    // Exposed project properties
+     Map<String, String> projectProperties = [
+             'minecraft_version',
+             'minecraft_version_range',
+@@ -111,159 +71,18 @@ final generateModMetadata = tasks.register("generateModMetadata", ProcessResourc
+ sourceSets.main.resources.srcDir generateModMetadata
+ neoForge.ideSyncTask generateModMetadata
+ 
+-tasks.register('javadocJar', Jar) {
+-    dependsOn javadoc
+-    archiveClassifier = "javadoc"
+-    from javadoc.destinationDir
+-}
+-
+-tasks.register('sourcesJar', Jar) {
+-    archiveClassifier = "sources"
+-    from sourceSets.main.allJava
+-}
+-
+-tasks.register('apiJar', Jar) {
+-    archiveClassifier = "api"
+-    // api jar ist just a development aid and serves as both a binary and source jar simultaneously
+-    from sourceSets.main.output
+-    from sourceSets.main.allJava
+-    manifest {
+-        attributes("Fabric-Loom-Remap": true)
+-    }
+-}
+-
+-tasks.register('publishEverywhere') {
+-    dependsOn 'spotlessApply', 'build', 'publishMod', 'publishToMavenCentral'
+-}
+-
+-tasks.javadoc {
+-    (options as StandardJavadocDocletOptions).addStringOption("Xdoclint:all,-missing", '-Werror')
+-    (options as StandardJavadocDocletOptions).addStringOption("Xmaxwarns", '500')
+-}
+-afterEvaluate {
+-    tasks.javadoc {
+-        (options as StandardJavadocDocletOptions).addStringOption("Xdoclint:none")
+-    }
+-}
+-
+-signing {
+-    setRequired {
+-        gradle.taskGraph.allTasks.any { it instanceof PublishToMavenRepository }
+-    }
+-}
+-
+-mavenPublishing  {
+-    publishToMavenCentral(true)
+-
+-    coordinates("io.github.pedroksl", "${project.mod_id}", "${project.mod_version}")
+-
+-    pom {
+-        name = "${project.mod_name}"
+-        description = "${project.mod_description}"
+-        inceptionYear = "2025"
+-        url = "${project.mod_url}"
+-        licenses {
+-            license {
+-                name = "${project.mod_license}"
+-                url = "${project.mod_license_url}"
+-                distribution = "${project.mod_license_url}"
+-            }
+-        }
+-        developers {
+-            developer {
+-                id = "Pedro Sathler"
+-                name = "${project.mod_authors}"
+-                url = "https://github.com/pedroksl"
+-            }
+-        }
+-        scm {
+-            url = "${project.mod_url}"
+-            connection = "scm:git:git://github.com/pedroksl/AE2AddonLib.git"
+-            developerConnection = "scm:git:ssh://git@github.com/pedroksl/AE2AddonLib.git"
++publishing {
++    publications {
++        register('mavenJava', MavenPublication) {
++            groupId = 'io.github.pedroksl'
++            artifactId = 'ae2addonlib'
++            version = project.version
++            from components.java
+         }
+     }
+ }
+ 
+ tasks.withType(JavaCompile).configureEach {
+-    options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
+-}
+-
+-// IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.
+-idea {
+-    module {
+-        downloadSources = true
+-        downloadJavadoc = true
+-    }
+-}
+-
+-publisher {
+-    apiKeys {
+-        // Modrinth Token
+-        modrinth System.getenv("MODRINTH_TOKEN")
+-        // Curseforge Token
+-        curseforge System.getenv("CURSE_TOKEN")
+-        // GitHub Token
+-        github System.getenv("GITHUB_TOKEN")
+-    }
+-
+-    setDebug(false)
+-
+-    setCurseID("1366135")
+-    //setModrinthID("rxYaglEe")
+-    setVersionType("${project.version_type}")
+-    setChangelog("https://raw.githubusercontent.com/pedroksl/AE2AddonLib/refs/heads/main/CHANGELOG.md")
+-    setVersion("${project.version}")
+-    setDisplayName("AE2AddonLib-${project.version}")
+-    setGameVersions("${project.minecraft_version}")
+-    setLoaders(ModLoader.NEOFORGE)
+-    setCurseEnvironment("both")
+-    setArtifact("build/libs/${project.mod_name.replace(" ", "")}-${project.version}.jar")
+-    setDisableMalwareScanner(true)
+-    setJavaVersions(JavaVersion.VERSION_25, 25)
+-    setDisableEmptyJarCheck(true)
+-
+-    github {
+-        repo = "pedroksl/AE2AddonLib"
+-
+-        tag = "${project.version}-neoforge"
+-
+-        createTag = true
+-        createRelease = true
+-        draft = false
+-        updateRelease = true
+-
+-        displayName = "AE2AddonLib-${project.version}"
+-    }
+-
+-    curseDepends {
+-        required "applied-energistics-2"
+-    }
+-
+-    modrinthDepends {
+-        required "ae2"
+-    }
+-}
+-
+-spotless {
+-    java {
+-        target '/src/*/java/**/*.java'
+-        endWithNewline()
+-        leadingSpacesToTabs(4)
+-        removeUnusedImports()
+-        palantirJavaFormat()
+-        toggleOffOn()
+-        importOrderFile 'ae2lib.importorder'
+-        setLineEndings(LineEnding.UNIX)
+-
+-        bumpThisNumberIfACustomStepChanges(1)
+-    }
+-
+-    json {
+-        target 'src/*/resources/**/*.json'
+-        targetExclude 'src/generated/resources/**'
+-        biome().downloadDir(new File(rootDir, ".gradle/biome").absolutePath)
+-        leadingTabsToSpaces(4)
+-        endWithNewline()
+-        setLineEndings(LineEnding.UNIX)
+-    }
++    options.encoding = 'UTF-8'
++    options.compilerArgs.addAll(['-Xmaxerrs', '500', '-Xmaxwarns', '50'])
+ }
+\ No newline at end of file
+diff --git a/gradle.properties b/gradle.properties
+index cbb138c..5f4babe 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -1,29 +1,25 @@
+ org.gradle.parallel=true
+-org.gradle.configuration-cache=true
++org.gradle.configuration-cache=false
+ org.gradle.warning.mode=all
+ 
+ ## Environment Properties
+-minecraft_version=26.1.2
+-minecraft_version_range=26.1.2
+-neoforge_version=26.1.2.21-beta
+-neoforge_version_range=[26.1.2.21-beta,)
++minecraft_version=26.4
++minecraft_version_range=[26.4,26.5)
++neoforge_version=26.4.0.32-beta
++neoforge_version_range=[26.4.0.32-beta,)
+ loader_version_range=[1,)
+ 
+ mod_id=ae2addonlib
+ mod_name=AE2AddonLib
+ mod_license=LGPL-3.0
+-mod_version=26.1.3-alpha
++mod_version=26.4.0
+ mod_license_url=https://github.com/pedroksl/AE2AddonLib/blob/main/LICENSE
+ mod_url=https://github.com/pedroksl/AE2AddonLib
+-version_type=alpha
+-mod_group_id=net.pedroksl.ae2addonlib
++version_type=release
++mod_group_id=io.github.pedroksl
+ mod_authors=Pedroksl
+ mod_description=A lib that aims to ease the development of AE2 addons.
+ 
+-publishToMavenCentral=true
+-mavenCentralAutomaticPublishing=true
+-signAllPublications=true
+-
+ # Dependencies
+-ae2_version=26.1.7-alpha
+-guide_me_version=26.1.10-alpha
++ae2_version=[26.4,)
++guide_me_version=26.4.1-alpha
+diff --git a/settings.gradle b/settings.gradle
+index 6a6fefd..4aa3fe6 100644
+--- a/settings.gradle
++++ b/settings.gradle
+@@ -18,12 +18,8 @@ pluginManagement {
+         }
+     }
+     plugins {
+-        id 'com.diffplug.spotless' version '8.4.0'
+-        // https://projects.neoforged.net/neoforged/ModDevGradle
+-        id 'net.neoforged.moddev' version '2.0.141'
+-        id 'net.neoforged.moddev.repositories' version '2.0.141'
+-        id 'com.hypherionmc.modutils.modpublisher' version '2.2.1'
+-        id 'com.vanniktech.maven.publish' version '0.36.0'
++        id 'net.neoforged.moddev' version '2.0.150'
++        id 'net.neoforged.moddev.repositories' version '2.0.150'
+     }
+ }
+ 
+diff --git a/src/main/java/net/pedroksl/ae2addonlib/api/IFluidTankHandler.java b/src/main/java/net/pedroksl/ae2addonlib/api/IFluidTankHandler.java
+index 191d852..22cf70b 100644
+--- a/src/main/java/net/pedroksl/ae2addonlib/api/IFluidTankHandler.java
++++ b/src/main/java/net/pedroksl/ae2addonlib/api/IFluidTankHandler.java
+@@ -1,13 +1,10 @@
+ package net.pedroksl.ae2addonlib.api;
+ 
+-import org.lwjgl.glfw.GLFW;
+-
+ import net.minecraft.server.level.ServerPlayer;
+ import net.minecraft.world.item.BucketItem;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.level.material.Fluids;
+ import net.neoforged.neoforge.capabilities.Capabilities;
+-import net.neoforged.neoforge.fluids.FluidType;
+ import net.neoforged.neoforge.network.PacketDistributor;
+ import net.neoforged.neoforge.transfer.access.ItemAccess;
+ import net.neoforged.neoforge.transfer.fluid.FluidResource;
+@@ -77,15 +74,15 @@ public interface IFluidTankHandler {
+                 if (tank == null) return;
+ 
+                 boolean isBucket = stack.getItem() instanceof BucketItem;
+-                if ((!isBucket && button == GLFW.GLFW_MOUSE_BUTTON_LEFT)
+-                        || (isBucket && ((BucketItem) stack.getItem()).content == Fluids.EMPTY)) {
++                if ((!isBucket && button == 0)
++                        || (isBucket && ((BucketItem) stack.getItem()).getContent() == Fluids.EMPTY)) {
+                     if (!canExtractFromTank(index)) return;
+ 
+                     var genStack = tank.getStack(index);
+                     if (genStack != null && genStack.what() != null) {
+                         var fluid = ((AEFluidKey) genStack.what()).toStack((int) genStack.amount());
+ 
+-                        var extracted = Math.min(genStack.amount(), FluidType.BUCKET_VOLUME);
++                        var extracted = Math.min(genStack.amount(), 1000);
+ 
+                         try (var tx = Transaction.openRoot()) {
+                             int inserted = handler.insert(FluidResource.of(fluid), (int) extracted, tx);
+@@ -114,7 +111,7 @@ public interface IFluidTankHandler {
+                     var genStack = GenericStack.fromFluidStack(fluid);
+                     if (genStack != null && genStack.what() != null) {
+                         try (var tx = Transaction.openRoot()) {
+-                            int extracted = handler.extract(FluidResource.of(fluid), FluidType.BUCKET_VOLUME, tx);
++                            int extracted = handler.extract(FluidResource.of(fluid), 1000, tx);
+                             if (extracted == 0) {
+                                 return;
+                             }
+diff --git a/src/main/java/net/pedroksl/ae2addonlib/api/IFluidTankScreen.java b/src/main/java/net/pedroksl/ae2addonlib/api/IFluidTankScreen.java
+index 3d7c774..54fc11f 100644
+--- a/src/main/java/net/pedroksl/ae2addonlib/api/IFluidTankScreen.java
++++ b/src/main/java/net/pedroksl/ae2addonlib/api/IFluidTankScreen.java
+@@ -2,6 +2,7 @@ package net.pedroksl.ae2addonlib.api;
+ 
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
++import net.minecraft.core.registries.BuiltInRegistries;
+ import net.minecraft.sounds.SoundEvents;
+ import net.neoforged.neoforge.fluids.FluidStack;
+ 
+@@ -24,9 +25,9 @@ public interface IFluidTankScreen {
+     static void playDownSound(boolean isInsert) {
+         var handler = Minecraft.getInstance().getSoundManager();
+         if (isInsert) {
+-            handler.play(SimpleSoundInstance.forUI(SoundEvents.BUCKET_EMPTY, 1.0F, 1.0F));
++            handler.play(SimpleSoundInstance.forUI(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.BUCKET_EMPTY), 1.0F, 1.0F));
+         } else {
+-            handler.play(SimpleSoundInstance.forUI(SoundEvents.BUCKET_FILL, 1.0F, 1.0F));
++            handler.play(SimpleSoundInstance.forUI(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.BUCKET_FILL), 1.0F, 1.0F));
+         }
+     }
+ }
+diff --git a/src/main/java/net/pedroksl/ae2addonlib/client/AE2AddonLibClient.java b/src/main/java/net/pedroksl/ae2addonlib/client/AE2AddonLibClient.java
+index 248925d..c1dcde1 100644
+--- a/src/main/java/net/pedroksl/ae2addonlib/client/AE2AddonLibClient.java
++++ b/src/main/java/net/pedroksl/ae2addonlib/client/AE2AddonLibClient.java
+@@ -1,11 +1,13 @@
+ package net.pedroksl.ae2addonlib.client;
+ 
++import net.minecraft.client.core.registries.ClientRegistries;
++import net.minecraft.core.registries.BuiltInRegistries;
++import net.minecraft.resources.ResourceKey;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.bus.api.IEventBus;
+ import net.neoforged.fml.ModContainer;
+ import net.neoforged.fml.common.Mod;
+-import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
++import net.neoforged.neoforge.registries.RegisterEvent;
+ import net.pedroksl.ae2addonlib.client.screens.OutputDirectionScreen;
+ import net.pedroksl.ae2addonlib.client.screens.SetAmountScreen;
+ import net.pedroksl.ae2addonlib.core.AE2AddonLib;
+@@ -22,18 +24,25 @@ public class AE2AddonLibClient extends AE2AddonLib {
+     public AE2AddonLibClient(IEventBus modEventBus, ModContainer container) {
+         super(modEventBus, container);
+ 
+-        modEventBus.addListener(this::onRegisterMenuScreenEvent);
++        modEventBus.addListener(this::onRegisterClientRegistries);
+ 
+         modEventBus.addListener(new LibClientNetworkHandler()::registerPackets);
+     }
+ 
+-    private void onRegisterMenuScreenEvent(RegisterMenuScreensEvent event) {
+-        InitScreens.register(
+-                event, LibMenus.OUTPUT_DIRECTION.get(), OutputDirectionScreen::new, "/screens/output_direction.json");
+-        InitScreens.register(event, LibMenus.SET_AMOUNT.get(), SetAmountScreen::new, "/screens/set_amount.json");
+-    }
+-
+-    private static void registerItemTintSources(RegisterColorHandlersEvent.ItemTintSources event) {
+-        event.register(ColoredItemTintSource.ID, ColoredItemTintSource.MAP_CODEC);
++    private void onRegisterClientRegistries(RegisterEvent event) {
++        event.register(ClientRegistries.MENU_SCREEN, registry -> {
++            InitScreens.ScreenRegistrar registrar = (menuType, constructor) -> {
++                var id = BuiltInRegistries.MENU.getKey(menuType);
++                if (id != null) {
++                    registry.register(ResourceKey.create(ClientRegistries.MENU_SCREEN, id), constructor);
++                }
++            };
++            InitScreens.register(
++                    registrar, LibMenus.OUTPUT_DIRECTION.get(), OutputDirectionScreen::new, "/screens/output_direction.json");
++            InitScreens.register(registrar, LibMenus.SET_AMOUNT.get(), SetAmountScreen::new, "/screens/set_amount.json");
++        });
++        event.register(ClientRegistries.ITEM_TINT_SOURCE_TYPE, registry -> {
++            registry.register(ColoredItemTintSource.ID, ColoredItemTintSource.MAP_CODEC);
++        });
+     }
+ }
+diff --git a/src/main/java/net/pedroksl/ae2addonlib/client/LibClientNetworkHandler.java b/src/main/java/net/pedroksl/ae2addonlib/client/LibClientNetworkHandler.java
+index 7276c82..9b3d708 100644
+--- a/src/main/java/net/pedroksl/ae2addonlib/client/LibClientNetworkHandler.java
++++ b/src/main/java/net/pedroksl/ae2addonlib/client/LibClientNetworkHandler.java
+@@ -20,20 +20,20 @@ public class LibClientNetworkHandler extends ClientNetworkHandler {
+ 
+     public void handleFluidTankClientAudioPacket(
+             FluidTankClientAudioPacket packet, Minecraft minecraft, Player player) {
+-        if (Minecraft.getInstance().screen instanceof IFluidTankScreen screen) {
++        if (Minecraft.getInstance().gui.screen() instanceof IFluidTankScreen screen) {
+             IFluidTankScreen.playDownSound(packet.isInsert());
+         }
+     }
+ 
+     public void handleFluidTanStackUpdatePacket(FluidTankStackUpdatePacket packet, Minecraft minecraft, Player player) {
+-        if (Minecraft.getInstance().screen instanceof IFluidTankScreen screen) {
++        if (Minecraft.getInstance().gui.screen() instanceof IFluidTankScreen screen) {
+             screen.updateFluidTankContents(packet.index(), packet.stack());
+         }
+     }
+ 
+     public void handleOutputDirectionUpdatePacket(
+             OutputDirectionUpdatePacket packet, Minecraft minecraft, Player player) {
+-        if (Minecraft.getInstance().screen instanceof OutputDirectionScreen screen) {
++        if (Minecraft.getInstance().gui.screen() instanceof OutputDirectionScreen screen) {
+             screen.update(packet.sides());
+         }
+     }
+diff --git a/src/main/java/net/pedroksl/ae2addonlib/client/render/ConnectedTexturesBaseBakedModel.java b/src/main/java/net/pedroksl/ae2addonlib/client/render/ConnectedTexturesBaseBakedModel.java
+index 1ddc738..7ce926f 100644
+--- a/src/main/java/net/pedroksl/ae2addonlib/client/render/ConnectedTexturesBaseBakedModel.java
++++ b/src/main/java/net/pedroksl/ae2addonlib/client/render/ConnectedTexturesBaseBakedModel.java
+@@ -242,7 +242,6 @@ public abstract class ConnectedTexturesBaseBakedModel implements DynamicBlockSta
+         var builder = new QuadBakingVertexConsumer();
+         builder.setSprite(this.face);
+         builder.setDirection(side);
+-        builder.setShade(true);
+         this.putVertex(builder, this.face, normal, c1.x(), c1.y(), c1.z(), 0, 0);
+         this.putVertex(builder, this.face, normal, c2.x(), c2.y(), c2.z(), 0, 1);
+         this.putVertex(builder, this.face, normal, c3.x(), c3.y(), c3.z(), 1, 1);
+@@ -258,7 +257,6 @@ public abstract class ConnectedTexturesBaseBakedModel implements DynamicBlockSta
+             var texture = this.faceAnimations.get(side);
+             builder.setSprite(texture);
+             builder.setDirection(side);
+-            builder.setShade(true);
+             this.putVertex(builder, texture, normal, c1.x(), c1.y(), c1.z(), 0, 0);
+             this.putVertex(builder, texture, normal, c2.x(), c2.y(), c2.z(), 0, 1);
+             this.putVertex(builder, texture, normal, c3.x(), c3.y(), c3.z(), 1, 1);
+@@ -288,7 +286,6 @@ public abstract class ConnectedTexturesBaseBakedModel implements DynamicBlockSta
+         var texture = powered ? this.poweredSides : this.corners;
+         builder.setSprite(texture);
+         builder.setDirection(side);
+-        builder.setShade(true);
+         var normal = side.getUnitVec3i();
+         var c1 = renderOpposite ? cons.get(3) : cons.get(0);
+         var c2 = renderOpposite ? cons.get(2) : cons.get(1);
+diff --git a/src/main/java/net/pedroksl/ae2addonlib/client/render/WaterBasedFluidModel.java b/src/main/java/net/pedroksl/ae2addonlib/client/render/WaterBasedFluidModel.java
+index 8a284c4..2e05cac 100644
+--- a/src/main/java/net/pedroksl/ae2addonlib/client/render/WaterBasedFluidModel.java
++++ b/src/main/java/net/pedroksl/ae2addonlib/client/render/WaterBasedFluidModel.java
+@@ -4,11 +4,11 @@ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.renderer.block.FluidModel;
+ import net.minecraft.client.resources.model.sprite.Material;
+ import net.minecraft.resources.Identifier;
+-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
++import net.neoforged.neoforge.client.extensions.common.IClientFluidExtensions;
+ import net.pedroksl.ae2addonlib.core.AE2AddonLib;
+ import net.pedroksl.ae2addonlib.util.WaterBasedFluidType;
+ 
+-public class WaterBasedFluidModel<T extends WaterBasedFluidType> implements IClientFluidTypeExtensions {
++public class WaterBasedFluidModel<T extends WaterBasedFluidType> implements IClientFluidExtensions {
+ 
+     private final T type;
+ 
+diff --git a/src/main/java/net/pedroksl/ae2addonlib/client/widgets/AddonIconButton.java b/src/main/java/net/pedroksl/ae2addonlib/client/widgets/AddonIconButton.java
+index 4748ab7..ff9ee57 100644
+--- a/src/main/java/net/pedroksl/ae2addonlib/client/widgets/AddonIconButton.java
++++ b/src/main/java/net/pedroksl/ae2addonlib/client/widgets/AddonIconButton.java
+@@ -83,7 +83,7 @@ public abstract class AddonIconButton extends Button implements ITooltip {
+     }
+ 
+     @Override
+-    protected void extractContents(GuiGraphicsExtractor guiGraphics, int i, int i1, float v) {
++    protected void extractContents(GuiGraphicsExtractor guiGraphics) {
+         if (this.visible) {
+             var icon = this.getIcon();
+             var item = this.getItemOverlay();
+diff --git a/src/main/java/net/pedroksl/ae2addonlib/client/widgets/AddonSettingToggleButton.java b/src/main/java/net/pedroksl/ae2addonlib/client/widgets/AddonSettingToggleButton.java
+index 7ff3844..441c802 100644
+--- a/src/main/java/net/pedroksl/ae2addonlib/client/widgets/AddonSettingToggleButton.java
++++ b/src/main/java/net/pedroksl/ae2addonlib/client/widgets/AddonSettingToggleButton.java
+@@ -133,7 +133,7 @@ public class AddonSettingToggleButton<T extends Enum<T>> extends AddonIconButton
+ 
+     private void triggerPress() {
+         boolean backwards = false;
+-        Screen currentScreen = Minecraft.getInstance().screen;
++        Screen currentScreen = Minecraft.getInstance().gui.screen();
+         if (currentScreen instanceof AEBaseScreen) {
+             backwards = ((AEBaseScreen<?>) currentScreen).isHandlingRightClick();
+         }
+diff --git a/src/main/java/net/pedroksl/ae2addonlib/client/widgets/AddonSlider.java b/src/main/java/net/pedroksl/ae2addonlib/client/widgets/AddonSlider.java
+index d72f29a..6f4a45b 100644
+--- a/src/main/java/net/pedroksl/ae2addonlib/client/widgets/AddonSlider.java
++++ b/src/main/java/net/pedroksl/ae2addonlib/client/widgets/AddonSlider.java
+@@ -13,7 +13,7 @@ import net.minecraft.client.gui.Font;
+ import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.components.WidgetSprites;
+ import net.minecraft.client.renderer.Rect2i;
+-import net.minecraft.client.renderer.RenderPipelines;
++import net.minecraft.client.gui.GuiPipeline;
+ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+ import net.minecraft.resources.Identifier;
+ import net.minecraft.sounds.SoundEvents;
+@@ -246,7 +246,7 @@ public class AddonSlider implements ICompositeWidget {
+ 
+         // Render the handle
+         guiGraphics.blitSprite(
+-                RenderPipelines.GUI_TEXTURED,
++                GuiPipeline.TEXTURED,
+                 this.getHandleSprite(),
+                 minX + (int) (this.value * (double) (this.width - HANDLE_WIDTH)),
+                 minSliderY,
+@@ -276,7 +276,7 @@ public class AddonSlider implements ICompositeWidget {
+ 
+     private void playDownSound() {
+         var handler = Minecraft.getInstance().getSoundManager();
+-        handler.play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
++        handler.play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F, 0.25F));
+     }
+ 
+     @Override
+@@ -323,17 +323,17 @@ public class AddonSlider implements ICompositeWidget {
+ 
+     private double snapToNearest(double value) {
+         if (this.stepSize <= (double) 0.0F) {
+-            return Mth.clamp(value, 0.0F, 1.0F);
++            return Math.clamp(value, 0.0, 1.0);
+         } else {
+-            value = Mth.lerp(Mth.clamp(value, 0.0F, 1.0F), this.minValue, this.maxValue);
++            value = Mth.lerp(Math.clamp(value, 0.0, 1.0), this.minValue, this.maxValue);
+             value = this.stepSize * (double) Math.round(value / this.stepSize);
+             if (this.minValue > this.maxValue) {
+-                value = Mth.clamp(value, this.maxValue, this.minValue);
++                value = Math.clamp(value, this.maxValue, this.minValue);
+             } else {
+-                value = Mth.clamp(value, this.minValue, this.maxValue);
++                value = Math.clamp(value, this.minValue, this.maxValue);
+             }
+ 
+-            return Mth.map(value, this.minValue, this.maxValue, 0.0F, 1.0F);
++            return Mth.map(value, this.minValue, this.maxValue, 0.0, 1.0);
+         }
+     }
+ 
+diff --git a/src/main/java/net/pedroksl/ae2addonlib/client/widgets/FluidTankSlot.java b/src/main/java/net/pedroksl/ae2addonlib/client/widgets/FluidTankSlot.java
+index 5d3a6a5..775cdc1 100644
+--- a/src/main/java/net/pedroksl/ae2addonlib/client/widgets/FluidTankSlot.java
++++ b/src/main/java/net/pedroksl/ae2addonlib/client/widgets/FluidTankSlot.java
+@@ -1,8 +1,9 @@
+ package net.pedroksl.ae2addonlib.client.widgets;
+ 
++import com.mojang.blaze3d.platform.InputConstants;
++
+ import org.apache.commons.lang3.text.WordUtils;
+ import org.jetbrains.annotations.NotNull;
+-import org.lwjgl.glfw.GLFW;
+ 
+ import net.minecraft.ChatFormatting;
+ import net.minecraft.client.Minecraft;
+@@ -80,12 +81,11 @@ public class FluidTankSlot extends AbstractWidget {
+     }
+ 
+     public boolean isValidClickButton(int button) {
+-        return button == GLFW.GLFW_MOUSE_BUTTON_LEFT || button == GLFW.GLFW_MOUSE_BUTTON_RIGHT;
++        return button == InputConstants.MOUSE_BUTTON_LEFT || button == InputConstants.MOUSE_BUTTON_RIGHT;
+     }
+ 
+     @Override
+-    protected void extractWidgetRenderState(
+-            GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
++    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+         if (content == null || fluidTexture == null || this.disableRender) return;
+ 
+         int fluidHeight = (int) (content.getAmount() / 1000f / maxLevel * this.height);
+diff --git a/src/main/java/net/pedroksl/ae2addonlib/client/widgets/NumberTextField.java b/src/main/java/net/pedroksl/ae2addonlib/client/widgets/NumberTextField.java
+index b1aeb00..64d8917 100644
+--- a/src/main/java/net/pedroksl/ae2addonlib/client/widgets/NumberTextField.java
++++ b/src/main/java/net/pedroksl/ae2addonlib/client/widgets/NumberTextField.java
+@@ -178,8 +178,8 @@ public class NumberTextField extends ConfirmableTextField {
+     }
+ 
+     @Override
+-    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partial) {
+-        super.extractWidgetRenderState(guiGraphics, mouseX, mouseY, partial);
++    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
++        super.extractWidgetRenderState(guiGraphics);
+         if (!isFluid) return;
+         guiGraphics.text(Minecraft.getInstance().font, "B", getX() + width - PADDING, getY(), TEXT_COLOR, false);
+     }
+diff --git a/src/main/java/net/pedroksl/ae2addonlib/client/widgets/OutputDirectionButton.java b/src/main/java/net/pedroksl/ae2addonlib/client/widgets/OutputDirectionButton.java
+index 467fb55..d726791 100644
+--- a/src/main/java/net/pedroksl/ae2addonlib/client/widgets/OutputDirectionButton.java
++++ b/src/main/java/net/pedroksl/ae2addonlib/client/widgets/OutputDirectionButton.java
+@@ -81,7 +81,7 @@ public class OutputDirectionButton extends Button {
+     }
+ 
+     @Override
+-    protected void extractContents(GuiGraphicsExtractor guiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
++    protected void extractContents(GuiGraphicsExtractor guiGraphics) {
+ 
+         if (enabled) {
+             blit(guiGraphics, ENABLED_BBOX);
+diff --git a/src/main/java/net/pedroksl/ae2addonlib/client/widgets/SaturationValuePicker.java b/src/main/java/net/pedroksl/ae2addonlib/client/widgets/SaturationValuePicker.java
+index 8fef20d..887e43c 100644
+--- a/src/main/java/net/pedroksl/ae2addonlib/client/widgets/SaturationValuePicker.java
++++ b/src/main/java/net/pedroksl/ae2addonlib/client/widgets/SaturationValuePicker.java
+@@ -3,7 +3,6 @@ package net.pedroksl.ae2addonlib.client.widgets;
+ import java.awt.*;
+ import java.util.function.BiConsumer;
+ 
+-import com.mojang.blaze3d.pipeline.RenderPipeline;
+ import com.mojang.blaze3d.platform.InputConstants;
+ import com.mojang.blaze3d.vertex.VertexConsumer;
+ 
+@@ -13,10 +12,10 @@ import org.jspecify.annotations.Nullable;
+ 
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.gui.GuiPipeline;
+ import net.minecraft.client.gui.navigation.ScreenRectangle;
+ import net.minecraft.client.gui.render.TextureSetup;
+ import net.minecraft.client.renderer.Rect2i;
+-import net.minecraft.client.renderer.RenderPipelines;
+ import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
+ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+ import net.minecraft.sounds.SoundEvents;
+@@ -72,7 +71,7 @@ public class SaturationValuePicker implements ICompositeWidget {
+         guiGraphics.fill(minX - 1, minY - 1, minX + w + 1, minY + h + 1, lineColor);
+ 
+         guiGraphics.submitGuiElementRenderState(new MultiGradientRectangleRenderState(
+-                RenderPipelines.GUI,
++                GuiPipeline.DEFAULT,
+                 TextureSetup.noTexture(),
+                 new Matrix3x2f(guiGraphics.pose()),
+                 minX,
+@@ -107,7 +106,7 @@ public class SaturationValuePicker implements ICompositeWidget {
+ 
+     private void playDownSound() {
+         var handler = Minecraft.getInstance().getSoundManager();
+-        handler.play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
++        handler.play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F, 0.25F));
+     }
+ 
+     @Override
+@@ -188,7 +187,7 @@ public class SaturationValuePicker implements ICompositeWidget {
+     }
+ 
+     private record MultiGradientRectangleRenderState(
+-            RenderPipeline pipeline,
++            GuiPipeline pipeline,
+             TextureSetup textureSetup,
+             Matrix3x2fc pose,
+             int x0,
+@@ -203,7 +202,7 @@ public class SaturationValuePicker implements ICompositeWidget {
+             @Nullable ScreenRectangle bounds)
+             implements GuiElementRenderState {
+         public MultiGradientRectangleRenderState(
+-                RenderPipeline pipeline,
++                GuiPipeline pipeline,
+                 TextureSetup textureSetup,
+                 Matrix3x2fc pose,
+                 int x0,
+diff --git a/src/main/java/net/pedroksl/ae2addonlib/registry/FluidRegistry.java b/src/main/java/net/pedroksl/ae2addonlib/registry/FluidRegistry.java
+index 4a0d218..e2ff403 100644
+--- a/src/main/java/net/pedroksl/ae2addonlib/registry/FluidRegistry.java
++++ b/src/main/java/net/pedroksl/ae2addonlib/registry/FluidRegistry.java
+@@ -16,92 +16,48 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
+ import net.minecraft.world.level.material.Fluid;
+ import net.neoforged.bus.api.IEventBus;
+ import net.neoforged.fml.loading.FMLEnvironment;
+-import net.neoforged.neoforge.fluids.FluidType;
+ import net.neoforged.neoforge.registries.DeferredRegister;
+-import net.neoforged.neoforge.registries.NeoForgeRegistries;
+ import net.pedroksl.ae2addonlib.registry.helpers.FluidDefinition;
+ 
+ import appeng.core.definitions.ItemDefinition;
+ 
+-/**
+- * <p>Class responsible for the registering of fluids.</p>
+- * Statically holds all instantiating mod's deferred registers and provides simple to use methods for interacting with them.
+- * The recommended way to use this class is to extend it with a static registry class. Additionally, you can create
+- * helper methods that remove the need to send the MOD_ID to all static methods.
+- */
+ public class FluidRegistry {
+     private static final Logger LOG = LogUtils.getLogger();
+ 
+-    private static final Map<String, DeferredRegister<FluidType>> DR_FLUID_TYPES = new HashMap<>();
+     private static final Map<String, DeferredRegister<Fluid>> DR_FLUIDS = new HashMap<>();
+     private static final Map<String, DeferredRegister.Blocks> DR_FLUID_BLOCKS = new HashMap<>();
+     private static final Map<String, DeferredRegister.Items> DR_BUCKET_ITEMS = new HashMap<>();
+     private static final Map<String, List<FluidDefinition<?, ?>>> FLUIDS = new HashMap<>();
+     private final String modId;
+ 
+-    /**
+-     * Registry constructor. Takes in the constructing mod's id to use as a key for its maps as well as initializes
+-     * the Deferred register and BER map.
+-     * @param modId The MOD_ID of the mod creating this instance.
+-     */
+     public FluidRegistry(String modId) {
+-        if (DR_FLUID_TYPES.containsKey(modId) && FMLEnvironment.getDist().isClient()) {
++        if (DR_FLUIDS.containsKey(modId) && FMLEnvironment.getDist().isClient()) {
+             LOG.error("Tried to initialize FluidRegistry on Client Dist with mod id {}", modId);
+             throw new IllegalStateException();
+         }
+ 
+         this.modId = modId;
+-        DR_FLUID_TYPES.put(modId, DeferredRegister.create(NeoForgeRegistries.Keys.FLUID_TYPES, modId));
+         DR_FLUIDS.put(modId, DeferredRegister.create(Registries.FLUID, modId));
+         DR_FLUID_BLOCKS.put(modId, DeferredRegister.createBlocks(modId));
+         DR_BUCKET_ITEMS.put(modId, DeferredRegister.createItems(modId));
+         FLUIDS.put(modId, new ArrayList<>());
+     }
+ 
+-    /**
+-     * Non-static version of {@link #getFluids(String)}.
+-     * @return A list containing all registered {@link FluidDefinition}s.
+-     */
+     public List<FluidDefinition<?, ?>> getFluids() {
+         return getFluids(this.modId);
+     }
+ 
+-    /**
+-     * Helper method to create a collection of all registered fluids
+-     * @param modId The MOD_ID of the requesting mod.
+-     * @return A list containing all registered {@link FluidDefinition}s.
+-     */
+     public static List<FluidDefinition<?, ?>> getFluids(String modId) {
+         return Collections.unmodifiableList(FLUIDS.getOrDefault(modId, new ArrayList<>()));
+     }
+ 
+-    /**
+-     * <p>Registration method for fluids.</p>
+-     * This method needs definitions of the fluid in various different states.
+-     * For the {@link FluidType}, water-based fluids (that use the same base textures) can extend {@link net.pedroksl.ae2addonlib.util.WaterBasedFluidType}.
+-     * For the flowing and source suppliers, one option is to extend {@link net.neoforged.neoforge.fluids.BaseFlowingFluid}
+-     * and choose properties accordingly. The Liquid block supplier accepts an extension of {@link LiquidBlock}.
+-     * @param modId The MOD_ID of the requesting mod.
+-     * @param englishName Human-readable string to name the block.
+-     * Can be used in a language provider to generate translations alongside {@link #getFluids()}.
+-     * @param id The id of the registered block.
+-     * @param fluidTypeSupplier A {@link FluidType} supplier.
+-     * @param flowingSupplier A supplier of a flowing version of the fluid.
+-     * @param sourceSupplier A supplier of a source version of the fluid.
+-     * @param liquidBlockSupplier A supplier for the liquid block.
+-     * @param <F> A class that extends {@link Fluid}.
+-     * @param <B> A class that extends {@link LiquidBlock}.
+-     * @return A {@link FluidDefinition} containing all relevant information for this fluid.
+-     */
+     protected static <F extends Fluid, B extends LiquidBlock> FluidDefinition<F, B> fluid(
+             String modId,
+             String englishName,
+             String id,
+-            Supplier<FluidType> fluidTypeSupplier,
+             Supplier<F> flowingSupplier,
+             Supplier<F> sourceSupplier,
+             Function<BlockBehaviour.Properties, B> liquidBlockSupplier) {
+-        var type = DR_FLUID_TYPES.get(modId).register(id + "_type", fluidTypeSupplier);
+         var flowing = DR_FLUIDS.get(modId).register(id + "_flowing", flowingSupplier);
+         var source = DR_FLUIDS.get(modId).register(id + "_source", sourceSupplier);
+         var block = DR_FLUID_BLOCKS.get(modId).registerBlock(id + "_block", liquidBlockSupplier);
+@@ -113,20 +69,14 @@ public class FluidRegistry {
+                                 source.get(), p.craftRemainder(Items.BUCKET).stacksTo(1)));
+ 
+         var bucketDefinition = new ItemDefinition<>(englishName + " Bucket", bucketItem);
+-        var definition = new FluidDefinition<>(englishName, type, flowing, source, block, bucketDefinition);
++        var definition = new FluidDefinition<>(englishName, flowing, source, block, bucketDefinition);
+ 
+         FLUIDS.get(modId).add(definition);
+         return definition;
+     }
+ 
+-    /**
+-     * Used to finalize the fluid registration.
+-     * Should be called by the inheritor's static instance.
+-     * @param eventBus The bus received as a parameter in the mod's main constructor.
+-     */
+     public void register(IEventBus eventBus) {
+         DR_BUCKET_ITEMS.get(this.modId).register(eventBus);
+-        DR_FLUID_TYPES.get(this.modId).register(eventBus);
+         DR_FLUIDS.get(this.modId).register(eventBus);
+         DR_FLUID_BLOCKS.get(this.modId).register(eventBus);
+     }
+diff --git a/src/main/java/net/pedroksl/ae2addonlib/registry/HotkeyRegistry.java b/src/main/java/net/pedroksl/ae2addonlib/registry/HotkeyRegistry.java
+index 380fe66..85c45c7 100644
+--- a/src/main/java/net/pedroksl/ae2addonlib/registry/HotkeyRegistry.java
++++ b/src/main/java/net/pedroksl/ae2addonlib/registry/HotkeyRegistry.java
+@@ -9,7 +9,6 @@ import java.util.function.Function;
+ 
+ import com.mojang.logging.LogUtils;
+ 
+-import org.lwjgl.glfw.GLFW;
+ import org.slf4j.Logger;
+ 
+ import net.minecraft.world.level.ItemLike;
+@@ -105,13 +104,13 @@ public class HotkeyRegistry {
+      * Static method to get the default hotkey of an action during hotkey registration.
+      * @param modId The MOD_ID of the requesting mod.
+      * @param id The id of the hotkey action to be registered.
+-     * @return The {@link GLFW} int id of the default hotkey.
++     * @return The key code int id of the default hotkey (-1 if unknown).
+      */
+     public static int getDefaultHotkey(String modId, String id) {
+         try {
+             return HOTKEY_GETTER.get(modId).apply(id);
+         } catch (IllegalArgumentException ignored) {
+-            return GLFW.GLFW_KEY_UNKNOWN;
++            return -1;
+         }
+     }
+ }
+diff --git a/src/main/java/net/pedroksl/ae2addonlib/registry/helpers/FluidDefinition.java b/src/main/java/net/pedroksl/ae2addonlib/registry/helpers/FluidDefinition.java
+index 2f3976e..ea5b0e0 100644
+--- a/src/main/java/net/pedroksl/ae2addonlib/registry/helpers/FluidDefinition.java
++++ b/src/main/java/net/pedroksl/ae2addonlib/registry/helpers/FluidDefinition.java
+@@ -6,90 +6,40 @@ import net.minecraft.world.level.block.Block;
+ import net.minecraft.world.level.block.LiquidBlock;
+ import net.minecraft.world.level.material.Fluid;
+ import net.neoforged.neoforge.fluids.FluidStack;
+-import net.neoforged.neoforge.fluids.FluidType;
+ import net.neoforged.neoforge.registries.DeferredHolder;
+ 
+ import appeng.core.definitions.ItemDefinition;
+ 
+-/**
+- * Container record for fluid registration.
+- * @param englishName Human-readable name of the fluid.
+- * @param fluidTypeHolder The holder of the {@link FluidType}.
+- * @param flowingHolder The holder of the flowing fluid.
+- * @param sourceHolder The holder of the source fluid.
+- * @param blockHolder The holder of the fluid block.
+- * @param bucketItemId THe {@link ItemDefinition} of the bucket item.
+- * @param <F> Class that extends a {@link Fluid}.
+- * @param <B> Class that extends a {@link LiquidBlock}
+- */
+ public record FluidDefinition<F extends Fluid, B extends LiquidBlock>(
+         String englishName,
+-        DeferredHolder<FluidType, FluidType> fluidTypeHolder,
+         DeferredHolder<Fluid, F> flowingHolder,
+         DeferredHolder<Fluid, F> sourceHolder,
+         DeferredHolder<Block, B> blockHolder,
+         ItemDefinition<BucketItem> bucketItemId) {
+-    /**
+-     * Getter function.
+-     * @return The resource location of the source fluid.
+-     */
+     public Identifier id() {
+         return this.sourceHolder.getId();
+     }
+ 
+-    /**
+-     * Getter function.
+-     * @return The fluid's {@link FluidType}.
+-     */
+-    public FluidType fluidType() {
+-        return this.fluidTypeHolder.get();
+-    }
+-
+-    /**
+-     * Getter function.
+-     * @return The flowing fluid.
+-     */
+     public F flowing() {
+         return this.flowingHolder.get();
+     }
+ 
+-    /**
+-     * Getter function.
+-     * @return The source fluid.
+-     */
+     public F source() {
+         return this.sourceHolder.get();
+     }
+ 
+-    /**
+-     * Getter function.
+-     * @return The fluid block.
+-     */
+     public B block() {
+         return this.blockHolder.get();
+     }
+ 
+-    /**
+-     * Getter function.
+-     * @return The fluid's bucket item.
+-     */
+     public BucketItem bucketItem() {
+         return this.bucketItemId.get();
+     }
+ 
+-    /**
+-     * Creates a {@link FluidStack} containing a bucket volume of this fluid.
+-     * @return Fluid stack containing 1000mB.
+-     */
+     public FluidStack stack() {
+         return new FluidStack(this.sourceHolder.get(), 1000);
+     }
+ 
+-    /**
+-     * Creates a {@link FluidStack} containing a specified volume of this fluid.
+-     * @param amount The desired amount for the fluid stack.
+-     * @return The fluid stack.
+-     */
+     public FluidStack stack(int amount) {
+         return new FluidStack(this.sourceHolder.get(), amount);
+     }
+diff --git a/src/main/neoforge.mods.toml b/src/main/neoforge.mods.toml
+index a9ab880..8aec002 100644
+--- a/src/main/neoforge.mods.toml
++++ b/src/main/neoforge.mods.toml
+@@ -20,7 +20,7 @@ license="${mod_license}"
+ [[dependencies.${mod_id}]]
+     modId="minecraft"
+     type="required"
+-    versionRange="${minecraft_version}"
++    versionRange="${minecraft_version_range}"
+     ordering="NONE"
+     side="BOTH"
+ [[dependencies.${mod_id}]]

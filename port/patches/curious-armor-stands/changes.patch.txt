@@ -1,0 +1,219 @@
+diff --git a/build.gradle b/build.gradle
+index d781218..d1e73f2 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -1,7 +1,7 @@
+ plugins {
+     id 'java-library'
+     id 'maven-publish'
+-    id 'net.neoforged.moddev' version '2.0.88'
++    id 'net.neoforged.moddev' version '2.0.150'
+     id 'idea'
+ }
+ 
+@@ -29,16 +29,11 @@ base {
+     archivesName = mod_id
+ }
+ 
+-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
++java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+ 
+ neoForge {
+     version = project.neo_version
+ 
+-    parchment {
+-        mappingsVersion = project.parchment_mappings_version
+-        minecraftVersion = project.minecraft_version
+-    }
+-
+     runs {
+         client {
+             client()
+@@ -71,8 +66,8 @@ configurations {
+ }
+ 
+ dependencies {
+-    implementation "net.neoforged:neoforge:${neo_version}"
+-    implementation "top.theillusivec4.curios:curios-neoforge:${curios_version}"
++    def curiosJar = project.findProperty('curiosJar') ?: 'libs/curios-neoforge-18.0.0-beta.2+26.4.jar'
++    compileOnly files(curiosJar)
+ }
+ 
+ // This block of code expands all declared replace properties in the specified resource targets.
+diff --git a/gradle.properties b/gradle.properties
+index 477bfca..c7431b5 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -1,17 +1,16 @@
+-org.gradle.jvmargs=-Xmx3G
+-org.gradle.daemon=true
++org.gradle.jvmargs=-Xmx1536m
++org.gradle.daemon=false
+ org.gradle.parallel=true
+ org.gradle.caching=true
+-org.gradle.configuration-cache=true
++org.gradle.configuration-cache=false
+ 
+ ## Environment Properties
+-minecraft_version=1.21.5
+-parchment_mappings_version=2025.04.19
+-minecraft_version_range=[1.21.5,)
+-neo_version=21.5.66-beta
+-neo_version_range=[21,)
+-loader_version_range=[1,)
+-curios_version=11.0.1+1.21.5
++minecraft_version=26.4
++minecraft_version_range=[26.4,26.5)
++neo_version=26.4.0.32-beta
++neo_version_range=[26.4.0.32-beta,)
++loader_version_range=[4,)
++curios_version=18.0.0-beta.2+26.4
+ 
+ ## Mod Properties
+ mod_id=curiousarmorstands
+diff --git a/gradle/wrapper/gradle-wrapper.properties b/gradle/wrapper/gradle-wrapper.properties
+index ca025c8..c61a118 100644
+--- a/gradle/wrapper/gradle-wrapper.properties
++++ b/gradle/wrapper/gradle-wrapper.properties
+@@ -1,6 +1,6 @@
+ distributionBase=GRADLE_USER_HOME
+ distributionPath=wrapper/dists
+-distributionUrl=https\://services.gradle.org/distributions/gradle-8.14-bin.zip
++distributionUrl=https\://services.gradle.org/distributions/gradle-9.4.1-bin.zip
+ networkTimeout=10000
+ validateDistributionUrl=true
+ zipStoreBase=GRADLE_USER_HOME
+diff --git a/src/main/java/curiousarmorstands/ArmorStandCuriosDisplayLayer.java b/src/main/java/curiousarmorstands/ArmorStandCuriosDisplayLayer.java
+index 4dfe6eb..fdbf48c 100644
+--- a/src/main/java/curiousarmorstands/ArmorStandCuriosDisplayLayer.java
++++ b/src/main/java/curiousarmorstands/ArmorStandCuriosDisplayLayer.java
+@@ -4,10 +4,12 @@ import com.mojang.blaze3d.vertex.PoseStack;
+ import com.mojang.math.Axis;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.model.EntityModel;
+-import net.minecraft.client.renderer.MultiBufferSource;
++import net.minecraft.client.renderer.SubmitNodeCollector;
+ import net.minecraft.client.renderer.entity.RenderLayerParent;
+ import net.minecraft.client.renderer.entity.layers.RenderLayer;
+ import net.minecraft.client.renderer.entity.state.EntityRenderState;
++import net.minecraft.client.renderer.item.ItemModelResolver;
++import net.minecraft.client.renderer.item.ItemStackRenderState;
+ import net.minecraft.client.renderer.texture.OverlayTexture;
+ import net.minecraft.world.item.ItemDisplayContext;
+ import net.minecraft.world.phys.EntityHitResult;
+@@ -23,30 +25,34 @@ public class ArmorStandCuriosDisplayLayer<S extends EntityRenderState, M extends
+     }
+ 
+     @Override
+-    public void render(
++    public void submit(
+             PoseStack poseStack,
+-            MultiBufferSource buffer,
++            SubmitNodeCollector nodeCollector,
+             int light,
+             S renderState,
+-            float partialTicks,
+-            float ageInTicks
++            float yRot,
++            float xRot
+     ) {
+         List<SlotResult> slots = renderState.getRenderData(CuriosClientMod.CUSTOM_RENDER);
+         if (slots != null && !slots.isEmpty()
+                 && Minecraft.getInstance().hitResult instanceof EntityHitResult hitResult
+                 && slots.getFirst().slotContext().entity() == hitResult.getEntity()
+         ) {
++            ItemModelResolver itemModelResolver = Minecraft.getInstance().getItemModelResolver();
+             poseStack.pushPose();
+ 
+             poseStack.scale(0.25F, 0.25F, 0.25F);
+             poseStack.translate((slots.size() - 1) / 2F, -4, 0);
+-            poseStack.mulPose(Axis.XP.rotationDegrees(180));
+-            poseStack.mulPose(Axis.YP.rotationDegrees(180));
++            poseStack.rotateDegrees(Axis.XP, 180);
++            poseStack.rotateDegrees(Axis.YP, 180);
+ 
+             for (SlotResult slot : slots) {
+-                Minecraft.getInstance().getItemRenderer().renderStatic(
+-                        slot.stack(), ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY,
+-                        poseStack, buffer, null, 0
++                ItemStackRenderState itemState = new ItemStackRenderState();
++                itemModelResolver.updateForTopItem(
++                        itemState, slot.stack(), ItemDisplayContext.FIXED, null, null, 0
++                );
++                itemState.submit(
++                        poseStack, nodeCollector, light, OverlayTexture.NO_OVERLAY, renderState.outlineColor
+                 );
+                 poseStack.translate(1, 0, 0);
+             }
+diff --git a/src/main/java/curiousarmorstands/CuriousArmorStands.java b/src/main/java/curiousarmorstands/CuriousArmorStands.java
+index 1fa4bf3..cbf5e1d 100644
+--- a/src/main/java/curiousarmorstands/CuriousArmorStands.java
++++ b/src/main/java/curiousarmorstands/CuriousArmorStands.java
+@@ -6,10 +6,11 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
+ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+ import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+ import net.minecraft.core.registries.BuiltInRegistries;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.sounds.SoundEvents;
+ import net.minecraft.world.InteractionResult;
+ import net.minecraft.world.entity.EntityType;
++import net.minecraft.world.entity.EntityTypes;
+ import net.minecraft.world.entity.EquipmentSlot;
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+@@ -43,17 +44,17 @@ public class CuriousArmorStands {
+     public static final String SLOT = "curio";
+     public static final Set<String> HAND_SLOTS = Set.of("hands", "ring", "bracelet");
+ 
+-    public static final ResourceLocation ATTRIBUTE_MODIFIER_ID = ResourceLocation.fromNamespaceAndPath(MOD_ID, "slots");
++    public static final Identifier ATTRIBUTE_MODIFIER_ID = Identifier.fromNamespaceAndPath(MOD_ID, "slots");
+ 
+-    @EventBusSubscriber(value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
++    @EventBusSubscriber(value = Dist.CLIENT, modid = CuriousArmorStands.MOD_ID)
+     public static class ClientModEvents {
+ 
+         @SubscribeEvent
+         @SuppressWarnings("unused")
+         public static void onAddLayers(EntityRenderersEvent.AddLayers event) {
+-            ResourceLocation strawStatueId = ResourceLocation.fromNamespaceAndPath("strawstatues", "straw_statue");
++            Identifier strawStatueId = Identifier.fromNamespaceAndPath("strawstatues", "straw_statue");
+             BuiltInRegistries.ENTITY_TYPE.get(strawStatueId).ifPresent(entity -> addLayers(event, entity.value()));
+-            addLayers(event, EntityType.ARMOR_STAND);
++            addLayers(event, EntityTypes.ARMOR_STAND);
+         }
+ 
+         private static void addLayers(EntityRenderersEvent.AddLayers event, EntityType<?> type) {
+@@ -91,20 +92,20 @@ public class CuriousArmorStands {
+ 
+         @SubscribeEvent
+         @SuppressWarnings("unused")
+-        public static void onEntityInteract(PlayerInteractEvent.EntityInteractSpecific event) {
++        public static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
+             if (event.getTarget() instanceof ArmorStand armorStand) {
+                 createAttributeModifier(armorStand);
+                 ItemStack stack = event.getItemStack();
+ 
+                 if (!stack.isEmpty()) {
+                     equipItem(armorStand, stack, event);
+-                } else if (canUnequipCurio(event.getLocalPos(), armorStand)) {
++                } else if (canUnequipCurio(event.getLocation(), armorStand)) {
+                     unequipItem(armorStand, event);
+                 }
+             }
+         }
+ 
+-        public static void equipItem(ArmorStand armorStand, ItemStack stack, PlayerInteractEvent.EntityInteractSpecific event) {
++        public static void equipItem(ArmorStand armorStand, ItemStack stack, PlayerInteractEvent.EntityInteract event) {
+             if (CuriosSlotTypes.getItemSlotTypes(stack, armorStand.level().isClientSide()).isEmpty()) {
+                 return;
+             }
+@@ -165,7 +166,7 @@ public class CuriousArmorStands {
+             }
+         }
+ 
+-        public static void unequipItem(ArmorStand armorStand, PlayerInteractEvent.EntityInteractSpecific event) {
++        public static void unequipItem(ArmorStand armorStand, PlayerInteractEvent.EntityInteract event) {
+             CuriosApi.getCuriosInventory(armorStand)
+                     .flatMap(handler -> handler.getStacksHandler(SLOT))
+                     .ifPresent(stacksHandler -> {

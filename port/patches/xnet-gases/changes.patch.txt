@@ -1,0 +1,547 @@
+diff --git a/build.gradle b/build.gradle
+index 294d664..3695c73 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -1,9 +1,7 @@
+ plugins {
+     id 'idea'
+     id 'java-library'
+-    id 'net.neoforged.moddev' version '2.0.140'
+-    id "com.modrinth.minotaur" version "2.+"
+-    id 'net.darkhax.curseforgegradle' version '1.1.+'
++    id 'net.neoforged.moddev' version '2.0.150'
+ }
+ 
+ tasks.named('wrapper', Wrapper).configure {
+@@ -17,16 +15,11 @@ base {
+     archivesName = "xnetgases-${project.minecraft_version}"
+ }
+ 
+-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
++java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+ 
+ neoForge {
+     version = project.neoforge_version
+ 
+-    parchment {
+-        minecraftVersion = project.minecraft_version
+-        mappingsVersion = project.parchment_version
+-    }
+-
+     runs {
+         client {
+             client()
+@@ -42,9 +35,6 @@ neoForge {
+         configureEach {
+             gameDirectory = layout.projectDir.dir("run/$name")
+ 
+-            // "SCAN": For mods scan.
+-            // "REGISTRIES": For firing of registry events.
+-            // "REGISTRYDUMP": For getting the contents of all registries.
+             systemProperty 'forge.logging.markers', 'REGISTRIES'
+             systemProperty 'neoforge.enabledGameTestNamespaces', 'xnetgases'
+ 
+@@ -62,35 +52,16 @@ neoForge {
+ sourceSets.main.resources { srcDir 'src/generated/resources' }
+ 
+ repositories {
+-    maven { url 'https://modmaven.dev/' }
+-    exclusiveContent {
+-        forRepository {
+-            maven {
+-                url "https://cursemaven.com"
+-            }
+-        }
+-        filter {
+-            includeGroup "curse.maven"
+-        }
+-    }
++    mavenLocal()
++    mavenCentral()
+ }
+ 
+ dependencies {
+-    // XNet
+-    implementation "curse.maven:xnet-260912:${project.xnet_fileId}"
+-    implementation "curse.maven:rftools-base-326041:${project.rftoolsbase_fileId}"
+-    implementation "curse.maven:mcjtylib-233105:${project.mcjtylib_fileId}"
++    // XNet / RFToolsBase / McJtyLib
++    implementation files('libs/McJty-Suite-26.4.jar')
+ 
+     // Mekanism
+-    implementation "mekanism:Mekanism:${project.mekanism_version}"
+-}
+-
+-java {
+-    withSourcesJar()
+-}
+-
+-artifacts {
+-    archives sourcesJar
++    implementation files('libs/Mekanism-Suite-26.4.jar')
+ }
+ 
+ tasks.named('jar', Jar).configure {
+@@ -116,40 +87,3 @@ idea {
+ }
+ 
+ tasks.build.mustRunAfter(tasks.clean)
+-tasks.register('publishProduction') {
+-    dependsOn([tasks.clean, tasks.build])
+-    finalizedBy([tasks.modrinth, tasks.publishCurseForge])
+-}
+-
+-modrinth {
+-    token = System.getenv("MODRINTH_TOKEN")
+-    projectId = "${rootProject.modrinth_id}"
+-    versionNumber = "${project.version}"
+-    versionName = "${rootProject.minecraft_version}-v${project.version}"
+-    uploadFile = tasks.jar.getArchiveFile().get()
+-    gameVersions = [rootProject.minecraft_version]
+-    loaders = ["neoforge"]
+-    dependencies {
+-        required.project "xnet"
+-        required.project "mekanism"
+-    }
+-    changelog = file("CHANGELOG.md").text
+-    additionalFiles = [tasks.sourcesJar.getArchiveFile().get()]
+-}
+-
+-import net.darkhax.curseforgegradle.TaskPublishCurseForge
+-
+-tasks.register('publishCurseForge', TaskPublishCurseForge) {
+-    apiToken = System.getenv("CURSEFORGE_TOKEN")
+-    disableVersionDetection()
+-
+-    def mainFile = upload(rootProject.curseforge_id, tasks.jar.getArchiveFile().get())
+-    mainFile.displayName = "${rootProject.minecraft_version}-v${project.version}"
+-    mainFile.releaseType = "release"
+-    mainFile.changelog = file("CHANGELOG.md").text
+-    mainFile.changelogType = "markdown"
+-    mainFile.addGameVersion(rootProject.minecraft_version)
+-    mainFile.addModLoader("neoforge")
+-    mainFile.addRequirement("xnet", "mekanism")
+-    mainFile.withAdditionalFile(tasks.sourcesJar.getArchiveFile().get())
+-}
+diff --git a/gradle.properties b/gradle.properties
+index 6abb685..20d450e 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -1,27 +1,15 @@
+ ## Sets default memory used for gradle commands. Can be overridden by user or command line properties.
+-org.gradle.jvmargs=-Xmx1G
+-org.gradle.daemon=true
++org.gradle.jvmargs=-Xmx1536m
++org.gradle.daemon=false
+ org.gradle.parallel=true
+ org.gradle.caching=true
+ org.gradle.configuration-cache=false
+ 
+ ## General
+-minecraft_version=1.21.1
+-mod_version=6.0.2
++minecraft_version=26.4
++mod_version=6.0.2-26.4
+ modrinth_id=H1x2EwLg
+ curseforge_id=383182
+ 
+ ## NeoForge
+-neoforge_version=21.1.219
+-parchment_version=2024.11.17
+-
+-## Deps
+-mekanism_version=1.21.1-10.7.17.83
+-
+-## CurseForge Deps
+-# 1.21-7.0.6
+-xnet_fileId=6563957
+-# 1.21-6.0.8
+-rftoolsbase_fileId=6762657
+-# 1.21-9.0.10
+-mcjtylib_fileId=6762654
++neoforge_version=26.4.0.32-beta
+diff --git a/settings.gradle b/settings.gradle
+index 7a488e3..2789741 100644
+--- a/settings.gradle
++++ b/settings.gradle
+@@ -1,6 +1,11 @@
+ pluginManagement {
+     repositories {
+         gradlePluginPortal()
++        maven {
++            name = 'NeoForged'
++            url = 'https://maven.neoforged.net/releases'
++        }
++        mavenCentral()
+     }
+ }
+ 
+diff --git a/src/main/java/terrails/xnetgases/Constants.java b/src/main/java/terrails/xnetgases/Constants.java
+index ac95b88..29eff94 100644
+--- a/src/main/java/terrails/xnetgases/Constants.java
++++ b/src/main/java/terrails/xnetgases/Constants.java
+@@ -2,7 +2,7 @@ package terrails.xnetgases;
+ 
+ import mcjty.xnet.XNet;
+ 
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ 
+ import java.util.Set;
+ 
+@@ -12,7 +12,7 @@ import static mcjty.xnet.apiimpl.Constants.*;
+ 
+ public class Constants {
+ 
+-    public static final ResourceLocation XNET_GUI_ELEMENTS = ResourceLocation.fromNamespaceAndPath(XNet.MODID, "textures/gui/guielements.png");
++    public static final Identifier XNET_GUI_ELEMENTS = Identifier.fromNamespaceAndPath(XNet.MODID, "textures/gui/guielements.png");
+ 
+     public static final String TAG_CHEMICAL_MODE = "chemicalMode";
+     public static final String TAG_REQUIRE_RATE = "rate_required";
+diff --git a/src/main/java/terrails/xnetgases/XNetGases.java b/src/main/java/terrails/xnetgases/XNetGases.java
+index f80da4a..5f1652c 100644
+--- a/src/main/java/terrails/xnetgases/XNetGases.java
++++ b/src/main/java/terrails/xnetgases/XNetGases.java
+@@ -40,7 +40,7 @@ public class XNetGases {
+ 
+     public XNetGases(IEventBus modEventBus, ModContainer modContainer) {
+         modEventBus.addListener(this::setup);
+-        modContainer.registerConfig(ModConfig.Type.SERVER, CONFIG_SPEC, XNetGases.MOD_ID + ".toml");
++        modContainer.registerConfig(ModConfig.Type.SYNCED, CONFIG_SPEC, XNetGases.MOD_ID + ".toml");
+     }
+ 
+     private void setup(final FMLCommonSetupEvent event) {
+diff --git a/src/main/java/terrails/xnetgases/module/ChemicalMatcher.java b/src/main/java/terrails/xnetgases/module/ChemicalMatcher.java
+index 7a7724d..a2f3e59 100644
+--- a/src/main/java/terrails/xnetgases/module/ChemicalMatcher.java
++++ b/src/main/java/terrails/xnetgases/module/ChemicalMatcher.java
+@@ -1,41 +1,46 @@
+ package terrails.xnetgases.module;
+ 
+-import mekanism.api.chemical.*;
++import mekanism.api.chemical.Chemical;
++import mekanism.api.chemical.ChemicalResource;
+ import mekanism.common.capabilities.Capabilities;
++import mekanism.common.component.containers.type.ContainerType;
+ import mekanism.common.registries.MekanismBlocks;
+-import mekanism.common.tier.ChemicalTankTier;
+-import mekanism.common.util.ChemicalUtil;
+ 
+ import net.minecraft.core.Direction;
+ import net.minecraft.core.Holder;
+ import net.minecraft.world.item.ItemStack;
++import net.neoforged.neoforge.transfer.ResourceHandler;
++import net.neoforged.neoforge.transfer.transaction.Transaction;
+ 
+ import javax.annotation.Nullable;
+-import java.util.LinkedList;
+-import java.util.List;
+ import java.util.Optional;
+ import java.util.function.Predicate;
+ 
+ /**
+  * If the item is {@link ItemStack#EMPTY} or does not have {@link Capabilities#CHEMICAL}, the filter does nothing and allows all chemicals.
+- * If the item has the capability, but {@link ChemicalStack#isEmpty()}, the filter is active, but always false.
++ * If the item has the capability, but {@link ChemicalResource#isEmpty()}, the filter is active, but always false.
+  * If the item has the capability and the chemical is not empty, the filter is active for the chemical.
+  */
+-public class ChemicalMatcher implements Predicate<ChemicalStack> {
++public class ChemicalMatcher implements Predicate<ChemicalResource> {
+ 
+-    public static final ChemicalMatcher EMPTY = new ChemicalMatcher(ItemStack.EMPTY, Predicate.not(ChemicalStack::isEmpty));
+-    private static final Predicate<ChemicalStack> ALWAYS_FALSE = s -> false;
++    public static final ChemicalMatcher EMPTY = new ChemicalMatcher(ItemStack.EMPTY, Predicate.not(ChemicalResource::isEmpty));
++    private static final Predicate<ChemicalResource> ALWAYS_FALSE = s -> false;
+ 
+     public static ChemicalMatcher from(ItemStack stack) {
+         if (stack != null && !stack.isEmpty()) {
+-            return Optional.ofNullable(Capabilities.CHEMICAL.getCapability(stack))
+-                    .map(handler -> handler.getChemicalInTank(0))
+-                    .map(chemicalStack -> {
+-                        if (chemicalStack.isEmpty()) {
+-                            return new ChemicalMatcher(new ItemStack(MekanismBlocks.CREATIVE_CHEMICAL_TANK), ALWAYS_FALSE);
++            return Optional.ofNullable(Capabilities.CHEMICAL.getQueryOnlyCapability(stack))
++                    .map(handler -> handler.size() > 0 ? handler.getResource(0) : ChemicalResource.EMPTY)
++                    .map(resource -> {
++                        if (resource.isEmpty()) {
++                            return new ChemicalMatcher(new ItemStack(MekanismBlocks.CREATIVE_CHEMICAL_TANK.asItem()), ALWAYS_FALSE);
+                         } else {
+-                            Holder<Chemical> chemical = chemicalStack.getChemicalHolder();
+-                            return new ChemicalMatcher(ChemicalUtil.getFullChemicalTank(ChemicalTankTier.CREATIVE, chemical), s -> !s.isEmpty() && s.is(chemical));
++                            Holder<Chemical> chemical = resource.typeHolder();
++                            ItemStack filled;
++                            try (Transaction tx = Transaction.openRoot()) {
++                                filled = ContainerType.CHEMICAL.getFilledVariant(MekanismBlocks.CREATIVE_CHEMICAL_TANK.getItemHolder(), chemical, tx);
++                                tx.commit();
++                            }
++                            return new ChemicalMatcher(filled, r -> !r.isEmpty() && r.typeHolder().equals(chemical));
+                         }
+                     }).orElse(EMPTY);
+         }
+@@ -43,11 +48,11 @@ public class ChemicalMatcher implements Predicate<ChemicalStack> {
+     }
+ 
+     private final ItemStack stack;
+-    private final Predicate<ChemicalStack> stackPredicate;
++    private final Predicate<ChemicalResource> resourcePredicate;
+ 
+-    private ChemicalMatcher(ItemStack stack, Predicate<ChemicalStack> stackPredicate) {
++    private ChemicalMatcher(ItemStack stack, Predicate<ChemicalResource> resourcePredicate) {
+         this.stack = stack;
+-        this.stackPredicate = stackPredicate;
++        this.resourcePredicate = resourcePredicate;
+     }
+ 
+     public ItemStack getStack() {
+@@ -55,30 +60,22 @@ public class ChemicalMatcher implements Predicate<ChemicalStack> {
+     }
+ 
+     @Override
+-    public boolean test(ChemicalStack stack) {
+-        return stackPredicate.test(stack);
++    public boolean test(ChemicalResource resource) {
++        return resourcePredicate.test(resource);
+     }
+ 
+     public boolean isEmpty() {
+         return stack.isEmpty();
+     }
+ 
+-    public long amountInTank(IChemicalHandler handler, @Nullable Direction direction) {
+-        if (handler instanceof IMekanismChemicalHandler mekHandler && !mekHandler.canHandleChemicals()) {
+-            return 0;
+-        }
+-
+-        List<ChemicalStack> stacks = new LinkedList<>();
+-        if (direction != null && handler instanceof ISidedChemicalHandler sided) {
+-            for (int i = 0; i < sided.getChemicalTanks(); i++) {
+-                stacks.add(sided.getChemicalInTank(i, direction));
+-            }
+-        } else {
+-            for (int i = 0; i < handler.getChemicalTanks(); i++) {
+-                stacks.add(handler.getChemicalInTank(i));
++    public long amountInTank(ResourceHandler<ChemicalResource> handler, @Nullable Direction direction) {
++        long total = 0;
++        for (int i = 0; i < handler.size(); i++) {
++            ChemicalResource resource = handler.getResource(i);
++            if (test(resource)) {
++                total += handler.getAmountAsLong(i);
+             }
+         }
+-
+-        return stacks.stream().filter(this).mapToLong(ChemicalStack::getAmount).sum();
++        return total;
+     }
+ }
+\ No newline at end of file
+diff --git a/src/main/java/terrails/xnetgases/module/chemical/ChemicalChannelSettings.java b/src/main/java/terrails/xnetgases/module/chemical/ChemicalChannelSettings.java
+index abb74dd..895c1df 100644
+--- a/src/main/java/terrails/xnetgases/module/chemical/ChemicalChannelSettings.java
++++ b/src/main/java/terrails/xnetgases/module/chemical/ChemicalChannelSettings.java
+@@ -16,10 +16,11 @@ import mcjty.rftoolsbase.api.xnet.keys.SidedConsumer;
+ import mcjty.xnet.apiimpl.ConnectedEntity;
+ import mcjty.xnet.modules.cables.blocks.ConnectorTileEntity;
+ import mcjty.xnet.setup.Config;
+-import mekanism.api.Action;
+-import mekanism.api.chemical.ChemicalStack;
+-import mekanism.api.chemical.IChemicalHandler;
++import mekanism.api.chemical.ChemicalResource;
+ import mekanism.common.capabilities.Capabilities;
++import net.neoforged.neoforge.transfer.ResourceHandler;
++import net.neoforged.neoforge.transfer.transaction.Transaction;
++import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+ import org.jetbrains.annotations.Nullable;
+ 
+ import terrails.xnetgases.module.chemical.enums.ChannelMode;
+@@ -80,8 +81,8 @@ public class ChemicalChannelSettings extends DefaultChannelSettings implements I
+ 
+     @Override
+     public void readFromNBT(CompoundTag tag) {
+-        delay = tag.getInt(TAG_DELAY);
+-        roundRobinOffset = tag.getInt(TAG_DISTRIBUTE_OFFSET);
++        delay = tag.getIntOr(TAG_DELAY, 0);
++        roundRobinOffset = tag.getIntOr(TAG_DISTRIBUTE_OFFSET, 0);
+     }
+ 
+     @Override
+@@ -112,7 +113,7 @@ public class ChemicalChannelSettings extends DefaultChannelSettings implements I
+             if (!LevelTools.isLoaded(level, extractor.getBlockPos())) continue;
+             if (!checkRedstone(settings, extractor.getConnectorEntity(), context)) continue;
+ 
+-            IChemicalHandler handler = level.getCapability(
++            ResourceHandler<ChemicalResource> handler = level.getCapability(
+                     Capabilities.CHEMICAL.block(),
+                     extractor.getBlockPos(),
+                     null,
+@@ -125,7 +126,7 @@ public class ChemicalChannelSettings extends DefaultChannelSettings implements I
+         }
+     }
+ 
+-    private void tickChemicalHandler(IControllerContext context, ChemicalConnectorSettings settings, BlockEntity connectorEntity, IChemicalHandler handler) {
++    private void tickChemicalHandler(IControllerContext context, ChemicalConnectorSettings settings, BlockEntity connectorEntity, ResourceHandler<ChemicalResource> handler) {
+         if (!context.checkAndConsumeRF(Config.controllerChannelRFT.get())) return;
+ 
+         long amount = settings.getMatcher().amountInTank(handler, settings.getFacing());
+@@ -138,30 +139,48 @@ public class ChemicalChannelSettings extends DefaultChannelSettings implements I
+             toExtract = Math.min(toExtract, canExtract);
+         }
+ 
+-        int tankCount = handler.getChemicalTanks();
++        int tankCount = handler.size();
+         for (int tank = 0; tank < tankCount && toExtract > 0; tank++) {
+-            ChemicalStack simulated = handler.extractChemical(tank, toExtract, Action.SIMULATE);
+-
+-            if (!settings.getMatcher().test(simulated)) {
++            ChemicalResource resource = handler.getResource(tank);
++            if (resource.isEmpty() || !settings.getMatcher().test(resource)) {
+                 continue;
+             }
+ 
+-            long availableInTank = simulated.getAmount();
+-            long remaining = insertChemical(context, simulated);
+-            long transferredAmount = availableInTank - remaining;
++            int requested = (int) Math.min(toExtract, Integer.MAX_VALUE);
++            int transferredAmount;
++            try (Transaction tx = Transaction.openRoot()) {
++                int available = handler.extract(tank, resource, requested, tx);
++                if (available <= 0) {
++                    continue;
++                }
++                long remaining = insertChemical(context, resource, available, tx);
++                transferredAmount = (int) (available - remaining);
++                if (transferredAmount == available) {
++                    tx.commit();
++                    toExtract -= transferredAmount;
++                    continue;
++                }
++            }
+ 
+             if (transferredAmount > 0) {
+-                handler.extractChemical(tank, transferredAmount, Action.EXECUTE);
+-                toExtract -= transferredAmount;
++                try (Transaction tx = Transaction.openRoot()) {
++                    int extracted = handler.extract(tank, resource, transferredAmount, tx);
++                    if (extracted > 0) {
++                        long remaining = insertChemical(context, resource, extracted, tx);
++                        if (remaining == 0) {
++                            tx.commit();
++                            toExtract -= extracted;
++                        }
++                    }
++                }
+             }
+         }
+     }
+ 
+-    private long insertChemical(IControllerContext context, ChemicalStack stack) {
++    private long insertChemical(IControllerContext context, ChemicalResource resource, long amount, TransactionContext tx) {
+         Level level = context.getControllerWorld();
+         if (channelMode == ChannelMode.PRIORITY) roundRobinOffset = 0;
+ 
+-        long amount = stack.getAmount();
+         int currentRoundRobinOffset = roundRobinOffset;
+         for (int j = 0; j < consumers.size(); j++) {
+             int i = (j + currentRoundRobinOffset) % consumers.size();
+@@ -169,11 +188,11 @@ public class ChemicalChannelSettings extends DefaultChannelSettings implements I
+             ChemicalConnectorSettings settings = consumer.settings();
+             BlockEntity connectorEntity = consumer.getConnectorEntity();
+ 
+-            if (!settings.getMatcher().test(stack)) continue;
++            if (!settings.getMatcher().test(resource)) continue;
+             if (!LevelTools.isLoaded(level, consumer.getBlockPos())) continue;
+             if (!checkRedstone(settings, consumer.getConnectorEntity(), context)) continue;
+ 
+-            IChemicalHandler handler = level.getCapability(
++            ResourceHandler<ChemicalResource> handler = level.getCapability(
+                     Capabilities.CHEMICAL.block(),
+                     consumer.getBlockPos(),
+                     null,
+@@ -196,13 +215,11 @@ public class ChemicalChannelSettings extends DefaultChannelSettings implements I
+                 continue;
+             }
+ 
+-            ChemicalStack copy = stack.copy();
+-            copy.setAmount(toInsert);
+-
+-            ChemicalStack remaining = handler.insertChemical(copy, Action.EXECUTE);
+-            if (remaining.isEmpty() || copy.getAmount() != remaining.getAmount()) {
++            int reqInsert = (int) Math.min(toInsert, Integer.MAX_VALUE);
++            int inserted = handler.insert(resource, reqInsert, tx);
++            if (inserted > 0) {
+                 roundRobinOffset = (roundRobinOffset + 1) % consumers.size();
+-                amount -= (copy.getAmount() - remaining.getAmount());
++                amount -= inserted;
+                 if (amount <= 0) {
+                     return 0;
+                 }
+diff --git a/src/main/java/terrails/xnetgases/module/logic/ChemicalLogicChannelSettings.java b/src/main/java/terrails/xnetgases/module/logic/ChemicalLogicChannelSettings.java
+index 2f52a8b..0411566 100644
+--- a/src/main/java/terrails/xnetgases/module/logic/ChemicalLogicChannelSettings.java
++++ b/src/main/java/terrails/xnetgases/module/logic/ChemicalLogicChannelSettings.java
+@@ -192,7 +192,7 @@ public class ChemicalLogicChannelSettings extends DefaultChannelSettings impleme
+ 
+     @Override
+     public void readFromNBT(CompoundTag tag) {
+-        colors = tag.getInt(TAG_COLORS);
++        colors = tag.getIntOr(TAG_COLORS, 0);
+     }
+ 
+     @Override
+diff --git a/src/main/java/terrails/xnetgases/module/logic/ChemicalSensor.java b/src/main/java/terrails/xnetgases/module/logic/ChemicalSensor.java
+index 8103d1f..867bc26 100644
+--- a/src/main/java/terrails/xnetgases/module/logic/ChemicalSensor.java
++++ b/src/main/java/terrails/xnetgases/module/logic/ChemicalSensor.java
+@@ -4,8 +4,9 @@ import com.mojang.serialization.Codec;
+ import com.mojang.serialization.codecs.RecordCodecBuilder;
+ import mcjty.rftoolsbase.api.xnet.channels.Color;
+ import mcjty.rftoolsbase.api.xnet.gui.IEditorGui;
+-import mekanism.api.chemical.IChemicalHandler;
++import mekanism.api.chemical.ChemicalResource;
+ import mekanism.common.capabilities.Capabilities;
++import net.neoforged.neoforge.transfer.ResourceHandler;
+ 
+ import terrails.xnetgases.module.ChemicalMatcher;
+ import terrails.xnetgases.module.logic.enums.SensorMode;
+@@ -178,7 +179,7 @@ public class ChemicalSensor {
+             return false;
+         }
+ 
+-        IChemicalHandler handler = Capabilities.CHEMICAL.getCapabilityIfLoaded(level, pos, null, be, settings.getFacing());
++        ResourceHandler<ChemicalResource> handler = Capabilities.CHEMICAL.getCapabilityIfLoaded(level, pos, null, be, settings.getFacing());
+         if (handler == null) {
+             return false;
+         }
+diff --git a/src/main/resources/META-INF/neoforge.mods.toml b/src/main/resources/META-INF/neoforge.mods.toml
+index b283b99..e0cad26 100644
+--- a/src/main/resources/META-INF/neoforge.mods.toml
++++ b/src/main/resources/META-INF/neoforge.mods.toml
+@@ -15,24 +15,24 @@ description=''' A simple addon for XNet that enables the movement of chemicals f
+ [[dependencies.xnetgases]]
+     modId="neoforge"
+     type="required"
+-    versionRange="[21.1.0,)"
++    versionRange="[26.4.0.32-beta,)"
+     ordering="NONE"
+     side="BOTH"
+ [[dependencies.xnetgases]]
+     modId="minecraft"
+     type="required"
+-    versionRange="[1.21.1,)"
++    versionRange="[26.4,26.5)"
+     ordering="NONE"
+     side="BOTH"
+ [[dependencies.xnetgases]]
+     modId="mekanism"
+     type="required"
+-    versionRange="[1.21.1-10,)"
++    versionRange="[10.8,)"
+     ordering="AFTER"
+     side="BOTH"
+ [[dependencies.xnetgases]]
+     modId="xnet"
+     type="required"
+-    versionRange="[1.21-7,)"
++    versionRange="*"
+     ordering="AFTER"
+     side="BOTH"
+\ No newline at end of file

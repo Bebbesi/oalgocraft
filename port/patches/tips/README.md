@@ -1,0 +1,20 @@
+# Tips (`tips`)
+
+- **Upstream:** https://github.com/Darkhax-Minecraft/Tips (branch `1.21.1`)
+- **License:** `LGPL-2.1-only`
+- **Target:** Minecraft `26.4`, NeoForge `26.4.0.32-beta`, JDK 25, Gradle `9.4.1`, ModDevGradle `2.0.150`
+- **Side:** Client-only (`mod_client_only=true`)
+- **Dependencies:** `bookshelf` (`[26.4, 26.5)`) + `prickle` (`[26.4, 26.5)`) via `Darkhax-Suite-26.4.jar`
+- **Staged jar:** `tipsmod-neoforge-26.4-26.4.0.0.jar` (`120,614 B`)
+- **SHA256:** `49b2ccdbc6fb0c5bc2176cd59137371f29168a0ac85d2595cabd8247a7e9cf4b`
+- **Verification:** `0/0/0/0/0 GL11=0` (`19` classes), `VerifyJars: classes=19 methods=231 fail=0`, `testzip=None`, `sigs=0`, isolated NeoForge `26.4.0.32-beta` server boot with `Darkhax-Suite-26.4.jar`: `Done (0.428s)!` (`0` errors).
+- **Patch:** `changes.patch.txt` (UTF-8 no-BOM, LF, relative paths only)
+
+## Summary of MC 26.4 Changes
+- Updated Gradle toolchain to Java 25, ModDevGradle `2.0.150`, NeoForm `26.4-1`, NeoForge `26.4.0.32-beta`, scoped `settings.gradle` to `common` + `neoforge`, compiling against `Darkhax-Suite-26.4.jar`.
+- Migrated `ResourceLocation` -> `Identifier` across 8 source files and `ResourceKey.location()` -> `ResourceKey.identifier()`.
+- Updated `MixinScreen.java` target to `Screen.extractRenderStateWithTooltipAndSubtitles(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V` (`tipsmod.mixins.json` `"client"`-only).
+- Updated `TipRenderer.java` to `GuiGraphicsExtractor.text(...)` with opaque `0xffffffff` text color.
+- Updated `TipManager.java` to `SimpleJsonResourceReloadListener<JsonElement>` using `ExtraCodecs.JSON` and `FileToIdConverter.json("tips")`.
+- Updated `ConditionRules.java`, `RuleGroup.java`, and `SimpleTip.java` to Bookshelf 26.4 `MapCodecHelper` (`optionalCodec`, `setCodec`).
+- Removed 7 obsolete MC 1.21.1 screen references from `VanillaScreenIds.java`.

@@ -865,6 +865,65 @@ index c5f9eae..ff30cf7 100644
  		}
  
  		float chase(double current, double speed, double target);
+diff --git a/26.3/common/src/main/java/com/reggarf/mods/better_lib/popup/command/WelcomePopupCommands.java b/26.3/common/src/main/java/com/reggarf/mods/better_lib/popup/command/WelcomePopupCommands.java
+index f6d86e6..8e0811f 100644
+--- a/26.3/common/src/main/java/com/reggarf/mods/better_lib/popup/command/WelcomePopupCommands.java
++++ b/26.3/common/src/main/java/com/reggarf/mods/better_lib/popup/command/WelcomePopupCommands.java
+@@ -2,13 +2,13 @@ package com.reggarf.mods.better_lib.popup.command;
+ 
+ import com.mojang.brigadier.Command;
+ import com.mojang.brigadier.CommandDispatcher;
+-import com.mojang.brigadier.arguments.StringArgumentType;
+ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+ import com.reggarf.mods.better_lib.popup.api.WelcomePopupPlugins;
+ import com.reggarf.mods.better_lib.popup.manager.WelcomePopupManager;
+ import net.minecraft.ChatFormatting;
+ import net.minecraft.commands.CommandSourceStack;
+ import net.minecraft.commands.Commands;
++import net.minecraft.commands.arguments.StringArgument;
+ import net.minecraft.network.chat.Component;
+ 
+ public class WelcomePopupCommands {
+@@ -18,29 +18,29 @@ public class WelcomePopupCommands {
+         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("betterlib")
+                 .then(Commands.literal("welcome")
+                         .executes(ctx -> executeOpen(ctx.getSource(), null))
+-                        .then(Commands.argument("modid", StringArgumentType.string())
+-                                .executes(ctx -> executeOpen(ctx.getSource(), StringArgumentType.getString(ctx, "modid")))))
++                        .then(Commands.argument("modid", StringArgument.string())
++                                .executes(ctx -> executeOpen(ctx.getSource(), StringArgument.getString(ctx, "modid")))))
+                 .then(Commands.literal("popup")
+                         .executes(ctx -> executeOpen(ctx.getSource(), null))
+-                        .then(Commands.argument("modid", StringArgumentType.string())
+-                                .executes(ctx -> executeOpen(ctx.getSource(), StringArgumentType.getString(ctx, "modid")))))
++                        .then(Commands.argument("modid", StringArgument.string())
++                                .executes(ctx -> executeOpen(ctx.getSource(), StringArgument.getString(ctx, "modid")))))
+                 .then(Commands.literal("report")
+                         .executes(ctx -> executeOpen(ctx.getSource(), null))
+-                        .then(Commands.argument("modid", StringArgumentType.string())
+-                                .executes(ctx -> executeOpen(ctx.getSource(), StringArgumentType.getString(ctx, "modid")))));
++                        .then(Commands.argument("modid", StringArgument.string())
++                                .executes(ctx -> executeOpen(ctx.getSource(), StringArgument.getString(ctx, "modid")))));
+ 
+         dispatcher.register(root);
+ 
+         // Register convenient top-level aliases /welcome and /report
+         dispatcher.register(Commands.literal("welcome")
+                 .executes(ctx -> executeOpen(ctx.getSource(), null))
+-                .then(Commands.argument("modid", StringArgumentType.string())
+-                        .executes(ctx -> executeOpen(ctx.getSource(), StringArgumentType.getString(ctx, "modid")))));
++                .then(Commands.argument("modid", StringArgument.string())
++                        .executes(ctx -> executeOpen(ctx.getSource(), StringArgument.getString(ctx, "modid")))));
+ 
+         dispatcher.register(Commands.literal("report")
+                 .executes(ctx -> executeOpen(ctx.getSource(), null))
+-                .then(Commands.argument("modid", StringArgumentType.string())
+-                        .executes(ctx -> executeOpen(ctx.getSource(), StringArgumentType.getString(ctx, "modid")))));
++                .then(Commands.argument("modid", StringArgument.string())
++                        .executes(ctx -> executeOpen(ctx.getSource(), StringArgument.getString(ctx, "modid")))));
+     }
+ 
+     private static int executeOpen(CommandSourceStack source, String targetModId) {
 diff --git a/26.3/common/src/main/java/com/reggarf/mods/better_lib/popup/gui/ModIconHelper.java b/26.3/common/src/main/java/com/reggarf/mods/better_lib/popup/gui/ModIconHelper.java
 index ef0594e..5dab7fe 100644
 --- a/26.3/common/src/main/java/com/reggarf/mods/better_lib/popup/gui/ModIconHelper.java
@@ -1079,6 +1138,27 @@ index e6a80f3..2a72aac 100644
  }
  
  java.toolchain.languageVersion = JavaLanguageVersion.of(project.java_version_26_3 as int)
+diff --git a/26.3/neoforge/src/generated/resources/data/minecraft/tags/point_of_interest_type/acquirable_job_site.json b/26.3/neoforge/src/generated/resources/data/minecraft/tags/point_of_interest_type/acquirable_job_site.json
+index d3aebd6..6a279b6 100644
+--- a/26.3/neoforge/src/generated/resources/data/minecraft/tags/point_of_interest_type/acquirable_job_site.json
++++ b/26.3/neoforge/src/generated/resources/data/minecraft/tags/point_of_interest_type/acquirable_job_site.json
+@@ -1,6 +1,12 @@
+ {
+   "values": [
+-    "better_lib:andesite_worker",
+-    "better_lib:ore_trader"
++    {
++      "id": "better_lib:andesite_worker",
++      "required": false
++    },
++    {
++      "id": "better_lib:ore_trader",
++      "required": false
++    }
+   ]
+-}
+\ No newline at end of file
++}
 diff --git a/26.3/neoforge/src/main/java/com/reggarf/mods/better_lib/Better_lib_neoforge.java b/26.3/neoforge/src/main/java/com/reggarf/mods/better_lib/Better_lib_neoforge.java
 index 7427470..8da798a 100644
 --- a/26.3/neoforge/src/main/java/com/reggarf/mods/better_lib/Better_lib_neoforge.java

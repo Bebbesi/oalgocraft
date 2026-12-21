@@ -1,0 +1,910 @@
+diff --git a/build.gradle b/build.gradle
+index 548fe28..2916877 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -1,7 +1,7 @@
+ plugins {
+     id 'java-library'
+     id 'maven-publish'
+-    id 'net.neoforged.moddev' version '2.0.141'
++    id 'net.neoforged.moddev' version '2.0.150'
+     id 'com.diffplug.eclipse.apt' version '3.42.2'
+     id 'me.modmuss50.mod-publish-plugin' version '2.0.0'
+     id 'eclipse'
+diff --git a/gradle.properties b/gradle.properties
+index 5ae9475..d735f8f 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -11,11 +11,11 @@ desc=1 (one) library boi
+ version=10.0.3
+ 
+ # Dependencies
+-mcVersion=26.1.2
++mcVersion=26.4
+ javaVersion=25
+-forgeVersion=26.1.2.64-beta
+-jeiVersion=29.5.0.26
+-jadeVersion=26.0.9
++forgeVersion=26.4.0.32-beta
++# jeiVersion=29.5.0.26
++# jadeVersion=26.0.9
+ 
+ # Mixins
+ mixin=true
+diff --git a/src/generated/resources/META-INF/neoforge.mods.toml b/src/generated/resources/META-INF/neoforge.mods.toml
+index e9b79d1..6a35a4b 100644
+--- a/src/generated/resources/META-INF/neoforge.mods.toml
++++ b/src/generated/resources/META-INF/neoforge.mods.toml
+@@ -22,13 +22,13 @@ config="placebo.mixins.json"
+ [[dependencies.placebo]]
+     modId="minecraft"
+     type="required"
+-    versionRange="[26.1.2,)"
++    versionRange="[26.4,)"
+     ordering="NONE"
+     side="BOTH"
+ 
+ [[dependencies.placebo]]
+     modId="neoforge"
+     type="required"
+-    versionRange="[26.1.2.64-beta,)"
++    versionRange="[26.4.0.32-beta,)"
+     ordering="NONE"
+     side="BOTH"
+\ No newline at end of file
+diff --git a/src/generated/resources/placebo.mixins.json b/src/generated/resources/placebo.mixins.json
+index 57dce07..7b09dca 100644
+--- a/src/generated/resources/placebo.mixins.json
++++ b/src/generated/resources/placebo.mixins.json
+@@ -3,15 +3,10 @@
+     "package": "dev.shadowsoffire.placebo.mixin",
+     "compatibilityLevel": "JAVA_25",
+     "mixins": [
+-        "AnvilBlockMixin",
+-        "DatagenModLoaderMixin",
+-        "DataProviderMixin",
+-        "HashCacheMixin",
+-        "ItemStackMixin"
++
+     ],
+     "client": [
+-        "client.AbstractContainerScreenMixin",
+-        "client.ChatComponentMixin"
++
+     ],
+     "minVersion": "0.8"
+ }
+\ No newline at end of file
+diff --git a/src/main/java/dev/shadowsoffire/placebo/PlaceboClient.java b/src/main/java/dev/shadowsoffire/placebo/PlaceboClient.java
+index db6ca2e..82108e5 100644
+--- a/src/main/java/dev/shadowsoffire/placebo/PlaceboClient.java
++++ b/src/main/java/dev/shadowsoffire/placebo/PlaceboClient.java
+@@ -16,7 +16,6 @@ import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+ import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+ import net.minecraft.world.entity.player.PlayerModelType;
+ import net.minecraft.world.item.ItemStack;
+-import net.minecraft.world.item.alchemy.PotionBrewing;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.LogicalSide;
+@@ -90,16 +89,6 @@ public class PlaceboClient {
+         return (ticks + Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false)) / 0.5F;
+     }
+ 
+-    @Nullable
+-    public static PotionBrewing getBrewingRegistry() {
+-        Minecraft mc = Minecraft.getInstance();
+-        if (mc == null) {
+-            return null;
+-        }
+-        ClientLevel level = mc.level;
+-        return level == null ? null : level.potionBrewing();
+-    }
+-
+     public static int getTooltipScrollIndex() {
+         return scrollIdx;
+     }
+diff --git a/src/main/java/dev/shadowsoffire/placebo/commands/SerializeLootTableCommand.java b/src/main/java/dev/shadowsoffire/placebo/commands/SerializeLootTableCommand.java
+index 4b89fce..4aeeeb9 100644
+--- a/src/main/java/dev/shadowsoffire/placebo/commands/SerializeLootTableCommand.java
++++ b/src/main/java/dev/shadowsoffire/placebo/commands/SerializeLootTableCommand.java
+@@ -6,28 +6,30 @@ import com.mojang.serialization.JsonOps;
+ 
+ import dev.shadowsoffire.placebo.util.data.RuntimeDatagenHelpers;
+ import net.minecraft.commands.CommandBuildContext;
++import net.minecraft.commands.CommandPermissionLevels;
+ import net.minecraft.commands.CommandSourceStack;
+ import net.minecraft.commands.Commands;
+-import net.minecraft.commands.arguments.ResourceOrIdArgument;
++import net.minecraft.commands.arguments.LootTableArgument;
+ import net.minecraft.core.Holder;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.resources.Identifier;
+ import net.minecraft.resources.RegistryOps;
+ import net.minecraft.world.level.storage.loot.LootTable;
++import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+ 
+ public class SerializeLootTableCommand {
+ 
+     public static final DynamicCommandExceptionType NOT_FOUND = new DynamicCommandExceptionType(arg -> Component.translatable("placebo.cmd.not_found", arg));
+ 
+     public static void register(LiteralArgumentBuilder<CommandSourceStack> builder, CommandBuildContext context) {
+-        builder.then(Commands.literal("serialize_loot_table").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).then(Commands.argument("loot_table", ResourceOrIdArgument.lootTable(context)).executes(ctx -> {
+-            Holder<LootTable> table = ResourceOrIdArgument.getLootTable(ctx, "loot_table");
++        builder.then(Commands.literal("serialize_loot_table").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).then(Commands.argument("loot_table", LootTableArgument.lootTable(LootContextParamSets.ALL_PARAMS)).executes(ctx -> {
++            Holder<LootTable> table = LootTableArgument.getLootTable(ctx, "loot_table").validateAndGet(LootContextParamSets.ALL_PARAMS);
+             Identifier id = table.unwrapKey().map(key -> key.identifier()).orElse(null);
+             if (id == null || table.value() == LootTable.EMPTY) {
+                 throw NOT_FOUND.create(id);
+             }
+ 
+-            var access = ctx.getSource().registryAccess();
++            var access = ctx.getSource().getServer().registryAccess();
+             RuntimeDatagenHelpers.write(LootTable.DIRECT_CODEC.encodeStart(RegistryOps.create(JsonOps.INSTANCE, access), table.value()).getOrThrow(), "loot_table", id);
+             final Identifier finalId = id;
+             String path = "datagen/" + finalId.getNamespace() + "/loot_table/" + finalId.getPath() + ".json";
+diff --git a/src/main/java/dev/shadowsoffire/placebo/datagen/DataGenBuilder.java b/src/main/java/dev/shadowsoffire/placebo/datagen/DataGenBuilder.java
+index 0d707c2..2860dfd 100644
+--- a/src/main/java/dev/shadowsoffire/placebo/datagen/DataGenBuilder.java
++++ b/src/main/java/dev/shadowsoffire/placebo/datagen/DataGenBuilder.java
+@@ -11,8 +11,7 @@ import java.util.concurrent.CompletableFuture;
+ import net.minecraft.core.HolderLookup;
+ import net.minecraft.core.Registry;
+ import net.minecraft.core.RegistrySetBuilder;
+-import net.minecraft.core.RegistrySetBuilder.RegistryBootstrap;
+-import net.minecraft.data.DataGenerator;
++import net.minecraft.core.registries.SingleRegistryBootstrap;
+ import net.minecraft.data.DataProvider;
+ import net.minecraft.data.PackOutput;
+ import net.minecraft.resources.ResourceKey;
+@@ -52,7 +51,7 @@ public class DataGenBuilder {
+      * @param key The registry key for the entries being added.
+      * @return this
+      */
+-    public <R> DataGenBuilder registry(ResourceKey<? extends Registry<R>> key, RegistrySetBuilder.RegistryBootstrap<R> bootstrap) {
++    public <R> DataGenBuilder registry(ResourceKey<? extends Registry<R>> key, SingleRegistryBootstrap<R> bootstrap) {
+         this.registrySet.add(key, bootstrap);
+         return this;
+     }
+@@ -116,15 +115,14 @@ public class DataGenBuilder {
+     }
+ 
+     protected void registerDataProviders(GatherDataEvent event) {
+-        PackOutput output = event.getGenerator().getPackOutput();
++        PackOutput output = new PackOutput(event.getGenerator().getOutputFolder());
+ 
+-        DatapackBuiltinEntriesProvider datapackProvider = new DatapackBuiltinEntriesProvider(output, event.getLookupProvider(), this.registrySet, this.conditions, this.registrySetModids);
++        DatapackBuiltinEntriesProvider datapackProvider = DatapackBuiltinEntriesProvider.forWorldLayer(output, event.getModContainer().getModId(), event.registries(), this.registrySet, this.registrySetModids);
+         CompletableFuture<HolderLookup.Provider> registries = datapackProvider.getRegistryProvider();
+ 
+-        DataGenerator generator = event.getGenerator();
+-        generator.addProvider(true, datapackProvider);
++        event.addProvider(out -> datapackProvider);
+         for (DataProviderFactory<?> factory : this.providers) {
+-            generator.addProvider(true, factory.create(output, registries));
++            event.addProvider(out -> factory.create(out, registries));
+         }
+     }
+ 
+diff --git a/src/main/java/dev/shadowsoffire/placebo/datagen/LegacyRecipeProvider.java b/src/main/java/dev/shadowsoffire/placebo/datagen/LegacyRecipeProvider.java
+index b93e9b1..b524af5 100644
+--- a/src/main/java/dev/shadowsoffire/placebo/datagen/LegacyRecipeProvider.java
++++ b/src/main/java/dev/shadowsoffire/placebo/datagen/LegacyRecipeProvider.java
+@@ -12,18 +12,18 @@ import java.util.concurrent.CompletableFuture;
+ 
+ import org.jetbrains.annotations.Nullable;
+ 
++import net.minecraft.advancements.Advancement;
+ import net.minecraft.core.Holder;
+ import net.minecraft.core.HolderGetter;
+-import net.minecraft.core.HolderLookup;
+ import net.minecraft.core.HolderSet;
+ import net.minecraft.core.NonNullList;
+ import net.minecraft.core.component.DataComponentPatch;
+ import net.minecraft.core.component.DataComponents;
+ import net.minecraft.core.registries.BuiltInRegistries;
+ import net.minecraft.core.registries.Registries;
+-import net.minecraft.data.PackOutput;
+ import net.minecraft.data.recipes.RecipeOutput;
+ import net.minecraft.data.recipes.RecipeProvider;
++import net.minecraft.data.worldgen.BootstrapContext;
+ import net.minecraft.resources.Identifier;
+ import net.minecraft.resources.ResourceKey;
+ import net.minecraft.tags.ItemTags;
+@@ -57,49 +57,37 @@ import net.neoforged.neoforge.common.crafting.ICustomIngredient;
+  * {@link #genRecipes}, call {@link #addShaped}/{@link #addShapeless}) by being a {@code Runner} that internally stands up an
+  * anonymous {@link RecipeProvider} and temporarily exposes the live {@link RecipeOutput} on a field.
+  */
+-public abstract class LegacyRecipeProvider extends RecipeProvider.Runner {
++public abstract class LegacyRecipeProvider extends RecipeProvider {
+ 
+     private final String modid;
+     protected final Set<String> usedPaths = new HashSet<>();
+ 
+     /**
+-     * Populated while an inner {@link RecipeProvider#buildRecipes()} is running, so the
++     * Populated while {@link #buildRecipes()} is running, so the
+      * {@link #addShaped}/{@link #addShapeless} helpers can emit recipes directly on {@code this}.
+      */
+     @Nullable
+     protected RecipeOutput recipeOutput;
+-    @Nullable
+-    protected HolderLookup.Provider currentRegistries;
+ 
+-    public LegacyRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries, String modid) {
+-        super(output, registries);
++    public LegacyRecipeProvider(BootstrapContext<Recipe<?>> recipes, BootstrapContext<Advancement> advancements, String modid) {
++        super(recipes, advancements);
+         this.modid = modid;
+     }
+ 
+     /**
+-     * Subclasses implement this to declare their recipes. The {@link RecipeOutput} and
+-     * {@link HolderLookup.Provider} are provided both as arguments and as the fields
+-     * {@link #recipeOutput} / {@link #currentRegistries} for the duration of the call.
++     * Subclasses implement this to declare their recipes.
+      */
+-    protected abstract void genRecipes(RecipeOutput recipeOutput, HolderLookup.Provider registries);
++    protected abstract void genRecipes(RecipeOutput recipeOutput);
+ 
+     @Override
+-    protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
+-        final LegacyRecipeProvider self = this;
+-        return new RecipeProvider(registries, output){
+-            @Override
+-            protected void buildRecipes() {
+-                self.recipeOutput = this.output;
+-                self.currentRegistries = this.registries;
+-                try {
+-                    self.genRecipes(this.output, this.registries);
+-                }
+-                finally {
+-                    self.recipeOutput = null;
+-                    self.currentRegistries = null;
+-                }
+-            }
+-        };
++    protected void buildRecipes() {
++        this.recipeOutput = this.output;
++        try {
++            this.genRecipes(this.output);
++        }
++        finally {
++            this.recipeOutput = null;
++        }
+     }
+ 
+     /**
+@@ -249,7 +237,7 @@ public abstract class LegacyRecipeProvider extends RecipeProvider.Runner {
+      */
+     @SuppressWarnings({ "rawtypes", "unchecked" })
+     protected NonNullList<Ingredient> createInput(boolean allowEmpty, Object... inputArr) {
+-        HolderGetter<Item> items = this.currentRegistries.lookupOrThrow(Registries.ITEM);
++        HolderGetter<Item> items = this.items;
+         // Cache so repeated inputs resolve to the SAME Ingredient instance — 26.1 Ingredients do not
+         // implement content-based equality, so toPattern's dedup HashMap relies on instance identity.
+         Map<Object, Ingredient> cache = new HashMap<>();
+diff --git a/src/main/java/dev/shadowsoffire/placebo/menu/FilteredSlot.java b/src/main/java/dev/shadowsoffire/placebo/menu/FilteredSlot.java
+index 0e0957b..0e8dd88 100644
+--- a/src/main/java/dev/shadowsoffire/placebo/menu/FilteredSlot.java
++++ b/src/main/java/dev/shadowsoffire/placebo/menu/FilteredSlot.java
+@@ -6,6 +6,7 @@ import com.google.common.base.Predicates;
+ 
+ import dev.shadowsoffire.placebo.cap.InternalItemHandler;
+ import net.minecraft.world.entity.player.Player;
++import net.minecraft.world.inventory.Slot;
+ import net.minecraft.world.item.ItemStack;
+ import net.neoforged.neoforge.transfer.item.ItemResource;
+ import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
+@@ -30,7 +31,7 @@ public class FilteredSlot extends ResourceHandlerSlot {
+      * @param filter  A filter controlling what items may be placed in the slot by a player
+      */
+     public FilteredSlot(InternalItemHandler handler, int index, int x, int y, Predicate<ItemStack> filter) {
+-        super(handler, handler::set, index, x, y);
++        super(handler, handler::set, index, x, y, Slot.Section.CONTAINER);
+         this.handler = handler;
+         this.filter = filter;
+         this.index = index;
+diff --git a/src/main/java/dev/shadowsoffire/placebo/menu/LockedSlot.java b/src/main/java/dev/shadowsoffire/placebo/menu/LockedSlot.java
+index f3442cb..bf7ff5c 100644
+--- a/src/main/java/dev/shadowsoffire/placebo/menu/LockedSlot.java
++++ b/src/main/java/dev/shadowsoffire/placebo/menu/LockedSlot.java
+@@ -11,7 +11,7 @@ import net.minecraft.world.item.ItemStack;
+ public class LockedSlot extends Slot {
+ 
+     public LockedSlot(Inventory inv, int index, int x, int y) {
+-        super(inv, index, x, y);
++        super(inv, index, x, y, Slot.Section.INVENTORY);
+     }
+ 
+     @Override
+diff --git a/src/main/java/dev/shadowsoffire/placebo/menu/MenuUtil.java b/src/main/java/dev/shadowsoffire/placebo/menu/MenuUtil.java
+index f19ea55..cc30237 100644
+--- a/src/main/java/dev/shadowsoffire/placebo/menu/MenuUtil.java
++++ b/src/main/java/dev/shadowsoffire/placebo/menu/MenuUtil.java
+@@ -9,7 +9,8 @@ import net.minecraft.world.flag.FeatureFlags;
+ import net.minecraft.world.inventory.AbstractContainerMenu;
+ import net.minecraft.world.inventory.MenuType;
+ import net.minecraft.world.inventory.MenuType.MenuSupplier;
+-import net.neoforged.neoforge.network.IContainerFactory;
++import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
++import net.neoforged.neoforge.network.ExtendedMenuSupplier;
+ 
+ public class MenuUtil {
+ 
+@@ -21,35 +22,33 @@ public class MenuUtil {
+     }
+ 
+     /**
+-     * Creates a {@link MenuType} with a forge {@link IContainerFactory} and the vanilla feature flags.
+-     * <p>
+-     * Necessary because the constructor of {@link MenuType} does not allow for lambda registration with {@link IContainerFactory}.
++     * Creates a {@link MenuType} with a NeoForge {@link ExtendedMenuSupplier} and the vanilla feature flags.
+      */
+-    public static <T extends AbstractContainerMenu> MenuType<T> bufType(IContainerFactory<T> factory) {
+-        return new MenuType<>(factory, FeatureFlags.DEFAULT_FLAGS);
++    public static <T extends AbstractContainerMenu> MenuType<T> bufType(ExtendedMenuSupplier<T> factory) {
++        return IMenuTypeExtension.create(factory);
+     }
+ 
+     /**
+-     * Util method for the most common type of {@link IContainerFactory} - one supplying a {@link BlockPos}.
++     * Util method for the most common type of {@link ExtendedMenuSupplier} - one supplying a {@link BlockPos}.
+      */
+     public static <T extends AbstractContainerMenu> MenuType<T> posType(PosFactory<T> factory) {
+-        return new MenuType<>(factory, FeatureFlags.DEFAULT_FLAGS);
++        return IMenuTypeExtension.create(factory);
+     }
+ 
+     /**
+-     * Helper method wrapping {@link NetworkHooks#openScreen} that returns {@link InteractionResult}.
++     * Helper method wrapping {@link Player#openMenu} that returns {@link InteractionResult}.
+      * Designed for use with {@link BlockEntityMenu}.
+      */
+     public static <M extends AbstractContainerMenu> InteractionResult openGui(Player player, BlockPos pos, PosFactory<M> factory) {
+         if (player.level().isClientSide()) {
+             return InteractionResult.SUCCESS;
+         }
+-        player.openMenu(new SimplerMenuProvider<>(player.level(), pos, factory), pos);
++        player.openMenu(new SimplerMenuProvider<>(player.level(), pos, factory));
+         return InteractionResult.CONSUME;
+     }
+ 
+     @FunctionalInterface
+-    public static interface PosFactory<T extends AbstractContainerMenu> extends IContainerFactory<T> {
++    public static interface PosFactory<T extends AbstractContainerMenu> extends ExtendedMenuSupplier<T> {
+         T create(int id, Inventory pInv, BlockPos pos);
+ 
+         @Override
+diff --git a/src/main/java/dev/shadowsoffire/placebo/menu/PlaceboContainerMenu.java b/src/main/java/dev/shadowsoffire/placebo/menu/PlaceboContainerMenu.java
+index fad5690..7fe642d 100644
+--- a/src/main/java/dev/shadowsoffire/placebo/menu/PlaceboContainerMenu.java
++++ b/src/main/java/dev/shadowsoffire/placebo/menu/PlaceboContainerMenu.java
+@@ -7,6 +7,7 @@ import dev.shadowsoffire.placebo.menu.QuickMoveHandler.QuickMoveMenu;
+ import net.minecraft.network.protocol.game.ClientGamePacketListener;
+ import net.minecraft.network.protocol.game.ClientboundContainerSetDataPacket;
+ import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.util.Prediction;
+ import net.minecraft.world.Container;
+ import net.minecraft.world.entity.player.Inventory;
+ import net.minecraft.world.entity.player.Player;
+@@ -42,13 +43,13 @@ public abstract class PlaceboContainerMenu extends AbstractContainerMenu impleme
+         this.playerInvStart = this.slots.size();
+         for (int row = 0; row < 3; row++) {
+             for (int column = 0; column < 9; column++) {
+-                this.addSlot(new Slot(pInv, column + row * 9 + 9, x + column * 18, y + row * 18));
++                this.addSlot(new Slot(pInv, column + row * 9 + 9, x + column * 18, y + row * 18, Slot.Section.INVENTORY));
+             }
+         }
+ 
+         this.hotbarStart = this.slots.size();
+         for (int row = 0; row < 9; row++) {
+-            this.addSlot(new Slot(pInv, row, x + row * 18, y + 58));
++            this.addSlot(new Slot(pInv, row, x + row * 18, y + 58, Slot.Section.HOTBAR));
+         }
+     }
+ 
+@@ -116,14 +117,14 @@ public abstract class PlaceboContainerMenu extends AbstractContainerMenu impleme
+     protected void clearContainer(Player player, ResourceHandler<ItemResource> inv) {
+         if (!player.isAlive() || player instanceof ServerPlayer && ((ServerPlayer) player).hasDisconnected()) {
+             for (int slot = 0; slot < inv.size(); slot++) {
+-                player.drop(ItemUtil.getStack(inv, slot), false);
++                player.drop(ItemUtil.getStack(inv, slot), false, Prediction.SERVER_ONLY);
+             }
+         }
+         else {
+             for (int slot = 0; slot < inv.size(); slot++) {
+                 Inventory inventory = player.getInventory();
+                 if (inventory.player instanceof ServerPlayer) {
+-                    inventory.placeItemBackInInventory(ItemUtil.getStack(inv, slot));
++                    inventory.placeItemBackInInventory(ItemUtil.getStack(inv, slot), Prediction.SERVER_ONLY);
+                 }
+             }
+         }
+diff --git a/src/main/java/dev/shadowsoffire/placebo/menu/SimplerMenuProvider.java b/src/main/java/dev/shadowsoffire/placebo/menu/SimplerMenuProvider.java
+index 71d2eab..61f05f5 100644
+--- a/src/main/java/dev/shadowsoffire/placebo/menu/SimplerMenuProvider.java
++++ b/src/main/java/dev/shadowsoffire/placebo/menu/SimplerMenuProvider.java
+@@ -2,6 +2,7 @@ package dev.shadowsoffire.placebo.menu;
+ 
+ import dev.shadowsoffire.placebo.menu.MenuUtil.PosFactory;
+ import net.minecraft.core.BlockPos;
++import net.minecraft.network.RegistryFriendlyByteBuf;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.world.MenuProvider;
+ import net.minecraft.world.entity.player.Inventory;
+@@ -14,10 +15,12 @@ import net.minecraft.world.level.Level;
+  * Boilerplate for creating {@link MenuProvider}s when using {@link BlockEntityMenu}.
+  */
+ public class SimplerMenuProvider<M extends AbstractContainerMenu> implements MenuProvider {
++    private final BlockPos pos;
+     private final Component title;
+     private final MenuConstructor menuConstructor;
+ 
+     public SimplerMenuProvider(Level level, BlockPos pos, PosFactory<M> factory) {
++        this.pos = pos;
+         this.menuConstructor = (id, inv, player) -> factory.create(id, inv, pos);
+         this.title = Component.translatable(level.getBlockState(pos).getBlock().getDescriptionId());
+     }
+@@ -32,4 +35,9 @@ public class SimplerMenuProvider<M extends AbstractContainerMenu> implements Men
+         return this.menuConstructor.createMenu(pContainerId, pInventory, pPlayer);
+     }
+ 
++    @Override
++    public void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer) {
++        buffer.writeBlockPos(this.pos);
++    }
++
+ }
+diff --git a/src/main/java/dev/shadowsoffire/placebo/mixin/DatagenModLoaderMixin.java b/src/main/java/dev/shadowsoffire/placebo/mixin/DatagenModLoaderMixin.java
+index fee4e07..ae34f7a 100644
+--- a/src/main/java/dev/shadowsoffire/placebo/mixin/DatagenModLoaderMixin.java
++++ b/src/main/java/dev/shadowsoffire/placebo/mixin/DatagenModLoaderMixin.java
+@@ -28,8 +28,8 @@ import net.neoforged.neoforge.data.loading.DatagenModLoader;
+ public class DatagenModLoaderMixin {
+ 
+     @Inject(method = "begin", at = @At("HEAD"), require = 1)
+-    private static void placebo$capturePackRoot(Set<String> mods, Path path, Collection<Path> inputs, Collection<Path> existingPacks, boolean devToolGenerators, boolean reportsGenerator,
+-        boolean structureValidator, boolean flat, boolean uncached, Runnable setup, GatherDataEvent.GatherDataEventGenerator eventGenerator, DataGenerator vanillaGenerator,
++    private static void placebo$capturePackRoot(Runnable setup, Set<String> mods, Path path, Collection<Path> inputs, Collection<Path> existingPacks, boolean devToolGenerators, boolean reportsGenerator,
++        boolean structureValidator, boolean flat, boolean uncached, GatherDataEvent.GatherDataEventGenerator eventGenerator, DataGenerator vanillaGenerator,
+         Consumer<Consumer<PackResources>> vanillaClientAssets, CallbackInfo ci) {
+         FieldOrderingFactory.Impl.setPackRoot(path);
+     }
+diff --git a/src/main/java/dev/shadowsoffire/placebo/patreon/PatreonPreview.java b/src/main/java/dev/shadowsoffire/placebo/patreon/PatreonPreview.java
+index c327816..0714780 100644
+--- a/src/main/java/dev/shadowsoffire/placebo/patreon/PatreonPreview.java
++++ b/src/main/java/dev/shadowsoffire/placebo/patreon/PatreonPreview.java
+@@ -35,18 +35,18 @@ public class PatreonPreview {
+                         PatreonParticleType[] arr = PatreonParticleType.values();
+                         PatreonParticleType p = arr[counter++ % arr.length];
+                         Component type = Component.literal(WordUtils.capitalize(p.name().toLowerCase(Locale.ROOT).replace('_', ' ')));
+-                        mc.gui.setTimes(0, 40, 20);
+-                        mc.gui.setSubtitle(type);
+-                        mc.gui.setTitle(Component.literal(""));
++                        mc.gui.hud.setTimes(0, 40, 20);
++                        mc.gui.hud.setSubtitle(type);
++                        mc.gui.hud.setTitle(Component.literal(""));
+                         TrailsManager.TRAILS.put(player.getUUID(), p);
+                     }
+                     else if (WINGS) {
+                         WingType[] arr = WingType.values();
+                         WingType p = arr[counter++ % arr.length];
+                         Component type = Component.literal(WordUtils.capitalize(p.name().toLowerCase(Locale.ROOT).replace('_', ' ')));
+-                        mc.gui.setTimes(0, 40, 20);
+-                        mc.gui.setSubtitle(type);
+-                        mc.gui.setTitle(Component.literal(""));
++                        mc.gui.hud.setTimes(0, 40, 20);
++                        mc.gui.hud.setSubtitle(type);
++                        mc.gui.hud.setTitle(Component.literal(""));
+                         WingsManager.WINGS.put(player.getUUID(), p);
+                     }
+                 }
+diff --git a/src/main/java/dev/shadowsoffire/placebo/patreon/PatreonUtils.java b/src/main/java/dev/shadowsoffire/placebo/patreon/PatreonUtils.java
+index 5ba1641..7c3c5e3 100644
+--- a/src/main/java/dev/shadowsoffire/placebo/patreon/PatreonUtils.java
++++ b/src/main/java/dev/shadowsoffire/placebo/patreon/PatreonUtils.java
+@@ -31,7 +31,7 @@ public class PatreonUtils {
+         HEART(() -> ParticleTypes.HEART),
+         SCULK_SOUL(() -> ParticleTypes.SCULK_SOUL),
+         SLIME(() -> ParticleTypes.ITEM_SLIME),
+-        SNOW(() -> ParticleTypes.ITEM_SNOWBALL),
++        SNOW(() -> ParticleTypes.SNOWFLAKE),
+         SOUL(() -> ParticleTypes.SOUL),
+         SOUL_FIRE(() -> ParticleTypes.SOUL_FIRE_FLAME),
+         WITCH(() -> ParticleTypes.WITCH);
+diff --git a/src/main/java/dev/shadowsoffire/placebo/patreon/TrailsManager.java b/src/main/java/dev/shadowsoffire/placebo/patreon/TrailsManager.java
+index fef3ac9..2634b5d 100644
+--- a/src/main/java/dev/shadowsoffire/placebo/patreon/TrailsManager.java
++++ b/src/main/java/dev/shadowsoffire/placebo/patreon/TrailsManager.java
+@@ -11,8 +11,6 @@ import java.util.Map;
+ import java.util.Set;
+ import java.util.UUID;
+ 
+-import org.lwjgl.glfw.GLFW;
+-
+ import com.mojang.blaze3d.platform.InputConstants;
+ 
+ import dev.shadowsoffire.placebo.Placebo;
+@@ -36,7 +34,7 @@ import net.neoforged.neoforge.common.NeoForge;
+ public class TrailsManager {
+ 
+     static Map<UUID, PatreonParticleType> TRAILS = new HashMap<>();
+-    public static final KeyMapping TOGGLE = new KeyMapping("placebo.toggleTrails", GLFW.GLFW_KEY_KP_9, PlaceboClient.KEY_CATEGORY);
++    public static final KeyMapping TOGGLE = new KeyMapping("placebo.toggleTrails", InputConstants.KEY_NUMPAD9, PlaceboClient.KEY_CATEGORY);
+     public static final Set<UUID> DISABLED = new HashSet<>();
+ 
+     public static void init() {
+diff --git a/src/main/java/dev/shadowsoffire/placebo/patreon/WingsManager.java b/src/main/java/dev/shadowsoffire/placebo/patreon/WingsManager.java
+index fc7683a..7d9a580 100644
+--- a/src/main/java/dev/shadowsoffire/placebo/patreon/WingsManager.java
++++ b/src/main/java/dev/shadowsoffire/placebo/patreon/WingsManager.java
+@@ -11,8 +11,6 @@ import java.util.Map;
+ import java.util.Set;
+ import java.util.UUID;
+ 
+-import org.lwjgl.glfw.GLFW;
+-
+ import com.mojang.blaze3d.platform.InputConstants;
+ 
+ import dev.shadowsoffire.placebo.Placebo;
+@@ -32,7 +30,7 @@ import net.neoforged.neoforge.common.NeoForge;
+ public class WingsManager {
+ 
+     static Map<UUID, WingType> WINGS = new HashMap<>();
+-    public static final KeyMapping TOGGLE = new KeyMapping("placebo.toggleWings", GLFW.GLFW_KEY_KP_8, PlaceboClient.KEY_CATEGORY);
++    public static final KeyMapping TOGGLE = new KeyMapping("placebo.toggleWings", InputConstants.KEY_NUMPAD8, PlaceboClient.KEY_CATEGORY);
+     public static final Set<UUID> DISABLED = new HashSet<>();
+     public static final ModelLayerLocation WING_LOC = new ModelLayerLocation(Placebo.loc("wings"), "main");
+ 
+diff --git a/src/main/java/dev/shadowsoffire/placebo/patreon/wings/Wing.java b/src/main/java/dev/shadowsoffire/placebo/patreon/wings/Wing.java
+index 6ee1f3c..86eb832 100644
+--- a/src/main/java/dev/shadowsoffire/placebo/patreon/wings/Wing.java
++++ b/src/main/java/dev/shadowsoffire/placebo/patreon/wings/Wing.java
+@@ -58,7 +58,7 @@ public class Wing extends Model<Wing.FlapState> implements IWingModel {
+         if (state instanceof HumanoidRenderState humanoid && humanoid.chestEquipment.has(DataComponents.EQUIPPABLE)) {
+             stack.translate(0, 0, 0.075);
+         }
+-        stack.mulPose(Axis.YN.rotationDegrees(90));
++        stack.rotateDegrees(Axis.YN, 90);
+         // The model is animated when it is drawn rather than when it is submitted, so the flap parameters travel with the submission.
+         collector.submitModel(
+             this,
+@@ -67,8 +67,7 @@ public class Wing extends Model<Wing.FlapState> implements IWingModel {
+             RenderTypes.entityTranslucent(texture),
+             lightCoords,
+             overlayCoords,
+-            0,
+-            null);
++            0);
+         stack.popPose();
+     }
+ 
+diff --git a/src/main/java/dev/shadowsoffire/placebo/registry/DeferredHelper.java b/src/main/java/dev/shadowsoffire/placebo/registry/DeferredHelper.java
+index 651be9e..dab3116 100644
+--- a/src/main/java/dev/shadowsoffire/placebo/registry/DeferredHelper.java
++++ b/src/main/java/dev/shadowsoffire/placebo/registry/DeferredHelper.java
+@@ -27,7 +27,7 @@ import dev.shadowsoffire.placebo.block_entity.TickingBlockEntityType.TickSide;
+ import dev.shadowsoffire.placebo.menu.MenuUtil;
+ import dev.shadowsoffire.placebo.menu.MenuUtil.PosFactory;
+ import dev.shadowsoffire.placebo.util.DeferredSet;
+-import net.minecraft.advancements.CriterionTrigger;
++import net.minecraft.advancements.triggers.CriterionTrigger;
+ import net.minecraft.core.Holder;
+ import net.minecraft.core.MappedRegistry;
+ import net.minecraft.core.Registry;
+@@ -70,9 +70,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
+ import net.minecraft.world.level.block.entity.BlockEntityType;
+ import net.minecraft.world.level.block.entity.BlockEntityType.BlockEntitySupplier;
+ import net.minecraft.world.level.levelgen.feature.Feature;
+-import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
+ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
+-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
+ import net.minecraft.world.level.material.Fluid;
+ import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
+ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+@@ -84,7 +82,7 @@ import net.neoforged.neoforge.common.NeoForgeMod;
+ import net.neoforged.neoforge.common.crafting.ICustomIngredient;
+ import net.neoforged.neoforge.common.crafting.IngredientType;
+ import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
+-import net.neoforged.neoforge.network.IContainerFactory;
++import net.neoforged.neoforge.network.ExtendedMenuSupplier;
+ import net.neoforged.neoforge.registries.DeferredBlock;
+ import net.neoforged.neoforge.registries.DeferredHolder;
+ import net.neoforged.neoforge.registries.DeferredItem;
+@@ -257,7 +255,7 @@ public class DeferredHelper {
+     public DeferredHolder<Potion, Potion> singlePotion(String path, Supplier<MobEffectInstance> factory) {
+         return this.registerDH(path, Registries.POTION, () -> {
+             MobEffectInstance inst = factory.get();
+-            Identifier key = inst.getEffect().getKey().identifier();
++            Identifier key = inst.getEffect().unwrapKey().orElseThrow().identifier();
+             return new Potion(key.toLanguageKey(), inst);
+         });
+     }
+@@ -389,9 +387,9 @@ public class DeferredHelper {
+     }
+ 
+     /**
+-     * Registers a {@link MenuType} for the provided {@link IContainerFactory}.
++     * Registers a {@link MenuType} for the provided {@link ExtendedMenuSupplier}.
+      */
+-    public <T extends AbstractContainerMenu> MenuType<T> menuWithData(String path, IContainerFactory<T> factory) {
++    public <T extends AbstractContainerMenu> MenuType<T> menuWithData(String path, ExtendedMenuSupplier<T> factory) {
+         return this.menuType(path, MenuUtil.bufType(factory));
+     }
+ 
+@@ -459,7 +457,7 @@ public class DeferredHelper {
+     /**
+      * Registers a {@link Feature} using a supplier.
+      */
+-    public <U extends FeatureConfiguration, T extends Feature<U>> DeferredHolder<Feature<?>, T> feature(String path, Supplier<T> factory) {
++    public <T extends Feature> DeferredHolder<Feature, T> feature(String path, Supplier<T> factory) {
+         return this.registerDH(path, Registries.FEATURE, factory);
+     }
+ 
+@@ -564,12 +562,11 @@ public class DeferredHelper {
+     }
+ 
+     /**
+-     * Registers a {@link StructureProcessorType} and returns it.
++     * Registers a {@link StructureProcessor} codec and returns it.
+      */
+-    public <T extends StructureProcessor> StructureProcessorType<T> structureProcessor(String path, MapCodec<T> codec) {
+-        StructureProcessorType<T> type = () -> codec;
+-        this.register(path, Registries.STRUCTURE_PROCESSOR, () -> type);
+-        return type;
++    public <T extends StructureProcessor> MapCodec<T> structureProcessor(String path, MapCodec<T> codec) {
++        this.register(path, Registries.STRUCTURE_PROCESSOR, () -> codec);
++        return codec;
+     }
+ 
+     /**
+@@ -720,9 +717,15 @@ public class DeferredHelper {
+     /**
+      * BE Types have an intrusive holder, so on top of {@link DeferredSet}, we also need to unfreeze the registry to construct them.
+      */
+-    @SuppressWarnings("deprecation")
+     private static void unfreezeBETypeRegistry() {
+-        ((MappedRegistry<BlockEntityType<?>>) BuiltInRegistries.BLOCK_ENTITY_TYPE).unfreeze(false);
++        try {
++            var m = MappedRegistry.class.getDeclaredMethod("unfreeze", boolean.class);
++            m.setAccessible(true);
++            m.invoke(BuiltInRegistries.BLOCK_ENTITY_TYPE, false);
++        }
++        catch (ReflectiveOperationException ex) {
++            throw new RuntimeException("Failed to unfreeze BLOCK_ENTITY_TYPE registry", ex);
++        }
+     }
+ 
+     protected static record Registrar<T>(Identifier id, Supplier<T> factory, @Nullable Consumer<T> callback) {
+diff --git a/src/main/java/dev/shadowsoffire/placebo/screen/TickableTextList.java b/src/main/java/dev/shadowsoffire/placebo/screen/TickableTextList.java
+index d797848..767177c 100644
+--- a/src/main/java/dev/shadowsoffire/placebo/screen/TickableTextList.java
++++ b/src/main/java/dev/shadowsoffire/placebo/screen/TickableTextList.java
+@@ -4,12 +4,9 @@ import java.util.ArrayList;
+ import java.util.List;
+ 
+ import org.apache.commons.lang3.mutable.MutableFloat;
+-import org.joml.Matrix4f;
+ 
+ import net.minecraft.client.gui.Font;
+-import net.minecraft.client.gui.Font.DisplayMode;
+ import net.minecraft.client.gui.GuiGraphicsExtractor;
+-import net.minecraft.client.renderer.MultiBufferSource;
+ import net.minecraft.network.chat.FormattedText;
+ import net.minecraft.network.chat.Style;
+ import net.minecraft.util.FormattedCharSequence;
+@@ -99,28 +96,6 @@ public class TickableTextList {
+         // then changing the line will un-wind the entire paragraph, which is unintended.
+     }
+ 
+-    /**
+-     * Renders all visible lines of text from this list.
+-     * <p>
+-     * The parameters are the same as
+-     * {@link Font#drawInBatch(FormattedCharSequence, float, float, int, boolean, Matrix4f, MultiBufferSource, DisplayMode, int, int)}.
+-     * 
+-     * @deprecated Use the GuiGraphicsExtractor variant to support deferred rendering.
+-     */
+-    @Deprecated
+-    public void render(float x, float y, int color, boolean dropShadow, Matrix4f matrix, MultiBufferSource buffer, Font.DisplayMode mode, int bgColor, int packedLight) {
+-        int line = 0;
+-        MutableFloat timeLeft = new MutableFloat(this.ticks);
+-
+-        for (TickableText tickable : this.texts) {
+-            for (FormattedCharSequence seq : this.font.split(tickable.text, this.maxWidth)) {
+-                seq = wrap(seq, tickable.tickRate, timeLeft);
+-                this.font.drawInBatch(seq, x, y + this.lineSpacing * line, color, dropShadow, matrix, buffer, mode, bgColor, packedLight);
+-                line++;
+-            }
+-        }
+-    }
+-
+     /**
+      * Renders all visible lines of text from this list.
+      *
+diff --git a/src/main/java/dev/shadowsoffire/placebo/systems/mixes/JsonMix.java b/src/main/java/dev/shadowsoffire/placebo/systems/mixes/JsonMix.java
+index b2eabf0..a81155f 100644
+--- a/src/main/java/dev/shadowsoffire/placebo/systems/mixes/JsonMix.java
++++ b/src/main/java/dev/shadowsoffire/placebo/systems/mixes/JsonMix.java
+@@ -7,15 +7,16 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
+ import dev.shadowsoffire.placebo.codec.PlaceboCodecs;
+ import net.minecraft.core.Holder;
+ import net.minecraft.core.registries.BuiltInRegistries;
+-import net.minecraft.world.item.alchemy.PotionBrewing;
+ import net.minecraft.world.item.crafting.Ingredient;
+ 
+-public record JsonMix<T>(Type type, PotionBrewing.Mix<T> mix) {
++public record JsonMix<T>(Type type, Mix<T> mix) {
++
++    public record Mix<T>(Holder<T> from, Ingredient ingredient, Holder<T> to) {}
+ 
+     public static Codec<JsonMix<?>> CODEC = PlaceboCodecs.enumCodec(Type.class).dispatch("mix_type", JsonMix::type, Type::codec);
+ 
+     public JsonMix(Holder<T> pFrom, Ingredient pIngredient, Holder<T> pTo, Type mixType) {
+-        this(mixType, new PotionBrewing.Mix<>(pFrom, pIngredient, pTo));
++        this(mixType, new Mix<>(pFrom, pIngredient, pTo));
+     }
+ 
+     public static enum Type {
+diff --git a/src/main/java/dev/shadowsoffire/placebo/systems/mixes/MixRegistry.java b/src/main/java/dev/shadowsoffire/placebo/systems/mixes/MixRegistry.java
+index c04f827..4d69be2 100644
+--- a/src/main/java/dev/shadowsoffire/placebo/systems/mixes/MixRegistry.java
++++ b/src/main/java/dev/shadowsoffire/placebo/systems/mixes/MixRegistry.java
+@@ -1,20 +1,13 @@
+ package dev.shadowsoffire.placebo.systems.mixes;
+ 
+-import java.util.ArrayList;
+-import java.util.List;
+-
+-import org.jetbrains.annotations.Nullable;
+-
+ import dev.shadowsoffire.placebo.Placebo;
+-import dev.shadowsoffire.placebo.PlaceboClient;
+ import dev.shadowsoffire.placebo.dynreg.DynamicRegistry;
+ import dev.shadowsoffire.placebo.dynreg.RegistrySerializer;
+-import dev.shadowsoffire.placebo.systems.mixes.JsonMix.Type;
+-import net.minecraft.world.item.alchemy.PotionBrewing;
+-import net.neoforged.fml.loading.FMLEnvironment;
+-import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
+-import net.neoforged.neoforge.server.ServerLifecycleHooks;
+ 
++/**
++ * Legacy brewing mix dynamic registry retained for datapack/API compatibility on MC 26.4,
++ * where vanilla brewing recipes became fully data-driven ({@code BrewingRecipe}).
++ */
+ public class MixRegistry extends DynamicRegistry<JsonMix<?>> {
+ 
+     public static final MixRegistry INSTANCE = new MixRegistry();
+@@ -23,78 +16,8 @@ public class MixRegistry extends DynamicRegistry<JsonMix<?>> {
+         super(Placebo.LOGGER, Placebo.loc("brewing_mixes"), RegistrySerializer.synced(JsonMix.CODEC));
+     }
+ 
+-    @Override
+-    protected void beginReload(ReloadType type) {
+-        for (PotionBrewing brewing : resolveBrewing()) {
+-            removeAll(brewing);
+-        }
+-        super.beginReload(type);
+-    }
+-
+-    @Override
+-    protected void onReload(ReloadType type) {
+-        for (PotionBrewing brewing : resolveBrewing()) {
+-            addAll(brewing);
+-        }
+-        super.onReload(type);
+-    }
+-
+-    /**
+-     * Called externally during the {@link ServerAboutToStartEvent} since the first reload on dedi is too early.
+-     */
+     public static void applyMixes() {
+-        for (PotionBrewing brewing : resolveBrewing()) {
+-            INSTANCE.addAll(brewing);
+-        }
+-    }
+-
+-    /**
+-     * Attempts to resolve the {@link PotionBrewing} instances from the given global context.
+-     * <p>
+-     * These are nullable because it fails to resolve during world creation in singleplayer, since an instance has not been created yet.
+-     */
+-    private static List<@Nullable PotionBrewing> resolveBrewing() {
+-        List<PotionBrewing> registries = new ArrayList<>();
+-        if (FMLEnvironment.getDist().isClient()) {
+-            registries.add(PlaceboClient.getBrewingRegistry());
+-        }
+-
+-        if (ServerLifecycleHooks.getCurrentServer() != null) {
+-            registries.add(ServerLifecycleHooks.getCurrentServer().potionBrewing());
+-        }
+-
+-        return registries;
+-    }
+-
+-    @SuppressWarnings("unchecked")
+-    private static List<PotionBrewing.Mix<?>> getMixList(PotionBrewing brewing, Type type) {
+-        return (List<PotionBrewing.Mix<?>>) (Object) switch (type) {
+-            case POTION -> brewing.potionMixes;
+-            case CONTAINER -> brewing.containerMixes;
+-        };
+-    }
+-
+-    private static void makeMutable(PotionBrewing brewing) {
+-        brewing.containerMixes = new ArrayList<>(brewing.containerMixes);
+-        brewing.potionMixes = new ArrayList<>(brewing.potionMixes);
+-    }
+-
+-    private void removeAll(@Nullable PotionBrewing brewing) {
+-        if (brewing != null) {
+-            makeMutable(brewing);
+-            this.getValues().forEach(mix -> {
+-                getMixList(brewing, mix.type()).remove(mix.mix());
+-            });
+-        }
+-    }
+-
+-    private void addAll(@Nullable PotionBrewing brewing) {
+-        if (brewing != null) {
+-            makeMutable(brewing);
+-            this.getValues().forEach(mix -> {
+-                getMixList(brewing, mix.type()).add(mix.mix());
+-            });
+-        }
++        // No-op on MC 26.4: PotionBrewing was replaced by data-driven BrewingRecipe.
+     }
+ 
+ }
+diff --git a/src/main/java/dev/shadowsoffire/placebo/util/DrawsOnLeft.java b/src/main/java/dev/shadowsoffire/placebo/util/DrawsOnLeft.java
+index 0e5a4d2..51763ae 100644
+--- a/src/main/java/dev/shadowsoffire/placebo/util/DrawsOnLeft.java
++++ b/src/main/java/dev/shadowsoffire/placebo/util/DrawsOnLeft.java
+@@ -65,7 +65,7 @@ public interface DrawsOnLeft {
+ 
+     private void submitTooltip(GuiGraphicsExtractor gfx, List<FormattedText> split, int xPos, int y) {
+         List<ClientTooltipComponent> lines = ClientHooks.gatherTooltipComponents(ItemStack.EMPTY, split, xPos, gfx.guiWidth(), gfx.guiHeight(), __ths().font);
+-        gfx.tooltip(__ths().font, lines, xPos, y, DefaultTooltipPositioner.INSTANCE, null);
++        gfx.tooltip(__ths().font, lines, xPos, y, DefaultTooltipPositioner.INSTANCE, null, 0);
+     }
+ 
+     default AbstractContainerScreen<?> __ths() {
+diff --git a/src/main/java/dev/shadowsoffire/placebo/util/Offset.java b/src/main/java/dev/shadowsoffire/placebo/util/Offset.java
+index 6d9f744..61c9c9b 100644
+--- a/src/main/java/dev/shadowsoffire/placebo/util/Offset.java
++++ b/src/main/java/dev/shadowsoffire/placebo/util/Offset.java
+@@ -16,7 +16,7 @@ import dev.shadowsoffire.placebo.config.Property;
+ import io.netty.buffer.ByteBuf;
+ import it.unimi.dsi.fastutil.ints.Int2IntFunction;
+ import net.minecraft.commands.CommandSourceStack;
+-import net.minecraft.commands.SharedSuggestionProvider;
++import net.minecraft.commands.suggestions.SuggestLiteralString;
+ import net.minecraft.network.codec.ByteBufCodecs;
+ import net.minecraft.network.codec.StreamCodec;
+ import net.minecraft.util.ByIdMap;
+@@ -125,8 +125,8 @@ public record Offset(AnchorPoint anchor, int x, int y) {
+         public static final Codec<AnchorPoint> CODEC = StringRepresentable.fromValues(AnchorPoint::values);
+         public static final StreamCodec<ByteBuf, AnchorPoint> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, Enum::ordinal);
+ 
+-        public static final SuggestionProvider<CommandSourceStack> SUGGEST_ANCHOR_POINT = (ctx, builder) -> SharedSuggestionProvider.suggest(
+-            Arrays.stream(AnchorPoint.values()).map(StringRepresentable::getSerializedName), builder);
++        public static final SuggestionProvider<CommandSourceStack> SUGGEST_ANCHOR_POINT = SuggestLiteralString.suggestLiteral(
++            Arrays.stream(AnchorPoint.values()).map(StringRepresentable::getSerializedName).toArray(String[]::new));
+ 
+         private final String name;
+         private final Int2IntFunction xPos;
+diff --git a/src/main/java/dev/shadowsoffire/placebo/util/data/DynamicRegistryProvider.java b/src/main/java/dev/shadowsoffire/placebo/util/data/DynamicRegistryProvider.java
+index 7b3ccf8..41d44e1 100644
+--- a/src/main/java/dev/shadowsoffire/placebo/util/data/DynamicRegistryProvider.java
++++ b/src/main/java/dev/shadowsoffire/placebo/util/data/DynamicRegistryProvider.java
+@@ -58,8 +58,8 @@ public abstract class DynamicRegistryProvider<R> implements DataProvider {
+      */
+     @Deprecated(forRemoval = true)
+     public DynamicRegistryProvider(GatherDataEvent event, DynamicRegistry<R> registry) {
+-        this.lookupProvider = event.getLookupProvider();
+-        this.pathProvider = event.getGenerator().getPackOutput().createPathProvider(PackOutput.Target.DATA_PACK, registry.getId().getNamespace() + "/" + registry.getId().getPath());
++        this.lookupProvider = event.registries();
++        this.pathProvider = new PackOutput(event.getGenerator().getOutputFolder()).createPathProvider(PackOutput.Target.DATA_PACK, registry.getId().getNamespace() + "/" + registry.getId().getPath());
+         this.registry = registry;
+     }
+ 
