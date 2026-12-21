@@ -36,9 +36,11 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-PATCHER_VERSION = "p3r-tacz-26.4-v1"
+PATCHER_VERSION = "p3r-tacz-26.4-v2"
 SBM_ENTRY = "META-INF/jarjar/com.github.mcmodderanchor.simplebedrockmodel-2.6.4-neoforge-mc26.4.jar"
 MOLANG_CLASS = "com/github/mcmodderanchor/simplebedrockmodel/v1/particle/world/MolangWorldParticleRenderType.class"
+PARTICLE_RT_CLASS = "com/github/mcmodderanchor/simplebedrockmodel/v1/particle/render/ParticleRenderType.class"
+TACZ_RT_CLASS = "com/tacz/guns/client/renderer/TaczRenderTypes.class"
 SMITH_SCREEN_CLASS = "com/tacz/guns/client/gui/GunSmithTableScreen.class"
 PIP_RENDERER_CLASS = "com/tacz/guns/client/gui/pip/TaczPreviewItemPipRenderer.class"
 AMMO_SCREEN_CLASS = "com/tacz/guns/client/gui/AmmoStorageScreen.class"
@@ -82,43 +84,166 @@ public class TaczP3rPatch {
         ClassReader cr = new ClassReader(data);
         ClassNode cn = new ClassNode();
         cr.accept(cn, 0);
-        if (alreadyPatchedMolang(cn)) {
-            return 0;
-        }
-        int hits = 0;
-        for (MethodNode mn : cn.methods) {
-            if (!mn.name.equals("<clinit>")) continue;
-            for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
-                if (n instanceof FieldInsnNode fi
-                        && fi.getOpcode() == Opcodes.GETSTATIC
-                        && fi.owner.equals("net/minecraft/client/renderer/BindGroupLayouts")
-                        && fi.name.equals("PROJECTION")) {
-                    AbstractInsnNode call = nextReal(n);
-                    if (call instanceof MethodInsnNode mi
-                            && mi.owner.equals("com/mojang/blaze3d/pipeline/RenderPipeline$Builder")
-                            && mi.name.equals("withBindGroupLayout")
-                            && mi.desc.equals("(Lcom/mojang/renderpearl/api/pipeline/BindGroupLayout;)Lcom/mojang/blaze3d/pipeline/RenderPipeline$Builder;")) {
-                        InsnList ins = new InsnList();
-                        ins.add(new FieldInsnNode(
-                                Opcodes.GETSTATIC,
-                                "net/minecraft/client/renderer/BindGroupLayouts",
-                                "DYNAMIC_TRANSFORMS",
-                                "Lcom/mojang/renderpearl/api/pipeline/BindGroupLayout;"));
-                        ins.add(new MethodInsnNode(
-                                Opcodes.INVOKEVIRTUAL,
-                                "com/mojang/blaze3d/pipeline/RenderPipeline$Builder",
-                                "withBindGroupLayout",
-                                "(Lcom/mojang/renderpearl/api/pipeline/BindGroupLayout;)Lcom/mojang/blaze3d/pipeline/RenderPipeline$Builder;",
-                                false));
-                        mn.instructions.insert(call, ins);
-                        hits++;
-                        break;
+        int changed = 0;
+
+        // 1A: Add BindGroupLayouts.DYNAMIC_TRANSFORMS after PROJECTION in <clinit>
+        if (!alreadyPatchedMolang(cn)) {
+            int hits = 0;
+            for (MethodNode mn : cn.methods) {
+                if (!mn.name.equals("<clinit>")) continue;
+                for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
+                    if (n instanceof FieldInsnNode fi
+                            && fi.getOpcode() == Opcodes.GETSTATIC
+                            && fi.owner.equals("net/minecraft/client/renderer/BindGroupLayouts")
+                            && fi.name.equals("PROJECTION")) {
+                        AbstractInsnNode call = nextReal(n);
+                        if (call instanceof MethodInsnNode mi
+                                && mi.owner.equals("com/mojang/blaze3d/pipeline/RenderPipeline$Builder")
+                                && mi.name.equals("withBindGroupLayout")
+                                && mi.desc.equals("(Lcom/mojang/renderpearl/api/pipeline/BindGroupLayout;)Lcom/mojang/blaze3d/pipeline/RenderPipeline$Builder;")) {
+                            InsnList ins = new InsnList();
+                            ins.add(new FieldInsnNode(
+                                    Opcodes.GETSTATIC,
+                                    "net/minecraft/client/renderer/BindGroupLayouts",
+                                    "DYNAMIC_TRANSFORMS",
+                                    "Lcom/mojang/renderpearl/api/pipeline/BindGroupLayout;"));
+                            ins.add(new MethodInsnNode(
+                                    Opcodes.INVOKEVIRTUAL,
+                                    "com/mojang/blaze3d/pipeline/RenderPipeline$Builder",
+                                    "withBindGroupLayout",
+                                    "(Lcom/mojang/renderpearl/api/pipeline/BindGroupLayout;)Lcom/mojang/blaze3d/pipeline/RenderPipeline$Builder;",
+                                    false));
+                            mn.instructions.insert(call, ins);
+                            hits++;
+                            break;
+                        }
                     }
                 }
             }
+            if (hits != 1) {
+                throw new IllegalStateException("Expected 1 MolangWorldParticleRenderType PROJECTION patch site, got " + hits);
+            }
+            changed++;
         }
-        if (hits != 1) {
-            throw new IllegalStateException("Expected 1 MolangWorldParticleRenderType PROJECTION patch site, got " + hits);
+
+        // 1B: Route non-null OitStage in lambda$createLayer$2 to RenderPipelines.particle(WEATHER, oitStage)
+        boolean foundLambda = false;
+        for (MethodNode mn : cn.methods) {
+            if (!mn.name.equals("lambda$createLayer$2")
+                    || !mn.desc.equals("(Lnet/minecraft/client/renderer/oit/OitStage;)Lcom/mojang/blaze3d/pipeline/RenderPipeline;")) {
+                continue;
+            }
+            foundLambda = true;
+            boolean alreadyOit = false;
+            for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof FieldInsnNode fi
+                        && fi.owner.equals("net/minecraft/client/renderer/pipeline/variant/ParticleRenderPipelineVariant")
+                        && fi.name.equals("WEATHER")) {
+                    alreadyOit = true;
+                    break;
+                }
+            }
+            if (!alreadyOit) {
+                mn.instructions.clear();
+                LabelNode oitLabel = new LabelNode();
+                mn.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                mn.instructions.add(new JumpInsnNode(Opcodes.IFNONNULL, oitLabel));
+                mn.instructions.add(new FieldInsnNode(
+                        Opcodes.GETSTATIC,
+                        "com/github/mcmodderanchor/simplebedrockmodel/v1/particle/world/MolangWorldParticleRenderType",
+                        "PARTICLE_ADDITIVE_PIPELINE",
+                        "Lcom/mojang/blaze3d/pipeline/RenderPipeline;"));
+                mn.instructions.add(new InsnNode(Opcodes.ARETURN));
+                mn.instructions.add(oitLabel);
+                mn.instructions.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+                mn.instructions.add(new TypeInsnNode(Opcodes.NEW, "net/minecraft/client/renderer/pipeline/RenderPipelines$ParticleParameters"));
+                mn.instructions.add(new InsnNode(Opcodes.DUP));
+                mn.instructions.add(new FieldInsnNode(
+                        Opcodes.GETSTATIC,
+                        "net/minecraft/client/renderer/pipeline/variant/ParticleRenderPipelineVariant",
+                        "WEATHER",
+                        "Lnet/minecraft/client/renderer/pipeline/variant/ParticleRenderPipelineVariant;"));
+                mn.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                mn.instructions.add(new MethodInsnNode(
+                        Opcodes.INVOKESPECIAL,
+                        "net/minecraft/client/renderer/pipeline/RenderPipelines$ParticleParameters",
+                        "<init>",
+                        "(Lnet/minecraft/client/renderer/pipeline/variant/ParticleRenderPipelineVariant;Lnet/minecraft/client/renderer/oit/OitStage;)V",
+                        false));
+                mn.instructions.add(new MethodInsnNode(
+                        Opcodes.INVOKESTATIC,
+                        "net/minecraft/client/renderer/pipeline/RenderPipelines",
+                        "particle",
+                        "(Lnet/minecraft/client/renderer/pipeline/RenderPipelines$ParticleParameters;)Lcom/mojang/blaze3d/pipeline/RenderPipeline;",
+                        false));
+                mn.instructions.add(new InsnNode(Opcodes.ARETURN));
+                mn.maxStack = 4;
+                mn.maxLocals = 1;
+                changed++;
+            }
+        }
+        if (!foundLambda) {
+            throw new IllegalStateException("Missing MolangWorldParticleRenderType.lambda$createLayer$2");
+        }
+
+        // 1C: Reverse-Z depth CompareOp.LESS_THAN_OR_EQUAL -> GREATER_THAN_OR_EQUAL in <clinit>
+        changed += flipReverseZ(cn, new String[] {"<clinit>"});
+
+        if (changed == 0) {
+            return 0;
+        }
+        ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        cn.accept(cw);
+        Files.write(out, cw.toByteArray());
+        return 1;
+    }
+
+    private static int flipReverseZ(ClassNode cn, String[] methodNames) {
+        int hits = 0;
+        for (MethodNode mn : cn.methods) {
+            boolean match = false;
+            for (String target : methodNames) {
+                if (mn.name.equals(target)) { match = true; break; }
+            }
+            if (!match) continue;
+            for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof FieldInsnNode fi
+                        && fi.getOpcode() == Opcodes.GETSTATIC
+                        && fi.owner.equals("com/mojang/renderpearl/api/pipeline/CompareOp")
+                        && fi.name.equals("LESS_THAN_OR_EQUAL")) {
+                    fi.name = "GREATER_THAN_OR_EQUAL";
+                    hits++;
+                }
+            }
+        }
+        return hits;
+    }
+
+    private static int patchParticleRt(byte[] data, Path out) throws Exception {
+        ClassReader cr = new ClassReader(data);
+        ClassNode cn = new ClassNode();
+        cr.accept(cn, 0);
+        int hits = flipReverseZ(cn, new String[] {"<clinit>"});
+        if (hits == 0) return 0;
+        ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        cn.accept(cw);
+        Files.write(out, cw.toByteArray());
+        return 1;
+    }
+
+    private static int patchTaczRt(byte[] data, Path out) throws Exception {
+        ClassReader cr = new ClassReader(data);
+        ClassNode cn = new ClassNode();
+        cr.accept(cn, 0);
+        int hits = flipReverseZ(cn, new String[] {
+            "<clinit>",
+            "lambda$stencilGunBody$0",
+            "lambda$stencilOcularWrite$0",
+            "lambda$stencilEqual$0"
+        });
+        if (hits == 0) return 0;
+        if (hits != 4) {
+            throw new IllegalStateException("Expected 4 TaczRenderTypes Reverse-Z CompareOp sites, got " + hits);
         }
         ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         cn.accept(cw);
@@ -269,6 +394,8 @@ public class TaczP3rPatch {
         int changed;
         switch (mode) {
             case "molang" -> changed = patchMolang(data, outPath);
+            case "particlert" -> changed = patchParticleRt(data, outPath);
+            case "taczrt" -> changed = patchTaczRt(data, outPath);
             case "smith" -> changed = patchSmithScreen(data, outPath);
             case "pip" -> changed = patchPipRenderer(data, outPath);
             case "ammo" -> changed = patchAmmoScreen(data, outPath);
@@ -379,6 +506,7 @@ def process_jar(jar_path: Path, apply: bool) -> int:
 
         with zipfile.ZipFile(jar_path, "r") as z:
             sbm_raw = z.read(SBM_ENTRY)
+            tacz_rt_raw = z.read(TACZ_RT_CLASS)
             smith_raw = z.read(SMITH_SCREEN_CLASS)
             pip_raw = z.read(PIP_RENDERER_CLASS)
             ammo_raw = z.read(AMMO_SCREEN_CLASS)
@@ -388,14 +516,19 @@ def process_jar(jar_path: Path, apply: bool) -> int:
         sbm_in.write_bytes(sbm_raw)
         with zipfile.ZipFile(sbm_in, "r") as zs:
             molang_raw = zs.read(MOLANG_CLASS)
+            particle_rt_raw = zs.read(PARTICLE_RT_CLASS)
 
         c_molang, molang_new = run_helper(java_bin, run_cp, work, "molang", molang_raw)
+        c_particlert, particlert_new = run_helper(java_bin, run_cp, work, "particlert", particle_rt_raw)
+        c_taczrt, taczrt_new = run_helper(java_bin, run_cp, work, "taczrt", tacz_rt_raw)
         c_smith, smith_new = run_helper(java_bin, run_cp, work, "smith", smith_raw)
         c_pip, pip_new = run_helper(java_bin, run_cp, work, "pip", pip_raw)
         c_ammo, ammo_new = run_helper(java_bin, run_cp, work, "ammo", ammo_raw)
 
         pending = {
-            "molang_dynamic_transforms": c_molang,
+            "molang_pipeline_oit_reverse_z": c_molang,
+            "particle_rt_reverse_z": c_particlert,
+            "tacz_rt_reverse_z": c_taczrt,
             "smith_recipe_id_identifier": c_smith,
             "pip_translate_y_center": c_pip,
             "ammo_storage_sdl3_buttons": c_ammo,
@@ -409,9 +542,16 @@ def process_jar(jar_path: Path, apply: bool) -> int:
             return 1
 
         replacements: dict[str, bytes] = {}
-        if c_molang:
-            repack_jar(sbm_in, sbm_out, {MOLANG_CLASS: molang_new})
+        if c_molang or c_particlert:
+            sbm_repl: dict[str, bytes] = {}
+            if c_molang:
+                sbm_repl[MOLANG_CLASS] = molang_new
+            if c_particlert:
+                sbm_repl[PARTICLE_RT_CLASS] = particlert_new
+            repack_jar(sbm_in, sbm_out, sbm_repl)
             replacements[SBM_ENTRY] = sbm_out.read_bytes()
+        if c_taczrt:
+            replacements[TACZ_RT_CLASS] = taczrt_new
         if c_smith:
             replacements[SMITH_SCREEN_CLASS] = smith_new
         if c_pip:
