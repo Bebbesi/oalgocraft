@@ -2,6 +2,8 @@ package com.oalgocraft.client.util;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.events.ContainerEventHandler;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import org.jetbrains.annotations.Nullable;
@@ -33,14 +35,15 @@ public final class TextInputFocusGuard {
 
     /**
      * Returns {@code true} when this key event represents plain text typing or editing inside a focused input
-     * box (i.e. NOT Escape, Tab, Enter, F1-F12, Ctrl/Alt shortcuts). Shift IS allowed so uppercase letters
-     * and symbols like {@code @}, {@code #}, {@code $} remain protected.
+     * box (i.e. NOT Escape, Tab, Enter, Up/Down history & completion navigation, F1-F24, Ctrl/Alt shortcuts).
+     * Shift IS allowed so uppercase letters and symbols like {@code @}, {@code #}, {@code $} remain protected.
      */
     public static boolean isTypingKey(KeyEvent event) {
         if (event == null) {
             return false;
         }
-        if (event.isEscape() || event.isConfirmation() || event.isCycleFocus()) {
+        if (event.isEscape() || event.isConfirmation() || event.isCycleFocus()
+                || event.isUp() || event.isDown()) {
             return false;
         }
         if (event.hasControlDownWithQuirk() || event.hasAltDown()) {
@@ -92,14 +95,41 @@ public final class TextInputFocusGuard {
     }
 
     /**
-     * Returns {@code true} if any vanilla/modded {@link EditBox} on {@code screen} can consume input,
-     * or if JEI's search bar currently has keyboard focus.
+     * Returns {@code true} if {@code screen} currently has a focused text input widget (including nested
+     * {@link ContainerEventHandler}s such as {@code RecipeBookComponent}, {@code MultiLineEditBox}, custom
+     * widgets via MC 26.4 {@link Screen#isInputCaptured()}, or any nested {@link EditBox}).
      */
-    public static boolean isTextInputFocused(@Nullable Screen screen) {
-        if (screen != null && screen.getFocused() instanceof EditBox editBox && editBox.canConsumeInput()) {
+    public static boolean isScreenTextInputFocused(@Nullable Screen screen) {
+        if (screen == null) {
+            return false;
+        }
+        if (screen.isInputCaptured()) {
             return true;
         }
-        return getFocusedJeiSearchField() != null;
+        GuiEventListener cur = screen.getFocused();
+        for (int depth = 0; cur != null && depth < 16; depth++) {
+            if (cur instanceof EditBox editBox && editBox.canConsumeInput()) {
+                return true;
+            }
+            if (cur instanceof ContainerEventHandler container) {
+                GuiEventListener next = container.getFocused();
+                if (next == cur) {
+                    break;
+                }
+                cur = next;
+            } else {
+                break;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Returns {@code true} if any screen text input (vanilla/modded {@link EditBox}, {@code MultiLineEditBox},
+     * nested {@code RecipeBookComponent} search box, etc.) or JEI's search bar currently has keyboard focus.
+     */
+    public static boolean isTextInputFocused(@Nullable Screen screen) {
+        return isScreenTextInputFocused(screen) || getFocusedJeiSearchField() != null;
     }
 
     /**

@@ -35,8 +35,8 @@ public abstract class KeyboardHandlerMixin {
                 jeiSearch.keyPressed(event);
                 return true;
             }
-            if (screen != null && screen.getFocused() instanceof EditBox editBox && editBox.canConsumeInput()) {
-                // Skip Pre hotkey listeners so screen.keyPressed(event) delivers the key to the EditBox.
+            if (TextInputFocusGuard.isScreenTextInputFocused(screen)) {
+                // Skip Pre hotkey listeners so screen.keyPressed(event) delivers the key to the focused input widget.
                 return false;
             }
         }
