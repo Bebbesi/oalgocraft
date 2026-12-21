@@ -58,6 +58,6 @@ from jvm_flags import java_major, user_jvm_args_text
 # The test scripts start the server with `java` from PATH; OALGO_JAVA_MAJOR overrides the detected version.
 profile = os.environ.get("OALGO_JVM_PROFILE", "g1")
 open(os.path.join(S, "user_jvm_args.txt"), "w").write(
-    user_jvm_args_text(profile, int(os.environ.get("OALGO_XMS", "4")), int(os.environ.get("OALGO_XMX", "8")),
+    user_jvm_args_text(profile, int(os.environ.get("OALGO_XMS", "2")), int(os.environ.get("OALGO_XMX", "8")),
                        int(os.environ.get("OALGO_JAVA_MAJOR") or java_major("java"))))
 print("server prepared:", len(want) + len(extra), "jars, JVM profile", profile)

@@ -24,10 +24,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from jvm_flags import server_args  # noqa: E402
 
 SERVER_JVM_ARGS = (
-    "# OalgoCraft: 331 mods. -Xmx 8G is the minimum (10-12G recommended with multiple players). The heap starts at\n"
-    "# 4 GB to avoid early-boot G1 expansion and concurrent-mark churn. Settings and benchmarks: documentation/PERFORMANCE.md.\n"
+    "# OalgoCraft: 349 mods. -Xmx 8G is the minimum (10-12G recommended with multiple players). Starting at -Xms2G with\n"
+    "# IHOP=45, StringDeduplication and 60s periodic GC returns ~1.6-4 GB of idle RAM to the OS. See documentation/PERFORMANCE.md.\n"
     "# -Dneoforge.readTimeout=300: joining clients can spend minutes building JEI; it avoids spurious kicks.\n"
-    + "\n".join(server_args("g1", 4, 8)) + "\n"
+    + "\n".join(server_args("g1", 2, 8)) + "\n"
 )
 RUNTIME_DIRS = ("config", "defaultconfigs", "kubejs", "quests", "scripts", "documentation")
 CUSTOM_JARS = (

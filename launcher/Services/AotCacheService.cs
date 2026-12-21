@@ -24,16 +24,15 @@ internal sealed record AotPlan(
 }
 
 /// <summary>
-/// Manages an opt-in JDK 25/26 Project Leyden AOT cache (JEP 483/514/515) for the client JVM.
-/// Disabled by default because NeoForge's client classpath includes Mojang's signed vanilla jar
-/// whose multi-megabyte <c>META-INF/MANIFEST.MF</c> (&gt;5 MiB / 140k+ lines) causes HotSpot's
-/// <c>-XX:AOTCacheOutput=</c> manifest parser to stall indefinitely before <c>main()</c> runs.
-/// Can be explicitly opted into via <c>OALGO_ENABLE_AOT=1</c> when no classpath jar exceeds the
-/// manifest safety threshold (<see cref="MaxClasspathManifestBytes"/>).
+/// Manages an opt-in JDK 25/26 Project Leyden AOT cache (JEP 483/514) for the client JVM.
+/// Kept opt-in (<c>OALGO_ENABLE_AOT=1</c>) for maximum stability across player JDK builds, while
+/// enforcing the manifest safety guard (<see cref="MaxClasspathManifestBytes"/>) and disabling JEP 515
+/// AOT method-profile training/replay (<c>-XX:-AOTRecordTraining -XX:-AOTReplayTraining</c>) to avoid
+/// JDK-8397398 C2 SIGSEGVs on unloaded dynamic classes.
 /// </summary>
 internal static class AotCacheService
 {
-    private const string SchemaVersion = "leyden-client-aot-v1";
+    private const string SchemaVersion = "leyden-client-aot-v2";
     private const long MinFreeBytesForTraining = 2L * 1024 * 1024 * 1024; // 2 GiB
     private const long MinValidCacheBytes = 1024L * 1024; // 1 MiB
     internal const long MaxClasspathManifestBytes = 64L * 1024; // 64 KiB
@@ -80,7 +79,13 @@ internal static class AotCacheService
                     null,
                     stampPath,
                     fingerprint,
-                    new[] { "-XX:AOTMode=auto", $"-XX:AOTCache={cachePath}" });
+                    new[]
+                    {
+                        "-XX:+UnlockDiagnosticVMOptions",
+                        "-XX:-AOTReplayTraining",
+                        "-XX:AOTMode=auto",
+                        $"-XX:AOTCache={cachePath}"
+                    });
             }
 
             // Stale or missing cache: remove stale artifacts and train cleanly if disk space permits.
@@ -97,7 +102,13 @@ internal static class AotCacheService
                 tempOutputPath,
                 stampPath,
                 fingerprint,
-                new[] { $"-XX:AOTCacheOutput={tempOutputPath}" });
+                new[]
+                {
+                    "-XX:+UnlockDiagnosticVMOptions",
+                    "-XX:-AOTRecordTraining",
+                    "-XX:-AOTReplayTraining",
+                    $"-XX:AOTCacheOutput={tempOutputPath}"
+                });
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
         {
