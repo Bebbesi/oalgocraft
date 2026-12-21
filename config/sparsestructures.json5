@@ -21,20 +21,46 @@
       "structure": "minecraft:mansion",
       "factor": 2
     },
-    // add the structures you want to modify in the format:
-    // (don't forget to remove "//", and use dots for decimal numbers)
-    //
-    // {
-    //     "structure": "namespace:structure_name",
-    //     "factor": number
-    // },
-    //
-    // where "structure" is a structure_set or the name of a structure
-    // /!\ if you put the name of a structure, all structures in its set will be modified
-    // (example: "minecraft:village_plains" will modify all structures in the "villages" set)
-    // see https://minecraft.wiki/w/Tutorials/Custom_structures#Structure_Set for more info
-    //
-    // tip: you can dump all structure sets in a file by running the custom command /dumpstructuresets
-    // tip: the same spread factors rules apply here (set to 0 to disable said structure)
+    // Progression-critical & boss structure_sets kept at 1.0x so Eye-of-Ender
+    // and /locate never starve past the 100-chunk search radius (exact IDs;
+    // SparseStructuresConfig.getSpreadFactor matches via String.equals).
+    { "structure": "betterstrongholds:stronghold", "factor": 1 },
+    { "structure": "betterfortresses:fortress", "factor": 1 },
+    { "structure": "betteroceanmonuments:ocean_monument", "factor": 1 },
+    { "structure": "minecraft:strongholds", "factor": 1 },
+    { "structure": "minecraft:nether_complexes", "factor": 1 },
+    { "structure": "minecraft:ocean_monuments", "factor": 1 },
+    { "structure": "minecraft:ancient_cities", "factor": 1 },
+    { "structure": "minecraft:end_cities", "factor": 1 },
+    { "structure": "cataclysm:ancient_factory", "factor": 1 },
+    { "structure": "cataclysm:soul_black_smith", "factor": 1 },
+    { "structure": "cataclysm:burning_arena", "factor": 1 },
+    { "structure": "cataclysm:cursed_pyramid", "factor": 1 },
+    { "structure": "cataclysm:sunken_city", "factor": 1 },
+    { "structure": "cataclysm:frosted_prison", "factor": 1 },
+    { "structure": "cataclysm:ruined_citadel", "factor": 1 },
+    { "structure": "cataclysm:acropolis", "factor": 1 },
+    { "structure": "cataclysm:abandoned_structures", "factor": 1 },
+    { "structure": "mowziesmobs:frostmaw_spawns", "factor": 1 },
+    { "structure": "mowziesmobs:monasteries", "factor": 1 },
+    { "structure": "mowziesmobs:umvuthana_groves", "factor": 1 },
+    { "structure": "mowziesmobs:wrought_chambers", "factor": 1 },
+    { "structure": "aether:bronze_dungeon", "factor": 1 },
+    { "structure": "aether:silver_and_gold_dungeons", "factor": 1 },
+    { "structure": "deep_aether:brass_dungeon", "factor": 1 },
+    { "structure": "twilightforest:naga_courtyard", "factor": 1 },
+    { "structure": "twilightforest:lich_tower", "factor": 1 },
+    { "structure": "twilightforest:labyrinth", "factor": 1 },
+    { "structure": "twilightforest:hydra_lair", "factor": 1 },
+    { "structure": "twilightforest:knight_stronghold", "factor": 1 },
+    { "structure": "twilightforest:dark_tower", "factor": 1 },
+    { "structure": "twilightforest:yeti_cave", "factor": 1 },
+    { "structure": "twilightforest:aurora_palace", "factor": 1 },
+    { "structure": "twilightforest:troll_cave", "factor": 1 },
+    { "structure": "twilightforest:giant_house", "factor": 1 },
+    { "structure": "twilightforest:final_castle", "factor": 1 },
+    { "structure": "twilightforest:quest_grove", "factor": 1 },
+    { "structure": "undergarden:catacombs", "factor": 1 },
+    { "structure": "undergarden:forgotten_vestige", "factor": 1 }
   ]
 }
