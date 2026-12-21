@@ -81,8 +81,7 @@ FLUX_JAR = "FluxNetworks-26.4-8.1.0-SNAPSHOT.jar"
 
 DEFAULT_ASM_DIRS = [
     os.path.join(os.environ.get("LOCALAPPDATA", ""), "OalgoCraft", "_client", "libraries", "org", "ow2", "asm"),
-    r"C:\Users\ludov\Documents\OalgoCraft Server\libraries\org\ow2\asm",
-    r"C:\oalgocraft-boot\server-w22-jdk26\libraries\org\ow2\asm",
+    os.path.join(os.environ.get("USERPROFILE", ""), "Documents", "OalgoCraft Server", "libraries", "org", "ow2", "asm"),
 ]
 
 

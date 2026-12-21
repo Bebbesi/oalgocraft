@@ -55,8 +55,7 @@ CLIENT_MIXINS = ("client.ItemNameFallbackMixin", "client.ItemStackNameFallbackMi
 
 DEFAULT_ASM_DIRS = [
     os.path.join(os.environ.get("LOCALAPPDATA", ""), "OalgoCraft", "_client", "libraries", "org", "ow2", "asm"),
-    r"C:\Users\ludov\Documents\OalgoCraft Server\libraries\org\ow2\asm",
-    r"C:\oalgocraft-boot\server-w22-jdk26\libraries\org\ow2\asm",
+    os.path.join(os.environ.get("USERPROFILE", ""), "Documents", "OalgoCraft Server", "libraries", "org", "ow2", "asm"),
 ]
 
 ASM_HELPER = r"""
