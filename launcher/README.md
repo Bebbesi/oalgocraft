@@ -61,7 +61,20 @@ The Minecraft, NeoForge and Java versions come from `scripts/platform.json` (now
 
 Sign-in uses the Minecraft Java title client on Microsoft's consumer endpoints (`login.live.com/oauth20_connect.srf`, scope `service::user.auth.xboxlive.com::MBI_SSL`), so the Xbox Live ticket is sent with the `t=` prefix.
 
-The launcher starts Minecraft with `-Xms1G` and the `-Xmx` chosen on the memory slider (8 GB by default). 8 GB is enough to join a server; singleplayer needs 10 GB ([INSTALL.md](../documentation/INSTALL.md)). Minecraft uses about 2 GB of RAM more than the heap.
+The launcher starts Minecraft with `-Xms4G` (less when the slider is lower) and the `-Xmx` chosen on the memory slider (8 GB by default). 8 GB is enough to join a server; singleplayer needs 10 GB ([INSTALL.md](../documentation/INSTALL.md)). Minecraft uses about 2 GB of RAM more than the heap.
+
+**Garbage collector.** The button under the memory slider picks the Java garbage collector; each click moves to the
+next one and the choice applies from the next start (`garbageCollector` in `settings.json`):
+
+* **ZGC** (default): generational ZGC (`-XX:+UseZGC`; Java 24+ has only the generational mode, so no
+  `-XX:+ZGenerational`). Pauses under a millisecond and no GC stutter, but it needs more RAM headroom than G1. Not yet measured in PERFORMANCE.md.
+* **G1**: the G1 flags tuned for the client and measured in [PERFORMANCE.md](../documentation/PERFORMANCE.md); the
+  least RAM.
+* **Shenandoah**: short pauses with less overhead than ZGC. Some Java builds lack it (Temurin has it, Oracle's
+  does not); the launcher checks the chosen Java with `java -XX:+UseShenandoahGC -version` and starts with ZGC when it
+  is refused.
+
+Every collector also gets `-XX:+DisableExplicitGC -XX:+PerfDisableSharedMem -XX:SoftRefLRUPolicyMSPerMB=10`.
 
 ## Access (whitelist)
 

@@ -89,10 +89,15 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="12" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="12" />
+            <RowDefinition Height="Auto" />
           </Grid.RowDefinitions>
           <Slider x:Name="MemorySlider" Grid.Row="4" Grid.ColumnSpan="3" Style="{StaticResource OptionSlider}"
                   ValueChanged="MemorySlider_ValueChanged"
                   ToolTip="Memory the game may use. Big modpacks like this one want 8 GB or more; leave some for Windows." />
+          <Button x:Name="GcButton" Grid.Row="6" Grid.ColumnSpan="3" Style="{StaticResource TitleButton}"
+                  Content="Garbage collector: ZGC" Click="GcButton_Click"
+                  ToolTip="Java garbage collector for the game. Click to switch. ZGC (default): smoothest, no lag spikes, needs more RAM. G1: least RAM. Shenandoah: smooth with less RAM; falls back to ZGC if your Java lacks it." />
 
           <Button x:Name="PlayButton" Grid.ColumnSpan="3" Style="{StaticResource TitleButton}"
                   MinHeight="54" FontSize="20" Content="Play" IsDefault="True" Click="PlayButton_Click" />
