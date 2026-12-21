@@ -1,0 +1,167 @@
+diff --git a/build.gradle.kts b/build.gradle.kts
+index 6197257..6884ddd 100644
+--- a/build.gradle.kts
++++ b/build.gradle.kts
+@@ -1,46 +1,60 @@
+ plugins {
+-    id("com.refinedmods.refinedarchitect.root")
+-    id("com.refinedmods.refinedarchitect.neoforge")
++    id("java-library")
++    id("net.neoforged.moddev") version "2.0.150"
+ }
+ 
+-repositories {
+-    maven {
+-        name = "Refined Storage"
+-        url = uri("https://maven.creeperhost.net")
+-        content {
+-            includeGroup("com.refinedmods.refinedstorage")
++val modVersion = providers.gradleProperty("mod_version").get()
++val neoVersion = providers.gradleProperty("neo_version").get()
++
++version = modVersion
++group = "com.refinedmods.refinedstorage"
++
++base {
++    archivesName.set("refinedstorage-curios-integration")
++}
++
++java {
++    toolchain.languageVersion.set(JavaLanguageVersion.of(25))
++}
++
++neoForge {
++    version = neoVersion
++
++    mods {
++        create("refinedstorage_curios_integration") {
++            sourceSet(sourceSets.main.get())
+         }
+     }
+-    maven {
+-        name = "Curios"
+-        url = uri("https://maven.theillusivec4.top/")
+-    }
+ }
+ 
+-refinedarchitect {
+-    modId = "refinedstorage_curios_integration"
+-    neoForge()
+-    sonarQube("refinedmods_refinedstorage-curios-integration", "refinedmods")
+-    publishing {
+-        maven = true
+-        curseForge = "1230729"
+-        curseForgeRequiredDependencies = listOf("refined-storage", "curios")
+-        modrinth = "s6zjL86N"
+-        modrinthRequiredDependencies = listOf("refined-storage", "curios")
+-    }
++repositories {
++    mavenLocal()
++    mavenCentral()
+ }
+ 
+-group = "com.refinedmods.refinedstorage"
++dependencies {
++    api(files("libs/refinedstorage-neoforge-3.2.1-26.4.jar"))
++    compileOnlyApi(files("libs/curios-neoforge-18.0.0-beta.2+26.4.jar"))
++    compileOnly("org.jspecify:jspecify:1.0.0")
++}
+ 
+-base {
+-    archivesName.set("refinedstorage-curios-integration")
++val generateModMetadata = tasks.register<ProcessResources>("generateModMetadata") {
++    val replaceProperties = mapOf(
++        "version" to project.version.toString()
++    )
++    inputs.properties(replaceProperties)
++    expand(replaceProperties)
++    from("src/main/templates")
++    into("build/generated/sources/modMetadata")
+ }
+ 
+-val refinedstorageVersion: String by project
+-val curiosVersion: String by project
++sourceSets.main.get().resources.srcDir(generateModMetadata)
++neoForge.ideSyncTask(generateModMetadata)
+ 
+-dependencies {
+-    api("com.refinedmods.refinedstorage:refinedstorage-neoforge:${refinedstorageVersion}")
+-    runtimeOnly("top.theillusivec4.curios:curios-neoforge:${curiosVersion}")
+-    compileOnlyApi("top.theillusivec4.curios:curios-neoforge:${curiosVersion}:api")
++tasks.withType<JavaCompile>().configureEach {
++    options.encoding = "UTF-8"
++}
++
++tasks.named<ProcessResources>("processResources") {
++    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+ }
+\ No newline at end of file
+diff --git a/gradle.properties b/gradle.properties
+index 15a4b0a..8e9b91a 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -1,9 +1,9 @@
+-refinedarchitectVersion=1.6.4
+-refinedstorageVersion=3.0.0-beta.6
+-curiosVersion=15.0.0-beta.1+26.1
++mod_version=2.0.1-26.4
++neo_version=26.4.0.32-beta
++refinedstorageVersion=3.2.1-26.4
++curiosVersion=18.0.0-beta.2+26.4
+ # Gradle
+-org.gradle.jvmargs=-Xmx1G
++org.gradle.jvmargs=-Xmx1536m
+ org.gradle.configureondemand=true
+ org.gradle.caching=true
+-org.gradle.configuration-cache=true
+-org.gradle.configuration-cache.problems=warn
++org.gradle.configuration-cache=false
+diff --git a/settings.gradle.kts b/settings.gradle.kts
+index ddd50fa..5c5cae9 100644
+--- a/settings.gradle.kts
++++ b/settings.gradle.kts
+@@ -1,23 +1,11 @@
+ pluginManagement {
+     repositories {
+-        mavenCentral()
+         gradlePluginPortal()
+         maven {
+-            name = "Refined Architect"
+-            url = uri("https://maven.creeperhost.net")
+-            content {
+-                includeGroupAndSubgroups("com.refinedmods.refinedarchitect")
+-            }
+-        }
+-        maven {
+-            name = "Fabric"
+-            url = uri("https://maven.fabricmc.net/")
++            name = "NeoForged"
++            url = uri("https://maven.neoforged.net/releases")
+         }
+-    }
+-    val refinedarchitectVersion: String by settings
+-    plugins {
+-        id("com.refinedmods.refinedarchitect.root").version(refinedarchitectVersion)
+-        id("com.refinedmods.refinedarchitect.neoforge").version(refinedarchitectVersion)
++        mavenCentral()
+     }
+ }
+ 
+diff --git a/src/main/templates/META-INF/neoforge.mods.toml b/src/main/templates/META-INF/neoforge.mods.toml
+index 27e8483..bb8240d 100644
+--- a/src/main/templates/META-INF/neoforge.mods.toml
++++ b/src/main/templates/META-INF/neoforge.mods.toml
+@@ -21,3 +21,13 @@ modId = "curios"
+ type = "required"
+ versionRange = "[15.0.0-beta.1,)"
+ side = "BOTH"
++[[dependencies.refinedstorage_curios_integration]]
++modId = "neoforge"
++type = "required"
++versionRange = "[26.4.0.32-beta,)"
++side = "BOTH"
++[[dependencies.refinedstorage_curios_integration]]
++modId = "minecraft"
++type = "required"
++versionRange = "[26.4,26.5)"
++side = "BOTH"
