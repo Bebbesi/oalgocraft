@@ -42,6 +42,14 @@ final class AgeJeiVisibility<K, S> {
         return hiddenStacks.size();
     }
 
+    int hiddenStackCount() {
+        int total = 0;
+        for (List<S> stacks : hiddenStacks.values()) {
+            total += stacks.size();
+        }
+        return total;
+    }
+
     /**
      * Reconciles visible and cached-hidden stacks against {@code isLocked}. When
      * {@code !hasRuntime || !sessionActive}, returns immediately without invoking any supplier or

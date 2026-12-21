@@ -89,6 +89,24 @@ final class AgeJeiPluginLogoutTest {
     }
 
     @Test
+    void observeCreativeBeforeFirstTickEnsuresSubsequentGamemodeFlipFires() {
+        // Login race: AgeJeiPlugin.applyVisibility() observes Survival (false) before the first
+        // ClientTickEvent.Post runs. When Creative arrives before tick 1 observes false, the
+        // seeded baseline ensures setCreative(true) fires listeners instead of treating it as a
+        // silent first observation.
+        ClientState.observeCreative(false);
+        assertEquals(0, listenerCalls.get());
+
+        ClientState.setCreative(true);
+        assertEquals(1, listenerCalls.get());
+
+        // Subsequent observeCreative calls after baseline is already set must be no-ops.
+        ClientState.observeCreative(false);
+        ClientState.setCreative(true);
+        assertEquals(1, listenerCalls.get());
+    }
+
+    @Test
     void canRefreshRequiresRuntimePlayerLevelAndActiveConnection() {
         assertTrue(AgeJeiVisibility.canRefresh(true, true, true, true));
         assertFalse(AgeJeiVisibility.canRefresh(false, true, true, true));
@@ -119,6 +137,7 @@ final class AgeJeiPluginLogoutTest {
         assertEquals(List.of(diamond, diamondVariant), removed);
         assertTrue(added.isEmpty());
         assertEquals(1, visibility.hiddenItemCount());
+        assertEquals(2, visibility.hiddenStackCount());
 
         // Disconnect while JEI runtime is still alive (sessionActive=false): must NOT touch JEI!
         visibility.refresh(
