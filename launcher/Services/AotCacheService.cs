@@ -1,4 +1,5 @@
 using System.IO;
+using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -23,17 +24,20 @@ internal sealed record AotPlan(
 }
 
 /// <summary>
-/// Manages an automatic JDK 25/26 Project Leyden AOT cache (JEP 483/514/515) for the client JVM.
-/// Trains transparently during the first clean play session via single-step <c>-XX:AOTCacheOutput=</c>,
-/// promotes the cache atomically on exit code 0, and reuses it on subsequent launches via
-/// <c>-XX:AOTMode=auto -XX:AOTCache=</c>. Automatically invalidates whenever Java, NeoForge,
-/// heap/GC/module JVM flags, or <c>mods/*.jar</c> change.
+/// Manages an opt-in JDK 25/26 Project Leyden AOT cache (JEP 483/514/515) for the client JVM.
+/// Disabled by default because NeoForge's client classpath includes Mojang's signed vanilla jar
+/// whose multi-megabyte <c>META-INF/MANIFEST.MF</c> (&gt;5 MiB / 140k+ lines) causes HotSpot's
+/// <c>-XX:AOTCacheOutput=</c> manifest parser to stall indefinitely before <c>main()</c> runs.
+/// Can be explicitly opted into via <c>OALGO_ENABLE_AOT=1</c> when no classpath jar exceeds the
+/// manifest safety threshold (<see cref="MaxClasspathManifestBytes"/>).
 /// </summary>
 internal static class AotCacheService
 {
     private const string SchemaVersion = "leyden-client-aot-v1";
     private const long MinFreeBytesForTraining = 2L * 1024 * 1024 * 1024; // 2 GiB
     private const long MinValidCacheBytes = 1024L * 1024; // 1 MiB
+    internal const long MaxClasspathManifestBytes = 64L * 1024; // 64 KiB
+    private const string EnableEnvVar = "OALGO_ENABLE_AOT";
     private const string DisableEnvVar = "OALGO_DISABLE_AOT";
 
     internal static string GetCacheDirectory(string clientRoot) =>
@@ -52,12 +56,13 @@ internal static class AotCacheService
             if (javaMajor < 25)
                 return AotPlan.Disabled;
 
-            if (IsDisabledByEnvironment())
+            if (!IsEnabledByEnvironment() || IsDisabledByEnvironment())
                 return AotPlan.Disabled;
 
             // Never combine JFR (-XX:StartFlightRecording) with -XX:AOTCacheOutput= (JDK 26 G1PauseRemark crash),
-            // and never override explicit user AOT/CDS flags.
-            if (HasConflictingJvmFlags(jvmArgsSnapshot))
+            // never override explicit user AOT/CDS flags, and never run AOT training when a classpath jar has
+            // an oversized META-INF/MANIFEST.MF (HotSpot JDK 25/26 AOTMode=record bootstrap hang).
+            if (HasConflictingJvmFlags(jvmArgsSnapshot) || HasOversizedClasspathManifest(jvmArgsSnapshot))
                 return AotPlan.Disabled;
 
             var cacheDir = GetCacheDirectory(clientRoot);
@@ -128,6 +133,7 @@ internal static class AotCacheService
         }
 
         TryDeleteFile(plan.TempOutputPath);
+        TryDeleteFile(plan.TempOutputPath + ".config");
         return false;
     }
 
@@ -136,8 +142,60 @@ internal static class AotCacheService
         var cacheDir = GetCacheDirectory(clientRoot);
         if (!Directory.Exists(cacheDir))
             return;
-        foreach (var tmp in Directory.EnumerateFiles(cacheDir, "client.aot.*.tmp"))
+        foreach (var tmp in Directory.EnumerateFiles(cacheDir, "client.aot.*.tmp*"))
             TryDeleteFile(tmp);
+    }
+
+    internal static bool HasOversizedClasspathManifest(IReadOnlyList<string> jvmArgs)
+    {
+        for (var i = 0; i < jvmArgs.Count; i++)
+        {
+            var arg = jvmArgs[i]?.Trim();
+            if (string.IsNullOrEmpty(arg))
+                continue;
+
+            string? classpathValue = null;
+            if ((arg.Equals("-cp", StringComparison.Ordinal) ||
+                 arg.Equals("-classpath", StringComparison.Ordinal) ||
+                 arg.Equals("--class-path", StringComparison.Ordinal)) &&
+                i + 1 < jvmArgs.Count)
+            {
+                classpathValue = jvmArgs[++i];
+            }
+            else if (arg.StartsWith("--class-path=", StringComparison.Ordinal))
+            {
+                classpathValue = arg["--class-path=".Length..];
+            }
+
+            if (string.IsNullOrWhiteSpace(classpathValue))
+                continue;
+
+            foreach (var rawEntry in classpathValue.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+            {
+                var entryPath = rawEntry.Trim().Trim('"');
+                if (!entryPath.EndsWith(".jar", StringComparison.OrdinalIgnoreCase) || !File.Exists(entryPath))
+                    continue;
+                if (JarHasOversizedManifest(entryPath, MaxClasspathManifestBytes))
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool JarHasOversizedManifest(string jarPath, long maxBytes)
+    {
+        try
+        {
+            using var stream = new FileStream(jarPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            using var archive = new ZipArchive(stream, ZipArchiveMode.Read, leaveOpen: false);
+            var manifest = archive.GetEntry("META-INF/MANIFEST.MF");
+            return manifest is not null && manifest.Length > maxBytes;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            return false;
+        }
     }
 
     internal static bool HasConflictingJvmFlags(IEnumerable<string> jvmArgs)
@@ -191,6 +249,13 @@ internal static class AotCacheService
 
         var hash = SHA256.HashData(Encoding.UTF8.GetBytes(sb.ToString()));
         return Convert.ToHexString(hash).ToLowerInvariant();
+    }
+
+    private static bool IsEnabledByEnvironment()
+    {
+        var val = Environment.GetEnvironmentVariable(EnableEnvVar);
+        return string.Equals(val, "1", StringComparison.OrdinalIgnoreCase) ||
+               string.Equals(val, "true", StringComparison.OrdinalIgnoreCase);
     }
 
     private static bool IsDisabledByEnvironment()
