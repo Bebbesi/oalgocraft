@@ -518,13 +518,13 @@
     "Un passo obbligatorio della progressione di questa Età."
   ],
   "task.474BA8C38FDC67DF.title": "Dig up the past",
-  "quest.4B3C07248DB8D907.title": "Coltiva al chiuso",
+  "quest.4B3C07248DB8D907.title": "Arricchisci il terreno",
   "quest.4B3C07248DB8D907.subtitle": "Copper Age",
   "quest.4B3C07248DB8D907.quest_desc": [
     "Il rame permette di creare utensili, raccordi e i primi esperimenti elettrici.",
     "Un passo obbligatorio della progressione di questa Età."
   ],
-  "task.3FB0CCA004FB0B65.title": "Grow crops indoors",
+  "task.3FB0CCA004FB0B65.title": "Enrich farm soil",
   "quest.34A30A7CEE80CBFA.title": "Sconfiggi un Guardiano Anziano",
   "quest.34A30A7CEE80CBFA.subtitle": "Copper Age",
   "quest.34A30A7CEE80CBFA.quest_desc": [
@@ -703,13 +703,13 @@
     "Un passo obbligatorio della progressione di questa Età."
   ],
   "task.1BD8CBA9FF1CE4E5.title": "Light the trade road",
-  "quest.09615A259B43290F.title": "Sconfiggi lo Yeti",
+  "quest.09615A259B43290F.title": "Sconfiggi Umvuthi, l'Uccello del Sole",
   "quest.09615A259B43290F.subtitle": "Bronze Age",
   "quest.09615A259B43290F.quest_desc": [
     "Il bronzo unisce le prime gilde e trasforma la frontiera in una via commerciale.",
-    "L'Età del Bronzo si chiude con una prova di forza: sconfiggi lo Yeti."
+    "L'Età del Bronzo si chiude con una prova di forza: sconfiggi Umvuthi, l'Uccello del Sole."
   ],
-  "task.309D745FA339EC80.title": "Defeat the Yeti",
+  "task.309D745FA339EC80.title": "Defeat Umvuthi, the Sunbird",
   "quest.4270FF2D7EA4EC8B.title": "Completa l'Età del Bronzo",
   "quest.4270FF2D7EA4EC8B.subtitle": "Mandatory Age milestone",
   "quest.4270FF2D7EA4EC8B.quest_desc": [
@@ -1433,13 +1433,13 @@
     "Un passo obbligatorio della progressione di questa Età."
   ],
   "task.75348DCCB7D30BBE.title": "Alloy brass",
-  "quest.328F8FFBDCCE538D.title": "Cuoci mattoni da coke",
+  "quest.328F8FFBDCCE538D.title": "Cattura un bruciatore blaze",
   "quest.328F8FFBDCCE538D.subtitle": "Industrial Age",
   "quest.328F8FFBDCCE538D.quest_desc": [
     "L'acciaio industriale alimenta macchine, rotaie e produzione ripetibile.",
     "Un passo obbligatorio della progressione di questa Età."
   ],
-  "task.1D288865CCC14795.title": "Fire coke bricks",
+  "task.1D288865CCC14795.title": "Capture a blaze burner",
   "quest.2CA1EFDB84EA7E08.title": "Costruisci una macina funzionante",
   "quest.2CA1EFDB84EA7E08.subtitle": "Industrial Age",
   "quest.2CA1EFDB84EA7E08.quest_desc": [
@@ -1629,17 +1629,17 @@
   "quest.3F181B96635E7B31.quest_desc": [
     "La lega voltaica porta l'elettricità in accumulatori, motori e automazione.",
     "Questa tappa facoltativa introduce un sistema caratteristico dell'Età.",
-    "Il Colosso custodisce un Tempio Muschioso nelle giungle: un Occhio di Muschio indica la strada."
+    "Il Guardiano Dimenticato attende nelle Catacombe dell'Undergarden."
   ],
   "task.7C9E9278B9EEA116.title": "Build a Powah energizing orb",
-  "quest.72FA28AF0C49A48B.title": "Sconfiggi il Colosso Ricoperto",
+  "quest.72FA28AF0C49A48B.title": "Sconfiggi il Guardiano Dimenticato",
   "quest.72FA28AF0C49A48B.subtitle": "Electrical Age",
   "quest.72FA28AF0C49A48B.quest_desc": [
     "La lega voltaica porta l'elettricità in accumulatori, motori e automazione.",
-    "L'Età Elettrica si chiude con una prova di forza: sconfiggi il Colosso Ricoperto.",
-    "Il Colosso custodisce un Tempio Muschioso nelle giungle: un Occhio di Muschio indica la strada."
+    "L'Età Elettrica si chiude con una prova di forza: sconfiggi il Guardiano Dimenticato.",
+    "Il Guardiano Dimenticato attende nelle Catacombe dell'Undergarden."
   ],
-  "task.09750574AB2F7A73.title": "Defeat the Overgrown Colossus",
+  "task.09750574AB2F7A73.title": "Defeat the Forgotten Guardian",
   "quest.1A605C0C5308B4EF.title": "Completa l'Età Elettrica",
   "quest.1A605C0C5308B4EF.subtitle": "Mandatory Age milestone",
   "quest.1A605C0C5308B4EF.quest_desc": [
@@ -2022,6 +2022,13 @@
     "Trova un percorso sicuro per l'orbita lunare."
   ],
   "task.68467CA446FA7693.title": "Travel to the Moon's orbit",
+  "quest.209AD7A9B0521D0E.title": "Esplora Archivio Spaziale AE2",
+  "quest.209AD7A9B0521D0E.subtitle": "Futuristic Age",
+  "quest.209AD7A9B0521D0E.quest_desc": [
+    "Titanio, computer e ingegneria orbitale definiscono l'Età Futuristica.",
+    "Trova un percorso sicuro per Archivio Spaziale AE2."
+  ],
+  "task.7A84EA137B8BBC5F.title": "Travel to AE2 Spatial Storage",
   "quest.44DF1D968E39C9BF.title": "Esplora l'Oltremondo",
   "quest.44DF1D968E39C9BF.subtitle": "Futuristic Age",
   "quest.44DF1D968E39C9BF.quest_desc": [
@@ -2050,119 +2057,119 @@
   "quest.17E9C77B1F729E56.subtitle": "Cosmic Age",
   "quest.17E9C77B1F729E56.quest_desc": [
     "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-    "Ottieni un diamante stellato e traccia una rotta nella frontiera cosmica."
+    "Raffina la calorite e traccia una rotta nella frontiera cosmica."
   ],
   "task.2B8DFBB6A4FFD9E4.title": "Carry a dependable camp supply",
   "quest.153EF027E3DD3AB0.title": "Ottieni quantum crystal",
   "quest.153EF027E3DD3AB0.subtitle": "Cosmic Age",
   "quest.153EF027E3DD3AB0.quest_desc": [
     "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-    "Ottieni un diamante stellato e traccia una rotta nella frontiera cosmica."
+    "Raffina la calorite e traccia una rotta nella frontiera cosmica."
   ],
   "task.4B30537B92E510FA.title": "Gather the signature material: quantum crystal",
   "quest.31E81FF8A7441FAF.title": "Crea uno strumento da miniera",
   "quest.31E81FF8A7441FAF.subtitle": "Cosmic Age",
   "quest.31E81FF8A7441FAF.quest_desc": [
     "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-    "Ottieni un diamante stellato e traccia una rotta nella frontiera cosmica."
+    "Raffina la calorite e traccia una rotta nella frontiera cosmica."
   ],
   "task.60FFED56EF517B9D.title": "Craft the Age pickaxe",
   "quest.2DEC32B31EC5A0E9.title": "Preparati a lavorare il legno",
   "quest.2DEC32B31EC5A0E9.subtitle": "Cosmic Age",
   "quest.2DEC32B31EC5A0E9.quest_desc": [
     "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-    "Ottieni un diamante stellato e traccia una rotta nella frontiera cosmica."
+    "Raffina la calorite e traccia una rotta nella frontiera cosmica."
   ],
   "task.0374CB6E5A179056.title": "Craft the Age axe",
   "quest.27026C060C27AE01.title": "Modella il terreno",
   "quest.27026C060C27AE01.subtitle": "Cosmic Age",
   "quest.27026C060C27AE01.quest_desc": [
     "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-    "Ottieni un diamante stellato e traccia una rotta nella frontiera cosmica."
+    "Raffina la calorite e traccia una rotta nella frontiera cosmica."
   ],
   "task.4A6FBEC30B8CD83B.title": "Craft the Age shovel",
   "quest.7C6807E5C7D548A3.title": "Assicura un raccolto",
   "quest.7C6807E5C7D548A3.subtitle": "Cosmic Age",
   "quest.7C6807E5C7D548A3.quest_desc": [
     "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-    "Ottieni un diamante stellato e traccia una rotta nella frontiera cosmica."
+    "Raffina la calorite e traccia una rotta nella frontiera cosmica."
   ],
   "task.7FC0484B87F57656.title": "Craft the Age hoe",
   "quest.446FD1C7AC0C9E04.title": "Addestrati con la nuova lama",
   "quest.446FD1C7AC0C9E04.subtitle": "Cosmic Age",
   "quest.446FD1C7AC0C9E04.quest_desc": [
     "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-    "Ottieni un diamante stellato e traccia una rotta nella frontiera cosmica."
+    "Raffina la calorite e traccia una rotta nella frontiera cosmica."
   ],
   "task.115A963F2132C93A.title": "Craft the Age sword",
   "quest.25BE48B9CFD10643.title": "Scegli un'arma dalla lunga portata",
   "quest.25BE48B9CFD10643.subtitle": "Cosmic Age",
   "quest.25BE48B9CFD10643.quest_desc": [
     "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-    "Ottieni un diamante stellato e traccia una rotta nella frontiera cosmica."
+    "Raffina la calorite e traccia una rotta nella frontiera cosmica."
   ],
   "task.0FB30F9C11DED06E.title": "Craft the Age spear",
   "quest.5D8987C2BE17FEC4.title": "Proteggi la testa",
   "quest.5D8987C2BE17FEC4.subtitle": "Cosmic Age",
   "quest.5D8987C2BE17FEC4.quest_desc": [
     "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-    "Ottieni un diamante stellato e traccia una rotta nella frontiera cosmica."
+    "Raffina la calorite e traccia una rotta nella frontiera cosmica."
   ],
   "task.0AD691FFBA0E90BF.title": "Craft the Age helmet",
   "quest.5C2BA7443D233515.title": "Crea una corazza resistente",
   "quest.5C2BA7443D233515.subtitle": "Cosmic Age",
   "quest.5C2BA7443D233515.quest_desc": [
     "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-    "Ottieni un diamante stellato e traccia una rotta nella frontiera cosmica."
+    "Raffina la calorite e traccia una rotta nella frontiera cosmica."
   ],
   "task.05D7E5679FC7936F.title": "Craft the Age chestplate",
   "quest.1578651AF6E3FEC3.title": "Proteggi le gambe",
   "quest.1578651AF6E3FEC3.subtitle": "Cosmic Age",
   "quest.1578651AF6E3FEC3.quest_desc": [
     "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-    "Ottieni un diamante stellato e traccia una rotta nella frontiera cosmica."
+    "Raffina la calorite e traccia una rotta nella frontiera cosmica."
   ],
   "task.43E2473F2FCB3881.title": "Craft the Age leggings",
   "quest.4E44B83CA809C94E.title": "Completa il set d'armatura",
   "quest.4E44B83CA809C94E.subtitle": "Cosmic Age",
   "quest.4E44B83CA809C94E.quest_desc": [
     "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-    "Ottieni un diamante stellato e traccia una rotta nella frontiera cosmica."
+    "Raffina la calorite e traccia una rotta nella frontiera cosmica."
   ],
   "task.21140ACAEE620967.title": "Craft the Age boots",
   "quest.4847F68FB29F3718.title": "Studia la firma dell'Età",
   "quest.4847F68FB29F3718.subtitle": "Cosmic Age",
   "quest.4847F68FB29F3718.quest_desc": [
     "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-    "Ottieni un diamante stellato e traccia una rotta nella frontiera cosmica."
+    "Raffina la calorite e traccia una rotta nella frontiera cosmica."
   ],
   "task.56E2530F365CEA87.title": "Secure the Age research item",
   "quest.09AC1B94D0D1D53E.title": "Migliora le scorte di cibo",
   "quest.09AC1B94D0D1D53E.subtitle": "Cosmic Age",
   "quest.09AC1B94D0D1D53E.quest_desc": [
     "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-    "Ottieni un diamante stellato e traccia una rotta nella frontiera cosmica."
+    "Raffina la calorite e traccia una rotta nella frontiera cosmica."
   ],
   "task.27B044F83DA54B49.title": "Keep a nourishing meal in reserve",
   "quest.0289C52D6B465D33.title": "Organizza il laboratorio",
   "quest.0289C52D6B465D33.subtitle": "Cosmic Age",
   "quest.0289C52D6B465D33.quest_desc": [
     "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-    "Ottieni un diamante stellato e traccia una rotta nella frontiera cosmica."
+    "Raffina la calorite e traccia una rotta nella frontiera cosmica."
   ],
   "task.0EF7513FE74AB3C7.title": "Build a reliable storage chest",
   "quest.65D24FEDC08FDEC0.title": "Esplora la frontiera",
   "quest.65D24FEDC08FDEC0.subtitle": "Cosmic Age",
   "quest.65D24FEDC08FDEC0.quest_desc": [
     "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-    "Ottieni un diamante stellato e traccia una rotta nella frontiera cosmica."
+    "Raffina la calorite e traccia una rotta nella frontiera cosmica."
   ],
   "task.1BFD2205EDA0DD98.title": "Prepare a compass for a new expedition",
   "quest.6DE9F2B3A2361FB9.title": "Imposta un lavoro ripetibile",
   "quest.6DE9F2B3A2361FB9.subtitle": "Cosmic Age",
   "quest.6DE9F2B3A2361FB9.quest_desc": [
     "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-    "Ottieni un diamante stellato e traccia una rotta nella frontiera cosmica."
+    "Raffina la calorite e traccia una rotta nella frontiera cosmica."
   ],
   "task.308F142219D35B8D.title": "Apply the Age signature to a working station",
   "quest.4B4CC8ECE75E27DA.title": "Raffina il desh",
@@ -2186,13 +2193,13 @@
     "Un passo obbligatorio della progressione di questa Età."
   ],
   "task.473E24D920159613.title": "Refine ostrum",
-  "quest.046BC41ECDA06012.title": "Taglia diamanti stellati",
+  "quest.046BC41ECDA06012.title": "Coltiva cristalli entro",
   "quest.046BC41ECDA06012.subtitle": "Cosmic Age",
   "quest.046BC41ECDA06012.quest_desc": [
     "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
     "Un passo obbligatorio della progressione di questa Età."
   ],
-  "task.0F984B1C25D969CC.title": "Cut starlit diamonds",
+  "task.0F984B1C25D969CC.title": "Grow entro crystals",
   "quest.2D6C409DC6988557.title": "Stabilizza cristalli quantici",
   "quest.2D6C409DC6988557.subtitle": "Cosmic Age",
   "quest.2D6C409DC6988557.quest_desc": [
@@ -2200,14 +2207,14 @@
     "Un passo obbligatorio della progressione di questa Età."
   ],
   "task.2E9F3178A2E9EBC5.title": "Stabilize quantum crystals",
-  "quest.6692A32B9EE22C4F.title": "Affronta il Guardiano",
+  "quest.6692A32B9EE22C4F.title": "Affronta lo Spirito del Sole",
   "quest.6692A32B9EE22C4F.subtitle": "Cosmic Age",
   "quest.6692A32B9EE22C4F.quest_desc": [
     "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
     "Questa prova di forza chiude l'Età.",
-    "Il Guardiano si arrende invece di morire: ogni sconfitta lascia il disco \"Optimized Option\", la prova di vittoria che questa missione richiede."
+    "Lo Spirito del Sole domina il Dungeon d'Oro nell'Aether: parlagli per iniziare lo scontro e respingi le sue sfere di ghiaccio."
   ],
-  "task.7D518680342367BE.title": "Defeat the Gatekeeper and claim its disc",
+  "task.7D518680342367BE.title": "Defeat the Sun Spirit in the Aether Gold Dungeon",
   "quest.0A839AB06F346373.title": "Esplora Glacio",
   "quest.0A839AB06F346373.subtitle": "Cosmic Age",
   "quest.0A839AB06F346373.quest_desc": [
@@ -2423,13 +2430,14 @@
     "Un passo obbligatorio della progressione di questa Età."
   ],
   "task.3E4C0D2796DD0758.title": "Stockpile celestial gold",
-  "quest.2922216486701BB7.title": "Sconfiggi il Lich",
+  "quest.2922216486701BB7.title": "Sconfiggi la Regina Valchiria",
   "quest.2922216486701BB7.subtitle": "Divine Age",
   "quest.2922216486701BB7.quest_desc": [
     "L'oro celeste unisce reliquie divine, giardini sacri e magia potente.",
-    "L'Età Divina si chiude con una prova di forza: sconfiggi il Lich."
+    "L'Età Divina si chiude con una prova di forza: sconfiggi la Regina Valchiria.",
+    "La Regina Valchiria presiede il Dungeon d'Argento nell'Aether: raccogli dieci Medaglie della Vittoria dalle Valchirie per sfidarla."
   ],
-  "task.03F5832661A39471.title": "Defeat the Lich",
+  "task.03F5832661A39471.title": "Defeat the Valkyrie Queen",
   "quest.64AAA3EAEFB59898.title": "Completa l'Età Divina",
   "quest.64AAA3EAEFB59898.subtitle": "Mandatory Age milestone",
   "quest.64AAA3EAEFB59898.quest_desc": [

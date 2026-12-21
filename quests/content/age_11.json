@@ -829,6 +829,38 @@
       ]
     },
     {
+      "key": "a11_frontier_extra_ae2_spatial_storage",
+      "title": "Chart AE2 Spatial Storage",
+      "title_it": "Esplora Archivio Spaziale AE2",
+      "subtitle": "Futuristic Age",
+      "description": [
+        "Titanium, computers, and orbital engineering define the Futuristic Age.",
+        "Record a safe route through AE2 Spatial Storage."
+      ],
+      "description_it": [
+        "Titanio, computer e ingegneria orbitale definiscono l'Età Futuristica.",
+        "Trova un percorso sicuro per Archivio Spaziale AE2."
+      ],
+      "category": "Dimensions",
+      "mandatory": false,
+      "depends_on": [
+        "a11_research"
+      ],
+      "icon": "computercraft:computer_normal",
+      "tasks": [
+        {
+          "type": "dimension",
+          "title": "Travel to AE2 Spatial Storage",
+          "dimension": "ae2:spatial_storage"
+        }
+      ],
+      "rewards": [],
+      "position": [
+        24,
+        8
+      ]
+    },
+    {
       "key": "a11_frontier_extra_deeperdarker_otherside",
       "title": "Chart the Otherside",
       "title_it": "Esplora l'Oltremondo",
@@ -858,8 +890,8 @@
       ],
       "rewards": [],
       "position": [
-        24,
-        8
+        15,
+        11
       ]
     },
     {

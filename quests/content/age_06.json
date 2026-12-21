@@ -5,7 +5,7 @@
   "chapter_title_it": "Età Medievale",
   "chapter_subtitle": "Steel arms the medieval realm and opens routes through the Nether.",
   "chapter_subtitle_it": "L'acciaio arma il regno medievale e apre la strada verso il Nether.",
-  "icon": "immersiveengineering:ingot_steel",
+  "icon": "mekanism:ingot_steel",
   "quests": [
     {
       "key": "a06_start",
@@ -25,7 +25,7 @@
       "depends_on": [
         "a05_complete"
       ],
-      "icon": "immersiveengineering:ingot_steel",
+      "icon": "mekanism:ingot_steel",
       "tasks": [
         {
           "type": "checkmark",
@@ -87,19 +87,19 @@
       "depends_on": [
         "a06_field_kit"
       ],
-      "icon": "immersiveengineering:ingot_steel",
+      "icon": "mekanism:ingot_steel",
       "tasks": [
         {
           "type": "item",
           "title": "Gather the signature material: medieval steel",
-          "item": "immersiveengineering:ingot_steel",
+          "item": "mekanism:ingot_steel",
           "count": 4
         }
       ],
       "rewards": [
         {
           "type": "item",
-          "item": "immersiveengineering:ingot_steel",
+          "item": "mekanism:ingot_steel",
           "count": 2
         }
       ]
@@ -402,18 +402,18 @@
       "depends_on": [
         "a06_signature_material"
       ],
-      "icon": "immersiveengineering:ingot_steel",
+      "icon": "mekanism:ingot_steel",
       "tasks": [
         {
           "type": "item",
           "title": "Secure the Age research item",
-          "item": "immersiveengineering:ingot_steel"
+          "item": "mekanism:ingot_steel"
         }
       ],
       "rewards": [
         {
           "type": "item",
-          "item": "immersiveengineering:ingot_steel",
+          "item": "mekanism:ingot_steel",
           "count": 1
         }
       ]
@@ -495,7 +495,7 @@
         "a06_sword",
         "a06_research"
       ],
-      "icon": "immersiveengineering:ingot_steel",
+      "icon": "mekanism:ingot_steel",
       "tasks": [
         {
           "type": "dimension",
@@ -523,12 +523,12 @@
       "depends_on": [
         "a06_research"
       ],
-      "icon": "immersiveengineering:ingot_steel",
+      "icon": "mekanism:ingot_steel",
       "tasks": [
         {
           "type": "item",
           "title": "Apply the Age signature to a working station",
-          "item": "immersiveengineering:ingot_steel"
+          "item": "mekanism:ingot_steel"
         }
       ],
       "rewards": []
@@ -717,7 +717,7 @@
         "a06_sword",
         "a06_boots"
       ],
-      "icon": "immersiveengineering:ingot_steel",
+      "icon": "mekanism:ingot_steel",
       "tasks": [
         {
           "type": "kill",
@@ -750,7 +750,7 @@
       "depends_on": [
         "a06_research"
       ],
-      "icon": "immersiveengineering:ingot_steel",
+      "icon": "mekanism:ingot_steel",
       "tasks": [
         {
           "type": "dimension",

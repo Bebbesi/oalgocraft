@@ -44,7 +44,7 @@ SIGNATURE = {
     3: ("minecraft:copper_ingot", "worked copper"),
     4: ("mekanism:ingot_bronze", "bronze"),
     5: ("oalgocraft:wrought_iron_ingot", "wrought iron"),
-    6: ("immersiveengineering:ingot_steel", "medieval steel"),
+    6: ("mekanism:ingot_steel", "medieval steel"),
     7: ("oalgocraft:arcane_steel_ingot", "arcane steel"),
     8: ("oalgocraft:industrial_steel_ingot", "industrial steel"),
     9: ("oalgocraft:voltaic_alloy_ingot", "voltaic alloy"),
@@ -59,10 +59,10 @@ SIGNATURE = {
 THEME_ITEMS = {
     1: "minecraft:flint", 2: "minecraft:cobblestone", 3: "minecraft:copper_ingot",
     4: "mekanism:ingot_bronze", 5: "oalgocraft:wrought_iron_ingot",
-    6: "immersiveengineering:ingot_steel", 7: "ars_nouveau:source_gem",
+    6: "mekanism:ingot_steel", 7: "ars_nouveau:source_gem",
     8: "create:andesite_alloy", 9: "oalgocraft:voltaic_alloy_ingot",
     10: "oalgocraft:irradiated_alloy_ingot", 11: "computercraft:computer_normal",
-    12: "eternal_starlight:starlit_diamond", 13: "minecraft:nether_star",
+    12: "ad_astra:calorite_ingot", 13: "minecraft:nether_star",
     14: "draconicevolution:awakened_draconium_ingot", 15: "oalgocraft:abyssal_ingot",
     16: "avaritia:infinity_ingot",
 }
@@ -76,6 +76,7 @@ DIMENSION_NAMES = {
     "bloxysstructures:adventure_realm": ("the Adventure Realm", "il Regno dell'Avventura"),
     "undergarden:undergarden": ("the Undergarden", "l'Undergarden"),
     "irons_spellbooks:pocket_dimension": ("the Pocket Dimension", "la Dimensione Tascabile"),
+    "ae2:spatial_storage": ("AE2 Spatial Storage", "Archivio Spaziale AE2"),
     "deeperdarker:otherside": ("the Otherside", "l'Oltremondo"),
     "ad_astra:earth_orbit": ("Earth orbit", "l'orbita terrestre"),
     "ad_astra:moon": ("the Moon", "la Luna"),
@@ -105,11 +106,9 @@ AGE_MILESTONES = {
         "Technology", "research", {"type": "item", "title": "Build a Powah energizing orb", "item": "powah:energizing_orb"}),
     10: ("fission", "Contain a fission system", "Contieni un sistema a fissione",
          "Technology", "research", {"type": "item", "title": "Build a Mekanism fission reactor port", "item": "mekanismgenerators:fission_reactor_port"}),
-    # The Gatekeeper never dies in its duel (it yields, heals and records the defeat), so a kill task could never
-    # complete. Every defeat drops its music disc "Optimized Option", which nothing else in the pack gives.
-    12: ("gatekeeper_trial", "Confront the Gatekeeper", "Affronta il Guardiano",
-         "Bosses", "research", {"type": "item", "title": "Defeat the Gatekeeper and claim its disc",
-                                "item": "eternal_starlight:music_disc_optimized_option", "boss": True}),
+    12: ("gatekeeper_trial", "Confront the Sun Spirit", "Affronta lo Spirito del Sole",
+         "Bosses", "research", {"type": "kill", "title": "Defeat the Sun Spirit in the Aether Gold Dungeon",
+                                "entity": "aether:sun_spirit", "count": 1}),
     15: ("ignis_trial", "Survive the Ignis encounter", "Sopravvivi allo scontro con Ignis",
          "Bosses", "frontier", {"type": "kill", "title": "Defeat Ignis in the Oblivion Age", "entity": "cataclysm:ignis", "count": 1}),
 }
@@ -119,12 +118,12 @@ BOSS_HINTS = {
          "mansions and illager forts."],
         ["Gli Evocatori arrivano nei raid dalla quinta ondata, che c'è solo a difficoltà Normale e Difficile; "
          "sorvegliano anche le magioni e i forti degli illager."]),
-    9: (["The Colossus guards a Mossy Temple in jungles: an Eye of Moss points the way."],
-        ["Il Colosso custodisce un Tempio Muschioso nelle giungle: un Occhio di Muschio indica la strada."]),
-    12: (["The Gatekeeper yields instead of dying: every defeat drops the music disc \"Optimized Option\", the proof of "
-          "victory this quest asks for."],
-         ["Il Guardiano si arrende invece di morire: ogni sconfitta lascia il disco \"Optimized Option\", la prova "
-          "di vittoria che questa missione richiede."]),
+    9: (["The Forgotten Guardian waits inside the Undergarden's Catacombs."],
+        ["Il Guardiano Dimenticato attende nelle Catacombe dell'Undergarden."]),
+    12: (["The Sun Spirit rules the Gold Dungeon in the Aether: speak to it to begin the fight and reflect its ice balls."],
+         ["Lo Spirito del Sole domina il Dungeon d'Oro nell'Aether: parlagli per iniziare lo scontro e respingi le sue sfere di ghiaccio."]),
+    13: (["The Valkyrie Queen presides over the Aether's Silver Dungeon: collect ten Victory Medals from Valkyries to challenge her."],
+         ["La Regina Valchiria presiede il Dungeon d'Argento nell'Aether: raccogli dieci Medaglie della Vittoria dalle Valchirie per sfidarla."]),
 }
 # How to enter a dimension, added to every quest that asks to travel there.
 DIMENSION_HINTS = {
@@ -142,13 +141,13 @@ AGE_BOSSES = {
     1: ("minecraft:ravager", "a Ravager", "un Devastatore"),
     2: ("minecraft:evoker", "an Evoker", "un Evocatore"),
     3: ("minecraft:elder_guardian", "an Elder Guardian", "un Guardiano Anziano"),
-    4: ("block_factorys_bosses:yeti", "the Yeti", "lo Yeti"),
+    4: ("mowziesmobs:umvuthi", "Umvuthi, the Sunbird", "Umvuthi, l'Uccello del Sole"),
     5: ("mowziesmobs:frostmaw", "the Frostmaw", "il Frostmaw"),  # the Aether Slider stays optional: its portal needs glowstone
     8: ("mowziesmobs:ferrous_wroughtnaut", "the Ferrous Wroughtnaut", "il Ferrous Wroughtnaut"),
-    9: ("legendary_monsters:overgrown_colossus", "the Overgrown Colossus", "il Colosso Ricoperto"),
+    9: ("undergarden:forgotten_guardian", "the Forgotten Guardian", "il Guardiano Dimenticato"),
     10: ("minecraft:ender_dragon", "the Ender Dragon", "l'Ender Dragon"),
     11: ("minecraft:warden", "the Warden", "il Warden"),
-    13: ("bosses_of_mass_destruction:lich", "the Lich", "il Lich"),
+    13: ("aether:valkyrie_queen", "the Valkyrie Queen", "la Regina Valchiria"),
     14: ("draconicevolution:draconic_guardian", "the Chaos Guardian", "il Guardiano del Caos"),
 }
 # Mandatory progression steps per Age, chained after the research quest: (slug, en, it, item, count).
@@ -169,7 +168,7 @@ AGE_STEPS = {
         ("lightning_rod", "Tame the lightning", "Doma il fulmine", "minecraft:lightning_rod", 1),
         ("spyglass", "Survey from afar", "Osserva da lontano", "minecraft:spyglass", 1),
         ("brush", "Dig up the past", "Riporta alla luce il passato", "minecraft:brush", 1),
-        ("botany_pot", "Grow crops indoors", "Coltiva al chiuso", "botanypots:terracotta_botany_pot", 1)],
+        ("botany_pot", "Enrich farm soil", "Arricchisci il terreno", "farmersdelight:rich_soil", 4)],
     4: [("bronze_stock", "Stockpile bronze", "Accumula bronzo", "mekanism:ingot_bronze", 16),
         ("beehive", "Keep bees", "Alleva api", "minecraft:beehive", 1),
         ("honey", "Bottle honey", "Imbottiglia il miele", "minecraft:honey_bottle", 4),
@@ -196,7 +195,7 @@ AGE_STEPS = {
         ("water_wheel", "Harness a water wheel", "Sfrutta una ruota idraulica", "create:water_wheel", 1),
         ("press", "Build a mechanical press", "Costruisci una pressa meccanica", "create:mechanical_press", 1),
         ("brass", "Alloy brass", "Crea l'ottone", "create:brass_ingot", 8),
-        ("coke_brick", "Fire coke bricks", "Cuoci mattoni da coke", "immersiveengineering:cokebrick", 27)],
+        ("coke_brick", "Capture a blaze burner", "Cattura un bruciatore blaze", "create:blaze_burner", 1)],
     9: [("energy_cell", "Store energy", "Accumula energia", "powah:energy_cell_basic", 1),
         ("furnator", "Burn fuel for power", "Brucia combustibile per energia", "powah:furnator_basic", 1),
         ("rs_controller", "Wire a storage network", "Cabla una rete di archiviazione", "refinedstorage:controller", 1),
@@ -215,7 +214,7 @@ AGE_STEPS = {
     12: [("desh", "Refine desh", "Raffina il desh", "ad_astra:desh_ingot", 8),
          ("rocket_2", "Build a tier 2 rocket", "Costruisci un razzo di livello 2", "ad_astra:tier_2_rocket", 1),
          ("ostrum", "Refine ostrum", "Raffina l'ostrum", "ad_astra:ostrum_ingot", 8),
-         ("starlit", "Cut starlit diamonds", "Taglia diamanti stellati", "eternal_starlight:starlit_diamond", 4),
+         ("starlit", "Grow entro crystals", "Coltiva cristalli entro", "extendedae:entro_crystal", 4),
          ("quantum", "Stabilize quantum crystals", "Stabilizza cristalli quantici", "oalgocraft:quantum_crystal", 8)],
     13: [("inferium", "Grow inferium essence", "Coltiva essenza di inferium", "mysticalagriculture:inferium_essence", 32),
          ("prosperity", "Harvest prosperity shards", "Raccogli frammenti di prosperità",
@@ -254,7 +253,7 @@ THEMES = {
     9: ("Voltaic alloy carries electricity into storage, motors, and automation.", "Balance charge and output before entering the storm country.", "La lega voltaica porta l'elettricità in accumulatori, motori e automazione.", "Bilancia carica e potenza prima di entrare nelle terre tempestose."),
     10: ("Irradiated alloy and containment systems make atomic engineering possible.", "Protect the operator, measure the hazard, and enter the End prepared.", "La lega irradiata e i sistemi di contenimento rendono possibile l'ingegneria atomica.", "Proteggi l'operatore, misura il rischio e affronta l'End con preparazione."),
     11: ("Titanium, computers, and orbital engineering define the Futuristic Age.", "Program a computer and prepare dependable equipment for space travel.", "Titanio, computer e ingegneria orbitale definiscono l'Età Futuristica.", "Programma un computer e prepara attrezzatura affidabile per lo spazio."),
-    12: ("Quantum materials and alien worlds push engineering beyond familiar physics.", "Secure a starlit diamond and chart a route through the cosmic frontier.", "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.", "Ottieni un diamante stellato e traccia una rotta nella frontiera cosmica."),
+    12: ("Quantum materials and alien worlds push engineering beyond familiar physics.", "Refine calorite and chart a route through the cosmic frontier.", "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.", "Raffina la calorite e traccia una rotta nella frontiera cosmica."),
     13: ("Celestial gold binds divine relics, sacred gardens, and powerful magic.", "The Celestial Realm is a test of preparation as much as strength.", "L'oro celeste unisce reliquie divine, giardini sacri e magia potente.", "Il Regno Celeste mette alla prova preparazione e forza."),
     14: ("Dimensional alloy stabilizes rifts and lets explorers cross broken worlds.", "Carry a complete kit through a realm where distance itself is unreliable.", "La lega dimensionale stabilizza le fratture e permette di attraversare mondi spezzati.", "Porta un equipaggiamento completo dove perfino la distanza è instabile."),
     15: ("Abyssal metal survives the last dark frontier and its corrupted guardians.", "Do not enter Oblivion without a full set and a tested route home.", "Il metallo abissale resiste all'ultima frontiera oscura e ai suoi guardiani corrotti.", "Non entrare nell'Oblio senza un set completo e una via di ritorno."),
@@ -389,7 +388,8 @@ def quest_templates(age: int) -> list[dict[str, Any]]:
 
     configured_dimensions = json.loads(AGES_CONFIG.read_text(encoding="utf-8")).get("dimensions", {})
     extra_dimensions = [dimension for dimension, required_age in configured_dimensions.items()
-                        if int(required_age) == age and dimension != dim and dimension != "minecraft:overworld"]
+                        if int(required_age) == age and dimension != dim and dimension != "minecraft:overworld"
+                        and dimension in DIMENSION_NAMES]
     orbital_dimensions = [dimension for dimension in extra_dimensions
                           if age == 12 and dimension.endswith("_orbit")]
     extra_dimensions = [dimension for dimension in extra_dimensions if dimension not in orbital_dimensions]
@@ -399,7 +399,7 @@ def quest_templates(age: int) -> list[dict[str, Any]]:
                         dimension.split(":", 1)[-1].replace("_", " ").title()))
         slug = "frontier_extra_" + re.sub(r"[^a-z0-9]+", "_", dimension).strip("_")
         quests.append(q(slug, f"Chart {en_name}", f"Esplora {it_name}", "Dimensions",
-                        age == 12 and not dimension.endswith("_orbit"),
+                        age == 12 and not dimension.endswith("_orbit") and dimension != "eternal_starlight:starlight",
                         ["research"], {"type": "dimension", "title": f"Travel to {en_name}", "dimension": dimension},
                         en_desc=[title, f"Record a safe route through {en_name}."],
                         it_desc=[line_it, f"Trova un percorso sicuro per {it_name}."],

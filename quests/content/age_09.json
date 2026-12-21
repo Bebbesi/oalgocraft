@@ -706,12 +706,12 @@
       "description": [
         "Voltaic alloy carries electricity into storage, motors, and automation.",
         "This optional milestone introduces a signature system of the Age.",
-        "The Colossus guards a Mossy Temple in jungles: an Eye of Moss points the way."
+        "The Forgotten Guardian waits inside the Undergarden's Catacombs."
       ],
       "description_it": [
         "La lega voltaica porta l'elettricità in accumulatori, motori e automazione.",
         "Questa tappa facoltativa introduce un sistema caratteristico dell'Età.",
-        "Il Colosso custodisce un Tempio Muschioso nelle giungle: un Occhio di Muschio indica la strada."
+        "Il Guardiano Dimenticato attende nelle Catacombe dell'Undergarden."
       ],
       "category": "Technology",
       "mandatory": false,
@@ -734,18 +734,18 @@
     },
     {
       "key": "a09_age_boss",
-      "title": "Defeat the Overgrown Colossus",
-      "title_it": "Sconfiggi il Colosso Ricoperto",
+      "title": "Defeat the Forgotten Guardian",
+      "title_it": "Sconfiggi il Guardiano Dimenticato",
       "subtitle": "Electrical Age",
       "description": [
         "Voltaic alloy carries electricity into storage, motors, and automation.",
-        "The Electrical Age ends with a trial of strength: defeat the Overgrown Colossus.",
-        "The Colossus guards a Mossy Temple in jungles: an Eye of Moss points the way."
+        "The Electrical Age ends with a trial of strength: defeat the Forgotten Guardian.",
+        "The Forgotten Guardian waits inside the Undergarden's Catacombs."
       ],
       "description_it": [
         "La lega voltaica porta l'elettricità in accumulatori, motori e automazione.",
-        "L'Età Elettrica si chiude con una prova di forza: sconfiggi il Colosso Ricoperto.",
-        "Il Colosso custodisce un Tempio Muschioso nelle giungle: un Occhio di Muschio indica la strada."
+        "L'Età Elettrica si chiude con una prova di forza: sconfiggi il Guardiano Dimenticato.",
+        "Il Guardiano Dimenticato attende nelle Catacombe dell'Undergarden."
       ],
       "category": "Bosses",
       "mandatory": true,
@@ -757,8 +757,8 @@
       "tasks": [
         {
           "type": "kill",
-          "title": "Defeat the Overgrown Colossus",
-          "entity": "legendary_monsters:overgrown_colossus",
+          "title": "Defeat the Forgotten Guardian",
+          "entity": "undergarden:forgotten_guardian",
           "count": 1
         }
       ],

@@ -19485,6 +19485,76 @@
     },
     {
      "kind": "landmarks",
+     "key": "cx_s_mes_royalty_mega_ship",
+     "age": 10,
+     "ns": "mes",
+     "structure": "mes:royalty_mega_ship",
+     "title": "Locate: Royalty Mega Ship",
+     "title_it": "Trova: Royalty Mega Ship",
+     "description": [
+      "Find a Royalty Mega Ship (mes).",
+      "Explorer's Compass can locate structures."
+     ],
+     "description_it": [
+      "Trova la struttura Royalty Mega Ship (mes).",
+      "La Bussola dell'Esploratore può localizzarla."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "structure",
+       "structure": "mes:royalty_mega_ship"
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 65
+      }
+     ],
+     "depends_on": [
+      "a10_start"
+     ],
+     "icon": "minecraft:map"
+    },
+    {
+     "kind": "landmarks",
+     "key": "cx_s_mes_royalty_mega_ship_crashed",
+     "age": 10,
+     "ns": "mes",
+     "structure": "mes:royalty_mega_ship_crashed",
+     "title": "Locate: Royalty Mega Ship Crashed",
+     "title_it": "Trova: Royalty Mega Ship Crashed",
+     "description": [
+      "Find a Royalty Mega Ship Crashed (mes).",
+      "Explorer's Compass can locate structures."
+     ],
+     "description_it": [
+      "Trova la struttura Royalty Mega Ship Crashed (mes).",
+      "La Bussola dell'Esploratore può localizzarla."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "structure",
+       "structure": "mes:royalty_mega_ship_crashed"
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 65
+      }
+     ],
+     "depends_on": [
+      "a10_start"
+     ],
+     "icon": "minecraft:map"
+    },
+    {
+     "kind": "landmarks",
      "key": "cx_s_mes_starlight_voyager",
      "age": 10,
      "ns": "mes",

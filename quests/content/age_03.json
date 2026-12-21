@@ -667,8 +667,8 @@
     },
     {
       "key": "a03_step_botany_pot",
-      "title": "Grow crops indoors",
-      "title_it": "Coltiva al chiuso",
+      "title": "Enrich farm soil",
+      "title_it": "Arricchisci il terreno",
       "subtitle": "Copper Age",
       "description": [
         "Copper makes tools, fittings, and early electrical experiments possible.",
@@ -683,13 +683,13 @@
       "depends_on": [
         "a03_step_brush"
       ],
-      "icon": "botanypots:terracotta_botany_pot",
+      "icon": "farmersdelight:rich_soil",
       "tasks": [
         {
           "type": "item",
-          "title": "Grow crops indoors",
-          "item": "botanypots:terracotta_botany_pot",
-          "count": 1
+          "title": "Enrich farm soil",
+          "item": "farmersdelight:rich_soil",
+          "count": 4
         }
       ],
       "rewards": [],

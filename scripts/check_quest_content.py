@@ -56,7 +56,7 @@ ATTUNEMENT_AGES = [7, 9, 13, 14, 15, 16]
 SIGNATURE_ITEMS = {
     1: "minecraft:flint", 2: "minecraft:stone", 3: "minecraft:copper_ingot",
     4: "mekanism:ingot_bronze", 5: "oalgocraft:wrought_iron_ingot",
-    6: "immersiveengineering:ingot_steel", 7: "oalgocraft:arcane_steel_ingot",
+    6: "mekanism:ingot_steel", 7: "oalgocraft:arcane_steel_ingot",
     8: "oalgocraft:industrial_steel_ingot", 9: "oalgocraft:voltaic_alloy_ingot",
     10: "oalgocraft:irradiated_alloy_ingot", 11: "oalgocraft:titanium_ingot",
     12: "oalgocraft:quantum_crystal", 13: "oalgocraft:celestial_gold_ingot",
@@ -121,7 +121,7 @@ PLANNED_PATTERNS: list[tuple[re.Pattern[str], int]] = [
     (re.compile(r"^minecraft:(stone_|cobblestone|furnace|smoker|blast_furnace|brick|bricks|campfire|charcoal|coal)"), 2),
     (re.compile(r"^mekanism:(raw_tin|ingot_tin|tin_ore|deepslate_tin_ore|ingot_bronze)$"), 4),
     (re.compile(r"^magistuarmory:(steel|knight|crusader|jousting|gothic|maximilian|armet|kettlehat)"), 6),
-    (re.compile(r"^immersiveengineering:ingot_steel$"), 6),
+    (re.compile(r"^(immersiveengineering|mekanism):ingot_steel$"), 6),
     (re.compile(r"^ad_astra:.*(calorite|ostrum|tier_3|tier_4|mars|venus|mercury|glacio)"), 12),
     (re.compile(r"^draconicevolution:.*(chaotic|chaos)"), 15),
     (re.compile(r"^mysticalagriculture:.*(supremium|insanium)"), 14),
@@ -563,7 +563,7 @@ def validate(chapters: dict[int, dict[str, Any]], idx: Index, resolver: AgeResol
         dims_cfg = [d for d, a in (resolver.cfg.get("dimensions") or {}).items() if a == n and d != "minecraft:overworld"]
         dims_used = {t.get("dimension") for q in quests for t in q.get("tasks", []) if t.get("type") == "dimension"}
         for d in dims_cfg:
-            if d not in dims_used:
+            if d in idx.dimensions and d not in dims_used:
                 warnings.append(f"{fn}: ages.json dimension {d} (Age {n}) has no dimension task in this chapter")
 
     # dependency graph checks
