@@ -113,7 +113,7 @@ _version = 6
 				# NONE: Fastest, there will be a pronounced border between DH and MC rendering. 
 				# SINGLE_PASS: Fades after MC's transparent pass, opaque blocks underwater won't be faded. 
 				# DOUBLE_PASS: Slowest, fades after both MC's opaque and transparent passes, provides the smoothest transition.
-				vanillaFadeMode = "DOUBLE_PASS"
+				vanillaFadeMode = "SINGLE_PASS"
 				#
 				# This is the same as vanilla Biome Blending settings for Lod area. 
 				#     Note: anything above '0' will slow down LOD loading time. 
@@ -161,7 +161,7 @@ _version = 6
 				#
 				# False = DH will render a single layer of clouds, like vanilla Minecraft. 
 				# True = DH will render 3 layers of clouds at different heights.
-				enableMultiLayerClouds = true
+				enableMultiLayerClouds = false
 				#
 				# A comma separated separated list of dimension resource locations where DH clouds will render.
 				# 
@@ -732,7 +732,7 @@ _version = 6
 		# but may cause server/simulation lag. 
 		# Note: unlike other modes this option DOES save generated chunks to 
 		# Minecraft's region files.
-		chunkGeneratorMode = "INTERNAL_SERVER"
+		chunkGeneratorMode = "PRE_EXISTING_ONLY"
 		#
 		# If the Minecraft server thread is taking too long 
 		# Distant Horizons will pause world gen to reduce server stuttering/lag.
@@ -848,7 +848,7 @@ _version = 6
 	[common.multiThreading]
 		#
 		# How many threads should be used by Distant Horizons?
-		numberOfThreads = 4
+		numberOfThreads = 2
 		#
 		# A value between 1.0 and 0.0 that represents the percentage 
 		# of time each thread can run before going idle. 

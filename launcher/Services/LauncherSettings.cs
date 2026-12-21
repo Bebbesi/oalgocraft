@@ -24,13 +24,18 @@ public static class LauncherSettings
         "OalgoCraftLauncher",
         "settings.json");
 
-    /// <summary>The most the game may take: the computer's memory minus 2 GB for Windows, at least the minimum.</summary>
+    /// <summary>
+    /// The most the game may take: leaves at least 6 GB for Windows and native Vulkan/DH memory, capped at 12 GB
+    /// (14 GB on 32+ GB machines) so players do not trigger Windows paging stutter with oversized heaps.
+    /// </summary>
     public static int MaxMemoryGb
     {
         get
         {
             var totalGb = (int)(GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / (1024L * 1024 * 1024));
-            return Math.Max(MinMemoryGb, totalGb - 2);
+            // 32 GB machines typically expose ~31 GiB after BIOS/iGPU reservation.
+            var cap = totalGb >= 30 ? 14 : 12;
+            return Math.Clamp(totalGb - 6, MinMemoryGb, cap);
         }
     }
 
