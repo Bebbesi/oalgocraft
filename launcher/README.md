@@ -74,7 +74,7 @@ next one and the choice applies from the next start (`garbageCollector` in `sett
 * **Shenandoah**: short pauses with CompressedOops + `-XX:+UseCompactObjectHeaders` on Java 25+. Some Java builds lack
   it (Temurin has it, Oracle's does not); the launcher checks the chosen Java and falls back to G1 when refused.
 
-Every collector also gets `-XX:+DisableExplicitGC -XX:+PerfDisableSharedMem -XX:ReservedCodeCacheSize=512m -XX:MetaspaceSize=512m -XX:SoftRefLRUPolicyMSPerMB=50`.
+Every collector also gets `-XX:+DisableExplicitGC -XX:+PerfDisableSharedMem -XX:ReservedCodeCacheSize=512m -XX:MetaspaceSize=512m -XX:SoftRefLRUPolicyMSPerMB=10`.
 
 ## Access (whitelist)
 

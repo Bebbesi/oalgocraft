@@ -20,9 +20,9 @@ public sealed class MinecraftLaunchService
         "-XX:+DisableExplicitGC", "-XX:+PerfDisableSharedMem",
         // Avoid CodeCache GC Threshold pauses (default 240M overflows on 349 mods) and early boot Metadata GC churn.
         "-XX:ReservedCodeCacheSize=512m", "-XX:MetaspaceSize=512m",
-        // Keep soft caches alive ~50 s per free GB (raised from 10 to avoid mid-game soft-ref cache eviction thrash
-        // while still clearing idle caches far faster than the JVM's ~17 min default).
-        "-XX:SoftRefLRUPolicyMSPerMB=50"
+        // Clear soft caches (ModernFix keeps recipe ingredient stacks behind 1.3M soft references) after ~10 s per free
+        // GB instead of ~17 min; documentation/PERFORMANCE.md, RAM pass 3.
+        "-XX:SoftRefLRUPolicyMSPerMB=10"
     };
 
     // Generational ZGC, the only ZGC mode since Java 24 (so no -XX:+ZGenerational): pauses under a millisecond,
