@@ -3,6 +3,7 @@ package com.oalgocraft.core.jei;
 import com.oalgocraft.core.OalgoCraft;
 import com.oalgocraft.core.rules.AgeLock;
 import com.oalgocraft.core.rules.ItemAges;
+import com.oalgocraft.core.rules.RulesManager;
 import com.oalgocraft.core.sync.ClientState;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
@@ -78,11 +79,14 @@ public final class AgeJeiPlugin implements IModPlugin {
 
         Player player = mc.player;
         var manager = currentRuntime.getIngredientManager();
+        boolean checkInitialPoison = player.isCreative() || ClientState.age() > 1;
+        ItemAges clientAges = checkInitialPoison ? RulesManager.forSide(true) : null;
         VISIBILITY.refresh(
                 true,
                 true,
                 manager::getAllItemStacks,
                 stack -> AgeLock.isLocked(player, stack),
+                clientAges == null ? null : stack -> clientAges.age(stack) > 1,
                 stacks -> manager.addIngredientsAtRuntime(VanillaTypes.ITEM_STACK, stacks),
                 stacks -> manager.refreshIngredientsAtRuntime(VanillaTypes.ITEM_STACK, stacks),
                 stacks -> manager.removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, stacks)

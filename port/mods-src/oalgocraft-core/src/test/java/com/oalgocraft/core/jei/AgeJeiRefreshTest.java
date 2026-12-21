@@ -98,4 +98,65 @@ class AgeJeiRefreshTest {
 
         assertTrue(calls.isEmpty());
     }
+
+    @Test
+    void initialPassRefreshesUnlockedHigherAgeStacksWhenAgeSyncRacedAheadOfJeiStartup() {
+        AgeJeiVisibility<String, String> visibility = new AgeJeiVisibility<>(s -> s, String::isEmpty);
+        // Simulate multiplayer login where AgeSyncPacket(age=3) arrived before onRuntimeAvailable:
+        // oak_log (Age 1), iron_ingot (Age 2, unlocked), seared_tank (Age 3, unlocked), diamond_sword (Age 4, still locked).
+        Set<String> jeiVisible = new LinkedHashSet<>(List.of("oak_log", "iron_ingot", "seared_tank", "diamond_sword"));
+        Set<String> ageAboveOne = Set.of("iron_ingot", "seared_tank", "diamond_sword");
+        Set<String> locked = new LinkedHashSet<>(List.of("diamond_sword"));
+
+        List<List<String>> refreshes = new ArrayList<>();
+        List<List<String>> removes = new ArrayList<>();
+
+        // First active pass: hides diamond_sword AND refreshes unlocked Age > 1 items (iron_ingot, seared_tank) once.
+        visibility.refresh(
+                true,
+                true,
+                () -> List.copyOf(jeiVisible),
+                locked::contains,
+                ageAboveOne::contains,
+                show -> jeiVisible.addAll(show),
+                show -> refreshes.add(List.copyOf(show)),
+                hide -> {
+                    removes.add(List.copyOf(hide));
+                    jeiVisible.removeAll(hide);
+                }
+        );
+
+        assertEquals(List.of(List.of("diamond_sword")), removes);
+        assertEquals(List.of(List.of("iron_ingot", "seared_tank")), refreshes);
+
+        // Second pass with no state change must NOT redundantly re-refresh already-synced items.
+        visibility.refresh(
+                true,
+                true,
+                () -> List.copyOf(jeiVisible),
+                locked::contains,
+                ageAboveOne::contains,
+                show -> jeiVisible.addAll(show),
+                show -> refreshes.add(List.copyOf(show)),
+                hide -> jeiVisible.removeAll(hide)
+        );
+
+        assertEquals(1, refreshes.size());
+
+        // After logout/rejoin clear(), initialSyncDone resets so the next session refreshes cleanly again.
+        visibility.clear();
+        visibility.refresh(
+                true,
+                true,
+                () -> List.copyOf(jeiVisible),
+                locked::contains,
+                ageAboveOne::contains,
+                show -> jeiVisible.addAll(show),
+                show -> refreshes.add(List.copyOf(show)),
+                hide -> jeiVisible.removeAll(hide)
+        );
+
+        assertEquals(2, refreshes.size());
+        assertEquals(List.of("iron_ingot", "seared_tank"), refreshes.get(1));
+    }
 }

@@ -14,10 +14,11 @@ Root cause:
   for unfiltered browsing and `@mod` search, but JEI's
   `IngredientFilter.onIngredientsAdded()` does NOT rebuild `ListElementInfo` or
   re-index `LuceneSearchStorage` for already-known elements.
-  Additionally, `AgeJeiPlugin.onRuntimeAvailable()` deferred the initial hide
-  pass via `mc.execute(...)`, allowing an `AgeSyncPacket` or creative toggle
-  arriving on the next tick to unlock items before they were cached in
-  `hiddenStacks`.
+  Additionally, on multiplayer join `ClientState.age` defaults to `1` until
+  `AgeSyncPacket(age > 1)` arrives; if the sync packet or Creative flag flips
+  between `JeiGuiStarter` index build and `onRuntimeAvailable` (or before a
+  deferred `mc.execute` tick), currently-unlocked Age > 1 items are never hidden
+  or restored and would stay indexed as `"???"` for the whole session.
 
 Fix (`oalgocraft-core-1.0.0-mc26.4.jar` -> `com/oalgocraft/core/jei/AgeJeiPlugin.class`):
   1. In the restore callback (`lambda$applyVisibility$1`), invoke
@@ -25,13 +26,18 @@ Fix (`oalgocraft-core-1.0.0-mc26.4.jar` -> `com/oalgocraft/core/jei/AgeJeiPlugin
      immediately after `addIngredientsAtRuntime(...)`, triggering JEI's
      `IngredientFilter.onIngredientsUpdated()` -> `refreshSearch()` so restored
      items are re-indexed under their real display names.
-  2. In `onRuntimeAvailable(IJeiRuntime)`, invoke a synthetic helper
-     `oalgo$applyOrScheduleVisibility()` that calls `applyVisibility()`
-     synchronously when already on the render thread (`mc.isSameThread()`),
-     falling back to `refreshVisibility()` otherwise.
+  2. In `onRuntimeAvailable(IJeiRuntime)`, invoke `oalgo$applyOrScheduleVisibility()`
+     which runs `applyVisibility()` synchronously when already on the render
+     thread (`mc.isSameThread()`), falling back to `refreshVisibility()` otherwise.
+  3. Track `oalgo$initialRefreshPending` (set in `onRuntimeAvailable`, cleared in
+     `onRuntimeUnavailable` and on the first active `applyVisibility()`): if the
+     player is already Creative or `ClientState.age() > 1` on that first pass,
+     refresh all currently-visible unlocked Age > 1 stacks via
+     `refreshIngredientsAtRuntime(...)` once to purge any pre-sync `"???"` entries.
 
 Composes cleanly with PR #99 (`patch_swarm_p3f_jei_agelock_gamemode_26_4.py`,
-which only touches `ClientState.class` and `ClientEvents.class`).
+which only touches `ClientState.class` and `ClientEvents.class`) and
+`patch_swarm_p3g_block_item_name_fallback_26_4.py`.
 
 Usage:
   python port/tools/patch_swarm_p3g_jei_search_refresh_26_4.py --check <mods_dir|jar> [--asm-dir <dir>]
@@ -67,6 +73,7 @@ import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldInsnNode;
+import org.objectweb.asm.tree.FieldNode;
 import org.objectweb.asm.tree.FrameNode;
 import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.InsnNode;
@@ -74,18 +81,32 @@ import org.objectweb.asm.tree.JumpInsnNode;
 import org.objectweb.asm.tree.LabelNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
 import org.objectweb.asm.util.CheckClassAdapter;
 
 public final class PatchAgeJeiSearchRefresh {
     private static final String OWNER = "com/oalgocraft/core/jei/AgeJeiPlugin";
+    private static final String VISIBILITY = "com/oalgocraft/core/jei/AgeJeiVisibility";
     private static final String ING_MGR = "mezz/jei/api/runtime/IIngredientManager";
-    private static final String ING_TYPE = "mezz/jei/api/ingredients/IIngredientType";
     private static final String VANILLA_TYPES = "mezz/jei/api/constants/VanillaTypes";
     private static final String ING_SUBTYPES = "Lmezz/jei/api/ingredients/IIngredientTypeWithSubtypes;";
     private static final String ADD_DESC = "(Lmezz/jei/api/ingredients/IIngredientType;Ljava/util/Collection;)V";
+    private static final String VIS_REFRESH_6 =
+            "(ZZLjava/util/function/Supplier;Ljava/util/function/Predicate;Ljava/util/function/Consumer;Ljava/util/function/Consumer;)V";
+    private static final String VIS_REFRESH_8 =
+            "(ZZLjava/util/function/Supplier;Ljava/util/function/Predicate;Ljava/util/function/Predicate;"
+                    + "Ljava/util/function/Consumer;Ljava/util/function/Consumer;Ljava/util/function/Consumer;)V";
     private static final String MC = "net/minecraft/client/Minecraft";
+    private static final String PLAYER = "net/minecraft/world/entity/player/Player";
+    private static final String ITEM_STACK = "net/minecraft/world/item/ItemStack";
+    private static final String CLIENT_STATE = "com/oalgocraft/core/sync/ClientState";
+    private static final String RULES_MANAGER = "com/oalgocraft/core/rules/RulesManager";
+    private static final String ITEM_AGES = "com/oalgocraft/core/rules/ItemAges";
     private static final String SYNC_HELPER = "oalgo$applyOrScheduleVisibility";
+    private static final String INIT_FIELD = "oalgo$initialRefreshPending";
+    private static final String INIT_HELPER = "oalgo$refreshInitiallyUnlocked";
+    private static final String INIT_HELPER_DESC = "(L" + ING_MGR + ";L" + PLAYER + ";)V";
 
     private static boolean hasRefreshCall(ClassNode cn) {
         for (MethodNode m : cn.methods) {
@@ -120,9 +141,37 @@ public final class PatchAgeJeiSearchRefresh {
         return false;
     }
 
+    private static boolean hasInitialPoisonRefresh(ClassNode cn) {
+        for (MethodNode m : cn.methods) {
+            if (!"applyVisibility".equals(m.name)) {
+                continue;
+            }
+            for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode mi) {
+                    if (OWNER.equals(mi.owner) && INIT_HELPER.equals(mi.name) && INIT_HELPER_DESC.equals(mi.desc)) {
+                        return true;
+                    }
+                    if (VISIBILITY.equals(mi.owner) && "refresh".equals(mi.name) && VIS_REFRESH_8.equals(mi.desc)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
     private static boolean hasMethod(ClassNode cn, String name, String desc) {
         for (MethodNode m : cn.methods) {
             if (name.equals(m.name) && desc.equals(m.desc)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean hasField(ClassNode cn, String name, String desc) {
+        for (FieldNode f : cn.fields) {
+            if (name.equals(f.name) && desc.equals(f.desc)) {
                 return true;
             }
         }
@@ -153,6 +202,109 @@ public final class PatchAgeJeiSearchRefresh {
         il.add(new InsnNode(Opcodes.RETURN));
         m.maxStack = 2;
         m.maxLocals = 1;
+        return m;
+    }
+
+    private static MethodNode buildInitialRefreshHelper() {
+        // locals: 0=manager, 1=player, 2=ages, 3=toRefresh, 4=iter, 5=stack
+        MethodNode m = new MethodNode(
+                Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC | Opcodes.ACC_SYNTHETIC,
+                INIT_HELPER,
+                INIT_HELPER_DESC,
+                null,
+                null);
+        InsnList il = m.instructions;
+        LabelNode lDoScan = new LabelNode();
+        LabelNode lLoop = new LabelNode();
+        LabelNode lDone = new LabelNode();
+        LabelNode lRet = new LabelNode();
+
+        // if (!oalgo$initialRefreshPending) return;
+        il.add(new FieldInsnNode(Opcodes.GETSTATIC, OWNER, INIT_FIELD, "Z"));
+        il.add(new JumpInsnNode(Opcodes.IFEQ, lRet));
+        // oalgo$initialRefreshPending = false;
+        il.add(new InsnNode(Opcodes.ICONST_0));
+        il.add(new FieldInsnNode(Opcodes.PUTSTATIC, OWNER, INIT_FIELD, "Z"));
+        // if (manager == null || player == null) return;
+        il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        il.add(new JumpInsnNode(Opcodes.IFNULL, lRet));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        il.add(new JumpInsnNode(Opcodes.IFNULL, lRet));
+        // if (!player.isCreative() && ClientState.age() <= 1) return;
+        il.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, PLAYER, "isCreative", "()Z", false));
+        il.add(new JumpInsnNode(Opcodes.IFNE, lDoScan));
+        il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, CLIENT_STATE, "age", "()I", false));
+        il.add(new InsnNode(Opcodes.ICONST_1));
+        il.add(new JumpInsnNode(Opcodes.IF_ICMPLE, lRet));
+
+        il.add(lDoScan);
+        il.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+        // ItemAges ages = RulesManager.forSide(true); if (ages == null) return;
+        il.add(new InsnNode(Opcodes.ICONST_1));
+        il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, RULES_MANAGER, "forSide", "(Z)L" + ITEM_AGES + ";", false));
+        il.add(new VarInsnNode(Opcodes.ASTORE, 2));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        il.add(new JumpInsnNode(Opcodes.IFNULL, lRet));
+        // ArrayList toRefresh = new ArrayList();
+        il.add(new TypeInsnNode(Opcodes.NEW, "java/util/ArrayList"));
+        il.add(new InsnNode(Opcodes.DUP));
+        il.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "java/util/ArrayList", "<init>", "()V", false));
+        il.add(new VarInsnNode(Opcodes.ASTORE, 3));
+        // Iterator iter = manager.getAllItemStacks().iterator();
+        il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, ING_MGR, "getAllItemStacks", "()Ljava/util/Collection;", true));
+        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Collection", "iterator", "()Ljava/util/Iterator;", true));
+        il.add(new VarInsnNode(Opcodes.ASTORE, 4));
+
+        il.add(lLoop);
+        il.add(new FrameNode(
+                Opcodes.F_APPEND,
+                3,
+                new Object[] { ITEM_AGES, "java/util/ArrayList", "java/util/Iterator" },
+                0,
+                null));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 4));
+        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Iterator", "hasNext", "()Z", true));
+        il.add(new JumpInsnNode(Opcodes.IFEQ, lDone));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 4));
+        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Iterator", "next", "()Ljava/lang/Object;", true));
+        il.add(new VarInsnNode(Opcodes.ASTORE, 5));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 5));
+        il.add(new TypeInsnNode(Opcodes.INSTANCEOF, ITEM_STACK));
+        il.add(new JumpInsnNode(Opcodes.IFEQ, lLoop));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 5));
+        il.add(new TypeInsnNode(Opcodes.CHECKCAST, ITEM_STACK));
+        il.add(new VarInsnNode(Opcodes.ASTORE, 5));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 5));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ITEM_STACK, "isEmpty", "()Z", false));
+        il.add(new JumpInsnNode(Opcodes.IFNE, lLoop));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 5));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ITEM_AGES, "age", "(L" + ITEM_STACK + ";)I", false));
+        il.add(new InsnNode(Opcodes.ICONST_1));
+        il.add(new JumpInsnNode(Opcodes.IF_ICMPLE, lLoop));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 5));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/util/ArrayList", "add", "(Ljava/lang/Object;)Z", false));
+        il.add(new InsnNode(Opcodes.POP));
+        il.add(new JumpInsnNode(Opcodes.GOTO, lLoop));
+
+        il.add(lDone);
+        il.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/util/ArrayList", "isEmpty", "()Z", false));
+        il.add(new JumpInsnNode(Opcodes.IFNE, lRet));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        il.add(new FieldInsnNode(Opcodes.GETSTATIC, VANILLA_TYPES, "ITEM_STACK", ING_SUBTYPES));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, ING_MGR, "refreshIngredientsAtRuntime", ADD_DESC, true));
+
+        il.add(lRet);
+        il.add(new FrameNode(Opcodes.F_FULL, 2, new Object[] { ING_MGR, PLAYER }, 0, new Object[] {}));
+        il.add(new InsnNode(Opcodes.RETURN));
+        m.maxStack = 3;
+        m.maxLocals = 6;
         return m;
     }
 
@@ -228,6 +380,61 @@ public final class PatchAgeJeiSearchRefresh {
             changed = true;
         }
 
+        if (!hasInitialPoisonRefresh(cn)) {
+            if (!hasField(cn, INIT_FIELD, "Z")) {
+                cn.fields.add(new FieldNode(
+                        Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC | Opcodes.ACC_VOLATILE | Opcodes.ACC_SYNTHETIC,
+                        INIT_FIELD,
+                        "Z",
+                        null,
+                        null));
+            }
+            int availSet = 0;
+            int unavailSet = 0;
+            int applyHooked = 0;
+            for (MethodNode m : cn.methods) {
+                if ("onRuntimeAvailable".equals(m.name) && "(Lmezz/jei/api/runtime/IJeiRuntime;)V".equals(m.desc)) {
+                    InsnList setTrue = new InsnList();
+                    setTrue.add(new InsnNode(Opcodes.ICONST_1));
+                    setTrue.add(new FieldInsnNode(Opcodes.PUTSTATIC, OWNER, INIT_FIELD, "Z"));
+                    m.instructions.insert(setTrue);
+                    availSet++;
+                } else if ("onRuntimeUnavailable".equals(m.name) && "()V".equals(m.desc)) {
+                    InsnList setFalse = new InsnList();
+                    setFalse.add(new InsnNode(Opcodes.ICONST_0));
+                    setFalse.add(new FieldInsnNode(Opcodes.PUTSTATIC, OWNER, INIT_FIELD, "Z"));
+                    m.instructions.insert(setFalse);
+                    unavailSet++;
+                } else if ("applyVisibility".equals(m.name) && "()V".equals(m.desc)) {
+                    for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
+                        if (n instanceof MethodInsnNode mi
+                                && mi.getOpcode() == Opcodes.INVOKEVIRTUAL
+                                && VISIBILITY.equals(mi.owner)
+                                && "refresh".equals(mi.name)
+                                && VIS_REFRESH_6.equals(mi.desc)) {
+                            InsnList call = new InsnList();
+                            call.add(new VarInsnNode(Opcodes.ALOAD, 3));
+                            call.add(new VarInsnNode(Opcodes.ALOAD, 2));
+                            call.add(new MethodInsnNode(
+                                    Opcodes.INVOKESTATIC, OWNER, INIT_HELPER, INIT_HELPER_DESC, false));
+                            m.instructions.insert(mi, call);
+                            applyHooked++;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (availSet != 1 || unavailSet != 1 || applyHooked != 1) {
+                throw new IllegalStateException(
+                        "Unexpected AgeJeiPlugin initial-refresh hooks: avail=" + availSet
+                                + " unavail=" + unavailSet + " apply=" + applyHooked);
+            }
+            if (!hasMethod(cn, INIT_HELPER, INIT_HELPER_DESC)) {
+                cn.methods.add(buildInitialRefreshHelper());
+            }
+            changed = true;
+        }
+
         if (changed) {
             ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
             cn.accept(new CheckClassAdapter(cw, true));
@@ -251,11 +458,7 @@ def find_asm_cp(asm_dir_arg: str | None) -> str:
     local_app = os.environ.get("LOCALAPPDATA")
     if local_app:
         candidates.append(Path(local_app) / "OalgoCraft" / "_client" / "libraries" / "org" / "ow2" / "asm")
-    candidates.extend([
-        Path(r"F:\oalgo_cli_test\libraries\org\ow2\asm"),
-        Path(r"C:\Users\ludov\Documents\OalgoCraft Server\libraries\org\ow2\asm"),
-        Path(r"C:\oalgocraft-boot\server-w22-jdk26\libraries\org\ow2\asm"),
-    ])
+    candidates.append(Path.home() / "Documents" / "OalgoCraft Server" / "libraries" / "org" / "ow2" / "asm")
     for base in candidates:
         if base.is_dir():
             jars = sorted(str(j) for j in base.rglob("*.jar"))

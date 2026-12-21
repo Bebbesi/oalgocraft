@@ -650,11 +650,7 @@ def find_asm_cp(asm_dir_arg: str | None) -> str:
     local_app = os.environ.get("LOCALAPPDATA")
     if local_app:
         candidates.append(Path(local_app) / "OalgoCraft" / "_client" / "libraries" / "org" / "ow2" / "asm")
-    candidates.extend([
-        Path(r"F:\oalgo_cli_test\libraries\org\ow2\asm"),
-        Path(r"C:\Users\ludov\Documents\OalgoCraft Server\libraries\org\ow2\asm"),
-        Path(r"C:\oalgocraft-boot\server-w22-jdk26\libraries\org\ow2\asm"),
-    ])
+    candidates.append(Path.home() / "Documents" / "OalgoCraft Server" / "libraries" / "org" / "ow2" / "asm")
     for base in candidates:
         if base.is_dir():
             jars = sorted(str(j) for j in base.rglob("*.jar"))
