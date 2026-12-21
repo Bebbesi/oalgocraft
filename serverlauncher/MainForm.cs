@@ -49,10 +49,6 @@ public sealed class MainForm : Form
     private CheckBox _eulaCheck = null!;
     private Button _acceptEulaButton = null!;
     private Button _prepareEulaButton = null!;
-    private Button _startButton = null!;
-    private Button _stopButton = null!;
-    private Button _restartButton = null!;
-    private Button _forceStopButton = null!;
     private Button? _dashStartButton;
     private Button? _dashStopButton;
     private Button? _dashRestartButton;
@@ -271,7 +267,6 @@ public sealed class MainForm : Form
         _pageHost.Controls.Clear();
         _serverPathBox = null!; _versionBox = null!; _installButton = null!; _installStatus = null!; _gitPullCheck = null;
         _eulaStatus = null!; _eulaCheck = null!; _acceptEulaButton = null!; _prepareEulaButton = null!;
-        _startButton = null!; _stopButton = null!; _restartButton = null!; _forceStopButton = null!;
         _javaPathBox = null!; _heapBox = null!; _modsList = null!; _worldList = null!; _worldNameBox = null!;
         _dashState = null; _dashPlayers = null; _dashTps = null; _dashMspt = null;
         _dashCpu = null; _dashRam = null; _dashServerCpu = null; _dashServerRam = null;
@@ -387,8 +382,8 @@ public sealed class MainForm : Form
         var (controlsCard, controls) = AddCard(stack, "Server controls", "Start, gracefully stop, restart, or terminate the selected server.", 126);
         controlsCard.AccentBarColor = Accent;
         _dashStartButton = MakeActionButton("▶  Start server", Good, () => StartServerAsync());
-        _dashStopButton = MakeActionButton("■  Graceful stop", SurfaceRaised, StopServer);
-        _toolTip.SetToolTip(_dashStopButton, "Graceful stop: sends /stop to save all chunks, players, and commit the Leyden AOT cache cleanly before exiting.");
+        _dashStopButton = MakeActionButton("■  Stop", SurfaceRaised, StopServer);
+        _toolTip.SetToolTip(_dashStopButton, "Stop (Graceful): sends /stop to save all chunks, players, and commit the Leyden AOT cache cleanly before exiting.");
         _dashRestartButton = MakeActionButton("↻  Restart", SurfaceRaised, RestartServer);
         _dashKillButton = MakeActionButton("✕  Kill server", Danger, ForceStopServer);
         _toolTip.SetToolTip(_dashKillButton, "Kill server: immediately terminates the Java process without saving.");
@@ -534,7 +529,7 @@ public sealed class MainForm : Form
 
     private void BuildServerPage()
     {
-        var stack = BeginPage("Server", "Install or update OalgoCraft, review the EULA, and manage the server process.");
+        var stack = BeginPage("Server", "Install or update OalgoCraft, review the EULA, and use the live server console.");
         var (_, install) = AddCard(stack, "OalgoCraft installation", "Installs NeoForge, the pack's server-side mods, oalgocraft-core and the pack's configs from this clone. The world, server.properties and your own mods are never touched.", 246);
         _serverPathBox = MakeTextBox(_settings.ServerDirectory);
         var browse = MakeButton("Browse…", SurfaceRaised);
@@ -570,16 +565,6 @@ public sealed class MainForm : Form
         _eulaStatus = MakeLabel("EULA status: not accepted.", 9, FontStyle.Regular, Warning);
         _eulaStatus.AutoSize = true;
         eula.Controls.Add(_eulaStatus);
-
-        var (_, processCard) = AddCard(stack, "Process controls", "Use Graceful stop first to save chunks and the Leyden AOT cache cleanly, or Kill server to terminate immediately.", 132);
-        _startButton = MakeActionButton("Start server", Good, () => StartServerAsync());
-        _stopButton = MakeActionButton("Graceful stop", SurfaceRaised, StopServer);
-        _toolTip.SetToolTip(_stopButton, "Graceful stop: sends /stop to the server so it saves all chunks, player inventories, and commits the Project Leyden AOT cache cleanly before exiting.");
-        _restartButton = MakeActionButton("Restart", SurfaceRaised, RestartServer);
-        _forceStopButton = MakeButton("✕  Kill server", Danger);
-        _toolTip.SetToolTip(_forceStopButton, "Kill server: terminates the Java process immediately without saving (use only if the server is completely frozen).");
-        _forceStopButton.Click += (_, _) => ForceStopServer();
-        AddActionButtons(processCard, _startButton, _stopButton, _restartButton, _forceStopButton);
 
         var (_, consoleCard) = AddCard(stack, "Server console", "Commands are sent to the running server process (or via RCON if external). Output is local to this manager.", 396);
         _consoleBox = MakeLogBox(250);
@@ -1494,10 +1479,6 @@ public sealed class MainForm : Form
         if (_acceptEulaButton is not null) _acceptEulaButton.Enabled = !serverBusy && !accepted && File.Exists(Path.Combine(directory, "eula.txt"));
         if (_prepareEulaButton is not null) _prepareEulaButton.Enabled = !serverBusy && supportedServer && !accepted && !File.Exists(Path.Combine(directory, "eula.txt"));
         if (_installButton is not null) _installButton.Enabled = !serverBusy && !_packOperationInProgress;
-        if (_startButton is not null) _startButton.Enabled = !serverBusy && supportedServer && accepted && !_packOperationInProgress;
-        if (_stopButton is not null) _stopButton.Enabled = _server.IsRunning;
-        if (_restartButton is not null) _restartButton.Enabled = _server.IsRunning;
-        if (_forceStopButton is not null) _forceStopButton.Enabled = _server.IsRunning;
         if (_dashStartButton is not null) _dashStartButton.Enabled = !serverBusy && supportedServer && accepted && !_packOperationInProgress;
         if (_dashStopButton is not null) _dashStopButton.Enabled = _server.IsRunning;
         if (_dashRestartButton is not null) _dashRestartButton.Enabled = true;
