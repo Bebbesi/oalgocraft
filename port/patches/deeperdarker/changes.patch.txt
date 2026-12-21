@@ -1,5 +1,5 @@
 diff --git a/build.gradle b/build.gradle
-index d995490..639006d 100644
+index d995490..7ed1d23 100644
 --- a/build.gradle
 +++ b/build.gradle
 @@ -1,7 +1,11 @@
@@ -91,7 +91,7 @@ index d995490..639006d 100644
  }
  
  tasks.withType(ProcessResources).configureEach {
-@@ -68,6 +90,472 @@ tasks.withType(ProcessResources).configureEach {
+@@ -68,6 +90,482 @@ tasks.withType(ProcessResources).configureEach {
      ]
      inputs.properties replaceProperties
      filesMatching(['META-INF/neoforge.mods.toml']) { expand replaceProperties }
@@ -502,6 +502,16 @@ index d995490..639006d 100644
 +                }
 +                ['ingredient', 'ingredients', 'template', 'base', 'addition'].each { k ->
 +                    if (r.containsKey(k)) r[k] = convertIng(r[k])
++                }
++                if (r.type instanceof String && r.type.startsWith('mekanism:') && r.input instanceof Map) {
++                    if (r.input.containsKey('item')) {
++                        r.input['ingredient'] = convertIng(r.input.remove('item'))
++                    } else if (r.input.containsKey('tag')) {
++                        r.input['ingredient'] = '#' + r.input.remove('tag')
++                    }
++                }
++                if (r.type == 'farmersdelight:cutting' && r.tool instanceof Map && r.tool.containsKey('type')) {
++                    r.tool['neoforge:ingredient_type'] = r.tool.remove('type')
 +                }
 +                writeJson(f, r)
 +            }
