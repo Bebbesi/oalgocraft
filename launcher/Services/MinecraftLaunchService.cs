@@ -11,7 +11,7 @@ namespace OalgoCraft.Launcher.Services;
 public sealed class MinecraftLaunchService
 {
 
-    // The player picks the collector in the launcher (LauncherSettings.GarbageCollector, ZGC by default); GcFlags
+    // The player picks the collector in the launcher (LauncherSettings.GarbageCollector, G1 by default); GcFlags
     // turns that choice into JVM flags. Only one collector flag may be given: two make the JVM refuse to start.
 
     // Flags every collector takes.
@@ -45,8 +45,8 @@ public sealed class MinecraftLaunchService
         "-XX:G1PeriodicGCInterval=60000" // give idle heap back to Windows in menus
     };
 
-    // Shenandoah: short pauses like ZGC with less memory overhead. Not every Java build has it (Temurin does, Oracle's
-    // does not), so CreateStartInfo falls back to ZGC when the chosen Java refuses it.
+    // Shenandoah: short pauses like ZGC with CompressedOops + Compact Object Headers (lower live heap than ZGC).
+    // Not every Java build has it (Temurin does, Oracle's does not), so CreateStartInfo falls back to G1 when refused.
     private static readonly string[] ShenandoahFlags =
     {
         "-XX:+UseShenandoahGC", "-XX:+UnlockExperimentalVMOptions", "-XX:ShenandoahUncommitDelay=30000",
@@ -275,7 +275,7 @@ public sealed class MinecraftLaunchService
         var javaMajor = JavaMajorVersion(javaPath);
         var collector = LauncherSettings.GarbageCollector;
         if (collector == GarbageCollector.Shenandoah && !JavaAcceptsFlags(javaPath, GcFlags(collector)))
-            collector = GarbageCollector.Zgc; // e.g. Shenandoah on a Java build without it
+            collector = GarbageCollector.G1; // e.g. Shenandoah on a Java build without it
         // G1 boots faster with -Xms4G; ZGC/Shenandoah never uncommit below -Xms, so -Xms2G lets them return idle RAM.
         var xmsCap = collector == GarbageCollector.G1 ? 4 : 2;
         var xmsGb = Math.Min(xmsCap, Math.Max(1, LauncherSettings.MemoryGb));
@@ -283,9 +283,9 @@ public sealed class MinecraftLaunchService
         startInfo.ArgumentList.Add($"-Xmx{LauncherSettings.MemoryGb}G"); // chosen in the launcher, 8 GB by default
         foreach (var flag in GcFlags(collector))
             startInfo.ArgumentList.Add(flag);
-        // JEP 519 (-XX:+UseCompactObjectHeaders): saves ~400-570 MB live client heap on Java 25+. Enabled ONLY on ZGC
-        // (intentionally omitted on G1 to avoid a Temurin 25.0.5.1+2-LTS G1 concurrent-mark nKlass segfault).
-        if (collector == GarbageCollector.Zgc && javaMajor >= 25)
+        // JEP 519 (-XX:+UseCompactObjectHeaders): enabled on ZGC and Shenandoah for Java 25+ (intentionally omitted on
+        // G1 to avoid a Temurin 25.0.5.1+2-LTS G1 concurrent-mark nKlass segfault under modded heap load).
+        if (collector is GarbageCollector.Zgc or GarbageCollector.Shenandoah && javaMajor >= 25)
             startInfo.ArgumentList.Add("-XX:+UseCompactObjectHeaders");
         // NeoForge's early loading window reads this before Default Options has copied options.txt, so without it the
         // very first launch shows the red Mojang background instead of the dark one the rest of the pack uses.
