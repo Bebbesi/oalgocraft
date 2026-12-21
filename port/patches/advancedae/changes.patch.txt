@@ -1,0 +1,2521 @@
+diff --git a/build.gradle b/build.gradle
+index 44cf471..e80e61e 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -73,6 +73,10 @@ neoForge {
+     }
+ }
+ 
++sourceSets.main.java {
++    exclude '**/datagen/**'
++}
++
+ sourceSets.main.resources {
+     srcDir 'src/generated/resources'
+     exclude '.cache/'
+@@ -86,62 +90,19 @@ configurations {
+ }
+ 
+ dependencies {
+-    runtimeOnly "curse.maven:glodium-957920:${glodium_file_id}"
+-    implementation "org.appliedenergistics:guideme:${guide_me_version}"
+-    api "org.appliedenergistics:appliedenergistics2:${ae2_version}"
+-    implementation "curse.maven:ex-pattern-provider-892005:${ex_pattern_file_id}"
++    implementation files("libs/guideme-26.4.1-alpha.jar")
++    api files("libs/AE2-Suite-26.4.jar")
++    implementation files("libs/de.mari_023.ae2wtlib_api-260.0.0-SNAPSHOT.jar")
+     jarJar implementation("io.github.pedroksl:ae2addonlib:${ae2addonlib_version}")
+-    jarJar implementation("de.mari_023:ae2wtlib_api:${ae2wtlib_version}") {
+-        transitive = false
+-    }
+-    runtimeOnly("de.mari_023:ae2wtlib:${ae2wtlib_version}") {
+-        transitive = false
+-    }
+ 
+-    implementation "com.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
+-    //compileOnly "dev.emi:emi-neoforge:${emi_version}:api"
+-    implementation "curse.maven:applied-flux-965012:${applied_flux_file_id}"
+-
+-    implementation "curse.maven:jade-324717:${jade_file_id}"
+-    //compileOnly "me.shedaniel:RoughlyEnoughItems-neoforge:${rei_version}"
+-    compileOnly "mezz.jei:jei-${jei_minecraft_version}-neoforge-api:${jei_version}"
++    implementation files("libs/geckolib-neoforge-26.4-5.6-alpha-1.jar")
++    implementation files("libs/Jade-mc26.4-NeoForge-26.4.1.jar")
++    compileOnly files("libs/jei-26.4-neoforge-32.4.0.8.jar")
+ 
+     // Compatibility
+     compileOnly "curse.maven:apothic-enchanting-1063926:${apothic_ench_file_id}"
+     compileOnly "curse.maven:irisshaders-455508:${iris_file_id}"
+-    //implementation "curse.maven:mega-cells-622112:${mega_file_id}"
+-    //implementation "curse.maven:mekanism-268560:${mekanism_file_id}"
+-    //implementation "curse.maven:applied-mekanistics-574300:${appmek_file_id}"
+-    implementation "top.theillusivec4.curios:curios-neoforge:${project.curios_version}:api"
+-    if (runtime_curio == "true") {
+-        runtimeOnly("top.theillusivec4.curios:curios-neoforge:${project.curios_version}")
+-    }
+-
+-    // Runtime Tests
+-    localRuntime "curse.maven:cucumber-272335:${cucumber_file_id}"
+-    localRuntime "curse.maven:mystical-agriculture-246640:${ma_file_id}"
+-
+-    localRuntime "curse.maven:dark-mode-everywhere-574123:8351344"
+-    localRuntime "curse.maven:placebo-283644:${placebo_file_id}"
+-    localRuntime "curse.maven:apothic-attributes-898963:${apothic_att_file_id}"
+-    localRuntime "curse.maven:apothic-enchanting-1063926:${apothic_ench_file_id}"
+-
+-    localRuntime "curse.maven:sodium-394468:${sodium_file_id}"
+-    localRuntime "curse.maven:irisshaders-455508:${iris_file_id}"
+-    // setup Xei
+-    switch (use_Xei) {
+-        case "emi":
+-            runtimeOnly "dev.emi:emi-neoforge:${emi_version}"
+-            break
+-        case "rei":
+-            runtimeOnly "me.shedaniel:RoughlyEnoughItems-neoforge:${rei_version}"
+-            runtimeOnly "dev.architectury:architectury-neoforge:15.0.8"
+-            runtimeOnly "curse.maven:cloth-config-348521:5729127"
+-            break
+-        case "jei":
+-            runtimeOnly "mezz.jei:jei-${jei_minecraft_version}-neoforge:${jei_version}"
+-            break
+-    }
++    implementation files("libs/curios-neoforge-18.0.0-beta.2+26.4.jar")
+ }
+ 
+ final generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+@@ -189,6 +150,7 @@ publishing {
+ 
+ tasks.withType(JavaCompile).configureEach {
+     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
++    options.compilerArgs.addAll(['-Xmaxerrs', '500', '-Xmaxwarns', '50'])
+ }
+ 
+ idea {
+diff --git a/gradle.properties b/gradle.properties
+index da372c0..5cf4f57 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -1,18 +1,18 @@
+ org.gradle.parallel=true
+-org.gradle.configuration-cache=true
++org.gradle.configuration-cache=false
+ org.gradle.warning.mode=all
+ 
+ ## Environment Properties
+-minecraft_version=26.1.2
+-neoforge_version=26.1.2.70-beta
+-neoforge_version_range=[26.1.2.21-beta,)
++minecraft_version=26.4
++neoforge_version=26.4.0.32-beta
++neoforge_version_range=[26.4.0.32-beta,)
+ loader_version_range=[1,)
+ 
+ ## Mod Properties
+ mod_id=advanced_ae
+ mod_name=Advanced AE
+ mod_license=LGPL-3.0
+-mod_version=26.1.7
++mod_version=26.4.0
+ version_type=release
+ mod_group_id=net.pedroksl.advanced_ae
+ mod_authors=Pedroksl
+@@ -20,19 +20,19 @@ mod_description=An AE2 addon that adds a lot of utilities and quality of life.
+ use_Xei=jei
+ 
+ ## Dependencies
+-ae2_version=26.1.10-beta
+-ae2wtlib_version=26.1.1-beta
+-ae2addonlib_version=26.1.3-alpha
++ae2_version=[26.4,)
++ae2wtlib_version=26.4
++ae2addonlib_version=26.4.0
+ glodium_file_id=8196173
+-geckolib_version=5.5.1
+-guide_me_version=26.1.10-alpha
++geckolib_version=5.6
++guide_me_version=26.4.1-alpha
+ ex_pattern_file_id=8196267
+ applied_flux_file_id=8512902
+ 
+ emi_version=1.1.22+1.21.1
+ rei_version=16.0.799
+-jei_version=29.5.0.26
+-jei_minecraft_version=26.1.2
++jei_version=32.4.0.8
++jei_minecraft_version=26.4
+ jade_file_id=7938398
+ 
+ mega_file_id=6853076
+diff --git a/settings.gradle b/settings.gradle
+index c6908b0..d603ba1 100644
+--- a/settings.gradle
++++ b/settings.gradle
+@@ -17,8 +17,8 @@ pluginManagement {
+         }
+     }
+     plugins {
+-        id 'net.neoforged.moddev' version '2.0.141'
+-        id 'net.neoforged.moddev.repositories' version '2.0.141'
++        id 'net.neoforged.moddev' version '2.0.150'
++        id 'net.neoforged.moddev.repositories' version '2.0.150'
+         id 'com.diffplug.spotless' version '8.4.0'
+     }
+ }
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/advanced_io_bus.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/advanced_io_bus.json
+index 27e6d4b..b724e7d 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/advanced_io_bus.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/advanced_io_bus.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:advanced_io_bus"
++        "recipes": "advanced_ae:advanced_io_bus"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:advanced_io_bus"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/advpartenc.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/advpartenc.json
+index c02d9a6..5f797f8 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/advpartenc.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/advpartenc.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:advpartenc"
++        "recipes": "advanced_ae:advpartenc"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:advpartenc"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/advpatpro2.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/advpatpro2.json
+index bf4a471..5d4fa4e 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/advpatpro2.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/advpatpro2.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:advpatpro2"
++        "recipes": "advanced_ae:advpatpro2"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:advpatpro2"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/advpatpropart.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/advpatpropart.json
+index 1c7ab3f..ae840ad 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/advpatpropart.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/advpatpropart.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:advpatpropart"
++        "recipes": "advanced_ae:advpatpropart"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:advpatpropart"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/attack_speed_card.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/attack_speed_card.json
+index 0ec6430..1dcfde7 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/attack_speed_card.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/attack_speed_card.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:attack_speed_card"
++        "recipes": "advanced_ae:attack_speed_card"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:attack_speed_card"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/auto_feeding_card.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/auto_feeding_card.json
+index cb5aecd..4eea5a3 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/auto_feeding_card.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/auto_feeding_card.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:auto_feeding_card"
++        "recipes": "advanced_ae:auto_feeding_card"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:auto_feeding_card"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/auto_stock_card.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/auto_stock_card.json
+index 68fd87c..9541ce6 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/auto_stock_card.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/auto_stock_card.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:auto_stock_card"
++        "recipes": "advanced_ae:auto_stock_card"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:auto_stock_card"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/camo_card.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/camo_card.json
+index 0293a91..b8ea110 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/camo_card.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/camo_card.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:camo_card"
++        "recipes": "advanced_ae:camo_card"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:camo_card"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/eaeadvpatpro.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/eaeadvpatpro.json
+index 16c4dd3..862c720 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/eaeadvpatpro.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/eaeadvpatpro.json
+@@ -19,7 +19,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:eaeadvpatpro"
++        "recipes": "advanced_ae:eaeadvpatpro"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -35,4 +35,4 @@
+       "advanced_ae:eaeadvpatpro"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/eaequantumaccel.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/eaequantumaccel.json
+index 3690498..6ef7988 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/eaequantumaccel.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/eaequantumaccel.json
+@@ -19,7 +19,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:eaequantumaccel"
++        "recipes": "advanced_ae:eaequantumaccel"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -35,4 +35,4 @@
+       "advanced_ae:eaequantumaccel"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/eaequantumunit.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/eaequantumunit.json
+index 79af7e2..b7124e8 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/eaequantumunit.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/eaequantumunit.json
+@@ -19,7 +19,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:eaequantumunit"
++        "recipes": "advanced_ae:eaequantumunit"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -35,4 +35,4 @@
+       "advanced_ae:eaequantumunit"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/evasion_card.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/evasion_card.json
+index 60d7323..3f8bcda 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/evasion_card.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/evasion_card.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:evasion_card"
++        "recipes": "advanced_ae:evasion_card"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:evasion_card"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/flight_card.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/flight_card.json
+index 4dc5f15..b1ec10e 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/flight_card.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/flight_card.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:flight_card"
++        "recipes": "advanced_ae:flight_card"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:flight_card"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/flight_drift_card.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/flight_drift_card.json
+index 9dc9590..0874f28 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/flight_drift_card.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/flight_drift_card.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:flight_drift_card"
++        "recipes": "advanced_ae:flight_drift_card"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:flight_drift_card"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/hp_buffer_card.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/hp_buffer_card.json
+index f382e25..986fb2c 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/hp_buffer_card.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/hp_buffer_card.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:hp_buffer_card"
++        "recipes": "advanced_ae:hp_buffer_card"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:hp_buffer_card"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/import_export_bus.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/import_export_bus.json
+index 95eae5c..b9da321 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/import_export_bus.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/import_export_bus.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:import_export_bus"
++        "recipes": "advanced_ae:import_export_bus"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:import_export_bus"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/jump_height_card.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/jump_height_card.json
+index d1fedfc..e10d6bf 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/jump_height_card.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/jump_height_card.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:jump_height_card"
++        "recipes": "advanced_ae:jump_height_card"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:jump_height_card"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/largeappupgrade.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/largeappupgrade.json
+index f1246e2..ccbc52e 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/largeappupgrade.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/largeappupgrade.json
+@@ -22,7 +22,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:largeappupgrade"
++        "recipes": "advanced_ae:largeappupgrade"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -38,4 +38,4 @@
+       "advanced_ae:largeappupgrade"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/lava_immunity_card.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/lava_immunity_card.json
+index 6456f9f..5a9b62c 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/lava_immunity_card.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/lava_immunity_card.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:lava_immunity_card"
++        "recipes": "advanced_ae:lava_immunity_card"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:lava_immunity_card"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/luck_card.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/luck_card.json
+index 29bf548..2d0277f 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/luck_card.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/luck_card.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:luck_card"
++        "recipes": "advanced_ae:luck_card"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:luck_card"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/magnet_card.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/magnet_card.json
+index e7a3cd6..dd51224 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/magnet_card.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/magnet_card.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:magnet_card"
++        "recipes": "advanced_ae:magnet_card"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:magnet_card"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/night_vision_card.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/night_vision_card.json
+index a2944df..83bb00c 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/night_vision_card.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/night_vision_card.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:night_vision_card"
++        "recipes": "advanced_ae:night_vision_card"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:night_vision_card"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/pick_craft_card.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/pick_craft_card.json
+index 0c2c671..ef2f9e3 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/pick_craft_card.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/pick_craft_card.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:pick_craft_card"
++        "recipes": "advanced_ae:pick_craft_card"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:pick_craft_card"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/portable_workbench_card.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/portable_workbench_card.json
+index b8dc110..cd42dfd 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/portable_workbench_card.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/portable_workbench_card.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:portable_workbench_card"
++        "recipes": "advanced_ae:portable_workbench_card"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:portable_workbench_card"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_alloy_block.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_alloy_block.json
+index c52ef31..1a37c18 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_alloy_block.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_alloy_block.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:quantum_alloy_block"
++        "recipes": "advanced_ae:quantum_alloy_block"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:quantum_alloy_block"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_alloy_block_slab.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_alloy_block_slab.json
+index 5453668..6a2dfd0 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_alloy_block_slab.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_alloy_block_slab.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:quantum_alloy_block_slab"
++        "recipes": "advanced_ae:quantum_alloy_block_slab"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:quantum_alloy_block_slab"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_alloy_block_stair.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_alloy_block_stair.json
+index 2d6d6cb..f978229 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_alloy_block_stair.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_alloy_block_stair.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:quantum_alloy_block_stair"
++        "recipes": "advanced_ae:quantum_alloy_block_stair"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:quantum_alloy_block_stair"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_alloy_block_wall.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_alloy_block_wall.json
+index cf34a6f..2b68c71 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_alloy_block_wall.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_alloy_block_wall.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:quantum_alloy_block_wall"
++        "recipes": "advanced_ae:quantum_alloy_block_wall"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:quantum_alloy_block_wall"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_alloy_from_block.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_alloy_from_block.json
+index d062b12..e5fb632 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_alloy_from_block.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_alloy_from_block.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:quantum_alloy_from_block"
++        "recipes": "advanced_ae:quantum_alloy_from_block"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:quantum_alloy_from_block"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_alloy_slab.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_alloy_slab.json
+index 309f22f..b833443 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_alloy_slab.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_alloy_slab.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:quantum_alloy_slab"
++        "recipes": "advanced_ae:quantum_alloy_slab"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:quantum_alloy_slab"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_alloy_stairs.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_alloy_stairs.json
+index 949976d..6bb902c 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_alloy_stairs.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_alloy_stairs.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:quantum_alloy_stairs"
++        "recipes": "advanced_ae:quantum_alloy_stairs"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:quantum_alloy_stairs"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_alloy_wall.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_alloy_wall.json
+index 23d298c..4d7adef 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_alloy_wall.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_alloy_wall.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:quantum_alloy_wall"
++        "recipes": "advanced_ae:quantum_alloy_wall"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:quantum_alloy_wall"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_base_card.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_base_card.json
+index b370946..24651ae 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_base_card.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_base_card.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:quantum_base_card"
++        "recipes": "advanced_ae:quantum_base_card"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:quantum_base_card"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_boots.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_boots.json
+index ead4b66..ead484a 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_boots.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_boots.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:quantum_boots"
++        "recipes": "advanced_ae:quantum_boots"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:quantum_boots"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_boots_item_reset.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_boots_item_reset.json
+index 3272d60..6158643 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_boots_item_reset.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_boots_item_reset.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:quantum_boots_item_reset"
++        "recipes": "advanced_ae:quantum_boots_item_reset"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:quantum_boots_item_reset"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_chestplate.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_chestplate.json
+index 1108f27..3d6f87e 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_chestplate.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_chestplate.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:quantum_chestplate"
++        "recipes": "advanced_ae:quantum_chestplate"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:quantum_chestplate"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_chestplate_item_reset.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_chestplate_item_reset.json
+index a15dce4..be47e47 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_chestplate_item_reset.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_chestplate_item_reset.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:quantum_chestplate_item_reset"
++        "recipes": "advanced_ae:quantum_chestplate_item_reset"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:quantum_chestplate_item_reset"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_crafter_terminal.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_crafter_terminal.json
+index 890ae46..cf51fd1 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_crafter_terminal.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_crafter_terminal.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:quantum_crafter_terminal"
++        "recipes": "advanced_ae:quantum_crafter_terminal"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:quantum_crafter_terminal"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_helmet.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_helmet.json
+index 8f7a9c9..24bb19a 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_helmet.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_helmet.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:quantum_helmet"
++        "recipes": "advanced_ae:quantum_helmet"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:quantum_helmet"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_helmet_item_reset.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_helmet_item_reset.json
+index c97cee4..669ec40 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_helmet_item_reset.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_helmet_item_reset.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:quantum_helmet_item_reset"
++        "recipes": "advanced_ae:quantum_helmet_item_reset"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:quantum_helmet_item_reset"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_leggings.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_leggings.json
+index 17ac34b..ef165dc 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_leggings.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_leggings.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:quantum_leggings"
++        "recipes": "advanced_ae:quantum_leggings"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:quantum_leggings"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_leggings_item_reset.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_leggings_item_reset.json
+index 56efad2..48f88a9 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_leggings_item_reset.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_leggings_item_reset.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:quantum_leggings_item_reset"
++        "recipes": "advanced_ae:quantum_leggings_item_reset"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:quantum_leggings_item_reset"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_storage_component.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_storage_component.json
+index b4df8eb..17e5f8a 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_storage_component.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantum_storage_component.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:quantum_storage_component"
++        "recipes": "advanced_ae:quantum_storage_component"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:quantum_storage_component"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantumaccel.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantumaccel.json
+index 0a92f6e..f19c0fc 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantumaccel.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantumaccel.json
+@@ -22,7 +22,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:quantumaccel"
++        "recipes": "advanced_ae:quantumaccel"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -38,4 +38,4 @@
+       "advanced_ae:quantumaccel"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantumcore.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantumcore.json
+index f5bf002..68b6e09 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantumcore.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantumcore.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:quantumcore"
++        "recipes": "advanced_ae:quantumcore"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:quantumcore"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantumcrafter.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantumcrafter.json
+index 9803f2b..38ff51c 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantumcrafter.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantumcrafter.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:quantumcrafter"
++        "recipes": "advanced_ae:quantumcrafter"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:quantumcrafter"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantumdataentangler.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantumdataentangler.json
+index a22395b..880b3f6 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantumdataentangler.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantumdataentangler.json
+@@ -22,7 +22,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:quantumdataentangler"
++        "recipes": "advanced_ae:quantumdataentangler"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -38,4 +38,4 @@
+       "advanced_ae:quantumdataentangler"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantummultithreader.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantummultithreader.json
+index 8d6a9f1..0e1a280 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantummultithreader.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantummultithreader.json
+@@ -22,7 +22,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:quantummultithreader"
++        "recipes": "advanced_ae:quantummultithreader"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -38,4 +38,4 @@
+       "advanced_ae:quantummultithreader"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantumstorage128.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantumstorage128.json
+index 02641e7..fee2d64 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantumstorage128.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantumstorage128.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:quantumstorage128"
++        "recipes": "advanced_ae:quantumstorage128"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:quantumstorage128"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantumstorage256.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantumstorage256.json
+index ef357a3..864b5e1 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantumstorage256.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantumstorage256.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:quantumstorage256"
++        "recipes": "advanced_ae:quantumstorage256"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:quantumstorage256"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantumstructure.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantumstructure.json
+index 8f2cd77..d54febb 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantumstructure.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantumstructure.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:quantumstructure"
++        "recipes": "advanced_ae:quantumstructure"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:quantumstructure"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantumunit.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantumunit.json
+index 5029956..5db4651 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantumunit.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/quantumunit.json
+@@ -22,7 +22,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:quantumunit"
++        "recipes": "advanced_ae:quantumunit"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -38,4 +38,4 @@
+       "advanced_ae:quantumunit"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/reach_card.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/reach_card.json
+index e219b32..e143439 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/reach_card.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/reach_card.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:reach_card"
++        "recipes": "advanced_ae:reach_card"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:reach_card"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/reactionchamber.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/reactionchamber.json
+index 05eaacb..fb97939 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/reactionchamber.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/reactionchamber.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:reactionchamber"
++        "recipes": "advanced_ae:reactionchamber"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:reactionchamber"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/recharging_card.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/recharging_card.json
+index 94e875e..8420e78 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/recharging_card.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/recharging_card.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:recharging_card"
++        "recipes": "advanced_ae:recharging_card"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:recharging_card"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/regeneration_card.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/regeneration_card.json
+index 4fbbd9d..9c0933a 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/regeneration_card.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/regeneration_card.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:regeneration_card"
++        "recipes": "advanced_ae:regeneration_card"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:regeneration_card"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/small_adv_pat_pro.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/small_adv_pat_pro.json
+index cb0ad11..bdd2488 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/small_adv_pat_pro.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/small_adv_pat_pro.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:small_adv_pat_pro"
++        "recipes": "advanced_ae:small_adv_pat_pro"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:small_adv_pat_pro"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/smalladvpatpro2.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/smalladvpatpro2.json
+index 15cb97c..345912a 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/smalladvpatpro2.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/smalladvpatpro2.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:smalladvpatpro2"
++        "recipes": "advanced_ae:smalladvpatpro2"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:smalladvpatpro2"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/smalladvpatpropart.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/smalladvpatpropart.json
+index 6ae180c..7970cf5 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/smalladvpatpropart.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/smalladvpatpropart.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:smalladvpatpropart"
++        "recipes": "advanced_ae:smalladvpatpropart"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:smalladvpatpropart"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/smallappupgrade.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/smallappupgrade.json
+index 777e511..13bc373 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/smallappupgrade.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/smallappupgrade.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:smallappupgrade"
++        "recipes": "advanced_ae:smallappupgrade"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:smallappupgrade"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/sprint_speed_card.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/sprint_speed_card.json
+index 49e1f94..7e0f687 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/sprint_speed_card.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/sprint_speed_card.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:sprint_speed_card"
++        "recipes": "advanced_ae:sprint_speed_card"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:sprint_speed_card"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/step_assist_card.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/step_assist_card.json
+index 60e9878..6bfd2fc 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/step_assist_card.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/step_assist_card.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:step_assist_card"
++        "recipes": "advanced_ae:step_assist_card"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:step_assist_card"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/stock_export_bus.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/stock_export_bus.json
+index 810b5c4..d1eae53 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/stock_export_bus.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/stock_export_bus.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:stock_export_bus"
++        "recipes": "advanced_ae:stock_export_bus"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:stock_export_bus"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/strength_card.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/strength_card.json
+index 4aa207e..4e2f9c7 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/strength_card.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/strength_card.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:strength_card"
++        "recipes": "advanced_ae:strength_card"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:strength_card"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/swim_speed_card.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/swim_speed_card.json
+index be45ad1..3f93394 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/swim_speed_card.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/swim_speed_card.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:swim_speed_card"
++        "recipes": "advanced_ae:swim_speed_card"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:swim_speed_card"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/throughput_monitor.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/throughput_monitor.json
+index 3d8dd0a..56c78c9 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/throughput_monitor.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/throughput_monitor.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:throughput_monitor"
++        "recipes": "advanced_ae:throughput_monitor"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:throughput_monitor"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/throughput_monitor_configurator.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/throughput_monitor_configurator.json
+index ff4541f..1b1e027 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/throughput_monitor_configurator.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/throughput_monitor_configurator.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:throughput_monitor_configurator"
++        "recipes": "advanced_ae:throughput_monitor_configurator"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:throughput_monitor_configurator"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/walk_speed_card.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/walk_speed_card.json
+index 0bbfb2c..0155dfe 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/walk_speed_card.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/walk_speed_card.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:walk_speed_card"
++        "recipes": "advanced_ae:walk_speed_card"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:walk_speed_card"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/water_breathing_card.json b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/water_breathing_card.json
+index 955a529..64f6929 100644
+--- a/src/generated/resources/data/advanced_ae/advancement/recipes/misc/water_breathing_card.json
++++ b/src/generated/resources/data/advanced_ae/advancement/recipes/misc/water_breathing_card.json
+@@ -13,7 +13,7 @@
+     },
+     "has_the_recipe": {
+       "conditions": {
+-        "recipe": "advanced_ae:water_breathing_card"
++        "recipes": "advanced_ae:water_breathing_card"
+       },
+       "trigger": "minecraft:recipe_unlocked"
+     }
+@@ -29,4 +29,4 @@
+       "advanced_ae:water_breathing_card"
+     ]
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/main/java/net/pedroksl/advanced_ae/client/AAEClient.java b/src/main/java/net/pedroksl/advanced_ae/client/AAEClient.java
+index 7e77757..8d30cf5 100644
+--- a/src/main/java/net/pedroksl/advanced_ae/client/AAEClient.java
++++ b/src/main/java/net/pedroksl/advanced_ae/client/AAEClient.java
+@@ -7,7 +7,10 @@ import java.util.Set;
+ import org.jetbrains.annotations.Nullable;
+ 
+ import net.minecraft.client.Minecraft;
++import net.minecraft.client.core.registries.ClientRegistries;
+ import net.minecraft.client.multiplayer.ClientLevel;
++import net.minecraft.core.registries.BuiltInRegistries;
++import net.minecraft.resources.ResourceKey;
+ import net.minecraft.world.item.crafting.RecipeMap;
+ import net.minecraft.world.item.crafting.RecipeType;
+ import net.minecraft.world.level.Level;
+@@ -19,7 +22,9 @@ import net.neoforged.neoforge.client.event.*;
+ import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+ import net.neoforged.neoforge.client.gui.ConfigurationScreen;
+ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
++import net.neoforged.neoforge.client.registries.NeoForgeClientRegistries;
+ import net.neoforged.neoforge.common.NeoForge;
++import net.neoforged.neoforge.registries.RegisterEvent;
+ import net.pedroksl.advanced_ae.AdvancedAE;
+ import net.pedroksl.advanced_ae.client.gui.*;
+ import net.pedroksl.advanced_ae.client.item.QuantumArmorItemModel;
+@@ -29,6 +34,7 @@ import net.pedroksl.advanced_ae.client.renderer.ThroughputMonitorRenderer;
+ import net.pedroksl.advanced_ae.common.definitions.AAEBlockEntities;
+ import net.pedroksl.advanced_ae.common.definitions.AAEFluids;
+ import net.pedroksl.advanced_ae.common.definitions.AAEMenus;
++import net.pedroksl.advanced_ae.common.fluids.QuantumInfusionFluidType;
+ import net.pedroksl.advanced_ae.common.parts.ThroughputMonitorPart;
+ import net.pedroksl.advanced_ae.gui.AdvancedIOBusMenu;
+ import net.pedroksl.advanced_ae.gui.QuantumCrafterTermMenu;
+@@ -57,10 +63,8 @@ public class AAEClient extends AdvancedAE {
+ 
+         NeoForge.EVENT_BUS.register(AAEClientPlayerEvents.class);
+ 
+-        eventBus.addListener(AAEClient::initScreens);
+-        eventBus.addListener(AAEClient::initRenderers);
++        eventBus.addListener(AAEClient::onRegisterClientRegistries);
+         eventBus.addListener(AAEClient::initClientExtensions);
+-        eventBus.addListener(AAEClient::registerItemModels);
+         eventBus.addListener(AAEClient::initFluidModels);
+         eventBus.addListener(this::registerHotkeys);
+ 
+@@ -69,7 +73,6 @@ public class AAEClient extends AdvancedAE {
+         INSTANCE = this;
+ 
+         eventBus.addListener(this::registerPartRenderers);
+-        eventBus.addListener(this::registerBlockStateModels);
+ 
+         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
+             AAEHotkeys.INSTANCE.checkHotkeys();
+@@ -91,7 +94,33 @@ public class AAEClient extends AdvancedAE {
+         return super.getRecipeMapForType(level, recipeType);
+     }
+ 
+-    private static void initScreens(RegisterMenuScreensEvent event) {
++    private static void onRegisterClientRegistries(RegisterEvent event) {
++        event.register(ClientRegistries.MENU_SCREEN, registry -> {
++            InitScreens.ScreenRegistrar registrar = (menuType, constructor) -> {
++                var id = BuiltInRegistries.MENU.getKey(menuType);
++                if (id != null) {
++                    registry.register(ResourceKey.create(ClientRegistries.MENU_SCREEN, id), constructor);
++                }
++            };
++            initScreens(registrar);
++        });
++        event.register(ClientRegistries.BLOCK_ENTITY_RENDERER, registry -> {
++            var id = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(AAEBlockEntities.REACTION_CHAMBER.get());
++            if (id != null) {
++                registry.register(
++                        ResourceKey.create(ClientRegistries.BLOCK_ENTITY_RENDERER, id),
++                        (net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider) ReactionChamberRenderer::new);
++            }
++        });
++        event.register(ClientRegistries.ITEM_MODEL_TYPE, registry -> {
++            registry.register(QuantumArmorItemModel.Unbaked.ID, QuantumArmorItemModel.Unbaked.MAP_CODEC);
++        });
++        event.register(NeoForgeClientRegistries.Keys.BLOCK_STATE_MODEL_TYPE, registry -> {
++            registry.register(QuantumComputerModel.Unbaked.ID, QuantumComputerModel.Unbaked.MAP_CODEC);
++        });
++    }
++
++    private static void initScreens(InitScreens.ScreenRegistrar event) {
+         InitScreens.register(
+                 event, AAEMenus.QUANTUM_COMPUTER.get(), QuantumComputerScreen::new, "/screens/quantum_computer.json");
+ 
+@@ -174,28 +203,19 @@ public class AAEClient extends AdvancedAE {
+         event.register(ThroughputMonitorPart.class, new ThroughputMonitorRenderer());
+     }
+ 
+-    private static void initRenderers(EntityRenderersEvent.RegisterRenderers event) {
+-        event.registerBlockEntityRenderer(AAEBlockEntities.REACTION_CHAMBER.get(), ReactionChamberRenderer::new);
+-    }
+-
+-    private void registerBlockStateModels(RegisterBlockStateModels event) {
+-        event.registerModel(QuantumComputerModel.Unbaked.ID, QuantumComputerModel.Unbaked.MAP_CODEC);
+-    }
+-
+     private static void initClientExtensions(RegisterClientExtensionsEvent event) {
+-        event.registerFluidType(
+-                new WaterBasedFluidModel<>(((WaterBasedFluidType) AAEFluids.QUANTUM_INFUSION.fluidType())),
+-                AAEFluids.QUANTUM_INFUSION.fluidType());
+-    }
+-
+-    private static void registerItemModels(RegisterItemModelsEvent event) {
+-        event.register(QuantumArmorItemModel.Unbaked.ID, QuantumArmorItemModel.Unbaked.MAP_CODEC);
++        event.registerFluid(
++                new WaterBasedFluidModel<>(QuantumInfusionFluidType.INSTANCE),
++                AAEFluids.QUANTUM_INFUSION.source(),
++                AAEFluids.QUANTUM_INFUSION.flowing());
+     }
+ 
+     private static void initFluidModels(RegisterFluidModelsEvent event) {
+         for (var fluid : AAEFluids.INSTANCE.getFluids()) {
+-            if (fluid.fluidType() instanceof WaterBasedFluidType type) {
+-                event.register(new WaterBasedFluidModel<>(type).get(), fluid::source, fluid::flowing);
++            if (fluid.source() instanceof WaterBasedFluidType type) {
++                var model = new WaterBasedFluidModel<>(type).get();
++                event.register(fluid::source, model);
++                event.register(fluid::flowing, model);
+             }
+         }
+     }
+diff --git a/src/main/java/net/pedroksl/advanced_ae/client/AAEClientNetworkHandler.java b/src/main/java/net/pedroksl/advanced_ae/client/AAEClientNetworkHandler.java
+index f15427c..702b3c7 100644
+--- a/src/main/java/net/pedroksl/advanced_ae/client/AAEClientNetworkHandler.java
++++ b/src/main/java/net/pedroksl/advanced_ae/client/AAEClientNetworkHandler.java
+@@ -26,20 +26,20 @@ public class AAEClientNetworkHandler extends ClientNetworkHandler {
+     }
+ 
+     public void handleAdvPatternEncoderPacket(AdvPatternEncoderPacket packet, Minecraft minecraft, Player player) {
+-        if (Minecraft.getInstance().screen instanceof AdvPatternEncoderScreen encoderGui) {
++        if (Minecraft.getInstance().gui.screen() instanceof AdvPatternEncoderScreen encoderGui) {
+             encoderGui.update(packet.dirMap());
+         }
+     }
+ 
+     public void handlePatternConfigServerUpdatePacket(
+             PatternConfigServerUpdatePacket packet, Minecraft minecraft, Player player) {
+-        if (Minecraft.getInstance().screen instanceof QuantumCrafterConfigPatternScreen screen) {
++        if (Minecraft.getInstance().gui.screen() instanceof QuantumCrafterConfigPatternScreen screen) {
+             screen.update(packet.inputs(), packet.output());
+         }
+     }
+ 
+     public void handlePatternsUpdatePacket(PatternsUpdatePacket packet, Minecraft minecraft, Player player) {
+-        if (Minecraft.getInstance().screen instanceof QuantumCrafterScreen screen) {
++        if (Minecraft.getInstance().gui.screen() instanceof QuantumCrafterScreen screen) {
+             screen.updateInvalidButtons(packet.invalidPatterns());
+             screen.updateEnabledButtons(packet.enabledPatterns());
+         }
+@@ -47,7 +47,7 @@ public class AAEClientNetworkHandler extends ClientNetworkHandler {
+ 
+     public void handleQuantumArmorUpgradeStatePacket(
+             QuantumArmorUpgradeStatePacket packet, Minecraft minecraft, Player player) {
+-        if (Minecraft.getInstance().screen instanceof QuantumArmorConfigScreen screen) {
++        if (Minecraft.getInstance().gui.screen() instanceof QuantumArmorConfigScreen screen) {
+             screen.refreshList(packet.selectedIndex(), packet.states());
+         }
+     }
+@@ -72,7 +72,7 @@ public class AAEClientNetworkHandler extends ClientNetworkHandler {
+ 
+     public void handleQuantumCrafterTerminalPacket(
+             QuantumCrafterTerminalPacket packet, Minecraft minecraft, Player player) {
+-        if (Minecraft.getInstance().screen instanceof QuantumCrafterTermScreen<?> screen) {
++        if (Minecraft.getInstance().gui.screen() instanceof QuantumCrafterTermScreen<?> screen) {
+             if (packet.fullUpdate()) {
+                 screen.postFullUpdate(
+                         packet.inventoryId(),
+@@ -90,7 +90,7 @@ public class AAEClientNetworkHandler extends ClientNetworkHandler {
+ 
+     public void handleClearQuantumCrafterTerminalPacket(
+             ClearQuantumCrafterTerminalPacket packet, Minecraft minecraft, Player player) {
+-        if (Minecraft.getInstance().screen instanceof QuantumCrafterTermScreen<?> screen) {
++        if (Minecraft.getInstance().gui.screen() instanceof QuantumCrafterTermScreen<?> screen) {
+             screen.clear();
+         }
+     }
+diff --git a/src/main/java/net/pedroksl/advanced_ae/client/gui/AdvPatternEncoderScreen.java b/src/main/java/net/pedroksl/advanced_ae/client/gui/AdvPatternEncoderScreen.java
+index b08da27..6ce8f5c 100644
+--- a/src/main/java/net/pedroksl/advanced_ae/client/gui/AdvPatternEncoderScreen.java
++++ b/src/main/java/net/pedroksl/advanced_ae/client/gui/AdvPatternEncoderScreen.java
+@@ -86,7 +86,7 @@ public class AdvPatternEncoderScreen extends AEBaseScreen<AdvPatternEncoderMenu>
+         this.menu.slots.removeIf(slot -> slot instanceof FakeSlot);
+         this.directionButtons.forEach((key, value) -> {
+             for (int x = 0; x < 7; x++) {
+-                value[x].visible = false;
++                value[x].setVisible(false);
+             }
+         });
+ 
+@@ -118,7 +118,7 @@ public class AdvPatternEncoderScreen extends AEBaseScreen<AdvPatternEncoderMenu>
+                                 + col * DIRECTION_BUTTONS_WIDTH,
+                         this.topPos + LIST_ANCHOR_Y + 1 + i * (ROW_HEIGHT + ROW_SPACING));
+                 button.setHighlighted(col == highlight);
+-                button.visible = true;
++                button.setVisible(true);
+             }
+         }
+     }
+@@ -179,7 +179,7 @@ public class AdvPatternEncoderScreen extends AEBaseScreen<AdvPatternEncoderMenu>
+                 button.setTooltip(Tooltip.create(getDirButtonText(x)));
+                 button.setKey(key);
+                 button.setIndex(x);
+-                button.visible = false;
++                button.setVisible(false);
+                 buttons[x] = this.addRenderableWidget(button);
+             }
+ 
+diff --git a/src/main/java/net/pedroksl/advanced_ae/client/gui/QuantumArmorConfigScreen.java b/src/main/java/net/pedroksl/advanced_ae/client/gui/QuantumArmorConfigScreen.java
+index b1165c9..7672fcb 100644
+--- a/src/main/java/net/pedroksl/advanced_ae/client/gui/QuantumArmorConfigScreen.java
++++ b/src/main/java/net/pedroksl/advanced_ae/client/gui/QuantumArmorConfigScreen.java
+@@ -77,8 +77,8 @@ public class QuantumArmorConfigScreen extends AEBaseScreen<QuantumArmorConfigMen
+ 
+     @Override
+     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+-        if (!isHandlingRightClick() && getHoveredSlot() != null) {
+-            Slot slot = getHoveredSlot();
++        if (!isHandlingRightClick() && getSlotUnderMouse() != null) {
++            Slot slot = getSlotUnderMouse();
+             if (this.isArmorSlot(slot)) {
+                 this.selectedIndex = slot.index;
+                 this.menu.setSelectedItemSlot(slot.getSlotIndex());
+@@ -258,7 +258,7 @@ public class QuantumArmorConfigScreen extends AEBaseScreen<QuantumArmorConfigMen
+ 
+         @Override
+         protected AAEIcon getIcon() {
+-            return isHoveredOrFocused() ? AAEIcon.PALETTE : AAEIcon.PALETTE_DISABLED;
++            return (isHovered() || isFocused()) ? AAEIcon.PALETTE : AAEIcon.PALETTE_DISABLED;
+         }
+     }
+ }
+diff --git a/src/main/java/net/pedroksl/advanced_ae/client/gui/QuantumArmorFilterScreen.java b/src/main/java/net/pedroksl/advanced_ae/client/gui/QuantumArmorFilterScreen.java
+index 3a7166d..e5843d0 100644
+--- a/src/main/java/net/pedroksl/advanced_ae/client/gui/QuantumArmorFilterScreen.java
++++ b/src/main/java/net/pedroksl/advanced_ae/client/gui/QuantumArmorFilterScreen.java
+@@ -43,15 +43,17 @@ public class QuantumArmorFilterScreen<M extends QuantumArmorFilterConfigMenu> ex
+ 
+     @Override
+     public void drawTooltip(GuiGraphicsExtractor guiGraphics, int x, int y, List<Component> lines) {
+-        if (this.menu.getCarried().isEmpty() && this.isValidSlot(this.hoveredSlot)) {
+-            lines.addAll(this.getTooltipFromContainerItem(this.hoveredSlot.getItem()));
++        var hovered = this.getSlotUnderMouse();
++        if (this.menu.getCarried().isEmpty() && this.isValidSlot(hovered)) {
++            lines.addAll(this.getTooltipFromContainerItem(hovered.getItem()));
+ 
+-            GenericStack unwrapped = GenericStack.fromItemStack(this.hoveredSlot.getItem());
++            GenericStack unwrapped = GenericStack.fromItemStack(hovered.getItem());
+             if (unwrapped != null) {
+                 lines.add(Tooltips.getAmountTooltip(ButtonToolTips.Amount, unwrapped));
+             }
+ 
+-            lines.add(Tooltips.getSetAmountTooltip());
++            lines.add(Tooltips.getSetAmountTooltip(
++                    Minecraft.getInstance().options.keyPickItem.getTranslatedKeyMessage()));
+         } else {
+             super.drawTooltip(guiGraphics, x, y, lines);
+         }
+diff --git a/src/main/java/net/pedroksl/advanced_ae/client/gui/QuantumCrafterConfigPatternScreen.java b/src/main/java/net/pedroksl/advanced_ae/client/gui/QuantumCrafterConfigPatternScreen.java
+index 6323cf7..a90a839 100644
+--- a/src/main/java/net/pedroksl/advanced_ae/client/gui/QuantumCrafterConfigPatternScreen.java
++++ b/src/main/java/net/pedroksl/advanced_ae/client/gui/QuantumCrafterConfigPatternScreen.java
+@@ -71,7 +71,8 @@ public class QuantumCrafterConfigPatternScreen extends AEBaseScreen<QuantumCraft
+                     this.addRenderableWidget(row.textField);
+                 }
+                 if (!this.renderables.contains(row.button)) {
+-                    this.addRenderableOnly(row.button);
++                    row.button.active = false;
++                    this.addRenderableWidget(row.button);
+                 }
+                 row.textField.setVisible(false);
+             }
+@@ -81,7 +82,8 @@ public class QuantumCrafterConfigPatternScreen extends AEBaseScreen<QuantumCraft
+                 this.addRenderableWidget(this.outputRow.textField);
+             }
+             if (!this.renderables.contains(outputRow.button)) {
+-                this.addRenderableOnly(outputRow.button);
++                outputRow.button.active = false;
++                this.addRenderableWidget(outputRow.button);
+             }
+         }
+ 
+diff --git a/src/main/java/net/pedroksl/advanced_ae/client/gui/QuantumCrafterScreen.java b/src/main/java/net/pedroksl/advanced_ae/client/gui/QuantumCrafterScreen.java
+index 6b7212e..08b16c3 100644
+--- a/src/main/java/net/pedroksl/advanced_ae/client/gui/QuantumCrafterScreen.java
++++ b/src/main/java/net/pedroksl/advanced_ae/client/gui/QuantumCrafterScreen.java
+@@ -99,7 +99,7 @@ public class QuantumCrafterScreen extends UpgradeableScreen<QuantumCrafterMenu>
+         this.showOnTerminal.set(getMenu().getShowOnTerminal());
+         this.meExportBtn.set(getMenu().getMeExport());
+         this.outputConfigure.setVisibility(getMenu().getMeExport() == YesNo.NO);
+-        this.invalidPatternAlert.visible = this.invalidPatternSlots.contains(true);
++        this.invalidPatternAlert.setVisible(this.invalidPatternSlots.contains(true));
+     }
+ 
+     @Override
+@@ -141,7 +141,7 @@ public class QuantumCrafterScreen extends UpgradeableScreen<QuantumCrafterMenu>
+ 
+         @Override
+         protected Icon getIcon() {
+-            return isHoveredOrFocused() ? Icon.COG : Icon.COG_DISABLED;
++            return (isHovered() || isFocused()) ? Icon.COG : Icon.COG_DISABLED;
+         }
+     }
+ 
+@@ -155,7 +155,7 @@ public class QuantumCrafterScreen extends UpgradeableScreen<QuantumCrafterMenu>
+         }
+ 
+         @Override
+-        protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int i, int i1, float v) {
++        protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+             this.invalidPatternAlert.dest(this.getX(), this.getY()).blit(guiGraphics);
+         }
+ 
+diff --git a/src/main/java/net/pedroksl/advanced_ae/client/gui/QuantumCrafterTermScreen.java b/src/main/java/net/pedroksl/advanced_ae/client/gui/QuantumCrafterTermScreen.java
+index cc9a4ea..9fa9905 100644
+--- a/src/main/java/net/pedroksl/advanced_ae/client/gui/QuantumCrafterTermScreen.java
++++ b/src/main/java/net/pedroksl/advanced_ae/client/gui/QuantumCrafterTermScreen.java
+@@ -549,10 +549,7 @@ public class QuantumCrafterTermScreen<C extends QuantumCrafterTermMenu> extends
+ 
+         if (pattern != null) {
+             for (var output : pattern.getOutputs()) {
+-                output.what().getDisplayName().visit(content -> {
+-                    text.append(content.toLowerCase());
+-                    return Optional.empty();
+-                });
++                text.append(output.what().getDisplayName().getString().toLowerCase());
+                 text.append('\n');
+             }
+         }
+@@ -597,7 +594,7 @@ public class QuantumCrafterTermScreen<C extends QuantumCrafterTermMenu> extends
+     }
+ 
+     private void setVisibility(AbstractButton b, boolean visibility) {
+-        b.visible = visibility;
++        b.setVisible(visibility);
+         b.active = visibility;
+     }
+ 
+diff --git a/src/main/java/net/pedroksl/advanced_ae/client/gui/ReactionChamberScreen.java b/src/main/java/net/pedroksl/advanced_ae/client/gui/ReactionChamberScreen.java
+index ad5d4e4..52c9861 100644
+--- a/src/main/java/net/pedroksl/advanced_ae/client/gui/ReactionChamberScreen.java
++++ b/src/main/java/net/pedroksl/advanced_ae/client/gui/ReactionChamberScreen.java
+@@ -110,7 +110,7 @@ public class ReactionChamberScreen extends UpgradeableScreen<ReactionChamberMenu
+         this.inputSlot.setPosition(this.leftPos + INPUT_TANK_X, this.topPos + TANKS_Y);
+         this.outputSlot.setPosition(this.leftPos + OUTPUT_TANK_X, this.topPos + TANKS_Y);
+ 
+-        this.powerAlert.visible = this.getMenu().getShowWarning();
++        this.powerAlert.setVisible(this.getMenu().getShowWarning());
+     }
+ 
+     @Override
+@@ -132,7 +132,7 @@ public class ReactionChamberScreen extends UpgradeableScreen<ReactionChamberMenu
+         }
+ 
+         @Override
+-        protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int i, int i1, float v) {
++        protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+             this.powerAlert.dest(this.getX(), this.getY()).blit(guiGraphics);
+         }
+ 
+diff --git a/src/main/java/net/pedroksl/advanced_ae/client/gui/StockExportBusScreen.java b/src/main/java/net/pedroksl/advanced_ae/client/gui/StockExportBusScreen.java
+index 84e9e08..1a82158 100644
+--- a/src/main/java/net/pedroksl/advanced_ae/client/gui/StockExportBusScreen.java
++++ b/src/main/java/net/pedroksl/advanced_ae/client/gui/StockExportBusScreen.java
+@@ -85,15 +85,17 @@ public class StockExportBusScreen<M extends StockExportBusMenu> extends Upgradea
+ 
+     @Override
+     public void drawTooltip(GuiGraphicsExtractor guiGraphics, int x, int y, List<Component> lines) {
+-        if (this.menu.getCarried().isEmpty() && this.isValidSlot(this.hoveredSlot)) {
+-            lines.addAll(this.getTooltipFromContainerItem(this.hoveredSlot.getItem()));
++        var hovered = this.getSlotUnderMouse();
++        if (this.menu.getCarried().isEmpty() && this.isValidSlot(hovered)) {
++            lines.addAll(this.getTooltipFromContainerItem(hovered.getItem()));
+ 
+-            GenericStack unwrapped = GenericStack.fromItemStack(this.hoveredSlot.getItem());
++            GenericStack unwrapped = GenericStack.fromItemStack(hovered.getItem());
+             if (unwrapped != null) {
+                 lines.add(Tooltips.getAmountTooltip(ButtonToolTips.Amount, unwrapped));
+             }
+ 
+-            lines.add(Tooltips.getSetAmountTooltip());
++            lines.add(Tooltips.getSetAmountTooltip(
++                    Minecraft.getInstance().options.keyPickItem.getTranslatedKeyMessage()));
+         } else {
+             super.drawTooltip(guiGraphics, x, y, lines);
+         }
+diff --git a/src/main/java/net/pedroksl/advanced_ae/client/gui/widgets/DirectionInputButton.java b/src/main/java/net/pedroksl/advanced_ae/client/gui/widgets/DirectionInputButton.java
+index 44481ff..30113e2 100644
+--- a/src/main/java/net/pedroksl/advanced_ae/client/gui/widgets/DirectionInputButton.java
++++ b/src/main/java/net/pedroksl/advanced_ae/client/gui/widgets/DirectionInputButton.java
+@@ -54,7 +54,7 @@ public class DirectionInputButton extends Button {
+     }
+ 
+     @Override
+-    protected void extractContents(GuiGraphicsExtractor guiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
++    protected void extractContents(GuiGraphicsExtractor guiGraphics) {
+         if (highlighted) {
+             Blitter.texture(textures.getSecond(), 16, 16)
+                     .src(0, 0, width, height)
+diff --git a/src/main/java/net/pedroksl/advanced_ae/client/renderer/ReactionChamberRenderer.java b/src/main/java/net/pedroksl/advanced_ae/client/renderer/ReactionChamberRenderer.java
+index 22ca052..3423dbd 100644
+--- a/src/main/java/net/pedroksl/advanced_ae/client/renderer/ReactionChamberRenderer.java
++++ b/src/main/java/net/pedroksl/advanced_ae/client/renderer/ReactionChamberRenderer.java
+@@ -101,7 +101,7 @@ public class ReactionChamberRenderer implements BlockEntityRenderer<ReactionCham
+ 
+         poseStack.pushPose();
+ 
+-        RenderType renderType = Sheets.translucentBlockSheet();
++        RenderType renderType = Sheets.translucentBlockItemSheet();
+ 
+         for (int x = 0; x < QUADS.length; x += 6) {
+             poseStack.pushPose();
+diff --git a/src/main/java/net/pedroksl/advanced_ae/client/widgets/QuantumUpgradeWidget.java b/src/main/java/net/pedroksl/advanced_ae/client/widgets/QuantumUpgradeWidget.java
+index c4b3ef4..c61cb3b 100644
+--- a/src/main/java/net/pedroksl/advanced_ae/client/widgets/QuantumUpgradeWidget.java
++++ b/src/main/java/net/pedroksl/advanced_ae/client/widgets/QuantumUpgradeWidget.java
+@@ -59,16 +59,16 @@ public class QuantumUpgradeWidget {
+ 
+     public void hide() {
+         children.values().forEach(w -> {
+-            if (w.visible) {
+-                w.visible = false;
++            if (w.isVisible()) {
++                w.setVisible(false);
+             }
+         });
+     }
+ 
+     public void show() {
+         children.values().forEach(w -> {
+-            if (!w.visible) {
+-                w.visible = true;
++            if (!w.isVisible()) {
++                w.setVisible(true);
+             }
+         });
+     }
+@@ -135,7 +135,7 @@ public class QuantumUpgradeWidget {
+ 
+         @Override
+         protected Icon getIcon() {
+-            return isHoveredOrFocused() ? Icon.COG : Icon.COG_DISABLED;
++            return (isHovered() || isFocused()) ? Icon.COG : Icon.COG_DISABLED;
+         }
+     }
+ 
+@@ -149,7 +149,7 @@ public class QuantumUpgradeWidget {
+ 
+         @Override
+         protected AAEIcon getIcon() {
+-            return isHoveredOrFocused() ? AAEIcon.CLEAR : AAEIcon.CLEAR_DISABLED;
++            return (isHovered() || isFocused()) ? AAEIcon.CLEAR : AAEIcon.CLEAR_DISABLED;
+         }
+     }
+ }
+diff --git a/src/main/java/net/pedroksl/advanced_ae/common/blocks/ReactionChamberBlock.java b/src/main/java/net/pedroksl/advanced_ae/common/blocks/ReactionChamberBlock.java
+index 0324731..53055e9 100644
+--- a/src/main/java/net/pedroksl/advanced_ae/common/blocks/ReactionChamberBlock.java
++++ b/src/main/java/net/pedroksl/advanced_ae/common/blocks/ReactionChamberBlock.java
+@@ -58,7 +58,7 @@ public class ReactionChamberBlock extends AEBaseEntityBlock<ReactionChamberEntit
+ 
+         var be = level.getBlockEntity(pos);
+         if (be instanceof ReactionChamberEntity chamber
+-                && FluidUtil.interactWithFluidHandler(player, hand, pos, chamber.getFluidHandler())) {
++                && FluidUtil.interactWithFluidHandler(player, hand, pos, chamber.getFluidHandler(), null)) {
+             return InteractionResult.SUCCESS;
+         }
+ 
+diff --git a/src/main/java/net/pedroksl/advanced_ae/common/definitions/AAEConfig.java b/src/main/java/net/pedroksl/advanced_ae/common/definitions/AAEConfig.java
+index cac5284..ef2a184 100644
+--- a/src/main/java/net/pedroksl/advanced_ae/common/definitions/AAEConfig.java
++++ b/src/main/java/net/pedroksl/advanced_ae/common/definitions/AAEConfig.java
+@@ -17,7 +17,7 @@ public class AAEConfig extends ConfigRegistry {
+ 
+     AAEConfig(ModContainer container) {
+         container.registerConfig(ModConfig.Type.CLIENT, client.spec);
+-        container.registerConfig(ModConfig.Type.COMMON, common.spec);
++        container.registerConfig(ModConfig.Type.LOCAL, common.spec);
+     }
+ 
+     public boolean getEnableEffects() {
+diff --git a/src/main/java/net/pedroksl/advanced_ae/common/definitions/AAEFluids.java b/src/main/java/net/pedroksl/advanced_ae/common/definitions/AAEFluids.java
+index 43fbe3a..372f88b 100644
+--- a/src/main/java/net/pedroksl/advanced_ae/common/definitions/AAEFluids.java
++++ b/src/main/java/net/pedroksl/advanced_ae/common/definitions/AAEFluids.java
+@@ -3,7 +3,6 @@ package net.pedroksl.advanced_ae.common.definitions;
+ import net.pedroksl.advanced_ae.AdvancedAE;
+ import net.pedroksl.advanced_ae.common.fluids.QuantumInfusionBlock;
+ import net.pedroksl.advanced_ae.common.fluids.QuantumInfusionFluid;
+-import net.pedroksl.advanced_ae.common.fluids.QuantumInfusionFluidType;
+ import net.pedroksl.ae2addonlib.registry.FluidRegistry;
+ import net.pedroksl.ae2addonlib.registry.helpers.FluidDefinition;
+ 
+@@ -19,7 +18,6 @@ public class AAEFluids extends FluidRegistry {
+             AdvancedAE.MOD_ID,
+             "Quantum Infusion",
+             "quantum_infusion",
+-            QuantumInfusionFluidType::new,
+             QuantumInfusionFluid.Flowing::new,
+             QuantumInfusionFluid.Source::new,
+             QuantumInfusionBlock::new);
+diff --git a/src/main/java/net/pedroksl/advanced_ae/common/definitions/AAEHotkeysRegistry.java b/src/main/java/net/pedroksl/advanced_ae/common/definitions/AAEHotkeysRegistry.java
+index faa933e..6592709 100644
+--- a/src/main/java/net/pedroksl/advanced_ae/common/definitions/AAEHotkeysRegistry.java
++++ b/src/main/java/net/pedroksl/advanced_ae/common/definitions/AAEHotkeysRegistry.java
+@@ -2,8 +2,6 @@ package net.pedroksl.advanced_ae.common.definitions;
+ 
+ import java.util.Objects;
+ 
+-import org.lwjgl.glfw.GLFW;
+-
+ import net.minecraft.world.level.ItemLike;
+ import net.pedroksl.advanced_ae.AdvancedAE;
+ import net.pedroksl.advanced_ae.common.helpers.ToggleUpgradeCardAction;
+@@ -20,20 +18,22 @@ public final class AAEHotkeysRegistry extends HotkeyRegistry {
+     }
+ 
+     public enum Keys {
+-        ARMOR_CONFIG("quantum_armor_config", "Open Quantum Armor Configuration", GLFW.GLFW_KEY_Z),
++        ARMOR_CONFIG("quantum_armor_config", "Open Quantum Armor Configuration", 90),
+         PATTERN_ENCODER_HOTKEY("pattern_encoder_action", "Open Advanced Pattern Encoder"),
+-        QUANTUM_MAGNET_UPGRADE("quantum_magnet_upgrade", "Toggle Quantum Armor Magnet", GLFW.GLFW_KEY_G),
+-        QUANTUM_AUTO_STOCK_UPGRADE("quantum_auto_stock_upgrade", "Toggle Quantum Armor Auto Stock", GLFW.GLFW_KEY_J),
++        QUANTUM_MAGNET_UPGRADE("quantum_magnet_upgrade", "Toggle Quantum Armor Magnet", 71),
++        QUANTUM_AUTO_STOCK_UPGRADE("quantum_auto_stock_upgrade", "Toggle Quantum Armor Auto Stock", 74),
+         QUANTUM_NIGHT_VISION_UPGRADE("quantum_night_vision_upgrade", "Toggle Quantum Armor Night Vision"),
+-        PORTABLE_WORKBENCH("portable_workbench", "Open Portable Workbench", GLFW.GLFW_KEY_C),
+-        PICK_CRAFT("pick_craft", "Attempt crafting targeted block", GLFW.GLFW_KEY_V);
++        PORTABLE_WORKBENCH("portable_workbench", "Open Portable Workbench", 67),
++        PICK_CRAFT("pick_craft", "Attempt crafting targeted block", 86);
++
++        private static final int KEY_UNKNOWN = -1;
+ 
+         private final String id;
+         private final String englishTranslation;
+         private final int defaultHotkey;
+ 
+         Keys(String id, String englishTranslation) {
+-            this(id, englishTranslation, GLFW.GLFW_KEY_UNKNOWN);
++            this(id, englishTranslation, KEY_UNKNOWN);
+         }
+ 
+         Keys(String id, String englishTranslation, int defaultHotkey) {
+@@ -68,7 +68,7 @@ public final class AAEHotkeysRegistry extends HotkeyRegistry {
+             if (key != null) {
+                 return key.getDefaultHotkey();
+             }
+-            return GLFW.GLFW_KEY_UNKNOWN;
++            return KEY_UNKNOWN;
+         }
+     }
+ 
+diff --git a/src/main/java/net/pedroksl/advanced_ae/common/entities/QuantumCrafterEntity.java b/src/main/java/net/pedroksl/advanced_ae/common/entities/QuantumCrafterEntity.java
+index 876f22d..2b63fff 100644
+--- a/src/main/java/net/pedroksl/advanced_ae/common/entities/QuantumCrafterEntity.java
++++ b/src/main/java/net/pedroksl/advanced_ae/common/entities/QuantumCrafterEntity.java
+@@ -947,14 +947,15 @@ public class QuantumCrafterEntity extends AENetworkedPoweredBlockEntity
+                 blankPatternCount += pattern.getCount();
+             } else {
+                 // Give back any non-blank-patterns individually
+-                playerInv.placeItemBackInInventory(pattern);
++                playerInv.placeItemBackInInventory(pattern, net.minecraft.util.Prediction.SERVER_ONLY);
+             }
+             this.patternInv.setItemDirect(i, ItemStack.EMPTY);
+         }
+ 
+         // Place back the removed blank patterns all at once
+         if (blankPatternCount > 0) {
+-            playerInv.placeItemBackInInventory(AEItems.BLANK_PATTERN.stack(blankPatternCount), false);
++            playerInv.placeItemBackInInventory(
++                    AEItems.BLANK_PATTERN.stack(blankPatternCount), false, net.minecraft.util.Prediction.SERVER_ONLY);
+         }
+     }
+ 
+diff --git a/src/main/java/net/pedroksl/advanced_ae/common/fluids/QuantumInfusionBlock.java b/src/main/java/net/pedroksl/advanced_ae/common/fluids/QuantumInfusionBlock.java
+index ab357ff..9ac81f1 100644
+--- a/src/main/java/net/pedroksl/advanced_ae/common/fluids/QuantumInfusionBlock.java
++++ b/src/main/java/net/pedroksl/advanced_ae/common/fluids/QuantumInfusionBlock.java
+@@ -15,7 +15,7 @@ public class QuantumInfusionBlock extends LiquidBlock {
+                         .noLootTable()
+                         .replaceable()
+                         .noCollision()
+-                        .pushReaction(PushReaction.DESTROY)
++                        .pushReaction(PushReaction.POPPED)
+                         .mapColor(MapColor.COLOR_PURPLE));
+     }
+ }
+diff --git a/src/main/java/net/pedroksl/advanced_ae/common/fluids/QuantumInfusionFluid.java b/src/main/java/net/pedroksl/advanced_ae/common/fluids/QuantumInfusionFluid.java
+index 21c4616..1c13ca8 100644
+--- a/src/main/java/net/pedroksl/advanced_ae/common/fluids/QuantumInfusionFluid.java
++++ b/src/main/java/net/pedroksl/advanced_ae/common/fluids/QuantumInfusionFluid.java
+@@ -1,28 +1,33 @@
+ package net.pedroksl.advanced_ae.common.fluids;
+ 
+-import javax.annotation.ParametersAreNonnullByDefault;
+-
+-import com.mojang.logging.annotations.MethodsReturnNonnullByDefault;
+-
++import net.minecraft.core.registries.Registries;
++import net.minecraft.resources.ResourceKey;
+ import net.minecraft.server.level.ServerLevel;
+-import net.minecraft.world.level.block.state.StateDefinition;
++import net.minecraft.sounds.SoundEvents;
+ import net.minecraft.world.level.material.Fluid;
+-import net.minecraft.world.level.material.FluidState;
++import net.neoforged.neoforge.common.SoundActions;
+ import net.neoforged.neoforge.fluids.BaseFlowingFluid;
++import net.pedroksl.advanced_ae.AdvancedAE;
+ import net.pedroksl.advanced_ae.common.definitions.AAEFluids;
++import net.pedroksl.ae2addonlib.util.WaterBasedFluidType;
+ 
+-@MethodsReturnNonnullByDefault
+-@ParametersAreNonnullByDefault
+-public abstract class QuantumInfusionFluid extends BaseFlowingFluid {
+-    public static final BaseFlowingFluid.Properties PROPERTIES = new BaseFlowingFluid.Properties(
+-                    AAEFluids.QUANTUM_INFUSION.fluidTypeHolder()::value,
+-                    AAEFluids.QUANTUM_INFUSION.sourceHolder()::value,
+-                    AAEFluids.QUANTUM_INFUSION.flowingHolder()::value)
+-            .bucket(AAEFluids.QUANTUM_INFUSION::bucketItem)
+-            .block(AAEFluids.QUANTUM_INFUSION.blockHolder()::value);
++public class QuantumInfusionFluid extends BaseFlowingFluid implements WaterBasedFluidType {
+ 
+-    protected QuantumInfusionFluid(Properties properties) {
+-        super(properties);
++    private static Fluid.Properties createProperties() {
++        var props = Fluid.Properties.of()
++                .bucketItem(ResourceKey.create(Registries.ITEM, AdvancedAE.makeId("quantum_infusion_bucket")))
++                .soundEvent(SoundEvents.BUCKET_FILL);
++        props.getExtendedProperties().sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY);
++        return props;
++    }
++
++    protected QuantumInfusionFluid() {
++        super(createProperties(), () -> AAEFluids.QUANTUM_INFUSION.block());
++    }
++
++    @Override
++    public int getTintColor() {
++        return QuantumInfusionFluidType.INSTANCE.getTintColor();
+     }
+ 
+     @Override
+@@ -32,39 +37,13 @@ public abstract class QuantumInfusionFluid extends BaseFlowingFluid {
+ 
+     public static class Flowing extends QuantumInfusionFluid {
+         public Flowing() {
+-            super(PROPERTIES);
+-        }
+-
+-        @Override
+-        protected void createFluidStateDefinition(StateDefinition.Builder<Fluid, FluidState> pBuilder) {
+-            super.createFluidStateDefinition(pBuilder);
+-            pBuilder.add(LEVEL);
+-        }
+-
+-        @Override
+-        public int getAmount(FluidState pState) {
+-            return pState.getValue(LEVEL);
+-        }
+-
+-        @Override
+-        public boolean isSource(FluidState pState) {
+-            return false;
++            super();
+         }
+     }
+ 
+     public static class Source extends QuantumInfusionFluid {
+         public Source() {
+-            super(PROPERTIES);
+-        }
+-
+-        @Override
+-        public int getAmount(FluidState pState) {
+-            return 8;
+-        }
+-
+-        @Override
+-        public boolean isSource(FluidState pState) {
+-            return true;
++            super();
+         }
+     }
+ }
+diff --git a/src/main/java/net/pedroksl/advanced_ae/common/fluids/QuantumInfusionFluidType.java b/src/main/java/net/pedroksl/advanced_ae/common/fluids/QuantumInfusionFluidType.java
+index 5412c23..63583ae 100644
+--- a/src/main/java/net/pedroksl/advanced_ae/common/fluids/QuantumInfusionFluidType.java
++++ b/src/main/java/net/pedroksl/advanced_ae/common/fluids/QuantumInfusionFluidType.java
+@@ -1,26 +1,9 @@
+ package net.pedroksl.advanced_ae.common.fluids;
+ 
+-import net.minecraft.core.BlockPos;
+-import net.minecraft.sounds.SoundEvents;
+-import net.minecraft.world.level.LevelReader;
+-import net.minecraft.world.level.material.FluidState;
+-import net.neoforged.neoforge.common.SoundActions;
+-import net.neoforged.neoforge.fluids.FluidType;
+ import net.pedroksl.ae2addonlib.util.WaterBasedFluidType;
+ 
+-public class QuantumInfusionFluidType extends FluidType implements WaterBasedFluidType {
+-    public QuantumInfusionFluidType() {
+-        super(Properties.create()
+-                .density(300)
+-                .viscosity(1000)
+-                .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
+-                .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY));
+-    }
+-
+-    @Override
+-    public boolean canConvertToSource(FluidState state, LevelReader reader, BlockPos pos) {
+-        return false;
+-    }
++public class QuantumInfusionFluidType implements WaterBasedFluidType {
++    public static final QuantumInfusionFluidType INSTANCE = new QuantumInfusionFluidType();
+ 
+     @Override
+     public int getTintColor() {
+diff --git a/src/main/java/net/pedroksl/advanced_ae/common/items/AdvPatternProviderCapacityUpgradeItem.java b/src/main/java/net/pedroksl/advanced_ae/common/items/AdvPatternProviderCapacityUpgradeItem.java
+index 59ae195..959fb10 100644
+--- a/src/main/java/net/pedroksl/advanced_ae/common/items/AdvPatternProviderCapacityUpgradeItem.java
++++ b/src/main/java/net/pedroksl/advanced_ae/common/items/AdvPatternProviderCapacityUpgradeItem.java
+@@ -51,7 +51,7 @@ public class AdvPatternProviderCapacityUpgradeItem extends BlockUpgradeItem {
+                     var va = sp.value();
+                     try {
+                         if (state.hasProperty(pt)) {
+-                            state = state.<Comparable, Comparable>setValue((Property) pt, va);
++                            state = copyPropertyValue(state, pt, va);
+                         }
+                     } catch (Exception ignore) {
+                         // NO-OP
+@@ -100,4 +100,9 @@ public class AdvPatternProviderCapacityUpgradeItem extends BlockUpgradeItem {
+         builder.accept(Component.empty()
+                 .append(AAEText.PatternProviderCapacityUpgrade.text().withColor(AAEText.TOOLTIP_DEFAULT_COLOR)));
+     }
++
++    private static <T extends Comparable<T>> net.minecraft.world.level.block.state.BlockState copyPropertyValue(
++            net.minecraft.world.level.block.state.BlockState state, Property<T> prop, Object value) {
++        return state.setValue(prop, prop.getValueClass().cast(value));
++    }
+ }
+diff --git a/src/main/java/net/pedroksl/advanced_ae/common/items/AdvPatternProviderUpgradeItem.java b/src/main/java/net/pedroksl/advanced_ae/common/items/AdvPatternProviderUpgradeItem.java
+index 3f18d53..5682d52 100644
+--- a/src/main/java/net/pedroksl/advanced_ae/common/items/AdvPatternProviderUpgradeItem.java
++++ b/src/main/java/net/pedroksl/advanced_ae/common/items/AdvPatternProviderUpgradeItem.java
+@@ -71,7 +71,7 @@ public class AdvPatternProviderUpgradeItem extends BlockUpgradeItem {
+                     var va = sp.value();
+                     try {
+                         if (state.hasProperty(pt)) {
+-                            state = state.<Comparable, Comparable>setValue((Property) pt, va);
++                            state = copyPropertyValue(state, pt, va);
+                         }
+                     } catch (Exception ignore) {
+                         // NO-OP
+@@ -133,4 +133,9 @@ public class AdvPatternProviderUpgradeItem extends BlockUpgradeItem {
+ 
+         builder.accept(AAEText.PatternProviderUpgrade.text().withColor(AAEText.TOOLTIP_DEFAULT_COLOR));
+     }
++
++    private static <T extends Comparable<T>> net.minecraft.world.level.block.state.BlockState copyPropertyValue(
++            net.minecraft.world.level.block.state.BlockState state, Property<T> prop, Object value) {
++        return state.setValue(prop, prop.getValueClass().cast(value));
++    }
+ }
+diff --git a/src/main/java/net/pedroksl/advanced_ae/common/items/armors/PoweredItem.java b/src/main/java/net/pedroksl/advanced_ae/common/items/armors/PoweredItem.java
+index 743252f..c90d840 100644
+--- a/src/main/java/net/pedroksl/advanced_ae/common/items/armors/PoweredItem.java
++++ b/src/main/java/net/pedroksl/advanced_ae/common/items/armors/PoweredItem.java
+@@ -54,7 +54,7 @@ public class PoweredItem extends Item implements IAEItemPowerStorage, ICreativeT
+     @Override
+     public int getBarWidth(ItemStack stack) {
+         double filled = getAECurrentPower(stack) / getAEMaxPower(stack);
+-        return Mth.clamp((int) (filled * 13), 0, 13);
++        return Math.clamp((int) (filled * 13), 0, 13);
+     }
+ 
+     @Override
+@@ -112,7 +112,7 @@ public class PoweredItem extends Item implements IAEItemPowerStorage, ICreativeT
+     }
+ 
+     protected final void setAEMaxPowerMultiplier(ItemStack stack, int multiplier) {
+-        multiplier = Mth.clamp(multiplier, 1, 100);
++        multiplier = Math.clamp(multiplier, 1, 100);
+         setAEMaxPower(stack, multiplier * powerCapacity.getAsDouble());
+     }
+ 
+diff --git a/src/main/java/net/pedroksl/advanced_ae/common/items/armors/QuantumArmorBase.java b/src/main/java/net/pedroksl/advanced_ae/common/items/armors/QuantumArmorBase.java
+index 406b85c..2a903d4 100644
+--- a/src/main/java/net/pedroksl/advanced_ae/common/items/armors/QuantumArmorBase.java
++++ b/src/main/java/net/pedroksl/advanced_ae/common/items/armors/QuantumArmorBase.java
+@@ -190,7 +190,7 @@ public class QuantumArmorBase extends PoweredItem implements GeoItem, IMenuItem,
+ 
+     @Override
+     public <T extends LivingEntity> int damageItem(
+-            ItemStack stack, int amount, @Nullable T entity, Consumer<Item> onBroken) {
++            ItemStack stack, int amount, @Nullable T entity, Consumer<ItemStack> onBroken) {
+         if (entity instanceof Player player) {
+             consumeEnergy(player, stack, amount);
+         }
+diff --git a/src/main/java/net/pedroksl/advanced_ae/common/items/upgrades/UpgradeCards.java b/src/main/java/net/pedroksl/advanced_ae/common/items/upgrades/UpgradeCards.java
+index 5b6deac..8b94507 100644
+--- a/src/main/java/net/pedroksl/advanced_ae/common/items/upgrades/UpgradeCards.java
++++ b/src/main/java/net/pedroksl/advanced_ae/common/items/upgrades/UpgradeCards.java
+@@ -274,8 +274,8 @@ public class UpgradeCards {
+                 var filter = stack.getOrDefault(
+                         AAEComponents.UPGRADE_FILTER.get(UpgradeType.MAGNET), new ArrayList<GenericStack>());
+                 var blacklist = stack.getOrDefault(AAEComponents.UPGRADE_EXTRA.get(UpgradeType.MAGNET), true);
+-                List<ItemEntity> items = level.getEntities(
+-                        EntityType.ITEM, area, obj -> MagnetHelpers.validEntities(obj, player, filter, blacklist));
++                List<ItemEntity> items = level.getEntitiesOfClass(
++                        ItemEntity.class, area, obj -> MagnetHelpers.validEntities(obj, player, filter, blacklist));
+                 items.forEach(itemEntity -> {
+                     if (!level.isClientSide()
+                             && player.getInventory().getSlotWithRemainingSpace(itemEntity.getItem()) != -1) {
+@@ -289,7 +289,7 @@ public class UpgradeCards {
+                 if (!level.isClientSide()) {
+                     List<ExperienceOrb> xps = level.getEntitiesOfClass(ExperienceOrb.class, area);
+                     xps.forEach(xp -> {
+-                        xp.invulnerableTime = 0;
++                        xp.setInvulnerableTime(0);
+                         player.takeXpDelay = 0;
+                         xp.playerTouch(player);
+                     });
+diff --git a/src/main/java/net/pedroksl/advanced_ae/common/logic/AdvPatternProviderLogic.java b/src/main/java/net/pedroksl/advanced_ae/common/logic/AdvPatternProviderLogic.java
+index c70dcac..4a32840 100644
+--- a/src/main/java/net/pedroksl/advanced_ae/common/logic/AdvPatternProviderLogic.java
++++ b/src/main/java/net/pedroksl/advanced_ae/common/logic/AdvPatternProviderLogic.java
+@@ -781,14 +781,15 @@ public class AdvPatternProviderLogic implements InternalInventoryHost, ICrafting
+                 blankPatternCount += pattern.getCount();
+             } else {
+                 // Give back any non-blank-patterns individually
+-                playerInv.placeItemBackInInventory(pattern);
++                playerInv.placeItemBackInInventory(pattern, net.minecraft.util.Prediction.SERVER_ONLY);
+             }
+             patternInventory.setItemDirect(i, ItemStack.EMPTY);
+         }
+ 
+         // Place back the removed blank patterns all at once
+         if (blankPatternCount > 0) {
+-            playerInv.placeItemBackInInventory(AEItems.BLANK_PATTERN.stack(blankPatternCount), false);
++            playerInv.placeItemBackInInventory(
++                    AEItems.BLANK_PATTERN.stack(blankPatternCount), false, net.minecraft.util.Prediction.SERVER_ONLY);
+         }
+     }
+ 
+diff --git a/src/main/java/net/pedroksl/advanced_ae/common/logic/ElapsedTimeTracker.java b/src/main/java/net/pedroksl/advanced_ae/common/logic/ElapsedTimeTracker.java
+index cf6e669..c1520f0 100644
+--- a/src/main/java/net/pedroksl/advanced_ae/common/logic/ElapsedTimeTracker.java
++++ b/src/main/java/net/pedroksl/advanced_ae/common/logic/ElapsedTimeTracker.java
+@@ -96,7 +96,7 @@ public class ElapsedTimeTracker {
+             completedUnits += completedForType / (double) keyType.getAmountPerUnit();
+         }
+ 
+-        return Mth.clamp((float) (completedUnits / startedUnits), 0, 1);
++        return Math.clamp((float) (completedUnits / startedUnits), 0.0f, 1.0f);
+     }
+ 
+     public long getRemainingItemCount() {
+diff --git a/src/main/java/net/pedroksl/advanced_ae/common/materials/AAEMaterials.java b/src/main/java/net/pedroksl/advanced_ae/common/materials/AAEMaterials.java
+index 60a36c1..23bb71b 100644
+--- a/src/main/java/net/pedroksl/advanced_ae/common/materials/AAEMaterials.java
++++ b/src/main/java/net/pedroksl/advanced_ae/common/materials/AAEMaterials.java
+@@ -30,6 +30,6 @@ public interface AAEMaterials {
+             SoundEvents.ARMOR_EQUIP_NETHERITE,
+             5.0F,
+             0.25F,
+-            TagKey.create(Registries.ITEM, Identifier.withDefaultNamespace("")),
++            TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("advanced_ae", "quantum_armor_repair")),
+             EquipmentAssets.createId("quantum_alloy"));
+ }
+diff --git a/src/main/java/net/pedroksl/advanced_ae/gui/QuantumArmorConfigMenu.java b/src/main/java/net/pedroksl/advanced_ae/gui/QuantumArmorConfigMenu.java
+index 506db08..7f7676b 100644
+--- a/src/main/java/net/pedroksl/advanced_ae/gui/QuantumArmorConfigMenu.java
++++ b/src/main/java/net/pedroksl/advanced_ae/gui/QuantumArmorConfigMenu.java
+@@ -64,7 +64,7 @@ public class QuantumArmorConfigMenu extends AEBaseMenu implements ISubMenuHost,
+         int indexOfFirstQuantum = -1;
+         for (int i = 3; i >= 0; i--) {
+             var index = Inventory.INVENTORY_SIZE + i;
+-            var slot = new DisabledSlot(playerInventory, index);
++            var slot = new DisabledSlot(playerInventory, index, net.minecraft.world.inventory.Slot.Section.EQUIPMENT);
+             if (slot.getItem().getItem() instanceof QuantumArmorBase) {
+                 if (indexOfFirstQuantum == -1) {
+                     indexOfFirstQuantum = index;
+@@ -221,7 +221,7 @@ public class QuantumArmorConfigMenu extends AEBaseMenu implements ISubMenuHost,
+         var upgradeStack = upgradeType.item().stack();
+         if (upgradeRemoved) {
+             if (!getPlayer().getInventory().add(upgradeStack)) {
+-                getPlayer().drop(upgradeStack, false);
++                getPlayer().drop(upgradeStack, false, net.minecraft.util.Prediction.SERVER_ONLY);
+             }
+         }
+         this.markDirty = true;
+diff --git a/src/main/java/net/pedroksl/advanced_ae/gui/QuantumArmorStyleConfigMenu.java b/src/main/java/net/pedroksl/advanced_ae/gui/QuantumArmorStyleConfigMenu.java
+index 373cd5d..815946a 100644
+--- a/src/main/java/net/pedroksl/advanced_ae/gui/QuantumArmorStyleConfigMenu.java
++++ b/src/main/java/net/pedroksl/advanced_ae/gui/QuantumArmorStyleConfigMenu.java
+@@ -36,7 +36,7 @@ public class QuantumArmorStyleConfigMenu extends AEBaseMenu implements ISubMenu
+         int indexOfFirstQuantum = -1;
+         for (int i = 3; i >= 0; i--) {
+             var index = Inventory.INVENTORY_SIZE + i;
+-            var slot = new DisabledSlot(playerInventory, index);
++            var slot = new DisabledSlot(playerInventory, index, net.minecraft.world.inventory.Slot.Section.EQUIPMENT);
+             if (slot.getItem().getItem() instanceof QuantumArmorBase) {
+                 if (indexOfFirstQuantum == -1) {
+                     indexOfFirstQuantum = index;
+diff --git a/src/main/java/net/pedroksl/advanced_ae/gui/quantumcomputer/AdvCpuSelectionList.java b/src/main/java/net/pedroksl/advanced_ae/gui/quantumcomputer/AdvCpuSelectionList.java
+index dfd9b61..9840290 100644
+--- a/src/main/java/net/pedroksl/advanced_ae/gui/quantumcomputer/AdvCpuSelectionList.java
++++ b/src/main/java/net/pedroksl/advanced_ae/gui/quantumcomputer/AdvCpuSelectionList.java
+@@ -182,11 +182,11 @@ public class AdvCpuSelectionList implements ICompositeWidget {
+         var cpus = menu.cpuList
+                 .cpus()
+                 .subList(
+-                        Mth.clamp(
++                        Math.clamp(
+                                 scrollbar.getCurrentScroll(),
+                                 0,
+                                 menu.cpuList.cpus().size()),
+-                        Mth.clamp(
++                        Math.clamp(
+                                 scrollbar.getCurrentScroll() + ROWS,
+                                 0,
+                                 menu.cpuList.cpus().size()));
+diff --git a/src/main/java/net/pedroksl/advanced_ae/xmod/jei/ReactionChamberCategory.java b/src/main/java/net/pedroksl/advanced_ae/xmod/jei/ReactionChamberCategory.java
+index bbfd49d..08019d3 100644
+--- a/src/main/java/net/pedroksl/advanced_ae/xmod/jei/ReactionChamberCategory.java
++++ b/src/main/java/net/pedroksl/advanced_ae/xmod/jei/ReactionChamberCategory.java
+@@ -127,7 +127,7 @@ public class ReactionChamberCategory implements IRecipeCategory<RecipeHolder<Rea
+         var text = AAEText.ReactionChamberEnergy.text(recipe.getEnergy() / 1000);
+         FormattedCharSequence formattedcharsequence = text.getVisualOrderText();
+         var textX = getWidth() / 2 + 4 - font.width(formattedcharsequence) / 2;
+-        guiGraphics.text(font, text, textX, 66, ARGB.opaque(ChatFormatting.DARK_GRAY.getColor()), false);
++        guiGraphics.text(font, text, textX, 66, 0xFF555555, false);
+ 
+         bolt.draw(guiGraphics, textX - 16, 64);
+     }
+diff --git a/src/main/neoforge.mods.toml b/src/main/neoforge.mods.toml
+index f3a6499..26cfddd 100644
+--- a/src/main/neoforge.mods.toml
++++ b/src/main/neoforge.mods.toml
+@@ -26,7 +26,7 @@ side="BOTH"
+ [[dependencies.${mod_id}]]
+ modId="minecraft"
+ type="required"
+-versionRange="${minecraft_version}"
++versionRange="[26.4,26.5)"
+ ordering="NONE"
+ side="BOTH"
+ [[dependencies.${mod_id}]]
+@@ -44,7 +44,7 @@ side="BOTH"
+ [[dependencies.${mod_id}]]
+ modId="geckolib"
+ type="required"
+-versionRange="[${geckolib_version},)"
++versionRange="[5.6-alpha-1,)"
+ ordering="AFTER"
+ side="BOTH"
+ [[dependencies.${mod_id}]]
+@@ -56,7 +56,7 @@ side="BOTH"
+ [[dependencies.${mod_id}]]
+ modId="ae2wtlib"
+ type="OPTIONAL"
+-versionRange="[${ae2wtlib_version},)"
++versionRange="*"
+ ordering="AFTER"
+ side="BOTH"
+ [[dependencies.${mod_id}]]
+diff --git a/src/main/resources/data/advanced_ae/tags/item/quantum_armor_repair.json b/src/main/resources/data/advanced_ae/tags/item/quantum_armor_repair.json
+new file mode 100644
+index 0000000..86dde3d
+--- /dev/null
++++ b/src/main/resources/data/advanced_ae/tags/item/quantum_armor_repair.json
+@@ -0,0 +1,3 @@
++{
++  "values": []
++}
