@@ -864,16 +864,16 @@
     },
     {
       "key": "a12_frontier_extra_eternal_starlight_starlight",
-      "title": "Chart Eternal Starlight",
-      "title_it": "Esplora Eternal Starlight",
+      "title": "Chart Glacio's orbit",
+      "title_it": "Esplora l'orbita di Glacio",
       "subtitle": "Cosmic Age",
       "description": [
         "Quantum materials and alien worlds push engineering beyond familiar physics.",
-        "Record a safe route through Eternal Starlight."
+        "Record a safe route through Glacio's orbit."
       ],
       "description_it": [
         "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Trova un percorso sicuro per Eternal Starlight."
+        "Trova un percorso sicuro per l'orbita di Glacio."
       ],
       "category": "Dimensions",
       "mandatory": false,
@@ -884,8 +884,8 @@
       "tasks": [
         {
           "type": "dimension",
-          "title": "Travel to Eternal Starlight",
-          "dimension": "eternal_starlight:starlight"
+          "title": "Travel to Glacio orbit",
+          "dimension": "ad_astra:glacio_orbit"
         }
       ],
       "rewards": [],
@@ -914,11 +914,6 @@
       ],
       "icon": "ad_astra:calorite_ingot",
       "tasks": [
-        {
-          "type": "dimension",
-          "title": "Travel to Glacio orbit",
-          "dimension": "ad_astra:glacio_orbit"
-        },
         {
           "type": "dimension",
           "title": "Travel to Mars orbit",
