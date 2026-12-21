@@ -522,3 +522,7 @@ section[id], .anchor { scroll-margin-top: 70px; }
   .chip { white-space: normal; }
   .chip > span { overflow-wrap: anywhere; }
 }
+
+/* "private pack" banner, under the top bar on every page */
+.private { border-bottom: 2px solid #c9903a; background: #2a1c10; color: #f3e3c3; font-size: .92rem; padding: 9px 0; text-align: center; }
+.toolbar .field { max-width: 100%; min-width: 0; }

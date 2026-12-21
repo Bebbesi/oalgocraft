@@ -1,52 +1,55 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Le sedici Età — OalgoCraft</title>
-<meta name="description" content="Le sedici Età di OalgoCraft: quest, boss, materiali, reliquie, dimensioni e mod sbloccate in ogni Età.">
+<title>The sixteen Ages — OalgoCraft</title>
+<meta name="description" content="The sixteen Ages of OalgoCraft: quests, bosses, materials, relics, dimensions and mods unlocked in each Age.">
 <meta name="theme-color" content="#120d0b">
 <link rel="icon" href="assets/img/favicon.png" type="image/png">
 <link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body>
-<a class="skip" href="#main">Vai al contenuto</a>
+<a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
   <div class="wrap">
     <a class="brand" href="index.html"><img class="pixel" src="assets/img/title/logo_1x.png" width="649" height="89" alt="OalgoCraft"></a>
     <button class="btn small nav-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
-    <nav class="nav" id="nav" aria-label="Sezioni">
-      <a href="eta.html" aria-current="page">Età</a>
-      <a href="quest.html">Quest</a>
-      <a href="boss.html">Boss</a>
-      <a href="ricette.html">Ricette</a>
-      <a href="dimensioni.html">Dimensioni</a>
-      <a href="meccaniche.html">Meccaniche</a>
-      <a href="installazione.html">Installazione</a>
-      <a href="mod.html">Mod</a>
+    <nav class="nav" id="nav" aria-label="Sections">
+      <a href="eta.html" aria-current="page">Ages</a>
+      <a href="quest.html">Quests</a>
+      <a href="boss.html">Bosses</a>
+      <a href="ricette.html">Recipes</a>
+      <a href="dimensioni.html">Dimensions</a>
+      <a href="meccaniche.html">Mechanics</a>
+      <a href="installazione.html">Installation</a>
+      <a href="mod.html">Mods</a>
     </nav>
   </div>
 </header>
+<aside class="private" aria-label="Private pack">
+  <div class="wrap"><strong>Private pack.</strong> OalgoCraft is not public and will not be made public: it is made only for a private group of friends, and it is not and will not be distributed.</div>
+</aside>
 
 <main id="main">
   <div class="pagehead" style="--head-x: 4%">
     <div class="wrap">
-      <p class="eyebrow">Progressione</p>
-      <h1>Le sedici Età</h1>
-      <p class="lede">Ogni Età è un capitolo del libro delle quest. Qui trovi, per ognuna, cosa chiede e cosa sblocca: materiale tipico, boss, reliquia, dimensioni e mod.</p>
+      <p class="eyebrow">Progression</p>
+      <h1>The sixteen Ages</h1>
+      <p class="lede">Each Age is a chapter of the quest book. Here is what each one asks for and unlocks: signature material, bosses, relic, dimensions and mods.</p>
     </div>
   </div>
 
   <div class="section">
     <div class="wrap">
       <div class="note">
-        <p><strong>Come si decide l'Età di un oggetto.</strong> Di norma tutti gli oggetti di una mod si sbloccano insieme, nell'Età in cui compare quella mod (righe «Mod sbloccate»). Alcuni oggetti fanno eccezione e hanno un'Età propria (righe «Eccezioni»): per esempio pietra e ciottoli sono dell'Età della Pietra, ferro e diamanti dell'Età del Ferro. Nelle regole con <code>*</code> l'asterisco sta per qualsiasi testo: <code>minecraft:iron_*</code> copre tutti gli oggetti di Minecraft il cui identificativo comincia con <code>iron_</code>. Un oggetto che non rientra in nessuna regola appartiene all'Età 16. Il libro delle quest e la Guida delle Età si possono usare sempre.</p>
+        <p><strong>How an item's Age is decided.</strong> Usually all of a mod's items unlock together, in the Age where that mod appears (the "Unlocked mods" rows). Some items are exceptions with their own Age (the "Exceptions" rows): for example stone and cobblestone belong to the Stone Age, iron and diamonds to the Iron Age. In rules with <code>*</code> the asterisk stands for any text: <code>minecraft:iron_*</code> covers every Minecraft item whose id starts with <code>iron_</code>. An item that matches no rule belongs to Age 16. The quest book and the Age Guide can always be used.</p>
       </div>
       <div class="side-layout">
-        <nav class="side-nav" aria-label="Età">
+        <nav class="side-nav" aria-label="Ages">
           <ol id="age-nav"></ol>
         </nav>
-        <div id="ages"><p class="muted">Caricamento…</p></div>
+        <div id="ages"><p class="muted">Loading…</p></div>
       </div>
     </div>
   </div>
@@ -57,13 +60,13 @@
   <div class="wrap">
     <div>
       <img class="pixel" src="assets/img/title/logo_1x.png" width="216" height="30" alt="OalgoCraft">
-      <p class="small">Dati generati dai file del pack: quest, ricette KubeJS, regole delle Età e lista delle mod.</p>
+      <p class="small">Data generated from the pack's files: quests, KubeJS recipes, Age rules and mod list.</p>
     </div>
-    <nav aria-label="Sezioni">
-      <a href="eta.html">Età</a><a href="quest.html">Quest</a><a href="boss.html">Boss</a><a href="ricette.html">Ricette</a>
-      <a href="dimensioni.html">Dimensioni</a><a href="meccaniche.html">Meccaniche</a><a href="installazione.html">Installazione</a><a href="mod.html">Mod</a>
+    <nav aria-label="Sections">
+      <a href="eta.html">Ages</a><a href="quest.html">Quests</a><a href="boss.html">Bosses</a><a href="ricette.html">Recipes</a>
+      <a href="dimensioni.html">Dimensions</a><a href="meccaniche.html">Mechanics</a><a href="installazione.html">Installation</a><a href="mod.html">Mods</a>
     </nav>
-    <p class="legal">Non è un prodotto ufficiale di Minecraft. Non approvato da Mojang o Microsoft né associato a essi. Le mod incluse appartengono ai rispettivi autori.</p>
+    <p class="legal">Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. The included mods belong to their authors.</p>
   </div>
 </footer>
 

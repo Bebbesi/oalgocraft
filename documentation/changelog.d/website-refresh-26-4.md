@@ -1,0 +1,1 @@
+- Website: data regenerated for Minecraft 26.4 (mod list, quests, recipes, keys), private-pack notice on every page, install page rewritten around OalgoCraft Launcher, new "What's new" section. The whole site is now in English (page file names are unchanged, so links keep working).

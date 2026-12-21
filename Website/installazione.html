@@ -1,107 +1,110 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Installazione — OalgoCraft</title>
-<meta name="description" content="Come installare OalgoCraft con Prism Launcher o con il launcher ufficiale, e come preparare un server dedicato.">
+<title>Installation — OalgoCraft</title>
+<meta name="description" content="How members of the group install OalgoCraft with the OalgoCraft Launcher.">
 <meta name="theme-color" content="#120d0b">
 <link rel="icon" href="assets/img/favicon.png" type="image/png">
 <link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body>
-<a class="skip" href="#main">Vai al contenuto</a>
+<a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
   <div class="wrap">
     <a class="brand" href="index.html"><img class="pixel" src="assets/img/title/logo_1x.png" width="649" height="89" alt="OalgoCraft"></a>
     <button class="btn small nav-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
-    <nav class="nav" id="nav" aria-label="Sezioni">
-      <a href="eta.html">Età</a>
-      <a href="quest.html">Quest</a>
-      <a href="boss.html">Boss</a>
-      <a href="ricette.html">Ricette</a>
-      <a href="dimensioni.html">Dimensioni</a>
-      <a href="meccaniche.html">Meccaniche</a>
-      <a href="installazione.html" aria-current="page">Installazione</a>
-      <a href="mod.html">Mod</a>
+    <nav class="nav" id="nav" aria-label="Sections">
+      <a href="eta.html">Ages</a>
+      <a href="quest.html">Quests</a>
+      <a href="boss.html">Bosses</a>
+      <a href="ricette.html">Recipes</a>
+      <a href="dimensioni.html">Dimensions</a>
+      <a href="meccaniche.html">Mechanics</a>
+      <a href="installazione.html" aria-current="page">Installation</a>
+      <a href="mod.html">Mods</a>
     </nav>
   </div>
 </header>
+<aside class="private" aria-label="Private pack">
+  <div class="wrap"><strong>Private pack.</strong> OalgoCraft is not public and will not be made public: it is made only for a private group of friends, and it is not and will not be distributed.</div>
+</aside>
 
 <main id="main">
   <div class="pagehead" style="--head-x: 12%">
     <div class="wrap">
-      <p class="eyebrow">Per iniziare</p>
-      <h1>Installazione</h1>
-      <p class="lede">Il pack è distribuito come due archivi: uno per il client (<code>OalgoCraft-26.4-client.zip</code>) e uno per il server (<code>OalgoCraft-26.4-server.zip</code>).</p>
+      <p class="eyebrow">Getting started</p>
+      <h1>Installation</h1>
+      <p class="lede">The pack is private. You install it with the OalgoCraft Launcher for Windows, which the admin hands directly to members of the group.</p>
     </div>
   </div>
 
   <section class="section" id="requisiti" aria-labelledby="req-t">
     <div class="wrap split">
       <div class="prose">
-        <p class="eyebrow">Requisiti</p>
-        <h2 id="req-t">Prima di installare</h2>
-        <p>Serve Minecraft Java Edition 26.4 con NeoForge 26.4.0.32-beta e Java 25. Il launcher ufficiale, Prism, CurseForge e Modrinth App includono già Java.</p>
-        <p>La memoria conta: con circa 410 mod, 5 GB non bastano e il gioco si blocca mentre JEI costruisce il suo indice.</p>
+        <p class="eyebrow">Requirements</p>
+        <h2 id="req-t">Before you install</h2>
+        <p>You need a Windows PC and an OalgoCraft account approved by the admin. The launcher downloads Java 25, Minecraft 26.4 and NeoForge.</p>
+        <p>Memory matters: with about <span data-meta="mods"></span> mods, 5 GB is not enough and the game freezes while JEI builds its index.</p>
       </div>
       <div class="panel gold">
         <dl class="facts">
           <dt>Minecraft</dt><dd>Java Edition <span data-meta="mc"></span></dd>
           <dt>Loader</dt><dd>NeoForge <span data-meta="neoforge"></span></dd>
-          <dt>Java</dt><dd>21</dd>
-          <dt>Memoria</dt><dd>8 GB per giocare su un server, 10 GB in singolo</dd>
-          <dt>Spazio</dt><dd>circa 2 GB</dd>
+          <dt>Java</dt><dd>25</dd>
+          <dt>Memory</dt><dd>8 GB to play on a server, 10 GB in singleplayer</dd>
+          <dt>Disk</dt><dd>about 3 GB to download</dd>
         </dl>
       </div>
     </div>
   </section>
 
-  <section class="section" id="prism" aria-labelledby="prism-t">
+  <section class="section" id="launcher" aria-labelledby="launcher-t">
     <div class="wrap split">
       <div>
-        <p class="eyebrow">Consigliato</p>
-        <h2 id="prism-t">Prism Launcher o MultiMC</h2>
+        <p class="eyebrow">Install</p>
+        <h2 id="launcher-t">OalgoCraft Launcher</h2>
         <ol class="steps">
-          <li><strong>Crea l'istanza</strong><em>Add Instance</em> → Minecraft 26.4 → loader NeoForge 26.4.0.32-beta.</li>
-          <li><strong>Dai memoria</strong><em>Edit</em> → <em>Settings</em> → <em>Java</em>: memoria massima 8192 MB, oppure 10240 MB se giochi in singolo.</li>
-          <li><strong>Copia il pack</strong><em>Open folder</em>, poi estrai lo zip del client nella cartella <code>minecraft/</code> (o <code>.minecraft/</code>) dell'istanza, in modo che <code>mods/</code>, <code>config/</code>, <code>defaultconfigs/</code> e <code>kubejs/</code> stiano direttamente lì dentro.</li>
-          <li><strong>Avvia</strong>Il primo caricamento richiede qualche minuto.</li>
+          <li><strong>Open the setup</strong>Run <code>OalgoCraft-Setup.exe</code> and confirm the installation. The file is not signed: if "Windows protected your PC" appears, choose <em>More info</em> → <em>Run anyway</em>.</li>
+          <li><strong>Sign in to OalgoCraft</strong>Create your account (username and password, no email) and ask the admin to approve it.</li>
+          <li><strong>Choose your game account</strong>Microsoft or offline.</li>
+          <li><strong>Set the memory</strong>With the slider: 8 GB for servers, 10 GB for singleplayer.</li>
+          <li><strong>Press Play</strong>The first time it downloads Java, Minecraft, NeoForge, the pack and the mods.</li>
         </ol>
       </div>
       <div>
-        <p class="eyebrow">In alternativa</p>
-        <h2>Launcher ufficiale</h2>
-        <ol class="steps">
-          <li><strong>Installa NeoForge</strong>Scarica l'installer di NeoForge 26.4.0.32-beta da <a href="https://neoforged.net" rel="noopener">neoforged.net</a> e scegli <em>Install client</em>.</li>
-          <li><strong>Crea un'installazione</strong>Versione <code>neoforge-26.4.0.32-beta</code>, una cartella di gioco separata (per esempio <code>%APPDATA%\.minecraft-oalgocraft</code>) e, in <em>Altre opzioni</em>, <code>-Xmx8G</code> negli argomenti JVM (<code>-Xmx10G</code> in singolo).</li>
-          <li><strong>Copia il pack</strong>Estrai lo zip del client in quella cartella di gioco e avvia.</li>
-        </ol>
+        <div class="note">
+          <p><strong>Game folder.</strong> <code>%LOCALAPPDATA%\OalgoCraft</code>, or the one you choose in the launcher.</p>
+        </div>
+        <div class="note warn">
+          <p><strong>Do not share the pack.</strong> The setup, the zip and the mods stay within the group.</p>
+        </div>
       </div>
     </div>
   </section>
 
   <section class="section" id="primo-avvio" aria-labelledby="first-t">
     <div class="wrap">
-      <p class="eyebrow">Primo avvio</p>
-      <h2 id="first-t">Cosa aspettarsi</h2>
+      <p class="eyebrow">First launch</p>
+      <h2 id="first-t">What to expect</h2>
       <div class="rule"></div>
       <div class="cols">
         <div>
-          <h3>Caricamento</h3>
-          <p>Il gioco impiega 2–4 minuti ad aprirsi. Al title screen senti una volta il suono d'avvio di OalgoCraft e vedi il logo, il panorama animato e i pulsanti del pack.</p>
+          <h3>Loading</h3>
+          <p>The game takes 2–4 minutes to open. On the title screen you hear the OalgoCraft startup sound once and see the logo, the animated panorama and the pack's buttons.</p>
         </div>
         <div>
           <h3>JEI</h3>
-          <p>Quando entri in un mondo o in un server, JEI costruisce il suo indice delle ricette per 30–40 secondi. Nel frattempo il gioco può sembrare bloccato: è normale.</p>
+          <p>When you enter a world or server, JEI spends 30–40 seconds building its recipe index. The game may look frozen meanwhile: this is normal.</p>
         </div>
         <div>
-          <h3>Nel mondo</h3>
-          <p>Apri il libro delle quest con il pulsante in alto a sinistra nell'inventario e parti dal capitolo dell'Età Primitiva. <kbd>M</kbd> apre la mappa del mondo, <kbd>Y</kbd> le impostazioni della minimappa, <kbd>J</kbd> la nutrizione. Gli altri tasti spostati dal pack sono in <a href="meccaniche.html#tasti">Meccaniche</a>.</p>
+          <h3>In the world</h3>
+          <p>Open the quest book with the button at the top left of the inventory and start with the Primitive Age chapter. <kbd>J</kbd> opens nutrition, <kbd>Alt</kbd>+<kbd>J</kbd> the map, <kbd>Ctrl</kbd>+<kbd>N</kbd> creates a waypoint. The other keys the pack moves are listed under <a href="meccaniche.html#tasti">Mechanics</a>.</p>
         </div>
       </div>
       <div class="note" style="margin-top:22px">
-        <p><strong>Tasti e options.txt.</strong> Il pack imposta i suoi tasti solo su un'istanza nuova. Se copi un tuo <code>options.txt</code> esistente, i tasti restano quelli che avevi.</p>
+        <p><strong>Keys and options.txt.</strong> The pack sets its keys only on a new instance. If you copy over an existing <code>options.txt</code>, your old keys stay.</p>
       </div>
     </div>
   </section>
@@ -109,30 +112,24 @@
   <section class="section" id="server" aria-labelledby="server-t">
     <div class="wrap split">
       <div>
-        <p class="eyebrow">Multigiocatore</p>
-        <h2 id="server-t">Server dedicato</h2>
-        <ol class="steps">
-          <li><strong>Installa Java 25 e NeoForge</strong>In una cartella vuota esegui <code>java -jar neoforge-26.4.0.32-beta-installer.jar --installServer</code>.</li>
-          <li><strong>Copia il pack</strong>Estrai lo zip del server nella stessa cartella, lasciando che sovrascriva <code>user_jvm_args.txt</code>. Contiene solo le mod che servono al server, più <code>server.properties</code> e <code>user_jvm_args.txt</code> già pronti.</li>
-          <li><strong>Avvia due volte</strong>Avvia con <code>run.bat</code> o <code>run.sh</code>, accetta <code>eula.txt</code> e avvia di nuovo. Il primo avvio dura 2–3 minuti; il server è pronto quando il log mostra <code>Done (...)! For help, type "help"</code>.</li>
-        </ol>
+        <p class="eyebrow">Multiplayer</p>
+        <h2 id="server-t">Server</h2>
+        <p>The group's admin runs the server with OalgoCraft Server. Players only need the launcher: rules and Ages come from the server.</p>
+        <p class="small muted">Each player's Age is saved in the world, so backing up the <code>world/</code> folder keeps it.</p>
       </div>
       <div>
         <div class="note warn">
-          <p><strong>Non togliere queste impostazioni.</strong></p>
-          <p><code>user_jvm_args.txt</code> contiene <code>-Xms4G -Xmx8G -Dneoforge.readTimeout=120</code>. 6 GB è il minimo. Il timeout serve perché un client che entra resta fermo 30–40 secondi a costruire l'indice di JEI: senza, il server lo disconnette con «Timed out».</p>
-          <p><code>server.properties</code> contiene <code>allow-flight=true</code>. Senza, jetpack, incantesimi di volo, l'Aether e i teletrasporti tra dimensioni fanno espellere i giocatori con «Flying is not enabled on this server».</p>
+          <p><strong>For hosts.</strong> At least 8 GB of heap is needed. Keep <code>allow-flight=true</code> in <code>server.properties</code>: without it, jetpacks, flight and teleports get players kicked.</p>
         </div>
-        <p class="small muted">I giocatori si collegano con lo stesso zip del client. Regole ed Età arrivano dal server: non serve altro. L'Età di ogni giocatore è salvata nel mondo, quindi basta fare il backup della cartella <code>world/</code>.</p>
       </div>
     </div>
   </section>
 
   <section class="section" id="aggiornare" aria-labelledby="upd-t">
     <div class="wrap">
-      <p class="eyebrow">Aggiornamenti</p>
-      <h2 id="upd-t">Aggiornare il pack</h2>
-      <p>Sostituisci <code>mods/</code>, <code>kubejs/</code> e <code>config/ftbquests/</code> con quelli del nuovo zip. Tieni <code>saves/</code> e il tuo <code>options.txt</code>. Prima di aggiornare un mondo, leggi nel changelog se sono cambiate le regole delle Età.</p>
+      <p class="eyebrow">Updates</p>
+      <h2 id="upd-t">Updating the pack</h2>
+      <p>The launcher handles it: it offers to download new mods and updates the pack before starting the game. Your worlds and settings stay. <em>Repair files</em> downloads everything again if something breaks.</p>
     </div>
   </section>
 </main>
@@ -142,13 +139,13 @@
   <div class="wrap">
     <div>
       <img class="pixel" src="assets/img/title/logo_1x.png" width="216" height="30" alt="OalgoCraft">
-      <p class="small">Dati generati dai file del pack: quest, ricette KubeJS, regole delle Età e lista delle mod.</p>
+      <p class="small">Data generated from the pack's files: quests, KubeJS recipes, Age rules and mod list.</p>
     </div>
-    <nav aria-label="Sezioni">
-      <a href="eta.html">Età</a><a href="quest.html">Quest</a><a href="boss.html">Boss</a><a href="ricette.html">Ricette</a>
-      <a href="dimensioni.html">Dimensioni</a><a href="meccaniche.html">Meccaniche</a><a href="installazione.html">Installazione</a><a href="mod.html">Mod</a>
+    <nav aria-label="Sections">
+      <a href="eta.html">Ages</a><a href="quest.html">Quests</a><a href="boss.html">Bosses</a><a href="ricette.html">Recipes</a>
+      <a href="dimensioni.html">Dimensions</a><a href="meccaniche.html">Mechanics</a><a href="installazione.html">Installation</a><a href="mod.html">Mods</a>
     </nav>
-    <p class="legal">Non è un prodotto ufficiale di Minecraft. Non approvato da Mojang o Microsoft né associato a essi. Le mod incluse appartengono ai rispettivi autori.</p>
+    <p class="legal">Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. The included mods belong to their authors.</p>
   </div>
 </footer>
 

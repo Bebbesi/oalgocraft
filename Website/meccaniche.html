@@ -1,85 +1,88 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Meccaniche — OalgoCraft</title>
-<meta name="description" content="Come funzionano i sigilli delle Età, le squadre, i comandi, i sistemi di sopravvivenza e i tasti di OalgoCraft.">
+<title>Mechanics — OalgoCraft</title>
+<meta name="description" content="How the Age seals, teams, commands, survival systems and key bindings work in OalgoCraft.">
 <meta name="theme-color" content="#120d0b">
 <link rel="icon" href="assets/img/favicon.png" type="image/png">
 <link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body>
-<a class="skip" href="#main">Vai al contenuto</a>
+<a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
   <div class="wrap">
     <a class="brand" href="index.html"><img class="pixel" src="assets/img/title/logo_1x.png" width="649" height="89" alt="OalgoCraft"></a>
     <button class="btn small nav-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
-    <nav class="nav" id="nav" aria-label="Sezioni">
-      <a href="eta.html">Età</a>
-      <a href="quest.html">Quest</a>
-      <a href="boss.html">Boss</a>
-      <a href="ricette.html">Ricette</a>
-      <a href="dimensioni.html">Dimensioni</a>
-      <a href="meccaniche.html" aria-current="page">Meccaniche</a>
-      <a href="installazione.html">Installazione</a>
-      <a href="mod.html">Mod</a>
+    <nav class="nav" id="nav" aria-label="Sections">
+      <a href="eta.html">Ages</a>
+      <a href="quest.html">Quests</a>
+      <a href="boss.html">Bosses</a>
+      <a href="ricette.html">Recipes</a>
+      <a href="dimensioni.html">Dimensions</a>
+      <a href="meccaniche.html" aria-current="page">Mechanics</a>
+      <a href="installazione.html">Installation</a>
+      <a href="mod.html">Mods</a>
     </nav>
   </div>
 </header>
+<aside class="private" aria-label="Private pack">
+  <div class="wrap"><strong>Private pack.</strong> OalgoCraft is not public and will not be made public: it is made only for a private group of friends, and it is not and will not be distributed.</div>
+</aside>
 
 <main id="main">
   <div class="pagehead" style="--head-x: 34%">
     <div class="wrap">
-      <p class="eyebrow">Regole del mondo</p>
-      <h1>Meccaniche</h1>
-      <p class="lede">Cosa succede agli oggetti di un'Età futura, come si avanza in squadra, i comandi disponibili, i sistemi di sopravvivenza e i tasti impostati dal pack.</p>
+      <p class="eyebrow">World rules</p>
+      <h1>Mechanics</h1>
+      <p class="lede">What happens to items from a future Age, how teams advance, the available commands, the survival systems and the keys the pack sets.</p>
     </div>
   </div>
 
   <div class="section">
     <div class="wrap">
-      <nav class="toc" aria-label="In questa pagina">
-        <a class="btn small" href="#sigilli">Il sigillo delle Età</a>
-        <a class="btn small" href="#squadre">Squadre</a>
-        <a class="btn small" href="#comandi">Comandi</a>
-        <a class="btn small" href="#sopravvivenza">Sopravvivenza</a>
-        <a class="btn small" href="#tasti">Tasti</a>
+      <nav class="toc" aria-label="On this page">
+        <a class="btn small" href="#sigilli">The Age seal</a>
+        <a class="btn small" href="#squadre">Teams</a>
+        <a class="btn small" href="#comandi">Commands</a>
+        <a class="btn small" href="#sopravvivenza">Survival</a>
+        <a class="btn small" href="#tasti">Keys</a>
       </nav>
     </div>
   </div>
 
   <section class="section anchor" id="sigilli" aria-labelledby="sigilli-t">
     <div class="wrap">
-      <p class="eyebrow">Il sigillo delle Età</p>
-      <h2 id="sigilli-t">Cosa succede a un oggetto di un'Età futura</h2>
-      <p class="muted">Un oggetto è sigillato quando la sua Età è più alta della tua. Le regole le applica il server: un client modificato non sblocca niente. In modalità creativa i sigilli non valgono, e il libro delle quest e la Guida delle Età si possono usare sempre.</p>
+      <p class="eyebrow">The Age seal</p>
+      <h2 id="sigilli-t">What happens to an item from a future Age</h2>
+      <p class="muted">An item is sealed when its Age is higher than yours. The server enforces the rules: a modified client unlocks nothing. Seals do not apply in Creative mode, and the quest book and Age Guide can always be used.</p>
       <div class="rule"></div>
       <div class="table-wrap">
         <table>
-          <caption class="visually-hidden">Effetti del sigillo</caption>
-          <thead><tr><th scope="col">Se provi a…</th><th scope="col">Succede che</th></tr></thead>
+          <caption class="visually-hidden">Effects of the seal</caption>
+          <thead><tr><th scope="col">If you try to…</th><th scope="col">What happens</th></tr></thead>
           <tbody>
-            <tr><th scope="row">raccoglierlo da terra</th><td>non lo raccogli: resta a terra.</td></tr>
-            <tr><th scope="row">averlo nell'inventario (da un comando, una tramoggia, un compagno…)</th><td>cade ai tuoi piedi al tick successivo e non scompare mai, quindi non va perso.</td></tr>
-            <tr><th scope="row">usarlo, colpire o scavare con lui in mano</th><td>l'azione viene annullata.</td></tr>
-            <tr><th scope="row">usare un macchinario o un contenitore di un'Età futura</th><td>non si apre. Vale per i blocchi con un'interfaccia o un contenuto; porte, letti e pulsanti restano utilizzabili.</td></tr>
-            <tr><th scope="row">prenderlo da una cassa o da un macchinario, anche con Maiusc+clic</th><td>il clic viene ignorato: l'oggetto resta dov'è.</td></tr>
-            <tr><th scope="row">fabbricarlo</th><td>il risultato compare nel banco di lavoro come <code>???</code> ma non si può prendere, e gli ingredienti restano nella griglia.</td></tr>
-            <tr><th scope="row">guardarlo</th><td>il nome diventa <code>???</code> e il tooltip dice <code>Requires the …</code> con il nome inglese dell'Età. In JEI è nascosto e ricompare quando ci arrivi.</td></tr>
-            <tr><th scope="row">entrare in una dimensione di un'Età futura</th><td>il viaggio viene annullato, con qualunque mezzo: portale, comando o sigillo di sintonia.</td></tr>
+            <tr><th scope="row">pick it up</th><td>you do not: it stays on the ground.</td></tr>
+            <tr><th scope="row">have it in your inventory (from a command, a hopper, a teammate…)</th><td>it drops at your feet on the next tick and never despawns, so it is not lost.</td></tr>
+            <tr><th scope="row">use it, or attack or mine while holding it</th><td>the action is cancelled.</td></tr>
+            <tr><th scope="row">use a machine or container from a future Age</th><td>it does not open. This applies to blocks with an interface or contents; doors, beds and buttons still work.</td></tr>
+            <tr><th scope="row">take it from a chest or machine, even with Shift+click</th><td>the click is ignored: the item stays where it is.</td></tr>
+            <tr><th scope="row">craft it</th><td>the result shows in the crafting table as <code>???</code> but cannot be taken, and the ingredients stay in the grid.</td></tr>
+            <tr><th scope="row">look at it</th><td>its name becomes <code>???</code> and the tooltip says <code>Requires the …</code> with the Age's name. JEI hides it and shows it again when you get there.</td></tr>
+            <tr><th scope="row">enter a dimension from a future Age</th><td>travel is cancelled, by any means: portal, command or attunement sigil.</td></tr>
           </tbody>
         </table>
       </div>
       <div class="cols" style="margin-top:22px">
         <div class="note">
-          <p><strong>Il messaggio in chat.</strong> Quando un'azione viene bloccata compare <code>This item is sealed by your Age. Complete the current chapter to unlock it.</code>, anche per le dimensioni.</p>
+          <p><strong>The chat message.</strong> When an action is blocked you see <code>This item is sealed by your Age. Complete the current chapter to unlock it.</code>, for dimensions too.</p>
         </div>
         <div class="note">
-          <p><strong>Bottini e drop.</strong> Gli oggetti di un'Età futura lasciati dai mostri o trovati a terra restano dove sono e, come ogni oggetto a terra, prima o poi scompaiono. Solo quelli che cadono dal tuo inventario restano per sempre.</p>
+          <p><strong>Loot and drops.</strong> Future-Age items dropped by monsters or found on the ground stay where they are and, like any dropped item, eventually despawn. Only those that fall from your inventory stay forever.</p>
         </div>
         <div class="note">
-          <p><strong>Automazione e contenitori.</strong> Un macchinario può produrre un oggetto futuro e spostarlo con i tubi: tu non potrai prenderlo finché non arrivi alla sua Età. Il contenuto di zaini e scatole viene controllato quando lo tiri fuori.</p>
+          <p><strong>Automation and containers.</strong> A machine can produce a future item and move it through pipes: you cannot take it until you reach its Age. Backpack and box contents are checked when you take them out.</p>
         </div>
       </div>
     </div>
@@ -88,19 +91,19 @@
   <section class="section anchor" id="squadre" aria-labelledby="squadre-t">
     <div class="wrap split">
       <div class="prose">
-        <p class="eyebrow">Squadre</p>
-        <h2 id="squadre-t">Si avanza insieme</h2>
-        <p>La tua Età è salvata nel mondo (nel tabellone <code>oalgo_age</code>), resta dopo la morte e dopo ogni disconnessione.</p>
-        <p>Chi sta nella stessa squadra FTB condivide i progressi del libro delle quest, e quindi anche l'Età. Quando la squadra completa la quest finale di un capitolo, i compagni online salgono subito all'Età successiva; chi era offline viene aggiornato al login seguente.</p>
-        <p>Per creare una squadra usa <code>/ftbteams party create</code>, per invitare qualcuno <code>/ftbteams party invite</code>.</p>
+        <p class="eyebrow">Teams</p>
+        <h2 id="squadre-t">You advance together</h2>
+        <p>Your Age is saved in the world (in the <code>oalgo_age</code> scoreboard) and survives death and disconnects.</p>
+        <p>Members of the same FTB team share quest book progress, and therefore the Age. When the team completes a chapter's final quest, online members move up at once; offline members are updated at their next login.</p>
+        <p>To create a team use <code>/ftbteams party create</code>, to invite someone <code>/ftbteams party invite</code>.</p>
       </div>
       <div class="panel gold">
-        <p class="eyebrow">Libro delle quest</p>
+        <p class="eyebrow">Quest book</p>
         <dl class="facts">
-          <dt>Ordine</dt><dd>lineare: una quest avanza solo dopo quelle da cui dipende</dd>
-          <dt>Oggetti</dt><dd>controllati nell'inventario, mai consumati</dd>
-          <dt>Ricompense</dt><dd>da riscuotere a mano nel libro</dd>
-          <dt>Passaggio di Età</dt><dd>automatico, alla quest finale del capitolo</dd>
+          <dt>Order</dt><dd>linear: a quest progresses only after the ones it depends on</dd>
+          <dt>Items</dt><dd>checked in your inventory, never consumed</dd>
+          <dt>Rewards</dt><dd>claimed by hand in the book</dd>
+          <dt>Age change</dt><dd>automatic, on the chapter's final quest</dd>
         </dl>
       </div>
     </div>
@@ -108,21 +111,21 @@
 
   <section class="section anchor" id="comandi" aria-labelledby="comandi-t">
     <div class="wrap">
-      <p class="eyebrow">Comandi</p>
-      <h2 id="comandi-t">I comandi di OalgoCraft</h2>
+      <p class="eyebrow">Commands</p>
+      <h2 id="comandi-t">OalgoCraft commands</h2>
       <div class="rule"></div>
       <div class="table-wrap">
         <table>
-          <caption class="visually-hidden">Comandi</caption>
-          <thead><tr><th scope="col">Comando</th><th scope="col">Chi può usarlo</th><th scope="col">Cosa fa</th></tr></thead>
+          <caption class="visually-hidden">Commands</caption>
+          <thead><tr><th scope="col">Command</th><th scope="col">Who can use it</th><th scope="col">What it does</th></tr></thead>
           <tbody>
-            <tr><td><code>/oalgocraft age get</code></td><td>tutti</td><td>mostra la tua Età</td></tr>
-            <tr><td><code>/oalgocraft check &lt;oggetto&gt;</code></td><td>tutti</td><td>mostra l'Età di un oggetto e la regola che la decide, per esempio <code>/oalgocraft check minecraft:diamond</code></td></tr>
-            <tr><td><code>/oalgocraft age get &lt;giocatore&gt;</code></td><td>operatori</td><td>mostra l'Età di un altro giocatore</td></tr>
-            <tr><td><code>/oalgocraft age set &lt;giocatori&gt; &lt;1-16&gt;</code></td><td>operatori</td><td>imposta l'Età, anche abbassandola</td></tr>
-            <tr><td><code>/oalgocraft age unlock &lt;giocatori&gt; &lt;1-16&gt;</code></td><td>operatori</td><td>alza l'Età dei giocatori e dei loro compagni online; non la abbassa mai</td></tr>
-            <tr><td><code>/oalgocraft dump</code></td><td>operatori</td><td>scrive nella cartella del server <code>oalgocraft_item_ages.tsv</code>, con l'Età di ogni oggetto e la regola usata</td></tr>
-            <tr><td><code>/oalgocraft boss unlock &lt;giocatori&gt;</code></td><td>operatori</td><td>permette di usare il Catalizzatore della Singolarità</td></tr>
+            <tr><td><code>/oalgocraft age get</code></td><td>everyone</td><td>shows your Age</td></tr>
+            <tr><td><code>/oalgocraft check &lt;item&gt;</code></td><td>everyone</td><td>shows an item's Age and the rule that sets it, for example <code>/oalgocraft check minecraft:diamond</code></td></tr>
+            <tr><td><code>/oalgocraft age get &lt;player&gt;</code></td><td>operators</td><td>shows another player's Age</td></tr>
+            <tr><td><code>/oalgocraft age set &lt;players&gt; &lt;1-16&gt;</code></td><td>operators</td><td>sets the Age, even lowering it</td></tr>
+            <tr><td><code>/oalgocraft age unlock &lt;players&gt; &lt;1-16&gt;</code></td><td>operators</td><td>raises the Age of players and their online teammates; never lowers it</td></tr>
+            <tr><td><code>/oalgocraft dump</code></td><td>operators</td><td>writes to the server folder <code>oalgocraft_item_ages.tsv</code>, with every item's Age and the rule used</td></tr>
+            <tr><td><code>/oalgocraft boss unlock &lt;players&gt;</code></td><td>operators</td><td>allows use of the Singularity Catalyst</td></tr>
           </tbody>
         </table>
       </div>
@@ -131,44 +134,39 @@
 
   <section class="section anchor" id="sopravvivenza" aria-labelledby="sopravvivenza-t">
     <div class="wrap">
-      <p class="eyebrow">Sopravvivenza</p>
-      <h2 id="sopravvivenza-t">Sistemi di sopravvivenza</h2>
+      <p class="eyebrow">Survival</p>
+      <h2 id="sopravvivenza-t">Survival systems</h2>
       <div class="rule"></div>
       <div class="cards">
         <article class="panel">
-          <h3>Niente alberi a pugni</h3>
-          <p class="small muted">No Tree Punching Remastered · Età 1</p>
-          <p>A mani nude non rompi i tronchi: ti serve prima un'ascia, e la prima si fa con la selce. Raccogli selce, ossa e rametti e parti da lì.</p>
+          <h3>Thirst</h3>
+          <p class="small muted">Tough As Nails · Age 1</p>
+          <p>Besides hunger there is thirst. You can drink water with an empty hand, but it barely helps. When thirst is low, health does not regenerate.</p>
         </article>
         <article class="panel">
-          <h3>Sete</h3>
-          <p class="small muted">Tough As Nails · Età 1</p>
-          <p>Oltre alla fame c'è la sete. Puoi bere l'acqua con la mano vuota, ma disseta pochissimo. Con la sete bassa non puoi correre e la vita non si rigenera.</p>
+          <h3>Temperature</h3>
+          <p class="small muted">Tough As Nails · Age 1</p>
+          <p>Biome, altitude, night, being wet and nearby heat sources change your body temperature. Too hot or too cold deals damage.</p>
         </article>
         <article class="panel">
-          <h3>Temperatura</h3>
-          <p class="small muted">Tough As Nails · Età 1</p>
-          <p>Il bioma, l'altitudine, la notte, l'essere bagnato e le fonti di calore vicine cambiano la temperatura del corpo. Troppo caldo o troppo freddo fanno danni.</p>
+          <h3>Seasons</h3>
+          <p class="small muted">Serene Seasons · Age 2</p>
+          <p>Overworld only. Each season lasts 24 in-game days (three phases of 8). Out of season, crops grow slowly: their tooltip lists the fertile seasons.</p>
         </article>
         <article class="panel">
-          <h3>Stagioni</h3>
-          <p class="small muted">Serene Seasons · Età 2</p>
-          <p>Solo nell'Overworld. Ogni stagione dura 24 giorni di gioco (tre fasi da 8). Fuori dalla loro stagione le colture crescono lentamente: il tooltip delle colture indica le stagioni fertili.</p>
+          <h3>Nutrition</h3>
+          <p class="small muted">Nourished · Age 1</p>
+          <p>The pack tracks what you eat, not just how much. Press <kbd>J</kbd> for the nutrition screen.</p>
         </article>
         <article class="panel">
-          <h3>Alimentazione</h3>
-          <p class="small muted">Nourished · Età 1</p>
-          <p>Il pack tiene conto di cosa mangi, non solo di quanto. Premi <kbd>J</kbd> per la schermata della nutrizione.</p>
-        </article>
-        <article class="panel">
-          <h3>Tombe</h3>
-          <p class="small muted">GraveStone · Età 1</p>
-          <p>Quando muori i tuoi oggetti finiscono in una tomba dove sei caduto. Solo tu (e gli operatori) puoi romperla, e rompendola riprendi tutto nell'inventario. Ricevi anche un necrologio con il punto della morte.</p>
+          <h3>Graves</h3>
+          <p class="small muted">GraveStone · Age 1</p>
+          <p>When you die your items go into a grave where you fell. Only you (and operators) can break it, which returns everything to your inventory. You also get an obituary with the place of death.</p>
         </article>
         <article class="panel">
           <h3>Waystone</h3>
-          <p class="small muted">Waystones · Età 6</p>
-          <p>Nessuna waystone si genera nel mondo, né nei villaggi né isolata: se vuoi una rete di teletrasporto, devi costruirla.</p>
+          <p class="small muted">Waystones · Age 6</p>
+          <p>No waystones generate in the world, in villages or elsewhere: if you want a teleport network, you have to build it.</p>
         </article>
       </div>
     </div>
@@ -176,18 +174,18 @@
 
   <section class="section anchor" id="tasti" aria-labelledby="tasti-t">
     <div class="wrap">
-      <p class="eyebrow">Controlli</p>
-      <h2 id="tasti-t">Tasti impostati dal pack</h2>
-      <p class="muted">Con centinaia di mod molti tasti si sovrapponevano: il pack ne sposta alcuni al primo avvio. Questi sono i tasti che imposta; tutti gli altri restano quelli predefiniti, e puoi cambiarli da Opzioni › Controlli.</p>
+      <p class="eyebrow">Controls</p>
+      <h2 id="tasti-t">Keys set by the pack</h2>
+      <p class="muted">With hundreds of mods many keys overlapped: the pack moves some on first launch. These are the keys it sets; all others keep their defaults, and you can change them in Options › Controls.</p>
       <div class="rule"></div>
       <div class="toolbar">
-        <label class="visually-hidden" for="k-search">Cerca un tasto</label>
-        <input class="field" id="k-search" type="search" placeholder="Cerca per azione, mod o tasto" autocomplete="off">
+        <label class="visually-hidden" for="k-search">Search for a key</label>
+        <input class="field" id="k-search" type="search" placeholder="Search by action, mod or key" autocomplete="off">
       </div>
       <div class="table-wrap">
         <table id="keys">
-          <caption class="visually-hidden">Tasti impostati dal pack</caption>
-          <thead><tr><th scope="col">Tasto</th><th scope="col">Azione</th><th scope="col">Mod</th></tr></thead>
+          <caption class="visually-hidden">Keys set by the pack</caption>
+          <thead><tr><th scope="col">Key</th><th scope="col">Action</th><th scope="col">Mod</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -200,13 +198,13 @@
   <div class="wrap">
     <div>
       <img class="pixel" src="assets/img/title/logo_1x.png" width="216" height="30" alt="OalgoCraft">
-      <p class="small">Dati generati dai file del pack: quest, ricette KubeJS, regole delle Età e lista delle mod.</p>
+      <p class="small">Data generated from the pack's files: quests, KubeJS recipes, Age rules and mod list.</p>
     </div>
-    <nav aria-label="Sezioni">
-      <a href="eta.html">Età</a><a href="quest.html">Quest</a><a href="boss.html">Boss</a><a href="ricette.html">Ricette</a>
-      <a href="dimensioni.html">Dimensioni</a><a href="meccaniche.html">Meccaniche</a><a href="installazione.html">Installazione</a><a href="mod.html">Mod</a>
+    <nav aria-label="Sections">
+      <a href="eta.html">Ages</a><a href="quest.html">Quests</a><a href="boss.html">Bosses</a><a href="ricette.html">Recipes</a>
+      <a href="dimensioni.html">Dimensions</a><a href="meccaniche.html">Mechanics</a><a href="installazione.html">Installation</a><a href="mod.html">Mods</a>
     </nav>
-    <p class="legal">Non è un prodotto ufficiale di Minecraft. Non approvato da Mojang o Microsoft né associato a essi. Le mod incluse appartengono ai rispettivi autori.</p>
+    <p class="legal">Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. The included mods belong to their authors.</p>
   </div>
 </footer>
 

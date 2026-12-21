@@ -5,21 +5,16 @@
   if (!OC) return;
   var D = OC.D, el = OC.el;
 
-  var TYPE_IT = {
-    pickaxe: "Piccone", axe: "Ascia", shovel: "Pala", hoe: "Zappa", sword: "Spada", spear: "Lancia",
-    dagger: "Pugnale", greatsword: "Spadone", halberd: "Alabarda", battle_axe: "Ascia da battaglia",
-    helmet: "Elmo", chestplate: "Pettorale", leggings: "Gambali", boots: "Stivali"
-  };
   var TOOLS = ["pickaxe", "axe", "shovel", "hoe"];
   var WEAPONS = ["sword", "spear", "dagger", "greatsword", "halberd", "battle_axe"];
   var ARMOR = ["helmet", "chestplate", "leggings", "boots"];
   // what a tier can mine, read from the vanilla "incorrect for" tag it uses
   var MINES_AS = {
-    "minecraft:incorrect_for_wooden_tool": "come il legno",
-    "minecraft:incorrect_for_stone_tool": "come la pietra",
-    "minecraft:incorrect_for_iron_tool": "come il ferro",
-    "minecraft:incorrect_for_diamond_tool": "come il diamante",
-    "minecraft:incorrect_for_netherite_tool": "come la netherite"
+    "minecraft:incorrect_for_wooden_tool": "like wood",
+    "minecraft:incorrect_for_stone_tool": "like stone",
+    "minecraft:incorrect_for_iron_tool": "like iron",
+    "minecraft:incorrect_for_diamond_tool": "like diamond",
+    "minecraft:incorrect_for_netherite_tool": "like netherite"
   };
 
   function ageOf(id) { var it = D.items[id]; return it ? it.age : null; }
@@ -49,7 +44,7 @@
   var sigils = document.getElementById("sigils");
   if (sigils) D.recipes.sigils.forEach(function (r) {
     var dimId = "oalgocraft:age" + r.output.slice(-2);
-    sigils.appendChild(card(r, el("p", {class: "small"}, ["Porta a ", OC.dimLink(dimId)])));
+    sigils.appendChild(card(r, el("p", {class: "small"}, ["Leads to ", OC.dimLink(dimId)])));
   });
 
   var guide = document.getElementById("guide");
@@ -65,21 +60,21 @@
 
   function statLine(type, p) {
     if (ARMOR.indexOf(type) >= 0) {
-      return "Armatura " + OC.fmt(p.armor) + " · Robustezza " + OC.fmt(p.toughness) + " · Durabilità " + OC.num(p.durability);
+      return "Armor " + OC.fmt(p.armor) + " · Toughness " + OC.fmt(p.toughness) + " · Durability " + OC.num(p.durability);
     }
-    return "Danno " + OC.fmt(p.attack_damage) + " · Velocità " + OC.fmt(p.attack_speed) + " · Durabilità " + OC.num(p.durability);
+    return "Damage " + OC.fmt(p.attack_damage) + " · Speed " + OC.fmt(p.attack_speed) + " · Durability " + OC.num(p.durability);
   }
 
   function statsTable(g) {
     var head = el("tr", null, [
-      el("th", {scope: "col", text: "Pezzo"}),
-      el("th", {scope: "col", class: "num", text: "Danno"}),
-      el("th", {scope: "col", class: "num", text: "Velocità d'attacco"}),
-      el("th", {scope: "col", class: "num", text: "Armatura"}),
-      el("th", {scope: "col", class: "num", text: "Robustezza"}),
-      el("th", {scope: "col", class: "num", text: "Contraccolpo"}),
-      el("th", {scope: "col", class: "num", text: "Durabilità"}),
-      el("th", {scope: "col", class: "num", text: "Incantabilità"})
+      el("th", {scope: "col", text: "Piece"}),
+      el("th", {scope: "col", class: "num", text: "Damage"}),
+      el("th", {scope: "col", class: "num", text: "Attack speed"}),
+      el("th", {scope: "col", class: "num", text: "Armor"}),
+      el("th", {scope: "col", class: "num", text: "Toughness"}),
+      el("th", {scope: "col", class: "num", text: "Knockback res."}),
+      el("th", {scope: "col", class: "num", text: "Durability"}),
+      el("th", {scope: "col", class: "num", text: "Enchantability"})
     ]);
     var rows = D.gear_types.map(function (t) {
       var p = g.pieces[t];
@@ -97,7 +92,7 @@
       ]);
     });
     return el("div", {class: "table-wrap"}, el("table", null, [
-      el("caption", {class: "visually-hidden", text: "Statistiche del set " + g.name_it}),
+      el("caption", {class: "visually-hidden", text: "Stats: " + g.name}),
       el("thead", null, head), el("tbody", null, rows)
     ]));
   }
@@ -112,15 +107,14 @@
     detail.appendChild(el("header", {class: "tier-head"}, [
       el("span", {class: "age-num small", style: "--c:" + a.color, text: n}),
       el("div", null, [
-        el("h3", {text: g.name_it}),
-        el("p", {class: "muted small", lang: "en", text: g.name_en})
+        el("h3", {text: g.name}),
       ])
     ]));
     detail.appendChild(el("dl", {class: "facts tier-facts"}, [
-      el("dt", {text: "Età"}), el("dd", null, OC.agePill(n)),
-      el("dt", {text: "Materiale (M)"}), el("dd", null, OC.chip(g.material)),
-      el("dt", {text: "Manico (H)"}), el("dd", null, OC.chip(g.handle)),
-      el("dt", {text: "Scava"}), el("dd", {text: (MINES_AS[g.drop_tag] || g.drop_tag) + " · velocità di scavo " + OC.fmt(tool.mining_speed)})
+      el("dt", {text: "Age"}), el("dd", null, OC.agePill(n)),
+      el("dt", {text: "Material (M)"}), el("dd", null, OC.chip(g.material)),
+      el("dt", {text: "Handle (H)"}), el("dd", null, OC.chip(g.handle)),
+      el("dt", {text: "Mines"}), el("dd", {text: (MINES_AS[g.drop_tag] || g.drop_tag) + " · mining speed " + OC.fmt(tool.mining_speed)})
     ]));
     var grid = el("div", {class: "cards gear"});
     D.gear_types.forEach(function (t) {
@@ -130,7 +124,7 @@
         el("header", {class: "card-head"}, [OC.icon(id, 24), el("h4", {text: OC.itemName(id)})]),
         r.grid,
         el("p", {class: "small muted", text: statLine(t, g.pieces[t])}),
-        OC.overlapFor(id).length ? el("p", {class: "small warn-text"}, el("a", {href: "#conflitti"}, "Ricetta in conflitto")) : null
+        OC.overlapFor(id).length ? el("p", {class: "small warn-text"}, el("a", {href: "#conflitti"}, "Recipe conflict")) : null
       ]));
     });
     detail.appendChild(grid);
@@ -140,7 +134,7 @@
 
   if (select) {
     D.gear.forEach(function (g) {
-      select.appendChild(el("option", {value: g.age, text: g.age + " · " + g.name_it}));
+      select.appendChild(el("option", {value: g.age, text: g.age + " · " + g.name}));
     });
     select.addEventListener("change", function () {
       history.replaceState(null, "", "#tier-" + select.value);
@@ -152,22 +146,22 @@
   var table = document.getElementById("tier-table");
   if (table) {
     table.appendChild(el("thead", null, el("tr", null, [
-      el("th", {scope: "col", text: "Età"}),
+      el("th", {scope: "col", text: "Age"}),
       el("th", {scope: "col", text: "Set"}),
-      el("th", {scope: "col", text: "Materiale"}),
-      el("th", {scope: "col", text: "Scava"}),
-      el("th", {scope: "col", class: "num", text: "Velocità di scavo"}),
-      el("th", {scope: "col", class: "num", text: "Durabilità strumenti"}),
-      el("th", {scope: "col", class: "num", text: "Danno spada"}),
-      el("th", {scope: "col", class: "num", text: "Armatura (set)"}),
-      el("th", {scope: "col", class: "num", text: "Robustezza (pezzo)"}),
-      el("th", {scope: "col", class: "num", text: "Durabilità armatura"})
+      el("th", {scope: "col", text: "Material"}),
+      el("th", {scope: "col", text: "Mines"}),
+      el("th", {scope: "col", class: "num", text: "Mining speed"}),
+      el("th", {scope: "col", class: "num", text: "Tool durability"}),
+      el("th", {scope: "col", class: "num", text: "Sword damage"}),
+      el("th", {scope: "col", class: "num", text: "Armor (set)"}),
+      el("th", {scope: "col", class: "num", text: "Toughness (piece)"}),
+      el("th", {scope: "col", class: "num", text: "Armor durability"})
     ])));
     table.appendChild(el("tbody", null, D.gear.map(function (g) {
       var armorTotal = ARMOR.reduce(function (s, t) { return s + g.pieces[t].armor; }, 0);
       return el("tr", null, [
         el("td", null, OC.agePill(g.age)),
-        el("td", null, el("a", {href: "#tier-" + g.age}, g.name_it)),
+        el("td", null, el("a", {href: "#tier-" + g.age}, g.name)),
         el("td", null, OC.chip(g.material)),
         el("td", {text: MINES_AS[g.drop_tag] || g.drop_tag}),
         el("td", {class: "num", text: OC.fmt(g.pieces.pickaxe.mining_speed)}),
@@ -184,10 +178,10 @@
   var ot = document.getElementById("overlap-table");
   if (ot) {
     ot.appendChild(el("thead", null, el("tr", null, [
-      el("th", {scope: "col", text: "Ricetta di OalgoCraft"}),
-      el("th", {scope: "col", text: "Stessa ricetta di"}),
+      el("th", {scope: "col", text: "OalgoCraft recipe"}),
+      el("th", {scope: "col", text: "Same recipe as"}),
       el("th", {scope: "col", text: "Mod"}),
-      el("th", {scope: "col", text: "Età dell'altro oggetto"})
+      el("th", {scope: "col", text: "Age of the other item"})
     ])));
     var rows = [];
     // the spear and the shovel share one shape in every set: one row says it for all sixteen
@@ -198,15 +192,15 @@
       if (spearShovel.indexOf(o) >= 0) {
         if (o !== spearShovel[0]) return;
         rows.push(el("tr", null, [
-          el("td", null, "Pala di ogni set (" + spearShovel.length + " set)"),
-          el("td", null, "Lancia dello stesso set"),
+          el("td", null, "Shovel of every set (" + spearShovel.length + " set)"),
+          el("td", null, "Spear of the same set"),
           el("td", {text: "OalgoCraft"}),
-          el("td", {text: "la stessa"})
+          el("td", {text: "the same"})
         ]));
         return;
       }
       var ours = o.source.indexOf("KubeJS") >= 0;
-      var other = o.b_name ? el("span", {class: "chip plain", title: o.b}, el("span", {text: o.b_name.it})) : OC.chip(o.b);
+      var other = o.b_name ? el("span", {class: "chip plain", title: o.b}, el("span", {text: o.b_name.name})) : OC.chip(o.b);
       rows.push(el("tr", null, [
         el("td", null, OC.chip(o.a)),
         el("td", null, other),

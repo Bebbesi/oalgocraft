@@ -53,14 +53,14 @@
   function fmt(n, digits) {
     if (typeof n !== "number") return String(n);
     var s = digits == null ? String(n) : n.toFixed(digits);
-    return s.replace(".", ",");
+    return s;
   }
 
   function num(n) {
-    // thousands with a dot, decimals with a comma (Italian)
+    // thousands with a comma
     var parts = String(n).split(".");
-    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-    return parts.join(",");
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return parts.join(".");
   }
 
   var ageByN = {};
@@ -83,10 +83,10 @@
   }
 
   function item(id) {
-    return D.items[id] || {it: id, en: id};
+    return D.items[id] || {name: id};
   }
 
-  function itemName(id) { return item(id).it; }
+  function itemName(id) { return item(id).name; }
 
   function icon(id, size) {
     var it = item(id);
@@ -96,17 +96,17 @@
 
   function chip(id, count) {
     var it = item(id);
-    var title = it.en && it.en !== it.it ? it.en + " · " + id : id;
+    var title = id;
     return el("span", {class: "chip" + (it.icon ? "" : " plain"), title: title}, [
       icon(id),
-      el("span", {text: it.it}),
+      el("span", {text: it.name}),
       count && count > 1 ? el("span", {class: "count", text: "×" + count}) : null
     ]);
   }
 
   function entityName(id) {
     var e = D.entities[id];
-    return e ? e.it : id;
+    return e ? e.name : id;
   }
 
   function dimension(id) {
@@ -122,8 +122,8 @@
     return el("a", {href: "dimensioni.html#" + dimAnchor(id), title: id}, d.name);
   }
 
-  // "Età della Pietra" -> "Pietra"
-  function shortAge(name) { return name.replace(/^Età (del |della |dell'|delle |dei )?/, ""); }
+  // "Stone Age" -> "Stone", "Age of Singularity" -> "Singularity"
+  function shortAge(name) { return name.replace(/^(The )?Age of (the )?| Age$/g, ""); }
 
   function modTitle(ns) { return D.namespaces[ns] || ns; }
 
@@ -136,8 +136,8 @@
 
   function slotContent(id, letter) {
     var it = item(id);
-    if (it.icon) return el("img", {src: it.icon, alt: it.it, title: it.it, width: 32, height: 32, loading: "lazy", decoding: "async"});
-    return el("span", {class: "key", title: it.it, text: letter});
+    if (it.icon) return el("img", {src: it.icon, alt: it.name, title: it.name, width: 32, height: 32, loading: "lazy", decoding: "async"});
+    return el("span", {class: "key", title: it.name, text: letter});
   }
 
   function recipeGrid(recipe) {
@@ -175,7 +175,7 @@
     }
     var out = item(recipe.output);
     var box = el("div", {class: "recipe", role: "img",
-      "aria-label": "Ricetta: " + out.it}, [
+      "aria-label": "Recipe: " + out.name}, [
       el("div", {class: "grid3"}, cells),
       el("span", {class: "arrow", "aria-hidden": "true"}),
       slot(out.icon ? el("img", {src: out.icon, alt: "", width: 32, height: 32}) : el("span", {class: "key", text: "?"}), true)

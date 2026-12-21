@@ -5,8 +5,8 @@
 
   /* Gear and relic recipes take the whole tag, the quest takes one item. */
   var MATERIAL_NOTE = {
-    4: "Equipaggiamento e reliquia accettano qualsiasi lingotto di bronzo (#c:ingots/bronze).",
-    6: "Equipaggiamento e reliquia accettano qualsiasi lingotto d'acciaio (#c:ingots/steel), per esempio quello di Epic Knights, che si ottiene fondendo un lingotto di ferro nell'altoforno."
+    4: "Gear and relic accept any bronze ingot (#c:ingots/bronze).",
+    6: "Gear and relic accept any steel ingot (#c:ingots/steel), for example the Epic Knights one, made by smelting an iron ingot in a blast furnace."
   };
   var root = document.getElementById("ages");
   if (!OC || !root) return;
@@ -35,16 +35,16 @@
     return el("span", null, [
       link,
       finalBoss ? el("span", {class: "muted", text: " (" + OC.entityName(b.entity) + ")"}) : null,
-      b.mandatory ? null : [" ", el("span", {class: "badge opt", text: "facoltativo"})]
+      b.mandatory ? null : [" ", el("span", {class: "badge opt", text: "optional"})]
     ]);
   }
 
   function rulesCell(a) {
-    if (!a.rules.length) return el("span", {class: "muted", text: "nessuna"});
+    if (!a.rules.length) return el("span", {class: "muted", text: "none"});
     var items = [], patterns = [];
     a.rules.forEach(function (r) {
       if (r.kind === "item") items.push(OC.chip(r.value));
-      else patterns.push(el("code", {title: r.kind === "tag" ? "tag: tutti gli oggetti con questo tag" : "schema: * sta per qualsiasi testo", text: r.value}));
+      else patterns.push(el("code", {title: r.kind === "tag" ? "tag: every item with this tag" : "pattern: * stands for any text", text: r.value}));
     });
     return el("div", {class: "rules"}, [
       patterns.length ? el("p", {class: "small"}, joinNodes(patterns, " ")) : null,
@@ -59,9 +59,9 @@
       if (titles.indexOf(t) < 0) titles.push(t);
     });
     titles.sort(function (x, y) { return x.toLowerCase() < y.toLowerCase() ? -1 : 1; });
-    if (!titles.length) return el("span", {class: "muted", text: "nessuna"});
+    if (!titles.length) return el("span", {class: "muted", text: "none"});
     return el("p", {class: "mods-line"}, [
-      el("strong", {text: titles.length + " mod: "}),
+      el("strong", {text: titles.length + " mods: "}),
       titles.join(" · ")
     ]);
   }
@@ -69,10 +69,10 @@
   function dimsCell(a) {
     var parts = [];
     if (a.dimensions.length) parts.push(el("span", null, joinNodes(a.dimensions.map(OC.dimLink), ", ")));
-    else parts.push(el("span", {class: "muted", text: "nessuna nuova dimensione"}));
+    else parts.push(el("span", {class: "muted", text: "no new dimension"}));
     var sigil = "oalgocraft:attunement_age" + pad2(a.n);
     if (D.items[sigil]) {
-      parts.push(el("div", {class: "small", style: "margin-top:6px"}, ["Si raggiunge con: ", OC.chip(sigil)]));
+      parts.push(el("div", {class: "small", style: "margin-top:6px"}, ["Reached with: ", OC.chip(sigil)]));
     }
     return parts;
   }
@@ -99,43 +99,43 @@
 
     var table = el("table", {class: "kv"}, el("tbody", null, [
       row("Quest", [
-        a.count + " in tutto: " + a.mandatory + " obbligatorie, " + a.optional + " facoltative. ",
-        el("a", {href: "quest.html#eta-" + a.n}, "Apri il capitolo")
+        a.count + " in total: " + a.mandatory + " mandatory, " + a.optional + " optional. ",
+        el("a", {href: "quest.html#eta-" + a.n}, "Open the chapter")
       ]),
-      row("Materiale dell'Età", OC.chip(a.signature)),
-      row("Reliquia", OC.chip(a.relic)),
+      row("Age material", OC.chip(a.signature)),
+      row("Relic", OC.chip(a.relic)),
       row("Boss", el("span", null, joinNodes(a.bosses.map(function (b) { return bossLine(a, b); }), el("br")))),
-      row("Equipaggiamento", gear ? [
-        el("a", {href: "ricette.html#tier-" + a.n}, gear.name_it), " · 14 pezzi"
+      row("Gear", gear ? [
+        el("a", {href: "ricette.html#tier-" + a.n}, gear.name), " · 14 pieces"
       ] : el("span", {class: "muted", text: "—"})),
-      row("Dimensioni sbloccate", dimsCell(a)),
-      row("Eccezioni", rulesCell(a)),
-      row("Mod sbloccate", modsCell(a))
+      row("Unlocked dimensions", dimsCell(a)),
+      row("Exceptions", rulesCell(a)),
+      row("Unlocked mods", modsCell(a))
     ]));
 
     var side = [];
-    if (material) side.push(recipeCard("Materiale: " + OC.itemName(a.signature), material,
-      a.n === 16 ? el("p", {class: "small muted", text: "Un Nucleo della Singolarità cade anche dal boss finale."}) : null));
+    if (material) side.push(recipeCard("Material: " + OC.itemName(a.signature), material,
+      a.n === 16 ? el("p", {class: "small muted", text: "The final boss also drops a Singularity Core."}) : null));
     else {
       var ns = a.signature.split(":")[0];
       side.push(el("div", {class: "recipe-card"}, [
-        el("h4", {text: "Materiale: " + OC.itemName(a.signature)}),
+        el("h4", {text: "Material: " + OC.itemName(a.signature)}),
         el("p", {class: "small"}, [
           OC.chip(a.signature), " ",
           ns === "minecraft"
-            ? "è un materiale di Minecraft e si ottiene come sempre."
-            : "viene da " + OC.modTitle(ns) + ". La quest del materiale vuole proprio questo lingotto."
+            ? "is a Minecraft material, obtained as usual."
+            : "comes from " + OC.modTitle(ns) + ". The material quest asks for this exact ingot."
         ]),
         MATERIAL_NOTE[a.n] ? el("p", {class: "small muted", text: MATERIAL_NOTE[a.n]}) : null
       ]));
     }
-    if (relic) side.push(recipeCard("Reliquia: " + OC.itemName(a.relic), relic));
+    if (relic) side.push(recipeCard("Relic: " + OC.itemName(a.relic), relic));
 
     root.appendChild(el("section", {class: "age-block", id: id, "aria-labelledby": id + "-t"}, [
       el("header", {class: "age-head"}, [
         el("span", {class: "age-num", style: "--c:" + a.color, text: a.n}),
         el("h2", {id: id + "-t", text: a.name}),
-        el("p", null, [a.subtitle, " ", el("span", {class: "muted", lang: "en", text: "· " + a.name_en})])
+        el("p", null, [a.subtitle, " "])
       ]),
       el("div", {class: "age-grid"}, [
         table,

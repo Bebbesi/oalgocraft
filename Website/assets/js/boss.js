@@ -10,69 +10,53 @@
   // where: where it lives or how it is summoned. how: how the fight starts. note: pack-specific advice.
   var INFO = {
     "minecraft:ravager": {
-      where: "Arriva con le incursioni dei predoni. Uccidi un capitano (il Predone con lo stendardo) e bevi l'Ampolla infausta che lascia: entrando in un villaggio con l'effetto Cattivo presagio fai partire l'incursione.",
-      how: "Il primo Devastatore compare alla terza ondata."
+      where: "Comes with pillager raids. Kill a captain (the Pillager with the banner) and drink the Ominous Bottle it drops: entering a village with Bad Omen starts the raid.",
+      how: "The first Ravager appears in the third wave."
     },
     "minecraft:evoker": {
-      where: "Vive nelle ville delle foreste scure (woodland mansion). I Cartografi dei villaggi vendono la Mappa dell'esploratore di foreste, che porta alla più vicina.",
-      how: "A difficoltà Normale e Difficile gli Evocatori arrivano anche con le incursioni; a Facile no."
+      where: "Lives in woodland mansions in dark forests. Village Cartographers sell the Woodland Explorer Map, which leads to the nearest one.",
+      how: "On Normal and Hard, Evokers also arrive with raids; on Easy they do not."
     },
     "minecraft:elder_guardian": {
-      where: "Nei monumenti oceanici, tre per monumento.",
-      how: "Finché sono vivi, entro un raggio ampio attorno al monumento infliggono Affaticamento: basta ucciderne uno per la quest."
-    },
-    "block_factorys_bosses:yeti": {
-      where: "Nel rifugio dello Yeti (Yeti Hideout), una struttura delle pianure innevate.",
-      how: "In gioco si chiama «Skor, The Yeti»."
+      where: "In ocean monuments, three per monument.",
+      how: "While alive they inflict Mining Fatigue over a wide area around the monument: killing one is enough for the quest."
     },
     "mowziesmobs:frostmaw": {
-      where: "Dorme nei biomi innevati, esclusi oceani, fiumi, spiagge, foreste e taighe. Mowzie's Mobs non genera i suoi boss nei biomi aggiunti da altre mod.",
-      how: "Mentre dorme si rigenera. Se muori e rinasci nei paraggi, torna a vita piena."
+      where: "Sleeps in snowy biomes, excluding oceans, rivers, beaches, forests and taigas. Mowzie's Mobs does not generate its bosses in biomes added by other mods.",
+      how: "It regenerates while asleep. If you die and respawn nearby, it returns to full health."
     },
     "aether:slider": {
-      where: "Nel dungeon di bronzo dell'Aether.",
-      how: "Facoltativo: la quest non blocca il passaggio all'Età successiva."
+      where: "In the Aether's bronze dungeon.",
+      how: "Optional: the quest does not block progress to the next Age."
     },
     "minecraft:wither": {
-      where: "Si evoca: quattro blocchi di Sabbia (o Terra) delle anime a forma di T e sopra tre Teschi di scheletro di Wither. Gli Scheletri di Wither vivono nelle fortezze del Nether.",
-      how: "Evocalo lontano dalla base: esplode all'apparizione e distrugge i blocchi.",
-      warn: "La Stella del Nether che lascia appartiene all'Età 13: all'Età 6 non puoi raccoglierla e resta a terra finché non scompare. Se ti servirà più avanti, dovrai evocare un altro Wither."
+      where: "Summoned: four blocks of Soul Sand (or Soul Soil) in a T shape with three Wither Skeleton Skulls on top. Wither Skeletons live in Nether fortresses.",
+      how: "Summon it far from your base: it explodes when it appears and destroys blocks.",
+      warn: "The Nether Star it drops belongs to Age 13: at Age 6 you cannot pick it up and it stays on the ground until it despawns. If you need one later, you will have to summon another Wither."
     },
     "ars_nouveau:wilden_boss": {
-      where: "Si evoca con il rituale «Evoca Wilden» di Ars Nouveau, sul Braciere rituale, potenziato con Wilden Spike, Corno Selvaggio e Ala Wilden. Lo Spike cade dal Difensore Wilden (biomi freddi), il Corno dal Wilden Hunter, l'Ala dal Wilden Stalker.",
-      how: "Il rituale distrugge i blocchi attorno al braciere: preparalo all'aperto."
+      where: "Summoned with Ars Nouveau's Summon Wilden ritual on the Ritual Brazier, augmented with a Wilden Spike, a Wilden Horn and a Wilden Wing. The Spike drops from the Wilden Defender (cold biomes), the Horn from the Wilden Hunter, the Wing from the Wilden Stalker.",
+      how: "The ritual destroys blocks around the brazier: set it up outdoors."
     },
     "mowziesmobs:ferrous_wroughtnaut": {
-      where: "Chiuso nella sua camera (Wrought Chamber), in qualunque bioma tranne gli oceani. Anche qui valgono solo i biomi di Minecraft.",
-      how: "Se muori e rinasci nei paraggi, torna a vita piena."
-    },
-    "legendary_monsters:overgrown_colossus": {
-      where: "Nel Mossy Temple, che si genera nella giungla, nella giungla rada e nella foresta pluviale di Biomes O' Plenty. Sono strutture rare: in un mondo di prova il primo tempio era a circa 10 km dallo spawn.",
-      how: "In italiano la quest lo chiama «Colosso Ricoperto»."
+      where: "Locked in its Wrought Chamber, in any biome except oceans. Here too only Minecraft biomes count.",
+      how: "If you die and respawn nearby, it returns to full health."
     },
     "minecraft:ender_dragon": {
-      where: "Nell'End, sull'isola centrale. Il portale si trova nelle roccaforti: gli Occhi di ender indicano la strada.",
-      how: "Distruggi prima i cristalli dell'End sopra le colonne: rigenerano il drago."
+      where: "In the End, on the central island. The portal is found in strongholds: Eyes of Ender show the way.",
+      how: "First destroy the End crystals on top of the pillars: they heal the dragon."
     },
     "minecraft:warden": {
-      where: "Nelle città antiche, nell'Abisso oscuro. Compare quando gli Sculk urlatori vengono attivati più volte.",
-      how: "È quasi cieco e si orienta col rumore: muoviti accovacciato."
-    },
-    "eternal_starlight:the_gatekeeper": {
-      where: "Nelle rovine del portale di Eternal Starlight, che si generano in pianure, savane, deserti, badlands, foreste, giungle e biomi freddi.",
-      how: "Parlagli, scegli «Challenge» e conferma con «Yes». Il dialogo è solo in inglese."
-    },
-    "bosses_of_mass_destruction:lich": {
-      where: "Nella torre del Lich, nei biomi freddi. Ogni 50 non morti uccisi (zombie, scheletri, phantom, annegati, randagi, husk e simili) cade una Soul Star: lanciala per vedere la direzione della torre.",
-      how: "Si evoca in cima alla torre posando una Soul Star su ciascuno dei quattro Chiseled Stone Altar: servono quattro stelle. Nel pack ha 300 punti vita e si rigenera quando non combatte."
+      where: "In ancient cities, in the Deep Dark. It appears when Sculk Shriekers are activated repeatedly.",
+      how: "It is almost blind and hunts by sound: move while sneaking."
     },
     "draconicevolution:draconic_guardian": {
-      where: "Sull'isola del Caos, nell'End. Le isole stanno su una griglia di 10.000 blocchi: in un mondo di prova la prima era a X 10000, Z 0.",
-      how: "Prima vanno spenti i cristalli guardiani, poi si abbatte lo scudo e solo dopo la vita. Per scudo e vita il pack usa i valori interni della mod."
+      where: "On the Chaos Island, in the End. The islands sit on a 10,000 block grid: in a test world the first one was at X 10000, Z 0.",
+      how: "First disable the guardian crystals, then break the shield, and only then the health. The pack uses the mod's own shield and health values."
     },
     "cataclysm:ignis": {
-      where: "Nella Burning Arena, una struttura delle Distese del Nether.",
-      how: "Si risveglia posando le Ceneri Brucianti sull'Altare di Fuoco al centro dell'arena."
+      where: "In the Burning Arena, a structure of the Nether Wastes.",
+      how: "Wake it by placing Burning Ashes on the Fire Altar in the middle of the arena."
     }
   };
 
@@ -91,13 +75,13 @@
       var q = a.quests.filter(function (x) { return x.key === b.quest; })[0];
       var id = b.mandatory ? "boss-" + a.n : "boss-" + a.n + "-" + b.entity.split(":")[1];
       var name = OC.entityName(b.entity);
-      var en = D.entities[b.entity] && D.entities[b.entity].en;
+      var en = D.entities[b.entity] && D.entities[b.entity].name;
       var deps = q ? q.deps.map(function (k) {
         var d = a.quests.filter(function (x) { return x.key === k; })[0];
         return el("a", {href: "quest.html#" + k}, d ? d.title : k);
       }) : [];
       var depNodes = [];
-      deps.forEach(function (d, j) { if (j) depNodes.push(j === deps.length - 1 ? " e " : ", "); depNodes.push(d); });
+      deps.forEach(function (d, j) { if (j) depNodes.push(j === deps.length - 1 ? " and " : ", "); depNodes.push(d); });
 
       if (nav) {
         var link = el("a", {href: "#" + id}, [el("span", {class: "n", text: a.n}), OC.swatch(a.n), el("span", {text: name})]);
@@ -110,17 +94,17 @@
         el("div", null, [
           el("h3", {id: id + "-t"}, [
             name,
-            b.mandatory ? null : [" ", el("span", {class: "badge opt", text: "facoltativo"})],
+            b.mandatory ? null : [" ", el("span", {class: "badge opt", text: "optional"})],
             en && en !== name ? el("span", {class: "alias", lang: "en", text: en}) : null
           ]),
           el("dl", {class: "facts"}, [
-            fact("Età", OC.agePill(a.n)),
-            fact("Quest", q ? [el("a", {href: "quest.html#" + q.key}, q.title), b.mandatory ? " · obbligatoria" : " · facoltativa"] : "—"),
-            depNodes.length ? fact("Si sblocca dopo", depNodes) : null,
-            info.where ? fact("Dove", info.where) : null,
-            info.how ? fact("Da sapere", info.how) : null
+            fact("Age", OC.agePill(a.n)),
+            fact("Quest", q ? [el("a", {href: "quest.html#" + q.key}, q.title), b.mandatory ? " · mandatory" : " · optional"] : "—"),
+            depNodes.length ? fact("Unlocks after", depNodes) : null,
+            info.where ? fact("Where", info.where) : null,
+            info.how || (!info.where && q) ? fact("Good to know", info.how || q.desc.join(" ")) : null
           ]),
-          info.warn ? el("div", {class: "note warn"}, el("p", null, [el("strong", {text: "Attenzione. "}), info.warn])) : null
+          info.warn ? el("div", {class: "note warn"}, el("p", null, [el("strong", {text: "Warning. "}), info.warn])) : null
         ])
       ]));
     });

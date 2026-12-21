@@ -1,39 +1,42 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mod — OalgoCraft</title>
-<meta name="description" content="Tutte le mod di OalgoCraft con versione, lato e l'Età in cui si sbloccano i loro oggetti.">
+<title>Mods — OalgoCraft</title>
+<meta name="description" content="Every OalgoCraft mod with its version, side and the Age that unlocks its items.">
 <meta name="theme-color" content="#120d0b">
 <link rel="icon" href="assets/img/favicon.png" type="image/png">
 <link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body>
-<a class="skip" href="#main">Vai al contenuto</a>
+<a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
   <div class="wrap">
     <a class="brand" href="index.html"><img class="pixel" src="assets/img/title/logo_1x.png" width="649" height="89" alt="OalgoCraft"></a>
     <button class="btn small nav-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
-    <nav class="nav" id="nav" aria-label="Sezioni">
-      <a href="eta.html">Età</a>
-      <a href="quest.html">Quest</a>
-      <a href="boss.html">Boss</a>
-      <a href="ricette.html">Ricette</a>
-      <a href="dimensioni.html">Dimensioni</a>
-      <a href="meccaniche.html">Meccaniche</a>
-      <a href="installazione.html">Installazione</a>
-      <a href="mod.html" aria-current="page">Mod</a>
+    <nav class="nav" id="nav" aria-label="Sections">
+      <a href="eta.html">Ages</a>
+      <a href="quest.html">Quests</a>
+      <a href="boss.html">Bosses</a>
+      <a href="ricette.html">Recipes</a>
+      <a href="dimensioni.html">Dimensions</a>
+      <a href="meccaniche.html">Mechanics</a>
+      <a href="installazione.html">Installation</a>
+      <a href="mod.html" aria-current="page">Mods</a>
     </nav>
   </div>
 </header>
+<aside class="private" aria-label="Private pack">
+  <div class="wrap"><strong>Private pack.</strong> OalgoCraft is not public and will not be made public: it is made only for a private group of friends, and it is not and will not be distributed.</div>
+</aside>
 
 <main id="main">
   <div class="pagehead" style="--head-x: 92%">
     <div class="wrap">
-      <p class="eyebrow">Elenco</p>
-      <h1>Le mod del pack</h1>
-      <p class="lede"><span data-meta="mods"></span> mod, più le due di OalgoCraft. Per ognuna: versione, dove va installata e da quale Età si possono usare i suoi oggetti.</p>
+      <p class="eyebrow">List</p>
+      <h1>The pack's mods</h1>
+      <p class="lede"><span data-meta="mods"></span> mods, plus OalgoCraft's two; many are bundled in "Suite" files. For each one: version, where it is installed and from which Age its items can be used.</p>
     </div>
   </div>
 
@@ -41,38 +44,38 @@
     <div class="wrap">
       <div class="cols">
         <div class="note">
-          <p><strong>Età.</strong> È l'Età in cui si sbloccano gli oggetti della mod. Alcuni oggetti fanno eccezione e hanno un'Età propria: li trovi nella <a href="eta.html">scheda di ogni Età</a>.</p>
+          <p><strong>Age.</strong> The Age in which the mod's items unlock. Some items are exceptions with their own Age: see <a href="eta.html">each Age's sheet</a>.</p>
         </div>
         <div class="note">
-          <p><strong>Senza Età.</strong> La mod non ha una regola propria. Sono strutture, ottimizzazioni, interfaccia e librerie che non aggiungono oggetti; se una ne aggiunge, quegli oggetti sono dell'Età 16.</p>
+          <p><strong>No Age.</strong> The mod has no rule of its own. These are structures, optimizations, interface mods and libraries that add no items; if one does, those items belong to Age 16.</p>
         </div>
         <div class="note">
-          <p><strong>Lato.</strong> «Client» va solo nel gioco del giocatore, «Server» solo sul server, «Entrambi» in tutti e due. Lo zip del server contiene già solo le mod che gli servono.</p>
+          <p><strong>Side.</strong> "Client" goes only in the player's game, "Server" only on the server, "Both" in both. A dash means the side is not recorded.</p>
         </div>
       </div>
 
       <div class="toolbar" role="search" style="margin-top:26px">
-        <label class="visually-hidden" for="m-search">Cerca una mod</label>
-        <input class="field" id="m-search" type="search" placeholder="Cerca per nome o identificativo" autocomplete="off">
-        <label class="visually-hidden" for="m-age">Età</label>
+        <label class="visually-hidden" for="m-search">Search for a mod</label>
+        <input class="field" id="m-search" type="search" placeholder="Search by name or id" autocomplete="off">
+        <label class="visually-hidden" for="m-age">Age</label>
         <select class="field" id="m-age">
-          <option value="">Tutte le Età</option>
-          <option value="none">Senza Età</option>
+          <option value="">All Ages</option>
+          <option value="none">No Age</option>
         </select>
-        <label class="visually-hidden" for="m-side">Lato</label>
+        <label class="visually-hidden" for="m-side">Side</label>
         <select class="field" id="m-side">
-          <option value="">Ogni lato</option>
-          <option value="both">Entrambi</option>
-          <option value="client">Solo client</option>
-          <option value="server">Solo server</option>
+          <option value="">Any side</option>
+          <option value="both">Both</option>
+          <option value="client">Client only</option>
+          <option value="server">Server only</option>
         </select>
-        <label class="check"><input type="checkbox" id="m-libs" checked> Mostra le librerie</label>
+        <label class="check"><input type="checkbox" id="m-libs" checked> Show libraries</label>
       </div>
       <p class="count-line" id="m-count" aria-live="polite"></p>
       <div class="table-wrap">
         <table id="mods">
-          <caption class="visually-hidden">Mod del pack</caption>
-          <thead><tr><th scope="col">Mod</th><th scope="col">Versione</th><th scope="col">Lato</th><th scope="col">Età</th><th scope="col">Identificativi</th></tr></thead>
+          <caption class="visually-hidden">Pack mods</caption>
+          <thead><tr><th scope="col">Mod</th><th scope="col">Version</th><th scope="col">Side</th><th scope="col">Age</th><th scope="col">Ids</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -85,13 +88,13 @@
   <div class="wrap">
     <div>
       <img class="pixel" src="assets/img/title/logo_1x.png" width="216" height="30" alt="OalgoCraft">
-      <p class="small">Dati generati dai file del pack: quest, ricette KubeJS, regole delle Età e lista delle mod.</p>
+      <p class="small">Data generated from the pack's files: quests, KubeJS recipes, Age rules and mod list.</p>
     </div>
-    <nav aria-label="Sezioni">
-      <a href="eta.html">Età</a><a href="quest.html">Quest</a><a href="boss.html">Boss</a><a href="ricette.html">Ricette</a>
-      <a href="dimensioni.html">Dimensioni</a><a href="meccaniche.html">Meccaniche</a><a href="installazione.html">Installazione</a><a href="mod.html">Mod</a>
+    <nav aria-label="Sections">
+      <a href="eta.html">Ages</a><a href="quest.html">Quests</a><a href="boss.html">Bosses</a><a href="ricette.html">Recipes</a>
+      <a href="dimensioni.html">Dimensions</a><a href="meccaniche.html">Mechanics</a><a href="installazione.html">Installation</a><a href="mod.html">Mods</a>
     </nav>
-    <p class="legal">Non è un prodotto ufficiale di Minecraft. Non approvato da Mojang o Microsoft né associato a essi. Le mod incluse appartengono ai rispettivi autori.</p>
+    <p class="legal">Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. The included mods belong to their authors.</p>
   </div>
 </footer>
 
