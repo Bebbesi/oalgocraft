@@ -16,7 +16,8 @@
     "LevelRendererMixin",
     "AbstractContainerScreenMixin",
     "CreativeModeTabAccessor",
-    "CreativeModeTabsMixin"
+    "CreativeModeTabsMixin",
+    "KeyboardHandlerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
