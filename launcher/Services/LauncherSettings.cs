@@ -25,17 +25,15 @@ public static class LauncherSettings
         "settings.json");
 
     /// <summary>
-    /// The most the game may take: leaves at least 6 GB for Windows and native Vulkan/DH memory, capped at 12 GB
-    /// (14 GB on 32+ GB machines) so players do not trigger Windows paging stutter with oversized heaps.
+    /// The most the game may take: leaves 4 GB for Windows and native Vulkan/DH memory (minimum 4 GB),
+    /// with no arbitrary 12/14 GB cap so high-RAM machines (32/64+ GB) can allocate freely.
     /// </summary>
     public static int MaxMemoryGb
     {
         get
         {
-            var totalGb = (int)(GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / (1024L * 1024 * 1024));
-            // 32 GB machines typically expose ~31 GiB after BIOS/iGPU reservation.
-            var cap = totalGb >= 30 ? 14 : 12;
-            return Math.Clamp(totalGb - 6, MinMemoryGb, cap);
+            var totalGb = (int)Math.Round(GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / (1024.0 * 1024 * 1024));
+            return Math.Max(MinMemoryGb, totalGb - 4);
         }
     }
 
