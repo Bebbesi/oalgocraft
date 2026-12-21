@@ -210,11 +210,39 @@ def atomic_replace(src: Path, dst: Path) -> None:
             time.sleep(0.5)
 
 
+def _split_manifest_headers(section: str) -> list[list[str]]:
+    """Group RFC 822 / JAR manifest lines with their single-space continuation lines."""
+    entries: list[list[str]] = []
+    for line in section.split("\n"):
+        if not line:
+            continue
+        if line.startswith(" ") and entries:
+            entries[-1].append(line)
+        else:
+            entries.append([line])
+    return entries
+
+
+def _is_digest_header(entry: list[str]) -> bool:
+    name = entry[0].split(":", 1)[0].lower()
+    return "-digest" in name
+
+
 def strip_manifest_digests(raw: bytes) -> bytes:
-    sections = raw.decode("utf-8").replace("\r\n", "\n").strip("\n").split("\n\n")
-    main = [l for l in sections[0].split("\n") if "-Digest-Manifest" not in l]
-    rest = [s for s in sections[1:] if "-Digest" not in s]
-    return "\r\n\r\n".join(["\r\n".join(main)] + [s.replace("\n", "\r\n") for s in rest]).encode("utf-8") + b"\r\n\r\n"
+    """Strip JAR signature digest headers (including 72-byte RFC folded continuations)."""
+    text = raw.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
+    raw_sections = [s for s in re.split(r"\n{2,}", text.strip("\n")) if s.strip()]
+    if not raw_sections:
+        return b"\r\n"
+    main_entries = [e for e in _split_manifest_headers(raw_sections[0]) if not _is_digest_header(e)]
+    out_sections = ["\r\n".join(line for e in main_entries for line in e)]
+    for sec in raw_sections[1:]:
+        kept = [e for e in _split_manifest_headers(sec) if not _is_digest_header(e)]
+        # Drop per-file digest sections that now only contain Name: (or nothing)
+        if not kept or all(e[0].split(":", 1)[0].lower() == "name" for e in kept):
+            continue
+        out_sections.append("\r\n".join(line for e in kept for line in e))
+    return ("\r\n\r\n".join(out_sections) + "\r\n\r\n").encode("utf-8")
 
 
 def rewrite_jar(jar: Path, changes: dict[str, bytes]) -> None:
@@ -229,21 +257,38 @@ def rewrite_jar(jar: Path, changes: dict[str, bytes]) -> None:
             pending = dict(changes)
             seen: set[str] = set()
 
-            def put(name: str, data: bytes, like: zipfile.ZipInfo) -> None:
+            def put(name: str, data: bytes, like: zipfile.ZipInfo, *, is_new: bool = False) -> None:
                 zi = zipfile.ZipInfo(name, date_time=like.date_time)
-                zi.external_attr = like.external_attr
-                if like.is_dir() or like.compress_type == zipfile.ZIP_STORED:
-                    zi.compress_type = zipfile.ZIP_STORED
-                    zout.writestr(zi, data)
-                else:
+                if is_new:
+                    # Regular file permissions; never inherit directory bits or ZIP_STORED from anchor entry
+                    zi.create_system = 3
+                    zi.external_attr = 0o644 << 16
                     zi.compress_type = zipfile.ZIP_DEFLATED
                     zout.writestr(zi, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=DEFLATE_LEVEL)
+                else:
+                    zi.external_attr = like.external_attr
+                    if like.is_dir() or like.compress_type == zipfile.ZIP_STORED:
+                        zi.compress_type = zipfile.ZIP_STORED
+                        zout.writestr(zi, data)
+                    else:
+                        zi.compress_type = zipfile.ZIP_DEFLATED
+                        zout.writestr(zi, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=DEFLATE_LEVEL)
                 expected.append((name, len(data), zlib.crc32(data) & 0xFFFFFFFF))
 
-            folder = lambda n: n.rsplit("/", 1)[0]  # noqa: E731
-            # a new file goes right after the last existing entry of its folder
-            after = {n: max((k for k, i in enumerate(infos) if folder(i.filename) == folder(n)), default=len(infos) - 1)
-                     for n in pending if n not in {i.filename for i in infos}}
+            folder = lambda n: n.rsplit("/", 1)[0] if "/" in n else ""  # noqa: E731
+            existing_names = {i.filename for i in infos}
+            # a new file goes right after the last non-dir sibling in its folder (falling back to folder dir / end)
+            after: dict[str, int] = {}
+            for n in pending:
+                if n in existing_names:
+                    continue
+                target_folder = folder(n)
+                file_siblings = [k for k, i in enumerate(infos) if not i.is_dir() and folder(i.filename) == target_folder]
+                if file_siblings:
+                    after[n] = max(file_siblings)
+                else:
+                    any_siblings = [k for k, i in enumerate(infos) if folder(i.filename.rstrip("/")) == target_folder or i.filename.rstrip("/") == target_folder]
+                    after[n] = max(any_siblings) if any_siblings else len(infos) - 1
             for k, info in enumerate(infos):
                 if not SIG_RE.match(info.filename) and info.filename not in seen:
                     seen.add(info.filename)
@@ -252,9 +297,9 @@ def rewrite_jar(jar: Path, changes: dict[str, bytes]) -> None:
                         data = zin.read(info.filename)
                         if had_sig and info.filename == "META-INF/MANIFEST.MF":
                             data = strip_manifest_digests(data)
-                    put(info.filename, data, info)
-                for name in [n for n, a in after.items() if a == k]:
-                    put(name, pending.pop(name), info)
+                    put(info.filename, data, info, is_new=False)
+                for name in sorted(n for n, a in after.items() if a == k):
+                    put(name, pending.pop(name), info, is_new=True)
             if pending:
                 raise RuntimeError(f"could not place new entries {sorted(pending)}")
         with zipfile.ZipFile(out_path, "r") as zv:
