@@ -31,7 +31,6 @@ OVERRIDES = {
     "key_key.ad_astra.toggle_suit_flight": "key.keyboard.f:ALT",
     "key_keybind.ironjetpacks.engine": "key.keyboard.e:ALT",
     # G: Curios keeps G
-    "key_gui.xaero_pac_key_open_party_screen": "key.keyboard.g:ALT",
     "key_key.jetpack.toggle_active.description": "key.keyboard.g:CONTROL",
     # H: Accessories keeps H
     "key_key.mekanism.key_hud": "key.keyboard.h:ALT",
@@ -49,11 +48,10 @@ OVERRIDES = {
     # K: Iris shader toggle keeps K
     "key_quark.keybind.lock_rotation": "key.keyboard.k:ALT",
     # N: Mekanism item mode keeps N
-    "key_gui.xaero_new_waypoint": "key.keyboard.n:ALT",
-    # U: Xaero waypoints keep U
+    # U: secondary armor/voice toggles moved to Alt/Ctrl
     "key_key.mekanismadditions.voice": "key.keyboard.u:ALT",
     "key_pneumaticcraft.armor.options": "key.keyboard.u:CONTROL",
-    # Y / Z: Xaero minimap settings and enlarge keep them
+    # Y / Z: secondary utility keys moved to Alt
     "key_pneumaticcraft.helmet.debugging.drone": "key.keyboard.y:ALT",
     "key_quark.keybind.change_hotbar": "key.keyboard.z:ALT",
     # C: Ars Nouveau book keeps C
@@ -62,13 +60,11 @@ OVERRIDES = {
     # , and . : Point Blank fire mode / scope keep them
     "key_keybind.ironjetpacks.decrement_throttle": "key.keyboard.comma:ALT",
     "key_keybind.ironjetpacks.increment_throttle": "key.keyboard.period:ALT",
-    # keypad + : Xaero instant waypoint keeps it
+    # Effortless Building modifiers moved to keypad *
     "key_key.effortlessbuilding.open_modifiers_screen": "key.keyboard.keypad.multiply",
     # Effortless Building polls the radial-menu key every client tick; left unbound (-1) it logs a GLFW
     # "Invalid key -1" error 20 times a second. Right Ctrl was the only free key that is easy to hold.
     "key_key.effortlessbuilding.open_radial_menu": "key.keyboard.right.control",
-    # ] : Xaero settings move so the [ ] destination keys stay a pair
-    "key_gui.xaero_open_settings": "key.keyboard.right.bracket:ALT",
     # F1 is vanilla "hide HUD" (hard-coded, not a key mapping)
     "key_key.openManual": "key.keyboard.f1:ALT",
 }

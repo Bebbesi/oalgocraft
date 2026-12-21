@@ -2394,56 +2394,6 @@
       ]
     },
     {
-      "slug": "xaeros-minimap",
-      "title": "Xaero's Minimap",
-      "role": "map",
-      "explicit": true,
-      "version": "neoforge-26.4-26.6.5",
-      "version_id": "PxGWoVBA",
-      "version_type": "release",
-      "channel": "release",
-      "client_side": "required",
-      "server_side": "optional",
-      "license": "LicenseRef-All-Rights-Reserved",
-      "filename": "xaerominimap-neoforge-26.4-26.6.5.jar",
-      "url": "https://cdn.modrinth.com/data/1bokaNcj/versions/PxGWoVBA/xaerominimap-neoforge-26.4-26.6.5.jar",
-      "sha512": "df44fbd441eaf3fdb9992d4ba84eeb7205005c6e76c195136ecd00cfa29e67431b5a3db94e1a7a40861b22073c5b5f1f283e817ec272037472bac70128120a13",
-      "size": 2183611,
-      "modrinth_dependencies": [
-        {
-          "version_id": null,
-          "project_id": "gF3BGWvG",
-          "file_name": null,
-          "dependency_type": "optional"
-        }
-      ]
-    },
-    {
-      "slug": "xaeros-world-map",
-      "title": "Xaero's World Map",
-      "role": "map",
-      "explicit": true,
-      "version": "neoforge-26.4-1.47.6",
-      "version_id": "nU9NvqdF",
-      "version_type": "release",
-      "channel": "release",
-      "client_side": "required",
-      "server_side": "optional",
-      "license": "LicenseRef-All-Rights-Reserved",
-      "filename": "xaeroworldmap-neoforge-26.4-1.47.6.jar",
-      "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/nU9NvqdF/xaeroworldmap-neoforge-26.4-1.47.6.jar",
-      "sha512": "39ef62405fb18a5f5d224e21e17cf4fdb3ae703efe720c981ed935e372b8cb2fa1ee9385e8a295fe58a36f1af0e0d1b691b5791d7a5ee4c4b32b64389ffefc0a",
-      "size": 1458674,
-      "modrinth_dependencies": [
-        {
-          "version_id": null,
-          "project_id": "gF3BGWvG",
-          "file_name": null,
-          "dependency_type": "optional"
-        }
-      ]
-    },
-    {
       "slug": "yacl",
       "title": "YetAnotherConfigLib (YACL)",
       "role": "dependency of primity",

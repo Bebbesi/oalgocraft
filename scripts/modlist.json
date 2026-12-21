@@ -43,14 +43,6 @@
    "role": "nutrition system (5 food groups)"
   },
   {
-   "slug": "xaeros-minimap",
-   "role": "map"
-  },
-  {
-   "slug": "xaeros-world-map",
-   "role": "map"
-  },
-  {
    "slug": "jei",
    "role": "recipe viewer"
   },
@@ -1083,10 +1075,6 @@
    "role": "Waystones (age-gated fast travel)"
   },
   {
-   "slug": "xaeros-minimap-world-map-waystones-compatibility-forge",
-   "role": "Waystones on maps"
-  },
-  {
    "slug": "polymorph",
    "role": "Recipe conflict resolver"
   },
@@ -1748,10 +1736,6 @@
   },
   {
    "slug": "create-train-perspective",
-   "role": "Create trains"
-  },
-  {
-   "slug": "xaero-train-map",
    "role": "Create trains"
   },
   {
