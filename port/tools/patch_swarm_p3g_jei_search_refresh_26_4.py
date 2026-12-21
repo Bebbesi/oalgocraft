@@ -26,9 +26,11 @@ Fix (`oalgocraft-core-1.0.0-mc26.4.jar` -> `com/oalgocraft/core/jei/AgeJeiPlugin
      immediately after `addIngredientsAtRuntime(...)`, triggering JEI's
      `IngredientFilter.onIngredientsUpdated()` -> `refreshSearch()` so restored
      items are re-indexed under their real display names.
-  2. In `onRuntimeAvailable(IJeiRuntime)`, invoke `oalgo$applyOrScheduleVisibility()`
-     which runs `applyVisibility()` synchronously when already on the render
-     thread (`mc.isSameThread()`), falling back to `refreshVisibility()` otherwise.
+  2. Keep `onRuntimeAvailable(IJeiRuntime)` deferred via `refreshVisibility()`
+     (`mc.execute`) so other JEI plugins (AE2 facade hiding, AlmostUnified,
+     Tinkers, EnderIO) finish their `onRuntimeAvailable` removals before
+     `AgeJeiPlugin` snapshots `manager.getAllItemStacks()` (and automatically
+     reverts any earlier `oalgo$applyOrScheduleVisibility` sync helper).
   3. Track `oalgo$initialRefreshPending` (set in `onRuntimeAvailable`, cleared in
      `onRuntimeUnavailable` and on the first active `applyVisibility()`): if the
      player is already Creative or `ClientState.age() > 1` on that first pass,
@@ -122,17 +124,17 @@ public final class PatchAgeJeiSearchRefresh {
         return false;
     }
 
-    private static boolean onRuntimeAvailableUsesSyncCheck(ClassNode cn) {
+    private static boolean hasLegacySyncHelper(ClassNode cn) {
         for (MethodNode m : cn.methods) {
-            if (!"onRuntimeAvailable".equals(m.name)) {
-                continue;
+            if (SYNC_HELPER.equals(m.name) && "()V".equals(m.desc)) {
+                return true;
             }
-            for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
-                if (n instanceof MethodInsnNode mi) {
-                    if (OWNER.equals(mi.owner) && SYNC_HELPER.equals(mi.name) && "()V".equals(mi.desc)) {
-                        return true;
-                    }
-                    if (MC.equals(mi.owner) && "isSameThread".equals(mi.name) && "()Z".equals(mi.desc)) {
+            if ("onRuntimeAvailable".equals(m.name)) {
+                for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
+                    if (n instanceof MethodInsnNode mi
+                            && OWNER.equals(mi.owner)
+                            && SYNC_HELPER.equals(mi.name)
+                            && "()V".equals(mi.desc)) {
                         return true;
                     }
                 }
@@ -176,33 +178,6 @@ public final class PatchAgeJeiSearchRefresh {
             }
         }
         return false;
-    }
-
-    private static MethodNode buildSyncHelper() {
-        MethodNode m = new MethodNode(
-                Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC | Opcodes.ACC_SYNTHETIC,
-                SYNC_HELPER,
-                "()V",
-                null,
-                null);
-        InsnList il = m.instructions;
-        LabelNode lFallback = new LabelNode();
-        il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, MC, "getInstance", "()L" + MC + ";", false));
-        il.add(new VarInsnNode(Opcodes.ASTORE, 0));
-        il.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        il.add(new JumpInsnNode(Opcodes.IFNULL, lFallback));
-        il.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, MC, "isSameThread", "()Z", false));
-        il.add(new JumpInsnNode(Opcodes.IFEQ, lFallback));
-        il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, OWNER, "applyVisibility", "()V", false));
-        il.add(new InsnNode(Opcodes.RETURN));
-        il.add(lFallback);
-        il.add(new FrameNode(Opcodes.F_APPEND, 1, new Object[] { MC }, 0, null));
-        il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, OWNER, "refreshVisibility", "()V", false));
-        il.add(new InsnNode(Opcodes.RETURN));
-        m.maxStack = 2;
-        m.maxLocals = 1;
-        return m;
     }
 
     private static MethodNode buildInitialRefreshHelper() {
@@ -352,31 +327,21 @@ public final class PatchAgeJeiSearchRefresh {
             changed = true;
         }
 
-        if (!onRuntimeAvailableUsesSyncCheck(cn)) {
-            int replaced = 0;
+        if (hasLegacySyncHelper(cn)) {
             for (MethodNode m : cn.methods) {
-                if (!"onRuntimeAvailable".equals(m.name) || !"(Lmezz/jei/api/runtime/IJeiRuntime;)V".equals(m.desc)) {
-                    continue;
-                }
-                for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
-                    if (n instanceof MethodInsnNode mi
-                            && mi.getOpcode() == Opcodes.INVOKESTATIC
-                            && OWNER.equals(mi.owner)
-                            && "refreshVisibility".equals(mi.name)
-                            && "()V".equals(mi.desc)) {
-                        mi.name = SYNC_HELPER;
-                        replaced++;
+                if ("onRuntimeAvailable".equals(m.name) && "(Lmezz/jei/api/runtime/IJeiRuntime;)V".equals(m.desc)) {
+                    for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
+                        if (n instanceof MethodInsnNode mi
+                                && mi.getOpcode() == Opcodes.INVOKESTATIC
+                                && OWNER.equals(mi.owner)
+                                && SYNC_HELPER.equals(mi.name)
+                                && "()V".equals(mi.desc)) {
+                            mi.name = "refreshVisibility";
+                        }
                     }
                 }
             }
-            if (replaced != 1) {
-                throw new IllegalStateException(
-                        "Expected exactly 1 refreshVisibility() call in AgeJeiPlugin.onRuntimeAvailable, found "
-                                + replaced);
-            }
-            if (!hasMethod(cn, SYNC_HELPER, "()V")) {
-                cn.methods.add(buildSyncHelper());
-            }
+            cn.methods.removeIf(m -> SYNC_HELPER.equals(m.name) && "()V".equals(m.desc));
             changed = true;
         }
 

@@ -38,15 +38,12 @@ public final class AgeJeiPlugin implements IModPlugin {
         if (LISTENER_REGISTERED.compareAndSet(false, true)) {
             ClientState.addListener(AgeJeiPlugin::refreshVisibility);
         }
-        // Apply synchronously when already on the render thread so no AgeSyncPacket or game-mode
-        // flip can slip between JEI's initial index build (where locked stacks were indexed as "???")
-        // and the initial hide pass that caches them for later restore + search re-indexing.
-        Minecraft mc = Minecraft.getInstance();
-        if (mc != null && mc.isSameThread()) {
-            applyVisibility();
-        } else {
-            refreshVisibility();
-        }
+        // Defer via mc.execute so all other JEI plugins (AE2 facade hiding, AlmostUnified,
+        // Tinkers, EnderIO) finish their onRuntimeAvailable removals before AgeJeiPlugin
+        // snapshots manager.getAllItemStacks(). The initialSyncDone guard in AgeJeiVisibility
+        // refreshes any unlocked Age > 1 stacks on that first pass if an AgeSyncPacket or
+        // Creative-mode flag arrived before JEI finished indexing.
+        refreshVisibility();
     }
 
     @Override
