@@ -89,7 +89,7 @@ def main() -> int:
         parser.error("mods/ is missing locked jars (run fetch_mods.py download): " + ", ".join(missing[:10]))
 
     def server_side(jar: Path) -> bool:
-        if jar.name.startswith("oalgocraft-client"):
+        if jar.name.startswith(("oalgocraft-client", "iris-neoforge")):
             return False
         m = locked.get(jar.name)
         return m is None or m.get("server_side") != "unsupported"

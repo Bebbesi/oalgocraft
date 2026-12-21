@@ -659,16 +659,9 @@ public final class PatchP3rFusionIris264 {
 
 
 def find_java_tools() -> tuple[str, str]:
-    candidates: list[Path] = []
-    if os.environ.get("JAVA_HOME"):
-        candidates.append(Path(os.environ["JAVA_HOME"]) / "bin")
-    candidates.extend(
-        [
-            Path(r"C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot\bin"),
-            Path(r"C:\oalgocraft\_build\jdk25\bin"),
-        ]
-    )
-    for bdir in candidates:
+    java_home = os.environ.get("JAVA_HOME")
+    if java_home:
+        bdir = Path(java_home) / "bin"
         java = bdir / ("java.exe" if os.name == "nt" else "java")
         javac = bdir / ("javac.exe" if os.name == "nt" else "javac")
         if java.is_file() and javac.is_file():
@@ -677,19 +670,18 @@ def find_java_tools() -> tuple[str, str]:
     javac_p = shutil.which("javac")
     if java_p and javac_p:
         return java_p, javac_p
-    raise RuntimeError("Could not locate JDK java/javac executables")
+    raise RuntimeError("Could not locate JDK java/javac executables (set JAVA_HOME or PATH)")
 
 
 def find_asm_jars(extra_dirs: list[Path]) -> list[Path]:
     needed = ("asm", "asm-tree", "asm-analysis", "asm-util", "asm-commons")
     search_roots = list(extra_dirs)
-    env_asm = os.environ.get("OALGO_ASM_DIR")
-    if env_asm:
-        search_roots.append(Path(env_asm))
+    for env_key in ("OALGO_ASM_DIR", "ASM_DIR"):
+        env_asm = os.environ.get(env_key)
+        if env_asm:
+            search_roots.append(Path(env_asm))
     search_roots.extend(
         [
-            Path(r"C:\oalgocraft\v1.0.15\libraries\org\ow2\asm"),
-            Path(r"C:\oalgocraft\_release_staging\v1.0.15\libraries\org\ow2\asm"),
             Path.home() / ".gradle" / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm",
             Path.home() / ".m2" / "repository" / "org" / "ow2" / "asm",
         ]
