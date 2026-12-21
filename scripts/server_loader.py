@@ -368,7 +368,7 @@ def write_server_files(target: Path, xms: int | None, xmx: int | None, major: in
     old_xms = re.search(r"(?m)^-Xms(\d+)G", text)
     old_xmx = re.search(r"(?m)^-Xmx(\d+)G", text)
     new_xmx = xmx if xmx is not None else (int(old_xmx.group(1)) if managed and old_xmx else 8)
-    new_xms = xms if xms is not None else (int(old_xms.group(1)) if managed and old_xms else 4)
+    new_xms = xms if xms is not None else (int(old_xms.group(1)) if managed and old_xms else 2)
     if new_xmx < 8:
         log(f"user_jvm_args.txt: WARNING -Xmx{new_xmx}G is below the tested minimum of 8G (documentation/SERVER.md)")
     new_xms = min(new_xms, new_xmx)

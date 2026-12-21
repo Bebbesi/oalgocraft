@@ -25,9 +25,12 @@ public sealed class MinecraftLaunchService
         "-XX:SoftRefLRUPolicyMSPerMB=10"
     };
 
-    // Generational ZGC, the only ZGC mode since Java 24 (so no -XX:+ZGenerational): pauses under a millisecond, and it
-    // gives unused heap back to Windows by itself (ZUncommit). It needs more RAM headroom than G1.
-    private static readonly string[] ZgcFlags = { "-XX:+UseZGC" };
+    // Generational ZGC, the only ZGC mode since Java 24 (so no -XX:+ZGenerational): pauses under a millisecond,
+    // deduplicates strings concurrently (-32% byte[]), and returns unused heap to Windows after 30 s (default 300 s).
+    private static readonly string[] ZgcFlags =
+    {
+        "-XX:+UseZGC", "-XX:ZUncommitDelay=30", "-XX:+UseStringDeduplication"
+    };
 
     // G1 tuned for the client (scripts/jvm_flags.py client_args); measured in documentation/PERFORMANCE.md.
     // On MC 26.4 / Temurin 25, 16 MB regions, IHOP 35, no string deduplication and -Xms4G (capped at -Xmx)
@@ -44,7 +47,11 @@ public sealed class MinecraftLaunchService
 
     // Shenandoah: short pauses like ZGC with less memory overhead. Not every Java build has it (Temurin does, Oracle's
     // does not), so CreateStartInfo falls back to ZGC when the chosen Java refuses it.
-    private static readonly string[] ShenandoahFlags = { "-XX:+UseShenandoahGC" };
+    private static readonly string[] ShenandoahFlags =
+    {
+        "-XX:+UseShenandoahGC", "-XX:+UnlockExperimentalVMOptions", "-XX:ShenandoahUncommitDelay=30000",
+        "-XX:+UseStringDeduplication"
+    };
 
     /// <summary>The JVM flags for a collector: its own flags, then the ones every collector takes.</summary>
     internal static IReadOnlyList<string> GcFlags(GarbageCollector collector) => (collector switch
@@ -241,14 +248,16 @@ public sealed class MinecraftLaunchService
         };
 
         var classpathEntries = ResolveLibraries(baseVersion, forgeVersion, libraryDirectory);
-        // Like the official launcher, put the vanilla jar on the classpath under the NeoForge profile's own name:
-        // NeoForge's -DignoreList skips "${version_name}.jar". Under its vanilla name (e.g. 1.21.1.jar) it would become an
-        // automatic module exporting net.minecraft.* next to NeoForge's "minecraft" module, and the game stops at
-        // "Error while resolving modules" before the loading screen finishes.
-        var vanillaJar = Path.Combine(Paths.ClientRoot, "versions", Paths.MinecraftVersion, $"{Paths.MinecraftVersion}.jar");
-        var clientJar = Path.Combine(Paths.ClientRoot, "versions", versionName, $"{versionName}.jar");
-        DiskMaintenanceService.EnsureClientJarLinkedOrCopied(vanillaJar, clientJar);
-        classpathEntries.Add(clientJar);
+        // Legacy NeoForge profiles (e.g. 1.21.1) expect the vanilla jar on -cp under the profile name and skip it via
+        // -DignoreList. MC 26.4 / FML 13 has no -DignoreList and loads minecraft-client-patched directly from libraries/,
+        // so adding the signed vanilla jar (5+ MiB META-INF/MANIFEST.MF) is unnecessary and blocks Leyden AOT.
+        if (ForgeUsesIgnoreList(forgeVersion))
+        {
+            var vanillaJar = Path.Combine(Paths.ClientRoot, "versions", Paths.MinecraftVersion, $"{Paths.MinecraftVersion}.jar");
+            var clientJar = Path.Combine(Paths.ClientRoot, "versions", versionName, $"{versionName}.jar");
+            DiskMaintenanceService.EnsureClientJarLinkedOrCopied(vanillaJar, clientJar);
+            classpathEntries.Add(clientJar);
+        }
         placeholders["${classpath}"] = string.Join(Path.PathSeparator, classpathEntries.Distinct(StringComparer.OrdinalIgnoreCase));
 
         var startInfo = new ProcessStartInfo
@@ -263,15 +272,21 @@ public sealed class MinecraftLaunchService
             StandardErrorEncoding = Encoding.UTF8
         };
 
-        var xmsGb = Math.Min(4, Math.Max(1, LauncherSettings.MemoryGb));
-        startInfo.ArgumentList.Add($"-Xms{xmsGb}G");
-        startInfo.ArgumentList.Add($"-Xmx{LauncherSettings.MemoryGb}G"); // chosen in the launcher, 8 GB by default
+        var javaMajor = JavaMajorVersion(javaPath);
         var collector = LauncherSettings.GarbageCollector;
         if (collector == GarbageCollector.Shenandoah && !JavaAcceptsFlags(javaPath, GcFlags(collector)))
             collector = GarbageCollector.Zgc; // e.g. Shenandoah on a Java build without it
+        // G1 boots faster with -Xms4G; ZGC/Shenandoah never uncommit below -Xms, so -Xms2G lets them return idle RAM.
+        var xmsCap = collector == GarbageCollector.G1 ? 4 : 2;
+        var xmsGb = Math.Min(xmsCap, Math.Max(1, LauncherSettings.MemoryGb));
+        startInfo.ArgumentList.Add($"-Xms{xmsGb}G");
+        startInfo.ArgumentList.Add($"-Xmx{LauncherSettings.MemoryGb}G"); // chosen in the launcher, 8 GB by default
         foreach (var flag in GcFlags(collector))
             startInfo.ArgumentList.Add(flag);
-        // Intentionally omit -XX:+UseCompactObjectHeaders (JEP 519): triggers a Temurin 25.0.5.1+2-LTS G1GC concurrent-mark nKlass segfault.
+        // JEP 519 (-XX:+UseCompactObjectHeaders): saves ~400-570 MB live client heap on Java 25+. Enabled ONLY on ZGC
+        // (intentionally omitted on G1 to avoid a Temurin 25.0.5.1+2-LTS G1 concurrent-mark nKlass segfault).
+        if (collector == GarbageCollector.Zgc && javaMajor >= 25)
+            startInfo.ArgumentList.Add("-XX:+UseCompactObjectHeaders");
         // NeoForge's early loading window reads this before Default Options has copied options.txt, so without it the
         // very first launch shows the red Mojang background instead of the dark one the rest of the pack uses.
         startInfo.Environment["FML_EARLY_WINDOW_DARK"] = "1";
@@ -279,7 +294,6 @@ public sealed class MinecraftLaunchService
         AddLoggingArgument(startInfo, baseVersion, assetsDirectory);
         AddMetadataArguments(startInfo, forgeVersion, "jvm", placeholders);
 
-        var javaMajor = JavaMajorVersion(javaPath);
         if (javaMajor >= 25)
             startInfo.ArgumentList.Add("--enable-native-access=ALL-UNNAMED");
 
@@ -306,6 +320,39 @@ public sealed class MinecraftLaunchService
         startInfo.Environment["PATH"] = string.Join(Path.PathSeparator,
             new[] { javaDirectory, nativesDirectory, existingPath }.Where(x => !string.IsNullOrWhiteSpace(x)));
         return (startInfo, aotPlan);
+    }
+
+    private static bool ForgeUsesIgnoreList(JsonElement forgeVersion)
+    {
+        if (!forgeVersion.TryGetProperty("arguments", out var arguments) ||
+            !arguments.TryGetProperty("jvm", out var jvmArgs) || jvmArgs.ValueKind != JsonValueKind.Array)
+            return false;
+
+        foreach (var item in jvmArgs.EnumerateArray())
+        {
+            if (item.ValueKind == JsonValueKind.String &&
+                (item.GetString()?.Contains("-DignoreList", StringComparison.OrdinalIgnoreCase) ?? false))
+                return true;
+
+            if (item.ValueKind != JsonValueKind.Object || !RulesAllow(item) ||
+                !item.TryGetProperty("value", out var values))
+                continue;
+
+            if (values.ValueKind == JsonValueKind.String &&
+                (values.GetString()?.Contains("-DignoreList", StringComparison.OrdinalIgnoreCase) ?? false))
+                return true;
+
+            if (values.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var value in values.EnumerateArray())
+                {
+                    if (value.ValueKind == JsonValueKind.String &&
+                        (value.GetString()?.Contains("-DignoreList", StringComparison.OrdinalIgnoreCase) ?? false))
+                        return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static List<string> ResolveLibraries(JsonElement baseVersion, JsonElement forgeVersion, string libraryDirectory)

@@ -3,16 +3,17 @@
 
 Profiles (pick with --profile or OALGO_JVM_PROFILE):
   plain   -Xms/-Xmx only (what the pack used before; JVM-default G1).
-  g1      G1 tuned for a 331-mod MC 26.4 server (Temurin 25, 16M regions, IHOP 45, 100ms pause target,
-          512m CodeCache & MetaspaceSize, no string deduplication or aggressive idle shrinking).
+  g1      G1 tuned for a 349-mod MC 26.4 server (Temurin 25, -Xms2G, 16M regions, IHOP 45, 100ms pause target,
+          512m CodeCache & MetaspaceSize, StringDeduplication, SoftRefLRU=10, and 60s idle heap return).
   g1fixed The same G1 flags with Xms = Xmx and pre-touched memory: steadier under load, highest idle RAM.
-  zgc     Generational ZGC (JDK 21 needs -XX:+ZGenerational): sub-millisecond pauses, more RAM headroom.
-Every profile adds -Dneoforge.readTimeout=300 (slow first chunk on a 400-mod server) and string deduplication
-off/on is left to the GC defaults except where noted. Measured results are in documentation/PERFORMANCE.md.
+  zgc     Generational ZGC (JDK 21 needs -XX:+ZGenerational): sub-millisecond pauses, 30s ZUncommit, compact headers
+          on Java 25+, string deduplication.
+Every profile adds -Dneoforge.readTimeout=300 (slow first chunk on a 400-mod server). Measured results are in
+documentation/PERFORMANCE.md.
 
-Java 25+ -XX:+UseCompactObjectHeaders (JEP 519) is intentionally disabled (version_args returns []) to avoid a
-Temurin 25.0.5.1+2-LTS G1GC concurrent-mark nKlass segfault under modded heap load. Callers still pass the Java
-major version for forward compatibility.
+Java 25+ -XX:+UseCompactObjectHeaders (JEP 519) is disabled on G1 (version_args returns []) to avoid a
+Temurin 25.0.5.1+2-LTS G1GC concurrent-mark nKlass segfault under modded heap load, and enabled only on ZGC (Java 25+).
+Callers still pass the Java major version for forward compatibility.
 """
 import argparse
 import os
@@ -64,22 +65,32 @@ def version_args(major):
     return []
 
 
-def server_args(profile="g1", xms_gb=4, xmx_gb=8, major=21):
-    return _server_args(profile, xms_gb, xmx_gb) + version_args(major)
+def server_args(profile="g1", xms_gb=2, xmx_gb=8, major=21):
+    return _server_args(profile, xms_gb, xmx_gb, major) + version_args(major)
 
 
-def _server_args(profile, xms_gb, xmx_gb):
+def _server_args(profile, xms_gb, xmx_gb, major=21):
     xms_gb = min(xms_gb, xmx_gb)
     if profile == "plain":
         return [f"-Xms{xms_gb}G", f"-Xmx{xmx_gb}G"] + COMMON
     if profile == "g1":
-        # Omit UseStringDeduplication, G1PeriodicGCInterval and MaxHeapFreeRatio=40 on MC 26.4 servers: shrinking
-        # committed heap below ~6 GB while live Old Gen is ~2.3 GB trapped G1 in continuous Concurrent Mark cycles.
-        return [f"-Xms{xms_gb}G", f"-Xmx{xmx_gb}G"] + G1 + SERVER_RUNTIME + [GC_LOG] + COMMON
+        # Benchmarked on 349 mods / MC 26.4 (IHOP=45, 16M regions): StringDeduplication cuts byte[] -32.2% (-94 MB),
+        # and -Xms2G + MaxHeapFreeRatio=40 + 60s periodic GC + SoftRefLRU=10 cuts idle committed heap -40.1% (-1.8 GB)
+        # and WorkingSet -27.8% (-1.6 GB) without the old IHOP=15 concurrent-mark thrash.
+        return ([f"-Xms{xms_gb}G", f"-Xmx{xmx_gb}G"] + G1 + SERVER_RUNTIME
+                + ["-XX:+UseStringDeduplication", "-XX:G1PeriodicGCInterval=60000",
+                   "-XX:SoftRefLRUPolicyMSPerMB=10"] + SHRINK + [GC_LOG] + COMMON)
     if profile == "g1fixed":
-        return [f"-Xms{xmx_gb}G", f"-Xmx{xmx_gb}G"] + G1 + SERVER_RUNTIME + ["-XX:+AlwaysPreTouch"] + COMMON
+        return ([f"-Xms{xmx_gb}G", f"-Xmx{xmx_gb}G"] + G1 + SERVER_RUNTIME
+                + ["-XX:+UseStringDeduplication", "-XX:+AlwaysPreTouch"] + COMMON)
     if profile == "zgc":
-        return [f"-Xms{xms_gb}G", f"-Xmx{xmx_gb}G", "-XX:+UseZGC", "-XX:+ZGenerational",
+        zgc = ["-XX:+UseZGC", "-XX:ZUncommitDelay=30", "-XX:+UseStringDeduplication",
+               "-XX:SoftRefLRUPolicyMSPerMB=10"]
+        if major and major < 24:
+            zgc.insert(1, "-XX:+ZGenerational")
+        if major and major >= 25:
+            zgc.append(COMPACT_HEADERS)
+        return [f"-Xms{xms_gb}G", f"-Xmx{xmx_gb}G"] + zgc + [
                 "-XX:+DisableExplicitGC", "-XX:+PerfDisableSharedMem"] + SERVER_RUNTIME + COMMON
     raise ValueError("unknown JVM profile " + profile)
 
@@ -106,14 +117,14 @@ def client_args(major=21):
                   "-XX:SoftRefLRUPolicyMSPerMB=10"] + SHRINK + version_args(major)
 
 
-def user_jvm_args_text(profile="g1", xms_gb=4, xmx_gb=8, major=21):
+def user_jvm_args_text(profile="g1", xms_gb=2, xmx_gb=8, major=21):
     return "\n".join(server_args(profile, xms_gb, xmx_gb, major)) + "\n"
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--profile", default="g1")
-    ap.add_argument("--xms", type=int, default=4)
+    ap.add_argument("--xms", type=int, default=2)
     ap.add_argument("--xmx", type=int, default=8)
     ap.add_argument("--java-major", type=int, default=25, help="Java major version the server will run on")
     a = ap.parse_args()
