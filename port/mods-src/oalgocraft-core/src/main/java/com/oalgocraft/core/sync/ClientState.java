@@ -44,6 +44,18 @@ public final class ClientState {
         if (old != 0 && now != 0 && old != now) fireChanged();
     }
 
+    /**
+     * Seeds the tracked creative flag when it has not yet been observed ({@code creativeState == 0}), without firing
+     * listeners. Called from JEI's initial visibility pass so that if JEI filters items before the first
+     * {@code ClientTickEvent.Post}, an immediate {@code Survival <-> Creative} packet still triggers
+     * {@link #fireChanged()}.
+     */
+    public static void observeCreative(boolean creative) {
+        if (creativeState == 0) {
+            creativeState = creative ? 2 : 1;
+        }
+    }
+
     /** Called whenever the client's age, rules or exemption state changes. */
     public static void addListener(Runnable r) {
         LISTENERS.add(r);

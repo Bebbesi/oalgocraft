@@ -11,6 +11,7 @@ import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -26,6 +27,7 @@ public final class AgeJeiPlugin implements IModPlugin {
     private static final AgeJeiVisibility<Object, ItemStack> VISIBILITY =
             new AgeJeiVisibility<>(ItemAges::visibilityKey, ItemStack::isEmpty);
     private static volatile IJeiRuntime runtime;
+    private static int lastLoggedHiddenStacks = -1;
 
     @Override
     public Identifier getPluginUid() {
@@ -36,6 +38,7 @@ public final class AgeJeiPlugin implements IModPlugin {
     public void onRuntimeAvailable(IJeiRuntime jeiRuntime) {
         runtime = jeiRuntime;
         VISIBILITY.clear();
+        lastLoggedHiddenStacks = -1;
         if (LISTENER_REGISTERED.compareAndSet(false, true)) {
             ClientState.addListener(AgeJeiPlugin::refreshVisibility);
         }
@@ -52,6 +55,7 @@ public final class AgeJeiPlugin implements IModPlugin {
     public void onRuntimeUnavailable() {
         runtime = null;
         VISIBILITY.clear();
+        lastLoggedHiddenStacks = -1;
     }
 
     public static void refreshVisibility() {
@@ -82,6 +86,7 @@ public final class AgeJeiPlugin implements IModPlugin {
         if (!isSessionActive(mc, currentRuntime != null)) return;
 
         Player player = mc.player;
+        ClientState.observeCreative(player.isCreative());
         var manager = currentRuntime.getIngredientManager();
         boolean checkInitialPoison = player.isCreative() || ClientState.age() > 1;
         ItemAges clientAges = checkInitialPoison ? RulesManager.forSide(true) : null;
@@ -95,5 +100,17 @@ public final class AgeJeiPlugin implements IModPlugin {
                 stacks -> manager.refreshIngredientsAtRuntime(VanillaTypes.ITEM_STACK, stacks),
                 stacks -> manager.removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, stacks)
         );
+        int hiddenNow = VISIBILITY.hiddenStackCount();
+        if (hiddenNow != lastLoggedHiddenStacks) {
+            lastLoggedHiddenStacks = hiddenNow;
+            OalgoCraft.LOG.info(
+                    "[oalgocraft] JEI visibility synced: visibleStacks={}, ageHiddenStacks={}, registryItems={}, creative={}, age={}",
+                    manager.getAllItemStacks().size(),
+                    hiddenNow,
+                    BuiltInRegistries.ITEM.size(),
+                    player.isCreative(),
+                    ClientState.age()
+            );
+        }
     }
 }
