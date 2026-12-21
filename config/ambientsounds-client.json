@@ -3,7 +3,7 @@
     "engines": 0,
     "volume": 1,
     "useSoundMasterSource": false,
-    "scanStepAmount": 100,
+    "scanStepAmount": 50,
     "playSoundWithOffset": true
   },
   "dimensions": {

@@ -1,7 +1,6 @@
 key_key.saveToolbarActivator:key.keyboard.unknown
 key_key.loadToolbarActivator:key.keyboard.unknown
 key_key.sophisticatedbackpacks.open_backpack:key.keyboard.b
-key_gui.xaero_new_waypoint:key.keyboard.n:ALT
 key_key.nourished.openDietScreen:key.keyboard.j
 key_key.wands.wand_menu:key.keyboard.grave.accent
 key_key.pointblack.firemode:key.keyboard.comma
@@ -98,7 +97,6 @@ key_key.voice_chat:key.keyboard.unknown
 key_supplementaries.keybind.quiver:key.keyboard.v:CONTROL
 key_key.ad_astra.toggle_suit_flight:key.keyboard.f:ALT
 key_keybind.ironjetpacks.engine:key.keyboard.e:ALT
-key_gui.xaero_pac_key_open_party_screen:key.keyboard.g:ALT
 key_key.jetpack.toggle_active.description:key.keyboard.g:CONTROL
 key_key.mekanism.key_hud:key.keyboard.h:ALT
 key_key.jetpack.toggle_hover.description:key.keyboard.h:CONTROL
@@ -120,7 +118,6 @@ key_chunkloaders.keys.open_screen:key.keyboard.l:ALT
 key_keybind.ironjetpacks.decrement_throttle:key.keyboard.comma:ALT
 key_keybind.ironjetpacks.increment_throttle:key.keyboard.period:ALT
 key_key.effortlessbuilding.open_modifiers_screen:key.keyboard.keypad.multiply
-key_gui.xaero_open_settings:key.keyboard.right.bracket:ALT
 key_key.openManual:key.keyboard.f1:ALT
 key_Open configuration screen:key.keyboard.unknown
 key_create.keyinfo.alt_modifier:key.keyboard.unknown
@@ -131,7 +128,6 @@ key_create.keyinfo.toolmenu:key.keyboard.unknown
 key_createcasing.keyinfo.material_selector:key.keyboard.unknown
 key_framedblocks.key.toggle_state_cycle:key.keyboard.unknown
 key_framedblocks.key.unlock_state_cycle:key.keyboard.unknown
-key_gui.xaero_quick_confirm:key.keyboard.unknown
 key_justzoom.keybinds.keybind.open_options:key.keyboard.unknown
 key_justzoom.keybinds.keybind.zoom:key.keyboard.unknown
 key_key.ae2.mouse_wheel_item_modifier:key.keyboard.unknown
