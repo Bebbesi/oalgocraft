@@ -17,6 +17,7 @@
     "AbstractContainerScreenMixin",
     "CreativeModeTabAccessor",
     "CreativeModeTabsMixin",
+    "CreativeModeInventoryScreenMixin",
     "KeyboardHandlerMixin"
   ],
   "injectors": {
