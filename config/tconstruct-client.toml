@@ -1,0 +1,23 @@
+#Client only settings
+[client]
+
+	#JEI configuration
+	[client.jei]
+		#If true, modifiers will be added to the JEI ingredient list. If false, they will only be visible in the modifiers recipe tab.
+		showModifiers = false
+		#If non-empty, only this material will be shown on tools in JEI (or the first valid material if this is invalid for the tool).
+		#If empty, all materials will show
+		showOnlyToolMaterial = "tconstruct:wood"
+		#If non-empty, only material will be shown on parts in JEI (or the first valid material if this is invalid for the part).
+		#If empty, all materials will show
+		showOnlyPartMaterial = "tconstruct:wood"
+		#If true, tables such as the part builder and tinker station will show all variants in JEI. If false the variants only show in the table variants tab
+		showAllTableVariants = false
+		#If true, anvils will show all metal variants in JEI. If false, the variants only show in the table variants tab
+		showAllAnvilVariants = false
+		#If true, smeltery and foundry controllers, drains, ducts, and chutes will show all variants in JEI. If false, the variants only shows in the table variants tab
+		showAllSmelteryVariants = false
+		#If true, filled copper cans and fluid gauges will show in JEI. If false only empty ones will show
+		showFilledFluidTanks = false
+		#If true, variants of our potion fluid for every potion will show in JEI. If false it will be hidden, but still usable.
+		showPotionFluid = false
