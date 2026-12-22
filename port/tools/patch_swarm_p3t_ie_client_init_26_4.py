@@ -27,6 +27,11 @@ Fix (idempotent, OW2 ASM 9.x):
      `ManualUtils.class.getClassLoader().getResource("assets/<ns>/<path>")` wrapped in
      `new Resource(null, url::openStream)`. Redirect `ResourceManager.getResource(Identifier)` calls
      in `ManualEntry$ManualEntryBuilder`, `IEManual`, and `ManualInstance` to `oalgo$getResource`.
+  5. ImmersiveGeology.clientSetup(FMLClientSetupEvent): defer `IGContent.initializeManualEntries()`
+     (which builds ItemStacks before MC 26.4 default components are bound) via client-only
+     `IGClientRenderHandler.oalgo$deferManualInit()` -> `NeoForge.EVENT_BUS.addListener(
+     ClientPlayerNetworkEvent.LoggingIn.class, ...)` with a synchronized once-guard (zero client
+     types added to common `ImmersiveGeology.class`).
   Preserves all META-INF/jarjar/*.jar entries as ZIP_STORED.
 
 Usage:
@@ -55,6 +60,8 @@ MARKERS = {
     "blusunrize/lib/manual/ManualUtils.class",
     "blusunrize/lib/manual/ManualEntry$ManualEntryBuilder.class",
     "blusunrize/immersiveengineering/client/IEManual.class",
+    "com/igteam/immersivegeology/ImmersiveGeology.class",
+    "com/igteam/immersivegeology/client/IGClientRenderHandler.class",
 }
 DEFLATE_LEVEL = 6
 ENTRY_TIME = (2026, 4, 1, 0, 0, 0)
@@ -78,6 +85,15 @@ public final class PatchIEClientInit {
     static final String MI = "blusunrize/lib/manual/ManualInstance";
     static final String MU = "blusunrize/lib/manual/ManualUtils";
     static final String MEB = "blusunrize/lib/manual/ManualEntry$ManualEntryBuilder";
+    static final String IG = "com/igteam/immersivegeology/ImmersiveGeology";
+    static final String IGC = "com/igteam/immersivegeology/core/registration/IGContent";
+    static final String IGR = "com/igteam/immersivegeology/client/IGClientRenderHandler";
+    static final String NF = "net/neoforged/neoforge/common/NeoForge";
+    static final String IEB = "net/neoforged/bus/api/IEventBus";
+    static final String LOGIN = "net/neoforged/neoforge/client/event/ClientPlayerNetworkEvent$LoggingIn";
+    static final String DEFER_NAME = "oalgo$deferManualInit";
+    static final String LOGIN_HANDLER = "oalgo$onClientLogin";
+    static final String DONE_FIELD = "oalgo$igManualDone";
     static final String MC = "net/minecraft/client/Minecraft";
     static final String RM = "net/minecraft/server/packs/resources/ResourceManager";
     static final String RRM = "net/minecraft/server/packs/resources/ReloadableResourceManager";
@@ -336,6 +352,70 @@ public final class PatchIEClientInit {
         return replaced > 0;
     }
 
+    static boolean patchImmersiveGeology(ClassNode c) {
+        int replaced = 0;
+        int already = 0;
+        for (MethodNode m : c.methods) {
+            if (!m.name.equals("clientSetup")) continue;
+            for (AbstractInsnNode i : m.instructions.toArray()) {
+                if (i instanceof MethodInsnNode x && x.getOpcode() == Opcodes.INVOKESTATIC && x.desc.equals("()V")) {
+                    if (x.owner.equals(IGC) && x.name.equals("initializeManualEntries")) {
+                        m.instructions.set(x, new MethodInsnNode(Opcodes.INVOKESTATIC, IGR, DEFER_NAME, "()V", false));
+                        replaced++;
+                    } else if (x.owner.equals(IGR) && x.name.equals(DEFER_NAME)) {
+                        already++;
+                    }
+                }
+            }
+        }
+        if (replaced == 0 && already == 0) {
+            throw new IllegalStateException("IGContent.initializeManualEntries() not found in ImmersiveGeology.clientSetup");
+        }
+        return replaced > 0;
+    }
+
+    static boolean patchIGClientRenderHandler(ClassNode c) {
+        boolean hasField = c.fields.stream().anyMatch(f -> f.name.equals(DONE_FIELD));
+        boolean hasDefer = c.methods.stream().anyMatch(m -> m.name.equals(DEFER_NAME) && m.desc.equals("()V"));
+        boolean hasHandler = c.methods.stream().anyMatch(m -> m.name.equals(LOGIN_HANDLER) && m.desc.equals("(L" + LOGIN + ";)V"));
+        if (hasField && hasDefer && hasHandler) return false;
+
+        if (!hasField) {
+            c.fields.add(new FieldNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, DONE_FIELD, "Z", null, null));
+        }
+        if (!hasDefer) {
+            MethodNode m = new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, DEFER_NAME, "()V", null, null);
+            InsnList ins = m.instructions;
+            ins.add(new FieldInsnNode(Opcodes.GETSTATIC, NF, "EVENT_BUS", "L" + IEB + ";"));
+            ins.add(new LdcInsnNode(Type.getObjectType(LOGIN)));
+            ins.add(new InvokeDynamicInsnNode("accept", "()Ljava/util/function/Consumer;",
+                    new Handle(Opcodes.H_INVOKESTATIC, "java/lang/invoke/LambdaMetafactory", "metafactory",
+                            "(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/CallSite;", false),
+                    Type.getMethodType("(Ljava/lang/Object;)V"),
+                    new Handle(Opcodes.H_INVOKESTATIC, IGR, LOGIN_HANDLER, "(L" + LOGIN + ";)V", false),
+                    Type.getMethodType("(L" + LOGIN + ";)V")));
+            ins.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, IEB, "addListener", "(Ljava/lang/Class;Ljava/util/function/Consumer;)V", true));
+            ins.add(new InsnNode(Opcodes.RETURN));
+            c.methods.add(m);
+        }
+        if (!hasHandler) {
+            MethodNode m = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC | Opcodes.ACC_SYNCHRONIZED,
+                    LOGIN_HANDLER, "(L" + LOGIN + ";)V", null, null);
+            LabelNode lDone = new LabelNode();
+            InsnList ins = m.instructions;
+            ins.add(new FieldInsnNode(Opcodes.GETSTATIC, IGR, DONE_FIELD, "Z"));
+            ins.add(new JumpInsnNode(Opcodes.IFNE, lDone));
+            ins.add(new InsnNode(Opcodes.ICONST_1));
+            ins.add(new FieldInsnNode(Opcodes.PUTSTATIC, IGR, DONE_FIELD, "Z"));
+            ins.add(new MethodInsnNode(Opcodes.INVOKESTATIC, IGC, "initializeManualEntries", "()V", false));
+            ins.add(lDone);
+            ins.add(new FrameNode(Opcodes.F_FULL, 1, new Object[]{LOGIN}, 0, new Object[0]));
+            ins.add(new InsnNode(Opcodes.RETURN));
+            c.methods.add(m);
+        }
+        return true;
+    }
+
     static boolean patch(ClassNode c) {
         if (c.name.equals(CP)) {
             boolean a = patchModConstruction(c);
@@ -350,13 +430,15 @@ public final class PatchIEClientInit {
         if (c.name.equals(MU)) return patchManualUtils(c);
         if (c.name.equals(MEB)) return redirectGetResource(c, true);
         if (c.name.equals(IEM)) return redirectGetResource(c, true);
+        if (c.name.equals(IG)) return patchImmersiveGeology(c);
+        if (c.name.equals(IGR)) return patchIGClientRenderHandler(c);
         return false;
     }
 
     public static void main(String[] args) throws Exception {
         TreeMap<String, byte[]> changed = new TreeMap<>();
         try (ZipFile z = new ZipFile(args[0])) {
-            for (String cn : List.of(CP, MI, MU, MEB, IEM)) {
+            for (String cn : List.of(CP, MI, MU, MEB, IEM, IG, IGR)) {
                 ZipEntry en = z.getEntry(cn + ".class");
                 if (en == null) continue;
                 ClassNode c = new ClassNode();
