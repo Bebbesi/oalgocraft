@@ -2,5 +2,11 @@
   "oalgocraft_client.create_tab.all": "All Create",
   "oalgocraft_client.create_tab.prev": "Previous Create add-ons",
   "oalgocraft_client.create_tab.next": "Next Create add-ons",
-  "oalgocraft_client.create_tab.item_count": "%s items"
+  "oalgocraft_client.create_tab.item_count": "%s items",
+  "oalgocraft_client.immersive_tab.all": "All Immersive Engineering",
+  "oalgocraft_client.immersive_tab.prev": "Previous Immersive add-ons",
+  "oalgocraft_client.immersive_tab.next": "Next Immersive add-ons",
+  "oalgocraft_client.ae2_tab.all": "All Applied Energistics 2",
+  "oalgocraft_client.ae2_tab.prev": "Previous AE2 add-ons",
+  "oalgocraft_client.ae2_tab.next": "Next AE2 add-ons"
 }
