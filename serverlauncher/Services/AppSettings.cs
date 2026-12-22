@@ -10,10 +10,21 @@ public sealed class AppSettings
     public int HeapGigabytes { get; set; } = 8;   // OalgoCraft: 8 GB is the tested minimum (documentation/SERVER.md)
 
     // Watchdog settings
+    public const string DefaultWatchdogRconMessage5Min = "[OalgoCraft Watchdog] Scheduled server restart in 5 minute(s)!";
+    public const string DefaultWatchdogRconMessage1Min = "[OalgoCraft Watchdog] Scheduled server restart in 1 minute(s)!";
+    public const string DefaultWatchdogRconMessage30Sec = "[OalgoCraft Watchdog] Scheduled server restart in 30 seconds!";
+    public const string DefaultWatchdogRconMessage10Sec = "[OalgoCraft Watchdog] Scheduled server restart in 10 seconds!";
+    public const string DefaultWatchdogRconMessageRestart = "[OalgoCraft Watchdog] Scheduled server restart starting now — saving world...";
+
     public bool WatchdogEnabled { get; set; } = true;
     public bool WatchdogAutoRestartOnCrash { get; set; } = true;
     public int WatchdogFreezeTimeoutSeconds { get; set; } = 120;
     public int WatchdogScheduledRestartMinutes { get; set; } = 0; // 0 = disabled, 1..10080 minutes
+    public string WatchdogRconMessage5Min { get; set; } = DefaultWatchdogRconMessage5Min;
+    public string WatchdogRconMessage1Min { get; set; } = DefaultWatchdogRconMessage1Min;
+    public string WatchdogRconMessage30Sec { get; set; } = DefaultWatchdogRconMessage30Sec;
+    public string WatchdogRconMessage10Sec { get; set; } = DefaultWatchdogRconMessage10Sec;
+    public string WatchdogRconMessageRestart { get; set; } = DefaultWatchdogRconMessageRestart;
 }
 
 public static class SettingsStore
@@ -29,7 +40,16 @@ public static class SettingsStore
             if (File.Exists(SettingsPath))
             {
                 var data = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(SettingsPath));
-                if (data is not null) return data;
+                if (data is not null)
+                {
+                    // Guard against explicit null values in edited JSON while preserving intentional empty strings.
+                    data.WatchdogRconMessage5Min ??= AppSettings.DefaultWatchdogRconMessage5Min;
+                    data.WatchdogRconMessage1Min ??= AppSettings.DefaultWatchdogRconMessage1Min;
+                    data.WatchdogRconMessage30Sec ??= AppSettings.DefaultWatchdogRconMessage30Sec;
+                    data.WatchdogRconMessage10Sec ??= AppSettings.DefaultWatchdogRconMessage10Sec;
+                    data.WatchdogRconMessageRestart ??= AppSettings.DefaultWatchdogRconMessageRestart;
+                    return data;
+                }
             }
         }
         catch { }
