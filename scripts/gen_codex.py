@@ -555,36 +555,36 @@ STATION_IT = {
 
 CODEX_GROUPS = [
     ("compendium", "Mod Compendium", "Compendio delle Mod"),
-    ("resources", "Resources & Materials", "Risorse e Materiali"),
+    ("resources", "Resources and Materials", "Risorse e Materiali"),
     ("bestiary", "Bestiary", "Bestiario"),
-    ("exploration", "Exploration & Atlas", "Esplorazione e Atlante"),
+    ("exploration", "Exploration and Atlas", "Esplorazione e Atlante"),
 ]
 
 # (slug, group_key, kind, age_min, age_max, cap, icon, title_en, title_it, sub_en, sub_it)
 CODEX_SPECS = [
     ("cx_w_01_survival", "compendium", "workshop", 1, 2, 50, "farmersdelight:cooking_pot",
-     "Survival & Hearth", "Sopravvivenza e Cucina",
+     "Survival and Hearth", "Sopravvivenza e Cucina",
      "Key crafting highlights from Ages 1–2", "Oggetti chiave dalle Età 1–2"),
     ("cx_w_02_nature", "compendium", "workshop", 3, 4, 50, "productivebees:advanced_oak_beehive",
-     "Nature & Craft", "Natura e Artigianato",
+     "Nature and Craft", "Natura e Artigianato",
      "Key crafting highlights from Ages 3–4", "Oggetti chiave dalle Età 3–4"),
     ("cx_w_03_realms", "compendium", "workshop", 5, 6, 50, "aether:zanite_gemstone",
-     "Iron, Aether & Nether", "Ferro, Aether e Nether",
+     "Iron, Aether and Nether", "Ferro, Aether e Nether",
      "Key crafting highlights from Ages 5–6", "Oggetti chiave dalle Età 5–6"),
     ("cx_w_04_magic", "compendium", "workshop", 7, 7, 50, "ars_nouveau:novice_spell_book",
-     "Arcane & Alchemy", "Magia e Alchimia",
+     "Arcane and Alchemy", "Magia e Alchimia",
      "Signature magic gear from Age 7", "Strumenti magici chiave dell'Età 7"),
     ("cx_w_05_industry", "compendium", "workshop", 8, 8, 50, "create:precision_mechanism",
-     "Industry & Create", "Industria e Create",
+     "Industry and Create", "Industria e Create",
      "Core industrial machinery from Age 8", "Macchinari industriali chiave dell'Età 8"),
     ("cx_w_06_energy", "compendium", "workshop", 9, 10, 50, "mekanism:metallurgic_infuser",
-     "Power & Atomic", "Energia e Atomo",
+     "Power and Atomic", "Energia e Atomo",
      "Electrical and nuclear highlights from Ages 9–10", "Sistemi elettrici e nucleari dalle Età 9–10"),
     ("cx_w_07_cosmos", "compendium", "workshop", 11, 12, 50, "ad_astra:tier_1_rocket",
-     "AE2, Space & Cosmos", "AE2, Spazio e Cosmo",
+     "AE2, Space and Cosmos", "AE2, Spazio e Cosmo",
      "Orbital, ME, and cosmic gear from Ages 11–12", "Tecnologia orbitale, ME e cosmica dalle Età 11–12"),
     ("cx_w_08_endgame", "compendium", "workshop", 13, 16, 56, "avaritia:infinity_ingot",
-     "Divine, Oblivion & Singularity", "Divino, Oblio e Singolarità",
+     "Divine, Oblivion and Singularity", "Divino, Oblio e Singolarità",
      "Late-game relics and machines from Ages 13–16", "Reliquie e macchinari finali dalle Età 13–16"),
     ("cx_r_01_early", "resources", "resources", 1, 8, 64, "minecraft:raw_copper",
      "Resources I (Ages 1–8)", "Risorse I (Età 1–8)",
@@ -890,12 +890,14 @@ def emit(main_ids: dict[str, int], chapter_dir: Path):
         gid = stable_id(f"chapter_group:v2:{gkey}")
         group_ids.append(gid)
         group_map[gkey] = hexid(gid)
-        en[f"chapter_group.{hexid(gid)}.title"] = gen
-        it[f"chapter_group.{hexid(gid)}.title"] = git
+        en[f"chapter_group.{hexid(gid)}.title"] = _safe_text(gen)
+        it[f"chapter_group.{hexid(gid)}.title"] = _safe_text(git)
 
     total_count = 0
     order = 100
     for slug, gkey, kind, a_min, a_max, cap, ch_icon, t_en, t_it, s_en, s_it in CODEX_SPECS:
+        t_en, t_it = _safe_text(t_en), _safe_text(t_it)
+        s_en, s_it = _safe_text(s_en), _safe_text(s_it)
         pool = [q for q in all_by_kind.get(kind, []) if a_min <= q["age"] <= a_max]
         picked = _select_diverse(pool, cap)
         if not picked:

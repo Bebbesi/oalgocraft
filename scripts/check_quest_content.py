@@ -629,6 +629,31 @@ def validate(chapters: dict[int, dict[str, Any]], idx: Index, resolver: AgeResol
     return errors, warnings, stats
 
 
+def validate_lang_files() -> list[str]:
+    """Reject FTB text-parser hazards (bare/whitespace '&', '{', '}') in generated FTB Quests lang files."""
+    lang_root = ROOT / "config" / "ftbquests" / "quests" / "lang"
+    errs: list[str] = []
+    if not lang_root.is_dir():
+        return errs
+    for p in sorted(lang_root.rglob("*.json5")):
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001
+            errs.append(f"{p.relative_to(ROOT)}: invalid JSON/JSON5 ({exc})")
+            continue
+        rel = p.relative_to(ROOT).as_posix()
+        for k, v in data.items():
+            vals = v if isinstance(v, list) else [v]
+            for s in vals:
+                if not isinstance(s, str):
+                    continue
+                for prob in text_problems(s):
+                    errs.append(f"{rel}:{k}: {prob}: {s[:60]!r}")
+                if re.search(r"(?<!\\)&\s", s):
+                    errs.append(f"{rel}:{k}: unescaped whitespace after '&': {s[:60]!r}")
+    return errs
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Validate OalgoCraft quest content JSON.")
     ap.add_argument("--strict-warnings", action="store_true", help="treat warnings as errors")
@@ -642,6 +667,7 @@ def main(argv: list[str] | None = None) -> int:
     resolver = AgeResolver()
     e2, warnings, stats = validate(chapters, idx, resolver, a.allow_missing_ages)
     errors += e2
+    errors += validate_lang_files()
     print(f"Index: {len(idx.items)} native and source-registered items (custom manifest {len(idx.kubejs_manifest)}), "
           f"{len(idx.entities)} entities, {len(idx.dimensions)} dimensions, {len(idx.structures)} structures, "
           f"{len(idx.advancements)} advancements")
