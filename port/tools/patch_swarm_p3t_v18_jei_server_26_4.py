@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Deterministic, idempotent OW2 ASM 9.x + datapack patcher for v1.0.18 JEI,
-server runtime, and client stability fixes across 9 MC 26.4 JARs:
+server runtime, and client stability fixes across 8 MC 26.4 JARs:
 
 1. Mekanism-Suite-26.4.jar:
    - giselle/jei_mekanism_multiblocks/client/gui/IntSliderWidget:
@@ -34,16 +34,11 @@ server runtime, and client stability fixes across 9 MC 26.4 JARs:
    - net/mehvahdjukaar/supplementaries/common/items/SoapItem.hasBeenEatenBefore:
      Guard instanceof LocalPlayer branch with FMLEnvironment.getDist().isClient()
      so dedicated server never loads LocalPlayer for non-ServerPlayer entities.
-7. Create-Suite-26.4.jar:
-   - dev/lopyluna/dndesires/register/DesiresCreativeTabs.addCreative:
-     Populate BASE_TAB from DnDesires.REG.getAll(Registries.ITEM) (excluding
-     BurstPackageItem) when the tab is empty, eliminating the JEI empty
-     Item Group WARN for DnDesires and restoring DnDesires items in Creative/JEI.
-8. DistantHorizons-3.4.1-26.4-fabric-neoforge.jar:
+7. DistantHorizons-3.4.1-26.4-fabric-neoforge.jar:
    - com/seibel/distanthorizons/common/wrappers/block/AbstractDhTintGetter.tryGetBlockTint:
      Guard null this.fullDataSource by falling back to
      tryGetClientBiomeColor(resolver, this.biomeWrapper), fixing LOD color NPE.
-9. libraryferret-neoforge-26.4-5.0.1.jar:
+8. libraryferret-neoforge-26.4-5.0.1.jar:
    - io/github/jtorleonstudios/libraryferret/services/StructureSetPatchService:
      Downgrade "The TODO config not applied values will be used instead."
      Logger.warn -> Logger.debug to silence 11x startup WARN spam.
@@ -77,7 +72,6 @@ HEXEREI_CLASSES = (
 )
 TITANIUM_CLASS = "com/buuz135/functionalstorage/world/EnderSavedData.class"
 SUPPLEMENTARIES_CLASS = "net/mehvahdjukaar/supplementaries/common/items/SoapItem.class"
-CREATE_DND_CLASS = "dev/lopyluna/dndesires/register/DesiresCreativeTabs.class"
 DH_TINT_CLASS = "com/seibel/distanthorizons/common/wrappers/block/AbstractDhTintGetter.class"
 LF_PATCH_CLASS = "io/github/jtorleonstudios/libraryferret/services/StructureSetPatchService.class"
 
@@ -164,7 +158,6 @@ public final class V18JeiServerPatcher {
             case "hexerei" -> patchHexerei(inDir, outDir, checkOnly);
             case "titanium" -> patchTitaniumEnderSavedData(inDir, outDir, checkOnly);
             case "supplementaries" -> patchSupplementariesSoap(inDir, outDir, checkOnly);
-            case "create" -> patchCreateDnDesiresTab(inDir, outDir, checkOnly);
             case "dh" -> patchDhTintGetter(inDir, outDir, checkOnly);
             case "libraryferret" -> patchLibraryFerretTodoWarn(inDir, outDir, checkOnly);
             default -> {
@@ -635,172 +628,7 @@ public final class V18JeiServerPatcher {
         return 1;
     }
 
-    // 5. Create-Suite: DesiresCreativeTabs.addCreative populates BASE_TAB when empty
-    static int patchCreateDnDesiresTab(Path inDir, Path outDir, boolean checkOnly) throws Exception {
-        String rel = "dev/lopyluna/dndesires/register/DesiresCreativeTabs.class";
-        ClassNode cn = readClass(inDir, rel, ClassReader.SKIP_FRAMES);
-        MethodNode mn = requireMethod(cn, "addCreative",
-            "(Lnet/neoforged/neoforge/event/BuildCreativeModeTabContentsEvent;)V");
-
-        boolean callsRemove = false;
-        boolean callsAccept = false;
-        for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
-            if (n instanceof MethodInsnNode mi
-                && "net/neoforged/neoforge/event/BuildCreativeModeTabContentsEvent".equals(mi.owner)) {
-                if ("remove".equals(mi.name)) callsRemove = true;
-                if ("accept".equals(mi.name)) callsAccept = true;
-            }
-        }
-        if (callsAccept) {
-            System.out.println("OK_CLASS " + rel);
-            return 0;
-        }
-        if (!callsRemove) {
-            System.err.println("PRECOND_FAIL [DesiresCreativeTabs]: addCreative lacks expected remove() call");
-            System.exit(RC_PRECOND_FAIL);
-        }
-        if (checkOnly) {
-            System.out.println("PENDING_CLASS " + rel);
-            return 1;
-        }
-
-        // if (!event.getTabKey().equals(BASE_TAB.key())) return;
-        // boolean populate = event.getParentEntries().isEmpty() && event.getSearchEntries().isEmpty();
-        // for (RegistryEntry<?> entry : DnDesires.REG.getAll(Registries.ITEM)) {
-        //     Object obj = entry.get();
-        //     if (obj instanceof BurstPackageItem b) {
-        //         if (!populate) event.remove(b.getDefaultInstance(), PARENT_AND_SEARCH_TABS);
-        //     } else if (populate && obj instanceof Item item) {
-        //         ItemStack stack = item.getDefaultInstance();
-        //         if (!stack.isEmpty() && !event.getParentEntries().contains(stack)) {
-        //             event.accept(stack, PARENT_AND_SEARCH_TABS);
-        //         }
-        //     }
-        // }
-        String ev = "net/neoforged/neoforge/event/BuildCreativeModeTabContentsEvent";
-        String tabVis = "net/minecraft/world/item/CreativeModeTab$TabVisibility";
-        InsnList insns = new InsnList();
-        LabelNode lRet = new LabelNode();
-        LabelNode lPopFalse = new LabelNode();
-        LabelNode lAfterPop = new LabelNode();
-        LabelNode lLoop = new LabelNode();
-        LabelNode lNotBurst = new LabelNode();
-
-        insns.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ev, "getTabKey",
-            "()Lnet/minecraft/resources/ResourceKey;", false));
-        insns.add(new FieldInsnNode(Opcodes.GETSTATIC, cn.name, "BASE_TAB",
-            "Lnet/neoforged/neoforge/registries/DeferredHolder;"));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-            "net/neoforged/neoforge/registries/DeferredHolder", "key",
-            "()Lnet/minecraft/resources/ResourceKey;", false));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/Object", "equals",
-            "(Ljava/lang/Object;)Z", false));
-        insns.add(new JumpInsnNode(Opcodes.IFEQ, lRet));
-
-        // local 1: boolean populate
-        insns.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ev, "getParentEntries",
-            "()Lit/unimi/dsi/fastutil/objects/ObjectSortedSet;", false));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Collection", "isEmpty", "()Z", true));
-        insns.add(new JumpInsnNode(Opcodes.IFEQ, lPopFalse));
-        insns.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ev, "getSearchEntries",
-            "()Lit/unimi/dsi/fastutil/objects/ObjectSortedSet;", false));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Collection", "isEmpty", "()Z", true));
-        insns.add(new JumpInsnNode(Opcodes.IFEQ, lPopFalse));
-        insns.add(new InsnNode(Opcodes.ICONST_1));
-        insns.add(new JumpInsnNode(Opcodes.GOTO, lAfterPop));
-        insns.add(lPopFalse);
-        insns.add(new InsnNode(Opcodes.ICONST_0));
-        insns.add(lAfterPop);
-        insns.add(new VarInsnNode(Opcodes.ISTORE, 1));
-
-        // local 2: Iterator
-        insns.add(new FieldInsnNode(Opcodes.GETSTATIC, "dev/lopyluna/dndesires/DnDesires", "REG",
-            "Lcom/simibubi/create/foundation/data/CreateRegistrate;"));
-        insns.add(new FieldInsnNode(Opcodes.GETSTATIC, "net/minecraft/core/registries/Registries", "ITEM",
-            "Lnet/minecraft/resources/ResourceKey;"));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-            "com/simibubi/create/foundation/data/CreateRegistrate", "getAll",
-            "(Lnet/minecraft/resources/ResourceKey;)Ljava/util/Collection;", false));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Collection", "iterator",
-            "()Ljava/util/Iterator;", true));
-        insns.add(new VarInsnNode(Opcodes.ASTORE, 2));
-
-        insns.add(lLoop);
-        insns.add(new VarInsnNode(Opcodes.ALOAD, 2));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Iterator", "hasNext", "()Z", true));
-        insns.add(new JumpInsnNode(Opcodes.IFEQ, lRet));
-
-        insns.add(new VarInsnNode(Opcodes.ALOAD, 2));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Iterator", "next",
-            "()Ljava/lang/Object;", true));
-        insns.add(new TypeInsnNode(Opcodes.CHECKCAST, "com/tterrag/registrate/util/entry/RegistryEntry"));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-            "com/tterrag/registrate/util/entry/RegistryEntry", "get", "()Ljava/lang/Object;", false));
-        insns.add(new VarInsnNode(Opcodes.ASTORE, 3));
-
-        // BurstPackageItem check
-        insns.add(new VarInsnNode(Opcodes.ALOAD, 3));
-        insns.add(new TypeInsnNode(Opcodes.INSTANCEOF, "dev/lopyluna/dndesires/content/items/packages/BurstPackageItem"));
-        insns.add(new JumpInsnNode(Opcodes.IFEQ, lNotBurst));
-        insns.add(new VarInsnNode(Opcodes.ILOAD, 1));
-        insns.add(new JumpInsnNode(Opcodes.IFNE, lLoop));
-        insns.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        insns.add(new VarInsnNode(Opcodes.ALOAD, 3));
-        insns.add(new TypeInsnNode(Opcodes.CHECKCAST, "dev/lopyluna/dndesires/content/items/packages/BurstPackageItem"));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-            "dev/lopyluna/dndesires/content/items/packages/BurstPackageItem", "getDefaultInstance",
-            "()Lnet/minecraft/world/item/ItemStack;", false));
-        insns.add(new FieldInsnNode(Opcodes.GETSTATIC, tabVis, "PARENT_AND_SEARCH_TABS", "L" + tabVis + ";"));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ev, "remove",
-            "(Lnet/minecraft/world/item/ItemStack;L" + tabVis + ";)V", false));
-        insns.add(new JumpInsnNode(Opcodes.GOTO, lLoop));
-
-        // else if (populate && obj instanceof Item)
-        insns.add(lNotBurst);
-        insns.add(new VarInsnNode(Opcodes.ILOAD, 1));
-        insns.add(new JumpInsnNode(Opcodes.IFEQ, lLoop));
-        insns.add(new VarInsnNode(Opcodes.ALOAD, 3));
-        insns.add(new TypeInsnNode(Opcodes.INSTANCEOF, "net/minecraft/world/item/Item"));
-        insns.add(new JumpInsnNode(Opcodes.IFEQ, lLoop));
-        insns.add(new VarInsnNode(Opcodes.ALOAD, 3));
-        insns.add(new TypeInsnNode(Opcodes.CHECKCAST, "net/minecraft/world/item/Item"));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/item/Item",
-            "getDefaultInstance", "()Lnet/minecraft/world/item/ItemStack;", false));
-        insns.add(new VarInsnNode(Opcodes.ASTORE, 4));
-        insns.add(new VarInsnNode(Opcodes.ALOAD, 4));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/item/ItemStack",
-            "isEmpty", "()Z", false));
-        insns.add(new JumpInsnNode(Opcodes.IFNE, lLoop));
-        insns.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ev, "getParentEntries",
-            "()Lit/unimi/dsi/fastutil/objects/ObjectSortedSet;", false));
-        insns.add(new VarInsnNode(Opcodes.ALOAD, 4));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Collection", "contains",
-            "(Ljava/lang/Object;)Z", true));
-        insns.add(new JumpInsnNode(Opcodes.IFNE, lLoop));
-        insns.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        insns.add(new VarInsnNode(Opcodes.ALOAD, 4));
-        insns.add(new FieldInsnNode(Opcodes.GETSTATIC, tabVis, "PARENT_AND_SEARCH_TABS", "L" + tabVis + ";"));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ev, "accept",
-            "(Lnet/minecraft/world/item/ItemStack;L" + tabVis + ";)V", false));
-        insns.add(new JumpInsnNode(Opcodes.GOTO, lLoop));
-
-        insns.add(lRet);
-        insns.add(new InsnNode(Opcodes.RETURN));
-
-        mn.instructions = insns;
-        mn.tryCatchBlocks.clear();
-        mn.localVariables = null;
-
-        writeClass(inDir, outDir, rel, cn, ClassWriter.COMPUTE_FRAMES);
-        System.out.println("PATCHED_CLASS " + rel);
-        return 1;
-    }
-
-    // 6. DistantHorizons: AbstractDhTintGetter.tryGetBlockTint null-guard this.fullDataSource
+    // 5. DistantHorizons: AbstractDhTintGetter.tryGetBlockTint null-guard this.fullDataSource
     static int patchDhTintGetter(Path inDir, Path outDir, boolean checkOnly) throws Exception {
         String rel = "com/seibel/distanthorizons/common/wrappers/block/AbstractDhTintGetter.class";
         ClassNode cn = readClass(inDir, rel, 0);
@@ -1198,7 +1026,6 @@ def main() -> int:
     ap.add_argument("--crimson-curse", type=pathlib.Path)
     ap.add_argument("--titanium", type=pathlib.Path)
     ap.add_argument("--supplementaries", type=pathlib.Path)
-    ap.add_argument("--create", type=pathlib.Path)
     ap.add_argument("--distant-horizons", type=pathlib.Path)
     ap.add_argument("--libraryferret", type=pathlib.Path)
     ap.add_argument("--asm-dir", type=str, default=None)
@@ -1210,7 +1037,6 @@ def main() -> int:
         ("hexerei", args.hexerei, HEXEREI_CLASSES),
         ("titanium", args.titanium, (TITANIUM_CLASS,)),
         ("supplementaries", args.supplementaries, (SUPPLEMENTARIES_CLASS,)),
-        ("create", args.create, (CREATE_DND_CLASS,)),
         ("dh", args.distant_horizons, (DH_TINT_CLASS,)),
         ("libraryferret", args.libraryferret, (LF_PATCH_CLASS,)),
     ]
