@@ -42,6 +42,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  *   <li>Applied Energistics 2 &amp; ALL AE2 addons (including
  *       {@code ae2:facades} and every {@code AE2-Suite} / bridge addon) into
  *       {@code ae2:main}, with left-edge filter sub-tabs.</li>
+ *   <li>Industrial Foregoing &amp; any IF addons (folding all module tabs such
+ *       as {@code ag_hus}, {@code transport}, {@code resource_production},
+ *       {@code generator}, {@code misc}, and {@code tool}) into
+ *       {@code industrialforegoing:core}, with left-edge filter sub-tabs.</li>
  * </ul>
  *
  * <p>Clearing the merged addon tabs causes {@link CreativeModeTab#shouldDisplay()}
@@ -110,6 +114,7 @@ public abstract class CreativeModeTabsMixin {
         oalgocraft$consolidateCreateTabs(orderedTabs, displaySnapshots, searchSnapshots, tabsToClear);
         oalgocraft$consolidateImmersiveTabs(orderedTabs, displaySnapshots, searchSnapshots, tabsToClear);
         oalgocraft$consolidateAe2Tabs(orderedTabs, displaySnapshots, searchSnapshots, tabsToClear);
+        oalgocraft$consolidateIndustrialForegoingTabs(orderedTabs, displaySnapshots, searchSnapshots, tabsToClear);
 
         CreateUnifiedTabRegistry.setHiddenTabs(tabsToClear);
         for (CreativeModeTab addonTab : tabsToClear) {
@@ -284,6 +289,25 @@ public abstract class CreativeModeTabsMixin {
                 CreateUnifiedTabRegistry::isAe2AddonTab,
                 CreateUnifiedTabRegistry::clearAe2,
                 CreateUnifiedTabRegistry::updateAe2,
+                orderedTabs,
+                displaySnapshots,
+                searchSnapshots,
+                tabsToClear);
+    }
+
+    @Unique
+    private static void oalgocraft$consolidateIndustrialForegoingTabs(
+            List<CreativeModeTab> orderedTabs,
+            Map<CreativeModeTab, List<ItemStack>> displaySnapshots,
+            Map<CreativeModeTab, List<ItemStack>> searchSnapshots,
+            Set<CreativeModeTab> tabsToClear) {
+        oalgocraft$consolidateSidebarFamily(
+                "Industrial Foregoing",
+                CreateUnifiedTabRegistry.INDUSTRIAL_FOREGOING_MASTER_TAB_ID,
+                null,
+                CreateUnifiedTabRegistry::isIndustrialForegoingAddonTab,
+                CreateUnifiedTabRegistry::clearIndustrialForegoing,
+                CreateUnifiedTabRegistry::updateIndustrialForegoing,
                 orderedTabs,
                 displaySnapshots,
                 searchSnapshots,

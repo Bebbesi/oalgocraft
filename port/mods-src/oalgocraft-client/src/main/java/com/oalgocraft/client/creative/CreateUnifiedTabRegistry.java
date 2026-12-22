@@ -19,8 +19,9 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Client-side registry holding unified Creative Mode tabs (Create
  * {@code create:base}, Immersive Engineering {@code immersiveengineering:main},
- * and Applied Energistics 2 {@code ae2:main}) and their left-edge filter
- * sub-tabs (All + base + each non-empty folded add-on tab).
+ * Applied Energistics 2 {@code ae2:main}, and Industrial Foregoing
+ * {@code industrialforegoing:core}) and their left-edge filter sub-tabs
+ * (All + base + each non-empty folded add-on/module tab).
  *
  * <p>Populated on every {@code CreativeModeTabs.buildAllTabContents} pass so
  * dynamic datapack/search reloads stay in sync and absent/empty add-ons are
@@ -47,6 +48,12 @@ public final class CreateUnifiedTabRegistry {
 
     public static final Identifier AE2_ALL_SUBTAB_ID =
             Identifier.fromNamespaceAndPath("oalgocraft_client", "ae2_all");
+
+    public static final Identifier INDUSTRIAL_FOREGOING_MASTER_TAB_ID =
+            Identifier.fromNamespaceAndPath("industrialforegoing", "core");
+
+    public static final Identifier INDUSTRIAL_FOREGOING_ALL_SUBTAB_ID =
+            Identifier.fromNamespaceAndPath("oalgocraft_client", "industrial_foregoing_all");
 
     /**
      * Explicit Create &amp; Create-addon namespaces consolidated into
@@ -142,6 +149,21 @@ public final class CreateUnifiedTabRegistry {
             "thunderbolt",
             "ae2importexportcard",
             "ae2tb"
+    );
+
+    /**
+     * Explicit Industrial Foregoing &amp; IF-addon namespaces consolidated into
+     * {@code industrialforegoing:core} (folding all sibling Industrial Foregoing
+     * module tabs such as {@code ag_hus}, {@code transport},
+     * {@code resource_production}, {@code generator}, {@code misc}, and
+     * {@code tool}). Any namespace starting with {@code "industrialforegoing"}
+     * is also matched automatically so future IF add-ons fold in seamlessly,
+     * while standalone sibling mods in {@code Titanium-Suite} (such as
+     * {@code functionalstorage}) remain separate.
+     */
+    private static final Set<String> INDUSTRIAL_FOREGOING_ADDON_NAMESPACES = Set.of(
+            "industrialforegoing",
+            "industrialforegoingsouls"
     );
 
     public record SideTab(Identifier id, Component title, ItemStack icon, List<ItemStack> items) {}
@@ -354,6 +376,13 @@ public final class CreateUnifiedTabRegistry {
             "oalgocraft_client.ae2_tab.prev",
             "oalgocraft_client.ae2_tab.next");
 
+    private static final TabGroup INDUSTRIAL_FOREGOING_GROUP = new TabGroup(
+            INDUSTRIAL_FOREGOING_MASTER_TAB_ID,
+            INDUSTRIAL_FOREGOING_ALL_SUBTAB_ID,
+            "oalgocraft_client.industrial_foregoing_tab.all",
+            "oalgocraft_client.industrial_foregoing_tab.prev",
+            "oalgocraft_client.industrial_foregoing_tab.next");
+
     private static volatile Map<CreativeModeTab, TabGroup> activeGroups = new IdentityHashMap<>();
     private static volatile Set<CreativeModeTab> hiddenTabs = Collections.newSetFromMap(new IdentityHashMap<>());
 
@@ -383,10 +412,19 @@ public final class CreateUnifiedTabRegistry {
         return AE2_ADDON_NAMESPACES.contains(ns) || ns.startsWith("ae2") || ns.startsWith("applied");
     }
 
+    public static boolean isIndustrialForegoingAddonTab(Identifier tabId) {
+        if (tabId == null || INDUSTRIAL_FOREGOING_MASTER_TAB_ID.equals(tabId)) {
+            return false;
+        }
+        String ns = tabId.getNamespace().toLowerCase(Locale.ROOT);
+        return INDUSTRIAL_FOREGOING_ADDON_NAMESPACES.contains(ns) || ns.startsWith("industrialforegoing");
+    }
+
     public static void clear() {
         CREATE_GROUP.clear();
         IMMERSIVE_GROUP.clear();
         AE2_GROUP.clear();
+        INDUSTRIAL_FOREGOING_GROUP.clear();
         activeGroups = new IdentityHashMap<>();
         hiddenTabs = Collections.newSetFromMap(new IdentityHashMap<>());
     }
@@ -419,6 +457,10 @@ public final class CreateUnifiedTabRegistry {
         clearGroup(AE2_GROUP);
     }
 
+    public static void clearIndustrialForegoing() {
+        clearGroup(INDUSTRIAL_FOREGOING_GROUP);
+    }
+
     public static void update(
             CreativeModeTab canonicalTab,
             Collection<ItemStack> baseDisplayItems,
@@ -441,6 +483,14 @@ public final class CreateUnifiedTabRegistry {
             List<FoldedTabInput> foldedInputs,
             Collection<ItemStack> mergedDisplayItems) {
         updateGroup(AE2_GROUP, canonicalTab, baseDisplayItems, foldedInputs, mergedDisplayItems);
+    }
+
+    public static void updateIndustrialForegoing(
+            CreativeModeTab canonicalTab,
+            Collection<ItemStack> baseDisplayItems,
+            List<FoldedTabInput> foldedInputs,
+            Collection<ItemStack> mergedDisplayItems) {
+        updateGroup(INDUSTRIAL_FOREGOING_GROUP, canonicalTab, baseDisplayItems, foldedInputs, mergedDisplayItems);
     }
 
     private static void clearGroup(TabGroup group) {
@@ -491,6 +541,10 @@ public final class CreateUnifiedTabRegistry {
 
     public static List<SideTab> getAe2SideTabs() {
         return AE2_GROUP.getSideTabs();
+    }
+
+    public static List<SideTab> getIndustrialForegoingSideTabs() {
+        return INDUSTRIAL_FOREGOING_GROUP.getSideTabs();
     }
 
     private static List<ItemStack> copyNonEmptyDeduplicated(@Nullable Collection<ItemStack> source) {
