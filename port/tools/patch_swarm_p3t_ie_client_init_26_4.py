@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""p3t fix: Immersive Engineering client init & ManualInstance reload registration on MC 26.4.
+"""p3t fix: Immersive Engineering client init, ManualInstance reload, and early resource fallback on MC 26.4.
 
 Root cause (v3 client boot tests on nerv 2026-12-22):
   1. In MC 26.4 / NeoForge 26.4.0.32, ClientModLoader.begin() constructs mods before Minecraft.<init>
@@ -10,16 +10,23 @@ Root cause (v3 client boot tests on nerv 2026-12-22):
   2. Once initWithMC() runs during modConstruction(), ManualInstance.<init> calls
      `((ReloadableResourceManager) Minecraft.getInstance().getResourceManager()).registerReloadListener(this)`,
      which NPEs while Minecraft.getInstance() is still null during mod construction.
+  3. During FMLClientSetupEvent (Minecraft.<init>:728), ClientModLoader.finish() runs BEFORE mod
+     resource packs are mounted into ReloadableResourceManager, so ResourceManager.getResource(loc)
+     returns Optional.empty() for mod assets and ManualEntryBuilder.readFromFile() / IEManual
+     (changelog.json) crash with NoSuchElementException in Optional.orElseThrow().
 
 Fix (idempotent, OW2 ASM 9.x):
   1. ClientProxy.modConstruction(): replace `Minecraft.getInstance() != null` before `initWithMC()`
      with `!DatagenModLoader.isRunningDataGen()`.
   2. ManualInstance.<init>(Identifier, int, int, Identifier): null-guard `Minecraft.getInstance()`
-     around `getResourceManager().registerReloadListener(this)` so constructing IEManualInstance
-     before Minecraft.<init> completes never NPEs.
+     around `getResourceManager().registerReloadListener(this)`.
   3. ClientProxy.addReloadListeners(AddClientReloadListenersEvent): register `ManualHelper.getManual()`
-     under `immersiveengineering:manual` (guarded by `ManualHelper.IE_MANUAL_INSTANCE.isInitialized()`)
-     so the Engineer's Manual properly reloads via NeoForge 26.4's client reload-listener event.
+     under `immersiveengineering:manual` (guarded by `ManualHelper.IE_MANUAL_INSTANCE.isInitialized()`).
+  4. ManualUtils.oalgo$getResource(ResourceManager, Identifier): try `rm.getResource(loc)` first
+     (preserving resource-pack overrides once mounted), falling back to
+     `ManualUtils.class.getClassLoader().getResource("assets/<ns>/<path>")` wrapped in
+     `new Resource(null, url::openStream)`. Redirect `ResourceManager.getResource(Identifier)` calls
+     in `ManualEntry$ManualEntryBuilder`, `IEManual`, and `ManualInstance` to `oalgo$getResource`.
   Preserves all META-INF/jarjar/*.jar entries as ZIP_STORED.
 
 Usage:
@@ -45,6 +52,9 @@ HELPER = "PatchIEClientInit"
 MARKERS = {
     "blusunrize/immersiveengineering/client/ClientProxy.class",
     "blusunrize/lib/manual/ManualInstance.class",
+    "blusunrize/lib/manual/ManualUtils.class",
+    "blusunrize/lib/manual/ManualEntry$ManualEntryBuilder.class",
+    "blusunrize/immersiveengineering/client/IEManual.class",
 }
 DEFLATE_LEVEL = 6
 ENTRY_TIME = (2026, 4, 1, 0, 0, 0)
@@ -62,16 +72,30 @@ import org.objectweb.asm.util.CheckClassAdapter;
 public final class PatchIEClientInit {
     static final String CP = "blusunrize/immersiveengineering/client/ClientProxy";
     static final String IE = "blusunrize/immersiveengineering/ImmersiveEngineering";
+    static final String IEM = "blusunrize/immersiveengineering/client/IEManual";
     static final String MH = "blusunrize/immersiveengineering/api/ManualHelper";
     static final String SRF = "blusunrize/immersiveengineering/api/utils/SetRestrictedField";
     static final String MI = "blusunrize/lib/manual/ManualInstance";
+    static final String MU = "blusunrize/lib/manual/ManualUtils";
+    static final String MEB = "blusunrize/lib/manual/ManualEntry$ManualEntryBuilder";
     static final String MC = "net/minecraft/client/Minecraft";
     static final String RM = "net/minecraft/server/packs/resources/ResourceManager";
     static final String RRM = "net/minecraft/server/packs/resources/ReloadableResourceManager";
     static final String PRL = "net/minecraft/server/packs/resources/PreparableReloadListener";
+    static final String RES = "net/minecraft/server/packs/resources/Resource";
+    static final String PR = "net/minecraft/server/packs/PackResources";
+    static final String IOS = "net/minecraft/server/packs/resources/IoSupplier";
     static final String ID = "net/minecraft/resources/Identifier";
     static final String DGL = "net/neoforged/neoforge/data/loading/DatagenModLoader";
     static final String ACRL = "net/neoforged/neoforge/client/event/AddClientReloadListenersEvent";
+    static final String OPT = "java/util/Optional";
+    static final String STR = "java/lang/String";
+    static final String SB = "java/lang/StringBuilder";
+    static final String CL = "java/lang/ClassLoader";
+    static final String URL = "java/net/URL";
+    static final String GET_RES_DESC = "(L" + ID + ";)L" + OPT + ";";
+    static final String HELPER_NAME = "oalgo$getResource";
+    static final String HELPER_DESC = "(L" + RM + ";L" + ID + ";)L" + OPT + ";";
 
     static AbstractInsnNode prevReal(AbstractInsnNode n) {
         AbstractInsnNode p = n != null ? n.getPrevious() : null;
@@ -160,7 +184,7 @@ public final class PatchIEClientInit {
         throw new IllegalStateException("ClientProxy.addReloadListeners not found");
     }
 
-    static boolean patchManualInstance(ClassNode c) {
+    static boolean patchManualInstanceCtor(ClassNode c) {
         String ctorDesc = "(L" + ID + ";IIL" + ID + ";)V";
         for (MethodNode m : c.methods) {
             if (!m.name.equals("<init>") || !m.desc.equals(ctorDesc)) continue;
@@ -213,6 +237,105 @@ public final class PatchIEClientInit {
         throw new IllegalStateException("ManualInstance.<init>" + ctorDesc + " not found");
     }
 
+    static boolean patchManualUtils(ClassNode c) {
+        for (MethodNode m : c.methods) {
+            if (m.name.equals(HELPER_NAME) && m.desc.equals(HELPER_DESC)) return false;
+        }
+        MethodNode m = new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, HELPER_NAME, HELPER_DESC, null, null);
+        LabelNode lFallback = new LabelNode();
+        LabelNode lEmpty = new LabelNode();
+        InsnList ins = m.instructions;
+
+        ins.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        ins.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        ins.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, RM, "getResource", GET_RES_DESC, true));
+        ins.add(new VarInsnNode(Opcodes.ASTORE, 2));
+        ins.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        ins.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, OPT, "isPresent", "()Z", false));
+        ins.add(new JumpInsnNode(Opcodes.IFEQ, lFallback));
+        ins.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        ins.add(new InsnNode(Opcodes.ARETURN));
+
+        ins.add(lFallback);
+        ins.add(new FrameNode(Opcodes.F_FULL, 3, new Object[]{RM, ID, OPT}, 0, new Object[0]));
+        ins.add(new TypeInsnNode(Opcodes.NEW, SB));
+        ins.add(new InsnNode(Opcodes.DUP));
+        ins.add(new LdcInsnNode("assets/"));
+        ins.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, SB, "<init>", "(L" + STR + ";)V", false));
+        ins.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        ins.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ID, "getNamespace", "()L" + STR + ";", false));
+        ins.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, SB, "append", "(L" + STR + ";)L" + SB + ";", false));
+        ins.add(new LdcInsnNode("/"));
+        ins.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, SB, "append", "(L" + STR + ";)L" + SB + ";", false));
+        ins.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        ins.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ID, "getPath", "()L" + STR + ";", false));
+        ins.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, SB, "append", "(L" + STR + ";)L" + SB + ";", false));
+        ins.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, SB, "toString", "()L" + STR + ";", false));
+        ins.add(new VarInsnNode(Opcodes.ASTORE, 3));
+
+        ins.add(new LdcInsnNode(Type.getObjectType(MU)));
+        ins.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/Class", "getClassLoader", "()L" + CL + ";", false));
+        ins.add(new VarInsnNode(Opcodes.ASTORE, 4));
+        ins.add(new VarInsnNode(Opcodes.ALOAD, 4));
+        ins.add(new JumpInsnNode(Opcodes.IFNULL, lEmpty));
+
+        ins.add(new VarInsnNode(Opcodes.ALOAD, 4));
+        ins.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        ins.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, CL, "getResource", "(L" + STR + ";)L" + URL + ";", false));
+        ins.add(new VarInsnNode(Opcodes.ASTORE, 5));
+        ins.add(new VarInsnNode(Opcodes.ALOAD, 5));
+        ins.add(new JumpInsnNode(Opcodes.IFNULL, lEmpty));
+
+        ins.add(new TypeInsnNode(Opcodes.NEW, RES));
+        ins.add(new InsnNode(Opcodes.DUP));
+        ins.add(new InsnNode(Opcodes.ACONST_NULL));
+        ins.add(new VarInsnNode(Opcodes.ALOAD, 5));
+        ins.add(new InvokeDynamicInsnNode("get", "(L" + URL + ";)L" + IOS + ";",
+                new Handle(Opcodes.H_INVOKESTATIC, "java/lang/invoke/LambdaMetafactory", "metafactory",
+                        "(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/CallSite;", false),
+                Type.getMethodType("()Ljava/lang/Object;"),
+                new Handle(Opcodes.H_INVOKEVIRTUAL, URL, "openStream", "()Ljava/io/InputStream;", false),
+                Type.getMethodType("()Ljava/io/InputStream;")));
+        ins.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, RES, "<init>", "(L" + PR + ";L" + IOS + ";)V", false));
+        ins.add(new MethodInsnNode(Opcodes.INVOKESTATIC, OPT, "of", "(Ljava/lang/Object;)L" + OPT + ";", false));
+        ins.add(new InsnNode(Opcodes.ARETURN));
+
+        ins.add(lEmpty);
+        ins.add(new FrameNode(Opcodes.F_FULL, 5, new Object[]{RM, ID, OPT, STR, CL}, 0, new Object[0]));
+        ins.add(new MethodInsnNode(Opcodes.INVOKESTATIC, OPT, "empty", "()L" + OPT + ";", false));
+        ins.add(new InsnNode(Opcodes.ARETURN));
+
+        c.methods.add(m);
+        return true;
+    }
+
+    static boolean redirectGetResource(ClassNode c, boolean required) {
+        int replaced = 0;
+        int already = 0;
+        for (MethodNode m : c.methods) {
+            for (AbstractInsnNode i : m.instructions.toArray()) {
+                if (i instanceof MethodInsnNode x) {
+                    if (x.getOpcode() == Opcodes.INVOKEINTERFACE
+                            && x.owner.equals(RM)
+                            && x.name.equals("getResource")
+                            && x.desc.equals(GET_RES_DESC)) {
+                        m.instructions.set(x, new MethodInsnNode(Opcodes.INVOKESTATIC, MU, HELPER_NAME, HELPER_DESC, false));
+                        replaced++;
+                    } else if (x.getOpcode() == Opcodes.INVOKESTATIC
+                            && x.owner.equals(MU)
+                            && x.name.equals(HELPER_NAME)
+                            && x.desc.equals(HELPER_DESC)) {
+                        already++;
+                    }
+                }
+            }
+        }
+        if (required && replaced == 0 && already == 0) {
+            throw new IllegalStateException("ResourceManager.getResource(Identifier) not found in " + c.name);
+        }
+        return replaced > 0;
+    }
+
     static boolean patch(ClassNode c) {
         if (c.name.equals(CP)) {
             boolean a = patchModConstruction(c);
@@ -220,15 +343,20 @@ public final class PatchIEClientInit {
             return a || b;
         }
         if (c.name.equals(MI)) {
-            return patchManualInstance(c);
+            boolean a = patchManualInstanceCtor(c);
+            boolean b = redirectGetResource(c, false);
+            return a || b;
         }
+        if (c.name.equals(MU)) return patchManualUtils(c);
+        if (c.name.equals(MEB)) return redirectGetResource(c, true);
+        if (c.name.equals(IEM)) return redirectGetResource(c, true);
         return false;
     }
 
     public static void main(String[] args) throws Exception {
         TreeMap<String, byte[]> changed = new TreeMap<>();
         try (ZipFile z = new ZipFile(args[0])) {
-            for (String cn : List.of(CP, MI)) {
+            for (String cn : List.of(CP, MI, MU, MEB, IEM)) {
                 ZipEntry en = z.getEntry(cn + ".class");
                 if (en == null) continue;
                 ClassNode c = new ClassNode();
