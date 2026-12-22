@@ -32,6 +32,10 @@ Fix (idempotent, OW2 ASM 9.x):
      `IGClientRenderHandler.oalgo$deferManualInit()` -> `NeoForge.EVENT_BUS.addListener(
      ClientPlayerNetworkEvent.LoggingIn.class, ...)` with a synchronized once-guard (zero client
      types added to common `ImmersiveGeology.class`).
+  6. ImmersiveConvergence & ImmersiveTechnology `ClientProxy.onClientSetup(FMLClientSetupEvent)`:
+     redirect `FMLClientSetupEvent.enqueueWork(Runnable)` (which constructs `ItemStack`s for
+     `ICManual` entries before MC 26.4 default components are bound) to a synchronized once-guarded
+     `ClientPlayerNetworkEvent.LoggingIn` listener on `NeoForge.EVENT_BUS`.
   Preserves all META-INF/jarjar/*.jar entries as ZIP_STORED.
 
 Usage:
@@ -62,6 +66,8 @@ MARKERS = {
     "blusunrize/immersiveengineering/client/IEManual.class",
     "com/igteam/immersivegeology/ImmersiveGeology.class",
     "com/igteam/immersivegeology/client/IGClientRenderHandler.class",
+    "com/immersiveconvergence/core/proxy/ClientProxy.class",
+    "mctmods/immersivetechnology/core/proxy/ClientProxy.class",
 }
 DEFLATE_LEVEL = 6
 ENTRY_TIME = (2026, 4, 1, 0, 0, 0)
@@ -88,6 +94,15 @@ public final class PatchIEClientInit {
     static final String IG = "com/igteam/immersivegeology/ImmersiveGeology";
     static final String IGC = "com/igteam/immersivegeology/core/registration/IGContent";
     static final String IGR = "com/igteam/immersivegeology/client/IGClientRenderHandler";
+    static final String IC_CP = "com/immersiveconvergence/core/proxy/ClientProxy";
+    static final String IT_CP = "mctmods/immersivetechnology/core/proxy/ClientProxy";
+    static final String FCSE = "net/neoforged/fml/event/lifecycle/FMLClientSetupEvent";
+    static final String CF = "java/util/concurrent/CompletableFuture";
+    static final String RUN = "java/lang/Runnable";
+    static final String ENQUEUE_DESC = "(L" + RUN + ";)L" + CF + ";";
+    static final String DEFER_WORK_DESC = "(L" + FCSE + ";L" + RUN + ";)L" + CF + ";";
+    static final String WORK_DONE_FIELD = "oalgo$manualInitDone";
+    static final String WORK_TASK_FIELD = "oalgo$manualInitTask";
     static final String NF = "net/neoforged/neoforge/common/NeoForge";
     static final String IEB = "net/neoforged/bus/api/IEventBus";
     static final String LOGIN = "net/neoforged/neoforge/client/event/ClientPlayerNetworkEvent$LoggingIn";
@@ -416,6 +431,93 @@ public final class PatchIEClientInit {
         return true;
     }
 
+    static boolean patchDeferredClientSetupManual(ClassNode c) {
+        String setupDesc = "(L" + FCSE + ";)V";
+        int replaced = 0;
+        int already = 0;
+        boolean foundSetup = false;
+        for (MethodNode m : c.methods) {
+            if (!m.name.equals("onClientSetup") || !m.desc.equals(setupDesc)) continue;
+            foundSetup = true;
+            for (AbstractInsnNode i : m.instructions.toArray()) {
+                if (i instanceof MethodInsnNode x) {
+                    if (x.getOpcode() == Opcodes.INVOKEVIRTUAL
+                            && x.owner.equals(FCSE)
+                            && x.name.equals("enqueueWork")
+                            && x.desc.equals(ENQUEUE_DESC)) {
+                        m.instructions.set(x, new MethodInsnNode(Opcodes.INVOKESTATIC, c.name, DEFER_NAME, DEFER_WORK_DESC, false));
+                        replaced++;
+                    } else if (x.getOpcode() == Opcodes.INVOKESTATIC
+                            && x.owner.equals(c.name)
+                            && x.name.equals(DEFER_NAME)
+                            && x.desc.equals(DEFER_WORK_DESC)) {
+                        already++;
+                    }
+                }
+            }
+        }
+        if (!foundSetup) {
+            throw new IllegalStateException("onClientSetup(FMLClientSetupEvent) not found in " + c.name);
+        }
+        if (replaced + already != 1) {
+            throw new IllegalStateException("expected exactly 1 enqueueWork call in " + c.name + ".onClientSetup, found replaced=" + replaced + " already=" + already);
+        }
+        boolean hasDone = c.fields.stream().anyMatch(f -> f.name.equals(WORK_DONE_FIELD));
+        boolean hasTask = c.fields.stream().anyMatch(f -> f.name.equals(WORK_TASK_FIELD));
+        boolean hasDefer = c.methods.stream().anyMatch(m -> m.name.equals(DEFER_NAME) && m.desc.equals(DEFER_WORK_DESC));
+        boolean hasHandler = c.methods.stream().anyMatch(m -> m.name.equals(LOGIN_HANDLER) && m.desc.equals("(L" + LOGIN + ";)V"));
+        if (replaced == 0 && hasDone && hasTask && hasDefer && hasHandler) return false;
+
+        if (!hasDone) {
+            c.fields.add(new FieldNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, WORK_DONE_FIELD, "Z", null, null));
+        }
+        if (!hasTask) {
+            c.fields.add(new FieldNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, WORK_TASK_FIELD, "L" + RUN + ";", null, null));
+        }
+        if (!hasDefer) {
+            MethodNode m = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC | Opcodes.ACC_SYNCHRONIZED,
+                    DEFER_NAME, DEFER_WORK_DESC, null, null);
+            InsnList ins = m.instructions;
+            ins.add(new VarInsnNode(Opcodes.ALOAD, 1));
+            ins.add(new FieldInsnNode(Opcodes.PUTSTATIC, c.name, WORK_TASK_FIELD, "L" + RUN + ";"));
+            ins.add(new FieldInsnNode(Opcodes.GETSTATIC, NF, "EVENT_BUS", "L" + IEB + ";"));
+            ins.add(new LdcInsnNode(Type.getObjectType(LOGIN)));
+            ins.add(new InvokeDynamicInsnNode("accept", "()Ljava/util/function/Consumer;",
+                    new Handle(Opcodes.H_INVOKESTATIC, "java/lang/invoke/LambdaMetafactory", "metafactory",
+                            "(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/CallSite;", false),
+                    Type.getMethodType("(Ljava/lang/Object;)V"),
+                    new Handle(Opcodes.H_INVOKESTATIC, c.name, LOGIN_HANDLER, "(L" + LOGIN + ";)V", false),
+                    Type.getMethodType("(L" + LOGIN + ";)V")));
+            ins.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, IEB, "addListener", "(Ljava/lang/Class;Ljava/util/function/Consumer;)V", true));
+            ins.add(new InsnNode(Opcodes.ACONST_NULL));
+            ins.add(new InsnNode(Opcodes.ARETURN));
+            c.methods.add(m);
+        }
+        if (!hasHandler) {
+            MethodNode m = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC | Opcodes.ACC_SYNCHRONIZED,
+                    LOGIN_HANDLER, "(L" + LOGIN + ";)V", null, null);
+            LabelNode lDone = new LabelNode();
+            InsnList ins = m.instructions;
+            ins.add(new FieldInsnNode(Opcodes.GETSTATIC, c.name, WORK_DONE_FIELD, "Z"));
+            ins.add(new JumpInsnNode(Opcodes.IFNE, lDone));
+            ins.add(new InsnNode(Opcodes.ICONST_1));
+            ins.add(new FieldInsnNode(Opcodes.PUTSTATIC, c.name, WORK_DONE_FIELD, "Z"));
+            ins.add(new FieldInsnNode(Opcodes.GETSTATIC, c.name, WORK_TASK_FIELD, "L" + RUN + ";"));
+            ins.add(new VarInsnNode(Opcodes.ASTORE, 1));
+            ins.add(new InsnNode(Opcodes.ACONST_NULL));
+            ins.add(new FieldInsnNode(Opcodes.PUTSTATIC, c.name, WORK_TASK_FIELD, "L" + RUN + ";"));
+            ins.add(new VarInsnNode(Opcodes.ALOAD, 1));
+            ins.add(new JumpInsnNode(Opcodes.IFNULL, lDone));
+            ins.add(new VarInsnNode(Opcodes.ALOAD, 1));
+            ins.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, RUN, "run", "()V", true));
+            ins.add(lDone);
+            ins.add(new FrameNode(Opcodes.F_FULL, 1, new Object[]{LOGIN}, 0, new Object[0]));
+            ins.add(new InsnNode(Opcodes.RETURN));
+            c.methods.add(m);
+        }
+        return true;
+    }
+
     static boolean patch(ClassNode c) {
         if (c.name.equals(CP)) {
             boolean a = patchModConstruction(c);
@@ -432,13 +534,15 @@ public final class PatchIEClientInit {
         if (c.name.equals(IEM)) return redirectGetResource(c, true);
         if (c.name.equals(IG)) return patchImmersiveGeology(c);
         if (c.name.equals(IGR)) return patchIGClientRenderHandler(c);
+        if (c.name.equals(IC_CP)) return patchDeferredClientSetupManual(c);
+        if (c.name.equals(IT_CP)) return patchDeferredClientSetupManual(c);
         return false;
     }
 
     public static void main(String[] args) throws Exception {
         TreeMap<String, byte[]> changed = new TreeMap<>();
         try (ZipFile z = new ZipFile(args[0])) {
-            for (String cn : List.of(CP, MI, MU, MEB, IEM, IG, IGR)) {
+            for (String cn : List.of(CP, MI, MU, MEB, IEM, IG, IGR, IC_CP, IT_CP)) {
                 ZipEntry en = z.getEntry(cn + ".class");
                 if (en == null) continue;
                 ClassNode c = new ClassNode();
