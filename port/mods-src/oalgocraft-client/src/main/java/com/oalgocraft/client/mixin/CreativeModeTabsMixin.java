@@ -6,10 +6,8 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Predicate;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
@@ -26,78 +24,28 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Consolidates addon Creative Mode tabs into their canonical family tabs:
- * <ul>
- *   <li>Farmer's Delight addons (including {@code FarmersDelight-Suite} sub-mods
- *       and {@code sliceanddice}) into {@code farmersdelight:farmersdelight}.</li>
- *   <li>Create &amp; Create addons (including {@code Create-Suite} sub-mods,
- *       {@code sliceanddice}, {@code createstockbridge},
- *       {@code schematicenergistics}, {@code smart_bounds}, and {@code ponder})
- *       into {@code create:base}, with left-edge filter sub-tabs.</li>
- *   <li>Immersive Engineering &amp; IE addons (including
- *       {@code ImmersiveEngineering-Suite} sub-mods such as Immersive Geology,
- *       Petroleum, Technology, Posts, Convergence, More Immersive Wires,
- *       Engineered Schematics, etc.) into {@code immersiveengineering:main},
- *       with left-edge filter sub-tabs.</li>
- *   <li>Applied Energistics 2 &amp; ALL AE2 addons (including
- *       {@code ae2:facades} and every {@code AE2-Suite} / bridge addon) into
- *       {@code ae2:main}, with left-edge filter sub-tabs.</li>
- *   <li>Industrial Foregoing &amp; any IF addons (folding all module tabs such
- *       as {@code ag_hus}, {@code transport}, {@code resource_production},
- *       {@code generator}, {@code misc}, and {@code tool}) into
- *       {@code industrialforegoing:core}, with left-edge filter sub-tabs.</li>
- * </ul>
+ * Consolidates multi-tab mod families into a single canonical parent tab with
+ * scrollable left-edge filter sub-tabs (Create, Immersive Engineering, AE2,
+ * Industrial Foregoing, Farmer's Delight, Macabre, Immersive Suite, Immersive
+ * Vehicles, Mekanism, Sophisticated, Malum, Macaw's, Dramatic Doors, and other
+ * multi-tab mod families).
  *
- * <p>Clearing the merged addon tabs causes {@link CreativeModeTab#shouldDisplay()}
- * to return {@code false} for them automatically, hiding duplicate tab clutter
- * while keeping every deduplicated item present in the unified master tab,
- * Creative Search, and JEI.
+ * <p>Folded child tabs keep their backing {@code displayItems} sets intact and
+ * are hidden cleanly via {@link CreativeModeTabMixin} returning {@code false}
+ * from {@link CreativeModeTab#shouldDisplay()}, keeping JEI plugins and mod
+ * integrations 100% compatible across the entire pack.
  */
 @Mixin(CreativeModeTabs.class)
 public abstract class CreativeModeTabsMixin {
     @Unique
     private static final Logger OALGOCRAFT$LOGGER = LoggerFactory.getLogger("oalgocraft_client");
 
-    @Unique
-    private static final Identifier OALGOCRAFT$FARMERS_DELIGHT_TAB =
-            Identifier.fromNamespaceAndPath("farmersdelight", "farmersdelight");
-
-    @Unique
-    private static final Set<String> OALGOCRAFT$DELIGHT_ADDON_NAMESPACES = Set.of(
-            "delightlib",
-            "aquaculturedelight",
-            "barbequesdelight",
-            "brewinandchewin",
-            "casualness_delight",
-            "chefsdelight",
-            "corn_delight",
-            "cratedelight",
-            "cuisinedelight",
-            "culturaldelights",
-            "delightful",
-            "dungeonsdelight",
-            "endersdelight",
-            "ends_delight",
-            "expandeddelight",
-            "farmersrespite",
-            "fruitsdelight",
-            "minersdelight",
-            "moredelight",
-            "mynethersdelight",
-            "oceansdelight",
-            "rusticdelight",
-            "sliceanddice",
-            "storagedelight",
-            "ubesdelight",
-            "veggiesdelight"
-    );
-
     @Inject(method = "buildAllTabContents", at = @At("TAIL"))
     private static void oalgocraft$consolidateAddonTabs(
             CreativeModeTab.ItemDisplayParameters parameters,
             CallbackInfo ci) {
         List<CreativeModeTab> orderedTabs = oalgocraft$collectOrderedTabs();
-        // Snapshot original tab contents before any group clears folded tabs so
+        // Snapshot original tab contents before any group mutates master tabs so
         // cross-family bridge addons (e.g. sliceanddice, createstockbridge,
         // schematicenergistics, immeng) populate every family cleanly.
         Map<CreativeModeTab, List<ItemStack>> displaySnapshots = new IdentityHashMap<>();
@@ -109,26 +57,27 @@ public abstract class CreativeModeTabsMixin {
             oalgocraft$snapshotTab(tab, displaySnapshots, searchSnapshots);
         }
 
-        Set<CreativeModeTab> tabsToClear = Collections.newSetFromMap(new IdentityHashMap<>());
-        oalgocraft$consolidateFarmersDelightTabs(orderedTabs, displaySnapshots, searchSnapshots, tabsToClear);
-        oalgocraft$consolidateCreateTabs(orderedTabs, displaySnapshots, searchSnapshots, tabsToClear);
-        oalgocraft$consolidateImmersiveTabs(orderedTabs, displaySnapshots, searchSnapshots, tabsToClear);
-        oalgocraft$consolidateAe2Tabs(orderedTabs, displaySnapshots, searchSnapshots, tabsToClear);
-        oalgocraft$consolidateIndustrialForegoingTabs(orderedTabs, displaySnapshots, searchSnapshots, tabsToClear);
-
-        CreateUnifiedTabRegistry.setHiddenTabs(tabsToClear);
-        for (CreativeModeTab addonTab : tabsToClear) {
-            Identifier tabId = CreativeModeTabRegistry.getName(addonTab);
-            // Keep ae2:facades display items intact because AE2's JEIPlugin reads
-            // FacadeCreativeTab.getDisplayItems() to hide facades in JEI; CreativeModeTabMixin
-            // hides the tab cleanly via shouldDisplay() -> false.
-            if (CreateUnifiedTabRegistry.AE2_FACADES_TAB_ID.equals(tabId)) {
-                continue;
+        Set<CreativeModeTab> tabsToHide = Collections.newSetFromMap(new IdentityHashMap<>());
+        Set<CreativeModeTab> masterTabs = Collections.newSetFromMap(new IdentityHashMap<>());
+        int consolidatedFamilies = 0;
+        for (CreateUnifiedTabRegistry.FamilySpec spec : CreateUnifiedTabRegistry.getFamilies()) {
+            CreativeModeTab master = oalgocraft$consolidateFamily(
+                    spec, orderedTabs, displaySnapshots, searchSnapshots, tabsToHide);
+            if (master != null) {
+                masterTabs.add(master);
+                consolidatedFamilies++;
             }
-            CreativeModeTabAccessor addonAccessor = (CreativeModeTabAccessor) addonTab;
-            addonAccessor.oalgocraft$setDisplayItems(ItemStackLinkedSet.createTypeAndComponentsSet());
-            addonAccessor.oalgocraft$setDisplayItemsSearchTab(ItemStackLinkedSet.createTypeAndComponentsSet());
         }
+        tabsToHide.removeAll(masterTabs);
+
+        // Hide folded child tabs via CreativeModeTabMixin.shouldDisplay() -> false
+        // without emptying their backing displayLists so JEI plugins and third-party
+        // integrations that inspect CreativeModeTab.getDisplayItems() remain intact.
+        CreateUnifiedTabRegistry.setHiddenTabs(tabsToHide);
+        OALGOCRAFT$LOGGER.info(
+                "[oalgocraft-client] Unified {} Creative tab families (hiding {} folded child tabs)",
+                consolidatedFamilies,
+                tabsToHide.size());
     }
 
     /**
@@ -181,188 +130,74 @@ public abstract class CreativeModeTabsMixin {
     }
 
     @Unique
-    private static void oalgocraft$consolidateFarmersDelightTabs(
+    private static CreativeModeTab oalgocraft$consolidateFamily(
+            CreateUnifiedTabRegistry.FamilySpec spec,
             List<CreativeModeTab> orderedTabs,
             Map<CreativeModeTab, List<ItemStack>> displaySnapshots,
             Map<CreativeModeTab, List<ItemStack>> searchSnapshots,
-            Set<CreativeModeTab> tabsToClear) {
-        CreativeModeTab canonicalTab = CreativeModeTabRegistry.getTab(OALGOCRAFT$FARMERS_DELIGHT_TAB);
-        if (canonicalTab == null) {
-            return;
-        }
+            Set<CreativeModeTab> tabsToHide) {
+        List<CreativeModeTab> matchedTabs = new ArrayList<>();
+        List<Identifier> matchedIds = new ArrayList<>();
+        CreativeModeTab canonicalTab = null;
+        Identifier canonicalId = null;
 
-        List<CreativeModeTab> addonTabs = new ArrayList<>();
         for (CreativeModeTab tab : orderedTabs) {
-            if (tab == null || tab == canonicalTab || tab.getType() != CreativeModeTab.Type.CATEGORY) {
+            if (tab == null || tab.getType() != CreativeModeTab.Type.CATEGORY) {
                 continue;
             }
             Identifier tabId = CreativeModeTabRegistry.getName(tab);
-            if (tabId != null && oalgocraft$isFarmersDelightAddonTab(tabId)) {
-                addonTabs.add(tab);
-            }
-        }
-        if (addonTabs.isEmpty()) {
-            return;
-        }
-
-        Set<ItemStack> mergedDisplay = ItemStackLinkedSet.createTypeAndComponentsSet();
-        Set<ItemStack> mergedSearch = ItemStackLinkedSet.createTypeAndComponentsSet();
-
-        oalgocraft$addAllNonEmpty(mergedDisplay, displaySnapshots.get(canonicalTab));
-        oalgocraft$addAllNonEmpty(mergedSearch, searchSnapshots.get(canonicalTab));
-
-        int mergedTabCount = 0;
-        for (CreativeModeTab addonTab : addonTabs) {
-            List<ItemStack> addonDisplay = displaySnapshots.get(addonTab);
-            List<ItemStack> addonSearch = searchSnapshots.get(addonTab);
-            boolean hadItems = (addonDisplay != null && !addonDisplay.isEmpty())
-                    || (addonSearch != null && !addonSearch.isEmpty());
-            oalgocraft$addAllNonEmpty(mergedDisplay, addonDisplay);
-            oalgocraft$addAllNonEmpty(mergedSearch, addonSearch);
-            tabsToClear.add(addonTab);
-            if (hadItems) {
-                mergedTabCount++;
-            }
-        }
-
-        CreativeModeTabAccessor canonicalAccessor = (CreativeModeTabAccessor) canonicalTab;
-        canonicalAccessor.oalgocraft$setDisplayItems(mergedDisplay);
-        canonicalAccessor.oalgocraft$setDisplayItemsSearchTab(mergedSearch);
-
-        OALGOCRAFT$LOGGER.info(
-                "[oalgocraft-client] Consolidated {} Farmer's Delight addon tabs (of {} matched) into {}: displayItems={}, searchItems={}",
-                mergedTabCount,
-                addonTabs.size(),
-                OALGOCRAFT$FARMERS_DELIGHT_TAB,
-                mergedDisplay.size(),
-                mergedSearch.size());
-    }
-
-    @Unique
-    private static void oalgocraft$consolidateCreateTabs(
-            List<CreativeModeTab> orderedTabs,
-            Map<CreativeModeTab, List<ItemStack>> displaySnapshots,
-            Map<CreativeModeTab, List<ItemStack>> searchSnapshots,
-            Set<CreativeModeTab> tabsToClear) {
-        oalgocraft$consolidateSidebarFamily(
-                "Create",
-                CreateUnifiedTabRegistry.MASTER_TAB_ID,
-                null,
-                CreateUnifiedTabRegistry::isCreateAddonTab,
-                CreateUnifiedTabRegistry::clearCreate,
-                CreateUnifiedTabRegistry::update,
-                orderedTabs,
-                displaySnapshots,
-                searchSnapshots,
-                tabsToClear);
-    }
-
-    @Unique
-    private static void oalgocraft$consolidateImmersiveTabs(
-            List<CreativeModeTab> orderedTabs,
-            Map<CreativeModeTab, List<ItemStack>> displaySnapshots,
-            Map<CreativeModeTab, List<ItemStack>> searchSnapshots,
-            Set<CreativeModeTab> tabsToClear) {
-        oalgocraft$consolidateSidebarFamily(
-                "Immersive Engineering",
-                CreateUnifiedTabRegistry.IMMERSIVE_MASTER_TAB_ID,
-                null,
-                CreateUnifiedTabRegistry::isImmersiveAddonTab,
-                CreateUnifiedTabRegistry::clearImmersive,
-                CreateUnifiedTabRegistry::updateImmersive,
-                orderedTabs,
-                displaySnapshots,
-                searchSnapshots,
-                tabsToClear);
-    }
-
-    @Unique
-    private static void oalgocraft$consolidateAe2Tabs(
-            List<CreativeModeTab> orderedTabs,
-            Map<CreativeModeTab, List<ItemStack>> displaySnapshots,
-            Map<CreativeModeTab, List<ItemStack>> searchSnapshots,
-            Set<CreativeModeTab> tabsToClear) {
-        oalgocraft$consolidateSidebarFamily(
-                "AE2",
-                CreateUnifiedTabRegistry.AE2_MASTER_TAB_ID,
-                CreateUnifiedTabRegistry.AE2_FACADES_TAB_ID,
-                CreateUnifiedTabRegistry::isAe2AddonTab,
-                CreateUnifiedTabRegistry::clearAe2,
-                CreateUnifiedTabRegistry::updateAe2,
-                orderedTabs,
-                displaySnapshots,
-                searchSnapshots,
-                tabsToClear);
-    }
-
-    @Unique
-    private static void oalgocraft$consolidateIndustrialForegoingTabs(
-            List<CreativeModeTab> orderedTabs,
-            Map<CreativeModeTab, List<ItemStack>> displaySnapshots,
-            Map<CreativeModeTab, List<ItemStack>> searchSnapshots,
-            Set<CreativeModeTab> tabsToClear) {
-        oalgocraft$consolidateSidebarFamily(
-                "Industrial Foregoing",
-                CreateUnifiedTabRegistry.INDUSTRIAL_FOREGOING_MASTER_TAB_ID,
-                null,
-                CreateUnifiedTabRegistry::isIndustrialForegoingAddonTab,
-                CreateUnifiedTabRegistry::clearIndustrialForegoing,
-                CreateUnifiedTabRegistry::updateIndustrialForegoing,
-                orderedTabs,
-                displaySnapshots,
-                searchSnapshots,
-                tabsToClear);
-    }
-
-    @Unique
-    private static void oalgocraft$consolidateSidebarFamily(
-            String familyName,
-            Identifier masterTabId,
-            Identifier appendLastTabId,
-            Predicate<Identifier> addonMatcher,
-            Runnable clearAction,
-            CreateUnifiedTabRegistry.FamilyUpdater updateAction,
-            List<CreativeModeTab> orderedTabs,
-            Map<CreativeModeTab, List<ItemStack>> displaySnapshots,
-            Map<CreativeModeTab, List<ItemStack>> searchSnapshots,
-            Set<CreativeModeTab> tabsToClear) {
-        CreativeModeTab canonicalTab = CreativeModeTabRegistry.getTab(masterTabId);
-        if (canonicalTab == null) {
-            clearAction.run();
-            return;
-        }
-
-        List<CreativeModeTab> addonTabs = new ArrayList<>();
-        List<Identifier> addonIds = new ArrayList<>();
-        for (CreativeModeTab tab : orderedTabs) {
-            if (tab == null || tab == canonicalTab || tab.getType() != CreativeModeTab.Type.CATEGORY) {
+            if (tabId == null || !spec.familyMatcher().test(tabId)) {
                 continue;
             }
-            Identifier tabId = CreativeModeTabRegistry.getName(tab);
-            if (tabId != null && addonMatcher.test(tabId)) {
-                addonTabs.add(tab);
-                addonIds.add(tabId);
+            matchedTabs.add(tab);
+            matchedIds.add(tabId);
+            if (canonicalTab == null && spec.preferredMasterTabId().equals(tabId)) {
+                canonicalTab = tab;
+                canonicalId = tabId;
             }
         }
-        if (addonTabs.isEmpty()) {
-            clearAction.run();
-            return;
+
+        if (matchedTabs.size() <= 1) {
+            CreateUnifiedTabRegistry.clearGroup(spec.group());
+            return null;
+        }
+
+        // Dynamic fallback when the preferred master ID is absent (e.g. MTS dynamic pack tabs):
+        // pick the first matched non-empty tab (or first matched tab if all empty).
+        if (canonicalTab == null) {
+            for (int i = 0; i < matchedTabs.size(); i++) {
+                CreativeModeTab candidate = matchedTabs.get(i);
+                List<ItemStack> snap = displaySnapshots.get(candidate);
+                if (snap != null && !snap.isEmpty()) {
+                    canonicalTab = candidate;
+                    canonicalId = matchedIds.get(i);
+                    break;
+                }
+            }
+            if (canonicalTab == null) {
+                canonicalTab = matchedTabs.getFirst();
+                canonicalId = matchedIds.getFirst();
+            }
         }
 
         List<ItemStack> baseDisplay = displaySnapshots.getOrDefault(canonicalTab, List.of());
         Set<ItemStack> mergedDisplay = ItemStackLinkedSet.createTypeAndComponentsSet();
         Set<ItemStack> mergedSearch = ItemStackLinkedSet.createTypeAndComponentsSet();
-
         oalgocraft$addAllNonEmpty(mergedDisplay, baseDisplay);
         oalgocraft$addAllNonEmpty(mergedSearch, searchSnapshots.get(canonicalTab));
 
-        List<CreateUnifiedTabRegistry.FoldedTabInput> foldedInputs = new ArrayList<>(addonTabs.size());
+        List<CreateUnifiedTabRegistry.FoldedTabInput> foldedInputs = new ArrayList<>(matchedTabs.size() - 1);
         List<List<ItemStack>> deferredDisplay = new ArrayList<>();
         List<List<ItemStack>> deferredSearch = new ArrayList<>();
+        Identifier appendLastTabId = spec.appendLastTabId();
         int mergedTabCount = 0;
-        for (int i = 0; i < addonTabs.size(); i++) {
-            CreativeModeTab addonTab = addonTabs.get(i);
-            Identifier addonId = addonIds.get(i);
+
+        for (int i = 0; i < matchedTabs.size(); i++) {
+            CreativeModeTab addonTab = matchedTabs.get(i);
+            if (addonTab == canonicalTab) {
+                continue;
+            }
+            Identifier addonId = matchedIds.get(i);
             List<ItemStack> addonDisplay = displaySnapshots.getOrDefault(addonTab, List.of());
             List<ItemStack> addonSearch = searchSnapshots.getOrDefault(addonTab, List.of());
             boolean hadItems = !addonDisplay.isEmpty() || !addonSearch.isEmpty();
@@ -374,11 +209,12 @@ public abstract class CreativeModeTabsMixin {
                 oalgocraft$addAllNonEmpty(mergedSearch, addonSearch);
             }
             foldedInputs.add(new CreateUnifiedTabRegistry.FoldedTabInput(addonId, addonTab, addonDisplay));
-            tabsToClear.add(addonTab);
+            tabsToHide.add(addonTab);
             if (hadItems) {
                 mergedTabCount++;
             }
         }
+
         for (List<ItemStack> stacks : deferredDisplay) {
             oalgocraft$addAllNonEmpty(mergedDisplay, stacks);
         }
@@ -390,19 +226,26 @@ public abstract class CreativeModeTabsMixin {
         canonicalAccessor.oalgocraft$setDisplayItems(mergedDisplay);
         canonicalAccessor.oalgocraft$setDisplayItemsSearchTab(mergedSearch);
 
-        updateAction.update(canonicalTab, baseDisplay, foldedInputs, mergedDisplay);
+        CreateUnifiedTabRegistry.updateGroup(
+                spec.group(),
+                canonicalId,
+                canonicalTab,
+                baseDisplay,
+                foldedInputs,
+                mergedDisplay);
 
-        CreateUnifiedTabRegistry.TabGroup group = CreateUnifiedTabRegistry.getGroup(canonicalTab);
-        int sideTabCount = group != null ? group.getSideTabs().size() : 0;
+        CreateUnifiedTabRegistry.TabGroup active = CreateUnifiedTabRegistry.getGroup(canonicalTab);
+        int sideTabCount = active != null ? active.getSideTabs().size() : 0;
         OALGOCRAFT$LOGGER.info(
-                "[oalgocraft-client] Consolidated {} {} addon tabs (of {} matched) into {}: sideTabs={}, displayItems={}, searchItems={}",
+                "[oalgocraft-client] Consolidated {} {} child tabs (of {} matched) into {}: sideTabs={}, displayItems={}, searchItems={}",
                 mergedTabCount,
-                familyName,
-                addonTabs.size(),
-                masterTabId,
+                spec.displayName(),
+                foldedInputs.size(),
+                canonicalId,
                 sideTabCount,
                 mergedDisplay.size(),
                 mergedSearch.size());
+        return canonicalTab;
     }
 
     @Unique
@@ -420,18 +263,6 @@ public abstract class CreativeModeTabsMixin {
             }
         }
         return ordered;
-    }
-
-    @Unique
-    private static boolean oalgocraft$isFarmersDelightAddonTab(Identifier tabId) {
-        if (OALGOCRAFT$FARMERS_DELIGHT_TAB.equals(tabId)) {
-            return false;
-        }
-        String namespace = tabId.getNamespace().toLowerCase(Locale.ROOT);
-        if ("farmersdelight".equals(namespace)) {
-            return true;
-        }
-        return OALGOCRAFT$DELIGHT_ADDON_NAMESPACES.contains(namespace) || namespace.contains("delight");
     }
 
     @Unique

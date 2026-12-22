@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
@@ -17,15 +18,15 @@ import net.minecraft.world.item.ItemStackLinkedSet;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Client-side registry holding unified Creative Mode tabs (Create
- * {@code create:base}, Immersive Engineering {@code immersiveengineering:main},
- * Applied Energistics 2 {@code ae2:main}, and Industrial Foregoing
- * {@code industrialforegoing:core}) and their left-edge filter sub-tabs
- * (All + base + each non-empty folded add-on/module tab).
+ * Client-side registry holding all unified Creative Mode tab families and their
+ * scrollable left-edge filter sub-tabs (All + master + each non-empty folded
+ * sibling/add-on tab).
  *
  * <p>Populated on every {@code CreativeModeTabs.buildAllTabContents} pass so
  * dynamic datapack/search reloads stay in sync and absent/empty add-ons are
- * skipped gracefully.
+ * skipped gracefully. Folded tabs are hidden via
+ * {@link com.oalgocraft.client.mixin.CreativeModeTabMixin} without emptying
+ * their backing item lists so JEI and mod integrations stay 100% intact.
  */
 public final class CreateUnifiedTabRegistry {
     public static final Identifier MASTER_TAB_ID =
@@ -55,14 +56,13 @@ public final class CreateUnifiedTabRegistry {
     public static final Identifier INDUSTRIAL_FOREGOING_ALL_SUBTAB_ID =
             Identifier.fromNamespaceAndPath("oalgocraft_client", "industrial_foregoing_all");
 
-    /**
-     * Explicit Create &amp; Create-addon namespaces consolidated into
-     * {@code create:base}. Any namespace starting with {@code "create"} is
-     * also matched automatically so future Create add-ons fold in seamlessly.
-     */
+    private static final String DEFAULT_PREV_KEY = "oalgocraft_client.unified_tab.prev";
+    private static final String DEFAULT_NEXT_KEY = "oalgocraft_client.unified_tab.next";
+
     private static final Set<String> CREATE_ADDON_NAMESPACES = Set.of(
             "create",
             "bellsandwhistles",
+            "cccbridge",
             "copycats",
             "createcasing",
             "create_bb",
@@ -78,22 +78,24 @@ public final class CreateUnifiedTabRegistry {
             "createoreexcavation",
             "createthreadedtrains",
             "direct_chute",
+            "dndesires",
+            "extendedwrenches",
+            "extra_gauges",
             "garnished",
+            "interiors",
+            "mechanicals",
+            "numismatics",
+            "pretty_in_pink",
             "railways",
             "sliceanddice",
             "createstockbridge",
             "schematicenergistics",
             "smart_bounds",
+            "trading_floor",
             "ponder"
     );
 
-    /**
-     * Explicit Immersive Engineering &amp; IE-addon namespaces consolidated
-     * into {@code immersiveengineering:main}. Intentionally excludes unrelated
-     * mods sharing the "immersive" prefix ({@code immersive_aircraft},
-     * {@code immersive_armors}, {@code immersive_machinery}, {@code mts}).
-     */
-    private static final Set<String> IMMERSIVE_ADDON_NAMESPACES = Set.of(
+    private static final Set<String> IMMERSIVE_ENGINEERING_NAMESPACES = Set.of(
             "immersiveengineering",
             "almostunified_ie",
             "engineered_schematics",
@@ -111,12 +113,6 @@ public final class CreateUnifiedTabRegistry {
             "tmted"
     );
 
-    /**
-     * Explicit Applied Energistics 2 &amp; AE2-addon namespaces consolidated
-     * into {@code ae2:main} (including {@code ae2:facades}). Any namespace
-     * starting with {@code "ae2"} or {@code "applied"} is also matched
-     * automatically so future AE2 add-ons fold in seamlessly.
-     */
     private static final Set<String> AE2_ADDON_NAMESPACES = Set.of(
             "ae2",
             "ae2wtlib",
@@ -151,33 +147,132 @@ public final class CreateUnifiedTabRegistry {
             "ae2tb"
     );
 
-    /**
-     * Explicit Industrial Foregoing &amp; IF-addon namespaces consolidated into
-     * {@code industrialforegoing:core} (folding all sibling Industrial Foregoing
-     * module tabs such as {@code ag_hus}, {@code transport},
-     * {@code resource_production}, {@code generator}, {@code misc}, and
-     * {@code tool}). Any namespace starting with {@code "industrialforegoing"}
-     * is also matched automatically so future IF add-ons fold in seamlessly,
-     * while standalone sibling mods in {@code Titanium-Suite} (such as
-     * {@code functionalstorage}) remain separate.
-     */
-    private static final Set<String> INDUSTRIAL_FOREGOING_ADDON_NAMESPACES = Set.of(
+    private static final Set<String> INDUSTRIAL_FOREGOING_NAMESPACES = Set.of(
             "industrialforegoing",
             "industrialforegoingsouls"
+    );
+
+    private static final Set<String> FARMERS_DELIGHT_NAMESPACES = Set.of(
+            "farmersdelight",
+            "delightlib",
+            "aquaculturedelight",
+            "barbequesdelight",
+            "brewinandchewin",
+            "casualness_delight",
+            "chefsdelight",
+            "corn_delight",
+            "cratedelight",
+            "cuisinedelight",
+            "culturaldelights",
+            "delightful",
+            "dungeonsdelight",
+            "endersdelight",
+            "ends_delight",
+            "expandeddelight",
+            "farmersrespite",
+            "fruitsdelight",
+            "minersdelight",
+            "moredelight",
+            "mynethersdelight",
+            "oceansdelight",
+            "rusticdelight",
+            "sliceanddice",
+            "storagedelight",
+            "ubesdelight",
+            "veggiesdelight"
+    );
+
+    private static final Set<String> IMMERSIVE_SUITE_NAMESPACES = Set.of(
+            "immersive_aircraft",
+            "immersive_armors",
+            "immersive_machinery",
+            "man_of_many_planes"
+    );
+
+    private static final Set<String> MEKANISM_NAMESPACES = Set.of(
+            "mekanism",
+            "mekanismadditions",
+            "mekanismgenerators",
+            "mekanismtools",
+            "mekanismcurios",
+            "mekanism_extras",
+            "mekanism_lasers",
+            "mekanism_turrets",
+            "mekanismaaa",
+            "mekanisticrouters",
+            "mekaweapons",
+            "compactmekanismmachinesplus",
+            "moremekanismprocessing"
+    );
+
+    private static final Set<String> SOPHISTICATED_NAMESPACES = Set.of(
+            "sophisticatedcore",
+            "sophisticatedbackpacks",
+            "sophisticatedstorage",
+            "sophisticatedbackpackscreateintegration"
+    );
+
+    private static final Set<String> AETHER_NAMESPACES = Set.of(
+            "aether",
+            "deep_aether",
+            "aether_villages",
+            "explore_ruins_aether"
+    );
+
+    private static final Set<String> ARS_NOUVEAU_NAMESPACES = Set.of(
+            "ars_nouveau",
+            "ars_additions",
+            "ars_ocultas"
+    );
+
+    private static final Set<String> IRONS_SPELLBOOKS_NAMESPACES = Set.of(
+            "irons_spellbooks",
+            "aces_spell_utils",
+            "cataclysm_spellbooks",
+            "voicespells"
+    );
+
+    private static final Set<String> TINKERS_NAMESPACES = Set.of(
+            "tconstruct",
+            "ceramics"
+    );
+
+    private static final Set<String> RFTOOLS_NAMESPACES = Set.of(
+            "rftoolsbase",
+            "rftoolsbuilder",
+            "rftoolsutility",
+            "xnet",
+            "xnetgases"
+    );
+
+    private static final Set<String> MYSTICAL_NAMESPACES = Set.of(
+            "mysticalagriculture",
+            "mysticalagradditions"
+    );
+
+    private static final Set<String> VALKYRIEN_SKIES_NAMESPACES = Set.of(
+            "valkyrienskies",
+            "vs_eureka"
+    );
+
+    private static final Set<String> COMPUTERCRAFT_NAMESPACES = Set.of(
+            "computercraft",
+            "advancedperipherals"
     );
 
     public record SideTab(Identifier id, Component title, ItemStack icon, List<ItemStack> items) {}
 
     public record FoldedTabInput(Identifier id, CreativeModeTab tab, Collection<ItemStack> displayItems) {}
 
-    @FunctionalInterface
-    public interface FamilyUpdater {
-        void update(
-                CreativeModeTab canonicalTab,
-                Collection<ItemStack> baseDisplayItems,
-                List<FoldedTabInput> foldedInputs,
-                Collection<ItemStack> mergedDisplayItems);
-    }
+    /**
+     * Declarative specification for one unified Creative Mode tab family.
+     */
+    public record FamilySpec(
+            String displayName,
+            Identifier preferredMasterTabId,
+            @Nullable Identifier appendLastTabId,
+            Predicate<Identifier> familyMatcher,
+            TabGroup group) {}
 
     public static final class TabGroup {
         private final Identifier masterTabId;
@@ -282,6 +377,7 @@ public final class CreateUnifiedTabRegistry {
         }
 
         boolean update(
+                Identifier actualMasterId,
                 CreativeModeTab canonicalTab,
                 Collection<ItemStack> baseDisplayItems,
                 List<FoldedTabInput> foldedInputs,
@@ -302,7 +398,7 @@ public final class CreateUnifiedTabRegistry {
                 return false;
             }
 
-            String primaryNamespace = masterTabId.getNamespace();
+            String primaryNamespace = actualMasterId.getNamespace();
             // Order folded tabs deterministically: extra primary-namespace tabs
             // (e.g. create:palettes, ae2:facades) first, followed by add-on tabs
             // sorted alphabetically by localized display title.
@@ -323,8 +419,8 @@ public final class CreateUnifiedTabRegistry {
                     allItems));
             if (!baseItems.isEmpty()) {
                 built.add(new SideTab(
-                        masterTabId,
-                        resolveSafeTitle(canonicalTab, masterTabId),
+                        actualMasterId,
+                        resolveSafeTitle(canonicalTab, actualMasterId),
                         masterIcon,
                         baseItems));
             }
@@ -383,48 +479,312 @@ public final class CreateUnifiedTabRegistry {
             "oalgocraft_client.industrial_foregoing_tab.prev",
             "oalgocraft_client.industrial_foregoing_tab.next");
 
+    private static final List<FamilySpec> FAMILIES = List.of(
+            // Core unified families (Create, IE, AE2, Industrial Foregoing, Farmer's Delight)
+            new FamilySpec(
+                    "Create",
+                    MASTER_TAB_ID,
+                    null,
+                    id -> matchesNamespacesOrPrefix(id, CREATE_ADDON_NAMESPACES, "create"),
+                    CREATE_GROUP),
+            new FamilySpec(
+                    "Immersive Engineering",
+                    IMMERSIVE_MASTER_TAB_ID,
+                    null,
+                    id -> matchesNamespaces(id, IMMERSIVE_ENGINEERING_NAMESPACES),
+                    IMMERSIVE_GROUP),
+            new FamilySpec(
+                    "AE2",
+                    AE2_MASTER_TAB_ID,
+                    AE2_FACADES_TAB_ID,
+                    id -> matchesNamespacesOrPrefixes(id, AE2_ADDON_NAMESPACES, "ae2", "applied"),
+                    AE2_GROUP),
+            new FamilySpec(
+                    "Industrial Foregoing",
+                    INDUSTRIAL_FOREGOING_MASTER_TAB_ID,
+                    null,
+                    id -> matchesNamespacesOrPrefix(id, INDUSTRIAL_FOREGOING_NAMESPACES, "industrialforegoing"),
+                    INDUSTRIAL_FOREGOING_GROUP),
+            family(
+                    "Farmer's Delight",
+                    "farmersdelight",
+                    "farmersdelight",
+                    "farmers_delight",
+                    id -> matchesNamespaces(id, FARMERS_DELIGHT_NAMESPACES)
+                            || id.getNamespace().toLowerCase(Locale.ROOT).contains("delight")),
+
+            // Explicitly requested families (Macabre, Immersive Suite/Vehicles, Mekanism,
+            // Sophisticated, Malum, Macaw's, Dramatic Doors)
+            family(
+                    "Macabre",
+                    "macabre",
+                    "macabre_start",
+                    "macabre",
+                    id -> matchesNamespace(id, "macabre")),
+            family(
+                    "Immersive Suite",
+                    "immersive_aircraft",
+                    "immersive_aircraft",
+                    "immersive_suite",
+                    id -> matchesNamespaces(id, IMMERSIVE_SUITE_NAMESPACES)),
+            family(
+                    "Immersive Vehicles",
+                    "mts",
+                    "mts",
+                    "mts",
+                    id -> matchesNamespace(id, "mts")),
+            family(
+                    "Mekanism",
+                    "mekanism",
+                    "mekanism",
+                    "mekanism",
+                    id -> matchesNamespacesOrPrefixes(id, MEKANISM_NAMESPACES, "mekanism", "meka")),
+            family(
+                    "Sophisticated",
+                    "sophisticatedbackpacks",
+                    "main",
+                    "sophisticated",
+                    id -> matchesNamespacesOrPrefix(id, SOPHISTICATED_NAMESPACES, "sophisticated")),
+            family(
+                    "Malum",
+                    "malum",
+                    "malum_content",
+                    "malum",
+                    id -> matchesNamespace(id, "malum")),
+            family(
+                    "Macaw's",
+                    "mcwroofs",
+                    "mcwroofs",
+                    "macaws",
+                    id -> id.getNamespace().toLowerCase(Locale.ROOT).startsWith("mcw")),
+            family(
+                    "Dramatic Doors",
+                    "dramaticdoors",
+                    "main_tab",
+                    "dramatic_doors",
+                    id -> matchesNamespace(id, "dramaticdoors")),
+
+            // Additional multi-tab mod families across the pack (intentionally excluding
+            // tacz, LetsDo, SuperMartijn642 CreativeItemGroup, and arphex per safety audit)
+            family(
+                    "The Aether",
+                    "aether",
+                    "building_blocks",
+                    "aether",
+                    id -> matchesNamespaces(id, AETHER_NAMESPACES)),
+            family(
+                    "Alex's Caves",
+                    "alexscaves",
+                    "magnetic_caves",
+                    "alexscaves",
+                    id -> matchesNamespace(id, "alexscaves")),
+            family(
+                    "Ars Nouveau",
+                    "ars_nouveau",
+                    "general",
+                    "ars_nouveau",
+                    id -> matchesNamespacesOrPrefix(id, ARS_NOUVEAU_NAMESPACES, "ars_")),
+            family(
+                    "Iron's Spells 'n Spellbooks",
+                    "irons_spellbooks",
+                    "spellbook_equipment",
+                    "irons_spellbooks",
+                    id -> matchesNamespaces(id, IRONS_SPELLBOOKS_NAMESPACES)),
+            family(
+                    "Tinkers' Construct",
+                    "tconstruct",
+                    "general",
+                    "tconstruct",
+                    id -> matchesNamespaces(id, TINKERS_NAMESPACES)),
+            family(
+                    "The Twilight Forest",
+                    "twilightforest",
+                    "blocks",
+                    "twilightforest",
+                    id -> matchesNamespace(id, "twilightforest")),
+            family(
+                    "Epic Knights",
+                    "magistuarmory",
+                    "armor",
+                    "epic_knights",
+                    id -> matchesNamespace(id, "magistuarmory")),
+            family(
+                    "Easy Mob Farm",
+                    "easy_mob_farm",
+                    "mob_farms",
+                    "easy_mob_farm",
+                    id -> matchesNamespace(id, "easy_mob_farm")),
+            family(
+                    "Goety",
+                    "goety",
+                    "goety",
+                    "goety",
+                    id -> matchesNamespace(id, "goety")),
+            family(
+                    "Occultism",
+                    "occultism",
+                    "occultism",
+                    "occultism",
+                    id -> matchesNamespace(id, "occultism")),
+            family(
+                    "Oritech",
+                    "oritech",
+                    "machine_group",
+                    "oritech",
+                    id -> matchesNamespace(id, "oritech")),
+            family(
+                    "RFTools",
+                    "rftoolsbase",
+                    "rftoolsbase",
+                    "rftools",
+                    id -> matchesNamespacesOrPrefix(id, RFTOOLS_NAMESPACES, "rftools")),
+            family(
+                    "Draconic Evolution",
+                    "draconicevolution",
+                    "items",
+                    "draconicevolution",
+                    id -> matchesNamespace(id, "draconicevolution")),
+            family(
+                    "Extreme Reactors",
+                    "bigreactors",
+                    "tab.general",
+                    "bigreactors",
+                    id -> matchesNamespace(id, "bigreactors")),
+            family(
+                    "Cataclysm",
+                    "cataclysm",
+                    "cataclysm_item",
+                    "cataclysm",
+                    id -> matchesNamespace(id, "cataclysm")),
+            family(
+                    "Mystical Agriculture",
+                    "mysticalagriculture",
+                    "creative_tab",
+                    "mystical",
+                    id -> matchesNamespacesOrPrefix(id, MYSTICAL_NAMESPACES, "mysticalagr")),
+            family(
+                    "Refined Storage",
+                    "refinedstorage",
+                    "general",
+                    "refinedstorage",
+                    id -> id.getNamespace().toLowerCase(Locale.ROOT).startsWith("refinedstorage")),
+            family(
+                    "Re-Avaritia",
+                    "avaritia",
+                    "avaritia_group",
+                    "avaritia",
+                    id -> matchesNamespace(id, "avaritia")),
+            family(
+                    "Cluttered",
+                    "cluttered",
+                    "cluttered_block_tab",
+                    "cluttered",
+                    id -> matchesNamespace(id, "cluttered")),
+            family(
+                    "No Tree Punching",
+                    "notreepunchingremastered",
+                    "notreepunching_misc_tab",
+                    "notreepunching",
+                    id -> matchesNamespace(id, "notreepunchingremastered")),
+            family(
+                    "NTGL",
+                    "ntgl",
+                    "ntgl_items",
+                    "ntgl",
+                    id -> matchesNamespace(id, "ntgl")),
+            family(
+                    "Valkyrien Skies",
+                    "valkyrienskies",
+                    "general",
+                    "valkyrienskies",
+                    id -> matchesNamespaces(id, VALKYRIEN_SKIES_NAMESPACES)),
+            family(
+                    "ComputerCraft",
+                    "computercraft",
+                    "tab",
+                    "computercraft",
+                    id -> matchesNamespaces(id, COMPUTERCRAFT_NAMESPACES))
+    );
+
     private static volatile Map<CreativeModeTab, TabGroup> activeGroups = new IdentityHashMap<>();
     private static volatile Set<CreativeModeTab> hiddenTabs = Collections.newSetFromMap(new IdentityHashMap<>());
 
     private CreateUnifiedTabRegistry() {}
 
-    public static boolean isCreateAddonTab(Identifier tabId) {
-        if (tabId == null || MASTER_TAB_ID.equals(tabId)) {
+    private static FamilySpec family(
+            String displayName,
+            String masterNamespace,
+            String masterPath,
+            String slug,
+            Predicate<Identifier> matcher) {
+        Identifier masterId = Identifier.fromNamespaceAndPath(masterNamespace, masterPath);
+        Identifier allId = Identifier.fromNamespaceAndPath("oalgocraft_client", slug + "_all");
+        TabGroup group = new TabGroup(
+                masterId,
+                allId,
+                "oalgocraft_client.unified_tab." + slug + ".all",
+                DEFAULT_PREV_KEY,
+                DEFAULT_NEXT_KEY);
+        return new FamilySpec(displayName, masterId, null, matcher, group);
+    }
+
+    private static boolean matchesNamespace(Identifier tabId, String expected) {
+        return tabId != null && expected.equals(tabId.getNamespace().toLowerCase(Locale.ROOT));
+    }
+
+    private static boolean matchesNamespaces(Identifier tabId, Set<String> namespaces) {
+        return tabId != null && namespaces.contains(tabId.getNamespace().toLowerCase(Locale.ROOT));
+    }
+
+    private static boolean matchesNamespacesOrPrefix(Identifier tabId, Set<String> namespaces, String prefix) {
+        if (tabId == null) {
             return false;
         }
         String ns = tabId.getNamespace().toLowerCase(Locale.ROOT);
-        return CREATE_ADDON_NAMESPACES.contains(ns) || ns.startsWith("create");
+        return namespaces.contains(ns) || ns.startsWith(prefix);
+    }
+
+    private static boolean matchesNamespacesOrPrefixes(
+            Identifier tabId, Set<String> namespaces, String p1, String p2) {
+        if (tabId == null) {
+            return false;
+        }
+        String ns = tabId.getNamespace().toLowerCase(Locale.ROOT);
+        return namespaces.contains(ns) || ns.startsWith(p1) || ns.startsWith(p2);
+    }
+
+    public static List<FamilySpec> getFamilies() {
+        return FAMILIES;
+    }
+
+    public static boolean isCreateAddonTab(Identifier tabId) {
+        return tabId != null
+                && !MASTER_TAB_ID.equals(tabId)
+                && matchesNamespacesOrPrefix(tabId, CREATE_ADDON_NAMESPACES, "create");
     }
 
     public static boolean isImmersiveAddonTab(Identifier tabId) {
-        if (tabId == null || IMMERSIVE_MASTER_TAB_ID.equals(tabId)) {
-            return false;
-        }
-        String ns = tabId.getNamespace().toLowerCase(Locale.ROOT);
-        return IMMERSIVE_ADDON_NAMESPACES.contains(ns);
+        return tabId != null
+                && !IMMERSIVE_MASTER_TAB_ID.equals(tabId)
+                && matchesNamespaces(tabId, IMMERSIVE_ENGINEERING_NAMESPACES);
     }
 
     public static boolean isAe2AddonTab(Identifier tabId) {
-        if (tabId == null || AE2_MASTER_TAB_ID.equals(tabId)) {
-            return false;
-        }
-        String ns = tabId.getNamespace().toLowerCase(Locale.ROOT);
-        return AE2_ADDON_NAMESPACES.contains(ns) || ns.startsWith("ae2") || ns.startsWith("applied");
+        return tabId != null
+                && !AE2_MASTER_TAB_ID.equals(tabId)
+                && matchesNamespacesOrPrefixes(tabId, AE2_ADDON_NAMESPACES, "ae2", "applied");
     }
 
     public static boolean isIndustrialForegoingAddonTab(Identifier tabId) {
-        if (tabId == null || INDUSTRIAL_FOREGOING_MASTER_TAB_ID.equals(tabId)) {
-            return false;
-        }
-        String ns = tabId.getNamespace().toLowerCase(Locale.ROOT);
-        return INDUSTRIAL_FOREGOING_ADDON_NAMESPACES.contains(ns) || ns.startsWith("industrialforegoing");
+        return tabId != null
+                && !INDUSTRIAL_FOREGOING_MASTER_TAB_ID.equals(tabId)
+                && matchesNamespacesOrPrefix(tabId, INDUSTRIAL_FOREGOING_NAMESPACES, "industrialforegoing");
     }
 
     public static void clear() {
-        CREATE_GROUP.clear();
-        IMMERSIVE_GROUP.clear();
-        AE2_GROUP.clear();
-        INDUSTRIAL_FOREGOING_GROUP.clear();
+        for (FamilySpec spec : FAMILIES) {
+            spec.group().clear();
+        }
         activeGroups = new IdentityHashMap<>();
         hiddenTabs = Collections.newSetFromMap(new IdentityHashMap<>());
     }
@@ -445,63 +805,16 @@ public final class CreateUnifiedTabRegistry {
         return tab != null && hiddenTabs.contains(tab);
     }
 
-    public static void clearCreate() {
-        clearGroup(CREATE_GROUP);
-    }
-
-    public static void clearImmersive() {
-        clearGroup(IMMERSIVE_GROUP);
-    }
-
-    public static void clearAe2() {
-        clearGroup(AE2_GROUP);
-    }
-
-    public static void clearIndustrialForegoing() {
-        clearGroup(INDUSTRIAL_FOREGOING_GROUP);
-    }
-
-    public static void update(
-            CreativeModeTab canonicalTab,
-            Collection<ItemStack> baseDisplayItems,
-            List<FoldedTabInput> foldedInputs,
-            Collection<ItemStack> mergedDisplayItems) {
-        updateGroup(CREATE_GROUP, canonicalTab, baseDisplayItems, foldedInputs, mergedDisplayItems);
-    }
-
-    public static void updateImmersive(
-            CreativeModeTab canonicalTab,
-            Collection<ItemStack> baseDisplayItems,
-            List<FoldedTabInput> foldedInputs,
-            Collection<ItemStack> mergedDisplayItems) {
-        updateGroup(IMMERSIVE_GROUP, canonicalTab, baseDisplayItems, foldedInputs, mergedDisplayItems);
-    }
-
-    public static void updateAe2(
-            CreativeModeTab canonicalTab,
-            Collection<ItemStack> baseDisplayItems,
-            List<FoldedTabInput> foldedInputs,
-            Collection<ItemStack> mergedDisplayItems) {
-        updateGroup(AE2_GROUP, canonicalTab, baseDisplayItems, foldedInputs, mergedDisplayItems);
-    }
-
-    public static void updateIndustrialForegoing(
-            CreativeModeTab canonicalTab,
-            Collection<ItemStack> baseDisplayItems,
-            List<FoldedTabInput> foldedInputs,
-            Collection<ItemStack> mergedDisplayItems) {
-        updateGroup(INDUSTRIAL_FOREGOING_GROUP, canonicalTab, baseDisplayItems, foldedInputs, mergedDisplayItems);
-    }
-
-    private static void clearGroup(TabGroup group) {
+    public static void clearGroup(TabGroup group) {
         group.clear();
         IdentityHashMap<CreativeModeTab, TabGroup> next = new IdentityHashMap<>(activeGroups);
         next.values().removeIf(g -> g == group);
         activeGroups = next;
     }
 
-    private static void updateGroup(
+    public static void updateGroup(
             TabGroup group,
+            Identifier actualMasterId,
             @Nullable CreativeModeTab canonicalTab,
             Collection<ItemStack> baseDisplayItems,
             List<FoldedTabInput> foldedInputs,
@@ -510,7 +823,8 @@ public final class CreateUnifiedTabRegistry {
             clearGroup(group);
             return;
         }
-        boolean populated = group.update(canonicalTab, baseDisplayItems, foldedInputs, mergedDisplayItems);
+        boolean populated = group.update(
+                actualMasterId, canonicalTab, baseDisplayItems, foldedInputs, mergedDisplayItems);
         IdentityHashMap<CreativeModeTab, TabGroup> next = new IdentityHashMap<>(activeGroups);
         next.values().removeIf(g -> g == group);
         if (populated) {
