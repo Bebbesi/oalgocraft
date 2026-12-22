@@ -8,8 +8,12 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
@@ -17,11 +21,14 @@ import net.minecraft.world.item.ItemStackLinkedSet;
 import net.neoforged.neoforge.common.CreativeModeTabRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Consolidates multi-tab mod families into a single canonical parent tab with
@@ -37,8 +44,55 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(CreativeModeTabs.class)
 public abstract class CreativeModeTabsMixin {
+    @Shadow
+    private static CreativeModeTab.ItemDisplayParameters CACHED_PARAMETERS;
+
+    @Shadow
+    @Final
+    private static ResourceKey<CreativeModeTab> OP_BLOCKS;
+
     @Unique
     private static final Logger OALGOCRAFT$LOGGER = LoggerFactory.getLogger("oalgocraft_client");
+
+    @Inject(method = "tryRebuildTabContents", at = @At("HEAD"), cancellable = true)
+    private static void oalgocraft$deduplicateTabRebuild(
+            FeatureFlagSet enabledFeatures,
+            boolean hasPermissions,
+            HolderLookup.Provider holders,
+            CallbackInfoReturnable<Boolean> cir) {
+        // In singleplayer (oalgocraft-client is client-only), skip integrated Server thread
+        // calls (e.g. ComputerCraft CommonHooks.onServerStarted) so CreativeModeTabs isn't built
+        // off-thread right before the Render thread builds it with the client's RegistryAccess.
+        Minecraft mc = Minecraft.getInstance();
+        if (mc != null && !mc.isSameThread()) {
+            cir.setReturnValue(false);
+            return;
+        }
+        // When enabledFeatures and RegistryAccess are identical and only hasPermissions flipped
+        // (ping-ponged between JEI, InventoryEssentials, KubeJS, IPN, and CreativeModeInventoryScreen),
+        // fast-rebuild only OP_BLOCKS (<1ms) instead of rebuilding all 120+ modded tabs (6-10s each).
+        CreativeModeTab.ItemDisplayParameters cached = CACHED_PARAMETERS;
+        if (cached != null
+                && cached.enabledFeatures().equals(enabledFeatures)
+                && cached.holders() == holders) {
+            if (cached.hasPermissions() == hasPermissions) {
+                cir.setReturnValue(false);
+                return;
+            }
+            CreativeModeTab.ItemDisplayParameters updated =
+                    new CreativeModeTab.ItemDisplayParameters(enabledFeatures, hasPermissions, holders);
+            CACHED_PARAMETERS = updated;
+            CreativeModeTab opTab = BuiltInRegistries.CREATIVE_MODE_TAB.getValue(OP_BLOCKS);
+            if (opTab != null) {
+                opTab.buildContents(updated);
+            }
+            OALGOCRAFT$LOGGER.info(
+                    "[oalgocraft-client] Fast-updated op_blocks only on hasPermissions flip ({} -> {}), skipped redundant full tab rebuild",
+                    cached.hasPermissions(),
+                    hasPermissions);
+            cir.setReturnValue(true);
+        }
+    }
 
     @Inject(method = "buildAllTabContents", at = @At("TAIL"))
     private static void oalgocraft$consolidateAddonTabs(
