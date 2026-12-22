@@ -179,7 +179,8 @@ public sealed class ServerWatchdogService
                 {
                     _restartTriggeredThisSession = true;
                     _lastDetail = "Scheduled restart timer reached — saving world and restarting cleanly…";
-                    sendInGameSay("[OalgoCraft Watchdog] Scheduled server restart starting now — saving world...");
+                    var restartMsg = SanitizeChatMessage(settings.WatchdogRconMessageRestart);
+                    if (restartMsg.Length > 0) sendInGameSay(restartMsg);
                     triggerGracefulRestart();
                 }
                 return new WatchdogStatus("RESTARTING", true, true, uptime, _lastHealthyUtc, TimeSpan.Zero, _recentCrashes.Count, _lastDetail);
@@ -191,10 +192,8 @@ public sealed class ServerWatchdogService
                     _configuredIntervalMinutes * 60 > warnSec &&
                     _sentWarnings.Add(warnSec))
                 {
-                    var text = warnSec >= 60
-                        ? $"[OalgoCraft Watchdog] Scheduled server restart in {warnSec / 60} minute(s)!"
-                        : $"[OalgoCraft Watchdog] Scheduled server restart in {warnSec} seconds!";
-                    sendInGameSay(text);
+                    var text = SanitizeChatMessage(GetWarningMessage(settings, warnSec));
+                    if (text.Length > 0) sendInGameSay(text);
                 }
             }
         }
@@ -206,6 +205,21 @@ public sealed class ServerWatchdogService
 
         return new WatchdogStatus("HEALTHY", true, false, uptime, _lastHealthyUtc, remaining, _recentCrashes.Count, detail);
     }
+
+    public static string SanitizeChatMessage(string? message)
+    {
+        if (string.IsNullOrWhiteSpace(message)) return "";
+        return message.Replace("\r", "").Replace("\n", "").Trim();
+    }
+
+    private static string GetWarningMessage(AppSettings settings, int warnSec) => warnSec switch
+    {
+        300 => settings.WatchdogRconMessage5Min,
+        60 => settings.WatchdogRconMessage1Min,
+        30 => settings.WatchdogRconMessage30Sec,
+        10 => settings.WatchdogRconMessage10Sec,
+        _ => ""
+    };
 
     public static string FormatDuration(TimeSpan span)
     {

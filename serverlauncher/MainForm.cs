@@ -96,6 +96,11 @@ public sealed class MainForm : Form
     private Label? _wdDetail;
     private CheckBox? _wdAutoRestartCheck;
     private NumericUpDown? _wdRestartMinutesBox;
+    private TextBox? _wdRconMsg5MinBox;
+    private TextBox? _wdRconMsg1MinBox;
+    private TextBox? _wdRconMsg30SecBox;
+    private TextBox? _wdRconMsg10SecBox;
+    private TextBox? _wdRconMsgRestartBox;
     // Giocatori (Players) tab fields
     private ListBox? _playersList;
     private Label? _playersSummaryLabel;
@@ -417,7 +422,7 @@ public sealed class MainForm : Form
         _dashMspt = AddMetricTile(metricRow, 3, 0, "MSPT", "—").ValueLabel;
         serverMetrics.Controls.Add(metricRow);
 
-        var (watchdogCard, watchdogBody) = AddCard(stack, "Watchdog", "Monitors server health, auto-restarts on crash/freeze, and schedules enforced graceful restarts with in-game /say warnings.", 244);
+        var (watchdogCard, watchdogBody) = AddCard(stack, "Watchdog", "Monitors server health, auto-restarts on crash/freeze, and schedules enforced graceful restarts with in-game /say warnings.", 480);
         watchdogCard.AccentBarColor = Good;
         var wdMetrics = new TableLayoutPanel { Width = 930, Height = 74, ColumnCount = 4, RowCount = 1, BackColor = Surface, Margin = new Padding(0, 0, 0, 10) };
         for (var i = 0; i < 4; i++) wdMetrics.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
@@ -471,7 +476,55 @@ public sealed class MainForm : Form
         _wdDetail = MakeLabel("Watchdog standing by.", 8.75f, FontStyle.Regular, MutedText);
         _wdDetail.AutoSize = true;
         _wdDetail.MaximumSize = new Size(900, 0);
+        _wdDetail.Margin = new Padding(0, 0, 0, 4);
         watchdogBody.Controls.Add(_wdDetail);
+
+        var wdRconRule = new Panel
+        {
+            Width = 930,
+            Height = 1,
+            BackColor = OalgoTheme.Rule,
+            Margin = new Padding(0, 8, 0, 8)
+        };
+        watchdogBody.Controls.Add(wdRconRule);
+
+        var wdRconHeader = new BufferedFlowLayoutPanel
+        {
+            Width = 930,
+            Height = 22,
+            FlowDirection = FlowDirection.LeftToRight,
+            WrapContents = false,
+            BackColor = Surface,
+            Margin = new Padding(0, 0, 0, 6)
+        };
+        var wdRconTitle = MakeLabel("RCON", 9.5f, FontStyle.Bold, OalgoTheme.Tag);
+        wdRconTitle.Margin = new Padding(0, 2, 10, 0);
+        var wdRconHint = MakeLabel("Messaggi inviati in chat Minecraft prima del riavvio programmato (lascia vuoto per saltare).", 8.5f, FontStyle.Regular, MutedText);
+        wdRconHint.Margin = new Padding(0, 3, 0, 0);
+        wdRconHeader.Controls.Add(wdRconTitle);
+        wdRconHeader.Controls.Add(wdRconHint);
+        watchdogBody.Controls.Add(wdRconHeader);
+
+        var wdRconTable = new TableLayoutPanel
+        {
+            Width = 930,
+            Height = 180,
+            ColumnCount = 2,
+            RowCount = 5,
+            BackColor = Surface,
+            Margin = new Padding(0, 0, 0, 4),
+            Padding = Padding.Empty
+        };
+        wdRconTable.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 108));
+        wdRconTable.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        for (var i = 0; i < 5; i++) wdRconTable.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
+
+        _wdRconMsg5MinBox = AddWatchdogRconRow(wdRconTable, 0, "5 minuti", _settings.WatchdogRconMessage5Min, v => _settings.WatchdogRconMessage5Min = v);
+        _wdRconMsg1MinBox = AddWatchdogRconRow(wdRconTable, 1, "1 minuto", _settings.WatchdogRconMessage1Min, v => _settings.WatchdogRconMessage1Min = v);
+        _wdRconMsg30SecBox = AddWatchdogRconRow(wdRconTable, 2, "30 secondi", _settings.WatchdogRconMessage30Sec, v => _settings.WatchdogRconMessage30Sec = v);
+        _wdRconMsg10SecBox = AddWatchdogRconRow(wdRconTable, 3, "10 secondi", _settings.WatchdogRconMessage10Sec, v => _settings.WatchdogRconMessage10Sec = v);
+        _wdRconMsgRestartBox = AddWatchdogRconRow(wdRconTable, 4, "Riavvio", _settings.WatchdogRconMessageRestart, v => _settings.WatchdogRconMessageRestart = v);
+        watchdogBody.Controls.Add(wdRconTable);
 
         var (_, resources) = AddCard(stack, "Hardware", "Live host CPU, RAM, NVIDIA GPU telemetry, and CPU thermal sensor reading (LibreHardwareMonitor / HWiNFO / AMD ADL2 / ACPI).", 332);
         _hardwareSummary = MakeLabel("Detecting CPU and GPU…", 8.5f, FontStyle.Regular, MutedText);
@@ -528,12 +581,50 @@ public sealed class MainForm : Form
         _ = RefreshTelemetryAsync();
     }
 
+    private TextBox AddWatchdogRconRow(TableLayoutPanel table, int row, string timingLabel, string initialValue, Action<string> assignSetting)
+    {
+        var label = new Label
+        {
+            Text = timingLabel,
+            AutoSize = false,
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.MiddleLeft,
+            UseMnemonic = false,
+            BackColor = Surface,
+            ForeColor = OalgoTheme.Ink2,
+            Font = new Font("Segoe UI", 9f, FontStyle.Bold, GraphicsUnit.Point),
+            Margin = new Padding(0, 2, 10, 2)
+        };
+        var box = MakeTextBox(initialValue);
+        box.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        box.MaxLength = 240;
+        box.Margin = new Padding(0, 4, 0, 4);
+        box.TextChanged += (_, _) =>
+        {
+            assignSetting(ServerWatchdogService.SanitizeChatMessage(box.Text));
+            try { SettingsStore.Save(_settings); } catch { }
+        };
+        table.Controls.Add(label, 0, row);
+        table.Controls.Add(box, 1, row);
+        return box;
+    }
+
+    private void SyncWatchdogRconSettingsFromUi()
+    {
+        if (_wdRconMsg5MinBox is not null) _settings.WatchdogRconMessage5Min = ServerWatchdogService.SanitizeChatMessage(_wdRconMsg5MinBox.Text);
+        if (_wdRconMsg1MinBox is not null) _settings.WatchdogRconMessage1Min = ServerWatchdogService.SanitizeChatMessage(_wdRconMsg1MinBox.Text);
+        if (_wdRconMsg30SecBox is not null) _settings.WatchdogRconMessage30Sec = ServerWatchdogService.SanitizeChatMessage(_wdRconMsg30SecBox.Text);
+        if (_wdRconMsg10SecBox is not null) _settings.WatchdogRconMessage10Sec = ServerWatchdogService.SanitizeChatMessage(_wdRconMsg10SecBox.Text);
+        if (_wdRconMsgRestartBox is not null) _settings.WatchdogRconMessageRestart = ServerWatchdogService.SanitizeChatMessage(_wdRconMsgRestartBox.Text);
+    }
+
     private void SaveWatchdogSettings()
     {
         if (_wdRestartMinutesBox is not null)
             _settings.WatchdogScheduledRestartMinutes = (int)_wdRestartMinutesBox.Value;
         if (_wdAutoRestartCheck is not null)
             _settings.WatchdogAutoRestartOnCrash = _wdAutoRestartCheck.Checked;
+        SyncWatchdogRconSettingsFromUi();
         SettingsStore.Save(_settings);
         _watchdog.UpdateScheduledRestartMinutes(_settings.WatchdogScheduledRestartMinutes, _server.IsRunning);
         var msg = _settings.WatchdogScheduledRestartMinutes > 0
@@ -1796,6 +1887,7 @@ public sealed class MainForm : Form
             _settings.WatchdogScheduledRestartMinutes = (int)_wdRestartMinutesBox.Value;
             _watchdog.UpdateScheduledRestartMinutes(_settings.WatchdogScheduledRestartMinutes, _server.IsRunning);
         }
+        SyncWatchdogRconSettingsFromUi();
         SettingsStore.Save(_settings);
     }
 
