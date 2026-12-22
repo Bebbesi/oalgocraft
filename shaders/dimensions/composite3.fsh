@@ -465,12 +465,23 @@ void main() {
 ////// --------------- VARIOUS FOG EFFECTS (in front of volumetric fog)
 //////////// blindness, liquid fogs and misc fogs
 
-////// --------------- bloomy rain effect
+////// --------------- rain / weather compositing (in front of clouds and volumetric fog)
 	#ifdef OVERWORLD_SHADER
-		float rainDrops =  clamp(texture2D(colortex9,texcoord).a, 0.0, 1.0) * RAIN_VISIBILITY; 
-		if(rainDrops > 0.0) {
+		vec4 rainSample = texture2D(colortex9, texcoord);
+		float rainMask = clamp(rainSample.a, 0.0, 1.0);
+		float rainDrops = rainMask * RAIN_VISIBILITY;
+		if(rainDrops > 0.0 && isEyeInWater == 0) {
+			vec3 rainTexColor = toLinear(clamp(rainSample.rgb / max(rainMask, 1e-4), 0.0, 1.0));
+			vec3 rainAmbient = texelFetch(colortex4, ivec2(0, 37), 0).rgb / 1200.0;
+			vec3 rainDirect = texelFetch(colortex4, ivec2(6, 37), 0).rgb / 2400.0;
+			vec3 rainLight = rainAmbient * 2.5 + rainDirect * 0.4;
+			vec3 rainColor = rainTexColor * rainLight;
+			float rainAlpha = clamp(rainDrops * 1.1, 0.0, 0.75);
+			color = mix(color, rainColor, rainAlpha);
+
+			// Prevent distant volumetric/cloud bloomy fog from washing out closer rain streaks
 			float rd5 = rainDrops * 5.0;
-			bloomyFogMult *= clamp(1.0 - rd5 * rd5, 0.0, 1.0);
+			bloomyFogMult = mix(bloomyFogMult, 1.0, clamp(rd5 * rd5, 0.0, 1.0));
 		}
 	#endif
   
