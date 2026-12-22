@@ -1,0 +1,11 @@
+{
+  "id": "port-26-vs2-fake-level-reload",
+  "block": "port-26",
+  "priority": 1,
+  "status": "todo",
+  "title": "26.4: /reload crashes the server (Valkyrien Skies registers Supplementaries' fake level)",
+  "description": "/reload in a singleplayer world crashes with 'Constraints failed. Stages since last reset: ...' from Valkyrien Skies. Stack: FaucetBehaviorsManager.onLevelLoad (Supplementaries) -> BlockTestLevel.get -> new FakeServerLevel (Moonlight) -> ServerLevel.<init> -> valkyrienskies$onInit -> addDimension, called between ticks when VS does not accept dimensions. The next tick then crashes in setPlayers. Idea to check: VS should not register a FakeServerLevel at all.",
+  "depends_on": ["port-26-pb-recipe-load-order"],
+  "touches": [],
+  "notes": "Seen once, on v1.0.21 plus the Productive Bees fix; without that fix /reload already fails earlier, on the bee recipes. Reproduce: open a world with cheats, run /reload. When a reload fails, tags stay unbound and Immersive Engineering's ArcRecyclingCalculator also crashes the next tick."
+}
