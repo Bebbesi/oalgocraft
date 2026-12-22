@@ -313,7 +313,8 @@ void main() {
 	#endif
 
 	#ifdef WEATHER
-		gl_FragData[1] = vec4(0.0,0.0,0.0,TEXTURE.a); // for bloomy rain and stuff
+		gl_FragData[0] = vec4(0.0);
+		gl_FragData[1] = vec4(clamp(TEXTURE.rgb, 0.0, 1.0), clamp(TEXTURE.a, 0.0, 1.0)); // weather color & alpha for compositing after clouds/fog
 	#else
 		#ifndef LINES
 			gl_FragData[0].a = TEXTURE.a;

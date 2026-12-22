@@ -44,18 +44,18 @@ void main() {
 	vec2 tc32 = texcoord*vec2(16.0,0.5)-vec2(0.9375*resScale.x+16.*texelSize.x,0.)*16.0;
 	vec2 tc64 = texcoord*vec2(32.0,0.5)-vec2(0.96875*resScale.x+20.*texelSize.x,0.)*32.0;
 
-	if (tc2.x < 1.0*resScale.x && tc2.y <1.0*resScale.y)
-		outColor = gauss1D(tc2*0.5,gaussDir,0.16,0);
-	else if (tc4.x > 0.0 && tc4.y > 0.0 && tc4.x < 1.0*resScale.x && tc4.y <1.0*resScale.y)
-		outColor = gauss1D(tc4*0.5,gaussDir,0.16,3);
-	else if (tc8.x > 0.0 && tc8.y > 0.0 && tc8.x < 1.0*resScale.x && tc8.y <1.0*resScale.y)
-		outColor = gauss1D(tc8*0.5,gaussDir,0.035,6);
-	else if (tc16.x > 0.0 && tc16.y > 0.0 && tc16.x < 1.0*resScale.x && tc16.y <1.0*resScale.y)
-		outColor = gauss1D(tc16*0.5,gaussDir,0.0085,12);
+	if (tc64.x > 0.0 && tc64.y > 0.0 && tc64.x < 1.0*resScale.x && tc64.y <1.0*resScale.y)
+		outColor = gauss1D(tc64*0.5,gaussDir,0.0005,60);
 	else if (tc32.x > 0.0 && tc32.y > 0.0 && tc32.x < 1.0*resScale.x && tc32.y <1.0*resScale.y)
 		outColor = gauss1D(tc32*0.5,gaussDir,0.002,28);
-	else if (tc64.x > 0.0 && tc64.y > 0.0 && tc64.x < 1.0*resScale.x && tc64.y <1.0*resScale.y)
-		outColor = gauss1D(tc64*0.5,gaussDir,0.0005,60);
+	else if (tc16.x > 0.0 && tc16.y > 0.0 && tc16.x < 1.0*resScale.x && tc16.y <1.0*resScale.y)
+		outColor = gauss1D(tc16*0.5,gaussDir,0.0085,12);
+	else if (tc8.x > 0.0 && tc8.y > 0.0 && tc8.x < 1.0*resScale.x && tc8.y <1.0*resScale.y)
+		outColor = gauss1D(tc8*0.5,gaussDir,0.035,6);
+	else if (tc4.x > 0.0 && tc4.y > 0.0 && tc4.x < 1.0*resScale.x && tc4.y <1.0*resScale.y)
+		outColor = gauss1D(tc4*0.5,gaussDir,0.16,3);
+	else if (tc2.x < 1.0*resScale.x && tc2.y <1.0*resScale.y)
+		outColor = gauss1D(tc2*0.5,gaussDir,0.16,0);
 
 	gl_FragData[0] = vec4(clamp(outColor,0.0,65000.), 1.0);
 }

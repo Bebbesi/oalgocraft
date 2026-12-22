@@ -1,0 +1,11 @@
+{
+  "id": "client-bliss-exposure-rain",
+  "block": "client",
+  "priority": 1,
+  "status": "done",
+  "title": "Fix Bliss Vulkan overexposure and rain occluded by clouds",
+  "description": "Reverse the shadowed if/else-if bloom tile chain in composite8.fsh so tiles 4..64 populate colortex6 (fixing auto-exposure pinned near ~7.04x and dark fogBloom rain streaks), write colortex2 explicitly and store weather RGB+alpha in colortex9 in all_particles.fsh, and composite lit rain/snow after clouds and volumetric fog in composite3.fsh while restoring bloomyFogMult toward 1.0 on raindrop pixels so fogBloom does not hide rain behind clouds or fog.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Verified with glslang static/compile/link/SPIR-V tests (0 errors across 422+408+90 stages and 6 compute shaders), Python tile equivalence checks across 6 resolutions, and repository static/scope CI checks. In-game visual check (including overexposed white particles in daylight) and local Gradle build require local game data."
+}
