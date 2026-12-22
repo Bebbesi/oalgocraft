@@ -3,84 +3,99 @@
   "key": "bronze",
   "chapter_title": "Bronze Age",
   "chapter_title_it": "Età del Bronzo",
-  "chapter_subtitle": "Bronze joins the first guilds and turns the frontier into a trade route.",
-  "chapter_subtitle_it": "Il bronzo unisce le prime gilde e trasforma la frontiera in una via commerciale.",
+  "chapter_subtitle": "Bronze joins the first guilds and opens the road to the Bumblezone.",
+  "chapter_subtitle_it": "Il bronzo unisce le prime gilde e apre la via verso il Bumblezone.",
   "icon": "mekanism:ingot_bronze",
   "quests": [
     {
       "key": "a04_start",
       "title": "Enter the Bronze Age",
       "title_it": "Entra nell'Età del Bronzo",
-      "subtitle": "Bronze Age",
+      "subtitle": "Chapter Start · Bronze Age",
+      "subtitle_it": "Inizio Capitolo · Età del Bronzo",
       "description": [
-        "Bronze joins the first guilds and turns the frontier into a trade route.",
-        "Confirm that this Age is now your active frontier."
+        "Bronze joins the first guilds and opens the road to the Bumblezone.",
+        "Mark the Bronze Age as your active frontier to unlock its quests."
       ],
       "description_it": [
-        "Il bronzo unisce le prime gilde e trasforma la frontiera in una via commerciale.",
-        "Conferma questa Età come frontiera attiva."
+        "Il bronzo unisce le prime gilde e apre la via verso il Bumblezone.",
+        "Conferma l'Età del Bronzo come frontiera attiva per sbloccare le missioni."
       ],
       "category": "Getting Started",
       "mandatory": true,
       "depends_on": [
         "a03_complete"
       ],
-      "icon": "mekanism:ingot_bronze",
+      "icon": "productivebees:sturdy_bee_cage",
       "tasks": [
         {
           "type": "checkmark",
-          "title": "Record your first field note"
+          "title": "Begin the Bronze Age",
+          "title_it": "Inizia l'Età del Bronzo"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 80
+        }
+      ],
+      "shape": "hexagon"
     },
     {
       "key": "a04_field_kit",
-      "title": "Prepare a field kit",
-      "title_it": "Prepara un kit da campo",
-      "subtitle": "Bronze Age",
+      "title": "Stock honey remedies",
+      "title_it": "Prepara scorte di miele",
+      "subtitle": "Field Prep · Bronze Age",
+      "subtitle_it": "Preparazione · Età del Bronzo",
       "description": [
-        "Learn the alloy, outfit a guard, and establish reliable supply lines.",
-        "Bronze joins the first guilds and turns the frontier into a trade route."
+        "Every expedition in the Bronze Age starts with reliable field gear.",
+        "Keep these supplies ready before heading underground or into new biomes."
       ],
       "description_it": [
-        "Il bronzo unisce le prime gilde e trasforma la frontiera in una via commerciale.",
-        "Impara la lega, equipaggia una guardia e crea rifornimenti affidabili."
+        "Ogni spedizione nell'Età del Bronzo inizia con attrezzatura da campo affidabile.",
+        "Tieni pronte queste scorte prima di scendere in miniera o esplorare."
       ],
       "category": "Survival",
       "mandatory": true,
       "depends_on": [
         "a04_start"
       ],
-      "icon": "minecraft:torch",
+      "icon": "minecraft:honey_bottle",
       "tasks": [
         {
           "type": "item",
-          "title": "Carry a dependable camp supply",
-          "item": "minecraft:torch",
-          "count": 8
+          "title": "Prepare stock honey remedies",
+          "title_it": "Prepara scorte di miele",
+          "item": "minecraft:honey_bottle",
+          "count": 4
         }
       ],
       "rewards": [
         {
           "type": "item",
-          "item": "minecraft:torch",
-          "count": 8
+          "item": "productivebees:honey_treat",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 60
         }
       ]
     },
     {
       "key": "a04_signature_material",
       "title": "Secure bronze",
-      "title_it": "Ottieni bronze",
-      "subtitle": "Bronze Age",
+      "title_it": "Ottieni il bronzo",
+      "subtitle": "Key Material · Bronze Age",
+      "subtitle_it": "Materiale Chiave · Età del Bronzo",
       "description": [
-        "Learn the alloy, outfit a guard, and establish reliable supply lines.",
-        "Bronze joins the first guilds and turns the frontier into a trade route."
+        "Bronze is the defining material of the Bronze Age.",
+        "You need a steady supply to forge this tier's tools, weapons, and armor."
       ],
       "description_it": [
-        "Il bronzo unisce le prime gilde e trasforma la frontiera in una via commerciale.",
-        "Impara la lega, equipaggia una guardia e crea rifornimenti affidabili."
+        "Materiale simbolo dell'Età del Bronzo: il bronzo.",
+        "Ti servirà in quantità costante per forgiare utensili, armi e armature."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -91,7 +106,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Gather the signature material: bronze",
+          "title": "Gather 4x bronze",
+          "title_it": "Raccogli 4x il bronzo",
           "item": "mekanism:ingot_bronze",
           "count": 4
         }
@@ -99,23 +115,28 @@
       "rewards": [
         {
           "type": "item",
-          "item": "mekanism:ingot_bronze",
-          "count": 2
+          "item": "mekanism:ingot_tin",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 90
         }
       ]
     },
     {
       "key": "a04_pickaxe",
-      "title": "Make a mining tool",
-      "title_it": "Crea uno strumento da miniera",
-      "subtitle": "Bronze Age",
+      "title": "Bronze Pickaxe",
+      "title_it": "Piccone di Bronzo",
+      "subtitle": "Tools · Bronze Age",
+      "subtitle_it": "Utensili · Età del Bronzo",
       "description": [
-        "Learn the alloy, outfit a guard, and establish reliable supply lines.",
-        "Bronze joins the first guilds and turns the frontier into a trade route."
+        "Forge the Bronze pickaxe to crack tougher ores and speed up mining.",
+        "Stronger mining tiers unlock essential resources for later branches."
       ],
       "description_it": [
-        "Il bronzo unisce le prime gilde e trasforma la frontiera in una via commerciale.",
-        "Impara la lega, equipaggia una guardia e crea rifornimenti affidabili."
+        "Forgia il Piccone di Bronzo per rompere minerali più duri e scavare più veloce.",
+        "Un grado superiore apre l'accesso alle risorse dei rami successivi."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -126,24 +147,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age pickaxe",
+          "title": "Craft the Bronze pickaxe",
+          "title_it": "Forgia il Piccone di Bronzo",
           "item": "oalgocraft:bronze_pickaxe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 73
+        }
+      ]
     },
     {
       "key": "a04_axe",
-      "title": "Equip for woodwork",
-      "title_it": "Preparati a lavorare il legno",
-      "subtitle": "Bronze Age",
+      "title": "Bronze Axe",
+      "title_it": "Ascia di Bronzo",
+      "subtitle": "Tools · Bronze Age",
+      "subtitle_it": "Utensili · Età del Bronzo",
       "description": [
-        "Learn the alloy, outfit a guard, and establish reliable supply lines.",
-        "Bronze joins the first guilds and turns the frontier into a trade route."
+        "The Bronze axe harvests timber quickly and doubles as a heavy cleaver.",
+        "This node opens the armor crafting chain and storage upgrades."
       ],
       "description_it": [
-        "Il bronzo unisce le prime gilde e trasforma la frontiera in una via commerciale.",
-        "Impara la lega, equipaggia una guardia e crea rifornimenti affidabili."
+        "L'Ascia di Bronzo abbatte il legname rapidamente e colpisce duro in mischia.",
+        "Questo nodo sblocca il ramo dell'armatura e il potenziamento dei depositi."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -154,24 +182,36 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age axe",
+          "title": "Craft the Bronze axe",
+          "title_it": "Forgia l'Ascia di Bronzo",
           "item": "oalgocraft:bronze_axe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:lead",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 60
+        }
+      ]
     },
     {
       "key": "a04_shovel",
-      "title": "Shape the terrain",
-      "title_it": "Modella il terreno",
-      "subtitle": "Bronze Age",
+      "title": "Bronze Shovel",
+      "title_it": "Pala di Bronzo",
+      "subtitle": "Tools · Bronze Age",
+      "subtitle_it": "Utensili · Età del Bronzo",
       "description": [
-        "Learn the alloy, outfit a guard, and establish reliable supply lines.",
-        "Bronze joins the first guilds and turns the frontier into a trade route."
+        "Use the Bronze shovel to clear earth, gravel, and sand when expanding your base.",
+        "Fast terrain clearing saves time during quarry and build projects."
       ],
       "description_it": [
-        "Il bronzo unisce le prime gilde e trasforma la frontiera in una via commerciale.",
-        "Impara la lega, equipaggia una guardia e crea rifornimenti affidabili."
+        "Usa la Pala di Bronzo per rimuovere terra, ghiaia e sabbia mentre espandi la base.",
+        "Spianare rapidamente il terreno velocizza cave e costruzioni."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -182,24 +222,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age shovel",
+          "title": "Craft the Bronze shovel",
+          "title_it": "Forgia la Pala di Bronzo",
           "item": "oalgocraft:bronze_shovel"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 58
+        }
+      ]
     },
     {
       "key": "a04_hoe",
-      "title": "Secure a harvest",
-      "title_it": "Assicura un raccolto",
-      "subtitle": "Bronze Age",
+      "title": "Bronze Hoe",
+      "title_it": "Zappa di Bronzo",
+      "subtitle": "Farming · Bronze Age",
+      "subtitle_it": "Agricoltura · Età del Bronzo",
       "description": [
-        "Learn the alloy, outfit a guard, and establish reliable supply lines.",
-        "Bronze joins the first guilds and turns the frontier into a trade route."
+        "Till productive farmland and clear leaves with the Bronze hoe.",
+        "Reliable harvests keep your food diversity high throughout the Age."
       ],
       "description_it": [
-        "Il bronzo unisce le prime gilde e trasforma la frontiera in una via commerciale.",
-        "Impara la lega, equipaggia una guardia e crea rifornimenti affidabili."
+        "Ara campi fertili e ripulisci le chiome con la Zappa di Bronzo.",
+        "Un buon raccolto mantiene alta la varietà alimentare per tutta l'Età."
       ],
       "category": "Farming",
       "mandatory": true,
@@ -210,24 +257,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age hoe",
+          "title": "Craft the Bronze hoe",
+          "title_it": "Forgia la Zappa di Bronzo",
           "item": "oalgocraft:bronze_hoe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 58
+        }
+      ]
     },
     {
       "key": "a04_sword",
-      "title": "Train with the new edge",
-      "title_it": "Addestrati con la nuova lama",
-      "subtitle": "Bronze Age",
+      "title": "Bronze Sword",
+      "title_it": "Spada di Bronzo",
+      "subtitle": "Combat · Bronze Age",
+      "subtitle_it": "Combattimento · Età del Bronzo",
       "description": [
-        "Learn the alloy, outfit a guard, and establish reliable supply lines.",
-        "Bronze joins the first guilds and turns the frontier into a trade route."
+        "A sharp Bronze blade is essential before facing this Age's guardian.",
+        "Pair it with armor and food before venturing into hostile territory."
       ],
       "description_it": [
-        "Il bronzo unisce le prime gilde e trasforma la frontiera in una via commerciale.",
-        "Impara la lega, equipaggia una guardia e crea rifornimenti affidabili."
+        "Una lama di Bronzo affilata è indispensabile contro il guardiano dell'Età.",
+        "Abbinala a un'armatura completa e provviste prima di uscire."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -238,24 +292,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age sword",
+          "title": "Craft the Bronze sword",
+          "title_it": "Forgia la Spada di Bronzo",
           "item": "oalgocraft:bronze_sword"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 90
+        }
+      ]
     },
     {
       "key": "a04_spear",
-      "title": "Choose a reach weapon",
-      "title_it": "Scegli un'arma dalla lunga portata",
-      "subtitle": "Bronze Age",
+      "title": "Bronze Spear",
+      "title_it": "Lancia di Bronzo",
+      "subtitle": "Optional Weapon · Bronze Age",
+      "subtitle_it": "Arma Facoltativa · Età del Bronzo",
       "description": [
-        "Learn the alloy, outfit a guard, and establish reliable supply lines.",
-        "Bronze joins the first guilds and turns the frontier into a trade route."
+        "The Bronze spear trades sweeping cuts for safer reach against charging foes.",
+        "Ideal for holding narrow dungeon corridors and mounted duels."
       ],
       "description_it": [
-        "Il bronzo unisce le prime gilde e trasforma la frontiera in una via commerciale.",
-        "Impara la lega, equipaggia una guardia e crea rifornimenti affidabili."
+        "La Lancia di Bronzo offre portata superiore per tenere a distanza i nemici.",
+        "Ideale nei corridoi stretti dei dungeon e negli scontri veloci."
       ],
       "category": "Weapons and Armor",
       "mandatory": false,
@@ -266,24 +327,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age spear",
+          "title": "Craft the Bronze spear",
+          "title_it": "Forgia la Lancia di Bronzo",
           "item": "oalgocraft:bronze_spear"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 73
+        }
+      ]
     },
     {
       "key": "a04_helmet",
-      "title": "Protect the head",
-      "title_it": "Proteggi la testa",
-      "subtitle": "Bronze Age",
+      "title": "Bronze Helmet",
+      "title_it": "Elmo di Bronzo",
+      "subtitle": "Armor 1/4 · Bronze Age",
+      "subtitle_it": "Armatura 1/4 · Età del Bronzo",
       "description": [
-        "Learn the alloy, outfit a guard, and establish reliable supply lines.",
-        "Bronze joins the first guilds and turns the frontier into a trade route."
+        "Start the Bronze armor set by shielding your head against ambush hits.",
+        "Completing the full set dramatically improves boss survivability."
       ],
       "description_it": [
-        "Il bronzo unisce le prime gilde e trasforma la frontiera in una via commerciale.",
-        "Impara la lega, equipaggia una guardia e crea rifornimenti affidabili."
+        "Inizia il set d'armatura di Bronzo proteggendo la testa dagli agguati.",
+        "Completare il set aumenta drasticamente la resistenza contro i boss."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -294,24 +362,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age helmet",
+          "title": "Craft the Bronze helmet",
+          "title_it": "Forgia l'Elmo di Bronzo",
           "item": "oalgocraft:bronze_helmet"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 60
+        }
+      ]
     },
     {
       "key": "a04_chestplate",
-      "title": "Build a strong cuirass",
-      "title_it": "Crea una corazza resistente",
-      "subtitle": "Bronze Age",
+      "title": "Bronze Chestplate",
+      "title_it": "Corazza di Bronzo",
+      "subtitle": "Armor 2/4 · Bronze Age",
+      "subtitle_it": "Armatura 2/4 · Età del Bronzo",
       "description": [
-        "Learn the alloy, outfit a guard, and establish reliable supply lines.",
-        "Bronze joins the first guilds and turns the frontier into a trade route."
+        "The Bronze chestplate supplies the bulk of your armor rating.",
+        "Enchant it early if you plan to explore dangerous structures."
       ],
       "description_it": [
-        "Il bronzo unisce le prime gilde e trasforma la frontiera in una via commerciale.",
-        "Impara la lega, equipaggia una guardia e crea rifornimenti affidabili."
+        "La Corazza di Bronzo garantisce la parte principale della tua difesa.",
+        "Valuta di incantarla presto prima di entrare in strutture pericolose."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -322,24 +397,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age chestplate",
+          "title": "Craft the Bronze chestplate",
+          "title_it": "Forgia la Corazza di Bronzo",
           "item": "oalgocraft:bronze_chestplate"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 90
+        }
+      ]
     },
     {
       "key": "a04_leggings",
-      "title": "Protect the legs",
-      "title_it": "Proteggi le gambe",
-      "subtitle": "Bronze Age",
+      "title": "Bronze Leggings",
+      "title_it": "Gambali di Bronzo",
+      "subtitle": "Armor 3/4 · Bronze Age",
+      "subtitle_it": "Armatura 3/4 · Età del Bronzo",
       "description": [
-        "Learn the alloy, outfit a guard, and establish reliable supply lines.",
-        "Bronze joins the first guilds and turns the frontier into a trade route."
+        "Reinforce your stance with Bronze leggings before the final push.",
+        "Three-quarters of the armor set is now ready for heavy combat."
       ],
       "description_it": [
-        "Il bronzo unisce le prime gilde e trasforma la frontiera in una via commerciale.",
-        "Impara la lega, equipaggia una guardia e crea rifornimenti affidabili."
+        "Rinforza la tua difesa con i Gambali di Bronzo prima dello scontro.",
+        "Tre quarti del set d'armatura sono ora pronti per il combattimento."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -350,24 +432,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age leggings",
+          "title": "Craft the Bronze leggings",
+          "title_it": "Forgia i Gambali di Bronzo",
           "item": "oalgocraft:bronze_leggings"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 73
+        }
+      ]
     },
     {
       "key": "a04_boots",
-      "title": "Finish the armor set",
-      "title_it": "Completa il set d'armatura",
-      "subtitle": "Bronze Age",
+      "title": "Bronze Boots",
+      "title_it": "Stivali di Bronzo",
+      "subtitle": "Armor 4/4 · Bronze Age",
+      "subtitle_it": "Armatura 4/4 · Età del Bronzo",
       "description": [
-        "Learn the alloy, outfit a guard, and establish reliable supply lines.",
-        "Bronze joins the first guilds and turns the frontier into a trade route."
+        "Complete the Bronze armor set and prepare to challenge the Age boss.",
+        "Together with your sword, this unlocks the chapter's trial of strength."
       ],
       "description_it": [
-        "Il bronzo unisce le prime gilde e trasforma la frontiera in una via commerciale.",
-        "Impara la lega, equipaggia una guardia e crea rifornimenti affidabili."
+        "Completa il set d'armatura di Bronzo e preparati a sfidare il boss dell'Età.",
+        "Insieme alla spada, apre la prova di forza conclusiva del capitolo."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -378,117 +467,196 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age boots",
+          "title": "Craft the Bronze boots",
+          "title_it": "Forgia gli Stivali di Bronzo",
           "item": "oalgocraft:bronze_boots"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 73
+        }
+      ]
     },
     {
       "key": "a04_research",
-      "title": "Study the Age signature",
-      "title_it": "Studia la firma dell'Età",
-      "subtitle": "Bronze Age",
+      "title": "Smelt tin for bronze",
+      "title_it": "Fondi lo stagno per il bronzo",
+      "subtitle": "Research · Bronze Age",
+      "subtitle_it": "Ricerca · Età del Bronzo",
       "description": [
-        "Learn the alloy, outfit a guard, and establish reliable supply lines.",
-        "Bronze joins the first guilds and turns the frontier into a trade route."
+        "Tin combines with copper to produce reliable bronze alloys.",
+        "This unlocks the core Bronze Age mod progression line."
       ],
       "description_it": [
-        "Il bronzo unisce le prime gilde e trasforma la frontiera in una via commerciale.",
-        "Impara la lega, equipaggia una guardia e crea rifornimenti affidabili."
+        "Lo stagno si lega al rame per forgiare una lega di bronzo resistente.",
+        "Sblocca il percorso principale delle mod dell'Età del Bronzo."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
         "a04_signature_material"
       ],
-      "icon": "mekanism:ingot_bronze",
+      "icon": "bronze:tin_ingot",
       "tasks": [
         {
           "type": "item",
-          "title": "Secure the Age research item",
-          "item": "mekanism:ingot_bronze"
+          "title": "Smelt tin for bronze",
+          "title_it": "Fondi lo stagno per il bronzo",
+          "item": "bronze:tin_ingot",
+          "count": 4
         }
       ],
       "rewards": [
         {
           "type": "item",
-          "item": "mekanism:ingot_bronze",
-          "count": 1
+          "item": "minecraft:book",
+          "count": 6
+        },
+        {
+          "type": "xp",
+          "amount": 95
         }
       ]
     },
     {
       "key": "a04_farm",
-      "title": "Improve the food supply",
-      "title_it": "Migliora le scorte di cibo",
-      "subtitle": "Bronze Age",
+      "title": "Bake guild feast pies",
+      "title_it": "Prepara torte della gilda",
+      "subtitle": "Optional Supplies · Bronze Age",
+      "subtitle_it": "Scorte Facoltative · Età del Bronzo",
       "description": [
-        "Learn the alloy, outfit a guard, and establish reliable supply lines.",
-        "Bronze joins the first guilds and turns the frontier into a trade route."
+        "Stock proper Bronze Age rations to sustain exploration and combat healing.",
+        "Varied diets grant stronger buffs through Nourished."
       ],
       "description_it": [
-        "Il bronzo unisce le prime gilde e trasforma la frontiera in una via commerciale.",
-        "Impara la lega, equipaggia una guardia e crea rifornimenti affidabili."
+        "Prepara provviste adatte all'Età del Bronzo per sostenere esplorazioni e battaglie.",
+        "Una dieta varia offre bonus migliori tramite Nourished."
       ],
       "category": "Farming",
       "mandatory": false,
       "depends_on": [
         "a04_hoe"
       ],
-      "icon": "minecraft:bread",
+      "icon": "minecraft:pumpkin_pie",
       "tasks": [
         {
           "type": "item",
-          "title": "Keep a nourishing meal in reserve",
-          "item": "minecraft:bread",
-          "count": 8
+          "title": "Bake guild feast pies",
+          "title_it": "Prepara torte della gilda",
+          "item": "minecraft:pumpkin_pie",
+          "count": 4
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:emerald",
+          "count": 6
+        },
+        {
+          "type": "xp",
+          "amount": 60
+        }
+      ]
     },
     {
       "key": "a04_storage",
-      "title": "Organize the workshop",
-      "title_it": "Organizza il laboratorio",
-      "subtitle": "Bronze Age",
+      "title": "Build supply barrels",
+      "title_it": "Costruisci barili di scorte",
+      "subtitle": "Optional Logistics · Bronze Age",
+      "subtitle_it": "Logistica Facoltativa · Età del Bronzo",
       "description": [
-        "Learn the alloy, outfit a guard, and establish reliable supply lines.",
-        "Bronze joins the first guilds and turns the frontier into a trade route."
+        "Upgrade your workshop logistics with Bronze Age storage solutions.",
+        "Organized chests and networks save hours of sorting late-game loot."
       ],
       "description_it": [
-        "Il bronzo unisce le prime gilde e trasforma la frontiera in una via commerciale.",
-        "Impara la lega, equipaggia una guardia e crea rifornimenti affidabili."
+        "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età del Bronzo.",
+        "Un magazzino ordinato risparmia ore nella gestione del bottino."
       ],
       "category": "Storage",
       "mandatory": false,
       "depends_on": [
         "a04_axe"
       ],
-      "icon": "minecraft:chest",
+      "icon": "minecraft:barrel",
       "tasks": [
         {
           "type": "item",
-          "title": "Build a reliable storage chest",
-          "item": "minecraft:chest",
-          "count": 2
+          "title": "Build supply barrels",
+          "title_it": "Costruisci barili di scorte",
+          "item": "minecraft:barrel",
+          "count": 4
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:honeycomb",
+          "count": 16
+        },
+        {
+          "type": "xp",
+          "amount": 60
+        }
+      ]
+    },
+    {
+      "key": "a04_automation",
+      "title": "Build a bee centrifuge",
+      "title_it": "Costruisci una centrifuga per api",
+      "subtitle": "Optional Automation · Bronze Age",
+      "subtitle_it": "Automazione Facoltativa · Età del Bronzo",
+      "description": [
+        "Set up repeatable Bronze Age production to cut manual grinding.",
+        "Each Age rewards players who automate common crafting bottlenecks."
+      ],
+      "description_it": [
+        "Imposta produzione ripetibile nell'Età del Bronzo per ridurre il lavoro manuale.",
+        "Ogni Età premia chi automatizza i colli di bottiglia più frequenti."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a04_research"
+      ],
+      "icon": "productivebees:centrifuge",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Build a bee centrifuge",
+          "title_it": "Costruisci una centrifuga per api",
+          "item": "productivebees:centrifuge",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:glass_bottle",
+          "count": 16
+        },
+        {
+          "type": "xp",
+          "amount": 90
+        }
+      ]
     },
     {
       "key": "a04_frontier",
-      "title": "Scout the frontier",
-      "title_it": "Esplora la frontiera",
-      "subtitle": "Bronze Age",
+      "title": "Enter The Bumblezone",
+      "title_it": "Esplora il Bumblezone",
+      "subtitle": "Dimension · Bronze Age",
+      "subtitle_it": "Dimensione · Età del Bronzo",
       "description": [
-        "Learn the alloy, outfit a guard, and establish reliable supply lines.",
-        "Bronze joins the first guilds and turns the frontier into a trade route.",
-        "Throw an ender pearl at a bee nest or a beehive."
+        "Cross into The Bumblezone once your gear is ready for tougher encounters.",
+        "Scout resources and landmarks unique to this Bronze Age dimension.",
+        "Throw an ender pearl at a bee nest or beehive."
       ],
       "description_it": [
-        "Il bronzo unisce le prime gilde e trasforma la frontiera in una via commerciale.",
-        "Impara la lega, equipaggia una guardia e crea rifornimenti affidabili.",
+        "Attraversa il portale verso il Bumblezone quando il tuo equipaggiamento è pronto.",
+        "Scopri risorse e strutture uniche di questa dimensione dell'Età del Bronzo.",
         "Lancia una perla di ender contro un nido d'api o un alveare."
       ],
       "category": "Exploration",
@@ -497,56 +665,41 @@
         "a04_sword",
         "a04_research"
       ],
-      "icon": "mekanism:ingot_bronze",
+      "icon": "minecraft:honey_block",
       "tasks": [
         {
           "type": "dimension",
-          "title": "Travel into the Age frontier",
+          "title": "Travel to The Bumblezone",
+          "title_it": "Raggiungi il Bumblezone",
           "dimension": "the_bumblezone:the_bumblezone"
         }
       ],
-      "rewards": []
-    },
-    {
-      "key": "a04_automation",
-      "title": "Establish repeatable work",
-      "title_it": "Imposta un lavoro ripetibile",
-      "subtitle": "Bronze Age",
-      "description": [
-        "Learn the alloy, outfit a guard, and establish reliable supply lines.",
-        "Bronze joins the first guilds and turns the frontier into a trade route."
-      ],
-      "description_it": [
-        "Il bronzo unisce le prime gilde e trasforma la frontiera in una via commerciale.",
-        "Impara la lega, equipaggia una guardia e crea rifornimenti affidabili."
-      ],
-      "category": "Automation",
-      "mandatory": false,
-      "depends_on": [
-        "a04_research"
-      ],
-      "icon": "mekanism:ingot_bronze",
-      "tasks": [
+      "rewards": [
         {
           "type": "item",
-          "title": "Apply the Age signature to a working station",
-          "item": "mekanism:ingot_bronze"
+          "item": "minecraft:ender_pearl",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 130
         }
       ],
-      "rewards": []
+      "shape": "diamond"
     },
     {
       "key": "a04_step_bronze_stock",
       "title": "Stockpile bronze",
       "title_it": "Accumula bronzo",
-      "subtitle": "Bronze Age",
+      "subtitle": "Step 1/5 · Bronze Age",
+      "subtitle_it": "Passo 1/5 · Età del Bronzo",
       "description": [
-        "Bronze joins the first guilds and turns the frontier into a trade route.",
-        "A required step of this Age's progression."
+        "Step 1 of 5 along the Bronze Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "Il bronzo unisce le prime gilde e trasforma la frontiera in una via commerciale.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 1 di 5 nel percorso dell'Età del Bronzo.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -558,28 +711,31 @@
         {
           "type": "item",
           "title": "Stockpile bronze",
+          "title_it": "Accumula bronzo",
           "item": "mekanism:ingot_bronze",
           "count": 16
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        2
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 70
+        }
       ]
     },
     {
       "key": "a04_step_beehive",
       "title": "Keep bees",
       "title_it": "Alleva api",
-      "subtitle": "Bronze Age",
+      "subtitle": "Step 2/5 · Bronze Age",
+      "subtitle_it": "Passo 2/5 · Età del Bronzo",
       "description": [
-        "Bronze joins the first guilds and turns the frontier into a trade route.",
-        "A required step of this Age's progression."
+        "Step 2 of 5 along the Bronze Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "Il bronzo unisce le prime gilde e trasforma la frontiera in una via commerciale.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 2 di 5 nel percorso dell'Età del Bronzo.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -591,61 +747,67 @@
         {
           "type": "item",
           "title": "Keep bees",
+          "title_it": "Alleva api",
           "item": "minecraft:beehive",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        -13,
-        4
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 70
+        }
       ]
     },
     {
       "key": "a04_step_honey",
-      "title": "Bottle honey",
-      "title_it": "Imbottiglia il miele",
-      "subtitle": "Bronze Age",
+      "title": "Collect honeycombs",
+      "title_it": "Raccogli favi di miele",
+      "subtitle": "Step 3/5 · Bronze Age",
+      "subtitle_it": "Passo 3/5 · Età del Bronzo",
       "description": [
-        "Bronze joins the first guilds and turns the frontier into a trade route.",
-        "A required step of this Age's progression."
+        "Step 3 of 5 along the Bronze Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "Il bronzo unisce le prime gilde e trasforma la frontiera in una via commerciale.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 3 di 5 nel percorso dell'Età del Bronzo.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
         "a04_step_beehive"
       ],
-      "icon": "minecraft:honey_bottle",
+      "icon": "minecraft:honeycomb",
       "tasks": [
         {
           "type": "item",
-          "title": "Bottle honey",
-          "item": "minecraft:honey_bottle",
-          "count": 4
+          "title": "Collect honeycombs",
+          "title_it": "Raccogli favi di miele",
+          "item": "minecraft:honeycomb",
+          "count": 8
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        6
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 70
+        }
       ]
     },
     {
       "key": "a04_step_bee_hive_upgrade",
       "title": "Build an advanced hive",
       "title_it": "Costruisci un alveare avanzato",
-      "subtitle": "Bronze Age",
+      "subtitle": "Step 4/5 · Bronze Age",
+      "subtitle_it": "Passo 4/5 · Età del Bronzo",
       "description": [
-        "Bronze joins the first guilds and turns the frontier into a trade route.",
-        "A required step of this Age's progression."
+        "Step 4 of 5 along the Bronze Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "Il bronzo unisce le prime gilde e trasforma la frontiera in una via commerciale.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 4 di 5 nel percorso dell'Età del Bronzo.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -657,28 +819,31 @@
         {
           "type": "item",
           "title": "Build an advanced hive",
+          "title_it": "Costruisci un alveare avanzato",
           "item": "productivebees:advanced_oak_beehive",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        -13,
-        8
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 70
+        }
       ]
     },
     {
       "key": "a04_step_lantern",
       "title": "Light the trade road",
       "title_it": "Illumina la via commerciale",
-      "subtitle": "Bronze Age",
+      "subtitle": "Step 5/5 · Bronze Age",
+      "subtitle_it": "Passo 5/5 · Età del Bronzo",
       "description": [
-        "Bronze joins the first guilds and turns the frontier into a trade route.",
-        "A required step of this Age's progression."
+        "Step 5 of 5 along the Bronze Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "Il bronzo unisce le prime gilde e trasforma la frontiera in una via commerciale.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 5 di 5 nel percorso dell'Età del Bronzo.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -690,28 +855,36 @@
         {
           "type": "item",
           "title": "Light the trade road",
+          "title_it": "Illumina la via commerciale",
           "item": "minecraft:lantern",
           "count": 8
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        10
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:honeycomb_block",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 73
+        }
       ]
     },
     {
       "key": "a04_age_boss",
       "title": "Defeat Umvuthi, the Sunbird",
       "title_it": "Sconfiggi Umvuthi, l'Uccello del Sole",
-      "subtitle": "Bronze Age",
+      "subtitle": "Age Boss · Bronze Age",
+      "subtitle_it": "Boss dell'Età · Età del Bronzo",
       "description": [
-        "Bronze joins the first guilds and turns the frontier into a trade route.",
-        "The Bronze Age ends with a trial of strength: defeat Umvuthi, the Sunbird."
+        "The Bronze Age concludes with a trial of strength against Umvuthi, the Sunbird.",
+        "Bring your full armor set, weapon, and healing supplies."
       ],
       "description_it": [
-        "Il bronzo unisce le prime gilde e trasforma la frontiera in una via commerciale.",
-        "L'Età del Bronzo si chiude con una prova di forza: sconfiggi Umvuthi, l'Uccello del Sole."
+        "L'Età del Bronzo si chiude con una prova di forza contro Umvuthi, l'Uccello del Sole.",
+        "Porta armatura completa, arma e scorte di cura."
       ],
       "category": "Bosses",
       "mandatory": true,
@@ -719,33 +892,42 @@
         "a04_sword",
         "a04_boots"
       ],
-      "icon": "mekanism:ingot_bronze",
+      "icon": "minecraft:sunflower",
       "tasks": [
         {
           "type": "kill",
           "title": "Defeat Umvuthi, the Sunbird",
+          "title_it": "Sconfiggi Umvuthi, l'Uccello del Sole",
           "entity": "mowziesmobs:umvuthi",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        18,
-        3
-      ]
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:gold_ingot",
+          "count": 12
+        },
+        {
+          "type": "xp_levels",
+          "amount": 3
+        }
+      ],
+      "shape": "gear"
     },
     {
       "key": "a04_complete",
       "title": "Complete the Bronze Age",
       "title_it": "Completa l'Età del Bronzo",
       "subtitle": "Mandatory Age milestone",
+      "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
-        "Bronze joins the first guilds and turns the frontier into a trade route.",
-        "Bring the Age relic to the chapter seal. The reward unlocks the next Age."
+        "Bronze joins the first guilds and opens the road to the Bumblezone.",
+        "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
       ],
       "description_it": [
-        "Il bronzo unisce le prime gilde e trasforma la frontiera in una via commerciale.",
-        "Consegna la reliquia al sigillo del capitolo: la ricompensa sblocca la prossima Età."
+        "Il bronzo unisce le prime gilde e apre la via verso il Bumblezone.",
+        "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,
@@ -774,7 +956,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Present the Age relic",
+          "title": "Present the Bronze Age relic",
+          "title_it": "Consegna la reliquia dell'Età del Bronzo",
           "item": "oalgocraft:relic_bronze",
           "count": 1
         }
@@ -788,8 +971,13 @@
           "type": "command",
           "command": "/puffish_skills points add @s puffish_skills:classes 2",
           "auto": "enabled"
+        },
+        {
+          "type": "xp_levels",
+          "amount": 5
         }
-      ]
+      ],
+      "shape": "octagon"
     }
   ]
 }

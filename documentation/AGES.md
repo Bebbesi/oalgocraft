@@ -28,7 +28,7 @@ Stone walls and dependable tools turn a camp into a settlement.
 
 ## 3. Copper Age
 
-Copper makes tools, fittings, and early electrical experiments possible.
+Copper unlocks sturdy fittings, prospecting, and early upgrades.
 
 - Quests: 25 (20 mandatory, 5 optional)
 - Boss: `minecraft:elder_guardian`
@@ -38,7 +38,7 @@ Copper makes tools, fittings, and early electrical experiments possible.
 
 ## 4. Bronze Age
 
-Bronze joins the first guilds and turns the frontier into a trade route.
+Bronze joins the first guilds and opens the road to the Bumblezone.
 
 - Quests: 25 (20 mandatory, 5 optional)
 - Boss: `mowziesmobs:umvuthi`
@@ -48,7 +48,7 @@ Bronze joins the first guilds and turns the frontier into a trade route.
 
 ## 5. Iron Age
 
-Wrought iron brings deep mining, stronger protection, and formal craft.
+Wrought iron supports deep mines, anvils, and the floating Aether.
 
 - Quests: 27 (20 mandatory, 7 optional)
 - Boss: `aether:slider`, `mowziesmobs:frostmaw`
@@ -68,7 +68,7 @@ Steel arms the medieval realm and opens routes through the Nether.
 
 ## 7. Renaissance Age
 
-Arcane steel carries source magic into alchemy and sky-island travel.
+Arcane steel brings source magic, spellbooks, and sky alchemy together.
 
 - Quests: 26 (20 mandatory, 6 optional)
 - Boss: `ars_nouveau:wilden_boss`
@@ -78,7 +78,7 @@ Arcane steel carries source magic into alchemy and sky-island travel.
 
 ## 8. Industrial Age
 
-Industrial steel powers moving machinery, rails, and repeatable production.
+Industrial steel drives moving shafts, rails, and repeatable factories.
 
 - Quests: 26 (20 mandatory, 6 optional)
 - Boss: `mowziesmobs:ferrous_wroughtnaut`
@@ -88,7 +88,7 @@ Industrial steel powers moving machinery, rails, and repeatable production.
 
 ## 9. Electrical Age
 
-Voltaic alloy carries electricity into storage, motors, and automation.
+Voltaic alloy carries electricity into storage grids and power nodes.
 
 - Quests: 26 (20 mandatory, 6 optional)
 - Boss: `undergarden:forgotten_guardian`
@@ -98,7 +98,7 @@ Voltaic alloy carries electricity into storage, motors, and automation.
 
 ## 10. Atomic Age
 
-Irradiated alloy and containment systems make atomic engineering possible.
+Irradiated alloy and containment systems power atomic engineering.
 
 - Quests: 26 (20 mandatory, 6 optional)
 - Boss: `minecraft:ender_dragon`
@@ -108,7 +108,7 @@ Irradiated alloy and containment systems make atomic engineering possible.
 
 ## 11. Futuristic Age
 
-Titanium, computers, and orbital engineering define the Futuristic Age.
+Titanium, ME networks, and rockets launch the Futuristic Age.
 
 - Quests: 30 (20 mandatory, 10 optional)
 - Boss: `minecraft:warden`
@@ -118,7 +118,7 @@ Titanium, computers, and orbital engineering define the Futuristic Age.
 
 ## 12. Cosmic Age
 
-Quantum materials and alien worlds push engineering beyond familiar physics.
+Quantum materials and alien planets push past familiar physics.
 
 - Quests: 31 (24 mandatory, 7 optional)
 - Boss: `aether:sun_spirit`
@@ -128,7 +128,7 @@ Quantum materials and alien worlds push engineering beyond familiar physics.
 
 ## 13. Divine Age
 
-Celestial gold binds divine relics, sacred gardens, and powerful magic.
+Celestial gold binds divine relics, sacred aura, and spirit craft.
 
 - Quests: 25 (20 mandatory, 5 optional)
 - Boss: `aether:valkyrie_queen`
@@ -138,7 +138,7 @@ Celestial gold binds divine relics, sacred gardens, and powerful magic.
 
 ## 14. Dimensional Age
 
-Dimensional alloy stabilizes rifts and lets explorers cross broken worlds.
+Dimensional alloy stabilizes rifts and powers draconic fusion.
 
 - Quests: 25 (20 mandatory, 5 optional)
 - Boss: `draconicevolution:draconic_guardian`
@@ -148,7 +148,7 @@ Dimensional alloy stabilizes rifts and lets explorers cross broken worlds.
 
 ## 15. Age of Oblivion
 
-Abyssal metal survives the last dark frontier and its corrupted guardians.
+Abyssal metal endures Cataclysm bosses and the darkest frontier.
 
 - Quests: 25 (20 mandatory, 5 optional)
 - Boss: `cataclysm:ignis`
@@ -158,7 +158,7 @@ Abyssal metal survives the last dark frontier and its corrupted guardians.
 
 ## 16. Age of Singularity
 
-Singularity matter bends the final frontier around one decisive expedition.
+Singularity matter converges every Age relic into infinity crafting.
 
 - Quests: 25 (19 mandatory, 6 optional)
 - Boss: `cataclysm:ender_guardian`

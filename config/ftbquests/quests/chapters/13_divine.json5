@@ -10,17 +10,20 @@
   "tags": [
     "age_13"
   ],
-  "default_quest_shape": "",
+  "autofocus_id": "77BD746A2D58C944",
+  "default_quest_shape": "rsquare",
   "default_hide_dependency_lines": false,
   "quests": [
     {
       "id": "3F38CC1516A0F697",
       "x": 0.0,
       "y": 0.0,
+      "shape": "hexagon",
       "icon": {
-        "id": "minecraft:nether_star",
+        "id": "naturesaura:gold_leaf",
         "count": 1
       },
+      "size": 1.5,
       "dependencies": [
         "75468DEAD31CB89B"
       ],
@@ -29,14 +32,22 @@
           "id": "1D5733A7850ABE17",
           "type": "checkmark"
         }
+      ],
+      "rewards": [
+        {
+          "id": "41578B6C90A56F00",
+          "type": "xp",
+          "xp": 215
+        }
       ]
     },
     {
       "id": "0735A7FC7427C6DC",
-      "x": -2.0,
-      "y": 2.0,
+      "x": 2.2,
+      "y": 0.0,
+      "shape": "rsquare",
       "icon": {
-        "id": "minecraft:torch",
+        "id": "naturesaura:aura_cache",
         "count": 1
       },
       "dependencies": [
@@ -47,10 +58,9 @@
           "id": "6A92758BFE0B2634",
           "type": "item",
           "item": {
-            "id": "minecraft:torch",
+            "id": "naturesaura:aura_cache",
             "count": 1
           },
-          "count": 8,
           "consume_items": false
         }
       ],
@@ -59,17 +69,23 @@
           "id": "23A853CB1CDA57E7",
           "type": "item",
           "item": {
-            "id": "minecraft:torch",
+            "id": "naturesaura:infused_iron",
             "count": 1
           },
           "count": 8
+        },
+        {
+          "id": "5964911E5DDB5129",
+          "type": "xp",
+          "xp": 150
         }
       ]
     },
     {
       "id": "190388D42C06109C",
-      "x": 0.0,
-      "y": 2.0,
+      "x": 4.4,
+      "y": 0.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:celestial_gold_ingot",
         "count": 1
@@ -94,17 +110,23 @@
           "id": "5D31EABA5BC31594",
           "type": "item",
           "item": {
-            "id": "oalgocraft:celestial_gold_ingot",
+            "id": "naturesaura:sky_ingot",
             "count": 1
           },
-          "count": 2
+          "count": 4
+        },
+        {
+          "id": "5452DFFAA56E4529",
+          "type": "xp",
+          "xp": 225
         }
       ]
     },
     {
       "id": "77BD746A2D58C944",
-      "x": -6.0,
-      "y": 4.0,
+      "x": 6.6,
+      "y": 2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:celestial_gold_pickaxe",
         "count": 1
@@ -122,12 +144,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "789E64D0670508FF",
+          "type": "xp",
+          "xp": 181
+        }
       ]
     },
     {
       "id": "0B2AA57B3BDB9B15",
-      "x": -3.0,
-      "y": 4.0,
+      "x": 6.6,
+      "y": -3.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:celestial_gold_axe",
         "count": 1
@@ -145,12 +175,29 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "04ECF2ECC7883BA0",
+          "type": "item",
+          "item": {
+            "id": "naturesaura:gold_leaf",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "3AA0EC17DE35F673",
+          "type": "xp",
+          "xp": 150
+        }
       ]
     },
     {
       "id": "1291CC8DFA9F61F3",
-      "x": 0.0,
-      "y": 4.0,
+      "x": 6.6,
+      "y": 0.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:celestial_gold_shovel",
         "count": 1
@@ -168,12 +215,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "421EB494C1337CEF",
+          "type": "xp",
+          "xp": 148
+        }
       ]
     },
     {
       "id": "728A7E56358ADB56",
-      "x": 3.0,
-      "y": 4.0,
+      "x": 4.4,
+      "y": -6.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:celestial_gold_hoe",
         "count": 1
@@ -191,12 +246,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "3D7A1830D3DC3931",
+          "type": "xp",
+          "xp": 148
+        }
       ]
     },
     {
       "id": "10C51A6A2F61AB21",
-      "x": 6.0,
-      "y": 4.0,
+      "x": 8.8,
+      "y": 2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:celestial_gold_sword",
         "count": 1
@@ -214,12 +277,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "585A571FC54FBF02",
+          "type": "xp",
+          "xp": 225
+        }
       ]
     },
     {
       "id": "165B955B9A590594",
-      "x": 9.0,
-      "y": 6.0,
+      "x": 11.0,
+      "y": 0.0,
+      "shape": "circle",
       "icon": {
         "id": "oalgocraft:celestial_gold_spear",
         "count": 1
@@ -238,12 +309,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "3E7B315A6C8A41DF",
+          "type": "xp",
+          "xp": 181
+        }
       ]
     },
     {
       "id": "67A3D40B5930C6FB",
-      "x": -6.0,
-      "y": 6.0,
+      "x": 8.8,
+      "y": -2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:celestial_gold_helmet",
         "count": 1
@@ -261,12 +340,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "40E220A255E5E810",
+          "type": "xp",
+          "xp": 150
+        }
       ]
     },
     {
       "id": "536F1DB1C3F8BB7C",
-      "x": -3.0,
-      "y": 8.0,
+      "x": 11.0,
+      "y": -2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:celestial_gold_chestplate",
         "count": 1
@@ -284,12 +371,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "5A4C822C4D86550E",
+          "type": "xp",
+          "xp": 225
+        }
       ]
     },
     {
       "id": "172E40580C3B6A25",
-      "x": 0.0,
-      "y": 10.0,
+      "x": 13.2,
+      "y": -2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:celestial_gold_leggings",
         "count": 1
@@ -307,12 +402,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "4D4C65F0ADE64364",
+          "type": "xp",
+          "xp": 181
+        }
       ]
     },
     {
       "id": "4FED3AF1501FE86C",
-      "x": 3.0,
-      "y": 12.0,
+      "x": 15.4,
+      "y": -2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:celestial_gold_boots",
         "count": 1
@@ -330,12 +433,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "42F1D393574952B1",
+          "type": "xp",
+          "xp": 181
+        }
       ]
     },
     {
       "id": "4A87FDDFBB96EAED",
-      "x": 6.0,
-      "y": 2.0,
+      "x": 6.6,
+      "y": 5.5,
+      "shape": "rsquare",
       "icon": {
         "id": "minecraft:nether_star",
         "count": 1
@@ -359,18 +470,25 @@
           "id": "19104F2877BB7B5E",
           "type": "item",
           "item": {
-            "id": "minecraft:nether_star",
+            "id": "occultism:spirit_attuned_crystal",
             "count": 1
-          }
+          },
+          "count": 2
+        },
+        {
+          "id": "0C55AE9D1552E7E0",
+          "type": "xp",
+          "xp": 230
         }
       ]
     },
     {
       "id": "6C1A778CBB15B2C2",
-      "x": -1.0,
-      "y": 6.0,
+      "x": 6.6,
+      "y": -6.0,
+      "shape": "circle",
       "icon": {
-        "id": "minecraft:bread",
+        "id": "mysticalagriculture:prudentium_essence",
         "count": 1
       },
       "optional": true,
@@ -382,20 +500,37 @@
           "id": "46C4D1C6C0F8D865",
           "type": "item",
           "item": {
-            "id": "minecraft:bread",
+            "id": "mysticalagriculture:prudentium_essence",
             "count": 1
           },
           "count": 8,
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "44A14D951DFD18E9",
+          "type": "item",
+          "item": {
+            "id": "mysticalagriculture:tertium_essence",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "2559600FA1519028",
+          "type": "xp",
+          "xp": 150
+        }
       ]
     },
     {
       "id": "3D0663C33F347BDF",
-      "x": 9.0,
-      "y": 3.0,
+      "x": 8.8,
+      "y": -4.0,
+      "shape": "circle",
       "icon": {
-        "id": "minecraft:chest",
+        "id": "occultism:storage_controller",
         "count": 1
       },
       "optional": true,
@@ -407,41 +542,36 @@
           "id": "415C154FAC935BAA",
           "type": "item",
           "item": {
-            "id": "minecraft:chest",
+            "id": "occultism:storage_controller",
             "count": 1
           },
-          "count": 2,
           "consume_items": false
         }
-      ]
-    },
-    {
-      "id": "56FD57A1CB1BC5B6",
-      "x": 12.0,
-      "y": 8.0,
-      "icon": {
-        "id": "minecraft:nether_star",
-        "count": 1
-      },
-      "optional": true,
-      "dependencies": [
-        "10C51A6A2F61AB21",
-        "4A87FDDFBB96EAED"
       ],
-      "tasks": [
+      "rewards": [
         {
-          "id": "6D870324739D8C3B",
-          "type": "dimension",
-          "dimension": "oalgocraft:age13"
+          "id": "0C3974F3A4B62013",
+          "type": "item",
+          "item": {
+            "id": "occultism:iesnium_ingot",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "51A95FCBB6D6C71D",
+          "type": "xp",
+          "xp": 150
         }
       ]
     },
     {
       "id": "7156EC4FAC7FF9A9",
-      "x": 9.0,
-      "y": 10.0,
+      "x": 8.8,
+      "y": 8.2,
+      "shape": "circle",
       "icon": {
-        "id": "minecraft:nether_star",
+        "id": "mysticalagriculture:infusion_crystal",
         "count": 1
       },
       "optional": true,
@@ -453,17 +583,72 @@
           "id": "1A713FDC9E0A9E05",
           "type": "item",
           "item": {
-            "id": "minecraft:nether_star",
+            "id": "mysticalagriculture:infusion_crystal",
             "count": 1
           },
           "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "26A52EF03CE5E3B8",
+          "type": "item",
+          "item": {
+            "id": "mysticalagriculture:imperium_essence",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "7CEF07B333A29CD9",
+          "type": "xp",
+          "xp": 225
+        }
+      ]
+    },
+    {
+      "id": "56FD57A1CB1BC5B6",
+      "x": 11.0,
+      "y": 3.2,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:beacon",
+        "count": 1
+      },
+      "size": 1.15,
+      "optional": true,
+      "dependencies": [
+        "10C51A6A2F61AB21",
+        "4A87FDDFBB96EAED"
+      ],
+      "tasks": [
+        {
+          "id": "6D870324739D8C3B",
+          "type": "dimension",
+          "dimension": "oalgocraft:age13"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "09010374F591721C",
+          "type": "item",
+          "item": {
+            "id": "minecraft:enchanted_golden_apple",
+            "count": 1
+          }
+        },
+        {
+          "id": "18CCE7B116D12C32",
+          "type": "xp",
+          "xp": 310
         }
       ]
     },
     {
       "id": "25A0A589FB81EE9A",
-      "x": -10.0,
-      "y": 2.0,
+      "x": 8.8,
+      "y": 5.8,
+      "shape": "rsquare",
       "icon": {
         "id": "mysticalagriculture:inferium_essence",
         "count": 1
@@ -482,12 +667,20 @@
           "count": 32,
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "2B71C14139927930",
+          "type": "xp",
+          "xp": 178
+        }
       ]
     },
     {
       "id": "7CD2357DB941DFCF",
-      "x": -13.0,
-      "y": 4.0,
+      "x": 11.0,
+      "y": 5.8,
+      "shape": "rsquare",
       "icon": {
         "id": "mysticalagriculture:prosperity_shard",
         "count": 1
@@ -506,12 +699,20 @@
           "count": 8,
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "4042047485D7A6E3",
+          "type": "xp",
+          "xp": 178
+        }
       ]
     },
     {
       "id": "776E3E83D80760EB",
-      "x": -10.0,
-      "y": 6.0,
+      "x": 13.2,
+      "y": 5.8,
+      "shape": "rsquare",
       "icon": {
         "id": "occultism:sacrificial_bowl",
         "count": 1
@@ -529,12 +730,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "341CA932782EADEE",
+          "type": "xp",
+          "xp": 178
+        }
       ]
     },
     {
       "id": "7ECE2329AEC10DC4",
-      "x": -13.0,
-      "y": 8.0,
+      "x": 15.4,
+      "y": 5.8,
+      "shape": "rsquare",
       "icon": {
         "id": "occultism:spirit_attuned_gem",
         "count": 1
@@ -553,12 +762,20 @@
           "count": 2,
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "7C8D4678B7D355E0",
+          "type": "xp",
+          "xp": 178
+        }
       ]
     },
     {
       "id": "5BFC94FC9AD531D6",
-      "x": -10.0,
-      "y": 10.0,
+      "x": 17.6,
+      "y": 5.8,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:celestial_gold_ingot",
         "count": 1
@@ -577,16 +794,34 @@
           "count": 8,
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "585C07116537F138",
+          "type": "item",
+          "item": {
+            "id": "minecraft:experience_bottle",
+            "count": 1
+          },
+          "count": 16
+        },
+        {
+          "id": "3F2A6CD099942C70",
+          "type": "xp",
+          "xp": 181
+        }
       ]
     },
     {
       "id": "2922216486701BB7",
-      "x": 18.0,
-      "y": 3.0,
+      "x": 17.6,
+      "y": 0.0,
+      "shape": "gear",
       "icon": {
-        "id": "minecraft:nether_star",
+        "id": "aether:victory_medal",
         "count": 1
       },
+      "size": 1.35,
       "dependencies": [
         "10C51A6A2F61AB21",
         "4FED3AF1501FE86C"
@@ -598,16 +833,34 @@
           "entity": "aether:valkyrie_queen",
           "value": 1
         }
+      ],
+      "rewards": [
+        {
+          "id": "2A6757ED5F9E9F9B",
+          "type": "item",
+          "item": {
+            "id": "minecraft:nether_star",
+            "count": 1
+          }
+        },
+        {
+          "id": "2CFA987ECCFC8AC2",
+          "type": "xp_levels",
+          "xp_levels": 6
+        }
       ]
     },
     {
       "id": "64AAA3EAEFB59898",
-      "x": 0.0,
-      "y": 15.0,
+      "x": 20.2,
+      "y": 0.5,
+      "shape": "octagon",
       "icon": {
         "id": "oalgocraft:relic_divine",
         "count": 1
       },
+      "size": 1.75,
+      "hide_dependency_lines": true,
       "dependencies": [
         "3F38CC1516A0F697",
         "0735A7FC7427C6DC",
@@ -655,6 +908,11 @@
           "permission_level": 2,
           "silent": true,
           "auto": "enabled"
+        },
+        {
+          "id": "0A44436F4C18503D",
+          "type": "xp_levels",
+          "xp_levels": 9
         }
       ]
     }

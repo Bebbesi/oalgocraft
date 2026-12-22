@@ -1,0 +1,1819 @@
+{
+  "id": "5BBE71E54EC622F8",
+  "group": "51D28DA99712B56E",
+  "order_index": 115,
+  "filename": "cx_l_02_late",
+  "icon": {
+    "id": "minecraft:nether_bricks",
+    "count": 1
+  },
+  "autofocus_id": "269FCB9C3DF8525C",
+  "default_quest_shape": "rsquare",
+  "default_hide_dependency_lines": true,
+  "quests": [
+    {
+      "id": "269FCB9C3DF8525C",
+      "x": 0.0,
+      "y": 0.0,
+      "shape": "hexagon",
+      "size": 1.25,
+      "icon": {
+        "id": "minecraft:nether_bricks",
+        "count": 1
+      },
+      "dependencies": [
+        "6C7DABB751D9360A"
+      ],
+      "tasks": [
+        {
+          "id": "017A8AD6CB17B6DC",
+          "type": "checkmark"
+        }
+      ]
+    },
+    {
+      "id": "217D20C5A2BBEEB4",
+      "x": 2.0,
+      "y": 0.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:nether_bricks",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "269FCB9C3DF8525C"
+      ],
+      "tasks": [
+        {
+          "id": "15FE931CCC2640C7",
+          "type": "structure",
+          "structure": "adorabuild_structures:blackstone_bastion_small_1"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2215D94D0AB4706E",
+          "type": "xp",
+          "xp": 49
+        }
+      ]
+    },
+    {
+      "id": "7300707875F77589",
+      "x": 4.0,
+      "y": 0.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:mossy_cobblestone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "269FCB9C3DF8525C"
+      ],
+      "tasks": [
+        {
+          "id": "676976E6AC208F85",
+          "type": "structure",
+          "structure": "adorabuild_structures:blackstone_temple_small_1"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "20A4A0F27F88A426",
+          "type": "xp",
+          "xp": 49
+        }
+      ]
+    },
+    {
+      "id": "7CBA55FB7EC56FE6",
+      "x": 6.0,
+      "y": 0.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:nether_bricks",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "269FCB9C3DF8525C"
+      ],
+      "tasks": [
+        {
+          "id": "2C78976E3E1AABAC",
+          "type": "structure",
+          "structure": "adorabuild_structures:nether_fortress_large_1"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "48559FF525D05950",
+          "type": "xp",
+          "xp": 49
+        }
+      ]
+    },
+    {
+      "id": "0537B42B7759C202",
+      "x": 8.0,
+      "y": 0.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:mossy_cobblestone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "269FCB9C3DF8525C"
+      ],
+      "tasks": [
+        {
+          "id": "3D0B50098D48149B",
+          "type": "structure",
+          "structure": "aquamirae:pirate_outpost"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "7239A1AB328D66D7",
+          "type": "xp",
+          "xp": 49
+        }
+      ]
+    },
+    {
+      "id": "5B18A8F8D6731B66",
+      "x": 10.0,
+      "y": 0.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:prismarine",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "269FCB9C3DF8525C"
+      ],
+      "tasks": [
+        {
+          "id": "431BFBA85FA54083",
+          "type": "structure",
+          "structure": "awesomedungeonocean:brigantine"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6DD6A253809982A3",
+          "type": "xp",
+          "xp": 49
+        }
+      ]
+    },
+    {
+      "id": "7E3CE5ED0449FA70",
+      "x": 12.0,
+      "y": 0.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:nether_bricks",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "269FCB9C3DF8525C"
+      ],
+      "tasks": [
+        {
+          "id": "72B2420C11DD1D22",
+          "type": "structure",
+          "structure": "betterfortresses:fortress"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "7B1047A23571D907",
+          "type": "xp",
+          "xp": 49
+        }
+      ]
+    },
+    {
+      "id": "004319D1C19D9163",
+      "x": 14.0,
+      "y": 0.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:mossy_cobblestone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "269FCB9C3DF8525C"
+      ],
+      "tasks": [
+        {
+          "id": "2B35D8629342E8F6",
+          "type": "structure",
+          "structure": "betterstrongholds:stronghold"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1C6067EEB6A04A10",
+          "type": "xp",
+          "xp": 49
+        }
+      ]
+    },
+    {
+      "id": "04F993BE029870FA",
+      "x": 16.0,
+      "y": 0.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:mossy_cobblestone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "269FCB9C3DF8525C"
+      ],
+      "tasks": [
+        {
+          "id": "247EFAB61F925716",
+          "type": "structure",
+          "structure": "block_factorys_bosses:underworld_arena"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "703395BE68E35426",
+          "type": "xp",
+          "xp": 49
+        }
+      ]
+    },
+    {
+      "id": "1A4133D5EDE89111",
+      "x": 18.0,
+      "y": 0.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:nether_bricks",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "269FCB9C3DF8525C"
+      ],
+      "tasks": [
+        {
+          "id": "45D0C33666C964AA",
+          "type": "structure",
+          "structure": "formationsnether:blackstone_castle"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6F6578A6E265001A",
+          "type": "xp",
+          "xp": 49
+        }
+      ]
+    },
+    {
+      "id": "655EDE9BCC877329",
+      "x": 20.0,
+      "y": 0.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:nether_bricks",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "269FCB9C3DF8525C"
+      ],
+      "tasks": [
+        {
+          "id": "32FA402E3804E932",
+          "type": "structure",
+          "structure": "formationsnether:checkerboard_temple"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2CAE88DE40BC9DDE",
+          "type": "xp",
+          "xp": 49
+        }
+      ]
+    },
+    {
+      "id": "3425455B31778056",
+      "x": 2.0,
+      "y": 2.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:nether_bricks",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "269FCB9C3DF8525C"
+      ],
+      "tasks": [
+        {
+          "id": "4A49E1ECF5F32B80",
+          "type": "structure",
+          "structure": "formationsnether:small_fire_arena"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2C4E08860134C8CB",
+          "type": "xp",
+          "xp": 49
+        }
+      ]
+    },
+    {
+      "id": "79FE3AAFFDB320A9",
+      "x": 4.0,
+      "y": 2.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:nether_bricks",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "269FCB9C3DF8525C"
+      ],
+      "tasks": [
+        {
+          "id": "5923D411F5BB07E1",
+          "type": "structure",
+          "structure": "formationsnether:small_lava_arena"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "11D6D8252F2E2D84",
+          "type": "xp",
+          "xp": 49
+        }
+      ]
+    },
+    {
+      "id": "52F93452D603226B",
+      "x": 6.0,
+      "y": 2.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:purpur_block",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "269FCB9C3DF8525C"
+      ],
+      "tasks": [
+        {
+          "id": "18CF43B1805BD0EE",
+          "type": "structure",
+          "structure": "friendsandfoes:citadel"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4EDBB759F4962F3B",
+          "type": "xp",
+          "xp": 49
+        }
+      ]
+    },
+    {
+      "id": "72E5C154CF00811D",
+      "x": 0.0,
+      "y": 5.0,
+      "shape": "hexagon",
+      "size": 1.25,
+      "icon": {
+        "id": "minecraft:stone_bricks",
+        "count": 1
+      },
+      "dependencies": [
+        "45FB9D3778A3CE97"
+      ],
+      "tasks": [
+        {
+          "id": "2D9B9BE2A1EF7D29",
+          "type": "checkmark"
+        }
+      ]
+    },
+    {
+      "id": "20B4AF4E2EA21128",
+      "x": 2.0,
+      "y": 5.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:stone_bricks",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "72E5C154CF00811D"
+      ],
+      "tasks": [
+        {
+          "id": "664C28A19459C936",
+          "type": "structure",
+          "structure": "ars_additions:nexus_tower"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6B2E731394828872",
+          "type": "xp",
+          "xp": 53
+        }
+      ]
+    },
+    {
+      "id": "78C09151C30FC9B5",
+      "x": 4.0,
+      "y": 5.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:mossy_cobblestone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "72E5C154CF00811D"
+      ],
+      "tasks": [
+        {
+          "id": "7DF50066D84F9393",
+          "type": "structure",
+          "structure": "ars_nouveau:guardian_wilden_den"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1258D97C33648D6A",
+          "type": "xp",
+          "xp": 53
+        }
+      ]
+    },
+    {
+      "id": "0C6BE62050193F3B",
+      "x": 6.0,
+      "y": 5.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:mossy_cobblestone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "72E5C154CF00811D"
+      ],
+      "tasks": [
+        {
+          "id": "7CF4763112F3DC52",
+          "type": "structure",
+          "structure": "eidolon_repraised:catacomb"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "02B701FD6995DE33",
+          "type": "xp",
+          "xp": 53
+        }
+      ]
+    },
+    {
+      "id": "7268463E7C92763E",
+      "x": 8.0,
+      "y": 5.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:stone_bricks",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "72E5C154CF00811D"
+      ],
+      "tasks": [
+        {
+          "id": "0F47FA04B3A1DB2E",
+          "type": "structure",
+          "structure": "eidolon_repraised:stray_tower"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "5CC4B2B755705384",
+          "type": "xp",
+          "xp": 53
+        }
+      ]
+    },
+    {
+      "id": "499D83992C9B749E",
+      "x": 10.0,
+      "y": 5.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:mossy_cobblestone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "72E5C154CF00811D"
+      ],
+      "tasks": [
+        {
+          "id": "7405969805AF8E8F",
+          "type": "structure",
+          "structure": "hexerei:baba_yaga_hut"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "7671B815C6B8F9DB",
+          "type": "xp",
+          "xp": 53
+        }
+      ]
+    },
+    {
+      "id": "0CBEE7776A5DA957",
+      "x": 12.0,
+      "y": 5.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:mossy_cobblestone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "72E5C154CF00811D"
+      ],
+      "tasks": [
+        {
+          "id": "0B910497F4AB9215",
+          "type": "structure",
+          "structure": "irons_spellbooks:catacombs"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0CEEDCCBA98D6F1A",
+          "type": "xp",
+          "xp": 53
+        }
+      ]
+    },
+    {
+      "id": "30BD149A2195A8CF",
+      "x": 14.0,
+      "y": 5.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:stone_bricks",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "72E5C154CF00811D"
+      ],
+      "tasks": [
+        {
+          "id": "2356949390F08920",
+          "type": "structure",
+          "structure": "terralith:mage_tower"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "762A37F24F305454",
+          "type": "xp",
+          "xp": 53
+        }
+      ]
+    },
+    {
+      "id": "4D689A1F5DDF59E7",
+      "x": 0.0,
+      "y": 8.0,
+      "shape": "hexagon",
+      "size": 1.25,
+      "icon": {
+        "id": "minecraft:mossy_cobblestone",
+        "count": 1
+      },
+      "dependencies": [
+        "784DE22624552D0D"
+      ],
+      "tasks": [
+        {
+          "id": "74D81ABA521C333A",
+          "type": "checkmark"
+        }
+      ]
+    },
+    {
+      "id": "749B0FEB627A2CE8",
+      "x": 2.0,
+      "y": 8.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:mossy_cobblestone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "4D689A1F5DDF59E7"
+      ],
+      "tasks": [
+        {
+          "id": "13275F75A261FF5C",
+          "type": "structure",
+          "structure": "dungeons_arise:foundry"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "3C7E46B283D55EC5",
+          "type": "xp",
+          "xp": 57
+        }
+      ]
+    },
+    {
+      "id": "47D33FD41927A950",
+      "x": 4.0,
+      "y": 8.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:mossy_cobblestone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "4D689A1F5DDF59E7"
+      ],
+      "tasks": [
+        {
+          "id": "2242C9451F31A547",
+          "type": "structure",
+          "structure": "dungeons_arise:mechanical_nest"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0C51BE3660361D2C",
+          "type": "xp",
+          "xp": 57
+        }
+      ]
+    },
+    {
+      "id": "4DBF67F33F52D16F",
+      "x": 6.0,
+      "y": 8.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:mossy_cobblestone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "4D689A1F5DDF59E7"
+      ],
+      "tasks": [
+        {
+          "id": "222C76621FAB3215",
+          "type": "structure",
+          "structure": "dungeons_arise:small_blimp"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "40FEEFEFBF077888",
+          "type": "xp",
+          "xp": 57
+        }
+      ]
+    },
+    {
+      "id": "69D1E609F2735271",
+      "x": 8.0,
+      "y": 8.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:mossy_cobblestone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "4D689A1F5DDF59E7"
+      ],
+      "tasks": [
+        {
+          "id": "63B913A50F6800E6",
+          "type": "structure",
+          "structure": "mowziesmobs:wrought_chamber"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1FE2CBF1604B387E",
+          "type": "xp",
+          "xp": 57
+        }
+      ]
+    },
+    {
+      "id": "4F8385232A2630B2",
+      "x": 0.0,
+      "y": 11.0,
+      "shape": "hexagon",
+      "size": 1.25,
+      "icon": {
+        "id": "minecraft:mossy_cobblestone",
+        "count": 1
+      },
+      "dependencies": [
+        "1E4EEB38F0CE5E25"
+      ],
+      "tasks": [
+        {
+          "id": "0C450CB27F8685F4",
+          "type": "checkmark"
+        }
+      ]
+    },
+    {
+      "id": "1FED96B2B875955E",
+      "x": 2.0,
+      "y": 11.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:mossy_cobblestone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "4F8385232A2630B2"
+      ],
+      "tasks": [
+        {
+          "id": "025835239048F3E0",
+          "type": "structure",
+          "structure": "legendary_monsters:mossy_temple"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "350832F63EF21536",
+          "type": "xp",
+          "xp": 61
+        }
+      ]
+    },
+    {
+      "id": "221682E22C0F4805",
+      "x": 0.0,
+      "y": 14.0,
+      "shape": "hexagon",
+      "size": 1.25,
+      "icon": {
+        "id": "minecraft:mossy_cobblestone",
+        "count": 1
+      },
+      "dependencies": [
+        "73C75CFE5917CDDD"
+      ],
+      "tasks": [
+        {
+          "id": "64D20E5D63D4A80E",
+          "type": "checkmark"
+        }
+      ]
+    },
+    {
+      "id": "745DD4878F200BF2",
+      "x": 2.0,
+      "y": 14.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:mossy_cobblestone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "221682E22C0F4805"
+      ],
+      "tasks": [
+        {
+          "id": "5BEBD33AE30B1350",
+          "type": "structure",
+          "structure": "additionalstructures:end_dungeon_1"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4E8E85143D0E1DF3",
+          "type": "xp",
+          "xp": 65
+        }
+      ]
+    },
+    {
+      "id": "494F05FC396868BA",
+      "x": 4.0,
+      "y": 14.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:mossy_cobblestone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "221682E22C0F4805"
+      ],
+      "tasks": [
+        {
+          "id": "19D6FE0BAAF2D7B3",
+          "type": "structure",
+          "structure": "adorabuild_structures:end_temple_large_1"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "65DB7AB6301C8EC1",
+          "type": "xp",
+          "xp": 65
+        }
+      ]
+    },
+    {
+      "id": "498F9183E5877579",
+      "x": 6.0,
+      "y": 14.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:stone_bricks",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "221682E22C0F4805"
+      ],
+      "tasks": [
+        {
+          "id": "0866281645DA3900",
+          "type": "structure",
+          "structure": "born_in_chaos_v1:dark_tower_plain"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "229EA7B9A089E299",
+          "type": "xp",
+          "xp": 65
+        }
+      ]
+    },
+    {
+      "id": "054E94ED2F713823",
+      "x": 8.0,
+      "y": 14.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:stone_bricks",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "221682E22C0F4805"
+      ],
+      "tasks": [
+        {
+          "id": "3E8C9BACA69E920E",
+          "type": "structure",
+          "structure": "born_in_chaos_v1:dark_tower_taiga"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "441F060B92D83050",
+          "type": "xp",
+          "xp": 65
+        }
+      ]
+    },
+    {
+      "id": "508A3C5F755BA5AD",
+      "x": 10.0,
+      "y": 14.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:stone_bricks",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "221682E22C0F4805"
+      ],
+      "tasks": [
+        {
+          "id": "54F3E74907443648",
+          "type": "structure",
+          "structure": "born_in_chaos_v1:observation_tower_forest"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "568CFDA77D49E537",
+          "type": "xp",
+          "xp": 65
+        }
+      ]
+    },
+    {
+      "id": "15C48DCCEC31B7CE",
+      "x": 12.0,
+      "y": 14.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:mossy_cobblestone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "221682E22C0F4805"
+      ],
+      "tasks": [
+        {
+          "id": "662CE051ED7D3BD8",
+          "type": "structure",
+          "structure": "dungeons_arise:heavenly_challenger"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "24F92B71FB9740B8",
+          "type": "xp",
+          "xp": 65
+        }
+      ]
+    },
+    {
+      "id": "79ED148AECB7700A",
+      "x": 14.0,
+      "y": 14.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:purpur_block",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "221682E22C0F4805"
+      ],
+      "tasks": [
+        {
+          "id": "1B04ACB00E155E2C",
+          "type": "structure",
+          "structure": "enderscape:center_gateway"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0B6A06F43089CAD8",
+          "type": "xp",
+          "xp": 65
+        }
+      ]
+    },
+    {
+      "id": "360ADADE314E2C96",
+      "x": 16.0,
+      "y": 14.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:prismarine",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "221682E22C0F4805"
+      ],
+      "tasks": [
+        {
+          "id": "042410A3A5C6E6C2",
+          "type": "structure",
+          "structure": "explorify:end_shipwreck"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "00F154EA8B56D30F",
+          "type": "xp",
+          "xp": 65
+        }
+      ]
+    },
+    {
+      "id": "6E17252F6A1B59F9",
+      "x": 0.0,
+      "y": 17.0,
+      "shape": "hexagon",
+      "size": 1.25,
+      "icon": {
+        "id": "minecraft:stone_bricks",
+        "count": 1
+      },
+      "dependencies": [
+        "7EAF66B585AA4FD1"
+      ],
+      "tasks": [
+        {
+          "id": "7C1F13A50FB01F82",
+          "type": "checkmark"
+        }
+      ]
+    },
+    {
+      "id": "58CB89B6213D9987",
+      "x": 2.0,
+      "y": 17.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:stone_bricks",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "6E17252F6A1B59F9"
+      ],
+      "tasks": [
+        {
+          "id": "48534B278F6294E7",
+          "type": "structure",
+          "structure": "ad_astra:lunar_tower"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6FC59F4FD6380DEB",
+          "type": "xp",
+          "xp": 69
+        }
+      ]
+    },
+    {
+      "id": "0DADDABDC71558AB",
+      "x": 4.0,
+      "y": 17.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:mossy_cobblestone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "6E17252F6A1B59F9"
+      ],
+      "tasks": [
+        {
+          "id": "42022FC3DA198EB2",
+          "type": "structure",
+          "structure": "ad_astra:moon_dungeon"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "61C331A6453BEDA8",
+          "type": "xp",
+          "xp": 69
+        }
+      ]
+    },
+    {
+      "id": "365C4C09E25E34A5",
+      "x": 6.0,
+      "y": 17.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:mossy_cobblestone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "6E17252F6A1B59F9"
+      ],
+      "tasks": [
+        {
+          "id": "40433E6D0D47474F",
+          "type": "structure",
+          "structure": "ae2:meteorite"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "7ECCF1001CFBC7FD",
+          "type": "xp",
+          "xp": 69
+        }
+      ]
+    },
+    {
+      "id": "3331797B08E0EBBC",
+      "x": 8.0,
+      "y": 17.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:cracked_deepslate_bricks",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "6E17252F6A1B59F9"
+      ],
+      "tasks": [
+        {
+          "id": "5C36A60637EDA735",
+          "type": "structure",
+          "structure": "deeperdarker:ancient_temple"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "3626E579818796F1",
+          "type": "xp",
+          "xp": 69
+        }
+      ]
+    },
+    {
+      "id": "365015CDEE8196A0",
+      "x": 10.0,
+      "y": 17.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:cracked_deepslate_bricks",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "6E17252F6A1B59F9"
+      ],
+      "tasks": [
+        {
+          "id": "1D3FD282385C184F",
+          "type": "structure",
+          "structure": "minecraft:ancient_city"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "7CDE02FBDBC1E866",
+          "type": "xp",
+          "xp": 69
+        }
+      ]
+    },
+    {
+      "id": "603B186388BD7E1D",
+      "x": 12.0,
+      "y": 17.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:cracked_deepslate_bricks",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "6E17252F6A1B59F9"
+      ],
+      "tasks": [
+        {
+          "id": "6CC81A29804E56FB",
+          "type": "structure",
+          "structure": "repurposed_structures:ancient_city_end"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "22BEC20358253FCD",
+          "type": "xp",
+          "xp": 69
+        }
+      ]
+    },
+    {
+      "id": "0432392959EBF6B4",
+      "x": 0.0,
+      "y": 20.0,
+      "shape": "hexagon",
+      "size": 1.25,
+      "icon": {
+        "id": "minecraft:mossy_cobblestone",
+        "count": 1
+      },
+      "dependencies": [
+        "66A36EF439DCE1CB"
+      ],
+      "tasks": [
+        {
+          "id": "772AFE8A479E127D",
+          "type": "checkmark"
+        }
+      ]
+    },
+    {
+      "id": "3E46688AE6293627",
+      "x": 2.0,
+      "y": 20.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:mossy_cobblestone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "0432392959EBF6B4"
+      ],
+      "tasks": [
+        {
+          "id": "23BF7C06FC93B14D",
+          "type": "structure",
+          "structure": "ad_astra:mars_temple"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "05961AEE1DCBEE07",
+          "type": "xp",
+          "xp": 73
+        }
+      ]
+    },
+    {
+      "id": "51FEAF0C1C41F323",
+      "x": 4.0,
+      "y": 20.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:stone_bricks",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "0432392959EBF6B4"
+      ],
+      "tasks": [
+        {
+          "id": "12DBCCB975C60201",
+          "type": "structure",
+          "structure": "ad_astra:pygro_tower"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0EF75DBC2334E295",
+          "type": "xp",
+          "xp": 73
+        }
+      ]
+    },
+    {
+      "id": "2F6009F4A011ED68",
+      "x": 6.0,
+      "y": 20.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:mossy_cobblestone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "0432392959EBF6B4"
+      ],
+      "tasks": [
+        {
+          "id": "650A1148637685D2",
+          "type": "structure",
+          "structure": "bosses_of_mass_destruction:gauntlet_arena"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "5513D51C4A9A1312",
+          "type": "xp",
+          "xp": 73
+        }
+      ]
+    },
+    {
+      "id": "65755ADFEF75681F",
+      "x": 8.0,
+      "y": 20.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:mossy_cobblestone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "0432392959EBF6B4"
+      ],
+      "tasks": [
+        {
+          "id": "2ED9BF3047B907E6",
+          "type": "structure",
+          "structure": "bosses_of_mass_destruction:obsidilith_arena"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "196FB62E295814AA",
+          "type": "xp",
+          "xp": 73
+        }
+      ]
+    },
+    {
+      "id": "61D5A2804953F909",
+      "x": 10.0,
+      "y": 20.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:mossy_cobblestone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "0432392959EBF6B4"
+      ],
+      "tasks": [
+        {
+          "id": "59BA3EB2DBDD78B7",
+          "type": "structure",
+          "structure": "eternal_starlight:cursed_garden"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "04DD3F231E60CE3B",
+          "type": "xp",
+          "xp": 73
+        }
+      ]
+    },
+    {
+      "id": "279F74A480CAC03A",
+      "x": 12.0,
+      "y": 20.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:mossy_cobblestone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "0432392959EBF6B4"
+      ],
+      "tasks": [
+        {
+          "id": "26A1492AA66D8FEA",
+          "type": "structure",
+          "structure": "eternal_starlight:golem_forge"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "5B7428BC43C286B2",
+          "type": "xp",
+          "xp": 73
+        }
+      ]
+    },
+    {
+      "id": "7CFA6D1E530135B4",
+      "x": 0.0,
+      "y": 23.0,
+      "shape": "hexagon",
+      "size": 1.25,
+      "icon": {
+        "id": "minecraft:stone_bricks",
+        "count": 1
+      },
+      "dependencies": [
+        "3F38CC1516A0F697"
+      ],
+      "tasks": [
+        {
+          "id": "055D554ED286DED7",
+          "type": "checkmark"
+        }
+      ]
+    },
+    {
+      "id": "5B2EAE36D18383C1",
+      "x": 2.0,
+      "y": 23.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:stone_bricks",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "7CFA6D1E530135B4"
+      ],
+      "tasks": [
+        {
+          "id": "509E5B8073676928",
+          "type": "structure",
+          "structure": "bosses_of_mass_destruction:lich_tower"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "5913DACEB8DE929D",
+          "type": "xp",
+          "xp": 77
+        }
+      ]
+    },
+    {
+      "id": "000D5BE89F657279",
+      "x": 0.0,
+      "y": 26.0,
+      "shape": "hexagon",
+      "size": 1.25,
+      "icon": {
+        "id": "minecraft:mossy_cobblestone",
+        "count": 1
+      },
+      "dependencies": [
+        "0FDAD90A41D397C4"
+      ],
+      "tasks": [
+        {
+          "id": "228F6E0F0D9AA336",
+          "type": "checkmark"
+        }
+      ]
+    },
+    {
+      "id": "780A7C36B0DADB8B",
+      "x": 2.0,
+      "y": 26.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:mossy_cobblestone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "000D5BE89F657279"
+      ],
+      "tasks": [
+        {
+          "id": "75F2E20C27147512",
+          "type": "structure",
+          "structure": "cataclysm:abandoned_temple"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "25AF8C849EAE13DD",
+          "type": "xp",
+          "xp": 85
+        }
+      ]
+    },
+    {
+      "id": "5F0333DE4E0AA714",
+      "x": 4.0,
+      "y": 26.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:mossy_cobblestone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "000D5BE89F657279"
+      ],
+      "tasks": [
+        {
+          "id": "670846B13C73A440",
+          "type": "structure",
+          "structure": "cataclysm:burning_arena"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "593F92F8BE40A978",
+          "type": "xp",
+          "xp": 85
+        }
+      ]
+    },
+    {
+      "id": "7E302B8C41C50AE4",
+      "x": 6.0,
+      "y": 26.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:chiseled_sandstone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "000D5BE89F657279"
+      ],
+      "tasks": [
+        {
+          "id": "4F665E1C8EAA7C68",
+          "type": "structure",
+          "structure": "cataclysm:cursed_pyramid"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4FA8DF0BF1FFE3E9",
+          "type": "xp",
+          "xp": 85
+        }
+      ]
+    },
+    {
+      "id": "0C14F0919CCDC281",
+      "x": 8.0,
+      "y": 26.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:chiseled_sandstone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "000D5BE89F657279"
+      ],
+      "tasks": [
+        {
+          "id": "1B8424488D267CD1",
+          "type": "structure",
+          "structure": "cataclysm:desert_temple"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6953FE7F6F7255C2",
+          "type": "xp",
+          "xp": 85
+        }
+      ]
+    },
+    {
+      "id": "59681267F739AE13",
+      "x": 10.0,
+      "y": 26.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:mossy_cobblestone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "000D5BE89F657279"
+      ],
+      "tasks": [
+        {
+          "id": "469827FA36352646",
+          "type": "structure",
+          "structure": "cataclysm:frosted_prison"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4AB7F27F2F96A5F8",
+          "type": "xp",
+          "xp": 85
+        }
+      ]
+    },
+    {
+      "id": "6EC70FB8D224C4CC",
+      "x": 12.0,
+      "y": 26.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:purpur_block",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "000D5BE89F657279"
+      ],
+      "tasks": [
+        {
+          "id": "0C196B60A0E12F07",
+          "type": "structure",
+          "structure": "cataclysm:ruined_citadel"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "55DEB7E25F8C11D4",
+          "type": "xp",
+          "xp": 85
+        }
+      ]
+    },
+    {
+      "id": "19E0A72BC8EDEA63",
+      "x": 14.0,
+      "y": 26.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:mossy_cobblestone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "000D5BE89F657279"
+      ],
+      "tasks": [
+        {
+          "id": "1D225BEBFF2BA4DB",
+          "type": "structure",
+          "structure": "goety:crypt"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4538D1EF78D17AD1",
+          "type": "xp",
+          "xp": 85
+        }
+      ]
+    },
+    {
+      "id": "2F186E38E901D9DA",
+      "x": 16.0,
+      "y": 26.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:mossy_cobblestone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "000D5BE89F657279"
+      ],
+      "tasks": [
+        {
+          "id": "51560B8E91EDD429",
+          "type": "structure",
+          "structure": "goety:crypt_boss"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4C9C8A603E196F51",
+          "type": "xp",
+          "xp": 85
+        }
+      ]
+    },
+    {
+      "id": "2D6CA9F3CACB99AF",
+      "x": 18.0,
+      "y": 26.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:mossy_cobblestone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "000D5BE89F657279"
+      ],
+      "tasks": [
+        {
+          "id": "5F61D7597833CB4F",
+          "type": "structure",
+          "structure": "goety:crypt_vault"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "162687BB7F38FF88",
+          "type": "xp",
+          "xp": 85
+        }
+      ]
+    },
+    {
+      "id": "62453E53C681ACFC",
+      "x": 20.0,
+      "y": 26.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:mossy_cobblestone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "000D5BE89F657279"
+      ],
+      "tasks": [
+        {
+          "id": "3D4B7482F79429DF",
+          "type": "structure",
+          "structure": "weeping_angels:catacombs"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "17C6E61BFCEFFE6F",
+          "type": "xp",
+          "xp": 85
+        }
+      ]
+    }
+  ]
+}

@@ -10,17 +10,20 @@
   "tags": [
     "age_16"
   ],
-  "default_quest_shape": "",
+  "autofocus_id": "61DB3C5CA763AA0F",
+  "default_quest_shape": "rsquare",
   "default_hide_dependency_lines": false,
   "quests": [
     {
       "id": "2441BAB501C00CFB",
       "x": 0.0,
       "y": 0.0,
+      "shape": "hexagon",
       "icon": {
-        "id": "avaritia:infinity_ingot",
+        "id": "avaritia:neutron_pile",
         "count": 1
       },
+      "size": 1.5,
       "dependencies": [
         "4CA6B54F0C98100E"
       ],
@@ -29,14 +32,22 @@
           "id": "45D3B55662212D78",
           "type": "checkmark"
         }
+      ],
+      "rewards": [
+        {
+          "id": "5DE6ED15FD939773",
+          "type": "xp",
+          "xp": 260
+        }
       ]
     },
     {
       "id": "1E8C47F8C4D12B19",
-      "x": -2.0,
-      "y": 2.0,
+      "x": 2.2,
+      "y": 0.0,
+      "shape": "rsquare",
       "icon": {
-        "id": "minecraft:torch",
+        "id": "avaritia:diamond_lattice",
         "count": 1
       },
       "dependencies": [
@@ -47,10 +58,10 @@
           "id": "0D07A25F847D1CAF",
           "type": "item",
           "item": {
-            "id": "minecraft:torch",
+            "id": "avaritia:diamond_lattice",
             "count": 1
           },
-          "count": 8,
+          "count": 2,
           "consume_items": false
         }
       ],
@@ -59,17 +70,23 @@
           "id": "0D582C8B70EB744C",
           "type": "item",
           "item": {
-            "id": "minecraft:torch",
+            "id": "avaritia:neutron_pile",
             "count": 1
           },
           "count": 8
+        },
+        {
+          "id": "005E9B2F5AB25A7E",
+          "type": "xp",
+          "xp": 180
         }
       ]
     },
     {
       "id": "15430AEA532B7E72",
-      "x": 0.0,
-      "y": 2.0,
+      "x": 4.4,
+      "y": 0.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:singularity_core",
         "count": 1
@@ -94,17 +111,23 @@
           "id": "53DCD54DD60D8F49",
           "type": "item",
           "item": {
-            "id": "oalgocraft:singularity_core",
+            "id": "avaritia:record_fragment",
             "count": 1
           },
-          "count": 2
+          "count": 4
+        },
+        {
+          "id": "7F77FE2C7C5E734E",
+          "type": "xp",
+          "xp": 270
         }
       ]
     },
     {
       "id": "61DB3C5CA763AA0F",
-      "x": -6.0,
-      "y": 4.0,
+      "x": 6.6,
+      "y": 2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:singularity_pickaxe",
         "count": 1
@@ -122,12 +145,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "0E70829CF550CD33",
+          "type": "xp",
+          "xp": 217
+        }
       ]
     },
     {
       "id": "2E7AED74B66E4FC0",
-      "x": -3.0,
-      "y": 4.0,
+      "x": 6.6,
+      "y": -3.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:singularity_axe",
         "count": 1
@@ -145,12 +176,29 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "79F69627E5FCA07F",
+          "type": "item",
+          "item": {
+            "id": "avaritia:neutron_pile",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "713777D402767767",
+          "type": "xp",
+          "xp": 180
+        }
       ]
     },
     {
       "id": "502963C198241F4A",
-      "x": 0.0,
-      "y": 4.0,
+      "x": 6.6,
+      "y": 0.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:singularity_shovel",
         "count": 1
@@ -168,12 +216,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "739A5294801DA3C5",
+          "type": "xp",
+          "xp": 178
+        }
       ]
     },
     {
       "id": "0AB3A141BA97C6D3",
-      "x": 3.0,
-      "y": 4.0,
+      "x": 4.4,
+      "y": -6.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:singularity_hoe",
         "count": 1
@@ -191,12 +247,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "3D019C90C076776B",
+          "type": "xp",
+          "xp": 178
+        }
       ]
     },
     {
       "id": "69ABB2109749152B",
-      "x": 6.0,
-      "y": 4.0,
+      "x": 8.8,
+      "y": 2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:singularity_sword",
         "count": 1
@@ -214,12 +278,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "511404D09E061030",
+          "type": "xp",
+          "xp": 270
+        }
       ]
     },
     {
       "id": "205A0155420173A4",
-      "x": 9.0,
-      "y": 6.0,
+      "x": 11.0,
+      "y": 0.0,
+      "shape": "circle",
       "icon": {
         "id": "oalgocraft:singularity_spear",
         "count": 1
@@ -238,12 +310,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "7FB4B5C10C3E30AD",
+          "type": "xp",
+          "xp": 217
+        }
       ]
     },
     {
       "id": "26C8D5FD0D148F64",
-      "x": -6.0,
-      "y": 6.0,
+      "x": 8.8,
+      "y": -2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:singularity_helmet",
         "count": 1
@@ -261,12 +341,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "4EAA91692EB52E42",
+          "type": "xp",
+          "xp": 180
+        }
       ]
     },
     {
       "id": "4996CC302DCAD0DB",
-      "x": -3.0,
-      "y": 8.0,
+      "x": 11.0,
+      "y": -2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:singularity_chestplate",
         "count": 1
@@ -284,12 +372,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "1865CC0FA80DAEDE",
+          "type": "xp",
+          "xp": 270
+        }
       ]
     },
     {
       "id": "07CF25DE7131B66D",
-      "x": 0.0,
-      "y": 10.0,
+      "x": 13.2,
+      "y": -2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:singularity_leggings",
         "count": 1
@@ -307,12 +403,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "7E5D3C342A176EA9",
+          "type": "xp",
+          "xp": 217
+        }
       ]
     },
     {
       "id": "6337F73BFE555EB4",
-      "x": 3.0,
-      "y": 12.0,
+      "x": 15.4,
+      "y": -2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:singularity_boots",
         "count": 1
@@ -330,14 +434,22 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "666CC433819BFE92",
+          "type": "xp",
+          "xp": 217
+        }
       ]
     },
     {
       "id": "13D4E43F6B11B2C7",
-      "x": 6.0,
-      "y": 2.0,
+      "x": 6.6,
+      "y": 5.5,
+      "shape": "rsquare",
       "icon": {
-        "id": "avaritia:infinity_ingot",
+        "id": "avaritia:crystal_matrix",
         "count": 1
       },
       "dependencies": [
@@ -348,7 +460,7 @@
           "id": "6951C6C12BF75F76",
           "type": "item",
           "item": {
-            "id": "avaritia:infinity_ingot",
+            "id": "avaritia:crystal_matrix",
             "count": 1
           },
           "consume_items": false
@@ -359,18 +471,24 @@
           "id": "291096C3ED478B33",
           "type": "item",
           "item": {
-            "id": "avaritia:infinity_ingot",
+            "id": "minecraft:beacon",
             "count": 1
           }
+        },
+        {
+          "id": "57758D18931DF517",
+          "type": "xp",
+          "xp": 275
         }
       ]
     },
     {
       "id": "24C5FCF99F68EA5B",
-      "x": -1.0,
-      "y": 6.0,
+      "x": 6.6,
+      "y": -6.0,
+      "shape": "circle",
       "icon": {
-        "id": "minecraft:bread",
+        "id": "avaritia:ultimate_stew",
         "count": 1
       },
       "optional": true,
@@ -382,20 +500,35 @@
           "id": "3E60D4A27E986A4B",
           "type": "item",
           "item": {
-            "id": "minecraft:bread",
+            "id": "avaritia:ultimate_stew",
             "count": 1
           },
-          "count": 8,
           "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "7FC7F13B2F525D6A",
+          "type": "item",
+          "item": {
+            "id": "avaritia:cosmic_meatballs",
+            "count": 1
+          }
+        },
+        {
+          "id": "440F0C4DE4E4E233",
+          "type": "xp",
+          "xp": 180
         }
       ]
     },
     {
       "id": "6CD2C6081AC8B229",
-      "x": 9.0,
-      "y": 3.0,
+      "x": 8.8,
+      "y": -4.0,
+      "shape": "circle",
       "icon": {
-        "id": "minecraft:chest",
+        "id": "avaritia:endest_pearl",
         "count": 1
       },
       "optional": true,
@@ -407,41 +540,36 @@
           "id": "4CD81875737C97DC",
           "type": "item",
           "item": {
-            "id": "minecraft:chest",
+            "id": "avaritia:endest_pearl",
             "count": 1
           },
-          "count": 2,
           "consume_items": false
         }
-      ]
-    },
-    {
-      "id": "1F347A9ABC177533",
-      "x": 12.0,
-      "y": 8.0,
-      "icon": {
-        "id": "avaritia:infinity_ingot",
-        "count": 1
-      },
-      "optional": true,
-      "dependencies": [
-        "69ABB2109749152B",
-        "13D4E43F6B11B2C7"
       ],
-      "tasks": [
+      "rewards": [
         {
-          "id": "1040E1F8C6C83F3A",
-          "type": "dimension",
-          "dimension": "oalgocraft:age16"
+          "id": "37D054BD1600C860",
+          "type": "item",
+          "item": {
+            "id": "minecraft:nether_star",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "6824A7ACAED5D23D",
+          "type": "xp",
+          "xp": 180
         }
       ]
     },
     {
       "id": "0434913D237A7AD7",
-      "x": 9.0,
-      "y": 10.0,
+      "x": 8.8,
+      "y": 8.2,
+      "shape": "circle",
       "icon": {
-        "id": "avaritia:infinity_ingot",
+        "id": "avaritia:neutron_gear",
         "count": 1
       },
       "optional": true,
@@ -453,17 +581,72 @@
           "id": "26BBD4E0533468BA",
           "type": "item",
           "item": {
-            "id": "avaritia:infinity_ingot",
+            "id": "avaritia:neutron_gear",
             "count": 1
           },
           "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4E137A904C10971C",
+          "type": "item",
+          "item": {
+            "id": "avaritia:star_fuel",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "0962EABBECBB2893",
+          "type": "xp",
+          "xp": 270
+        }
+      ]
+    },
+    {
+      "id": "1F347A9ABC177533",
+      "x": 11.0,
+      "y": 3.2,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:end_crystal",
+        "count": 1
+      },
+      "size": 1.15,
+      "optional": true,
+      "dependencies": [
+        "69ABB2109749152B",
+        "13D4E43F6B11B2C7"
+      ],
+      "tasks": [
+        {
+          "id": "1040E1F8C6C83F3A",
+          "type": "dimension",
+          "dimension": "oalgocraft:age16"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4F1CC1CAB8561D25",
+          "type": "item",
+          "item": {
+            "id": "avaritia:cosmic_meatballs",
+            "count": 1
+          }
+        },
+        {
+          "id": "771FD4A95A51A240",
+          "type": "xp",
+          "xp": 370
         }
       ]
     },
     {
       "id": "57C581CA0D4A60A1",
-      "x": -10.0,
-      "y": 2.0,
+      "x": 8.8,
+      "y": 5.8,
+      "shape": "rsquare",
       "icon": {
         "id": "avaritia:extreme_crafting_table",
         "count": 1
@@ -481,12 +664,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "45A5865D07EC64DD",
+          "type": "xp",
+          "xp": 214
+        }
       ]
     },
     {
       "id": "2E8D0BDC8929E5AA",
-      "x": -13.0,
-      "y": 4.0,
+      "x": 11.0,
+      "y": 5.8,
+      "shape": "rsquare",
       "icon": {
         "id": "avaritia:crystal_matrix_ingot",
         "count": 1
@@ -505,12 +696,20 @@
           "count": 4,
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "3424F7A6A2320746",
+          "type": "xp",
+          "xp": 214
+        }
       ]
     },
     {
       "id": "21E0CAF9DC0B4F4F",
-      "x": -10.0,
-      "y": 6.0,
+      "x": 13.2,
+      "y": 5.8,
+      "shape": "rsquare",
       "icon": {
         "id": "avaritia:neutron_collector",
         "count": 1
@@ -528,12 +727,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "19E5CE8674C05B7A",
+          "type": "xp",
+          "xp": 214
+        }
       ]
     },
     {
       "id": "7468B88E0CC719F7",
-      "x": -13.0,
-      "y": 8.0,
+      "x": 15.4,
+      "y": 5.8,
+      "shape": "rsquare",
       "icon": {
         "id": "avaritia:neutron_ingot",
         "count": 1
@@ -552,12 +759,20 @@
           "count": 4,
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "71C8135E5E44D8C2",
+          "type": "xp",
+          "xp": 214
+        }
       ]
     },
     {
       "id": "34A0CE34C23BEA2F",
-      "x": -10.0,
-      "y": 10.0,
+      "x": 17.6,
+      "y": 5.8,
+      "shape": "rsquare",
       "icon": {
         "id": "avaritia:infinity_ingot",
         "count": 1
@@ -575,16 +790,34 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "1FA8B772A3284656",
+          "type": "item",
+          "item": {
+            "id": "minecraft:experience_bottle",
+            "count": 1
+          },
+          "count": 32
+        },
+        {
+          "id": "0F3EF1B4FD881FA0",
+          "type": "xp",
+          "xp": 217
+        }
       ]
     },
     {
       "id": "0E9528E8A475120E",
-      "x": 15.0,
-      "y": 15.0,
+      "x": 22.8,
+      "y": 0.5,
+      "shape": "gear",
       "icon": {
-        "id": "avaritia:infinity_ingot",
+        "id": "avaritia:infinity_catalyst",
         "count": 1
       },
+      "size": 1.35,
       "optional": true,
       "dependencies": [
         "0F482D3E7A1C8B27"
@@ -597,16 +830,35 @@
           "custom_name": "The Singularity",
           "value": 1
         }
+      ],
+      "rewards": [
+        {
+          "id": "12D5A2DA204D2FD4",
+          "type": "item",
+          "item": {
+            "id": "minecraft:enchanted_golden_apple",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "2D0441803FC612BF",
+          "type": "xp_levels",
+          "xp_levels": 25
+        }
       ]
     },
     {
       "id": "0F482D3E7A1C8B27",
-      "x": 0.0,
-      "y": 15.0,
+      "x": 20.2,
+      "y": 0.5,
+      "shape": "octagon",
       "icon": {
         "id": "oalgocraft:relic_singularity",
         "count": 1
       },
+      "size": 1.75,
+      "hide_dependency_lines": true,
       "dependencies": [
         "2441BAB501C00CFB",
         "1E8C47F8C4D12B19",
@@ -786,16 +1038,21 @@
           "id": "761D5536B3B56813",
           "type": "command",
           "command": "/oalgocraft boss unlock @s",
-          "silent": true,
-          "permission_level": 2
+          "permission_level": 2,
+          "silent": true
         },
         {
           "id": "511F665E994FBEA1",
           "type": "command",
           "command": "/puffish_skills points add @s puffish_skills:classes 2",
+          "permission_level": 2,
           "silent": true,
-          "auto": "enabled",
-          "permission_level": 2
+          "auto": "enabled"
+        },
+        {
+          "id": "312CE14C5444F1CE",
+          "type": "xp_levels",
+          "xp_levels": 11
         }
       ]
     }

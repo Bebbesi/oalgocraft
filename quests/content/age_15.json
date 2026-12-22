@@ -3,84 +3,99 @@
   "key": "oblivion",
   "chapter_title": "Age of Oblivion",
   "chapter_title_it": "Età dell'Oblio",
-  "chapter_subtitle": "Abyssal metal survives the last dark frontier and its corrupted guardians.",
-  "chapter_subtitle_it": "Il metallo abissale resiste all'ultima frontiera oscura e ai suoi guardiani corrotti.",
+  "chapter_subtitle": "Abyssal metal endures Cataclysm bosses and the darkest frontier.",
+  "chapter_subtitle_it": "Il metallo abissale resiste ai boss di Cataclysm e all'ultima oscurità.",
   "icon": "oalgocraft:abyssal_ingot",
   "quests": [
     {
       "key": "a15_start",
       "title": "Enter the Age of Oblivion",
       "title_it": "Entra nell'Età dell'Oblio",
-      "subtitle": "Age of Oblivion",
+      "subtitle": "Chapter Start · Age of Oblivion",
+      "subtitle_it": "Inizio Capitolo · Età dell'Oblio",
       "description": [
-        "Abyssal metal survives the last dark frontier and its corrupted guardians.",
-        "Confirm that this Age is now your active frontier."
+        "Abyssal metal endures Cataclysm bosses and the darkest frontier.",
+        "Mark the Age of Oblivion as your active frontier to unlock its quests."
       ],
       "description_it": [
-        "Il metallo abissale resiste all'ultima frontiera oscura e ai suoi guardiani corrotti.",
-        "Conferma questa Età come frontiera attiva."
+        "Il metallo abissale resiste ai boss di Cataclysm e all'ultima oscurità.",
+        "Conferma l'Età dell'Oblio come frontiera attiva per sbloccare le missioni."
       ],
       "category": "Getting Started",
       "mandatory": true,
       "depends_on": [
         "a14_complete"
       ],
-      "icon": "oalgocraft:abyssal_ingot",
+      "icon": "goety:soul_emerald",
       "tasks": [
         {
           "type": "checkmark",
-          "title": "Record your first field note"
+          "title": "Begin the Age of Oblivion",
+          "title_it": "Inizia l'Età dell'Oblio"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 245
+        }
+      ],
+      "shape": "hexagon"
     },
     {
       "key": "a15_field_kit",
-      "title": "Prepare a field kit",
-      "title_it": "Prepara un kit da campo",
-      "subtitle": "Age of Oblivion",
+      "title": "Attune a flame eye",
+      "title_it": "Sintonizza un occhio di fiamma",
+      "subtitle": "Field Prep · Age of Oblivion",
+      "subtitle_it": "Preparazione · Età dell'Oblio",
       "description": [
-        "Do not enter Oblivion without a full set and a tested route home.",
-        "Abyssal metal survives the last dark frontier and its corrupted guardians."
+        "Every expedition in the Age of Oblivion starts with reliable field gear.",
+        "Keep these supplies ready before heading underground or into new biomes."
       ],
       "description_it": [
-        "Il metallo abissale resiste all'ultima frontiera oscura e ai suoi guardiani corrotti.",
-        "Non entrare nell'Oblio senza un set completo e una via di ritorno."
+        "Ogni spedizione nell'Età dell'Oblio inizia con attrezzatura da campo affidabile.",
+        "Tieni pronte queste scorte prima di scendere in miniera o esplorare."
       ],
       "category": "Survival",
       "mandatory": true,
       "depends_on": [
         "a15_start"
       ],
-      "icon": "minecraft:torch",
+      "icon": "cataclysm:flame_eye",
       "tasks": [
         {
           "type": "item",
-          "title": "Carry a dependable camp supply",
-          "item": "minecraft:torch",
-          "count": 8
+          "title": "Prepare attune a flame eye",
+          "title_it": "Sintonizza un occhio di fiamma",
+          "item": "cataclysm:flame_eye",
+          "count": 1
         }
       ],
       "rewards": [
         {
           "type": "item",
-          "item": "minecraft:torch",
+          "item": "goety:ectoplasm",
           "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 170
         }
       ]
     },
     {
       "key": "a15_signature_material",
       "title": "Secure abyssal alloy",
-      "title_it": "Ottieni abyssal alloy",
-      "subtitle": "Age of Oblivion",
+      "title_it": "Ottieni la lega abissale",
+      "subtitle": "Key Material · Age of Oblivion",
+      "subtitle_it": "Materiale Chiave · Età dell'Oblio",
       "description": [
-        "Do not enter Oblivion without a full set and a tested route home.",
-        "Abyssal metal survives the last dark frontier and its corrupted guardians."
+        "Abyssal alloy is the defining material of the Age of Oblivion.",
+        "You need a steady supply to forge this tier's tools, weapons, and armor."
       ],
       "description_it": [
-        "Il metallo abissale resiste all'ultima frontiera oscura e ai suoi guardiani corrotti.",
-        "Non entrare nell'Oblio senza un set completo e una via di ritorno."
+        "Materiale simbolo dell'Età dell'Oblio: la lega abissale.",
+        "Ti servirà in quantità costante per forgiare utensili, armi e armature."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -91,7 +106,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Gather the signature material: abyssal alloy",
+          "title": "Gather 4x abyssal alloy",
+          "title_it": "Raccogli 4x la lega abissale",
           "item": "oalgocraft:abyssal_ingot",
           "count": 4
         }
@@ -99,23 +115,28 @@
       "rewards": [
         {
           "type": "item",
-          "item": "oalgocraft:abyssal_ingot",
-          "count": 2
+          "item": "goety:shadow_essence",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 255
         }
       ]
     },
     {
       "key": "a15_pickaxe",
-      "title": "Make a mining tool",
-      "title_it": "Crea uno strumento da miniera",
-      "subtitle": "Age of Oblivion",
+      "title": "Abyssal Pickaxe",
+      "title_it": "Piccone Abissale",
+      "subtitle": "Tools · Age of Oblivion",
+      "subtitle_it": "Utensili · Età dell'Oblio",
       "description": [
-        "Do not enter Oblivion without a full set and a tested route home.",
-        "Abyssal metal survives the last dark frontier and its corrupted guardians."
+        "Forge the Abyssal pickaxe to crack tougher ores and speed up mining.",
+        "Stronger mining tiers unlock essential resources for later branches."
       ],
       "description_it": [
-        "Il metallo abissale resiste all'ultima frontiera oscura e ai suoi guardiani corrotti.",
-        "Non entrare nell'Oblio senza un set completo e una via di ritorno."
+        "Forgia il Piccone Abissale per rompere minerali più duri e scavare più veloce.",
+        "Un grado superiore apre l'accesso alle risorse dei rami successivi."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -126,24 +147,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age pickaxe",
+          "title": "Craft the Abyssal pickaxe",
+          "title_it": "Forgia il Piccone Abissale",
           "item": "oalgocraft:abyssal_pickaxe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 205
+        }
+      ]
     },
     {
       "key": "a15_axe",
-      "title": "Equip for woodwork",
-      "title_it": "Preparati a lavorare il legno",
-      "subtitle": "Age of Oblivion",
+      "title": "Abyssal Axe",
+      "title_it": "Ascia Abissale",
+      "subtitle": "Tools · Age of Oblivion",
+      "subtitle_it": "Utensili · Età dell'Oblio",
       "description": [
-        "Do not enter Oblivion without a full set and a tested route home.",
-        "Abyssal metal survives the last dark frontier and its corrupted guardians."
+        "The Abyssal axe harvests timber quickly and doubles as a heavy cleaver.",
+        "This node opens the armor crafting chain and storage upgrades."
       ],
       "description_it": [
-        "Il metallo abissale resiste all'ultima frontiera oscura e ai suoi guardiani corrotti.",
-        "Non entrare nell'Oblio senza un set completo e una via di ritorno."
+        "L'Ascia Abissale abbatte il legname rapidamente e colpisce duro in mischia.",
+        "Questo nodo sblocca il ramo dell'armatura e il potenziamento dei depositi."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -154,24 +182,36 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age axe",
+          "title": "Craft the Abyssal axe",
+          "title_it": "Forgia l'Ascia Abissale",
           "item": "oalgocraft:abyssal_axe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "goety:ectoplasm",
+          "count": 6
+        },
+        {
+          "type": "xp",
+          "amount": 170
+        }
+      ]
     },
     {
       "key": "a15_shovel",
-      "title": "Shape the terrain",
-      "title_it": "Modella il terreno",
-      "subtitle": "Age of Oblivion",
+      "title": "Abyssal Shovel",
+      "title_it": "Pala Abissale",
+      "subtitle": "Tools · Age of Oblivion",
+      "subtitle_it": "Utensili · Età dell'Oblio",
       "description": [
-        "Do not enter Oblivion without a full set and a tested route home.",
-        "Abyssal metal survives the last dark frontier and its corrupted guardians."
+        "Use the Abyssal shovel to clear earth, gravel, and sand when expanding your base.",
+        "Fast terrain clearing saves time during quarry and build projects."
       ],
       "description_it": [
-        "Il metallo abissale resiste all'ultima frontiera oscura e ai suoi guardiani corrotti.",
-        "Non entrare nell'Oblio senza un set completo e una via di ritorno."
+        "Usa la Pala Abissale per rimuovere terra, ghiaia e sabbia mentre espandi la base.",
+        "Spianare rapidamente il terreno velocizza cave e costruzioni."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -182,24 +222,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age shovel",
+          "title": "Craft the Abyssal shovel",
+          "title_it": "Forgia la Pala Abissale",
           "item": "oalgocraft:abyssal_shovel"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 168
+        }
+      ]
     },
     {
       "key": "a15_hoe",
-      "title": "Secure a harvest",
-      "title_it": "Assicura un raccolto",
-      "subtitle": "Age of Oblivion",
+      "title": "Abyssal Hoe",
+      "title_it": "Zappa Abissale",
+      "subtitle": "Farming · Age of Oblivion",
+      "subtitle_it": "Agricoltura · Età dell'Oblio",
       "description": [
-        "Do not enter Oblivion without a full set and a tested route home.",
-        "Abyssal metal survives the last dark frontier and its corrupted guardians."
+        "Till productive farmland and clear leaves with the Abyssal hoe.",
+        "Reliable harvests keep your food diversity high throughout the Age."
       ],
       "description_it": [
-        "Il metallo abissale resiste all'ultima frontiera oscura e ai suoi guardiani corrotti.",
-        "Non entrare nell'Oblio senza un set completo e una via di ritorno."
+        "Ara campi fertili e ripulisci le chiome con la Zappa Abissale.",
+        "Un buon raccolto mantiene alta la varietà alimentare per tutta l'Età."
       ],
       "category": "Farming",
       "mandatory": true,
@@ -210,24 +257,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age hoe",
+          "title": "Craft the Abyssal hoe",
+          "title_it": "Forgia la Zappa Abissale",
           "item": "oalgocraft:abyssal_hoe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 168
+        }
+      ]
     },
     {
       "key": "a15_sword",
-      "title": "Train with the new edge",
-      "title_it": "Addestrati con la nuova lama",
-      "subtitle": "Age of Oblivion",
+      "title": "Abyssal Sword",
+      "title_it": "Spada Abissale",
+      "subtitle": "Combat · Age of Oblivion",
+      "subtitle_it": "Combattimento · Età dell'Oblio",
       "description": [
-        "Do not enter Oblivion without a full set and a tested route home.",
-        "Abyssal metal survives the last dark frontier and its corrupted guardians."
+        "A sharp Abyssal blade is essential before facing this Age's guardian.",
+        "Pair it with armor and food before venturing into hostile territory."
       ],
       "description_it": [
-        "Il metallo abissale resiste all'ultima frontiera oscura e ai suoi guardiani corrotti.",
-        "Non entrare nell'Oblio senza un set completo e una via di ritorno."
+        "Una lama Abissale affilata è indispensabile contro il guardiano dell'Età.",
+        "Abbinala a un'armatura completa e provviste prima di uscire."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -238,24 +292,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age sword",
+          "title": "Craft the Abyssal sword",
+          "title_it": "Forgia la Spada Abissale",
           "item": "oalgocraft:abyssal_sword"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 255
+        }
+      ]
     },
     {
       "key": "a15_spear",
-      "title": "Choose a reach weapon",
-      "title_it": "Scegli un'arma dalla lunga portata",
-      "subtitle": "Age of Oblivion",
+      "title": "Abyssal Spear",
+      "title_it": "Lancia Abissale",
+      "subtitle": "Optional Weapon · Age of Oblivion",
+      "subtitle_it": "Arma Facoltativa · Età dell'Oblio",
       "description": [
-        "Do not enter Oblivion without a full set and a tested route home.",
-        "Abyssal metal survives the last dark frontier and its corrupted guardians."
+        "The Abyssal spear trades sweeping cuts for safer reach against charging foes.",
+        "Ideal for holding narrow dungeon corridors and mounted duels."
       ],
       "description_it": [
-        "Il metallo abissale resiste all'ultima frontiera oscura e ai suoi guardiani corrotti.",
-        "Non entrare nell'Oblio senza un set completo e una via di ritorno."
+        "La Lancia Abissale offre portata superiore per tenere a distanza i nemici.",
+        "Ideale nei corridoi stretti dei dungeon e negli scontri veloci."
       ],
       "category": "Weapons and Armor",
       "mandatory": false,
@@ -266,24 +327,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age spear",
+          "title": "Craft the Abyssal spear",
+          "title_it": "Forgia la Lancia Abissale",
           "item": "oalgocraft:abyssal_spear"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 205
+        }
+      ]
     },
     {
       "key": "a15_helmet",
-      "title": "Protect the head",
-      "title_it": "Proteggi la testa",
-      "subtitle": "Age of Oblivion",
+      "title": "Abyssal Helmet",
+      "title_it": "Elmo Abissale",
+      "subtitle": "Armor 1/4 · Age of Oblivion",
+      "subtitle_it": "Armatura 1/4 · Età dell'Oblio",
       "description": [
-        "Do not enter Oblivion without a full set and a tested route home.",
-        "Abyssal metal survives the last dark frontier and its corrupted guardians."
+        "Start the Abyssal armor set by shielding your head against ambush hits.",
+        "Completing the full set dramatically improves boss survivability."
       ],
       "description_it": [
-        "Il metallo abissale resiste all'ultima frontiera oscura e ai suoi guardiani corrotti.",
-        "Non entrare nell'Oblio senza un set completo e una via di ritorno."
+        "Inizia il set d'armatura Abissale proteggendo la testa dagli agguati.",
+        "Completare il set aumenta drasticamente la resistenza contro i boss."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -294,24 +362,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age helmet",
+          "title": "Craft the Abyssal helmet",
+          "title_it": "Forgia l'Elmo Abissale",
           "item": "oalgocraft:abyssal_helmet"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 170
+        }
+      ]
     },
     {
       "key": "a15_chestplate",
-      "title": "Build a strong cuirass",
-      "title_it": "Crea una corazza resistente",
-      "subtitle": "Age of Oblivion",
+      "title": "Abyssal Chestplate",
+      "title_it": "Corazza Abissale",
+      "subtitle": "Armor 2/4 · Age of Oblivion",
+      "subtitle_it": "Armatura 2/4 · Età dell'Oblio",
       "description": [
-        "Do not enter Oblivion without a full set and a tested route home.",
-        "Abyssal metal survives the last dark frontier and its corrupted guardians."
+        "The Abyssal chestplate supplies the bulk of your armor rating.",
+        "Enchant it early if you plan to explore dangerous structures."
       ],
       "description_it": [
-        "Il metallo abissale resiste all'ultima frontiera oscura e ai suoi guardiani corrotti.",
-        "Non entrare nell'Oblio senza un set completo e una via di ritorno."
+        "La Corazza Abissale garantisce la parte principale della tua difesa.",
+        "Valuta di incantarla presto prima di entrare in strutture pericolose."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -322,24 +397,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age chestplate",
+          "title": "Craft the Abyssal chestplate",
+          "title_it": "Forgia la Corazza Abissale",
           "item": "oalgocraft:abyssal_chestplate"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 255
+        }
+      ]
     },
     {
       "key": "a15_leggings",
-      "title": "Protect the legs",
-      "title_it": "Proteggi le gambe",
-      "subtitle": "Age of Oblivion",
+      "title": "Abyssal Leggings",
+      "title_it": "Gambali Abissale",
+      "subtitle": "Armor 3/4 · Age of Oblivion",
+      "subtitle_it": "Armatura 3/4 · Età dell'Oblio",
       "description": [
-        "Do not enter Oblivion without a full set and a tested route home.",
-        "Abyssal metal survives the last dark frontier and its corrupted guardians."
+        "Reinforce your stance with Abyssal leggings before the final push.",
+        "Three-quarters of the armor set is now ready for heavy combat."
       ],
       "description_it": [
-        "Il metallo abissale resiste all'ultima frontiera oscura e ai suoi guardiani corrotti.",
-        "Non entrare nell'Oblio senza un set completo e una via di ritorno."
+        "Rinforza la tua difesa con i Gambali Abissale prima dello scontro.",
+        "Tre quarti del set d'armatura sono ora pronti per il combattimento."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -350,24 +432,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age leggings",
+          "title": "Craft the Abyssal leggings",
+          "title_it": "Forgia i Gambali Abissale",
           "item": "oalgocraft:abyssal_leggings"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 205
+        }
+      ]
     },
     {
       "key": "a15_boots",
-      "title": "Finish the armor set",
-      "title_it": "Completa il set d'armatura",
-      "subtitle": "Age of Oblivion",
+      "title": "Abyssal Boots",
+      "title_it": "Stivali Abissale",
+      "subtitle": "Armor 4/4 · Age of Oblivion",
+      "subtitle_it": "Armatura 4/4 · Età dell'Oblio",
       "description": [
-        "Do not enter Oblivion without a full set and a tested route home.",
-        "Abyssal metal survives the last dark frontier and its corrupted guardians."
+        "Complete the Abyssal armor set and prepare to challenge the Age boss.",
+        "Together with your sword, this unlocks the chapter's trial of strength."
       ],
       "description_it": [
-        "Il metallo abissale resiste all'ultima frontiera oscura e ai suoi guardiani corrotti.",
-        "Non entrare nell'Oblio senza un set completo e una via di ritorno."
+        "Completa il set d'armatura Abissale e preparati a sfidare il boss dell'Età.",
+        "Insieme alla spada, apre la prova di forza conclusiva del capitolo."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -378,116 +467,195 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age boots",
+          "title": "Craft the Abyssal boots",
+          "title_it": "Forgia gli Stivali Abissale",
           "item": "oalgocraft:abyssal_boots"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 205
+        }
+      ]
     },
     {
       "key": "a15_research",
-      "title": "Study the Age signature",
-      "title_it": "Studia la firma dell'Età",
-      "subtitle": "Age of Oblivion",
+      "title": "Temper cursium",
+      "title_it": "Tempra il cursium",
+      "subtitle": "Research · Age of Oblivion",
+      "subtitle_it": "Ricerca · Età dell'Oblio",
       "description": [
-        "Do not enter Oblivion without a full set and a tested route home.",
-        "Abyssal metal survives the last dark frontier and its corrupted guardians."
+        "Cursium endures the crushing battles of the Oblivion frontier.",
+        "This unlocks the core Age of Oblivion mod progression line."
       ],
       "description_it": [
-        "Il metallo abissale resiste all'ultima frontiera oscura e ai suoi guardiani corrotti.",
-        "Non entrare nell'Oblio senza un set completo e una via di ritorno."
+        "Il cursium resiste agli scontri più duri della frontiera dell'Oblio.",
+        "Sblocca il percorso principale delle mod dell'Età dell'Oblio."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
         "a15_signature_material"
       ],
-      "icon": "oalgocraft:abyssal_ingot",
+      "icon": "cataclysm:cursium_ingot",
       "tasks": [
         {
           "type": "item",
-          "title": "Secure the Age research item",
-          "item": "oalgocraft:abyssal_ingot"
+          "title": "Temper cursium",
+          "title_it": "Tempra il cursium",
+          "item": "cataclysm:cursium_ingot",
+          "count": 2
         }
       ],
       "rewards": [
         {
           "type": "item",
-          "item": "oalgocraft:abyssal_ingot",
-          "count": 1
+          "item": "goety:cursed_ingot",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 260
         }
       ]
     },
     {
       "key": "a15_farm",
-      "title": "Improve the food supply",
-      "title_it": "Migliora le scorte di cibo",
-      "subtitle": "Age of Oblivion",
+      "title": "Bind a void core",
+      "title_it": "Vincola un nucleo del vuoto",
+      "subtitle": "Optional Supplies · Age of Oblivion",
+      "subtitle_it": "Scorte Facoltative · Età dell'Oblio",
       "description": [
-        "Do not enter Oblivion without a full set and a tested route home.",
-        "Abyssal metal survives the last dark frontier and its corrupted guardians."
+        "Stock proper Age of Oblivion rations to sustain exploration and combat healing.",
+        "Varied diets grant stronger buffs through Nourished."
       ],
       "description_it": [
-        "Il metallo abissale resiste all'ultima frontiera oscura e ai suoi guardiani corrotti.",
-        "Non entrare nell'Oblio senza un set completo e una via di ritorno."
+        "Prepara provviste adatte all'Età dell'Oblio per sostenere esplorazioni e battaglie.",
+        "Una dieta varia offre bonus migliori tramite Nourished."
       ],
       "category": "Farming",
       "mandatory": false,
       "depends_on": [
         "a15_hoe"
       ],
-      "icon": "minecraft:bread",
+      "icon": "cataclysm:void_core",
       "tasks": [
         {
           "type": "item",
-          "title": "Keep a nourishing meal in reserve",
-          "item": "minecraft:bread",
-          "count": 8
+          "title": "Bind a void core",
+          "title_it": "Vincola un nucleo del vuoto",
+          "item": "cataclysm:void_core",
+          "count": 1
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:enchanted_golden_apple",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 170
+        }
+      ]
     },
     {
       "key": "a15_storage",
-      "title": "Organize the workshop",
-      "title_it": "Organizza il laboratorio",
-      "subtitle": "Age of Oblivion",
+      "title": "Raise a night beacon",
+      "title_it": "Innalza un faro notturno",
+      "subtitle": "Optional Logistics · Age of Oblivion",
+      "subtitle_it": "Logistica Facoltativa · Età dell'Oblio",
       "description": [
-        "Do not enter Oblivion without a full set and a tested route home.",
-        "Abyssal metal survives the last dark frontier and its corrupted guardians."
+        "Upgrade your workshop logistics with Age of Oblivion storage solutions.",
+        "Organized chests and networks save hours of sorting late-game loot."
       ],
       "description_it": [
-        "Il metallo abissale resiste all'ultima frontiera oscura e ai suoi guardiani corrotti.",
-        "Non entrare nell'Oblio senza un set completo e una via di ritorno."
+        "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età dell'Oblio.",
+        "Un magazzino ordinato risparmia ore nella gestione del bottino."
       ],
       "category": "Storage",
       "mandatory": false,
       "depends_on": [
         "a15_axe"
       ],
-      "icon": "minecraft:chest",
+      "icon": "goety:night_beacon",
       "tasks": [
         {
           "type": "item",
-          "title": "Build a reliable storage chest",
-          "item": "minecraft:chest",
-          "count": 2
+          "title": "Raise a night beacon",
+          "title_it": "Innalza un faro notturno",
+          "item": "goety:night_beacon",
+          "count": 1
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "cataclysm:abyss_eye",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 170
+        }
+      ]
+    },
+    {
+      "key": "a15_automation",
+      "title": "Track ancient constructs",
+      "title_it": "Rintraccia costrutti antichi",
+      "subtitle": "Optional Automation · Age of Oblivion",
+      "subtitle_it": "Automazione Facoltativa · Età dell'Oblio",
+      "description": [
+        "Set up repeatable Age of Oblivion production to cut manual grinding.",
+        "Each Age rewards players who automate common crafting bottlenecks."
+      ],
+      "description_it": [
+        "Imposta produzione ripetibile nell'Età dell'Oblio per ridurre il lavoro manuale.",
+        "Ogni Età premia chi automatizza i colli di bottiglia più frequenti."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a15_research"
+      ],
+      "icon": "cataclysm:mech_eye",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Track ancient constructs",
+          "title_it": "Rintraccia costrutti antichi",
+          "item": "cataclysm:mech_eye",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "cataclysm:ignitium_block",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 255
+        }
+      ]
     },
     {
       "key": "a15_frontier",
-      "title": "Scout the frontier",
-      "title_it": "Esplora la frontiera",
-      "subtitle": "Age of Oblivion",
+      "title": "Enter Oblivion",
+      "title_it": "Entra nell'Oblio",
+      "subtitle": "Dimension · Age of Oblivion",
+      "subtitle_it": "Dimensione · Età dell'Oblio",
       "description": [
-        "Do not enter Oblivion without a full set and a tested route home.",
-        "Abyssal metal survives the last dark frontier and its corrupted guardians."
+        "Cross into Oblivion once your gear is ready for tougher encounters.",
+        "Scout resources and landmarks unique to this Age of Oblivion dimension."
       ],
       "description_it": [
-        "Il metallo abissale resiste all'ultima frontiera oscura e ai suoi guardiani corrotti.",
-        "Non entrare nell'Oblio senza un set completo e una via di ritorno."
+        "Attraversa il portale verso l'Oblio quando il tuo equipaggiamento è pronto.",
+        "Scopri risorse e strutture uniche di questa dimensione dell'Età dell'Oblio."
       ],
       "category": "Exploration",
       "mandatory": false,
@@ -495,56 +663,41 @@
         "a15_sword",
         "a15_research"
       ],
-      "icon": "oalgocraft:abyssal_ingot",
+      "icon": "cataclysm:abyss_eye",
       "tasks": [
         {
           "type": "dimension",
-          "title": "Travel into the Age frontier",
+          "title": "Travel to Oblivion",
+          "title_it": "Raggiungi l'Oblio",
           "dimension": "oalgocraft:age15"
         }
       ],
-      "rewards": []
-    },
-    {
-      "key": "a15_automation",
-      "title": "Establish repeatable work",
-      "title_it": "Imposta un lavoro ripetibile",
-      "subtitle": "Age of Oblivion",
-      "description": [
-        "Do not enter Oblivion without a full set and a tested route home.",
-        "Abyssal metal survives the last dark frontier and its corrupted guardians."
-      ],
-      "description_it": [
-        "Il metallo abissale resiste all'ultima frontiera oscura e ai suoi guardiani corrotti.",
-        "Non entrare nell'Oblio senza un set completo e una via di ritorno."
-      ],
-      "category": "Automation",
-      "mandatory": false,
-      "depends_on": [
-        "a15_research"
-      ],
-      "icon": "oalgocraft:abyssal_ingot",
-      "tasks": [
+      "rewards": [
         {
           "type": "item",
-          "title": "Apply the Age signature to a working station",
-          "item": "oalgocraft:abyssal_ingot"
+          "item": "minecraft:totem_of_undying",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 350
         }
       ],
-      "rewards": []
+      "shape": "diamond"
     },
     {
       "key": "a15_step_ancient_metal",
       "title": "Recover ancient metal",
       "title_it": "Recupera metallo antico",
-      "subtitle": "Age of Oblivion",
+      "subtitle": "Step 1/5 · Age of Oblivion",
+      "subtitle_it": "Passo 1/5 · Età dell'Oblio",
       "description": [
-        "Abyssal metal survives the last dark frontier and its corrupted guardians.",
-        "A required step of this Age's progression."
+        "Step 1 of 5 along the Age of Oblivion progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "Il metallo abissale resiste all'ultima frontiera oscura e ai suoi guardiani corrotti.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 1 di 5 nel percorso dell'Età dell'Oblio.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -556,28 +709,31 @@
         {
           "type": "item",
           "title": "Recover ancient metal",
+          "title_it": "Recupera metallo antico",
           "item": "cataclysm:ancient_metal_ingot",
           "count": 4
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        2
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 202
+        }
       ]
     },
     {
       "key": "a15_step_witherite",
       "title": "Forge witherite",
       "title_it": "Forgia la witherite",
-      "subtitle": "Age of Oblivion",
+      "subtitle": "Step 2/5 · Age of Oblivion",
+      "subtitle_it": "Passo 2/5 · Età dell'Oblio",
       "description": [
-        "Abyssal metal survives the last dark frontier and its corrupted guardians.",
-        "A required step of this Age's progression."
+        "Step 2 of 5 along the Age of Oblivion progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "Il metallo abissale resiste all'ultima frontiera oscura e ai suoi guardiani corrotti.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 2 di 5 nel percorso dell'Età dell'Oblio.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -589,28 +745,31 @@
         {
           "type": "item",
           "title": "Forge witherite",
+          "title_it": "Forgia la witherite",
           "item": "cataclysm:witherite_ingot",
           "count": 4
         }
       ],
-      "rewards": [],
-      "position": [
-        -13,
-        4
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 202
+        }
       ]
     },
     {
       "key": "a15_step_ignitium",
       "title": "Forge ignitium",
       "title_it": "Forgia l'ignitium",
-      "subtitle": "Age of Oblivion",
+      "subtitle": "Step 3/5 · Age of Oblivion",
+      "subtitle_it": "Passo 3/5 · Età dell'Oblio",
       "description": [
-        "Abyssal metal survives the last dark frontier and its corrupted guardians.",
-        "A required step of this Age's progression."
+        "Step 3 of 5 along the Age of Oblivion progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "Il metallo abissale resiste all'ultima frontiera oscura e ai suoi guardiani corrotti.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 3 di 5 nel percorso dell'Età dell'Oblio.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -622,28 +781,31 @@
         {
           "type": "item",
           "title": "Forge ignitium",
+          "title_it": "Forgia l'ignitium",
           "item": "cataclysm:ignitium_ingot",
           "count": 4
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        6
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 202
+        }
       ]
     },
     {
       "key": "a15_step_abyssal_stock",
       "title": "Stockpile abyssal alloy",
       "title_it": "Accumula lega abissale",
-      "subtitle": "Age of Oblivion",
+      "subtitle": "Step 4/5 · Age of Oblivion",
+      "subtitle_it": "Passo 4/5 · Età dell'Oblio",
       "description": [
-        "Abyssal metal survives the last dark frontier and its corrupted guardians.",
-        "A required step of this Age's progression."
+        "Step 4 of 5 along the Age of Oblivion progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "Il metallo abissale resiste all'ultima frontiera oscura e ai suoi guardiani corrotti.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 4 di 5 nel percorso dell'Età dell'Oblio.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -655,28 +817,31 @@
         {
           "type": "item",
           "title": "Stockpile abyssal alloy",
+          "title_it": "Accumula lega abissale",
           "item": "oalgocraft:abyssal_ingot",
           "count": 8
         }
       ],
-      "rewards": [],
-      "position": [
-        -13,
-        8
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 202
+        }
       ]
     },
     {
       "key": "a15_step_dark_fabric",
       "title": "Weave dark fabric",
       "title_it": "Tessi stoffa oscura",
-      "subtitle": "Age of Oblivion",
+      "subtitle": "Step 5/5 · Age of Oblivion",
+      "subtitle_it": "Passo 5/5 · Età dell'Oblio",
       "description": [
-        "Abyssal metal survives the last dark frontier and its corrupted guardians.",
-        "A required step of this Age's progression."
+        "Step 5 of 5 along the Age of Oblivion progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "Il metallo abissale resiste all'ultima frontiera oscura e ai suoi guardiani corrotti.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 5 di 5 nel percorso dell'Età dell'Oblio.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -688,28 +853,36 @@
         {
           "type": "item",
           "title": "Weave dark fabric",
+          "title_it": "Tessi stoffa oscura",
           "item": "goety:dark_fabric",
           "count": 4
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        10
+      "rewards": [
+        {
+          "type": "item",
+          "item": "goety:shadow_essence",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 205
+        }
       ]
     },
     {
       "key": "a15_ignis_trial",
-      "title": "Survive the Ignis encounter",
-      "title_it": "Sopravvivi allo scontro con Ignis",
-      "subtitle": "Age of Oblivion",
+      "title": "Defeat Ignis",
+      "title_it": "Sconfiggi Ignis",
+      "subtitle": "Age Boss · Age of Oblivion",
+      "subtitle_it": "Boss dell'Età · Età dell'Oblio",
       "description": [
-        "Abyssal metal survives the last dark frontier and its corrupted guardians.",
-        "This trial of strength closes the Age."
+        "Enter the Burning Arena prepared for fire resistance and sweeping blade strikes.",
+        "Defeat this guardian to prove mastery of the Age."
       ],
       "description_it": [
-        "Il metallo abissale resiste all'ultima frontiera oscura e ai suoi guardiani corrotti.",
-        "Questa prova di forza chiude l'Età."
+        "Entra nell'Arena Ardente con resistenza al fuoco e pronta mobilità.",
+        "Sconfiggi questo guardiano per dimostrare la padronanza dell'Età."
       ],
       "category": "Bosses",
       "mandatory": true,
@@ -717,33 +890,42 @@
         "a15_sword",
         "a15_boots"
       ],
-      "icon": "oalgocraft:abyssal_ingot",
+      "icon": "cataclysm:the_incinerator",
       "tasks": [
         {
           "type": "kill",
           "title": "Defeat Ignis in the Oblivion Age",
+          "title_it": "Sconfiggi Ignis nell'Età dell'Oblio",
           "entity": "cataclysm:ignis",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        15,
-        3
-      ]
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:nether_star",
+          "count": 2
+        },
+        {
+          "type": "xp_levels",
+          "amount": 7
+        }
+      ],
+      "shape": "gear"
     },
     {
       "key": "a15_complete",
       "title": "Complete the Age of Oblivion",
       "title_it": "Completa l'Età dell'Oblio",
       "subtitle": "Mandatory Age milestone",
+      "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
-        "Abyssal metal survives the last dark frontier and its corrupted guardians.",
-        "Bring the Age relic to the chapter seal. The reward unlocks the next Age."
+        "Abyssal metal endures Cataclysm bosses and the darkest frontier.",
+        "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
       ],
       "description_it": [
-        "Il metallo abissale resiste all'ultima frontiera oscura e ai suoi guardiani corrotti.",
-        "Consegna la reliquia al sigillo del capitolo: la ricompensa sblocca la prossima Età."
+        "Il metallo abissale resiste ai boss di Cataclysm e all'ultima oscurità.",
+        "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,
@@ -772,7 +954,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Present the Age relic",
+          "title": "Present the Age of Oblivion relic",
+          "title_it": "Consegna la reliquia dell'Età dell'Oblio",
           "item": "oalgocraft:relic_oblivion",
           "count": 1
         }
@@ -786,8 +969,13 @@
           "type": "command",
           "command": "/puffish_skills points add @s puffish_skills:classes 2",
           "auto": "enabled"
+        },
+        {
+          "type": "xp_levels",
+          "amount": 10
         }
-      ]
+      ],
+      "shape": "octagon"
     }
   ]
 }

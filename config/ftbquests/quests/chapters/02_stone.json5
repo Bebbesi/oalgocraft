@@ -10,17 +10,20 @@
   "tags": [
     "age_02"
   ],
-  "default_quest_shape": "",
+  "autofocus_id": "6B2EC04D0A69C271",
+  "default_quest_shape": "rsquare",
   "default_hide_dependency_lines": false,
   "quests": [
     {
       "id": "236F5A1AF96CB766",
       "x": 0.0,
       "y": 0.0,
+      "shape": "hexagon",
       "icon": {
         "id": "minecraft:cobblestone",
         "count": 1
       },
+      "size": 1.5,
       "dependencies": [
         "0A6B4B78A4849343"
       ],
@@ -29,14 +32,22 @@
           "id": "6AF38F3E4DAE8339",
           "type": "checkmark"
         }
+      ],
+      "rewards": [
+        {
+          "id": "473D32D82E07A07E",
+          "type": "xp",
+          "xp": 50
+        }
       ]
     },
     {
       "id": "5A738162D838ADE5",
-      "x": -2.0,
-      "y": 2.0,
+      "x": 2.2,
+      "y": 0.0,
+      "shape": "rsquare",
       "icon": {
-        "id": "minecraft:torch",
+        "id": "minecraft:lantern",
         "count": 1
       },
       "dependencies": [
@@ -47,10 +58,10 @@
           "id": "1E17B43B7B5471A9",
           "type": "item",
           "item": {
-            "id": "minecraft:torch",
+            "id": "minecraft:lantern",
             "count": 1
           },
-          "count": 8,
+          "count": 4,
           "consume_items": false
         }
       ],
@@ -59,17 +70,23 @@
           "id": "6D4492B30632D8BE",
           "type": "item",
           "item": {
-            "id": "minecraft:torch",
+            "id": "minecraft:coal",
             "count": 1
           },
-          "count": 8
+          "count": 16
+        },
+        {
+          "id": "2626FC90FDA0A6E7",
+          "type": "xp",
+          "xp": 40
         }
       ]
     },
     {
       "id": "70057E10C632F96A",
-      "x": 0.0,
-      "y": 2.0,
+      "x": 4.4,
+      "y": 0.0,
+      "shape": "rsquare",
       "icon": {
         "id": "minecraft:stone",
         "count": 1
@@ -94,17 +111,23 @@
           "id": "313E609638ACF68F",
           "type": "item",
           "item": {
-            "id": "minecraft:stone",
+            "id": "minecraft:brick",
             "count": 1
           },
-          "count": 2
+          "count": 16
+        },
+        {
+          "id": "2748367D1F9036CB",
+          "type": "xp",
+          "xp": 60
         }
       ]
     },
     {
       "id": "6B2EC04D0A69C271",
-      "x": -6.0,
-      "y": 4.0,
+      "x": 6.6,
+      "y": 2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:stone_pickaxe",
         "count": 1
@@ -122,12 +145,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "7A621BDD737D299B",
+          "type": "xp",
+          "xp": 49
+        }
       ]
     },
     {
       "id": "10E8992854AEF5A5",
-      "x": -3.0,
-      "y": 4.0,
+      "x": 6.6,
+      "y": -3.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:stone_axe",
         "count": 1
@@ -145,12 +176,29 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "470919F7629AAF52",
+          "type": "item",
+          "item": {
+            "id": "minecraft:cooked_porkchop",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "6DD1F37C19AA2595",
+          "type": "xp",
+          "xp": 40
+        }
       ]
     },
     {
       "id": "717F5FA857D2A77F",
-      "x": 0.0,
-      "y": 4.0,
+      "x": 6.6,
+      "y": 0.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:stone_shovel",
         "count": 1
@@ -168,12 +216,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "29D08452A2279D4A",
+          "type": "xp",
+          "xp": 38
+        }
       ]
     },
     {
       "id": "0C68672C3D2D231B",
-      "x": 3.0,
-      "y": 4.0,
+      "x": 4.4,
+      "y": -6.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:stone_hoe",
         "count": 1
@@ -191,12 +247,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "59E5827D1C3646C2",
+          "type": "xp",
+          "xp": 38
+        }
       ]
     },
     {
       "id": "12AF43B5D95B68D9",
-      "x": 6.0,
-      "y": 4.0,
+      "x": 8.8,
+      "y": 2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:stone_sword",
         "count": 1
@@ -214,12 +278,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "20621FE3B743FDA3",
+          "type": "xp",
+          "xp": 60
+        }
       ]
     },
     {
       "id": "4B93B176EBD02956",
-      "x": 9.0,
-      "y": 6.0,
+      "x": 11.0,
+      "y": 0.0,
+      "shape": "circle",
       "icon": {
         "id": "oalgocraft:stone_spear",
         "count": 1
@@ -238,12 +310,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "7E79E67D5834078F",
+          "type": "xp",
+          "xp": 49
+        }
       ]
     },
     {
       "id": "298768DC67A70E79",
-      "x": -6.0,
-      "y": 6.0,
+      "x": 8.8,
+      "y": -2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:stone_helmet",
         "count": 1
@@ -261,12 +341,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "424A9C52B758ACA6",
+          "type": "xp",
+          "xp": 40
+        }
       ]
     },
     {
       "id": "34E4D6C1F1F67008",
-      "x": -3.0,
-      "y": 8.0,
+      "x": 11.0,
+      "y": -2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:stone_chestplate",
         "count": 1
@@ -284,12 +372,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "3BEB1861D8F961F4",
+          "type": "xp",
+          "xp": 60
+        }
       ]
     },
     {
       "id": "4B39C256C3CB1725",
-      "x": 0.0,
-      "y": 10.0,
+      "x": 13.2,
+      "y": -2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:stone_leggings",
         "count": 1
@@ -307,12 +403,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "21DB56F40610E36F",
+          "type": "xp",
+          "xp": 49
+        }
       ]
     },
     {
       "id": "5FD61D97D9544681",
-      "x": 3.0,
-      "y": 12.0,
+      "x": 15.4,
+      "y": -2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:stone_boots",
         "count": 1
@@ -330,14 +434,22 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "265FBB2BE6E7C096",
+          "type": "xp",
+          "xp": 49
+        }
       ]
     },
     {
       "id": "7ABAAEFBF5FB4906",
-      "x": 6.0,
-      "y": 2.0,
+      "x": 6.6,
+      "y": 5.5,
+      "shape": "rsquare",
       "icon": {
-        "id": "minecraft:cobblestone",
+        "id": "minecraft:stonecutter",
         "count": 1
       },
       "dependencies": [
@@ -348,7 +460,7 @@
           "id": "46A5648F30392428",
           "type": "item",
           "item": {
-            "id": "minecraft:cobblestone",
+            "id": "minecraft:stonecutter",
             "count": 1
           },
           "consume_items": false
@@ -359,18 +471,25 @@
           "id": "3DD778AA97A3FFB3",
           "type": "item",
           "item": {
-            "id": "minecraft:cobblestone",
+            "id": "minecraft:glass",
             "count": 1
-          }
+          },
+          "count": 12
+        },
+        {
+          "id": "0FA50DC130C83BE8",
+          "type": "xp",
+          "xp": 65
         }
       ]
     },
     {
       "id": "3CF8846E62308704",
-      "x": -1.0,
-      "y": 6.0,
+      "x": 6.6,
+      "y": -6.0,
+      "shape": "circle",
       "icon": {
-        "id": "minecraft:bread",
+        "id": "farmersdelight:beef_stew",
         "count": 1
       },
       "optional": true,
@@ -382,18 +501,35 @@
           "id": "0860839C064CF5FC",
           "type": "item",
           "item": {
-            "id": "minecraft:bread",
+            "id": "farmersdelight:beef_stew",
             "count": 1
           },
-          "count": 8,
+          "count": 4,
           "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0BC4745A21F433DF",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_carrot",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "0ACE0EFFE34F594B",
+          "type": "xp",
+          "xp": 40
         }
       ]
     },
     {
       "id": "1FF4AEFA2D273966",
-      "x": 9.0,
-      "y": 3.0,
+      "x": 8.8,
+      "y": -4.0,
+      "shape": "circle",
       "icon": {
         "id": "minecraft:chest",
         "count": 1
@@ -410,19 +546,77 @@
             "id": "minecraft:chest",
             "count": 1
           },
-          "count": 2,
+          "count": 4,
           "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0C76EB13745C22AC",
+          "type": "item",
+          "item": {
+            "id": "farmersdelight:cutting_board",
+            "count": 1
+          }
+        },
+        {
+          "id": "1D9800BC762E3E5F",
+          "type": "xp",
+          "xp": 40
+        }
+      ]
+    },
+    {
+      "id": "6FBA6C90A0B438CB",
+      "x": 8.8,
+      "y": 8.2,
+      "shape": "circle",
+      "icon": {
+        "id": "minecraft:smoker",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "7ABAAEFBF5FB4906"
+      ],
+      "tasks": [
+        {
+          "id": "445ECCF2FB80D892",
+          "type": "item",
+          "item": {
+            "id": "minecraft:smoker",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "50D5B3106EB0B2BA",
+          "type": "item",
+          "item": {
+            "id": "minecraft:charcoal",
+            "count": 1
+          },
+          "count": 16
+        },
+        {
+          "id": "5CBD2B1F516E7C41",
+          "type": "xp",
+          "xp": 60
         }
       ]
     },
     {
       "id": "18D3A22BD60C5223",
-      "x": 12.0,
-      "y": 8.0,
+      "x": 11.0,
+      "y": 3.2,
+      "shape": "diamond",
       "icon": {
-        "id": "minecraft:compass",
+        "id": "minecraft:map",
         "count": 1
       },
+      "size": 1.15,
       "optional": true,
       "dependencies": [
         "12AF43B5D95B68D9",
@@ -438,36 +632,29 @@
           },
           "consume_items": false
         }
-      ]
-    },
-    {
-      "id": "6FBA6C90A0B438CB",
-      "x": 9.0,
-      "y": 10.0,
-      "icon": {
-        "id": "minecraft:cobblestone",
-        "count": 1
-      },
-      "optional": true,
-      "dependencies": [
-        "7ABAAEFBF5FB4906"
       ],
-      "tasks": [
+      "rewards": [
         {
-          "id": "445ECCF2FB80D892",
+          "id": "08ACE6901F112E68",
           "type": "item",
           "item": {
-            "id": "minecraft:cobblestone",
+            "id": "minecraft:torch",
             "count": 1
           },
-          "consume_items": false
+          "count": 16
+        },
+        {
+          "id": "159857845ABF0499",
+          "type": "xp",
+          "xp": 65
         }
       ]
     },
     {
       "id": "013F6F2D11D9704B",
-      "x": -10.0,
-      "y": 2.0,
+      "x": 8.8,
+      "y": 5.8,
+      "shape": "rsquare",
       "icon": {
         "id": "minecraft:furnace",
         "count": 1
@@ -485,12 +672,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "17F416F14198BE59",
+          "type": "xp",
+          "xp": 46
+        }
       ]
     },
     {
       "id": "0D7723F08017AB4E",
-      "x": -13.0,
-      "y": 4.0,
+      "x": 11.0,
+      "y": 5.8,
+      "shape": "rsquare",
       "icon": {
         "id": "minecraft:stone_bricks",
         "count": 1
@@ -509,12 +704,20 @@
           "count": 32,
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "414C5F71F0F6D31C",
+          "type": "xp",
+          "xp": 46
+        }
       ]
     },
     {
       "id": "11680627F656C3F5",
-      "x": -10.0,
-      "y": 6.0,
+      "x": 13.2,
+      "y": 5.8,
+      "shape": "rsquare",
       "icon": {
         "id": "minecraft:barrel",
         "count": 1
@@ -533,12 +736,20 @@
           "count": 2,
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "43DED947C15E100C",
+          "type": "xp",
+          "xp": 46
+        }
       ]
     },
     {
       "id": "730716032ACAB003",
-      "x": -13.0,
-      "y": 8.0,
+      "x": 15.4,
+      "y": 5.8,
+      "shape": "rsquare",
       "icon": {
         "id": "minecraft:composter",
         "count": 1
@@ -556,12 +767,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "230F459A23B9342D",
+          "type": "xp",
+          "xp": 46
+        }
       ]
     },
     {
       "id": "57BEDB5160369639",
-      "x": -10.0,
-      "y": 10.0,
+      "x": 17.6,
+      "y": 5.8,
+      "shape": "rsquare",
       "icon": {
         "id": "farmersdelight:cooking_pot",
         "count": 1
@@ -579,12 +798,29 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "7E1FEFF1AE85BEDE",
+          "type": "item",
+          "item": {
+            "id": "minecraft:oak_planks",
+            "count": 1
+          },
+          "count": 16
+        },
+        {
+          "id": "32D1E24DBE98CAE4",
+          "type": "xp",
+          "xp": 49
+        }
       ]
     },
     {
       "id": "51FAA742163B2C5B",
-      "x": 15.0,
-      "y": 3.0,
+      "x": 8.8,
+      "y": -6.0,
+      "shape": "circle",
       "icon": {
         "id": "nourished:nourished_book",
         "count": 1
@@ -603,16 +839,25 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "17622197049FA12F",
+          "type": "xp",
+          "xp": 65
+        }
       ]
     },
     {
       "id": "529BAC81C570B164",
-      "x": 18.0,
-      "y": 3.0,
+      "x": 17.6,
+      "y": 0.0,
+      "shape": "gear",
       "icon": {
-        "id": "minecraft:cobblestone",
+        "id": "minecraft:totem_of_undying",
         "count": 1
       },
+      "size": 1.35,
       "dependencies": [
         "12AF43B5D95B68D9",
         "5FD61D97D9544681"
@@ -624,16 +869,35 @@
           "entity": "minecraft:evoker",
           "value": 1
         }
+      ],
+      "rewards": [
+        {
+          "id": "079184214E433C81",
+          "type": "item",
+          "item": {
+            "id": "minecraft:emerald",
+            "count": 1
+          },
+          "count": 12
+        },
+        {
+          "id": "3FF7793953B02612",
+          "type": "xp_levels",
+          "xp_levels": 2
+        }
       ]
     },
     {
       "id": "7538E49A0E823B7B",
-      "x": 0.0,
-      "y": 15.0,
+      "x": 20.2,
+      "y": 0.5,
+      "shape": "octagon",
       "icon": {
         "id": "oalgocraft:relic_stone",
         "count": 1
       },
+      "size": 1.75,
+      "hide_dependency_lines": true,
       "dependencies": [
         "236F5A1AF96CB766",
         "5A738162D838ADE5",
@@ -671,16 +935,21 @@
           "id": "3FC9061C75C346ED",
           "type": "command",
           "command": "/oalgocraft age unlock @s 3",
-          "silent": true,
-          "permission_level": 2
+          "permission_level": 2,
+          "silent": true
         },
         {
           "id": "3777AE397C4E3434",
           "type": "command",
           "command": "/puffish_skills points add @s puffish_skills:classes 2",
+          "permission_level": 2,
           "silent": true,
-          "auto": "enabled",
-          "permission_level": 2
+          "auto": "enabled"
+        },
+        {
+          "id": "36DA384F74850358",
+          "type": "xp_levels",
+          "xp_levels": 4
         }
       ]
     }

@@ -10,17 +10,20 @@
   "tags": [
     "age_05"
   ],
-  "default_quest_shape": "",
+  "autofocus_id": "3E897A88E66452A1",
+  "default_quest_shape": "rsquare",
   "default_hide_dependency_lines": false,
   "quests": [
     {
       "id": "22BB60641D9645D5",
       "x": 0.0,
       "y": 0.0,
+      "shape": "hexagon",
       "icon": {
-        "id": "oalgocraft:wrought_iron_ingot",
+        "id": "minecraft:smithing_table",
         "count": 1
       },
+      "size": 1.5,
       "dependencies": [
         "4270FF2D7EA4EC8B"
       ],
@@ -29,14 +32,22 @@
           "id": "3F8BEFB1CB79E0F5",
           "type": "checkmark"
         }
+      ],
+      "rewards": [
+        {
+          "id": "6DC78B1BEA81721D",
+          "type": "xp",
+          "xp": 95
+        }
       ]
     },
     {
       "id": "6BC0F342F8BCD324",
-      "x": -2.0,
-      "y": 2.0,
+      "x": 2.2,
+      "y": 0.0,
+      "shape": "rsquare",
       "icon": {
-        "id": "minecraft:torch",
+        "id": "minecraft:golden_apple",
         "count": 1
       },
       "dependencies": [
@@ -47,10 +58,10 @@
           "id": "74B2DF082B62AF38",
           "type": "item",
           "item": {
-            "id": "minecraft:torch",
+            "id": "minecraft:golden_apple",
             "count": 1
           },
-          "count": 8,
+          "count": 2,
           "consume_items": false
         }
       ],
@@ -59,17 +70,23 @@
           "id": "13CC97018DAAAAF1",
           "type": "item",
           "item": {
-            "id": "minecraft:torch",
+            "id": "aether:ambrosium_shard",
             "count": 1
           },
           "count": 8
+        },
+        {
+          "id": "13E4FA2DEBF57AC4",
+          "type": "xp",
+          "xp": 70
         }
       ]
     },
     {
       "id": "3BAC4BE15CAAFFC1",
-      "x": 0.0,
-      "y": 2.0,
+      "x": 4.4,
+      "y": 0.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:wrought_iron_ingot",
         "count": 1
@@ -94,17 +111,23 @@
           "id": "45987678149D898D",
           "type": "item",
           "item": {
-            "id": "oalgocraft:wrought_iron_ingot",
+            "id": "minecraft:lapis_lazuli",
             "count": 1
           },
-          "count": 2
+          "count": 16
+        },
+        {
+          "id": "5D71B72CF72D7A0B",
+          "type": "xp",
+          "xp": 105
         }
       ]
     },
     {
       "id": "3E897A88E66452A1",
-      "x": -6.0,
-      "y": 4.0,
+      "x": 6.6,
+      "y": 2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:wrought_iron_pickaxe",
         "count": 1
@@ -122,12 +145,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "22D66CF8F19FB087",
+          "type": "xp",
+          "xp": 85
+        }
       ]
     },
     {
       "id": "60DD1EC53AE81C69",
-      "x": -3.0,
-      "y": 4.0,
+      "x": 6.6,
+      "y": -3.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:wrought_iron_axe",
         "count": 1
@@ -145,12 +176,29 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "452A622FCA44E4AD",
+          "type": "item",
+          "item": {
+            "id": "minecraft:name_tag",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "2D229F81C46E7C7E",
+          "type": "xp",
+          "xp": 70
+        }
       ]
     },
     {
       "id": "782831FFFB740D67",
-      "x": 0.0,
-      "y": 4.0,
+      "x": 6.6,
+      "y": 0.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:wrought_iron_shovel",
         "count": 1
@@ -168,12 +216,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "48984D81282460DB",
+          "type": "xp",
+          "xp": 68
+        }
       ]
     },
     {
       "id": "236CA0A214DB0652",
-      "x": 3.0,
-      "y": 4.0,
+      "x": 4.4,
+      "y": -6.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:wrought_iron_hoe",
         "count": 1
@@ -191,12 +247,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "1F365E01689C0B62",
+          "type": "xp",
+          "xp": 68
+        }
       ]
     },
     {
       "id": "0916803F28F23971",
-      "x": 6.0,
-      "y": 4.0,
+      "x": 8.8,
+      "y": 2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:wrought_iron_sword",
         "count": 1
@@ -214,12 +278,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "2B793431ACFC0FE5",
+          "type": "xp",
+          "xp": 105
+        }
       ]
     },
     {
       "id": "3E16916B4C287982",
-      "x": 9.0,
-      "y": 6.0,
+      "x": 11.0,
+      "y": 0.0,
+      "shape": "circle",
       "icon": {
         "id": "oalgocraft:wrought_iron_spear",
         "count": 1
@@ -238,12 +310,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "3194A9DD0346A9E7",
+          "type": "xp",
+          "xp": 85
+        }
       ]
     },
     {
       "id": "18E5E8693843E9D1",
-      "x": -6.0,
-      "y": 6.0,
+      "x": 8.8,
+      "y": -2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:wrought_iron_helmet",
         "count": 1
@@ -261,12 +341,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "26A2EB2D7DF6C69F",
+          "type": "xp",
+          "xp": 70
+        }
       ]
     },
     {
       "id": "503654CD71C9ED81",
-      "x": -3.0,
-      "y": 8.0,
+      "x": 11.0,
+      "y": -2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:wrought_iron_chestplate",
         "count": 1
@@ -284,12 +372,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "7E09F9605B0713AA",
+          "type": "xp",
+          "xp": 105
+        }
       ]
     },
     {
       "id": "7E44F951BDA8208D",
-      "x": 0.0,
-      "y": 10.0,
+      "x": 13.2,
+      "y": -2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:wrought_iron_leggings",
         "count": 1
@@ -307,12 +403,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "3220F55110AE9C14",
+          "type": "xp",
+          "xp": 85
+        }
       ]
     },
     {
       "id": "543DD51CB6EA58A5",
-      "x": 3.0,
-      "y": 12.0,
+      "x": 15.4,
+      "y": -2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:wrought_iron_boots",
         "count": 1
@@ -330,14 +434,22 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "42517A97BF91BA0A",
+          "type": "xp",
+          "xp": 85
+        }
       ]
     },
     {
       "id": "73C4C16FC7239FF0",
-      "x": 6.0,
-      "y": 2.0,
+      "x": 6.6,
+      "y": 5.5,
+      "shape": "rsquare",
       "icon": {
-        "id": "oalgocraft:wrought_iron_ingot",
+        "id": "minecraft:iron_ingot",
         "count": 1
       },
       "dependencies": [
@@ -348,9 +460,10 @@
           "id": "79B4D53AD103C19A",
           "type": "item",
           "item": {
-            "id": "oalgocraft:wrought_iron_ingot",
+            "id": "minecraft:iron_ingot",
             "count": 1
           },
+          "count": 8,
           "consume_items": false
         }
       ],
@@ -359,18 +472,25 @@
           "id": "399BAC39C28DCB0D",
           "type": "item",
           "item": {
-            "id": "oalgocraft:wrought_iron_ingot",
+            "id": "minecraft:redstone",
             "count": 1
-          }
+          },
+          "count": 16
+        },
+        {
+          "id": "16784ECCD248C335",
+          "type": "xp",
+          "xp": 110
         }
       ]
     },
     {
       "id": "469DC1BC65DE8426",
-      "x": -1.0,
-      "y": 6.0,
+      "x": 6.6,
+      "y": -6.0,
+      "shape": "circle",
       "icon": {
-        "id": "minecraft:bread",
+        "id": "minecraft:rabbit_stew",
         "count": 1
       },
       "optional": true,
@@ -382,20 +502,37 @@
           "id": "2984BDBFEE92A382",
           "type": "item",
           "item": {
-            "id": "minecraft:bread",
+            "id": "minecraft:rabbit_stew",
             "count": 1
           },
-          "count": 8,
+          "count": 2,
           "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "74604D9C814DA898",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_carrot",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "17C2CB8331DD7B98",
+          "type": "xp",
+          "xp": 70
         }
       ]
     },
     {
       "id": "243BA0ABEC7ECA0E",
-      "x": 9.0,
-      "y": 3.0,
+      "x": 8.8,
+      "y": -4.0,
+      "shape": "circle",
       "icon": {
-        "id": "minecraft:chest",
+        "id": "ironfurnaces:iron_furnace",
         "count": 1
       },
       "optional": true,
@@ -407,41 +544,36 @@
           "id": "6BF7D7779A0E35CB",
           "type": "item",
           "item": {
-            "id": "minecraft:chest",
+            "id": "ironfurnaces:iron_furnace",
             "count": 1
           },
-          "count": 2,
           "consume_items": false
         }
-      ]
-    },
-    {
-      "id": "0F1482E2D77011C7",
-      "x": 12.0,
-      "y": 8.0,
-      "icon": {
-        "id": "oalgocraft:wrought_iron_ingot",
-        "count": 1
-      },
-      "optional": true,
-      "dependencies": [
-        "0916803F28F23971",
-        "73C4C16FC7239FF0"
       ],
-      "tasks": [
+      "rewards": [
         {
-          "id": "7637D064444CAD52",
-          "type": "dimension",
-          "dimension": "aether:the_aether"
+          "id": "2DF280C4227284EF",
+          "type": "item",
+          "item": {
+            "id": "minecraft:coal_block",
+            "count": 1
+          },
+          "count": 3
+        },
+        {
+          "id": "31F4FC7773334C13",
+          "type": "xp",
+          "xp": 70
         }
       ]
     },
     {
       "id": "5DC586F8B40BEDD3",
-      "x": 9.0,
-      "y": 10.0,
+      "x": 8.8,
+      "y": 8.2,
+      "shape": "circle",
       "icon": {
-        "id": "oalgocraft:wrought_iron_ingot",
+        "id": "minecraft:hopper",
         "count": 1
       },
       "optional": true,
@@ -453,17 +585,74 @@
           "id": "474DA5AF30CF0196",
           "type": "item",
           "item": {
-            "id": "oalgocraft:wrought_iron_ingot",
+            "id": "minecraft:hopper",
             "count": 1
           },
+          "count": 4,
           "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "7BA5E03B9BDA5E77",
+          "type": "item",
+          "item": {
+            "id": "minecraft:iron_ingot",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "2CE93669F1553189",
+          "type": "xp",
+          "xp": 105
+        }
+      ]
+    },
+    {
+      "id": "0F1482E2D77011C7",
+      "x": 11.0,
+      "y": 3.2,
+      "shape": "diamond",
+      "icon": {
+        "id": "aether:aether_portal_frame",
+        "count": 1
+      },
+      "size": 1.15,
+      "optional": true,
+      "dependencies": [
+        "0916803F28F23971",
+        "73C4C16FC7239FF0"
+      ],
+      "tasks": [
+        {
+          "id": "7637D064444CAD52",
+          "type": "dimension",
+          "dimension": "aether:the_aether"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "426DBBF013BA7FB8",
+          "type": "item",
+          "item": {
+            "id": "minecraft:emerald",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "4B13F63A76058A29",
+          "type": "xp",
+          "xp": 150
         }
       ]
     },
     {
       "id": "0FDC7EA71ED47D33",
-      "x": -10.0,
-      "y": 2.0,
+      "x": 8.8,
+      "y": 5.8,
+      "shape": "rsquare",
       "icon": {
         "id": "minecraft:iron_block",
         "count": 1
@@ -482,12 +671,20 @@
           "count": 2,
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "1E6FD92DE591A632",
+          "type": "xp",
+          "xp": 82
+        }
       ]
     },
     {
       "id": "4B28D28AA053275B",
-      "x": -13.0,
-      "y": 4.0,
+      "x": 11.0,
+      "y": 5.8,
+      "shape": "rsquare",
       "icon": {
         "id": "minecraft:anvil",
         "count": 1
@@ -505,12 +702,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "21236A84C00D09E8",
+          "type": "xp",
+          "xp": 82
+        }
       ]
     },
     {
       "id": "3362D021FD7AAA73",
-      "x": -10.0,
-      "y": 6.0,
+      "x": 13.2,
+      "y": 5.8,
+      "shape": "rsquare",
       "icon": {
         "id": "minecraft:bucket",
         "count": 1
@@ -529,12 +734,20 @@
           "count": 2,
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "7485A0552BDEA19B",
+          "type": "xp",
+          "xp": 82
+        }
       ]
     },
     {
       "id": "37C6518CFCCCB905",
-      "x": -13.0,
-      "y": 8.0,
+      "x": 15.4,
+      "y": 5.8,
+      "shape": "rsquare",
       "icon": {
         "id": "minecraft:shield",
         "count": 1
@@ -552,12 +765,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "78C6DADC1E83E4C4",
+          "type": "xp",
+          "xp": 82
+        }
       ]
     },
     {
       "id": "130C1C87FEB197BA",
-      "x": -10.0,
-      "y": 10.0,
+      "x": 17.6,
+      "y": 5.8,
+      "shape": "rsquare",
       "icon": {
         "id": "minecraft:blast_furnace",
         "count": 1
@@ -575,12 +796,29 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "359619E226D7B0AC",
+          "type": "item",
+          "item": {
+            "id": "minecraft:gold_ingot",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "6A09E6DF8F17F942",
+          "type": "xp",
+          "xp": 85
+        }
       ]
     },
     {
       "id": "1E2A63C03E5921C1",
-      "x": 15.0,
-      "y": 3.0,
+      "x": 13.2,
+      "y": 3.2,
+      "shape": "circle",
       "icon": {
         "id": "oalgocraft:wrought_iron_ingot",
         "count": 1
@@ -596,16 +834,25 @@
           "entity": "aether:slider",
           "value": 1
         }
+      ],
+      "rewards": [
+        {
+          "id": "58955F8CCC92F9BF",
+          "type": "xp",
+          "xp": 110
+        }
       ]
     },
     {
       "id": "0391DF9630E555ED",
-      "x": 18.0,
-      "y": 3.0,
+      "x": 17.6,
+      "y": 0.0,
+      "shape": "gear",
       "icon": {
-        "id": "oalgocraft:wrought_iron_ingot",
+        "id": "mowziesmobs:ice_crystal",
         "count": 1
       },
+      "size": 1.35,
       "dependencies": [
         "0916803F28F23971",
         "543DD51CB6EA58A5"
@@ -617,16 +864,34 @@
           "entity": "mowziesmobs:frostmaw",
           "value": 1
         }
+      ],
+      "rewards": [
+        {
+          "id": "30015176E58D1224",
+          "type": "item",
+          "item": {
+            "id": "aether:zanite_gemstone",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "3DC306F0EBAA6BD9",
+          "type": "xp_levels",
+          "xp_levels": 3
+        }
       ]
     },
     {
       "id": "2E470AF96CEF52F6",
-      "x": 15.0,
-      "y": 8.0,
+      "x": 11.0,
+      "y": 8.2,
+      "shape": "diamond",
       "icon": {
-        "id": "oalgocraft:wrought_iron_ingot",
+        "id": "minecraft:compass",
         "count": 1
       },
+      "size": 1.15,
       "optional": true,
       "dependencies": [
         "73C4C16FC7239FF0"
@@ -637,16 +902,26 @@
           "type": "dimension",
           "dimension": "bloxysstructures:adventure_realm"
         }
+      ],
+      "rewards": [
+        {
+          "id": "4CB5D78094612025",
+          "type": "xp",
+          "xp": 120
+        }
       ]
     },
     {
       "id": "4F8FEE1289605C09",
-      "x": 0.0,
-      "y": 15.0,
+      "x": 20.2,
+      "y": 0.5,
+      "shape": "octagon",
       "icon": {
         "id": "oalgocraft:relic_iron",
         "count": 1
       },
+      "size": 1.75,
+      "hide_dependency_lines": true,
       "dependencies": [
         "22BB60641D9645D5",
         "6BC0F342F8BCD324",
@@ -684,16 +959,21 @@
           "id": "695683E3C3DDB3FA",
           "type": "command",
           "command": "/oalgocraft age unlock @s 6",
-          "silent": true,
-          "permission_level": 2
+          "permission_level": 2,
+          "silent": true
         },
         {
           "id": "33CDE3BDF5F4C5CA",
           "type": "command",
           "command": "/puffish_skills points add @s puffish_skills:classes 2",
+          "permission_level": 2,
           "silent": true,
-          "auto": "enabled",
-          "permission_level": 2
+          "auto": "enabled"
+        },
+        {
+          "id": "30723322940FCD0C",
+          "type": "xp_levels",
+          "xp_levels": 5
         }
       ]
     }

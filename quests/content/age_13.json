@@ -3,84 +3,99 @@
   "key": "divine",
   "chapter_title": "Divine Age",
   "chapter_title_it": "Età Divina",
-  "chapter_subtitle": "Celestial gold binds divine relics, sacred gardens, and powerful magic.",
-  "chapter_subtitle_it": "L'oro celeste unisce reliquie divine, giardini sacri e magia potente.",
+  "chapter_subtitle": "Celestial gold binds divine relics, sacred aura, and spirit craft.",
+  "chapter_subtitle_it": "L'oro celeste unisce reliquie divine, aura sacra e rituali spirituali.",
   "icon": "minecraft:nether_star",
   "quests": [
     {
       "key": "a13_start",
       "title": "Enter the Divine Age",
       "title_it": "Entra nell'Età Divina",
-      "subtitle": "Divine Age",
+      "subtitle": "Chapter Start · Divine Age",
+      "subtitle_it": "Inizio Capitolo · Età Divina",
       "description": [
-        "Celestial gold binds divine relics, sacred gardens, and powerful magic.",
-        "Confirm that this Age is now your active frontier."
+        "Celestial gold binds divine relics, sacred aura, and spirit craft.",
+        "Mark the Divine Age as your active frontier to unlock its quests."
       ],
       "description_it": [
-        "L'oro celeste unisce reliquie divine, giardini sacri e magia potente.",
-        "Conferma questa Età come frontiera attiva."
+        "L'oro celeste unisce reliquie divine, aura sacra e rituali spirituali.",
+        "Conferma l'Età Divina come frontiera attiva per sbloccare le missioni."
       ],
       "category": "Getting Started",
       "mandatory": true,
       "depends_on": [
         "a12_complete"
       ],
-      "icon": "minecraft:nether_star",
+      "icon": "naturesaura:gold_leaf",
       "tasks": [
         {
           "type": "checkmark",
-          "title": "Record your first field note"
+          "title": "Begin the Divine Age",
+          "title_it": "Inizia l'Età Divina"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 215
+        }
+      ],
+      "shape": "hexagon"
     },
     {
       "key": "a13_field_kit",
-      "title": "Prepare a field kit",
-      "title_it": "Prepara un kit da campo",
-      "subtitle": "Divine Age",
+      "title": "Charge an aura cache",
+      "title_it": "Carica una riserva d'aura",
+      "subtitle": "Field Prep · Divine Age",
+      "subtitle_it": "Preparazione · Età Divina",
       "description": [
-        "The Celestial Realm is a test of preparation as much as strength.",
-        "Celestial gold binds divine relics, sacred gardens, and powerful magic."
+        "Every expedition in the Divine Age starts with reliable field gear.",
+        "Keep these supplies ready before heading underground or into new biomes."
       ],
       "description_it": [
-        "L'oro celeste unisce reliquie divine, giardini sacri e magia potente.",
-        "Il Regno Celeste mette alla prova preparazione e forza."
+        "Ogni spedizione nell'Età Divina inizia con attrezzatura da campo affidabile.",
+        "Tieni pronte queste scorte prima di scendere in miniera o esplorare."
       ],
       "category": "Survival",
       "mandatory": true,
       "depends_on": [
         "a13_start"
       ],
-      "icon": "minecraft:torch",
+      "icon": "naturesaura:aura_cache",
       "tasks": [
         {
           "type": "item",
-          "title": "Carry a dependable camp supply",
-          "item": "minecraft:torch",
-          "count": 8
+          "title": "Prepare charge an aura cache",
+          "title_it": "Carica una riserva d'aura",
+          "item": "naturesaura:aura_cache",
+          "count": 1
         }
       ],
       "rewards": [
         {
           "type": "item",
-          "item": "minecraft:torch",
+          "item": "naturesaura:infused_iron",
           "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 150
         }
       ]
     },
     {
       "key": "a13_signature_material",
       "title": "Secure celestial gold",
-      "title_it": "Ottieni celestial gold",
-      "subtitle": "Divine Age",
+      "title_it": "Ottieni l'oro celeste",
+      "subtitle": "Key Material · Divine Age",
+      "subtitle_it": "Materiale Chiave · Età Divina",
       "description": [
-        "The Celestial Realm is a test of preparation as much as strength.",
-        "Celestial gold binds divine relics, sacred gardens, and powerful magic."
+        "Celestial gold is the defining material of the Divine Age.",
+        "You need a steady supply to forge this tier's tools, weapons, and armor."
       ],
       "description_it": [
-        "L'oro celeste unisce reliquie divine, giardini sacri e magia potente.",
-        "Il Regno Celeste mette alla prova preparazione e forza."
+        "Materiale simbolo dell'Età Divina: l'oro celeste.",
+        "Ti servirà in quantità costante per forgiare utensili, armi e armature."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -91,7 +106,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Gather the signature material: celestial gold",
+          "title": "Gather 4x celestial gold",
+          "title_it": "Raccogli 4x l'oro celeste",
           "item": "oalgocraft:celestial_gold_ingot",
           "count": 4
         }
@@ -99,23 +115,28 @@
       "rewards": [
         {
           "type": "item",
-          "item": "oalgocraft:celestial_gold_ingot",
-          "count": 2
+          "item": "naturesaura:sky_ingot",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 225
         }
       ]
     },
     {
       "key": "a13_pickaxe",
-      "title": "Make a mining tool",
-      "title_it": "Crea uno strumento da miniera",
-      "subtitle": "Divine Age",
+      "title": "Celestial Gold Pickaxe",
+      "title_it": "Piccone d'Oro Celeste",
+      "subtitle": "Tools · Divine Age",
+      "subtitle_it": "Utensili · Età Divina",
       "description": [
-        "The Celestial Realm is a test of preparation as much as strength.",
-        "Celestial gold binds divine relics, sacred gardens, and powerful magic."
+        "Forge the Celestial Gold pickaxe to crack tougher ores and speed up mining.",
+        "Stronger mining tiers unlock essential resources for later branches."
       ],
       "description_it": [
-        "L'oro celeste unisce reliquie divine, giardini sacri e magia potente.",
-        "Il Regno Celeste mette alla prova preparazione e forza."
+        "Forgia il Piccone d'Oro Celeste per rompere minerali più duri e scavare più veloce.",
+        "Un grado superiore apre l'accesso alle risorse dei rami successivi."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -126,24 +147,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age pickaxe",
+          "title": "Craft the Celestial Gold pickaxe",
+          "title_it": "Forgia il Piccone d'Oro Celeste",
           "item": "oalgocraft:celestial_gold_pickaxe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 181
+        }
+      ]
     },
     {
       "key": "a13_axe",
-      "title": "Equip for woodwork",
-      "title_it": "Preparati a lavorare il legno",
-      "subtitle": "Divine Age",
+      "title": "Celestial Gold Axe",
+      "title_it": "Ascia d'Oro Celeste",
+      "subtitle": "Tools · Divine Age",
+      "subtitle_it": "Utensili · Età Divina",
       "description": [
-        "The Celestial Realm is a test of preparation as much as strength.",
-        "Celestial gold binds divine relics, sacred gardens, and powerful magic."
+        "The Celestial Gold axe harvests timber quickly and doubles as a heavy cleaver.",
+        "This node opens the armor crafting chain and storage upgrades."
       ],
       "description_it": [
-        "L'oro celeste unisce reliquie divine, giardini sacri e magia potente.",
-        "Il Regno Celeste mette alla prova preparazione e forza."
+        "L'Ascia d'Oro Celeste abbatte il legname rapidamente e colpisce duro in mischia.",
+        "Questo nodo sblocca il ramo dell'armatura e il potenziamento dei depositi."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -154,24 +182,36 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age axe",
+          "title": "Craft the Celestial Gold axe",
+          "title_it": "Forgia l'Ascia d'Oro Celeste",
           "item": "oalgocraft:celestial_gold_axe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "naturesaura:gold_leaf",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 150
+        }
+      ]
     },
     {
       "key": "a13_shovel",
-      "title": "Shape the terrain",
-      "title_it": "Modella il terreno",
-      "subtitle": "Divine Age",
+      "title": "Celestial Gold Shovel",
+      "title_it": "Pala d'Oro Celeste",
+      "subtitle": "Tools · Divine Age",
+      "subtitle_it": "Utensili · Età Divina",
       "description": [
-        "The Celestial Realm is a test of preparation as much as strength.",
-        "Celestial gold binds divine relics, sacred gardens, and powerful magic."
+        "Use the Celestial Gold shovel to clear earth, gravel, and sand when expanding your base.",
+        "Fast terrain clearing saves time during quarry and build projects."
       ],
       "description_it": [
-        "L'oro celeste unisce reliquie divine, giardini sacri e magia potente.",
-        "Il Regno Celeste mette alla prova preparazione e forza."
+        "Usa la Pala d'Oro Celeste per rimuovere terra, ghiaia e sabbia mentre espandi la base.",
+        "Spianare rapidamente il terreno velocizza cave e costruzioni."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -182,24 +222,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age shovel",
+          "title": "Craft the Celestial Gold shovel",
+          "title_it": "Forgia la Pala d'Oro Celeste",
           "item": "oalgocraft:celestial_gold_shovel"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 148
+        }
+      ]
     },
     {
       "key": "a13_hoe",
-      "title": "Secure a harvest",
-      "title_it": "Assicura un raccolto",
-      "subtitle": "Divine Age",
+      "title": "Celestial Gold Hoe",
+      "title_it": "Zappa d'Oro Celeste",
+      "subtitle": "Farming · Divine Age",
+      "subtitle_it": "Agricoltura · Età Divina",
       "description": [
-        "The Celestial Realm is a test of preparation as much as strength.",
-        "Celestial gold binds divine relics, sacred gardens, and powerful magic."
+        "Till productive farmland and clear leaves with the Celestial Gold hoe.",
+        "Reliable harvests keep your food diversity high throughout the Age."
       ],
       "description_it": [
-        "L'oro celeste unisce reliquie divine, giardini sacri e magia potente.",
-        "Il Regno Celeste mette alla prova preparazione e forza."
+        "Ara campi fertili e ripulisci le chiome con la Zappa d'Oro Celeste.",
+        "Un buon raccolto mantiene alta la varietà alimentare per tutta l'Età."
       ],
       "category": "Farming",
       "mandatory": true,
@@ -210,24 +257,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age hoe",
+          "title": "Craft the Celestial Gold hoe",
+          "title_it": "Forgia la Zappa d'Oro Celeste",
           "item": "oalgocraft:celestial_gold_hoe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 148
+        }
+      ]
     },
     {
       "key": "a13_sword",
-      "title": "Train with the new edge",
-      "title_it": "Addestrati con la nuova lama",
-      "subtitle": "Divine Age",
+      "title": "Celestial Gold Sword",
+      "title_it": "Spada d'Oro Celeste",
+      "subtitle": "Combat · Divine Age",
+      "subtitle_it": "Combattimento · Età Divina",
       "description": [
-        "The Celestial Realm is a test of preparation as much as strength.",
-        "Celestial gold binds divine relics, sacred gardens, and powerful magic."
+        "A sharp Celestial Gold blade is essential before facing this Age's guardian.",
+        "Pair it with armor and food before venturing into hostile territory."
       ],
       "description_it": [
-        "L'oro celeste unisce reliquie divine, giardini sacri e magia potente.",
-        "Il Regno Celeste mette alla prova preparazione e forza."
+        "Una lama d'Oro Celeste affilata è indispensabile contro il guardiano dell'Età.",
+        "Abbinala a un'armatura completa e provviste prima di uscire."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -238,24 +292,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age sword",
+          "title": "Craft the Celestial Gold sword",
+          "title_it": "Forgia la Spada d'Oro Celeste",
           "item": "oalgocraft:celestial_gold_sword"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 225
+        }
+      ]
     },
     {
       "key": "a13_spear",
-      "title": "Choose a reach weapon",
-      "title_it": "Scegli un'arma dalla lunga portata",
-      "subtitle": "Divine Age",
+      "title": "Celestial Gold Spear",
+      "title_it": "Lancia d'Oro Celeste",
+      "subtitle": "Optional Weapon · Divine Age",
+      "subtitle_it": "Arma Facoltativa · Età Divina",
       "description": [
-        "The Celestial Realm is a test of preparation as much as strength.",
-        "Celestial gold binds divine relics, sacred gardens, and powerful magic."
+        "The Celestial Gold spear trades sweeping cuts for safer reach against charging foes.",
+        "Ideal for holding narrow dungeon corridors and mounted duels."
       ],
       "description_it": [
-        "L'oro celeste unisce reliquie divine, giardini sacri e magia potente.",
-        "Il Regno Celeste mette alla prova preparazione e forza."
+        "La Lancia d'Oro Celeste offre portata superiore per tenere a distanza i nemici.",
+        "Ideale nei corridoi stretti dei dungeon e negli scontri veloci."
       ],
       "category": "Weapons and Armor",
       "mandatory": false,
@@ -266,24 +327,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age spear",
+          "title": "Craft the Celestial Gold spear",
+          "title_it": "Forgia la Lancia d'Oro Celeste",
           "item": "oalgocraft:celestial_gold_spear"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 181
+        }
+      ]
     },
     {
       "key": "a13_helmet",
-      "title": "Protect the head",
-      "title_it": "Proteggi la testa",
-      "subtitle": "Divine Age",
+      "title": "Celestial Gold Helmet",
+      "title_it": "Elmo d'Oro Celeste",
+      "subtitle": "Armor 1/4 · Divine Age",
+      "subtitle_it": "Armatura 1/4 · Età Divina",
       "description": [
-        "The Celestial Realm is a test of preparation as much as strength.",
-        "Celestial gold binds divine relics, sacred gardens, and powerful magic."
+        "Start the Celestial Gold armor set by shielding your head against ambush hits.",
+        "Completing the full set dramatically improves boss survivability."
       ],
       "description_it": [
-        "L'oro celeste unisce reliquie divine, giardini sacri e magia potente.",
-        "Il Regno Celeste mette alla prova preparazione e forza."
+        "Inizia il set d'armatura d'Oro Celeste proteggendo la testa dagli agguati.",
+        "Completare il set aumenta drasticamente la resistenza contro i boss."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -294,24 +362,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age helmet",
+          "title": "Craft the Celestial Gold helmet",
+          "title_it": "Forgia l'Elmo d'Oro Celeste",
           "item": "oalgocraft:celestial_gold_helmet"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 150
+        }
+      ]
     },
     {
       "key": "a13_chestplate",
-      "title": "Build a strong cuirass",
-      "title_it": "Crea una corazza resistente",
-      "subtitle": "Divine Age",
+      "title": "Celestial Gold Chestplate",
+      "title_it": "Corazza d'Oro Celeste",
+      "subtitle": "Armor 2/4 · Divine Age",
+      "subtitle_it": "Armatura 2/4 · Età Divina",
       "description": [
-        "The Celestial Realm is a test of preparation as much as strength.",
-        "Celestial gold binds divine relics, sacred gardens, and powerful magic."
+        "The Celestial Gold chestplate supplies the bulk of your armor rating.",
+        "Enchant it early if you plan to explore dangerous structures."
       ],
       "description_it": [
-        "L'oro celeste unisce reliquie divine, giardini sacri e magia potente.",
-        "Il Regno Celeste mette alla prova preparazione e forza."
+        "La Corazza d'Oro Celeste garantisce la parte principale della tua difesa.",
+        "Valuta di incantarla presto prima di entrare in strutture pericolose."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -322,24 +397,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age chestplate",
+          "title": "Craft the Celestial Gold chestplate",
+          "title_it": "Forgia la Corazza d'Oro Celeste",
           "item": "oalgocraft:celestial_gold_chestplate"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 225
+        }
+      ]
     },
     {
       "key": "a13_leggings",
-      "title": "Protect the legs",
-      "title_it": "Proteggi le gambe",
-      "subtitle": "Divine Age",
+      "title": "Celestial Gold Leggings",
+      "title_it": "Gambali d'Oro Celeste",
+      "subtitle": "Armor 3/4 · Divine Age",
+      "subtitle_it": "Armatura 3/4 · Età Divina",
       "description": [
-        "The Celestial Realm is a test of preparation as much as strength.",
-        "Celestial gold binds divine relics, sacred gardens, and powerful magic."
+        "Reinforce your stance with Celestial Gold leggings before the final push.",
+        "Three-quarters of the armor set is now ready for heavy combat."
       ],
       "description_it": [
-        "L'oro celeste unisce reliquie divine, giardini sacri e magia potente.",
-        "Il Regno Celeste mette alla prova preparazione e forza."
+        "Rinforza la tua difesa con i Gambali d'Oro Celeste prima dello scontro.",
+        "Tre quarti del set d'armatura sono ora pronti per il combattimento."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -350,24 +432,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age leggings",
+          "title": "Craft the Celestial Gold leggings",
+          "title_it": "Forgia i Gambali d'Oro Celeste",
           "item": "oalgocraft:celestial_gold_leggings"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 181
+        }
+      ]
     },
     {
       "key": "a13_boots",
-      "title": "Finish the armor set",
-      "title_it": "Completa il set d'armatura",
-      "subtitle": "Divine Age",
+      "title": "Celestial Gold Boots",
+      "title_it": "Stivali d'Oro Celeste",
+      "subtitle": "Armor 4/4 · Divine Age",
+      "subtitle_it": "Armatura 4/4 · Età Divina",
       "description": [
-        "The Celestial Realm is a test of preparation as much as strength.",
-        "Celestial gold binds divine relics, sacred gardens, and powerful magic."
+        "Complete the Celestial Gold armor set and prepare to challenge the Age boss.",
+        "Together with your sword, this unlocks the chapter's trial of strength."
       ],
       "description_it": [
-        "L'oro celeste unisce reliquie divine, giardini sacri e magia potente.",
-        "Il Regno Celeste mette alla prova preparazione e forza."
+        "Completa il set d'armatura d'Oro Celeste e preparati a sfidare il boss dell'Età.",
+        "Insieme alla spada, apre la prova di forza conclusiva del capitolo."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -378,24 +467,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age boots",
+          "title": "Craft the Celestial Gold boots",
+          "title_it": "Forgia gli Stivali d'Oro Celeste",
           "item": "oalgocraft:celestial_gold_boots"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 181
+        }
+      ]
     },
     {
       "key": "a13_research",
-      "title": "Study the Age signature",
-      "title_it": "Studia la firma dell'Età",
-      "subtitle": "Divine Age",
+      "title": "Claim a nether star",
+      "title_it": "Ottieni una stella del Nether",
+      "subtitle": "Research · Divine Age",
+      "subtitle_it": "Ricerca · Età Divina",
       "description": [
-        "The Celestial Realm is a test of preparation as much as strength.",
-        "Celestial gold binds divine relics, sacred gardens, and powerful magic."
+        "A nether star anchors beacons and channels divine-tier rituals.",
+        "This unlocks the core Divine Age mod progression line."
       ],
       "description_it": [
-        "L'oro celeste unisce reliquie divine, giardini sacri e magia potente.",
-        "Il Regno Celeste mette alla prova preparazione e forza."
+        "Una stella del Nether alimenta i fari e canalizza i rituali di livello divino.",
+        "Sblocca il percorso principale delle mod dell'Età Divina."
       ],
       "category": "Research",
       "mandatory": true,
@@ -406,88 +502,160 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Secure the Age research item",
-          "item": "minecraft:nether_star"
+          "title": "Claim a nether star",
+          "title_it": "Ottieni una stella del Nether",
+          "item": "minecraft:nether_star",
+          "count": 1
         }
       ],
       "rewards": [
         {
           "type": "item",
-          "item": "minecraft:nether_star",
-          "count": 1
+          "item": "occultism:spirit_attuned_crystal",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 230
         }
       ]
     },
     {
       "key": "a13_farm",
-      "title": "Improve the food supply",
-      "title_it": "Migliora le scorte di cibo",
-      "subtitle": "Divine Age",
+      "title": "Refine prudentium essence",
+      "title_it": "Raffina essenza prudentium",
+      "subtitle": "Optional Supplies · Divine Age",
+      "subtitle_it": "Scorte Facoltative · Età Divina",
       "description": [
-        "The Celestial Realm is a test of preparation as much as strength.",
-        "Celestial gold binds divine relics, sacred gardens, and powerful magic."
+        "Stock proper Divine Age rations to sustain exploration and combat healing.",
+        "Varied diets grant stronger buffs through Nourished."
       ],
       "description_it": [
-        "L'oro celeste unisce reliquie divine, giardini sacri e magia potente.",
-        "Il Regno Celeste mette alla prova preparazione e forza."
+        "Prepara provviste adatte all'Età Divina per sostenere esplorazioni e battaglie.",
+        "Una dieta varia offre bonus migliori tramite Nourished."
       ],
       "category": "Farming",
       "mandatory": false,
       "depends_on": [
         "a13_hoe"
       ],
-      "icon": "minecraft:bread",
+      "icon": "mysticalagriculture:prudentium_essence",
       "tasks": [
         {
           "type": "item",
-          "title": "Keep a nourishing meal in reserve",
-          "item": "minecraft:bread",
+          "title": "Refine prudentium essence",
+          "title_it": "Raffina essenza prudentium",
+          "item": "mysticalagriculture:prudentium_essence",
           "count": 8
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "mysticalagriculture:tertium_essence",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 150
+        }
+      ]
     },
     {
       "key": "a13_storage",
-      "title": "Organize the workshop",
-      "title_it": "Organizza il laboratorio",
-      "subtitle": "Divine Age",
+      "title": "Bind a spirit storage hub",
+      "title_it": "Vincola un archivio spirituale",
+      "subtitle": "Optional Logistics · Divine Age",
+      "subtitle_it": "Logistica Facoltativa · Età Divina",
       "description": [
-        "The Celestial Realm is a test of preparation as much as strength.",
-        "Celestial gold binds divine relics, sacred gardens, and powerful magic."
+        "Upgrade your workshop logistics with Divine Age storage solutions.",
+        "Organized chests and networks save hours of sorting late-game loot."
       ],
       "description_it": [
-        "L'oro celeste unisce reliquie divine, giardini sacri e magia potente.",
-        "Il Regno Celeste mette alla prova preparazione e forza."
+        "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età Divina.",
+        "Un magazzino ordinato risparmia ore nella gestione del bottino."
       ],
       "category": "Storage",
       "mandatory": false,
       "depends_on": [
         "a13_axe"
       ],
-      "icon": "minecraft:chest",
+      "icon": "occultism:storage_controller",
       "tasks": [
         {
           "type": "item",
-          "title": "Build a reliable storage chest",
-          "item": "minecraft:chest",
-          "count": 2
+          "title": "Bind a spirit storage hub",
+          "title_it": "Vincola un archivio spirituale",
+          "item": "occultism:storage_controller",
+          "count": 1
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "occultism:iesnium_ingot",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 150
+        }
+      ]
+    },
+    {
+      "key": "a13_automation",
+      "title": "Craft an infusion crystal",
+      "title_it": "Crea un cristallo d'infusione",
+      "subtitle": "Optional Automation · Divine Age",
+      "subtitle_it": "Automazione Facoltativa · Età Divina",
+      "description": [
+        "Set up repeatable Divine Age production to cut manual grinding.",
+        "Each Age rewards players who automate common crafting bottlenecks."
+      ],
+      "description_it": [
+        "Imposta produzione ripetibile nell'Età Divina per ridurre il lavoro manuale.",
+        "Ogni Età premia chi automatizza i colli di bottiglia più frequenti."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a13_research"
+      ],
+      "icon": "mysticalagriculture:infusion_crystal",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an infusion crystal",
+          "title_it": "Crea un cristallo d'infusione",
+          "item": "mysticalagriculture:infusion_crystal",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "mysticalagriculture:imperium_essence",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 225
+        }
+      ]
     },
     {
       "key": "a13_frontier",
-      "title": "Scout the frontier",
-      "title_it": "Esplora la frontiera",
-      "subtitle": "Divine Age",
+      "title": "Enter The Celestial Realm",
+      "title_it": "Esplora il Regno Celeste",
+      "subtitle": "Dimension · Divine Age",
+      "subtitle_it": "Dimensione · Età Divina",
       "description": [
-        "The Celestial Realm is a test of preparation as much as strength.",
-        "Celestial gold binds divine relics, sacred gardens, and powerful magic."
+        "Cross into The Celestial Realm once your gear is ready for tougher encounters.",
+        "Scout resources and landmarks unique to this Divine Age dimension."
       ],
       "description_it": [
-        "L'oro celeste unisce reliquie divine, giardini sacri e magia potente.",
-        "Il Regno Celeste mette alla prova preparazione e forza."
+        "Attraversa il portale verso il Regno Celeste quando il tuo equipaggiamento è pronto.",
+        "Scopri risorse e strutture uniche di questa dimensione dell'Età Divina."
       ],
       "category": "Exploration",
       "mandatory": false,
@@ -495,56 +663,41 @@
         "a13_sword",
         "a13_research"
       ],
-      "icon": "minecraft:nether_star",
+      "icon": "minecraft:beacon",
       "tasks": [
         {
           "type": "dimension",
-          "title": "Travel into the Age frontier",
+          "title": "Travel to The Celestial Realm",
+          "title_it": "Raggiungi il Regno Celeste",
           "dimension": "oalgocraft:age13"
         }
       ],
-      "rewards": []
-    },
-    {
-      "key": "a13_automation",
-      "title": "Establish repeatable work",
-      "title_it": "Imposta un lavoro ripetibile",
-      "subtitle": "Divine Age",
-      "description": [
-        "The Celestial Realm is a test of preparation as much as strength.",
-        "Celestial gold binds divine relics, sacred gardens, and powerful magic."
-      ],
-      "description_it": [
-        "L'oro celeste unisce reliquie divine, giardini sacri e magia potente.",
-        "Il Regno Celeste mette alla prova preparazione e forza."
-      ],
-      "category": "Automation",
-      "mandatory": false,
-      "depends_on": [
-        "a13_research"
-      ],
-      "icon": "minecraft:nether_star",
-      "tasks": [
+      "rewards": [
         {
           "type": "item",
-          "title": "Apply the Age signature to a working station",
-          "item": "minecraft:nether_star"
+          "item": "minecraft:enchanted_golden_apple",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 310
         }
       ],
-      "rewards": []
+      "shape": "diamond"
     },
     {
       "key": "a13_step_inferium",
       "title": "Grow inferium essence",
       "title_it": "Coltiva essenza di inferium",
-      "subtitle": "Divine Age",
+      "subtitle": "Step 1/5 · Divine Age",
+      "subtitle_it": "Passo 1/5 · Età Divina",
       "description": [
-        "Celestial gold binds divine relics, sacred gardens, and powerful magic.",
-        "A required step of this Age's progression."
+        "Step 1 of 5 along the Divine Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "L'oro celeste unisce reliquie divine, giardini sacri e magia potente.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 1 di 5 nel percorso dell'Età Divina.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -556,28 +709,31 @@
         {
           "type": "item",
           "title": "Grow inferium essence",
+          "title_it": "Coltiva essenza di inferium",
           "item": "mysticalagriculture:inferium_essence",
           "count": 32
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        2
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 178
+        }
       ]
     },
     {
       "key": "a13_step_prosperity",
       "title": "Harvest prosperity shards",
       "title_it": "Raccogli frammenti di prosperità",
-      "subtitle": "Divine Age",
+      "subtitle": "Step 2/5 · Divine Age",
+      "subtitle_it": "Passo 2/5 · Età Divina",
       "description": [
-        "Celestial gold binds divine relics, sacred gardens, and powerful magic.",
-        "A required step of this Age's progression."
+        "Step 2 of 5 along the Divine Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "L'oro celeste unisce reliquie divine, giardini sacri e magia potente.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 2 di 5 nel percorso dell'Età Divina.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -589,28 +745,31 @@
         {
           "type": "item",
           "title": "Harvest prosperity shards",
+          "title_it": "Raccogli frammenti di prosperità",
           "item": "mysticalagriculture:prosperity_shard",
           "count": 8
         }
       ],
-      "rewards": [],
-      "position": [
-        -13,
-        4
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 178
+        }
       ]
     },
     {
       "key": "a13_step_sacrificial_bowl",
       "title": "Prepare a sacrificial bowl",
       "title_it": "Prepara una ciotola sacrificale",
-      "subtitle": "Divine Age",
+      "subtitle": "Step 3/5 · Divine Age",
+      "subtitle_it": "Passo 3/5 · Età Divina",
       "description": [
-        "Celestial gold binds divine relics, sacred gardens, and powerful magic.",
-        "A required step of this Age's progression."
+        "Step 3 of 5 along the Divine Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "L'oro celeste unisce reliquie divine, giardini sacri e magia potente.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 3 di 5 nel percorso dell'Età Divina.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -622,28 +781,31 @@
         {
           "type": "item",
           "title": "Prepare a sacrificial bowl",
+          "title_it": "Prepara una ciotola sacrificale",
           "item": "occultism:sacrificial_bowl",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        6
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 178
+        }
       ]
     },
     {
       "key": "a13_step_spirit_gem",
       "title": "Attune a spirit gem",
       "title_it": "Sintonizza una gemma spirituale",
-      "subtitle": "Divine Age",
+      "subtitle": "Step 4/5 · Divine Age",
+      "subtitle_it": "Passo 4/5 · Età Divina",
       "description": [
-        "Celestial gold binds divine relics, sacred gardens, and powerful magic.",
-        "A required step of this Age's progression."
+        "Step 4 of 5 along the Divine Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "L'oro celeste unisce reliquie divine, giardini sacri e magia potente.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 4 di 5 nel percorso dell'Età Divina.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -655,28 +817,31 @@
         {
           "type": "item",
           "title": "Attune a spirit gem",
+          "title_it": "Sintonizza una gemma spirituale",
           "item": "occultism:spirit_attuned_gem",
           "count": 2
         }
       ],
-      "rewards": [],
-      "position": [
-        -13,
-        8
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 178
+        }
       ]
     },
     {
       "key": "a13_step_celestial_gold",
       "title": "Stockpile celestial gold",
       "title_it": "Accumula oro celeste",
-      "subtitle": "Divine Age",
+      "subtitle": "Step 5/5 · Divine Age",
+      "subtitle_it": "Passo 5/5 · Età Divina",
       "description": [
-        "Celestial gold binds divine relics, sacred gardens, and powerful magic.",
-        "A required step of this Age's progression."
+        "Step 5 of 5 along the Divine Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "L'oro celeste unisce reliquie divine, giardini sacri e magia potente.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 5 di 5 nel percorso dell'Età Divina.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -688,30 +853,38 @@
         {
           "type": "item",
           "title": "Stockpile celestial gold",
+          "title_it": "Accumula oro celeste",
           "item": "oalgocraft:celestial_gold_ingot",
           "count": 8
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        10
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:experience_bottle",
+          "count": 16
+        },
+        {
+          "type": "xp",
+          "amount": 181
+        }
       ]
     },
     {
       "key": "a13_age_boss",
       "title": "Defeat the Valkyrie Queen",
       "title_it": "Sconfiggi la Regina Valchiria",
-      "subtitle": "Divine Age",
+      "subtitle": "Age Boss · Divine Age",
+      "subtitle_it": "Boss dell'Età · Età Divina",
       "description": [
-        "Celestial gold binds divine relics, sacred gardens, and powerful magic.",
-        "The Divine Age ends with a trial of strength: defeat the Valkyrie Queen.",
-        "The Valkyrie Queen presides over the Aether's Silver Dungeon: collect ten Victory Medals from Valkyries to challenge her."
+        "The Divine Age concludes with a trial of strength against the Valkyrie Queen.",
+        "Bring your full armor set, weapon, and healing supplies.",
+        "Collect ten Victory Medals from Valkyries in the Aether Silver Dungeon to challenge the Queen."
       ],
       "description_it": [
-        "L'oro celeste unisce reliquie divine, giardini sacri e magia potente.",
-        "L'Età Divina si chiude con una prova di forza: sconfiggi la Regina Valchiria.",
-        "La Regina Valchiria presiede il Dungeon d'Argento nell'Aether: raccogli dieci Medaglie della Vittoria dalle Valchirie per sfidarla."
+        "L'Età Divina si chiude con una prova di forza contro la Regina Valchiria.",
+        "Porta armatura completa, arma e scorte di cura.",
+        "Raccogli dieci Medaglie della Vittoria dalle Valchirie nel Dungeon d'Argento dell'Aether per sfidare la Regina."
       ],
       "category": "Bosses",
       "mandatory": true,
@@ -719,33 +892,42 @@
         "a13_sword",
         "a13_boots"
       ],
-      "icon": "minecraft:nether_star",
+      "icon": "aether:victory_medal",
       "tasks": [
         {
           "type": "kill",
           "title": "Defeat the Valkyrie Queen",
+          "title_it": "Sconfiggi la Regina Valchiria",
           "entity": "aether:valkyrie_queen",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        18,
-        3
-      ]
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:nether_star",
+          "count": 1
+        },
+        {
+          "type": "xp_levels",
+          "amount": 6
+        }
+      ],
+      "shape": "gear"
     },
     {
       "key": "a13_complete",
       "title": "Complete the Divine Age",
       "title_it": "Completa l'Età Divina",
       "subtitle": "Mandatory Age milestone",
+      "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
-        "Celestial gold binds divine relics, sacred gardens, and powerful magic.",
-        "Bring the Age relic to the chapter seal. The reward unlocks the next Age."
+        "Celestial gold binds divine relics, sacred aura, and spirit craft.",
+        "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
       ],
       "description_it": [
-        "L'oro celeste unisce reliquie divine, giardini sacri e magia potente.",
-        "Consegna la reliquia al sigillo del capitolo: la ricompensa sblocca la prossima Età."
+        "L'oro celeste unisce reliquie divine, aura sacra e rituali spirituali.",
+        "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,
@@ -774,7 +956,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Present the Age relic",
+          "title": "Present the Divine Age relic",
+          "title_it": "Consegna la reliquia dell'Età Divina",
           "item": "oalgocraft:relic_divine",
           "count": 1
         }
@@ -788,8 +971,13 @@
           "type": "command",
           "command": "/puffish_skills points add @s puffish_skills:classes 2",
           "auto": "enabled"
+        },
+        {
+          "type": "xp_levels",
+          "amount": 9
         }
-      ]
+      ],
+      "shape": "octagon"
     }
   ]
 }
