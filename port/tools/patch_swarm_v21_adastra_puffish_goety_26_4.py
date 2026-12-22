@@ -754,7 +754,6 @@ def find_asm_classpath(asm_dir: str | None) -> str:
     search_roots.extend(
         [
             home / ".gradle" / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm",
-            pathlib.Path(r"C:\Users\ludov\Documents\OalgoCraft Server\libraries\org\ow2\asm"),
             pathlib.Path(r"C:\oalgocraft\_build"),
         ]
     )
