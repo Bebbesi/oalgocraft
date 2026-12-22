@@ -90,7 +90,7 @@ def contract_custom_items() -> dict[str, int]:
 # --------------------------------------------------------------------------------------------------
 PLANNED_NAMESPACE_AGE: dict[str, int] = {
     "minecraft": 1, "twigs": 1, "spearsmod": 1, "simple_flint_tools": 1, "notreepunchingremastered": 1,
-    "naturalist": 1, "toughasnails": 1, "comforts": 1, "primity": 1, "nourished": 1, "ftbquests": 1,
+    "naturalist": 1, "comforts": 1, "primity": 1, "nourished": 1, "ftbquests": 1,
     "farmersdelight": 2, "justhammers": 2, "supplementaries": 2, "handcrafted": 2,
     "ironfurnaces": 3, "spelunkery": 3, "aquaculture": 3,
     "the_bumblezone": 4, "magistuarmory": 4, "productivebees": 4,
