@@ -26,6 +26,9 @@ server runtime, and client stability fixes across 8 MC 26.4 JARs:
      Migrate legacy MC 1.21 quoted JSON text components (CustomName:'[...]',
      CustomName:"\"...\"", item_name='[...]', custom_name='[...]', lore=['[...]'])
      to native MC 26.4 SNBT text components, fixing raw JSON mob death messages.
+   - data/crimson_curse/function/crimson_survival_guide.mcfunction:
+     Disable first-join auto-give of Crimson Survival Guide V1.4.3 while keeping
+     scoreboard initialization (Book=7) and crafting recipe (3 paper + 1 infected flesh).
 5. Titanium-Suite-26.4.jar:
    - com/buuz135/functionalstorage/world/EnderSavedData.getInstance(LevelAccessor):
      Guard instanceof ClientLevel branch with FMLEnvironment.getDist().isClient()
@@ -965,11 +968,18 @@ def migrate_crimson_mcfunction(text: str) -> tuple[str, int]:
     return text, total
 
 
+CRIMSON_GUIDE_FN = "data/crimson_curse/function/crimson_survival_guide.mcfunction"
+CRIMSON_GUIDE_LOOT_LINE = "loot give @s loot crimson_curse:entities/crimson_survival_guide"
+CRIMSON_GUIDE_DISABLED_LINE = "# [oalgocraft] Disabled first-join auto-give (book remains craftable via 3 paper + 1 infected flesh)"
+
+
 def process_crimson_curse(jar_path: pathlib.Path, check_only: bool) -> tuple[int, dict[str, bytes]]:
     replacements: dict[str, bytes] = {}
     total_changes = 0
     total_mcfunctions = 0
     seen_modern = 0
+    guide_seen = False
+    guide_disabled = False
 
     with zipfile.ZipFile(jar_path, "r") as zf:
         for name in sorted(zf.namelist()):
@@ -980,8 +990,34 @@ def process_crimson_curse(jar_path: pathlib.Path, check_only: bool) -> tuple[int
             total_mcfunctions += 1
             raw = zf.read(name).decode("utf-8")
             migrated, count = migrate_crimson_mcfunction(raw)
+            cur = migrated if count > 0 else raw
+
+            if name == CRIMSON_GUIDE_FN:
+                guide_seen = True
+                lines = cur.splitlines(keepends=True)
+                has_active_give = any(line.strip() == CRIMSON_GUIDE_LOOT_LINE for line in lines)
+                has_disabled_marker = any(line.strip() == CRIMSON_GUIDE_DISABLED_LINE for line in lines)
+                has_book_score = any(line.strip() == "scoreboard players set @s Book 7" for line in lines)
+                if not has_book_score or (not has_active_give and not has_disabled_marker):
+                    print(
+                        f"PRECOND_FAIL [{jar_path.name}]: unexpected {CRIMSON_GUIDE_FN} contents",
+                        file=sys.stderr,
+                    )
+                    return 2, {}
+                if has_active_give:
+                    new_lines = [
+                        (CRIMSON_GUIDE_DISABLED_LINE + ("\r\n" if line.endswith("\r\n") else "\n" if line.endswith("\n") else ""))
+                        if line.strip() == CRIMSON_GUIDE_LOOT_LINE
+                        else line
+                        for line in lines
+                    ]
+                    cur = "".join(new_lines)
+                    count += 1
+                else:
+                    guide_disabled = True
+
             if count > 0:
-                leftover = RE_CC_LEGACY_ANY.findall(migrated)
+                leftover = RE_CC_LEGACY_ANY.findall(cur)
                 if leftover:
                     print(
                         f"PRECOND_FAIL [{jar_path.name}]: unmigrated legacy pattern in {name}: {leftover[:2]}",
@@ -989,7 +1025,7 @@ def process_crimson_curse(jar_path: pathlib.Path, check_only: bool) -> tuple[int
                     )
                     return 2, {}
                 total_changes += count
-                replacements[name] = migrated.encode("utf-8")
+                replacements[name] = cur.encode("utf-8")
             else:
                 leftover = RE_CC_LEGACY_ANY.findall(raw)
                 if leftover:
@@ -1001,14 +1037,14 @@ def process_crimson_curse(jar_path: pathlib.Path, check_only: bool) -> tuple[int
                 if 'CustomName:{text:"' in raw or 'CustomName:"' in raw or 'item_name={text:"' in raw:
                     seen_modern += 1
 
-    if total_mcfunctions == 0:
-        print(f"PRECOND_FAIL [{jar_path.name}]: no crimson_curse/cc_loot mcfunction files found", file=sys.stderr)
+    if total_mcfunctions == 0 or not guide_seen:
+        print(f"PRECOND_FAIL [{jar_path.name}]: missing crimson_curse mcfunctions or {CRIMSON_GUIDE_FN}", file=sys.stderr)
         return 2, {}
-    if total_changes == 0 and seen_modern > 0:
-        print(f"OK_DATA {jar_path.name} (modern_mcfunctions={seen_modern})")
+    if total_changes == 0 and seen_modern > 0 and guide_disabled:
+        print(f"OK_DATA {jar_path.name} (modern_mcfunctions={seen_modern}, guide_auto_give=disabled)")
         return 0, {}
     if total_changes == 0:
-        print(f"PRECOND_FAIL [{jar_path.name}]: no CustomName/item_name entries found", file=sys.stderr)
+        print(f"PRECOND_FAIL [{jar_path.name}]: no CustomName/item_name or guide entries found", file=sys.stderr)
         return 2, {}
     if check_only:
         print(f"PENDING_DATA {jar_path.name} (files={len(replacements)}, replacements={total_changes})")
