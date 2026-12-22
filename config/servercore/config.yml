@@ -51,8 +51,8 @@ dynamic:
   # ► interval = The amount of seconds between each check to increase or decrease.
   dynamic-settings:
     - setting: 'SIMULATION_DISTANCE'
-      max: 12
-      min: 8
+      max: 10
+      min: 6
       increment: 1
       interval: 15
 
@@ -63,8 +63,8 @@ dynamic:
       interval: 15
 
     - setting: 'VIEW_DISTANCE'
-      max: 16
-      min: 10
+      max: 12
+      min: 8
       increment: 1
       interval: 150
 
