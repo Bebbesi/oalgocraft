@@ -13,6 +13,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public final class ClientState {
     private static volatile int age = 1;
     private static volatile int creativeState; // 0 = no player, 1 = not creative, 2 = creative
+    private static volatile boolean hoverNameMasked;
     private static final List<Runnable> LISTENERS = new CopyOnWriteArrayList<>();
 
     private ClientState() {
@@ -31,6 +32,25 @@ public final class ClientState {
     public static void reset() {
         age = 1;
         creativeState = 0;
+        hoverNameMasked = false;
+    }
+
+    /**
+     * Records that {@code ItemStackHoverNameMixin} actually masked at least one locked stack's
+     * hover name to {@code "???"} on the client render thread (for example during JEI startup
+     * before {@code AgeSyncPacket} or Creative mode arrived).
+     */
+    public static void markHoverNameMasked() {
+        hoverNameMasked = true;
+    }
+
+    /**
+     * Atomically reads and clears whether any hover name was masked since the last reset/consume.
+     */
+    public static boolean consumeHoverNameMasked() {
+        boolean masked = hoverNameMasked;
+        hoverNameMasked = false;
+        return masked;
     }
 
     /**

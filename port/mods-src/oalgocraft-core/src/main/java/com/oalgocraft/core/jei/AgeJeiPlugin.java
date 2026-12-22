@@ -88,7 +88,8 @@ public final class AgeJeiPlugin implements IModPlugin {
         Player player = mc.player;
         ClientState.observeCreative(player.isCreative());
         var manager = currentRuntime.getIngredientManager();
-        boolean checkInitialPoison = player.isCreative() || ClientState.age() > 1;
+        boolean hoverNameWasMasked = ClientState.consumeHoverNameMasked();
+        boolean checkInitialPoison = hoverNameWasMasked && (player.isCreative() || ClientState.age() > 1);
         ItemAges clientAges = checkInitialPoison ? RulesManager.forSide(true) : null;
         VISIBILITY.refresh(
                 true,
