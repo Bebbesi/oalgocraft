@@ -111,7 +111,15 @@ public abstract class CreativeModeTabsMixin {
         oalgocraft$consolidateImmersiveTabs(orderedTabs, displaySnapshots, searchSnapshots, tabsToClear);
         oalgocraft$consolidateAe2Tabs(orderedTabs, displaySnapshots, searchSnapshots, tabsToClear);
 
+        CreateUnifiedTabRegistry.setHiddenTabs(tabsToClear);
         for (CreativeModeTab addonTab : tabsToClear) {
+            Identifier tabId = CreativeModeTabRegistry.getName(addonTab);
+            // Keep ae2:facades display items intact because AE2's JEIPlugin reads
+            // FacadeCreativeTab.getDisplayItems() to hide facades in JEI; CreativeModeTabMixin
+            // hides the tab cleanly via shouldDisplay() -> false.
+            if (CreateUnifiedTabRegistry.AE2_FACADES_TAB_ID.equals(tabId)) {
+                continue;
+            }
             CreativeModeTabAccessor addonAccessor = (CreativeModeTabAccessor) addonTab;
             addonAccessor.oalgocraft$setDisplayItems(ItemStackLinkedSet.createTypeAndComponentsSet());
             addonAccessor.oalgocraft$setDisplayItemsSearchTab(ItemStackLinkedSet.createTypeAndComponentsSet());
