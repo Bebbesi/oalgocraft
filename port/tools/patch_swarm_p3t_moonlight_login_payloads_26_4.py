@@ -1,32 +1,41 @@
 #!/usr/bin/env python3
-"""p3t fix: Guard Moonlight clientbound login payloads against null client player in MC 26.4.
+"""p3t fix: Guard Moonlight clientbound login payloads against null client player (Dedicated-Server-safe) in MC 26.4.
 
-Root cause (v3 client boot run12 on nerv 2026-12-22):
-  In NeoForge `26.4.0.32-beta`, `ClientPayloadContext.player()` throws
-  `UnsupportedOperationException: Cannot retrieve the client player during the configuration phase.`
-  whenever `Minecraft.getInstance().player` is null (e.g., when serverbound login/datapack-sync
-  payloads arrive before `ClientboundLoginPacket` finishes creating `LocalPlayer`).
-  Both `moonlight:s2c_finalize_fluids` (`ClientBoundFinalizeFluidsMessage.handle`) and
-  `moonlight:s2c_sync_world_data` (`ClientBoundSyncWorldDataMessage.handle`) in
-  `Supplementaries-Suite-26.4.jar` unconditionally call `ctx.getPlayer().level()`, failing during
-  early login/configuration sync, and `GlobeData.onReassigned(Level)` unconditionally dereferences
-  `level.isClientSide()`.
+Root cause (v3 client boot run12 on nerv + Dedicated Server v1.0.16 boot 2026-12-22):
+  1. In NeoForge `26.4.0.32-beta`, `ClientPayloadContext.player()` throws
+     `UnsupportedOperationException: Cannot retrieve the client player during the configuration phase.`
+     whenever `Minecraft.getInstance().player` is null (e.g., when serverbound login/datapack-sync
+     payloads arrive before `ClientboundLoginPacket` finishes creating `LocalPlayer`).
+     Both `moonlight:s2c_finalize_fluids` (`ClientBoundFinalizeFluidsMessage.handle`) and
+     `moonlight:s2c_sync_world_data` (`ClientBoundSyncWorldDataMessage.handle`) in
+     `Supplementaries-Suite-26.4.jar` unconditionally call `ctx.getPlayer().level()`, failing during
+     early login/configuration sync, and `GlobeData.onReassigned(Level)` unconditionally dereferences
+     `level.isClientSide()`.
+  2. Placing `Minecraft` / `ClientLevel` / `ClientPacketListener` fallback bytecode directly inside
+     `ClientBoundFinalizeFluidsMessage` or `ClientBoundSyncWorldDataMessage` causes Dedicated Server
+     class verification to throw `NoClassDefFoundError: net/minecraft/client/multiplayer/ClientLevel`
+     during `ModNetworking.registerMessages` (`RegisterPayloadHandlersEvent`).
 
-Fix (idempotent, deterministic, OW2 ASM 9.x):
-  1. `net/mehvahdjukaar/moonlight/core/network/ClientBoundFinalizeFluidsMessage`:
-     add private static `oalgo$getRegistryAccess(Message$Context)` that tries `ctx.getPlayer().level().registryAccess()`,
-     catches `UnsupportedOperationException`, and falls back to `Minecraft.getInstance().level.registryAccess()`
-     and `Minecraft.getInstance().getConnection().registryAccess()`; in `handle(Message$Context)`, return cleanly
-     if null, otherwise run `SoftFluidInternal.postInitClient`, `SoftFluidColors.onFluidsSynced`, and `HolderRef.clearCache`.
-  2. `net/mehvahdjukaar/moonlight/core/network/ClientBoundSyncWorldDataMessage`:
-     add private static `oalgo$getClientLevel(Message$Context)` that tries `ctx.getPlayer().level()`,
-     catches `UnsupportedOperationException`, and falls back to `Minecraft.getInstance().level`;
-     redirect `ctx.getPlayer().level()` inside `handle(Message$Context)` to `oalgo$getClientLevel(ctx)`.
-  3. `net/mehvahdjukaar/supplementaries/common/misc/globe/GlobeData`:
+Fix (idempotent, deterministic, OW2 ASM 9.x, Dedicated-Server-safe):
+  1. Emit a dedicated client-only helper class
+     `net/mehvahdjukaar/moonlight/core/network/OalgoClientLoginHelper` containing
+     `getRegistryAccess() -> RegistryAccess` and `getClientLevel() -> Level` (all `Minecraft` /
+     `ClientLevel` / `ClientPacketListener` references isolated solely in this class, which is
+     never loaded on Dedicated Server).
+  2. `net/mehvahdjukaar/moonlight/core/network/ClientBoundFinalizeFluidsMessage`:
+     private static `oalgo$getRegistryAccess(Message$Context)` tries `ctx.getPlayer().level().registryAccess()`,
+     catches `UnsupportedOperationException`, and delegates to `OalgoClientLoginHelper.getRegistryAccess()`.
+     Zero `net/minecraft/client/**` references remain in this class.
+  3. `net/mehvahdjukaar/moonlight/core/network/ClientBoundSyncWorldDataMessage`:
+     private static `oalgo$getClientLevel(Message$Context)` tries `ctx.getPlayer().level()`,
+     catches `UnsupportedOperationException`, and delegates to `OalgoClientLoginHelper.getClientLevel()`.
+     Zero `net/minecraft/client/**` references remain in this class.
+  4. `net/mehvahdjukaar/supplementaries/common/misc/globe/GlobeData`:
      null-guard `level` at the start of `onReassigned(Level)` before calling `level.isClientSide()`.
-  Enforces strict bytecode preconditions (exit code 2 on mismatch), validates every patched class
-  with `CheckClassAdapter` + `BasicVerifier`, strips JAR signatures, and preserves all
-  `META-INF/jarjar/*.jar` entries as `ZIP_STORED`.
+  Supports both fresh unpatched JARs and idempotent upgrade from PR #228-patched JARs, enforces
+  strict bytecode preconditions (exit code 2 on mismatch) + zero `net/minecraft/client/` assertion
+  on all 3 shared classes, validates every class with `CheckClassAdapter` + `BasicVerifier`, strips
+  JAR signatures, and preserves all `META-INF/jarjar/*.jar` entries as `ZIP_STORED`.
 
 Usage:
   python -B patch_swarm_p3t_moonlight_login_payloads_26_4.py --apply <mods_dir_or_jar>... [--asm-dir <path>]
@@ -60,6 +69,7 @@ SIG_RE = re.compile(r"^META-INF/[^/]+\.(?:SF|RSA|DSA|EC)$", re.IGNORECASE)
 DEFAULT_ASM_DIRS = [os.path.join(os.environ.get("LOCALAPPDATA", ""), "OalgoCraft", "_client", "libraries", "org", "ow2", "asm")]
 
 JAVA_SRC = r"""
+import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
 import java.util.zip.*;
@@ -72,6 +82,7 @@ public final class PatchMoonlightLoginPayloads {
     static final String FLUIDS_MSG = "net/mehvahdjukaar/moonlight/core/network/ClientBoundFinalizeFluidsMessage";
     static final String WORLD_MSG = "net/mehvahdjukaar/moonlight/core/network/ClientBoundSyncWorldDataMessage";
     static final String GLOBE_DATA = "net/mehvahdjukaar/supplementaries/common/misc/globe/GlobeData";
+    static final String CLIENT_HELPER = "net/mehvahdjukaar/moonlight/core/network/OalgoClientLoginHelper";
 
     static final String CTX = "net/mehvahdjukaar/moonlight/api/platform/network/Message$Context";
     static final String PLAYER = "net/minecraft/world/entity/player/Player";
@@ -121,11 +132,91 @@ public final class PatchMoonlightLoginPayloads {
                 && m.desc.equals(desc);
     }
 
-    static boolean hasMethod(ClassNode c, String name, String desc) {
+    static MethodNode findMethod(ClassNode c, String name, String desc) {
         for (MethodNode m : c.methods) {
-            if (m.name.equals(name) && m.desc.equals(desc)) return true;
+            if (m.name.equals(name) && m.desc.equals(desc)) return m;
         }
-        return false;
+        return null;
+    }
+
+    static boolean callsHelper(MethodNode m, String helperMethod, String helperDesc) {
+        if (m == null) return false;
+        boolean found = false;
+        for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (isMethod(n, Opcodes.INVOKESTATIC, CLIENT_HELPER, helperMethod, helperDesc)) {
+                found = true;
+            }
+            if (n instanceof MethodInsnNode mi && mi.owner.startsWith("net/minecraft/client/")) return false;
+            if (n instanceof FieldInsnNode fi && (fi.owner.startsWith("net/minecraft/client/") || fi.desc.contains("net/minecraft/client/"))) return false;
+        }
+        return found;
+    }
+
+    static byte[] buildClientHelperClass() throws Exception {
+        ClassNode c = new ClassNode();
+        c.version = Opcodes.V21;
+        c.access = Opcodes.ACC_PUBLIC | Opcodes.ACC_FINAL | Opcodes.ACC_SUPER;
+        c.name = CLIENT_HELPER;
+        c.superName = "java/lang/Object";
+
+        // private OalgoClientLoginHelper() {}
+        MethodNode ctor = new MethodNode(Opcodes.ACC_PRIVATE, "<init>", "()V", null, null);
+        ctor.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        ctor.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false));
+        ctor.instructions.add(new InsnNode(Opcodes.RETURN));
+        c.methods.add(ctor);
+
+        // public static RegistryAccess getRegistryAccess()
+        MethodNode getReg = new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "getRegistryAccess", "()L" + REG_ACCESS + ";", null, null);
+        LabelNode rConn = new LabelNode();
+        LabelNode rNull = new LabelNode();
+        InsnList ri = getReg.instructions;
+        ri.add(new MethodInsnNode(Opcodes.INVOKESTATIC, MC, "getInstance", "()L" + MC + ";", false));
+        ri.add(new VarInsnNode(Opcodes.ASTORE, 0));
+        ri.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        ri.add(new JumpInsnNode(Opcodes.IFNULL, rNull));
+        ri.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        ri.add(new FieldInsnNode(Opcodes.GETFIELD, MC, "level", "L" + CLIENT_LEVEL + ";"));
+        ri.add(new VarInsnNode(Opcodes.ASTORE, 1));
+        ri.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        ri.add(new JumpInsnNode(Opcodes.IFNULL, rConn));
+        ri.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        ri.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, LEVEL, "registryAccess", "()L" + REG_ACCESS + ";", false));
+        ri.add(new InsnNode(Opcodes.ARETURN));
+        ri.add(rConn);
+        ri.add(new FrameNode(Opcodes.F_FULL, 1, new Object[]{MC}, 0, new Object[0]));
+        ri.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        ri.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, MC, "getConnection", "()L" + CONN + ";", false));
+        ri.add(new VarInsnNode(Opcodes.ASTORE, 2));
+        ri.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        ri.add(new JumpInsnNode(Opcodes.IFNULL, rNull));
+        ri.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        ri.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, CONN, "registryAccess", "()L" + FROZEN_REG_ACCESS + ";", false));
+        ri.add(new InsnNode(Opcodes.ARETURN));
+        ri.add(rNull);
+        ri.add(new FrameNode(Opcodes.F_FULL, 0, new Object[0], 0, new Object[0]));
+        ri.add(new InsnNode(Opcodes.ACONST_NULL));
+        ri.add(new InsnNode(Opcodes.ARETURN));
+        c.methods.add(getReg);
+
+        // public static Level getClientLevel()
+        MethodNode getLvl = new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "getClientLevel", "()L" + LEVEL + ";", null, null);
+        LabelNode lNull = new LabelNode();
+        InsnList li = getLvl.instructions;
+        li.add(new MethodInsnNode(Opcodes.INVOKESTATIC, MC, "getInstance", "()L" + MC + ";", false));
+        li.add(new VarInsnNode(Opcodes.ASTORE, 0));
+        li.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        li.add(new JumpInsnNode(Opcodes.IFNULL, lNull));
+        li.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        li.add(new FieldInsnNode(Opcodes.GETFIELD, MC, "level", "L" + CLIENT_LEVEL + ";"));
+        li.add(new InsnNode(Opcodes.ARETURN));
+        li.add(lNull);
+        li.add(new FrameNode(Opcodes.F_FULL, 0, new Object[0], 0, new Object[0]));
+        li.add(new InsnNode(Opcodes.ACONST_NULL));
+        li.add(new InsnNode(Opcodes.ARETURN));
+        c.methods.add(getLvl);
+
+        return verifyAndWrite(c, false);
     }
 
     static MethodNode buildGetRegistryAccess() {
@@ -134,8 +225,6 @@ public final class PatchMoonlightLoginPayloads {
         LabelNode lTryEnd = new LabelNode();
         LabelNode lCatch = new LabelNode();
         LabelNode lFallback = new LabelNode();
-        LabelNode lConn = new LabelNode();
-        LabelNode lNull = new LabelNode();
         m.tryCatchBlocks.add(new TryCatchBlockNode(lTryStart, lTryEnd, lCatch, UOE));
 
         InsnList ins = m.instructions;
@@ -163,33 +252,7 @@ public final class PatchMoonlightLoginPayloads {
 
         ins.add(lFallback);
         ins.add(new FrameNode(Opcodes.F_FULL, 1, new Object[]{CTX}, 0, new Object[0]));
-        ins.add(new MethodInsnNode(Opcodes.INVOKESTATIC, MC, "getInstance", "()L" + MC + ";", false));
-        ins.add(new VarInsnNode(Opcodes.ASTORE, 1));
-        ins.add(new VarInsnNode(Opcodes.ALOAD, 1));
-        ins.add(new JumpInsnNode(Opcodes.IFNULL, lNull));
-        ins.add(new VarInsnNode(Opcodes.ALOAD, 1));
-        ins.add(new FieldInsnNode(Opcodes.GETFIELD, MC, "level", "L" + CLIENT_LEVEL + ";"));
-        ins.add(new VarInsnNode(Opcodes.ASTORE, 2));
-        ins.add(new VarInsnNode(Opcodes.ALOAD, 2));
-        ins.add(new JumpInsnNode(Opcodes.IFNULL, lConn));
-        ins.add(new VarInsnNode(Opcodes.ALOAD, 2));
-        ins.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, LEVEL, "registryAccess", "()L" + REG_ACCESS + ";", false));
-        ins.add(new InsnNode(Opcodes.ARETURN));
-
-        ins.add(lConn);
-        ins.add(new FrameNode(Opcodes.F_FULL, 2, new Object[]{CTX, MC}, 0, new Object[0]));
-        ins.add(new VarInsnNode(Opcodes.ALOAD, 1));
-        ins.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, MC, "getConnection", "()L" + CONN + ";", false));
-        ins.add(new VarInsnNode(Opcodes.ASTORE, 3));
-        ins.add(new VarInsnNode(Opcodes.ALOAD, 3));
-        ins.add(new JumpInsnNode(Opcodes.IFNULL, lNull));
-        ins.add(new VarInsnNode(Opcodes.ALOAD, 3));
-        ins.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, CONN, "registryAccess", "()L" + FROZEN_REG_ACCESS + ";", false));
-        ins.add(new InsnNode(Opcodes.ARETURN));
-
-        ins.add(lNull);
-        ins.add(new FrameNode(Opcodes.F_FULL, 1, new Object[]{CTX}, 0, new Object[0]));
-        ins.add(new InsnNode(Opcodes.ACONST_NULL));
+        ins.add(new MethodInsnNode(Opcodes.INVOKESTATIC, CLIENT_HELPER, "getRegistryAccess", "()L" + REG_ACCESS + ";", false));
         ins.add(new InsnNode(Opcodes.ARETURN));
         return m;
     }
@@ -200,7 +263,6 @@ public final class PatchMoonlightLoginPayloads {
         LabelNode lTryEnd = new LabelNode();
         LabelNode lCatch = new LabelNode();
         LabelNode lFallback = new LabelNode();
-        LabelNode lNull = new LabelNode();
         m.tryCatchBlocks.add(new TryCatchBlockNode(lTryStart, lTryEnd, lCatch, UOE));
 
         InsnList ins = m.instructions;
@@ -227,17 +289,7 @@ public final class PatchMoonlightLoginPayloads {
 
         ins.add(lFallback);
         ins.add(new FrameNode(Opcodes.F_FULL, 1, new Object[]{CTX}, 0, new Object[0]));
-        ins.add(new MethodInsnNode(Opcodes.INVOKESTATIC, MC, "getInstance", "()L" + MC + ";", false));
-        ins.add(new VarInsnNode(Opcodes.ASTORE, 1));
-        ins.add(new VarInsnNode(Opcodes.ALOAD, 1));
-        ins.add(new JumpInsnNode(Opcodes.IFNULL, lNull));
-        ins.add(new VarInsnNode(Opcodes.ALOAD, 1));
-        ins.add(new FieldInsnNode(Opcodes.GETFIELD, MC, "level", "L" + CLIENT_LEVEL + ";"));
-        ins.add(new InsnNode(Opcodes.ARETURN));
-
-        ins.add(lNull);
-        ins.add(new FrameNode(Opcodes.F_FULL, 1, new Object[]{CTX}, 0, new Object[0]));
-        ins.add(new InsnNode(Opcodes.ACONST_NULL));
+        ins.add(new MethodInsnNode(Opcodes.INVOKESTATIC, CLIENT_HELPER, "getClientLevel", "()L" + LEVEL + ";", false));
         ins.add(new InsnNode(Opcodes.ARETURN));
         return m;
     }
@@ -246,7 +298,7 @@ public final class PatchMoonlightLoginPayloads {
         for (MethodNode m : c.methods) {
             if (!m.name.equals("handle") || !m.desc.equals(HANDLE_DESC)) continue;
             List<AbstractInsnNode> r = realInsns(m.instructions);
-            boolean patched = r.size() == 12
+            boolean patchedHandle = r.size() == 12
                     && isVar(r.get(0), Opcodes.ALOAD, 1)
                     && isMethod(r.get(1), Opcodes.INVOKESTATIC, FLUIDS_MSG, GET_REG_NAME, GET_REG_DESC)
                     && isVar(r.get(2), Opcodes.ASTORE, 2)
@@ -259,11 +311,18 @@ public final class PatchMoonlightLoginPayloads {
                     && isMethod(r.get(9), Opcodes.INVOKESTATIC, SF_COLORS, "onFluidsSynced", "(L" + REG_ACCESS + ";)V")
                     && isMethod(r.get(10), Opcodes.INVOKESTATIC, HOLDER_REF, "clearCache", "()V")
                     && r.get(11).getOpcode() == Opcodes.RETURN;
-            if (patched) {
-                if (!hasMethod(c, GET_REG_NAME, GET_REG_DESC)) {
+            if (patchedHandle) {
+                MethodNode existing = findMethod(c, GET_REG_NAME, GET_REG_DESC);
+                if (existing == null) {
                     throw new IllegalStateException("patched handle without helper in " + c.name);
                 }
-                return false;
+                if (callsHelper(existing, "getRegistryAccess", "()L" + REG_ACCESS + ";")) {
+                    return false;
+                }
+                // Upgrade from PR #228 (inline client refs) to Dedicated-Server-safe delegation
+                c.methods.remove(existing);
+                c.methods.add(buildGetRegistryAccess());
+                return true;
             }
             boolean unpatched = r.size() == 13
                     && isVar(r.get(0), Opcodes.ALOAD, 1)
@@ -301,9 +360,9 @@ public final class PatchMoonlightLoginPayloads {
             ins.add(new MethodInsnNode(Opcodes.INVOKESTATIC, SF_COLORS, "onFluidsSynced", "(L" + REG_ACCESS + ";)V", false));
             ins.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOLDER_REF, "clearCache", "()V", false));
             ins.add(new InsnNode(Opcodes.RETURN));
-            if (!hasMethod(c, GET_REG_NAME, GET_REG_DESC)) {
-                c.methods.add(buildGetRegistryAccess());
-            }
+            MethodNode existing = findMethod(c, GET_REG_NAME, GET_REG_DESC);
+            if (existing != null) c.methods.remove(existing);
+            c.methods.add(buildGetRegistryAccess());
             return true;
         }
         throw new IllegalStateException("missing handle in " + c.name);
@@ -334,14 +393,22 @@ public final class PatchMoonlightLoginPayloads {
             if (replaced + already != 1) {
                 throw new IllegalStateException("expected exactly 1 getPlayer().level() site in " + c.name + ".handle, replaced=" + replaced + " already=" + already);
             }
+            MethodNode existing = findMethod(c, GET_LVL_NAME, GET_LVL_DESC);
             if (replaced > 0) {
-                if (!hasMethod(c, GET_LVL_NAME, GET_LVL_DESC)) c.methods.add(buildGetClientLevel());
+                if (existing != null) c.methods.remove(existing);
+                c.methods.add(buildGetClientLevel());
                 return true;
             }
-            if (!hasMethod(c, GET_LVL_NAME, GET_LVL_DESC)) {
+            if (existing == null) {
                 throw new IllegalStateException("patched handle without helper in " + c.name);
             }
-            return false;
+            if (callsHelper(existing, "getClientLevel", "()L" + LEVEL + ";")) {
+                return false;
+            }
+            // Upgrade from PR #228 (inline client refs) to Dedicated-Server-safe delegation
+            c.methods.remove(existing);
+            c.methods.add(buildGetClientLevel());
+            return true;
         }
         throw new IllegalStateException("missing handle in " + c.name);
     }
@@ -387,10 +454,25 @@ public final class PatchMoonlightLoginPayloads {
         throw new IllegalStateException("missing onReassigned in " + c.name);
     }
 
-    static byte[] verifyAndWrite(ClassNode c) throws Exception {
+    static boolean containsAscii(byte[] haystack, String needle) {
+        byte[] nb = needle.getBytes(StandardCharsets.UTF_8);
+        outer:
+        for (int i = 0; i <= haystack.length - nb.length; i++) {
+            for (int j = 0; j < nb.length; j++) {
+                if (haystack[i + j] != nb[j]) continue outer;
+            }
+            return true;
+        }
+        return false;
+    }
+
+    static byte[] verifyAndWrite(ClassNode c, boolean forbidClientRefs) throws Exception {
         ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         c.accept(cw);
         byte[] out = cw.toByteArray();
+        if (forbidClientRefs && containsAscii(out, "net/minecraft/client/")) {
+            throw new IllegalStateException("Dedicated-Server safety violation: client class reference in " + c.name);
+        }
         ClassNode checked = new ClassNode();
         new ClassReader(out).accept(new CheckClassAdapter(checked, true), 0);
         for (MethodNode mn : checked.methods) {
@@ -403,22 +485,34 @@ public final class PatchMoonlightLoginPayloads {
     public static void main(String[] args) throws Exception {
         List<String> targets = List.of(FLUIDS_MSG, WORLD_MSG, GLOBE_DATA);
         TreeMap<String, byte[]> changed = new TreeMap<>();
+        byte[] helperBytes = buildClientHelperClass();
         try (ZipFile z = new ZipFile(args[0])) {
             for (String cn : targets) {
                 ZipEntry en = z.getEntry(cn + ".class");
                 if (en == null) {
                     throw new IllegalStateException("missing expected target class " + cn + ".class in " + args[0]);
                 }
+                byte[] raw = z.getInputStream(en).readAllBytes();
                 ClassNode c = new ClassNode();
-                new ClassReader(z.getInputStream(en).readAllBytes()).accept(c, ClassReader.EXPAND_FRAMES);
+                new ClassReader(raw).accept(c, ClassReader.EXPAND_FRAMES);
                 boolean mod = switch (cn) {
                     case FLUIDS_MSG -> patchFinalizeFluids(c);
                     case WORLD_MSG -> patchSyncWorldData(c);
                     case GLOBE_DATA -> patchGlobeData(c);
                     default -> throw new IllegalStateException("unexpected target " + cn);
                 };
-                if (!mod) continue;
-                changed.put(en.getName(), verifyAndWrite(c));
+                if (!mod) {
+                    if (containsAscii(raw, "net/minecraft/client/")) {
+                        throw new IllegalStateException("existing " + cn + " still contains net/minecraft/client/ refs");
+                    }
+                    continue;
+                }
+                changed.put(cn + ".class", verifyAndWrite(c, true));
+            }
+            String helperEntry = CLIENT_HELPER + ".class";
+            ZipEntry he = z.getEntry(helperEntry);
+            if (he == null || !Arrays.equals(z.getInputStream(he).readAllBytes(), helperBytes)) {
+                changed.put(helperEntry, helperBytes);
             }
         }
         System.out.println("SITES " + changed.size());
@@ -521,6 +615,9 @@ def rewrite_jar(jar_path: Path, replace: dict[str, bytes]) -> None:
                 data = b"" if info.is_dir() else replace.get(info.filename, zin.read(info.filename))
                 stored = info.is_dir() or info.filename.endswith(".jar") or info.compress_type == zipfile.ZIP_STORED
                 put(info.filename, data, info.date_time or ENTRY_TIME, info.external_attr, stored)
+            for name in sorted(replace):
+                if name not in seen:
+                    put(name, replace[name], ENTRY_TIME, 0, False)
         with zipfile.ZipFile(out_path, "r") as zv:
             if zv.testzip() is not None:
                 raise RuntimeError("testzip failed")
