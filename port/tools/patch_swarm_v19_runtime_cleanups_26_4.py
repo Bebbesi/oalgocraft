@@ -1,29 +1,24 @@
 #!/usr/bin/env python3
 """Deterministic, idempotent OW2 ASM 9.x + mixin JSON patcher for v1.0.19
-runtime ERROR and WARN cleanups across 4 MC 26.4 JARs:
+runtime ERROR and WARN cleanups across 3 MC 26.4 JARs:
 
-1. Create-Suite-26.4.jar:
-   - dev/lopyluna/dndesires/DnDesires.<init>:
-     Register DesiresCreativeTabs::addCreative on IEventBus at
-     EventPriority.LOWEST (strictly after AbstractRegistrate at NORMAL).
-   - dev/lopyluna/dndesires/register/DesiresCreativeTabs.addCreative:
-     If BASE_TAB is still empty after NORMAL listeners complete, safely
-     populate non-BurstPackageItem items from DnDesires.REG.getAll(Registries.ITEM)
-     with duplicate/empty-stack guards; otherwise preserve original
-     BurstPackageItem removal without colliding with AbstractRegistrate.
-2. ImmersiveEngineering-Suite-26.4.jar:
+1. ImmersiveEngineering-Suite-26.4.jar:
    - com/igteam/immersivegeology/core/material/helper/material/MaterialHelper:
      Downgrade "Attempting to get a missing Item? {}" Logger.error -> debug
      (11x missing IE metal rod_*/wire_* lookups on startup/JEI).
-3. Supplementaries-Suite-26.4.jar:
+2. Supplementaries-Suite-26.4.jar:
    - net/mehvahdjukaar/moonlight/api/resources/textures/Palette:
      Downgrade "fromAnimatedImage - Palette mask {} needs to be at least as large..."
      Logger.error -> debug (8x bloxysstructures oversized wood texture mask fallbacks).
-4. AE2-Suite-26.4.jar:
+3. AE2-Suite-26.4.jar:
    - extendedae_plus.mixins.json:
      Remove pre-MC-26.4 legacy JEI mixin entries (LegacyIngredientListRendererMixin,
      LegacyIngredientListSlotMixin) while keeping ModernIngredientList* mixins,
      eliminating 2x startup ClassNotFoundException WARNs.
+
+Note: Create-Suite DnDesires creative-tab fallback was intentionally removed
+because populating BASE_TAB with PARENT_AND_SEARCH_TABS collides with
+AbstractRegistrate when CreativeModeTabs.SEARCH builds on dedicated servers.
 
 Strict bytecode/resource precondition guards return exit code 2 on mismatch.
 Deterministic ZIP timestamps (1980-01-01 00:00:00) and sorted entries.
@@ -44,10 +39,6 @@ import zipfile
 
 ZIP_DT = (1980, 1, 1, 0, 0, 0)
 
-CREATE_CLASSES = (
-    "dev/lopyluna/dndesires/DnDesires.class",
-    "dev/lopyluna/dndesires/register/DesiresCreativeTabs.class",
-)
 IE_MATERIAL_HELPER_CLASS = "com/igteam/immersivegeology/core/material/helper/material/MaterialHelper.class"
 MOONLIGHT_PALETTE_CLASS = "net/mehvahdjukaar/moonlight/api/resources/textures/Palette.class"
 EXTENDEDAE_MIXINS_JSON = "extendedae_plus.mixins.json"
@@ -101,7 +92,6 @@ public final class V19RuntimeCleanupsPatcher {
         Files.createDirectories(outDir);
 
         int pending = switch (target) {
-            case "create" -> patchCreateDnDesires(inDir, outDir, checkOnly);
             case "ie" -> patchIgMaterialHelper(inDir, outDir, checkOnly);
             case "supplementaries" -> patchMoonlightPalette(inDir, outDir, checkOnly);
             default -> {
@@ -151,248 +141,7 @@ public final class V19RuntimeCleanupsPatcher {
         return null;
     }
 
-    private static AbstractInsnNode nextReal(AbstractInsnNode n) {
-        for (AbstractInsnNode c = n.getNext(); c != null; c = c.getNext()) {
-            if (c.getOpcode() >= 0) return c;
-        }
-        return null;
-    }
-
-    private static AbstractInsnNode prevReal(AbstractInsnNode n) {
-        for (AbstractInsnNode c = n.getPrevious(); c != null; c = c.getPrevious()) {
-            if (c.getOpcode() >= 0) return c;
-        }
-        return null;
-    }
-
-    // 1a. Create-Suite: DnDesires.<init> register DesiresCreativeTabs::addCreative at EventPriority.LOWEST
-    // 1b. Create-Suite: DesiresCreativeTabs.addCreative safely populates BASE_TAB only if still empty at LOWEST
-    static int patchCreateDnDesires(Path inDir, Path outDir, boolean checkOnly) throws Exception {
-        int pending = 0;
-        pending += patchDnDesiresPriority(inDir, outDir, checkOnly);
-        pending += patchDnDesiresTabFallback(inDir, outDir, checkOnly);
-        return pending;
-    }
-
-    private static int patchDnDesiresPriority(Path inDir, Path outDir, boolean checkOnly) throws Exception {
-        String rel = "dev/lopyluna/dndesires/DnDesires.class";
-        ClassNode cn = readClass(inDir, rel, 0);
-        MethodNode ctor = requireMethod(cn, "<init>",
-            "(Lnet/neoforged/bus/api/IEventBus;Lnet/neoforged/fml/ModContainer;)V");
-
-        InvokeDynamicInsnNode targetIndy = null;
-        MethodInsnNode targetCall = null;
-        for (AbstractInsnNode n = ctor.instructions.getFirst(); n != null; n = n.getNext()) {
-            if (n instanceof InvokeDynamicInsnNode indy && indy.bsmArgs != null) {
-                boolean isAddCreative = false;
-                for (Object arg : indy.bsmArgs) {
-                    if (arg instanceof Handle h
-                        && "dev/lopyluna/dndesires/register/DesiresCreativeTabs".equals(h.getOwner())
-                        && "addCreative".equals(h.getName())) {
-                        isAddCreative = true;
-                        break;
-                    }
-                }
-                if (isAddCreative) {
-                    AbstractInsnNode next = nextReal(indy);
-                    if (next instanceof MethodInsnNode mi
-                        && "net/neoforged/bus/api/IEventBus".equals(mi.owner)
-                        && "addListener".equals(mi.name)) {
-                        targetIndy = indy;
-                        targetCall = mi;
-                        break;
-                    }
-                }
-            }
-        }
-        if (targetIndy == null || targetCall == null) {
-            System.err.println("PRECOND_FAIL [DnDesires]: could not locate addListener(DesiresCreativeTabs::addCreative)");
-            System.exit(RC_PRECOND_FAIL);
-        }
-
-        String origDesc = "(Ljava/util/function/Consumer;)V";
-        String fixedDesc = "(Lnet/neoforged/bus/api/EventPriority;Ljava/util/function/Consumer;)V";
-        AbstractInsnNode prev = prevReal(targetIndy);
-        boolean isAlreadyLowest = fixedDesc.equals(targetCall.desc)
-            && prev instanceof FieldInsnNode fi
-            && fi.getOpcode() == Opcodes.GETSTATIC
-            && "net/neoforged/bus/api/EventPriority".equals(fi.owner)
-            && "LOWEST".equals(fi.name);
-
-        if (isAlreadyLowest) {
-            System.out.println("OK_CLASS " + rel);
-            return 0;
-        }
-        if (!origDesc.equals(targetCall.desc)) {
-            System.err.println("PRECOND_FAIL [DnDesires]: unexpected addListener desc " + targetCall.desc);
-            System.exit(RC_PRECOND_FAIL);
-        }
-        if (checkOnly) {
-            System.out.println("PENDING_CLASS " + rel);
-            return 1;
-        }
-
-        ctor.instructions.insertBefore(targetIndy, new FieldInsnNode(
-            Opcodes.GETSTATIC,
-            "net/neoforged/bus/api/EventPriority",
-            "LOWEST",
-            "Lnet/neoforged/bus/api/EventPriority;"
-        ));
-        targetCall.desc = fixedDesc;
-        writeClass(inDir, outDir, rel, cn, ClassWriter.COMPUTE_MAXS);
-        System.out.println("PATCHED_CLASS " + rel);
-        return 1;
-    }
-
-    private static int patchDnDesiresTabFallback(Path inDir, Path outDir, boolean checkOnly) throws Exception {
-        String rel = "dev/lopyluna/dndesires/register/DesiresCreativeTabs.class";
-        ClassNode cn = readClass(inDir, rel, ClassReader.SKIP_FRAMES);
-        MethodNode mn = requireMethod(cn, "addCreative",
-            "(Lnet/neoforged/neoforge/event/BuildCreativeModeTabContentsEvent;)V");
-
-        boolean callsRemove = false;
-        boolean callsAccept = false;
-        for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
-            if (n instanceof MethodInsnNode mi
-                && "net/neoforged/neoforge/event/BuildCreativeModeTabContentsEvent".equals(mi.owner)) {
-                if ("remove".equals(mi.name)) callsRemove = true;
-                if ("accept".equals(mi.name)) callsAccept = true;
-            }
-        }
-        if (callsAccept) {
-            System.out.println("OK_CLASS " + rel);
-            return 0;
-        }
-        if (!callsRemove) {
-            System.err.println("PRECOND_FAIL [DesiresCreativeTabs]: addCreative lacks expected remove() call");
-            System.exit(RC_PRECOND_FAIL);
-        }
-        if (checkOnly) {
-            System.out.println("PENDING_CLASS " + rel);
-            return 1;
-        }
-
-        String ev = "net/neoforged/neoforge/event/BuildCreativeModeTabContentsEvent";
-        String tabVis = "net/minecraft/world/item/CreativeModeTab$TabVisibility";
-        InsnList insns = new InsnList();
-        LabelNode lRet = new LabelNode();
-        LabelNode lPopFalse = new LabelNode();
-        LabelNode lAfterPop = new LabelNode();
-        LabelNode lLoop = new LabelNode();
-        LabelNode lNotBurst = new LabelNode();
-
-        insns.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ev, "getTabKey",
-            "()Lnet/minecraft/resources/ResourceKey;", false));
-        insns.add(new FieldInsnNode(Opcodes.GETSTATIC, cn.name, "BASE_TAB",
-            "Lnet/neoforged/neoforge/registries/DeferredHolder;"));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-            "net/neoforged/neoforge/registries/DeferredHolder", "key",
-            "()Lnet/minecraft/resources/ResourceKey;", false));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/Object", "equals",
-            "(Ljava/lang/Object;)Z", false));
-        insns.add(new JumpInsnNode(Opcodes.IFEQ, lRet));
-
-        // local 1: boolean populate = event.getParentEntries().isEmpty() && event.getSearchEntries().isEmpty();
-        insns.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ev, "getParentEntries",
-            "()Lit/unimi/dsi/fastutil/objects/ObjectSortedSet;", false));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Collection", "isEmpty", "()Z", true));
-        insns.add(new JumpInsnNode(Opcodes.IFEQ, lPopFalse));
-        insns.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ev, "getSearchEntries",
-            "()Lit/unimi/dsi/fastutil/objects/ObjectSortedSet;", false));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Collection", "isEmpty", "()Z", true));
-        insns.add(new JumpInsnNode(Opcodes.IFEQ, lPopFalse));
-        insns.add(new InsnNode(Opcodes.ICONST_1));
-        insns.add(new JumpInsnNode(Opcodes.GOTO, lAfterPop));
-        insns.add(lPopFalse);
-        insns.add(new InsnNode(Opcodes.ICONST_0));
-        insns.add(lAfterPop);
-        insns.add(new VarInsnNode(Opcodes.ISTORE, 1));
-
-        insns.add(new FieldInsnNode(Opcodes.GETSTATIC, "dev/lopyluna/dndesires/DnDesires", "REG",
-            "Lcom/simibubi/create/foundation/data/CreateRegistrate;"));
-        insns.add(new FieldInsnNode(Opcodes.GETSTATIC, "net/minecraft/core/registries/Registries", "ITEM",
-            "Lnet/minecraft/resources/ResourceKey;"));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-            "com/simibubi/create/foundation/data/CreateRegistrate", "getAll",
-            "(Lnet/minecraft/resources/ResourceKey;)Ljava/util/Collection;", false));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Collection", "iterator",
-            "()Ljava/util/Iterator;", true));
-        insns.add(new VarInsnNode(Opcodes.ASTORE, 2));
-
-        insns.add(lLoop);
-        insns.add(new VarInsnNode(Opcodes.ALOAD, 2));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Iterator", "hasNext", "()Z", true));
-        insns.add(new JumpInsnNode(Opcodes.IFEQ, lRet));
-
-        insns.add(new VarInsnNode(Opcodes.ALOAD, 2));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Iterator", "next",
-            "()Ljava/lang/Object;", true));
-        insns.add(new TypeInsnNode(Opcodes.CHECKCAST, "com/tterrag/registrate/util/entry/RegistryEntry"));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-            "com/tterrag/registrate/util/entry/RegistryEntry", "get", "()Ljava/lang/Object;", false));
-        insns.add(new VarInsnNode(Opcodes.ASTORE, 3));
-
-        insns.add(new VarInsnNode(Opcodes.ALOAD, 3));
-        insns.add(new TypeInsnNode(Opcodes.INSTANCEOF, "dev/lopyluna/dndesires/content/items/packages/BurstPackageItem"));
-        insns.add(new JumpInsnNode(Opcodes.IFEQ, lNotBurst));
-        insns.add(new VarInsnNode(Opcodes.ILOAD, 1));
-        insns.add(new JumpInsnNode(Opcodes.IFNE, lLoop));
-        insns.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        insns.add(new VarInsnNode(Opcodes.ALOAD, 3));
-        insns.add(new TypeInsnNode(Opcodes.CHECKCAST, "dev/lopyluna/dndesires/content/items/packages/BurstPackageItem"));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-            "dev/lopyluna/dndesires/content/items/packages/BurstPackageItem", "getDefaultInstance",
-            "()Lnet/minecraft/world/item/ItemStack;", false));
-        insns.add(new FieldInsnNode(Opcodes.GETSTATIC, tabVis, "PARENT_AND_SEARCH_TABS", "L" + tabVis + ";"));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ev, "remove",
-            "(Lnet/minecraft/world/item/ItemStack;L" + tabVis + ";)V", false));
-        insns.add(new JumpInsnNode(Opcodes.GOTO, lLoop));
-
-        insns.add(lNotBurst);
-        insns.add(new VarInsnNode(Opcodes.ILOAD, 1));
-        insns.add(new JumpInsnNode(Opcodes.IFEQ, lLoop));
-        insns.add(new VarInsnNode(Opcodes.ALOAD, 3));
-        insns.add(new TypeInsnNode(Opcodes.INSTANCEOF, "net/minecraft/world/item/Item"));
-        insns.add(new JumpInsnNode(Opcodes.IFEQ, lLoop));
-        insns.add(new VarInsnNode(Opcodes.ALOAD, 3));
-        insns.add(new TypeInsnNode(Opcodes.CHECKCAST, "net/minecraft/world/item/Item"));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/item/Item",
-            "getDefaultInstance", "()Lnet/minecraft/world/item/ItemStack;", false));
-        insns.add(new VarInsnNode(Opcodes.ASTORE, 4));
-        insns.add(new VarInsnNode(Opcodes.ALOAD, 4));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/item/ItemStack",
-            "isEmpty", "()Z", false));
-        insns.add(new JumpInsnNode(Opcodes.IFNE, lLoop));
-        insns.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ev, "getParentEntries",
-            "()Lit/unimi/dsi/fastutil/objects/ObjectSortedSet;", false));
-        insns.add(new VarInsnNode(Opcodes.ALOAD, 4));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Collection", "contains",
-            "(Ljava/lang/Object;)Z", true));
-        insns.add(new JumpInsnNode(Opcodes.IFNE, lLoop));
-        insns.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        insns.add(new VarInsnNode(Opcodes.ALOAD, 4));
-        insns.add(new FieldInsnNode(Opcodes.GETSTATIC, tabVis, "PARENT_AND_SEARCH_TABS", "L" + tabVis + ";"));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ev, "accept",
-            "(Lnet/minecraft/world/item/ItemStack;L" + tabVis + ";)V", false));
-        insns.add(new JumpInsnNode(Opcodes.GOTO, lLoop));
-
-        insns.add(lRet);
-        insns.add(new InsnNode(Opcodes.RETURN));
-
-        mn.instructions = insns;
-        mn.tryCatchBlocks.clear();
-        mn.localVariables = null;
-
-        writeClass(inDir, outDir, rel, cn, ClassWriter.COMPUTE_FRAMES);
-        System.out.println("PATCHED_CLASS " + rel);
-        return 1;
-    }
-
-    // 2. ImmersiveEngineering-Suite: MaterialHelper.getItem downgrade missing-item Logger.error -> debug
+    // 1. ImmersiveEngineering-Suite: MaterialHelper.getItem downgrade missing-item Logger.error -> debug
     static int patchIgMaterialHelper(Path inDir, Path outDir, boolean checkOnly) throws Exception {
         String rel = "com/igteam/immersivegeology/core/material/helper/material/MaterialHelper.class";
         return downgradeLoggerErrorAfterLdc(
@@ -650,7 +399,6 @@ def process_ae2_legacy_jei_mixins(jar_path: pathlib.Path, check_only: bool) -> t
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="v1.0.19 Runtime Error & JEI Mixin Cleanups Patcher (MC 26.4)")
-    ap.add_argument("--create", type=pathlib.Path)
     ap.add_argument("--ie", type=pathlib.Path)
     ap.add_argument("--supplementaries", type=pathlib.Path)
     ap.add_argument("--ae2", type=pathlib.Path)
@@ -659,7 +407,6 @@ def main() -> int:
     args = ap.parse_args()
 
     asm_targets = [
-        ("create", args.create, CREATE_CLASSES),
         ("ie", args.ie, (IE_MATERIAL_HELPER_CLASS,)),
         ("supplementaries", args.supplementaries, (MOONLIGHT_PALETTE_CLASS,)),
     ]
