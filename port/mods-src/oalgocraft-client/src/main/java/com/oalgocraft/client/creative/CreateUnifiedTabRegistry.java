@@ -2,6 +2,7 @@ package com.oalgocraft.client.creative;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -354,6 +355,7 @@ public final class CreateUnifiedTabRegistry {
             "oalgocraft_client.ae2_tab.next");
 
     private static volatile Map<CreativeModeTab, TabGroup> activeGroups = new IdentityHashMap<>();
+    private static volatile Set<CreativeModeTab> hiddenTabs = Collections.newSetFromMap(new IdentityHashMap<>());
 
     private CreateUnifiedTabRegistry() {}
 
@@ -386,6 +388,23 @@ public final class CreateUnifiedTabRegistry {
         IMMERSIVE_GROUP.clear();
         AE2_GROUP.clear();
         activeGroups = new IdentityHashMap<>();
+        hiddenTabs = Collections.newSetFromMap(new IdentityHashMap<>());
+    }
+
+    public static void setHiddenTabs(Collection<CreativeModeTab> tabs) {
+        Set<CreativeModeTab> next = Collections.newSetFromMap(new IdentityHashMap<>());
+        if (tabs != null) {
+            for (CreativeModeTab tab : tabs) {
+                if (tab != null) {
+                    next.add(tab);
+                }
+            }
+        }
+        hiddenTabs = next;
+    }
+
+    public static boolean isHiddenTab(@Nullable CreativeModeTab tab) {
+        return tab != null && hiddenTabs.contains(tab);
     }
 
     public static void clearCreate() {

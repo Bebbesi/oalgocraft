@@ -16,6 +16,7 @@
     "LevelRendererMixin",
     "AbstractContainerScreenMixin",
     "CreativeModeTabAccessor",
+    "CreativeModeTabMixin",
     "CreativeModeTabsMixin",
     "CreativeModeInventoryScreenMixin",
     "KeyboardHandlerMixin"
