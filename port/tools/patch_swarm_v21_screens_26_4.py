@@ -13,7 +13,7 @@ from GuiGraphicsExtractor):
 
 Targets covered (ClassWriter.COMPUTE_MAXS + explicit FrameNodes only; ZERO
 COMPUTE_FRAMES so all untouched StackMapTables are preserved verbatim):
-1. AdAstra-Suite-26.4.jar (6 classes):
+1. AdAstra-Suite-26.4.jar (7 classes):
    - Pass37ClientCompat.renderBackgroundNoop & Pass38ClientCompat.containerRenderNoop:
      converted to true no-ops so bridged extractBackground/extractRenderState
      methods never recurse infinitely via INVOKEVIRTUAL.
@@ -24,6 +24,9 @@ COMPUTE_FRAMES so all untouched StackMapTables are preserved verbatim):
      machine screens & VehicleScreen + RocketScreen/RoverScreen):
      adds base renderBg(G,FII) / renderLabels(G,II) hooks and bridges
      extractBackground(G), extractLabels(G), extractRenderState(G).
+   - ContainerWidget (covers SidedConfigWidget & OptionsBarWidget):
+     bridges Renderable.extractRenderState(G) -> render(G,mx,my,pt) and
+     NarratableEntry.narrationPriority(NarrationTrigger) -> narrationPriority().
    - FlagUrlScreen:
      bridges extractBackground(G) -> super + renderBackground(G,mx,my,pt).
    - PlanetsScreen:
@@ -65,6 +68,7 @@ TARGET_CLASSES: dict[str, tuple[str, ...]] = {
         "earth/terrarium/adastra/client/compat264/Pass38ClientCompat.class",
         "earth/terrarium/adastra/compat264/ClientCompat$BaseCursorScreen.class",
         "earth/terrarium/adastra/compat264/ClientCompat$AbstractContainerCursorScreen.class",
+        "earth/terrarium/adastra/client/components/base/ContainerWidget.class",
         "earth/terrarium/adastra/client/screens/blocks/FlagUrlScreen.class",
         "earth/terrarium/adastra/client/screens/PlanetsScreen.class",
     ),
@@ -112,10 +116,15 @@ public final class V21ScreensPatcher {
     static final String PASS38 = "earth/terrarium/adastra/client/compat264/Pass38ClientCompat";
     static final String BASE_CURSOR = "earth/terrarium/adastra/compat264/ClientCompat$BaseCursorScreen";
     static final String ACS_CURSOR = "earth/terrarium/adastra/compat264/ClientCompat$AbstractContainerCursorScreen";
+    static final String CONTAINER_WIDGET = "earth/terrarium/adastra/client/components/base/ContainerWidget";
     static final String FLAG_URL = "earth/terrarium/adastra/client/screens/blocks/FlagUrlScreen";
     static final String PLANETS = "earth/terrarium/adastra/client/screens/PlanetsScreen";
     static final String TESS = "earth/terrarium/adastra/compat264/ClientCompat$Tesselator";
     static final String BUF_UP = "earth/terrarium/adastra/compat264/ClientCompat$BufferUploader";
+    static final String NARR_PRIO = "Lnet/minecraft/client/gui/narration/NarratableEntry$NarrationPriority;";
+    static final String NARR_TRIG = "Lnet/minecraft/client/gui/narration/NarrationTrigger;";
+    static final String D_NARR_0 = "()" + NARR_PRIO;
+    static final String D_NARR_1 = "(" + NARR_TRIG + ")" + NARR_PRIO;
 
     public static void main(String[] args) throws Exception {
         if (args.length < 4) {
@@ -452,7 +461,7 @@ public final class V21ScreensPatcher {
     }
 
     // -------------------------------------------------------------------------
-    // AdAstra-Suite-26.4.jar (6 classes)
+    // AdAstra-Suite-26.4.jar (7 classes)
     // -------------------------------------------------------------------------
     private static int patchAdAstra(Path inDir, Path outDir, boolean checkOnly) throws Exception {
         int pending = 0;
@@ -464,9 +473,62 @@ public final class V21ScreensPatcher {
                 "(L" + ACS + ";" + GD + "IIF)V", ACS, "extractRenderState");
         pending += patchAdAstraBaseCursor(inDir, outDir, checkOnly);
         pending += patchAdAstraContainerCursor(inDir, outDir, checkOnly);
+        pending += patchAdAstraContainerWidget(inDir, outDir, checkOnly);
         pending += patchAdAstraFlagUrl(inDir, outDir, checkOnly);
         pending += patchAdAstraPlanets(inDir, outDir, checkOnly);
         return pending;
+    }
+
+    private static boolean matchesNarrBridge(MethodNode mn) {
+        if ((mn.access & 0x40F) != Opcodes.ACC_PUBLIC) return false;
+        List<AbstractInsnNode> insns = realInsns(mn);
+        return insns.size() == 3
+                && isVar(insns.get(0), Opcodes.ALOAD, 0)
+                && isMethod(insns.get(1), Opcodes.INVOKEVIRTUAL, CONTAINER_WIDGET, "narrationPriority", D_NARR_0)
+                && insns.get(2).getOpcode() == Opcodes.ARETURN;
+    }
+
+    private static int patchAdAstraContainerWidget(Path inDir, Path outDir, boolean checkOnly) throws Exception {
+        ClassNode cn = readClass(inDir, CONTAINER_WIDGET);
+        if (findMethod(cn, "render", D_GIIF) == null
+                || findMethod(cn, "narrationPriority", D_NARR_0) == null) {
+            System.err.println("PRECOND_FAIL: unexpected ContainerWidget layout");
+            System.exit(RC_PRECOND_FAIL);
+        }
+        boolean mod = false;
+
+        MethodNode exRs = findMethod(cn, "extractRenderState", D_G);
+        if (exRs == null) {
+            mod = true;
+            if (!checkOnly) {
+                cn.methods.add(buildBridgeGIIF(
+                        Opcodes.ACC_PUBLIC, "extractRenderState", null, null,
+                        CONTAINER_WIDGET, "render"));
+            }
+        } else if (!matchesBridgeGIIF(exRs, Opcodes.ACC_PUBLIC, null, null, CONTAINER_WIDGET, "render")) {
+            System.err.println("PRECOND_FAIL: unexpected ContainerWidget.extractRenderState(G)");
+            System.exit(RC_PRECOND_FAIL);
+        }
+
+        MethodNode narr1 = findMethod(cn, "narrationPriority", D_NARR_1);
+        if (narr1 == null) {
+            mod = true;
+            if (!checkOnly) {
+                MethodNode mn = new MethodNode(Opcodes.ACC_PUBLIC, "narrationPriority", D_NARR_1, null, null);
+                mn.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                mn.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, CONTAINER_WIDGET, "narrationPriority", D_NARR_0, false));
+                mn.instructions.add(new InsnNode(Opcodes.ARETURN));
+                cn.methods.add(mn);
+            }
+        } else if (!matchesNarrBridge(narr1)) {
+            System.err.println("PRECOND_FAIL: unexpected ContainerWidget.narrationPriority(NarrationTrigger)");
+            System.exit(RC_PRECOND_FAIL);
+        }
+
+        if (mod && !checkOnly) {
+            writeClassPreserveFrames(inDir, outDir, CONTAINER_WIDGET, cn);
+        }
+        return mod ? 1 : 0;
     }
 
     private static int patchNoopCompat(
