@@ -10,6 +10,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class OalgoMixinPluginTest {
     private static final String[][] GATED_TARGETS = {
+            {"cy.jdkdigital.productivebees.setup.BeeReloadListener",
+                    "com.oalgocraft.core.mixin.BeeReloadListenerMixin"},
             {"com.magistuarmory.block.PaviseBlockEntity", "com.oalgocraft.core.mixin.PaviseBlockEntityMixin"},
             {"dev.propulsionteam.propulsionsimulated.content.thruster.rcs_thruster.RcsThrusterBlockEntity",
                     "com.oalgocraft.core.mixin.PropulsionRcsThrusterUnloadMixin"},

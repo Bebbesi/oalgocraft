@@ -1,0 +1,11 @@
+{
+  "id": "port-26-pb-recipe-load-order",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "26.4: Productive Bees recipes are missing on the first world load and break every later one",
+  "description": "Leaving a singleplayer world and opening one again in the same session fails with the datapack error screen, and /reload crashes the server. MC 26.4 parses recipes in ReloadableServerRegistries.reload, before resource reload listeners run, but productivebees:bee_exists reads the bees that BeeReloadListener collects. On the first load it sees none, so every recipe with that condition is dropped without a message; from the second load on it sees the bees of the previous one, and 10 compat recipes still in an older schema abort the load. Done: oalgocraft-core reads the bees just before recipes are parsed, and port/tools/patch_productivebees_recipes_26_4.py converts the 10 recipes. Both are needed together: with the core change alone no world loads.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Tested in game on the v1.0.21 pack plus the two patched jars: first world load, then leave and open the same world again (failed before, works now); /oalgocraft dump lists 134 more recipes and none lost. The dragonforge, offering and centrifuge recipes parse but were not run in their machines. /reload still crashes for another reason, see port-26-vs2-fake-level-reload. Removed: the Clibano recipe for the Deorum bee, whose recipe type is gone in Forbidden & Arcanus 26.4. The two jars must be uploaded to the mod bucket together; the launcher replaces locally patched jars."
+}
