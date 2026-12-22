@@ -30,6 +30,20 @@ Targets `compactmachines-neoforge-7.0.89.jar`:
 3. Adds missing template lang keys (`machine.compactmachines.farming` and
    `machine.compactmachines.soaryn`) to
    `data/compactmachines/datapacks/basic_templates/assets/compactmachines/lang/en_us.json`.
+4. Fixes MC 26.4 `AttachmentHolder.deserializeAttachments(ValueInput)` reflection crash:
+   - `dev/compactmods/machines/data/AttachmentBasedDataFile.<init>`: updates
+     `ObfuscationReflectionHelper.findMethod` from `(HolderLookup$Provider, CompoundTag)`
+     to `(ValueInput)` (NeoForge 26.4 API).
+   - `dev/compactmods/machines/data/AttachmentBasedDataFile.lambda$makeCodec$2`: wraps the
+     deserialized `CompoundTag` with
+     `TagValueInput.create(ProblemReporter.DISCARDING, server.registryAccess(), tag)`.
+5. Fixes `NullPointerException` in `SpawnManager.CODEC` during `saveAll()` / `serverStopping()`:
+   - `dev/compactmods/machines/room/spawn/SpawnManager`: adds
+     `private static RoomSpawn oalgo$resolveDefaultSpawn(SpawnManager)` and routes
+     `lambda$static$3` (`default_spawn` getter) through it so an uninitialized `null`
+     `defaultSpawn` lazily resolves from `getRoomInstance().boundaries().defaultSpawn()`
+     (falling back to `new RoomSpawn(Vec3.ZERO, Vec2.ZERO)` if room registration is
+     unavailable) instead of passing `null` into `RoomSpawn.CODEC`.
 
 Uses ClassWriter.COMPUTE_MAXS + explicit FrameNodes only (no COMPUTE_FRAMES / EXPAND_FRAMES).
 Strict precondition guards exit with code 2 on unexpected bytecode or missing entries.
@@ -59,6 +73,8 @@ TARGET_CLASSES = (
     "dev/compactmods/machines/machine/block/BoundCompactMachineBlock.class",
     "dev/compactmods/machines/machine/block/BoundCompactMachineBlockEntity.class",
     "dev/compactmods/machines/machine/block/UnboundCompactMachineBlock.class",
+    "dev/compactmods/machines/data/AttachmentBasedDataFile.class",
+    "dev/compactmods/machines/room/spawn/SpawnManager.class",
 )
 
 LANG_ENTRY = (
@@ -93,6 +109,9 @@ public final class V21CompactMachinesPatcher {
     static final String UNBOUND_BLK_REL = "dev/compactmods/machines/machine/block/UnboundCompactMachineBlock.class";
     static final String UNBOUND_BLK_OWNER = "dev/compactmods/machines/machine/block/UnboundCompactMachineBlock";
     static final String UNBOUND_BE_OWNER = "dev/compactmods/machines/machine/block/UnboundCompactMachineEntity";
+    static final String ATTACHMENT_FILE_REL = "dev/compactmods/machines/data/AttachmentBasedDataFile.class";
+    static final String SPAWN_MGR_REL = "dev/compactmods/machines/room/spawn/SpawnManager.class";
+    static final String SPAWN_MGR_OWNER = "dev/compactmods/machines/room/spawn/SpawnManager";
 
     static final String COMPONENT_DESC = "Lnet/minecraft/network/chat/Component;";
     static final String LEVEL_OWNER = "net/minecraft/world/level/Level";
@@ -101,11 +120,28 @@ public final class V21CompactMachinesPatcher {
     static final String TEMPLATE_OWNER = "net/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate";
     static final String BUILDER_OWNER = "net/neoforged/neoforge/common/ModConfigSpec$Builder";
     static final String BOOLVAL_OWNER = "net/neoforged/neoforge/common/ModConfigSpec$BooleanValue";
+    static final String ATTACHMENT_HOLDER_OWNER = "net/neoforged/neoforge/attachment/AttachmentHolder";
+    static final String HOLDER_LOOKUP_PROVIDER_OWNER = "net/minecraft/core/HolderLookup$Provider";
+    static final String HOLDER_GETTER_PROVIDER_OWNER = "net/minecraft/core/HolderGetter$Provider";
+    static final String COMPOUND_TAG_OWNER = "net/minecraft/nbt/CompoundTag";
+    static final String VALUE_INPUT_OWNER = "net/minecraft/world/level/storage/ValueInput";
+    static final String TAG_VALUE_INPUT_OWNER = "net/minecraft/world/level/storage/TagValueInput";
+    static final String PROBLEM_REPORTER_OWNER = "net/minecraft/util/ProblemReporter";
+    static final String OBF_REFLECT_OWNER = "net/neoforged/fml/util/ObfuscationReflectionHelper";
+    static final String MC_SERVER_OWNER = "net/minecraft/server/MinecraftServer";
+    static final String ROOM_SPAWN_OWNER = "dev/compactmods/machines/room/spawn/RoomSpawn";
+    static final String ROOM_SPAWN_DESC = "L" + ROOM_SPAWN_OWNER + ";";
+    static final String ROOM_INSTANCE_OWNER = "dev/compactmods/machines/api/room/RoomInstance";
+    static final String ROOM_BOUNDARIES_OWNER = "dev/compactmods/machines/api/room/spatial/IRoomBoundaries";
+    static final String VEC3_OWNER = "net/minecraft/world/phys/Vec3";
+    static final String VEC2_OWNER = "net/minecraft/world/phys/Vec2";
 
     static final String SET_NAME_METHOD = "oalgo$setCustomName";
     static final String SET_NAME_DESC = "(" + COMPONENT_DESC + ")V";
     static final String COPY_NAME_METHOD = "oalgo$copyCustomName";
     static final String COPY_NAME_DESC = "(L" + LEVEL_OWNER + ";L" + BLOCKPOS_OWNER + ";L" + UNBOUND_BE_OWNER + ";)V";
+    static final String RESOLVE_SPAWN_METHOD = "oalgo$resolveDefaultSpawn";
+    static final String RESOLVE_SPAWN_DESC = "(L" + SPAWN_MGR_OWNER + ";)" + ROOM_SPAWN_DESC;
 
     public static void main(String[] args) throws Exception {
         if (args.length < 3) {
@@ -129,6 +165,8 @@ public final class V21CompactMachinesPatcher {
         rc = combine(rc, patchBoundCompactMachineBlock(inDir, outDir, apply));
         rc = combine(rc, patchBoundCompactMachineBlockEntity(inDir, outDir, apply));
         rc = combine(rc, patchUnboundCompactMachineBlock(inDir, outDir, apply));
+        rc = combine(rc, patchAttachmentBasedDataFile(inDir, outDir, apply));
+        rc = combine(rc, patchSpawnManager(inDir, outDir, apply));
         System.exit(rc);
     }
 
@@ -564,6 +602,351 @@ public final class V21CompactMachinesPatcher {
         cn.methods.add(helper);
 
         writeClass(outDir, UNBOUND_BLK_REL, cn);
+        return RC_OK;
+    }
+
+    static boolean isTypeLdc(AbstractInsnNode n, String internalName) {
+        return n instanceof LdcInsnNode ldc
+                && ldc.cst instanceof Type t
+                && t.getSort() == Type.OBJECT
+                && internalName.equals(t.getInternalName());
+    }
+
+    static int patchAttachmentBasedDataFile(Path inDir, Path outDir, boolean apply) throws Exception {
+        ClassNode cn = readClass(inDir, ATTACHMENT_FILE_REL);
+        if (cn == null) return RC_PRECOND_FAIL;
+
+        MethodNode initMn = findMethod(
+                cn,
+                "<init>",
+                "(L" + MC_SERVER_OWNER + ";Lcom/mojang/serialization/MapCodec;Ljava/util/function/Function;)V");
+        if (initMn == null) {
+            System.err.println("PRECOND_FAIL: AttachmentBasedDataFile.<init> missing");
+            return RC_PRECOND_FAIL;
+        }
+        MethodNode codecMn = findMethod(
+                cn,
+                "lambda$makeCodec$2",
+                "(L" + MC_SERVER_OWNER + ";L" + COMPOUND_TAG_OWNER + ";Ljava/lang/Object;)L"
+                        + ATTACHMENT_HOLDER_OWNER + ";");
+        if (codecMn == null) {
+            System.err.println("PRECOND_FAIL: AttachmentBasedDataFile.lambda$makeCodec$2 missing");
+            return RC_PRECOND_FAIL;
+        }
+
+        // 1) Inspect <init> findMethod(AttachmentHolder.class, "deserializeAttachments", ...)
+        List<AbstractInsnNode[]> initUnpatched = new ArrayList<>();
+        int initPatched = 0;
+        for (AbstractInsnNode n = initMn.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (n instanceof MethodInsnNode mi
+                    && mi.getOpcode() == Opcodes.INVOKESTATIC
+                    && OBF_REFLECT_OWNER.equals(mi.owner)
+                    && "findMethod".equals(mi.name)
+                    && "(Ljava/lang/Class;Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;".equals(mi.desc)) {
+                AbstractInsnNode p1 = prevReal(mi);
+                AbstractInsnNode p2 = prevReal(p1);
+                AbstractInsnNode p3 = prevReal(p2);
+                AbstractInsnNode p4 = prevReal(p3);
+                AbstractInsnNode p5 = prevReal(p4);
+                AbstractInsnNode p6 = prevReal(p5);
+                AbstractInsnNode p7 = prevReal(p6);
+                if (p1 != null && p1.getOpcode() == Opcodes.AASTORE
+                        && isTypeLdc(p2, VALUE_INPUT_OWNER)
+                        && p3 != null && p3.getOpcode() == Opcodes.ICONST_0
+                        && p4 != null && p4.getOpcode() == Opcodes.DUP
+                        && p5 instanceof TypeInsnNode t5 && t5.getOpcode() == Opcodes.ANEWARRAY
+                        && "java/lang/Class".equals(t5.desc)
+                        && p6 != null && p6.getOpcode() == Opcodes.ICONST_1
+                        && p7 instanceof LdcInsnNode l7 && "deserializeAttachments".equals(l7.cst)) {
+                    initPatched++;
+                    continue;
+                }
+                AbstractInsnNode p8 = prevReal(p7);
+                AbstractInsnNode p9 = prevReal(p8);
+                AbstractInsnNode p10 = prevReal(p9);
+                AbstractInsnNode p11 = prevReal(p10);
+                if (p1 != null && p1.getOpcode() == Opcodes.AASTORE
+                        && isTypeLdc(p2, COMPOUND_TAG_OWNER)
+                        && p3 != null && p3.getOpcode() == Opcodes.ICONST_1
+                        && p4 != null && p4.getOpcode() == Opcodes.DUP
+                        && p5 != null && p5.getOpcode() == Opcodes.AASTORE
+                        && isTypeLdc(p6, HOLDER_LOOKUP_PROVIDER_OWNER)
+                        && p7 != null && p7.getOpcode() == Opcodes.ICONST_0
+                        && p8 != null && p8.getOpcode() == Opcodes.DUP
+                        && p9 instanceof TypeInsnNode t9 && t9.getOpcode() == Opcodes.ANEWARRAY
+                        && "java/lang/Class".equals(t9.desc)
+                        && p10 != null && p10.getOpcode() == Opcodes.ICONST_2
+                        && p11 instanceof LdcInsnNode l11 && "deserializeAttachments".equals(l11.cst)) {
+                    initUnpatched.add(new AbstractInsnNode[]{p10, p9, p8, p7, p6, p5, p4, p3, p2, p1});
+                } else {
+                    System.err.println("PRECOND_FAIL: unexpected findMethod sequence in AttachmentBasedDataFile.<init>");
+                    return RC_PRECOND_FAIL;
+                }
+            }
+        }
+        boolean initNeedsPatch;
+        if (initPatched == 1 && initUnpatched.isEmpty()) {
+            initNeedsPatch = false;
+        } else if (initUnpatched.size() == 1 && initPatched == 0) {
+            initNeedsPatch = true;
+        } else {
+            System.err.println("PRECOND_FAIL: AttachmentBasedDataFile.<init> unpatched="
+                    + initUnpatched.size() + " patched=" + initPatched);
+            return RC_PRECOND_FAIL;
+        }
+
+        // 2) Inspect lambda$makeCodec$2 invoke(holder, ...)
+        String createDesc = "(L" + PROBLEM_REPORTER_OWNER + ";L" + HOLDER_GETTER_PROVIDER_OWNER
+                + ";L" + COMPOUND_TAG_OWNER + ";)L" + VALUE_INPUT_OWNER + ";";
+        List<AbstractInsnNode[]> codecUnpatched = new ArrayList<>();
+        int codecPatched = 0;
+        for (AbstractInsnNode n = codecMn.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (n instanceof MethodInsnNode mi
+                    && mi.getOpcode() == Opcodes.INVOKEVIRTUAL
+                    && "java/lang/reflect/Method".equals(mi.owner)
+                    && "invoke".equals(mi.name)
+                    && "(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;".equals(mi.desc)) {
+                AbstractInsnNode p1 = prevReal(mi);
+                AbstractInsnNode p2 = prevReal(p1);
+                AbstractInsnNode p3 = prevReal(p2);
+                AbstractInsnNode p4 = prevReal(p3);
+                AbstractInsnNode p5 = prevReal(p4);
+                AbstractInsnNode p6 = prevReal(p5);
+                AbstractInsnNode p7 = prevReal(p6);
+                AbstractInsnNode p8 = prevReal(p7);
+                AbstractInsnNode p9 = prevReal(p8);
+                AbstractInsnNode p10 = prevReal(p9);
+                if (p1 != null && p1.getOpcode() == Opcodes.AASTORE
+                        && p2 instanceof MethodInsnNode m2 && m2.getOpcode() == Opcodes.INVOKESTATIC
+                        && TAG_VALUE_INPUT_OWNER.equals(m2.owner) && "create".equals(m2.name)
+                        && createDesc.equals(m2.desc)
+                        && p3 instanceof VarInsnNode v3 && v3.getOpcode() == Opcodes.ALOAD && v3.var == 2
+                        && p4 instanceof MethodInsnNode m4 && m4.getOpcode() == Opcodes.INVOKEVIRTUAL
+                        && MC_SERVER_OWNER.equals(m4.owner) && "registryAccess".equals(m4.name)
+                        && p5 instanceof VarInsnNode v5 && v5.getOpcode() == Opcodes.ALOAD && v5.var == 1
+                        && p6 instanceof FieldInsnNode f6 && f6.getOpcode() == Opcodes.GETSTATIC
+                        && PROBLEM_REPORTER_OWNER.equals(f6.owner) && "DISCARDING".equals(f6.name)
+                        && p7 != null && p7.getOpcode() == Opcodes.ICONST_0
+                        && p8 != null && p8.getOpcode() == Opcodes.DUP
+                        && p9 instanceof TypeInsnNode t9 && t9.getOpcode() == Opcodes.ANEWARRAY
+                        && "java/lang/Object".equals(t9.desc)
+                        && p10 != null && p10.getOpcode() == Opcodes.ICONST_1) {
+                    codecPatched++;
+                    continue;
+                }
+                AbstractInsnNode p11 = prevReal(p10);
+                if (p1 != null && p1.getOpcode() == Opcodes.AASTORE
+                        && p2 instanceof VarInsnNode v2 && v2.getOpcode() == Opcodes.ALOAD && v2.var == 2
+                        && p3 != null && p3.getOpcode() == Opcodes.ICONST_1
+                        && p4 != null && p4.getOpcode() == Opcodes.DUP
+                        && p5 != null && p5.getOpcode() == Opcodes.AASTORE
+                        && p6 instanceof MethodInsnNode m6 && m6.getOpcode() == Opcodes.INVOKEVIRTUAL
+                        && MC_SERVER_OWNER.equals(m6.owner) && "registryAccess".equals(m6.name)
+                        && p7 instanceof VarInsnNode v7 && v7.getOpcode() == Opcodes.ALOAD && v7.var == 1
+                        && p8 != null && p8.getOpcode() == Opcodes.ICONST_0
+                        && p9 != null && p9.getOpcode() == Opcodes.DUP
+                        && p10 instanceof TypeInsnNode t10 && t10.getOpcode() == Opcodes.ANEWARRAY
+                        && "java/lang/Object".equals(t10.desc)
+                        && p11 != null && p11.getOpcode() == Opcodes.ICONST_2) {
+                    codecUnpatched.add(new AbstractInsnNode[]{p11, p10, p9, p8, p7, p6, p5, p4, p3, p2, p1});
+                } else {
+                    System.err.println("PRECOND_FAIL: unexpected invoke sequence in AttachmentBasedDataFile.lambda$makeCodec$2");
+                    return RC_PRECOND_FAIL;
+                }
+            }
+        }
+        boolean codecNeedsPatch;
+        if (codecPatched == 1 && codecUnpatched.isEmpty()) {
+            codecNeedsPatch = false;
+        } else if (codecUnpatched.size() == 1 && codecPatched == 0) {
+            codecNeedsPatch = true;
+        } else {
+            System.err.println("PRECOND_FAIL: AttachmentBasedDataFile.lambda$makeCodec$2 unpatched="
+                    + codecUnpatched.size() + " patched=" + codecPatched);
+            return RC_PRECOND_FAIL;
+        }
+
+        if (!initNeedsPatch && !codecNeedsPatch) {
+            return RC_OK;
+        }
+        if (!apply) return RC_NEEDS_PATCH;
+
+        if (initNeedsPatch) {
+            AbstractInsnNode[] seq = initUnpatched.get(0);
+            InsnList repl = new InsnList();
+            repl.add(new InsnNode(Opcodes.ICONST_1));
+            repl.add(new TypeInsnNode(Opcodes.ANEWARRAY, "java/lang/Class"));
+            repl.add(new InsnNode(Opcodes.DUP));
+            repl.add(new InsnNode(Opcodes.ICONST_0));
+            repl.add(new LdcInsnNode(Type.getObjectType(VALUE_INPUT_OWNER)));
+            repl.add(new InsnNode(Opcodes.AASTORE));
+            initMn.instructions.insertBefore(seq[0], repl);
+            for (AbstractInsnNode old : seq) {
+                initMn.instructions.remove(old);
+            }
+        }
+        if (codecNeedsPatch) {
+            AbstractInsnNode[] seq = codecUnpatched.get(0);
+            InsnList repl = new InsnList();
+            repl.add(new InsnNode(Opcodes.ICONST_1));
+            repl.add(new TypeInsnNode(Opcodes.ANEWARRAY, "java/lang/Object"));
+            repl.add(new InsnNode(Opcodes.DUP));
+            repl.add(new InsnNode(Opcodes.ICONST_0));
+            repl.add(new FieldInsnNode(
+                    Opcodes.GETSTATIC, PROBLEM_REPORTER_OWNER, "DISCARDING",
+                    "L" + PROBLEM_REPORTER_OWNER + ";"));
+            repl.add(new VarInsnNode(Opcodes.ALOAD, 1));
+            repl.add(new MethodInsnNode(
+                    Opcodes.INVOKEVIRTUAL, MC_SERVER_OWNER, "registryAccess",
+                    "()Lnet/minecraft/core/RegistryAccess$Frozen;", false));
+            repl.add(new VarInsnNode(Opcodes.ALOAD, 2));
+            repl.add(new MethodInsnNode(
+                    Opcodes.INVOKESTATIC, TAG_VALUE_INPUT_OWNER, "create", createDesc, false));
+            repl.add(new InsnNode(Opcodes.AASTORE));
+            codecMn.instructions.insertBefore(seq[0], repl);
+            for (AbstractInsnNode old : seq) {
+                codecMn.instructions.remove(old);
+            }
+        }
+
+        writeClass(outDir, ATTACHMENT_FILE_REL, cn);
+        return RC_OK;
+    }
+
+    static int patchSpawnManager(Path inDir, Path outDir, boolean apply) throws Exception {
+        ClassNode cn = readClass(inDir, SPAWN_MGR_REL);
+        if (cn == null) return RC_PRECOND_FAIL;
+
+        boolean hasDefaultSpawnField = false;
+        for (FieldNode fn : cn.fields) {
+            if ("defaultSpawn".equals(fn.name) && ROOM_SPAWN_DESC.equals(fn.desc)) {
+                hasDefaultSpawnField = true;
+                break;
+            }
+        }
+        if (!hasDefaultSpawnField) {
+            System.err.println("PRECOND_FAIL: SpawnManager.defaultSpawn field missing");
+            return RC_PRECOND_FAIL;
+        }
+        if (findMethod(cn, "getRoomInstance", "()L" + ROOM_INSTANCE_OWNER + ";") == null) {
+            System.err.println("PRECOND_FAIL: SpawnManager.getRoomInstance() missing");
+            return RC_PRECOND_FAIL;
+        }
+        MethodNode getterMn = findMethod(cn, "lambda$static$3", RESOLVE_SPAWN_DESC);
+        if (getterMn == null) {
+            System.err.println("PRECOND_FAIL: SpawnManager.lambda$static$3 missing");
+            return RC_PRECOND_FAIL;
+        }
+
+        List<AbstractInsnNode> realInsns = new ArrayList<>();
+        for (AbstractInsnNode n = getterMn.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (n instanceof LabelNode || n instanceof LineNumberNode || n instanceof FrameNode) {
+                continue;
+            }
+            realInsns.add(n);
+        }
+        boolean hasHelper = findMethod(cn, RESOLVE_SPAWN_METHOD, RESOLVE_SPAWN_DESC) != null;
+
+        boolean isPatchedGetter = realInsns.size() == 3
+                && realInsns.get(0) instanceof VarInsnNode v0 && v0.getOpcode() == Opcodes.ALOAD && v0.var == 0
+                && realInsns.get(1) instanceof MethodInsnNode m1 && m1.getOpcode() == Opcodes.INVOKESTATIC
+                && SPAWN_MGR_OWNER.equals(m1.owner)
+                && RESOLVE_SPAWN_METHOD.equals(m1.name)
+                && RESOLVE_SPAWN_DESC.equals(m1.desc)
+                && realInsns.get(2).getOpcode() == Opcodes.ARETURN;
+
+        if (hasHelper && isPatchedGetter) {
+            return RC_OK;
+        }
+
+        boolean isUnpatchedGetter = realInsns.size() == 3
+                && realInsns.get(0) instanceof VarInsnNode v0 && v0.getOpcode() == Opcodes.ALOAD && v0.var == 0
+                && realInsns.get(1) instanceof FieldInsnNode f1 && f1.getOpcode() == Opcodes.GETFIELD
+                && SPAWN_MGR_OWNER.equals(f1.owner)
+                && "defaultSpawn".equals(f1.name)
+                && ROOM_SPAWN_DESC.equals(f1.desc)
+                && realInsns.get(2).getOpcode() == Opcodes.ARETURN;
+
+        if (hasHelper || !isUnpatchedGetter) {
+            System.err.println("PRECOND_FAIL: SpawnManager.lambda$static$3 unexpected shape hasHelper="
+                    + hasHelper + " realInsns=" + realInsns.size());
+            return RC_PRECOND_FAIL;
+        }
+        if (!apply) return RC_NEEDS_PATCH;
+
+        getterMn.instructions.set(
+                realInsns.get(1),
+                new MethodInsnNode(
+                        Opcodes.INVOKESTATIC, SPAWN_MGR_OWNER, RESOLVE_SPAWN_METHOD, RESOLVE_SPAWN_DESC, false));
+
+        MethodNode helper = new MethodNode(
+                Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC,
+                RESOLVE_SPAWN_METHOD, RESOLVE_SPAWN_DESC, null, null);
+        LabelNode lTryStart = new LabelNode();
+        LabelNode lTryEnd = new LabelNode();
+        LabelNode lCatch = new LabelNode();
+        helper.tryCatchBlocks.add(new TryCatchBlockNode(lTryStart, lTryEnd, lCatch, "java/lang/RuntimeException"));
+
+        helper.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        helper.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, SPAWN_MGR_OWNER, "defaultSpawn", ROOM_SPAWN_DESC));
+        helper.instructions.add(new VarInsnNode(Opcodes.ASTORE, 1));
+        helper.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        helper.instructions.add(new JumpInsnNode(Opcodes.IFNULL, lTryStart));
+        helper.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        helper.instructions.add(new InsnNode(Opcodes.ARETURN));
+
+        helper.instructions.add(lTryStart);
+        helper.instructions.add(new FrameNode(
+                Opcodes.F_FULL, 1, new Object[]{SPAWN_MGR_OWNER}, 0, new Object[]{}));
+        helper.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        helper.instructions.add(new MethodInsnNode(
+                Opcodes.INVOKEVIRTUAL, SPAWN_MGR_OWNER, "getRoomInstance",
+                "()L" + ROOM_INSTANCE_OWNER + ";", false));
+        helper.instructions.add(new VarInsnNode(Opcodes.ASTORE, 2));
+        helper.instructions.add(new TypeInsnNode(Opcodes.NEW, ROOM_SPAWN_OWNER));
+        helper.instructions.add(new InsnNode(Opcodes.DUP));
+        helper.instructions.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        helper.instructions.add(new MethodInsnNode(
+                Opcodes.INVOKEVIRTUAL, ROOM_INSTANCE_OWNER, "boundaries",
+                "()L" + ROOM_BOUNDARIES_OWNER + ";", false));
+        helper.instructions.add(new MethodInsnNode(
+                Opcodes.INVOKEINTERFACE, ROOM_BOUNDARIES_OWNER, "defaultSpawn",
+                "()L" + VEC3_OWNER + ";", true));
+        helper.instructions.add(new MethodInsnNode(
+                Opcodes.INVOKESTATIC, "java/util/Objects", "requireNonNull",
+                "(Ljava/lang/Object;)Ljava/lang/Object;", false));
+        helper.instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, VEC3_OWNER));
+        helper.instructions.add(new FieldInsnNode(
+                Opcodes.GETSTATIC, VEC2_OWNER, "ZERO", "L" + VEC2_OWNER + ";"));
+        helper.instructions.add(new MethodInsnNode(
+                Opcodes.INVOKESPECIAL, ROOM_SPAWN_OWNER, "<init>",
+                "(L" + VEC3_OWNER + ";L" + VEC2_OWNER + ";)V", false));
+        helper.instructions.add(new VarInsnNode(Opcodes.ASTORE, 3));
+        helper.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        helper.instructions.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        helper.instructions.add(new FieldInsnNode(Opcodes.PUTFIELD, SPAWN_MGR_OWNER, "defaultSpawn", ROOM_SPAWN_DESC));
+        helper.instructions.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        helper.instructions.add(lTryEnd);
+        helper.instructions.add(new InsnNode(Opcodes.ARETURN));
+
+        helper.instructions.add(lCatch);
+        helper.instructions.add(new FrameNode(
+                Opcodes.F_FULL, 1, new Object[]{SPAWN_MGR_OWNER},
+                1, new Object[]{"java/lang/RuntimeException"}));
+        helper.instructions.add(new InsnNode(Opcodes.POP));
+        helper.instructions.add(new TypeInsnNode(Opcodes.NEW, ROOM_SPAWN_OWNER));
+        helper.instructions.add(new InsnNode(Opcodes.DUP));
+        helper.instructions.add(new FieldInsnNode(
+                Opcodes.GETSTATIC, VEC3_OWNER, "ZERO", "L" + VEC3_OWNER + ";"));
+        helper.instructions.add(new FieldInsnNode(
+                Opcodes.GETSTATIC, VEC2_OWNER, "ZERO", "L" + VEC2_OWNER + ";"));
+        helper.instructions.add(new MethodInsnNode(
+                Opcodes.INVOKESPECIAL, ROOM_SPAWN_OWNER, "<init>",
+                "(L" + VEC3_OWNER + ";L" + VEC2_OWNER + ";)V", false));
+        helper.instructions.add(new InsnNode(Opcodes.ARETURN));
+
+        cn.methods.add(helper);
+        writeClass(outDir, SPAWN_MGR_REL, cn);
         return RC_OK;
     }
 }
