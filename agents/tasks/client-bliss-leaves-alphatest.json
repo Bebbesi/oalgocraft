@@ -1,0 +1,11 @@
+{
+  "id": "client-bliss-leaves-alphatest",
+  "block": "client",
+  "priority": 2,
+  "status": "done",
+  "title": "Fix overly transparent leaves in Bliss Vulkan shaders",
+  "description": "Remove alphaTest.gbuffers_terrain = GREATER 0.1 from shaders/shaders.properties so Iris preserves OFF on TerrainSolid (Fast Leaves / cutoutLeaves:false) and HALF_ALPHA on TerrainCutout instead of punching out leaf pixels below 0.5 alpha.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Verified locally in-game (solid oak leaves with cutoutLeaves:false) and via glslang/static CI checks."
+}

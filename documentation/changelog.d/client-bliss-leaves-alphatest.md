@@ -1,0 +1,1 @@
+- **client / shaders (`client-bliss-leaves-alphatest`)**: Remove `alphaTest.gbuffers_terrain = GREATER 0.1` from `shaders/shaders.properties` so Iris preserves `OFF` on `TerrainSolid` (Fast Leaves) and `HALF_ALPHA` on `TerrainCutout`, fixing overly transparent leaves.
