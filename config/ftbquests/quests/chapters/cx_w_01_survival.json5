@@ -758,39 +758,6 @@
       ]
     },
     {
-      "id": "3840123D4834C3D6",
-      "x": 6.0,
-      "y": 4.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "toughasnails:pumpkin_juice",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "746C6797ACAD7188"
-      ],
-      "tasks": [
-        {
-          "id": "588BCA064636C771",
-          "type": "item",
-          "item": {
-            "id": "toughasnails:pumpkin_juice",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "1787B14200AED025",
-          "type": "xp",
-          "xp": 6
-        }
-      ]
-    },
-    {
       "id": "7E59CCFB73FDA53D",
       "x": 8.0,
       "y": 4.0,
