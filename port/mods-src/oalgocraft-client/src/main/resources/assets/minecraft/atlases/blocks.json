@@ -1,0 +1,11 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:filter",
+      "pattern": {
+        "namespace": "^createbionics$",
+        "path": "^item/entity/(?!anole/anole_0$|anole/anole_marking_1$|matchbox/matchbox_0$|organ/organ_1$|oxhauler/color/5$|oxhauler/oxhauler_1$|replete/replete_2$|seeker/seeker_0$|seeker/seeker_pickaxe_0$).+"
+      }
+    }
+  ]
+}

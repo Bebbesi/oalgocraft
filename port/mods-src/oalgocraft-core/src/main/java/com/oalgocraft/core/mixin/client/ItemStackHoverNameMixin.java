@@ -1,6 +1,7 @@
 package com.oalgocraft.core.mixin.client;
 
 import com.oalgocraft.core.rules.AgeLock;
+import com.oalgocraft.core.sync.ClientState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -17,6 +18,7 @@ public abstract class ItemStackHoverNameMixin {
         if (!Minecraft.getInstance().isSameThread()) return;
         var player = Minecraft.getInstance().player;
         if (player != null && AgeLock.isLocked(player, (ItemStack) (Object) this)) {
+            ClientState.markHoverNameMasked();
             cir.setReturnValue(AgeLock.HIDDEN_NAME);
         }
     }

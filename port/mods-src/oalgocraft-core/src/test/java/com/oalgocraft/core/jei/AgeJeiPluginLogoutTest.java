@@ -191,4 +191,17 @@ final class AgeJeiPluginLogoutTest {
         assertTrue(removed.isEmpty());
         assertEquals(0, visibility.hiddenItemCount());
     }
+
+    @Test
+    void hoverNameMaskedFlagOnlyTriggersInitialRefreshWhenActuallyMasked() {
+        assertFalse(ClientState.consumeHoverNameMasked());
+
+        ClientState.markHoverNameMasked();
+        assertTrue(ClientState.consumeHoverNameMasked());
+        assertFalse(ClientState.consumeHoverNameMasked());
+
+        ClientState.markHoverNameMasked();
+        ClientState.reset();
+        assertFalse(ClientState.consumeHoverNameMasked());
+    }
 }

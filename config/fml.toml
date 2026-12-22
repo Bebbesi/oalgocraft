@@ -9,7 +9,7 @@ versionCheck = false
 #Default config path for servers
 defaultConfigPath = "defaultconfigs"
 #Disables Optimized DFU client-side - already disabled on servers
-disableOptimizedDFU = true
+disableOptimizedDFU = false
 #Early window provider
 earlyWindowProvider = "fmlearlywindow"
 #Early window width
