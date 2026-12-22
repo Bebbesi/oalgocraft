@@ -6,7 +6,7 @@ maxFps:120
 enableVsync:false
 graphicsMode:1
 renderClouds:"fast"
-entityDistanceScaling:1.0
+entityDistanceScaling:0.85
 autoJump:false
 darkMojangStudiosBackground:true
 tutorialStep:none
@@ -15,5 +15,5 @@ skipMultiplayerWarning:true
 joinedFirstServer:true
 narrator:0
 resourcePacks:["vanilla","mod_resources","file/OalgoCraft-UI"]
-mipmapLevels:3
+mipmapLevels:2
 syncChunkWrites:false

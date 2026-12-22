@@ -78,7 +78,7 @@ _version = 6
 				# but will increase memory and GPU usage while zoomed in. 
 				#  
 				# A vanilla spyglass needs 4 detail levels to reach its full quality.
-				maxZoomQualityIncrease = 4
+				maxZoomQualityIncrease = 2
 				#
 				# How should LOD transparency be handled. 
 				# 
