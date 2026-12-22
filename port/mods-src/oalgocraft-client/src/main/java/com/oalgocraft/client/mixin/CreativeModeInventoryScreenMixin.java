@@ -6,6 +6,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -23,6 +24,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -86,6 +88,9 @@ public abstract class CreativeModeInventoryScreenMixin
     @Unique
     private static final int OALGOCRAFT$NAV_DOWN_OFFSET_Y = 124;
 
+    @Unique
+    private static final int OALGOCRAFT$MAX_HEADER_TITLE_WIDTH = 162;
+
     @Shadow
     private static CreativeModeTab selectedTab;
 
@@ -118,6 +123,43 @@ public abstract class CreativeModeInventoryScreenMixin
             group.ensureSelectedVisible(OALGOCRAFT$MAX_VISIBLE_TABS);
             this.oalgocraft$applySelectedSubTab(group, false);
         }
+    }
+
+    /**
+     * Prevents long Creative tab titles (such as "Industrial Foregoing: Agriculture &amp; Husbandry"
+     * or long localized titles) from overflowing past the scrollbar/right border, and reflects
+     * the active left-edge sub-tab title when browsing a unified family.
+     */
+    @Redirect(
+            method = "extractLabels",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIIZ)V"
+            )
+    )
+    private void oalgocraft$drawClippedTabHeader(
+            GuiGraphicsExtractor graphics,
+            Font font,
+            Component originalTitle,
+            int x,
+            int y,
+            int color,
+            boolean dropShadow) {
+        Component title = originalTitle;
+        CreateUnifiedTabRegistry.TabGroup group = CreateUnifiedTabRegistry.getGroup(selectedTab);
+        if (group != null) {
+            CreateUnifiedTabRegistry.SideTab activeSubTab = group.getSelectedTab();
+            if (activeSubTab != null && activeSubTab.title() != null && !activeSubTab.title().getString().isBlank()) {
+                title = activeSubTab.title();
+            }
+        }
+        if (title != null && font.width(title) > OALGOCRAFT$MAX_HEADER_TITLE_WIDTH) {
+            String ellipsis = "...";
+            int budget = Math.max(0, OALGOCRAFT$MAX_HEADER_TITLE_WIDTH - font.width(ellipsis));
+            String trimmed = font.plainSubstrByWidth(title.getString(), budget);
+            title = Component.literal(trimmed + ellipsis).withStyle(title.getStyle());
+        }
+        graphics.text(font, title, x, y, color, dropShadow);
     }
 
     /**
