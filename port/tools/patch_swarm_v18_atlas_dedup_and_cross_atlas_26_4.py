@@ -94,6 +94,9 @@ TARGET_JARS = (
     "ImmersiveEngineering-Suite-26.4.jar",
     "Tinkers-Suite-26.4.jar",
     "Create-Suite-26.4.jar",
+    "Cataclysm-Suite-26.4.jar",
+    "McJty-Suite-26.4.jar",
+    "macabre-26.4.jar",
     "spelunkery-26.4.jar",
     "crimson_curse-26.4.jar",
     "cluttered-26.4.jar",
@@ -104,8 +107,8 @@ CREATEBIONICS_PARTIAL_RE = re.compile(
     r"^assets/createbionics/models/item/("
     r"anole_item(?:_(?:chest|hat|head|neck|tail1|tail2))?_\d+"
     r"|anole_marking(?:_(?:chest|head|tail1|tail2))?_\d+"
-    r"|debug_arrow"
-    r"|matchbox_item_\d+|matchbox_preview_torch"
+    r"|debug_arrow|debug_cube"
+    r"|matchbox_item_\d+|matchbox_item_glow\d+|matchbox_preview_torch"
     r"|organ_(?:bellows|chimney)_[lr]"
     r"|oxhauler_(?:fire|soul_fire|head_item|head_horn[lr][12])"
     r"|replete_body_(?:item(?:_carapace_(?:front|rear)_[lr]|_rear)?|joints)"
@@ -120,9 +123,23 @@ DNDESIRES_CROSS_MODELS = (
     "assets/dndesires/models/block/spud_sentry/item.json",
     "assets/dndesires/models/item/handheld_saw/item.json",
     "assets/dndesires/models/item/handheld_saw/blade.json",
+    "assets/dndesires/models/item/handheld_saw/cog.json",
     "assets/dndesires/models/item/handheld_drill/item.json",
     "assets/dndesires/models/item/handheld_drill/cog.json",
+    "assets/dndesires/models/item/handheld_drill/drill.json",
     "assets/dndesires/models/item/handheld_drill/head.json",
+)
+
+# Anchored filter regexes for unreferenced 1024x1024 / 256x256 entity-only textures in
+# createbionics (223 MB raw RGBA; all bytecode refs bind textures directly via RenderType,
+# zero AtlasIds/TextureAtlas refs). Shrinks items.png-atlas from 16384x8192 (512 MiB) -> 64-128 MiB.
+CREATEBIONICS_ITEMS_ATLAS_FILTERS = (
+    "^item/entity/organ/exhaust/.*$",
+    "^item/entity/organ/sustain/.*$",
+    "^item/entity/organ/organ_(emit|redstone[12]|[0-3])$",
+    "^item/entity/organ/oxhauler_[0-2]$",
+    "^item/entity/oxhauler/(color|gui)/.*$",
+    "^item/entity/oxhauler/oxhauler_([02]|glow[1-3])$",
 )
 
 EXTENDEDWRENCHES_CROSS_MODELS = (
@@ -309,9 +326,36 @@ def patch_ie_suite(jar_path: Path, apply: bool) -> bool:
     return True
 
 
+def add_atlas_filters(atlas_obj: dict, patterns: list[tuple[str, str]]) -> bool:
+    """Ensure every anchored (namespace_re, path_re) minecraft:filter exists in atlas_obj['sources']."""
+    sources = atlas_obj.setdefault("sources", [])
+    existing: set[tuple[str | None, str | None]] = set()
+    for s in sources:
+        if isinstance(s, dict) and s.get("type") in ("filter", "minecraft:filter"):
+            pat = s.get("pattern")
+            if isinstance(pat, dict):
+                existing.add((pat.get("namespace"), pat.get("path")))
+    changed = False
+    for ns_re, path_re in patterns:
+        if (ns_re, path_re) not in existing:
+            sources.append({
+                "type": "minecraft:filter",
+                "pattern": {"namespace": ns_re, "path": path_re},
+            })
+            existing.add((ns_re, path_re))
+            changed = True
+    return changed
+
+
 def patch_tinkers_suite(jar_path: Path, apply: bool) -> bool:
     repls: dict[str, bytes] = {}
     adds: dict[str, bytes] = {}
+    base_trims = (
+        "minecraft:trims/items/helmet_trim",
+        "minecraft:trims/items/chestplate_trim",
+        "minecraft:trims/items/leggings_trim",
+        "minecraft:trims/items/boots_trim",
+    )
     with zipfile.ZipFile(jar_path, "r") as zf:
         names = set(zf.namelist())
         if BLOCKS_ATLAS not in names:
@@ -340,16 +384,28 @@ def patch_tinkers_suite(jar_path: Path, apply: bool) -> bool:
                 continue
             keep_blocks.append(s)
 
+        items_changed = False
+        existing_items = items_atlas.setdefault("sources", [])
+        existing_serialized = {json.dumps(x, sort_keys=True) for x in existing_items}
+        for s in move_to_items:
+            ser = json.dumps(s, sort_keys=True)
+            if ser not in existing_serialized:
+                existing_items.append(s)
+                existing_serialized.add(ser)
+                items_changed = True
+        # Ensure base trim single sprites exist on items.png (needed by tconstruct armor models, 0 dup with blocks.png)
+        for res in base_trims:
+            entry = {"type": "minecraft:single", "resource": res}
+            ser = json.dumps(entry, sort_keys=True)
+            if ser not in existing_serialized:
+                existing_items.append(entry)
+                existing_serialized.add(ser)
+                items_changed = True
+
         if move_to_items or dropped_singles:
             blocks_atlas["sources"] = keep_blocks
             repls[BLOCKS_ATLAS] = dump_json(blocks_atlas)
-            existing_items = items_atlas.setdefault("sources", [])
-            existing_serialized = {json.dumps(x, sort_keys=True) for x in existing_items}
-            for s in move_to_items:
-                ser = json.dumps(s, sort_keys=True)
-                if ser not in existing_serialized:
-                    existing_items.append(s)
-                    existing_serialized.add(ser)
+        if items_changed:
             payload = dump_json(items_atlas)
             if ITEMS_ATLAS in names:
                 repls[ITEMS_ATLAS] = payload
@@ -480,9 +536,51 @@ def patch_create_suite(jar_path: Path, apply: bool) -> bool:
                     repls[n] = dump_json(uobj)
                     counts["createutilities_uv"] += 1
 
+        # 9. createdieselgenerators lighter singles: alias to block/item_ref/* (eliminates 39 dup sprites)
+        cdg_rewritten = 0
+        blocks_sources = blocks_atlas.get("sources", [])
+        cdg_atlas_changed = False
+        for s in blocks_sources:
+            if (
+                isinstance(s, dict)
+                and s.get("type") in ("single", "minecraft:single")
+                and isinstance(s.get("resource"), str)
+                and s["resource"].startswith("createdieselgenerators:item/lighter")
+                and not s.get("sprite")
+            ):
+                rest = s["resource"].split(":item/", 1)[1]
+                s["sprite"] = f"createdieselgenerators:block/item_ref/{rest}"
+                cdg_atlas_changed = True
+        for n in sorted(names):
+            if (
+                n.startswith("assets/createdieselgenerators/models/item/lighter")
+                and n.endswith(".json")
+            ):
+                lobj = parse_json_bytes(zf.read(n))
+                if isinstance(lobj, dict) and isinstance(lobj.get("textures"), dict):
+                    lchanged = False
+                    for k, v in list(lobj["textures"].items()):
+                        if isinstance(v, str) and v.startswith("createdieselgenerators:item/lighter"):
+                            rest = v.split(":item/", 1)[1]
+                            lobj["textures"][k] = f"createdieselgenerators:block/item_ref/{rest}"
+                            aliases[v] = lobj["textures"][k]
+                            lchanged = True
+                    if lchanged:
+                        repls[n] = dump_json(lobj)
+                        cdg_rewritten += 1
+        if cdg_rewritten:
+            counts["cdg_lighters"] = cdg_rewritten
+
         # Update blocks.json with all collected aliases
-        if aliases and add_single_aliases(blocks_atlas, aliases):
+        if (aliases and add_single_aliases(blocks_atlas, aliases)) or cdg_atlas_changed:
             repls[BLOCKS_ATLAS] = dump_json(blocks_atlas)
+
+        # 10. Filter 223 MB of unreferenced 1024x1024 / 256x256 createbionics entity PNGs from items.png
+        items_atlas = parse_json_bytes(zf.read(ITEMS_ATLAS)) if ITEMS_ATLAS in names else {"sources": []}
+        assert isinstance(items_atlas, dict)
+        if add_atlas_filters(items_atlas, [("^createbionics$", pat) for pat in CREATEBIONICS_ITEMS_ATLAS_FILTERS]):
+            repls[ITEMS_ATLAS] = dump_json(items_atlas)
+            counts["cb_vram_filter"] = len(CREATEBIONICS_ITEMS_ATLAS_FILTERS)
 
     if not repls:
         print(f"[v18-atlas] {jar_path.name}: OK")
@@ -641,12 +739,22 @@ def patch_cluttered(jar_path: Path, apply: bool) -> bool:
             if n in (
                 "assets/cluttered/models/block/balustrade.json",
                 "assets/cluttered/models/block/balustrade_side.json",
+                "assets/cluttered/models/block/picket_fence.json",
+                "assets/cluttered/models/block/picket_fence_gate_closed.json",
             ):
                 texs = obj.get("textures")
                 if isinstance(texs, dict):
                     for k, v in list(texs.items()):
                         if v == "chalcedony_balustrade":
                             texs[k] = "cluttered:block/chalcedony_balustrade"
+                            bal_fixed += 1
+                            changed = True
+                        elif v == "deep_chalcedony_picket_fence":
+                            texs[k] = "cluttered:block/deep_chalcedony_picket_fence"
+                            bal_fixed += 1
+                            changed = True
+                        elif v in ("block/texture", "minecraft:block/texture"):
+                            texs[k] = "cluttered:block/chalcedony_picket_fence_gate"
                             bal_fixed += 1
                             changed = True
             if changed:
@@ -678,10 +786,90 @@ def patch_cluttered(jar_path: Path, apply: bool) -> bool:
     return True
 
 
+def patch_cataclysm_suite(jar_path: Path, apply: bool) -> bool:
+    """Filter the 3 Curios GUI-only cataclysm:item/empty_*_slot sprites from items.png (0 dup with gui.png)."""
+    repls: dict[str, bytes] = {}
+    adds: dict[str, bytes] = {}
+    with zipfile.ZipFile(jar_path, "r") as zf:
+        names = set(zf.namelist())
+        items_atlas = parse_json_bytes(zf.read(ITEMS_ATLAS)) if ITEMS_ATLAS in names else {"sources": []}
+        assert isinstance(items_atlas, dict)
+        if add_atlas_filters(items_atlas, [("^cataclysm$", "^item/empty_(ring|waist|talisman)_slot$")]):
+            payload = dump_json(items_atlas)
+            if ITEMS_ATLAS in names:
+                repls[ITEMS_ATLAS] = payload
+            else:
+                adds[ITEMS_ATLAS] = payload
+    if not repls and not adds:
+        print(f"[v18-atlas] {jar_path.name}: OK")
+        return False
+    if apply:
+        rewrite_jar(jar_path, repls, adds)
+    print(f"[v18-atlas] {jar_path.name}: {'PATCHED' if apply else 'PENDING'} (cataclysm gui/items slot dedup)")
+    return True
+
+
+def patch_mcjty_suite(jar_path: Path, apply: bool) -> bool:
+    """Remove redundant unscoped dir(block) from McJty blocks.json so earlier blocks.json filters stay effective."""
+    repls: dict[str, bytes] = {}
+    with zipfile.ZipFile(jar_path, "r") as zf:
+        if BLOCKS_ATLAS not in zf.namelist():
+            print(f"[v18-atlas] {jar_path.name}: OK")
+            return False
+        atlas = parse_json_bytes(zf.read(BLOCKS_ATLAS))
+        assert isinstance(atlas, dict)
+        orig = atlas.get("sources", [])
+        kept = [
+            s for s in orig
+            if not (
+                isinstance(s, dict)
+                and s.get("type") in ("directory", "minecraft:directory")
+                and s.get("source") == "block"
+                and s.get("prefix") == "block/"
+            )
+        ]
+        if len(kept) != len(orig):
+            atlas["sources"] = kept
+            repls[BLOCKS_ATLAS] = dump_json(atlas)
+    if not repls:
+        print(f"[v18-atlas] {jar_path.name}: OK")
+        return False
+    if apply:
+        rewrite_jar(jar_path, repls)
+    print(f"[v18-atlas] {jar_path.name}: {'PATCHED' if apply else 'PENDING'} (removed redundant dir(block))")
+    return True
+
+
+def patch_macabre_atlas(jar_path: Path, apply: bool) -> bool:
+    """Filter 2048x2048 (16.4 MB) sky-only macabre:block/sunmacabre from blocks.png-atlas."""
+    repls: dict[str, bytes] = {}
+    adds: dict[str, bytes] = {}
+    with zipfile.ZipFile(jar_path, "r") as zf:
+        names = set(zf.namelist())
+        blocks_atlas = parse_json_bytes(zf.read(BLOCKS_ATLAS)) if BLOCKS_ATLAS in names else {"sources": []}
+        assert isinstance(blocks_atlas, dict)
+        if add_atlas_filters(blocks_atlas, [("^macabre$", "^block/sunmacabre$")]):
+            payload = dump_json(blocks_atlas)
+            if BLOCKS_ATLAS in names:
+                repls[BLOCKS_ATLAS] = payload
+            else:
+                adds[BLOCKS_ATLAS] = payload
+    if not repls and not adds:
+        print(f"[v18-atlas] {jar_path.name}: OK")
+        return False
+    if apply:
+        rewrite_jar(jar_path, repls, adds)
+    print(f"[v18-atlas] {jar_path.name}: {'PATCHED' if apply else 'PENDING'} (sunmacabre 2048x2048 filter)")
+    return True
+
+
 DISPATCH = {
     "ImmersiveEngineering-Suite-26.4.jar": patch_ie_suite,
     "Tinkers-Suite-26.4.jar": patch_tinkers_suite,
     "Create-Suite-26.4.jar": patch_create_suite,
+    "Cataclysm-Suite-26.4.jar": patch_cataclysm_suite,
+    "McJty-Suite-26.4.jar": patch_mcjty_suite,
+    "macabre-26.4.jar": patch_macabre_atlas,
     "spelunkery-26.4.jar": patch_spelunkery,
     "crimson_curse-26.4.jar": patch_crimson_curse,
     "cluttered-26.4.jar": patch_cluttered,
