@@ -637,10 +637,12 @@ def find_asm_classpath(asm_dir: str | None) -> str:
     search_roots = []
     if asm_dir:
         search_roots.append(pathlib.Path(asm_dir))
+    env_asm = os.environ.get("OALGO_ASM_DIR")
+    if env_asm:
+        search_roots.append(pathlib.Path(env_asm))
     search_roots.extend([
-        pathlib.Path(r"C:\Users\ludov\Documents\OalgoCraft Server\libraries\org\ow2\asm"),
-        pathlib.Path(r"C:\oalgo_v3_test\libraries\org\ow2\asm"),
         pathlib.Path.home() / ".gradle" / "caches",
+        pathlib.Path.home() / ".m2" / "repository" / "org" / "ow2" / "asm",
     ])
     needed = ("asm-", "asm-tree-", "asm-commons-", "asm-util-")
     found: dict[str, pathlib.Path] = {}
