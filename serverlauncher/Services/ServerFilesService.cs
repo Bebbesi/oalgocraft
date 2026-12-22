@@ -220,6 +220,22 @@ public static class ServerFilesService
         return Directory.GetFiles(mods, "*.jar").OrderBy(Path.GetFileName, StringComparer.OrdinalIgnoreCase).ToArray();
     }
 
+    public static bool MatchesModFilter(string modNameOrPath, string? query)
+    {
+        if (string.IsNullOrWhiteSpace(query)) return true;
+        var trimmed = query.Trim();
+        var fileName = Path.GetFileName(modNameOrPath);
+        if (string.IsNullOrEmpty(fileName)) return false;
+        return fileName.Contains(trimmed, StringComparison.OrdinalIgnoreCase);
+    }
+
+    public static IReadOnlyList<string> FilterMods(IEnumerable<string> modPaths, string? query)
+    {
+        if (string.IsNullOrWhiteSpace(query))
+            return modPaths as IReadOnlyList<string> ?? modPaths.ToArray();
+        return modPaths.Where(path => MatchesModFilter(path, query)).ToArray();
+    }
+
     public static void AddMods(string directory, IEnumerable<string> sourceFiles)
     {
         var mods = Path.Combine(directory, "mods");
