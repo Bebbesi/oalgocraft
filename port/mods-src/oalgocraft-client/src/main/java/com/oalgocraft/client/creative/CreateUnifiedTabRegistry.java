@@ -15,6 +15,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackLinkedSet;
+import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -880,24 +881,30 @@ public final class CreateUnifiedTabRegistry {
             CreativeModeTab canonicalTab) {
         try {
             ItemStack icon = tab.getIconItem();
-            if (icon != null && !icon.isEmpty()) {
+            if (isUsableIcon(icon)) {
                 return icon;
             }
         } catch (Throwable ignored) {
-            // Fall through to first item or master tab icon.
+            // Fall through to first usable item or master tab icon.
         }
-        if (!fallbackItems.isEmpty()) {
-            return fallbackItems.getFirst();
+        for (ItemStack candidate : fallbackItems) {
+            if (isUsableIcon(candidate)) {
+                return candidate;
+            }
         }
         try {
             ItemStack fallback = canonicalTab.getIconItem();
-            if (fallback != null && !fallback.isEmpty()) {
+            if (isUsableIcon(fallback)) {
                 return fallback;
             }
         } catch (Throwable ignored) {
-            // Fall through to ItemStack.EMPTY.
+            // Fall through to guaranteed chest icon.
         }
-        return ItemStack.EMPTY;
+        return new ItemStack(Items.CHEST);
+    }
+
+    private static boolean isUsableIcon(@Nullable ItemStack stack) {
+        return stack != null && !stack.isEmpty() && !stack.is(Items.AIR) && !stack.is(Items.BARRIER);
     }
 
     private static Component resolveSafeTitle(CreativeModeTab tab, Identifier id) {
