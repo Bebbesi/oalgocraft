@@ -1,30 +1,30 @@
 #!/usr/bin/env python3
-"""Prevent Worldgen-Suite root Terralith files from clobbering Tectonic Terratonic.
+"""Prevent Worldgen-Suite root Terralith overworld.json from clobbering Tectonic.
 
 Root cause:
   Worldgen-Suite-26.4.jar bundles both `terralith` (root `data/`) and `tectonic`
-  (builtin datapack `mod/tectonic:resourcepacks/tectonic` with
-  `overlay.terratonic`). Whenever the suite's NeoForge synthetic datapack ID
-  (`mod/lithostitched,...,terralith,...`) changes across suite merges, Minecraft
-  appends the new pack ID to the END of an existing world's `level.dat`
-  `DataPacks.Enabled` list -- AFTER `mod/tectonic:resourcepacks/tectonic`.
+  (builtin datapack `mod/tectonic:resourcepacks/tectonic`). Whenever the suite's
+  NeoForge synthetic datapack ID (`mod/lithostitched,...,terralith,...`) changes
+  across suite merges, Minecraft appends the new pack ID to the END of an
+  existing world's `level.dat` `DataPacks.Enabled` list -- AFTER
+  `mod/tectonic:resourcepacks/tectonic`.
 
-  Because later datapacks override earlier ones, 3 root Terralith files in
-  Worldgen-Suite-26.4.jar silently overwrite Tectonic's `overlay.terratonic`:
-    1. `data/minecraft/worldgen/noise_settings/overworld.json`
-    2. `data/terralith/worldgen/density_function/overworld/extra_terrain_base.json`
-    3. `data/terralith/worldgen/density_function/overworld/spike/size_spline.json`
-
-  This switches newly generated Overworld chunks from Tectonic+Terratonic back
-  to raw Terralith, creating 50-76 block vertical chunk-border shear walls.
+  Because later datapacks override earlier ones, Worldgen-Suite's root
+  `data/minecraft/worldgen/noise_settings/overworld.json` (4,523 B raw Terralith)
+  silently overwrites `mod/tectonic:resourcepacks/tectonic`'s
+  `data/minecraft/worldgen/noise_settings/overworld.json` (91,186 B Tectonic /
+  297,897 B Terratonic), switching newly generated Overworld chunks from Tectonic
+  back to raw Terralith and creating 50-76 block vertical chunk-border shear walls.
 
 Fix:
-  Remove those 3 colliding root Terralith files from Worldgen-Suite-26.4.jar
-  after verifying their authoritative `resourcepacks/tectonic/overlay.terratonic/`
-  counterparts exist and parse as valid JSON. `mod/tectonic:resourcepacks/tectonic`
-  then always supplies the active Terratonic overworld noise settings and
-  density functions regardless of `level.dat` `DataPacks.Enabled` ordering,
-  while `overlay.terratonic_increased_height` remains dynamically toggleable.
+  Remove ONLY `data/minecraft/worldgen/noise_settings/overworld.json` from
+  Worldgen-Suite-26.4.jar root while explicitly preserving Terralith's root
+  density functions (`extra_terrain_base.json`, `spike/size_spline.json`) so
+  `RegistryDataLoader` never encounters unbound `terralith:*` density functions
+  even if `overlay.terratonic` does not activate on a fresh world load.
+  `vanilla` always provides fallback `overworld.json`, and
+  `mod/tectonic:resourcepacks/tectonic` always supplies the active Tectonic
+  overworld noise settings regardless of `level.dat` `DataPacks.Enabled` order.
 
 Usage:
   python port/tools/patch_swarm_v21_worldgen_tectonic_order_26_4.py <Worldgen-Suite-26.4.jar> [--check]
@@ -39,10 +39,16 @@ import tomllib
 import zipfile
 from pathlib import Path
 
-OVERLAY_PREFIX = "resourcepacks/tectonic/overlay.terratonic/"
-
 COLLIDING_ROOT_FILES: tuple[str, ...] = (
     "data/minecraft/worldgen/noise_settings/overworld.json",
+)
+
+REQUIRED_TECTONIC_OVERWORLD_FILES: tuple[str, ...] = (
+    "resourcepacks/tectonic/data/minecraft/worldgen/noise_settings/overworld.json",
+    "resourcepacks/tectonic/overlay.terratonic/data/minecraft/worldgen/noise_settings/overworld.json",
+)
+
+REQUIRED_ROOT_TERRALITH_FILES: tuple[str, ...] = (
     "data/terralith/worldgen/density_function/overworld/extra_terrain_base.json",
     "data/terralith/worldgen/density_function/overworld/spike/size_spline.json",
 )
@@ -71,17 +77,16 @@ def _validate_target_jar(zf: zipfile.ZipFile, jar_path: Path) -> None:
             f"{jar_path.name}: not a merged Worldgen-Suite JAR (missing modIds: {missing_mods})"
         )
 
-    for rel_path in COLLIDING_ROOT_FILES:
-        overlay_path = OVERLAY_PREFIX + rel_path
-        if overlay_path not in names:
+    for req_path in REQUIRED_TECTONIC_OVERWORLD_FILES + REQUIRED_ROOT_TERRALITH_FILES:
+        if req_path not in names:
             raise ValueError(
-                f"{jar_path.name}: missing authoritative overlay file {overlay_path}"
+                f"{jar_path.name}: missing required worldgen JSON {req_path}"
             )
         try:
-            json.loads(zf.read(overlay_path).decode("utf-8"))
+            json.loads(zf.read(req_path).decode("utf-8"))
         except Exception as exc:
             raise ValueError(
-                f"{jar_path.name}: invalid JSON in {overlay_path}: {exc}"
+                f"{jar_path.name}: invalid JSON in {req_path}: {exc}"
             ) from exc
 
 
@@ -114,15 +119,15 @@ def process_jar(jar_path: Path, check_only: bool) -> int:
 
     if not present:
         print(
-            f"OK {jar_path.name}: 0/{len(COLLIDING_ROOT_FILES)} colliding root Terralith files present "
-            f"(3/3 overlay.terratonic counterparts verified)"
+            f"OK {jar_path.name}: 0/{len(COLLIDING_ROOT_FILES)} colliding root overworld.json present "
+            f"(Tectonic overworld.json + root Terralith density functions verified)"
         )
         return 0
 
     if check_only:
         print(
             f"PENDING {jar_path.name}: {len(present)}/{len(COLLIDING_ROOT_FILES)} colliding root "
-            f"Terralith files still present: {present}"
+            f"file still present: {present}"
         )
         return 1
 
@@ -154,8 +159,8 @@ def process_jar(jar_path: Path, check_only: bool) -> int:
         raise
 
     print(
-        f"PATCHED {jar_path.name}: removed {removed} colliding root Terralith files "
-        f"(kept {kept} entries bit-identically)"
+        f"PATCHED {jar_path.name}: removed {removed} colliding root overworld.json "
+        f"(kept {kept} entries bit-identically incl. root Terralith density functions)"
     )
     return 0
 
@@ -163,8 +168,8 @@ def process_jar(jar_path: Path, check_only: bool) -> int:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description=(
-            "Remove the 3 colliding root Terralith worldgen files from "
-            "Worldgen-Suite-26.4.jar so Tectonic's overlay.terratonic always wins."
+            "Remove colliding root data/minecraft/worldgen/noise_settings/overworld.json "
+            "from Worldgen-Suite-26.4.jar while preserving Terralith root density functions."
         )
     )
     parser.add_argument("jar", type=Path, help="Path to Worldgen-Suite-26.4.jar")
