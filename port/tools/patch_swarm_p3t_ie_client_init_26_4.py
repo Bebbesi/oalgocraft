@@ -1,20 +1,26 @@
 #!/usr/bin/env python3
-"""p3t fix: Immersive Engineering ClientProxy.clientSetup NPEs on MC 26.4 because initWithMC() is skipped.
+"""p3t fix: Immersive Engineering client init & ManualInstance reload registration on MC 26.4.
 
-Root cause (v3 client boot test on nerv 2026-12-22):
-  In MC 26.4 / NeoForge 26.4.0.32, ClientModLoader.begin() constructs mods before Minecraft.<init>
-  assigns Minecraft.instance, so Minecraft.getInstance() returns null during mod construction.
-  blusunrize.immersiveengineering.client.ClientProxy.modConstruction() guards initWithMC() with
-  `if (Minecraft.getInstance() != null) initWithMC();` (intended only to skip runData). Because
-  Minecraft.getInstance() is null during modConstruction on 26.4, initWithMC() -> populateAPI() ->
-  IEManual.initManual() never runs, leaving ManualHelper.IE_MANUAL_INSTANCE unset and crashing
-  ClientProxy.clientSetup(FMLClientSetupEvent) with NullPointerException in SetRestrictedField.get().
+Root cause (v3 client boot tests on nerv 2026-12-22):
+  1. In MC 26.4 / NeoForge 26.4.0.32, ClientModLoader.begin() constructs mods before Minecraft.<init>
+     assigns Minecraft.instance, so Minecraft.getInstance() returns null during modConstruction().
+     ClientProxy.modConstruction() guarded initWithMC() with `if (Minecraft.getInstance() != null)`,
+     skipping initWithMC() -> populateAPI() -> IEManual.initManual() and crashing FMLClientSetupEvent
+     in SetRestrictedField.get().
+  2. Once initWithMC() runs during modConstruction(), ManualInstance.<init> calls
+     `((ReloadableResourceManager) Minecraft.getInstance().getResourceManager()).registerReloadListener(this)`,
+     which NPEs while Minecraft.getInstance() is still null during mod construction.
 
 Fix (idempotent, OW2 ASM 9.x):
-  In ClientProxy.modConstruction(), replace the `Minecraft.getInstance() != null` guard immediately
-  before `initWithMC()` with `!DatagenModLoader.isRunningDataGen()` (matching the datagen check
-  already used in SetRestrictedField.setValue()). Preserves all META-INF/jarjar/*.jar entries as
-  ZIP_STORED.
+  1. ClientProxy.modConstruction(): replace `Minecraft.getInstance() != null` before `initWithMC()`
+     with `!DatagenModLoader.isRunningDataGen()`.
+  2. ManualInstance.<init>(Identifier, int, int, Identifier): null-guard `Minecraft.getInstance()`
+     around `getResourceManager().registerReloadListener(this)` so constructing IEManualInstance
+     before Minecraft.<init> completes never NPEs.
+  3. ClientProxy.addReloadListeners(AddClientReloadListenersEvent): register `ManualHelper.getManual()`
+     under `immersiveengineering:manual` (guarded by `ManualHelper.IE_MANUAL_INSTANCE.isInitialized()`)
+     so the Engineer's Manual properly reloads via NeoForge 26.4's client reload-listener event.
+  Preserves all META-INF/jarjar/*.jar entries as ZIP_STORED.
 
 Usage:
   python -B patch_swarm_p3t_ie_client_init_26_4.py --apply <mods_dir_or_jar>... [--asm-dir <path>]
@@ -36,7 +42,10 @@ import zlib
 from pathlib import Path
 
 HELPER = "PatchIEClientInit"
-MARKERS = {"blusunrize/immersiveengineering/client/ClientProxy.class"}
+MARKERS = {
+    "blusunrize/immersiveengineering/client/ClientProxy.class",
+    "blusunrize/lib/manual/ManualInstance.class",
+}
 DEFLATE_LEVEL = 6
 ENTRY_TIME = (2026, 4, 1, 0, 0, 0)
 SIG_RE = re.compile(r"^META-INF/[^/]+\.(?:SF|RSA|DSA|EC)$", re.IGNORECASE)
@@ -52,16 +61,31 @@ import org.objectweb.asm.util.CheckClassAdapter;
 
 public final class PatchIEClientInit {
     static final String CP = "blusunrize/immersiveengineering/client/ClientProxy";
+    static final String IE = "blusunrize/immersiveengineering/ImmersiveEngineering";
+    static final String MH = "blusunrize/immersiveengineering/api/ManualHelper";
+    static final String SRF = "blusunrize/immersiveengineering/api/utils/SetRestrictedField";
+    static final String MI = "blusunrize/lib/manual/ManualInstance";
     static final String MC = "net/minecraft/client/Minecraft";
+    static final String RM = "net/minecraft/server/packs/resources/ResourceManager";
+    static final String RRM = "net/minecraft/server/packs/resources/ReloadableResourceManager";
+    static final String PRL = "net/minecraft/server/packs/resources/PreparableReloadListener";
+    static final String ID = "net/minecraft/resources/Identifier";
     static final String DGL = "net/neoforged/neoforge/data/loading/DatagenModLoader";
+    static final String ACRL = "net/neoforged/neoforge/client/event/AddClientReloadListenersEvent";
 
     static AbstractInsnNode prevReal(AbstractInsnNode n) {
         AbstractInsnNode p = n != null ? n.getPrevious() : null;
-        while (p != null && (p.getOpcode() < 0)) p = p.getPrevious();
+        while (p != null && p.getOpcode() < 0) p = p.getPrevious();
         return p;
     }
 
-    static boolean patch(ClassNode c) {
+    static AbstractInsnNode nextReal(AbstractInsnNode n) {
+        AbstractInsnNode p = n != null ? n.getNext() : null;
+        while (p != null && p.getOpcode() < 0) p = p.getNext();
+        return p;
+    }
+
+    static boolean patchModConstruction(ClassNode c) {
         for (MethodNode m : c.methods) {
             if (!m.name.equals("modConstruction") || !m.desc.equals("()V")) continue;
             for (AbstractInsnNode i : m.instructions.toArray()) {
@@ -101,20 +125,120 @@ public final class PatchIEClientInit {
         throw new IllegalStateException("ClientProxy.modConstruction()V not found");
     }
 
+    static boolean patchAddReloadListeners(ClassNode c) {
+        String desc = "(L" + ACRL + ";)V";
+        for (MethodNode m : c.methods) {
+            if (!m.name.equals("addReloadListeners") || !m.desc.equals(desc)) continue;
+            for (AbstractInsnNode i : m.instructions) {
+                if (i instanceof MethodInsnNode call
+                        && call.owner.equals(MH)
+                        && call.name.equals("getManual")) {
+                    return false;
+                }
+            }
+            AbstractInsnNode ret = null;
+            for (AbstractInsnNode i : m.instructions.toArray()) {
+                if (i.getOpcode() == Opcodes.RETURN) ret = i;
+            }
+            if (ret == null) throw new IllegalStateException("RETURN not found in addReloadListeners");
+
+            LabelNode lDone = new LabelNode();
+            InsnList add = new InsnList();
+            add.add(new FieldInsnNode(Opcodes.GETSTATIC, MH, "IE_MANUAL_INSTANCE", "L" + SRF + ";"));
+            add.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, SRF, "isInitialized", "()Z", false));
+            add.add(new JumpInsnNode(Opcodes.IFEQ, lDone));
+            add.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            add.add(new LdcInsnNode("manual"));
+            add.add(new MethodInsnNode(Opcodes.INVOKESTATIC, IE, "rl", "(Ljava/lang/String;)L" + ID + ";", false));
+            add.add(new MethodInsnNode(Opcodes.INVOKESTATIC, MH, "getManual", "()L" + MI + ";", false));
+            add.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ACRL, "addListener", "(L" + ID + ";L" + PRL + ";)V", false));
+            add.add(lDone);
+            add.add(new FrameNode(Opcodes.F_FULL, 1, new Object[]{ACRL}, 0, new Object[0]));
+            m.instructions.insertBefore(ret, add);
+            return true;
+        }
+        throw new IllegalStateException("ClientProxy.addReloadListeners not found");
+    }
+
+    static boolean patchManualInstance(ClassNode c) {
+        String ctorDesc = "(L" + ID + ";IIL" + ID + ";)V";
+        for (MethodNode m : c.methods) {
+            if (!m.name.equals("<init>") || !m.desc.equals(ctorDesc)) continue;
+            for (AbstractInsnNode i : m.instructions.toArray()) {
+                if (!(i instanceof MethodInsnNode mc)
+                        || mc.getOpcode() != Opcodes.INVOKESTATIC
+                        || !mc.owner.equals(MC)
+                        || !mc.name.equals("getInstance")
+                        || !mc.desc.equals("()L" + MC + ";")) {
+                    continue;
+                }
+                AbstractInsnNode n1 = nextReal(mc);
+                if (n1 != null && n1.getOpcode() == Opcodes.DUP) {
+                    AbstractInsnNode n2 = nextReal(n1);
+                    if (n2 instanceof JumpInsnNode j && j.getOpcode() == Opcodes.IFNULL) {
+                        return false;
+                    }
+                }
+                AbstractInsnNode getRm = n1;
+                AbstractInsnNode cast = nextReal(getRm);
+                AbstractInsnNode aload0 = nextReal(cast);
+                AbstractInsnNode reg = nextReal(aload0);
+                if (!(getRm instanceof MethodInsnNode gm && gm.owner.equals(MC) && gm.name.equals("getResourceManager") && gm.desc.equals("()L" + RM + ";"))
+                        || !(cast instanceof TypeInsnNode tn && tn.getOpcode() == Opcodes.CHECKCAST && tn.desc.equals(RRM))
+                        || !(aload0 instanceof VarInsnNode va && va.getOpcode() == Opcodes.ALOAD && va.var == 0)
+                        || !(reg instanceof MethodInsnNode rg && rg.owner.equals(RRM) && rg.name.equals("registerReloadListener") && rg.desc.equals("(L" + PRL + ";)V"))) {
+                    throw new IllegalStateException("unexpected registerReloadListener sequence in ManualInstance.<init>");
+                }
+                Object[] locals = new Object[]{MI, ID, Opcodes.INTEGER, Opcodes.INTEGER, ID};
+                LabelNode lSkip = new LabelNode();
+                LabelNode lAfter = new LabelNode();
+
+                InsnList guard = new InsnList();
+                guard.add(new InsnNode(Opcodes.DUP));
+                guard.add(new JumpInsnNode(Opcodes.IFNULL, lSkip));
+                m.instructions.insert(mc, guard);
+
+                InsnList tail = new InsnList();
+                tail.add(new JumpInsnNode(Opcodes.GOTO, lAfter));
+                tail.add(lSkip);
+                tail.add(new FrameNode(Opcodes.F_FULL, locals.length, locals, 1, new Object[]{MC}));
+                tail.add(new InsnNode(Opcodes.POP));
+                tail.add(lAfter);
+                tail.add(new FrameNode(Opcodes.F_FULL, locals.length, locals, 0, new Object[0]));
+                m.instructions.insert(reg, tail);
+                return true;
+            }
+            throw new IllegalStateException("Minecraft.getInstance() not found in ManualInstance.<init>");
+        }
+        throw new IllegalStateException("ManualInstance.<init>" + ctorDesc + " not found");
+    }
+
+    static boolean patch(ClassNode c) {
+        if (c.name.equals(CP)) {
+            boolean a = patchModConstruction(c);
+            boolean b = patchAddReloadListeners(c);
+            return a || b;
+        }
+        if (c.name.equals(MI)) {
+            return patchManualInstance(c);
+        }
+        return false;
+    }
+
     public static void main(String[] args) throws Exception {
         TreeMap<String, byte[]> changed = new TreeMap<>();
         try (ZipFile z = new ZipFile(args[0])) {
-            ZipEntry en = z.getEntry(CP + ".class");
-            if (en != null) {
+            for (String cn : List.of(CP, MI)) {
+                ZipEntry en = z.getEntry(cn + ".class");
+                if (en == null) continue;
                 ClassNode c = new ClassNode();
-                new ClassReader(z.getInputStream(en).readAllBytes()).accept(c, 0);
-                if (patch(c)) {
-                    ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
-                    c.accept(cw);
-                    byte[] out = cw.toByteArray();
-                    new ClassReader(out).accept(new CheckClassAdapter(new ClassWriter(0), true), 0);
-                    changed.put(en.getName(), out);
-                }
+                new ClassReader(z.getInputStream(en).readAllBytes()).accept(c, ClassReader.EXPAND_FRAMES);
+                if (!patch(c)) continue;
+                ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+                c.accept(cw);
+                byte[] out = cw.toByteArray();
+                new ClassReader(out).accept(new CheckClassAdapter(new ClassWriter(0), true), 0);
+                changed.put(en.getName(), out);
             }
         }
         System.out.println("SITES " + changed.size());
@@ -259,7 +383,7 @@ def main() -> int:
     args = ap.parse_args()
     jars = collect_targets(args.targets)
     if not jars:
-        print(f"ERROR: no Immersive Engineering jar with ClientProxy found in {args.targets}", file=sys.stderr)
+        print(f"ERROR: no Immersive Engineering jar found in {args.targets}", file=sys.stderr)
         return 2
     try:
         asm_cp = find_asm_cp(args.asm_dir)
