@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 """Deterministic, idempotent OW2 ASM 9.x patcher for v1.0.21 entity, block entity,
-EntityRenderer, and JEI startup heap fixes across 9 MC 26.4 JARs:
+EntityRenderer, and JEI startup heap fixes across 9 MC 26.4 JARs.
+
+All 13 modified classes are written with ClassWriter.COMPUTE_MAXS (never
+COMPUTE_FRAMES) plus explicit FrameNodes strictly in newly added helper/rewritten
+methods so every untouched method preserves its original StackMapTable verbatim.
 
 1. Mekanism-Suite-26.4.jar (13 P0 BlockEntity <init> crashes):
    - com/jerry/mekextras/mixin/MixinTileEntityDigitalMiner.mixinGetTicksRequired:
-     Null-guard getComponent() before calling getInstalledTypes() during <init>.
+     Route getComponent().getInstalledTypes() through oalgo$safeInstalledTypes(...)
+     returning Collections.emptySet() if upgradeComponent is null during <init>.
    - com/jerry/mekextras/common/tile/TileEntityExtraChemicalTank.<init> (4 tanks):
      Switch setupIOConfig from stale 3-arg (type, tank, RelativeSide.FRONT) to
      2-arg (type, tank), fixing RelativeSide -> IChemicalTank ClassCastException.
@@ -20,7 +25,8 @@ EntityRenderer, and JEI startup heap fixes across 9 MC 26.4 JARs:
      getDefault() when the SERVER config spec is not yet built.
 3. ArsNouveau-Suite-26.4.jar (3 P0 spell projectile extractEntity NPEs + 1 lightning tick crash):
    - com/hollingsworth/arsnouveau/common/entity/EntityProjectileSpell.registerControllers:
-     Null-guard modelProperty and modelProperty.selectedResource before reading animationConfig().
+     Route modelProperty.selectedResource.animationConfig() through oalgo$safeAnimConfig(...)
+     returning null if modelProperty or selectedResource is null.
    - com/hollingsworth/arsnouveau/common/entity/LightningEntity.getDamage (3 sites):
      Guard ItemAccess.forStack(stack) and ItemStack.getCapability(...) against empty stacks.
 4. eternalstarlight-26.4.jar (eternal_starlight:painting client + server create crash):
@@ -39,8 +45,8 @@ EntityRenderer, and JEI startup heap fixes across 9 MC 26.4 JARs:
      Fallback to Color4.WHITE when BulletData has no FLARE_TYPE payload.
 8. Aquaculture-26.4-2.10.2.jar (aquaculture:bobber P1 extractEntity + tick NPE):
    - com/teammetallurgy/aquaculture/entity/AquaFishingHookEntity.hasHook:
-     Check this.hook != null && this.hook != Hooks.EMPTY.
-9. alexsmobs-2.2.3-neoforge+26.4.jar (alexsmobs:tendon_segment P1 tick NPE):
+     Route through oalgo$hasHook(Hook) checking h != null && h != Hooks.EMPTY.
+9. AlexsMobs-Suite-26.4.jar (alexsmobs:tendon_segment P1 tick NPE):
    - com/github/alexthe666/alexsmobs/entity/EntityTendonSegment (2 sites):
      Guard Level.getPlayerByUUID(UUID) against null UUID in updateLastTendon and onJoinWorld.
 
@@ -105,24 +111,6 @@ public final class V21EntityBlockFixesPatcher {
     static final int RC_NEEDS_PATCH = 1;
     static final int RC_PRECOND_FAIL = 2;
 
-    static final class SafeClassWriter extends ClassWriter {
-        SafeClassWriter(ClassReader cr, int flags) {
-            super(cr, flags);
-        }
-
-        @Override
-        protected String getCommonSuperClass(String type1, String type2) {
-            if (type1.equals(type2)) {
-                return type1;
-            }
-            try {
-                return super.getCommonSuperClass(type1, type2);
-            } catch (Throwable t) {
-                return "java/lang/Object";
-            }
-        }
-    }
-
     public static void main(String[] args) throws Exception {
         if (args.length < 4) {
             System.err.println("Usage: V21EntityBlockFixesPatcher <check|apply> <target> <inDir> <outDir>");
@@ -157,7 +145,7 @@ public final class V21EntityBlockFixesPatcher {
         System.exit(RC_OK);
     }
 
-    private static ClassNode readClass(Path inDir, String rel, int readFlags) throws Exception {
+    private static ClassNode readClass(Path inDir, String rel) throws Exception {
         Path p = inDir.resolve(rel);
         if (!Files.isRegularFile(p)) {
             System.err.println("PRECOND_FAIL: missing class " + rel);
@@ -165,15 +153,16 @@ public final class V21EntityBlockFixesPatcher {
         }
         ClassReader cr = new ClassReader(Files.readAllBytes(p));
         ClassNode cn = new ClassNode();
-        cr.accept(cn, readFlags);
+        cr.accept(cn, 0);
         return cn;
     }
 
-    private static void writeClass(Path inDir, Path outDir, String rel, ClassNode cn, int writerFlags) throws Exception {
+    private static void writeClassPreserveFrames(Path inDir, Path outDir, String rel, ClassNode cn) throws Exception {
+        // Never use COMPUTE_FRAMES (which degrades unknown MC supertypes in untouched
+        // methods to java/lang/Object and causes VerifyError). COMPUTE_MAXS preserves
+        // every existing StackMapTable FrameNode verbatim while computing exact maxs.
         ClassReader orig = new ClassReader(Files.readAllBytes(inDir.resolve(rel)));
-        ClassWriter cw = (writerFlags == 0)
-                ? new ClassWriter(orig, 0)
-                : new SafeClassWriter(orig, writerFlags);
+        ClassWriter cw = new ClassWriter(orig, ClassWriter.COMPUTE_MAXS);
         cn.accept(cw);
         Path dst = outDir.resolve(rel);
         Files.createDirectories(dst.getParent());
@@ -225,7 +214,11 @@ public final class V21EntityBlockFixesPatcher {
 
     private static int patchMekDigitalMinerMixin(Path inDir, Path outDir, boolean checkOnly) throws Exception {
         String rel = "com/jerry/mekextras/mixin/MixinTileEntityDigitalMiner.class";
-        ClassNode cn = readClass(inDir, rel, ClassReader.EXPAND_FRAMES);
+        String compType = "mekanism/common/tile/component/TileComponentUpgrade";
+        String helperName = "oalgo$safeInstalledTypes";
+        String helperDesc = "(L" + compType + ";)Ljava/util/Set;";
+
+        ClassNode cn = readClass(inDir, rel);
         MethodNode mn = findMethod(cn, "mixinGetTicksRequired",
                 "(Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V");
         if (mn == null) {
@@ -233,51 +226,61 @@ public final class V21EntityBlockFixesPatcher {
             System.exit(RC_PRECOND_FAIL);
         }
 
-        MethodInsnNode getInstalled = null;
+        boolean hasHelper = findMethod(cn, helperName, helperDesc) != null;
+        MethodInsnNode rawCall = null;
+        int patchedCalls = 0;
         for (AbstractInsnNode insn = mn.instructions.getFirst(); insn != null; insn = insn.getNext()) {
-            if (insn instanceof MethodInsnNode mi
-                    && mi.getOpcode() == Opcodes.INVOKEVIRTUAL
-                    && mi.owner.equals("mekanism/common/tile/component/TileComponentUpgrade")
-                    && mi.name.equals("getInstalledTypes")
-                    && mi.desc.equals("()Ljava/util/Set;")) {
-                getInstalled = mi;
-                break;
+            if (insn instanceof MethodInsnNode mi) {
+                if (mi.getOpcode() == Opcodes.INVOKEVIRTUAL
+                        && mi.owner.equals(compType)
+                        && mi.name.equals("getInstalledTypes")
+                        && mi.desc.equals("()Ljava/util/Set;")) {
+                    rawCall = mi;
+                } else if (mi.getOpcode() == Opcodes.INVOKESTATIC
+                        && mi.owner.equals(cn.name)
+                        && mi.name.equals(helperName)
+                        && mi.desc.equals(helperDesc)) {
+                    patchedCalls++;
+                }
             }
         }
-        if (getInstalled == null) {
-            System.err.println("PRECOND_FAIL: MixinTileEntityDigitalMiner missing getInstalledTypes");
-            System.exit(RC_PRECOND_FAIL);
-        }
-        // Check if already guarded (pattern before getInstalled: ... DUP, IFNONNULL, POP, RETURN, Label)
-        AbstractInsnNode p1 = prevReal(getInstalled);
-        AbstractInsnNode p2 = prevReal(p1);
-        if (p1 != null && p1.getOpcode() == Opcodes.RETURN && p2 != null && p2.getOpcode() == Opcodes.POP) {
+        if (hasHelper && rawCall == null && patchedCalls == 1) {
             return 0;
         }
-        if (!(p1 instanceof MethodInsnNode mi && mi.name.equals("getComponent"))) {
-            System.err.println("PRECOND_FAIL: MixinTileEntityDigitalMiner unexpected insn before getInstalledTypes");
+        if (hasHelper || patchedCalls > 0 || rawCall == null) {
+            System.err.println("PRECOND_FAIL: MixinTileEntityDigitalMiner getInstalledTypes mismatch");
             System.exit(RC_PRECOND_FAIL);
         }
         if (checkOnly) {
             return 1;
         }
 
-        LabelNode nonNull = new LabelNode();
-        InsnList guard = new InsnList();
-        guard.add(new InsnNode(Opcodes.DUP));
-        guard.add(new JumpInsnNode(Opcodes.IFNONNULL, nonNull));
-        guard.add(new InsnNode(Opcodes.POP));
-        guard.add(new InsnNode(Opcodes.RETURN));
-        guard.add(nonNull);
-        mn.instructions.insertBefore(getInstalled, guard);
+        // private static Set oalgo$safeInstalledTypes(TileComponentUpgrade comp) {
+        //     if (comp == null) return Collections.emptySet();
+        //     return comp.getInstalledTypes();
+        // }
+        MethodNode h = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, helperName, helperDesc, null, null);
+        LabelNode notNull = new LabelNode();
+        h.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        h.instructions.add(new JumpInsnNode(Opcodes.IFNONNULL, notNull));
+        h.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC,
+                "java/util/Collections", "emptySet", "()Ljava/util/Set;", false));
+        h.instructions.add(new InsnNode(Opcodes.ARETURN));
+        h.instructions.add(notNull);
+        h.instructions.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+        h.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        h.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, compType, "getInstalledTypes", "()Ljava/util/Set;", false));
+        h.instructions.add(new InsnNode(Opcodes.ARETURN));
+        cn.methods.add(h);
 
-        writeClass(inDir, outDir, rel, cn, ClassWriter.COMPUTE_FRAMES | ClassWriter.COMPUTE_MAXS);
+        mn.instructions.set(rawCall, new MethodInsnNode(Opcodes.INVOKESTATIC, cn.name, helperName, helperDesc, false));
+        writeClassPreserveFrames(inDir, outDir, rel, cn);
         return 1;
     }
 
     private static int patchMekExtraSetupIO(
             Path inDir, Path outDir, String rel, String transmissionField, boolean checkOnly) throws Exception {
-        ClassNode cn = readClass(inDir, rel, 0);
+        ClassNode cn = readClass(inDir, rel);
         MethodNode ctor = findMethod(cn, "<init>",
                 "(Lnet/minecraft/core/Holder;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V");
         if (ctor == null) {
@@ -307,7 +310,6 @@ public final class V21EntityBlockFixesPatcher {
                         frontLoad = fi;
                     }
                 } else if (mi.desc.equals(goodDesc)) {
-                    // Check preceding TransmissionType field matches
                     AbstractInsnNode scan = prevReal(mi);
                     for (int k = 0; k < 6 && scan != null; k++, scan = prevReal(scan)) {
                         if (scan instanceof FieldInsnNode tfi
@@ -333,13 +335,13 @@ public final class V21EntityBlockFixesPatcher {
 
         ctor.instructions.remove(frontLoad);
         badCall.desc = goodDesc;
-        writeClass(inDir, outDir, rel, cn, 0);
+        writeClassPreserveFrames(inDir, outDir, rel, cn);
         return 1;
     }
 
     private static int patchMekExtraFluidTankTier(Path inDir, Path outDir, boolean checkOnly) throws Exception {
         String rel = "com/jerry/mekextras/common/capabilities/fluid/ExtraFluidTankFluidTank.class";
-        ClassNode cn = readClass(inDir, rel, ClassReader.EXPAND_FRAMES);
+        ClassNode cn = readClass(inDir, rel);
         MethodNode lam = findMethod(cn, "lambda$new$0",
                 "(Lcom/jerry/mekextras/common/tile/TileEntityExtraFluidTank;)J");
         if (lam == null) {
@@ -373,12 +375,6 @@ public final class V21EntityBlockFixesPatcher {
             return 1;
         }
 
-        // Replace lambda$new$0 body:
-        // FTTier t = tile.tier;
-        // if (t == null) {
-        //     t = (FTTier) ExtraAttribute.getAdvancedTier(tile.getBlockHolder(), FTTier.class);
-        // }
-        // return (long) t.getStorage();
         InsnList body = new InsnList();
         LabelNode hasTier = new LabelNode();
         body.add(new VarInsnNode(Opcodes.ALOAD, 0));
@@ -400,6 +396,7 @@ public final class V21EntityBlockFixesPatcher {
                 true));
         body.add(new TypeInsnNode(Opcodes.CHECKCAST, "com/jerry/mekextras/common/tier/FTTier"));
         body.add(hasTier);
+        body.add(new FrameNode(Opcodes.F_SAME1, 0, null, 1, new Object[]{"com/jerry/mekextras/common/tier/FTTier"}));
         body.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
                 "com/jerry/mekextras/common/tier/FTTier", "getStorage", "()I", false));
         body.add(new InsnNode(Opcodes.I2L));
@@ -409,7 +406,7 @@ public final class V21EntityBlockFixesPatcher {
         lam.tryCatchBlocks.clear();
         lam.localVariables = null;
 
-        writeClass(inDir, outDir, rel, cn, ClassWriter.COMPUTE_FRAMES | ClassWriter.COMPUTE_MAXS);
+        writeClassPreserveFrames(inDir, outDir, rel, cn);
         return 1;
     }
 
@@ -423,7 +420,7 @@ public final class V21EntityBlockFixesPatcher {
         String helperDesc = "(L" + intValOwner + ";)Ljava/lang/Object;";
         int expectedSites = 26;
 
-        ClassNode cn = readClass(inDir, rel, ClassReader.EXPAND_FRAMES);
+        ClassNode cn = readClass(inDir, rel);
         boolean hasHelper = findMethod(cn, helperName, helperDesc) != null;
 
         List<AbstractMap.SimpleEntry<MethodNode, MethodInsnNode>> rawSites = new ArrayList<>();
@@ -473,6 +470,7 @@ public final class V21EntityBlockFixesPatcher {
         hi.add(tryEnd);
         hi.add(new InsnNode(Opcodes.ARETURN));
         hi.add(catchHandler);
+        hi.add(new FrameNode(Opcodes.F_SAME1, 0, null, 1, new Object[]{"java/lang/Throwable"}));
         hi.add(new InsnNode(Opcodes.POP));
         hi.add(new VarInsnNode(Opcodes.ALOAD, 0));
         hi.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, intValOwner, "getDefault", "()Ljava/lang/Object;", false));
@@ -484,7 +482,7 @@ public final class V21EntityBlockFixesPatcher {
                     new MethodInsnNode(Opcodes.INVOKESTATIC, cn.name, helperName, helperDesc, false));
         }
 
-        writeClass(inDir, outDir, rel, cn, ClassWriter.COMPUTE_FRAMES | ClassWriter.COMPUTE_MAXS);
+        writeClassPreserveFrames(inDir, outDir, rel, cn);
         return 1;
     }
 
@@ -500,7 +498,13 @@ public final class V21EntityBlockFixesPatcher {
 
     private static int patchArsProjectileSpell(Path inDir, Path outDir, boolean checkOnly) throws Exception {
         String rel = "com/hollingsworth/arsnouveau/common/entity/EntityProjectileSpell.class";
-        ClassNode cn = readClass(inDir, rel, ClassReader.EXPAND_FRAMES);
+        String mpType = "com/hollingsworth/arsnouveau/api/particle/configurations/properties/ModelProperty";
+        String modelType = mpType + "$Model";
+        String animType = mpType + "$AnimationConfig";
+        String helperName = "oalgo$safeAnimConfig";
+        String helperDesc = "(L" + mpType + ";)L" + animType + ";";
+
+        ClassNode cn = readClass(inDir, rel);
         MethodNode mn = findMethod(cn, "registerControllers",
                 "(Lcom/geckolib/animatable/manager/AnimatableManager$ControllerRegistrar;)V");
         if (mn == null) {
@@ -508,61 +512,86 @@ public final class V21EntityBlockFixesPatcher {
             System.exit(RC_PRECOND_FAIL);
         }
 
+        boolean hasHelper = findMethod(cn, helperName, helperDesc) != null;
         FieldInsnNode getSelected = null;
+        MethodInsnNode getAnim = null;
+        int patchedCalls = 0;
+
         for (AbstractInsnNode insn = mn.instructions.getFirst(); insn != null; insn = insn.getNext()) {
             if (insn instanceof FieldInsnNode fi
                     && fi.getOpcode() == Opcodes.GETFIELD
-                    && fi.owner.equals("com/hollingsworth/arsnouveau/api/particle/configurations/properties/ModelProperty")
+                    && fi.owner.equals(mpType)
                     && fi.name.equals("selectedResource")) {
-                getSelected = fi;
-                break;
+                AbstractInsnNode next = nextReal(fi);
+                if (next instanceof MethodInsnNode mi
+                        && mi.getOpcode() == Opcodes.INVOKEVIRTUAL
+                        && mi.owner.equals(modelType)
+                        && mi.name.equals("animationConfig")
+                        && mi.desc.equals("()L" + animType + ";")) {
+                    getSelected = fi;
+                    getAnim = mi;
+                }
+            } else if (insn instanceof MethodInsnNode mi
+                    && mi.getOpcode() == Opcodes.INVOKESTATIC
+                    && mi.owner.equals(cn.name)
+                    && mi.name.equals(helperName)
+                    && mi.desc.equals(helperDesc)) {
+                patchedCalls++;
             }
         }
-        if (getSelected == null) {
-            System.err.println("PRECOND_FAIL: EntityProjectileSpell missing selectedResource GETFIELD");
-            System.exit(RC_PRECOND_FAIL);
-        }
-
-        AbstractInsnNode p1 = prevReal(getSelected);
-        AbstractInsnNode p2 = prevReal(p1);
-        // Check if already guarded (before getSelected: ... DUP, IFNONNULL, POP, RETURN)
-        if (p1 != null && p1.getOpcode() == Opcodes.RETURN && p2 != null && p2.getOpcode() == Opcodes.POP) {
+        if (hasHelper && getSelected == null && patchedCalls == 1) {
             return 0;
         }
-        if (!(p1 instanceof VarInsnNode vi && vi.getOpcode() == Opcodes.ALOAD && vi.var == 3)) {
-            System.err.println("PRECOND_FAIL: EntityProjectileSpell unexpected insn before selectedResource");
+        if (hasHelper || patchedCalls > 0 || getSelected == null || getAnim == null) {
+            System.err.println("PRECOND_FAIL: EntityProjectileSpell.registerControllers anchor mismatch");
             System.exit(RC_PRECOND_FAIL);
         }
         if (checkOnly) {
             return 1;
         }
 
-        // Guard both modelProperty == null AND modelProperty.selectedResource == null
-        LabelNode propOk = new LabelNode();
-        InsnList preGuard = new InsnList();
-        preGuard.add(new InsnNode(Opcodes.DUP));
-        preGuard.add(new JumpInsnNode(Opcodes.IFNONNULL, propOk));
-        preGuard.add(new InsnNode(Opcodes.POP));
-        preGuard.add(new InsnNode(Opcodes.RETURN));
-        preGuard.add(propOk);
-        mn.instructions.insertBefore(getSelected, preGuard);
+        // private static AnimationConfig oalgo$safeAnimConfig(ModelProperty p) {
+        //     if (p == null) return null;
+        //     ModelProperty.Model m = p.selectedResource;
+        //     if (m == null) return null;
+        //     return m.animationConfig();
+        // }
+        MethodNode h = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, helperName, helperDesc, null, null);
+        LabelNode retNull = new LabelNode();
+        h.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        h.instructions.add(new JumpInsnNode(Opcodes.IFNULL, retNull));
+        h.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        h.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, mpType, "selectedResource", "L" + modelType + ";"));
+        h.instructions.add(new InsnNode(Opcodes.DUP));
+        h.instructions.add(new JumpInsnNode(Opcodes.IFNONNULL, new LabelNode()));
+        // Simpler: store into local 1 to keep single F_SAME label
+        h.instructions.clear();
+        h.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        h.instructions.add(new JumpInsnNode(Opcodes.IFNULL, retNull));
+        h.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        h.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, mpType, "selectedResource", "L" + modelType + ";"));
+        h.instructions.add(new VarInsnNode(Opcodes.ASTORE, 1));
+        h.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        h.instructions.add(new JumpInsnNode(Opcodes.IFNULL, retNull));
+        h.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        h.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, modelType, "animationConfig", "()L" + animType + ";", false));
+        h.instructions.add(new InsnNode(Opcodes.ARETURN));
+        h.instructions.add(retNull);
+        h.instructions.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+        h.instructions.add(new InsnNode(Opcodes.ACONST_NULL));
+        h.instructions.add(new InsnNode(Opcodes.ARETURN));
+        cn.methods.add(h);
 
-        LabelNode resOk = new LabelNode();
-        InsnList postGuard = new InsnList();
-        postGuard.add(new InsnNode(Opcodes.DUP));
-        postGuard.add(new JumpInsnNode(Opcodes.IFNONNULL, resOk));
-        postGuard.add(new InsnNode(Opcodes.POP));
-        postGuard.add(new InsnNode(Opcodes.RETURN));
-        postGuard.add(resOk);
-        mn.instructions.insert(getSelected, postGuard);
+        mn.instructions.set(getSelected, new MethodInsnNode(Opcodes.INVOKESTATIC, cn.name, helperName, helperDesc, false));
+        mn.instructions.remove(getAnim);
 
-        writeClass(inDir, outDir, rel, cn, ClassWriter.COMPUTE_FRAMES | ClassWriter.COMPUTE_MAXS);
+        writeClassPreserveFrames(inDir, outDir, rel, cn);
         return 1;
     }
 
     private static int patchArsLightning(Path inDir, Path outDir, boolean checkOnly) throws Exception {
         String rel = "com/hollingsworth/arsnouveau/common/entity/LightningEntity.class";
-        ClassNode cn = readClass(inDir, rel, ClassReader.EXPAND_FRAMES);
+        ClassNode cn = readClass(inDir, rel);
         MethodNode mn = findMethod(cn, "getDamage", "(Lnet/minecraft/world/entity/Entity;)F");
         if (mn == null) {
             System.err.println("PRECOND_FAIL: LightningEntity missing getDamage(Entity)F");
@@ -616,7 +645,6 @@ public final class V21EntityBlockFixesPatcher {
             return 1;
         }
 
-        // Helper 1: private static ItemAccess oalgo$safeForStack(ItemStack s)
         MethodNode m1 = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, hForStack, dForStack, null, null);
         LabelNode m1Empty = new LabelNode();
         m1.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
@@ -630,11 +658,11 @@ public final class V21EntityBlockFixesPatcher {
                 "net/neoforged/neoforge/transfer/access/ItemAccess", "forStack", dForStack, true));
         m1.instructions.add(new InsnNode(Opcodes.ARETURN));
         m1.instructions.add(m1Empty);
+        m1.instructions.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
         m1.instructions.add(new InsnNode(Opcodes.ACONST_NULL));
         m1.instructions.add(new InsnNode(Opcodes.ARETURN));
         cn.methods.add(m1);
 
-        // Helper 2: private static Object oalgo$safeGetCap(ItemStack s, ItemCapability cap, Object ctx)
         MethodNode m2 = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, hGetCap, dGetCap, null, null);
         LabelNode m2Null = new LabelNode();
         m2.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
@@ -653,6 +681,7 @@ public final class V21EntityBlockFixesPatcher {
                 "(Lnet/neoforged/neoforge/capabilities/ItemCapability;Ljava/lang/Object;)Ljava/lang/Object;", false));
         m2.instructions.add(new InsnNode(Opcodes.ARETURN));
         m2.instructions.add(m2Null);
+        m2.instructions.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
         m2.instructions.add(new InsnNode(Opcodes.ACONST_NULL));
         m2.instructions.add(new InsnNode(Opcodes.ARETURN));
         cn.methods.add(m2);
@@ -664,7 +693,7 @@ public final class V21EntityBlockFixesPatcher {
             mn.instructions.set(mi, new MethodInsnNode(Opcodes.INVOKESTATIC, cn.name, hGetCap, dGetCap, false));
         }
 
-        writeClass(inDir, outDir, rel, cn, ClassWriter.COMPUTE_FRAMES | ClassWriter.COMPUTE_MAXS);
+        writeClassPreserveFrames(inDir, outDir, rel, cn);
         return 1;
     }
 
@@ -676,7 +705,7 @@ public final class V21EntityBlockFixesPatcher {
         String superOwner = "net/minecraft/world/entity/decoration/HangingEntity";
         String mDesc = "(Lnet/minecraft/network/syncher/SynchedEntityData$Builder;)V";
 
-        ClassNode cn = readClass(inDir, rel, 0);
+        ClassNode cn = readClass(inDir, rel);
         if (!superOwner.equals(cn.superName)) {
             System.err.println("PRECOND_FAIL: ESPainting superclass mismatch: " + cn.superName);
             System.exit(RC_PRECOND_FAIL);
@@ -718,7 +747,7 @@ public final class V21EntityBlockFixesPatcher {
         call.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, superOwner, "defineSynchedData", mDesc, false));
         mn.instructions.insert(call);
 
-        writeClass(inDir, outDir, rel, cn, ClassWriter.COMPUTE_MAXS);
+        writeClassPreserveFrames(inDir, outDir, rel, cn);
         return 1;
     }
 
@@ -731,7 +760,7 @@ public final class V21EntityBlockFixesPatcher {
         String helperDesc = "(FFF)F";
         int expectedSites = 18;
 
-        ClassNode cn = readClass(inDir, rel, ClassReader.EXPAND_FRAMES);
+        ClassNode cn = readClass(inDir, rel);
         MethodNode mn = findMethod(cn, "setupAnim",
                 "(Lnet/dshbwlto/createbionics/entity/client/replete/RepleteRenderState;)V");
         if (mn == null) {
@@ -764,12 +793,6 @@ public final class V21EntityBlockFixesPatcher {
             return 1;
         }
 
-        // private static float oalgo$safeApproachDegrees(float cur, float tgt, float step) {
-        //     if (!Float.isFinite(cur)) cur = 0.0f;
-        //     if (!Float.isFinite(tgt)) tgt = cur;
-        //     if (!Float.isFinite(step) || step < 0.0f) step = 0.0f;
-        //     return Mth.approachDegrees(cur, tgt, step);
-        // }
         MethodNode h = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, helperName, helperDesc, null, null);
         LabelNode lCurOk = new LabelNode();
         LabelNode lTgtOk = new LabelNode();
@@ -783,6 +806,7 @@ public final class V21EntityBlockFixesPatcher {
         hi.add(new InsnNode(Opcodes.FCONST_0));
         hi.add(new VarInsnNode(Opcodes.FSTORE, 0));
         hi.add(lCurOk);
+        hi.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
 
         hi.add(new VarInsnNode(Opcodes.FLOAD, 1));
         hi.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Float", "isFinite", "(F)Z", false));
@@ -790,6 +814,7 @@ public final class V21EntityBlockFixesPatcher {
         hi.add(new VarInsnNode(Opcodes.FLOAD, 0));
         hi.add(new VarInsnNode(Opcodes.FSTORE, 1));
         hi.add(lTgtOk);
+        hi.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
 
         hi.add(new VarInsnNode(Opcodes.FLOAD, 2));
         hi.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Float", "isFinite", "(F)Z", false));
@@ -799,9 +824,11 @@ public final class V21EntityBlockFixesPatcher {
         hi.add(new InsnNode(Opcodes.FCMPG));
         hi.add(new JumpInsnNode(Opcodes.IFGE, lStepOk));
         hi.add(lStepZero);
+        hi.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
         hi.add(new InsnNode(Opcodes.FCONST_0));
         hi.add(new VarInsnNode(Opcodes.FSTORE, 2));
         hi.add(lStepOk);
+        hi.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
 
         hi.add(new VarInsnNode(Opcodes.FLOAD, 0));
         hi.add(new VarInsnNode(Opcodes.FLOAD, 1));
@@ -814,7 +841,7 @@ public final class V21EntityBlockFixesPatcher {
             mn.instructions.set(mi, new MethodInsnNode(Opcodes.INVOKESTATIC, cn.name, helperName, helperDesc, false));
         }
 
-        writeClass(inDir, outDir, rel, cn, ClassWriter.COMPUTE_FRAMES | ClassWriter.COMPUTE_MAXS);
+        writeClassPreserveFrames(inDir, outDir, rel, cn);
         return 1;
     }
 
@@ -823,7 +850,7 @@ public final class V21EntityBlockFixesPatcher {
     // =========================================================================
     private static int patchJeiMaxSize(Path inDir, Path outDir, boolean checkOnly) throws Exception {
         String rel = "mezz/jei/common/ingredients/itemStacks/TypedItemStack.class";
-        ClassNode cn = readClass(inDir, rel, 0);
+        ClassNode cn = readClass(inDir, rel);
         MethodNode clinit = findMethod(cn, "<clinit>", "()V");
         if (clinit == null) {
             System.err.println("PRECOND_FAIL: TypedItemStack missing <clinit>");
@@ -866,7 +893,7 @@ public final class V21EntityBlockFixesPatcher {
                 false));
         clinit.instructions.insert(concCall, ins);
 
-        writeClass(inDir, outDir, rel, cn, ClassWriter.COMPUTE_MAXS);
+        writeClassPreserveFrames(inDir, outDir, rel, cn);
         return 1;
     }
 
@@ -875,7 +902,7 @@ public final class V21EntityBlockFixesPatcher {
     // =========================================================================
     private static int patchIeFlare(Path inDir, Path outDir, boolean checkOnly) throws Exception {
         String rel = "blusunrize/immersiveengineering/common/entities/RevolvershotFlareEntity.class";
-        ClassNode cn = readClass(inDir, rel, ClassReader.EXPAND_FRAMES);
+        ClassNode cn = readClass(inDir, rel);
         MethodNode mn = findMethod(cn, "getColour", "()Lblusunrize/immersiveengineering/api/utils/Color4;");
         if (mn == null) {
             System.err.println("PRECOND_FAIL: RevolvershotFlareEntity missing getColour");
@@ -900,13 +927,13 @@ public final class V21EntityBlockFixesPatcher {
             return 1;
         }
 
-        // Wrap body in try { orig } catch (Throwable t) { return Color4.WHITE; }
         LabelNode tryStart = new LabelNode();
         LabelNode tryEnd = new LabelNode();
         LabelNode catchHandler = new LabelNode();
         mn.instructions.insert(tryStart);
         mn.instructions.add(tryEnd);
         mn.instructions.add(catchHandler);
+        mn.instructions.add(new FrameNode(Opcodes.F_SAME1, 0, null, 1, new Object[]{"java/lang/Throwable"}));
         mn.instructions.add(new InsnNode(Opcodes.POP));
         mn.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC,
                 "blusunrize/immersiveengineering/api/utils/Color4",
@@ -914,7 +941,7 @@ public final class V21EntityBlockFixesPatcher {
         mn.instructions.add(new InsnNode(Opcodes.ARETURN));
         mn.tryCatchBlocks.add(new TryCatchBlockNode(tryStart, tryEnd, catchHandler, "java/lang/Throwable"));
 
-        writeClass(inDir, outDir, rel, cn, ClassWriter.COMPUTE_FRAMES | ClassWriter.COMPUTE_MAXS);
+        writeClassPreserveFrames(inDir, outDir, rel, cn);
         return 1;
     }
 
@@ -923,49 +950,64 @@ public final class V21EntityBlockFixesPatcher {
     // =========================================================================
     private static int patchAquaculture(Path inDir, Path outDir, boolean checkOnly) throws Exception {
         String rel = "com/teammetallurgy/aquaculture/entity/AquaFishingHookEntity.class";
-        ClassNode cn = readClass(inDir, rel, ClassReader.EXPAND_FRAMES);
+        String hookType = "com/teammetallurgy/aquaculture/api/fishing/Hook";
+        String helperName = "oalgo$hasHook";
+        String helperDesc = "(L" + hookType + ";)Z";
+
+        ClassNode cn = readClass(inDir, rel);
         MethodNode mn = findMethod(cn, "hasHook", "()Z");
         if (mn == null) {
             System.err.println("PRECOND_FAIL: AquaFishingHookEntity missing hasHook()Z");
             System.exit(RC_PRECOND_FAIL);
         }
 
-        FieldInsnNode getHook = null;
-        boolean hasNullCheck = false;
+        boolean hasHelper = findMethod(cn, helperName, helperDesc) != null;
+        boolean hasHookField = false;
         for (AbstractInsnNode insn = mn.instructions.getFirst(); insn != null; insn = insn.getNext()) {
             if (insn instanceof FieldInsnNode fi
                     && fi.getOpcode() == Opcodes.GETFIELD
                     && fi.name.equals("hook")
-                    && fi.desc.equals("Lcom/teammetallurgy/aquaculture/api/fishing/Hook;")) {
-                getHook = fi;
-            }
-            if (insn.getOpcode() == Opcodes.IFNONNULL || insn.getOpcode() == Opcodes.IFNULL) {
-                hasNullCheck = true;
+                    && fi.desc.equals("L" + hookType + ";")) {
+                hasHookField = true;
             }
         }
-        if (getHook == null) {
+        if (!hasHookField) {
             System.err.println("PRECOND_FAIL: AquaFishingHookEntity.hasHook missing hook GETFIELD");
             System.exit(RC_PRECOND_FAIL);
         }
-        if (hasNullCheck) {
+        if (hasHelper) {
             return 0;
         }
         if (checkOnly) {
             return 1;
         }
 
-        // Insert after getfield hook: dup; ifnonnull notNull; pop; iconst_0; ireturn; notNull:
-        LabelNode notNull = new LabelNode();
-        InsnList guard = new InsnList();
-        guard.add(new InsnNode(Opcodes.DUP));
-        guard.add(new JumpInsnNode(Opcodes.IFNONNULL, notNull));
-        guard.add(new InsnNode(Opcodes.POP));
-        guard.add(new InsnNode(Opcodes.ICONST_0));
-        guard.add(new InsnNode(Opcodes.IRETURN));
-        guard.add(notNull);
-        mn.instructions.insert(getHook, guard);
+        MethodNode h = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, helperName, helperDesc, null, null);
+        LabelNode retFalse = new LabelNode();
+        h.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        h.instructions.add(new JumpInsnNode(Opcodes.IFNULL, retFalse));
+        h.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        h.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC,
+                "com/teammetallurgy/aquaculture/api/fishing/Hooks",
+                "EMPTY", "L" + hookType + ";"));
+        h.instructions.add(new JumpInsnNode(Opcodes.IF_ACMPEQ, retFalse));
+        h.instructions.add(new InsnNode(Opcodes.ICONST_1));
+        h.instructions.add(new InsnNode(Opcodes.IRETURN));
+        h.instructions.add(retFalse);
+        h.instructions.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+        h.instructions.add(new InsnNode(Opcodes.ICONST_0));
+        h.instructions.add(new InsnNode(Opcodes.IRETURN));
+        cn.methods.add(h);
 
-        writeClass(inDir, outDir, rel, cn, ClassWriter.COMPUTE_FRAMES | ClassWriter.COMPUTE_MAXS);
+        mn.instructions.clear();
+        mn.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        mn.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, cn.name, "hook", "L" + hookType + ";"));
+        mn.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, cn.name, helperName, helperDesc, false));
+        mn.instructions.add(new InsnNode(Opcodes.IRETURN));
+        mn.tryCatchBlocks.clear();
+        mn.localVariables = null;
+
+        writeClassPreserveFrames(inDir, outDir, rel, cn);
         return 1;
     }
 
@@ -978,7 +1020,7 @@ public final class V21EntityBlockFixesPatcher {
         String helperDesc = "(Lnet/minecraft/world/level/Level;Ljava/util/UUID;)Lnet/minecraft/world/entity/player/Player;";
         int expectedSites = 2;
 
-        ClassNode cn = readClass(inDir, rel, ClassReader.EXPAND_FRAMES);
+        ClassNode cn = readClass(inDir, rel);
         boolean hasHelper = findMethod(cn, helperName, helperDesc) != null;
 
         List<AbstractMap.SimpleEntry<MethodNode, MethodInsnNode>> rawSites = new ArrayList<>();
@@ -1031,6 +1073,7 @@ public final class V21EntityBlockFixesPatcher {
                 false));
         h.instructions.add(new InsnNode(Opcodes.ARETURN));
         h.instructions.add(lNull);
+        h.instructions.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
         h.instructions.add(new InsnNode(Opcodes.ACONST_NULL));
         h.instructions.add(new InsnNode(Opcodes.ARETURN));
         cn.methods.add(h);
@@ -1040,7 +1083,7 @@ public final class V21EntityBlockFixesPatcher {
                     new MethodInsnNode(Opcodes.INVOKESTATIC, cn.name, helperName, helperDesc, false));
         }
 
-        writeClass(inDir, outDir, rel, cn, ClassWriter.COMPUTE_FRAMES | ClassWriter.COMPUTE_MAXS);
+        writeClassPreserveFrames(inDir, outDir, rel, cn);
         return 1;
     }
 }
@@ -1195,7 +1238,7 @@ def main() -> int:
     ap.add_argument("--jei-jar", type=pathlib.Path, help="Path to JEI-Suite-26.4.jar")
     ap.add_argument("--ie-jar", type=pathlib.Path, help="Path to ImmersiveEngineering-Suite-26.4.jar")
     ap.add_argument("--aquaculture-jar", type=pathlib.Path, help="Path to Aquaculture-26.4-2.10.2.jar")
-    ap.add_argument("--alexsmobs-jar", type=pathlib.Path, help="Path to alexsmobs-2.2.3-neoforge+26.4.jar")
+    ap.add_argument("--alexsmobs-jar", type=pathlib.Path, help="Path to AlexsMobs-Suite-26.4.jar")
     ap.add_argument("--check", action="store_true", help="Check only (exit 0=patched, 1=needs patch, 2=precondition mismatch)")
     args = ap.parse_args()
 
