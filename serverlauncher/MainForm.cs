@@ -57,6 +57,10 @@ public sealed class MainForm : Form
     private TextBox _javaPathBox = null!;
     private NumericUpDown _heapBox = null!;
     private ListBox _modsList = null!;
+    private TextBox? _modsSearchBox;
+    private Button? _modsSearchClearButton;
+    private Label? _modsCountLabel;
+    private List<ModItem> _allMods = new();
     private ComboBox _worldList = null!;
     private TextBox _worldNameBox = null!;
     private RichTextBox? _consoleBox;
@@ -288,7 +292,7 @@ public sealed class MainForm : Form
         _pageHost.Controls.Clear();
         _serverPathBox = null!; _versionBox = null!; _installButton = null!; _installStatus = null!; _gitPullCheck = null;
         _eulaStatus = null!; _eulaCheck = null!; _acceptEulaButton = null!; _prepareEulaButton = null!;
-        _javaPathBox = null!; _heapBox = null!; _modsList = null!; _worldList = null!; _worldNameBox = null!;
+        _javaPathBox = null!; _heapBox = null!; _modsList = null!; _modsSearchBox = null; _modsSearchClearButton = null; _modsCountLabel = null; _allMods.Clear(); _worldList = null!; _worldNameBox = null!;
         _dashState = null; _dashPlayers = null; _dashTps = null; _dashMspt = null;
         _dashCpu = null; _dashRam = null; _dashServerCpu = null; _dashServerRam = null;
         _dashCpuTile = null; _dashRamTile = null; _dashServerCpuTile = null; _dashGpuTile = null; _dashCpuTempTile = null;
@@ -927,11 +931,69 @@ public sealed class MainForm : Form
     private void BuildModsPage()
     {
         var stack = BeginPage("Mods & worlds", "Manage server-side mod files, select the active world, and create safe backups.");
-        var (_, mods) = AddCard(stack, "Server mods", $"Add .jar files from trusted sources. Confirm each mod supports Minecraft {PackPlatform.Minecraft} and NeoForge.", 384);
+        var (_, mods) = AddCard(stack, "Server mods", $"Add .jar files from trusted sources. Confirm each mod supports Minecraft {PackPlatform.Minecraft} and NeoForge.", 434);
+        var searchRow = new TableLayoutPanel
+        {
+            Width = mods.ClientSize.Width,
+            Height = 40,
+            ColumnCount = 4,
+            RowCount = 1,
+            BackColor = Surface,
+            Margin = new Padding(0, 0, 0, 8),
+            Padding = Padding.Empty
+        };
+        searchRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        searchRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        searchRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        searchRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        searchRow.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+
+        var searchLabel = MakeLabel("Search mods", 9f, FontStyle.Bold, OalgoTheme.Tag);
+        searchLabel.Anchor = AnchorStyles.Left;
+        searchLabel.Margin = new Padding(0, 0, 10, 0);
+
+        _modsSearchBox = MakeTextBox("");
+        _modsSearchBox.PlaceholderText = "Filter by mod name or filename… (Esc to clear)";
+        _modsSearchBox.Dock = DockStyle.Fill;
+        _modsSearchBox.Margin = new Padding(0, 5, 8, 5);
+        _modsSearchBox.TextChanged += (_, _) => ApplyModsFilter();
+        _modsSearchBox.KeyDown += (_, e) =>
+        {
+            if (e.KeyCode == Keys.Escape && _modsSearchBox is not null && !string.IsNullOrEmpty(_modsSearchBox.Text))
+            {
+                _modsSearchBox.Clear();
+                e.SuppressKeyPress = true;
+            }
+        };
+
+        _modsSearchClearButton = MakeButton("Clear", SurfaceRaised);
+        _modsSearchClearButton.MinimumSize = new Size(76, 30);
+        _modsSearchClearButton.Height = 30;
+        _modsSearchClearButton.Padding = new Padding(12, 0, 12, 0);
+        _modsSearchClearButton.Font = new Font("Segoe UI", 8.5f, FontStyle.Bold);
+        _modsSearchClearButton.Margin = new Padding(0, 4, 10, 4);
+        _modsSearchClearButton.Enabled = false;
+        _modsSearchClearButton.Click += (_, _) =>
+        {
+            if (_modsSearchBox is null) return;
+            _modsSearchBox.Clear();
+            _modsSearchBox.Focus();
+        };
+
+        _modsCountLabel = MakeLabel("0 mods", 9f, FontStyle.Regular, OalgoTheme.Ink2);
+        _modsCountLabel.Anchor = AnchorStyles.Left;
+        _modsCountLabel.Margin = new Padding(0, 0, 2, 0);
+
+        searchRow.Controls.Add(searchLabel, 0, 0);
+        searchRow.Controls.Add(_modsSearchBox, 1, 0);
+        searchRow.Controls.Add(_modsSearchClearButton, 2, 0);
+        searchRow.Controls.Add(_modsCountLabel, 3, 0);
+        mods.Controls.Add(searchRow);
+
         _modsList = new ListBox
         {
-            Width = 900,
-            Height = 216,
+            Width = mods.ClientSize.Width,
+            Height = 228,
             BackColor = SurfaceRaised,
             ForeColor = PrimaryText,
             BorderStyle = BorderStyle.FixedSingle,
@@ -942,8 +1004,17 @@ public sealed class MainForm : Form
             Margin = Padding.Empty
         };
         _modsList.DrawItem += DrawModListItem;
+        _modsList.KeyDown += (_, e) =>
+        {
+            if (e.KeyCode == Keys.Escape && _modsSearchBox is not null && !string.IsNullOrEmpty(_modsSearchBox.Text))
+            {
+                _modsSearchBox.Clear();
+                _modsSearchBox.Focus();
+                e.SuppressKeyPress = true;
+            }
+        };
         mods.Controls.Add(_modsList);
-        var modButtons = new BufferedFlowLayoutPanel { Width = 900, Height = 48, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, Margin = new Padding(0, 10, 0, 0), BackColor = Surface };
+        var modButtons = new BufferedFlowLayoutPanel { Width = mods.ClientSize.Width, Height = 48, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, Margin = new Padding(0, 10, 0, 0), BackColor = Surface };
         var add = MakeButton("Add mod files…", Accent);
         add.Margin = new Padding(0, 2, 10, 2);
         add.Click += (_, _) => AddMods();
@@ -1756,8 +1827,63 @@ public sealed class MainForm : Form
     private void RefreshMods()
     {
         if (_modsList is null) return;
-        _modsList.Items.Clear();
-        foreach (var path in ServerFilesService.ListMods(GetCurrentServerDirectory())) _modsList.Items.Add(new ModItem(Path.GetFileName(path), path));
+        _allMods = ServerFilesService.ListMods(GetCurrentServerDirectory())
+            .Select(path => new ModItem(Path.GetFileName(path), path))
+            .ToList();
+        ApplyModsFilter();
+    }
+
+    private void ApplyModsFilter()
+    {
+        if (_modsList is null) return;
+        var rawQuery = _modsSearchBox?.Text ?? "";
+        var trimmedQuery = rawQuery.Trim();
+        var hasFilter = trimmedQuery.Length > 0;
+        var selectedPath = (_modsList.SelectedItem as ModItem)?.Path;
+
+        var filtered = hasFilter
+            ? _allMods.Where(item => ServerFilesService.MatchesModFilter(item.Name, trimmedQuery)).ToList()
+            : _allMods;
+
+        _modsList.BeginUpdate();
+        try
+        {
+            _modsList.Items.Clear();
+            if (filtered.Count == 0)
+            {
+                var emptyText = _allMods.Count == 0
+                    ? "No .jar mod files installed in this server's mods folder."
+                    : $"No mods match \"{trimmedQuery}\" — press Esc or click Clear to show all {_allMods.Count} mods.";
+                _modsList.Items.Add(new ModListPlaceholder(emptyText));
+            }
+            else
+            {
+                var restoredIndex = -1;
+                for (var i = 0; i < filtered.Count; i++)
+                {
+                    _modsList.Items.Add(filtered[i]);
+                    if (selectedPath is not null && string.Equals(filtered[i].Path, selectedPath, StringComparison.OrdinalIgnoreCase))
+                        restoredIndex = i;
+                }
+                if (restoredIndex >= 0) _modsList.SelectedIndex = restoredIndex;
+            }
+        }
+        finally
+        {
+            _modsList.EndUpdate();
+        }
+
+        if (_modsSearchClearButton is not null)
+            _modsSearchClearButton.Enabled = rawQuery.Length > 0;
+
+        if (_modsCountLabel is not null)
+        {
+            var totalLabel = _allMods.Count == 1 ? "1 mod" : $"{_allMods.Count} mods";
+            _modsCountLabel.Text = hasFilter ? $"{filtered.Count} / {totalLabel}" : totalLabel;
+            _modsCountLabel.ForeColor = !hasFilter
+                ? OalgoTheme.Ink2
+                : (filtered.Count == 0 ? Warning : OalgoTheme.Tag);
+        }
     }
 
     private void AddMods()
@@ -2021,14 +2147,24 @@ public sealed class MainForm : Form
     private static void DrawModListItem(object? sender, DrawItemEventArgs e)
     {
         if (sender is not ListBox list || e.Index < 0 || e.Index >= list.Items.Count) return;
+        var item = list.Items[e.Index];
+        var textRect = new Rectangle(e.Bounds.X + 12, e.Bounds.Y, e.Bounds.Width - 24, e.Bounds.Height);
+        if (item is ModListPlaceholder placeholder)
+        {
+            using var emptyBrush = new SolidBrush(OalgoTheme.Slot);
+            e.Graphics.FillRectangle(emptyBrush, e.Bounds);
+            using var italicFont = new Font(e.Font ?? list.Font, FontStyle.Italic);
+            TextRenderer.DrawText(e.Graphics, placeholder.Message, italicFont, textRect, OalgoTheme.Muted, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+            return;
+        }
+
         var selected = (e.State & DrawItemState.Selected) != 0;
         var bg = selected ? OalgoTheme.FaceHi : (e.Index % 2 == 0 ? OalgoTheme.Tile : OalgoTheme.Slot);
         using var bgBrush = new SolidBrush(bg);
         e.Graphics.FillRectangle(bgBrush, e.Bounds);
 
-        var text = list.Items[e.Index]?.ToString() ?? "";
+        var text = item?.ToString() ?? "";
         var textColor = selected ? OalgoTheme.Ink : OalgoTheme.Ink2;
-        var textRect = new Rectangle(e.Bounds.X + 12, e.Bounds.Y, e.Bounds.Width - 24, e.Bounds.Height);
         TextRenderer.DrawText(e.Graphics, text, e.Font ?? list.Font, textRect, textColor, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
     }
 
@@ -2117,5 +2253,10 @@ public sealed class MainForm : Form
     private sealed record ModItem(string Name, string Path)
     {
         public override string ToString() => Name;
+    }
+
+    private sealed record ModListPlaceholder(string Message)
+    {
+        public override string ToString() => Message;
     }
 }
