@@ -1,0 +1,11 @@
+{
+  "id": "port-26-pointblank-scopes",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Point Blank scopes and reticles are invisible while aiming",
+  "description": "Aiming the ST AR-15 in pointblank-neoforge-26.4-2.2.0.jar shows no gun, no scope and no reticle. Every scope is affected, and every red dot and holographic sight has no reticle.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The patched jar is not in git: a human must run the patcher on the jar the launcher serves and upload it."
+}
