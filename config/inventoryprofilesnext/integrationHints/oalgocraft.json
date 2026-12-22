@@ -1,0 +1,62 @@
+{
+  "net.minecraft.client.gui.screens.inventory.InventoryScreen": {
+    "buttonHints": {
+      "SORT": {
+        "horizontalOffset": 0,
+        "top": -56,
+        "bottom": -56
+      },
+      "SORT_COLUMNS": {
+        "horizontalOffset": 0,
+        "top": -56,
+        "bottom": -56
+      },
+      "SORT_ROWS": {
+        "horizontalOffset": 0,
+        "top": -56,
+        "bottom": -56
+      },
+      "MOVE_TO_CONTAINER": {
+        "horizontalOffset": 0,
+        "top": -56,
+        "bottom": -56
+      },
+      "PROFILE_SELECTOR": {
+        "horizontalOffset": 0,
+        "top": 0,
+        "bottom": 0,
+        "hide": true
+      }
+    }
+  },
+  "net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen": {
+    "buttonHints": {
+      "PROFILE_SELECTOR": {
+        "horizontalOffset": 0,
+        "top": 0,
+        "bottom": 0,
+        "hide": true
+      }
+    }
+  },
+  "top.theillusivec4.curios.client.gui.CuriosScreen": {
+    "buttonHints": {
+      "PROFILE_SELECTOR": {
+        "horizontalOffset": 0,
+        "top": 0,
+        "bottom": 0,
+        "hide": true
+      }
+    }
+  },
+  "com.aetherteam.aether.client.gui.screen.inventory.AetherAccessoriesScreen": {
+    "buttonHints": {
+      "PROFILE_SELECTOR": {
+        "horizontalOffset": 0,
+        "top": 0,
+        "bottom": 0,
+        "hide": true
+      }
+    }
+  }
+}

@@ -339,7 +339,8 @@ TFC_ROCK_TO_VANILLA: dict[str, str] = {
     "tfc:block/rock/raw/gabbro": "minecraft:block/deepslate",
     "tfc:block/rock/raw/gneiss": "minecraft:block/tuff",
     "tfc:block/rock/raw/granite": "minecraft:block/granite",
-    "tfc:block/rock/raw/limestone": "minecraft:block/smooth_sandstone",
+    "tfc:block/rock/raw/limestone": "minecraft:block/sandstone_top",
+    "minecraft:block/smooth_sandstone": "minecraft:block/sandstone_top",
     "tfc:block/rock/raw/marble": "minecraft:block/calcite",
     "tfc:block/rock/raw/phyllite": "minecraft:block/deepslate",
     "tfc:block/rock/raw/quartzite": "minecraft:block/quartz_block_side",
@@ -601,6 +602,14 @@ def patch_mekanism_suite(jar_path: Path, apply: bool) -> bool:
                 if changed:
                     repls[rwb] = dump_json(obj)
 
+        # 2b. advanced_electric_pump (block/cube_all -> minecraft:block/block)
+        aep = "assets/mekanism_extras/models/block/advanced_electric_pump.json"
+        if aep in names:
+            obj = parse_json_bytes(zf.read(aep))
+            if isinstance(obj, dict) and obj.get("parent") in ("block/cube_all", "minecraft:block/cube_all"):
+                obj["parent"] = "minecraft:block/block"
+                repls[aep] = dump_json(obj)
+
         # 3. supreme_electrolysis_core
         sec = "assets/mekanism_extras/models/item/supreme_electrolysis_core.json"
         if sec in names:
@@ -699,7 +708,14 @@ def patch_hexerei(jar_path: Path, apply: bool) -> bool:
                 if ("children" in obj or "elements" in obj) and (not isinstance(texs, dict) or "end" not in texs or "side" not in texs):
                     obj["parent"] = "minecraft:block/block"
                     changed = True
-            if isinstance(texs, dict) and texs and "particle" not in texs and ("elements" in obj or "children" in obj):
+            if n == "assets/hexerei/models/block/crystal_ball.json":
+                if not isinstance(texs, dict):
+                    obj["textures"] = {"particle": "hexerei:block/crystal_ball"}
+                    changed = True
+                elif "particle" not in texs:
+                    texs["particle"] = "hexerei:block/crystal_ball"
+                    changed = True
+            elif isinstance(texs, dict) and texs and "particle" not in texs and ("elements" in obj or "children" in obj):
                 _, fv = first_concrete_tex(texs)
                 if fv:
                     texs["particle"] = fv
@@ -814,13 +830,12 @@ def patch_create_suite_res(jar_path: Path, apply: bool) -> bool:
                     changed = True
                 if changed:
                     repls[n] = dump_json(obj)
-            elif n.startswith("assets/createnuclear/models/item/"):
-                obj = parse_json_bytes(zf.read(n))
-                if not isinstance(obj, dict):
-                    continue
-                if "elements" in obj or "default_anti_radiation" in n:
-                    if fix_missing_face_refs_and_particle(obj, add_particle=True):
-                        repls[n] = dump_json(obj)
+            elif n.startswith("assets/createnuclear/models/"):
+                if n.startswith("assets/createnuclear/models/item/") or n == "assets/createnuclear/models/block/reactor/output/item.json":
+                    obj = parse_json_bytes(zf.read(n))
+                    if isinstance(obj, dict) and ("elements" in obj or "default_anti_radiation" in n or n.endswith("output/item.json")):
+                        if fix_missing_face_refs_and_particle(obj, add_particle=True, default_particle="createnuclear:block/reactor/casing"):
+                            repls[n] = dump_json(obj)
             elif n.startswith(NEED_PARTICLE_PREFIXES_CREATE):
                 raw = zf.read(n)
                 obj = parse_json_bytes(raw)
@@ -943,20 +958,72 @@ def patch_ie_suite_res(jar_path: Path, apply: bool) -> bool:
                     texs["particle"] = "minecraft:block/iron_block"
                     repls[ip_empty] = dump_json(obj)
 
-        # 6. immersivegeology ig_base_item / ig_tool_item (ie_item_base has #layer0 particle)
-        for ig_base in (
-            "assets/immersivegeology/models/item/base/ig_base_item.json",
-            "assets/immersivegeology/models/item/base/ig_tool_item.json",
+        # 6. immersivegeology ig_base_item / ig_tool_item + missing toolkit/misc item textures
+        for ig_base, def_tex in (
+            ("assets/immersivegeology/models/item/base/ig_base_item.json", "minecraft:item/iron_ingot"),
+            ("assets/immersivegeology/models/item/base/ig_tool_item.json", "minecraft:item/iron_pickaxe"),
         ):
             if ig_base in names:
                 obj = parse_json_bytes(zf.read(ig_base))
-                if isinstance(obj, dict) and obj.get("parent") == "immersiveengineering:item/ie_item_base":
+                if isinstance(obj, dict):
                     texs = obj.setdefault("textures", {})
-                    if isinstance(texs, dict) and "layer0" not in texs:
-                        texs["layer0"] = "minecraft:item/iron_ingot"
+                    changed_ig = False
+                    if isinstance(texs, dict):
+                        if "layer0" not in texs:
+                            texs["layer0"] = def_tex
+                            changed_ig = True
+                        if "particle" not in texs:
+                            texs["particle"] = def_tex
+                            changed_ig = True
+                    if changed_ig:
                         repls[ig_base] = dump_json(obj)
 
-        # 7. immersivepetroleum projector item textures + lubricator/pumpjack_armature
+        ig_item_tex_fix = {
+            "immersivegeology:item/colored/misc/toolkit_0": "immersivegeology:item/colored/misc/geologist_pick",
+            "immersivegeology:item/colored/misc/toolkit_1": "immersivegeology:item/colored/misc/geologist_pick",
+            "immersivegeology:item/colored/misc/toolkit_2": "immersivegeology:item/colored/misc/steel_geologist_pick",
+            "immersivegeology:item/greyscale/misc": "minecraft:item/iron_ingot",
+        }
+        for n in sorted(names):
+            if n.startswith("assets/immersivegeology/models/item/") and n.endswith(".json") and n not in repls:
+                raw = zf.read(n)
+                if b"colored/misc/toolkit_" in raw or b"greyscale/misc" in raw:
+                    obj = parse_json_bytes(raw)
+                    if isinstance(obj, dict) and isinstance(obj.get("textures"), dict):
+                        ch = False
+                        for k, v in list(obj["textures"].items()):
+                            if v in ig_item_tex_fix:
+                                obj["textures"][k] = ig_item_tex_fix[v]
+                                ch = True
+                        if ch:
+                            repls[n] = dump_json(obj)
+
+        # 6b. IE powerpack.mtl: replace shield_patterns-sheet texture with powerpack sprite
+        pp_mtl = "assets/immersiveengineering/models/item/powerpack.mtl"
+        if pp_mtl in names:
+            txt = zf.read(pp_mtl).decode("utf-8", "replace")
+            new_txt = txt.replace("map_Kd minecraft:entity/shield/base", "map_Kd immersiveengineering:item/powerpack")
+            if new_txt != txt:
+                repls[pp_mtl] = new_txt.encode("utf-8")
+
+        # 7. immersivepetroleum projector item textures + alias models/lubricator & pumpjack_armature under block/
+        ip_atlas_aliases = {
+            "immersivepetroleum:models/lubricator": "immersivepetroleum:block/ip_models/lubricator",
+            "immersivepetroleum:models/pumpjack_armature": "immersivepetroleum:block/ip_models/pumpjack_armature",
+        }
+        if "assets/minecraft/atlases/blocks.json" in names:
+            ba_obj = parse_json_bytes(zf.read("assets/minecraft/atlases/blocks.json"))
+            if isinstance(ba_obj, dict):
+                ba_changed = False
+                srcs = ba_obj.setdefault("sources", [])
+                ex_pairs = {(s.get("resource"), s.get("sprite")) for s in srcs if isinstance(s, dict) and s.get("type") in ("single", "minecraft:single")}
+                for res_id, spr_id in sorted(ip_atlas_aliases.items()):
+                    if (res_id, spr_id) not in ex_pairs:
+                        srcs.append({"type": "minecraft:single", "resource": res_id, "sprite": spr_id})
+                        ba_changed = True
+                if ba_changed:
+                    repls["assets/minecraft/atlases/blocks.json"] = dump_json(ba_obj)
+
         for n in sorted(names):
             if not n.startswith("assets/immersivepetroleum/models/") or not n.endswith(".json"):
                 continue
@@ -969,15 +1036,18 @@ def patch_ie_suite_res(jar_path: Path, apply: bool) -> bool:
                         if isinstance(v, str) and v.startswith("immersivepetroleum:item/projector_"):
                             obj["textures"][k] = "immersivepetroleum:projectors/projector"
                             changed = True
+                        elif isinstance(v, str) and v in ip_atlas_aliases:
+                            obj["textures"][k] = ip_atlas_aliases[v]
+                            changed = True
                     if changed:
                         repls[n] = dump_json(obj)
 
-        # 8. IG 762 tfc_* compat models: remap uninstalled tfc:block/rock/raw/* -> vanilla stones
+        # 8. IG 762 tfc_* compat models: remap uninstalled tfc:block/rock/raw/* & smooth_sandstone -> vanilla stones
         for n in sorted(names):
             if not n.startswith("assets/immersivegeology/models/") or not n.endswith(".json") or n in repls:
                 continue
             raw = zf.read(n)
-            if b"tfc:block/rock/raw/" not in raw:
+            if b"tfc:block/rock/raw/" not in raw and b"minecraft:block/smooth_sandstone" not in raw:
                 continue
             obj = parse_json_bytes(raw)
             if isinstance(obj, dict) and isinstance(obj.get("textures"), dict):
@@ -989,10 +1059,11 @@ def patch_ie_suite_res(jar_path: Path, apply: bool) -> bool:
                 if changed:
                     repls[n] = dump_json(obj)
 
-        # 9. neoforge:obj JSON models across IE/IT/IG/IP/IC/ES: declare map_Kd textures + particle
+        # 9. neoforge:obj JSON models (including nested inner_model split/mirrored wrappers) + missing particle
         atlas_sprites: set[str] = set()
         if "assets/minecraft/atlases/blocks.json" in names:
-            ba = parse_json_bytes(zf.read("assets/minecraft/atlases/blocks.json"))
+            ba_raw = repls.get("assets/minecraft/atlases/blocks.json") or zf.read("assets/minecraft/atlases/blocks.json")
+            ba = parse_json_bytes(ba_raw)
             if isinstance(ba, dict):
                 for s in ba.get("sources", []):
                     if isinstance(s, dict) and s.get("type") in ("single", "minecraft:single"):
@@ -1008,24 +1079,27 @@ def patch_ie_suite_res(jar_path: Path, apply: bool) -> bool:
             "assets/engineered_schematics/models/",
             "assets/more_immersive_wires/models/",
         )
-        for n in sorted(names):
-            if not n.startswith(obj_namespaces) or not n.endswith(".json"):
-                continue
-            raw = repls.get(n) or zf.read(n)
-            obj = parse_json_bytes(raw)
-            if not isinstance(obj, dict):
-                continue
-            changed = False
-            loader = obj.get("loader")
+
+        def populate_obj_node(node: dict) -> tuple[bool, str | None]:
+            """Populate OBJ map_Kd textures + particle recursively (handles inner_model split/mirror)."""
+            ch = False
+            first_tex: str | None = None
+            inner = node.get("inner_model")
+            if isinstance(inner, dict):
+                ich, ift = populate_obj_node(inner)
+                ch |= ich
+                if ift and not first_tex:
+                    first_tex = ift
+            loader = node.get("loader")
             if loader in ("neoforge:obj", "immersiveengineering:ie_obj"):
-                mdl_ref = obj.get("model")
+                mdl_ref = node.get("model")
                 if isinstance(mdl_ref, str):
                     mtl_texs = parse_obj_mtl_textures(zf, names, mdl_ref, repls)
                     if mtl_texs:
-                        texs = obj.get("textures")
+                        texs = node.get("textures")
                         if not isinstance(texs, dict):
                             texs = {}
-                            obj["textures"] = texs
+                            node["textures"] = texs
                         for mt in mtl_texs:
                             if ":" in mt:
                                 mns, mpath = mt.split(":", 1)
@@ -1034,19 +1108,64 @@ def patch_ie_suite_res(jar_path: Path, apply: bool) -> bool:
                             if mns == "minecraft" or mt in atlas_sprites or f"assets/{mns}/textures/{mpath}.png" in names:
                                 if mt not in texs:
                                     texs[mt] = mt
-                                    changed = True
-                        if "particle" not in texs:
-                            _, fv = first_concrete_tex(texs)
-                            if fv:
-                                texs["particle"] = fv
-                                changed = True
-            elif "elements" in obj:
+                                    ch = True
+                                if not first_tex:
+                                    first_tex = mt
+            elif loader == "immersiveengineering:models/conveyor":
+                texs = node.get("textures")
+                if not isinstance(texs, dict):
+                    texs = {}
+                    node["textures"] = texs
+                if "particle" not in texs:
+                    texs["particle"] = "immersiveengineering:block/conveyor/conveyor"
+                    ch = True
+                first_tex = first_tex or "immersiveengineering:block/conveyor/conveyor"
+            elif loader == "immersiveconvergence:conf_sides":
+                base_name = node.get("base_name")
+                if isinstance(base_name, str):
+                    texs = node.get("textures")
+                    if not isinstance(texs, dict):
+                        texs = {}
+                        node["textures"] = texs
+                    if "particle" not in texs:
+                        cand = f"{base_name}_side"
+                        mns, mpath = cand.split(":", 1) if ":" in cand else ("minecraft", cand)
+                        texs["particle"] = cand if f"assets/{mns}/textures/{mpath}.png" in names else "minecraft:block/iron_block"
+                        ch = True
+                    first_tex = first_tex or texs.get("particle")
+            texs = node.get("textures")
+            if isinstance(texs, dict):
+                _, fv = first_concrete_tex(texs)
+                if fv and not first_tex:
+                    first_tex = fv
+                if "particle" not in texs and first_tex and (
+                    "elements" in node or loader in ("neoforge:obj", "immersiveengineering:ie_obj") or isinstance(inner, dict)
+                ):
+                    texs["particle"] = first_tex
+                    ch = True
+            elif first_tex and isinstance(inner, dict):
+                node["textures"] = {"particle": first_tex}
+                ch = True
+            return ch, first_tex
+
+        for n in sorted(names):
+            if not n.startswith(obj_namespaces) or not n.endswith(".json"):
+                continue
+            raw = repls.get(n) or zf.read(n)
+            obj = parse_json_bytes(raw)
+            if not isinstance(obj, dict):
+                continue
+            changed, _ = populate_obj_node(obj)
+            if n.startswith("assets/more_immersive_wires/models/item/"):
                 texs = obj.get("textures")
-                if isinstance(texs, dict) and texs and "particle" not in texs:
-                    _, fv = first_concrete_tex(texs)
-                    if fv:
-                        texs["particle"] = fv
+                if not isinstance(texs, dict):
+                    if obj.get("parent") or obj.get("loader"):
+                        obj["textures"] = {"particle": "minecraft:block/iron_block"}
                         changed = True
+                elif "particle" not in texs:
+                    _, fv = first_concrete_tex(texs)
+                    texs["particle"] = fv or "minecraft:block/iron_block"
+                    changed = True
             if changed:
                 repls[n] = dump_json(obj)
 
@@ -1168,8 +1287,18 @@ def patch_epic_knights(jar_path: Path, apply: bool) -> bool:
         for n in sorted(names):
             if n.startswith("assets/magistuarmory/models/item/") and n.endswith(".json") and n not in repls:
                 obj = parse_json_bytes(zf.read(n))
-                if isinstance(obj, dict) and "elements" in obj:
-                    if fix_missing_face_refs_and_particle(obj, add_particle=True):
+                if not isinstance(obj, dict):
+                    continue
+                if n == "assets/magistuarmory/models/item/standard.json":
+                    texs = obj.get("textures")
+                    if not isinstance(texs, dict):
+                        obj["textures"] = {"particle": "minecraft:item/stick"}
+                        repls[n] = dump_json(obj)
+                    elif "particle" not in texs:
+                        texs["particle"] = "minecraft:item/stick"
+                        repls[n] = dump_json(obj)
+                elif "elements" in obj:
+                    if fix_missing_face_refs_and_particle(obj, add_particle=True, default_particle="minecraft:item/stick"):
                         repls[n] = dump_json(obj)
 
     if not repls and not adds:
@@ -1244,11 +1373,14 @@ def patch_macabre(jar_path: Path, apply: bool) -> bool:
                     if isinstance(v, str) and v in tex_remaps:
                         texs[k] = tex_remaps[v]
                         changed = True
-                if "elements" in obj and texs and "particle" not in texs:
+                if ("elements" in obj or "/displaysettings/" in n) and texs and "particle" not in texs:
                     _, fv = first_concrete_tex(texs)
                     if fv:
                         texs["particle"] = fv
                         changed = True
+            elif "/displaysettings/" in n and "textures" not in obj:
+                obj["textures"] = {"particle": "macabre:block/1"}
+                changed = True
             if changed:
                 repls[n] = dump_json(obj)
     if not repls and not adds:
