@@ -1065,7 +1065,7 @@ public partial class MainWindow : Window
         var open = idle && _accessGranted;
         var usable = !_busy && _accessGranted; // also while the game runs: these only affect the next start
         PlayButton.IsEnabled = open && _playClosed is null;
-        PlayButton.Content = _gameProcess is null ? "Play" : "Running…";
+        PlayButton.Content = _gameProcess is not null ? "Running…" : _account is null ? "Sign in to play" : "Play";
         RepairButton.IsEnabled = open;   // the running game holds the files open
         ModUpdateLinkButton.IsEnabled = open;
         FilesButton.IsEnabled = _accessGranted;
