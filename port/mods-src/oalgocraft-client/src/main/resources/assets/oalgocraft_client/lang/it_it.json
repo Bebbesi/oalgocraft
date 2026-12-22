@@ -8,5 +8,8 @@
   "oalgocraft_client.immersive_tab.next": "Addon Immersive successivi",
   "oalgocraft_client.ae2_tab.all": "Tutto Applied Energistics 2",
   "oalgocraft_client.ae2_tab.prev": "Addon AE2 precedenti",
-  "oalgocraft_client.ae2_tab.next": "Addon AE2 successivi"
+  "oalgocraft_client.ae2_tab.next": "Addon AE2 successivi",
+  "oalgocraft_client.industrial_foregoing_tab.all": "Tutto Industrial Foregoing",
+  "oalgocraft_client.industrial_foregoing_tab.prev": "Schede Industrial Foregoing precedenti",
+  "oalgocraft_client.industrial_foregoing_tab.next": "Schede Industrial Foregoing successive"
 }

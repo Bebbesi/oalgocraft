@@ -29,9 +29,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /**
  * Renders and handles the scrollable left-edge sub-tab sidebar for unified
  * Creative Mode master tabs ({@code create:base},
- * {@code immersiveengineering:main}, and {@code ae2:main}), matching Let's Do's
- * left-tab aesthetic while supporting pagination (▲ / ▼ buttons + mouse wheel)
- * and keeping zero mixin collision with Let's Do.
+ * {@code immersiveengineering:main}, {@code ae2:main}, and
+ * {@code industrialforegoing:core}), matching Let's Do's left-tab aesthetic
+ * while supporting pagination (▲ / ▼ buttons + mouse wheel) and keeping zero
+ * mixin collision with Let's Do.
  */
 @Mixin(CreativeModeInventoryScreen.class)
 public abstract class CreativeModeInventoryScreenMixin
