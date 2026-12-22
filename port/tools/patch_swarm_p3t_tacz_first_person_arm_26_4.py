@@ -66,6 +66,7 @@ public final class PatchTaczFirstPersonArm {
     static final String PM = "net/minecraft/client/model/player/PlayerModel";
     static final String MP = "net/minecraft/client/model/geom/ModelPart";
     static final String ARC = "com/tacz/guns/client/animation/third/AnimationRenderContext";
+    static final String PMRS = "com/tacz/guns/client/animation/third/PlayerModelRenderState";
     static final String SKIN = "net/minecraft/world/entity/player/PlayerSkin";
     static final String PMT = "net/minecraft/world/entity/player/PlayerModelType";
     static final String TEX = "net/minecraft/core/ClientAsset$Texture";
@@ -282,6 +283,26 @@ public final class PatchTaczFirstPersonArm {
             }
         }
         if (hasReset && callsReset) return false;
+        boolean hasNewState = false, hasPrepareArm = false, hasHandCtx = false, hasSubmitRight = false, hasSubmitLeft = false;
+        String submitDesc = "(L" + PS + ";L" + SNC + ";IL" + ID + ";Z)V";
+        for (AbstractInsnNode i : target.instructions) {
+            if (i instanceof TypeInsnNode t && t.getOpcode() == Opcodes.NEW && t.desc.equals(PMRS)) {
+                hasNewState = true;
+            } else if (i instanceof MethodInsnNode x) {
+                if (x.owner.equals(PMRS) && x.name.equals("prepareArm") && x.desc.equals("(L" + ARM + ";Z)V")) hasPrepareArm = true;
+                else if (x.owner.equals(ARC) && x.name.equals("hand") && x.desc.equals("(Ljava/lang/Object;)L" + ARC + ";")) hasHandCtx = true;
+                else if (x.owner.equals(AR) && x.name.equals("submitRightHand") && x.desc.equals(submitDesc)) hasSubmitRight = true;
+                else if (x.owner.equals(AR) && x.name.equals("submitLeftHand") && x.desc.equals(submitDesc)) hasSubmitLeft = true;
+            }
+        }
+        if (!hasNewState || !hasPrepareArm || !hasHandCtx || !hasSubmitRight || !hasSubmitLeft) {
+            throw new IllegalStateException("unexpected RenderHelper.renderFirstPersonArm body: "
+                    + "newPlayerModelRenderState=" + hasNewState
+                    + " prepareArm=" + hasPrepareArm
+                    + " handCtx=" + hasHandCtx
+                    + " submitRightHand=" + hasSubmitRight
+                    + " submitLeftHand=" + hasSubmitLeft);
+        }
         if (!hasReset) c.methods.add(buildResetArmPart());
         rewriteRenderFirstPersonArm(target);
         return true;
@@ -334,10 +355,19 @@ def find_asm_cp(explicit: str | None) -> str:
     return os.pathsep.join(str(jars[k]) for k in ("core", "tree", "util", "analysis"))
 
 
+def java_tool(name: str) -> str:
+    home = os.environ.get("JAVA_HOME")
+    if home:
+        cand = Path(home) / "bin" / (f"{name}.exe" if os.name == "nt" else name)
+        if cand.is_file():
+            return str(cand)
+    return name
+
+
 def compile_helper(tmp: Path, asm_cp: str) -> str:
     src = tmp / f"{HELPER}.java"
     src.write_text(JAVA_SRC, encoding="utf-8")
-    subprocess.run(["javac", "-cp", asm_cp, "-d", str(tmp), str(src)], check=True)
+    subprocess.run([java_tool("javac"), "-cp", asm_cp, "-d", str(tmp), str(src)], check=True)
     return f"{tmp}{os.pathsep}{asm_cp}"
 
 
@@ -410,7 +440,7 @@ def rewrite_jar(jar_path: Path, replace: dict[str, bytes]) -> None:
 
 def process_jar(jar: Path, cp: str, apply: bool, tmp: Path) -> int:
     outd = Path(tempfile.mkdtemp(dir=tmp))
-    res = subprocess.run(["java", "-cp", cp, HELPER, str(jar), str(outd)] + (["apply"] if apply else []),
+    res = subprocess.run([java_tool("java"), "-cp", cp, HELPER, str(jar), str(outd)] + (["apply"] if apply else []),
                          capture_output=True, text=True, check=True)
     lines = res.stdout.split()
     sites = int(lines[lines.index("SITES") + 1])

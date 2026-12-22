@@ -249,10 +249,19 @@ def find_asm_cp(explicit: str | None) -> str:
     return os.pathsep.join(str(jars[k]) for k in ("core", "tree", "util", "analysis", "commons"))
 
 
+def java_tool(name: str) -> str:
+    home = os.environ.get("JAVA_HOME")
+    if home:
+        cand = Path(home) / "bin" / (f"{name}.exe" if os.name == "nt" else name)
+        if cand.is_file():
+            return str(cand)
+    return name
+
+
 def compile_helper(tmp: Path, asm_cp: str) -> str:
     src = tmp / f"{HELPER}.java"
     src.write_text(JAVA_SRC, encoding="utf-8")
-    subprocess.run(["javac", "-cp", asm_cp, "-d", str(tmp), str(src)], check=True)
+    subprocess.run([java_tool("javac"), "-cp", asm_cp, "-d", str(tmp), str(src)], check=True)
     return f"{tmp}{os.pathsep}{asm_cp}"
 
 
@@ -325,7 +334,7 @@ def rewrite_jar(jar_path: Path, replace: dict[str, bytes]) -> None:
 
 def process_jar(jar: Path, cp: str, apply: bool, tmp: Path) -> int:
     outd = Path(tempfile.mkdtemp(dir=tmp))
-    res = subprocess.run(["java", "-cp", cp, HELPER, str(jar), str(outd)] + (["apply"] if apply else []),
+    res = subprocess.run([java_tool("java"), "-cp", cp, HELPER, str(jar), str(outd)] + (["apply"] if apply else []),
                          capture_output=True, text=True, check=True)
     lines = res.stdout.split()
     sites = int(lines[lines.index("SITES") + 1])
