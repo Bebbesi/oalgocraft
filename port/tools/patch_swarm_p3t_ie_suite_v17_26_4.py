@@ -364,8 +364,26 @@ public final class PatchIESuiteV17 {
         guard.add(new InsnNode(Opcodes.POP));
         guard.add(new JumpInsnNode(Opcodes.GOTO, falseLabel));
         guard.add(nonNull);
-        guard.add(new FrameNode(Opcodes.F_SAME1, 0, null, 1, new Object[]{"net/minecraft/world/item/Item"}));
+        guard.add(new FrameNode(
+                Opcodes.F_FULL,
+                2,
+                new Object[]{"net/minecraft/core/Holder$Reference", "net/minecraft/resources/ResourceKey"},
+                1,
+                new Object[]{"net/minecraft/world/item/Item"}
+        ));
         m.instructions.insertBefore(getDefInst, guard);
+
+        // Update the frame right after falseLabel from F_APPEND [ResourceKey] -> F_SAME
+        // because nonNull's F_FULL already established [Holder$Reference, ResourceKey].
+        for (AbstractInsnNode cur = falseLabel.getNext(); cur != null; cur = cur.getNext()) {
+            if (cur instanceof FrameNode fn) {
+                m.instructions.set(fn, new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+                break;
+            }
+            if (cur.getOpcode() >= 0) {
+                break;
+            }
+        }
         return 1;
     }
 
