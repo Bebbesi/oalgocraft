@@ -11,39 +11,48 @@
       "key": "a01_start",
       "title": "Enter the Primitive Age",
       "title_it": "Entra nell'Età Primitiva",
-      "subtitle": "Primitive Age",
+      "subtitle": "Chapter Start · Primitive Age",
+      "subtitle_it": "Inizio Capitolo · Età Primitiva",
       "description": [
         "Learn to read the land, keep a fire, and shape flint with bone.",
-        "Confirm that this Age is now your active frontier."
+        "Mark the Primitive Age as your active frontier to unlock its quests."
       ],
       "description_it": [
         "Impara a leggere il territorio, mantenere il fuoco e lavorare selce e osso.",
-        "Conferma questa Età come frontiera attiva."
+        "Conferma l'Età Primitiva come frontiera attiva per sbloccare le missioni."
       ],
       "category": "Getting Started",
       "mandatory": true,
       "depends_on": [],
-      "icon": "minecraft:flint",
+      "icon": "oalgocraft:age_guide",
       "tasks": [
         {
           "type": "checkmark",
-          "title": "Record your first field note"
+          "title": "Begin the Primitive Age",
+          "title_it": "Inizia l'Età Primitiva"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 35
+        }
+      ],
+      "shape": "hexagon"
     },
     {
       "key": "a01_field_kit",
-      "title": "Prepare a field kit",
-      "title_it": "Prepara un kit da campo",
-      "subtitle": "Primitive Age",
+      "title": "Carry camp torches",
+      "title_it": "Prepara torce da campo",
+      "subtitle": "Field Prep · Primitive Age",
+      "subtitle_it": "Preparazione · Età Primitiva",
       "description": [
-        "Study a safe camp before you take the first step beyond it.",
-        "Learn to read the land, keep a fire, and shape flint with bone."
+        "Every expedition in the Primitive Age starts with reliable field gear.",
+        "Keep these supplies ready before heading underground or into new biomes."
       ],
       "description_it": [
-        "Impara a leggere il territorio, mantenere il fuoco e lavorare selce e osso.",
-        "Prepara un campo sicuro prima di esplorare il mondo."
+        "Ogni spedizione nell'Età Primitiva inizia con attrezzatura da campo affidabile.",
+        "Tieni pronte queste scorte prima di scendere in miniera o esplorare."
       ],
       "category": "Survival",
       "mandatory": true,
@@ -54,7 +63,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Carry a dependable camp supply",
+          "title": "Prepare carry camp torches",
+          "title_it": "Prepara torce da campo",
           "item": "minecraft:torch",
           "count": 8
         }
@@ -62,23 +72,28 @@
       "rewards": [
         {
           "type": "item",
-          "item": "minecraft:torch",
+          "item": "minecraft:cooked_beef",
           "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 30
         }
       ]
     },
     {
       "key": "a01_signature_material",
-      "title": "Secure flint and bone",
-      "title_it": "Ottieni flint and bone",
-      "subtitle": "Primitive Age",
+      "title": "Secure flint",
+      "title_it": "Ottieni la selce",
+      "subtitle": "Key Material · Primitive Age",
+      "subtitle_it": "Materiale Chiave · Età Primitiva",
       "description": [
-        "Study a safe camp before you take the first step beyond it.",
-        "Learn to read the land, keep a fire, and shape flint with bone."
+        "Flint is the defining material of the Primitive Age.",
+        "You need a steady supply to forge this tier's tools, weapons, and armor."
       ],
       "description_it": [
-        "Impara a leggere il territorio, mantenere il fuoco e lavorare selce e osso.",
-        "Prepara un campo sicuro prima di esplorare il mondo."
+        "Materiale simbolo dell'Età Primitiva: la selce.",
+        "Ti servirà in quantità costante per forgiare utensili, armi e armature."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -89,7 +104,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Gather the signature material: flint and bone",
+          "title": "Gather 4x flint",
+          "title_it": "Raccogli 4x la selce",
           "item": "minecraft:flint",
           "count": 4
         }
@@ -97,23 +113,28 @@
       "rewards": [
         {
           "type": "item",
-          "item": "minecraft:flint",
-          "count": 2
+          "item": "minecraft:feather",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 45
         }
       ]
     },
     {
       "key": "a01_pickaxe",
-      "title": "Make a mining tool",
-      "title_it": "Crea uno strumento da miniera",
-      "subtitle": "Primitive Age",
+      "title": "Primitive Pickaxe",
+      "title_it": "Piccone Primitivo",
+      "subtitle": "Tools · Primitive Age",
+      "subtitle_it": "Utensili · Età Primitiva",
       "description": [
-        "Study a safe camp before you take the first step beyond it.",
-        "Learn to read the land, keep a fire, and shape flint with bone."
+        "Forge the Primitive pickaxe to crack tougher ores and speed up mining.",
+        "Stronger mining tiers unlock essential resources for later branches."
       ],
       "description_it": [
-        "Impara a leggere il territorio, mantenere il fuoco e lavorare selce e osso.",
-        "Prepara un campo sicuro prima di esplorare il mondo."
+        "Forgia il Piccone Primitivo per rompere minerali più duri e scavare più veloce.",
+        "Un grado superiore apre l'accesso alle risorse dei rami successivi."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -124,24 +145,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age pickaxe",
+          "title": "Craft the Primitive pickaxe",
+          "title_it": "Forgia il Piccone Primitivo",
           "item": "oalgocraft:primitive_pickaxe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 37
+        }
+      ]
     },
     {
       "key": "a01_axe",
-      "title": "Equip for woodwork",
-      "title_it": "Preparati a lavorare il legno",
-      "subtitle": "Primitive Age",
+      "title": "Primitive Axe",
+      "title_it": "Ascia Primitiva",
+      "subtitle": "Tools · Primitive Age",
+      "subtitle_it": "Utensili · Età Primitiva",
       "description": [
-        "Study a safe camp before you take the first step beyond it.",
-        "Learn to read the land, keep a fire, and shape flint with bone."
+        "The Primitive axe harvests timber quickly and doubles as a heavy cleaver.",
+        "This node opens the armor crafting chain and storage upgrades."
       ],
       "description_it": [
-        "Impara a leggere il territorio, mantenere il fuoco e lavorare selce e osso.",
-        "Prepara un campo sicuro prima di esplorare il mondo."
+        "L'Ascia Primitiva abbatte il legname rapidamente e colpisce duro in mischia.",
+        "Questo nodo sblocca il ramo dell'armatura e il potenziamento dei depositi."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -152,24 +180,36 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age axe",
+          "title": "Craft the Primitive axe",
+          "title_it": "Forgia l'Ascia Primitiva",
           "item": "oalgocraft:primitive_axe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:oak_log",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 30
+        }
+      ]
     },
     {
       "key": "a01_shovel",
-      "title": "Shape the terrain",
-      "title_it": "Modella il terreno",
-      "subtitle": "Primitive Age",
+      "title": "Primitive Shovel",
+      "title_it": "Pala Primitiva",
+      "subtitle": "Tools · Primitive Age",
+      "subtitle_it": "Utensili · Età Primitiva",
       "description": [
-        "Study a safe camp before you take the first step beyond it.",
-        "Learn to read the land, keep a fire, and shape flint with bone."
+        "Use the Primitive shovel to clear earth, gravel, and sand when expanding your base.",
+        "Fast terrain clearing saves time during quarry and build projects."
       ],
       "description_it": [
-        "Impara a leggere il territorio, mantenere il fuoco e lavorare selce e osso.",
-        "Prepara un campo sicuro prima di esplorare il mondo."
+        "Usa la Pala Primitiva per rimuovere terra, ghiaia e sabbia mentre espandi la base.",
+        "Spianare rapidamente il terreno velocizza cave e costruzioni."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -180,24 +220,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age shovel",
+          "title": "Craft the Primitive shovel",
+          "title_it": "Forgia la Pala Primitiva",
           "item": "oalgocraft:primitive_shovel"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 28
+        }
+      ]
     },
     {
       "key": "a01_hoe",
-      "title": "Secure a harvest",
-      "title_it": "Assicura un raccolto",
-      "subtitle": "Primitive Age",
+      "title": "Primitive Hoe",
+      "title_it": "Zappa Primitiva",
+      "subtitle": "Farming · Primitive Age",
+      "subtitle_it": "Agricoltura · Età Primitiva",
       "description": [
-        "Study a safe camp before you take the first step beyond it.",
-        "Learn to read the land, keep a fire, and shape flint with bone."
+        "Till productive farmland and clear leaves with the Primitive hoe.",
+        "Reliable harvests keep your food diversity high throughout the Age."
       ],
       "description_it": [
-        "Impara a leggere il territorio, mantenere il fuoco e lavorare selce e osso.",
-        "Prepara un campo sicuro prima di esplorare il mondo."
+        "Ara campi fertili e ripulisci le chiome con la Zappa Primitiva.",
+        "Un buon raccolto mantiene alta la varietà alimentare per tutta l'Età."
       ],
       "category": "Farming",
       "mandatory": true,
@@ -208,24 +255,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age hoe",
+          "title": "Craft the Primitive hoe",
+          "title_it": "Forgia la Zappa Primitiva",
           "item": "oalgocraft:primitive_hoe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 28
+        }
+      ]
     },
     {
       "key": "a01_sword",
-      "title": "Train with the new edge",
-      "title_it": "Addestrati con la nuova lama",
-      "subtitle": "Primitive Age",
+      "title": "Primitive Sword",
+      "title_it": "Spada Primitiva",
+      "subtitle": "Combat · Primitive Age",
+      "subtitle_it": "Combattimento · Età Primitiva",
       "description": [
-        "Study a safe camp before you take the first step beyond it.",
-        "Learn to read the land, keep a fire, and shape flint with bone."
+        "A sharp Primitive blade is essential before facing this Age's guardian.",
+        "Pair it with armor and food before venturing into hostile territory."
       ],
       "description_it": [
-        "Impara a leggere il territorio, mantenere il fuoco e lavorare selce e osso.",
-        "Prepara un campo sicuro prima di esplorare il mondo."
+        "Una lama Primitiva affilata è indispensabile contro il guardiano dell'Età.",
+        "Abbinala a un'armatura completa e provviste prima di uscire."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -236,24 +290,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age sword",
+          "title": "Craft the Primitive sword",
+          "title_it": "Forgia la Spada Primitiva",
           "item": "oalgocraft:primitive_sword"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 45
+        }
+      ]
     },
     {
       "key": "a01_spear",
-      "title": "Choose a reach weapon",
-      "title_it": "Scegli un'arma dalla lunga portata",
-      "subtitle": "Primitive Age",
+      "title": "Primitive Spear",
+      "title_it": "Lancia Primitiva",
+      "subtitle": "Optional Weapon · Primitive Age",
+      "subtitle_it": "Arma Facoltativa · Età Primitiva",
       "description": [
-        "Study a safe camp before you take the first step beyond it.",
-        "Learn to read the land, keep a fire, and shape flint with bone."
+        "The Primitive spear trades sweeping cuts for safer reach against charging foes.",
+        "Ideal for holding narrow dungeon corridors and mounted duels."
       ],
       "description_it": [
-        "Impara a leggere il territorio, mantenere il fuoco e lavorare selce e osso.",
-        "Prepara un campo sicuro prima di esplorare il mondo."
+        "La Lancia Primitiva offre portata superiore per tenere a distanza i nemici.",
+        "Ideale nei corridoi stretti dei dungeon e negli scontri veloci."
       ],
       "category": "Weapons and Armor",
       "mandatory": false,
@@ -264,24 +325,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age spear",
+          "title": "Craft the Primitive spear",
+          "title_it": "Forgia la Lancia Primitiva",
           "item": "oalgocraft:primitive_spear"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 37
+        }
+      ]
     },
     {
       "key": "a01_helmet",
-      "title": "Protect the head",
-      "title_it": "Proteggi la testa",
-      "subtitle": "Primitive Age",
+      "title": "Primitive Helmet",
+      "title_it": "Elmo Primitivo",
+      "subtitle": "Armor 1/4 · Primitive Age",
+      "subtitle_it": "Armatura 1/4 · Età Primitiva",
       "description": [
-        "Study a safe camp before you take the first step beyond it.",
-        "Learn to read the land, keep a fire, and shape flint with bone."
+        "Start the Primitive armor set by shielding your head against ambush hits.",
+        "Completing the full set dramatically improves boss survivability."
       ],
       "description_it": [
-        "Impara a leggere il territorio, mantenere il fuoco e lavorare selce e osso.",
-        "Prepara un campo sicuro prima di esplorare il mondo."
+        "Inizia il set d'armatura Primitivo proteggendo la testa dagli agguati.",
+        "Completare il set aumenta drasticamente la resistenza contro i boss."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -292,24 +360,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age helmet",
+          "title": "Craft the Primitive helmet",
+          "title_it": "Forgia l'Elmo Primitivo",
           "item": "oalgocraft:primitive_helmet"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 30
+        }
+      ]
     },
     {
       "key": "a01_chestplate",
-      "title": "Build a strong cuirass",
-      "title_it": "Crea una corazza resistente",
-      "subtitle": "Primitive Age",
+      "title": "Primitive Chestplate",
+      "title_it": "Corazza Primitiva",
+      "subtitle": "Armor 2/4 · Primitive Age",
+      "subtitle_it": "Armatura 2/4 · Età Primitiva",
       "description": [
-        "Study a safe camp before you take the first step beyond it.",
-        "Learn to read the land, keep a fire, and shape flint with bone."
+        "The Primitive chestplate supplies the bulk of your armor rating.",
+        "Enchant it early if you plan to explore dangerous structures."
       ],
       "description_it": [
-        "Impara a leggere il territorio, mantenere il fuoco e lavorare selce e osso.",
-        "Prepara un campo sicuro prima di esplorare il mondo."
+        "La Corazza Primitiva garantisce la parte principale della tua difesa.",
+        "Valuta di incantarla presto prima di entrare in strutture pericolose."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -320,24 +395,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age chestplate",
+          "title": "Craft the Primitive chestplate",
+          "title_it": "Forgia la Corazza Primitiva",
           "item": "oalgocraft:primitive_chestplate"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 45
+        }
+      ]
     },
     {
       "key": "a01_leggings",
-      "title": "Protect the legs",
-      "title_it": "Proteggi le gambe",
-      "subtitle": "Primitive Age",
+      "title": "Primitive Leggings",
+      "title_it": "Gambali Primitivo",
+      "subtitle": "Armor 3/4 · Primitive Age",
+      "subtitle_it": "Armatura 3/4 · Età Primitiva",
       "description": [
-        "Study a safe camp before you take the first step beyond it.",
-        "Learn to read the land, keep a fire, and shape flint with bone."
+        "Reinforce your stance with Primitive leggings before the final push.",
+        "Three-quarters of the armor set is now ready for heavy combat."
       ],
       "description_it": [
-        "Impara a leggere il territorio, mantenere il fuoco e lavorare selce e osso.",
-        "Prepara un campo sicuro prima di esplorare il mondo."
+        "Rinforza la tua difesa con i Gambali Primitivo prima dello scontro.",
+        "Tre quarti del set d'armatura sono ora pronti per il combattimento."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -348,24 +430,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age leggings",
+          "title": "Craft the Primitive leggings",
+          "title_it": "Forgia i Gambali Primitivo",
           "item": "oalgocraft:primitive_leggings"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 37
+        }
+      ]
     },
     {
       "key": "a01_boots",
-      "title": "Finish the armor set",
-      "title_it": "Completa il set d'armatura",
-      "subtitle": "Primitive Age",
+      "title": "Primitive Boots",
+      "title_it": "Stivali Primitivo",
+      "subtitle": "Armor 4/4 · Primitive Age",
+      "subtitle_it": "Armatura 4/4 · Età Primitiva",
       "description": [
-        "Study a safe camp before you take the first step beyond it.",
-        "Learn to read the land, keep a fire, and shape flint with bone."
+        "Complete the Primitive armor set and prepare to challenge the Age boss.",
+        "Together with your sword, this unlocks the chapter's trial of strength."
       ],
       "description_it": [
-        "Impara a leggere il territorio, mantenere il fuoco e lavorare selce e osso.",
-        "Prepara un campo sicuro prima di esplorare il mondo."
+        "Completa il set d'armatura Primitivo e preparati a sfidare il boss dell'Età.",
+        "Insieme alla spada, apre la prova di forza conclusiva del capitolo."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -376,116 +465,195 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age boots",
+          "title": "Craft the Primitive boots",
+          "title_it": "Forgia gli Stivali Primitivo",
           "item": "oalgocraft:primitive_boots"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 37
+        }
+      ]
     },
     {
       "key": "a01_research",
-      "title": "Study the Age signature",
-      "title_it": "Studia la firma dell'Età",
-      "subtitle": "Primitive Age",
+      "title": "Shape bone markers",
+      "title_it": "Modella blocchi d'osso",
+      "subtitle": "Research · Primitive Age",
+      "subtitle_it": "Ricerca · Età Primitiva",
       "description": [
-        "Study a safe camp before you take the first step beyond it.",
-        "Learn to read the land, keep a fire, and shape flint with bone."
+        "Compact bone meal into sturdy bone markers for your camp.",
+        "This unlocks the core Primitive Age mod progression line."
       ],
       "description_it": [
-        "Impara a leggere il territorio, mantenere il fuoco e lavorare selce e osso.",
-        "Prepara un campo sicuro prima di esplorare il mondo."
+        "Compatta la farina d'ossa in blocchi d'osso per il tuo campo.",
+        "Sblocca il percorso principale delle mod dell'Età Primitiva."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
         "a01_signature_material"
       ],
-      "icon": "minecraft:flint",
+      "icon": "minecraft:bone_block",
       "tasks": [
         {
           "type": "item",
-          "title": "Secure the Age research item",
-          "item": "minecraft:flint"
+          "title": "Shape bone markers",
+          "title_it": "Modella blocchi d'osso",
+          "item": "minecraft:bone_block",
+          "count": 1
         }
       ],
       "rewards": [
         {
           "type": "item",
-          "item": "minecraft:flint",
-          "count": 1
+          "item": "minecraft:leather",
+          "count": 6
+        },
+        {
+          "type": "xp",
+          "amount": 50
         }
       ]
     },
     {
       "key": "a01_farm",
-      "title": "Improve the food supply",
-      "title_it": "Migliora le scorte di cibo",
-      "subtitle": "Primitive Age",
+      "title": "Roast camp rations",
+      "title_it": "Cuoci razioni da campo",
+      "subtitle": "Optional Supplies · Primitive Age",
+      "subtitle_it": "Scorte Facoltative · Età Primitiva",
       "description": [
-        "Study a safe camp before you take the first step beyond it.",
-        "Learn to read the land, keep a fire, and shape flint with bone."
+        "Stock proper Primitive Age rations to sustain exploration and combat healing.",
+        "Varied diets grant stronger buffs through Nourished."
       ],
       "description_it": [
-        "Impara a leggere il territorio, mantenere il fuoco e lavorare selce e osso.",
-        "Prepara un campo sicuro prima di esplorare il mondo."
+        "Prepara provviste adatte all'Età Primitiva per sostenere esplorazioni e battaglie.",
+        "Una dieta varia offre bonus migliori tramite Nourished."
       ],
       "category": "Farming",
       "mandatory": false,
       "depends_on": [
         "a01_hoe"
       ],
-      "icon": "minecraft:bread",
+      "icon": "minecraft:baked_potato",
       "tasks": [
         {
           "type": "item",
-          "title": "Keep a nourishing meal in reserve",
-          "item": "minecraft:bread",
+          "title": "Roast camp rations",
+          "title_it": "Cuoci razioni da campo",
+          "item": "minecraft:baked_potato",
           "count": 8
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:bone_meal",
+          "count": 16
+        },
+        {
+          "type": "xp",
+          "amount": 30
+        }
+      ]
     },
     {
       "key": "a01_storage",
-      "title": "Organize the workshop",
-      "title_it": "Organizza il laboratorio",
-      "subtitle": "Primitive Age",
+      "title": "Build camp barrels",
+      "title_it": "Costruisci barili da campo",
+      "subtitle": "Optional Logistics · Primitive Age",
+      "subtitle_it": "Logistica Facoltativa · Età Primitiva",
       "description": [
-        "Study a safe camp before you take the first step beyond it.",
-        "Learn to read the land, keep a fire, and shape flint with bone."
+        "Upgrade your workshop logistics with Primitive Age storage solutions.",
+        "Organized chests and networks save hours of sorting late-game loot."
       ],
       "description_it": [
-        "Impara a leggere il territorio, mantenere il fuoco e lavorare selce e osso.",
-        "Prepara un campo sicuro prima di esplorare il mondo."
+        "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età Primitiva.",
+        "Un magazzino ordinato risparmia ore nella gestione del bottino."
       ],
       "category": "Storage",
       "mandatory": false,
       "depends_on": [
         "a01_axe"
       ],
-      "icon": "minecraft:chest",
+      "icon": "minecraft:barrel",
       "tasks": [
         {
           "type": "item",
-          "title": "Build a reliable storage chest",
-          "item": "minecraft:chest",
+          "title": "Build camp barrels",
+          "title_it": "Costruisci barili da campo",
+          "item": "minecraft:barrel",
           "count": 2
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:hay_block",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 30
+        }
+      ]
+    },
+    {
+      "key": "a01_automation",
+      "title": "Craft a sleeping bag",
+      "title_it": "Crea un sacco a pelo",
+      "subtitle": "Optional Automation · Primitive Age",
+      "subtitle_it": "Automazione Facoltativa · Età Primitiva",
+      "description": [
+        "Set up repeatable Primitive Age production to cut manual grinding.",
+        "Each Age rewards players who automate common crafting bottlenecks."
+      ],
+      "description_it": [
+        "Imposta produzione ripetibile nell'Età Primitiva per ridurre il lavoro manuale.",
+        "Ogni Età premia chi automatizza i colli di bottiglia più frequenti."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a01_research"
+      ],
+      "icon": "comforts:sleeping_bag_white",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a sleeping bag",
+          "title_it": "Crea un sacco a pelo",
+          "item": "comforts:sleeping_bag_white",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:string",
+          "count": 12
+        },
+        {
+          "type": "xp",
+          "amount": 45
+        }
+      ]
     },
     {
       "key": "a01_frontier",
-      "title": "Scout the frontier",
-      "title_it": "Esplora la frontiera",
-      "subtitle": "Primitive Age",
+      "title": "Scout the Primitive Age frontier",
+      "title_it": "Esplora la frontiera (Età Primitiva)",
+      "subtitle": "Exploration · Primitive Age",
+      "subtitle_it": "Esplorazione · Età Primitiva",
       "description": [
-        "Study a safe camp before you take the first step beyond it.",
-        "Learn to read the land, keep a fire, and shape flint with bone."
+        "Survey biomes and structures across the Overworld during the Primitive Age.",
+        "A compass anchors your route back to base after long expeditions."
       ],
       "description_it": [
-        "Impara a leggere il territorio, mantenere il fuoco e lavorare selce e osso.",
-        "Prepara un campo sicuro prima di esplorare il mondo."
+        "Esplora biomi e strutture dell'Overworld durante l'Età Primitiva.",
+        "Una bussola garantisce sempre la via del ritorno verso la base."
       ],
       "category": "Exploration",
       "mandatory": false,
@@ -493,56 +661,41 @@
         "a01_sword",
         "a01_research"
       ],
-      "icon": "minecraft:compass",
+      "icon": "minecraft:map",
       "tasks": [
         {
           "type": "item",
-          "title": "Prepare a compass for a new expedition",
+          "title": "Carry a compass on expedition",
+          "title_it": "Porta una bussola in spedizione",
           "item": "minecraft:compass"
         }
       ],
-      "rewards": []
-    },
-    {
-      "key": "a01_automation",
-      "title": "Establish repeatable work",
-      "title_it": "Imposta un lavoro ripetibile",
-      "subtitle": "Primitive Age",
-      "description": [
-        "Study a safe camp before you take the first step beyond it.",
-        "Learn to read the land, keep a fire, and shape flint with bone."
-      ],
-      "description_it": [
-        "Impara a leggere il territorio, mantenere il fuoco e lavorare selce e osso.",
-        "Prepara un campo sicuro prima di esplorare il mondo."
-      ],
-      "category": "Automation",
-      "mandatory": false,
-      "depends_on": [
-        "a01_research"
-      ],
-      "icon": "minecraft:flint",
-      "tasks": [
+      "rewards": [
         {
           "type": "item",
-          "title": "Apply the Age signature to a working station",
-          "item": "minecraft:flint"
+          "item": "minecraft:lead",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 50
         }
       ],
-      "rewards": []
+      "shape": "diamond"
     },
     {
       "key": "a01_step_workbench",
       "title": "Set up a workbench",
       "title_it": "Allestisci un banco da lavoro",
-      "subtitle": "Primitive Age",
+      "subtitle": "Step 1/5 · Primitive Age",
+      "subtitle_it": "Passo 1/5 · Età Primitiva",
       "description": [
-        "Learn to read the land, keep a fire, and shape flint with bone.",
-        "A required step of this Age's progression."
+        "Step 1 of 5 along the Primitive Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "Impara a leggere il territorio, mantenere il fuoco e lavorare selce e osso.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 1 di 5 nel percorso dell'Età Primitiva.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -554,61 +707,67 @@
         {
           "type": "item",
           "title": "Set up a workbench",
+          "title_it": "Allestisci un banco da lavoro",
           "item": "minecraft:crafting_table",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        2
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 34
+        }
       ]
     },
     {
       "key": "a01_step_flint",
-      "title": "Knap flint",
-      "title_it": "Scheggia la selce",
-      "subtitle": "Primitive Age",
+      "title": "Sift gravel for flint",
+      "title_it": "Setaccia la ghiaia",
+      "subtitle": "Step 2/5 · Primitive Age",
+      "subtitle_it": "Passo 2/5 · Età Primitiva",
       "description": [
-        "Learn to read the land, keep a fire, and shape flint with bone.",
-        "A required step of this Age's progression."
+        "Step 2 of 5 along the Primitive Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "Impara a leggere il territorio, mantenere il fuoco e lavorare selce e osso.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 2 di 5 nel percorso dell'Età Primitiva.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
         "a01_step_workbench"
       ],
-      "icon": "minecraft:flint",
+      "icon": "minecraft:gravel",
       "tasks": [
         {
           "type": "item",
-          "title": "Knap flint",
-          "item": "minecraft:flint",
+          "title": "Sift gravel for flint",
+          "title_it": "Setaccia la ghiaia",
+          "item": "minecraft:gravel",
           "count": 16
         }
       ],
-      "rewards": [],
-      "position": [
-        -13,
-        4
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 34
+        }
       ]
     },
     {
       "key": "a01_step_logs",
       "title": "Stockpile timber",
       "title_it": "Accumula legname",
-      "subtitle": "Primitive Age",
+      "subtitle": "Step 3/5 · Primitive Age",
+      "subtitle_it": "Passo 3/5 · Età Primitiva",
       "description": [
-        "Learn to read the land, keep a fire, and shape flint with bone.",
-        "A required step of this Age's progression."
+        "Step 3 of 5 along the Primitive Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "Impara a leggere il territorio, mantenere il fuoco e lavorare selce e osso.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 3 di 5 nel percorso dell'Età Primitiva.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -620,28 +779,31 @@
         {
           "type": "item",
           "title": "Stockpile timber",
+          "title_it": "Accumula legname",
           "item": "minecraft:oak_log",
           "count": 32
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        6
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 34
+        }
       ]
     },
     {
       "key": "a01_step_hides",
       "title": "Gather hides",
       "title_it": "Raccogli pelli",
-      "subtitle": "Primitive Age",
+      "subtitle": "Step 4/5 · Primitive Age",
+      "subtitle_it": "Passo 4/5 · Età Primitiva",
       "description": [
-        "Learn to read the land, keep a fire, and shape flint with bone.",
-        "A required step of this Age's progression."
+        "Step 4 of 5 along the Primitive Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "Impara a leggere il territorio, mantenere il fuoco e lavorare selce e osso.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 4 di 5 nel percorso dell'Età Primitiva.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -653,28 +815,31 @@
         {
           "type": "item",
           "title": "Gather hides",
+          "title_it": "Raccogli pelli",
           "item": "minecraft:leather",
           "count": 8
         }
       ],
-      "rewards": [],
-      "position": [
-        -13,
-        8
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 34
+        }
       ]
     },
     {
       "key": "a01_step_bones",
       "title": "Collect bones",
       "title_it": "Raccogli ossa",
-      "subtitle": "Primitive Age",
+      "subtitle": "Step 5/5 · Primitive Age",
+      "subtitle_it": "Passo 5/5 · Età Primitiva",
       "description": [
-        "Learn to read the land, keep a fire, and shape flint with bone.",
-        "A required step of this Age's progression."
+        "Step 5 of 5 along the Primitive Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "Impara a leggere il territorio, mantenere il fuoco e lavorare selce e osso.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 5 di 5 nel percorso dell'Età Primitiva.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -686,28 +851,36 @@
         {
           "type": "item",
           "title": "Collect bones",
+          "title_it": "Raccogli ossa",
           "item": "minecraft:bone",
           "count": 8
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        10
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:cooked_salmon",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 37
+        }
       ]
     },
     {
       "key": "a01_age_boss",
       "title": "Defeat a Ravager",
       "title_it": "Sconfiggi un Devastatore",
-      "subtitle": "Primitive Age",
+      "subtitle": "Age Boss · Primitive Age",
+      "subtitle_it": "Boss dell'Età · Età Primitiva",
       "description": [
-        "Learn to read the land, keep a fire, and shape flint with bone.",
-        "The Primitive Age ends with a trial of strength: defeat a Ravager."
+        "The Primitive Age concludes with a trial of strength against a Ravager.",
+        "Bring your full armor set, weapon, and healing supplies."
       ],
       "description_it": [
-        "Impara a leggere il territorio, mantenere il fuoco e lavorare selce e osso.",
-        "L'Età Primitiva si chiude con una prova di forza: sconfiggi un Devastatore."
+        "L'Età Primitiva si chiude con una prova di forza contro un Devastatore.",
+        "Porta armatura completa, arma e scorte di cura."
       ],
       "category": "Bosses",
       "mandatory": true,
@@ -715,33 +888,42 @@
         "a01_sword",
         "a01_boots"
       ],
-      "icon": "minecraft:flint",
+      "icon": "minecraft:saddle",
       "tasks": [
         {
           "type": "kill",
           "title": "Defeat a Ravager",
+          "title_it": "Sconfiggi un Devastatore",
           "entity": "minecraft:ravager",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        18,
-        3
-      ]
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:emerald",
+          "count": 8
+        },
+        {
+          "type": "xp_levels",
+          "amount": 2
+        }
+      ],
+      "shape": "gear"
     },
     {
       "key": "a01_complete",
       "title": "Complete the Primitive Age",
       "title_it": "Completa l'Età Primitiva",
       "subtitle": "Mandatory Age milestone",
+      "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
         "Learn to read the land, keep a fire, and shape flint with bone.",
-        "Bring the Age relic to the chapter seal. The reward unlocks the next Age."
+        "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
       ],
       "description_it": [
         "Impara a leggere il territorio, mantenere il fuoco e lavorare selce e osso.",
-        "Consegna la reliquia al sigillo del capitolo: la ricompensa sblocca la prossima Età."
+        "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,
@@ -770,7 +952,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Present the Age relic",
+          "title": "Present the Primitive Age relic",
+          "title_it": "Consegna la reliquia dell'Età Primitiva",
           "item": "oalgocraft:relic_primitive",
           "count": 1
         }
@@ -784,8 +967,13 @@
           "type": "command",
           "command": "/puffish_skills points add @s puffish_skills:classes 2",
           "auto": "enabled"
+        },
+        {
+          "type": "xp_levels",
+          "amount": 3
         }
-      ]
+      ],
+      "shape": "octagon"
     }
   ]
 }

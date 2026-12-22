@@ -10,17 +10,20 @@
   "tags": [
     "age_12"
   ],
-  "default_quest_shape": "",
+  "autofocus_id": "31E81FF8A7441FAF",
+  "default_quest_shape": "rsquare",
   "default_hide_dependency_lines": false,
   "quests": [
     {
       "id": "66A36EF439DCE1CB",
       "x": 0.0,
       "y": 0.0,
+      "shape": "hexagon",
       "icon": {
-        "id": "ad_astra:calorite_ingot",
+        "id": "ad_astra:moon_globe",
         "count": 1
       },
+      "size": 1.5,
       "dependencies": [
         "2652B47108916206"
       ],
@@ -29,14 +32,22 @@
           "id": "01C88F607473069F",
           "type": "checkmark"
         }
+      ],
+      "rewards": [
+        {
+          "id": "3280BE18E5A71887",
+          "type": "xp",
+          "xp": 200
+        }
       ]
     },
     {
       "id": "17E9C77B1F729E56",
-      "x": -2.0,
-      "y": 2.0,
+      "x": 2.2,
+      "y": 0.0,
+      "shape": "rsquare",
       "icon": {
-        "id": "minecraft:torch",
+        "id": "extendedae:entro_crystal",
         "count": 1
       },
       "dependencies": [
@@ -47,10 +58,10 @@
           "id": "2B8DFBB6A4FFD9E4",
           "type": "item",
           "item": {
-            "id": "minecraft:torch",
+            "id": "extendedae:entro_crystal",
             "count": 1
           },
-          "count": 8,
+          "count": 4,
           "consume_items": false
         }
       ],
@@ -59,17 +70,23 @@
           "id": "3139087CD4369A25",
           "type": "item",
           "item": {
-            "id": "minecraft:torch",
+            "id": "eternal_starlight:starlit_diamond",
             "count": 1
           },
-          "count": 8
+          "count": 2
+        },
+        {
+          "id": "756C04C657D30750",
+          "type": "xp",
+          "xp": 140
         }
       ]
     },
     {
       "id": "153EF027E3DD3AB0",
-      "x": 0.0,
-      "y": 2.0,
+      "x": 4.4,
+      "y": 0.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:quantum_crystal",
         "count": 1
@@ -94,17 +111,23 @@
           "id": "31797EE77CCFF666",
           "type": "item",
           "item": {
-            "id": "oalgocraft:quantum_crystal",
+            "id": "ad_astra:ostrum_ingot",
             "count": 1
           },
-          "count": 2
+          "count": 6
+        },
+        {
+          "id": "0B9AFCC6032FFB57",
+          "type": "xp",
+          "xp": 210
         }
       ]
     },
     {
       "id": "31E81FF8A7441FAF",
-      "x": -6.0,
-      "y": 4.0,
+      "x": 6.6,
+      "y": 2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:quantum_pickaxe",
         "count": 1
@@ -122,12 +145,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "3383FE95CE050440",
+          "type": "xp",
+          "xp": 169
+        }
       ]
     },
     {
       "id": "2DEC32B31EC5A0E9",
-      "x": -3.0,
-      "y": 4.0,
+      "x": 6.6,
+      "y": -3.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:quantum_axe",
         "count": 1
@@ -145,12 +176,29 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "1E735477A90D6753",
+          "type": "item",
+          "item": {
+            "id": "eternal_starlight:thermal_springstone_ingot",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "11EDCEA996A437A1",
+          "type": "xp",
+          "xp": 140
+        }
       ]
     },
     {
       "id": "27026C060C27AE01",
-      "x": 0.0,
-      "y": 4.0,
+      "x": 6.6,
+      "y": 0.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:quantum_shovel",
         "count": 1
@@ -168,12 +216,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "7557C8FDE6E91278",
+          "type": "xp",
+          "xp": 138
+        }
       ]
     },
     {
       "id": "7C6807E5C7D548A3",
-      "x": 3.0,
-      "y": 4.0,
+      "x": 4.4,
+      "y": -6.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:quantum_hoe",
         "count": 1
@@ -191,12 +247,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "134B4EDD507175D3",
+          "type": "xp",
+          "xp": 138
+        }
       ]
     },
     {
       "id": "446FD1C7AC0C9E04",
-      "x": 6.0,
-      "y": 4.0,
+      "x": 8.8,
+      "y": 2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:quantum_sword",
         "count": 1
@@ -214,12 +278,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "2882CE422ECDDC63",
+          "type": "xp",
+          "xp": 210
+        }
       ]
     },
     {
       "id": "25BE48B9CFD10643",
-      "x": 9.0,
-      "y": 6.0,
+      "x": 11.0,
+      "y": 0.0,
+      "shape": "circle",
       "icon": {
         "id": "oalgocraft:quantum_spear",
         "count": 1
@@ -238,12 +310,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "280F613B26567EB4",
+          "type": "xp",
+          "xp": 169
+        }
       ]
     },
     {
       "id": "5D8987C2BE17FEC4",
-      "x": -6.0,
-      "y": 6.0,
+      "x": 8.8,
+      "y": -2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:quantum_helmet",
         "count": 1
@@ -261,12 +341,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "336105C4F1FA10A2",
+          "type": "xp",
+          "xp": 140
+        }
       ]
     },
     {
       "id": "5C2BA7443D233515",
-      "x": -3.0,
-      "y": 8.0,
+      "x": 11.0,
+      "y": -2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:quantum_chestplate",
         "count": 1
@@ -284,12 +372,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "5BF518DAB53AE416",
+          "type": "xp",
+          "xp": 210
+        }
       ]
     },
     {
       "id": "1578651AF6E3FEC3",
-      "x": 0.0,
-      "y": 10.0,
+      "x": 13.2,
+      "y": -2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:quantum_leggings",
         "count": 1
@@ -307,12 +403,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "2583057D63F62FA7",
+          "type": "xp",
+          "xp": 169
+        }
       ]
     },
     {
       "id": "4E44B83CA809C94E",
-      "x": 3.0,
-      "y": 12.0,
+      "x": 15.4,
+      "y": -2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:quantum_boots",
         "count": 1
@@ -330,12 +434,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "55D68A75D8F40CAE",
+          "type": "xp",
+          "xp": 169
+        }
       ]
     },
     {
       "id": "4847F68FB29F3718",
-      "x": 6.0,
-      "y": 2.0,
+      "x": 6.6,
+      "y": 5.5,
+      "shape": "rsquare",
       "icon": {
         "id": "ad_astra:calorite_ingot",
         "count": 1
@@ -351,6 +463,7 @@
             "id": "ad_astra:calorite_ingot",
             "count": 1
           },
+          "count": 4,
           "consume_items": false
         }
       ],
@@ -359,18 +472,24 @@
           "id": "3D697D2CED30F530",
           "type": "item",
           "item": {
-            "id": "ad_astra:calorite_ingot",
+            "id": "ae2:item_storage_cell_16k",
             "count": 1
           }
+        },
+        {
+          "id": "0C32E22C1E2C8B9D",
+          "type": "xp",
+          "xp": 215
         }
       ]
     },
     {
       "id": "09AC1B94D0D1D53E",
-      "x": -1.0,
-      "y": 6.0,
+      "x": 6.6,
+      "y": -6.0,
+      "shape": "circle",
       "icon": {
-        "id": "minecraft:bread",
+        "id": "eternal_starlight:starlight_flower",
         "count": 1
       },
       "optional": true,
@@ -382,20 +501,37 @@
           "id": "27B044F83DA54B49",
           "type": "item",
           "item": {
-            "id": "minecraft:bread",
+            "id": "eternal_starlight:starlight_flower",
             "count": 1
           },
-          "count": 8,
+          "count": 4,
           "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6411F6BA625A749D",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:calorite_ingot",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "55CCB3BD710A8CBB",
+          "type": "xp",
+          "xp": 140
         }
       ]
     },
     {
       "id": "0289C52D6B465D33",
-      "x": 9.0,
-      "y": 3.0,
+      "x": 8.8,
+      "y": -4.0,
+      "shape": "circle",
       "icon": {
-        "id": "minecraft:chest",
+        "id": "extendedae:ex_molecular_assembler",
         "count": 1
       },
       "optional": true,
@@ -407,22 +543,80 @@
           "id": "0EF7513FE74AB3C7",
           "type": "item",
           "item": {
-            "id": "minecraft:chest",
+            "id": "extendedae:ex_molecular_assembler",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "76B20D0F4466B9FB",
+          "type": "item",
+          "item": {
+            "id": "ae2:item_storage_cell_64k",
+            "count": 1
+          }
+        },
+        {
+          "id": "1E5932725DABD346",
+          "type": "xp",
+          "xp": 140
+        }
+      ]
+    },
+    {
+      "id": "6DE9F2B3A2361FB9",
+      "x": 8.8,
+      "y": 8.2,
+      "shape": "circle",
+      "icon": {
+        "id": "advanced_ae:quantum_processor",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "4847F68FB29F3718"
+      ],
+      "tasks": [
+        {
+          "id": "308F142219D35B8D",
+          "type": "item",
+          "item": {
+            "id": "advanced_ae:quantum_processor",
             "count": 1
           },
           "count": 2,
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "6EF86DDBAA65DBF0",
+          "type": "item",
+          "item": {
+            "id": "advanced_ae:quantum_alloy",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "57618E76A1F26732",
+          "type": "xp",
+          "xp": 210
+        }
       ]
     },
     {
       "id": "65D24FEDC08FDEC0",
-      "x": 12.0,
-      "y": 8.0,
+      "x": 11.0,
+      "y": 3.2,
+      "shape": "diamond",
       "icon": {
-        "id": "minecraft:compass",
+        "id": "minecraft:map",
         "count": 1
       },
+      "size": 1.15,
       "optional": true,
       "dependencies": [
         "446FD1C7AC0C9E04",
@@ -438,36 +632,29 @@
           },
           "consume_items": false
         }
-      ]
-    },
-    {
-      "id": "6DE9F2B3A2361FB9",
-      "x": 9.0,
-      "y": 10.0,
-      "icon": {
-        "id": "ad_astra:calorite_ingot",
-        "count": 1
-      },
-      "optional": true,
-      "dependencies": [
-        "4847F68FB29F3718"
       ],
-      "tasks": [
+      "rewards": [
         {
-          "id": "308F142219D35B8D",
+          "id": "4F65ACC820326FC8",
           "type": "item",
           "item": {
-            "id": "ad_astra:calorite_ingot",
+            "id": "ad_astra:cheese",
             "count": 1
           },
-          "consume_items": false
+          "count": 12
+        },
+        {
+          "id": "7FE5B9A193B12518",
+          "type": "xp",
+          "xp": 215
         }
       ]
     },
     {
       "id": "4B4CC8ECE75E27DA",
-      "x": -10.0,
-      "y": 2.0,
+      "x": 8.8,
+      "y": 5.8,
+      "shape": "rsquare",
       "icon": {
         "id": "ad_astra:desh_ingot",
         "count": 1
@@ -486,12 +673,20 @@
           "count": 8,
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "3DD37562B31A32EC",
+          "type": "xp",
+          "xp": 166
+        }
       ]
     },
     {
       "id": "5A3F474AFAF1B73A",
-      "x": -13.0,
-      "y": 4.0,
+      "x": 11.0,
+      "y": 5.8,
+      "shape": "rsquare",
       "icon": {
         "id": "ad_astra:tier_2_rocket",
         "count": 1
@@ -509,12 +704,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "45CB093276252C2C",
+          "type": "xp",
+          "xp": 166
+        }
       ]
     },
     {
       "id": "69708B9CF5246832",
-      "x": -10.0,
-      "y": 6.0,
+      "x": 13.2,
+      "y": 5.8,
+      "shape": "rsquare",
       "icon": {
         "id": "ad_astra:ostrum_ingot",
         "count": 1
@@ -533,14 +736,22 @@
           "count": 8,
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "04758464E976522B",
+          "type": "xp",
+          "xp": 166
+        }
       ]
     },
     {
       "id": "046BC41ECDA06012",
-      "x": -13.0,
-      "y": 8.0,
+      "x": 15.4,
+      "y": 5.8,
+      "shape": "rsquare",
       "icon": {
-        "id": "extendedae:entro_crystal",
+        "id": "eternal_starlight:starlit_diamond",
         "count": 1
       },
       "dependencies": [
@@ -551,20 +762,28 @@
           "id": "0F984B1C25D969CC",
           "type": "item",
           "item": {
-            "id": "extendedae:entro_crystal",
+            "id": "eternal_starlight:starlit_diamond",
             "count": 1
           },
           "count": 4,
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "1F8307E3365B5FD0",
+          "type": "xp",
+          "xp": 166
+        }
       ]
     },
     {
       "id": "2D6C409DC6988557",
-      "x": -10.0,
-      "y": 10.0,
+      "x": 17.6,
+      "y": 5.8,
+      "shape": "rsquare",
       "icon": {
-        "id": "oalgocraft:quantum_crystal",
+        "id": "advanced_ae:quantum_alloy",
         "count": 1
       },
       "dependencies": [
@@ -575,22 +794,40 @@
           "id": "2E9F3178A2E9EBC5",
           "type": "item",
           "item": {
-            "id": "oalgocraft:quantum_crystal",
+            "id": "advanced_ae:quantum_alloy",
             "count": 1
           },
-          "count": 8,
+          "count": 2,
           "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "00BAE6465031378E",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:calorite_ingot",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "3CABD80481361866",
+          "type": "xp",
+          "xp": 169
         }
       ]
     },
     {
       "id": "6692A32B9EE22C4F",
-      "x": 15.0,
-      "y": 3.0,
+      "x": 17.6,
+      "y": 0.0,
+      "shape": "gear",
       "icon": {
-        "id": "ad_astra:calorite_ingot",
+        "id": "aether:gold_dungeon_key",
         "count": 1
       },
+      "size": 1.35,
       "dependencies": [
         "446FD1C7AC0C9E04",
         "4E44B83CA809C94E"
@@ -602,16 +839,33 @@
           "entity": "aether:sun_spirit",
           "value": 1
         }
+      ],
+      "rewards": [
+        {
+          "id": "500EC648AAC24255",
+          "type": "item",
+          "item": {
+            "id": "extendedae:ex_pattern_provider",
+            "count": 1
+          }
+        },
+        {
+          "id": "4F333796CCF11217",
+          "type": "xp_levels",
+          "xp_levels": 6
+        }
       ]
     },
     {
       "id": "0A839AB06F346373",
-      "x": 15.0,
-      "y": 8.0,
+      "x": 11.0,
+      "y": 8.2,
+      "shape": "diamond",
       "icon": {
-        "id": "ad_astra:calorite_ingot",
+        "id": "ad_astra:glacio_stone",
         "count": 1
       },
+      "size": 1.15,
       "dependencies": [
         "4847F68FB29F3718"
       ],
@@ -621,16 +875,25 @@
           "type": "dimension",
           "dimension": "ad_astra:glacio"
         }
+      ],
+      "rewards": [
+        {
+          "id": "2BB49688D28BD229",
+          "type": "xp",
+          "xp": 225
+        }
       ]
     },
     {
       "id": "3EFD9E5FBC276151",
-      "x": 18.0,
-      "y": 8.0,
+      "x": 13.2,
+      "y": 8.2,
+      "shape": "diamond",
       "icon": {
-        "id": "ad_astra:calorite_ingot",
+        "id": "ad_astra:mars_stone",
         "count": 1
       },
+      "size": 1.15,
       "dependencies": [
         "4847F68FB29F3718"
       ],
@@ -640,16 +903,25 @@
           "type": "dimension",
           "dimension": "ad_astra:mars"
         }
+      ],
+      "rewards": [
+        {
+          "id": "5E11E838C74317DE",
+          "type": "xp",
+          "xp": 225
+        }
       ]
     },
     {
       "id": "16E15267C5AF1566",
-      "x": 21.0,
-      "y": 8.0,
+      "x": 15.4,
+      "y": 8.2,
+      "shape": "diamond",
       "icon": {
-        "id": "ad_astra:calorite_ingot",
+        "id": "ad_astra:mercury_stone",
         "count": 1
       },
+      "size": 1.15,
       "dependencies": [
         "4847F68FB29F3718"
       ],
@@ -659,16 +931,25 @@
           "type": "dimension",
           "dimension": "ad_astra:mercury"
         }
+      ],
+      "rewards": [
+        {
+          "id": "08A22F242E6A8770",
+          "type": "xp",
+          "xp": 225
+        }
       ]
     },
     {
       "id": "523FB5EDE129A7B3",
-      "x": 24.0,
-      "y": 8.0,
+      "x": 17.6,
+      "y": 8.2,
+      "shape": "diamond",
       "icon": {
-        "id": "ad_astra:calorite_ingot",
+        "id": "ad_astra:venus_stone",
         "count": 1
       },
+      "size": 1.15,
       "dependencies": [
         "4847F68FB29F3718"
       ],
@@ -678,16 +959,25 @@
           "type": "dimension",
           "dimension": "ad_astra:venus"
         }
+      ],
+      "rewards": [
+        {
+          "id": "527679DC28216D11",
+          "type": "xp",
+          "xp": 225
+        }
       ]
     },
     {
       "id": "2B1ABCBF6F176C51",
-      "x": 15.0,
-      "y": 11.0,
+      "x": 19.8,
+      "y": 8.2,
+      "shape": "diamond",
       "icon": {
-        "id": "ad_astra:calorite_ingot",
+        "id": "eternal_starlight:starlit_diamond",
         "count": 1
       },
+      "size": 1.15,
       "optional": true,
       "dependencies": [
         "4847F68FB29F3718"
@@ -696,23 +986,37 @@
         {
           "id": "2116C5D5CA5A6CAB",
           "type": "dimension",
-          "dimension": "ad_astra:glacio_orbit"
+          "dimension": "eternal_starlight:starlight"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4B35613F22801E3E",
+          "type": "xp",
+          "xp": 225
         }
       ]
     },
     {
       "id": "02256AF1DF9E3ACC",
-      "x": 15.0,
-      "y": 12.0,
+      "x": 11.0,
+      "y": 10.4,
+      "shape": "diamond",
       "icon": {
-        "id": "ad_astra:calorite_ingot",
+        "id": "ad_astra:mars_globe",
         "count": 1
       },
+      "size": 1.15,
       "optional": true,
       "dependencies": [
         "4847F68FB29F3718"
       ],
       "tasks": [
+        {
+          "id": "1E9E2FC9519E11B4",
+          "type": "dimension",
+          "dimension": "ad_astra:glacio_orbit"
+        },
         {
           "id": "3A6AEA41D933CE82",
           "type": "dimension",
@@ -728,16 +1032,26 @@
           "type": "dimension",
           "dimension": "ad_astra:venus_orbit"
         }
+      ],
+      "rewards": [
+        {
+          "id": "42C8B9DE5ECF4283",
+          "type": "xp",
+          "xp": 320
+        }
       ]
     },
     {
       "id": "75468DEAD31CB89B",
-      "x": 0.0,
-      "y": 15.0,
+      "x": 20.2,
+      "y": 0.5,
+      "shape": "octagon",
       "icon": {
         "id": "oalgocraft:relic_cosmic",
         "count": 1
       },
+      "size": 1.75,
+      "hide_dependency_lines": true,
       "dependencies": [
         "66A36EF439DCE1CB",
         "17E9C77B1F729E56",
@@ -789,6 +1103,11 @@
           "permission_level": 2,
           "silent": true,
           "auto": "enabled"
+        },
+        {
+          "id": "64F87A8D35BFCF30",
+          "type": "xp_levels",
+          "xp_levels": 9
         }
       ]
     }

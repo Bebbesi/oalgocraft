@@ -3,84 +3,99 @@
   "key": "copper",
   "chapter_title": "Copper Age",
   "chapter_title_it": "Età del Rame",
-  "chapter_subtitle": "Copper makes tools, fittings, and early electrical experiments possible.",
-  "chapter_subtitle_it": "Il rame permette di creare utensili, raccordi e i primi esperimenti elettrici.",
+  "chapter_subtitle": "Copper unlocks sturdy fittings, prospecting, and early upgrades.",
+  "chapter_subtitle_it": "Il rame apre a raccordi robusti, esplorazione mineraria e primi potenziamenti.",
   "icon": "minecraft:copper_ingot",
   "quests": [
     {
       "key": "a03_start",
       "title": "Enter the Copper Age",
       "title_it": "Entra nell'Età del Rame",
-      "subtitle": "Copper Age",
+      "subtitle": "Chapter Start · Copper Age",
+      "subtitle_it": "Inizio Capitolo · Età del Rame",
       "description": [
-        "Copper makes tools, fittings, and early electrical experiments possible.",
-        "Confirm that this Age is now your active frontier."
+        "Copper unlocks sturdy fittings, prospecting, and early upgrades.",
+        "Mark the Copper Age as your active frontier to unlock its quests."
       ],
       "description_it": [
-        "Il rame permette di creare utensili, raccordi e i primi esperimenti elettrici.",
-        "Conferma questa Età come frontiera attiva."
+        "Il rame apre a raccordi robusti, esplorazione mineraria e primi potenziamenti.",
+        "Conferma l'Età del Rame come frontiera attiva per sbloccare le missioni."
       ],
       "category": "Getting Started",
       "mandatory": true,
       "depends_on": [
         "a02_complete"
       ],
-      "icon": "minecraft:copper_ingot",
+      "icon": "minecraft:cut_copper",
       "tasks": [
         {
           "type": "checkmark",
-          "title": "Record your first field note"
+          "title": "Begin the Copper Age",
+          "title_it": "Inizia l'Età del Rame"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 65
+        }
+      ],
+      "shape": "hexagon"
     },
     {
       "key": "a03_field_kit",
-      "title": "Prepare a field kit",
-      "title_it": "Prepara un kit da campo",
-      "subtitle": "Copper Age",
+      "title": "Craft a scout spyglass",
+      "title_it": "Crea un cannocchiale",
+      "subtitle": "Field Prep · Copper Age",
+      "subtitle_it": "Preparazione · Età del Rame",
       "description": [
-        "Survey a vein, refine the metal, and build a tool set that lasts.",
-        "Copper makes tools, fittings, and early electrical experiments possible."
+        "Every expedition in the Copper Age starts with reliable field gear.",
+        "Keep these supplies ready before heading underground or into new biomes."
       ],
       "description_it": [
-        "Il rame permette di creare utensili, raccordi e i primi esperimenti elettrici.",
-        "Esplora una vena, raffina il metallo e crea utensili resistenti."
+        "Ogni spedizione nell'Età del Rame inizia con attrezzatura da campo affidabile.",
+        "Tieni pronte queste scorte prima di scendere in miniera o esplorare."
       ],
       "category": "Survival",
       "mandatory": true,
       "depends_on": [
         "a03_start"
       ],
-      "icon": "minecraft:torch",
+      "icon": "minecraft:spyglass",
       "tasks": [
         {
           "type": "item",
-          "title": "Carry a dependable camp supply",
-          "item": "minecraft:torch",
-          "count": 8
+          "title": "Prepare craft a scout spyglass",
+          "title_it": "Crea un cannocchiale",
+          "item": "minecraft:spyglass",
+          "count": 1
         }
       ],
       "rewards": [
         {
           "type": "item",
-          "item": "minecraft:torch",
-          "count": 8
+          "item": "minecraft:emerald",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 50
         }
       ]
     },
     {
       "key": "a03_signature_material",
       "title": "Secure worked copper",
-      "title_it": "Ottieni worked copper",
-      "subtitle": "Copper Age",
+      "title_it": "Ottieni il rame lavorato",
+      "subtitle": "Key Material · Copper Age",
+      "subtitle_it": "Materiale Chiave · Età del Rame",
       "description": [
-        "Survey a vein, refine the metal, and build a tool set that lasts.",
-        "Copper makes tools, fittings, and early electrical experiments possible."
+        "Worked copper is the defining material of the Copper Age.",
+        "You need a steady supply to forge this tier's tools, weapons, and armor."
       ],
       "description_it": [
-        "Il rame permette di creare utensili, raccordi e i primi esperimenti elettrici.",
-        "Esplora una vena, raffina il metallo e crea utensili resistenti."
+        "Materiale simbolo dell'Età del Rame: il rame lavorato.",
+        "Ti servirà in quantità costante per forgiare utensili, armi e armature."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -91,7 +106,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Gather the signature material: worked copper",
+          "title": "Gather 4x worked copper",
+          "title_it": "Raccogli 4x il rame lavorato",
           "item": "minecraft:copper_ingot",
           "count": 4
         }
@@ -99,23 +115,28 @@
       "rewards": [
         {
           "type": "item",
-          "item": "minecraft:copper_ingot",
+          "item": "minecraft:coal_block",
           "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 75
         }
       ]
     },
     {
       "key": "a03_pickaxe",
-      "title": "Make a mining tool",
-      "title_it": "Crea uno strumento da miniera",
-      "subtitle": "Copper Age",
+      "title": "Copper Pickaxe",
+      "title_it": "Piccone di Rame",
+      "subtitle": "Tools · Copper Age",
+      "subtitle_it": "Utensili · Età del Rame",
       "description": [
-        "Survey a vein, refine the metal, and build a tool set that lasts.",
-        "Copper makes tools, fittings, and early electrical experiments possible."
+        "Forge the Copper pickaxe to crack tougher ores and speed up mining.",
+        "Stronger mining tiers unlock essential resources for later branches."
       ],
       "description_it": [
-        "Il rame permette di creare utensili, raccordi e i primi esperimenti elettrici.",
-        "Esplora una vena, raffina il metallo e crea utensili resistenti."
+        "Forgia il Piccone di Rame per rompere minerali più duri e scavare più veloce.",
+        "Un grado superiore apre l'accesso alle risorse dei rami successivi."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -126,24 +147,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age pickaxe",
+          "title": "Craft the Copper pickaxe",
+          "title_it": "Forgia il Piccone di Rame",
           "item": "oalgocraft:copper_pickaxe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 61
+        }
+      ]
     },
     {
       "key": "a03_axe",
-      "title": "Equip for woodwork",
-      "title_it": "Preparati a lavorare il legno",
-      "subtitle": "Copper Age",
+      "title": "Copper Axe",
+      "title_it": "Ascia di Rame",
+      "subtitle": "Tools · Copper Age",
+      "subtitle_it": "Utensili · Età del Rame",
       "description": [
-        "Survey a vein, refine the metal, and build a tool set that lasts.",
-        "Copper makes tools, fittings, and early electrical experiments possible."
+        "The Copper axe harvests timber quickly and doubles as a heavy cleaver.",
+        "This node opens the armor crafting chain and storage upgrades."
       ],
       "description_it": [
-        "Il rame permette di creare utensili, raccordi e i primi esperimenti elettrici.",
-        "Esplora una vena, raffina il metallo e crea utensili resistenti."
+        "L'Ascia di Rame abbatte il legname rapidamente e colpisce duro in mischia.",
+        "Questo nodo sblocca il ramo dell'armatura e il potenziamento dei depositi."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -154,24 +182,36 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age axe",
+          "title": "Craft the Copper axe",
+          "title_it": "Forgia l'Ascia di Rame",
           "item": "oalgocraft:copper_axe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:copper_ingot",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 50
+        }
+      ]
     },
     {
       "key": "a03_shovel",
-      "title": "Shape the terrain",
-      "title_it": "Modella il terreno",
-      "subtitle": "Copper Age",
+      "title": "Copper Shovel",
+      "title_it": "Pala di Rame",
+      "subtitle": "Tools · Copper Age",
+      "subtitle_it": "Utensili · Età del Rame",
       "description": [
-        "Survey a vein, refine the metal, and build a tool set that lasts.",
-        "Copper makes tools, fittings, and early electrical experiments possible."
+        "Use the Copper shovel to clear earth, gravel, and sand when expanding your base.",
+        "Fast terrain clearing saves time during quarry and build projects."
       ],
       "description_it": [
-        "Il rame permette di creare utensili, raccordi e i primi esperimenti elettrici.",
-        "Esplora una vena, raffina il metallo e crea utensili resistenti."
+        "Usa la Pala di Rame per rimuovere terra, ghiaia e sabbia mentre espandi la base.",
+        "Spianare rapidamente il terreno velocizza cave e costruzioni."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -182,24 +222,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age shovel",
+          "title": "Craft the Copper shovel",
+          "title_it": "Forgia la Pala di Rame",
           "item": "oalgocraft:copper_shovel"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 48
+        }
+      ]
     },
     {
       "key": "a03_hoe",
-      "title": "Secure a harvest",
-      "title_it": "Assicura un raccolto",
-      "subtitle": "Copper Age",
+      "title": "Copper Hoe",
+      "title_it": "Zappa di Rame",
+      "subtitle": "Farming · Copper Age",
+      "subtitle_it": "Agricoltura · Età del Rame",
       "description": [
-        "Survey a vein, refine the metal, and build a tool set that lasts.",
-        "Copper makes tools, fittings, and early electrical experiments possible."
+        "Till productive farmland and clear leaves with the Copper hoe.",
+        "Reliable harvests keep your food diversity high throughout the Age."
       ],
       "description_it": [
-        "Il rame permette di creare utensili, raccordi e i primi esperimenti elettrici.",
-        "Esplora una vena, raffina il metallo e crea utensili resistenti."
+        "Ara campi fertili e ripulisci le chiome con la Zappa di Rame.",
+        "Un buon raccolto mantiene alta la varietà alimentare per tutta l'Età."
       ],
       "category": "Farming",
       "mandatory": true,
@@ -210,24 +257,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age hoe",
+          "title": "Craft the Copper hoe",
+          "title_it": "Forgia la Zappa di Rame",
           "item": "oalgocraft:copper_hoe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 48
+        }
+      ]
     },
     {
       "key": "a03_sword",
-      "title": "Train with the new edge",
-      "title_it": "Addestrati con la nuova lama",
-      "subtitle": "Copper Age",
+      "title": "Copper Sword",
+      "title_it": "Spada di Rame",
+      "subtitle": "Combat · Copper Age",
+      "subtitle_it": "Combattimento · Età del Rame",
       "description": [
-        "Survey a vein, refine the metal, and build a tool set that lasts.",
-        "Copper makes tools, fittings, and early electrical experiments possible."
+        "A sharp Copper blade is essential before facing this Age's guardian.",
+        "Pair it with armor and food before venturing into hostile territory."
       ],
       "description_it": [
-        "Il rame permette di creare utensili, raccordi e i primi esperimenti elettrici.",
-        "Esplora una vena, raffina il metallo e crea utensili resistenti."
+        "Una lama di Rame affilata è indispensabile contro il guardiano dell'Età.",
+        "Abbinala a un'armatura completa e provviste prima di uscire."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -238,24 +292,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age sword",
+          "title": "Craft the Copper sword",
+          "title_it": "Forgia la Spada di Rame",
           "item": "oalgocraft:copper_sword"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 75
+        }
+      ]
     },
     {
       "key": "a03_spear",
-      "title": "Choose a reach weapon",
-      "title_it": "Scegli un'arma dalla lunga portata",
-      "subtitle": "Copper Age",
+      "title": "Copper Spear",
+      "title_it": "Lancia di Rame",
+      "subtitle": "Optional Weapon · Copper Age",
+      "subtitle_it": "Arma Facoltativa · Età del Rame",
       "description": [
-        "Survey a vein, refine the metal, and build a tool set that lasts.",
-        "Copper makes tools, fittings, and early electrical experiments possible."
+        "The Copper spear trades sweeping cuts for safer reach against charging foes.",
+        "Ideal for holding narrow dungeon corridors and mounted duels."
       ],
       "description_it": [
-        "Il rame permette di creare utensili, raccordi e i primi esperimenti elettrici.",
-        "Esplora una vena, raffina il metallo e crea utensili resistenti."
+        "La Lancia di Rame offre portata superiore per tenere a distanza i nemici.",
+        "Ideale nei corridoi stretti dei dungeon e negli scontri veloci."
       ],
       "category": "Weapons and Armor",
       "mandatory": false,
@@ -266,24 +327,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age spear",
+          "title": "Craft the Copper spear",
+          "title_it": "Forgia la Lancia di Rame",
           "item": "oalgocraft:copper_spear"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 61
+        }
+      ]
     },
     {
       "key": "a03_helmet",
-      "title": "Protect the head",
-      "title_it": "Proteggi la testa",
-      "subtitle": "Copper Age",
+      "title": "Copper Helmet",
+      "title_it": "Elmo di Rame",
+      "subtitle": "Armor 1/4 · Copper Age",
+      "subtitle_it": "Armatura 1/4 · Età del Rame",
       "description": [
-        "Survey a vein, refine the metal, and build a tool set that lasts.",
-        "Copper makes tools, fittings, and early electrical experiments possible."
+        "Start the Copper armor set by shielding your head against ambush hits.",
+        "Completing the full set dramatically improves boss survivability."
       ],
       "description_it": [
-        "Il rame permette di creare utensili, raccordi e i primi esperimenti elettrici.",
-        "Esplora una vena, raffina il metallo e crea utensili resistenti."
+        "Inizia il set d'armatura di Rame proteggendo la testa dagli agguati.",
+        "Completare il set aumenta drasticamente la resistenza contro i boss."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -294,24 +362,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age helmet",
+          "title": "Craft the Copper helmet",
+          "title_it": "Forgia l'Elmo di Rame",
           "item": "oalgocraft:copper_helmet"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 50
+        }
+      ]
     },
     {
       "key": "a03_chestplate",
-      "title": "Build a strong cuirass",
-      "title_it": "Crea una corazza resistente",
-      "subtitle": "Copper Age",
+      "title": "Copper Chestplate",
+      "title_it": "Corazza di Rame",
+      "subtitle": "Armor 2/4 · Copper Age",
+      "subtitle_it": "Armatura 2/4 · Età del Rame",
       "description": [
-        "Survey a vein, refine the metal, and build a tool set that lasts.",
-        "Copper makes tools, fittings, and early electrical experiments possible."
+        "The Copper chestplate supplies the bulk of your armor rating.",
+        "Enchant it early if you plan to explore dangerous structures."
       ],
       "description_it": [
-        "Il rame permette di creare utensili, raccordi e i primi esperimenti elettrici.",
-        "Esplora una vena, raffina il metallo e crea utensili resistenti."
+        "La Corazza di Rame garantisce la parte principale della tua difesa.",
+        "Valuta di incantarla presto prima di entrare in strutture pericolose."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -322,24 +397,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age chestplate",
+          "title": "Craft the Copper chestplate",
+          "title_it": "Forgia la Corazza di Rame",
           "item": "oalgocraft:copper_chestplate"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 75
+        }
+      ]
     },
     {
       "key": "a03_leggings",
-      "title": "Protect the legs",
-      "title_it": "Proteggi le gambe",
-      "subtitle": "Copper Age",
+      "title": "Copper Leggings",
+      "title_it": "Gambali di Rame",
+      "subtitle": "Armor 3/4 · Copper Age",
+      "subtitle_it": "Armatura 3/4 · Età del Rame",
       "description": [
-        "Survey a vein, refine the metal, and build a tool set that lasts.",
-        "Copper makes tools, fittings, and early electrical experiments possible."
+        "Reinforce your stance with Copper leggings before the final push.",
+        "Three-quarters of the armor set is now ready for heavy combat."
       ],
       "description_it": [
-        "Il rame permette di creare utensili, raccordi e i primi esperimenti elettrici.",
-        "Esplora una vena, raffina il metallo e crea utensili resistenti."
+        "Rinforza la tua difesa con i Gambali di Rame prima dello scontro.",
+        "Tre quarti del set d'armatura sono ora pronti per il combattimento."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -350,24 +432,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age leggings",
+          "title": "Craft the Copper leggings",
+          "title_it": "Forgia i Gambali di Rame",
           "item": "oalgocraft:copper_leggings"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 61
+        }
+      ]
     },
     {
       "key": "a03_boots",
-      "title": "Finish the armor set",
-      "title_it": "Completa il set d'armatura",
-      "subtitle": "Copper Age",
+      "title": "Copper Boots",
+      "title_it": "Stivali di Rame",
+      "subtitle": "Armor 4/4 · Copper Age",
+      "subtitle_it": "Armatura 4/4 · Età del Rame",
       "description": [
-        "Survey a vein, refine the metal, and build a tool set that lasts.",
-        "Copper makes tools, fittings, and early electrical experiments possible."
+        "Complete the Copper armor set and prepare to challenge the Age boss.",
+        "Together with your sword, this unlocks the chapter's trial of strength."
       ],
       "description_it": [
-        "Il rame permette di creare utensili, raccordi e i primi esperimenti elettrici.",
-        "Esplora una vena, raffina il metallo e crea utensili resistenti."
+        "Completa il set d'armatura di Rame e preparati a sfidare il boss dell'Età.",
+        "Insieme alla spada, apre la prova di forza conclusiva del capitolo."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -378,58 +467,72 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age boots",
+          "title": "Craft the Copper boots",
+          "title_it": "Forgia gli Stivali di Rame",
           "item": "oalgocraft:copper_boots"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 61
+        }
+      ]
     },
     {
       "key": "a03_research",
-      "title": "Study the Age signature",
-      "title_it": "Studia la firma dell'Età",
-      "subtitle": "Copper Age",
+      "title": "Survey raw copper veins",
+      "title_it": "Esplora vene di rame grezzo",
+      "subtitle": "Research · Copper Age",
+      "subtitle_it": "Ricerca · Età del Rame",
       "description": [
-        "Survey a vein, refine the metal, and build a tool set that lasts.",
-        "Copper makes tools, fittings, and early electrical experiments possible."
+        "Deepen your shafts to bring back raw copper for tools and fittings.",
+        "This unlocks the core Copper Age mod progression line."
       ],
       "description_it": [
-        "Il rame permette di creare utensili, raccordi e i primi esperimenti elettrici.",
-        "Esplora una vena, raffina il metallo e crea utensili resistenti."
+        "Scava più in profondità per raccogliere rame grezzo per utensili e raccordi.",
+        "Sblocca il percorso principale delle mod dell'Età del Rame."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
         "a03_signature_material"
       ],
-      "icon": "minecraft:copper_ingot",
+      "icon": "minecraft:raw_copper",
       "tasks": [
         {
           "type": "item",
-          "title": "Secure the Age research item",
-          "item": "minecraft:copper_ingot"
+          "title": "Survey raw copper veins",
+          "title_it": "Esplora vene di rame grezzo",
+          "item": "minecraft:raw_copper",
+          "count": 8
         }
       ],
       "rewards": [
         {
           "type": "item",
-          "item": "minecraft:copper_ingot",
-          "count": 1
+          "item": "spelunkery:raw_magnetite",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 80
         }
       ]
     },
     {
       "key": "a03_farm",
-      "title": "Improve the food supply",
-      "title_it": "Migliora le scorte di cibo",
-      "subtitle": "Copper Age",
+      "title": "Bake expedition loaves",
+      "title_it": "Inforna pagnotte da viaggio",
+      "subtitle": "Optional Supplies · Copper Age",
+      "subtitle_it": "Scorte Facoltative · Età del Rame",
       "description": [
-        "Survey a vein, refine the metal, and build a tool set that lasts.",
-        "Copper makes tools, fittings, and early electrical experiments possible."
+        "Stock proper Copper Age rations to sustain exploration and combat healing.",
+        "Varied diets grant stronger buffs through Nourished."
       ],
       "description_it": [
-        "Il rame permette di creare utensili, raccordi e i primi esperimenti elettrici.",
-        "Esplora una vena, raffina il metallo e crea utensili resistenti."
+        "Prepara provviste adatte all'Età del Rame per sostenere esplorazioni e battaglie.",
+        "Una dieta varia offre bonus migliori tramite Nourished."
       ],
       "category": "Farming",
       "mandatory": false,
@@ -440,54 +543,119 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Keep a nourishing meal in reserve",
+          "title": "Bake expedition loaves",
+          "title_it": "Inforna pagnotte da viaggio",
           "item": "minecraft:bread",
-          "count": 8
+          "count": 16
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:cooked_beef",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 50
+        }
+      ]
     },
     {
       "key": "a03_storage",
-      "title": "Organize the workshop",
-      "title_it": "Organizza il laboratorio",
-      "subtitle": "Copper Age",
+      "title": "Sew traveling sacks",
+      "title_it": "Cuci sacchi da viaggio",
+      "subtitle": "Optional Logistics · Copper Age",
+      "subtitle_it": "Logistica Facoltativa · Età del Rame",
       "description": [
-        "Survey a vein, refine the metal, and build a tool set that lasts.",
-        "Copper makes tools, fittings, and early electrical experiments possible."
+        "Upgrade your workshop logistics with Copper Age storage solutions.",
+        "Organized chests and networks save hours of sorting late-game loot."
       ],
       "description_it": [
-        "Il rame permette di creare utensili, raccordi e i primi esperimenti elettrici.",
-        "Esplora una vena, raffina il metallo e crea utensili resistenti."
+        "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età del Rame.",
+        "Un magazzino ordinato risparmia ore nella gestione del bottino."
       ],
       "category": "Storage",
       "mandatory": false,
       "depends_on": [
         "a03_axe"
       ],
-      "icon": "minecraft:chest",
+      "icon": "supplementaries:sack",
       "tasks": [
         {
           "type": "item",
-          "title": "Build a reliable storage chest",
-          "item": "minecraft:chest",
+          "title": "Sew traveling sacks",
+          "title_it": "Cuci sacchi da viaggio",
+          "item": "supplementaries:sack",
           "count": 2
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:leather",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 50
+        }
+      ]
+    },
+    {
+      "key": "a03_automation",
+      "title": "Upgrade to a copper furnace",
+      "title_it": "Passa alla fornace di rame",
+      "subtitle": "Optional Automation · Copper Age",
+      "subtitle_it": "Automazione Facoltativa · Età del Rame",
+      "description": [
+        "Set up repeatable Copper Age production to cut manual grinding.",
+        "Each Age rewards players who automate common crafting bottlenecks."
+      ],
+      "description_it": [
+        "Imposta produzione ripetibile nell'Età del Rame per ridurre il lavoro manuale.",
+        "Ogni Età premia chi automatizza i colli di bottiglia più frequenti."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a03_research"
+      ],
+      "icon": "ironfurnaces:copper_furnace",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Upgrade to a copper furnace",
+          "title_it": "Passa alla fornace di rame",
+          "item": "ironfurnaces:copper_furnace",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:charcoal",
+          "count": 24
+        },
+        {
+          "type": "xp",
+          "amount": 75
+        }
+      ]
     },
     {
       "key": "a03_frontier",
-      "title": "Scout the frontier",
-      "title_it": "Esplora la frontiera",
-      "subtitle": "Copper Age",
+      "title": "Scout the Copper Age frontier",
+      "title_it": "Esplora la frontiera (Età del Rame)",
+      "subtitle": "Exploration · Copper Age",
+      "subtitle_it": "Esplorazione · Età del Rame",
       "description": [
-        "Survey a vein, refine the metal, and build a tool set that lasts.",
-        "Copper makes tools, fittings, and early electrical experiments possible."
+        "Survey biomes and structures across the Overworld during the Copper Age.",
+        "A compass anchors your route back to base after long expeditions."
       ],
       "description_it": [
-        "Il rame permette di creare utensili, raccordi e i primi esperimenti elettrici.",
-        "Esplora una vena, raffina il metallo e crea utensili resistenti."
+        "Esplora biomi e strutture dell'Overworld durante l'Età del Rame.",
+        "Una bussola garantisce sempre la via del ritorno verso la base."
       ],
       "category": "Exploration",
       "mandatory": false,
@@ -495,56 +663,41 @@
         "a03_sword",
         "a03_research"
       ],
-      "icon": "minecraft:compass",
+      "icon": "minecraft:map",
       "tasks": [
         {
           "type": "item",
-          "title": "Prepare a compass for a new expedition",
+          "title": "Carry a compass on expedition",
+          "title_it": "Porta una bussola in spedizione",
           "item": "minecraft:compass"
         }
       ],
-      "rewards": []
-    },
-    {
-      "key": "a03_automation",
-      "title": "Establish repeatable work",
-      "title_it": "Imposta un lavoro ripetibile",
-      "subtitle": "Copper Age",
-      "description": [
-        "Survey a vein, refine the metal, and build a tool set that lasts.",
-        "Copper makes tools, fittings, and early electrical experiments possible."
-      ],
-      "description_it": [
-        "Il rame permette di creare utensili, raccordi e i primi esperimenti elettrici.",
-        "Esplora una vena, raffina il metallo e crea utensili resistenti."
-      ],
-      "category": "Automation",
-      "mandatory": false,
-      "depends_on": [
-        "a03_research"
-      ],
-      "icon": "minecraft:copper_ingot",
-      "tasks": [
+      "rewards": [
         {
           "type": "item",
-          "title": "Apply the Age signature to a working station",
-          "item": "minecraft:copper_ingot"
+          "item": "aquaculture:iron_fishing_rod",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 80
         }
       ],
-      "rewards": []
+      "shape": "diamond"
     },
     {
       "key": "a03_step_copper_block",
       "title": "Store copper in bulk",
-      "title_it": "Accumula rame",
-      "subtitle": "Copper Age",
+      "title_it": "Accumula blocchi di rame",
+      "subtitle": "Step 1/5 · Copper Age",
+      "subtitle_it": "Passo 1/5 · Età del Rame",
       "description": [
-        "Copper makes tools, fittings, and early electrical experiments possible.",
-        "A required step of this Age's progression."
+        "Step 1 of 5 along the Copper Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "Il rame permette di creare utensili, raccordi e i primi esperimenti elettrici.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 1 di 5 nel percorso dell'Età del Rame.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -556,28 +709,31 @@
         {
           "type": "item",
           "title": "Store copper in bulk",
+          "title_it": "Accumula blocchi di rame",
           "item": "minecraft:copper_block",
           "count": 2
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        2
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 58
+        }
       ]
     },
     {
       "key": "a03_step_lightning_rod",
       "title": "Tame the lightning",
       "title_it": "Doma il fulmine",
-      "subtitle": "Copper Age",
+      "subtitle": "Step 2/5 · Copper Age",
+      "subtitle_it": "Passo 2/5 · Età del Rame",
       "description": [
-        "Copper makes tools, fittings, and early electrical experiments possible.",
-        "A required step of this Age's progression."
+        "Step 2 of 5 along the Copper Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "Il rame permette di creare utensili, raccordi e i primi esperimenti elettrici.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 2 di 5 nel percorso dell'Età del Rame.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -589,61 +745,67 @@
         {
           "type": "item",
           "title": "Tame the lightning",
+          "title_it": "Doma il fulmine",
           "item": "minecraft:lightning_rod",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        -13,
-        4
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 58
+        }
       ]
     },
     {
       "key": "a03_step_spyglass",
-      "title": "Survey from afar",
-      "title_it": "Osserva da lontano",
-      "subtitle": "Copper Age",
+      "title": "Mark a survey point",
+      "title_it": "Costruisci una bussola da rilevamento",
+      "subtitle": "Step 3/5 · Copper Age",
+      "subtitle_it": "Passo 3/5 · Età del Rame",
       "description": [
-        "Copper makes tools, fittings, and early electrical experiments possible.",
-        "A required step of this Age's progression."
+        "Step 3 of 5 along the Copper Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "Il rame permette di creare utensili, raccordi e i primi esperimenti elettrici.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 3 di 5 nel percorso dell'Età del Rame.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
         "a03_step_lightning_rod"
       ],
-      "icon": "minecraft:spyglass",
+      "icon": "minecraft:compass",
       "tasks": [
         {
           "type": "item",
-          "title": "Survey from afar",
-          "item": "minecraft:spyglass",
+          "title": "Mark a survey point",
+          "title_it": "Costruisci una bussola da rilevamento",
+          "item": "minecraft:compass",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        6
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 58
+        }
       ]
     },
     {
       "key": "a03_step_brush",
       "title": "Dig up the past",
       "title_it": "Riporta alla luce il passato",
-      "subtitle": "Copper Age",
+      "subtitle": "Step 4/5 · Copper Age",
+      "subtitle_it": "Passo 4/5 · Età del Rame",
       "description": [
-        "Copper makes tools, fittings, and early electrical experiments possible.",
-        "A required step of this Age's progression."
+        "Step 4 of 5 along the Copper Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "Il rame permette di creare utensili, raccordi e i primi esperimenti elettrici.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 4 di 5 nel percorso dell'Età del Rame.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -655,28 +817,31 @@
         {
           "type": "item",
           "title": "Dig up the past",
+          "title_it": "Riporta alla luce il passato",
           "item": "minecraft:brush",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        -13,
-        8
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 58
+        }
       ]
     },
     {
       "key": "a03_step_botany_pot",
       "title": "Enrich farm soil",
       "title_it": "Arricchisci il terreno",
-      "subtitle": "Copper Age",
+      "subtitle": "Step 5/5 · Copper Age",
+      "subtitle_it": "Passo 5/5 · Età del Rame",
       "description": [
-        "Copper makes tools, fittings, and early electrical experiments possible.",
-        "A required step of this Age's progression."
+        "Step 5 of 5 along the Copper Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "Il rame permette di creare utensili, raccordi e i primi esperimenti elettrici.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 5 di 5 nel percorso dell'Età del Rame.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -688,28 +853,36 @@
         {
           "type": "item",
           "title": "Enrich farm soil",
+          "title_it": "Arricchisci il terreno",
           "item": "farmersdelight:rich_soil",
           "count": 4
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        10
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:lapis_lazuli",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 61
+        }
       ]
     },
     {
       "key": "a03_age_boss",
       "title": "Defeat an Elder Guardian",
       "title_it": "Sconfiggi un Guardiano Anziano",
-      "subtitle": "Copper Age",
+      "subtitle": "Age Boss · Copper Age",
+      "subtitle_it": "Boss dell'Età · Età del Rame",
       "description": [
-        "Copper makes tools, fittings, and early electrical experiments possible.",
-        "The Copper Age ends with a trial of strength: defeat an Elder Guardian."
+        "The Copper Age concludes with a trial of strength against an Elder Guardian.",
+        "Bring your full armor set, weapon, and healing supplies."
       ],
       "description_it": [
-        "Il rame permette di creare utensili, raccordi e i primi esperimenti elettrici.",
-        "L'Età del Rame si chiude con una prova di forza: sconfiggi un Guardiano Anziano."
+        "L'Età del Rame si chiude con una prova di forza contro un Guardiano Anziano.",
+        "Porta armatura completa, arma e scorte di cura."
       ],
       "category": "Bosses",
       "mandatory": true,
@@ -717,33 +890,42 @@
         "a03_sword",
         "a03_boots"
       ],
-      "icon": "minecraft:copper_ingot",
+      "icon": "minecraft:prismarine_crystals",
       "tasks": [
         {
           "type": "kill",
           "title": "Defeat an Elder Guardian",
+          "title_it": "Sconfiggi un Guardiano Anziano",
           "entity": "minecraft:elder_guardian",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        18,
-        3
-      ]
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:nautilus_shell",
+          "count": 2
+        },
+        {
+          "type": "xp_levels",
+          "amount": 3
+        }
+      ],
+      "shape": "gear"
     },
     {
       "key": "a03_complete",
       "title": "Complete the Copper Age",
       "title_it": "Completa l'Età del Rame",
       "subtitle": "Mandatory Age milestone",
+      "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
-        "Copper makes tools, fittings, and early electrical experiments possible.",
-        "Bring the Age relic to the chapter seal. The reward unlocks the next Age."
+        "Copper unlocks sturdy fittings, prospecting, and early upgrades.",
+        "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
       ],
       "description_it": [
-        "Il rame permette di creare utensili, raccordi e i primi esperimenti elettrici.",
-        "Consegna la reliquia al sigillo del capitolo: la ricompensa sblocca la prossima Età."
+        "Il rame apre a raccordi robusti, esplorazione mineraria e primi potenziamenti.",
+        "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,
@@ -772,7 +954,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Present the Age relic",
+          "title": "Present the Copper Age relic",
+          "title_it": "Consegna la reliquia dell'Età del Rame",
           "item": "oalgocraft:relic_copper",
           "count": 1
         }
@@ -786,8 +969,13 @@
           "type": "command",
           "command": "/puffish_skills points add @s puffish_skills:classes 2",
           "auto": "enabled"
+        },
+        {
+          "type": "xp_levels",
+          "amount": 4
         }
-      ]
+      ],
+      "shape": "octagon"
     }
   ]
 }

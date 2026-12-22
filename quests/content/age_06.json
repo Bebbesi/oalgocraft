@@ -11,76 +11,91 @@
       "key": "a06_start",
       "title": "Enter the Medieval Age",
       "title_it": "Entra nell'Età Medievale",
-      "subtitle": "Medieval Age",
+      "subtitle": "Chapter Start · Medieval Age",
+      "subtitle_it": "Inizio Capitolo · Età Medievale",
       "description": [
         "Steel arms the medieval realm and opens routes through the Nether.",
-        "Confirm that this Age is now your active frontier."
+        "Mark the Medieval Age as your active frontier to unlock its quests."
       ],
       "description_it": [
         "L'acciaio arma il regno medievale e apre la strada verso il Nether.",
-        "Conferma questa Età come frontiera attiva."
+        "Conferma l'Età Medievale come frontiera attiva per sbloccare le missioni."
       ],
       "category": "Getting Started",
       "mandatory": true,
       "depends_on": [
         "a05_complete"
       ],
-      "icon": "mekanism:ingot_steel",
+      "icon": "minecraft:nether_bricks",
       "tasks": [
         {
           "type": "checkmark",
-          "title": "Record your first field note"
+          "title": "Begin the Medieval Age",
+          "title_it": "Inizia l'Età Medievale"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 110
+        }
+      ],
+      "shape": "hexagon"
     },
     {
       "key": "a06_field_kit",
-      "title": "Prepare a field kit",
-      "title_it": "Prepara un kit da campo",
-      "subtitle": "Medieval Age",
+      "title": "Carry soul lanterns",
+      "title_it": "Porta lanterne delle anime",
+      "subtitle": "Field Prep · Medieval Age",
+      "subtitle_it": "Preparazione · Età Medievale",
       "description": [
-        "Keep a shield ready and bring dependable gear into hostile territory.",
-        "Steel arms the medieval realm and opens routes through the Nether."
+        "Every expedition in the Medieval Age starts with reliable field gear.",
+        "Keep these supplies ready before heading underground or into new biomes."
       ],
       "description_it": [
-        "L'acciaio arma il regno medievale e apre la strada verso il Nether.",
-        "Porta uno scudo e un equipaggiamento affidabile nelle terre ostili."
+        "Ogni spedizione nell'Età Medievale inizia con attrezzatura da campo affidabile.",
+        "Tieni pronte queste scorte prima di scendere in miniera o esplorare."
       ],
       "category": "Survival",
       "mandatory": true,
       "depends_on": [
         "a06_start"
       ],
-      "icon": "minecraft:torch",
+      "icon": "minecraft:soul_lantern",
       "tasks": [
         {
           "type": "item",
-          "title": "Carry a dependable camp supply",
-          "item": "minecraft:torch",
-          "count": 8
+          "title": "Prepare carry soul lanterns",
+          "title_it": "Porta lanterne delle anime",
+          "item": "minecraft:soul_lantern",
+          "count": 4
         }
       ],
       "rewards": [
         {
           "type": "item",
-          "item": "minecraft:torch",
-          "count": 8
+          "item": "minecraft:gold_ingot",
+          "count": 12
+        },
+        {
+          "type": "xp",
+          "amount": 80
         }
       ]
     },
     {
       "key": "a06_signature_material",
       "title": "Secure medieval steel",
-      "title_it": "Ottieni medieval steel",
-      "subtitle": "Medieval Age",
+      "title_it": "Ottieni l'acciaio medievale",
+      "subtitle": "Key Material · Medieval Age",
+      "subtitle_it": "Materiale Chiave · Età Medievale",
       "description": [
-        "Keep a shield ready and bring dependable gear into hostile territory.",
-        "Steel arms the medieval realm and opens routes through the Nether."
+        "Medieval steel is the defining material of the Medieval Age.",
+        "You need a steady supply to forge this tier's tools, weapons, and armor."
       ],
       "description_it": [
-        "L'acciaio arma il regno medievale e apre la strada verso il Nether.",
-        "Porta uno scudo e un equipaggiamento affidabile nelle terre ostili."
+        "Materiale simbolo dell'Età Medievale: l'acciaio medievale.",
+        "Ti servirà in quantità costante per forgiare utensili, armi e armature."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -91,7 +106,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Gather the signature material: medieval steel",
+          "title": "Gather 4x medieval steel",
+          "title_it": "Raccogli 4x l'acciaio medievale",
           "item": "mekanism:ingot_steel",
           "count": 4
         }
@@ -99,23 +115,28 @@
       "rewards": [
         {
           "type": "item",
-          "item": "mekanism:ingot_steel",
-          "count": 2
+          "item": "minecraft:quartz",
+          "count": 16
+        },
+        {
+          "type": "xp",
+          "amount": 120
         }
       ]
     },
     {
       "key": "a06_pickaxe",
-      "title": "Make a mining tool",
-      "title_it": "Crea uno strumento da miniera",
-      "subtitle": "Medieval Age",
+      "title": "Medieval Steel Pickaxe",
+      "title_it": "Piccone d'Acciaio Medievale",
+      "subtitle": "Tools · Medieval Age",
+      "subtitle_it": "Utensili · Età Medievale",
       "description": [
-        "Keep a shield ready and bring dependable gear into hostile territory.",
-        "Steel arms the medieval realm and opens routes through the Nether."
+        "Forge the Medieval Steel pickaxe to crack tougher ores and speed up mining.",
+        "Stronger mining tiers unlock essential resources for later branches."
       ],
       "description_it": [
-        "L'acciaio arma il regno medievale e apre la strada verso il Nether.",
-        "Porta uno scudo e un equipaggiamento affidabile nelle terre ostili."
+        "Forgia il Piccone d'Acciaio Medievale per rompere minerali più duri e scavare più veloce.",
+        "Un grado superiore apre l'accesso alle risorse dei rami successivi."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -126,24 +147,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age pickaxe",
+          "title": "Craft the Medieval Steel pickaxe",
+          "title_it": "Forgia il Piccone d'Acciaio Medievale",
           "item": "oalgocraft:medieval_steel_pickaxe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 97
+        }
+      ]
     },
     {
       "key": "a06_axe",
-      "title": "Equip for woodwork",
-      "title_it": "Preparati a lavorare il legno",
-      "subtitle": "Medieval Age",
+      "title": "Medieval Steel Axe",
+      "title_it": "Ascia d'Acciaio Medievale",
+      "subtitle": "Tools · Medieval Age",
+      "subtitle_it": "Utensili · Età Medievale",
       "description": [
-        "Keep a shield ready and bring dependable gear into hostile territory.",
-        "Steel arms the medieval realm and opens routes through the Nether."
+        "The Medieval Steel axe harvests timber quickly and doubles as a heavy cleaver.",
+        "This node opens the armor crafting chain and storage upgrades."
       ],
       "description_it": [
-        "L'acciaio arma il regno medievale e apre la strada verso il Nether.",
-        "Porta uno scudo e un equipaggiamento affidabile nelle terre ostili."
+        "L'Ascia d'Acciaio Medievale abbatte il legname rapidamente e colpisce duro in mischia.",
+        "Questo nodo sblocca il ramo dell'armatura e il potenziamento dei depositi."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -154,24 +182,36 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age axe",
+          "title": "Craft the Medieval Steel axe",
+          "title_it": "Forgia l'Ascia d'Acciaio Medievale",
           "item": "oalgocraft:medieval_steel_axe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:obsidian",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 80
+        }
+      ]
     },
     {
       "key": "a06_shovel",
-      "title": "Shape the terrain",
-      "title_it": "Modella il terreno",
-      "subtitle": "Medieval Age",
+      "title": "Medieval Steel Shovel",
+      "title_it": "Pala d'Acciaio Medievale",
+      "subtitle": "Tools · Medieval Age",
+      "subtitle_it": "Utensili · Età Medievale",
       "description": [
-        "Keep a shield ready and bring dependable gear into hostile territory.",
-        "Steel arms the medieval realm and opens routes through the Nether."
+        "Use the Medieval Steel shovel to clear earth, gravel, and sand when expanding your base.",
+        "Fast terrain clearing saves time during quarry and build projects."
       ],
       "description_it": [
-        "L'acciaio arma il regno medievale e apre la strada verso il Nether.",
-        "Porta uno scudo e un equipaggiamento affidabile nelle terre ostili."
+        "Usa la Pala d'Acciaio Medievale per rimuovere terra, ghiaia e sabbia mentre espandi la base.",
+        "Spianare rapidamente il terreno velocizza cave e costruzioni."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -182,24 +222,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age shovel",
+          "title": "Craft the Medieval Steel shovel",
+          "title_it": "Forgia la Pala d'Acciaio Medievale",
           "item": "oalgocraft:medieval_steel_shovel"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 78
+        }
+      ]
     },
     {
       "key": "a06_hoe",
-      "title": "Secure a harvest",
-      "title_it": "Assicura un raccolto",
-      "subtitle": "Medieval Age",
+      "title": "Medieval Steel Hoe",
+      "title_it": "Zappa d'Acciaio Medievale",
+      "subtitle": "Farming · Medieval Age",
+      "subtitle_it": "Agricoltura · Età Medievale",
       "description": [
-        "Keep a shield ready and bring dependable gear into hostile territory.",
-        "Steel arms the medieval realm and opens routes through the Nether."
+        "Till productive farmland and clear leaves with the Medieval Steel hoe.",
+        "Reliable harvests keep your food diversity high throughout the Age."
       ],
       "description_it": [
-        "L'acciaio arma il regno medievale e apre la strada verso il Nether.",
-        "Porta uno scudo e un equipaggiamento affidabile nelle terre ostili."
+        "Ara campi fertili e ripulisci le chiome con la Zappa d'Acciaio Medievale.",
+        "Un buon raccolto mantiene alta la varietà alimentare per tutta l'Età."
       ],
       "category": "Farming",
       "mandatory": true,
@@ -210,24 +257,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age hoe",
+          "title": "Craft the Medieval Steel hoe",
+          "title_it": "Forgia la Zappa d'Acciaio Medievale",
           "item": "oalgocraft:medieval_steel_hoe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 78
+        }
+      ]
     },
     {
       "key": "a06_sword",
-      "title": "Train with the new edge",
-      "title_it": "Addestrati con la nuova lama",
-      "subtitle": "Medieval Age",
+      "title": "Medieval Steel Sword",
+      "title_it": "Spada d'Acciaio Medievale",
+      "subtitle": "Combat · Medieval Age",
+      "subtitle_it": "Combattimento · Età Medievale",
       "description": [
-        "Keep a shield ready and bring dependable gear into hostile territory.",
-        "Steel arms the medieval realm and opens routes through the Nether."
+        "A sharp Medieval Steel blade is essential before facing this Age's guardian.",
+        "Pair it with armor and food before venturing into hostile territory."
       ],
       "description_it": [
-        "L'acciaio arma il regno medievale e apre la strada verso il Nether.",
-        "Porta uno scudo e un equipaggiamento affidabile nelle terre ostili."
+        "Una lama d'Acciaio Medievale affilata è indispensabile contro il guardiano dell'Età.",
+        "Abbinala a un'armatura completa e provviste prima di uscire."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -238,24 +292,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age sword",
+          "title": "Craft the Medieval Steel sword",
+          "title_it": "Forgia la Spada d'Acciaio Medievale",
           "item": "oalgocraft:medieval_steel_sword"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 120
+        }
+      ]
     },
     {
       "key": "a06_spear",
-      "title": "Choose a reach weapon",
-      "title_it": "Scegli un'arma dalla lunga portata",
-      "subtitle": "Medieval Age",
+      "title": "Medieval Steel Spear",
+      "title_it": "Lancia d'Acciaio Medievale",
+      "subtitle": "Optional Weapon · Medieval Age",
+      "subtitle_it": "Arma Facoltativa · Età Medievale",
       "description": [
-        "Keep a shield ready and bring dependable gear into hostile territory.",
-        "Steel arms the medieval realm and opens routes through the Nether."
+        "The Medieval Steel spear trades sweeping cuts for safer reach against charging foes.",
+        "Ideal for holding narrow dungeon corridors and mounted duels."
       ],
       "description_it": [
-        "L'acciaio arma il regno medievale e apre la strada verso il Nether.",
-        "Porta uno scudo e un equipaggiamento affidabile nelle terre ostili."
+        "La Lancia d'Acciaio Medievale offre portata superiore per tenere a distanza i nemici.",
+        "Ideale nei corridoi stretti dei dungeon e negli scontri veloci."
       ],
       "category": "Weapons and Armor",
       "mandatory": false,
@@ -266,24 +327,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age spear",
+          "title": "Craft the Medieval Steel spear",
+          "title_it": "Forgia la Lancia d'Acciaio Medievale",
           "item": "oalgocraft:medieval_steel_spear"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 97
+        }
+      ]
     },
     {
       "key": "a06_helmet",
-      "title": "Protect the head",
-      "title_it": "Proteggi la testa",
-      "subtitle": "Medieval Age",
+      "title": "Medieval Steel Helmet",
+      "title_it": "Elmo d'Acciaio Medievale",
+      "subtitle": "Armor 1/4 · Medieval Age",
+      "subtitle_it": "Armatura 1/4 · Età Medievale",
       "description": [
-        "Keep a shield ready and bring dependable gear into hostile territory.",
-        "Steel arms the medieval realm and opens routes through the Nether."
+        "Start the Medieval Steel armor set by shielding your head against ambush hits.",
+        "Completing the full set dramatically improves boss survivability."
       ],
       "description_it": [
-        "L'acciaio arma il regno medievale e apre la strada verso il Nether.",
-        "Porta uno scudo e un equipaggiamento affidabile nelle terre ostili."
+        "Inizia il set d'armatura d'Acciaio Medievale proteggendo la testa dagli agguati.",
+        "Completare il set aumenta drasticamente la resistenza contro i boss."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -294,24 +362,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age helmet",
+          "title": "Craft the Medieval Steel helmet",
+          "title_it": "Forgia l'Elmo d'Acciaio Medievale",
           "item": "oalgocraft:medieval_steel_helmet"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 80
+        }
+      ]
     },
     {
       "key": "a06_chestplate",
-      "title": "Build a strong cuirass",
-      "title_it": "Crea una corazza resistente",
-      "subtitle": "Medieval Age",
+      "title": "Medieval Steel Chestplate",
+      "title_it": "Corazza d'Acciaio Medievale",
+      "subtitle": "Armor 2/4 · Medieval Age",
+      "subtitle_it": "Armatura 2/4 · Età Medievale",
       "description": [
-        "Keep a shield ready and bring dependable gear into hostile territory.",
-        "Steel arms the medieval realm and opens routes through the Nether."
+        "The Medieval Steel chestplate supplies the bulk of your armor rating.",
+        "Enchant it early if you plan to explore dangerous structures."
       ],
       "description_it": [
-        "L'acciaio arma il regno medievale e apre la strada verso il Nether.",
-        "Porta uno scudo e un equipaggiamento affidabile nelle terre ostili."
+        "La Corazza d'Acciaio Medievale garantisce la parte principale della tua difesa.",
+        "Valuta di incantarla presto prima di entrare in strutture pericolose."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -322,24 +397,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age chestplate",
+          "title": "Craft the Medieval Steel chestplate",
+          "title_it": "Forgia la Corazza d'Acciaio Medievale",
           "item": "oalgocraft:medieval_steel_chestplate"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 120
+        }
+      ]
     },
     {
       "key": "a06_leggings",
-      "title": "Protect the legs",
-      "title_it": "Proteggi le gambe",
-      "subtitle": "Medieval Age",
+      "title": "Medieval Steel Leggings",
+      "title_it": "Gambali d'Acciaio Medievale",
+      "subtitle": "Armor 3/4 · Medieval Age",
+      "subtitle_it": "Armatura 3/4 · Età Medievale",
       "description": [
-        "Keep a shield ready and bring dependable gear into hostile territory.",
-        "Steel arms the medieval realm and opens routes through the Nether."
+        "Reinforce your stance with Medieval Steel leggings before the final push.",
+        "Three-quarters of the armor set is now ready for heavy combat."
       ],
       "description_it": [
-        "L'acciaio arma il regno medievale e apre la strada verso il Nether.",
-        "Porta uno scudo e un equipaggiamento affidabile nelle terre ostili."
+        "Rinforza la tua difesa con i Gambali d'Acciaio Medievale prima dello scontro.",
+        "Tre quarti del set d'armatura sono ora pronti per il combattimento."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -350,24 +432,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age leggings",
+          "title": "Craft the Medieval Steel leggings",
+          "title_it": "Forgia i Gambali d'Acciaio Medievale",
           "item": "oalgocraft:medieval_steel_leggings"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 97
+        }
+      ]
     },
     {
       "key": "a06_boots",
-      "title": "Finish the armor set",
-      "title_it": "Completa il set d'armatura",
-      "subtitle": "Medieval Age",
+      "title": "Medieval Steel Boots",
+      "title_it": "Stivali d'Acciaio Medievale",
+      "subtitle": "Armor 4/4 · Medieval Age",
+      "subtitle_it": "Armatura 4/4 · Età Medievale",
       "description": [
-        "Keep a shield ready and bring dependable gear into hostile territory.",
-        "Steel arms the medieval realm and opens routes through the Nether."
+        "Complete the Medieval Steel armor set and prepare to challenge the Age boss.",
+        "Together with your sword, this unlocks the chapter's trial of strength."
       ],
       "description_it": [
-        "L'acciaio arma il regno medievale e apre la strada verso il Nether.",
-        "Porta uno scudo e un equipaggiamento affidabile nelle terre ostili."
+        "Completa il set d'armatura d'Acciaio Medievale e preparati a sfidare il boss dell'Età.",
+        "Insieme alla spada, apre la prova di forza conclusiva del capitolo."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -378,116 +467,195 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age boots",
+          "title": "Craft the Medieval Steel boots",
+          "title_it": "Forgia gli Stivali d'Acciaio Medievale",
           "item": "oalgocraft:medieval_steel_boots"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 97
+        }
+      ]
     },
     {
       "key": "a06_research",
-      "title": "Study the Age signature",
-      "title_it": "Studia la firma dell'Età",
-      "subtitle": "Medieval Age",
+      "title": "Gather ender pearls",
+      "title_it": "Raccogli perle di ender",
+      "subtitle": "Research · Medieval Age",
+      "subtitle_it": "Ricerca · Età Medievale",
       "description": [
-        "Keep a shield ready and bring dependable gear into hostile territory.",
-        "Steel arms the medieval realm and opens routes through the Nether."
+        "Ender pearls fuel teleports, crafting, and late-medieval exploration.",
+        "This unlocks the core Medieval Age mod progression line."
       ],
       "description_it": [
-        "L'acciaio arma il regno medievale e apre la strada verso il Nether.",
-        "Porta uno scudo e un equipaggiamento affidabile nelle terre ostili."
+        "Le perle di ender alimentano teletrasporti, crafting e spedizioni avanzate.",
+        "Sblocca il percorso principale delle mod dell'Età Medievale."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
         "a06_signature_material"
       ],
-      "icon": "mekanism:ingot_steel",
+      "icon": "minecraft:ender_pearl",
       "tasks": [
         {
           "type": "item",
-          "title": "Secure the Age research item",
-          "item": "mekanism:ingot_steel"
+          "title": "Gather ender pearls",
+          "title_it": "Raccogli perle di ender",
+          "item": "minecraft:ender_pearl",
+          "count": 4
         }
       ],
       "rewards": [
         {
           "type": "item",
-          "item": "mekanism:ingot_steel",
-          "count": 1
+          "item": "minecraft:glowstone_dust",
+          "count": 16
+        },
+        {
+          "type": "xp",
+          "amount": 125
         }
       ]
     },
     {
       "key": "a06_farm",
-      "title": "Improve the food supply",
-      "title_it": "Migliora le scorte di cibo",
-      "subtitle": "Medieval Age",
+      "title": "Bake a royal cake",
+      "title_it": "Prepara una torta reale",
+      "subtitle": "Optional Supplies · Medieval Age",
+      "subtitle_it": "Scorte Facoltative · Età Medievale",
       "description": [
-        "Keep a shield ready and bring dependable gear into hostile territory.",
-        "Steel arms the medieval realm and opens routes through the Nether."
+        "Stock proper Medieval Age rations to sustain exploration and combat healing.",
+        "Varied diets grant stronger buffs through Nourished."
       ],
       "description_it": [
-        "L'acciaio arma il regno medievale e apre la strada verso il Nether.",
-        "Porta uno scudo e un equipaggiamento affidabile nelle terre ostili."
+        "Prepara provviste adatte all'Età Medievale per sostenere esplorazioni e battaglie.",
+        "Una dieta varia offre bonus migliori tramite Nourished."
       ],
       "category": "Farming",
       "mandatory": false,
       "depends_on": [
         "a06_hoe"
       ],
-      "icon": "minecraft:bread",
+      "icon": "minecraft:cake",
       "tasks": [
         {
           "type": "item",
-          "title": "Keep a nourishing meal in reserve",
-          "item": "minecraft:bread",
-          "count": 8
+          "title": "Bake a royal cake",
+          "title_it": "Prepara una torta reale",
+          "item": "minecraft:cake",
+          "count": 1
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:golden_apple",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 80
+        }
+      ]
     },
     {
       "key": "a06_storage",
-      "title": "Organize the workshop",
-      "title_it": "Organizza il laboratorio",
-      "subtitle": "Medieval Age",
+      "title": "Place a waystone",
+      "title_it": "Posiziona una pietra del ritorno",
+      "subtitle": "Optional Logistics · Medieval Age",
+      "subtitle_it": "Logistica Facoltativa · Età Medievale",
       "description": [
-        "Keep a shield ready and bring dependable gear into hostile territory.",
-        "Steel arms the medieval realm and opens routes through the Nether."
+        "Upgrade your workshop logistics with Medieval Age storage solutions.",
+        "Organized chests and networks save hours of sorting late-game loot."
       ],
       "description_it": [
-        "L'acciaio arma il regno medievale e apre la strada verso il Nether.",
-        "Porta uno scudo e un equipaggiamento affidabile nelle terre ostili."
+        "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età Medievale.",
+        "Un magazzino ordinato risparmia ore nella gestione del bottino."
       ],
       "category": "Storage",
       "mandatory": false,
       "depends_on": [
         "a06_axe"
       ],
-      "icon": "minecraft:chest",
+      "icon": "waystones:waystone",
       "tasks": [
         {
           "type": "item",
-          "title": "Build a reliable storage chest",
-          "item": "minecraft:chest",
-          "count": 2
+          "title": "Place a waystone",
+          "title_it": "Posiziona una pietra del ritorno",
+          "item": "waystones:waystone",
+          "count": 1
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "waystones:return_scroll",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 80
+        }
+      ]
+    },
+    {
+      "key": "a06_automation",
+      "title": "Build redstone comparators",
+      "title_it": "Costruisci comparatori",
+      "subtitle": "Optional Automation · Medieval Age",
+      "subtitle_it": "Automazione Facoltativa · Età Medievale",
+      "description": [
+        "Set up repeatable Medieval Age production to cut manual grinding.",
+        "Each Age rewards players who automate common crafting bottlenecks."
+      ],
+      "description_it": [
+        "Imposta produzione ripetibile nell'Età Medievale per ridurre il lavoro manuale.",
+        "Ogni Età premia chi automatizza i colli di bottiglia più frequenti."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a06_research"
+      ],
+      "icon": "minecraft:comparator",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Build redstone comparators",
+          "title_it": "Costruisci comparatori",
+          "item": "minecraft:comparator",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:blaze_powder",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 120
+        }
+      ]
     },
     {
       "key": "a06_frontier",
-      "title": "Scout the frontier",
-      "title_it": "Esplora la frontiera",
-      "subtitle": "Medieval Age",
+      "title": "Enter The Nether",
+      "title_it": "Esplora il Nether",
+      "subtitle": "Dimension · Medieval Age",
+      "subtitle_it": "Dimensione · Età Medievale",
       "description": [
-        "Keep a shield ready and bring dependable gear into hostile territory.",
-        "Steel arms the medieval realm and opens routes through the Nether."
+        "Cross into The Nether once your gear is ready for tougher encounters.",
+        "Scout resources and landmarks unique to this Medieval Age dimension."
       ],
       "description_it": [
-        "L'acciaio arma il regno medievale e apre la strada verso il Nether.",
-        "Porta uno scudo e un equipaggiamento affidabile nelle terre ostili."
+        "Attraversa il portale verso il Nether quando il tuo equipaggiamento è pronto.",
+        "Scopri risorse e strutture uniche di questa dimensione dell'Età Medievale."
       ],
       "category": "Exploration",
       "mandatory": false,
@@ -495,56 +663,41 @@
         "a06_sword",
         "a06_research"
       ],
-      "icon": "mekanism:ingot_steel",
+      "icon": "minecraft:netherrack",
       "tasks": [
         {
           "type": "dimension",
-          "title": "Travel into the Age frontier",
+          "title": "Travel to The Nether",
+          "title_it": "Raggiungi il Nether",
           "dimension": "minecraft:the_nether"
         }
       ],
-      "rewards": []
-    },
-    {
-      "key": "a06_automation",
-      "title": "Establish repeatable work",
-      "title_it": "Imposta un lavoro ripetibile",
-      "subtitle": "Medieval Age",
-      "description": [
-        "Keep a shield ready and bring dependable gear into hostile territory.",
-        "Steel arms the medieval realm and opens routes through the Nether."
-      ],
-      "description_it": [
-        "L'acciaio arma il regno medievale e apre la strada verso il Nether.",
-        "Porta uno scudo e un equipaggiamento affidabile nelle terre ostili."
-      ],
-      "category": "Automation",
-      "mandatory": false,
-      "depends_on": [
-        "a06_research"
-      ],
-      "icon": "mekanism:ingot_steel",
-      "tasks": [
+      "rewards": [
         {
           "type": "item",
-          "title": "Apply the Age signature to a working station",
-          "item": "mekanism:ingot_steel"
+          "item": "minecraft:golden_carrot",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 170
         }
       ],
-      "rewards": []
+      "shape": "diamond"
     },
     {
       "key": "a06_step_obsidian",
       "title": "Quarry obsidian",
       "title_it": "Estrai ossidiana",
-      "subtitle": "Medieval Age",
+      "subtitle": "Step 1/5 · Medieval Age",
+      "subtitle_it": "Passo 1/5 · Età Medievale",
       "description": [
-        "Steel arms the medieval realm and opens routes through the Nether.",
-        "A required step of this Age's progression."
+        "Step 1 of 5 along the Medieval Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "L'acciaio arma il regno medievale e apre la strada verso il Nether.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 1 di 5 nel percorso dell'Età Medievale.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -556,28 +709,31 @@
         {
           "type": "item",
           "title": "Quarry obsidian",
+          "title_it": "Estrai ossidiana",
           "item": "minecraft:obsidian",
           "count": 10
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        2
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 94
+        }
       ]
     },
     {
       "key": "a06_step_crossbow",
       "title": "Arm a crossbowman",
-      "title_it": "Arma un balestriere",
-      "subtitle": "Medieval Age",
+      "title_it": "Arma una balestra",
+      "subtitle": "Step 2/5 · Medieval Age",
+      "subtitle_it": "Passo 2/5 · Età Medievale",
       "description": [
-        "Steel arms the medieval realm and opens routes through the Nether.",
-        "A required step of this Age's progression."
+        "Step 2 of 5 along the Medieval Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "L'acciaio arma il regno medievale e apre la strada verso il Nether.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 2 di 5 nel percorso dell'Età Medievale.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -589,28 +745,31 @@
         {
           "type": "item",
           "title": "Arm a crossbowman",
+          "title_it": "Arma una balestra",
           "item": "minecraft:crossbow",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        -13,
-        4
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 94
+        }
       ]
     },
     {
       "key": "a06_step_blaze_rod",
       "title": "Hunt blazes",
       "title_it": "Caccia i blaze",
-      "subtitle": "Medieval Age",
+      "subtitle": "Step 3/5 · Medieval Age",
+      "subtitle_it": "Passo 3/5 · Età Medievale",
       "description": [
-        "Steel arms the medieval realm and opens routes through the Nether.",
-        "A required step of this Age's progression."
+        "Step 3 of 5 along the Medieval Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "L'acciaio arma il regno medievale e apre la strada verso il Nether.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 3 di 5 nel percorso dell'Età Medievale.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -622,28 +781,31 @@
         {
           "type": "item",
           "title": "Hunt blazes",
+          "title_it": "Caccia i blaze",
           "item": "minecraft:blaze_rod",
           "count": 4
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        6
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 94
+        }
       ]
     },
     {
       "key": "a06_step_nether_wart",
       "title": "Harvest nether wart",
       "title_it": "Raccogli verruche del Nether",
-      "subtitle": "Medieval Age",
+      "subtitle": "Step 4/5 · Medieval Age",
+      "subtitle_it": "Passo 4/5 · Età Medievale",
       "description": [
-        "Steel arms the medieval realm and opens routes through the Nether.",
-        "A required step of this Age's progression."
+        "Step 4 of 5 along the Medieval Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "L'acciaio arma il regno medievale e apre la strada verso il Nether.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 4 di 5 nel percorso dell'Età Medievale.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -655,28 +817,31 @@
         {
           "type": "item",
           "title": "Harvest nether wart",
+          "title_it": "Raccogli verruche del Nether",
           "item": "minecraft:nether_wart",
           "count": 8
         }
       ],
-      "rewards": [],
-      "position": [
-        -13,
-        8
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 94
+        }
       ]
     },
     {
       "key": "a06_step_brewing_stand",
       "title": "Brew your first potion",
       "title_it": "Distilla la prima pozione",
-      "subtitle": "Medieval Age",
+      "subtitle": "Step 5/5 · Medieval Age",
+      "subtitle_it": "Passo 5/5 · Età Medievale",
       "description": [
-        "Steel arms the medieval realm and opens routes through the Nether.",
-        "A required step of this Age's progression."
+        "Step 5 of 5 along the Medieval Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "L'acciaio arma il regno medievale e apre la strada verso il Nether.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 5 di 5 nel percorso dell'Età Medievale.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -688,28 +853,36 @@
         {
           "type": "item",
           "title": "Brew your first potion",
+          "title_it": "Distilla la prima pozione",
           "item": "minecraft:brewing_stand",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        10
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:ender_pearl",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 97
+        }
       ]
     },
     {
       "key": "a06_wither_trial",
       "title": "Challenge the Wither",
       "title_it": "Affronta il Wither",
-      "subtitle": "Medieval Age",
+      "subtitle": "Age Boss · Medieval Age",
+      "subtitle_it": "Boss dell'Età · Età Medievale",
       "description": [
-        "Steel arms the medieval realm and opens routes through the Nether.",
-        "This trial of strength closes the Age."
+        "Summon the three-headed terror with soul sand and three Wither skulls.",
+        "Defeat this guardian to prove mastery of the Age."
       ],
       "description_it": [
-        "L'acciaio arma il regno medievale e apre la strada verso il Nether.",
-        "Questa prova di forza chiude l'Età."
+        "Evoca il terrore a tre teste con sabbia delle anime e tre teschi di Wither.",
+        "Sconfiggi questo guardiano per dimostrare la padronanza dell'Età."
       ],
       "category": "Bosses",
       "mandatory": true,
@@ -717,65 +890,78 @@
         "a06_sword",
         "a06_boots"
       ],
-      "icon": "mekanism:ingot_steel",
+      "icon": "minecraft:wither_skeleton_skull",
       "tasks": [
         {
           "type": "kill",
           "title": "Defeat the Wither",
+          "title_it": "Sconfiggi il Wither",
           "entity": "minecraft:wither",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        15,
-        3
-      ]
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:diamond",
+          "count": 6
+        },
+        {
+          "type": "xp_levels",
+          "amount": 4
+        }
+      ],
+      "shape": "gear"
     },
     {
       "key": "a06_frontier_extra_undergarden_undergarden",
       "title": "Chart the Undergarden",
       "title_it": "Esplora l'Undergarden",
-      "subtitle": "Medieval Age",
+      "subtitle": "Dimension · Medieval Age",
+      "subtitle_it": "Dimensione · Età Medievale",
       "description": [
-        "Steel arms the medieval realm and opens routes through the Nether.",
-        "Record a safe route through the Undergarden."
+        "Chart a safe landing or portal route to the Undergarden.",
+        "Bring oxygen, backup fuel, or recall scrolls before crossing."
       ],
       "description_it": [
-        "L'acciaio arma il regno medievale e apre la strada verso il Nether.",
-        "Trova un percorso sicuro per l'Undergarden."
+        "Traccia una rotta sicura verso l'Undergarden.",
+        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
       ],
       "category": "Dimensions",
       "mandatory": false,
       "depends_on": [
         "a06_research"
       ],
-      "icon": "mekanism:ingot_steel",
+      "icon": "undergarden:depthrock",
       "tasks": [
         {
           "type": "dimension",
           "title": "Travel to the Undergarden",
+          "title_it": "Raggiungi l'Undergarden",
           "dimension": "undergarden:undergarden"
         }
       ],
-      "rewards": [],
-      "position": [
-        15,
-        8
-      ]
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 135
+        }
+      ],
+      "shape": "diamond"
     },
     {
       "key": "a06_complete",
       "title": "Complete the Medieval Age",
       "title_it": "Completa l'Età Medievale",
       "subtitle": "Mandatory Age milestone",
+      "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
         "Steel arms the medieval realm and opens routes through the Nether.",
-        "Bring the Age relic to the chapter seal. The reward unlocks the next Age."
+        "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
       ],
       "description_it": [
         "L'acciaio arma il regno medievale e apre la strada verso il Nether.",
-        "Consegna la reliquia al sigillo del capitolo: la ricompensa sblocca la prossima Età."
+        "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,
@@ -804,7 +990,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Present the Age relic",
+          "title": "Present the Medieval Age relic",
+          "title_it": "Consegna la reliquia dell'Età Medievale",
           "item": "oalgocraft:relic_medieval",
           "count": 1
         }
@@ -818,8 +1005,13 @@
           "type": "command",
           "command": "/puffish_skills points add @s puffish_skills:classes 2",
           "auto": "enabled"
+        },
+        {
+          "type": "xp_levels",
+          "amount": 6
         }
-      ]
+      ],
+      "shape": "octagon"
     }
   ]
 }

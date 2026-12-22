@@ -4,21 +4,22 @@
   "chapter_title": "Stone Age",
   "chapter_title_it": "Età della Pietra",
   "chapter_subtitle": "Stone walls and dependable tools turn a camp into a settlement.",
-  "chapter_subtitle_it": "Mura di pietra e utensili affidabili trasformano un accampamento in un insediamento.",
+  "chapter_subtitle_it": "Mura di pietra e utensili affidabili trasformano un campo in un insediamento.",
   "icon": "minecraft:cobblestone",
   "quests": [
     {
       "key": "a02_start",
       "title": "Enter the Stone Age",
       "title_it": "Entra nell'Età della Pietra",
-      "subtitle": "Stone Age",
+      "subtitle": "Chapter Start · Stone Age",
+      "subtitle_it": "Inizio Capitolo · Età della Pietra",
       "description": [
         "Stone walls and dependable tools turn a camp into a settlement.",
-        "Confirm that this Age is now your active frontier."
+        "Mark the Stone Age as your active frontier to unlock its quests."
       ],
       "description_it": [
-        "Mura di pietra e utensili affidabili trasformano un accampamento in un insediamento.",
-        "Conferma questa Età come frontiera attiva."
+        "Mura di pietra e utensili affidabili trasformano un campo in un insediamento.",
+        "Conferma l'Età della Pietra come frontiera attiva per sbloccare le missioni."
       ],
       "category": "Getting Started",
       "mandatory": true,
@@ -29,58 +30,72 @@
       "tasks": [
         {
           "type": "checkmark",
-          "title": "Record your first field note"
+          "title": "Begin the Stone Age",
+          "title_it": "Inizia l'Età della Pietra"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 50
+        }
+      ],
+      "shape": "hexagon"
     },
     {
       "key": "a02_field_kit",
-      "title": "Prepare a field kit",
-      "title_it": "Prepara un kit da campo",
-      "subtitle": "Stone Age",
+      "title": "Light the settlement",
+      "title_it": "Illumina l'insediamento",
+      "subtitle": "Field Prep · Stone Age",
+      "subtitle_it": "Preparazione · Età della Pietra",
       "description": [
-        "Hardened stone is the first material that can support lasting work.",
-        "Stone walls and dependable tools turn a camp into a settlement."
+        "Every expedition in the Stone Age starts with reliable field gear.",
+        "Keep these supplies ready before heading underground or into new biomes."
       ],
       "description_it": [
-        "Mura di pietra e utensili affidabili trasformano un accampamento in un insediamento.",
-        "La pietra temprata sostiene i primi lavori duraturi."
+        "Ogni spedizione nell'Età della Pietra inizia con attrezzatura da campo affidabile.",
+        "Tieni pronte queste scorte prima di scendere in miniera o esplorare."
       ],
       "category": "Survival",
       "mandatory": true,
       "depends_on": [
         "a02_start"
       ],
-      "icon": "minecraft:torch",
+      "icon": "minecraft:lantern",
       "tasks": [
         {
           "type": "item",
-          "title": "Carry a dependable camp supply",
-          "item": "minecraft:torch",
-          "count": 8
+          "title": "Prepare light the settlement",
+          "title_it": "Illumina l'insediamento",
+          "item": "minecraft:lantern",
+          "count": 4
         }
       ],
       "rewards": [
         {
           "type": "item",
-          "item": "minecraft:torch",
-          "count": 8
+          "item": "minecraft:coal",
+          "count": 16
+        },
+        {
+          "type": "xp",
+          "amount": 40
         }
       ]
     },
     {
       "key": "a02_signature_material",
       "title": "Secure hardened stone",
-      "title_it": "Ottieni hardened stone",
-      "subtitle": "Stone Age",
+      "title_it": "Ottieni la pietra temprata",
+      "subtitle": "Key Material · Stone Age",
+      "subtitle_it": "Materiale Chiave · Età della Pietra",
       "description": [
-        "Hardened stone is the first material that can support lasting work.",
-        "Stone walls and dependable tools turn a camp into a settlement."
+        "Hardened stone is the defining material of the Stone Age.",
+        "You need a steady supply to forge this tier's tools, weapons, and armor."
       ],
       "description_it": [
-        "Mura di pietra e utensili affidabili trasformano un accampamento in un insediamento.",
-        "La pietra temprata sostiene i primi lavori duraturi."
+        "Materiale simbolo dell'Età della Pietra: la pietra temprata.",
+        "Ti servirà in quantità costante per forgiare utensili, armi e armature."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -91,7 +106,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Gather the signature material: hardened stone",
+          "title": "Gather 4x hardened stone",
+          "title_it": "Raccogli 4x la pietra temprata",
           "item": "minecraft:stone",
           "count": 4
         }
@@ -99,23 +115,28 @@
       "rewards": [
         {
           "type": "item",
-          "item": "minecraft:stone",
-          "count": 2
+          "item": "minecraft:brick",
+          "count": 16
+        },
+        {
+          "type": "xp",
+          "amount": 60
         }
       ]
     },
     {
       "key": "a02_pickaxe",
-      "title": "Make a mining tool",
-      "title_it": "Crea uno strumento da miniera",
-      "subtitle": "Stone Age",
+      "title": "Stone Pickaxe",
+      "title_it": "Piccone di Pietra",
+      "subtitle": "Tools · Stone Age",
+      "subtitle_it": "Utensili · Età della Pietra",
       "description": [
-        "Hardened stone is the first material that can support lasting work.",
-        "Stone walls and dependable tools turn a camp into a settlement."
+        "Forge the Stone pickaxe to crack tougher ores and speed up mining.",
+        "Stronger mining tiers unlock essential resources for later branches."
       ],
       "description_it": [
-        "Mura di pietra e utensili affidabili trasformano un accampamento in un insediamento.",
-        "La pietra temprata sostiene i primi lavori duraturi."
+        "Forgia il Piccone di Pietra per rompere minerali più duri e scavare più veloce.",
+        "Un grado superiore apre l'accesso alle risorse dei rami successivi."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -126,24 +147,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age pickaxe",
+          "title": "Craft the Stone pickaxe",
+          "title_it": "Forgia il Piccone di Pietra",
           "item": "oalgocraft:stone_pickaxe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 49
+        }
+      ]
     },
     {
       "key": "a02_axe",
-      "title": "Equip for woodwork",
-      "title_it": "Preparati a lavorare il legno",
-      "subtitle": "Stone Age",
+      "title": "Stone Axe",
+      "title_it": "Ascia di Pietra",
+      "subtitle": "Tools · Stone Age",
+      "subtitle_it": "Utensili · Età della Pietra",
       "description": [
-        "Hardened stone is the first material that can support lasting work.",
-        "Stone walls and dependable tools turn a camp into a settlement."
+        "The Stone axe harvests timber quickly and doubles as a heavy cleaver.",
+        "This node opens the armor crafting chain and storage upgrades."
       ],
       "description_it": [
-        "Mura di pietra e utensili affidabili trasformano un accampamento in un insediamento.",
-        "La pietra temprata sostiene i primi lavori duraturi."
+        "L'Ascia di Pietra abbatte il legname rapidamente e colpisce duro in mischia.",
+        "Questo nodo sblocca il ramo dell'armatura e il potenziamento dei depositi."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -154,24 +182,36 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age axe",
+          "title": "Craft the Stone axe",
+          "title_it": "Forgia l'Ascia di Pietra",
           "item": "oalgocraft:stone_axe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:cooked_porkchop",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 40
+        }
+      ]
     },
     {
       "key": "a02_shovel",
-      "title": "Shape the terrain",
-      "title_it": "Modella il terreno",
-      "subtitle": "Stone Age",
+      "title": "Stone Shovel",
+      "title_it": "Pala di Pietra",
+      "subtitle": "Tools · Stone Age",
+      "subtitle_it": "Utensili · Età della Pietra",
       "description": [
-        "Hardened stone is the first material that can support lasting work.",
-        "Stone walls and dependable tools turn a camp into a settlement."
+        "Use the Stone shovel to clear earth, gravel, and sand when expanding your base.",
+        "Fast terrain clearing saves time during quarry and build projects."
       ],
       "description_it": [
-        "Mura di pietra e utensili affidabili trasformano un accampamento in un insediamento.",
-        "La pietra temprata sostiene i primi lavori duraturi."
+        "Usa la Pala di Pietra per rimuovere terra, ghiaia e sabbia mentre espandi la base.",
+        "Spianare rapidamente il terreno velocizza cave e costruzioni."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -182,24 +222,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age shovel",
+          "title": "Craft the Stone shovel",
+          "title_it": "Forgia la Pala di Pietra",
           "item": "oalgocraft:stone_shovel"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 38
+        }
+      ]
     },
     {
       "key": "a02_hoe",
-      "title": "Secure a harvest",
-      "title_it": "Assicura un raccolto",
-      "subtitle": "Stone Age",
+      "title": "Stone Hoe",
+      "title_it": "Zappa di Pietra",
+      "subtitle": "Farming · Stone Age",
+      "subtitle_it": "Agricoltura · Età della Pietra",
       "description": [
-        "Hardened stone is the first material that can support lasting work.",
-        "Stone walls and dependable tools turn a camp into a settlement."
+        "Till productive farmland and clear leaves with the Stone hoe.",
+        "Reliable harvests keep your food diversity high throughout the Age."
       ],
       "description_it": [
-        "Mura di pietra e utensili affidabili trasformano un accampamento in un insediamento.",
-        "La pietra temprata sostiene i primi lavori duraturi."
+        "Ara campi fertili e ripulisci le chiome con la Zappa di Pietra.",
+        "Un buon raccolto mantiene alta la varietà alimentare per tutta l'Età."
       ],
       "category": "Farming",
       "mandatory": true,
@@ -210,24 +257,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age hoe",
+          "title": "Craft the Stone hoe",
+          "title_it": "Forgia la Zappa di Pietra",
           "item": "oalgocraft:stone_hoe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 38
+        }
+      ]
     },
     {
       "key": "a02_sword",
-      "title": "Train with the new edge",
-      "title_it": "Addestrati con la nuova lama",
-      "subtitle": "Stone Age",
+      "title": "Stone Sword",
+      "title_it": "Spada di Pietra",
+      "subtitle": "Combat · Stone Age",
+      "subtitle_it": "Combattimento · Età della Pietra",
       "description": [
-        "Hardened stone is the first material that can support lasting work.",
-        "Stone walls and dependable tools turn a camp into a settlement."
+        "A sharp Stone blade is essential before facing this Age's guardian.",
+        "Pair it with armor and food before venturing into hostile territory."
       ],
       "description_it": [
-        "Mura di pietra e utensili affidabili trasformano un accampamento in un insediamento.",
-        "La pietra temprata sostiene i primi lavori duraturi."
+        "Una lama di Pietra affilata è indispensabile contro il guardiano dell'Età.",
+        "Abbinala a un'armatura completa e provviste prima di uscire."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -238,24 +292,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age sword",
+          "title": "Craft the Stone sword",
+          "title_it": "Forgia la Spada di Pietra",
           "item": "oalgocraft:stone_sword"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 60
+        }
+      ]
     },
     {
       "key": "a02_spear",
-      "title": "Choose a reach weapon",
-      "title_it": "Scegli un'arma dalla lunga portata",
-      "subtitle": "Stone Age",
+      "title": "Stone Spear",
+      "title_it": "Lancia di Pietra",
+      "subtitle": "Optional Weapon · Stone Age",
+      "subtitle_it": "Arma Facoltativa · Età della Pietra",
       "description": [
-        "Hardened stone is the first material that can support lasting work.",
-        "Stone walls and dependable tools turn a camp into a settlement."
+        "The Stone spear trades sweeping cuts for safer reach against charging foes.",
+        "Ideal for holding narrow dungeon corridors and mounted duels."
       ],
       "description_it": [
-        "Mura di pietra e utensili affidabili trasformano un accampamento in un insediamento.",
-        "La pietra temprata sostiene i primi lavori duraturi."
+        "La Lancia di Pietra offre portata superiore per tenere a distanza i nemici.",
+        "Ideale nei corridoi stretti dei dungeon e negli scontri veloci."
       ],
       "category": "Weapons and Armor",
       "mandatory": false,
@@ -266,24 +327,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age spear",
+          "title": "Craft the Stone spear",
+          "title_it": "Forgia la Lancia di Pietra",
           "item": "oalgocraft:stone_spear"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 49
+        }
+      ]
     },
     {
       "key": "a02_helmet",
-      "title": "Protect the head",
-      "title_it": "Proteggi la testa",
-      "subtitle": "Stone Age",
+      "title": "Stone Helmet",
+      "title_it": "Elmo di Pietra",
+      "subtitle": "Armor 1/4 · Stone Age",
+      "subtitle_it": "Armatura 1/4 · Età della Pietra",
       "description": [
-        "Hardened stone is the first material that can support lasting work.",
-        "Stone walls and dependable tools turn a camp into a settlement."
+        "Start the Stone armor set by shielding your head against ambush hits.",
+        "Completing the full set dramatically improves boss survivability."
       ],
       "description_it": [
-        "Mura di pietra e utensili affidabili trasformano un accampamento in un insediamento.",
-        "La pietra temprata sostiene i primi lavori duraturi."
+        "Inizia il set d'armatura di Pietra proteggendo la testa dagli agguati.",
+        "Completare il set aumenta drasticamente la resistenza contro i boss."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -294,24 +362,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age helmet",
+          "title": "Craft the Stone helmet",
+          "title_it": "Forgia l'Elmo di Pietra",
           "item": "oalgocraft:stone_helmet"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 40
+        }
+      ]
     },
     {
       "key": "a02_chestplate",
-      "title": "Build a strong cuirass",
-      "title_it": "Crea una corazza resistente",
-      "subtitle": "Stone Age",
+      "title": "Stone Chestplate",
+      "title_it": "Corazza di Pietra",
+      "subtitle": "Armor 2/4 · Stone Age",
+      "subtitle_it": "Armatura 2/4 · Età della Pietra",
       "description": [
-        "Hardened stone is the first material that can support lasting work.",
-        "Stone walls and dependable tools turn a camp into a settlement."
+        "The Stone chestplate supplies the bulk of your armor rating.",
+        "Enchant it early if you plan to explore dangerous structures."
       ],
       "description_it": [
-        "Mura di pietra e utensili affidabili trasformano un accampamento in un insediamento.",
-        "La pietra temprata sostiene i primi lavori duraturi."
+        "La Corazza di Pietra garantisce la parte principale della tua difesa.",
+        "Valuta di incantarla presto prima di entrare in strutture pericolose."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -322,24 +397,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age chestplate",
+          "title": "Craft the Stone chestplate",
+          "title_it": "Forgia la Corazza di Pietra",
           "item": "oalgocraft:stone_chestplate"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 60
+        }
+      ]
     },
     {
       "key": "a02_leggings",
-      "title": "Protect the legs",
-      "title_it": "Proteggi le gambe",
-      "subtitle": "Stone Age",
+      "title": "Stone Leggings",
+      "title_it": "Gambali di Pietra",
+      "subtitle": "Armor 3/4 · Stone Age",
+      "subtitle_it": "Armatura 3/4 · Età della Pietra",
       "description": [
-        "Hardened stone is the first material that can support lasting work.",
-        "Stone walls and dependable tools turn a camp into a settlement."
+        "Reinforce your stance with Stone leggings before the final push.",
+        "Three-quarters of the armor set is now ready for heavy combat."
       ],
       "description_it": [
-        "Mura di pietra e utensili affidabili trasformano un accampamento in un insediamento.",
-        "La pietra temprata sostiene i primi lavori duraturi."
+        "Rinforza la tua difesa con i Gambali di Pietra prima dello scontro.",
+        "Tre quarti del set d'armatura sono ora pronti per il combattimento."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -350,24 +432,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age leggings",
+          "title": "Craft the Stone leggings",
+          "title_it": "Forgia i Gambali di Pietra",
           "item": "oalgocraft:stone_leggings"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 49
+        }
+      ]
     },
     {
       "key": "a02_boots",
-      "title": "Finish the armor set",
-      "title_it": "Completa il set d'armatura",
-      "subtitle": "Stone Age",
+      "title": "Stone Boots",
+      "title_it": "Stivali di Pietra",
+      "subtitle": "Armor 4/4 · Stone Age",
+      "subtitle_it": "Armatura 4/4 · Età della Pietra",
       "description": [
-        "Hardened stone is the first material that can support lasting work.",
-        "Stone walls and dependable tools turn a camp into a settlement."
+        "Complete the Stone armor set and prepare to challenge the Age boss.",
+        "Together with your sword, this unlocks the chapter's trial of strength."
       ],
       "description_it": [
-        "Mura di pietra e utensili affidabili trasformano un accampamento in un insediamento.",
-        "La pietra temprata sostiene i primi lavori duraturi."
+        "Completa il set d'armatura di Pietra e preparati a sfidare il boss dell'Età.",
+        "Insieme alla spada, apre la prova di forza conclusiva del capitolo."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -378,87 +467,113 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age boots",
+          "title": "Craft the Stone boots",
+          "title_it": "Forgia gli Stivali di Pietra",
           "item": "oalgocraft:stone_boots"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 49
+        }
+      ]
     },
     {
       "key": "a02_research",
-      "title": "Study the Age signature",
-      "title_it": "Studia la firma dell'Età",
-      "subtitle": "Stone Age",
+      "title": "Set up a stonecutter",
+      "title_it": "Prepara un tagliapietre",
+      "subtitle": "Research · Stone Age",
+      "subtitle_it": "Ricerca · Età della Pietra",
       "description": [
-        "Hardened stone is the first material that can support lasting work.",
-        "Stone walls and dependable tools turn a camp into a settlement."
+        "A stonecutter carves stone walls, pillars, and masonry with zero waste.",
+        "This unlocks the core Stone Age mod progression line."
       ],
       "description_it": [
-        "Mura di pietra e utensili affidabili trasformano un accampamento in un insediamento.",
-        "La pietra temprata sostiene i primi lavori duraturi."
+        "Il tagliapietre scolpisce mura, pilastri e blocchi senza sprecare pietra.",
+        "Sblocca il percorso principale delle mod dell'Età della Pietra."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
         "a02_signature_material"
       ],
-      "icon": "minecraft:cobblestone",
+      "icon": "minecraft:stonecutter",
       "tasks": [
         {
           "type": "item",
-          "title": "Secure the Age research item",
-          "item": "minecraft:cobblestone"
+          "title": "Set up a stonecutter",
+          "title_it": "Prepara un tagliapietre",
+          "item": "minecraft:stonecutter",
+          "count": 1
         }
       ],
       "rewards": [
         {
           "type": "item",
-          "item": "minecraft:cobblestone",
-          "count": 1
+          "item": "minecraft:glass",
+          "count": 12
+        },
+        {
+          "type": "xp",
+          "amount": 65
         }
       ]
     },
     {
       "key": "a02_farm",
-      "title": "Improve the food supply",
-      "title_it": "Migliora le scorte di cibo",
-      "subtitle": "Stone Age",
+      "title": "Simmer hearty stew",
+      "title_it": "Cucina stufato sostanzioso",
+      "subtitle": "Optional Supplies · Stone Age",
+      "subtitle_it": "Scorte Facoltative · Età della Pietra",
       "description": [
-        "Hardened stone is the first material that can support lasting work.",
-        "Stone walls and dependable tools turn a camp into a settlement."
+        "Stock proper Stone Age rations to sustain exploration and combat healing.",
+        "Varied diets grant stronger buffs through Nourished."
       ],
       "description_it": [
-        "Mura di pietra e utensili affidabili trasformano un accampamento in un insediamento.",
-        "La pietra temprata sostiene i primi lavori duraturi."
+        "Prepara provviste adatte all'Età della Pietra per sostenere esplorazioni e battaglie.",
+        "Una dieta varia offre bonus migliori tramite Nourished."
       ],
       "category": "Farming",
       "mandatory": false,
       "depends_on": [
         "a02_hoe"
       ],
-      "icon": "minecraft:bread",
+      "icon": "farmersdelight:beef_stew",
       "tasks": [
         {
           "type": "item",
-          "title": "Keep a nourishing meal in reserve",
-          "item": "minecraft:bread",
-          "count": 8
+          "title": "Simmer hearty stew",
+          "title_it": "Cucina stufato sostanzioso",
+          "item": "farmersdelight:beef_stew",
+          "count": 4
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:golden_carrot",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 40
+        }
+      ]
     },
     {
       "key": "a02_storage",
-      "title": "Organize the workshop",
-      "title_it": "Organizza il laboratorio",
-      "subtitle": "Stone Age",
+      "title": "Expand village chests",
+      "title_it": "Espandi i bauli del villaggio",
+      "subtitle": "Optional Logistics · Stone Age",
+      "subtitle_it": "Logistica Facoltativa · Età della Pietra",
       "description": [
-        "Hardened stone is the first material that can support lasting work.",
-        "Stone walls and dependable tools turn a camp into a settlement."
+        "Upgrade your workshop logistics with Stone Age storage solutions.",
+        "Organized chests and networks save hours of sorting late-game loot."
       ],
       "description_it": [
-        "Mura di pietra e utensili affidabili trasformano un accampamento in un insediamento.",
-        "La pietra temprata sostiene i primi lavori duraturi."
+        "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età della Pietra.",
+        "Un magazzino ordinato risparmia ore nella gestione del bottino."
       ],
       "category": "Storage",
       "mandatory": false,
@@ -469,25 +584,78 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Build a reliable storage chest",
+          "title": "Expand village chests",
+          "title_it": "Espandi i bauli del villaggio",
           "item": "minecraft:chest",
-          "count": 2
+          "count": 4
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "farmersdelight:cutting_board",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 40
+        }
+      ]
+    },
+    {
+      "key": "a02_automation",
+      "title": "Build a fast smoker",
+      "title_it": "Costruisci un affumicatore",
+      "subtitle": "Optional Automation · Stone Age",
+      "subtitle_it": "Automazione Facoltativa · Età della Pietra",
+      "description": [
+        "Set up repeatable Stone Age production to cut manual grinding.",
+        "Each Age rewards players who automate common crafting bottlenecks."
+      ],
+      "description_it": [
+        "Imposta produzione ripetibile nell'Età della Pietra per ridurre il lavoro manuale.",
+        "Ogni Età premia chi automatizza i colli di bottiglia più frequenti."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a02_research"
+      ],
+      "icon": "minecraft:smoker",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Build a fast smoker",
+          "title_it": "Costruisci un affumicatore",
+          "item": "minecraft:smoker",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:charcoal",
+          "count": 16
+        },
+        {
+          "type": "xp",
+          "amount": 60
+        }
+      ]
     },
     {
       "key": "a02_frontier",
-      "title": "Scout the frontier",
-      "title_it": "Esplora la frontiera",
-      "subtitle": "Stone Age",
+      "title": "Scout the Stone Age frontier",
+      "title_it": "Esplora la frontiera (Età della Pietra)",
+      "subtitle": "Exploration · Stone Age",
+      "subtitle_it": "Esplorazione · Età della Pietra",
       "description": [
-        "Hardened stone is the first material that can support lasting work.",
-        "Stone walls and dependable tools turn a camp into a settlement."
+        "Survey biomes and structures across the Overworld during the Stone Age.",
+        "A compass anchors your route back to base after long expeditions."
       ],
       "description_it": [
-        "Mura di pietra e utensili affidabili trasformano un accampamento in un insediamento.",
-        "La pietra temprata sostiene i primi lavori duraturi."
+        "Esplora biomi e strutture dell'Overworld durante l'Età della Pietra.",
+        "Una bussola garantisce sempre la via del ritorno verso la base."
       ],
       "category": "Exploration",
       "mandatory": false,
@@ -495,56 +663,41 @@
         "a02_sword",
         "a02_research"
       ],
-      "icon": "minecraft:compass",
+      "icon": "minecraft:map",
       "tasks": [
         {
           "type": "item",
-          "title": "Prepare a compass for a new expedition",
+          "title": "Carry a compass on expedition",
+          "title_it": "Porta una bussola in spedizione",
           "item": "minecraft:compass"
         }
       ],
-      "rewards": []
-    },
-    {
-      "key": "a02_automation",
-      "title": "Establish repeatable work",
-      "title_it": "Imposta un lavoro ripetibile",
-      "subtitle": "Stone Age",
-      "description": [
-        "Hardened stone is the first material that can support lasting work.",
-        "Stone walls and dependable tools turn a camp into a settlement."
-      ],
-      "description_it": [
-        "Mura di pietra e utensili affidabili trasformano un accampamento in un insediamento.",
-        "La pietra temprata sostiene i primi lavori duraturi."
-      ],
-      "category": "Automation",
-      "mandatory": false,
-      "depends_on": [
-        "a02_research"
-      ],
-      "icon": "minecraft:cobblestone",
-      "tasks": [
+      "rewards": [
         {
           "type": "item",
-          "title": "Apply the Age signature to a working station",
-          "item": "minecraft:cobblestone"
+          "item": "minecraft:torch",
+          "count": 16
+        },
+        {
+          "type": "xp",
+          "amount": 65
         }
       ],
-      "rewards": []
+      "shape": "diamond"
     },
     {
       "key": "a02_step_furnace",
       "title": "Light a furnace",
       "title_it": "Accendi una fornace",
-      "subtitle": "Stone Age",
+      "subtitle": "Step 1/5 · Stone Age",
+      "subtitle_it": "Passo 1/5 · Età della Pietra",
       "description": [
-        "Stone walls and dependable tools turn a camp into a settlement.",
-        "A required step of this Age's progression."
+        "Step 1 of 5 along the Stone Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "Mura di pietra e utensili affidabili trasformano un accampamento in un insediamento.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 1 di 5 nel percorso dell'Età della Pietra.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -556,28 +709,31 @@
         {
           "type": "item",
           "title": "Light a furnace",
+          "title_it": "Accendi una fornace",
           "item": "minecraft:furnace",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        2
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 46
+        }
       ]
     },
     {
       "key": "a02_step_bricks",
       "title": "Lay stone foundations",
       "title_it": "Posa fondamenta di pietra",
-      "subtitle": "Stone Age",
+      "subtitle": "Step 2/5 · Stone Age",
+      "subtitle_it": "Passo 2/5 · Età della Pietra",
       "description": [
-        "Stone walls and dependable tools turn a camp into a settlement.",
-        "A required step of this Age's progression."
+        "Step 2 of 5 along the Stone Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "Mura di pietra e utensili affidabili trasformano un accampamento in un insediamento.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 2 di 5 nel percorso dell'Età della Pietra.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -589,28 +745,31 @@
         {
           "type": "item",
           "title": "Lay stone foundations",
+          "title_it": "Posa fondamenta di pietra",
           "item": "minecraft:stone_bricks",
           "count": 32
         }
       ],
-      "rewards": [],
-      "position": [
-        -13,
-        4
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 46
+        }
       ]
     },
     {
       "key": "a02_step_barrel",
       "title": "Store your supplies",
       "title_it": "Conserva le provviste",
-      "subtitle": "Stone Age",
+      "subtitle": "Step 3/5 · Stone Age",
+      "subtitle_it": "Passo 3/5 · Età della Pietra",
       "description": [
-        "Stone walls and dependable tools turn a camp into a settlement.",
-        "A required step of this Age's progression."
+        "Step 3 of 5 along the Stone Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "Mura di pietra e utensili affidabili trasformano un accampamento in un insediamento.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 3 di 5 nel percorso dell'Età della Pietra.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -622,28 +781,31 @@
         {
           "type": "item",
           "title": "Store your supplies",
+          "title_it": "Conserva le provviste",
           "item": "minecraft:barrel",
           "count": 2
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        6
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 46
+        }
       ]
     },
     {
       "key": "a02_step_composter",
       "title": "Start a compost heap",
       "title_it": "Avvia un compostaggio",
-      "subtitle": "Stone Age",
+      "subtitle": "Step 4/5 · Stone Age",
+      "subtitle_it": "Passo 4/5 · Età della Pietra",
       "description": [
-        "Stone walls and dependable tools turn a camp into a settlement.",
-        "A required step of this Age's progression."
+        "Step 4 of 5 along the Stone Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "Mura di pietra e utensili affidabili trasformano un accampamento in un insediamento.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 4 di 5 nel percorso dell'Età della Pietra.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -655,28 +817,31 @@
         {
           "type": "item",
           "title": "Start a compost heap",
+          "title_it": "Avvia un compostaggio",
           "item": "minecraft:composter",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        -13,
-        8
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 46
+        }
       ]
     },
     {
       "key": "a02_step_cooking_pot",
       "title": "Cook a proper meal",
-      "title_it": "Cucina un pasto vero",
-      "subtitle": "Stone Age",
+      "title_it": "Cucina un pasto caldo",
+      "subtitle": "Step 5/5 · Stone Age",
+      "subtitle_it": "Passo 5/5 · Età della Pietra",
       "description": [
-        "Stone walls and dependable tools turn a camp into a settlement.",
-        "A required step of this Age's progression."
+        "Step 5 of 5 along the Stone Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "Mura di pietra e utensili affidabili trasformano un accampamento in un insediamento.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 5 di 5 nel percorso dell'Età della Pietra.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -688,30 +853,38 @@
         {
           "type": "item",
           "title": "Cook a proper meal",
+          "title_it": "Cucina un pasto caldo",
           "item": "farmersdelight:cooking_pot",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        10
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:oak_planks",
+          "count": 16
+        },
+        {
+          "type": "xp",
+          "amount": 49
+        }
       ]
     },
     {
       "key": "a02_nutrition",
-      "title": "Open the Nourished diet guide",
+      "title": "Read the Nourished diet guide",
       "title_it": "Apri la guida alimentare Nourished",
-      "subtitle": "Stone Age",
+      "subtitle": "Optional Milestone · Stone Age",
+      "subtitle_it": "Tappa Facoltativa · Età della Pietra",
       "description": [
-        "Stone walls and dependable tools turn a camp into a settlement.",
-        "This optional milestone introduces a signature system of the Age.",
-        "Evokers join raids from the fifth wave, which only Normal and Hard difficulty have; they also guard woodland mansions and illager forts."
+        "Balance all five food groups to unlock steady nutrition bonuses.",
+        "Optional highlight showcasing a signature mechanic of the Stone Age.",
+        "Evokers join raids from wave five on Normal or Hard, and guard woodland mansions and illager forts."
       ],
       "description_it": [
-        "Mura di pietra e utensili affidabili trasformano un accampamento in un insediamento.",
-        "Questa tappa facoltativa introduce un sistema caratteristico dell'Età.",
-        "Gli Evocatori arrivano nei raid dalla quinta ondata, che c'è solo a difficoltà Normale e Difficile; sorvegliano anche le magioni e i forti degli illager."
+        "Equilibra tutti e cinque i gruppi alimentari per ottenere bonus costanti.",
+        "Tappa facoltativa che introduce una meccanica chiave dell'Età della Pietra.",
+        "Gli Evocatori arrivano nei raid dalla quinta ondata (Normale/Difficile) e presidiano magioni e forti illager."
       ],
       "category": "Farming",
       "mandatory": false,
@@ -723,29 +896,33 @@
         {
           "type": "item",
           "title": "Read the five-group diet guide",
+          "title_it": "Leggi la guida alle cinque categorie alimentari",
           "item": "nourished:nourished_book"
         }
       ],
-      "rewards": [],
-      "position": [
-        15,
-        3
-      ]
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 65
+        }
+      ],
+      "shape": "circle"
     },
     {
       "key": "a02_age_boss",
       "title": "Defeat an Evoker",
       "title_it": "Sconfiggi un Evocatore",
-      "subtitle": "Stone Age",
+      "subtitle": "Age Boss · Stone Age",
+      "subtitle_it": "Boss dell'Età · Età della Pietra",
       "description": [
-        "Stone walls and dependable tools turn a camp into a settlement.",
-        "The Stone Age ends with a trial of strength: defeat an Evoker.",
-        "Evokers join raids from the fifth wave, which only Normal and Hard difficulty have; they also guard woodland mansions and illager forts."
+        "The Stone Age concludes with a trial of strength against an Evoker.",
+        "Bring your full armor set, weapon, and healing supplies.",
+        "Evokers join raids from wave five on Normal or Hard, and guard woodland mansions and illager forts."
       ],
       "description_it": [
-        "Mura di pietra e utensili affidabili trasformano un accampamento in un insediamento.",
-        "L'Età della Pietra si chiude con una prova di forza: sconfiggi un Evocatore.",
-        "Gli Evocatori arrivano nei raid dalla quinta ondata, che c'è solo a difficoltà Normale e Difficile; sorvegliano anche le magioni e i forti degli illager."
+        "L'Età della Pietra si chiude con una prova di forza contro un Evocatore.",
+        "Porta armatura completa, arma e scorte di cura.",
+        "Gli Evocatori arrivano nei raid dalla quinta ondata (Normale/Difficile) e presidiano magioni e forti illager."
       ],
       "category": "Bosses",
       "mandatory": true,
@@ -753,33 +930,42 @@
         "a02_sword",
         "a02_boots"
       ],
-      "icon": "minecraft:cobblestone",
+      "icon": "minecraft:totem_of_undying",
       "tasks": [
         {
           "type": "kill",
           "title": "Defeat an Evoker",
+          "title_it": "Sconfiggi un Evocatore",
           "entity": "minecraft:evoker",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        18,
-        3
-      ]
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:emerald",
+          "count": 12
+        },
+        {
+          "type": "xp_levels",
+          "amount": 2
+        }
+      ],
+      "shape": "gear"
     },
     {
       "key": "a02_complete",
       "title": "Complete the Stone Age",
       "title_it": "Completa l'Età della Pietra",
       "subtitle": "Mandatory Age milestone",
+      "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
         "Stone walls and dependable tools turn a camp into a settlement.",
-        "Bring the Age relic to the chapter seal. The reward unlocks the next Age."
+        "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
       ],
       "description_it": [
-        "Mura di pietra e utensili affidabili trasformano un accampamento in un insediamento.",
-        "Consegna la reliquia al sigillo del capitolo: la ricompensa sblocca la prossima Età."
+        "Mura di pietra e utensili affidabili trasformano un campo in un insediamento.",
+        "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,
@@ -808,7 +994,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Present the Age relic",
+          "title": "Present the Stone Age relic",
+          "title_it": "Consegna la reliquia dell'Età della Pietra",
           "item": "oalgocraft:relic_stone",
           "count": 1
         }
@@ -822,8 +1009,13 @@
           "type": "command",
           "command": "/puffish_skills points add @s puffish_skills:classes 2",
           "auto": "enabled"
+        },
+        {
+          "type": "xp_levels",
+          "amount": 4
         }
-      ]
+      ],
+      "shape": "octagon"
     }
   ]
 }

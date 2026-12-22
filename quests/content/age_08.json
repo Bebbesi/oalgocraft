@@ -3,84 +3,99 @@
   "key": "industrial",
   "chapter_title": "Industrial Age",
   "chapter_title_it": "Età Industriale",
-  "chapter_subtitle": "Industrial steel powers moving machinery, rails, and repeatable production.",
-  "chapter_subtitle_it": "L'acciaio industriale alimenta macchine, rotaie e produzione ripetibile.",
+  "chapter_subtitle": "Industrial steel drives moving shafts, rails, and repeatable factories.",
+  "chapter_subtitle_it": "L'acciaio industriale muove ingranaggi, rotaie e fabbriche automatizzate.",
   "icon": "create:andesite_alloy",
   "quests": [
     {
       "key": "a08_start",
       "title": "Enter the Industrial Age",
       "title_it": "Entra nell'Età Industriale",
-      "subtitle": "Industrial Age",
+      "subtitle": "Chapter Start · Industrial Age",
+      "subtitle_it": "Inizio Capitolo · Età Industriale",
       "description": [
-        "Industrial steel powers moving machinery, rails, and repeatable production.",
-        "Confirm that this Age is now your active frontier."
+        "Industrial steel drives moving shafts, rails, and repeatable factories.",
+        "Mark the Industrial Age as your active frontier to unlock its quests."
       ],
       "description_it": [
-        "L'acciaio industriale alimenta macchine, rotaie e produzione ripetibile.",
-        "Conferma questa Età come frontiera attiva."
+        "L'acciaio industriale muove ingranaggi, rotaie e fabbriche automatizzate.",
+        "Conferma l'Età Industriale come frontiera attiva per sbloccare le missioni."
       ],
       "category": "Getting Started",
       "mandatory": true,
       "depends_on": [
         "a07_complete"
       ],
-      "icon": "create:andesite_alloy",
+      "icon": "create:precision_mechanism",
       "tasks": [
         {
           "type": "checkmark",
-          "title": "Record your first field note"
+          "title": "Begin the Industrial Age",
+          "title_it": "Inizia l'Età Industriale"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 140
+        }
+      ],
+      "shape": "hexagon"
     },
     {
       "key": "a08_field_kit",
-      "title": "Prepare a field kit",
-      "title_it": "Prepara un kit da campo",
-      "subtitle": "Industrial Age",
+      "title": "Carry an engineer's wrench",
+      "title_it": "Porta una chiave inglese",
+      "subtitle": "Field Prep · Industrial Age",
+      "subtitle_it": "Preparazione · Età Industriale",
       "description": [
-        "A precision mechanism is the sign that craft has become industry.",
-        "Industrial steel powers moving machinery, rails, and repeatable production."
+        "Every expedition in the Industrial Age starts with reliable field gear.",
+        "Keep these supplies ready before heading underground or into new biomes."
       ],
       "description_it": [
-        "L'acciaio industriale alimenta macchine, rotaie e produzione ripetibile.",
-        "Un meccanismo di precisione segna il passaggio dall'artigianato all'industria."
+        "Ogni spedizione nell'Età Industriale inizia con attrezzatura da campo affidabile.",
+        "Tieni pronte queste scorte prima di scendere in miniera o esplorare."
       ],
       "category": "Survival",
       "mandatory": true,
       "depends_on": [
         "a08_start"
       ],
-      "icon": "minecraft:torch",
+      "icon": "create:wrench",
       "tasks": [
         {
           "type": "item",
-          "title": "Carry a dependable camp supply",
-          "item": "minecraft:torch",
-          "count": 8
+          "title": "Prepare carry an engineer's wrench",
+          "title_it": "Porta una chiave inglese",
+          "item": "create:wrench",
+          "count": 1
         }
       ],
       "rewards": [
         {
           "type": "item",
-          "item": "minecraft:torch",
-          "count": 8
+          "item": "create:builders_tea",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 100
         }
       ]
     },
     {
       "key": "a08_signature_material",
       "title": "Secure industrial steel",
-      "title_it": "Ottieni industrial steel",
-      "subtitle": "Industrial Age",
+      "title_it": "Ottieni l'acciaio industriale",
+      "subtitle": "Key Material · Industrial Age",
+      "subtitle_it": "Materiale Chiave · Età Industriale",
       "description": [
-        "A precision mechanism is the sign that craft has become industry.",
-        "Industrial steel powers moving machinery, rails, and repeatable production."
+        "Industrial steel is the defining material of the Industrial Age.",
+        "You need a steady supply to forge this tier's tools, weapons, and armor."
       ],
       "description_it": [
-        "L'acciaio industriale alimenta macchine, rotaie e produzione ripetibile.",
-        "Un meccanismo di precisione segna il passaggio dall'artigianato all'industria."
+        "Materiale simbolo dell'Età Industriale: l'acciaio industriale.",
+        "Ti servirà in quantità costante per forgiare utensili, armi e armature."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -91,7 +106,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Gather the signature material: industrial steel",
+          "title": "Gather 4x industrial steel",
+          "title_it": "Raccogli 4x l'acciaio industriale",
           "item": "oalgocraft:industrial_steel_ingot",
           "count": 4
         }
@@ -99,23 +115,28 @@
       "rewards": [
         {
           "type": "item",
-          "item": "oalgocraft:industrial_steel_ingot",
-          "count": 2
+          "item": "create:andesite_casing",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 150
         }
       ]
     },
     {
       "key": "a08_pickaxe",
-      "title": "Make a mining tool",
-      "title_it": "Crea uno strumento da miniera",
-      "subtitle": "Industrial Age",
+      "title": "Industrial Steel Pickaxe",
+      "title_it": "Piccone d'Acciaio Industriale",
+      "subtitle": "Tools · Industrial Age",
+      "subtitle_it": "Utensili · Età Industriale",
       "description": [
-        "A precision mechanism is the sign that craft has become industry.",
-        "Industrial steel powers moving machinery, rails, and repeatable production."
+        "Forge the Industrial Steel pickaxe to crack tougher ores and speed up mining.",
+        "Stronger mining tiers unlock essential resources for later branches."
       ],
       "description_it": [
-        "L'acciaio industriale alimenta macchine, rotaie e produzione ripetibile.",
-        "Un meccanismo di precisione segna il passaggio dall'artigianato all'industria."
+        "Forgia il Piccone d'Acciaio Industriale per rompere minerali più duri e scavare più veloce.",
+        "Un grado superiore apre l'accesso alle risorse dei rami successivi."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -126,24 +147,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age pickaxe",
+          "title": "Craft the Industrial Steel pickaxe",
+          "title_it": "Forgia il Piccone d'Acciaio Industriale",
           "item": "oalgocraft:industrial_steel_pickaxe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 121
+        }
+      ]
     },
     {
       "key": "a08_axe",
-      "title": "Equip for woodwork",
-      "title_it": "Preparati a lavorare il legno",
-      "subtitle": "Industrial Age",
+      "title": "Industrial Steel Axe",
+      "title_it": "Ascia d'Acciaio Industriale",
+      "subtitle": "Tools · Industrial Age",
+      "subtitle_it": "Utensili · Età Industriale",
       "description": [
-        "A precision mechanism is the sign that craft has become industry.",
-        "Industrial steel powers moving machinery, rails, and repeatable production."
+        "The Industrial Steel axe harvests timber quickly and doubles as a heavy cleaver.",
+        "This node opens the armor crafting chain and storage upgrades."
       ],
       "description_it": [
-        "L'acciaio industriale alimenta macchine, rotaie e produzione ripetibile.",
-        "Un meccanismo di precisione segna il passaggio dall'artigianato all'industria."
+        "L'Ascia d'Acciaio Industriale abbatte il legname rapidamente e colpisce duro in mischia.",
+        "Questo nodo sblocca il ramo dell'armatura e il potenziamento dei depositi."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -154,24 +182,36 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age axe",
+          "title": "Craft the Industrial Steel axe",
+          "title_it": "Forgia l'Ascia d'Acciaio Industriale",
           "item": "oalgocraft:industrial_steel_axe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "create:belt_connector",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 100
+        }
+      ]
     },
     {
       "key": "a08_shovel",
-      "title": "Shape the terrain",
-      "title_it": "Modella il terreno",
-      "subtitle": "Industrial Age",
+      "title": "Industrial Steel Shovel",
+      "title_it": "Pala d'Acciaio Industriale",
+      "subtitle": "Tools · Industrial Age",
+      "subtitle_it": "Utensili · Età Industriale",
       "description": [
-        "A precision mechanism is the sign that craft has become industry.",
-        "Industrial steel powers moving machinery, rails, and repeatable production."
+        "Use the Industrial Steel shovel to clear earth, gravel, and sand when expanding your base.",
+        "Fast terrain clearing saves time during quarry and build projects."
       ],
       "description_it": [
-        "L'acciaio industriale alimenta macchine, rotaie e produzione ripetibile.",
-        "Un meccanismo di precisione segna il passaggio dall'artigianato all'industria."
+        "Usa la Pala d'Acciaio Industriale per rimuovere terra, ghiaia e sabbia mentre espandi la base.",
+        "Spianare rapidamente il terreno velocizza cave e costruzioni."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -182,24 +222,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age shovel",
+          "title": "Craft the Industrial Steel shovel",
+          "title_it": "Forgia la Pala d'Acciaio Industriale",
           "item": "oalgocraft:industrial_steel_shovel"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 98
+        }
+      ]
     },
     {
       "key": "a08_hoe",
-      "title": "Secure a harvest",
-      "title_it": "Assicura un raccolto",
-      "subtitle": "Industrial Age",
+      "title": "Industrial Steel Hoe",
+      "title_it": "Zappa d'Acciaio Industriale",
+      "subtitle": "Farming · Industrial Age",
+      "subtitle_it": "Agricoltura · Età Industriale",
       "description": [
-        "A precision mechanism is the sign that craft has become industry.",
-        "Industrial steel powers moving machinery, rails, and repeatable production."
+        "Till productive farmland and clear leaves with the Industrial Steel hoe.",
+        "Reliable harvests keep your food diversity high throughout the Age."
       ],
       "description_it": [
-        "L'acciaio industriale alimenta macchine, rotaie e produzione ripetibile.",
-        "Un meccanismo di precisione segna il passaggio dall'artigianato all'industria."
+        "Ara campi fertili e ripulisci le chiome con la Zappa d'Acciaio Industriale.",
+        "Un buon raccolto mantiene alta la varietà alimentare per tutta l'Età."
       ],
       "category": "Farming",
       "mandatory": true,
@@ -210,24 +257,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age hoe",
+          "title": "Craft the Industrial Steel hoe",
+          "title_it": "Forgia la Zappa d'Acciaio Industriale",
           "item": "oalgocraft:industrial_steel_hoe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 98
+        }
+      ]
     },
     {
       "key": "a08_sword",
-      "title": "Train with the new edge",
-      "title_it": "Addestrati con la nuova lama",
-      "subtitle": "Industrial Age",
+      "title": "Industrial Steel Sword",
+      "title_it": "Spada d'Acciaio Industriale",
+      "subtitle": "Combat · Industrial Age",
+      "subtitle_it": "Combattimento · Età Industriale",
       "description": [
-        "A precision mechanism is the sign that craft has become industry.",
-        "Industrial steel powers moving machinery, rails, and repeatable production."
+        "A sharp Industrial Steel blade is essential before facing this Age's guardian.",
+        "Pair it with armor and food before venturing into hostile territory."
       ],
       "description_it": [
-        "L'acciaio industriale alimenta macchine, rotaie e produzione ripetibile.",
-        "Un meccanismo di precisione segna il passaggio dall'artigianato all'industria."
+        "Una lama d'Acciaio Industriale affilata è indispensabile contro il guardiano dell'Età.",
+        "Abbinala a un'armatura completa e provviste prima di uscire."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -238,24 +292,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age sword",
+          "title": "Craft the Industrial Steel sword",
+          "title_it": "Forgia la Spada d'Acciaio Industriale",
           "item": "oalgocraft:industrial_steel_sword"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 150
+        }
+      ]
     },
     {
       "key": "a08_spear",
-      "title": "Choose a reach weapon",
-      "title_it": "Scegli un'arma dalla lunga portata",
-      "subtitle": "Industrial Age",
+      "title": "Industrial Steel Spear",
+      "title_it": "Lancia d'Acciaio Industriale",
+      "subtitle": "Optional Weapon · Industrial Age",
+      "subtitle_it": "Arma Facoltativa · Età Industriale",
       "description": [
-        "A precision mechanism is the sign that craft has become industry.",
-        "Industrial steel powers moving machinery, rails, and repeatable production."
+        "The Industrial Steel spear trades sweeping cuts for safer reach against charging foes.",
+        "Ideal for holding narrow dungeon corridors and mounted duels."
       ],
       "description_it": [
-        "L'acciaio industriale alimenta macchine, rotaie e produzione ripetibile.",
-        "Un meccanismo di precisione segna il passaggio dall'artigianato all'industria."
+        "La Lancia d'Acciaio Industriale offre portata superiore per tenere a distanza i nemici.",
+        "Ideale nei corridoi stretti dei dungeon e negli scontri veloci."
       ],
       "category": "Weapons and Armor",
       "mandatory": false,
@@ -266,24 +327,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age spear",
+          "title": "Craft the Industrial Steel spear",
+          "title_it": "Forgia la Lancia d'Acciaio Industriale",
           "item": "oalgocraft:industrial_steel_spear"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 121
+        }
+      ]
     },
     {
       "key": "a08_helmet",
-      "title": "Protect the head",
-      "title_it": "Proteggi la testa",
-      "subtitle": "Industrial Age",
+      "title": "Industrial Steel Helmet",
+      "title_it": "Elmo d'Acciaio Industriale",
+      "subtitle": "Armor 1/4 · Industrial Age",
+      "subtitle_it": "Armatura 1/4 · Età Industriale",
       "description": [
-        "A precision mechanism is the sign that craft has become industry.",
-        "Industrial steel powers moving machinery, rails, and repeatable production."
+        "Start the Industrial Steel armor set by shielding your head against ambush hits.",
+        "Completing the full set dramatically improves boss survivability."
       ],
       "description_it": [
-        "L'acciaio industriale alimenta macchine, rotaie e produzione ripetibile.",
-        "Un meccanismo di precisione segna il passaggio dall'artigianato all'industria."
+        "Inizia il set d'armatura d'Acciaio Industriale proteggendo la testa dagli agguati.",
+        "Completare il set aumenta drasticamente la resistenza contro i boss."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -294,24 +362,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age helmet",
+          "title": "Craft the Industrial Steel helmet",
+          "title_it": "Forgia l'Elmo d'Acciaio Industriale",
           "item": "oalgocraft:industrial_steel_helmet"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 100
+        }
+      ]
     },
     {
       "key": "a08_chestplate",
-      "title": "Build a strong cuirass",
-      "title_it": "Crea una corazza resistente",
-      "subtitle": "Industrial Age",
+      "title": "Industrial Steel Chestplate",
+      "title_it": "Corazza d'Acciaio Industriale",
+      "subtitle": "Armor 2/4 · Industrial Age",
+      "subtitle_it": "Armatura 2/4 · Età Industriale",
       "description": [
-        "A precision mechanism is the sign that craft has become industry.",
-        "Industrial steel powers moving machinery, rails, and repeatable production."
+        "The Industrial Steel chestplate supplies the bulk of your armor rating.",
+        "Enchant it early if you plan to explore dangerous structures."
       ],
       "description_it": [
-        "L'acciaio industriale alimenta macchine, rotaie e produzione ripetibile.",
-        "Un meccanismo di precisione segna il passaggio dall'artigianato all'industria."
+        "La Corazza d'Acciaio Industriale garantisce la parte principale della tua difesa.",
+        "Valuta di incantarla presto prima di entrare in strutture pericolose."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -322,24 +397,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age chestplate",
+          "title": "Craft the Industrial Steel chestplate",
+          "title_it": "Forgia la Corazza d'Acciaio Industriale",
           "item": "oalgocraft:industrial_steel_chestplate"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 150
+        }
+      ]
     },
     {
       "key": "a08_leggings",
-      "title": "Protect the legs",
-      "title_it": "Proteggi le gambe",
-      "subtitle": "Industrial Age",
+      "title": "Industrial Steel Leggings",
+      "title_it": "Gambali d'Acciaio Industriale",
+      "subtitle": "Armor 3/4 · Industrial Age",
+      "subtitle_it": "Armatura 3/4 · Età Industriale",
       "description": [
-        "A precision mechanism is the sign that craft has become industry.",
-        "Industrial steel powers moving machinery, rails, and repeatable production."
+        "Reinforce your stance with Industrial Steel leggings before the final push.",
+        "Three-quarters of the armor set is now ready for heavy combat."
       ],
       "description_it": [
-        "L'acciaio industriale alimenta macchine, rotaie e produzione ripetibile.",
-        "Un meccanismo di precisione segna il passaggio dall'artigianato all'industria."
+        "Rinforza la tua difesa con i Gambali d'Acciaio Industriale prima dello scontro.",
+        "Tre quarti del set d'armatura sono ora pronti per il combattimento."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -350,24 +432,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age leggings",
+          "title": "Craft the Industrial Steel leggings",
+          "title_it": "Forgia i Gambali d'Acciaio Industriale",
           "item": "oalgocraft:industrial_steel_leggings"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 121
+        }
+      ]
     },
     {
       "key": "a08_boots",
-      "title": "Finish the armor set",
-      "title_it": "Completa il set d'armatura",
-      "subtitle": "Industrial Age",
+      "title": "Industrial Steel Boots",
+      "title_it": "Stivali d'Acciaio Industriale",
+      "subtitle": "Armor 4/4 · Industrial Age",
+      "subtitle_it": "Armatura 4/4 · Età Industriale",
       "description": [
-        "A precision mechanism is the sign that craft has become industry.",
-        "Industrial steel powers moving machinery, rails, and repeatable production."
+        "Complete the Industrial Steel armor set and prepare to challenge the Age boss.",
+        "Together with your sword, this unlocks the chapter's trial of strength."
       ],
       "description_it": [
-        "L'acciaio industriale alimenta macchine, rotaie e produzione ripetibile.",
-        "Un meccanismo di precisione segna il passaggio dall'artigianato all'industria."
+        "Completa il set d'armatura d'Acciaio Industriale e preparati a sfidare il boss dell'Età.",
+        "Insieme alla spada, apre la prova di forza conclusiva del capitolo."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -378,24 +467,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age boots",
+          "title": "Craft the Industrial Steel boots",
+          "title_it": "Forgia gli Stivali d'Acciaio Industriale",
           "item": "oalgocraft:industrial_steel_boots"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 121
+        }
+      ]
     },
     {
       "key": "a08_research",
-      "title": "Study the Age signature",
-      "title_it": "Studia la firma dell'Età",
-      "subtitle": "Industrial Age",
+      "title": "Cast andesite alloy",
+      "title_it": "Cola lega di andesite",
+      "subtitle": "Research · Industrial Age",
+      "subtitle_it": "Ricerca · Età Industriale",
       "description": [
-        "A precision mechanism is the sign that craft has become industry.",
-        "Industrial steel powers moving machinery, rails, and repeatable production."
+        "Andesite alloy is the backbone of Create shafts, gears, and factories.",
+        "This unlocks the core Industrial Age mod progression line."
       ],
       "description_it": [
-        "L'acciaio industriale alimenta macchine, rotaie e produzione ripetibile.",
-        "Un meccanismo di precisione segna il passaggio dall'artigianato all'industria."
+        "La lega di andesite è la base degli alberi, ingranaggi e fabbriche Create.",
+        "Sblocca il percorso principale delle mod dell'Età Industriale."
       ],
       "category": "Research",
       "mandatory": true,
@@ -406,88 +502,160 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Secure the Age research item",
-          "item": "create:andesite_alloy"
+          "title": "Cast andesite alloy",
+          "title_it": "Cola lega di andesite",
+          "item": "create:andesite_alloy",
+          "count": 8
         }
       ],
       "rewards": [
         {
           "type": "item",
-          "item": "create:andesite_alloy",
-          "count": 1
+          "item": "create:brass_casing",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 155
         }
       ]
     },
     {
       "key": "a08_farm",
-      "title": "Improve the food supply",
-      "title_it": "Migliora le scorte di cibo",
-      "subtitle": "Industrial Age",
+      "title": "Pack factory sweet rolls",
+      "title_it": "Prepara dolci da officina",
+      "subtitle": "Optional Supplies · Industrial Age",
+      "subtitle_it": "Scorte Facoltative · Età Industriale",
       "description": [
-        "A precision mechanism is the sign that craft has become industry.",
-        "Industrial steel powers moving machinery, rails, and repeatable production."
+        "Stock proper Industrial Age rations to sustain exploration and combat healing.",
+        "Varied diets grant stronger buffs through Nourished."
       ],
       "description_it": [
-        "L'acciaio industriale alimenta macchine, rotaie e produzione ripetibile.",
-        "Un meccanismo di precisione segna il passaggio dall'artigianato all'industria."
+        "Prepara provviste adatte all'Età Industriale per sostenere esplorazioni e battaglie.",
+        "Una dieta varia offre bonus migliori tramite Nourished."
       ],
       "category": "Farming",
       "mandatory": false,
       "depends_on": [
         "a08_hoe"
       ],
-      "icon": "minecraft:bread",
+      "icon": "create:sweet_roll",
       "tasks": [
         {
           "type": "item",
-          "title": "Keep a nourishing meal in reserve",
-          "item": "minecraft:bread",
+          "title": "Pack factory sweet rolls",
+          "title_it": "Prepara dolci da officina",
+          "item": "create:sweet_roll",
           "count": 8
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "create:brass_ingot",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 100
+        }
+      ]
     },
     {
       "key": "a08_storage",
-      "title": "Organize the workshop",
-      "title_it": "Organizza il laboratorio",
-      "subtitle": "Industrial Age",
+      "title": "Assemble item vaults",
+      "title_it": "Assembla depositi Create",
+      "subtitle": "Optional Logistics · Industrial Age",
+      "subtitle_it": "Logistica Facoltativa · Età Industriale",
       "description": [
-        "A precision mechanism is the sign that craft has become industry.",
-        "Industrial steel powers moving machinery, rails, and repeatable production."
+        "Upgrade your workshop logistics with Industrial Age storage solutions.",
+        "Organized chests and networks save hours of sorting late-game loot."
       ],
       "description_it": [
-        "L'acciaio industriale alimenta macchine, rotaie e produzione ripetibile.",
-        "Un meccanismo di precisione segna il passaggio dall'artigianato all'industria."
+        "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età Industriale.",
+        "Un magazzino ordinato risparmia ore nella gestione del bottino."
       ],
       "category": "Storage",
       "mandatory": false,
       "depends_on": [
         "a08_axe"
       ],
-      "icon": "minecraft:chest",
+      "icon": "create:item_vault",
       "tasks": [
         {
           "type": "item",
-          "title": "Build a reliable storage chest",
-          "item": "minecraft:chest",
+          "title": "Assemble item vaults",
+          "title_it": "Assembla depositi Create",
+          "item": "create:item_vault",
           "count": 2
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "sophisticatedstorage:basic_tier_upgrade",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 100
+        }
+      ]
+    },
+    {
+      "key": "a08_automation",
+      "title": "Mount a mechanical deployer",
+      "title_it": "Monta un deployer meccanico",
+      "subtitle": "Optional Automation · Industrial Age",
+      "subtitle_it": "Automazione Facoltativa · Età Industriale",
+      "description": [
+        "Set up repeatable Industrial Age production to cut manual grinding.",
+        "Each Age rewards players who automate common crafting bottlenecks."
+      ],
+      "description_it": [
+        "Imposta produzione ripetibile nell'Età Industriale per ridurre il lavoro manuale.",
+        "Ogni Età premia chi automatizza i colli di bottiglia più frequenti."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a08_research"
+      ],
+      "icon": "create:deployer",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Mount a mechanical deployer",
+          "title_it": "Monta un deployer meccanico",
+          "item": "create:deployer",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "create:precision_mechanism",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 150
+        }
+      ]
     },
     {
       "key": "a08_frontier",
-      "title": "Scout the frontier",
-      "title_it": "Esplora la frontiera",
-      "subtitle": "Industrial Age",
+      "title": "Scout the Industrial Age frontier",
+      "title_it": "Esplora la frontiera (Età Industriale)",
+      "subtitle": "Exploration · Industrial Age",
+      "subtitle_it": "Esplorazione · Età Industriale",
       "description": [
-        "A precision mechanism is the sign that craft has become industry.",
-        "Industrial steel powers moving machinery, rails, and repeatable production."
+        "Survey biomes and structures across the Overworld during the Industrial Age.",
+        "A compass anchors your route back to base after long expeditions."
       ],
       "description_it": [
-        "L'acciaio industriale alimenta macchine, rotaie e produzione ripetibile.",
-        "Un meccanismo di precisione segna il passaggio dall'artigianato all'industria."
+        "Esplora biomi e strutture dell'Overworld durante l'Età Industriale.",
+        "Una bussola garantisce sempre la via del ritorno verso la base."
       ],
       "category": "Exploration",
       "mandatory": false,
@@ -495,56 +663,41 @@
         "a08_sword",
         "a08_research"
       ],
-      "icon": "minecraft:compass",
+      "icon": "minecraft:map",
       "tasks": [
         {
           "type": "item",
-          "title": "Prepare a compass for a new expedition",
+          "title": "Carry a compass on expedition",
+          "title_it": "Porta una bussola in spedizione",
           "item": "minecraft:compass"
         }
       ],
-      "rewards": []
-    },
-    {
-      "key": "a08_automation",
-      "title": "Establish repeatable work",
-      "title_it": "Imposta un lavoro ripetibile",
-      "subtitle": "Industrial Age",
-      "description": [
-        "A precision mechanism is the sign that craft has become industry.",
-        "Industrial steel powers moving machinery, rails, and repeatable production."
-      ],
-      "description_it": [
-        "L'acciaio industriale alimenta macchine, rotaie e produzione ripetibile.",
-        "Un meccanismo di precisione segna il passaggio dall'artigianato all'industria."
-      ],
-      "category": "Automation",
-      "mandatory": false,
-      "depends_on": [
-        "a08_research"
-      ],
-      "icon": "create:andesite_alloy",
-      "tasks": [
+      "rewards": [
         {
           "type": "item",
-          "title": "Apply the Age signature to a working station",
-          "item": "create:andesite_alloy"
+          "item": "create:builders_tea",
+          "count": 6
+        },
+        {
+          "type": "xp",
+          "amount": 155
         }
       ],
-      "rewards": []
+      "shape": "diamond"
     },
     {
       "key": "a08_step_cogwheel",
       "title": "Cut cogwheels",
       "title_it": "Taglia ingranaggi",
-      "subtitle": "Industrial Age",
+      "subtitle": "Step 1/5 · Industrial Age",
+      "subtitle_it": "Passo 1/5 · Età Industriale",
       "description": [
-        "Industrial steel powers moving machinery, rails, and repeatable production.",
-        "A required step of this Age's progression."
+        "Step 1 of 5 along the Industrial Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "L'acciaio industriale alimenta macchine, rotaie e produzione ripetibile.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 1 di 5 nel percorso dell'Età Industriale.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -556,28 +709,31 @@
         {
           "type": "item",
           "title": "Cut cogwheels",
+          "title_it": "Taglia ingranaggi",
           "item": "create:cogwheel",
           "count": 8
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        2
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 118
+        }
       ]
     },
     {
       "key": "a08_step_water_wheel",
       "title": "Harness a water wheel",
       "title_it": "Sfrutta una ruota idraulica",
-      "subtitle": "Industrial Age",
+      "subtitle": "Step 2/5 · Industrial Age",
+      "subtitle_it": "Passo 2/5 · Età Industriale",
       "description": [
-        "Industrial steel powers moving machinery, rails, and repeatable production.",
-        "A required step of this Age's progression."
+        "Step 2 of 5 along the Industrial Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "L'acciaio industriale alimenta macchine, rotaie e produzione ripetibile.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 2 di 5 nel percorso dell'Età Industriale.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -589,28 +745,31 @@
         {
           "type": "item",
           "title": "Harness a water wheel",
+          "title_it": "Sfrutta una ruota idraulica",
           "item": "create:water_wheel",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        -13,
-        4
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 118
+        }
       ]
     },
     {
       "key": "a08_step_press",
       "title": "Build a mechanical press",
       "title_it": "Costruisci una pressa meccanica",
-      "subtitle": "Industrial Age",
+      "subtitle": "Step 3/5 · Industrial Age",
+      "subtitle_it": "Passo 3/5 · Età Industriale",
       "description": [
-        "Industrial steel powers moving machinery, rails, and repeatable production.",
-        "A required step of this Age's progression."
+        "Step 3 of 5 along the Industrial Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "L'acciaio industriale alimenta macchine, rotaie e produzione ripetibile.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 3 di 5 nel percorso dell'Età Industriale.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -622,28 +781,31 @@
         {
           "type": "item",
           "title": "Build a mechanical press",
+          "title_it": "Costruisci una pressa meccanica",
           "item": "create:mechanical_press",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        6
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 118
+        }
       ]
     },
     {
       "key": "a08_step_brass",
       "title": "Alloy brass",
       "title_it": "Crea l'ottone",
-      "subtitle": "Industrial Age",
+      "subtitle": "Step 4/5 · Industrial Age",
+      "subtitle_it": "Passo 4/5 · Età Industriale",
       "description": [
-        "Industrial steel powers moving machinery, rails, and repeatable production.",
-        "A required step of this Age's progression."
+        "Step 4 of 5 along the Industrial Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "L'acciaio industriale alimenta macchine, rotaie e produzione ripetibile.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 4 di 5 nel percorso dell'Età Industriale.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -655,28 +817,31 @@
         {
           "type": "item",
           "title": "Alloy brass",
+          "title_it": "Crea l'ottone",
           "item": "create:brass_ingot",
           "count": 8
         }
       ],
-      "rewards": [],
-      "position": [
-        -13,
-        8
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 118
+        }
       ]
     },
     {
       "key": "a08_step_coke_brick",
       "title": "Capture a blaze burner",
       "title_it": "Cattura un bruciatore blaze",
-      "subtitle": "Industrial Age",
+      "subtitle": "Step 5/5 · Industrial Age",
+      "subtitle_it": "Passo 5/5 · Età Industriale",
       "description": [
-        "Industrial steel powers moving machinery, rails, and repeatable production.",
-        "A required step of this Age's progression."
+        "Step 5 of 5 along the Industrial Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "L'acciaio industriale alimenta macchine, rotaie e produzione ripetibile.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 5 di 5 nel percorso dell'Età Industriale.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -688,28 +853,36 @@
         {
           "type": "item",
           "title": "Capture a blaze burner",
+          "title_it": "Cattura un bruciatore blaze",
           "item": "create:blaze_burner",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        10
+      "rewards": [
+        {
+          "type": "item",
+          "item": "immersiveengineering:treated_wood_horizontal",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 121
+        }
       ]
     },
     {
       "key": "a08_millstone",
-      "title": "Build a working millstone",
-      "title_it": "Costruisci una macina funzionante",
-      "subtitle": "Industrial Age",
+      "title": "Build a Create millstone",
+      "title_it": "Costruisci una macina Create",
+      "subtitle": "Optional Milestone · Industrial Age",
+      "subtitle_it": "Tappa Facoltativa · Età Industriale",
       "description": [
-        "Industrial steel powers moving machinery, rails, and repeatable production.",
-        "This optional milestone introduces a signature system of the Age."
+        "Millstone rotation grinds grain, ore scraps, and dyes automatically.",
+        "Optional highlight showcasing a signature mechanic of the Industrial Age."
       ],
       "description_it": [
-        "L'acciaio industriale alimenta macchine, rotaie e produzione ripetibile.",
-        "Questa tappa facoltativa introduce un sistema caratteristico dell'Età."
+        "La rotazione della macina trita cereali, minerali e coloranti in automatico.",
+        "Tappa facoltativa che introduce una meccanica chiave dell'Età Industriale."
       ],
       "category": "Automation",
       "mandatory": false,
@@ -720,28 +893,32 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Build the Create millstone",
+          "title": "Craft a Create millstone",
+          "title_it": "Crea una macina Create",
           "item": "create:millstone"
         }
       ],
-      "rewards": [],
-      "position": [
-        15,
-        3
-      ]
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 155
+        }
+      ],
+      "shape": "circle"
     },
     {
       "key": "a08_age_boss",
       "title": "Defeat the Ferrous Wroughtnaut",
       "title_it": "Sconfiggi il Ferrous Wroughtnaut",
-      "subtitle": "Industrial Age",
+      "subtitle": "Age Boss · Industrial Age",
+      "subtitle_it": "Boss dell'Età · Età Industriale",
       "description": [
-        "Industrial steel powers moving machinery, rails, and repeatable production.",
-        "The Industrial Age ends with a trial of strength: defeat the Ferrous Wroughtnaut."
+        "The Industrial Age concludes with a trial of strength against the Ferrous Wroughtnaut.",
+        "Bring your full armor set, weapon, and healing supplies."
       ],
       "description_it": [
-        "L'acciaio industriale alimenta macchine, rotaie e produzione ripetibile.",
-        "L'Età Industriale si chiude con una prova di forza: sconfiggi il Ferrous Wroughtnaut."
+        "L'Età Industriale si chiude con una prova di forza contro il Ferrous Wroughtnaut.",
+        "Porta armatura completa, arma e scorte di cura."
       ],
       "category": "Bosses",
       "mandatory": true,
@@ -749,33 +926,42 @@
         "a08_sword",
         "a08_boots"
       ],
-      "icon": "create:andesite_alloy",
+      "icon": "mowziesmobs:wrought_axe",
       "tasks": [
         {
           "type": "kill",
           "title": "Defeat the Ferrous Wroughtnaut",
+          "title_it": "Sconfiggi il Ferrous Wroughtnaut",
           "entity": "mowziesmobs:ferrous_wroughtnaut",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        18,
-        3
-      ]
+      "rewards": [
+        {
+          "type": "item",
+          "item": "create:precision_mechanism",
+          "count": 4
+        },
+        {
+          "type": "xp_levels",
+          "amount": 4
+        }
+      ],
+      "shape": "gear"
     },
     {
       "key": "a08_complete",
       "title": "Complete the Industrial Age",
       "title_it": "Completa l'Età Industriale",
       "subtitle": "Mandatory Age milestone",
+      "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
-        "Industrial steel powers moving machinery, rails, and repeatable production.",
-        "Bring the Age relic to the chapter seal. The reward unlocks the next Age."
+        "Industrial steel drives moving shafts, rails, and repeatable factories.",
+        "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
       ],
       "description_it": [
-        "L'acciaio industriale alimenta macchine, rotaie e produzione ripetibile.",
-        "Consegna la reliquia al sigillo del capitolo: la ricompensa sblocca la prossima Età."
+        "L'acciaio industriale muove ingranaggi, rotaie e fabbriche automatizzate.",
+        "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,
@@ -804,7 +990,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Present the Age relic",
+          "title": "Present the Industrial Age relic",
+          "title_it": "Consegna la reliquia dell'Età Industriale",
           "item": "oalgocraft:relic_industrial",
           "count": 1
         }
@@ -818,8 +1005,13 @@
           "type": "command",
           "command": "/puffish_skills points add @s puffish_skills:classes 2",
           "auto": "enabled"
+        },
+        {
+          "type": "xp_levels",
+          "amount": 7
         }
-      ]
+      ],
+      "shape": "octagon"
     }
   ]
 }

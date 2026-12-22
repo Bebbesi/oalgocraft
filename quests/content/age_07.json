@@ -3,84 +3,99 @@
   "key": "renaissance",
   "chapter_title": "Renaissance Age",
   "chapter_title_it": "Età del Rinascimento",
-  "chapter_subtitle": "Arcane steel carries source magic into alchemy and sky-island travel.",
-  "chapter_subtitle_it": "L'acciaio arcano porta la magia della Fonte nell'alchimia e nelle isole sospese.",
+  "chapter_subtitle": "Arcane steel brings source magic, spellbooks, and sky alchemy together.",
+  "chapter_subtitle_it": "L'acciaio arcano unisce magia della Fonte, libri d'incantesimi e alchimia.",
   "icon": "ars_nouveau:source_gem",
   "quests": [
     {
       "key": "a07_start",
       "title": "Enter the Renaissance Age",
       "title_it": "Entra nell'Età del Rinascimento",
-      "subtitle": "Renaissance Age",
+      "subtitle": "Chapter Start · Renaissance Age",
+      "subtitle_it": "Inizio Capitolo · Età del Rinascimento",
       "description": [
-        "Arcane steel carries source magic into alchemy and sky-island travel.",
-        "Confirm that this Age is now your active frontier."
+        "Arcane steel brings source magic, spellbooks, and sky alchemy together.",
+        "Mark the Renaissance Age as your active frontier to unlock its quests."
       ],
       "description_it": [
-        "L'acciaio arcano porta la magia della Fonte nell'alchimia e nelle isole sospese.",
-        "Conferma questa Età come frontiera attiva."
+        "L'acciaio arcano unisce magia della Fonte, libri d'incantesimi e alchimia.",
+        "Conferma l'Età del Rinascimento come frontiera attiva per sbloccare le missioni."
       ],
       "category": "Getting Started",
       "mandatory": true,
       "depends_on": [
         "a06_complete"
       ],
-      "icon": "ars_nouveau:source_gem",
+      "icon": "irons_spellbooks:arcane_essence",
       "tasks": [
         {
           "type": "checkmark",
-          "title": "Record your first field note"
+          "title": "Begin the Renaissance Age",
+          "title_it": "Inizia l'Età del Rinascimento"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 125
+        }
+      ],
+      "shape": "hexagon"
     },
     {
       "key": "a07_field_kit",
-      "title": "Prepare a field kit",
-      "title_it": "Prepara un kit da campo",
-      "subtitle": "Renaissance Age",
+      "title": "Bake source berry pies",
+      "title_it": "Prepara torte della Fonte",
+      "subtitle": "Field Prep · Renaissance Age",
+      "subtitle_it": "Preparazione · Età del Rinascimento",
       "description": [
-        "Study a source gem and prove that your tools can serve a careful mage.",
-        "Arcane steel carries source magic into alchemy and sky-island travel."
+        "Every expedition in the Renaissance Age starts with reliable field gear.",
+        "Keep these supplies ready before heading underground or into new biomes."
       ],
       "description_it": [
-        "L'acciaio arcano porta la magia della Fonte nell'alchimia e nelle isole sospese.",
-        "Studia una gemma della Fonte e dimostra di saperla usare con criterio."
+        "Ogni spedizione nell'Età del Rinascimento inizia con attrezzatura da campo affidabile.",
+        "Tieni pronte queste scorte prima di scendere in miniera o esplorare."
       ],
       "category": "Survival",
       "mandatory": true,
       "depends_on": [
         "a07_start"
       ],
-      "icon": "minecraft:torch",
+      "icon": "ars_nouveau:source_berry_pie",
       "tasks": [
         {
           "type": "item",
-          "title": "Carry a dependable camp supply",
-          "item": "minecraft:torch",
-          "count": 8
+          "title": "Prepare bake source berry pies",
+          "title_it": "Prepara torte della Fonte",
+          "item": "ars_nouveau:source_berry_pie",
+          "count": 4
         }
       ],
       "rewards": [
         {
           "type": "item",
-          "item": "minecraft:torch",
-          "count": 8
+          "item": "minecraft:amethyst_shard",
+          "count": 12
+        },
+        {
+          "type": "xp",
+          "amount": 90
         }
       ]
     },
     {
       "key": "a07_signature_material",
       "title": "Secure arcane steel",
-      "title_it": "Ottieni arcane steel",
-      "subtitle": "Renaissance Age",
+      "title_it": "Ottieni l'acciaio arcano",
+      "subtitle": "Key Material · Renaissance Age",
+      "subtitle_it": "Materiale Chiave · Età del Rinascimento",
       "description": [
-        "Study a source gem and prove that your tools can serve a careful mage.",
-        "Arcane steel carries source magic into alchemy and sky-island travel."
+        "Arcane steel is the defining material of the Renaissance Age.",
+        "You need a steady supply to forge this tier's tools, weapons, and armor."
       ],
       "description_it": [
-        "L'acciaio arcano porta la magia della Fonte nell'alchimia e nelle isole sospese.",
-        "Studia una gemma della Fonte e dimostra di saperla usare con criterio."
+        "Materiale simbolo dell'Età del Rinascimento: l'acciaio arcano.",
+        "Ti servirà in quantità costante per forgiare utensili, armi e armature."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -91,7 +106,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Gather the signature material: arcane steel",
+          "title": "Gather 4x arcane steel",
+          "title_it": "Raccogli 4x l'acciaio arcano",
           "item": "oalgocraft:arcane_steel_ingot",
           "count": 4
         }
@@ -99,23 +115,28 @@
       "rewards": [
         {
           "type": "item",
-          "item": "oalgocraft:arcane_steel_ingot",
-          "count": 2
+          "item": "irons_spellbooks:arcane_essence",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 135
         }
       ]
     },
     {
       "key": "a07_pickaxe",
-      "title": "Make a mining tool",
-      "title_it": "Crea uno strumento da miniera",
-      "subtitle": "Renaissance Age",
+      "title": "Arcane Steel Pickaxe",
+      "title_it": "Piccone d'Acciaio Arcano",
+      "subtitle": "Tools · Renaissance Age",
+      "subtitle_it": "Utensili · Età del Rinascimento",
       "description": [
-        "Study a source gem and prove that your tools can serve a careful mage.",
-        "Arcane steel carries source magic into alchemy and sky-island travel."
+        "Forge the Arcane Steel pickaxe to crack tougher ores and speed up mining.",
+        "Stronger mining tiers unlock essential resources for later branches."
       ],
       "description_it": [
-        "L'acciaio arcano porta la magia della Fonte nell'alchimia e nelle isole sospese.",
-        "Studia una gemma della Fonte e dimostra di saperla usare con criterio."
+        "Forgia il Piccone d'Acciaio Arcano per rompere minerali più duri e scavare più veloce.",
+        "Un grado superiore apre l'accesso alle risorse dei rami successivi."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -126,24 +147,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age pickaxe",
+          "title": "Craft the Arcane Steel pickaxe",
+          "title_it": "Forgia il Piccone d'Acciaio Arcano",
           "item": "oalgocraft:arcane_steel_pickaxe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 109
+        }
+      ]
     },
     {
       "key": "a07_axe",
-      "title": "Equip for woodwork",
-      "title_it": "Preparati a lavorare il legno",
-      "subtitle": "Renaissance Age",
+      "title": "Arcane Steel Axe",
+      "title_it": "Ascia d'Acciaio Arcano",
+      "subtitle": "Tools · Renaissance Age",
+      "subtitle_it": "Utensili · Età del Rinascimento",
       "description": [
-        "Study a source gem and prove that your tools can serve a careful mage.",
-        "Arcane steel carries source magic into alchemy and sky-island travel."
+        "The Arcane Steel axe harvests timber quickly and doubles as a heavy cleaver.",
+        "This node opens the armor crafting chain and storage upgrades."
       ],
       "description_it": [
-        "L'acciaio arcano porta la magia della Fonte nell'alchimia e nelle isole sospese.",
-        "Studia una gemma della Fonte e dimostra di saperla usare con criterio."
+        "L'Ascia d'Acciaio Arcano abbatte il legname rapidamente e colpisce duro in mischia.",
+        "Questo nodo sblocca il ramo dell'armatura e il potenziamento dei depositi."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -154,24 +182,36 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age axe",
+          "title": "Craft the Arcane Steel axe",
+          "title_it": "Forgia l'Ascia d'Acciaio Arcano",
           "item": "oalgocraft:arcane_steel_axe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:lapis_lazuli",
+          "count": 12
+        },
+        {
+          "type": "xp",
+          "amount": 90
+        }
+      ]
     },
     {
       "key": "a07_shovel",
-      "title": "Shape the terrain",
-      "title_it": "Modella il terreno",
-      "subtitle": "Renaissance Age",
+      "title": "Arcane Steel Shovel",
+      "title_it": "Pala d'Acciaio Arcano",
+      "subtitle": "Tools · Renaissance Age",
+      "subtitle_it": "Utensili · Età del Rinascimento",
       "description": [
-        "Study a source gem and prove that your tools can serve a careful mage.",
-        "Arcane steel carries source magic into alchemy and sky-island travel."
+        "Use the Arcane Steel shovel to clear earth, gravel, and sand when expanding your base.",
+        "Fast terrain clearing saves time during quarry and build projects."
       ],
       "description_it": [
-        "L'acciaio arcano porta la magia della Fonte nell'alchimia e nelle isole sospese.",
-        "Studia una gemma della Fonte e dimostra di saperla usare con criterio."
+        "Usa la Pala d'Acciaio Arcano per rimuovere terra, ghiaia e sabbia mentre espandi la base.",
+        "Spianare rapidamente il terreno velocizza cave e costruzioni."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -182,24 +222,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age shovel",
+          "title": "Craft the Arcane Steel shovel",
+          "title_it": "Forgia la Pala d'Acciaio Arcano",
           "item": "oalgocraft:arcane_steel_shovel"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 88
+        }
+      ]
     },
     {
       "key": "a07_hoe",
-      "title": "Secure a harvest",
-      "title_it": "Assicura un raccolto",
-      "subtitle": "Renaissance Age",
+      "title": "Arcane Steel Hoe",
+      "title_it": "Zappa d'Acciaio Arcano",
+      "subtitle": "Farming · Renaissance Age",
+      "subtitle_it": "Agricoltura · Età del Rinascimento",
       "description": [
-        "Study a source gem and prove that your tools can serve a careful mage.",
-        "Arcane steel carries source magic into alchemy and sky-island travel."
+        "Till productive farmland and clear leaves with the Arcane Steel hoe.",
+        "Reliable harvests keep your food diversity high throughout the Age."
       ],
       "description_it": [
-        "L'acciaio arcano porta la magia della Fonte nell'alchimia e nelle isole sospese.",
-        "Studia una gemma della Fonte e dimostra di saperla usare con criterio."
+        "Ara campi fertili e ripulisci le chiome con la Zappa d'Acciaio Arcano.",
+        "Un buon raccolto mantiene alta la varietà alimentare per tutta l'Età."
       ],
       "category": "Farming",
       "mandatory": true,
@@ -210,24 +257,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age hoe",
+          "title": "Craft the Arcane Steel hoe",
+          "title_it": "Forgia la Zappa d'Acciaio Arcano",
           "item": "oalgocraft:arcane_steel_hoe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 88
+        }
+      ]
     },
     {
       "key": "a07_sword",
-      "title": "Train with the new edge",
-      "title_it": "Addestrati con la nuova lama",
-      "subtitle": "Renaissance Age",
+      "title": "Arcane Steel Sword",
+      "title_it": "Spada d'Acciaio Arcano",
+      "subtitle": "Combat · Renaissance Age",
+      "subtitle_it": "Combattimento · Età del Rinascimento",
       "description": [
-        "Study a source gem and prove that your tools can serve a careful mage.",
-        "Arcane steel carries source magic into alchemy and sky-island travel."
+        "A sharp Arcane Steel blade is essential before facing this Age's guardian.",
+        "Pair it with armor and food before venturing into hostile territory."
       ],
       "description_it": [
-        "L'acciaio arcano porta la magia della Fonte nell'alchimia e nelle isole sospese.",
-        "Studia una gemma della Fonte e dimostra di saperla usare con criterio."
+        "Una lama d'Acciaio Arcano affilata è indispensabile contro il guardiano dell'Età.",
+        "Abbinala a un'armatura completa e provviste prima di uscire."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -238,24 +292,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age sword",
+          "title": "Craft the Arcane Steel sword",
+          "title_it": "Forgia la Spada d'Acciaio Arcano",
           "item": "oalgocraft:arcane_steel_sword"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 135
+        }
+      ]
     },
     {
       "key": "a07_spear",
-      "title": "Choose a reach weapon",
-      "title_it": "Scegli un'arma dalla lunga portata",
-      "subtitle": "Renaissance Age",
+      "title": "Arcane Steel Spear",
+      "title_it": "Lancia d'Acciaio Arcano",
+      "subtitle": "Optional Weapon · Renaissance Age",
+      "subtitle_it": "Arma Facoltativa · Età del Rinascimento",
       "description": [
-        "Study a source gem and prove that your tools can serve a careful mage.",
-        "Arcane steel carries source magic into alchemy and sky-island travel."
+        "The Arcane Steel spear trades sweeping cuts for safer reach against charging foes.",
+        "Ideal for holding narrow dungeon corridors and mounted duels."
       ],
       "description_it": [
-        "L'acciaio arcano porta la magia della Fonte nell'alchimia e nelle isole sospese.",
-        "Studia una gemma della Fonte e dimostra di saperla usare con criterio."
+        "La Lancia d'Acciaio Arcano offre portata superiore per tenere a distanza i nemici.",
+        "Ideale nei corridoi stretti dei dungeon e negli scontri veloci."
       ],
       "category": "Weapons and Armor",
       "mandatory": false,
@@ -266,24 +327,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age spear",
+          "title": "Craft the Arcane Steel spear",
+          "title_it": "Forgia la Lancia d'Acciaio Arcano",
           "item": "oalgocraft:arcane_steel_spear"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 109
+        }
+      ]
     },
     {
       "key": "a07_helmet",
-      "title": "Protect the head",
-      "title_it": "Proteggi la testa",
-      "subtitle": "Renaissance Age",
+      "title": "Arcane Steel Helmet",
+      "title_it": "Elmo d'Acciaio Arcano",
+      "subtitle": "Armor 1/4 · Renaissance Age",
+      "subtitle_it": "Armatura 1/4 · Età del Rinascimento",
       "description": [
-        "Study a source gem and prove that your tools can serve a careful mage.",
-        "Arcane steel carries source magic into alchemy and sky-island travel."
+        "Start the Arcane Steel armor set by shielding your head against ambush hits.",
+        "Completing the full set dramatically improves boss survivability."
       ],
       "description_it": [
-        "L'acciaio arcano porta la magia della Fonte nell'alchimia e nelle isole sospese.",
-        "Studia una gemma della Fonte e dimostra di saperla usare con criterio."
+        "Inizia il set d'armatura d'Acciaio Arcano proteggendo la testa dagli agguati.",
+        "Completare il set aumenta drasticamente la resistenza contro i boss."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -294,24 +362,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age helmet",
+          "title": "Craft the Arcane Steel helmet",
+          "title_it": "Forgia l'Elmo d'Acciaio Arcano",
           "item": "oalgocraft:arcane_steel_helmet"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 90
+        }
+      ]
     },
     {
       "key": "a07_chestplate",
-      "title": "Build a strong cuirass",
-      "title_it": "Crea una corazza resistente",
-      "subtitle": "Renaissance Age",
+      "title": "Arcane Steel Chestplate",
+      "title_it": "Corazza d'Acciaio Arcano",
+      "subtitle": "Armor 2/4 · Renaissance Age",
+      "subtitle_it": "Armatura 2/4 · Età del Rinascimento",
       "description": [
-        "Study a source gem and prove that your tools can serve a careful mage.",
-        "Arcane steel carries source magic into alchemy and sky-island travel."
+        "The Arcane Steel chestplate supplies the bulk of your armor rating.",
+        "Enchant it early if you plan to explore dangerous structures."
       ],
       "description_it": [
-        "L'acciaio arcano porta la magia della Fonte nell'alchimia e nelle isole sospese.",
-        "Studia una gemma della Fonte e dimostra di saperla usare con criterio."
+        "La Corazza d'Acciaio Arcano garantisce la parte principale della tua difesa.",
+        "Valuta di incantarla presto prima di entrare in strutture pericolose."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -322,24 +397,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age chestplate",
+          "title": "Craft the Arcane Steel chestplate",
+          "title_it": "Forgia la Corazza d'Acciaio Arcano",
           "item": "oalgocraft:arcane_steel_chestplate"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 135
+        }
+      ]
     },
     {
       "key": "a07_leggings",
-      "title": "Protect the legs",
-      "title_it": "Proteggi le gambe",
-      "subtitle": "Renaissance Age",
+      "title": "Arcane Steel Leggings",
+      "title_it": "Gambali d'Acciaio Arcano",
+      "subtitle": "Armor 3/4 · Renaissance Age",
+      "subtitle_it": "Armatura 3/4 · Età del Rinascimento",
       "description": [
-        "Study a source gem and prove that your tools can serve a careful mage.",
-        "Arcane steel carries source magic into alchemy and sky-island travel."
+        "Reinforce your stance with Arcane Steel leggings before the final push.",
+        "Three-quarters of the armor set is now ready for heavy combat."
       ],
       "description_it": [
-        "L'acciaio arcano porta la magia della Fonte nell'alchimia e nelle isole sospese.",
-        "Studia una gemma della Fonte e dimostra di saperla usare con criterio."
+        "Rinforza la tua difesa con i Gambali d'Acciaio Arcano prima dello scontro.",
+        "Tre quarti del set d'armatura sono ora pronti per il combattimento."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -350,24 +432,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age leggings",
+          "title": "Craft the Arcane Steel leggings",
+          "title_it": "Forgia i Gambali d'Acciaio Arcano",
           "item": "oalgocraft:arcane_steel_leggings"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 109
+        }
+      ]
     },
     {
       "key": "a07_boots",
-      "title": "Finish the armor set",
-      "title_it": "Completa il set d'armatura",
-      "subtitle": "Renaissance Age",
+      "title": "Arcane Steel Boots",
+      "title_it": "Stivali d'Acciaio Arcano",
+      "subtitle": "Armor 4/4 · Renaissance Age",
+      "subtitle_it": "Armatura 4/4 · Età del Rinascimento",
       "description": [
-        "Study a source gem and prove that your tools can serve a careful mage.",
-        "Arcane steel carries source magic into alchemy and sky-island travel."
+        "Complete the Arcane Steel armor set and prepare to challenge the Age boss.",
+        "Together with your sword, this unlocks the chapter's trial of strength."
       ],
       "description_it": [
-        "L'acciaio arcano porta la magia della Fonte nell'alchimia e nelle isole sospese.",
-        "Studia una gemma della Fonte e dimostra di saperla usare con criterio."
+        "Completa il set d'armatura d'Acciaio Arcano e preparati a sfidare il boss dell'Età.",
+        "Insieme alla spada, apre la prova di forza conclusiva del capitolo."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -378,24 +467,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age boots",
+          "title": "Craft the Arcane Steel boots",
+          "title_it": "Forgia gli Stivali d'Acciaio Arcano",
           "item": "oalgocraft:arcane_steel_boots"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 109
+        }
+      ]
     },
     {
       "key": "a07_research",
-      "title": "Study the Age signature",
-      "title_it": "Studia la firma dell'Età",
-      "subtitle": "Renaissance Age",
+      "title": "Charge source gems",
+      "title_it": "Carica gemme della Fonte",
+      "subtitle": "Research · Renaissance Age",
+      "subtitle_it": "Ricerca · Età del Rinascimento",
       "description": [
-        "Study a source gem and prove that your tools can serve a careful mage.",
-        "Arcane steel carries source magic into alchemy and sky-island travel."
+        "Source gems crystallize ambient magic and anchor Ars Nouveau stations.",
+        "This unlocks the core Renaissance Age mod progression line."
       ],
       "description_it": [
-        "L'acciaio arcano porta la magia della Fonte nell'alchimia e nelle isole sospese.",
-        "Studia una gemma della Fonte e dimostra di saperla usare con criterio."
+        "Le gemme della Fonte cristallizzano la magia e alimentano le stazioni di Ars Nouveau.",
+        "Sblocca il percorso principale delle mod dell'Età del Rinascimento."
       ],
       "category": "Research",
       "mandatory": true,
@@ -406,88 +502,160 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Secure the Age research item",
-          "item": "ars_nouveau:source_gem"
+          "title": "Charge source gems",
+          "title_it": "Carica gemme della Fonte",
+          "item": "ars_nouveau:source_gem",
+          "count": 2
         }
       ],
       "rewards": [
         {
           "type": "item",
-          "item": "ars_nouveau:source_gem",
-          "count": 1
+          "item": "irons_spellbooks:common_ink",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 140
         }
       ]
     },
     {
       "key": "a07_farm",
-      "title": "Improve the food supply",
-      "title_it": "Migliora le scorte di cibo",
-      "subtitle": "Renaissance Age",
+      "title": "Stock scholar rations",
+      "title_it": "Prepara razioni dello studioso",
+      "subtitle": "Optional Supplies · Renaissance Age",
+      "subtitle_it": "Scorte Facoltative · Età del Rinascimento",
       "description": [
-        "Study a source gem and prove that your tools can serve a careful mage.",
-        "Arcane steel carries source magic into alchemy and sky-island travel."
+        "Stock proper Renaissance Age rations to sustain exploration and combat healing.",
+        "Varied diets grant stronger buffs through Nourished."
       ],
       "description_it": [
-        "L'acciaio arcano porta la magia della Fonte nell'alchimia e nelle isole sospese.",
-        "Studia una gemma della Fonte e dimostra di saperla usare con criterio."
+        "Prepara provviste adatte all'Età del Rinascimento per sostenere esplorazioni e battaglie.",
+        "Una dieta varia offre bonus migliori tramite Nourished."
       ],
       "category": "Farming",
       "mandatory": false,
       "depends_on": [
         "a07_hoe"
       ],
-      "icon": "minecraft:bread",
+      "icon": "minecraft:golden_carrot",
       "tasks": [
         {
           "type": "item",
-          "title": "Keep a nourishing meal in reserve",
-          "item": "minecraft:bread",
+          "title": "Stock scholar rations",
+          "title_it": "Prepara razioni dello studioso",
+          "item": "minecraft:golden_carrot",
           "count": 8
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:experience_bottle",
+          "count": 12
+        },
+        {
+          "type": "xp",
+          "amount": 90
+        }
+      ]
     },
     {
       "key": "a07_storage",
-      "title": "Organize the workshop",
-      "title_it": "Organizza il laboratorio",
-      "subtitle": "Renaissance Age",
+      "title": "Install a source jar",
+      "title_it": "Installa un vaso della Fonte",
+      "subtitle": "Optional Logistics · Renaissance Age",
+      "subtitle_it": "Logistica Facoltativa · Età del Rinascimento",
       "description": [
-        "Study a source gem and prove that your tools can serve a careful mage.",
-        "Arcane steel carries source magic into alchemy and sky-island travel."
+        "Upgrade your workshop logistics with Renaissance Age storage solutions.",
+        "Organized chests and networks save hours of sorting late-game loot."
       ],
       "description_it": [
-        "L'acciaio arcano porta la magia della Fonte nell'alchimia e nelle isole sospese.",
-        "Studia una gemma della Fonte e dimostra di saperla usare con criterio."
+        "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età del Rinascimento.",
+        "Un magazzino ordinato risparmia ore nella gestione del bottino."
       ],
       "category": "Storage",
       "mandatory": false,
       "depends_on": [
         "a07_axe"
       ],
-      "icon": "minecraft:chest",
+      "icon": "ars_nouveau:source_jar",
       "tasks": [
         {
           "type": "item",
-          "title": "Build a reliable storage chest",
-          "item": "minecraft:chest",
-          "count": 2
+          "title": "Install a source jar",
+          "title_it": "Installa un vaso della Fonte",
+          "item": "ars_nouveau:source_jar",
+          "count": 1
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "irons_spellbooks:uncommon_ink",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 90
+        }
+      ]
+    },
+    {
+      "key": "a07_automation",
+      "title": "Link an agronomic sourcelink",
+      "title_it": "Collega un nodo agronomico",
+      "subtitle": "Optional Automation · Renaissance Age",
+      "subtitle_it": "Automazione Facoltativa · Età del Rinascimento",
+      "description": [
+        "Set up repeatable Renaissance Age production to cut manual grinding.",
+        "Each Age rewards players who automate common crafting bottlenecks."
+      ],
+      "description_it": [
+        "Imposta produzione ripetibile nell'Età del Rinascimento per ridurre il lavoro manuale.",
+        "Ogni Età premia chi automatizza i colli di bottiglia più frequenti."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a07_research"
+      ],
+      "icon": "ars_nouveau:agronomic_sourcelink",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Link an agronomic sourcelink",
+          "title_it": "Collega un nodo agronomico",
+          "item": "ars_nouveau:agronomic_sourcelink",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "ars_nouveau:source_gem",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 135
+        }
+      ]
     },
     {
       "key": "a07_frontier",
-      "title": "Scout the frontier",
-      "title_it": "Esplora la frontiera",
-      "subtitle": "Renaissance Age",
+      "title": "Enter The Alchemist's Reach",
+      "title_it": "Esplora le Terre dell'Alchimista",
+      "subtitle": "Dimension · Renaissance Age",
+      "subtitle_it": "Dimensione · Età del Rinascimento",
       "description": [
-        "Study a source gem and prove that your tools can serve a careful mage.",
-        "Arcane steel carries source magic into alchemy and sky-island travel."
+        "Cross into The Alchemist's Reach once your gear is ready for tougher encounters.",
+        "Scout resources and landmarks unique to this Renaissance Age dimension."
       ],
       "description_it": [
-        "L'acciaio arcano porta la magia della Fonte nell'alchimia e nelle isole sospese.",
-        "Studia una gemma della Fonte e dimostra di saperla usare con criterio."
+        "Attraversa il portale verso le Terre dell'Alchimista quando il tuo equipaggiamento è pronto.",
+        "Scopri risorse e strutture uniche di questa dimensione dell'Età del Rinascimento."
       ],
       "category": "Exploration",
       "mandatory": false,
@@ -495,56 +663,41 @@
         "a07_sword",
         "a07_research"
       ],
-      "icon": "ars_nouveau:source_gem",
+      "icon": "ars_nouveau:source_gem_block",
       "tasks": [
         {
           "type": "dimension",
-          "title": "Travel into the Age frontier",
+          "title": "Travel to The Alchemist's Reach",
+          "title_it": "Raggiungi le Terre dell'Alchimista",
           "dimension": "oalgocraft:age07"
         }
       ],
-      "rewards": []
-    },
-    {
-      "key": "a07_automation",
-      "title": "Establish repeatable work",
-      "title_it": "Imposta un lavoro ripetibile",
-      "subtitle": "Renaissance Age",
-      "description": [
-        "Study a source gem and prove that your tools can serve a careful mage.",
-        "Arcane steel carries source magic into alchemy and sky-island travel."
-      ],
-      "description_it": [
-        "L'acciaio arcano porta la magia della Fonte nell'alchimia e nelle isole sospese.",
-        "Studia una gemma della Fonte e dimostra di saperla usare con criterio."
-      ],
-      "category": "Automation",
-      "mandatory": false,
-      "depends_on": [
-        "a07_research"
-      ],
-      "icon": "ars_nouveau:source_gem",
-      "tasks": [
+      "rewards": [
         {
           "type": "item",
-          "title": "Apply the Age signature to a working station",
-          "item": "ars_nouveau:source_gem"
+          "item": "waystones:return_scroll",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 190
         }
       ],
-      "rewards": []
+      "shape": "diamond"
     },
     {
       "key": "a07_step_enchanting_table",
       "title": "Study enchantment",
       "title_it": "Studia l'incantamento",
-      "subtitle": "Renaissance Age",
+      "subtitle": "Step 1/5 · Renaissance Age",
+      "subtitle_it": "Passo 1/5 · Età del Rinascimento",
       "description": [
-        "Arcane steel carries source magic into alchemy and sky-island travel.",
-        "A required step of this Age's progression."
+        "Step 1 of 5 along the Renaissance Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "L'acciaio arcano porta la magia della Fonte nell'alchimia e nelle isole sospese.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 1 di 5 nel percorso dell'Età del Rinascimento.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -556,28 +709,31 @@
         {
           "type": "item",
           "title": "Study enchantment",
+          "title_it": "Studia l'incantamento",
           "item": "minecraft:enchanting_table",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        2
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 106
+        }
       ]
     },
     {
       "key": "a07_step_spell_book",
       "title": "Open a spell book",
       "title_it": "Apri un libro degli incantesimi",
-      "subtitle": "Renaissance Age",
+      "subtitle": "Step 2/5 · Renaissance Age",
+      "subtitle_it": "Passo 2/5 · Età del Rinascimento",
       "description": [
-        "Arcane steel carries source magic into alchemy and sky-island travel.",
-        "A required step of this Age's progression."
+        "Step 2 of 5 along the Renaissance Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "L'acciaio arcano porta la magia della Fonte nell'alchimia e nelle isole sospese.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 2 di 5 nel percorso dell'Età del Rinascimento.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -589,28 +745,31 @@
         {
           "type": "item",
           "title": "Open a spell book",
+          "title_it": "Apri un libro degli incantesimi",
           "item": "ars_nouveau:novice_spell_book",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        -13,
-        4
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 106
+        }
       ]
     },
     {
       "key": "a07_step_imbuement",
       "title": "Build an imbuement chamber",
       "title_it": "Costruisci una camera d'infusione",
-      "subtitle": "Renaissance Age",
+      "subtitle": "Step 3/5 · Renaissance Age",
+      "subtitle_it": "Passo 3/5 · Età del Rinascimento",
       "description": [
-        "Arcane steel carries source magic into alchemy and sky-island travel.",
-        "A required step of this Age's progression."
+        "Step 3 of 5 along the Renaissance Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "L'acciaio arcano porta la magia della Fonte nell'alchimia e nelle isole sospese.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 3 di 5 nel percorso dell'Età del Rinascimento.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -622,28 +781,31 @@
         {
           "type": "item",
           "title": "Build an imbuement chamber",
+          "title_it": "Costruisci una camera d'infusione",
           "item": "ars_nouveau:imbuement_chamber",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        6
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 106
+        }
       ]
     },
     {
       "key": "a07_step_inscription",
       "title": "Inscribe spells",
       "title_it": "Iscrivi incantesimi",
-      "subtitle": "Renaissance Age",
+      "subtitle": "Step 4/5 · Renaissance Age",
+      "subtitle_it": "Passo 4/5 · Età del Rinascimento",
       "description": [
-        "Arcane steel carries source magic into alchemy and sky-island travel.",
-        "A required step of this Age's progression."
+        "Step 4 of 5 along the Renaissance Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "L'acciaio arcano porta la magia della Fonte nell'alchimia e nelle isole sospese.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 4 di 5 nel percorso dell'Età del Rinascimento.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -655,28 +817,31 @@
         {
           "type": "item",
           "title": "Inscribe spells",
+          "title_it": "Iscrivi incantesimi",
           "item": "irons_spellbooks:inscription_table",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        -13,
-        8
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 106
+        }
       ]
     },
     {
       "key": "a07_step_bookshelves",
       "title": "Fill a library",
       "title_it": "Riempi una biblioteca",
-      "subtitle": "Renaissance Age",
+      "subtitle": "Step 5/5 · Renaissance Age",
+      "subtitle_it": "Passo 5/5 · Età del Rinascimento",
       "description": [
-        "Arcane steel carries source magic into alchemy and sky-island travel.",
-        "A required step of this Age's progression."
+        "Step 5 of 5 along the Renaissance Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "L'acciaio arcano porta la magia della Fonte nell'alchimia e nelle isole sospese.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 5 di 5 nel percorso dell'Età del Rinascimento.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -688,28 +853,36 @@
         {
           "type": "item",
           "title": "Fill a library",
+          "title_it": "Riempi una biblioteca",
           "item": "minecraft:bookshelf",
           "count": 15
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        10
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:book",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 109
+        }
       ]
     },
     {
       "key": "a07_arcane_trial",
-      "title": "Test your spellcraft",
-      "title_it": "Metti alla prova la tua magia",
-      "subtitle": "Renaissance Age",
+      "title": "Defeat the Wilden Boss",
+      "title_it": "Sconfiggi il Boss Wilden",
+      "subtitle": "Age Boss · Renaissance Age",
+      "subtitle_it": "Boss dell'Età · Età del Rinascimento",
       "description": [
-        "Arcane steel carries source magic into alchemy and sky-island travel.",
-        "This trial of strength closes the Age."
+        "Combine spellcraft and steel against the apex hunter of Ars Nouveau.",
+        "Defeat this guardian to prove mastery of the Age."
       ],
       "description_it": [
-        "L'acciaio arcano porta la magia della Fonte nell'alchimia e nelle isole sospese.",
-        "Questa prova di forza chiude l'Età."
+        "Unisci magia e acciaio contro il cacciatore supremo di Ars Nouveau.",
+        "Sconfiggi questo guardiano per dimostrare la padronanza dell'Età."
       ],
       "category": "Magic",
       "mandatory": true,
@@ -717,65 +890,78 @@
         "a07_sword",
         "a07_boots"
       ],
-      "icon": "ars_nouveau:source_gem",
+      "icon": "ars_nouveau:wilden_tribute",
       "tasks": [
         {
           "type": "kill",
           "title": "Defeat a Wilden Boss",
+          "title_it": "Sconfiggi il Boss Wilden",
           "entity": "ars_nouveau:wilden_boss",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        15,
-        3
-      ]
+      "rewards": [
+        {
+          "type": "item",
+          "item": "irons_spellbooks:rare_ink",
+          "count": 2
+        },
+        {
+          "type": "xp_levels",
+          "amount": 4
+        }
+      ],
+      "shape": "gear"
     },
     {
       "key": "a07_frontier_extra_irons_spellbooks_pocket_dimension",
       "title": "Chart the Pocket Dimension",
       "title_it": "Esplora la Dimensione Tascabile",
-      "subtitle": "Renaissance Age",
+      "subtitle": "Dimension · Renaissance Age",
+      "subtitle_it": "Dimensione · Età del Rinascimento",
       "description": [
-        "Arcane steel carries source magic into alchemy and sky-island travel.",
-        "Record a safe route through the Pocket Dimension."
+        "Chart a safe landing or portal route to the Pocket Dimension.",
+        "Bring oxygen, backup fuel, or recall scrolls before crossing."
       ],
       "description_it": [
-        "L'acciaio arcano porta la magia della Fonte nell'alchimia e nelle isole sospese.",
-        "Trova un percorso sicuro per la Dimensione Tascabile."
+        "Traccia una rotta sicura verso la Dimensione Tascabile.",
+        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
       ],
       "category": "Dimensions",
       "mandatory": false,
       "depends_on": [
         "a07_research"
       ],
-      "icon": "ars_nouveau:source_gem",
+      "icon": "irons_spellbooks:arcane_essence",
       "tasks": [
         {
           "type": "dimension",
           "title": "Travel to the Pocket Dimension",
+          "title_it": "Raggiungi la Dimensione Tascabile",
           "dimension": "irons_spellbooks:pocket_dimension"
         }
       ],
-      "rewards": [],
-      "position": [
-        15,
-        8
-      ]
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 150
+        }
+      ],
+      "shape": "diamond"
     },
     {
       "key": "a07_complete",
       "title": "Complete the Renaissance Age",
       "title_it": "Completa l'Età del Rinascimento",
       "subtitle": "Mandatory Age milestone",
+      "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
-        "Arcane steel carries source magic into alchemy and sky-island travel.",
-        "Bring the Age relic to the chapter seal. The reward unlocks the next Age."
+        "Arcane steel brings source magic, spellbooks, and sky alchemy together.",
+        "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
       ],
       "description_it": [
-        "L'acciaio arcano porta la magia della Fonte nell'alchimia e nelle isole sospese.",
-        "Consegna la reliquia al sigillo del capitolo: la ricompensa sblocca la prossima Età."
+        "L'acciaio arcano unisce magia della Fonte, libri d'incantesimi e alchimia.",
+        "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,
@@ -804,7 +990,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Present the Age relic",
+          "title": "Present the Renaissance Age relic",
+          "title_it": "Consegna la reliquia dell'Età del Rinascimento",
           "item": "oalgocraft:relic_renaissance",
           "count": 1
         }
@@ -818,8 +1005,13 @@
           "type": "command",
           "command": "/puffish_skills points add @s puffish_skills:classes 2",
           "auto": "enabled"
+        },
+        {
+          "type": "xp_levels",
+          "amount": 6
         }
-      ]
+      ],
+      "shape": "octagon"
     }
   ]
 }

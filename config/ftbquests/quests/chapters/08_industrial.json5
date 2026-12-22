@@ -10,17 +10,20 @@
   "tags": [
     "age_08"
   ],
-  "default_quest_shape": "",
+  "autofocus_id": "2A0E8F5FC8B0C925",
+  "default_quest_shape": "rsquare",
   "default_hide_dependency_lines": false,
   "quests": [
     {
       "id": "784DE22624552D0D",
       "x": 0.0,
       "y": 0.0,
+      "shape": "hexagon",
       "icon": {
-        "id": "create:andesite_alloy",
+        "id": "create:precision_mechanism",
         "count": 1
       },
+      "size": 1.5,
       "dependencies": [
         "3F80B0AD0B3D2990"
       ],
@@ -29,14 +32,22 @@
           "id": "6E82A93F040A6272",
           "type": "checkmark"
         }
+      ],
+      "rewards": [
+        {
+          "id": "3D484BC84E6DEDF6",
+          "type": "xp",
+          "xp": 140
+        }
       ]
     },
     {
       "id": "0C4EA55FA8E485A6",
-      "x": -2.0,
-      "y": 2.0,
+      "x": 2.2,
+      "y": 0.0,
+      "shape": "rsquare",
       "icon": {
-        "id": "minecraft:torch",
+        "id": "create:wrench",
         "count": 1
       },
       "dependencies": [
@@ -47,10 +58,9 @@
           "id": "02118CB857C87542",
           "type": "item",
           "item": {
-            "id": "minecraft:torch",
+            "id": "create:wrench",
             "count": 1
           },
-          "count": 8,
           "consume_items": false
         }
       ],
@@ -59,17 +69,23 @@
           "id": "1F68B9B8B115250E",
           "type": "item",
           "item": {
-            "id": "minecraft:torch",
+            "id": "create:builders_tea",
             "count": 1
           },
-          "count": 8
+          "count": 4
+        },
+        {
+          "id": "3E9F82B8CBA65E9A",
+          "type": "xp",
+          "xp": 100
         }
       ]
     },
     {
       "id": "47E5D3AD1501DB6B",
-      "x": 0.0,
-      "y": 2.0,
+      "x": 4.4,
+      "y": 0.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:industrial_steel_ingot",
         "count": 1
@@ -94,17 +110,23 @@
           "id": "62BCAED7DEF80C54",
           "type": "item",
           "item": {
-            "id": "oalgocraft:industrial_steel_ingot",
+            "id": "create:andesite_casing",
             "count": 1
           },
-          "count": 2
+          "count": 4
+        },
+        {
+          "id": "3E27031C00B8E66A",
+          "type": "xp",
+          "xp": 150
         }
       ]
     },
     {
       "id": "2A0E8F5FC8B0C925",
-      "x": -6.0,
-      "y": 4.0,
+      "x": 6.6,
+      "y": 2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:industrial_steel_pickaxe",
         "count": 1
@@ -122,12 +144,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "786F82A6655EAD5E",
+          "type": "xp",
+          "xp": 121
+        }
       ]
     },
     {
       "id": "402FCD028D813537",
-      "x": -3.0,
-      "y": 4.0,
+      "x": 6.6,
+      "y": -3.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:industrial_steel_axe",
         "count": 1
@@ -145,12 +175,29 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "2721A02338DA22B1",
+          "type": "item",
+          "item": {
+            "id": "create:belt_connector",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "4DF27C285DB15659",
+          "type": "xp",
+          "xp": 100
+        }
       ]
     },
     {
       "id": "2432498A1BB01EEA",
-      "x": 0.0,
-      "y": 4.0,
+      "x": 6.6,
+      "y": 0.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:industrial_steel_shovel",
         "count": 1
@@ -168,12 +215,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "7E0D156F25048445",
+          "type": "xp",
+          "xp": 98
+        }
       ]
     },
     {
       "id": "4479A544A0F6D37C",
-      "x": 3.0,
-      "y": 4.0,
+      "x": 4.4,
+      "y": -6.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:industrial_steel_hoe",
         "count": 1
@@ -191,12 +246,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "13690A441B775E1E",
+          "type": "xp",
+          "xp": 98
+        }
       ]
     },
     {
       "id": "4ED4455B93887C6E",
-      "x": 6.0,
-      "y": 4.0,
+      "x": 8.8,
+      "y": 2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:industrial_steel_sword",
         "count": 1
@@ -214,12 +277,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "70B400DC5952F48F",
+          "type": "xp",
+          "xp": 150
+        }
       ]
     },
     {
       "id": "417B8EF6835835EC",
-      "x": 9.0,
-      "y": 6.0,
+      "x": 11.0,
+      "y": 0.0,
+      "shape": "circle",
       "icon": {
         "id": "oalgocraft:industrial_steel_spear",
         "count": 1
@@ -238,12 +309,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "097A72125F727DB2",
+          "type": "xp",
+          "xp": 121
+        }
       ]
     },
     {
       "id": "76F1E4B0E8C0ECF8",
-      "x": -6.0,
-      "y": 6.0,
+      "x": 8.8,
+      "y": -2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:industrial_steel_helmet",
         "count": 1
@@ -261,12 +340,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "3F545113A9A947C1",
+          "type": "xp",
+          "xp": 100
+        }
       ]
     },
     {
       "id": "13EF60F2BD40AAE3",
-      "x": -3.0,
-      "y": 8.0,
+      "x": 11.0,
+      "y": -2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:industrial_steel_chestplate",
         "count": 1
@@ -284,12 +371,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "5849E78DC9270F06",
+          "type": "xp",
+          "xp": 150
+        }
       ]
     },
     {
       "id": "0BED8A01DB6FC481",
-      "x": 0.0,
-      "y": 10.0,
+      "x": 13.2,
+      "y": -2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:industrial_steel_leggings",
         "count": 1
@@ -307,12 +402,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "7B4E78D476FA9523",
+          "type": "xp",
+          "xp": 121
+        }
       ]
     },
     {
       "id": "7749550DB0215308",
-      "x": 3.0,
-      "y": 12.0,
+      "x": 15.4,
+      "y": -2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:industrial_steel_boots",
         "count": 1
@@ -330,12 +433,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "5D2B5A4D8DCEBE8D",
+          "type": "xp",
+          "xp": 121
+        }
       ]
     },
     {
       "id": "45F999C1DC62295E",
-      "x": 6.0,
-      "y": 2.0,
+      "x": 6.6,
+      "y": 5.5,
+      "shape": "rsquare",
       "icon": {
         "id": "create:andesite_alloy",
         "count": 1
@@ -351,6 +462,7 @@
             "id": "create:andesite_alloy",
             "count": 1
           },
+          "count": 8,
           "consume_items": false
         }
       ],
@@ -359,18 +471,25 @@
           "id": "064042FC29144061",
           "type": "item",
           "item": {
-            "id": "create:andesite_alloy",
+            "id": "create:brass_casing",
             "count": 1
-          }
+          },
+          "count": 2
+        },
+        {
+          "id": "7E51BB36419DF9A5",
+          "type": "xp",
+          "xp": 155
         }
       ]
     },
     {
       "id": "5F7914D61751E7A1",
-      "x": -1.0,
-      "y": 6.0,
+      "x": 6.6,
+      "y": -6.0,
+      "shape": "circle",
       "icon": {
-        "id": "minecraft:bread",
+        "id": "create:sweet_roll",
         "count": 1
       },
       "optional": true,
@@ -382,20 +501,37 @@
           "id": "3ABDB265C3AD5CAF",
           "type": "item",
           "item": {
-            "id": "minecraft:bread",
+            "id": "create:sweet_roll",
             "count": 1
           },
           "count": 8,
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "00965DEB09B71480",
+          "type": "item",
+          "item": {
+            "id": "create:brass_ingot",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "3D8285902B5277A5",
+          "type": "xp",
+          "xp": 100
+        }
       ]
     },
     {
       "id": "6823C2F144D4BA09",
-      "x": 9.0,
-      "y": 3.0,
+      "x": 8.8,
+      "y": -4.0,
+      "shape": "circle",
       "icon": {
-        "id": "minecraft:chest",
+        "id": "create:item_vault",
         "count": 1
       },
       "optional": true,
@@ -407,22 +543,81 @@
           "id": "6A4BA40956289059",
           "type": "item",
           "item": {
-            "id": "minecraft:chest",
+            "id": "create:item_vault",
             "count": 1
           },
           "count": 2,
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "4F0F8D73AF698315",
+          "type": "item",
+          "item": {
+            "id": "sophisticatedstorage:basic_tier_upgrade",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "1FAB574F9A8C2BF0",
+          "type": "xp",
+          "xp": 100
+        }
+      ]
+    },
+    {
+      "id": "69DC6EED3F651866",
+      "x": 8.8,
+      "y": 8.2,
+      "shape": "circle",
+      "icon": {
+        "id": "create:deployer",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "45F999C1DC62295E"
+      ],
+      "tasks": [
+        {
+          "id": "2A47105184B578A2",
+          "type": "item",
+          "item": {
+            "id": "create:deployer",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "3EA53C704A397ECF",
+          "type": "item",
+          "item": {
+            "id": "create:precision_mechanism",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "575A411342CAC8AB",
+          "type": "xp",
+          "xp": 150
+        }
       ]
     },
     {
       "id": "1D516CB979D0614A",
-      "x": 12.0,
-      "y": 8.0,
+      "x": 11.0,
+      "y": 3.2,
+      "shape": "diamond",
       "icon": {
-        "id": "minecraft:compass",
+        "id": "minecraft:map",
         "count": 1
       },
+      "size": 1.15,
       "optional": true,
       "dependencies": [
         "4ED4455B93887C6E",
@@ -438,36 +633,29 @@
           },
           "consume_items": false
         }
-      ]
-    },
-    {
-      "id": "69DC6EED3F651866",
-      "x": 9.0,
-      "y": 10.0,
-      "icon": {
-        "id": "create:andesite_alloy",
-        "count": 1
-      },
-      "optional": true,
-      "dependencies": [
-        "45F999C1DC62295E"
       ],
-      "tasks": [
+      "rewards": [
         {
-          "id": "2A47105184B578A2",
+          "id": "310864BBF71F30C3",
           "type": "item",
           "item": {
-            "id": "create:andesite_alloy",
+            "id": "create:builders_tea",
             "count": 1
           },
-          "consume_items": false
+          "count": 6
+        },
+        {
+          "id": "2822D0D994969C77",
+          "type": "xp",
+          "xp": 155
         }
       ]
     },
     {
       "id": "5399F26FC0B5C109",
-      "x": -10.0,
-      "y": 2.0,
+      "x": 8.8,
+      "y": 5.8,
+      "shape": "rsquare",
       "icon": {
         "id": "create:cogwheel",
         "count": 1
@@ -486,12 +674,20 @@
           "count": 8,
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "55ED4AC3DFA47641",
+          "type": "xp",
+          "xp": 118
+        }
       ]
     },
     {
       "id": "457D2E986669A90B",
-      "x": -13.0,
-      "y": 4.0,
+      "x": 11.0,
+      "y": 5.8,
+      "shape": "rsquare",
       "icon": {
         "id": "create:water_wheel",
         "count": 1
@@ -509,12 +705,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "7DAEDAC4DAB80FCB",
+          "type": "xp",
+          "xp": 118
+        }
       ]
     },
     {
       "id": "1538EBED012DE2CB",
-      "x": -10.0,
-      "y": 6.0,
+      "x": 13.2,
+      "y": 5.8,
+      "shape": "rsquare",
       "icon": {
         "id": "create:mechanical_press",
         "count": 1
@@ -532,12 +736,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "014EF3C1CE7B0C1B",
+          "type": "xp",
+          "xp": 118
+        }
       ]
     },
     {
       "id": "35A9A060DE3A80B2",
-      "x": -13.0,
-      "y": 8.0,
+      "x": 15.4,
+      "y": 5.8,
+      "shape": "rsquare",
       "icon": {
         "id": "create:brass_ingot",
         "count": 1
@@ -556,12 +768,20 @@
           "count": 8,
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "0D15F4599C3107D8",
+          "type": "xp",
+          "xp": 118
+        }
       ]
     },
     {
       "id": "328F8FFBDCCE538D",
-      "x": -10.0,
-      "y": 10.0,
+      "x": 17.6,
+      "y": 5.8,
+      "shape": "rsquare",
       "icon": {
         "id": "create:blaze_burner",
         "count": 1
@@ -579,12 +799,29 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "2AAB949B34E3AFE5",
+          "type": "item",
+          "item": {
+            "id": "immersiveengineering:treated_wood_horizontal",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "6632E45BE0603F68",
+          "type": "xp",
+          "xp": 121
+        }
       ]
     },
     {
       "id": "2CA1EFDB84EA7E08",
-      "x": 15.0,
-      "y": 3.0,
+      "x": 6.6,
+      "y": 8.2,
+      "shape": "circle",
       "icon": {
         "id": "create:millstone",
         "count": 1
@@ -603,16 +840,25 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "34B07650BB8DE9B0",
+          "type": "xp",
+          "xp": 155
+        }
       ]
     },
     {
       "id": "5A8F877BCFBA75B9",
-      "x": 18.0,
-      "y": 3.0,
+      "x": 17.6,
+      "y": 0.0,
+      "shape": "gear",
       "icon": {
-        "id": "create:andesite_alloy",
+        "id": "mowziesmobs:wrought_axe",
         "count": 1
       },
+      "size": 1.35,
       "dependencies": [
         "4ED4455B93887C6E",
         "7749550DB0215308"
@@ -624,16 +870,35 @@
           "entity": "mowziesmobs:ferrous_wroughtnaut",
           "value": 1
         }
+      ],
+      "rewards": [
+        {
+          "id": "5C98A5B2223D593A",
+          "type": "item",
+          "item": {
+            "id": "create:precision_mechanism",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "747AAC462575F16C",
+          "type": "xp_levels",
+          "xp_levels": 4
+        }
       ]
     },
     {
       "id": "431E9D15220F6974",
-      "x": 0.0,
-      "y": 15.0,
+      "x": 20.2,
+      "y": 0.5,
+      "shape": "octagon",
       "icon": {
         "id": "oalgocraft:relic_industrial",
         "count": 1
       },
+      "size": 1.75,
+      "hide_dependency_lines": true,
       "dependencies": [
         "784DE22624552D0D",
         "0C4EA55FA8E485A6",
@@ -681,6 +946,11 @@
           "permission_level": 2,
           "silent": true,
           "auto": "enabled"
+        },
+        {
+          "id": "0292860D88D4B196",
+          "type": "xp_levels",
+          "xp_levels": 7
         }
       ]
     }

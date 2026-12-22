@@ -3,84 +3,99 @@
   "key": "iron",
   "chapter_title": "Iron Age",
   "chapter_title_it": "Età del Ferro",
-  "chapter_subtitle": "Wrought iron brings deep mining, stronger protection, and formal craft.",
-  "chapter_subtitle_it": "Il ferro battuto permette miniere profonde, protezioni migliori e artigianato strutturato.",
+  "chapter_subtitle": "Wrought iron supports deep mines, anvils, and the floating Aether.",
+  "chapter_subtitle_it": "Il ferro battuto sostiene miniere profonde, incudini e le isole dell'Aether.",
   "icon": "oalgocraft:wrought_iron_ingot",
   "quests": [
     {
       "key": "a05_start",
       "title": "Enter the Iron Age",
       "title_it": "Entra nell'Età del Ferro",
-      "subtitle": "Iron Age",
+      "subtitle": "Chapter Start · Iron Age",
+      "subtitle_it": "Inizio Capitolo · Età del Ferro",
       "description": [
-        "Wrought iron brings deep mining, stronger protection, and formal craft.",
-        "Confirm that this Age is now your active frontier."
+        "Wrought iron supports deep mines, anvils, and the floating Aether.",
+        "Mark the Iron Age as your active frontier to unlock its quests."
       ],
       "description_it": [
-        "Il ferro battuto permette miniere profonde, protezioni migliori e artigianato strutturato.",
-        "Conferma questa Età come frontiera attiva."
+        "Il ferro battuto sostiene miniere profonde, incudini e le isole dell'Aether.",
+        "Conferma l'Età del Ferro come frontiera attiva per sbloccare le missioni."
       ],
       "category": "Getting Started",
       "mandatory": true,
       "depends_on": [
         "a04_complete"
       ],
-      "icon": "oalgocraft:wrought_iron_ingot",
+      "icon": "minecraft:smithing_table",
       "tasks": [
         {
           "type": "checkmark",
-          "title": "Record your first field note"
+          "title": "Begin the Iron Age",
+          "title_it": "Inizia l'Età del Ferro"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 95
+        }
+      ],
+      "shape": "hexagon"
     },
     {
       "key": "a05_field_kit",
-      "title": "Prepare a field kit",
-      "title_it": "Prepara un kit da campo",
-      "subtitle": "Iron Age",
+      "title": "Pack golden apples",
+      "title_it": "Porta mele d'oro",
+      "subtitle": "Field Prep · Iron Age",
+      "subtitle_it": "Preparazione · Età del Ferro",
       "description": [
-        "A measured forge and a complete kit are required before the next frontier.",
-        "Wrought iron brings deep mining, stronger protection, and formal craft."
+        "Every expedition in the Iron Age starts with reliable field gear.",
+        "Keep these supplies ready before heading underground or into new biomes."
       ],
       "description_it": [
-        "Il ferro battuto permette miniere profonde, protezioni migliori e artigianato strutturato.",
-        "Una forgia controllata e un equipaggiamento completo preparano la prossima frontiera."
+        "Ogni spedizione nell'Età del Ferro inizia con attrezzatura da campo affidabile.",
+        "Tieni pronte queste scorte prima di scendere in miniera o esplorare."
       ],
       "category": "Survival",
       "mandatory": true,
       "depends_on": [
         "a05_start"
       ],
-      "icon": "minecraft:torch",
+      "icon": "minecraft:golden_apple",
       "tasks": [
         {
           "type": "item",
-          "title": "Carry a dependable camp supply",
-          "item": "minecraft:torch",
-          "count": 8
+          "title": "Prepare pack golden apples",
+          "title_it": "Porta mele d'oro",
+          "item": "minecraft:golden_apple",
+          "count": 2
         }
       ],
       "rewards": [
         {
           "type": "item",
-          "item": "minecraft:torch",
+          "item": "aether:ambrosium_shard",
           "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 70
         }
       ]
     },
     {
       "key": "a05_signature_material",
       "title": "Secure wrought iron",
-      "title_it": "Ottieni wrought iron",
-      "subtitle": "Iron Age",
+      "title_it": "Ottieni il ferro battuto",
+      "subtitle": "Key Material · Iron Age",
+      "subtitle_it": "Materiale Chiave · Età del Ferro",
       "description": [
-        "A measured forge and a complete kit are required before the next frontier.",
-        "Wrought iron brings deep mining, stronger protection, and formal craft."
+        "Wrought iron is the defining material of the Iron Age.",
+        "You need a steady supply to forge this tier's tools, weapons, and armor."
       ],
       "description_it": [
-        "Il ferro battuto permette miniere profonde, protezioni migliori e artigianato strutturato.",
-        "Una forgia controllata e un equipaggiamento completo preparano la prossima frontiera."
+        "Materiale simbolo dell'Età del Ferro: il ferro battuto.",
+        "Ti servirà in quantità costante per forgiare utensili, armi e armature."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -91,7 +106,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Gather the signature material: wrought iron",
+          "title": "Gather 4x wrought iron",
+          "title_it": "Raccogli 4x il ferro battuto",
           "item": "oalgocraft:wrought_iron_ingot",
           "count": 4
         }
@@ -99,23 +115,28 @@
       "rewards": [
         {
           "type": "item",
-          "item": "oalgocraft:wrought_iron_ingot",
-          "count": 2
+          "item": "minecraft:lapis_lazuli",
+          "count": 16
+        },
+        {
+          "type": "xp",
+          "amount": 105
         }
       ]
     },
     {
       "key": "a05_pickaxe",
-      "title": "Make a mining tool",
-      "title_it": "Crea uno strumento da miniera",
-      "subtitle": "Iron Age",
+      "title": "Wrought Iron Pickaxe",
+      "title_it": "Piccone di Ferro Battuto",
+      "subtitle": "Tools · Iron Age",
+      "subtitle_it": "Utensili · Età del Ferro",
       "description": [
-        "A measured forge and a complete kit are required before the next frontier.",
-        "Wrought iron brings deep mining, stronger protection, and formal craft."
+        "Forge the Wrought Iron pickaxe to crack tougher ores and speed up mining.",
+        "Stronger mining tiers unlock essential resources for later branches."
       ],
       "description_it": [
-        "Il ferro battuto permette miniere profonde, protezioni migliori e artigianato strutturato.",
-        "Una forgia controllata e un equipaggiamento completo preparano la prossima frontiera."
+        "Forgia il Piccone di Ferro Battuto per rompere minerali più duri e scavare più veloce.",
+        "Un grado superiore apre l'accesso alle risorse dei rami successivi."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -126,24 +147,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age pickaxe",
+          "title": "Craft the Wrought Iron pickaxe",
+          "title_it": "Forgia il Piccone di Ferro Battuto",
           "item": "oalgocraft:wrought_iron_pickaxe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 85
+        }
+      ]
     },
     {
       "key": "a05_axe",
-      "title": "Equip for woodwork",
-      "title_it": "Preparati a lavorare il legno",
-      "subtitle": "Iron Age",
+      "title": "Wrought Iron Axe",
+      "title_it": "Ascia di Ferro Battuto",
+      "subtitle": "Tools · Iron Age",
+      "subtitle_it": "Utensili · Età del Ferro",
       "description": [
-        "A measured forge and a complete kit are required before the next frontier.",
-        "Wrought iron brings deep mining, stronger protection, and formal craft."
+        "The Wrought Iron axe harvests timber quickly and doubles as a heavy cleaver.",
+        "This node opens the armor crafting chain and storage upgrades."
       ],
       "description_it": [
-        "Il ferro battuto permette miniere profonde, protezioni migliori e artigianato strutturato.",
-        "Una forgia controllata e un equipaggiamento completo preparano la prossima frontiera."
+        "L'Ascia di Ferro Battuto abbatte il legname rapidamente e colpisce duro in mischia.",
+        "Questo nodo sblocca il ramo dell'armatura e il potenziamento dei depositi."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -154,24 +182,36 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age axe",
+          "title": "Craft the Wrought Iron axe",
+          "title_it": "Forgia l'Ascia di Ferro Battuto",
           "item": "oalgocraft:wrought_iron_axe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:name_tag",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 70
+        }
+      ]
     },
     {
       "key": "a05_shovel",
-      "title": "Shape the terrain",
-      "title_it": "Modella il terreno",
-      "subtitle": "Iron Age",
+      "title": "Wrought Iron Shovel",
+      "title_it": "Pala di Ferro Battuto",
+      "subtitle": "Tools · Iron Age",
+      "subtitle_it": "Utensili · Età del Ferro",
       "description": [
-        "A measured forge and a complete kit are required before the next frontier.",
-        "Wrought iron brings deep mining, stronger protection, and formal craft."
+        "Use the Wrought Iron shovel to clear earth, gravel, and sand when expanding your base.",
+        "Fast terrain clearing saves time during quarry and build projects."
       ],
       "description_it": [
-        "Il ferro battuto permette miniere profonde, protezioni migliori e artigianato strutturato.",
-        "Una forgia controllata e un equipaggiamento completo preparano la prossima frontiera."
+        "Usa la Pala di Ferro Battuto per rimuovere terra, ghiaia e sabbia mentre espandi la base.",
+        "Spianare rapidamente il terreno velocizza cave e costruzioni."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -182,24 +222,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age shovel",
+          "title": "Craft the Wrought Iron shovel",
+          "title_it": "Forgia la Pala di Ferro Battuto",
           "item": "oalgocraft:wrought_iron_shovel"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 68
+        }
+      ]
     },
     {
       "key": "a05_hoe",
-      "title": "Secure a harvest",
-      "title_it": "Assicura un raccolto",
-      "subtitle": "Iron Age",
+      "title": "Wrought Iron Hoe",
+      "title_it": "Zappa di Ferro Battuto",
+      "subtitle": "Farming · Iron Age",
+      "subtitle_it": "Agricoltura · Età del Ferro",
       "description": [
-        "A measured forge and a complete kit are required before the next frontier.",
-        "Wrought iron brings deep mining, stronger protection, and formal craft."
+        "Till productive farmland and clear leaves with the Wrought Iron hoe.",
+        "Reliable harvests keep your food diversity high throughout the Age."
       ],
       "description_it": [
-        "Il ferro battuto permette miniere profonde, protezioni migliori e artigianato strutturato.",
-        "Una forgia controllata e un equipaggiamento completo preparano la prossima frontiera."
+        "Ara campi fertili e ripulisci le chiome con la Zappa di Ferro Battuto.",
+        "Un buon raccolto mantiene alta la varietà alimentare per tutta l'Età."
       ],
       "category": "Farming",
       "mandatory": true,
@@ -210,24 +257,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age hoe",
+          "title": "Craft the Wrought Iron hoe",
+          "title_it": "Forgia la Zappa di Ferro Battuto",
           "item": "oalgocraft:wrought_iron_hoe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 68
+        }
+      ]
     },
     {
       "key": "a05_sword",
-      "title": "Train with the new edge",
-      "title_it": "Addestrati con la nuova lama",
-      "subtitle": "Iron Age",
+      "title": "Wrought Iron Sword",
+      "title_it": "Spada di Ferro Battuto",
+      "subtitle": "Combat · Iron Age",
+      "subtitle_it": "Combattimento · Età del Ferro",
       "description": [
-        "A measured forge and a complete kit are required before the next frontier.",
-        "Wrought iron brings deep mining, stronger protection, and formal craft."
+        "A sharp Wrought Iron blade is essential before facing this Age's guardian.",
+        "Pair it with armor and food before venturing into hostile territory."
       ],
       "description_it": [
-        "Il ferro battuto permette miniere profonde, protezioni migliori e artigianato strutturato.",
-        "Una forgia controllata e un equipaggiamento completo preparano la prossima frontiera."
+        "Una lama di Ferro Battuto affilata è indispensabile contro il guardiano dell'Età.",
+        "Abbinala a un'armatura completa e provviste prima di uscire."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -238,24 +292,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age sword",
+          "title": "Craft the Wrought Iron sword",
+          "title_it": "Forgia la Spada di Ferro Battuto",
           "item": "oalgocraft:wrought_iron_sword"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 105
+        }
+      ]
     },
     {
       "key": "a05_spear",
-      "title": "Choose a reach weapon",
-      "title_it": "Scegli un'arma dalla lunga portata",
-      "subtitle": "Iron Age",
+      "title": "Wrought Iron Spear",
+      "title_it": "Lancia di Ferro Battuto",
+      "subtitle": "Optional Weapon · Iron Age",
+      "subtitle_it": "Arma Facoltativa · Età del Ferro",
       "description": [
-        "A measured forge and a complete kit are required before the next frontier.",
-        "Wrought iron brings deep mining, stronger protection, and formal craft."
+        "The Wrought Iron spear trades sweeping cuts for safer reach against charging foes.",
+        "Ideal for holding narrow dungeon corridors and mounted duels."
       ],
       "description_it": [
-        "Il ferro battuto permette miniere profonde, protezioni migliori e artigianato strutturato.",
-        "Una forgia controllata e un equipaggiamento completo preparano la prossima frontiera."
+        "La Lancia di Ferro Battuto offre portata superiore per tenere a distanza i nemici.",
+        "Ideale nei corridoi stretti dei dungeon e negli scontri veloci."
       ],
       "category": "Weapons and Armor",
       "mandatory": false,
@@ -266,24 +327,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age spear",
+          "title": "Craft the Wrought Iron spear",
+          "title_it": "Forgia la Lancia di Ferro Battuto",
           "item": "oalgocraft:wrought_iron_spear"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 85
+        }
+      ]
     },
     {
       "key": "a05_helmet",
-      "title": "Protect the head",
-      "title_it": "Proteggi la testa",
-      "subtitle": "Iron Age",
+      "title": "Wrought Iron Helmet",
+      "title_it": "Elmo di Ferro Battuto",
+      "subtitle": "Armor 1/4 · Iron Age",
+      "subtitle_it": "Armatura 1/4 · Età del Ferro",
       "description": [
-        "A measured forge and a complete kit are required before the next frontier.",
-        "Wrought iron brings deep mining, stronger protection, and formal craft."
+        "Start the Wrought Iron armor set by shielding your head against ambush hits.",
+        "Completing the full set dramatically improves boss survivability."
       ],
       "description_it": [
-        "Il ferro battuto permette miniere profonde, protezioni migliori e artigianato strutturato.",
-        "Una forgia controllata e un equipaggiamento completo preparano la prossima frontiera."
+        "Inizia il set d'armatura di Ferro Battuto proteggendo la testa dagli agguati.",
+        "Completare il set aumenta drasticamente la resistenza contro i boss."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -294,24 +362,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age helmet",
+          "title": "Craft the Wrought Iron helmet",
+          "title_it": "Forgia l'Elmo di Ferro Battuto",
           "item": "oalgocraft:wrought_iron_helmet"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 70
+        }
+      ]
     },
     {
       "key": "a05_chestplate",
-      "title": "Build a strong cuirass",
-      "title_it": "Crea una corazza resistente",
-      "subtitle": "Iron Age",
+      "title": "Wrought Iron Chestplate",
+      "title_it": "Corazza di Ferro Battuto",
+      "subtitle": "Armor 2/4 · Iron Age",
+      "subtitle_it": "Armatura 2/4 · Età del Ferro",
       "description": [
-        "A measured forge and a complete kit are required before the next frontier.",
-        "Wrought iron brings deep mining, stronger protection, and formal craft."
+        "The Wrought Iron chestplate supplies the bulk of your armor rating.",
+        "Enchant it early if you plan to explore dangerous structures."
       ],
       "description_it": [
-        "Il ferro battuto permette miniere profonde, protezioni migliori e artigianato strutturato.",
-        "Una forgia controllata e un equipaggiamento completo preparano la prossima frontiera."
+        "La Corazza di Ferro Battuto garantisce la parte principale della tua difesa.",
+        "Valuta di incantarla presto prima di entrare in strutture pericolose."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -322,24 +397,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age chestplate",
+          "title": "Craft the Wrought Iron chestplate",
+          "title_it": "Forgia la Corazza di Ferro Battuto",
           "item": "oalgocraft:wrought_iron_chestplate"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 105
+        }
+      ]
     },
     {
       "key": "a05_leggings",
-      "title": "Protect the legs",
-      "title_it": "Proteggi le gambe",
-      "subtitle": "Iron Age",
+      "title": "Wrought Iron Leggings",
+      "title_it": "Gambali di Ferro Battuto",
+      "subtitle": "Armor 3/4 · Iron Age",
+      "subtitle_it": "Armatura 3/4 · Età del Ferro",
       "description": [
-        "A measured forge and a complete kit are required before the next frontier.",
-        "Wrought iron brings deep mining, stronger protection, and formal craft."
+        "Reinforce your stance with Wrought Iron leggings before the final push.",
+        "Three-quarters of the armor set is now ready for heavy combat."
       ],
       "description_it": [
-        "Il ferro battuto permette miniere profonde, protezioni migliori e artigianato strutturato.",
-        "Una forgia controllata e un equipaggiamento completo preparano la prossima frontiera."
+        "Rinforza la tua difesa con i Gambali di Ferro Battuto prima dello scontro.",
+        "Tre quarti del set d'armatura sono ora pronti per il combattimento."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -350,24 +432,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age leggings",
+          "title": "Craft the Wrought Iron leggings",
+          "title_it": "Forgia i Gambali di Ferro Battuto",
           "item": "oalgocraft:wrought_iron_leggings"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 85
+        }
+      ]
     },
     {
       "key": "a05_boots",
-      "title": "Finish the armor set",
-      "title_it": "Completa il set d'armatura",
-      "subtitle": "Iron Age",
+      "title": "Wrought Iron Boots",
+      "title_it": "Stivali di Ferro Battuto",
+      "subtitle": "Armor 4/4 · Iron Age",
+      "subtitle_it": "Armatura 4/4 · Età del Ferro",
       "description": [
-        "A measured forge and a complete kit are required before the next frontier.",
-        "Wrought iron brings deep mining, stronger protection, and formal craft."
+        "Complete the Wrought Iron armor set and prepare to challenge the Age boss.",
+        "Together with your sword, this unlocks the chapter's trial of strength."
       ],
       "description_it": [
-        "Il ferro battuto permette miniere profonde, protezioni migliori e artigianato strutturato.",
-        "Una forgia controllata e un equipaggiamento completo preparano la prossima frontiera."
+        "Completa il set d'armatura di Ferro Battuto e preparati a sfidare il boss dell'Età.",
+        "Insieme alla spada, apre la prova di forza conclusiva del capitolo."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -378,118 +467,197 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age boots",
+          "title": "Craft the Wrought Iron boots",
+          "title_it": "Forgia gli Stivali di Ferro Battuto",
           "item": "oalgocraft:wrought_iron_boots"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 85
+        }
+      ]
     },
     {
       "key": "a05_research",
-      "title": "Study the Age signature",
-      "title_it": "Studia la firma dell'Età",
-      "subtitle": "Iron Age",
+      "title": "Refine wrought iron stock",
+      "title_it": "Raffina barre di ferro",
+      "subtitle": "Research · Iron Age",
+      "subtitle_it": "Ricerca · Età del Ferro",
       "description": [
-        "A measured forge and a complete kit are required before the next frontier.",
-        "Wrought iron brings deep mining, stronger protection, and formal craft."
+        "Steady iron reserves support deep mining, armor, and Aether expeditions.",
+        "This unlocks the core Iron Age mod progression line."
       ],
       "description_it": [
-        "Il ferro battuto permette miniere profonde, protezioni migliori e artigianato strutturato.",
-        "Una forgia controllata e un equipaggiamento completo preparano la prossima frontiera."
+        "Scorte costanti di ferro sostengono miniere profonde, armature e spedizioni nell'Aether.",
+        "Sblocca il percorso principale delle mod dell'Età del Ferro."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
         "a05_signature_material"
       ],
-      "icon": "oalgocraft:wrought_iron_ingot",
+      "icon": "minecraft:iron_ingot",
       "tasks": [
         {
           "type": "item",
-          "title": "Secure the Age research item",
-          "item": "oalgocraft:wrought_iron_ingot"
+          "title": "Refine wrought iron stock",
+          "title_it": "Raffina barre di ferro",
+          "item": "minecraft:iron_ingot",
+          "count": 8
         }
       ],
       "rewards": [
         {
           "type": "item",
-          "item": "oalgocraft:wrought_iron_ingot",
-          "count": 1
+          "item": "minecraft:redstone",
+          "count": 16
+        },
+        {
+          "type": "xp",
+          "amount": 110
         }
       ]
     },
     {
       "key": "a05_farm",
-      "title": "Improve the food supply",
-      "title_it": "Migliora le scorte di cibo",
-      "subtitle": "Iron Age",
+      "title": "Cook hunter's stew",
+      "title_it": "Cucina stufato del cacciatore",
+      "subtitle": "Optional Supplies · Iron Age",
+      "subtitle_it": "Scorte Facoltative · Età del Ferro",
       "description": [
-        "A measured forge and a complete kit are required before the next frontier.",
-        "Wrought iron brings deep mining, stronger protection, and formal craft."
+        "Stock proper Iron Age rations to sustain exploration and combat healing.",
+        "Varied diets grant stronger buffs through Nourished."
       ],
       "description_it": [
-        "Il ferro battuto permette miniere profonde, protezioni migliori e artigianato strutturato.",
-        "Una forgia controllata e un equipaggiamento completo preparano la prossima frontiera."
+        "Prepara provviste adatte all'Età del Ferro per sostenere esplorazioni e battaglie.",
+        "Una dieta varia offre bonus migliori tramite Nourished."
       ],
       "category": "Farming",
       "mandatory": false,
       "depends_on": [
         "a05_hoe"
       ],
-      "icon": "minecraft:bread",
+      "icon": "minecraft:rabbit_stew",
       "tasks": [
         {
           "type": "item",
-          "title": "Keep a nourishing meal in reserve",
-          "item": "minecraft:bread",
-          "count": 8
+          "title": "Cook hunter's stew",
+          "title_it": "Cucina stufato del cacciatore",
+          "item": "minecraft:rabbit_stew",
+          "count": 2
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:golden_carrot",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 70
+        }
+      ]
     },
     {
       "key": "a05_storage",
-      "title": "Organize the workshop",
-      "title_it": "Organizza il laboratorio",
-      "subtitle": "Iron Age",
+      "title": "Build an iron furnace",
+      "title_it": "Costruisci una fornace di ferro",
+      "subtitle": "Optional Logistics · Iron Age",
+      "subtitle_it": "Logistica Facoltativa · Età del Ferro",
       "description": [
-        "A measured forge and a complete kit are required before the next frontier.",
-        "Wrought iron brings deep mining, stronger protection, and formal craft."
+        "Upgrade your workshop logistics with Iron Age storage solutions.",
+        "Organized chests and networks save hours of sorting late-game loot."
       ],
       "description_it": [
-        "Il ferro battuto permette miniere profonde, protezioni migliori e artigianato strutturato.",
-        "Una forgia controllata e un equipaggiamento completo preparano la prossima frontiera."
+        "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età del Ferro.",
+        "Un magazzino ordinato risparmia ore nella gestione del bottino."
       ],
       "category": "Storage",
       "mandatory": false,
       "depends_on": [
         "a05_axe"
       ],
-      "icon": "minecraft:chest",
+      "icon": "ironfurnaces:iron_furnace",
       "tasks": [
         {
           "type": "item",
-          "title": "Build a reliable storage chest",
-          "item": "minecraft:chest",
-          "count": 2
+          "title": "Build an iron furnace",
+          "title_it": "Costruisci una fornace di ferro",
+          "item": "ironfurnaces:iron_furnace",
+          "count": 1
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:coal_block",
+          "count": 3
+        },
+        {
+          "type": "xp",
+          "amount": 70
+        }
+      ]
+    },
+    {
+      "key": "a05_automation",
+      "title": "Wire iron hoppers",
+      "title_it": "Collega tramogge di ferro",
+      "subtitle": "Optional Automation · Iron Age",
+      "subtitle_it": "Automazione Facoltativa · Età del Ferro",
+      "description": [
+        "Set up repeatable Iron Age production to cut manual grinding.",
+        "Each Age rewards players who automate common crafting bottlenecks."
+      ],
+      "description_it": [
+        "Imposta produzione ripetibile nell'Età del Ferro per ridurre il lavoro manuale.",
+        "Ogni Età premia chi automatizza i colli di bottiglia più frequenti."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a05_research"
+      ],
+      "icon": "minecraft:hopper",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Wire iron hoppers",
+          "title_it": "Collega tramogge di ferro",
+          "item": "minecraft:hopper",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:iron_ingot",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 105
+        }
+      ]
     },
     {
       "key": "a05_frontier",
-      "title": "Scout the frontier",
-      "title_it": "Esplora la frontiera",
-      "subtitle": "Iron Age",
+      "title": "Enter The Aether",
+      "title_it": "Entra nell'Aether",
+      "subtitle": "Dimension · Iron Age",
+      "subtitle_it": "Dimensione · Età del Ferro",
       "description": [
-        "A measured forge and a complete kit are required before the next frontier.",
-        "Wrought iron brings deep mining, stronger protection, and formal craft.",
-        "Build a glowstone frame like a Nether portal and pour a water bucket into it."
+        "Cross into The Aether once your gear is ready for tougher encounters.",
+        "Scout resources and landmarks unique to this Iron Age dimension.",
+        "Build a glowstone frame like a Nether portal and pour water inside."
       ],
       "description_it": [
-        "Il ferro battuto permette miniere profonde, protezioni migliori e artigianato strutturato.",
-        "Una forgia controllata e un equipaggiamento completo preparano la prossima frontiera.",
-        "Costruisci una cornice di pietra luminosa come un portale del Nether e versaci un secchio d'acqua."
+        "Attraversa il portale verso l'Aether quando il tuo equipaggiamento è pronto.",
+        "Scopri risorse e strutture uniche di questa dimensione dell'Età del Ferro.",
+        "Costruisci una cornice di pietra luminosa come un portale del Nether e versaci dell'acqua."
       ],
       "category": "Exploration",
       "mandatory": false,
@@ -497,56 +665,41 @@
         "a05_sword",
         "a05_research"
       ],
-      "icon": "oalgocraft:wrought_iron_ingot",
+      "icon": "aether:aether_portal_frame",
       "tasks": [
         {
           "type": "dimension",
-          "title": "Travel into the Age frontier",
+          "title": "Travel to The Aether",
+          "title_it": "Raggiungi l'Aether",
           "dimension": "aether:the_aether"
         }
       ],
-      "rewards": []
-    },
-    {
-      "key": "a05_automation",
-      "title": "Establish repeatable work",
-      "title_it": "Imposta un lavoro ripetibile",
-      "subtitle": "Iron Age",
-      "description": [
-        "A measured forge and a complete kit are required before the next frontier.",
-        "Wrought iron brings deep mining, stronger protection, and formal craft."
-      ],
-      "description_it": [
-        "Il ferro battuto permette miniere profonde, protezioni migliori e artigianato strutturato.",
-        "Una forgia controllata e un equipaggiamento completo preparano la prossima frontiera."
-      ],
-      "category": "Automation",
-      "mandatory": false,
-      "depends_on": [
-        "a05_research"
-      ],
-      "icon": "oalgocraft:wrought_iron_ingot",
-      "tasks": [
+      "rewards": [
         {
           "type": "item",
-          "title": "Apply the Age signature to a working station",
-          "item": "oalgocraft:wrought_iron_ingot"
+          "item": "minecraft:emerald",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 150
         }
       ],
-      "rewards": []
+      "shape": "diamond"
     },
     {
       "key": "a05_step_iron_block",
-      "title": "Stockpile iron",
-      "title_it": "Accumula ferro",
-      "subtitle": "Iron Age",
+      "title": "Stockpile iron blocks",
+      "title_it": "Accumula blocchi di ferro",
+      "subtitle": "Step 1/5 · Iron Age",
+      "subtitle_it": "Passo 1/5 · Età del Ferro",
       "description": [
-        "Wrought iron brings deep mining, stronger protection, and formal craft.",
-        "A required step of this Age's progression."
+        "Step 1 of 5 along the Iron Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "Il ferro battuto permette miniere profonde, protezioni migliori e artigianato strutturato.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 1 di 5 nel percorso dell'Età del Ferro.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -557,29 +710,32 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Stockpile iron",
+          "title": "Stockpile iron blocks",
+          "title_it": "Accumula blocchi di ferro",
           "item": "minecraft:iron_block",
           "count": 2
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        2
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 82
+        }
       ]
     },
     {
       "key": "a05_step_anvil",
       "title": "Raise an anvil",
       "title_it": "Costruisci un'incudine",
-      "subtitle": "Iron Age",
+      "subtitle": "Step 2/5 · Iron Age",
+      "subtitle_it": "Passo 2/5 · Età del Ferro",
       "description": [
-        "Wrought iron brings deep mining, stronger protection, and formal craft.",
-        "A required step of this Age's progression."
+        "Step 2 of 5 along the Iron Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "Il ferro battuto permette miniere profonde, protezioni migliori e artigianato strutturato.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 2 di 5 nel percorso dell'Età del Ferro.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -591,28 +747,31 @@
         {
           "type": "item",
           "title": "Raise an anvil",
+          "title_it": "Costruisci un'incudine",
           "item": "minecraft:anvil",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        -13,
-        4
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 82
+        }
       ]
     },
     {
       "key": "a05_step_bucket",
       "title": "Carry water and lava",
       "title_it": "Trasporta acqua e lava",
-      "subtitle": "Iron Age",
+      "subtitle": "Step 3/5 · Iron Age",
+      "subtitle_it": "Passo 3/5 · Età del Ferro",
       "description": [
-        "Wrought iron brings deep mining, stronger protection, and formal craft.",
-        "A required step of this Age's progression."
+        "Step 3 of 5 along the Iron Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "Il ferro battuto permette miniere profonde, protezioni migliori e artigianato strutturato.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 3 di 5 nel percorso dell'Età del Ferro.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -624,28 +783,31 @@
         {
           "type": "item",
           "title": "Carry water and lava",
+          "title_it": "Trasporta acqua e lava",
           "item": "minecraft:bucket",
           "count": 2
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        6
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 82
+        }
       ]
     },
     {
       "key": "a05_step_shield",
       "title": "Raise a shield",
       "title_it": "Alza uno scudo",
-      "subtitle": "Iron Age",
+      "subtitle": "Step 4/5 · Iron Age",
+      "subtitle_it": "Passo 4/5 · Età del Ferro",
       "description": [
-        "Wrought iron brings deep mining, stronger protection, and formal craft.",
-        "A required step of this Age's progression."
+        "Step 4 of 5 along the Iron Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "Il ferro battuto permette miniere profonde, protezioni migliori e artigianato strutturato.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 4 di 5 nel percorso dell'Età del Ferro.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -657,28 +819,31 @@
         {
           "type": "item",
           "title": "Raise a shield",
+          "title_it": "Alza uno scudo",
           "item": "minecraft:shield",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        -13,
-        8
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 82
+        }
       ]
     },
     {
       "key": "a05_step_blast_furnace",
       "title": "Build a blast furnace",
       "title_it": "Costruisci un altoforno",
-      "subtitle": "Iron Age",
+      "subtitle": "Step 5/5 · Iron Age",
+      "subtitle_it": "Passo 5/5 · Età del Ferro",
       "description": [
-        "Wrought iron brings deep mining, stronger protection, and formal craft.",
-        "A required step of this Age's progression."
+        "Step 5 of 5 along the Iron Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "Il ferro battuto permette miniere profonde, protezioni migliori e artigianato strutturato.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 5 di 5 nel percorso dell'Età del Ferro.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -690,28 +855,36 @@
         {
           "type": "item",
           "title": "Build a blast furnace",
+          "title_it": "Costruisci un altoforno",
           "item": "minecraft:blast_furnace",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        10
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:gold_ingot",
+          "count": 6
+        },
+        {
+          "type": "xp",
+          "amount": 85
+        }
       ]
     },
     {
       "key": "a05_slider_trial",
       "title": "Defeat the Aether Slider",
       "title_it": "Sconfiggi lo Slider dell'Aether",
-      "subtitle": "Iron Age",
+      "subtitle": "Optional Milestone · Iron Age",
+      "subtitle_it": "Tappa Facoltativa · Età del Ferro",
       "description": [
-        "Wrought iron brings deep mining, stronger protection, and formal craft.",
-        "This optional milestone introduces a signature system of the Age."
+        "Break through the Bronze Dungeon stone boss using a pickaxe.",
+        "Optional highlight showcasing a signature mechanic of the Iron Age."
       ],
       "description_it": [
-        "Il ferro battuto permette miniere profonde, protezioni migliori e artigianato strutturato.",
-        "Questa tappa facoltativa introduce un sistema caratteristico dell'Età."
+        "Abbatti il guardiano di pietra del Dungeon di Bronzo usando un piccone.",
+        "Tappa facoltativa che introduce una meccanica chiave dell'Età del Ferro."
       ],
       "category": "Bosses",
       "mandatory": false,
@@ -723,28 +896,32 @@
         {
           "type": "kill",
           "title": "Defeat a Slider in the Aether",
+          "title_it": "Sconfiggi uno Slider nell'Aether",
           "entity": "aether:slider",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        15,
-        3
-      ]
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 110
+        }
+      ],
+      "shape": "circle"
     },
     {
       "key": "a05_age_boss",
       "title": "Defeat the Frostmaw",
       "title_it": "Sconfiggi il Frostmaw",
-      "subtitle": "Iron Age",
+      "subtitle": "Age Boss · Iron Age",
+      "subtitle_it": "Boss dell'Età · Età del Ferro",
       "description": [
-        "Wrought iron brings deep mining, stronger protection, and formal craft.",
-        "The Iron Age ends with a trial of strength: defeat the Frostmaw."
+        "The Iron Age concludes with a trial of strength against the Frostmaw.",
+        "Bring your full armor set, weapon, and healing supplies."
       ],
       "description_it": [
-        "Il ferro battuto permette miniere profonde, protezioni migliori e artigianato strutturato.",
-        "L'Età del Ferro si chiude con una prova di forza: sconfiggi il Frostmaw."
+        "L'Età del Ferro si chiude con una prova di forza contro il Frostmaw.",
+        "Porta armatura completa, arma e scorte di cura."
       ],
       "category": "Bosses",
       "mandatory": true,
@@ -752,65 +929,78 @@
         "a05_sword",
         "a05_boots"
       ],
-      "icon": "oalgocraft:wrought_iron_ingot",
+      "icon": "mowziesmobs:ice_crystal",
       "tasks": [
         {
           "type": "kill",
           "title": "Defeat the Frostmaw",
+          "title_it": "Sconfiggi il Frostmaw",
           "entity": "mowziesmobs:frostmaw",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        18,
-        3
-      ]
+      "rewards": [
+        {
+          "type": "item",
+          "item": "aether:zanite_gemstone",
+          "count": 6
+        },
+        {
+          "type": "xp_levels",
+          "amount": 3
+        }
+      ],
+      "shape": "gear"
     },
     {
       "key": "a05_frontier_extra_bloxysstructures_adventure_realm",
       "title": "Chart the Adventure Realm",
       "title_it": "Esplora il Regno dell'Avventura",
-      "subtitle": "Iron Age",
+      "subtitle": "Dimension · Iron Age",
+      "subtitle_it": "Dimensione · Età del Ferro",
       "description": [
-        "Wrought iron brings deep mining, stronger protection, and formal craft.",
-        "Record a safe route through the Adventure Realm."
+        "Chart a safe landing or portal route to the Adventure Realm.",
+        "Bring oxygen, backup fuel, or recall scrolls before crossing."
       ],
       "description_it": [
-        "Il ferro battuto permette miniere profonde, protezioni migliori e artigianato strutturato.",
-        "Trova un percorso sicuro per il Regno dell'Avventura."
+        "Traccia una rotta sicura verso il Regno dell'Avventura.",
+        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
       ],
       "category": "Dimensions",
       "mandatory": false,
       "depends_on": [
         "a05_research"
       ],
-      "icon": "oalgocraft:wrought_iron_ingot",
+      "icon": "minecraft:compass",
       "tasks": [
         {
           "type": "dimension",
           "title": "Travel to the Adventure Realm",
+          "title_it": "Raggiungi il Regno dell'Avventura",
           "dimension": "bloxysstructures:adventure_realm"
         }
       ],
-      "rewards": [],
-      "position": [
-        15,
-        8
-      ]
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 120
+        }
+      ],
+      "shape": "diamond"
     },
     {
       "key": "a05_complete",
       "title": "Complete the Iron Age",
       "title_it": "Completa l'Età del Ferro",
       "subtitle": "Mandatory Age milestone",
+      "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
-        "Wrought iron brings deep mining, stronger protection, and formal craft.",
-        "Bring the Age relic to the chapter seal. The reward unlocks the next Age."
+        "Wrought iron supports deep mines, anvils, and the floating Aether.",
+        "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
       ],
       "description_it": [
-        "Il ferro battuto permette miniere profonde, protezioni migliori e artigianato strutturato.",
-        "Consegna la reliquia al sigillo del capitolo: la ricompensa sblocca la prossima Età."
+        "Il ferro battuto sostiene miniere profonde, incudini e le isole dell'Aether.",
+        "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,
@@ -839,7 +1029,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Present the Age relic",
+          "title": "Present the Iron Age relic",
+          "title_it": "Consegna la reliquia dell'Età del Ferro",
           "item": "oalgocraft:relic_iron",
           "count": 1
         }
@@ -853,8 +1044,13 @@
           "type": "command",
           "command": "/puffish_skills points add @s puffish_skills:classes 2",
           "auto": "enabled"
+        },
+        {
+          "type": "xp_levels",
+          "amount": 5
         }
-      ]
+      ],
+      "shape": "octagon"
     }
   ]
 }

@@ -1,0 +1,1699 @@
+{
+  "id": "43FFC8A509227B1A",
+  "group": "51D28DA99712B56E",
+  "order_index": 112,
+  "filename": "cx_a_01_early",
+  "icon": {
+    "id": "minecraft:oak_sapling",
+    "count": 1
+  },
+  "autofocus_id": "1CE3FE516FCCBB39",
+  "default_quest_shape": "rsquare",
+  "default_hide_dependency_lines": true,
+  "quests": [
+    {
+      "id": "1CE3FE516FCCBB39",
+      "x": 0.0,
+      "y": 0.0,
+      "shape": "hexagon",
+      "size": 1.25,
+      "icon": {
+        "id": "minecraft:oak_sapling",
+        "count": 1
+      },
+      "dependencies": [
+        "1F508E844C6C08EA"
+      ],
+      "tasks": [
+        {
+          "id": "5BF33C09929CCD74",
+          "type": "checkmark"
+        }
+      ]
+    },
+    {
+      "id": "2CFE8FE68B58B382",
+      "x": 2.0,
+      "y": 0.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:oak_sapling",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1CE3FE516FCCBB39"
+      ],
+      "tasks": [
+        {
+          "id": "617AC8C49EA32642",
+          "type": "biome",
+          "biome": "ars_nouveau:archwood_forest"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "799FD40357946A75",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "5A8F34958F6FA249",
+      "x": 4.0,
+      "y": 0.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:oak_sapling",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1CE3FE516FCCBB39"
+      ],
+      "tasks": [
+        {
+          "id": "39433EF696641E6D",
+          "type": "biome",
+          "biome": "atmospheric:aspen_parkland"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4E1BD07FF6E69347",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "0D5B5A6BA789DA4C",
+      "x": 6.0,
+      "y": 0.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:cactus",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1CE3FE516FCCBB39"
+      ],
+      "tasks": [
+        {
+          "id": "026F8D27F5F54735",
+          "type": "biome",
+          "biome": "atmospheric:dunes"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "5758AC3805F57994",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "5D13BFFBBEEE1502",
+      "x": 8.0,
+      "y": 0.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:cactus",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1CE3FE516FCCBB39"
+      ],
+      "tasks": [
+        {
+          "id": "0F3B638E4866E16F",
+          "type": "biome",
+          "biome": "atmospheric:flourishing_dunes"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6F9DB0CF3DC5E0DE",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "2A6B70535C1E2929",
+      "x": 10.0,
+      "y": 0.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:oak_sapling",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1CE3FE516FCCBB39"
+      ],
+      "tasks": [
+        {
+          "id": "78F95DF5D32F9AC0",
+          "type": "biome",
+          "biome": "atmospheric:kousa_jungle"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "04001710979E1163",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "23E2BB91F2A242CF",
+      "x": 12.0,
+      "y": 0.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:oak_sapling",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1CE3FE516FCCBB39"
+      ],
+      "tasks": [
+        {
+          "id": "3EC59D3502DF3C90",
+          "type": "biome",
+          "biome": "atmospheric:laurel_forest"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "11E666B94861D2DB",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "1A59D16C89CB807B",
+      "x": 14.0,
+      "y": 0.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:cactus",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1CE3FE516FCCBB39"
+      ],
+      "tasks": [
+        {
+          "id": "37BBAAE8B5B96C73",
+          "type": "biome",
+          "biome": "atmospheric:petrified_dunes"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2BCF8686E54D8CB5",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "1488060CF992959C",
+      "x": 16.0,
+      "y": 0.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:oak_sapling",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1CE3FE516FCCBB39"
+      ],
+      "tasks": [
+        {
+          "id": "2553F3E80A6C6367",
+          "type": "biome",
+          "biome": "atmospheric:rainforest"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6EDFA100A2B6C59E",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "3C95E83955108320",
+      "x": 18.0,
+      "y": 0.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:oak_sapling",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1CE3FE516FCCBB39"
+      ],
+      "tasks": [
+        {
+          "id": "00CA83E8DF153A8F",
+          "type": "biome",
+          "biome": "atmospheric:rainforest_basin"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "346B0FCF82A767FF",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "20912520CF2B7128",
+      "x": 20.0,
+      "y": 0.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:cactus",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1CE3FE516FCCBB39"
+      ],
+      "tasks": [
+        {
+          "id": "7750B2E6852C591D",
+          "type": "biome",
+          "biome": "atmospheric:rocky_dunes"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6199F5BABE3ED8F7",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "41BAD7535DA10829",
+      "x": 2.0,
+      "y": 2.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:oak_sapling",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1CE3FE516FCCBB39"
+      ],
+      "tasks": [
+        {
+          "id": "5A7C50664A2A7439",
+          "type": "biome",
+          "biome": "atmospheric:scrubland"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0B00CA19E5F969DA",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "125250CE6AA76D6F",
+      "x": 4.0,
+      "y": 2.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:snowball",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1CE3FE516FCCBB39"
+      ],
+      "tasks": [
+        {
+          "id": "07BDD1B7D0C018C6",
+          "type": "biome",
+          "biome": "atmospheric:snowy_scrubland"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "31703A684EFB0808",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "011A01D2F3D75896",
+      "x": 6.0,
+      "y": 2.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:oak_sapling",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1CE3FE516FCCBB39"
+      ],
+      "tasks": [
+        {
+          "id": "64F1CBC908676E73",
+          "type": "biome",
+          "biome": "atmospheric:sparse_rainforest"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2C390C678ED84A9B",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "38486260143AB5A7",
+      "x": 8.0,
+      "y": 2.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:oak_sapling",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1CE3FE516FCCBB39"
+      ],
+      "tasks": [
+        {
+          "id": "6C4D54146FBAE344",
+          "type": "biome",
+          "biome": "atmospheric:sparse_rainforest_basin"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "032E9BC2CD1E9453",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "4E30AE8C82948F13",
+      "x": 10.0,
+      "y": 2.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:oak_sapling",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1CE3FE516FCCBB39"
+      ],
+      "tasks": [
+        {
+          "id": "62E04A002A16A2E9",
+          "type": "biome",
+          "biome": "atmospheric:spiny_thicket"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1ECCCB910B461EF8",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "39D1E40C47AC3009",
+      "x": 12.0,
+      "y": 2.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:oak_sapling",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1CE3FE516FCCBB39"
+      ],
+      "tasks": [
+        {
+          "id": "3188714269BEC099",
+          "type": "biome",
+          "biome": "autumnity:maple_forest"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "3110DFA550DE70CF",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "2D4B0FECB7CCE9E8",
+      "x": 14.0,
+      "y": 2.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:oak_sapling",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1CE3FE516FCCBB39"
+      ],
+      "tasks": [
+        {
+          "id": "0D4D3EA28038C572",
+          "type": "biome",
+          "biome": "autumnity:pumpkin_fields"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0F734BCD5113C695",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "24016557B7605CCD",
+      "x": 16.0,
+      "y": 2.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:oak_sapling",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1CE3FE516FCCBB39"
+      ],
+      "tasks": [
+        {
+          "id": "1DD7018E5BDA4AE3",
+          "type": "biome",
+          "biome": "biomesoplenty:aspen_glade"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "3DFF04BB51579A37",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "1DD0C762557F6D06",
+      "x": 18.0,
+      "y": 2.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:oak_sapling",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1CE3FE516FCCBB39"
+      ],
+      "tasks": [
+        {
+          "id": "4B58B2E1C33DE497",
+          "type": "biome",
+          "biome": "biomesoplenty:auroral_garden"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6409D48BDC4ABF51",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "2BEE61032F0B0427",
+      "x": 20.0,
+      "y": 2.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:lily_pad",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1CE3FE516FCCBB39"
+      ],
+      "tasks": [
+        {
+          "id": "1EFF66A3C2DB17BD",
+          "type": "biome",
+          "biome": "biomesoplenty:bayou"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0A58BFE28087D5C2",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "16E06A0717EFA702",
+      "x": 2.0,
+      "y": 4.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:lily_pad",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1CE3FE516FCCBB39"
+      ],
+      "tasks": [
+        {
+          "id": "22D7B993134D001A",
+          "type": "biome",
+          "biome": "biomesoplenty:bog"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "7241E6950BFAC293",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "51DCB9B1D106E0F7",
+      "x": 4.0,
+      "y": 4.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:cactus",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1CE3FE516FCCBB39"
+      ],
+      "tasks": [
+        {
+          "id": "328531CD9773D743",
+          "type": "biome",
+          "biome": "biomesoplenty:cold_desert"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "77B05D09A6813BC4",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "460EAD8D53BD59CE",
+      "x": 6.0,
+      "y": 4.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:oak_sapling",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1CE3FE516FCCBB39"
+      ],
+      "tasks": [
+        {
+          "id": "786253FC70BCF240",
+          "type": "biome",
+          "biome": "bloomingnature:aspen_forest"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0843C1E389F55D6E",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "06B08E9A93777531",
+      "x": 8.0,
+      "y": 4.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:oak_sapling",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1CE3FE516FCCBB39"
+      ],
+      "tasks": [
+        {
+          "id": "4325728A8E79209A",
+          "type": "biome",
+          "biome": "bloomingnature:baobab_savanna"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "05629F400A4482E6",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "2A7214C5B11794BF",
+      "x": 10.0,
+      "y": 4.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:cherry_sapling",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1CE3FE516FCCBB39"
+      ],
+      "tasks": [
+        {
+          "id": "7F3DF59268A9AF61",
+          "type": "biome",
+          "biome": "environmental:blossom_valleys"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4FCEDD50F34D6E4B",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "645B902BD106A039",
+      "x": 12.0,
+      "y": 4.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:cherry_sapling",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1CE3FE516FCCBB39"
+      ],
+      "tasks": [
+        {
+          "id": "1CB8AF750E4F8961",
+          "type": "biome",
+          "biome": "environmental:blossom_woods"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4BD87F66118EF81F",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "0979445D4E4DE3BB",
+      "x": 14.0,
+      "y": 4.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:oak_sapling",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1CE3FE516FCCBB39"
+      ],
+      "tasks": [
+        {
+          "id": "58B30C9A60546E39",
+          "type": "biome",
+          "biome": "galosphere:crystal_canyons"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1E483E5FFFA8E7E6",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "4AA47AF1B9ED5964",
+      "x": 16.0,
+      "y": 4.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:oak_sapling",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1CE3FE516FCCBB39"
+      ],
+      "tasks": [
+        {
+          "id": "525DB9FF39758ED6",
+          "type": "biome",
+          "biome": "galosphere:lichen_caves"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4F9BC6875BEF7240",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "30A8DD6236DC5BFC",
+      "x": 18.0,
+      "y": 4.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:oak_sapling",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1CE3FE516FCCBB39"
+      ],
+      "tasks": [
+        {
+          "id": "5B5129E0FE7FB666",
+          "type": "biome",
+          "biome": "hybrid_aquatic:cold_trench"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1C7C2CA0543661E0",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "73E4691661D0B9C5",
+      "x": 20.0,
+      "y": 4.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:cactus",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1CE3FE516FCCBB39"
+      ],
+      "tasks": [
+        {
+          "id": "48FAA0486290A777",
+          "type": "biome",
+          "biome": "minecraft:badlands"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "11583AC9A2C53DDA",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "36E1265AD02F704A",
+      "x": 2.0,
+      "y": 6.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:oak_sapling",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1CE3FE516FCCBB39"
+      ],
+      "tasks": [
+        {
+          "id": "462C062F4CF540C8",
+          "type": "biome",
+          "biome": "neapolitan:strawberry_fields"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "62C4F6DE78AE275A",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "553E33279934070B",
+      "x": 4.0,
+      "y": 6.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:oak_sapling",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1CE3FE516FCCBB39"
+      ],
+      "tasks": [
+        {
+          "id": "67F62093B81DFC05",
+          "type": "biome",
+          "biome": "quark:glimmering_weald"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "3C0706A81439F5B9",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "1D13AF94C65CF65B",
+      "x": 6.0,
+      "y": 6.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:oak_sapling",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1CE3FE516FCCBB39"
+      ],
+      "tasks": [
+        {
+          "id": "145938A00768B809",
+          "type": "biome",
+          "biome": "terralith:alpha_islands"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "5C38CA8507E4ECB5",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "26B5D5145B7765FF",
+      "x": 0.0,
+      "y": 9.0,
+      "shape": "hexagon",
+      "size": 1.25,
+      "icon": {
+        "id": "minecraft:honey_block",
+        "count": 1
+      },
+      "dependencies": [
+        "2194586097F58338"
+      ],
+      "tasks": [
+        {
+          "id": "6D413123682F4A40",
+          "type": "checkmark"
+        }
+      ]
+    },
+    {
+      "id": "275593C6A272280E",
+      "x": 2.0,
+      "y": 9.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:honey_block",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "26B5D5145B7765FF"
+      ],
+      "tasks": [
+        {
+          "id": "030AA54A53548620",
+          "type": "biome",
+          "biome": "the_bumblezone:bumbling_beepartments"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "25B9584514BD9307",
+          "type": "xp",
+          "xp": 27
+        }
+      ]
+    },
+    {
+      "id": "3D78532F2CB346BC",
+      "x": 4.0,
+      "y": 9.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:honey_block",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "26B5D5145B7765FF"
+      ],
+      "tasks": [
+        {
+          "id": "6FF1F993DFBB95AE",
+          "type": "biome",
+          "biome": "the_bumblezone:crystal_canyon"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1A1F95696510FEA6",
+          "type": "xp",
+          "xp": 27
+        }
+      ]
+    },
+    {
+      "id": "5D9C13D509A11620",
+      "x": 6.0,
+      "y": 9.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:honey_block",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "26B5D5145B7765FF"
+      ],
+      "tasks": [
+        {
+          "id": "416F26B27518A233",
+          "type": "biome",
+          "biome": "the_bumblezone:floral_meadow"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "5CF14341B965B08F",
+          "type": "xp",
+          "xp": 27
+        }
+      ]
+    },
+    {
+      "id": "01496A351F58FD69",
+      "x": 8.0,
+      "y": 9.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:honey_block",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "26B5D5145B7765FF"
+      ],
+      "tasks": [
+        {
+          "id": "669816B34C0B677B",
+          "type": "biome",
+          "biome": "the_bumblezone:hive_pillar"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "5D7C4EFE16C426A1",
+          "type": "xp",
+          "xp": 27
+        }
+      ]
+    },
+    {
+      "id": "3B5FAEC75A05282B",
+      "x": 10.0,
+      "y": 9.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:honey_block",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "26B5D5145B7765FF"
+      ],
+      "tasks": [
+        {
+          "id": "798B0A4A3B82E732",
+          "type": "biome",
+          "biome": "the_bumblezone:hive_wall"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "31B518E1082FD1D9",
+          "type": "xp",
+          "xp": 27
+        }
+      ]
+    },
+    {
+      "id": "100F28FA32889403",
+      "x": 12.0,
+      "y": 9.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:honey_block",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "26B5D5145B7765FF"
+      ],
+      "tasks": [
+        {
+          "id": "435557C90EAD0C1C",
+          "type": "biome",
+          "biome": "the_bumblezone:howling_constructs"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "5988CF1848A8E4C9",
+          "type": "xp",
+          "xp": 27
+        }
+      ]
+    },
+    {
+      "id": "6E99749E3CB7188E",
+      "x": 14.0,
+      "y": 9.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:honey_block",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "26B5D5145B7765FF"
+      ],
+      "tasks": [
+        {
+          "id": "58E78908D7B53805",
+          "type": "biome",
+          "biome": "the_bumblezone:pollinated_fields"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "492E7A404581F3D1",
+          "type": "xp",
+          "xp": 27
+        }
+      ]
+    },
+    {
+      "id": "5849C4EAC174EC15",
+      "x": 16.0,
+      "y": 9.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:honey_block",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "26B5D5145B7765FF"
+      ],
+      "tasks": [
+        {
+          "id": "49965A8864EA40FD",
+          "type": "biome",
+          "biome": "the_bumblezone:pollinated_pillar"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "22AADC2E9E5CE543",
+          "type": "xp",
+          "xp": 27
+        }
+      ]
+    },
+    {
+      "id": "68071DC919692B51",
+      "x": 18.0,
+      "y": 9.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:honey_block",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "26B5D5145B7765FF"
+      ],
+      "tasks": [
+        {
+          "id": "7D1934DCC34AB909",
+          "type": "biome",
+          "biome": "the_bumblezone:sugar_water_floor"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "378DDA2F6AD51932",
+          "type": "xp",
+          "xp": 27
+        }
+      ]
+    },
+    {
+      "id": "6D4D898544B9C1BF",
+      "x": 0.0,
+      "y": 12.0,
+      "shape": "hexagon",
+      "size": 1.25,
+      "icon": {
+        "id": "aether:holystone",
+        "count": 1
+      },
+      "dependencies": [
+        "22BB60641D9645D5"
+      ],
+      "tasks": [
+        {
+          "id": "0C30FCEEB1713B6E",
+          "type": "checkmark"
+        }
+      ]
+    },
+    {
+      "id": "1E134A7A77FD255D",
+      "x": 2.0,
+      "y": 12.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "aether:holystone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "6D4D898544B9C1BF"
+      ],
+      "tasks": [
+        {
+          "id": "21E00B6E922F7AB0",
+          "type": "biome",
+          "biome": "aether:skyroot_forest"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "760DACF6D206C1DB",
+          "type": "xp",
+          "xp": 30
+        }
+      ]
+    },
+    {
+      "id": "3A900C983DC77CC2",
+      "x": 4.0,
+      "y": 12.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "aether:holystone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "6D4D898544B9C1BF"
+      ],
+      "tasks": [
+        {
+          "id": "4F6F5A838F47FA88",
+          "type": "biome",
+          "biome": "aether:skyroot_grove"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "5FCAE8889B2FB4F7",
+          "type": "xp",
+          "xp": 30
+        }
+      ]
+    },
+    {
+      "id": "2A7CD624EB0702CE",
+      "x": 6.0,
+      "y": 12.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "aether:holystone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "6D4D898544B9C1BF"
+      ],
+      "tasks": [
+        {
+          "id": "28C61CC84B48BC40",
+          "type": "biome",
+          "biome": "aether:skyroot_meadow"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "27D3402E90B6600D",
+          "type": "xp",
+          "xp": 30
+        }
+      ]
+    },
+    {
+      "id": "6078CA363B8A317E",
+      "x": 8.0,
+      "y": 12.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "aether:holystone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "6D4D898544B9C1BF"
+      ],
+      "tasks": [
+        {
+          "id": "3538BBA236E26BE5",
+          "type": "biome",
+          "biome": "aether:skyroot_woodland"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "439253021C45F364",
+          "type": "xp",
+          "xp": 30
+        }
+      ]
+    },
+    {
+      "id": "1BEF4C1BF7EB8D69",
+      "x": 10.0,
+      "y": 12.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:oak_sapling",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "6D4D898544B9C1BF"
+      ],
+      "tasks": [
+        {
+          "id": "0AC62A225EA32EFE",
+          "type": "biome",
+          "biome": "bloxysstructures:adventure_realm_plains"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "09C6ABD4C2335A1F",
+          "type": "xp",
+          "xp": 30
+        }
+      ]
+    },
+    {
+      "id": "2635037A666D833D",
+      "x": 12.0,
+      "y": 12.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "aether:holystone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "6D4D898544B9C1BF"
+      ],
+      "tasks": [
+        {
+          "id": "1839E5A104838921",
+          "type": "biome",
+          "biome": "deep_aether:aerglow_forest"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "56894CC97AB7547C",
+          "type": "xp",
+          "xp": 30
+        }
+      ]
+    },
+    {
+      "id": "098D29132740D3C5",
+      "x": 14.0,
+      "y": 12.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "aether:holystone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "6D4D898544B9C1BF"
+      ],
+      "tasks": [
+        {
+          "id": "2FE8496444F6614C",
+          "type": "biome",
+          "biome": "deep_aether:aerlavender_fields"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2CF3B5F56B8C313B",
+          "type": "xp",
+          "xp": 30
+        }
+      ]
+    },
+    {
+      "id": "71CD6BB448E4A8F5",
+      "x": 16.0,
+      "y": 12.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "aether:holystone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "6D4D898544B9C1BF"
+      ],
+      "tasks": [
+        {
+          "id": "617AE268BEB78C90",
+          "type": "biome",
+          "biome": "deep_aether:blue_aerglow_forest"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1697D83BA1A1AE2A",
+          "type": "xp",
+          "xp": 30
+        }
+      ]
+    },
+    {
+      "id": "05EE6AFB4CD00725",
+      "x": 18.0,
+      "y": 12.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "aether:holystone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "6D4D898544B9C1BF"
+      ],
+      "tasks": [
+        {
+          "id": "30810E178827708B",
+          "type": "biome",
+          "biome": "deep_aether:cloud"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "3A3B50792D1761B0",
+          "type": "xp",
+          "xp": 30
+        }
+      ]
+    },
+    {
+      "id": "790FD6D8E4F58FE2",
+      "x": 20.0,
+      "y": 12.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "aether:holystone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "6D4D898544B9C1BF"
+      ],
+      "tasks": [
+        {
+          "id": "1F3373CF202C49E5",
+          "type": "biome",
+          "biome": "deep_aether:golden_grove"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "620C56D5E7C0E244",
+          "type": "xp",
+          "xp": 30
+        }
+      ]
+    },
+    {
+      "id": "575FF60B898B7D52",
+      "x": 2.0,
+      "y": 14.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "aether:holystone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "6D4D898544B9C1BF"
+      ],
+      "tasks": [
+        {
+          "id": "2E23097F4CCB31B0",
+          "type": "biome",
+          "biome": "deep_aether:golden_heights"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "410E17CD1A35AF27",
+          "type": "xp",
+          "xp": 30
+        }
+      ]
+    },
+    {
+      "id": "28AAEC99EDEB081A",
+      "x": 4.0,
+      "y": 14.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "aether:holystone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "6D4D898544B9C1BF"
+      ],
+      "tasks": [
+        {
+          "id": "5CBD33847ECCD4CA",
+          "type": "biome",
+          "biome": "deep_aether:luminescent_forest"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0E94474CA8D39F98",
+          "type": "xp",
+          "xp": 30
+        }
+      ]
+    },
+    {
+      "id": "0DADD24821D32CD4",
+      "x": 6.0,
+      "y": 14.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "aether:holystone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "6D4D898544B9C1BF"
+      ],
+      "tasks": [
+        {
+          "id": "5897C8B88E4146BA",
+          "type": "biome",
+          "biome": "deep_aether:mystic_aerglow_forest"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "54A47AA95CA6BDA4",
+          "type": "xp",
+          "xp": 30
+        }
+      ]
+    },
+    {
+      "id": "276DD1EC01290A4A",
+      "x": 8.0,
+      "y": 14.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "aether:holystone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "6D4D898544B9C1BF"
+      ],
+      "tasks": [
+        {
+          "id": "77FD3763FBD36E50",
+          "type": "biome",
+          "biome": "deep_aether:yagroot_swamp"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "40327BD4F90C6FC3",
+          "type": "xp",
+          "xp": 30
+        }
+      ]
+    }
+  ]
+}

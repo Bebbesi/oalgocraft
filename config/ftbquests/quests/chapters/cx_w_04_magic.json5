@@ -1,0 +1,1685 @@
+{
+  "id": "08E233E042F37AFD",
+  "group": "1B2FEC7F7EC3259E",
+  "order_index": 103,
+  "filename": "cx_w_04_magic",
+  "icon": {
+    "id": "ars_nouveau:novice_spell_book",
+    "count": 1
+  },
+  "autofocus_id": "760331EC1F42389B",
+  "default_quest_shape": "rsquare",
+  "default_hide_dependency_lines": true,
+  "quests": [
+    {
+      "id": "760331EC1F42389B",
+      "x": 0.0,
+      "y": 0.0,
+      "shape": "hexagon",
+      "size": 1.25,
+      "icon": {
+        "id": "ars_additions:dispel_protection_charm",
+        "count": 1
+      },
+      "dependencies": [
+        "45FB9D3778A3CE97"
+      ],
+      "tasks": [
+        {
+          "id": "09C2A1B49C4502E7",
+          "type": "checkmark"
+        }
+      ]
+    },
+    {
+      "id": "64D9715A7FEB878F",
+      "x": 2.0,
+      "y": 0.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "ars_additions:dispel_protection_charm",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "058F8F537138B754",
+          "type": "item",
+          "item": {
+            "id": "ars_additions:dispel_protection_charm",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6B92F5BAF4B62B96",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "5A66DD4368CC4EAF",
+      "x": 4.0,
+      "y": 0.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "ars_additions:night_vision_charm",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "60BE3A2A2A8BF514",
+          "type": "item",
+          "item": {
+            "id": "ars_additions:night_vision_charm",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "26A51B1D4363D6C2",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "577B134871C09241",
+      "x": 6.0,
+      "y": 0.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "ars_additions:sonic_boom_protection_charm",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "3661D2DF08ABC814",
+          "type": "item",
+          "item": {
+            "id": "ars_additions:sonic_boom_protection_charm",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "3880C45AA30CA6F8",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "52CE35870522234C",
+      "x": 8.0,
+      "y": 0.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "ars_additions:unstable_reliquary",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "07B2311683DF1A52",
+          "type": "item",
+          "item": {
+            "id": "ars_additions:unstable_reliquary",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "483273BADEFE6FAE",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "78D4E4D150374382",
+      "x": 10.0,
+      "y": 0.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "ars_nouveau:alakarkinos_charm",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "566609D3BA518311",
+          "type": "item",
+          "item": {
+            "id": "ars_nouveau:alakarkinos_charm",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0A73726F60CDAD0D",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "288566444679BA12",
+      "x": 12.0,
+      "y": 0.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "ars_nouveau:apprentice_spell_book",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "33E69986E798EB53",
+          "type": "item",
+          "item": {
+            "id": "ars_nouveau:apprentice_spell_book",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "5A7902C5BE235BE8",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "1A3463707ED38C01",
+      "x": 14.0,
+      "y": 0.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "ars_nouveau:shapers_focus",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "13C5D71A9FA3F615",
+          "type": "item",
+          "item": {
+            "id": "ars_nouveau:shapers_focus",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "3AB7C6B4A6474C1B",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "1FEACC45BC3E20D2",
+      "x": 16.0,
+      "y": 0.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "ars_nouveau:wand",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "0E98A5F40693EFBA",
+          "type": "item",
+          "item": {
+            "id": "ars_nouveau:wand",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6052FF71C2AD627D",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "778BE3A475BBD6C8",
+      "x": 18.0,
+      "y": 0.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "arseng:cable_source_acceptor",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "1ECF78DCB39CF772",
+          "type": "item",
+          "item": {
+            "id": "arseng:cable_source_acceptor",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1B20636FBE46D144",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "493E4A9B94D76885",
+      "x": 20.0,
+      "y": 0.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "arseng:source_acceptor",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "491FF3DE6E144BDF",
+          "type": "item",
+          "item": {
+            "id": "arseng:source_acceptor",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1257EF66328E13D0",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "551FD1B8456E822B",
+      "x": 2.0,
+      "y": 2.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "dramaticdoors:short_hexerei_mahogany_door",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "7B4AC5AB1E4B09B1",
+          "type": "item",
+          "item": {
+            "id": "dramaticdoors:short_hexerei_mahogany_door",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "738C3931CA5DE829",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "2B9F308AC4FFC4D3",
+      "x": 4.0,
+      "y": 2.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "dramaticdoors:short_hexerei_witch_hazel_door",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "4BB8E304A2C8A80D",
+          "type": "item",
+          "item": {
+            "id": "dramaticdoors:short_hexerei_witch_hazel_door",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "062B52B8EB975853",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "7572C67258304DDE",
+      "x": 6.0,
+      "y": 2.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "dramaticdoors:tall_hexerei_mahogany_door",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "6B713BFAFCDF6BCD",
+          "type": "item",
+          "item": {
+            "id": "dramaticdoors:tall_hexerei_mahogany_door",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1BD6A92F6B3CECA8",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "1D114F3A67F75220",
+      "x": 8.0,
+      "y": 2.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "dramaticdoors:tall_hexerei_witch_hazel_door",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "71B935C0C8B66B76",
+          "type": "item",
+          "item": {
+            "id": "dramaticdoors:tall_hexerei_witch_hazel_door",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "7DC093CF5F527773",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "60B0C0DB72BC070D",
+      "x": 10.0,
+      "y": 2.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "eidolon_repraised:deathbringer_scythe",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "3E57A77F7FF841F0",
+          "type": "item",
+          "item": {
+            "id": "eidolon_repraised:deathbringer_scythe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1606915E3B022521",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "7EDFC45A94B695AD",
+      "x": 12.0,
+      "y": 2.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "eidolon_repraised:enervating_ring",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "00E111496A5DA505",
+          "type": "item",
+          "item": {
+            "id": "eidolon_repraised:enervating_ring",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "78E4D4C2B83A1083",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "6D133FF2D84EE7EF",
+      "x": 14.0,
+      "y": 2.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "eidolon_repraised:soulbone_amulet",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "54A5C92AE5710C90",
+          "type": "item",
+          "item": {
+            "id": "eidolon_repraised:soulbone_amulet",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "3E42441B8BFEE491",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "37D7C1868ADBA0D6",
+      "x": 16.0,
+      "y": 2.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "eidolon_repraised:void_amulet",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "4802D4FF46A7AC40",
+          "type": "item",
+          "item": {
+            "id": "eidolon_repraised:void_amulet",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "3ACFDC31A2CA68D8",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "264F99AE8F9ACCD1",
+      "x": 18.0,
+      "y": 2.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "forbidden_arcanus:clibano_core",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "6D95CB2957E1B093",
+          "type": "item",
+          "item": {
+            "id": "forbidden_arcanus:clibano_core",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "559477D5ED570D0C",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "0985B99808DBCC16",
+      "x": 20.0,
+      "y": 2.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "forbidden_arcanus:magic_wand",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "1FF54517F9A3B6F5",
+          "type": "item",
+          "item": {
+            "id": "forbidden_arcanus:magic_wand",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2DEE12B9121E6013",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "552AB4DB8367F907",
+      "x": 2.0,
+      "y": 4.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "forbidden_arcanus:quantum_core",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "072C6DDFE4360CE1",
+          "type": "item",
+          "item": {
+            "id": "forbidden_arcanus:quantum_core",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0B3E0B09C9D23C57",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "0CDE9FBEE9740E6E",
+      "x": 4.0,
+      "y": 4.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "garnished:gloomy_gathering",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "46DEC7A83EF049B8",
+          "type": "item",
+          "item": {
+            "id": "garnished:gloomy_gathering",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "5AED0186D0EE6D2C",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "67A6CFC1871A22C2",
+      "x": 6.0,
+      "y": 4.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "hexerei:crow_ankh_amulet",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "3B255C01D4D15360",
+          "type": "item",
+          "item": {
+            "id": "hexerei:crow_ankh_amulet",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "144631B03F7F2AB0",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "2F0772645C40EEA6",
+      "x": 8.0,
+      "y": 4.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "hexerei:crow_blank_amulet",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "334A7ABE95CCAEE9",
+          "type": "item",
+          "item": {
+            "id": "hexerei:crow_blank_amulet",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4262CA5C3B24DA0E",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "69223DD0E091CD6C",
+      "x": 10.0,
+      "y": 4.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "hexerei:mixing_cauldron",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "64BCD3C6BAFAA679",
+          "type": "item",
+          "item": {
+            "id": "hexerei:mixing_cauldron",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "568813A726812573",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "0B3A67384F48CC9C",
+      "x": 12.0,
+      "y": 4.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "irons_lib:player_statue",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "71B18AB235E82B54",
+          "type": "item",
+          "item": {
+            "id": "irons_lib:player_statue",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "084D444B24DE6326",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "1D48FB79CA69D0F0",
+      "x": 14.0,
+      "y": 4.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "irons_lib:transmog_table",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "468C81CFD9B159CF",
+          "type": "item",
+          "item": {
+            "id": "irons_lib:transmog_table",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "795D1624055AAEBA",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "6E7215BF0C557E01",
+      "x": 16.0,
+      "y": 4.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "irons_spellbooks:cooldown_ring",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "1240E48B61C6AD8D",
+          "type": "item",
+          "item": {
+            "id": "irons_spellbooks:cooldown_ring",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4830598EA2605711",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "1C98B1FE19F4994B",
+      "x": 18.0,
+      "y": 4.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "irons_spellbooks:copper_spell_book",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "32E151BC75168A90",
+          "type": "item",
+          "item": {
+            "id": "irons_spellbooks:copper_spell_book",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2E30135987E607A6",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "29F3BDE8FF97192A",
+      "x": 20.0,
+      "y": 4.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "irons_spellbooks:visibility_ring",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "76A6AE35A0A797F9",
+          "type": "item",
+          "item": {
+            "id": "irons_spellbooks:visibility_ring",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2021FA7BF55E4B37",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "282C37A03461889D",
+      "x": 2.0,
+      "y": 6.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "magistuarmory:silver_guisarme",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "7A7F2F24B177C22C",
+          "type": "item",
+          "item": {
+            "id": "magistuarmory:silver_guisarme",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "153F0EE301F040CD",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "6CAC5ECFB851E4B7",
+      "x": 4.0,
+      "y": 6.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "magistuarmory:silver_pike",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "73178AE1C9BDF7BC",
+          "type": "item",
+          "item": {
+            "id": "magistuarmory:silver_pike",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2DA8926F10ACFB7D",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "768EB76C5A1E2393",
+      "x": 6.0,
+      "y": 6.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "magistuarmory:silver_zweihander",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "73857D164E4C7F3F",
+          "type": "item",
+          "item": {
+            "id": "magistuarmory:silver_zweihander",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "702BB28CA8784F1C",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "20F1BA01DA927ED6",
+      "x": 8.0,
+      "y": 6.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "malum:gilded_ring",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "141BA0CC979C694C",
+          "type": "item",
+          "item": {
+            "id": "malum:gilded_ring",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "68DB95B64C0094C3",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "7A2B04DCCE83E164",
+      "x": 10.0,
+      "y": 6.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "malum:gilded_runewood_item_pedestal",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "120EF78BA1824444",
+          "type": "item",
+          "item": {
+            "id": "malum:gilded_runewood_item_pedestal",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "11B3CC9BDCE7FC04",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "31301EF7C30BF1D7",
+      "x": 12.0,
+      "y": 6.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "malum:ornate_ring",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "792B03A39EBF6A19",
+          "type": "item",
+          "item": {
+            "id": "malum:ornate_ring",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "3E396593887ABEBD",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "2A78961545B98CC4",
+      "x": 14.0,
+      "y": 6.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "minecraft:amethyst_block",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "1E682F31FFBF54E6",
+          "type": "item",
+          "item": {
+            "id": "minecraft:amethyst_block",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6F208449027E569B",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "54DBA041C624612C",
+      "x": 16.0,
+      "y": 6.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "oalgocraft:arcane_steel_axe",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "2BDB1868904235E9",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:arcane_steel_axe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "38C036515CA48DAF",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "5B70CDE34CD55E9B",
+      "x": 18.0,
+      "y": 6.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "oalgocraft:arcane_steel_dagger",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "0ABAFCCC134E890C",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:arcane_steel_dagger",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1C7848BC00D0F15D",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "32AC088A40E16C36",
+      "x": 20.0,
+      "y": 6.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "oalgocraft:arcane_steel_halberd",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "7882A30B5D680AB5",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:arcane_steel_halberd",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4130E50E8418B98D",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "316FCB661BFBAC6B",
+      "x": 2.0,
+      "y": 8.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "simplyswords:runic_forge",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "52D8FEF643CE6503",
+          "type": "item",
+          "item": {
+            "id": "simplyswords:runic_forge",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "375DFE2BA0965F37",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "201E6C6D1D47F318",
+      "x": 4.0,
+      "y": 8.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "sophisticatedbackpacks:diamond_backpack",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "50C39408C6F272AF",
+          "type": "item",
+          "item": {
+            "id": "sophisticatedbackpacks:diamond_backpack",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "3C1864821E641D27",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "6C81B98D96398551",
+      "x": 6.0,
+      "y": 8.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "sophisticatedbackpacks:stack_upgrade_starter_tier_to_tier_4_conversion",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "264E23787186F80C",
+          "type": "item",
+          "item": {
+            "id": "sophisticatedbackpacks:stack_upgrade_starter_tier_to_tier_4_conversion",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "542209C2018D7CCE",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "5B934EA1EC4294D4",
+      "x": 8.0,
+      "y": 8.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "sophisticatedbackpacks:stack_upgrade_tier_4",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "676A4BA7ACC1D7B2",
+          "type": "item",
+          "item": {
+            "id": "sophisticatedbackpacks:stack_upgrade_tier_4",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "71968FB4B152383A",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "017A16E2CADC5640",
+      "x": 10.0,
+      "y": 8.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "wands:copper_wand",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "43967C01C3B6DCDF",
+          "type": "item",
+          "item": {
+            "id": "wands:copper_wand",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2F93628F55B13ACD",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "29E6F83060AFF6EB",
+      "x": 12.0,
+      "y": 8.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "wands:diamond_wand",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "692A519FD4A9CB12",
+          "type": "item",
+          "item": {
+            "id": "wands:diamond_wand",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "179F57BF9B376141",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "04D8C992AAFDF3F9",
+      "x": 14.0,
+      "y": 8.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "wands:iron_wand",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "37FA441D28D865AB",
+          "type": "item",
+          "item": {
+            "id": "wands:iron_wand",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "7884FC77F176BE37",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "009BDE3373B5F2A9",
+      "x": 16.0,
+      "y": 8.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "waystones:epitaph",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "045489B8A884FECA",
+          "type": "item",
+          "item": {
+            "id": "waystones:epitaph",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "49A1C10DD9F9C804",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "023AF2EB53C0756B",
+      "x": 18.0,
+      "y": 8.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "waystones:twinbound_feather",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "46DA0B4443195F5D",
+          "type": "item",
+          "item": {
+            "id": "waystones:twinbound_feather",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2A84174EBEEAC2F5",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    },
+    {
+      "id": "5A78A5F799220233",
+      "x": 20.0,
+      "y": 8.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "waystones:warp_stone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "5435968A8093529D",
+          "type": "item",
+          "item": {
+            "id": "waystones:warp_stone",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "43B5846512D5611D",
+          "type": "xp",
+          "xp": 18
+        }
+      ]
+    }
+  ]
+}

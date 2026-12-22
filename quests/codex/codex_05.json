@@ -13074,41 +13074,6 @@
     },
     {
      "kind": "landmarks",
-     "key": "cx_s_battle_towers_overworld",
-     "age": 5,
-     "ns": "battle_towers",
-     "structure": "battle_towers:overworld",
-     "title": "Locate: Overworld",
-     "title_it": "Trova: Overworld",
-     "description": [
-      "Find a Overworld (battle_towers).",
-      "Explorer's Compass can locate structures."
-     ],
-     "description_it": [
-      "Trova la struttura Overworld (battle_towers).",
-      "La Bussola dell'Esploratore può localizzarla."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "structure",
-       "structure": "battle_towers:overworld"
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 45
-      }
-     ],
-     "depends_on": [
-      "cx_a05_landmarks_0_entry"
-     ],
-     "icon": "minecraft:map"
-    },
-    {
-     "kind": "landmarks",
      "key": "cx_s_bloxysstructures_ancient_city_adventure_realm",
      "age": 5,
      "ns": "bloxysstructures",

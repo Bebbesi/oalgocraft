@@ -34,6 +34,7 @@ from collections import defaultdict
 import sys
 import zipfile
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 REG = ROOT / "_build" / "registry"
@@ -516,7 +517,336 @@ def wire(age, ch, by_item):
 
 
 # ----------------------------------------------------------------------------------------------------------------
-# JSON5 emission (called by gen_quests.py so the Age chapters and the Codex always share one lang file)
+# Consolidated Codex emission (16 clean chapters across 4 Chapter Groups, zero spam files, zero crossings)
+STATION_IT = {
+    "crafting": "banco da lavoro",
+    "crafting shaped": "banco da lavoro",
+    "crafting shapeless": "banco da lavoro",
+    "smelting": "fornace",
+    "blasting": "altoforno",
+    "smoking": "affumicatore",
+    "campfire cooking": "falò",
+    "stonecutting": "tagliapietre",
+    "smithing": "forgiatura",
+    "smithing transform": "forgiatura",
+    "haunting": "infestazione",
+    "pressing": "pressa meccanica",
+    "mixing": "miscelatore",
+    "compacting": "compattatore",
+    "crushing": "frantoio",
+    "milling": "macina",
+    "splashing": "lavaggio",
+    "deploying": "deployer",
+    "cutting": "sega meccanica",
+    "filling": "riempitore",
+    "emptying": "svuotatore",
+    "sequenced assembly": "assemblaggio sequenziale",
+    "mechanical crafting": "crafting meccanico",
+    "sandpaper polishing": "lucidatura",
+    "item application": "applicazione",
+    "metallurgic infusing": "infusione metallurgica",
+    "enriching": "arricchimento",
+    "compressing": "compressione",
+    "combining": "combinazione",
+    "infusion": "infusione",
+    "alloy smelting": "fusione lega",
+    "energizing": "energizzazione",
+}
+
+CODEX_GROUPS = [
+    ("compendium", "Mod Compendium", "Compendio delle Mod"),
+    ("resources", "Resources & Materials", "Risorse e Materiali"),
+    ("bestiary", "Bestiary", "Bestiario"),
+    ("exploration", "Exploration & Atlas", "Esplorazione e Atlante"),
+]
+
+# (slug, group_key, kind, age_min, age_max, cap, icon, title_en, title_it, sub_en, sub_it)
+CODEX_SPECS = [
+    ("cx_w_01_survival", "compendium", "workshop", 1, 2, 50, "farmersdelight:cooking_pot",
+     "Survival & Hearth", "Sopravvivenza e Cucina",
+     "Key crafting highlights from Ages 1–2", "Oggetti chiave dalle Età 1–2"),
+    ("cx_w_02_nature", "compendium", "workshop", 3, 4, 50, "productivebees:advanced_oak_beehive",
+     "Nature & Craft", "Natura e Artigianato",
+     "Key crafting highlights from Ages 3–4", "Oggetti chiave dalle Età 3–4"),
+    ("cx_w_03_realms", "compendium", "workshop", 5, 6, 50, "aether:zanite_gemstone",
+     "Iron, Aether & Nether", "Ferro, Aether e Nether",
+     "Key crafting highlights from Ages 5–6", "Oggetti chiave dalle Età 5–6"),
+    ("cx_w_04_magic", "compendium", "workshop", 7, 7, 50, "ars_nouveau:novice_spell_book",
+     "Arcane & Alchemy", "Magia e Alchimia",
+     "Signature magic gear from Age 7", "Strumenti magici chiave dell'Età 7"),
+    ("cx_w_05_industry", "compendium", "workshop", 8, 8, 50, "create:precision_mechanism",
+     "Industry & Create", "Industria e Create",
+     "Core industrial machinery from Age 8", "Macchinari industriali chiave dell'Età 8"),
+    ("cx_w_06_energy", "compendium", "workshop", 9, 10, 50, "mekanism:metallurgic_infuser",
+     "Power & Atomic", "Energia e Atomo",
+     "Electrical and nuclear highlights from Ages 9–10", "Sistemi elettrici e nucleari dalle Età 9–10"),
+    ("cx_w_07_cosmos", "compendium", "workshop", 11, 12, 50, "ad_astra:tier_1_rocket",
+     "AE2, Space & Cosmos", "AE2, Spazio e Cosmo",
+     "Orbital, ME, and cosmic gear from Ages 11–12", "Tecnologia orbitale, ME e cosmica dalle Età 11–12"),
+    ("cx_w_08_endgame", "compendium", "workshop", 13, 16, 56, "avaritia:infinity_ingot",
+     "Divine, Oblivion & Singularity", "Divino, Oblio e Singolarità",
+     "Late-game relics and machines from Ages 13–16", "Reliquie e macchinari finali dalle Età 13–16"),
+    ("cx_r_01_early", "resources", "resources", 1, 8, 64, "minecraft:raw_copper",
+     "Resources I (Ages 1–8)", "Risorse I (Età 1–8)",
+     "Essential ores, ingots, and gems", "Minerali, lingotti e gemme essenziali"),
+    ("cx_r_02_late", "resources", "resources", 9, 16, 64, "mekanism:ingot_osmium",
+     "Resources II (Ages 9–16)", "Risorse II (Età 9–16)",
+     "High-tier alloys, crystals, and dusts", "Leghe avanzate, cristalli e polveri"),
+    ("cx_b_01_early", "bestiary", "bestiary", 1, 8, 64, "minecraft:wither_skeleton_skull",
+     "Bestiary I (Ages 1–8)", "Bestiario I (Età 1–8)",
+     "Bosses and hostile creatures of Ages 1–8", "Boss e creature ostili delle Età 1–8"),
+    ("cx_b_02_late", "bestiary", "bestiary", 9, 16, 64, "minecraft:dragon_head",
+     "Bestiary II (Ages 9–16)", "Bestiario II (Età 9–16)",
+     "Bosses and hostile creatures of Ages 9–16", "Boss e creature ostili delle Età 9–16"),
+    ("cx_a_01_early", "exploration", "atlas", 1, 5, 56, "minecraft:oak_sapling",
+     "Atlas: Biomes I (Ages 1–5)", "Atlante: Biomi I (Età 1–5)",
+     "Overworld, Bumblezone, and Aether biomes", "Biomi di Overworld, Bumblezone e Aether"),
+    ("cx_a_02_late", "exploration", "atlas", 6, 16, 56, "minecraft:chorus_fruit",
+     "Atlas: Biomes II (Ages 6–16)", "Atlante: Biomi II (Età 6–16)",
+     "Nether, Undergarden, End, and cosmic biomes", "Biomi di Nether, Undergarden, End e cosmo"),
+    ("cx_l_01_early", "exploration", "landmarks", 1, 5, 56, "minecraft:mossy_cobblestone",
+     "Landmarks I (Ages 1–5)", "Luoghi Notevoli I (Età 1–5)",
+     "Dungeons, ruins, and strongholds of Ages 1–5", "Dungeon, rovine e fortezze delle Età 1–5"),
+    ("cx_l_02_late", "exploration", "landmarks", 6, 16, 56, "minecraft:nether_bricks",
+     "Landmarks II (Ages 6–16)", "Luoghi Notevoli II (Età 6–16)",
+     "Dimensional citadels and raids of Ages 6–16", "Cittadelle e dungeon dimensionali delle Età 6–16"),
+]
+
+
+def _registry_sets() -> tuple[set[str], dict[str, int], set[str], set[str], set[str]]:
+    reg = ROOT / "_build" / "registry"
+    def rlines(name: str) -> set[str]:
+        p = reg / name
+        return {l.strip() for l in p.read_text(encoding="utf-8").splitlines() if l.strip()} if p.is_file() else set()
+    ages_map: dict[str, int] = {}
+    p_ages = reg / "item_ages.tsv"
+    if p_ages.is_file():
+        for line in p_ages.read_text(encoding="utf-8").splitlines()[1:]:
+            parts = line.split("\t")
+            if len(parts) >= 2 and parts[1].lstrip("-").isdigit():
+                ages_map[parts[0]] = int(parts[1])
+    return rlines("items.txt"), ages_map, rlines("entities.txt"), rlines("biomes.txt"), rlines("structures.txt")
+
+
+def _biome_icon(biome_id: str, age: int) -> str:
+    b = biome_id.lower()
+    if "aether" in b:
+        return "aether:holystone" if age >= 5 else "minecraft:oak_sapling"
+    if "undergarden" in b:
+        return "undergarden:depthrock" if age >= 6 else "minecraft:moss_block"
+    if "starlight" in b:
+        return "eternal_starlight:starlight_flower" if age >= 12 else "minecraft:amethyst_cluster"
+    if "moon" in b:
+        return "ad_astra:moon_stone" if age >= 11 else "minecraft:stone"
+    if "mars" in b:
+        return "ad_astra:mars_stone" if age >= 11 else "minecraft:sandstone"
+    if "venus" in b:
+        return "ad_astra:venus_stone" if age >= 11 else "minecraft:netherrack"
+    if "mercury" in b:
+        return "ad_astra:mercury_stone" if age >= 11 else "minecraft:stone"
+    if "glacio" in b:
+        return "ad_astra:glacio_stone" if age >= 11 else "minecraft:snowball"
+    if "crimson" in b:
+        return "minecraft:crimson_fungus"
+    if "warped" in b:
+        return "minecraft:warped_fungus"
+    if "nether" in b or "basalt" in b or "soul" in b or "volcan" in b:
+        return "minecraft:netherrack"
+    if "end" in b or "chorus" in b:
+        return "minecraft:end_stone"
+    if "sculk" in b or "deep" in b or "otherside" in b:
+        return "minecraft:sculk"
+    if "desert" in b or "dune" in b or "badlands" in b or "mesa" in b or "arid" in b:
+        return "minecraft:cactus"
+    if "snow" in b or "ice" in b or "frozen" in b or "tundra" in b or "glacial" in b or "alpine" in b:
+        return "minecraft:snowball"
+    if "cherry" in b or "blossom" in b or "sakura" in b:
+        return "minecraft:cherry_sapling"
+    if "taiga" in b or "spruce" in b or "pine" in b:
+        return "minecraft:spruce_sapling"
+    if "swamp" in b or "bog" in b or "marsh" in b or "mangrove" in b or "bayou" in b:
+        return "minecraft:lily_pad"
+    if "ocean" in b or "river" in b or "sea" in b or "coral" in b or "beach" in b or "coast" in b:
+        return "minecraft:prismarine"
+    if "honey" in b or "bumble" in b:
+        return "minecraft:honey_block"
+    if "mushroom" in b:
+        return "minecraft:red_mushroom"
+    return "minecraft:oak_sapling"
+
+
+def _landmark_icon(struct_id: str, age: int) -> str:
+    s = struct_id.lower()
+    if "nether" in s or "bastion" in s or "fortress" in s or "piglin" in s:
+        return "minecraft:nether_bricks"
+    if "end_city" in s or "citadel" in s or "purpur" in s or "enderscape" in s:
+        return "minecraft:purpur_block"
+    if "pyramid" in s or "desert" in s or "sand" in s:
+        return "minecraft:chiseled_sandstone"
+    if "ocean" in s or "monument" in s or "ship" in s or "aquatic" in s:
+        return "minecraft:prismarine"
+    if "ancient" in s or "deep" in s or "sculk" in s or "deeperdarker" in s:
+        return "minecraft:cracked_deepslate_bricks"
+    if "village" in s or "town" in s or "hamlet" in s or "market" in s:
+        return "minecraft:bell"
+    if "mine" in s or "rail" in s or "quarry" in s:
+        return "minecraft:rail"
+    if "castle" in s or "keep" in s or "tower" in s or "fort" in s or "keep" in s:
+        return "minecraft:stone_bricks" if age >= 2 else "minecraft:mossy_cobblestone"
+    if "aether" in s:
+        return "aether:holystone" if age >= 5 else "minecraft:mossy_cobblestone"
+    return "minecraft:mossy_cobblestone"
+
+
+def _bestiary_icon(eid: str, boss: bool, age: int) -> str:
+    e = eid.lower()
+    if boss:
+        if "dragon" in e and age >= 10:
+            return "minecraft:dragon_head"
+        if "wither" in e:
+            return "minecraft:wither_skeleton_skull"
+        if "guardian" in e or "kraken" in e:
+            return "minecraft:prismarine_crystals"
+        if "warden" in e:
+            return "minecraft:sculk"
+        if "nether" in e or "ignis" in e or "flame" in e:
+            return "minecraft:blaze_rod" if age >= 6 else "minecraft:wither_skeleton_skull"
+        return "minecraft:nether_star" if age >= 13 else "minecraft:wither_skeleton_skull"
+    if "skeleton" in e or "bone" in e or "stray" in e:
+        return "minecraft:bone"
+    if "zombie" in e or "husk" in e or "drowned" in e or "ghoul" in e:
+        return "minecraft:rotten_flesh"
+    if "spider" in e or "arachn" in e or "web" in e or "scorpion" in e:
+        return "minecraft:spider_eye"
+    if "creeper" in e:
+        return "minecraft:gunpowder"
+    if "enderman" in e or "ender" in e:
+        return "minecraft:ender_pearl" if age >= 4 else "minecraft:ender_eye"
+    if "blaze" in e or "fire" in e or "magma" in e or "ember" in e:
+        return "minecraft:magma_cream"
+    if "ghast" in e or "wraith" in e or "ghost" in e or "phantom" in e:
+        return "minecraft:phantom_membrane"
+    if "slime" in e:
+        return "minecraft:slime_ball"
+    if "witch" in e or "cultist" in e or "mage" in e or "warlock" in e:
+        return "minecraft:emerald"
+    return "minecraft:iron_sword" if age >= 5 else ("minecraft:stone_sword" if age >= 2 else "minecraft:wooden_sword")
+
+
+def _score_codex_item(q: dict[str, Any]) -> tuple:
+    kind = q["kind"]
+    path = (q.get("item") or q.get("entity") or q.get("biome") or q.get("structure") or "").split(":")[-1]
+    if kind == "bestiary":
+        return (0 if q.get("boss") else 1, -int(q.get("depth", 0)), q["key"])
+    if kind == "workshop":
+        boost = 0 if MACHINE_WORDS.search(path) else 1
+        # Prefer multi-ingredient recipes (deeper tech items) and real machines over basic trinkets.
+        return (boost, -int(q.get("depth", 0)), -len(q.get("ingredients", [])), q["key"])
+    if kind == "resources":
+        prio = 0 if ("ingot" in path or "raw_" in path or "gem" in path or "crystal" in path) else (
+            1 if ("ore" in path or "dust" in path) else 2)
+        return (prio, q["ns"], q["key"])
+    if kind == "landmarks":
+        prio = 0 if DUNGEON_WORDS.search(path) else 1
+        return (prio, q["ns"], q["key"])
+    # atlas
+    prio = 0 if ("overworld" not in q.get("dimension", "minecraft:overworld")) else 1
+    return (prio, q["ns"], q["key"])
+
+
+def _select_diverse(pool: list[dict[str, Any]], cap: int) -> list[dict[str, Any]]:
+    """Round-robin across namespaces within each Age so no single mod dominates a consolidated chapter."""
+    if len(pool) <= cap:
+        return sorted(pool, key=lambda q: (q["age"], q["ns"], q["key"]))
+    # Always keep every boss in bestiary.
+    pinned = [q for q in pool if q["kind"] == "bestiary" and q.get("boss")]
+    rest = [q for q in pool if q not in pinned]
+    if len(pinned) >= cap:
+        return sorted(pinned[:cap], key=lambda q: (q["age"], q["ns"], q["key"]))
+    budget = cap - len(pinned)
+    by_age_ns: dict[tuple[int, str], list[dict[str, Any]]] = defaultdict(list)
+    for q in rest:
+        by_age_ns[(q["age"], q["ns"])].append(q)
+    for k in by_age_ns:
+        by_age_ns[k].sort(key=_score_codex_item)
+    ages = sorted({a for a, _ in by_age_ns})
+    per_age = max(1, budget // max(1, len(ages)))
+    chosen: list[dict[str, Any]] = list(pinned)
+    leftovers: list[dict[str, Any]] = []
+    for age in ages:
+        buckets = [by_age_ns[(age, ns)] for ns in sorted({ns for a, ns in by_age_ns if a == age})]
+        picked_age = 0
+        idx = 0
+        while picked_age < per_age and any(idx < len(b) for b in buckets):
+            for b in buckets:
+                if idx < len(b):
+                    if picked_age < per_age:
+                        chosen.append(b[idx])
+                        picked_age += 1
+                    else:
+                        leftovers.append(b[idx])
+            idx += 1
+        for b in buckets:
+            leftovers.extend(b[idx:])
+    if len(chosen) < cap and leftovers:
+        leftovers.sort(key=_score_codex_item)
+        chosen.extend(leftovers[: cap - len(chosen)])
+    return sorted(chosen[:cap], key=lambda q: (q["age"], q["ns"], q["key"]))
+
+
+def _safe_text(s: str) -> str:
+    s = s.replace("&", " and ").replace("{", "(").replace("}", ")")
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def _localize_desc_it(q: dict[str, Any]) -> list[str]:
+    lines = [_safe_text(x) for x in q.get("description_it", q.get("description", []))]
+    if q["kind"] == "workshop" and lines:
+        for eng, ita in sorted(STATION_IT.items(), key=lambda kv: -len(kv[0])):
+            lines[0] = lines[0].replace(f"({eng})", f"({ita})")
+    return lines or [f"Missione facoltativa del Codice ({AGE_TITLES_IT[q['age'] - 1]})."]
+
+
+def _task_titles(q: dict[str, Any]) -> tuple[str, str]:
+    en_t = _safe_text(q["title"])
+    it_t = _safe_text(q.get("title_it", en_t))
+    t0 = q["tasks"][0]
+    cnt = t0.get("count", 1)
+    if q["kind"] == "resources" and cnt > 1:
+        name_en = en_t.removeprefix("Gather: ")
+        name_it = it_t.removeprefix("Raccogli: ")
+        return f"Gather {cnt}x {name_en}", f"Raccogli {cnt}x {name_it}"
+    if q["kind"] == "bestiary" and cnt > 1:
+        name_en = en_t.removeprefix("Hunt: ")
+        name_it = it_t.removeprefix("Caccia: ")
+        return f"Defeat {cnt}x {name_en}", f"Sconfiggi {cnt}x {name_it}"
+    return en_t, it_t
+
+
+def _resolve_codex_icon(q: dict[str, Any], valid_items: set[str], ages_map: dict[str, int]) -> str:
+    age = q["age"]
+    if q["kind"] in ("workshop", "resources"):
+        ic = q.get("item") or q.get("icon") or "minecraft:book"
+        if ic in valid_items and ages_map.get(ic, 0) <= age:
+            return ic
+    elif q["kind"] == "bestiary":
+        cand = _bestiary_icon(q.get("entity", ""), bool(q.get("boss")), age)
+        if cand in valid_items and ages_map.get(cand, 0) <= age:
+            return cand
+    elif q["kind"] == "atlas":
+        cand = _biome_icon(q.get("biome", ""), age)
+        if cand in valid_items and ages_map.get(cand, 0) <= age:
+            return cand
+    elif q["kind"] == "landmarks":
+        cand = _landmark_icon(q.get("structure", ""), age)
+        if cand in valid_items and ages_map.get(cand, 0) <= age:
+            return cand
+    for fb in ("minecraft:book", "minecraft:compass", "minecraft:map", "minecraft:paper"):
+        if fb in valid_items and ages_map.get(fb, 0) <= age:
+            return fb
+    return "minecraft:book"
+
+
 def load_codex():
     files = sorted(OUT.glob("codex_*.json"))
     return {json.loads(f.read_text(encoding="utf-8"))["age"]: json.loads(f.read_text(encoding="utf-8"))["chapters"]
@@ -524,67 +854,129 @@ def load_codex():
 
 
 def emit(main_ids: dict[str, int], chapter_dir: Path):
-    """Write the Codex chapter JSON5 files; return (chapter_group_ids, en_dict, it_dict, quest_count)."""
+    """Write 16 consolidated Codex chapters across 4 Chapter Groups; return (group_ids, en, it, quest_count)."""
     codex = load_codex()
     for old in list(chapter_dir.glob("cx_*.snbt")) + list(chapter_dir.glob("cx_*.json5")):
         old.unlink()
     if not codex:
         return [], {}, {}, 0
-    ids = dict(main_ids)
+    valid_items, ages_map, valid_entities, valid_biomes, valid_structs = _registry_sets()
+
+    # Flatten valid non-entry quests from codex_01..16.json.
+    all_by_kind: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for age, chapters in codex.items():
         for ch in chapters:
             for q in ch["quests"]:
-                ids[q["key"]] = stable_id("quest:" + q["key"])
+                if q["kind"] == "entry":
+                    continue
+                t0 = q["tasks"][0]
+                tt = t0["type"]
+                if tt == "item" and t0["item"] not in valid_items:
+                    continue
+                if tt == "kill" and valid_entities and t0["entity"] not in valid_entities:
+                    continue
+                if tt == "biome" and valid_biomes and not t0["biome"].startswith("#") and t0["biome"] not in valid_biomes:
+                    continue
+                if tt == "structure" and valid_structs and t0["structure"] not in valid_structs:
+                    continue
+                all_by_kind[q["kind"]].append(q)
+
     hexid = lambda v: f"{v:016X}"
-    groups: list[int] = []
+    group_ids: list[int] = []
+    group_map: dict[str, str] = {}
     en: dict[str, object] = {}
     it: dict[str, object] = {}
-    count = 0
+    for gkey, gen, git in CODEX_GROUPS:
+        gid = stable_id(f"chapter_group:v2:{gkey}")
+        group_ids.append(gid)
+        group_map[gkey] = hexid(gid)
+        en[f"chapter_group.{hexid(gid)}.title"] = gen
+        it[f"chapter_group.{hexid(gid)}.title"] = git
+
+    total_count = 0
     order = 100
-    for age in sorted(codex):
-        gid = stable_id(f"chapter_group:codex:{age}")
-        groups.append(gid)
-        en[f"chapter_group.{hexid(gid)}.title"] = f"Codex - {AGE_TITLES[age - 1]}"
-        it[f"chapter_group.{hexid(gid)}.title"] = f"Codice - {AGE_TITLES_IT[age - 1]}"
-        for ch in codex[age]:
-            cid = stable_id(f"chapter:codex:{age}:{ch['slug']}")
-            fname = f"cx_{age:02d}_{re.sub(r'[^a-z0-9_]+', '_', ch['slug'])}"
-            en[f"chapter.{hexid(cid)}.title"] = ch["title"]
-            it[f"chapter.{hexid(cid)}.title"] = ch["title_it"]
-            # layout: columns by crafting depth, 10 rows per column block
-            cols = collections.defaultdict(list)
-            for q in ch["quests"]:
-                cols[max(q.get("depth", 0), -1)].append(q)
-            pos, x = {}, 0
-            for dpt in sorted(cols):
-                col = cols[dpt]
-                for i in range(0, len(col), 10):
-                    for j, q in enumerate(col[i:i + 10]):
-                        pos[q["key"]] = (x * 1.5, j * 1.5 - 6.75)
-                    x += 1
-            quests_out = []
-            for q in ch["quests"]:
-                count += 1
-                qid = ids[q["key"]]
-                qx, qy = pos[q["key"]]
-                qo = {
-                    "id": hexid(qid),
-                    "x": float(qx),
-                    "y": float(qy),
-                    "icon": {"id": q["icon"], "count": 1},
+    for slug, gkey, kind, a_min, a_max, cap, ch_icon, t_en, t_it, s_en, s_it in CODEX_SPECS:
+        pool = [q for q in all_by_kind.get(kind, []) if a_min <= q["age"] <= a_max]
+        picked = _select_diverse(pool, cap)
+        if not picked:
+            continue
+        cid = stable_id(f"chapter:v2:{slug}")
+        en[f"chapter.{hexid(cid)}.title"] = t_en
+        en[f"chapter.{hexid(cid)}.subtitle"] = s_en
+        it[f"chapter.{hexid(cid)}.title"] = t_it
+        it[f"chapter.{hexid(cid)}.subtitle"] = s_it
+
+        by_age: dict[int, list[dict[str, Any]]] = defaultdict(list)
+        for q in picked:
+            by_age[q["age"]].append(q)
+
+        quests_out: list[dict[str, Any]] = []
+        row_y = 0.0
+        first_anchor_hex: str | None = None
+        for age in sorted(by_age):
+            aq = by_age[age]
+            anchor_key = f"cx_v2_{slug}_a{age:02d}"
+            anchor_id = stable_id("quest:" + anchor_key)
+            anchor_hex = hexid(anchor_id)
+            if first_anchor_hex is None:
+                first_anchor_hex = anchor_hex
+            age_en = AGE_TITLES[age - 1]
+            age_it = AGE_TITLES_IT[age - 1]
+            anchor_icon = _resolve_codex_icon(aq[0], valid_items, ages_map)
+            total_count += 1
+            quests_out.append({
+                "id": anchor_hex,
+                "x": 0.0,
+                "y": float(round(row_y, 2)),
+                "shape": "hexagon",
+                "size": 1.25,
+                "icon": {"id": anchor_icon, "count": 1},
+                "dependencies": [hexid(main_ids[f"a{age:02d}_start"])],
+                "tasks": [{"id": hexid(stable_id("task:" + anchor_key + ":0")), "type": "checkmark"}],
+            })
+            en[f"quest.{anchor_hex}.title"] = f"{age_en}"
+            en[f"quest.{anchor_hex}.subtitle"] = t_en
+            en[f"quest.{anchor_hex}.quest_desc"] = [
+                f"{t_en}: {len(aq)} curated optional quests unlocked in the {age_en}.",
+                "Every quest below grants bonus experience without blocking main progression.",
+            ]
+            it[f"quest.{anchor_hex}.title"] = f"{age_it}"
+            it[f"quest.{anchor_hex}.subtitle"] = t_it
+            it[f"quest.{anchor_hex}.quest_desc"] = [
+                f"{t_it}: {len(aq)} missioni facoltative sbloccate nell'{age_it}.",
+                "Ogni missione assegna esperienza bonus senza bloccare la progressione principale.",
+            ]
+            en[f"task.{hexid(stable_id('task:' + anchor_key + ':0'))}.title"] = f"Open {age_en} section"
+            it[f"task.{hexid(stable_id('task:' + anchor_key + ':0'))}.title"] = f"Apri la sezione {age_it}"
+
+            shape_default = {"workshop": "rsquare", "resources": "circle", "atlas": "diamond", "landmarks": "diamond"}.get(kind, "rsquare")
+            cols = 10
+            for idx, q in enumerate(aq):
+                total_count += 1
+                qid = stable_id("quest:" + q["key"])
+                qhex = hexid(qid)
+                cx = 2.0 + (idx % cols) * 2.0
+                cy = row_y + (idx // cols) * 2.0
+                is_boss = kind == "bestiary" and bool(q.get("boss"))
+                icon_id = _resolve_codex_icon(q, valid_items, ages_map)
+                qo: dict[str, Any] = {
+                    "id": qhex,
+                    "x": float(round(cx, 2)),
+                    "y": float(round(cy, 2)),
+                    "shape": "gear" if is_boss else shape_default,
+                    "icon": {"id": icon_id, "count": 1},
+                    "optional": True,
+                    # Keeps Age-gating active via anchor without creating fan-out spaghetti lines.
+                    "hide_dependency_lines": True,
+                    "dependencies": [anchor_hex],
                 }
-                if q["kind"] != "entry":
-                    qo["optional"] = True
-                if q["kind"] == "bestiary" and q.get("boss"):
-                    qo["shape"] = "gear"
-                if q["depends_on"]:
-                    qo["dependencies"] = [hexid(ids[dep]) for dep in q["depends_on"]]
+                if is_boss:
+                    qo["size"] = 1.2
                 tasks_out = []
+                t_en_lbl, t_it_lbl = _task_titles(q)
                 for ti, t in enumerate(q["tasks"]):
-                    to = {
-                        "id": hexid(stable_id("task:" + q["key"] + f":{ti}")),
-                        "type": t["type"],
-                    }
+                    th = hexid(stable_id("task:" + q["key"] + f":{ti}"))
+                    to: dict[str, Any] = {"id": th, "type": t["type"]}
                     if t["type"] == "item":
                         to["item"] = {"id": t["item"], "count": 1}
                         if t.get("count", 1) > 1:
@@ -598,36 +990,48 @@ def emit(main_ids: dict[str, int], chapter_dir: Path):
                     elif t["type"] == "structure":
                         to["structure"] = t["structure"]
                     tasks_out.append(to)
+                    en[f"task.{th}.title"] = t_en_lbl
+                    it[f"task.{th}.title"] = t_it_lbl
                 qo["tasks"] = tasks_out
-                if q["rewards"]:
+                if q.get("rewards"):
                     rewards_out = []
                     for ri, r in enumerate(q["rewards"]):
-                        rewards_out.append({
-                            "id": hexid(stable_id("reward:" + q["key"] + f":{ri}")),
-                            "type": r["type"],
-                            "xp": r["amount"],
-                        })
+                        rid = hexid(stable_id("reward:" + q["key"] + f":{ri}"))
+                        if is_boss:
+                            rewards_out.append({"id": rid, "type": "xp_levels", "xp_levels": max(2, 1 + age // 4)})
+                        else:
+                            rewards_out.append({"id": rid, "type": "xp", "xp": int(r.get("amount", 10 + 4 * age))})
                     qo["rewards"] = rewards_out
+                else:
+                    rid = hexid(stable_id("reward:" + q["key"] + ":0"))
+                    qo["rewards"] = [{"id": rid, "type": "xp", "xp": 10 + 4 * age}]
                 quests_out.append(qo)
-                qh = hexid(qid)
-                en[f"quest.{qh}.title"] = q["title"]
-                en[f"quest.{qh}.quest_desc"] = list(q["description"])
-                it[f"quest.{qh}.title"] = q["title_it"]
-                it[f"quest.{qh}.quest_desc"] = list(q["description_it"])
-            doc = {
-                "id": hexid(cid),
-                "group": hexid(gid),
-                "order_index": order,
-                "filename": fname,
-                "icon": {"id": ch["icon"], "count": 1},
-                "default_quest_shape": "",
-                "default_hide_dependency_lines": False,
-                "quests": quests_out,
-            }
-            order += 1
-            (chapter_dir / (fname + ".json5")).write_text(
-                json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    return groups, en, it, count
+                en[f"quest.{qhex}.title"] = _safe_text(q["title"])
+                en[f"quest.{qhex}.subtitle"] = f"{t_en} · {age_en}"
+                en[f"quest.{qhex}.quest_desc"] = [_safe_text(x) for x in q.get("description", [])] or [f"Optional {age_en} Codex objective."]
+                it[f"quest.{qhex}.title"] = _safe_text(q.get("title_it", q["title"]))
+                it[f"quest.{qhex}.subtitle"] = f"{t_it} · {age_it}"
+                it[f"quest.{qhex}.quest_desc"] = _localize_desc_it(q)
+
+            rows_used = (len(aq) + cols - 1) // cols
+            row_y += rows_used * 2.0 + 1.0
+
+        doc = {
+            "id": hexid(cid),
+            "group": group_map[gkey],
+            "order_index": order,
+            "filename": slug,
+            "icon": {"id": ch_icon, "count": 1},
+            "autofocus_id": first_anchor_hex or "",
+            "default_quest_shape": "rsquare",
+            "default_hide_dependency_lines": True,
+            "quests": quests_out,
+        }
+        order += 1
+        (chapter_dir / (slug + ".json5")).write_text(
+            json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
+        )
+    return group_ids, en, it, total_count
 
 
 def validate(codex, d: Data):

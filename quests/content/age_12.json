@@ -3,84 +3,99 @@
   "key": "cosmic",
   "chapter_title": "Cosmic Age",
   "chapter_title_it": "Età Cosmica",
-  "chapter_subtitle": "Quantum materials and alien worlds push engineering beyond familiar physics.",
-  "chapter_subtitle_it": "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
+  "chapter_subtitle": "Quantum materials and alien planets push past familiar physics.",
+  "chapter_subtitle_it": "Materiali quantici e pianeti alieni superano la fisica conosciuta.",
   "icon": "ad_astra:calorite_ingot",
   "quests": [
     {
       "key": "a12_start",
       "title": "Enter the Cosmic Age",
       "title_it": "Entra nell'Età Cosmica",
-      "subtitle": "Cosmic Age",
+      "subtitle": "Chapter Start · Cosmic Age",
+      "subtitle_it": "Inizio Capitolo · Età Cosmica",
       "description": [
-        "Quantum materials and alien worlds push engineering beyond familiar physics.",
-        "Confirm that this Age is now your active frontier."
+        "Quantum materials and alien planets push past familiar physics.",
+        "Mark the Cosmic Age as your active frontier to unlock its quests."
       ],
       "description_it": [
-        "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Conferma questa Età come frontiera attiva."
+        "Materiali quantici e pianeti alieni superano la fisica conosciuta.",
+        "Conferma l'Età Cosmica come frontiera attiva per sbloccare le missioni."
       ],
       "category": "Getting Started",
       "mandatory": true,
       "depends_on": [
         "a11_complete"
       ],
-      "icon": "ad_astra:calorite_ingot",
+      "icon": "ad_astra:moon_globe",
       "tasks": [
         {
           "type": "checkmark",
-          "title": "Record your first field note"
+          "title": "Begin the Cosmic Age",
+          "title_it": "Inizia l'Età Cosmica"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 200
+        }
+      ],
+      "shape": "hexagon"
     },
     {
       "key": "a12_field_kit",
-      "title": "Prepare a field kit",
-      "title_it": "Prepara un kit da campo",
-      "subtitle": "Cosmic Age",
+      "title": "Gather entro crystals",
+      "title_it": "Raccogli cristalli entro",
+      "subtitle": "Field Prep · Cosmic Age",
+      "subtitle_it": "Preparazione · Età Cosmica",
       "description": [
-        "Refine calorite and chart a route through the cosmic frontier.",
-        "Quantum materials and alien worlds push engineering beyond familiar physics."
+        "Every expedition in the Cosmic Age starts with reliable field gear.",
+        "Keep these supplies ready before heading underground or into new biomes."
       ],
       "description_it": [
-        "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Raffina la calorite e traccia una rotta nella frontiera cosmica."
+        "Ogni spedizione nell'Età Cosmica inizia con attrezzatura da campo affidabile.",
+        "Tieni pronte queste scorte prima di scendere in miniera o esplorare."
       ],
       "category": "Survival",
       "mandatory": true,
       "depends_on": [
         "a12_start"
       ],
-      "icon": "minecraft:torch",
+      "icon": "extendedae:entro_crystal",
       "tasks": [
         {
           "type": "item",
-          "title": "Carry a dependable camp supply",
-          "item": "minecraft:torch",
-          "count": 8
+          "title": "Prepare gather entro crystals",
+          "title_it": "Raccogli cristalli entro",
+          "item": "extendedae:entro_crystal",
+          "count": 4
         }
       ],
       "rewards": [
         {
           "type": "item",
-          "item": "minecraft:torch",
-          "count": 8
+          "item": "eternal_starlight:starlit_diamond",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 140
         }
       ]
     },
     {
       "key": "a12_signature_material",
       "title": "Secure quantum crystal",
-      "title_it": "Ottieni quantum crystal",
-      "subtitle": "Cosmic Age",
+      "title_it": "Ottieni il cristallo quantico",
+      "subtitle": "Key Material · Cosmic Age",
+      "subtitle_it": "Materiale Chiave · Età Cosmica",
       "description": [
-        "Refine calorite and chart a route through the cosmic frontier.",
-        "Quantum materials and alien worlds push engineering beyond familiar physics."
+        "Quantum crystal is the defining material of the Cosmic Age.",
+        "You need a steady supply to forge this tier's tools, weapons, and armor."
       ],
       "description_it": [
-        "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Raffina la calorite e traccia una rotta nella frontiera cosmica."
+        "Materiale simbolo dell'Età Cosmica: il cristallo quantico.",
+        "Ti servirà in quantità costante per forgiare utensili, armi e armature."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -91,7 +106,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Gather the signature material: quantum crystal",
+          "title": "Gather 4x quantum crystal",
+          "title_it": "Raccogli 4x il cristallo quantico",
           "item": "oalgocraft:quantum_crystal",
           "count": 4
         }
@@ -99,23 +115,28 @@
       "rewards": [
         {
           "type": "item",
-          "item": "oalgocraft:quantum_crystal",
-          "count": 2
+          "item": "ad_astra:ostrum_ingot",
+          "count": 6
+        },
+        {
+          "type": "xp",
+          "amount": 210
         }
       ]
     },
     {
       "key": "a12_pickaxe",
-      "title": "Make a mining tool",
-      "title_it": "Crea uno strumento da miniera",
-      "subtitle": "Cosmic Age",
+      "title": "Quantum Pickaxe",
+      "title_it": "Piccone Quantico",
+      "subtitle": "Tools · Cosmic Age",
+      "subtitle_it": "Utensili · Età Cosmica",
       "description": [
-        "Refine calorite and chart a route through the cosmic frontier.",
-        "Quantum materials and alien worlds push engineering beyond familiar physics."
+        "Forge the Quantum pickaxe to crack tougher ores and speed up mining.",
+        "Stronger mining tiers unlock essential resources for later branches."
       ],
       "description_it": [
-        "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Raffina la calorite e traccia una rotta nella frontiera cosmica."
+        "Forgia il Piccone Quantico per rompere minerali più duri e scavare più veloce.",
+        "Un grado superiore apre l'accesso alle risorse dei rami successivi."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -126,24 +147,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age pickaxe",
+          "title": "Craft the Quantum pickaxe",
+          "title_it": "Forgia il Piccone Quantico",
           "item": "oalgocraft:quantum_pickaxe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 169
+        }
+      ]
     },
     {
       "key": "a12_axe",
-      "title": "Equip for woodwork",
-      "title_it": "Preparati a lavorare il legno",
-      "subtitle": "Cosmic Age",
+      "title": "Quantum Axe",
+      "title_it": "Ascia Quantica",
+      "subtitle": "Tools · Cosmic Age",
+      "subtitle_it": "Utensili · Età Cosmica",
       "description": [
-        "Refine calorite and chart a route through the cosmic frontier.",
-        "Quantum materials and alien worlds push engineering beyond familiar physics."
+        "The Quantum axe harvests timber quickly and doubles as a heavy cleaver.",
+        "This node opens the armor crafting chain and storage upgrades."
       ],
       "description_it": [
-        "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Raffina la calorite e traccia una rotta nella frontiera cosmica."
+        "L'Ascia Quantica abbatte il legname rapidamente e colpisce duro in mischia.",
+        "Questo nodo sblocca il ramo dell'armatura e il potenziamento dei depositi."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -154,24 +182,36 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age axe",
+          "title": "Craft the Quantum axe",
+          "title_it": "Forgia l'Ascia Quantica",
           "item": "oalgocraft:quantum_axe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "eternal_starlight:thermal_springstone_ingot",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 140
+        }
+      ]
     },
     {
       "key": "a12_shovel",
-      "title": "Shape the terrain",
-      "title_it": "Modella il terreno",
-      "subtitle": "Cosmic Age",
+      "title": "Quantum Shovel",
+      "title_it": "Pala Quantica",
+      "subtitle": "Tools · Cosmic Age",
+      "subtitle_it": "Utensili · Età Cosmica",
       "description": [
-        "Refine calorite and chart a route through the cosmic frontier.",
-        "Quantum materials and alien worlds push engineering beyond familiar physics."
+        "Use the Quantum shovel to clear earth, gravel, and sand when expanding your base.",
+        "Fast terrain clearing saves time during quarry and build projects."
       ],
       "description_it": [
-        "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Raffina la calorite e traccia una rotta nella frontiera cosmica."
+        "Usa la Pala Quantica per rimuovere terra, ghiaia e sabbia mentre espandi la base.",
+        "Spianare rapidamente il terreno velocizza cave e costruzioni."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -182,24 +222,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age shovel",
+          "title": "Craft the Quantum shovel",
+          "title_it": "Forgia la Pala Quantica",
           "item": "oalgocraft:quantum_shovel"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 138
+        }
+      ]
     },
     {
       "key": "a12_hoe",
-      "title": "Secure a harvest",
-      "title_it": "Assicura un raccolto",
-      "subtitle": "Cosmic Age",
+      "title": "Quantum Hoe",
+      "title_it": "Zappa Quantica",
+      "subtitle": "Farming · Cosmic Age",
+      "subtitle_it": "Agricoltura · Età Cosmica",
       "description": [
-        "Refine calorite and chart a route through the cosmic frontier.",
-        "Quantum materials and alien worlds push engineering beyond familiar physics."
+        "Till productive farmland and clear leaves with the Quantum hoe.",
+        "Reliable harvests keep your food diversity high throughout the Age."
       ],
       "description_it": [
-        "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Raffina la calorite e traccia una rotta nella frontiera cosmica."
+        "Ara campi fertili e ripulisci le chiome con la Zappa Quantica.",
+        "Un buon raccolto mantiene alta la varietà alimentare per tutta l'Età."
       ],
       "category": "Farming",
       "mandatory": true,
@@ -210,24 +257,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age hoe",
+          "title": "Craft the Quantum hoe",
+          "title_it": "Forgia la Zappa Quantica",
           "item": "oalgocraft:quantum_hoe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 138
+        }
+      ]
     },
     {
       "key": "a12_sword",
-      "title": "Train with the new edge",
-      "title_it": "Addestrati con la nuova lama",
-      "subtitle": "Cosmic Age",
+      "title": "Quantum Sword",
+      "title_it": "Spada Quantica",
+      "subtitle": "Combat · Cosmic Age",
+      "subtitle_it": "Combattimento · Età Cosmica",
       "description": [
-        "Refine calorite and chart a route through the cosmic frontier.",
-        "Quantum materials and alien worlds push engineering beyond familiar physics."
+        "A sharp Quantum blade is essential before facing this Age's guardian.",
+        "Pair it with armor and food before venturing into hostile territory."
       ],
       "description_it": [
-        "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Raffina la calorite e traccia una rotta nella frontiera cosmica."
+        "Una lama Quantica affilata è indispensabile contro il guardiano dell'Età.",
+        "Abbinala a un'armatura completa e provviste prima di uscire."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -238,24 +292,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age sword",
+          "title": "Craft the Quantum sword",
+          "title_it": "Forgia la Spada Quantica",
           "item": "oalgocraft:quantum_sword"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 210
+        }
+      ]
     },
     {
       "key": "a12_spear",
-      "title": "Choose a reach weapon",
-      "title_it": "Scegli un'arma dalla lunga portata",
-      "subtitle": "Cosmic Age",
+      "title": "Quantum Spear",
+      "title_it": "Lancia Quantica",
+      "subtitle": "Optional Weapon · Cosmic Age",
+      "subtitle_it": "Arma Facoltativa · Età Cosmica",
       "description": [
-        "Refine calorite and chart a route through the cosmic frontier.",
-        "Quantum materials and alien worlds push engineering beyond familiar physics."
+        "The Quantum spear trades sweeping cuts for safer reach against charging foes.",
+        "Ideal for holding narrow dungeon corridors and mounted duels."
       ],
       "description_it": [
-        "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Raffina la calorite e traccia una rotta nella frontiera cosmica."
+        "La Lancia Quantica offre portata superiore per tenere a distanza i nemici.",
+        "Ideale nei corridoi stretti dei dungeon e negli scontri veloci."
       ],
       "category": "Weapons and Armor",
       "mandatory": false,
@@ -266,24 +327,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age spear",
+          "title": "Craft the Quantum spear",
+          "title_it": "Forgia la Lancia Quantica",
           "item": "oalgocraft:quantum_spear"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 169
+        }
+      ]
     },
     {
       "key": "a12_helmet",
-      "title": "Protect the head",
-      "title_it": "Proteggi la testa",
-      "subtitle": "Cosmic Age",
+      "title": "Quantum Helmet",
+      "title_it": "Elmo Quantico",
+      "subtitle": "Armor 1/4 · Cosmic Age",
+      "subtitle_it": "Armatura 1/4 · Età Cosmica",
       "description": [
-        "Refine calorite and chart a route through the cosmic frontier.",
-        "Quantum materials and alien worlds push engineering beyond familiar physics."
+        "Start the Quantum armor set by shielding your head against ambush hits.",
+        "Completing the full set dramatically improves boss survivability."
       ],
       "description_it": [
-        "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Raffina la calorite e traccia una rotta nella frontiera cosmica."
+        "Inizia il set d'armatura Quantico proteggendo la testa dagli agguati.",
+        "Completare il set aumenta drasticamente la resistenza contro i boss."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -294,24 +362,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age helmet",
+          "title": "Craft the Quantum helmet",
+          "title_it": "Forgia l'Elmo Quantico",
           "item": "oalgocraft:quantum_helmet"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 140
+        }
+      ]
     },
     {
       "key": "a12_chestplate",
-      "title": "Build a strong cuirass",
-      "title_it": "Crea una corazza resistente",
-      "subtitle": "Cosmic Age",
+      "title": "Quantum Chestplate",
+      "title_it": "Corazza Quantica",
+      "subtitle": "Armor 2/4 · Cosmic Age",
+      "subtitle_it": "Armatura 2/4 · Età Cosmica",
       "description": [
-        "Refine calorite and chart a route through the cosmic frontier.",
-        "Quantum materials and alien worlds push engineering beyond familiar physics."
+        "The Quantum chestplate supplies the bulk of your armor rating.",
+        "Enchant it early if you plan to explore dangerous structures."
       ],
       "description_it": [
-        "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Raffina la calorite e traccia una rotta nella frontiera cosmica."
+        "La Corazza Quantica garantisce la parte principale della tua difesa.",
+        "Valuta di incantarla presto prima di entrare in strutture pericolose."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -322,24 +397,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age chestplate",
+          "title": "Craft the Quantum chestplate",
+          "title_it": "Forgia la Corazza Quantica",
           "item": "oalgocraft:quantum_chestplate"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 210
+        }
+      ]
     },
     {
       "key": "a12_leggings",
-      "title": "Protect the legs",
-      "title_it": "Proteggi le gambe",
-      "subtitle": "Cosmic Age",
+      "title": "Quantum Leggings",
+      "title_it": "Gambali Quantico",
+      "subtitle": "Armor 3/4 · Cosmic Age",
+      "subtitle_it": "Armatura 3/4 · Età Cosmica",
       "description": [
-        "Refine calorite and chart a route through the cosmic frontier.",
-        "Quantum materials and alien worlds push engineering beyond familiar physics."
+        "Reinforce your stance with Quantum leggings before the final push.",
+        "Three-quarters of the armor set is now ready for heavy combat."
       ],
       "description_it": [
-        "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Raffina la calorite e traccia una rotta nella frontiera cosmica."
+        "Rinforza la tua difesa con i Gambali Quantico prima dello scontro.",
+        "Tre quarti del set d'armatura sono ora pronti per il combattimento."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -350,24 +432,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age leggings",
+          "title": "Craft the Quantum leggings",
+          "title_it": "Forgia i Gambali Quantico",
           "item": "oalgocraft:quantum_leggings"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 169
+        }
+      ]
     },
     {
       "key": "a12_boots",
-      "title": "Finish the armor set",
-      "title_it": "Completa il set d'armatura",
-      "subtitle": "Cosmic Age",
+      "title": "Quantum Boots",
+      "title_it": "Stivali Quantico",
+      "subtitle": "Armor 4/4 · Cosmic Age",
+      "subtitle_it": "Armatura 4/4 · Età Cosmica",
       "description": [
-        "Refine calorite and chart a route through the cosmic frontier.",
-        "Quantum materials and alien worlds push engineering beyond familiar physics."
+        "Complete the Quantum armor set and prepare to challenge the Age boss.",
+        "Together with your sword, this unlocks the chapter's trial of strength."
       ],
       "description_it": [
-        "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Raffina la calorite e traccia una rotta nella frontiera cosmica."
+        "Completa il set d'armatura Quantico e preparati a sfidare il boss dell'Età.",
+        "Insieme alla spada, apre la prova di forza conclusiva del capitolo."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -378,24 +467,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age boots",
+          "title": "Craft the Quantum boots",
+          "title_it": "Forgia gli Stivali Quantico",
           "item": "oalgocraft:quantum_boots"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 169
+        }
+      ]
     },
     {
       "key": "a12_research",
-      "title": "Study the Age signature",
-      "title_it": "Studia la firma dell'Età",
-      "subtitle": "Cosmic Age",
+      "title": "Refine calorite alloy",
+      "title_it": "Raffina la calorite",
+      "subtitle": "Research · Cosmic Age",
+      "subtitle_it": "Ricerca · Età Cosmica",
       "description": [
-        "Refine calorite and chart a route through the cosmic frontier.",
-        "Quantum materials and alien worlds push engineering beyond familiar physics."
+        "Calorite resists extreme heat and unlocks the farthest cosmic routes.",
+        "This unlocks the core Cosmic Age mod progression line."
       ],
       "description_it": [
-        "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Raffina la calorite e traccia una rotta nella frontiera cosmica."
+        "La calorite resiste al calore estremo e apre le rotte cosmiche più lontane.",
+        "Sblocca il percorso principale delle mod dell'Età Cosmica."
       ],
       "category": "Research",
       "mandatory": true,
@@ -406,88 +502,160 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Secure the Age research item",
-          "item": "ad_astra:calorite_ingot"
+          "title": "Refine calorite alloy",
+          "title_it": "Raffina la calorite",
+          "item": "ad_astra:calorite_ingot",
+          "count": 4
         }
       ],
       "rewards": [
         {
           "type": "item",
-          "item": "ad_astra:calorite_ingot",
+          "item": "ae2:item_storage_cell_16k",
           "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 215
         }
       ]
     },
     {
       "key": "a12_farm",
-      "title": "Improve the food supply",
-      "title_it": "Migliora le scorte di cibo",
-      "subtitle": "Cosmic Age",
+      "title": "Harvest starlight blooms",
+      "title_it": "Raccogli fiori stellari",
+      "subtitle": "Optional Supplies · Cosmic Age",
+      "subtitle_it": "Scorte Facoltative · Età Cosmica",
       "description": [
-        "Refine calorite and chart a route through the cosmic frontier.",
-        "Quantum materials and alien worlds push engineering beyond familiar physics."
+        "Stock proper Cosmic Age rations to sustain exploration and combat healing.",
+        "Varied diets grant stronger buffs through Nourished."
       ],
       "description_it": [
-        "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Raffina la calorite e traccia una rotta nella frontiera cosmica."
+        "Prepara provviste adatte all'Età Cosmica per sostenere esplorazioni e battaglie.",
+        "Una dieta varia offre bonus migliori tramite Nourished."
       ],
       "category": "Farming",
       "mandatory": false,
       "depends_on": [
         "a12_hoe"
       ],
-      "icon": "minecraft:bread",
+      "icon": "eternal_starlight:starlight_flower",
       "tasks": [
         {
           "type": "item",
-          "title": "Keep a nourishing meal in reserve",
-          "item": "minecraft:bread",
-          "count": 8
+          "title": "Harvest starlight blooms",
+          "title_it": "Raccogli fiori stellari",
+          "item": "eternal_starlight:starlight_flower",
+          "count": 4
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "ad_astra:calorite_ingot",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 140
+        }
+      ]
     },
     {
       "key": "a12_storage",
-      "title": "Organize the workshop",
-      "title_it": "Organizza il laboratorio",
-      "subtitle": "Cosmic Age",
+      "title": "Build an extended assembler",
+      "title_it": "Costruisci un assemblatore esteso",
+      "subtitle": "Optional Logistics · Cosmic Age",
+      "subtitle_it": "Logistica Facoltativa · Età Cosmica",
       "description": [
-        "Refine calorite and chart a route through the cosmic frontier.",
-        "Quantum materials and alien worlds push engineering beyond familiar physics."
+        "Upgrade your workshop logistics with Cosmic Age storage solutions.",
+        "Organized chests and networks save hours of sorting late-game loot."
       ],
       "description_it": [
-        "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Raffina la calorite e traccia una rotta nella frontiera cosmica."
+        "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età Cosmica.",
+        "Un magazzino ordinato risparmia ore nella gestione del bottino."
       ],
       "category": "Storage",
       "mandatory": false,
       "depends_on": [
         "a12_axe"
       ],
-      "icon": "minecraft:chest",
+      "icon": "extendedae:ex_molecular_assembler",
       "tasks": [
         {
           "type": "item",
-          "title": "Build a reliable storage chest",
-          "item": "minecraft:chest",
+          "title": "Build an extended assembler",
+          "title_it": "Costruisci un assemblatore esteso",
+          "item": "extendedae:ex_molecular_assembler",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "ae2:item_storage_cell_64k",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 140
+        }
+      ]
+    },
+    {
+      "key": "a12_automation",
+      "title": "Print quantum processors",
+      "title_it": "Stampa processori quantici",
+      "subtitle": "Optional Automation · Cosmic Age",
+      "subtitle_it": "Automazione Facoltativa · Età Cosmica",
+      "description": [
+        "Set up repeatable Cosmic Age production to cut manual grinding.",
+        "Each Age rewards players who automate common crafting bottlenecks."
+      ],
+      "description_it": [
+        "Imposta produzione ripetibile nell'Età Cosmica per ridurre il lavoro manuale.",
+        "Ogni Età premia chi automatizza i colli di bottiglia più frequenti."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a12_research"
+      ],
+      "icon": "advanced_ae:quantum_processor",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Print quantum processors",
+          "title_it": "Stampa processori quantici",
+          "item": "advanced_ae:quantum_processor",
           "count": 2
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "advanced_ae:quantum_alloy",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 210
+        }
+      ]
     },
     {
       "key": "a12_frontier",
-      "title": "Scout the frontier",
-      "title_it": "Esplora la frontiera",
-      "subtitle": "Cosmic Age",
+      "title": "Scout the Cosmic Age frontier",
+      "title_it": "Esplora la frontiera (Età Cosmica)",
+      "subtitle": "Exploration · Cosmic Age",
+      "subtitle_it": "Esplorazione · Età Cosmica",
       "description": [
-        "Refine calorite and chart a route through the cosmic frontier.",
-        "Quantum materials and alien worlds push engineering beyond familiar physics."
+        "Survey biomes and structures across the Overworld during the Cosmic Age.",
+        "A compass anchors your route back to base after long expeditions."
       ],
       "description_it": [
-        "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Raffina la calorite e traccia una rotta nella frontiera cosmica."
+        "Esplora biomi e strutture dell'Overworld durante l'Età Cosmica.",
+        "Una bussola garantisce sempre la via del ritorno verso la base."
       ],
       "category": "Exploration",
       "mandatory": false,
@@ -495,56 +663,41 @@
         "a12_sword",
         "a12_research"
       ],
-      "icon": "minecraft:compass",
+      "icon": "minecraft:map",
       "tasks": [
         {
           "type": "item",
-          "title": "Prepare a compass for a new expedition",
+          "title": "Carry a compass on expedition",
+          "title_it": "Porta una bussola in spedizione",
           "item": "minecraft:compass"
         }
       ],
-      "rewards": []
-    },
-    {
-      "key": "a12_automation",
-      "title": "Establish repeatable work",
-      "title_it": "Imposta un lavoro ripetibile",
-      "subtitle": "Cosmic Age",
-      "description": [
-        "Refine calorite and chart a route through the cosmic frontier.",
-        "Quantum materials and alien worlds push engineering beyond familiar physics."
-      ],
-      "description_it": [
-        "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Raffina la calorite e traccia una rotta nella frontiera cosmica."
-      ],
-      "category": "Automation",
-      "mandatory": false,
-      "depends_on": [
-        "a12_research"
-      ],
-      "icon": "ad_astra:calorite_ingot",
-      "tasks": [
+      "rewards": [
         {
           "type": "item",
-          "title": "Apply the Age signature to a working station",
-          "item": "ad_astra:calorite_ingot"
+          "item": "ad_astra:cheese",
+          "count": 12
+        },
+        {
+          "type": "xp",
+          "amount": 215
         }
       ],
-      "rewards": []
+      "shape": "diamond"
     },
     {
       "key": "a12_step_desh",
       "title": "Refine desh",
       "title_it": "Raffina il desh",
-      "subtitle": "Cosmic Age",
+      "subtitle": "Step 1/5 · Cosmic Age",
+      "subtitle_it": "Passo 1/5 · Età Cosmica",
       "description": [
-        "Quantum materials and alien worlds push engineering beyond familiar physics.",
-        "A required step of this Age's progression."
+        "Step 1 of 5 along the Cosmic Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 1 di 5 nel percorso dell'Età Cosmica.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -556,28 +709,31 @@
         {
           "type": "item",
           "title": "Refine desh",
+          "title_it": "Raffina il desh",
           "item": "ad_astra:desh_ingot",
           "count": 8
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        2
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 166
+        }
       ]
     },
     {
       "key": "a12_step_rocket_2",
       "title": "Build a tier 2 rocket",
       "title_it": "Costruisci un razzo di livello 2",
-      "subtitle": "Cosmic Age",
+      "subtitle": "Step 2/5 · Cosmic Age",
+      "subtitle_it": "Passo 2/5 · Età Cosmica",
       "description": [
-        "Quantum materials and alien worlds push engineering beyond familiar physics.",
-        "A required step of this Age's progression."
+        "Step 2 of 5 along the Cosmic Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 2 di 5 nel percorso dell'Età Cosmica.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -589,28 +745,31 @@
         {
           "type": "item",
           "title": "Build a tier 2 rocket",
+          "title_it": "Costruisci un razzo di livello 2",
           "item": "ad_astra:tier_2_rocket",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        -13,
-        4
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 166
+        }
       ]
     },
     {
       "key": "a12_step_ostrum",
       "title": "Refine ostrum",
       "title_it": "Raffina l'ostrum",
-      "subtitle": "Cosmic Age",
+      "subtitle": "Step 3/5 · Cosmic Age",
+      "subtitle_it": "Passo 3/5 · Età Cosmica",
       "description": [
-        "Quantum materials and alien worlds push engineering beyond familiar physics.",
-        "A required step of this Age's progression."
+        "Step 3 of 5 along the Cosmic Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 3 di 5 nel percorso dell'Età Cosmica.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -622,96 +781,110 @@
         {
           "type": "item",
           "title": "Refine ostrum",
+          "title_it": "Raffina l'ostrum",
           "item": "ad_astra:ostrum_ingot",
           "count": 8
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        6
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 166
+        }
       ]
     },
     {
       "key": "a12_step_starlit",
-      "title": "Grow entro crystals",
-      "title_it": "Coltiva cristalli entro",
-      "subtitle": "Cosmic Age",
+      "title": "Gather starlit diamonds",
+      "title_it": "Raccogli diamanti starlit",
+      "subtitle": "Step 4/5 · Cosmic Age",
+      "subtitle_it": "Passo 4/5 · Età Cosmica",
       "description": [
-        "Quantum materials and alien worlds push engineering beyond familiar physics.",
-        "A required step of this Age's progression."
+        "Step 4 of 5 along the Cosmic Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 4 di 5 nel percorso dell'Età Cosmica.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
         "a12_step_ostrum"
       ],
-      "icon": "extendedae:entro_crystal",
+      "icon": "eternal_starlight:starlit_diamond",
       "tasks": [
         {
           "type": "item",
-          "title": "Grow entro crystals",
-          "item": "extendedae:entro_crystal",
+          "title": "Gather starlit diamonds",
+          "title_it": "Raccogli diamanti starlit",
+          "item": "eternal_starlight:starlit_diamond",
           "count": 4
         }
       ],
-      "rewards": [],
-      "position": [
-        -13,
-        8
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 166
+        }
       ]
     },
     {
       "key": "a12_step_quantum",
-      "title": "Stabilize quantum crystals",
-      "title_it": "Stabilizza cristalli quantici",
-      "subtitle": "Cosmic Age",
+      "title": "Forge quantum alloy",
+      "title_it": "Forgia lega quantica",
+      "subtitle": "Step 5/5 · Cosmic Age",
+      "subtitle_it": "Passo 5/5 · Età Cosmica",
       "description": [
-        "Quantum materials and alien worlds push engineering beyond familiar physics.",
-        "A required step of this Age's progression."
+        "Step 5 of 5 along the Cosmic Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 5 di 5 nel percorso dell'Età Cosmica.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
         "a12_step_starlit"
       ],
-      "icon": "oalgocraft:quantum_crystal",
+      "icon": "advanced_ae:quantum_alloy",
       "tasks": [
         {
           "type": "item",
-          "title": "Stabilize quantum crystals",
-          "item": "oalgocraft:quantum_crystal",
-          "count": 8
+          "title": "Forge quantum alloy",
+          "title_it": "Forgia lega quantica",
+          "item": "advanced_ae:quantum_alloy",
+          "count": 2
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        10
+      "rewards": [
+        {
+          "type": "item",
+          "item": "ad_astra:calorite_ingot",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 169
+        }
       ]
     },
     {
       "key": "a12_gatekeeper_trial",
       "title": "Confront the Sun Spirit",
       "title_it": "Affronta lo Spirito del Sole",
-      "subtitle": "Cosmic Age",
+      "subtitle": "Age Boss · Cosmic Age",
+      "subtitle_it": "Boss dell'Età · Età Cosmica",
       "description": [
-        "Quantum materials and alien worlds push engineering beyond familiar physics.",
-        "This trial of strength closes the Age.",
-        "The Sun Spirit rules the Gold Dungeon in the Aether: speak to it to begin the fight and reflect its ice balls."
+        "Speak to the Sun Spirit and deflect its ice orbs to break its shield.",
+        "Defeat this guardian to prove mastery of the Age.",
+        "The Sun Spirit rules the Gold Dungeon in the Aether; reflect its ice balls to damage it."
       ],
       "description_it": [
-        "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Questa prova di forza chiude l'Età.",
-        "Lo Spirito del Sole domina il Dungeon d'Oro nell'Aether: parlagli per iniziare lo scontro e respingi le sue sfere di ghiaccio."
+        "Parla allo Spirito del Sole e respingi le sfere di ghiaccio per spezzare il suo scudo.",
+        "Sconfiggi questo guardiano per dimostrare la padronanza dell'Età.",
+        "Lo Spirito del Sole domina il Dungeon d'Oro nell'Aether; respingi le sue sfere di ghiaccio per colpirlo."
       ],
       "category": "Bosses",
       "mandatory": true,
@@ -719,235 +892,276 @@
         "a12_sword",
         "a12_boots"
       ],
-      "icon": "ad_astra:calorite_ingot",
+      "icon": "aether:gold_dungeon_key",
       "tasks": [
         {
           "type": "kill",
           "title": "Defeat the Sun Spirit in the Aether Gold Dungeon",
+          "title_it": "Sconfiggi lo Spirito del Sole nel Dungeon d'Oro dell'Aether",
           "entity": "aether:sun_spirit",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        15,
-        3
-      ]
+      "rewards": [
+        {
+          "type": "item",
+          "item": "extendedae:ex_pattern_provider",
+          "count": 1
+        },
+        {
+          "type": "xp_levels",
+          "amount": 6
+        }
+      ],
+      "shape": "gear"
     },
     {
       "key": "a12_frontier_extra_ad_astra_glacio",
       "title": "Chart Glacio",
       "title_it": "Esplora Glacio",
-      "subtitle": "Cosmic Age",
+      "subtitle": "Dimension · Cosmic Age",
+      "subtitle_it": "Dimensione · Età Cosmica",
       "description": [
-        "Quantum materials and alien worlds push engineering beyond familiar physics.",
-        "Record a safe route through Glacio."
+        "Chart a safe landing or portal route to Glacio.",
+        "Bring oxygen, backup fuel, or recall scrolls before crossing."
       ],
       "description_it": [
-        "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Trova un percorso sicuro per Glacio."
+        "Traccia una rotta sicura verso Glacio.",
+        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
       ],
       "category": "Dimensions",
       "mandatory": true,
       "depends_on": [
         "a12_research"
       ],
-      "icon": "ad_astra:calorite_ingot",
+      "icon": "ad_astra:glacio_stone",
       "tasks": [
         {
           "type": "dimension",
           "title": "Travel to Glacio",
+          "title_it": "Raggiungi Glacio",
           "dimension": "ad_astra:glacio"
         }
       ],
-      "rewards": [],
-      "position": [
-        15,
-        8
-      ]
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 225
+        }
+      ],
+      "shape": "diamond"
     },
     {
       "key": "a12_frontier_extra_ad_astra_mars",
       "title": "Chart Mars",
       "title_it": "Esplora Marte",
-      "subtitle": "Cosmic Age",
+      "subtitle": "Dimension · Cosmic Age",
+      "subtitle_it": "Dimensione · Età Cosmica",
       "description": [
-        "Quantum materials and alien worlds push engineering beyond familiar physics.",
-        "Record a safe route through Mars."
+        "Chart a safe landing or portal route to Mars.",
+        "Bring oxygen, backup fuel, or recall scrolls before crossing."
       ],
       "description_it": [
-        "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Trova un percorso sicuro per Marte."
+        "Traccia una rotta sicura verso Marte.",
+        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
       ],
       "category": "Dimensions",
       "mandatory": true,
       "depends_on": [
         "a12_research"
       ],
-      "icon": "ad_astra:calorite_ingot",
+      "icon": "ad_astra:mars_stone",
       "tasks": [
         {
           "type": "dimension",
           "title": "Travel to Mars",
+          "title_it": "Raggiungi Marte",
           "dimension": "ad_astra:mars"
         }
       ],
-      "rewards": [],
-      "position": [
-        18,
-        8
-      ]
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 225
+        }
+      ],
+      "shape": "diamond"
     },
     {
       "key": "a12_frontier_extra_ad_astra_mercury",
       "title": "Chart Mercury",
       "title_it": "Esplora Mercurio",
-      "subtitle": "Cosmic Age",
+      "subtitle": "Dimension · Cosmic Age",
+      "subtitle_it": "Dimensione · Età Cosmica",
       "description": [
-        "Quantum materials and alien worlds push engineering beyond familiar physics.",
-        "Record a safe route through Mercury."
+        "Chart a safe landing or portal route to Mercury.",
+        "Bring oxygen, backup fuel, or recall scrolls before crossing."
       ],
       "description_it": [
-        "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Trova un percorso sicuro per Mercurio."
+        "Traccia una rotta sicura verso Mercurio.",
+        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
       ],
       "category": "Dimensions",
       "mandatory": true,
       "depends_on": [
         "a12_research"
       ],
-      "icon": "ad_astra:calorite_ingot",
+      "icon": "ad_astra:mercury_stone",
       "tasks": [
         {
           "type": "dimension",
           "title": "Travel to Mercury",
+          "title_it": "Raggiungi Mercurio",
           "dimension": "ad_astra:mercury"
         }
       ],
-      "rewards": [],
-      "position": [
-        21,
-        8
-      ]
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 225
+        }
+      ],
+      "shape": "diamond"
     },
     {
       "key": "a12_frontier_extra_ad_astra_venus",
       "title": "Chart Venus",
       "title_it": "Esplora Venere",
-      "subtitle": "Cosmic Age",
+      "subtitle": "Dimension · Cosmic Age",
+      "subtitle_it": "Dimensione · Età Cosmica",
       "description": [
-        "Quantum materials and alien worlds push engineering beyond familiar physics.",
-        "Record a safe route through Venus."
+        "Chart a safe landing or portal route to Venus.",
+        "Bring oxygen, backup fuel, or recall scrolls before crossing."
       ],
       "description_it": [
-        "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Trova un percorso sicuro per Venere."
+        "Traccia una rotta sicura verso Venere.",
+        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
       ],
       "category": "Dimensions",
       "mandatory": true,
       "depends_on": [
         "a12_research"
       ],
-      "icon": "ad_astra:calorite_ingot",
+      "icon": "ad_astra:venus_stone",
       "tasks": [
         {
           "type": "dimension",
           "title": "Travel to Venus",
+          "title_it": "Raggiungi Venere",
           "dimension": "ad_astra:venus"
         }
       ],
-      "rewards": [],
-      "position": [
-        24,
-        8
-      ]
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 225
+        }
+      ],
+      "shape": "diamond"
     },
     {
       "key": "a12_frontier_extra_eternal_starlight_starlight",
-      "title": "Chart Glacio's orbit",
-      "title_it": "Esplora l'orbita di Glacio",
-      "subtitle": "Cosmic Age",
+      "title": "Chart Eternal Starlight",
+      "title_it": "Esplora Eternal Starlight",
+      "subtitle": "Dimension · Cosmic Age",
+      "subtitle_it": "Dimensione · Età Cosmica",
       "description": [
-        "Quantum materials and alien worlds push engineering beyond familiar physics.",
-        "Record a safe route through Glacio's orbit."
+        "Chart a safe landing or portal route to Eternal Starlight.",
+        "Bring oxygen, backup fuel, or recall scrolls before crossing."
       ],
       "description_it": [
-        "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Trova un percorso sicuro per l'orbita di Glacio."
+        "Traccia una rotta sicura verso Eternal Starlight.",
+        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
       ],
       "category": "Dimensions",
       "mandatory": false,
       "depends_on": [
         "a12_research"
       ],
-      "icon": "ad_astra:calorite_ingot",
+      "icon": "eternal_starlight:starlit_diamond",
       "tasks": [
         {
           "type": "dimension",
-          "title": "Travel to Glacio orbit",
-          "dimension": "ad_astra:glacio_orbit"
+          "title": "Travel to Eternal Starlight",
+          "title_it": "Raggiungi Eternal Starlight",
+          "dimension": "eternal_starlight:starlight"
         }
       ],
-      "rewards": [],
-      "position": [
-        15,
-        11
-      ]
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 225
+        }
+      ],
+      "shape": "diamond"
     },
     {
       "key": "a12_orbital_routes",
       "title": "Map the orbital routes",
       "title_it": "Mappa le rotte orbitali",
-      "subtitle": "Cosmic Age",
+      "subtitle": "Orbital Survey · Cosmic Age",
+      "subtitle_it": "Rilievo Orbitale · Età Cosmica",
       "description": [
-        "Quantum materials and alien worlds push engineering beyond familiar physics.",
-        "Survey each orbital approach before committing to a landing."
+        "Survey each planetary orbit before committing to a surface landing.",
+        "Build safe orbital stations for refueling and beacons."
       ],
       "description_it": [
-        "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Esplora ogni orbita prima di atterrare."
+        "Esplora ogni orbita planetaria prima di scendere sulla superficie.",
+        "Costruisci stazioni orbitali sicure per rifornimenti e punti di riferimento."
       ],
       "category": "Dimensions",
       "mandatory": false,
       "depends_on": [
         "a12_research"
       ],
-      "icon": "ad_astra:calorite_ingot",
+      "icon": "ad_astra:mars_globe",
       "tasks": [
         {
           "type": "dimension",
-          "title": "Travel to Mars orbit",
+          "title": "Travel to Glacio Orbit",
+          "title_it": "Raggiungi l'Orbita di Glacio",
+          "dimension": "ad_astra:glacio_orbit"
+        },
+        {
+          "type": "dimension",
+          "title": "Travel to Mars Orbit",
+          "title_it": "Raggiungi l'Orbita di Marte",
           "dimension": "ad_astra:mars_orbit"
         },
         {
           "type": "dimension",
-          "title": "Travel to Mercury orbit",
+          "title": "Travel to Mercury Orbit",
+          "title_it": "Raggiungi l'Orbita di Mercurio",
           "dimension": "ad_astra:mercury_orbit"
         },
         {
           "type": "dimension",
-          "title": "Travel to Venus orbit",
+          "title": "Travel to Venus Orbit",
+          "title_it": "Raggiungi l'Orbita di Venere",
           "dimension": "ad_astra:venus_orbit"
         }
       ],
-      "rewards": [],
-      "position": [
-        15,
-        12
-      ]
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 320
+        }
+      ],
+      "shape": "diamond"
     },
     {
       "key": "a12_complete",
       "title": "Complete the Cosmic Age",
       "title_it": "Completa l'Età Cosmica",
       "subtitle": "Mandatory Age milestone",
+      "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
-        "Quantum materials and alien worlds push engineering beyond familiar physics.",
-        "Bring the Age relic to the chapter seal. The reward unlocks the next Age."
+        "Quantum materials and alien planets push past familiar physics.",
+        "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
       ],
       "description_it": [
-        "I materiali quantistici e i mondi alieni spingono l'ingegneria oltre la fisica nota.",
-        "Consegna la reliquia al sigillo del capitolo: la ricompensa sblocca la prossima Età."
+        "Materiali quantici e pianeti alieni superano la fisica conosciuta.",
+        "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,
@@ -980,7 +1194,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Present the Age relic",
+          "title": "Present the Cosmic Age relic",
+          "title_it": "Consegna la reliquia dell'Età Cosmica",
           "item": "oalgocraft:relic_cosmic",
           "count": 1
         }
@@ -994,8 +1209,13 @@
           "type": "command",
           "command": "/puffish_skills points add @s puffish_skills:classes 2",
           "auto": "enabled"
+        },
+        {
+          "type": "xp_levels",
+          "amount": 9
         }
-      ]
+      ],
+      "shape": "octagon"
     }
   ]
 }

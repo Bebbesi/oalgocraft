@@ -3,84 +3,99 @@
   "key": "atomic",
   "chapter_title": "Atomic Age",
   "chapter_title_it": "Età Atomica",
-  "chapter_subtitle": "Irradiated alloy and containment systems make atomic engineering possible.",
-  "chapter_subtitle_it": "La lega irradiata e i sistemi di contenimento rendono possibile l'ingegneria atomica.",
+  "chapter_subtitle": "Irradiated alloy and containment systems power atomic engineering.",
+  "chapter_subtitle_it": "La lega irradiata e i sistemi di contenimento guidano l'ingegneria atomica.",
   "icon": "oalgocraft:irradiated_alloy_ingot",
   "quests": [
     {
       "key": "a10_start",
       "title": "Enter the Atomic Age",
       "title_it": "Entra nell'Età Atomica",
-      "subtitle": "Atomic Age",
+      "subtitle": "Chapter Start · Atomic Age",
+      "subtitle_it": "Inizio Capitolo · Età Atomica",
       "description": [
-        "Irradiated alloy and containment systems make atomic engineering possible.",
-        "Confirm that this Age is now your active frontier."
+        "Irradiated alloy and containment systems power atomic engineering.",
+        "Mark the Atomic Age as your active frontier to unlock its quests."
       ],
       "description_it": [
-        "La lega irradiata e i sistemi di contenimento rendono possibile l'ingegneria atomica.",
-        "Conferma questa Età come frontiera attiva."
+        "La lega irradiata e i sistemi di contenimento guidano l'ingegneria atomica.",
+        "Conferma l'Età Atomica come frontiera attiva per sbloccare le missioni."
       ],
       "category": "Getting Started",
       "mandatory": true,
       "depends_on": [
         "a09_complete"
       ],
-      "icon": "oalgocraft:irradiated_alloy_ingot",
+      "icon": "mekanism:alloy_atomic",
       "tasks": [
         {
           "type": "checkmark",
-          "title": "Record your first field note"
+          "title": "Begin the Atomic Age",
+          "title_it": "Inizia l'Età Atomica"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 170
+        }
+      ],
+      "shape": "hexagon"
     },
     {
       "key": "a10_field_kit",
-      "title": "Prepare a field kit",
-      "title_it": "Prepara un kit da campo",
-      "subtitle": "Atomic Age",
+      "title": "Lay universal cables",
+      "title_it": "Posa cavi universali",
+      "subtitle": "Field Prep · Atomic Age",
+      "subtitle_it": "Preparazione · Età Atomica",
       "description": [
-        "Protect the operator, measure the hazard, and enter the End prepared.",
-        "Irradiated alloy and containment systems make atomic engineering possible."
+        "Every expedition in the Atomic Age starts with reliable field gear.",
+        "Keep these supplies ready before heading underground or into new biomes."
       ],
       "description_it": [
-        "La lega irradiata e i sistemi di contenimento rendono possibile l'ingegneria atomica.",
-        "Proteggi l'operatore, misura il rischio e affronta l'End con preparazione."
+        "Ogni spedizione nell'Età Atomica inizia con attrezzatura da campo affidabile.",
+        "Tieni pronte queste scorte prima di scendere in miniera o esplorare."
       ],
       "category": "Survival",
       "mandatory": true,
       "depends_on": [
         "a10_start"
       ],
-      "icon": "minecraft:torch",
+      "icon": "mekanism:basic_universal_cable",
       "tasks": [
         {
           "type": "item",
-          "title": "Carry a dependable camp supply",
-          "item": "minecraft:torch",
+          "title": "Prepare lay universal cables",
+          "title_it": "Posa cavi universali",
+          "item": "mekanism:basic_universal_cable",
           "count": 8
         }
       ],
       "rewards": [
         {
           "type": "item",
-          "item": "minecraft:torch",
+          "item": "mekanism:alloy_infused",
           "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 120
         }
       ]
     },
     {
       "key": "a10_signature_material",
       "title": "Secure irradiated alloy",
-      "title_it": "Ottieni irradiated alloy",
-      "subtitle": "Atomic Age",
+      "title_it": "Ottieni la lega irradiata",
+      "subtitle": "Key Material · Atomic Age",
+      "subtitle_it": "Materiale Chiave · Età Atomica",
       "description": [
-        "Protect the operator, measure the hazard, and enter the End prepared.",
-        "Irradiated alloy and containment systems make atomic engineering possible."
+        "Irradiated alloy is the defining material of the Atomic Age.",
+        "You need a steady supply to forge this tier's tools, weapons, and armor."
       ],
       "description_it": [
-        "La lega irradiata e i sistemi di contenimento rendono possibile l'ingegneria atomica.",
-        "Proteggi l'operatore, misura il rischio e affronta l'End con preparazione."
+        "Materiale simbolo dell'Età Atomica: la lega irradiata.",
+        "Ti servirà in quantità costante per forgiare utensili, armi e armature."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -91,7 +106,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Gather the signature material: irradiated alloy",
+          "title": "Gather 4x irradiated alloy",
+          "title_it": "Raccogli 4x la lega irradiata",
           "item": "oalgocraft:irradiated_alloy_ingot",
           "count": 4
         }
@@ -99,23 +115,28 @@
       "rewards": [
         {
           "type": "item",
-          "item": "oalgocraft:irradiated_alloy_ingot",
-          "count": 2
+          "item": "minecraft:diamond",
+          "count": 6
+        },
+        {
+          "type": "xp",
+          "amount": 180
         }
       ]
     },
     {
       "key": "a10_pickaxe",
-      "title": "Make a mining tool",
-      "title_it": "Crea uno strumento da miniera",
-      "subtitle": "Atomic Age",
+      "title": "Irradiated Alloy Pickaxe",
+      "title_it": "Piccone in Lega Irradiata",
+      "subtitle": "Tools · Atomic Age",
+      "subtitle_it": "Utensili · Età Atomica",
       "description": [
-        "Protect the operator, measure the hazard, and enter the End prepared.",
-        "Irradiated alloy and containment systems make atomic engineering possible."
+        "Forge the Irradiated Alloy pickaxe to crack tougher ores and speed up mining.",
+        "Stronger mining tiers unlock essential resources for later branches."
       ],
       "description_it": [
-        "La lega irradiata e i sistemi di contenimento rendono possibile l'ingegneria atomica.",
-        "Proteggi l'operatore, misura il rischio e affronta l'End con preparazione."
+        "Forgia il Piccone in Lega Irradiata per rompere minerali più duri e scavare più veloce.",
+        "Un grado superiore apre l'accesso alle risorse dei rami successivi."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -126,24 +147,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age pickaxe",
+          "title": "Craft the Irradiated Alloy pickaxe",
+          "title_it": "Forgia il Piccone in Lega Irradiata",
           "item": "oalgocraft:irradiated_pickaxe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 145
+        }
+      ]
     },
     {
       "key": "a10_axe",
-      "title": "Equip for woodwork",
-      "title_it": "Preparati a lavorare il legno",
-      "subtitle": "Atomic Age",
+      "title": "Irradiated Alloy Axe",
+      "title_it": "Ascia in Lega Irradiata",
+      "subtitle": "Tools · Atomic Age",
+      "subtitle_it": "Utensili · Età Atomica",
       "description": [
-        "Protect the operator, measure the hazard, and enter the End prepared.",
-        "Irradiated alloy and containment systems make atomic engineering possible."
+        "The Irradiated Alloy axe harvests timber quickly and doubles as a heavy cleaver.",
+        "This node opens the armor crafting chain and storage upgrades."
       ],
       "description_it": [
-        "La lega irradiata e i sistemi di contenimento rendono possibile l'ingegneria atomica.",
-        "Proteggi l'operatore, misura il rischio e affronta l'End con preparazione."
+        "L'Ascia in Lega Irradiata abbatte il legname rapidamente e colpisce duro in mischia.",
+        "Questo nodo sblocca il ramo dell'armatura e il potenziamento dei depositi."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -154,24 +182,36 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age axe",
+          "title": "Craft the Irradiated Alloy axe",
+          "title_it": "Forgia l'Ascia in Lega Irradiata",
           "item": "oalgocraft:irradiated_axe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "mekanism:alloy_infused",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 120
+        }
+      ]
     },
     {
       "key": "a10_shovel",
-      "title": "Shape the terrain",
-      "title_it": "Modella il terreno",
-      "subtitle": "Atomic Age",
+      "title": "Irradiated Alloy Shovel",
+      "title_it": "Pala in Lega Irradiata",
+      "subtitle": "Tools · Atomic Age",
+      "subtitle_it": "Utensili · Età Atomica",
       "description": [
-        "Protect the operator, measure the hazard, and enter the End prepared.",
-        "Irradiated alloy and containment systems make atomic engineering possible."
+        "Use the Irradiated Alloy shovel to clear earth, gravel, and sand when expanding your base.",
+        "Fast terrain clearing saves time during quarry and build projects."
       ],
       "description_it": [
-        "La lega irradiata e i sistemi di contenimento rendono possibile l'ingegneria atomica.",
-        "Proteggi l'operatore, misura il rischio e affronta l'End con preparazione."
+        "Usa la Pala in Lega Irradiata per rimuovere terra, ghiaia e sabbia mentre espandi la base.",
+        "Spianare rapidamente il terreno velocizza cave e costruzioni."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -182,24 +222,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age shovel",
+          "title": "Craft the Irradiated Alloy shovel",
+          "title_it": "Forgia la Pala in Lega Irradiata",
           "item": "oalgocraft:irradiated_shovel"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 118
+        }
+      ]
     },
     {
       "key": "a10_hoe",
-      "title": "Secure a harvest",
-      "title_it": "Assicura un raccolto",
-      "subtitle": "Atomic Age",
+      "title": "Irradiated Alloy Hoe",
+      "title_it": "Zappa in Lega Irradiata",
+      "subtitle": "Farming · Atomic Age",
+      "subtitle_it": "Agricoltura · Età Atomica",
       "description": [
-        "Protect the operator, measure the hazard, and enter the End prepared.",
-        "Irradiated alloy and containment systems make atomic engineering possible."
+        "Till productive farmland and clear leaves with the Irradiated Alloy hoe.",
+        "Reliable harvests keep your food diversity high throughout the Age."
       ],
       "description_it": [
-        "La lega irradiata e i sistemi di contenimento rendono possibile l'ingegneria atomica.",
-        "Proteggi l'operatore, misura il rischio e affronta l'End con preparazione."
+        "Ara campi fertili e ripulisci le chiome con la Zappa in Lega Irradiata.",
+        "Un buon raccolto mantiene alta la varietà alimentare per tutta l'Età."
       ],
       "category": "Farming",
       "mandatory": true,
@@ -210,24 +257,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age hoe",
+          "title": "Craft the Irradiated Alloy hoe",
+          "title_it": "Forgia la Zappa in Lega Irradiata",
           "item": "oalgocraft:irradiated_hoe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 118
+        }
+      ]
     },
     {
       "key": "a10_sword",
-      "title": "Train with the new edge",
-      "title_it": "Addestrati con la nuova lama",
-      "subtitle": "Atomic Age",
+      "title": "Irradiated Alloy Sword",
+      "title_it": "Spada in Lega Irradiata",
+      "subtitle": "Combat · Atomic Age",
+      "subtitle_it": "Combattimento · Età Atomica",
       "description": [
-        "Protect the operator, measure the hazard, and enter the End prepared.",
-        "Irradiated alloy and containment systems make atomic engineering possible."
+        "A sharp Irradiated Alloy blade is essential before facing this Age's guardian.",
+        "Pair it with armor and food before venturing into hostile territory."
       ],
       "description_it": [
-        "La lega irradiata e i sistemi di contenimento rendono possibile l'ingegneria atomica.",
-        "Proteggi l'operatore, misura il rischio e affronta l'End con preparazione."
+        "Una lama in Lega Irradiata affilata è indispensabile contro il guardiano dell'Età.",
+        "Abbinala a un'armatura completa e provviste prima di uscire."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -238,24 +292,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age sword",
+          "title": "Craft the Irradiated Alloy sword",
+          "title_it": "Forgia la Spada in Lega Irradiata",
           "item": "oalgocraft:irradiated_sword"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 180
+        }
+      ]
     },
     {
       "key": "a10_spear",
-      "title": "Choose a reach weapon",
-      "title_it": "Scegli un'arma dalla lunga portata",
-      "subtitle": "Atomic Age",
+      "title": "Irradiated Alloy Spear",
+      "title_it": "Lancia in Lega Irradiata",
+      "subtitle": "Optional Weapon · Atomic Age",
+      "subtitle_it": "Arma Facoltativa · Età Atomica",
       "description": [
-        "Protect the operator, measure the hazard, and enter the End prepared.",
-        "Irradiated alloy and containment systems make atomic engineering possible."
+        "The Irradiated Alloy spear trades sweeping cuts for safer reach against charging foes.",
+        "Ideal for holding narrow dungeon corridors and mounted duels."
       ],
       "description_it": [
-        "La lega irradiata e i sistemi di contenimento rendono possibile l'ingegneria atomica.",
-        "Proteggi l'operatore, misura il rischio e affronta l'End con preparazione."
+        "La Lancia in Lega Irradiata offre portata superiore per tenere a distanza i nemici.",
+        "Ideale nei corridoi stretti dei dungeon e negli scontri veloci."
       ],
       "category": "Weapons and Armor",
       "mandatory": false,
@@ -266,24 +327,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age spear",
+          "title": "Craft the Irradiated Alloy spear",
+          "title_it": "Forgia la Lancia in Lega Irradiata",
           "item": "oalgocraft:irradiated_spear"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 145
+        }
+      ]
     },
     {
       "key": "a10_helmet",
-      "title": "Protect the head",
-      "title_it": "Proteggi la testa",
-      "subtitle": "Atomic Age",
+      "title": "Irradiated Alloy Helmet",
+      "title_it": "Elmo in Lega Irradiata",
+      "subtitle": "Armor 1/4 · Atomic Age",
+      "subtitle_it": "Armatura 1/4 · Età Atomica",
       "description": [
-        "Protect the operator, measure the hazard, and enter the End prepared.",
-        "Irradiated alloy and containment systems make atomic engineering possible."
+        "Start the Irradiated Alloy armor set by shielding your head against ambush hits.",
+        "Completing the full set dramatically improves boss survivability."
       ],
       "description_it": [
-        "La lega irradiata e i sistemi di contenimento rendono possibile l'ingegneria atomica.",
-        "Proteggi l'operatore, misura il rischio e affronta l'End con preparazione."
+        "Inizia il set d'armatura in Lega Irradiata proteggendo la testa dagli agguati.",
+        "Completare il set aumenta drasticamente la resistenza contro i boss."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -294,24 +362,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age helmet",
+          "title": "Craft the Irradiated Alloy helmet",
+          "title_it": "Forgia l'Elmo in Lega Irradiata",
           "item": "oalgocraft:irradiated_helmet"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 120
+        }
+      ]
     },
     {
       "key": "a10_chestplate",
-      "title": "Build a strong cuirass",
-      "title_it": "Crea una corazza resistente",
-      "subtitle": "Atomic Age",
+      "title": "Irradiated Alloy Chestplate",
+      "title_it": "Corazza in Lega Irradiata",
+      "subtitle": "Armor 2/4 · Atomic Age",
+      "subtitle_it": "Armatura 2/4 · Età Atomica",
       "description": [
-        "Protect the operator, measure the hazard, and enter the End prepared.",
-        "Irradiated alloy and containment systems make atomic engineering possible."
+        "The Irradiated Alloy chestplate supplies the bulk of your armor rating.",
+        "Enchant it early if you plan to explore dangerous structures."
       ],
       "description_it": [
-        "La lega irradiata e i sistemi di contenimento rendono possibile l'ingegneria atomica.",
-        "Proteggi l'operatore, misura il rischio e affronta l'End con preparazione."
+        "La Corazza in Lega Irradiata garantisce la parte principale della tua difesa.",
+        "Valuta di incantarla presto prima di entrare in strutture pericolose."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -322,24 +397,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age chestplate",
+          "title": "Craft the Irradiated Alloy chestplate",
+          "title_it": "Forgia la Corazza in Lega Irradiata",
           "item": "oalgocraft:irradiated_chestplate"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 180
+        }
+      ]
     },
     {
       "key": "a10_leggings",
-      "title": "Protect the legs",
-      "title_it": "Proteggi le gambe",
-      "subtitle": "Atomic Age",
+      "title": "Irradiated Alloy Leggings",
+      "title_it": "Gambali in Lega Irradiata",
+      "subtitle": "Armor 3/4 · Atomic Age",
+      "subtitle_it": "Armatura 3/4 · Età Atomica",
       "description": [
-        "Protect the operator, measure the hazard, and enter the End prepared.",
-        "Irradiated alloy and containment systems make atomic engineering possible."
+        "Reinforce your stance with Irradiated Alloy leggings before the final push.",
+        "Three-quarters of the armor set is now ready for heavy combat."
       ],
       "description_it": [
-        "La lega irradiata e i sistemi di contenimento rendono possibile l'ingegneria atomica.",
-        "Proteggi l'operatore, misura il rischio e affronta l'End con preparazione."
+        "Rinforza la tua difesa con i Gambali in Lega Irradiata prima dello scontro.",
+        "Tre quarti del set d'armatura sono ora pronti per il combattimento."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -350,24 +432,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age leggings",
+          "title": "Craft the Irradiated Alloy leggings",
+          "title_it": "Forgia i Gambali in Lega Irradiata",
           "item": "oalgocraft:irradiated_leggings"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 145
+        }
+      ]
     },
     {
       "key": "a10_boots",
-      "title": "Finish the armor set",
-      "title_it": "Completa il set d'armatura",
-      "subtitle": "Atomic Age",
+      "title": "Irradiated Alloy Boots",
+      "title_it": "Stivali in Lega Irradiata",
+      "subtitle": "Armor 4/4 · Atomic Age",
+      "subtitle_it": "Armatura 4/4 · Età Atomica",
       "description": [
-        "Protect the operator, measure the hazard, and enter the End prepared.",
-        "Irradiated alloy and containment systems make atomic engineering possible."
+        "Complete the Irradiated Alloy armor set and prepare to challenge the Age boss.",
+        "Together with your sword, this unlocks the chapter's trial of strength."
       ],
       "description_it": [
-        "La lega irradiata e i sistemi di contenimento rendono possibile l'ingegneria atomica.",
-        "Proteggi l'operatore, misura il rischio e affronta l'End con preparazione."
+        "Completa il set d'armatura in Lega Irradiata e preparati a sfidare il boss dell'Età.",
+        "Insieme alla spada, apre la prova di forza conclusiva del capitolo."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -378,116 +467,195 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age boots",
+          "title": "Craft the Irradiated Alloy boots",
+          "title_it": "Forgia gli Stivali in Lega Irradiata",
           "item": "oalgocraft:irradiated_boots"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 145
+        }
+      ]
     },
     {
       "key": "a10_research",
-      "title": "Study the Age signature",
-      "title_it": "Studia la firma dell'Età",
-      "subtitle": "Atomic Age",
+      "title": "Print control circuits",
+      "title_it": "Stampa circuiti di controllo",
+      "subtitle": "Research · Atomic Age",
+      "subtitle_it": "Ricerca · Età Atomica",
       "description": [
-        "Protect the operator, measure the hazard, and enter the End prepared.",
-        "Irradiated alloy and containment systems make atomic engineering possible."
+        "Control circuits drive Mekanism ore processing, piping, and reactors.",
+        "This unlocks the core Atomic Age mod progression line."
       ],
       "description_it": [
-        "La lega irradiata e i sistemi di contenimento rendono possibile l'ingegneria atomica.",
-        "Proteggi l'operatore, misura il rischio e affronta l'End con preparazione."
+        "I circuiti di controllo guidano lavorazione minerali, condotti e reattori Mekanism.",
+        "Sblocca il percorso principale delle mod dell'Età Atomica."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
         "a10_signature_material"
       ],
-      "icon": "oalgocraft:irradiated_alloy_ingot",
+      "icon": "mekanism:basic_control_circuit",
       "tasks": [
         {
           "type": "item",
-          "title": "Secure the Age research item",
-          "item": "oalgocraft:irradiated_alloy_ingot"
+          "title": "Print control circuits",
+          "title_it": "Stampa circuiti di controllo",
+          "item": "mekanism:basic_control_circuit",
+          "count": 4
         }
       ],
       "rewards": [
         {
           "type": "item",
-          "item": "oalgocraft:irradiated_alloy_ingot",
-          "count": 1
+          "item": "mekanism:alloy_reinforced",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 185
         }
       ]
     },
     {
       "key": "a10_farm",
-      "title": "Improve the food supply",
-      "title_it": "Migliora le scorte di cibo",
-      "subtitle": "Atomic Age",
+      "title": "Pack radiation-zone rations",
+      "title_it": "Prepara razioni anti-rischio",
+      "subtitle": "Optional Supplies · Atomic Age",
+      "subtitle_it": "Scorte Facoltative · Età Atomica",
       "description": [
-        "Protect the operator, measure the hazard, and enter the End prepared.",
-        "Irradiated alloy and containment systems make atomic engineering possible."
+        "Stock proper Atomic Age rations to sustain exploration and combat healing.",
+        "Varied diets grant stronger buffs through Nourished."
       ],
       "description_it": [
-        "La lega irradiata e i sistemi di contenimento rendono possibile l'ingegneria atomica.",
-        "Proteggi l'operatore, misura il rischio e affronta l'End con preparazione."
+        "Prepara provviste adatte all'Età Atomica per sostenere esplorazioni e battaglie.",
+        "Una dieta varia offre bonus migliori tramite Nourished."
       ],
       "category": "Farming",
       "mandatory": false,
       "depends_on": [
         "a10_hoe"
       ],
-      "icon": "minecraft:bread",
+      "icon": "minecraft:golden_apple",
       "tasks": [
         {
           "type": "item",
-          "title": "Keep a nourishing meal in reserve",
-          "item": "minecraft:bread",
-          "count": 8
+          "title": "Pack radiation-zone rations",
+          "title_it": "Prepara razioni anti-rischio",
+          "item": "minecraft:golden_apple",
+          "count": 4
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "mekanism:basic_control_circuit",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 120
+        }
+      ]
     },
     {
       "key": "a10_storage",
-      "title": "Organize the workshop",
-      "title_it": "Organizza il laboratorio",
-      "subtitle": "Atomic Age",
+      "title": "Build a personal chest",
+      "title_it": "Costruisci un baule personale",
+      "subtitle": "Optional Logistics · Atomic Age",
+      "subtitle_it": "Logistica Facoltativa · Età Atomica",
       "description": [
-        "Protect the operator, measure the hazard, and enter the End prepared.",
-        "Irradiated alloy and containment systems make atomic engineering possible."
+        "Upgrade your workshop logistics with Atomic Age storage solutions.",
+        "Organized chests and networks save hours of sorting late-game loot."
       ],
       "description_it": [
-        "La lega irradiata e i sistemi di contenimento rendono possibile l'ingegneria atomica.",
-        "Proteggi l'operatore, misura il rischio e affronta l'End con preparazione."
+        "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età Atomica.",
+        "Un magazzino ordinato risparmia ore nella gestione del bottino."
       ],
       "category": "Storage",
       "mandatory": false,
       "depends_on": [
         "a10_axe"
       ],
-      "icon": "minecraft:chest",
+      "icon": "mekanism:personal_chest",
       "tasks": [
         {
           "type": "item",
-          "title": "Build a reliable storage chest",
-          "item": "minecraft:chest",
-          "count": 2
+          "title": "Build a personal chest",
+          "title_it": "Costruisci un baule personale",
+          "item": "mekanism:personal_chest",
+          "count": 1
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:shulker_box",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 120
+        }
+      ]
+    },
+    {
+      "key": "a10_automation",
+      "title": "Raise a wind generator",
+      "title_it": "Innalza un generatore eolico",
+      "subtitle": "Optional Automation · Atomic Age",
+      "subtitle_it": "Automazione Facoltativa · Età Atomica",
+      "description": [
+        "Set up repeatable Atomic Age production to cut manual grinding.",
+        "Each Age rewards players who automate common crafting bottlenecks."
+      ],
+      "description_it": [
+        "Imposta produzione ripetibile nell'Età Atomica per ridurre il lavoro manuale.",
+        "Ogni Età premia chi automatizza i colli di bottiglia più frequenti."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a10_research"
+      ],
+      "icon": "mekanismgenerators:wind_generator",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Raise a wind generator",
+          "title_it": "Innalza un generatore eolico",
+          "item": "mekanismgenerators:wind_generator",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "mekanism:advanced_control_circuit",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 180
+        }
+      ]
     },
     {
       "key": "a10_frontier",
-      "title": "Scout the frontier",
-      "title_it": "Esplora la frontiera",
-      "subtitle": "Atomic Age",
+      "title": "Enter The End",
+      "title_it": "Entra nell'End",
+      "subtitle": "Dimension · Atomic Age",
+      "subtitle_it": "Dimensione · Età Atomica",
       "description": [
-        "Protect the operator, measure the hazard, and enter the End prepared.",
-        "Irradiated alloy and containment systems make atomic engineering possible."
+        "Cross into The End once your gear is ready for tougher encounters.",
+        "Scout resources and landmarks unique to this Atomic Age dimension."
       ],
       "description_it": [
-        "La lega irradiata e i sistemi di contenimento rendono possibile l'ingegneria atomica.",
-        "Proteggi l'operatore, misura il rischio e affronta l'End con preparazione."
+        "Attraversa il portale verso l'End quando il tuo equipaggiamento è pronto.",
+        "Scopri risorse e strutture uniche di questa dimensione dell'Età Atomica."
       ],
       "category": "Exploration",
       "mandatory": false,
@@ -495,56 +663,41 @@
         "a10_sword",
         "a10_research"
       ],
-      "icon": "oalgocraft:irradiated_alloy_ingot",
+      "icon": "minecraft:end_stone",
       "tasks": [
         {
           "type": "dimension",
-          "title": "Travel into the Age frontier",
+          "title": "Travel to The End",
+          "title_it": "Raggiungi l'End",
           "dimension": "minecraft:the_end"
         }
       ],
-      "rewards": []
-    },
-    {
-      "key": "a10_automation",
-      "title": "Establish repeatable work",
-      "title_it": "Imposta un lavoro ripetibile",
-      "subtitle": "Atomic Age",
-      "description": [
-        "Protect the operator, measure the hazard, and enter the End prepared.",
-        "Irradiated alloy and containment systems make atomic engineering possible."
-      ],
-      "description_it": [
-        "La lega irradiata e i sistemi di contenimento rendono possibile l'ingegneria atomica.",
-        "Proteggi l'operatore, misura il rischio e affronta l'End con preparazione."
-      ],
-      "category": "Automation",
-      "mandatory": false,
-      "depends_on": [
-        "a10_research"
-      ],
-      "icon": "oalgocraft:irradiated_alloy_ingot",
-      "tasks": [
+      "rewards": [
         {
           "type": "item",
-          "title": "Apply the Age signature to a working station",
-          "item": "oalgocraft:irradiated_alloy_ingot"
+          "item": "minecraft:echo_shard",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 250
         }
       ],
-      "rewards": []
+      "shape": "diamond"
     },
     {
       "key": "a10_step_osmium",
       "title": "Mine osmium",
       "title_it": "Estrai osmio",
-      "subtitle": "Atomic Age",
+      "subtitle": "Step 1/5 · Atomic Age",
+      "subtitle_it": "Passo 1/5 · Età Atomica",
       "description": [
-        "Irradiated alloy and containment systems make atomic engineering possible.",
-        "A required step of this Age's progression."
+        "Step 1 of 5 along the Atomic Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "La lega irradiata e i sistemi di contenimento rendono possibile l'ingegneria atomica.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 1 di 5 nel percorso dell'Età Atomica.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -556,28 +709,31 @@
         {
           "type": "item",
           "title": "Mine osmium",
+          "title_it": "Estrai osmio",
           "item": "mekanism:ingot_osmium",
           "count": 16
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        2
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 142
+        }
       ]
     },
     {
       "key": "a10_step_infuser",
       "title": "Build a metallurgic infuser",
       "title_it": "Costruisci un infusore metallurgico",
-      "subtitle": "Atomic Age",
+      "subtitle": "Step 2/5 · Atomic Age",
+      "subtitle_it": "Passo 2/5 · Età Atomica",
       "description": [
-        "Irradiated alloy and containment systems make atomic engineering possible.",
-        "A required step of this Age's progression."
+        "Step 2 of 5 along the Atomic Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "La lega irradiata e i sistemi di contenimento rendono possibile l'ingegneria atomica.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 2 di 5 nel percorso dell'Età Atomica.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -589,28 +745,31 @@
         {
           "type": "item",
           "title": "Build a metallurgic infuser",
+          "title_it": "Costruisci un infusore metallurgico",
           "item": "mekanism:metallurgic_infuser",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        -13,
-        4
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 142
+        }
       ]
     },
     {
       "key": "a10_step_steel_casing",
       "title": "Make a steel casing",
       "title_it": "Crea un involucro d'acciaio",
-      "subtitle": "Atomic Age",
+      "subtitle": "Step 3/5 · Atomic Age",
+      "subtitle_it": "Passo 3/5 · Età Atomica",
       "description": [
-        "Irradiated alloy and containment systems make atomic engineering possible.",
-        "A required step of this Age's progression."
+        "Step 3 of 5 along the Atomic Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "La lega irradiata e i sistemi di contenimento rendono possibile l'ingegneria atomica.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 3 di 5 nel percorso dell'Età Atomica.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -622,28 +781,31 @@
         {
           "type": "item",
           "title": "Make a steel casing",
+          "title_it": "Crea un involucro d'acciaio",
           "item": "mekanism:steel_casing",
           "count": 2
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        6
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 142
+        }
       ]
     },
     {
       "key": "a10_step_enrichment",
       "title": "Enrich your ores",
       "title_it": "Arricchisci i minerali",
-      "subtitle": "Atomic Age",
+      "subtitle": "Step 4/5 · Atomic Age",
+      "subtitle_it": "Passo 4/5 · Età Atomica",
       "description": [
-        "Irradiated alloy and containment systems make atomic engineering possible.",
-        "A required step of this Age's progression."
+        "Step 4 of 5 along the Atomic Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "La lega irradiata e i sistemi di contenimento rendono possibile l'ingegneria atomica.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 4 di 5 nel percorso dell'Età Atomica.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -655,28 +817,31 @@
         {
           "type": "item",
           "title": "Enrich your ores",
+          "title_it": "Arricchisci i minerali",
           "item": "mekanism:enrichment_chamber",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        -13,
-        8
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 142
+        }
       ]
     },
     {
       "key": "a10_step_energy_cube",
       "title": "Store energy in a cube",
       "title_it": "Accumula energia in un cubo",
-      "subtitle": "Atomic Age",
+      "subtitle": "Step 5/5 · Atomic Age",
+      "subtitle_it": "Passo 5/5 · Età Atomica",
       "description": [
-        "Irradiated alloy and containment systems make atomic engineering possible.",
-        "A required step of this Age's progression."
+        "Step 5 of 5 along the Atomic Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "La lega irradiata e i sistemi di contenimento rendono possibile l'ingegneria atomica.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 5 di 5 nel percorso dell'Età Atomica.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -688,28 +853,36 @@
         {
           "type": "item",
           "title": "Store energy in a cube",
+          "title_it": "Accumula energia in un cubo",
           "item": "mekanism:basic_energy_cube",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        10
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:ender_eye",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 145
+        }
       ]
     },
     {
       "key": "a10_fission",
-      "title": "Contain a fission system",
-      "title_it": "Contieni un sistema a fissione",
-      "subtitle": "Atomic Age",
+      "title": "Build a fission reactor port",
+      "title_it": "Costruisci una porta del reattore a fissione",
+      "subtitle": "Optional Milestone · Atomic Age",
+      "subtitle_it": "Tappa Facoltativa · Età Atomica",
       "description": [
-        "Irradiated alloy and containment systems make atomic engineering possible.",
-        "This optional milestone introduces a signature system of the Age."
+        "Safe fission containment unlocks nuclear pellets and late-game turbines.",
+        "Optional highlight showcasing a signature mechanic of the Atomic Age."
       ],
       "description_it": [
-        "La lega irradiata e i sistemi di contenimento rendono possibile l'ingegneria atomica.",
-        "Questa tappa facoltativa introduce un sistema caratteristico dell'Età."
+        "Un contenimento sicuro sblocca pellet nucleari e turbine avanzate.",
+        "Tappa facoltativa che introduce una meccanica chiave dell'Età Atomica."
       ],
       "category": "Technology",
       "mandatory": false,
@@ -720,28 +893,32 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Build a Mekanism fission reactor port",
+          "title": "Craft a Mekanism fission reactor port",
+          "title_it": "Crea una porta del reattore a fissione Mekanism",
           "item": "mekanismgenerators:fission_reactor_port"
         }
       ],
-      "rewards": [],
-      "position": [
-        15,
-        3
-      ]
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 185
+        }
+      ],
+      "shape": "circle"
     },
     {
       "key": "a10_age_boss",
       "title": "Defeat the Ender Dragon",
       "title_it": "Sconfiggi l'Ender Dragon",
-      "subtitle": "Atomic Age",
+      "subtitle": "Age Boss · Atomic Age",
+      "subtitle_it": "Boss dell'Età · Età Atomica",
       "description": [
-        "Irradiated alloy and containment systems make atomic engineering possible.",
-        "The Atomic Age ends with a trial of strength: defeat the Ender Dragon."
+        "The Atomic Age concludes with a trial of strength against the Ender Dragon.",
+        "Bring your full armor set, weapon, and healing supplies."
       ],
       "description_it": [
-        "La lega irradiata e i sistemi di contenimento rendono possibile l'ingegneria atomica.",
-        "L'Età Atomica si chiude con una prova di forza: sconfiggi l'Ender Dragon."
+        "L'Età Atomica si chiude con una prova di forza contro l'Ender Dragon.",
+        "Porta armatura completa, arma e scorte di cura."
       ],
       "category": "Bosses",
       "mandatory": true,
@@ -749,33 +926,42 @@
         "a10_sword",
         "a10_boots"
       ],
-      "icon": "oalgocraft:irradiated_alloy_ingot",
+      "icon": "minecraft:dragon_head",
       "tasks": [
         {
           "type": "kill",
           "title": "Defeat the Ender Dragon",
+          "title_it": "Sconfiggi l'Ender Dragon",
           "entity": "minecraft:ender_dragon",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        18,
-        3
-      ]
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:dragon_breath",
+          "count": 8
+        },
+        {
+          "type": "xp_levels",
+          "amount": 5
+        }
+      ],
+      "shape": "gear"
     },
     {
       "key": "a10_complete",
       "title": "Complete the Atomic Age",
       "title_it": "Completa l'Età Atomica",
       "subtitle": "Mandatory Age milestone",
+      "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
-        "Irradiated alloy and containment systems make atomic engineering possible.",
-        "Bring the Age relic to the chapter seal. The reward unlocks the next Age."
+        "Irradiated alloy and containment systems power atomic engineering.",
+        "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
       ],
       "description_it": [
-        "La lega irradiata e i sistemi di contenimento rendono possibile l'ingegneria atomica.",
-        "Consegna la reliquia al sigillo del capitolo: la ricompensa sblocca la prossima Età."
+        "La lega irradiata e i sistemi di contenimento guidano l'ingegneria atomica.",
+        "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,
@@ -804,7 +990,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Present the Age relic",
+          "title": "Present the Atomic Age relic",
+          "title_it": "Consegna la reliquia dell'Età Atomica",
           "item": "oalgocraft:relic_atomic",
           "count": 1
         }
@@ -818,8 +1005,13 @@
           "type": "command",
           "command": "/puffish_skills points add @s puffish_skills:classes 2",
           "auto": "enabled"
+        },
+        {
+          "type": "xp_levels",
+          "amount": 8
         }
-      ]
+      ],
+      "shape": "octagon"
     }
   ]
 }

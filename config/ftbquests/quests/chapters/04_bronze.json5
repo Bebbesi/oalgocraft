@@ -10,17 +10,20 @@
   "tags": [
     "age_04"
   ],
-  "default_quest_shape": "",
+  "autofocus_id": "74215586DB9E1A75",
+  "default_quest_shape": "rsquare",
   "default_hide_dependency_lines": false,
   "quests": [
     {
       "id": "2194586097F58338",
       "x": 0.0,
       "y": 0.0,
+      "shape": "hexagon",
       "icon": {
-        "id": "mekanism:ingot_bronze",
+        "id": "productivebees:sturdy_bee_cage",
         "count": 1
       },
+      "size": 1.5,
       "dependencies": [
         "592957F72F957DA5"
       ],
@@ -29,14 +32,22 @@
           "id": "409026FF01D024A6",
           "type": "checkmark"
         }
+      ],
+      "rewards": [
+        {
+          "id": "6961CC45523CAA4F",
+          "type": "xp",
+          "xp": 80
+        }
       ]
     },
     {
       "id": "7929E21FC215877C",
-      "x": -2.0,
-      "y": 2.0,
+      "x": 2.2,
+      "y": 0.0,
+      "shape": "rsquare",
       "icon": {
-        "id": "minecraft:torch",
+        "id": "minecraft:honey_bottle",
         "count": 1
       },
       "dependencies": [
@@ -47,10 +58,10 @@
           "id": "030B10A610DD8E69",
           "type": "item",
           "item": {
-            "id": "minecraft:torch",
+            "id": "minecraft:honey_bottle",
             "count": 1
           },
-          "count": 8,
+          "count": 4,
           "consume_items": false
         }
       ],
@@ -59,17 +70,23 @@
           "id": "37B0DB3AA88F6CBE",
           "type": "item",
           "item": {
-            "id": "minecraft:torch",
+            "id": "productivebees:honey_treat",
             "count": 1
           },
-          "count": 8
+          "count": 4
+        },
+        {
+          "id": "34E428D89ABE2F14",
+          "type": "xp",
+          "xp": 60
         }
       ]
     },
     {
       "id": "3835712EDD9F6DA6",
-      "x": 0.0,
-      "y": 2.0,
+      "x": 4.4,
+      "y": 0.0,
+      "shape": "rsquare",
       "icon": {
         "id": "mekanism:ingot_bronze",
         "count": 1
@@ -94,17 +111,23 @@
           "id": "614058B6D7D6B881",
           "type": "item",
           "item": {
-            "id": "mekanism:ingot_bronze",
+            "id": "mekanism:ingot_tin",
             "count": 1
           },
-          "count": 2
+          "count": 8
+        },
+        {
+          "id": "5A8A58CE984C6DD6",
+          "type": "xp",
+          "xp": 90
         }
       ]
     },
     {
       "id": "74215586DB9E1A75",
-      "x": -6.0,
-      "y": 4.0,
+      "x": 6.6,
+      "y": 2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:bronze_pickaxe",
         "count": 1
@@ -122,12 +145,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "285FDF0E624ACCA4",
+          "type": "xp",
+          "xp": 73
+        }
       ]
     },
     {
       "id": "78ED2122567ADAC3",
-      "x": -3.0,
-      "y": 4.0,
+      "x": 6.6,
+      "y": -3.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:bronze_axe",
         "count": 1
@@ -145,12 +176,29 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "5B51846C038BA586",
+          "type": "item",
+          "item": {
+            "id": "minecraft:lead",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "75D6881E0943D8D0",
+          "type": "xp",
+          "xp": 60
+        }
       ]
     },
     {
       "id": "3F028419DB39CCFB",
-      "x": 0.0,
-      "y": 4.0,
+      "x": 6.6,
+      "y": 0.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:bronze_shovel",
         "count": 1
@@ -168,12 +216,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "4C74D762393BCD50",
+          "type": "xp",
+          "xp": 58
+        }
       ]
     },
     {
       "id": "7237170061E2B06D",
-      "x": 3.0,
-      "y": 4.0,
+      "x": 4.4,
+      "y": -6.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:bronze_hoe",
         "count": 1
@@ -191,12 +247,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "30D6321AAB7C5B30",
+          "type": "xp",
+          "xp": 58
+        }
       ]
     },
     {
       "id": "0328F2559D734435",
-      "x": 6.0,
-      "y": 4.0,
+      "x": 8.8,
+      "y": 2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:bronze_sword",
         "count": 1
@@ -214,12 +278,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "0B8FBE3ABC9841B8",
+          "type": "xp",
+          "xp": 90
+        }
       ]
     },
     {
       "id": "1EF32BDC9B390CBA",
-      "x": 9.0,
-      "y": 6.0,
+      "x": 11.0,
+      "y": 0.0,
+      "shape": "circle",
       "icon": {
         "id": "oalgocraft:bronze_spear",
         "count": 1
@@ -238,12 +310,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "20113EB6459B5AB2",
+          "type": "xp",
+          "xp": 73
+        }
       ]
     },
     {
       "id": "1DC250C64C13E05A",
-      "x": -6.0,
-      "y": 6.0,
+      "x": 8.8,
+      "y": -2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:bronze_helmet",
         "count": 1
@@ -261,12 +341,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "3445EFED9F1013AC",
+          "type": "xp",
+          "xp": 60
+        }
       ]
     },
     {
       "id": "64FAA5F7791FDFE2",
-      "x": -3.0,
-      "y": 8.0,
+      "x": 11.0,
+      "y": -2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:bronze_chestplate",
         "count": 1
@@ -284,12 +372,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "0B36113F5F8B3267",
+          "type": "xp",
+          "xp": 90
+        }
       ]
     },
     {
       "id": "3900DE57F318B869",
-      "x": 0.0,
-      "y": 10.0,
+      "x": 13.2,
+      "y": -2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:bronze_leggings",
         "count": 1
@@ -307,12 +403,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "0687AD7C8C77C94A",
+          "type": "xp",
+          "xp": 73
+        }
       ]
     },
     {
       "id": "4E10B03D807EBD64",
-      "x": 3.0,
-      "y": 12.0,
+      "x": 15.4,
+      "y": -2.0,
+      "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:bronze_boots",
         "count": 1
@@ -330,14 +434,22 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "17D834BB0AD1F66D",
+          "type": "xp",
+          "xp": 73
+        }
       ]
     },
     {
       "id": "6E56728C8E689B08",
-      "x": 6.0,
-      "y": 2.0,
+      "x": 6.6,
+      "y": 5.5,
+      "shape": "rsquare",
       "icon": {
-        "id": "mekanism:ingot_bronze",
+        "id": "bronze:tin_ingot",
         "count": 1
       },
       "dependencies": [
@@ -348,9 +460,10 @@
           "id": "7E467FAF0CC3CB3F",
           "type": "item",
           "item": {
-            "id": "mekanism:ingot_bronze",
+            "id": "bronze:tin_ingot",
             "count": 1
           },
+          "count": 4,
           "consume_items": false
         }
       ],
@@ -359,18 +472,25 @@
           "id": "1AF1DB1989D562E9",
           "type": "item",
           "item": {
-            "id": "mekanism:ingot_bronze",
+            "id": "minecraft:book",
             "count": 1
-          }
+          },
+          "count": 6
+        },
+        {
+          "id": "74D280FE6DBAEC58",
+          "type": "xp",
+          "xp": 95
         }
       ]
     },
     {
       "id": "173939461E7F0FE0",
-      "x": -1.0,
-      "y": 6.0,
+      "x": 6.6,
+      "y": -6.0,
+      "shape": "circle",
       "icon": {
-        "id": "minecraft:bread",
+        "id": "minecraft:pumpkin_pie",
         "count": 1
       },
       "optional": true,
@@ -382,20 +502,37 @@
           "id": "5F4F58717EF2336A",
           "type": "item",
           "item": {
-            "id": "minecraft:bread",
+            "id": "minecraft:pumpkin_pie",
             "count": 1
           },
-          "count": 8,
+          "count": 4,
           "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "552975D41068BCEB",
+          "type": "item",
+          "item": {
+            "id": "minecraft:emerald",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "31141B293676A02B",
+          "type": "xp",
+          "xp": 60
         }
       ]
     },
     {
       "id": "106BA343D5E800BC",
-      "x": 9.0,
-      "y": 3.0,
+      "x": 8.8,
+      "y": -4.0,
+      "shape": "circle",
       "icon": {
-        "id": "minecraft:chest",
+        "id": "minecraft:barrel",
         "count": 1
       },
       "optional": true,
@@ -407,41 +544,37 @@
           "id": "76E6164D36F8B17B",
           "type": "item",
           "item": {
-            "id": "minecraft:chest",
+            "id": "minecraft:barrel",
             "count": 1
           },
-          "count": 2,
+          "count": 4,
           "consume_items": false
         }
-      ]
-    },
-    {
-      "id": "2527DBB00D15D558",
-      "x": 12.0,
-      "y": 8.0,
-      "icon": {
-        "id": "mekanism:ingot_bronze",
-        "count": 1
-      },
-      "optional": true,
-      "dependencies": [
-        "0328F2559D734435",
-        "6E56728C8E689B08"
       ],
-      "tasks": [
+      "rewards": [
         {
-          "id": "77A464DE8F5A3C1A",
-          "type": "dimension",
-          "dimension": "the_bumblezone:the_bumblezone"
+          "id": "4E98A1E124353B4A",
+          "type": "item",
+          "item": {
+            "id": "minecraft:honeycomb",
+            "count": 1
+          },
+          "count": 16
+        },
+        {
+          "id": "556D77B81A92CB2F",
+          "type": "xp",
+          "xp": 60
         }
       ]
     },
     {
       "id": "7E0C763B72B47CAE",
-      "x": 9.0,
-      "y": 10.0,
+      "x": 8.8,
+      "y": 8.2,
+      "shape": "circle",
       "icon": {
-        "id": "mekanism:ingot_bronze",
+        "id": "productivebees:centrifuge",
         "count": 1
       },
       "optional": true,
@@ -453,17 +586,73 @@
           "id": "55BE954C5F14BC4C",
           "type": "item",
           "item": {
-            "id": "mekanism:ingot_bronze",
+            "id": "productivebees:centrifuge",
             "count": 1
           },
           "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0CF66B903B5A2C73",
+          "type": "item",
+          "item": {
+            "id": "minecraft:glass_bottle",
+            "count": 1
+          },
+          "count": 16
+        },
+        {
+          "id": "2B721EF2082D8922",
+          "type": "xp",
+          "xp": 90
+        }
+      ]
+    },
+    {
+      "id": "2527DBB00D15D558",
+      "x": 11.0,
+      "y": 3.2,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:honey_block",
+        "count": 1
+      },
+      "size": 1.15,
+      "optional": true,
+      "dependencies": [
+        "0328F2559D734435",
+        "6E56728C8E689B08"
+      ],
+      "tasks": [
+        {
+          "id": "77A464DE8F5A3C1A",
+          "type": "dimension",
+          "dimension": "the_bumblezone:the_bumblezone"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "67C65DAF06CECA46",
+          "type": "item",
+          "item": {
+            "id": "minecraft:ender_pearl",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "4E9343C2ACAB3EFE",
+          "type": "xp",
+          "xp": 130
         }
       ]
     },
     {
       "id": "49FD25D1F0D74EA2",
-      "x": -10.0,
-      "y": 2.0,
+      "x": 8.8,
+      "y": 5.8,
+      "shape": "rsquare",
       "icon": {
         "id": "mekanism:ingot_bronze",
         "count": 1
@@ -482,12 +671,20 @@
           "count": 16,
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "29C4F60E6C3B9417",
+          "type": "xp",
+          "xp": 70
+        }
       ]
     },
     {
       "id": "54B12880E25240B7",
-      "x": -13.0,
-      "y": 4.0,
+      "x": 11.0,
+      "y": 5.8,
+      "shape": "rsquare",
       "icon": {
         "id": "minecraft:beehive",
         "count": 1
@@ -505,14 +702,22 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "7F5169B90D25088D",
+          "type": "xp",
+          "xp": 70
+        }
       ]
     },
     {
       "id": "10EC4AC4319E118E",
-      "x": -10.0,
-      "y": 6.0,
+      "x": 13.2,
+      "y": 5.8,
+      "shape": "rsquare",
       "icon": {
-        "id": "minecraft:honey_bottle",
+        "id": "minecraft:honeycomb",
         "count": 1
       },
       "dependencies": [
@@ -523,18 +728,26 @@
           "id": "04CA9E05669E5574",
           "type": "item",
           "item": {
-            "id": "minecraft:honey_bottle",
+            "id": "minecraft:honeycomb",
             "count": 1
           },
-          "count": 4,
+          "count": 8,
           "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1BD1FCCF2B64243B",
+          "type": "xp",
+          "xp": 70
         }
       ]
     },
     {
       "id": "06BB11F225FEBE05",
-      "x": -13.0,
-      "y": 8.0,
+      "x": 15.4,
+      "y": 5.8,
+      "shape": "rsquare",
       "icon": {
         "id": "productivebees:advanced_oak_beehive",
         "count": 1
@@ -552,12 +765,20 @@
           },
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "0187F282901E2EE3",
+          "type": "xp",
+          "xp": 70
+        }
       ]
     },
     {
       "id": "76D84FEB3B00BC93",
-      "x": -10.0,
-      "y": 10.0,
+      "x": 17.6,
+      "y": 5.8,
+      "shape": "rsquare",
       "icon": {
         "id": "minecraft:lantern",
         "count": 1
@@ -576,16 +797,34 @@
           "count": 8,
           "consume_items": false
         }
+      ],
+      "rewards": [
+        {
+          "id": "1E90583761D8E83B",
+          "type": "item",
+          "item": {
+            "id": "minecraft:honeycomb_block",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "52E2C128B0352043",
+          "type": "xp",
+          "xp": 73
+        }
       ]
     },
     {
       "id": "09615A259B43290F",
-      "x": 18.0,
-      "y": 3.0,
+      "x": 17.6,
+      "y": 0.0,
+      "shape": "gear",
       "icon": {
-        "id": "mekanism:ingot_bronze",
+        "id": "minecraft:sunflower",
         "count": 1
       },
+      "size": 1.35,
       "dependencies": [
         "0328F2559D734435",
         "4E10B03D807EBD64"
@@ -597,16 +836,35 @@
           "entity": "mowziesmobs:umvuthi",
           "value": 1
         }
+      ],
+      "rewards": [
+        {
+          "id": "6FF24775F5610032",
+          "type": "item",
+          "item": {
+            "id": "minecraft:gold_ingot",
+            "count": 1
+          },
+          "count": 12
+        },
+        {
+          "id": "08BAE33106EE9ECE",
+          "type": "xp_levels",
+          "xp_levels": 3
+        }
       ]
     },
     {
       "id": "4270FF2D7EA4EC8B",
-      "x": 0.0,
-      "y": 15.0,
+      "x": 20.2,
+      "y": 0.5,
+      "shape": "octagon",
       "icon": {
         "id": "oalgocraft:relic_bronze",
         "count": 1
       },
+      "size": 1.75,
+      "hide_dependency_lines": true,
       "dependencies": [
         "2194586097F58338",
         "7929E21FC215877C",
@@ -654,6 +912,11 @@
           "permission_level": 2,
           "silent": true,
           "auto": "enabled"
+        },
+        {
+          "id": "0023D16FE69E4FC1",
+          "type": "xp_levels",
+          "xp_levels": 5
         }
       ]
     }

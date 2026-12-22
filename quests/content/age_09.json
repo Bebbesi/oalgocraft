@@ -3,84 +3,99 @@
   "key": "electrical",
   "chapter_title": "Electrical Age",
   "chapter_title_it": "Età Elettrica",
-  "chapter_subtitle": "Voltaic alloy carries electricity into storage, motors, and automation.",
-  "chapter_subtitle_it": "La lega voltaica porta l'elettricità in accumulatori, motori e automazione.",
+  "chapter_subtitle": "Voltaic alloy carries electricity into storage grids and power nodes.",
+  "chapter_subtitle_it": "La lega voltaica alimenta reti di energia, cavi e archiviazione digitale.",
   "icon": "oalgocraft:voltaic_alloy_ingot",
   "quests": [
     {
       "key": "a09_start",
       "title": "Enter the Electrical Age",
       "title_it": "Entra nell'Età Elettrica",
-      "subtitle": "Electrical Age",
+      "subtitle": "Chapter Start · Electrical Age",
+      "subtitle_it": "Inizio Capitolo · Età Elettrica",
       "description": [
-        "Voltaic alloy carries electricity into storage, motors, and automation.",
-        "Confirm that this Age is now your active frontier."
+        "Voltaic alloy carries electricity into storage grids and power nodes.",
+        "Mark the Electrical Age as your active frontier to unlock its quests."
       ],
       "description_it": [
-        "La lega voltaica porta l'elettricità in accumulatori, motori e automazione.",
-        "Conferma questa Età come frontiera attiva."
+        "La lega voltaica alimenta reti di energia, cavi e archiviazione digitale.",
+        "Conferma l'Età Elettrica come frontiera attiva per sbloccare le missioni."
       ],
       "category": "Getting Started",
       "mandatory": true,
       "depends_on": [
         "a08_complete"
       ],
-      "icon": "oalgocraft:voltaic_alloy_ingot",
+      "icon": "powah:capacitor_basic",
       "tasks": [
         {
           "type": "checkmark",
-          "title": "Record your first field note"
+          "title": "Begin the Electrical Age",
+          "title_it": "Inizia l'Età Elettrica"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 155
+        }
+      ],
+      "shape": "hexagon"
     },
     {
       "key": "a09_field_kit",
-      "title": "Prepare a field kit",
-      "title_it": "Prepara un kit da campo",
-      "subtitle": "Electrical Age",
+      "title": "Bundle insulated cables",
+      "title_it": "Prepara cavi isolati",
+      "subtitle": "Field Prep · Electrical Age",
+      "subtitle_it": "Preparazione · Età Elettrica",
       "description": [
-        "Balance charge and output before entering the storm country.",
-        "Voltaic alloy carries electricity into storage, motors, and automation."
+        "Every expedition in the Electrical Age starts with reliable field gear.",
+        "Keep these supplies ready before heading underground or into new biomes."
       ],
       "description_it": [
-        "La lega voltaica porta l'elettricità in accumulatori, motori e automazione.",
-        "Bilancia carica e potenza prima di entrare nelle terre tempestose."
+        "Ogni spedizione nell'Età Elettrica inizia con attrezzatura da campo affidabile.",
+        "Tieni pronte queste scorte prima di scendere in miniera o esplorare."
       ],
       "category": "Survival",
       "mandatory": true,
       "depends_on": [
         "a09_start"
       ],
-      "icon": "minecraft:torch",
+      "icon": "powah:energy_cable_basic",
       "tasks": [
         {
           "type": "item",
-          "title": "Carry a dependable camp supply",
-          "item": "minecraft:torch",
+          "title": "Prepare bundle insulated cables",
+          "title_it": "Prepara cavi isolati",
+          "item": "powah:energy_cable_basic",
           "count": 8
         }
       ],
       "rewards": [
         {
           "type": "item",
-          "item": "minecraft:torch",
-          "count": 8
+          "item": "powah:steel_energized",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 110
         }
       ]
     },
     {
       "key": "a09_signature_material",
       "title": "Secure voltaic alloy",
-      "title_it": "Ottieni voltaic alloy",
-      "subtitle": "Electrical Age",
+      "title_it": "Ottieni la lega voltaica",
+      "subtitle": "Key Material · Electrical Age",
+      "subtitle_it": "Materiale Chiave · Età Elettrica",
       "description": [
-        "Balance charge and output before entering the storm country.",
-        "Voltaic alloy carries electricity into storage, motors, and automation."
+        "Voltaic alloy is the defining material of the Electrical Age.",
+        "You need a steady supply to forge this tier's tools, weapons, and armor."
       ],
       "description_it": [
-        "La lega voltaica porta l'elettricità in accumulatori, motori e automazione.",
-        "Bilancia carica e potenza prima di entrare nelle terre tempestose."
+        "Materiale simbolo dell'Età Elettrica: la lega voltaica.",
+        "Ti servirà in quantità costante per forgiare utensili, armi e armature."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -91,7 +106,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Gather the signature material: voltaic alloy",
+          "title": "Gather 4x voltaic alloy",
+          "title_it": "Raccogli 4x la lega voltaica",
           "item": "oalgocraft:voltaic_alloy_ingot",
           "count": 4
         }
@@ -99,23 +115,28 @@
       "rewards": [
         {
           "type": "item",
-          "item": "oalgocraft:voltaic_alloy_ingot",
-          "count": 2
+          "item": "refinedstorage:silicon",
+          "count": 12
+        },
+        {
+          "type": "xp",
+          "amount": 165
         }
       ]
     },
     {
       "key": "a09_pickaxe",
-      "title": "Make a mining tool",
-      "title_it": "Crea uno strumento da miniera",
-      "subtitle": "Electrical Age",
+      "title": "Voltaic Alloy Pickaxe",
+      "title_it": "Piccone in Lega Voltaica",
+      "subtitle": "Tools · Electrical Age",
+      "subtitle_it": "Utensili · Età Elettrica",
       "description": [
-        "Balance charge and output before entering the storm country.",
-        "Voltaic alloy carries electricity into storage, motors, and automation."
+        "Forge the Voltaic Alloy pickaxe to crack tougher ores and speed up mining.",
+        "Stronger mining tiers unlock essential resources for later branches."
       ],
       "description_it": [
-        "La lega voltaica porta l'elettricità in accumulatori, motori e automazione.",
-        "Bilancia carica e potenza prima di entrare nelle terre tempestose."
+        "Forgia il Piccone in Lega Voltaica per rompere minerali più duri e scavare più veloce.",
+        "Un grado superiore apre l'accesso alle risorse dei rami successivi."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -126,24 +147,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age pickaxe",
+          "title": "Craft the Voltaic Alloy pickaxe",
+          "title_it": "Forgia il Piccone in Lega Voltaica",
           "item": "oalgocraft:voltaic_pickaxe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 133
+        }
+      ]
     },
     {
       "key": "a09_axe",
-      "title": "Equip for woodwork",
-      "title_it": "Preparati a lavorare il legno",
-      "subtitle": "Electrical Age",
+      "title": "Voltaic Alloy Axe",
+      "title_it": "Ascia in Lega Voltaica",
+      "subtitle": "Tools · Electrical Age",
+      "subtitle_it": "Utensili · Età Elettrica",
       "description": [
-        "Balance charge and output before entering the storm country.",
-        "Voltaic alloy carries electricity into storage, motors, and automation."
+        "The Voltaic Alloy axe harvests timber quickly and doubles as a heavy cleaver.",
+        "This node opens the armor crafting chain and storage upgrades."
       ],
       "description_it": [
-        "La lega voltaica porta l'elettricità in accumulatori, motori e automazione.",
-        "Bilancia carica e potenza prima di entrare nelle terre tempestose."
+        "L'Ascia in Lega Voltaica abbatte il legname rapidamente e colpisce duro in mischia.",
+        "Questo nodo sblocca il ramo dell'armatura e il potenziamento dei depositi."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -154,24 +182,36 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age axe",
+          "title": "Craft the Voltaic Alloy axe",
+          "title_it": "Forgia l'Ascia in Lega Voltaica",
           "item": "oalgocraft:voltaic_axe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "oritech:adamant_ingot",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 110
+        }
+      ]
     },
     {
       "key": "a09_shovel",
-      "title": "Shape the terrain",
-      "title_it": "Modella il terreno",
-      "subtitle": "Electrical Age",
+      "title": "Voltaic Alloy Shovel",
+      "title_it": "Pala in Lega Voltaica",
+      "subtitle": "Tools · Electrical Age",
+      "subtitle_it": "Utensili · Età Elettrica",
       "description": [
-        "Balance charge and output before entering the storm country.",
-        "Voltaic alloy carries electricity into storage, motors, and automation."
+        "Use the Voltaic Alloy shovel to clear earth, gravel, and sand when expanding your base.",
+        "Fast terrain clearing saves time during quarry and build projects."
       ],
       "description_it": [
-        "La lega voltaica porta l'elettricità in accumulatori, motori e automazione.",
-        "Bilancia carica e potenza prima di entrare nelle terre tempestose."
+        "Usa la Pala in Lega Voltaica per rimuovere terra, ghiaia e sabbia mentre espandi la base.",
+        "Spianare rapidamente il terreno velocizza cave e costruzioni."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -182,24 +222,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age shovel",
+          "title": "Craft the Voltaic Alloy shovel",
+          "title_it": "Forgia la Pala in Lega Voltaica",
           "item": "oalgocraft:voltaic_shovel"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 108
+        }
+      ]
     },
     {
       "key": "a09_hoe",
-      "title": "Secure a harvest",
-      "title_it": "Assicura un raccolto",
-      "subtitle": "Electrical Age",
+      "title": "Voltaic Alloy Hoe",
+      "title_it": "Zappa in Lega Voltaica",
+      "subtitle": "Farming · Electrical Age",
+      "subtitle_it": "Agricoltura · Età Elettrica",
       "description": [
-        "Balance charge and output before entering the storm country.",
-        "Voltaic alloy carries electricity into storage, motors, and automation."
+        "Till productive farmland and clear leaves with the Voltaic Alloy hoe.",
+        "Reliable harvests keep your food diversity high throughout the Age."
       ],
       "description_it": [
-        "La lega voltaica porta l'elettricità in accumulatori, motori e automazione.",
-        "Bilancia carica e potenza prima di entrare nelle terre tempestose."
+        "Ara campi fertili e ripulisci le chiome con la Zappa in Lega Voltaica.",
+        "Un buon raccolto mantiene alta la varietà alimentare per tutta l'Età."
       ],
       "category": "Farming",
       "mandatory": true,
@@ -210,24 +257,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age hoe",
+          "title": "Craft the Voltaic Alloy hoe",
+          "title_it": "Forgia la Zappa in Lega Voltaica",
           "item": "oalgocraft:voltaic_hoe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 108
+        }
+      ]
     },
     {
       "key": "a09_sword",
-      "title": "Train with the new edge",
-      "title_it": "Addestrati con la nuova lama",
-      "subtitle": "Electrical Age",
+      "title": "Voltaic Alloy Sword",
+      "title_it": "Spada in Lega Voltaica",
+      "subtitle": "Combat · Electrical Age",
+      "subtitle_it": "Combattimento · Età Elettrica",
       "description": [
-        "Balance charge and output before entering the storm country.",
-        "Voltaic alloy carries electricity into storage, motors, and automation."
+        "A sharp Voltaic Alloy blade is essential before facing this Age's guardian.",
+        "Pair it with armor and food before venturing into hostile territory."
       ],
       "description_it": [
-        "La lega voltaica porta l'elettricità in accumulatori, motori e automazione.",
-        "Bilancia carica e potenza prima di entrare nelle terre tempestose."
+        "Una lama in Lega Voltaica affilata è indispensabile contro il guardiano dell'Età.",
+        "Abbinala a un'armatura completa e provviste prima di uscire."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -238,24 +292,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age sword",
+          "title": "Craft the Voltaic Alloy sword",
+          "title_it": "Forgia la Spada in Lega Voltaica",
           "item": "oalgocraft:voltaic_sword"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 165
+        }
+      ]
     },
     {
       "key": "a09_spear",
-      "title": "Choose a reach weapon",
-      "title_it": "Scegli un'arma dalla lunga portata",
-      "subtitle": "Electrical Age",
+      "title": "Voltaic Alloy Spear",
+      "title_it": "Lancia in Lega Voltaica",
+      "subtitle": "Optional Weapon · Electrical Age",
+      "subtitle_it": "Arma Facoltativa · Età Elettrica",
       "description": [
-        "Balance charge and output before entering the storm country.",
-        "Voltaic alloy carries electricity into storage, motors, and automation."
+        "The Voltaic Alloy spear trades sweeping cuts for safer reach against charging foes.",
+        "Ideal for holding narrow dungeon corridors and mounted duels."
       ],
       "description_it": [
-        "La lega voltaica porta l'elettricità in accumulatori, motori e automazione.",
-        "Bilancia carica e potenza prima di entrare nelle terre tempestose."
+        "La Lancia in Lega Voltaica offre portata superiore per tenere a distanza i nemici.",
+        "Ideale nei corridoi stretti dei dungeon e negli scontri veloci."
       ],
       "category": "Weapons and Armor",
       "mandatory": false,
@@ -266,24 +327,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age spear",
+          "title": "Craft the Voltaic Alloy spear",
+          "title_it": "Forgia la Lancia in Lega Voltaica",
           "item": "oalgocraft:voltaic_spear"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 133
+        }
+      ]
     },
     {
       "key": "a09_helmet",
-      "title": "Protect the head",
-      "title_it": "Proteggi la testa",
-      "subtitle": "Electrical Age",
+      "title": "Voltaic Alloy Helmet",
+      "title_it": "Elmo in Lega Voltaica",
+      "subtitle": "Armor 1/4 · Electrical Age",
+      "subtitle_it": "Armatura 1/4 · Età Elettrica",
       "description": [
-        "Balance charge and output before entering the storm country.",
-        "Voltaic alloy carries electricity into storage, motors, and automation."
+        "Start the Voltaic Alloy armor set by shielding your head against ambush hits.",
+        "Completing the full set dramatically improves boss survivability."
       ],
       "description_it": [
-        "La lega voltaica porta l'elettricità in accumulatori, motori e automazione.",
-        "Bilancia carica e potenza prima di entrare nelle terre tempestose."
+        "Inizia il set d'armatura in Lega Voltaica proteggendo la testa dagli agguati.",
+        "Completare il set aumenta drasticamente la resistenza contro i boss."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -294,24 +362,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age helmet",
+          "title": "Craft the Voltaic Alloy helmet",
+          "title_it": "Forgia l'Elmo in Lega Voltaica",
           "item": "oalgocraft:voltaic_helmet"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 110
+        }
+      ]
     },
     {
       "key": "a09_chestplate",
-      "title": "Build a strong cuirass",
-      "title_it": "Crea una corazza resistente",
-      "subtitle": "Electrical Age",
+      "title": "Voltaic Alloy Chestplate",
+      "title_it": "Corazza in Lega Voltaica",
+      "subtitle": "Armor 2/4 · Electrical Age",
+      "subtitle_it": "Armatura 2/4 · Età Elettrica",
       "description": [
-        "Balance charge and output before entering the storm country.",
-        "Voltaic alloy carries electricity into storage, motors, and automation."
+        "The Voltaic Alloy chestplate supplies the bulk of your armor rating.",
+        "Enchant it early if you plan to explore dangerous structures."
       ],
       "description_it": [
-        "La lega voltaica porta l'elettricità in accumulatori, motori e automazione.",
-        "Bilancia carica e potenza prima di entrare nelle terre tempestose."
+        "La Corazza in Lega Voltaica garantisce la parte principale della tua difesa.",
+        "Valuta di incantarla presto prima di entrare in strutture pericolose."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -322,24 +397,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age chestplate",
+          "title": "Craft the Voltaic Alloy chestplate",
+          "title_it": "Forgia la Corazza in Lega Voltaica",
           "item": "oalgocraft:voltaic_chestplate"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 165
+        }
+      ]
     },
     {
       "key": "a09_leggings",
-      "title": "Protect the legs",
-      "title_it": "Proteggi le gambe",
-      "subtitle": "Electrical Age",
+      "title": "Voltaic Alloy Leggings",
+      "title_it": "Gambali in Lega Voltaica",
+      "subtitle": "Armor 3/4 · Electrical Age",
+      "subtitle_it": "Armatura 3/4 · Età Elettrica",
       "description": [
-        "Balance charge and output before entering the storm country.",
-        "Voltaic alloy carries electricity into storage, motors, and automation."
+        "Reinforce your stance with Voltaic Alloy leggings before the final push.",
+        "Three-quarters of the armor set is now ready for heavy combat."
       ],
       "description_it": [
-        "La lega voltaica porta l'elettricità in accumulatori, motori e automazione.",
-        "Bilancia carica e potenza prima di entrare nelle terre tempestose."
+        "Rinforza la tua difesa con i Gambali in Lega Voltaica prima dello scontro.",
+        "Tre quarti del set d'armatura sono ora pronti per il combattimento."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -350,24 +432,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age leggings",
+          "title": "Craft the Voltaic Alloy leggings",
+          "title_it": "Forgia i Gambali in Lega Voltaica",
           "item": "oalgocraft:voltaic_leggings"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 133
+        }
+      ]
     },
     {
       "key": "a09_boots",
-      "title": "Finish the armor set",
-      "title_it": "Completa il set d'armatura",
-      "subtitle": "Electrical Age",
+      "title": "Voltaic Alloy Boots",
+      "title_it": "Stivali in Lega Voltaica",
+      "subtitle": "Armor 4/4 · Electrical Age",
+      "subtitle_it": "Armatura 4/4 · Età Elettrica",
       "description": [
-        "Balance charge and output before entering the storm country.",
-        "Voltaic alloy carries electricity into storage, motors, and automation."
+        "Complete the Voltaic Alloy armor set and prepare to challenge the Age boss.",
+        "Together with your sword, this unlocks the chapter's trial of strength."
       ],
       "description_it": [
-        "La lega voltaica porta l'elettricità in accumulatori, motori e automazione.",
-        "Bilancia carica e potenza prima di entrare nelle terre tempestose."
+        "Completa il set d'armatura in Lega Voltaica e preparati a sfidare il boss dell'Età.",
+        "Insieme alla spada, apre la prova di forza conclusiva del capitolo."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -378,116 +467,195 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age boots",
+          "title": "Craft the Voltaic Alloy boots",
+          "title_it": "Forgia gli Stivali in Lega Voltaica",
           "item": "oalgocraft:voltaic_boots"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 133
+        }
+      ]
     },
     {
       "key": "a09_research",
-      "title": "Study the Age signature",
-      "title_it": "Studia la firma dell'Età",
-      "subtitle": "Electrical Age",
+      "title": "Alloy energetic metal",
+      "title_it": "Forgia lega energetica",
+      "subtitle": "Research · Electrical Age",
+      "subtitle_it": "Ricerca · Età Elettrica",
       "description": [
-        "Balance charge and output before entering the storm country.",
-        "Voltaic alloy carries electricity into storage, motors, and automation."
+        "Energetic alloy bridges early generators, cables, and high-tier machines.",
+        "This unlocks the core Electrical Age mod progression line."
       ],
       "description_it": [
-        "La lega voltaica porta l'elettricità in accumulatori, motori e automazione.",
-        "Bilancia carica e potenza prima di entrare nelle terre tempestose."
+        "La lega energetica collega generatori, cavi e macchinari avanzati.",
+        "Sblocca il percorso principale delle mod dell'Età Elettrica."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
         "a09_signature_material"
       ],
-      "icon": "oalgocraft:voltaic_alloy_ingot",
+      "icon": "enderio:energetic_alloy_ingot",
       "tasks": [
         {
           "type": "item",
-          "title": "Secure the Age research item",
-          "item": "oalgocraft:voltaic_alloy_ingot"
+          "title": "Alloy energetic metal",
+          "title_it": "Forgia lega energetica",
+          "item": "enderio:energetic_alloy_ingot",
+          "count": 4
         }
       ],
       "rewards": [
         {
           "type": "item",
-          "item": "oalgocraft:voltaic_alloy_ingot",
-          "count": 1
+          "item": "enderio:basic_capacitor",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 170
         }
       ]
     },
     {
       "key": "a09_farm",
-      "title": "Improve the food supply",
-      "title_it": "Migliora le scorte di cibo",
-      "subtitle": "Electrical Age",
+      "title": "Stock grid-operator meals",
+      "title_it": "Razioni per tecnici elettrici",
+      "subtitle": "Optional Supplies · Electrical Age",
+      "subtitle_it": "Scorte Facoltative · Età Elettrica",
       "description": [
-        "Balance charge and output before entering the storm country.",
-        "Voltaic alloy carries electricity into storage, motors, and automation."
+        "Stock proper Electrical Age rations to sustain exploration and combat healing.",
+        "Varied diets grant stronger buffs through Nourished."
       ],
       "description_it": [
-        "La lega voltaica porta l'elettricità in accumulatori, motori e automazione.",
-        "Bilancia carica e potenza prima di entrare nelle terre tempestose."
+        "Prepara provviste adatte all'Età Elettrica per sostenere esplorazioni e battaglie.",
+        "Una dieta varia offre bonus migliori tramite Nourished."
       ],
       "category": "Farming",
       "mandatory": false,
       "depends_on": [
         "a09_hoe"
       ],
-      "icon": "minecraft:bread",
+      "icon": "minecraft:golden_carrot",
       "tasks": [
         {
           "type": "item",
-          "title": "Keep a nourishing meal in reserve",
-          "item": "minecraft:bread",
-          "count": 8
+          "title": "Stock grid-operator meals",
+          "title_it": "Razioni per tecnici elettrici",
+          "item": "minecraft:golden_carrot",
+          "count": 16
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "powah:crystal_blazing",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 110
+        }
+      ]
     },
     {
       "key": "a09_storage",
-      "title": "Organize the workshop",
-      "title_it": "Organizza il laboratorio",
-      "subtitle": "Electrical Age",
+      "title": "Install a crafting grid",
+      "title_it": "Installa una griglia di crafting",
+      "subtitle": "Optional Logistics · Electrical Age",
+      "subtitle_it": "Logistica Facoltativa · Età Elettrica",
       "description": [
-        "Balance charge and output before entering the storm country.",
-        "Voltaic alloy carries electricity into storage, motors, and automation."
+        "Upgrade your workshop logistics with Electrical Age storage solutions.",
+        "Organized chests and networks save hours of sorting late-game loot."
       ],
       "description_it": [
-        "La lega voltaica porta l'elettricità in accumulatori, motori e automazione.",
-        "Bilancia carica e potenza prima di entrare nelle terre tempestose."
+        "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età Elettrica.",
+        "Un magazzino ordinato risparmia ore nella gestione del bottino."
       ],
       "category": "Storage",
       "mandatory": false,
       "depends_on": [
         "a09_axe"
       ],
-      "icon": "minecraft:chest",
+      "icon": "refinedstorage:crafting_grid",
       "tasks": [
         {
           "type": "item",
-          "title": "Build a reliable storage chest",
-          "item": "minecraft:chest",
-          "count": 2
+          "title": "Install a crafting grid",
+          "title_it": "Installa una griglia di crafting",
+          "item": "refinedstorage:crafting_grid",
+          "count": 1
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "refinedstorage:4k_storage_disk",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 110
+        }
+      ]
+    },
+    {
+      "key": "a09_automation",
+      "title": "Start a thermo generator",
+      "title_it": "Avvia un generatore termico",
+      "subtitle": "Optional Automation · Electrical Age",
+      "subtitle_it": "Automazione Facoltativa · Età Elettrica",
+      "description": [
+        "Set up repeatable Electrical Age production to cut manual grinding.",
+        "Each Age rewards players who automate common crafting bottlenecks."
+      ],
+      "description_it": [
+        "Imposta produzione ripetibile nell'Età Elettrica per ridurre il lavoro manuale.",
+        "Ogni Età premia chi automatizza i colli di bottiglia più frequenti."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a09_research"
+      ],
+      "icon": "powah:thermo_generator_basic",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Start a thermo generator",
+          "title_it": "Avvia un generatore termico",
+          "item": "powah:thermo_generator_basic",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "powah:crystal_niotic",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 165
+        }
+      ]
     },
     {
       "key": "a09_frontier",
-      "title": "Scout the frontier",
-      "title_it": "Esplora la frontiera",
-      "subtitle": "Electrical Age",
+      "title": "Enter The Voltaic Wastes",
+      "title_it": "Esplora le Lande Voltaiche",
+      "subtitle": "Dimension · Electrical Age",
+      "subtitle_it": "Dimensione · Età Elettrica",
       "description": [
-        "Balance charge and output before entering the storm country.",
-        "Voltaic alloy carries electricity into storage, motors, and automation."
+        "Cross into The Voltaic Wastes once your gear is ready for tougher encounters.",
+        "Scout resources and landmarks unique to this Electrical Age dimension."
       ],
       "description_it": [
-        "La lega voltaica porta l'elettricità in accumulatori, motori e automazione.",
-        "Bilancia carica e potenza prima di entrare nelle terre tempestose."
+        "Attraversa il portale verso le Lande Voltaiche quando il tuo equipaggiamento è pronto.",
+        "Scopri risorse e strutture uniche di questa dimensione dell'Età Elettrica."
       ],
       "category": "Exploration",
       "mandatory": false,
@@ -495,56 +663,41 @@
         "a09_sword",
         "a09_research"
       ],
-      "icon": "oalgocraft:voltaic_alloy_ingot",
+      "icon": "powah:crystal_niotic",
       "tasks": [
         {
           "type": "dimension",
-          "title": "Travel into the Age frontier",
+          "title": "Travel to The Voltaic Wastes",
+          "title_it": "Raggiungi le Lande Voltaiche",
           "dimension": "oalgocraft:age09"
         }
       ],
-      "rewards": []
-    },
-    {
-      "key": "a09_automation",
-      "title": "Establish repeatable work",
-      "title_it": "Imposta un lavoro ripetibile",
-      "subtitle": "Electrical Age",
-      "description": [
-        "Balance charge and output before entering the storm country.",
-        "Voltaic alloy carries electricity into storage, motors, and automation."
-      ],
-      "description_it": [
-        "La lega voltaica porta l'elettricità in accumulatori, motori e automazione.",
-        "Bilancia carica e potenza prima di entrare nelle terre tempestose."
-      ],
-      "category": "Automation",
-      "mandatory": false,
-      "depends_on": [
-        "a09_research"
-      ],
-      "icon": "oalgocraft:voltaic_alloy_ingot",
-      "tasks": [
+      "rewards": [
         {
           "type": "item",
-          "title": "Apply the Age signature to a working station",
-          "item": "oalgocraft:voltaic_alloy_ingot"
+          "item": "minecraft:ender_pearl",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 230
         }
       ],
-      "rewards": []
+      "shape": "diamond"
     },
     {
       "key": "a09_step_energy_cell",
       "title": "Store energy",
       "title_it": "Accumula energia",
-      "subtitle": "Electrical Age",
+      "subtitle": "Step 1/5 · Electrical Age",
+      "subtitle_it": "Passo 1/5 · Età Elettrica",
       "description": [
-        "Voltaic alloy carries electricity into storage, motors, and automation.",
-        "A required step of this Age's progression."
+        "Step 1 of 5 along the Electrical Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "La lega voltaica porta l'elettricità in accumulatori, motori e automazione.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 1 di 5 nel percorso dell'Età Elettrica.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -556,28 +709,31 @@
         {
           "type": "item",
           "title": "Store energy",
+          "title_it": "Accumula energia",
           "item": "powah:energy_cell_basic",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        2
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 130
+        }
       ]
     },
     {
       "key": "a09_step_furnator",
       "title": "Burn fuel for power",
       "title_it": "Brucia combustibile per energia",
-      "subtitle": "Electrical Age",
+      "subtitle": "Step 2/5 · Electrical Age",
+      "subtitle_it": "Passo 2/5 · Età Elettrica",
       "description": [
-        "Voltaic alloy carries electricity into storage, motors, and automation.",
-        "A required step of this Age's progression."
+        "Step 2 of 5 along the Electrical Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "La lega voltaica porta l'elettricità in accumulatori, motori e automazione.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 2 di 5 nel percorso dell'Età Elettrica.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -589,28 +745,31 @@
         {
           "type": "item",
           "title": "Burn fuel for power",
+          "title_it": "Brucia combustibile per energia",
           "item": "powah:furnator_basic",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        -13,
-        4
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 130
+        }
       ]
     },
     {
       "key": "a09_step_rs_controller",
       "title": "Wire a storage network",
       "title_it": "Cabla una rete di archiviazione",
-      "subtitle": "Electrical Age",
+      "subtitle": "Step 3/5 · Electrical Age",
+      "subtitle_it": "Passo 3/5 · Età Elettrica",
       "description": [
-        "Voltaic alloy carries electricity into storage, motors, and automation.",
-        "A required step of this Age's progression."
+        "Step 3 of 5 along the Electrical Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "La lega voltaica porta l'elettricità in accumulatori, motori e automazione.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 3 di 5 nel percorso dell'Età Elettrica.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -622,28 +781,31 @@
         {
           "type": "item",
           "title": "Wire a storage network",
+          "title_it": "Cabla una rete di archiviazione",
           "item": "refinedstorage:controller",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        6
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 130
+        }
       ]
     },
     {
       "key": "a09_step_redstone_block",
       "title": "Stockpile redstone",
       "title_it": "Accumula pietrarossa",
-      "subtitle": "Electrical Age",
+      "subtitle": "Step 4/5 · Electrical Age",
+      "subtitle_it": "Passo 4/5 · Età Elettrica",
       "description": [
-        "Voltaic alloy carries electricity into storage, motors, and automation.",
-        "A required step of this Age's progression."
+        "Step 4 of 5 along the Electrical Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "La lega voltaica porta l'elettricità in accumulatori, motori e automazione.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 4 di 5 nel percorso dell'Età Elettrica.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -655,28 +817,31 @@
         {
           "type": "item",
           "title": "Stockpile redstone",
+          "title_it": "Accumula pietrarossa",
           "item": "minecraft:redstone_block",
           "count": 4
         }
       ],
-      "rewards": [],
-      "position": [
-        -13,
-        8
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 130
+        }
       ]
     },
     {
       "key": "a09_step_solar",
       "title": "Catch the sun",
       "title_it": "Cattura il sole",
-      "subtitle": "Electrical Age",
+      "subtitle": "Step 5/5 · Electrical Age",
+      "subtitle_it": "Passo 5/5 · Età Elettrica",
       "description": [
-        "Voltaic alloy carries electricity into storage, motors, and automation.",
-        "A required step of this Age's progression."
+        "Step 5 of 5 along the Electrical Age progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "La lega voltaica porta l'elettricità in accumulatori, motori e automazione.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 5 di 5 nel percorso dell'Età Elettrica.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -688,29 +853,37 @@
         {
           "type": "item",
           "title": "Catch the sun",
+          "title_it": "Cattura il sole",
           "item": "powah:solar_panel_basic",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        10
+      "rewards": [
+        {
+          "type": "item",
+          "item": "powah:steel_energized",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 133
+        }
       ]
     },
     {
       "key": "a09_energy_node",
-      "title": "Assemble an energy node",
-      "title_it": "Assembla un nodo energetico",
-      "subtitle": "Electrical Age",
+      "title": "Build a Powah energizing orb",
+      "title_it": "Costruisci una sfera energizzante Powah",
+      "subtitle": "Optional Milestone · Electrical Age",
+      "subtitle_it": "Tappa Facoltativa · Età Elettrica",
       "description": [
-        "Voltaic alloy carries electricity into storage, motors, and automation.",
-        "This optional milestone introduces a signature system of the Age.",
+        "Pair the orb with energizing rods to forge energized steel and blazing crystals.",
+        "Optional highlight showcasing a signature mechanic of the Electrical Age.",
         "The Forgotten Guardian waits inside the Undergarden's Catacombs."
       ],
       "description_it": [
-        "La lega voltaica porta l'elettricità in accumulatori, motori e automazione.",
-        "Questa tappa facoltativa introduce un sistema caratteristico dell'Età.",
+        "Abbinala alle aste energizzanti per creare acciaio energizzato e cristalli ardenti.",
+        "Tappa facoltativa che introduce una meccanica chiave dell'Età Elettrica.",
         "Il Guardiano Dimenticato attende nelle Catacombe dell'Undergarden."
       ],
       "category": "Technology",
@@ -722,29 +895,33 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Build a Powah energizing orb",
+          "title": "Craft a Powah energizing orb",
+          "title_it": "Crea una sfera energizzante Powah",
           "item": "powah:energizing_orb"
         }
       ],
-      "rewards": [],
-      "position": [
-        15,
-        3
-      ]
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 170
+        }
+      ],
+      "shape": "circle"
     },
     {
       "key": "a09_age_boss",
       "title": "Defeat the Forgotten Guardian",
       "title_it": "Sconfiggi il Guardiano Dimenticato",
-      "subtitle": "Electrical Age",
+      "subtitle": "Age Boss · Electrical Age",
+      "subtitle_it": "Boss dell'Età · Età Elettrica",
       "description": [
-        "Voltaic alloy carries electricity into storage, motors, and automation.",
-        "The Electrical Age ends with a trial of strength: defeat the Forgotten Guardian.",
+        "The Electrical Age concludes with a trial of strength against the Forgotten Guardian.",
+        "Bring your full armor set, weapon, and healing supplies.",
         "The Forgotten Guardian waits inside the Undergarden's Catacombs."
       ],
       "description_it": [
-        "La lega voltaica porta l'elettricità in accumulatori, motori e automazione.",
-        "L'Età Elettrica si chiude con una prova di forza: sconfiggi il Guardiano Dimenticato.",
+        "L'Età Elettrica si chiude con una prova di forza contro il Guardiano Dimenticato.",
+        "Porta armatura completa, arma e scorte di cura.",
         "Il Guardiano Dimenticato attende nelle Catacombe dell'Undergarden."
       ],
       "category": "Bosses",
@@ -753,33 +930,42 @@
         "a09_sword",
         "a09_boots"
       ],
-      "icon": "oalgocraft:voltaic_alloy_ingot",
+      "icon": "undergarden:forgotten_nugget",
       "tasks": [
         {
           "type": "kill",
           "title": "Defeat the Forgotten Guardian",
+          "title_it": "Sconfiggi il Guardiano Dimenticato",
           "entity": "undergarden:forgotten_guardian",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        18,
-        3
-      ]
+      "rewards": [
+        {
+          "type": "item",
+          "item": "powah:crystal_spirited",
+          "count": 2
+        },
+        {
+          "type": "xp_levels",
+          "amount": 5
+        }
+      ],
+      "shape": "gear"
     },
     {
       "key": "a09_complete",
       "title": "Complete the Electrical Age",
       "title_it": "Completa l'Età Elettrica",
       "subtitle": "Mandatory Age milestone",
+      "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
-        "Voltaic alloy carries electricity into storage, motors, and automation.",
-        "Bring the Age relic to the chapter seal. The reward unlocks the next Age."
+        "Voltaic alloy carries electricity into storage grids and power nodes.",
+        "Bring the Age relic to the chapter seal to unlock the next Age and earn 2 class points."
       ],
       "description_it": [
-        "La lega voltaica porta l'elettricità in accumulatori, motori e automazione.",
-        "Consegna la reliquia al sigillo del capitolo: la ricompensa sblocca la prossima Età."
+        "La lega voltaica alimenta reti di energia, cavi e archiviazione digitale.",
+        "Consegna la reliquia al sigillo del capitolo per sbloccare la prossima Età e ottenere 2 punti classe."
       ],
       "category": "Research",
       "mandatory": true,
@@ -808,7 +994,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Present the Age relic",
+          "title": "Present the Electrical Age relic",
+          "title_it": "Consegna la reliquia dell'Età Elettrica",
           "item": "oalgocraft:relic_electrical",
           "count": 1
         }
@@ -822,8 +1009,13 @@
           "type": "command",
           "command": "/puffish_skills points add @s puffish_skills:classes 2",
           "auto": "enabled"
+        },
+        {
+          "type": "xp_levels",
+          "amount": 7
         }
-      ]
+      ],
+      "shape": "octagon"
     }
   ]
 }

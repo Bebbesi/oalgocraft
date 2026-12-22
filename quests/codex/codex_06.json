@@ -16687,41 +16687,6 @@
     },
     {
      "kind": "landmarks",
-     "key": "cx_s_battle_towers_nether",
-     "age": 6,
-     "ns": "battle_towers",
-     "structure": "battle_towers:nether",
-     "title": "Locate: Nether",
-     "title_it": "Trova: Nether",
-     "description": [
-      "Find a Nether (battle_towers).",
-      "Explorer's Compass can locate structures."
-     ],
-     "description_it": [
-      "Trova la struttura Nether (battle_towers).",
-      "La Bussola dell'Esploratore può localizzarla."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "structure",
-       "structure": "battle_towers:nether"
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 49
-      }
-     ],
-     "depends_on": [
-      "cx_a06_landmarks_0_entry"
-     ],
-     "icon": "minecraft:map"
-    },
-    {
-     "kind": "landmarks",
      "key": "cx_s_betterfortresses_fortress",
      "age": 6,
      "ns": "betterfortresses",

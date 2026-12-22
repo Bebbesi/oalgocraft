@@ -1,0 +1,1705 @@
+{
+  "id": "6EBEF525BE86E727",
+  "group": "1B2FEC7F7EC3259E",
+  "order_index": 105,
+  "filename": "cx_w_06_energy",
+  "icon": {
+    "id": "mekanism:metallurgic_infuser",
+    "count": 1
+  },
+  "autofocus_id": "5B6484723B412EFD",
+  "default_quest_shape": "rsquare",
+  "default_hide_dependency_lines": true,
+  "quests": [
+    {
+      "id": "5B6484723B412EFD",
+      "x": 0.0,
+      "y": 0.0,
+      "shape": "hexagon",
+      "size": 1.25,
+      "icon": {
+        "id": "chemica:coated_epoxy_circuit_board",
+        "count": 1
+      },
+      "dependencies": [
+        "1E4EEB38F0CE5E25"
+      ],
+      "tasks": [
+        {
+          "id": "61CD0220CF263DF0",
+          "type": "checkmark"
+        }
+      ]
+    },
+    {
+      "id": "754FA7317FF5D280",
+      "x": 2.0,
+      "y": 0.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "chemica:coated_epoxy_circuit_board",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "5B6484723B412EFD"
+      ],
+      "tasks": [
+        {
+          "id": "2FF0AA03D3553EF7",
+          "type": "item",
+          "item": {
+            "id": "chemica:coated_epoxy_circuit_board",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "054B9C79A1D9343E",
+          "type": "xp",
+          "xp": 22
+        }
+      ]
+    },
+    {
+      "id": "4E77B267691A1D8B",
+      "x": 4.0,
+      "y": 0.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "chemica:etched_epoxy_circuit_board",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "5B6484723B412EFD"
+      ],
+      "tasks": [
+        {
+          "id": "71FB68373DAC87DC",
+          "type": "item",
+          "item": {
+            "id": "chemica:etched_epoxy_circuit_board",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "15DC462FA2173545",
+          "type": "xp",
+          "xp": 22
+        }
+      ]
+    },
+    {
+      "id": "236E17A7A0217517",
+      "x": 6.0,
+      "y": 0.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "chemica:hydrogen_turbine_blade",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "5B6484723B412EFD"
+      ],
+      "tasks": [
+        {
+          "id": "7D13B23BAA8F6748",
+          "type": "item",
+          "item": {
+            "id": "chemica:hydrogen_turbine_blade",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6CA2184F84AD8C30",
+          "type": "xp",
+          "xp": 22
+        }
+      ]
+    },
+    {
+      "id": "7D9F2F55E1EB9858",
+      "x": 8.0,
+      "y": 0.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "createaddition:electric_motor",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "5B6484723B412EFD"
+      ],
+      "tasks": [
+        {
+          "id": "2A2587BFBF7E37F5",
+          "type": "item",
+          "item": {
+            "id": "createaddition:electric_motor",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0189E99ACDBD148F",
+          "type": "xp",
+          "xp": 22
+        }
+      ]
+    },
+    {
+      "id": "775A66E54C39B9EA",
+      "x": 10.0,
+      "y": 0.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "createaddition:electric_pump",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "5B6484723B412EFD"
+      ],
+      "tasks": [
+        {
+          "id": "5064BCC11833E726",
+          "type": "item",
+          "item": {
+            "id": "createaddition:electric_pump",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "76D93F8505392A05",
+          "type": "xp",
+          "xp": 22
+        }
+      ]
+    },
+    {
+      "id": "3C6BFDE56C7814DF",
+      "x": 12.0,
+      "y": 0.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "createaddition:servo_motor",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "5B6484723B412EFD"
+      ],
+      "tasks": [
+        {
+          "id": "4E0B43AE027448C3",
+          "type": "item",
+          "item": {
+            "id": "createaddition:servo_motor",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "260455FAA1D36A9E",
+          "type": "xp",
+          "xp": 22
+        }
+      ]
+    },
+    {
+      "id": "0D8F8C449F34938E",
+      "x": 14.0,
+      "y": 0.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "enderio:soul_engine",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "5B6484723B412EFD"
+      ],
+      "tasks": [
+        {
+          "id": "11CE61607B565F77",
+          "type": "item",
+          "item": {
+            "id": "enderio:soul_engine",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0C41BEC8C534939B",
+          "type": "xp",
+          "xp": 22
+        }
+      ]
+    },
+    {
+      "id": "0D595F90F6739176",
+      "x": 16.0,
+      "y": 0.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "enderio:vibrant_capacitor_bank",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "5B6484723B412EFD"
+      ],
+      "tasks": [
+        {
+          "id": "6586ED20EF9AC231",
+          "type": "item",
+          "item": {
+            "id": "enderio:vibrant_capacitor_bank",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "22D4DFDD630A9162",
+          "type": "xp",
+          "xp": 22
+        }
+      ]
+    },
+    {
+      "id": "2B558A03F2CFBBD3",
+      "x": 18.0,
+      "y": 0.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "enderio:vibrant_photovoltaic_module",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "5B6484723B412EFD"
+      ],
+      "tasks": [
+        {
+          "id": "1B2FAA7AE91DDC77",
+          "type": "item",
+          "item": {
+            "id": "enderio:vibrant_photovoltaic_module",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "3D6E9B431B6B2152",
+          "type": "xp",
+          "xp": 22
+        }
+      ]
+    },
+    {
+      "id": "25A0D08D3BC8C410",
+      "x": 20.0,
+      "y": 0.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "functionalstorage:diamond_upgrade",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "5B6484723B412EFD"
+      ],
+      "tasks": [
+        {
+          "id": "66ABCA469F0C4B54",
+          "type": "item",
+          "item": {
+            "id": "functionalstorage:diamond_upgrade",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2C0F346C1BBB2D5F",
+          "type": "xp",
+          "xp": 22
+        }
+      ]
+    },
+    {
+      "id": "3A21DDB7F3C29C09",
+      "x": 2.0,
+      "y": 2.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "functionalstorage:gold_upgrade",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "5B6484723B412EFD"
+      ],
+      "tasks": [
+        {
+          "id": "62A2569B3EF4F740",
+          "type": "item",
+          "item": {
+            "id": "functionalstorage:gold_upgrade",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "433855F89B38D1D5",
+          "type": "xp",
+          "xp": 22
+        }
+      ]
+    },
+    {
+      "id": "33C701BFF6CDD728",
+      "x": 4.0,
+      "y": 2.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "oalgocraft:voltaic_axe",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "5B6484723B412EFD"
+      ],
+      "tasks": [
+        {
+          "id": "3529682D50714FBC",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:voltaic_axe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "7D10F83511B67B85",
+          "type": "xp",
+          "xp": 22
+        }
+      ]
+    },
+    {
+      "id": "6DEDF404D2465613",
+      "x": 6.0,
+      "y": 2.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "oalgocraft:voltaic_dagger",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "5B6484723B412EFD"
+      ],
+      "tasks": [
+        {
+          "id": "3DB7FC50D5E3D5EE",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:voltaic_dagger",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "3DFEB85406FE54D9",
+          "type": "xp",
+          "xp": 22
+        }
+      ]
+    },
+    {
+      "id": "5E710DDC10D8B55F",
+      "x": 8.0,
+      "y": 2.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "oritech:deep_drill_block",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "5B6484723B412EFD"
+      ],
+      "tasks": [
+        {
+          "id": "75BFD329D468DD46",
+          "type": "item",
+          "item": {
+            "id": "oritech:deep_drill_block",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "7E9C0656556D7BBF",
+          "type": "xp",
+          "xp": 22
+        }
+      ]
+    },
+    {
+      "id": "0CD34AB080D2B0D3",
+      "x": 10.0,
+      "y": 2.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "oritech:exo_jetpack",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "5B6484723B412EFD"
+      ],
+      "tasks": [
+        {
+          "id": "366AC6891FDEBBBB",
+          "type": "item",
+          "item": {
+            "id": "oritech:exo_jetpack",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "7FF42FE2B6EE44B2",
+          "type": "xp",
+          "xp": 22
+        }
+      ]
+    },
+    {
+      "id": "79E0969C9027AFAF",
+      "x": 12.0,
+      "y": 2.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "powah:reactor_nitro",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "5B6484723B412EFD"
+      ],
+      "tasks": [
+        {
+          "id": "3DDCBBDD770E0F56",
+          "type": "item",
+          "item": {
+            "id": "powah:reactor_nitro",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "51594AF6AA19F520",
+          "type": "xp",
+          "xp": 22
+        }
+      ]
+    },
+    {
+      "id": "2F826CBE2000074B",
+      "x": 14.0,
+      "y": 2.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "powah:thermo_generator_nitro",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "5B6484723B412EFD"
+      ],
+      "tasks": [
+        {
+          "id": "436A698F08BA8A52",
+          "type": "item",
+          "item": {
+            "id": "powah:thermo_generator_nitro",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "65B33DA23E591898",
+          "type": "xp",
+          "xp": 22
+        }
+      ]
+    },
+    {
+      "id": "3229AAA202BD6600",
+      "x": 16.0,
+      "y": 2.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "powergrid:constant_speed_motor",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "5B6484723B412EFD"
+      ],
+      "tasks": [
+        {
+          "id": "692E7AA2C9ECB0A4",
+          "type": "item",
+          "item": {
+            "id": "powergrid:constant_speed_motor",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "00B50DBEB6F194F7",
+          "type": "xp",
+          "xp": 22
+        }
+      ]
+    },
+    {
+      "id": "0026D0A24AA98B60",
+      "x": 18.0,
+      "y": 2.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "powergrid:generator_large_induction_rotor",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "5B6484723B412EFD"
+      ],
+      "tasks": [
+        {
+          "id": "69039918DACDBF65",
+          "type": "item",
+          "item": {
+            "id": "powergrid:generator_large_induction_rotor",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2916DA2A3C9EC3B2",
+          "type": "xp",
+          "xp": 22
+        }
+      ]
+    },
+    {
+      "id": "150983000FBD96C9",
+      "x": 20.0,
+      "y": 2.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "refinedstorage:portable_grid",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "5B6484723B412EFD"
+      ],
+      "tasks": [
+        {
+          "id": "19D8C2DDF151CBDA",
+          "type": "item",
+          "item": {
+            "id": "refinedstorage:portable_grid",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "12B2522125D0B96F",
+          "type": "xp",
+          "xp": 22
+        }
+      ]
+    },
+    {
+      "id": "4DF3EDC02088C5FA",
+      "x": 2.0,
+      "y": 4.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "refinedstorage:stack_upgrade",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "5B6484723B412EFD"
+      ],
+      "tasks": [
+        {
+          "id": "0A0520F06C59BBE6",
+          "type": "item",
+          "item": {
+            "id": "refinedstorage:stack_upgrade",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0ECAB9C595EF987B",
+          "type": "xp",
+          "xp": 22
+        }
+      ]
+    },
+    {
+      "id": "074BACDE0486F783",
+      "x": 4.0,
+      "y": 4.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "tfmg:n_semiconductor",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "5B6484723B412EFD"
+      ],
+      "tasks": [
+        {
+          "id": "0814A1DC61CCC944",
+          "type": "item",
+          "item": {
+            "id": "tfmg:n_semiconductor",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "326A977790AE22E9",
+          "type": "xp",
+          "xp": 22
+        }
+      ]
+    },
+    {
+      "id": "750901523AB6E337",
+      "x": 6.0,
+      "y": 4.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "tfmg:p_semiconductor",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "5B6484723B412EFD"
+      ],
+      "tasks": [
+        {
+          "id": "4DD6B96912533FB2",
+          "type": "item",
+          "item": {
+            "id": "tfmg:p_semiconductor",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "35EB7CEA72A817D0",
+          "type": "xp",
+          "xp": 22
+        }
+      ]
+    },
+    {
+      "id": "4B6E7151C53CEAC0",
+      "x": 8.0,
+      "y": 4.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "toms_storage:crafting_terminal",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "5B6484723B412EFD"
+      ],
+      "tasks": [
+        {
+          "id": "1D12B89FB4BAFF2A",
+          "type": "item",
+          "item": {
+            "id": "toms_storage:crafting_terminal",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "15C05C140BD4460B",
+          "type": "xp",
+          "xp": 22
+        }
+      ]
+    },
+    {
+      "id": "5872E8AB744F3F0D",
+      "x": 10.0,
+      "y": 4.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "toms_storage:wireless_terminal",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "5B6484723B412EFD"
+      ],
+      "tasks": [
+        {
+          "id": "44081548B52A1F6F",
+          "type": "item",
+          "item": {
+            "id": "toms_storage:wireless_terminal",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4278F06340DDDE2F",
+          "type": "xp",
+          "xp": 22
+        }
+      ]
+    },
+    {
+      "id": "43F0CBD7491DFD6D",
+      "x": 0.0,
+      "y": 7.0,
+      "shape": "hexagon",
+      "size": 1.25,
+      "icon": {
+        "id": "born_in_chaos_v1:bonescaller_staff",
+        "count": 1
+      },
+      "dependencies": [
+        "73C75CFE5917CDDD"
+      ],
+      "tasks": [
+        {
+          "id": "5F86A2A7DD7F2163",
+          "type": "checkmark"
+        }
+      ]
+    },
+    {
+      "id": "5DA9CDB62FCAED9D",
+      "x": 2.0,
+      "y": 7.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "born_in_chaos_v1:bonescaller_staff",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "43F0CBD7491DFD6D"
+      ],
+      "tasks": [
+        {
+          "id": "7007B89B54C079FC",
+          "type": "item",
+          "item": {
+            "id": "born_in_chaos_v1:bonescaller_staff",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "5775D21ABF3B17BC",
+          "type": "xp",
+          "xp": 24
+        }
+      ]
+    },
+    {
+      "id": "1328101D0AA50901",
+      "x": 4.0,
+      "y": 7.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "create_connected:fan_ending_catalyst_dragon_head",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "43F0CBD7491DFD6D"
+      ],
+      "tasks": [
+        {
+          "id": "6FB27345AFFE85E3",
+          "type": "item",
+          "item": {
+            "id": "create_connected:fan_ending_catalyst_dragon_head",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "3A2CAD7F987A30C9",
+          "type": "xp",
+          "xp": 24
+        }
+      ]
+    },
+    {
+      "id": "571A1A10FE4FB91C",
+      "x": 6.0,
+      "y": 7.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "create_jetpack:jetpack",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "43F0CBD7491DFD6D"
+      ],
+      "tasks": [
+        {
+          "id": "66EF0B9C56B11D96",
+          "type": "item",
+          "item": {
+            "id": "create_jetpack:jetpack",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "09AEC139BDC95076",
+          "type": "xp",
+          "xp": 24
+        }
+      ]
+    },
+    {
+      "id": "02DAA07A21C1DF70",
+      "x": 8.0,
+      "y": 7.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "createnuclear:reactor_fluid_input",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "43F0CBD7491DFD6D"
+      ],
+      "tasks": [
+        {
+          "id": "1D67EEBD2804B781",
+          "type": "item",
+          "item": {
+            "id": "createnuclear:reactor_fluid_input",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "36362169E7AA4BB8",
+          "type": "xp",
+          "xp": 24
+        }
+      ]
+    },
+    {
+      "id": "2294C6EDAB124C81",
+      "x": 10.0,
+      "y": 7.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "createoreexcavation:vein_finder",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "43F0CBD7491DFD6D"
+      ],
+      "tasks": [
+        {
+          "id": "70749F53E2275D79",
+          "type": "item",
+          "item": {
+            "id": "createoreexcavation:vein_finder",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "5B3B92A1023FE67C",
+          "type": "xp",
+          "xp": 24
+        }
+      ]
+    },
+    {
+      "id": "04CD4B3987470E63",
+      "x": 12.0,
+      "y": 7.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "createrailwaysnavigator:penalty_anchor",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "43F0CBD7491DFD6D"
+      ],
+      "tasks": [
+        {
+          "id": "35A590A1E3F79277",
+          "type": "item",
+          "item": {
+            "id": "createrailwaysnavigator:penalty_anchor",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "79DB4BCC61C941A4",
+          "type": "xp",
+          "xp": 24
+        }
+      ]
+    },
+    {
+      "id": "20D7D9C5F26AA35C",
+      "x": 14.0,
+      "y": 7.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "deeperdarker:sonorous_staff",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "43F0CBD7491DFD6D"
+      ],
+      "tasks": [
+        {
+          "id": "672F50B3F5FFC806",
+          "type": "item",
+          "item": {
+            "id": "deeperdarker:sonorous_staff",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "41EC4076F034C3BD",
+          "type": "xp",
+          "xp": 24
+        }
+      ]
+    },
+    {
+      "id": "28E4BEFAEE1AF064",
+      "x": 16.0,
+      "y": 7.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "endermanoverhaul:corrupted_shield",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "43F0CBD7491DFD6D"
+      ],
+      "tasks": [
+        {
+          "id": "6B4B63C8D5A11733",
+          "type": "item",
+          "item": {
+            "id": "endermanoverhaul:corrupted_shield",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "487AFC420D7149A4",
+          "type": "xp",
+          "xp": 24
+        }
+      ]
+    },
+    {
+      "id": "1B645D2807B18168",
+      "x": 18.0,
+      "y": 7.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "enderscape:purpur_tiles",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "43F0CBD7491DFD6D"
+      ],
+      "tasks": [
+        {
+          "id": "547987D43E729FE9",
+          "type": "item",
+          "item": {
+            "id": "enderscape:purpur_tiles",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "31303EE858C97C2B",
+          "type": "xp",
+          "xp": 24
+        }
+      ]
+    },
+    {
+      "id": "2A7E9B7189137CE2",
+      "x": 20.0,
+      "y": 7.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "functionalstorage:ender_drawer",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "43F0CBD7491DFD6D"
+      ],
+      "tasks": [
+        {
+          "id": "59AB243D151E6F19",
+          "type": "item",
+          "item": {
+            "id": "functionalstorage:ender_drawer",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "69F870D9547CF11F",
+          "type": "xp",
+          "xp": 24
+        }
+      ]
+    },
+    {
+      "id": "42287E51A0C06588",
+      "x": 2.0,
+      "y": 9.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "immersiveengineering:resonanz_engineering",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "43F0CBD7491DFD6D"
+      ],
+      "tasks": [
+        {
+          "id": "629580324CCC964B",
+          "type": "item",
+          "item": {
+            "id": "immersiveengineering:resonanz_engineering",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2538BCAF314BB797",
+          "type": "xp",
+          "xp": 24
+        }
+      ]
+    },
+    {
+      "id": "4F39C74ECF513750",
+      "x": 4.0,
+      "y": 9.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "industrialforegoing:animal_baby_separator",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "43F0CBD7491DFD6D"
+      ],
+      "tasks": [
+        {
+          "id": "428972DF68D9C590",
+          "type": "item",
+          "item": {
+            "id": "industrialforegoing:animal_baby_separator",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "007A87006AF07B02",
+          "type": "xp",
+          "xp": 24
+        }
+      ]
+    },
+    {
+      "id": "371A85C1A20B21C0",
+      "x": 6.0,
+      "y": 9.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "mekanism:elite_injecting_factory",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "43F0CBD7491DFD6D"
+      ],
+      "tasks": [
+        {
+          "id": "441CFF81233DBBC8",
+          "type": "item",
+          "item": {
+            "id": "mekanism:elite_injecting_factory",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "57D1E45A15166F58",
+          "type": "xp",
+          "xp": 24
+        }
+      ]
+    },
+    {
+      "id": "4C7A3AA696E0D05E",
+      "x": 8.0,
+      "y": 9.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "mekanismadditions:black_reinforced_plastic",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "43F0CBD7491DFD6D"
+      ],
+      "tasks": [
+        {
+          "id": "0877F1046CBA3A61",
+          "type": "item",
+          "item": {
+            "id": "mekanismadditions:black_reinforced_plastic",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4DE81068D636170A",
+          "type": "xp",
+          "xp": 24
+        }
+      ]
+    },
+    {
+      "id": "1F098AA4148F9BEE",
+      "x": 10.0,
+      "y": 9.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "mekanismgenerators:advanced_solar_generator",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "43F0CBD7491DFD6D"
+      ],
+      "tasks": [
+        {
+          "id": "2974166FEF96F33C",
+          "type": "item",
+          "item": {
+            "id": "mekanismgenerators:advanced_solar_generator",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "7E0116EC6D2148F1",
+          "type": "xp",
+          "xp": 24
+        }
+      ]
+    },
+    {
+      "id": "6E14B0D271AEA5BE",
+      "x": 12.0,
+      "y": 9.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "mekanismtools:osmium_axe",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "43F0CBD7491DFD6D"
+      ],
+      "tasks": [
+        {
+          "id": "01A1D2F5D75E1D40",
+          "type": "item",
+          "item": {
+            "id": "mekanismtools:osmium_axe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6A4CFDFE6219BFC2",
+          "type": "xp",
+          "xp": 24
+        }
+      ]
+    },
+    {
+      "id": "7125B5B4649298F8",
+      "x": 14.0,
+      "y": 9.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "minecraft:dragon_head",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "43F0CBD7491DFD6D"
+      ],
+      "tasks": [
+        {
+          "id": "6746D8DD9E2E6F78",
+          "type": "item",
+          "item": {
+            "id": "minecraft:dragon_head",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "212AAF794441CBE5",
+          "type": "xp",
+          "xp": 24
+        }
+      ]
+    },
+    {
+      "id": "5CCBCD132CCC714E",
+      "x": 16.0,
+      "y": 9.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "oalgocraft:irradiated_axe",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "43F0CBD7491DFD6D"
+      ],
+      "tasks": [
+        {
+          "id": "41C4A2361C823C3D",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:irradiated_axe",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "45F0F660A6FBB565",
+          "type": "xp",
+          "xp": 24
+        }
+      ]
+    },
+    {
+      "id": "07652D6AEF55F84A",
+      "x": 18.0,
+      "y": 9.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "oritech:jetpack_elytra",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "43F0CBD7491DFD6D"
+      ],
+      "tasks": [
+        {
+          "id": "08D4E0A058746678",
+          "type": "item",
+          "item": {
+            "id": "oritech:jetpack_elytra",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "201E8166037052E4",
+          "type": "xp",
+          "xp": 24
+        }
+      ]
+    },
+    {
+      "id": "111A8D87F33E4DFF",
+      "x": 20.0,
+      "y": 9.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "pneumaticcraft:jet_boots_upgrade_5",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "43F0CBD7491DFD6D"
+      ],
+      "tasks": [
+        {
+          "id": "22AF26944DD8C662",
+          "type": "item",
+          "item": {
+            "id": "pneumaticcraft:jet_boots_upgrade_5",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "10C73EB49FB55FD4",
+          "type": "xp",
+          "xp": 24
+        }
+      ]
+    },
+    {
+      "id": "4FC6512C22BDC70E",
+      "x": 2.0,
+      "y": 11.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "powah:ender_core",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "43F0CBD7491DFD6D"
+      ],
+      "tasks": [
+        {
+          "id": "10339305AEDE8888",
+          "type": "item",
+          "item": {
+            "id": "powah:ender_core",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "5864DD5A4FC37C90",
+          "type": "xp",
+          "xp": 24
+        }
+      ]
+    },
+    {
+      "id": "2C9EC3AB2EE3F19A",
+      "x": 4.0,
+      "y": 11.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "railways:remote_lens",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "43F0CBD7491DFD6D"
+      ],
+      "tasks": [
+        {
+          "id": "4DEB2E3BDA2F2280",
+          "type": "item",
+          "item": {
+            "id": "railways:remote_lens",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "736D0EA14ABC9755",
+          "type": "xp",
+          "xp": 24
+        }
+      ]
+    },
+    {
+      "id": "17F4BF9D2F620F7E",
+      "x": 6.0,
+      "y": 11.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "refinedstorage_mekanism_integration:8192b_chemical_storage_part",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "43F0CBD7491DFD6D"
+      ],
+      "tasks": [
+        {
+          "id": "6047D6B84DDA1EF5",
+          "type": "item",
+          "item": {
+            "id": "refinedstorage_mekanism_integration:8192b_chemical_storage_part",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1969BBD7F8518622",
+          "type": "xp",
+          "xp": 24
+        }
+      ]
+    },
+    {
+      "id": "54FF30601073096F",
+      "x": 8.0,
+      "y": 11.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "sophisticatedstorage:xp_pump_upgrade",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "43F0CBD7491DFD6D"
+      ],
+      "tasks": [
+        {
+          "id": "07B7B92BC5E692AA",
+          "type": "item",
+          "item": {
+            "id": "sophisticatedstorage:xp_pump_upgrade",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "7C0AEFC88FCC4FB8",
+          "type": "xp",
+          "xp": 24
+        }
+      ]
+    },
+    {
+      "id": "789E58464DD7E692",
+      "x": 10.0,
+      "y": 11.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "storagedrawers:shroud_key",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "43F0CBD7491DFD6D"
+      ],
+      "tasks": [
+        {
+          "id": "4597D7055A5B048B",
+          "type": "item",
+          "item": {
+            "id": "storagedrawers:shroud_key",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "07838D0499DCBF1A",
+          "type": "xp",
+          "xp": 24
+        }
+      ]
+    }
+  ]
+}

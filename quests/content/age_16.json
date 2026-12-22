@@ -3,84 +3,99 @@
   "key": "singularity",
   "chapter_title": "Age of Singularity",
   "chapter_title_it": "Età della Singolarità",
-  "chapter_subtitle": "Singularity matter bends the final frontier around one decisive expedition.",
-  "chapter_subtitle_it": "La materia della singolarità piega l'ultima frontiera attorno a una spedizione decisiva.",
+  "chapter_subtitle": "Singularity matter converges every Age relic into infinity crafting.",
+  "chapter_subtitle_it": "La materia della singolarità converge ogni reliquia verso l'infinito.",
   "icon": "avaritia:infinity_ingot",
   "quests": [
     {
       "key": "a16_start",
       "title": "Enter the Age of Singularity",
       "title_it": "Entra nell'Età della Singolarità",
-      "subtitle": "Age of Singularity",
+      "subtitle": "Chapter Start · Age of Singularity",
+      "subtitle_it": "Inizio Capitolo · Età della Singolarità",
       "description": [
-        "Singularity matter bends the final frontier around one decisive expedition.",
-        "Confirm that this Age is now your active frontier."
+        "Singularity matter converges every Age relic into infinity crafting.",
+        "Mark the Age of Singularity as your active frontier to unlock its quests."
       ],
       "description_it": [
-        "La materia della singolarità piega l'ultima frontiera attorno a una spedizione decisiva.",
-        "Conferma questa Età come frontiera attiva."
+        "La materia della singolarità converge ogni reliquia verso l'infinito.",
+        "Conferma l'Età della Singolarità come frontiera attiva per sbloccare le missioni."
       ],
       "category": "Getting Started",
       "mandatory": true,
       "depends_on": [
         "a15_complete"
       ],
-      "icon": "avaritia:infinity_ingot",
+      "icon": "avaritia:neutron_pile",
       "tasks": [
         {
           "type": "checkmark",
-          "title": "Record your first field note"
+          "title": "Begin the Age of Singularity",
+          "title_it": "Inizia l'Età della Singolarità"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 260
+        }
+      ],
+      "shape": "hexagon"
     },
     {
       "key": "a16_field_kit",
-      "title": "Prepare a field kit",
-      "title_it": "Prepara un kit da campo",
-      "subtitle": "Age of Singularity",
+      "title": "Weave diamond lattices",
+      "title_it": "Intreccia reticoli di diamante",
+      "subtitle": "Field Prep · Age of Singularity",
+      "subtitle_it": "Preparazione · Età della Singolarità",
       "description": [
-        "Bring every Age relic to the core and face the pack's final encounter.",
-        "Singularity matter bends the final frontier around one decisive expedition."
+        "Every expedition in the Age of Singularity starts with reliable field gear.",
+        "Keep these supplies ready before heading underground or into new biomes."
       ],
       "description_it": [
-        "La materia della singolarità piega l'ultima frontiera attorno a una spedizione decisiva.",
-        "Porta tutte le reliquie al nucleo e affronta lo scontro conclusivo."
+        "Ogni spedizione nell'Età della Singolarità inizia con attrezzatura da campo affidabile.",
+        "Tieni pronte queste scorte prima di scendere in miniera o esplorare."
       ],
       "category": "Survival",
       "mandatory": true,
       "depends_on": [
         "a16_start"
       ],
-      "icon": "minecraft:torch",
+      "icon": "avaritia:diamond_lattice",
       "tasks": [
         {
           "type": "item",
-          "title": "Carry a dependable camp supply",
-          "item": "minecraft:torch",
-          "count": 8
+          "title": "Prepare weave diamond lattices",
+          "title_it": "Intreccia reticoli di diamante",
+          "item": "avaritia:diamond_lattice",
+          "count": 2
         }
       ],
       "rewards": [
         {
           "type": "item",
-          "item": "minecraft:torch",
+          "item": "avaritia:neutron_pile",
           "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 180
         }
       ]
     },
     {
       "key": "a16_signature_material",
       "title": "Secure singularity core",
-      "title_it": "Ottieni singularity core",
-      "subtitle": "Age of Singularity",
+      "title_it": "Ottieni il nucleo della singolarità",
+      "subtitle": "Key Material · Age of Singularity",
+      "subtitle_it": "Materiale Chiave · Età della Singolarità",
       "description": [
-        "Bring every Age relic to the core and face the pack's final encounter.",
-        "Singularity matter bends the final frontier around one decisive expedition."
+        "Singularity core is the defining material of the Age of Singularity.",
+        "You need a steady supply to forge this tier's tools, weapons, and armor."
       ],
       "description_it": [
-        "La materia della singolarità piega l'ultima frontiera attorno a una spedizione decisiva.",
-        "Porta tutte le reliquie al nucleo e affronta lo scontro conclusivo."
+        "Materiale simbolo dell'Età della Singolarità: il nucleo della singolarità.",
+        "Ti servirà in quantità costante per forgiare utensili, armi e armature."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -91,7 +106,8 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Gather the signature material: singularity core",
+          "title": "Gather 4x singularity core",
+          "title_it": "Raccogli 4x il nucleo della singolarità",
           "item": "oalgocraft:singularity_core",
           "count": 4
         }
@@ -99,23 +115,28 @@
       "rewards": [
         {
           "type": "item",
-          "item": "oalgocraft:singularity_core",
-          "count": 2
+          "item": "avaritia:record_fragment",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 270
         }
       ]
     },
     {
       "key": "a16_pickaxe",
-      "title": "Make a mining tool",
-      "title_it": "Crea uno strumento da miniera",
-      "subtitle": "Age of Singularity",
+      "title": "Singularity Pickaxe",
+      "title_it": "Piccone della Singolarità",
+      "subtitle": "Tools · Age of Singularity",
+      "subtitle_it": "Utensili · Età della Singolarità",
       "description": [
-        "Bring every Age relic to the core and face the pack's final encounter.",
-        "Singularity matter bends the final frontier around one decisive expedition."
+        "Forge the Singularity pickaxe to crack tougher ores and speed up mining.",
+        "Stronger mining tiers unlock essential resources for later branches."
       ],
       "description_it": [
-        "La materia della singolarità piega l'ultima frontiera attorno a una spedizione decisiva.",
-        "Porta tutte le reliquie al nucleo e affronta lo scontro conclusivo."
+        "Forgia il Piccone della Singolarità per rompere minerali più duri e scavare più veloce.",
+        "Un grado superiore apre l'accesso alle risorse dei rami successivi."
       ],
       "category": "Mining",
       "mandatory": true,
@@ -126,24 +147,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age pickaxe",
+          "title": "Craft the Singularity pickaxe",
+          "title_it": "Forgia il Piccone della Singolarità",
           "item": "oalgocraft:singularity_pickaxe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 217
+        }
+      ]
     },
     {
       "key": "a16_axe",
-      "title": "Equip for woodwork",
-      "title_it": "Preparati a lavorare il legno",
-      "subtitle": "Age of Singularity",
+      "title": "Singularity Axe",
+      "title_it": "Ascia della Singolarità",
+      "subtitle": "Tools · Age of Singularity",
+      "subtitle_it": "Utensili · Età della Singolarità",
       "description": [
-        "Bring every Age relic to the core and face the pack's final encounter.",
-        "Singularity matter bends the final frontier around one decisive expedition."
+        "The Singularity axe harvests timber quickly and doubles as a heavy cleaver.",
+        "This node opens the armor crafting chain and storage upgrades."
       ],
       "description_it": [
-        "La materia della singolarità piega l'ultima frontiera attorno a una spedizione decisiva.",
-        "Porta tutte le reliquie al nucleo e affronta lo scontro conclusivo."
+        "L'Ascia della Singolarità abbatte il legname rapidamente e colpisce duro in mischia.",
+        "Questo nodo sblocca il ramo dell'armatura e il potenziamento dei depositi."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -154,24 +182,36 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age axe",
+          "title": "Craft the Singularity axe",
+          "title_it": "Forgia l'Ascia della Singolarità",
           "item": "oalgocraft:singularity_axe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "avaritia:neutron_pile",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 180
+        }
+      ]
     },
     {
       "key": "a16_shovel",
-      "title": "Shape the terrain",
-      "title_it": "Modella il terreno",
-      "subtitle": "Age of Singularity",
+      "title": "Singularity Shovel",
+      "title_it": "Pala della Singolarità",
+      "subtitle": "Tools · Age of Singularity",
+      "subtitle_it": "Utensili · Età della Singolarità",
       "description": [
-        "Bring every Age relic to the core and face the pack's final encounter.",
-        "Singularity matter bends the final frontier around one decisive expedition."
+        "Use the Singularity shovel to clear earth, gravel, and sand when expanding your base.",
+        "Fast terrain clearing saves time during quarry and build projects."
       ],
       "description_it": [
-        "La materia della singolarità piega l'ultima frontiera attorno a una spedizione decisiva.",
-        "Porta tutte le reliquie al nucleo e affronta lo scontro conclusivo."
+        "Usa la Pala della Singolarità per rimuovere terra, ghiaia e sabbia mentre espandi la base.",
+        "Spianare rapidamente il terreno velocizza cave e costruzioni."
       ],
       "category": "Crafting",
       "mandatory": true,
@@ -182,24 +222,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age shovel",
+          "title": "Craft the Singularity shovel",
+          "title_it": "Forgia la Pala della Singolarità",
           "item": "oalgocraft:singularity_shovel"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 178
+        }
+      ]
     },
     {
       "key": "a16_hoe",
-      "title": "Secure a harvest",
-      "title_it": "Assicura un raccolto",
-      "subtitle": "Age of Singularity",
+      "title": "Singularity Hoe",
+      "title_it": "Zappa della Singolarità",
+      "subtitle": "Farming · Age of Singularity",
+      "subtitle_it": "Agricoltura · Età della Singolarità",
       "description": [
-        "Bring every Age relic to the core and face the pack's final encounter.",
-        "Singularity matter bends the final frontier around one decisive expedition."
+        "Till productive farmland and clear leaves with the Singularity hoe.",
+        "Reliable harvests keep your food diversity high throughout the Age."
       ],
       "description_it": [
-        "La materia della singolarità piega l'ultima frontiera attorno a una spedizione decisiva.",
-        "Porta tutte le reliquie al nucleo e affronta lo scontro conclusivo."
+        "Ara campi fertili e ripulisci le chiome con la Zappa della Singolarità.",
+        "Un buon raccolto mantiene alta la varietà alimentare per tutta l'Età."
       ],
       "category": "Farming",
       "mandatory": true,
@@ -210,24 +257,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age hoe",
+          "title": "Craft the Singularity hoe",
+          "title_it": "Forgia la Zappa della Singolarità",
           "item": "oalgocraft:singularity_hoe"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 178
+        }
+      ]
     },
     {
       "key": "a16_sword",
-      "title": "Train with the new edge",
-      "title_it": "Addestrati con la nuova lama",
-      "subtitle": "Age of Singularity",
+      "title": "Singularity Sword",
+      "title_it": "Spada della Singolarità",
+      "subtitle": "Combat · Age of Singularity",
+      "subtitle_it": "Combattimento · Età della Singolarità",
       "description": [
-        "Bring every Age relic to the core and face the pack's final encounter.",
-        "Singularity matter bends the final frontier around one decisive expedition."
+        "A sharp Singularity blade is essential before facing this Age's guardian.",
+        "Pair it with armor and food before venturing into hostile territory."
       ],
       "description_it": [
-        "La materia della singolarità piega l'ultima frontiera attorno a una spedizione decisiva.",
-        "Porta tutte le reliquie al nucleo e affronta lo scontro conclusivo."
+        "Una lama della Singolarità affilata è indispensabile contro il guardiano dell'Età.",
+        "Abbinala a un'armatura completa e provviste prima di uscire."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -238,24 +292,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age sword",
+          "title": "Craft the Singularity sword",
+          "title_it": "Forgia la Spada della Singolarità",
           "item": "oalgocraft:singularity_sword"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 270
+        }
+      ]
     },
     {
       "key": "a16_spear",
-      "title": "Choose a reach weapon",
-      "title_it": "Scegli un'arma dalla lunga portata",
-      "subtitle": "Age of Singularity",
+      "title": "Singularity Spear",
+      "title_it": "Lancia della Singolarità",
+      "subtitle": "Optional Weapon · Age of Singularity",
+      "subtitle_it": "Arma Facoltativa · Età della Singolarità",
       "description": [
-        "Bring every Age relic to the core and face the pack's final encounter.",
-        "Singularity matter bends the final frontier around one decisive expedition."
+        "The Singularity spear trades sweeping cuts for safer reach against charging foes.",
+        "Ideal for holding narrow dungeon corridors and mounted duels."
       ],
       "description_it": [
-        "La materia della singolarità piega l'ultima frontiera attorno a una spedizione decisiva.",
-        "Porta tutte le reliquie al nucleo e affronta lo scontro conclusivo."
+        "La Lancia della Singolarità offre portata superiore per tenere a distanza i nemici.",
+        "Ideale nei corridoi stretti dei dungeon e negli scontri veloci."
       ],
       "category": "Weapons and Armor",
       "mandatory": false,
@@ -266,24 +327,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age spear",
+          "title": "Craft the Singularity spear",
+          "title_it": "Forgia la Lancia della Singolarità",
           "item": "oalgocraft:singularity_spear"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 217
+        }
+      ]
     },
     {
       "key": "a16_helmet",
-      "title": "Protect the head",
-      "title_it": "Proteggi la testa",
-      "subtitle": "Age of Singularity",
+      "title": "Singularity Helmet",
+      "title_it": "Elmo della Singolarità",
+      "subtitle": "Armor 1/4 · Age of Singularity",
+      "subtitle_it": "Armatura 1/4 · Età della Singolarità",
       "description": [
-        "Bring every Age relic to the core and face the pack's final encounter.",
-        "Singularity matter bends the final frontier around one decisive expedition."
+        "Start the Singularity armor set by shielding your head against ambush hits.",
+        "Completing the full set dramatically improves boss survivability."
       ],
       "description_it": [
-        "La materia della singolarità piega l'ultima frontiera attorno a una spedizione decisiva.",
-        "Porta tutte le reliquie al nucleo e affronta lo scontro conclusivo."
+        "Inizia il set d'armatura della Singolarità proteggendo la testa dagli agguati.",
+        "Completare il set aumenta drasticamente la resistenza contro i boss."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -294,24 +362,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age helmet",
+          "title": "Craft the Singularity helmet",
+          "title_it": "Forgia l'Elmo della Singolarità",
           "item": "oalgocraft:singularity_helmet"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 180
+        }
+      ]
     },
     {
       "key": "a16_chestplate",
-      "title": "Build a strong cuirass",
-      "title_it": "Crea una corazza resistente",
-      "subtitle": "Age of Singularity",
+      "title": "Singularity Chestplate",
+      "title_it": "Corazza della Singolarità",
+      "subtitle": "Armor 2/4 · Age of Singularity",
+      "subtitle_it": "Armatura 2/4 · Età della Singolarità",
       "description": [
-        "Bring every Age relic to the core and face the pack's final encounter.",
-        "Singularity matter bends the final frontier around one decisive expedition."
+        "The Singularity chestplate supplies the bulk of your armor rating.",
+        "Enchant it early if you plan to explore dangerous structures."
       ],
       "description_it": [
-        "La materia della singolarità piega l'ultima frontiera attorno a una spedizione decisiva.",
-        "Porta tutte le reliquie al nucleo e affronta lo scontro conclusivo."
+        "La Corazza della Singolarità garantisce la parte principale della tua difesa.",
+        "Valuta di incantarla presto prima di entrare in strutture pericolose."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -322,24 +397,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age chestplate",
+          "title": "Craft the Singularity chestplate",
+          "title_it": "Forgia la Corazza della Singolarità",
           "item": "oalgocraft:singularity_chestplate"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 270
+        }
+      ]
     },
     {
       "key": "a16_leggings",
-      "title": "Protect the legs",
-      "title_it": "Proteggi le gambe",
-      "subtitle": "Age of Singularity",
+      "title": "Singularity Leggings",
+      "title_it": "Gambali della Singolarità",
+      "subtitle": "Armor 3/4 · Age of Singularity",
+      "subtitle_it": "Armatura 3/4 · Età della Singolarità",
       "description": [
-        "Bring every Age relic to the core and face the pack's final encounter.",
-        "Singularity matter bends the final frontier around one decisive expedition."
+        "Reinforce your stance with Singularity leggings before the final push.",
+        "Three-quarters of the armor set is now ready for heavy combat."
       ],
       "description_it": [
-        "La materia della singolarità piega l'ultima frontiera attorno a una spedizione decisiva.",
-        "Porta tutte le reliquie al nucleo e affronta lo scontro conclusivo."
+        "Rinforza la tua difesa con i Gambali della Singolarità prima dello scontro.",
+        "Tre quarti del set d'armatura sono ora pronti per il combattimento."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -350,24 +432,31 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age leggings",
+          "title": "Craft the Singularity leggings",
+          "title_it": "Forgia i Gambali della Singolarità",
           "item": "oalgocraft:singularity_leggings"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 217
+        }
+      ]
     },
     {
       "key": "a16_boots",
-      "title": "Finish the armor set",
-      "title_it": "Completa il set d'armatura",
-      "subtitle": "Age of Singularity",
+      "title": "Singularity Boots",
+      "title_it": "Stivali della Singolarità",
+      "subtitle": "Armor 4/4 · Age of Singularity",
+      "subtitle_it": "Armatura 4/4 · Età della Singolarità",
       "description": [
-        "Bring every Age relic to the core and face the pack's final encounter.",
-        "Singularity matter bends the final frontier around one decisive expedition."
+        "Complete the Singularity armor set and prepare to challenge the Age boss.",
+        "Together with your sword, this unlocks the chapter's trial of strength."
       ],
       "description_it": [
-        "La materia della singolarità piega l'ultima frontiera attorno a una spedizione decisiva.",
-        "Porta tutte le reliquie al nucleo e affronta lo scontro conclusivo."
+        "Completa il set d'armatura della Singolarità e preparati a sfidare il boss dell'Età.",
+        "Insieme alla spada, apre la prova di forza conclusiva del capitolo."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -378,116 +467,195 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Craft the Age boots",
+          "title": "Craft the Singularity boots",
+          "title_it": "Forgia gli Stivali della Singolarità",
           "item": "oalgocraft:singularity_boots"
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 217
+        }
+      ]
     },
     {
       "key": "a16_research",
-      "title": "Study the Age signature",
-      "title_it": "Studia la firma dell'Età",
-      "subtitle": "Age of Singularity",
+      "title": "Condense crystal matrix",
+      "title_it": "Condensa la matrice cristallina",
+      "subtitle": "Research · Age of Singularity",
+      "subtitle_it": "Ricerca · Età della Singolarità",
       "description": [
-        "Bring every Age relic to the core and face the pack's final encounter.",
-        "Singularity matter bends the final frontier around one decisive expedition."
+        "Crystal matrix patterns prepare your workshop for true infinity crafting.",
+        "This unlocks the core Age of Singularity mod progression line."
       ],
       "description_it": [
-        "La materia della singolarità piega l'ultima frontiera attorno a una spedizione decisiva.",
-        "Porta tutte le reliquie al nucleo e affronta lo scontro conclusivo."
+        "La matrice cristallina prepara l'officina alla forgiatura dell'infinito.",
+        "Sblocca il percorso principale delle mod dell'Età della Singolarità."
       ],
       "category": "Research",
       "mandatory": true,
       "depends_on": [
         "a16_signature_material"
       ],
-      "icon": "avaritia:infinity_ingot",
+      "icon": "avaritia:crystal_matrix",
       "tasks": [
         {
           "type": "item",
-          "title": "Secure the Age research item",
-          "item": "avaritia:infinity_ingot"
+          "title": "Condense crystal matrix",
+          "title_it": "Condensa la matrice cristallina",
+          "item": "avaritia:crystal_matrix",
+          "count": 1
         }
       ],
       "rewards": [
         {
           "type": "item",
-          "item": "avaritia:infinity_ingot",
+          "item": "minecraft:beacon",
           "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 275
         }
       ]
     },
     {
       "key": "a16_farm",
-      "title": "Improve the food supply",
-      "title_it": "Migliora le scorte di cibo",
-      "subtitle": "Age of Singularity",
+      "title": "Cook the ultimate stew",
+      "title_it": "Cucina lo stufato supremo",
+      "subtitle": "Optional Supplies · Age of Singularity",
+      "subtitle_it": "Scorte Facoltative · Età della Singolarità",
       "description": [
-        "Bring every Age relic to the core and face the pack's final encounter.",
-        "Singularity matter bends the final frontier around one decisive expedition."
+        "Stock proper Age of Singularity rations to sustain exploration and combat healing.",
+        "Varied diets grant stronger buffs through Nourished."
       ],
       "description_it": [
-        "La materia della singolarità piega l'ultima frontiera attorno a una spedizione decisiva.",
-        "Porta tutte le reliquie al nucleo e affronta lo scontro conclusivo."
+        "Prepara provviste adatte all'Età della Singolarità per sostenere esplorazioni e battaglie.",
+        "Una dieta varia offre bonus migliori tramite Nourished."
       ],
       "category": "Farming",
       "mandatory": false,
       "depends_on": [
         "a16_hoe"
       ],
-      "icon": "minecraft:bread",
+      "icon": "avaritia:ultimate_stew",
       "tasks": [
         {
           "type": "item",
-          "title": "Keep a nourishing meal in reserve",
-          "item": "minecraft:bread",
-          "count": 8
+          "title": "Cook the ultimate stew",
+          "title_it": "Cucina lo stufato supremo",
+          "item": "avaritia:ultimate_stew",
+          "count": 1
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "avaritia:cosmic_meatballs",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 180
+        }
+      ]
     },
     {
       "key": "a16_storage",
-      "title": "Organize the workshop",
-      "title_it": "Organizza il laboratorio",
-      "subtitle": "Age of Singularity",
+      "title": "Hold an endest pearl",
+      "title_it": "Crea una perla suprema",
+      "subtitle": "Optional Logistics · Age of Singularity",
+      "subtitle_it": "Logistica Facoltativa · Età della Singolarità",
       "description": [
-        "Bring every Age relic to the core and face the pack's final encounter.",
-        "Singularity matter bends the final frontier around one decisive expedition."
+        "Upgrade your workshop logistics with Age of Singularity storage solutions.",
+        "Organized chests and networks save hours of sorting late-game loot."
       ],
       "description_it": [
-        "La materia della singolarità piega l'ultima frontiera attorno a una spedizione decisiva.",
-        "Porta tutte le reliquie al nucleo e affronta lo scontro conclusivo."
+        "Migliora la logistica dell'officina con soluzioni di stoccaggio dell'Età della Singolarità.",
+        "Un magazzino ordinato risparmia ore nella gestione del bottino."
       ],
       "category": "Storage",
       "mandatory": false,
       "depends_on": [
         "a16_axe"
       ],
-      "icon": "minecraft:chest",
+      "icon": "avaritia:endest_pearl",
       "tasks": [
         {
           "type": "item",
-          "title": "Build a reliable storage chest",
-          "item": "minecraft:chest",
-          "count": 2
+          "title": "Hold an endest pearl",
+          "title_it": "Crea una perla suprema",
+          "item": "avaritia:endest_pearl",
+          "count": 1
         }
       ],
-      "rewards": []
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:nether_star",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 180
+        }
+      ]
+    },
+    {
+      "key": "a16_automation",
+      "title": "Craft a neutron gear",
+      "title_it": "Forgia un ingranaggio di neutronio",
+      "subtitle": "Optional Automation · Age of Singularity",
+      "subtitle_it": "Automazione Facoltativa · Età della Singolarità",
+      "description": [
+        "Set up repeatable Age of Singularity production to cut manual grinding.",
+        "Each Age rewards players who automate common crafting bottlenecks."
+      ],
+      "description_it": [
+        "Imposta produzione ripetibile nell'Età della Singolarità per ridurre il lavoro manuale.",
+        "Ogni Età premia chi automatizza i colli di bottiglia più frequenti."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a16_research"
+      ],
+      "icon": "avaritia:neutron_gear",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a neutron gear",
+          "title_it": "Forgia un ingranaggio di neutronio",
+          "item": "avaritia:neutron_gear",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "avaritia:star_fuel",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 270
+        }
+      ]
     },
     {
       "key": "a16_frontier",
-      "title": "Scout the frontier",
-      "title_it": "Esplora la frontiera",
-      "subtitle": "Age of Singularity",
+      "title": "Enter The Singularity",
+      "title_it": "Esplora la Singolarità",
+      "subtitle": "Dimension · Age of Singularity",
+      "subtitle_it": "Dimensione · Età della Singolarità",
       "description": [
-        "Bring every Age relic to the core and face the pack's final encounter.",
-        "Singularity matter bends the final frontier around one decisive expedition."
+        "Cross into The Singularity once your gear is ready for tougher encounters.",
+        "Scout resources and landmarks unique to this Age of Singularity dimension."
       ],
       "description_it": [
-        "La materia della singolarità piega l'ultima frontiera attorno a una spedizione decisiva.",
-        "Porta tutte le reliquie al nucleo e affronta lo scontro conclusivo."
+        "Attraversa il portale verso la Singolarità quando il tuo equipaggiamento è pronto.",
+        "Scopri risorse e strutture uniche di questa dimensione dell'Età della Singolarità."
       ],
       "category": "Exploration",
       "mandatory": false,
@@ -495,56 +663,41 @@
         "a16_sword",
         "a16_research"
       ],
-      "icon": "avaritia:infinity_ingot",
+      "icon": "minecraft:end_crystal",
       "tasks": [
         {
           "type": "dimension",
-          "title": "Travel into the Age frontier",
+          "title": "Travel to The Singularity",
+          "title_it": "Raggiungi la Singolarità",
           "dimension": "oalgocraft:age16"
         }
       ],
-      "rewards": []
-    },
-    {
-      "key": "a16_automation",
-      "title": "Establish repeatable work",
-      "title_it": "Imposta un lavoro ripetibile",
-      "subtitle": "Age of Singularity",
-      "description": [
-        "Bring every Age relic to the core and face the pack's final encounter.",
-        "Singularity matter bends the final frontier around one decisive expedition."
-      ],
-      "description_it": [
-        "La materia della singolarità piega l'ultima frontiera attorno a una spedizione decisiva.",
-        "Porta tutte le reliquie al nucleo e affronta lo scontro conclusivo."
-      ],
-      "category": "Automation",
-      "mandatory": false,
-      "depends_on": [
-        "a16_research"
-      ],
-      "icon": "avaritia:infinity_ingot",
-      "tasks": [
+      "rewards": [
         {
           "type": "item",
-          "title": "Apply the Age signature to a working station",
-          "item": "avaritia:infinity_ingot"
+          "item": "avaritia:cosmic_meatballs",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 370
         }
       ],
-      "rewards": []
+      "shape": "diamond"
     },
     {
       "key": "a16_step_extreme_table",
       "title": "Build an extreme crafting table",
       "title_it": "Costruisci un tavolo da lavoro estremo",
-      "subtitle": "Age of Singularity",
+      "subtitle": "Step 1/5 · Age of Singularity",
+      "subtitle_it": "Passo 1/5 · Età della Singolarità",
       "description": [
-        "Singularity matter bends the final frontier around one decisive expedition.",
-        "A required step of this Age's progression."
+        "Step 1 of 5 along the Age of Singularity progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "La materia della singolarità piega l'ultima frontiera attorno a una spedizione decisiva.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 1 di 5 nel percorso dell'Età della Singolarità.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -556,28 +709,31 @@
         {
           "type": "item",
           "title": "Build an extreme crafting table",
+          "title_it": "Costruisci un tavolo da lavoro estremo",
           "item": "avaritia:extreme_crafting_table",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        2
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 214
+        }
       ]
     },
     {
       "key": "a16_step_crystal_matrix",
-      "title": "Forge crystal matrix",
-      "title_it": "Forgia matrice cristallina",
-      "subtitle": "Age of Singularity",
+      "title": "Forge crystal matrix ingots",
+      "title_it": "Forgia lingotti di matrice cristallina",
+      "subtitle": "Step 2/5 · Age of Singularity",
+      "subtitle_it": "Passo 2/5 · Età della Singolarità",
       "description": [
-        "Singularity matter bends the final frontier around one decisive expedition.",
-        "A required step of this Age's progression."
+        "Step 2 of 5 along the Age of Singularity progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "La materia della singolarità piega l'ultima frontiera attorno a una spedizione decisiva.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 2 di 5 nel percorso dell'Età della Singolarità.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -588,29 +744,32 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Forge crystal matrix",
+          "title": "Forge crystal matrix ingots",
+          "title_it": "Forgia lingotti di matrice cristallina",
           "item": "avaritia:crystal_matrix_ingot",
           "count": 4
         }
       ],
-      "rewards": [],
-      "position": [
-        -13,
-        4
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 214
+        }
       ]
     },
     {
       "key": "a16_step_neutron_collector",
       "title": "Collect neutrons",
-      "title_it": "Raccogli neutroni",
-      "subtitle": "Age of Singularity",
+      "title_it": "Costruisci un collettore di neutroni",
+      "subtitle": "Step 3/5 · Age of Singularity",
+      "subtitle_it": "Passo 3/5 · Età della Singolarità",
       "description": [
-        "Singularity matter bends the final frontier around one decisive expedition.",
-        "A required step of this Age's progression."
+        "Step 3 of 5 along the Age of Singularity progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "La materia della singolarità piega l'ultima frontiera attorno a una spedizione decisiva.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 3 di 5 nel percorso dell'Età della Singolarità.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -622,28 +781,31 @@
         {
           "type": "item",
           "title": "Collect neutrons",
+          "title_it": "Costruisci un collettore di neutroni",
           "item": "avaritia:neutron_collector",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        6
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 214
+        }
       ]
     },
     {
       "key": "a16_step_neutronium",
       "title": "Compress neutronium",
       "title_it": "Comprimi il neutronio",
-      "subtitle": "Age of Singularity",
+      "subtitle": "Step 4/5 · Age of Singularity",
+      "subtitle_it": "Passo 4/5 · Età della Singolarità",
       "description": [
-        "Singularity matter bends the final frontier around one decisive expedition.",
-        "A required step of this Age's progression."
+        "Step 4 of 5 along the Age of Singularity progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "La materia della singolarità piega l'ultima frontiera attorno a una spedizione decisiva.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 4 di 5 nel percorso dell'Età della Singolarità.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -655,28 +817,31 @@
         {
           "type": "item",
           "title": "Compress neutronium",
+          "title_it": "Comprimi il neutronio",
           "item": "avaritia:neutron_ingot",
           "count": 4
         }
       ],
-      "rewards": [],
-      "position": [
-        -13,
-        8
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 214
+        }
       ]
     },
     {
       "key": "a16_step_infinity",
       "title": "Forge an infinity ingot",
       "title_it": "Forgia un lingotto dell'infinito",
-      "subtitle": "Age of Singularity",
+      "subtitle": "Step 5/5 · Age of Singularity",
+      "subtitle_it": "Passo 5/5 · Età della Singolarità",
       "description": [
-        "Singularity matter bends the final frontier around one decisive expedition.",
-        "A required step of this Age's progression."
+        "Step 5 of 5 along the Age of Singularity progression path.",
+        "Complete this milestone to unlock the next station or tier resource."
       ],
       "description_it": [
-        "La materia della singolarità piega l'ultima frontiera attorno a una spedizione decisiva.",
-        "Un passo obbligatorio della progressione di questa Età."
+        "Passo 5 di 5 nel percorso dell'Età della Singolarità.",
+        "Completa questa tappa per sbloccare la stazione o risorsa successiva."
       ],
       "category": "Research",
       "mandatory": true,
@@ -688,62 +853,79 @@
         {
           "type": "item",
           "title": "Forge an infinity ingot",
+          "title_it": "Forgia un lingotto dell'infinito",
           "item": "avaritia:infinity_ingot",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        -10,
-        10
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:experience_bottle",
+          "count": 32
+        },
+        {
+          "type": "xp",
+          "amount": 217
+        }
       ]
     },
     {
       "key": "a16_boss_victory",
       "title": "Defeat the Singularity Guardian",
       "title_it": "Sconfiggi il Guardiano della Singolarità",
-      "subtitle": "Age of Singularity",
+      "subtitle": "Final Encounter",
+      "subtitle_it": "Scontro Finale",
       "description": [
-        "The catalyst has opened the final encounter.",
-        "Return with proof that the guardian fell."
+        "The Singularity Catalyst opens the final encounter of OalgoCraft.",
+        "Defeat the summoned guardian to complete the pack's ultimate challenge."
       ],
       "description_it": [
-        "Il catalizzatore ha aperto lo scontro conclusivo.",
-        "Torna con la prova della sconfitta del guardiano."
+        "Il Catalizzatore della Singolarità apre lo scontro finale di OalgoCraft.",
+        "Sconfiggi il guardiano evocato per completare la sfida suprema."
       ],
       "category": "Endgame",
       "mandatory": false,
       "depends_on": [
         "a16_complete"
       ],
-      "icon": "avaritia:infinity_ingot",
+      "icon": "avaritia:infinity_catalyst",
       "tasks": [
         {
           "type": "kill",
           "title": "Defeat the Ender Guardian in the Singularity",
+          "title_it": "Sconfiggi l'Ender Guardian nella Singolarità",
           "entity": "cataclysm:ender_guardian",
           "custom_name": "The Singularity",
           "count": 1
         }
       ],
-      "rewards": [],
-      "position": [
-        15,
-        15
-      ]
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:enchanted_golden_apple",
+          "count": 8
+        },
+        {
+          "type": "xp_levels",
+          "amount": 25
+        }
+      ],
+      "shape": "gear"
     },
     {
       "key": "a16_complete",
       "title": "Complete the Age of Singularity",
       "title_it": "Completa l'Età della Singolarità",
       "subtitle": "Mandatory Age milestone",
+      "subtitle_it": "Tappa obbligatoria dell'Età",
       "description": [
-        "Singularity matter bends the final frontier around one decisive expedition.",
-        "Bring the final relic to the chapter seal and claim the Singularity catalyst."
+        "Singularity matter converges every Age relic into infinity crafting.",
+        "Gather all 16 relics at the final seal to claim the Singularity Catalyst and 2 class points."
       ],
       "description_it": [
-        "La materia della singolarità piega l'ultima frontiera attorno a una spedizione decisiva.",
-        "Consegna l'ultima reliquia e ottieni il catalizzatore della Singolarità."
+        "La materia della singolarità converge ogni reliquia verso l'infinito.",
+        "Riunisci tutte le 16 reliquie al sigillo finale per ottenere il Catalizzatore della Singolarità e 2 punti classe."
       ],
       "category": "Endgame",
       "mandatory": true,
@@ -771,97 +953,113 @@
       "tasks": [
         {
           "type": "item",
-          "title": "Present the Age relic",
+          "title": "Present the Age of Singularity relic",
+          "title_it": "Consegna la reliquia dell'Età della Singolarità",
           "item": "oalgocraft:relic_singularity",
           "count": 1
         },
         {
           "type": "item",
           "title": "Bring the Primitive Age relic",
+          "title_it": "Porta la reliquia dell'Età Primitiva",
           "item": "oalgocraft:relic_primitive",
           "count": 1
         },
         {
           "type": "item",
           "title": "Bring the Stone Age relic",
+          "title_it": "Porta la reliquia dell'Età della Pietra",
           "item": "oalgocraft:relic_stone",
           "count": 1
         },
         {
           "type": "item",
           "title": "Bring the Copper Age relic",
+          "title_it": "Porta la reliquia dell'Età del Rame",
           "item": "oalgocraft:relic_copper",
           "count": 1
         },
         {
           "type": "item",
           "title": "Bring the Bronze Age relic",
+          "title_it": "Porta la reliquia dell'Età del Bronzo",
           "item": "oalgocraft:relic_bronze",
           "count": 1
         },
         {
           "type": "item",
           "title": "Bring the Iron Age relic",
+          "title_it": "Porta la reliquia dell'Età del Ferro",
           "item": "oalgocraft:relic_iron",
           "count": 1
         },
         {
           "type": "item",
           "title": "Bring the Medieval Age relic",
+          "title_it": "Porta la reliquia dell'Età Medievale",
           "item": "oalgocraft:relic_medieval",
           "count": 1
         },
         {
           "type": "item",
           "title": "Bring the Renaissance Age relic",
+          "title_it": "Porta la reliquia dell'Età del Rinascimento",
           "item": "oalgocraft:relic_renaissance",
           "count": 1
         },
         {
           "type": "item",
           "title": "Bring the Industrial Age relic",
+          "title_it": "Porta la reliquia dell'Età Industriale",
           "item": "oalgocraft:relic_industrial",
           "count": 1
         },
         {
           "type": "item",
           "title": "Bring the Electrical Age relic",
+          "title_it": "Porta la reliquia dell'Età Elettrica",
           "item": "oalgocraft:relic_electrical",
           "count": 1
         },
         {
           "type": "item",
           "title": "Bring the Atomic Age relic",
+          "title_it": "Porta la reliquia dell'Età Atomica",
           "item": "oalgocraft:relic_atomic",
           "count": 1
         },
         {
           "type": "item",
           "title": "Bring the Futuristic Age relic",
+          "title_it": "Porta la reliquia dell'Età Futuristica",
           "item": "oalgocraft:relic_futuristic",
           "count": 1
         },
         {
           "type": "item",
           "title": "Bring the Cosmic Age relic",
+          "title_it": "Porta la reliquia dell'Età Cosmica",
           "item": "oalgocraft:relic_cosmic",
           "count": 1
         },
         {
           "type": "item",
           "title": "Bring the Divine Age relic",
+          "title_it": "Porta la reliquia dell'Età Divina",
           "item": "oalgocraft:relic_divine",
           "count": 1
         },
         {
           "type": "item",
           "title": "Bring the Dimensional Age relic",
+          "title_it": "Porta la reliquia dell'Età Dimensionale",
           "item": "oalgocraft:relic_dimensional",
           "count": 1
         },
         {
           "type": "item",
           "title": "Bring the Age of Oblivion relic",
+          "title_it": "Porta la reliquia dell'Età dell'Oblio",
           "item": "oalgocraft:relic_oblivion",
           "count": 1
         }
@@ -880,8 +1078,13 @@
           "type": "command",
           "command": "/puffish_skills points add @s puffish_skills:classes 2",
           "auto": "enabled"
+        },
+        {
+          "type": "xp_levels",
+          "amount": 11
         }
-      ]
+      ],
+      "shape": "octagon"
     }
   ]
 }
