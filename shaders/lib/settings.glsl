@@ -793,7 +793,10 @@ const vec3 aerochrome_color = mix(vec3(1.0, 0.0, 0.0), vec3(0.715, 0.303, 0.631)
 	#define LOW_HEALTH_EFFECT
 	#define LOW_HEALTH_EFFECT_START 6.0 // [1.0 2.0 3.0 4.0 5.0 6.0 7.0 8.0 9.0 10.0 11.0 12.0 13.0 14.0 15.0 16.0 17.0 18.0 19.0 20.0 21.0 22.0 23.0 24.0]
 	#define CRITICALLY_LOW_HEALTH_EFFECT_START 2.0 // [1.0 2.0 3.0 4.0 5.0 6.0 7.0 8.0 9.0 10.0 11.0 12.0 13.0 14.0 15.0 16.0]
-	#define TRANSLUCENT_ENTITIES
+	// Disabled by default (matches Bliss v2.1.2+): avoids opaque/modded entities forced onto
+	// gbuffers_entities_translucent (e.g. crimson_curse zombie/wither_skeleton) turning translucent
+	// and mis-ordering against depth under Iris Vulkan.
+	// #define TRANSLUCENT_ENTITIES
 #endif
 
 #ifdef LPV_ENABLED

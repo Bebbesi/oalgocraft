@@ -1,0 +1,11 @@
+{
+  "id": "client-bliss-entity-transparency",
+  "block": "client",
+  "priority": 1,
+  "status": "done",
+  "title": "Fix translucent zombie/wither_skeleton rendering in Bliss Vulkan shaders",
+  "description": "Disable TRANSLUCENT_ENTITIES by default in shaders/lib/settings.glsl (matching upstream Bliss v2.1.2+) so entities forced onto gbuffers_entities_translucent render solidly via gbuffers_entities, and guard the block-breaking multiply path in shaders/dimensions/composite3.fsh with unpack1.b > 0.5 && unpack1.a > 0.5 (matching data.a = 1.0 written only by all_particles.fsh DAMAGE_BLOCK_EFFECT) so translucent pixels can never be multiplied as block cracks.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Follow-up task port-26-crimson-curse-entity-layer tracks stripping the bogus rule-less entityRenderLayerOverride=translucent properties files from crimson_curse-26.4.jar. Verified with glslang static/compile/link/SPIR-V tests (0 errors across 422+408+90 stages and 6 compute shaders) and repo static CI checks. In-game check pending with enableShaders re-enabled."
+}

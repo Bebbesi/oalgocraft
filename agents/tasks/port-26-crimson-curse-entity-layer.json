@@ -1,0 +1,11 @@
+{
+  "id": "port-26-crimson-curse-entity-layer",
+  "block": "port-26",
+  "priority": 2,
+  "status": "todo",
+  "title": "Strip bogus entityRenderLayerOverride=translucent files from crimson_curse-26.4.jar",
+  "description": "crimson_curse-26.4.jar ships two rule-less ETF properties files (assets/minecraft/textures/entity/zombie/zombie.properties and assets/minecraft/textures/entity/wither_skeleton/wither_skeleton.properties) containing entityRenderLayerOverride=translucent even though both PNG textures are 100% opaque (alpha=255). ETF calls grabSpecialProperties before validating rules, so it logs 'contains no rules, this is invalid' yet still forces vanilla zombies and wither skeletons onto RenderTypes.entityTranslucent. Strip both entries in port/tools/ (with a --check/--apply test) so zombies and wither skeletons stay on the solid/cutout entity pipeline even when shader translucent entity support is enabled.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Local copy at _client/game/mods/crimson_curse-26.4.jar already verified clean with both entries removed (2563 -> 2561 entries, no remaining entityRenderLayerOverride entries)."
+}

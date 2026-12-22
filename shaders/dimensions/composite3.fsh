@@ -354,8 +354,9 @@ void main() {
 
 	vec4 TranslucentShader = texture2D(colortex2, texcoord);
 	// color = vec3(texcoord-0.5,0.0) * mat3(gbufferModelViewInverse);
-	// apply block breaking effect.
-	if(albedo.a > 0.01 && !isWater && TranslucentShader.a <= 0.0 && !isEntity) color = mix(color*6.0, color, luma(albedo.rgb)) * albedo.rgb;
+	// apply block breaking effect (all_particles.fsh DAMAGE_BLOCK_EFFECT writes data.a = 1.0 -> unpack1.ba ~ 1.0).
+	bool isDamageOverlay = unpack1.b > 0.5 && unpack1.a > 0.5;
+	if(albedo.a > 0.01 && isDamageOverlay && !isWater && TranslucentShader.a <= 0.0 && !isEntity) color = mix(color*6.0, color, luma(albedo.rgb)) * albedo.rgb;
 
   ////// --------------- BLEND TRANSLUCENT GBUFFERS 
   //////////// and do border fog on opaque and translucents
