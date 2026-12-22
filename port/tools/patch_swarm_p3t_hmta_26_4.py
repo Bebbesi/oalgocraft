@@ -26,10 +26,11 @@ and Client C5/C6/C7 across 6 MC 26.4 JARs:
    - BUG H1: fix inverted start_height bounds in
      data/bloxysstructures/worldgen/structure/underground_structure.json
      (min_inclusive above_bottom: 24, max_inclusive absolute: -77).
-   - Client C6: fix uppercase pre-1.21 mapIcon names (BANNER_RED -> red_banner, etc.) in
-     data/integrated_api/integrated_structure_map_trades/idas_maps.json.
+   - Client C6: fix pre-1.21/texture-name mapIcon values (BANNER_RED / red_banner -> banner_red, etc.)
+     in data/integrated_api/integrated_structure_map_trades/idas_maps.json to MC 26.4
+     MapDecorationTypes registry keys.
 4. integrated_dungeons_arise-26.4.jar:
-   - Client C6: fix the same idas_maps.json BANNER_* -> *_banner mapIcon names.
+   - Client C6: fix the same idas_maps.json mapIcon names to MC 26.4 banner_* registry keys.
 5. Tinkers-Suite-26.4.jar:
    - BUG H5: make "#mantle:hide_in_display" optional (required: false) in
      data/ceramics/tags/fluid/hide_in_bucket.json.
@@ -121,22 +122,38 @@ CERAMICS_TAG = "data/ceramics/tags/fluid/hide_in_bucket.json"
 SPELUNKERY_ITEMS = ("bunny_ears", "true_crown")
 
 BANNER_RENAMES = {
-    "BANNER_RED": "red_banner",
-    "BANNER_BROWN": "brown_banner",
-    "BANNER_CYAN": "cyan_banner",
-    "BANNER_YELLOW": "yellow_banner",
-    "BANNER_ORANGE": "orange_banner",
-    "BANNER_WHITE": "white_banner",
-    "BANNER_BLACK": "black_banner",
-    "BANNER_BLUE": "blue_banner",
-    "BANNER_GREEN": "green_banner",
-    "BANNER_PURPLE": "purple_banner",
-    "BANNER_PINK": "pink_banner",
-    "BANNER_LIME": "lime_banner",
-    "BANNER_MAGENTA": "magenta_banner",
-    "BANNER_GRAY": "gray_banner",
-    "BANNER_LIGHT_GRAY": "light_gray_banner",
-    "BANNER_LIGHT_BLUE": "light_blue_banner",
+    "BANNER_RED": "banner_red",
+    "red_banner": "banner_red",
+    "BANNER_BROWN": "banner_brown",
+    "brown_banner": "banner_brown",
+    "BANNER_CYAN": "banner_cyan",
+    "cyan_banner": "banner_cyan",
+    "BANNER_YELLOW": "banner_yellow",
+    "yellow_banner": "banner_yellow",
+    "BANNER_ORANGE": "banner_orange",
+    "orange_banner": "banner_orange",
+    "BANNER_WHITE": "banner_white",
+    "white_banner": "banner_white",
+    "BANNER_BLACK": "banner_black",
+    "black_banner": "banner_black",
+    "BANNER_BLUE": "banner_blue",
+    "blue_banner": "banner_blue",
+    "BANNER_GREEN": "banner_green",
+    "green_banner": "banner_green",
+    "BANNER_PURPLE": "banner_purple",
+    "purple_banner": "banner_purple",
+    "BANNER_PINK": "banner_pink",
+    "pink_banner": "banner_pink",
+    "BANNER_LIME": "banner_lime",
+    "lime_banner": "banner_lime",
+    "BANNER_MAGENTA": "banner_magenta",
+    "magenta_banner": "banner_magenta",
+    "BANNER_GRAY": "banner_gray",
+    "gray_banner": "banner_gray",
+    "BANNER_LIGHT_GRAY": "banner_light_gray",
+    "light_gray_banner": "banner_light_gray",
+    "BANNER_LIGHT_BLUE": "banner_light_blue",
+    "light_blue_banner": "banner_light_blue",
 }
 
 JAVA_PATCHER_SRC = r'''
