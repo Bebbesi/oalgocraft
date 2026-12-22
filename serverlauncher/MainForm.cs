@@ -407,7 +407,7 @@ public sealed class MainForm : Form
         var openPlayersBtn = MakeActionButton("Giocatori →", SurfaceRaised, () => SelectPage(2));
         AddActionButtons(controls, _dashStartButton, _dashStopButton, _dashRestartButton, _dashKillButton, openConsoleBtn, openPlayersBtn);
 
-        var (_, serverMetrics) = AddCard(stack, "Server metrics", "Live TPS, MSPT, and online players streamed from GPUCraft v2.0.2 (.oalgo-metrics.json) with automatic RCON fallback.", 162);
+        var (_, serverMetrics) = AddCard(stack, "Server metrics", "Live TPS, MSPT, and online players streamed from GPUCraft v2.0.4 (.oalgo-metrics.json) with automatic RCON fallback.", 162);
         var metricRow = new TableLayoutPanel { Width = 930, Height = 76, ColumnCount = 4, RowCount = 1, BackColor = Surface, Margin = Padding.Empty };
         for (var i = 0; i < 4; i++) metricRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
         metricRow.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
@@ -764,7 +764,7 @@ public sealed class MainForm : Form
             }
             else if (metrics.Available)
             {
-                var srcLabel = metrics.Source == "gpucraft-json" ? "GPUCraft v2.0.2 Live" : "RCON Fallback";
+                var srcLabel = metrics.Source == "gpucraft-json" ? "GPUCraft v2.0.4 Live" : "RCON Fallback";
                 _playersSummaryLabel.Text = $"{metrics.OnlinePlayers} / {metrics.MaxPlayers} online  ·  Source: {srcLabel}";
                 _playersSummaryLabel.ForeColor = metrics.OnlinePlayers > 0 ? Good : OalgoTheme.Ink2;
             }
@@ -793,7 +793,7 @@ public sealed class MainForm : Form
         var dimShort = p.Dimension.Contains(':') ? p.Dimension[(p.Dimension.IndexOf(':') + 1)..] : p.Dimension;
         var subText = p.PingMs >= 0
             ? $"{dimShort}  ·  {p.Gamemode}  ·  HP {p.Health:0.#}/{p.MaxHealth:0.#}  ·  Food {p.Food}/20  ·  XP Lv {p.XpLevel}"
-            : "Connected (RCON basic mode — install GPUCraft v2.0.2 for exact ping & stats)";
+            : "Connected (RCON basic mode — install GPUCraft v2.0.4 for exact ping & stats)";
 
         var rightReserve = 128;
         var nameRect = new Rectangle(e.Bounds.X + 14, e.Bounds.Y + 6, Math.Max(100, e.Bounds.Width - rightReserve - 20), 22);
@@ -938,7 +938,9 @@ public sealed class MainForm : Form
         try
         {
             var serverDir = GetCurrentServerDirectory();
-            var busy = IsSelectedServerBusy;
+            var externalActive = await Task.Run(() => !_server.IsRunning && ServerFilesService.IsServerSessionActive(serverDir));
+            _cachedExternalActive = externalActive;
+            var busy = _server.IsRunning || externalActive;
             var allowRcon = busy && (DateTime.UtcNow - _lastRconMetricsQuery > TimeSpan.FromSeconds(5));
             if (allowRcon) _lastRconMetricsQuery = DateTime.UtcNow;
 
@@ -1008,7 +1010,7 @@ public sealed class MainForm : Form
                 _cudaToolkitStatus.ForeColor = nvrtc.SupportedForGpuCraft ? Good : Warning;
             }
 
-            UpdateServerState();
+            UpdateServerState(externalActive);
 
             var statusResponsive = liveMetrics.Available;
             if (busy && liveMetrics.Available && liveMetrics.MaxPlayers > 0)
@@ -1080,7 +1082,6 @@ public sealed class MainForm : Form
             }
 
             // Evaluate Watchdog health, freeze guard, and scheduled restart countdown
-            var externalActive = !_server.IsRunning && ServerFilesService.IsServerSessionActive(serverDir);
             var wdStatus = _watchdog.Evaluate(
                 _settings,
                 _server.IsRunning,
@@ -1486,49 +1487,58 @@ public sealed class MainForm : Form
         if (IsDisposed || !IsHandleCreated) return;
         BeginInvoke(new Action(async () =>
         {
-            if (!running)
+            try
             {
-                _stopRequestedAt = null;
-                Interlocked.Exchange(ref _crashReportSeenUtcTicks, 0);
-                Interlocked.Exchange(ref _clearingModLoaderSeenUtcTicks, 0);
-                Interlocked.Exchange(ref _aotAssemblySeenUtcTicks, 0);
-                _hangForceKillTriggered = false;
-            }
-            UpdateServerState();
-            if (running)
-            {
-                _serverStartedAt = DateTime.Now;
-                _watchdog.OnServerStarted(_settings.WatchdogScheduledRestartMinutes);
-            }
-            else
-            {
-                var wasExpected = _userRequestedStop || _restartAfterExit || _closeAfterStop;
-                _watchdog.OnServerStopped(wasExpected);
-                if (!wasExpected && _watchdog.ShouldAutoRestartAfterUnexpectedExit(_settings))
+                if (!running)
                 {
-                    AppendLog("[Watchdog] Unexpected server exit detected — auto-restarting in 2 seconds…");
-                    _restartAfterExit = true;
-                    _watchdogAutoRestart = true;
+                    _stopRequestedAt = null;
+                    Interlocked.Exchange(ref _crashReportSeenUtcTicks, 0);
+                    Interlocked.Exchange(ref _clearingModLoaderSeenUtcTicks, 0);
+                    Interlocked.Exchange(ref _aotAssemblySeenUtcTicks, 0);
+                    _hangForceKillTriggered = false;
                 }
-                _userRequestedStop = false;
+                UpdateServerState();
+                if (running)
+                {
+                    _serverStartedAt = DateTime.Now;
+                    _watchdog.OnServerStarted(_settings.WatchdogScheduledRestartMinutes);
+                }
+                else
+                {
+                    var wasExpected = _userRequestedStop || _restartAfterExit || _closeAfterStop;
+                    _watchdog.OnServerStopped(wasExpected);
+                    if (!wasExpected && _watchdog.ShouldAutoRestartAfterUnexpectedExit(_settings))
+                    {
+                        AppendLog("[Watchdog] Unexpected server exit detected — auto-restarting in 2 seconds…");
+                        _restartAfterExit = true;
+                        _watchdogAutoRestart = true;
+                    }
+                    _userRequestedStop = false;
+                }
+                if (!running && _restartAfterExit)
+                {
+                    var keepCrashHistory = _watchdogAutoRestart;
+                    _restartAfterExit = false;
+                    _watchdogAutoRestart = false;
+                    await Task.Delay(1800);
+                    await StartServerAsync(resetCrashLoop: !keepCrashHistory);
+                }
+                if (!running && _closeAfterStop) Close();
             }
-            if (!running && _restartAfterExit)
+            catch (Exception ex)
             {
-                var keepCrashHistory = _watchdogAutoRestart;
-                _restartAfterExit = false;
-                _watchdogAutoRestart = false;
-                await Task.Delay(1800);
-                await StartServerAsync(resetCrashLoop: !keepCrashHistory);
+                AppendLog($"[Manager] Error handling server state transition: {ex.Message}");
             }
-            if (!running && _closeAfterStop) Close();
         }));
     }
 
-    private void UpdateServerState()
+    private bool _cachedExternalActive;
+
+    private void UpdateServerState(bool? externalActiveOverride = null)
     {
         var directory = _serverPathBox?.Text.Trim();
         if (string.IsNullOrWhiteSpace(directory)) directory = _settings.ServerDirectory;
-        var externalActive = !_server.IsRunning && ServerFilesService.IsServerSessionActive(directory);
+        var externalActive = externalActiveOverride ?? (!_server.IsRunning && _cachedExternalActive);
         var serverBusy = _server.IsRunning || externalActive;
         var installed = ServerFilesService.IsInstalled(directory);
         var supportedServer = installed && ServerFilesService.IsTargetNeoForge(directory);
@@ -1552,7 +1562,7 @@ public sealed class MainForm : Form
         if (_installButton is not null) _installButton.Enabled = !serverBusy && !_packOperationInProgress;
         if (_dashStartButton is not null) _dashStartButton.Enabled = !serverBusy && supportedServer && accepted && !_packOperationInProgress;
         if (_dashStopButton is not null) _dashStopButton.Enabled = _server.IsRunning;
-        if (_dashRestartButton is not null) _dashRestartButton.Enabled = true;
+        if (_dashRestartButton is not null) _dashRestartButton.Enabled = (_server.IsRunning || (!externalActive && supportedServer && accepted)) && !_packOperationInProgress;
         if (_dashKillButton is not null) _dashKillButton.Enabled = _server.IsRunning;
         if (_headerState is not null)
         {
@@ -1757,7 +1767,7 @@ public sealed class MainForm : Form
         return string.IsNullOrWhiteSpace(path) ? _settings.ServerDirectory : path;
     }
 
-    private bool IsSelectedServerBusy => _server.IsRunning || ServerFilesService.IsServerSessionActive(GetCurrentServerDirectory());
+    private bool IsSelectedServerBusy => _server.IsRunning || _cachedExternalActive;
 
     private bool EnsureSelectedServerStopped(string action) => EnsureServerStoppedFor(GetCurrentServerDirectory(), action);
 

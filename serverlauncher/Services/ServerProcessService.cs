@@ -61,7 +61,15 @@ public sealed class ServerProcessService : IDisposable
             launchedProcess.ErrorDataReceived += (_, e) => { if (e.Data is not null) OutputReceived?.Invoke(e.Data); };
             launchedProcess.Exited += (_, _) =>
             {
-                var exitCode = launchedProcess.ExitCode;
+                int exitCode;
+                try
+                {
+                    exitCode = launchedProcess.ExitCode;
+                }
+                catch (Exception ex) when (ex is InvalidOperationException or ObjectDisposedException)
+                {
+                    exitCode = -1;
+                }
                 var promotedBytes = AotCacheService.FinalizeAfterExit(aotPlan, exitCode);
                 if (promotedBytes > 0)
                     OutputReceived?.Invoke($"Project Leyden AOT cache trained ({promotedBytes / (1024.0 * 1024.0):F1} MiB) — subsequent restarts will boot faster.");
@@ -92,7 +100,12 @@ public sealed class ServerProcessService : IDisposable
 
     public void RequestStop()
     {
-        if (IsRunning) SendCommand("stop");
+        lock (_gate)
+        {
+            if (_process is not { HasExited: false }) return;
+            _process.StandardInput.WriteLine("stop");
+            _process.StandardInput.Flush();
+        }
     }
 
     public void ForceStop()

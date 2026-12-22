@@ -36,7 +36,9 @@ public static class AotCacheService
     private const string SchemaVersion = "leyden-server-aot-v2";
     private const long MinFreeBytesForTraining = 2L * 1024 * 1024 * 1024; // 2 GiB
     private const long MinValidCacheBytes = 1024L * 1024; // 1 MiB
+    private const string EnableEnvVar = "OALGO_ENABLE_AOT";
     private const string DisableEnvVar = "OALGO_DISABLE_AOT";
+    private static readonly IReadOnlyList<string> ExplicitOffJvmArgs = new[] { "-XX:AOTMode=off" };
 
     public static string GetCacheDirectory(string serverDirectory) =>
         Path.Combine(serverDirectory, ".oalgo-aot");
@@ -45,22 +47,33 @@ public static class AotCacheService
     {
         try
         {
-            if (IsDisabledByEnvironment())
-                return ServerAotPlan.Disabled;
-
             var javaMajor = ReadJavaMajorFromRelease(resolvedJava);
+            var userJvmArgsPath = Path.Combine(serverDirectory, "user_jvm_args.txt");
+            var userJvmLines = ReadActiveJvmArgs(userJvmArgsPath);
+            var hasConflictingFlags = HasConflictingJvmFlags(userJvmLines);
+
+            var cacheDir = GetCacheDirectory(serverDirectory);
+            if (Directory.Exists(cacheDir))
+                CleanOrphanedTempFiles(cacheDir);
+
+            // Server AOT is opt-in (OALGO_ENABLE_AOT=1) because Project Leyden AOT + NeoForge 26.4
+            // dynamic class unloading can destabilize dedicated server JVMs. When off on JDK 25+,
+            // explicitly pass -XX:AOTMode=off unless the user supplied their own AOT/CDS flags.
+            if (!IsEnabledByEnvironment() || IsDisabledByEnvironment())
+            {
+                return javaMajor >= 25 && !hasConflictingFlags
+                    ? new ServerAotPlan(ServerAotAction.Disabled, null, null, null, null, ExplicitOffJvmArgs)
+                    : ServerAotPlan.Disabled;
+            }
+
             if (javaMajor < 25)
                 return ServerAotPlan.Disabled;
 
-            var userJvmArgsPath = Path.Combine(serverDirectory, "user_jvm_args.txt");
-            var userJvmLines = ReadActiveJvmArgs(userJvmArgsPath);
-
             // Never combine JFR (-XX:StartFlightRecording) with -XX:AOTCacheOutput= (JDK 26 G1PauseRemark crash),
             // and never override explicit user AOT/CDS flags.
-            if (HasConflictingJvmFlags(userJvmLines))
+            if (hasConflictingFlags)
                 return ServerAotPlan.Disabled;
 
-            var cacheDir = GetCacheDirectory(serverDirectory);
             Directory.CreateDirectory(cacheDir);
             CleanOrphanedTempFiles(cacheDir);
 
@@ -143,6 +156,7 @@ public static class AotCacheService
         }
 
         TryDeleteFile(plan.TempOutputPath);
+        TryDeleteFile(plan.TempOutputPath + ".config");
         return 0;
     }
 
@@ -259,6 +273,13 @@ public static class AotCacheService
         return Convert.ToHexString(hash).ToLowerInvariant();
     }
 
+    private static bool IsEnabledByEnvironment()
+    {
+        var val = Environment.GetEnvironmentVariable(EnableEnvVar);
+        return string.Equals(val, "1", StringComparison.OrdinalIgnoreCase) ||
+               string.Equals(val, "true", StringComparison.OrdinalIgnoreCase);
+    }
+
     private static bool IsDisabledByEnvironment()
     {
         var val = Environment.GetEnvironmentVariable(DisableEnvVar);
@@ -306,12 +327,14 @@ public static class AotCacheService
         }
     }
 
-    private static void CleanOrphanedTempFiles(string cacheDir)
+    internal static void CleanOrphanedTempFiles(string cacheDir)
     {
         if (!Directory.Exists(cacheDir))
             return;
-        foreach (var tmp in Directory.EnumerateFiles(cacheDir, "server.aot.*.tmp"))
+        foreach (var tmp in Directory.EnumerateFiles(cacheDir, "server.aot.*.tmp*"))
             TryDeleteFile(tmp);
+        foreach (var cfg in Directory.EnumerateFiles(cacheDir, "*.config"))
+            TryDeleteFile(cfg);
     }
 
     private static void TryDeleteFile(string path)
