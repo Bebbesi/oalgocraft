@@ -60,18 +60,20 @@ public abstract class CreativeModeTabsMixin {
             boolean hasPermissions,
             HolderLookup.Provider holders,
             CallbackInfoReturnable<Boolean> cir) {
-        // In singleplayer (oalgocraft-client is client-only), skip integrated Server thread
-        // calls (e.g. ComputerCraft CommonHooks.onServerStarted) so CreativeModeTabs isn't built
-        // off-thread right before the Render thread builds it with the client's RegistryAccess.
+        CreativeModeTab.ItemDisplayParameters cached = CACHED_PARAMETERS;
+        // Allow the very first build (CACHED_PARAMETERS == null) to run unconditionally so
+        // all Creative tabs (including ae2:facades) and unified tab families are populated
+        // before JEI runs plugin onRuntimeAvailable(). Once tabs have been built at least
+        // once, skip subsequent off-thread integrated Server thread rebuilds (e.g.
+        // ComputerCraft CommonHooks.onServerStarted) so they don't churn tabs off-thread.
         Minecraft mc = Minecraft.getInstance();
-        if (mc != null && !mc.isSameThread()) {
+        if (cached != null && mc != null && !mc.isSameThread()) {
             cir.setReturnValue(false);
             return;
         }
         // When enabledFeatures and RegistryAccess are identical and only hasPermissions flipped
         // (ping-ponged between JEI, InventoryEssentials, KubeJS, IPN, and CreativeModeInventoryScreen),
         // fast-rebuild only OP_BLOCKS (<1ms) instead of rebuilding all 120+ modded tabs (6-10s each).
-        CreativeModeTab.ItemDisplayParameters cached = CACHED_PARAMETERS;
         if (cached != null
                 && cached.enabledFeatures().equals(enabledFeatures)
                 && cached.holders() == holders) {
