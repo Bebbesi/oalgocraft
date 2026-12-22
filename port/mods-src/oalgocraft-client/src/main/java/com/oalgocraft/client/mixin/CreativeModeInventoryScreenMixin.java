@@ -27,10 +27,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Renders and handles the scrollable left-edge sub-tab sidebar for the unified
- * Create Creative Mode tab ({@code create:base}), matching Let's Do's
+ * Renders and handles the scrollable left-edge sub-tab sidebar for unified
+ * Creative Mode master tabs ({@code create:base},
+ * {@code immersiveengineering:main}, and {@code ae2:main}), matching Let's Do's
  * left-tab aesthetic while supporting pagination (▲ / ▼ buttons + mouse wheel)
- * for 15+ Create add-ons and keeping zero mixin collision with Let's Do.
+ * and keeping zero mixin collision with Let's Do.
  */
 @Mixin(CreativeModeInventoryScreen.class)
 public abstract class CreativeModeInventoryScreenMixin
@@ -104,17 +105,19 @@ public abstract class CreativeModeInventoryScreenMixin
 
     @Inject(method = "showTab", at = @At("TAIL"))
     private void oalgocraft$onShowTab(CreativeModeTab tab, CallbackInfo ci) {
-        if (CreateUnifiedTabRegistry.isMasterTab(selectedTab)) {
-            CreateUnifiedTabRegistry.ensureSelectedVisible(OALGOCRAFT$MAX_VISIBLE_TABS);
-            this.oalgocraft$applySelectedCreateSubTab(true);
+        CreateUnifiedTabRegistry.TabGroup group = CreateUnifiedTabRegistry.getGroup(selectedTab);
+        if (group != null) {
+            group.ensureSelectedVisible(OALGOCRAFT$MAX_VISIBLE_TABS);
+            this.oalgocraft$applySelectedSubTab(group, true);
         }
     }
 
     @Inject(method = "refreshCurrentTabContents", at = @At("TAIL"))
     private void oalgocraft$onRefreshCurrentTabContents(Collection<ItemStack> displayList, CallbackInfo ci) {
-        if (CreateUnifiedTabRegistry.isMasterTab(selectedTab)) {
-            CreateUnifiedTabRegistry.ensureSelectedVisible(OALGOCRAFT$MAX_VISIBLE_TABS);
-            this.oalgocraft$applySelectedCreateSubTab(false);
+        CreateUnifiedTabRegistry.TabGroup group = CreateUnifiedTabRegistry.getGroup(selectedTab);
+        if (group != null) {
+            group.ensureSelectedVisible(OALGOCRAFT$MAX_VISIBLE_TABS);
+            this.oalgocraft$applySelectedSubTab(group, false);
         }
     }
 
@@ -132,14 +135,15 @@ public abstract class CreativeModeInventoryScreenMixin
             )
     )
     private void oalgocraft$extractUnselectedCreateSideTabs(GuiGraphicsExtractor graphics, CallbackInfo ci) {
-        if (!CreateUnifiedTabRegistry.isMasterTab(selectedTab)) {
+        CreateUnifiedTabRegistry.TabGroup group = CreateUnifiedTabRegistry.getGroup(selectedTab);
+        if (group == null) {
             return;
         }
-        List<CreateUnifiedTabRegistry.SideTab> tabs = CreateUnifiedTabRegistry.getSideTabs();
-        int selected = CreateUnifiedTabRegistry.getSelectedIndex();
+        List<CreateUnifiedTabRegistry.SideTab> tabs = group.getSideTabs();
+        int selected = group.getSelectedIndex();
         boolean paginated = tabs.size() > OALGOCRAFT$MAX_VISIBLE_TABS;
         int visibleCount = Math.min(tabs.size(), OALGOCRAFT$MAX_VISIBLE_TABS);
-        int offset = paginated ? CreateUnifiedTabRegistry.getScrollOffset(OALGOCRAFT$MAX_VISIBLE_TABS) : 0;
+        int offset = paginated ? group.getScrollOffset(OALGOCRAFT$MAX_VISIBLE_TABS) : 0;
 
         int tabX = this.oalgocraft$tabX();
         for (int slot = 0; slot < visibleCount; slot++) {
@@ -166,14 +170,15 @@ public abstract class CreativeModeInventoryScreenMixin
      */
     @Inject(method = "extractBackground", at = @At("TAIL"))
     private void oalgocraft$extractSelectedCreateSideTabAndNav(GuiGraphicsExtractor graphics, CallbackInfo ci) {
-        if (!CreateUnifiedTabRegistry.isMasterTab(selectedTab)) {
+        CreateUnifiedTabRegistry.TabGroup group = CreateUnifiedTabRegistry.getGroup(selectedTab);
+        if (group == null) {
             return;
         }
-        List<CreateUnifiedTabRegistry.SideTab> tabs = CreateUnifiedTabRegistry.getSideTabs();
-        int selected = CreateUnifiedTabRegistry.getSelectedIndex();
+        List<CreateUnifiedTabRegistry.SideTab> tabs = group.getSideTabs();
+        int selected = group.getSelectedIndex();
         boolean paginated = tabs.size() > OALGOCRAFT$MAX_VISIBLE_TABS;
         int visibleCount = Math.min(tabs.size(), OALGOCRAFT$MAX_VISIBLE_TABS);
-        int offset = paginated ? CreateUnifiedTabRegistry.getScrollOffset(OALGOCRAFT$MAX_VISIBLE_TABS) : 0;
+        int offset = paginated ? group.getScrollOffset(OALGOCRAFT$MAX_VISIBLE_TABS) : 0;
 
         int tabX = this.oalgocraft$tabX();
         if (selected >= offset && selected < offset + visibleCount) {
@@ -213,18 +218,19 @@ public abstract class CreativeModeInventoryScreenMixin
     }
 
     /**
-     * Emits hover cursor hints and tooltips for visible Create side-tabs and
+     * Emits hover cursor hints and tooltips for visible side-tabs and
      * pagination buttons.
      */
     @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void oalgocraft$extractCreateSideTabTooltips(GuiGraphicsExtractor graphics, CallbackInfo ci) {
-        if (!CreateUnifiedTabRegistry.isMasterTab(selectedTab)) {
+        CreateUnifiedTabRegistry.TabGroup group = CreateUnifiedTabRegistry.getGroup(selectedTab);
+        if (group == null) {
             return;
         }
-        List<CreateUnifiedTabRegistry.SideTab> tabs = CreateUnifiedTabRegistry.getSideTabs();
+        List<CreateUnifiedTabRegistry.SideTab> tabs = group.getSideTabs();
         boolean paginated = tabs.size() > OALGOCRAFT$MAX_VISIBLE_TABS;
         int visibleCount = Math.min(tabs.size(), OALGOCRAFT$MAX_VISIBLE_TABS);
-        int offset = paginated ? CreateUnifiedTabRegistry.getScrollOffset(OALGOCRAFT$MAX_VISIBLE_TABS) : 0;
+        int offset = paginated ? group.getScrollOffset(OALGOCRAFT$MAX_VISIBLE_TABS) : 0;
         int mouseX = graphics.mouseX();
         int mouseY = graphics.mouseY();
 
@@ -237,7 +243,7 @@ public abstract class CreativeModeInventoryScreenMixin
                 graphics.setTooltipForNextFrame(
                         this.font,
                         List.of(
-                                Component.translatable("oalgocraft_client.create_tab.prev"),
+                                Component.translatable(group.prevTitleKey()),
                                 Component.literal(firstShown + "-" + lastShown + " / " + tabs.size())
                                         .withStyle(ChatFormatting.GRAY)),
                         Optional.empty(),
@@ -251,7 +257,7 @@ public abstract class CreativeModeInventoryScreenMixin
                 graphics.setTooltipForNextFrame(
                         this.font,
                         List.of(
-                                Component.translatable("oalgocraft_client.create_tab.next"),
+                                Component.translatable(group.nextTitleKey()),
                                 Component.literal(firstShown + "-" + lastShown + " / " + tabs.size())
                                         .withStyle(ChatFormatting.GRAY)),
                         Optional.empty(),
@@ -290,26 +296,30 @@ public abstract class CreativeModeInventoryScreenMixin
             MouseButtonEvent event,
             boolean doubleClick,
             CallbackInfoReturnable<Boolean> cir) {
-        if (!event.isLeftMouse() || !CreateUnifiedTabRegistry.isMasterTab(selectedTab)) {
+        if (!event.isLeftMouse()) {
             return;
         }
-        List<CreateUnifiedTabRegistry.SideTab> tabs = CreateUnifiedTabRegistry.getSideTabs();
+        CreateUnifiedTabRegistry.TabGroup group = CreateUnifiedTabRegistry.getGroup(selectedTab);
+        if (group == null) {
+            return;
+        }
+        List<CreateUnifiedTabRegistry.SideTab> tabs = group.getSideTabs();
         boolean paginated = tabs.size() > OALGOCRAFT$MAX_VISIBLE_TABS;
         int visibleCount = Math.min(tabs.size(), OALGOCRAFT$MAX_VISIBLE_TABS);
-        int offset = paginated ? CreateUnifiedTabRegistry.getScrollOffset(OALGOCRAFT$MAX_VISIBLE_TABS) : 0;
+        int offset = paginated ? group.getScrollOffset(OALGOCRAFT$MAX_VISIBLE_TABS) : 0;
         double mx = event.x();
         double my = event.y();
 
         if (paginated) {
             if (this.oalgocraft$isOverNavUp(mx, my)) {
-                if (CreateUnifiedTabRegistry.scrollBy(-1, OALGOCRAFT$MAX_VISIBLE_TABS)) {
+                if (group.scrollBy(-1, OALGOCRAFT$MAX_VISIBLE_TABS)) {
                     this.oalgocraft$playClickSound();
                 }
                 cir.setReturnValue(true);
                 return;
             }
             if (this.oalgocraft$isOverNavDown(mx, my)) {
-                if (CreateUnifiedTabRegistry.scrollBy(1, OALGOCRAFT$MAX_VISIBLE_TABS)) {
+                if (group.scrollBy(1, OALGOCRAFT$MAX_VISIBLE_TABS)) {
                     this.oalgocraft$playClickSound();
                 }
                 cir.setReturnValue(true);
@@ -323,9 +333,9 @@ public abstract class CreativeModeInventoryScreenMixin
                 break;
             }
             if (this.oalgocraft$isOverTab(slot, paginated, mx, my)) {
-                if (CreateUnifiedTabRegistry.getSelectedIndex() != idx) {
-                    CreateUnifiedTabRegistry.setSelectedIndex(idx);
-                    this.oalgocraft$applySelectedCreateSubTab(true);
+                if (group.getSelectedIndex() != idx) {
+                    group.setSelectedIndex(idx);
+                    this.oalgocraft$applySelectedSubTab(group, true);
                     this.oalgocraft$playClickSound();
                 }
                 cir.setReturnValue(true);
@@ -341,16 +351,17 @@ public abstract class CreativeModeInventoryScreenMixin
             double scrollX,
             double scrollY,
             CallbackInfoReturnable<Boolean> cir) {
-        if (!CreateUnifiedTabRegistry.isMasterTab(selectedTab)) {
+        CreateUnifiedTabRegistry.TabGroup group = CreateUnifiedTabRegistry.getGroup(selectedTab);
+        if (group == null) {
             return;
         }
         if (!this.oalgocraft$isOverSidebar(x, y)) {
             return;
         }
-        List<CreateUnifiedTabRegistry.SideTab> tabs = CreateUnifiedTabRegistry.getSideTabs();
+        List<CreateUnifiedTabRegistry.SideTab> tabs = group.getSideTabs();
         if (tabs.size() > OALGOCRAFT$MAX_VISIBLE_TABS && scrollY != 0.0D) {
             int delta = scrollY > 0.0D ? -1 : 1;
-            CreateUnifiedTabRegistry.scrollBy(delta, OALGOCRAFT$MAX_VISIBLE_TABS);
+            group.scrollBy(delta, OALGOCRAFT$MAX_VISIBLE_TABS);
         }
         // Always consume wheel events over the sidebar so the main item grid doesn't scroll unexpectedly.
         cir.setReturnValue(true);
@@ -367,8 +378,8 @@ public abstract class CreativeModeInventoryScreenMixin
     }
 
     @Unique
-    private void oalgocraft$applySelectedCreateSubTab(boolean resetScroll) {
-        CreateUnifiedTabRegistry.SideTab sideTab = CreateUnifiedTabRegistry.getSelectedTab();
+    private void oalgocraft$applySelectedSubTab(CreateUnifiedTabRegistry.TabGroup group, boolean resetScroll) {
+        CreateUnifiedTabRegistry.SideTab sideTab = group.getSelectedTab();
         if (sideTab == null) {
             return;
         }
