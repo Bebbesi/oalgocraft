@@ -32,7 +32,8 @@ public class PatchPowahGuiTitle {
     static final String METHOD_NAME = "drawTitle";
     static final String METHOD_DESC = "(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V";
     static final String MARKER_DESC = "()Z";
-    static final String MARKER_NAME = "oalgo$powahTitleClamped";
+    static final String MARKER_NAME = "oalgo$powahTitleClampedV2";
+    static final String OLD_MARKER_NAME = "oalgo$powahTitleClamped";
 
     static boolean isPatched(ClassNode cn) {
         for (MethodNode mn : cn.methods) {
@@ -101,18 +102,19 @@ public class PatchPowahGuiTitle {
         il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/client/gui/Font", "width", "(Ljava/lang/String;)I", false));
         il.add(new VarInsnNode(Opcodes.ISTORE, 5));
 
-        // if (this.topPos < 14) goto lInside;
+        cn.methods.removeIf(mn -> mn.name.equals(OLD_MARKER_NAME));
+        // if (this.topPos < 20) goto lInside;
         il.add(new VarInsnNode(Opcodes.ALOAD, 0));
         il.add(new FieldInsnNode(Opcodes.GETFIELD, OWNER, "topPos", "I"));
-        il.add(new IntInsnNode(Opcodes.BIPUSH, 14));
+        il.add(new IntInsnNode(Opcodes.BIPUSH, 20));
         il.add(new JumpInsnNode(Opcodes.IF_ICMPLT, lInside));
 
-        // Above-panel branch: drawY = y - 12 (local 6), color = -6710887 (local 7)
+        // Above-panel branch: drawY = y - 18 (local 6, clears dark top border bar), color = -1 (white) (local 7)
         il.add(new VarInsnNode(Opcodes.ILOAD, 3));
-        il.add(new IntInsnNode(Opcodes.BIPUSH, 12));
+        il.add(new IntInsnNode(Opcodes.BIPUSH, 18));
         il.add(new InsnNode(Opcodes.ISUB));
         il.add(new VarInsnNode(Opcodes.ISTORE, 6));
-        il.add(new LdcInsnNode(-6710887));
+        il.add(new InsnNode(Opcodes.ICONST_M1));
         il.add(new VarInsnNode(Opcodes.ISTORE, 7));
         il.add(new JumpInsnNode(Opcodes.GOTO, lDraw));
 
