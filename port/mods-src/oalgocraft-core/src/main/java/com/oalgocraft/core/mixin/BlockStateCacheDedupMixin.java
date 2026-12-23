@@ -98,23 +98,30 @@ public abstract class BlockStateCacheDedupMixin {
             }
             VoxelShape[] faces = this.occlusionShapesByFace;
             if (faces != null && faces.length > 0) {
-                // Copy-on-write: occlusionShapesByFace may already be a shared array (vanilla
-                // EMPTY/FULL constants or FerriteCore/#329's OalgoOcclusionDedup map key).
-                VoxelShape[] copy = null;
-                for (int i = 0; i < faces.length; i++) {
-                    VoxelShape f = faces[i];
-                    if (f != null) {
-                        VoxelShape interned = BlockStateCacheDedup.internShape(
-                                f, ((VoxelShapeAccessor) f).oalgocraft$getShape());
-                        if (interned != f) {
-                            if (copy == null) {
-                                copy = faces.clone();
+                VoxelShape[] fastFaces = BlockStateCacheDedup.tryFastFaceArray(faces);
+                if (fastFaces != null) {
+                    this.occlusionShapesByFace = fastFaces;
+                } else {
+                    // Copy-on-write: occlusionShapesByFace may already be a shared array (vanilla
+                    // EMPTY/FULL constants or FerriteCore/#329's OalgoOcclusionDedup map key).
+                    VoxelShape[] copy = null;
+                    for (int i = 0; i < faces.length; i++) {
+                        VoxelShape f = faces[i];
+                        if (f != null) {
+                            VoxelShape interned = BlockStateCacheDedup.internShape(
+                                    f, ((VoxelShapeAccessor) f).oalgocraft$getShape());
+                            if (interned != f) {
+                                if (copy == null) {
+                                    copy = faces.clone();
+                                }
+                                copy[i] = interned;
                             }
-                            copy[i] = interned;
                         }
                     }
+                    VoxelShape[] result = BlockStateCacheDedup.internFaceArray(copy != null ? copy : faces);
+                    BlockStateCacheDedup.recordFastFaceArray(faces, result);
+                    this.occlusionShapesByFace = result;
                 }
-                this.occlusionShapesByFace = BlockStateCacheDedup.internFaceArray(copy != null ? copy : faces);
             }
 
             if (OALGOCRAFT$CACHE_FIELD == null) {

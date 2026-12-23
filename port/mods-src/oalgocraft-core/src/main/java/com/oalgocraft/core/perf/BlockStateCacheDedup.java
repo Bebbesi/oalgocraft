@@ -3,9 +3,10 @@ package com.oalgocraft.core.perf;
 import com.oalgocraft.core.OalgoCraft;
 import it.unimi.dsi.fastutil.doubles.DoubleList;
 import java.util.Arrays;
-import java.util.Objects;
+import java.util.IdentityHashMap;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.LongAdder;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.shapes.ArrayVoxelShape;
 import net.minecraft.world.phys.shapes.CubeVoxelShape;
@@ -18,32 +19,77 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * {@link VoxelShape} (standard {@link ArrayVoxelShape}/{@link CubeVoxelShape}), and
  * {@code occlusionShapesByFace} arrays across the pack's ~2.13M {@code BlockState} instances.
  *
- * <p>FerriteCore 9.0.0 deduplicates only internal {@code collisionShape} / {@code faceSturdy}
- * subfields inside each {@code Cache}, leaving ~2.12M distinct immutable {@code Cache} wrapper
- * instances (~51 MB) plus unshared {@code ArrayVoxelShape}/{@code BitSet}/{@code VoxelShape[6]}
- * arrays in Old-Gen. Running at Mixin priority 1500 (strictly after FerriteCore's 1000), we
- * deduplicate the immutable {@code Cache} wrappers, shapes, and face arrays themselves, then
- * release all temporary intern tables after {@code FMLLoadCompleteEvent}.
+ * <p>Uses a per-thread {@link IdentityHashMap} fast-path (invalidated via a generation counter on
+ * {@link #clearAfterBoot()}) so already-canonical shapes and face arrays returned by FerriteCore
+ * or prior states hit in O(1) without allocating {@link VoxelShapeKey} arrays or walking 3D voxel
+ * bitsets, and uses {@link LongAdder} + volatile cap latches for zero contention during parallel
+ * {@code BlockStateBase.initCache()}.
  */
 public final class BlockStateCacheDedup {
     private static final int MAX_SHAPE_CELLS_FOR_STRUCTURAL_KEY = 512;
     private static final int MAX_SHAPE_ENTRIES = 65_536;
     private static final int MAX_FACE_ARRAY_ENTRIES = 65_536;
     private static final int MAX_CACHE_ENTRIES = 131_072;
+    private static final int MAX_THREAD_LOCAL_ENTRIES = 16_384;
 
-    private static final ConcurrentHashMap<VoxelShapeKey, VoxelShape> SHAPES = new ConcurrentHashMap<>(4_096);
+    private static final ConcurrentHashMap<VoxelShapeKey, VoxelShape> SHAPES = new ConcurrentHashMap<>(8_192);
     private static final ConcurrentHashMap<FaceArrayKey, VoxelShape[]> FACE_ARRAYS =
-            new ConcurrentHashMap<>(4_096);
-    private static final ConcurrentHashMap<CacheKey, Object> CACHES = new ConcurrentHashMap<>(8_192);
+            new ConcurrentHashMap<>(32_768);
+    private static final ConcurrentHashMap<CacheKey, Object> CACHES = new ConcurrentHashMap<>(65_536);
 
-    private static final AtomicLong CACHES_SEEN = new AtomicLong();
-    private static final AtomicLong CACHES_DEDUPED = new AtomicLong();
-    private static final AtomicLong SHAPES_SEEN = new AtomicLong();
-    private static final AtomicLong SHAPES_DEDUPED = new AtomicLong();
-    private static final AtomicLong FACE_ARRAYS_SEEN = new AtomicLong();
-    private static final AtomicLong FACE_ARRAYS_DEDUPED = new AtomicLong();
+    private static final LongAdder CACHES_SEEN = new LongAdder();
+    private static final LongAdder CACHES_DEDUPED = new LongAdder();
+    private static final LongAdder SHAPES_SEEN = new LongAdder();
+    private static final LongAdder SHAPES_DEDUPED = new LongAdder();
+    private static final LongAdder FACE_ARRAYS_SEEN = new LongAdder();
+    private static final LongAdder FACE_ARRAYS_DEDUPED = new LongAdder();
+
+    private static volatile boolean shapesFull;
+    private static volatile boolean faceArraysFull;
+    private static volatile boolean cachesFull;
+
+    private static final AtomicInteger GENERATION = new AtomicInteger(1);
+    private static final ThreadLocal<ThreadCache> THREAD_CACHE = ThreadLocal.withInitial(ThreadCache::new);
 
     private BlockStateCacheDedup() {}
+
+    private static ThreadCache threadCache() {
+        ThreadCache tc = THREAD_CACHE.get();
+        int gen = GENERATION.get();
+        if (tc.generation != gen) {
+            tc.reset(gen);
+        }
+        return tc;
+    }
+
+    /**
+     * O(1) pointer-identity fast-path for {@code occlusionShapesByFace} arrays already seen by
+     * this thread (e.g. shared arrays returned by FerriteCore's {@code OalgoOcclusionDedup}).
+     */
+    public static VoxelShape[] tryFastFaceArray(VoxelShape[] faces) {
+        if (!OalgoPerfFlags.BLOCKSTATE_CACHE_DEDUP || faces == null || faces.length == 0) {
+            return null;
+        }
+        VoxelShape[] hit = threadCache().faceArrays.get(faces);
+        if (hit != null) {
+            FACE_ARRAYS_SEEN.increment();
+            FACE_ARRAYS_DEDUPED.increment();
+        }
+        return hit;
+    }
+
+    public static void recordFastFaceArray(VoxelShape[] rawFaces, VoxelShape[] canonical) {
+        if (!OalgoPerfFlags.BLOCKSTATE_CACHE_DEDUP || rawFaces == null || canonical == null) {
+            return;
+        }
+        ThreadCache tc = threadCache();
+        if (tc.faceArrays.size() < MAX_THREAD_LOCAL_ENTRIES) {
+            tc.faceArrays.put(rawFaces, canonical);
+            if (canonical != rawFaces && tc.faceArrays.size() < MAX_THREAD_LOCAL_ENTRIES) {
+                tc.faceArrays.put(canonical, canonical);
+            }
+        }
+    }
 
     public static VoxelShape internShape(VoxelShape shape, DiscreteVoxelShape discrete) {
         if (!OalgoPerfFlags.BLOCKSTATE_CACHE_DEDUP || shape == null) {
@@ -52,6 +98,14 @@ public final class BlockStateCacheDedup {
         if (shape == Shapes.empty() || shape == Shapes.block()) {
             return shape;
         }
+        ThreadCache tc = threadCache();
+        VoxelShape fast = tc.shapes.get(shape);
+        if (fast != null) {
+            SHAPES_SEEN.increment();
+            SHAPES_DEDUPED.increment();
+            return fast;
+        }
+
         Class<?> cls = shape.getClass();
         // Only canonicalize standard immutable vanilla VoxelShape implementations.
         if (cls != ArrayVoxelShape.class && cls != CubeVoxelShape.class) {
@@ -68,41 +122,61 @@ public final class BlockStateCacheDedup {
             return shape;
         }
 
-        SHAPES_SEEN.incrementAndGet();
+        SHAPES_SEEN.increment();
         VoxelShapeKey key = VoxelShapeKey.of(cls, shape, discrete, sx, sy, sz);
         VoxelShape existing = SHAPES.get(key);
         if (existing != null) {
-            SHAPES_DEDUPED.incrementAndGet();
+            SHAPES_DEDUPED.increment();
+            if (tc.shapes.size() < MAX_THREAD_LOCAL_ENTRIES) {
+                tc.shapes.put(shape, existing);
+                if (existing != shape && tc.shapes.size() < MAX_THREAD_LOCAL_ENTRIES) {
+                    tc.shapes.put(existing, existing);
+                }
+            }
             return existing;
         }
+        if (shapesFull) {
+            return shape;
+        }
         if (SHAPES.size() >= MAX_SHAPE_ENTRIES) {
+            shapesFull = true;
             return shape;
         }
         VoxelShape raced = SHAPES.putIfAbsent(key, shape);
+        VoxelShape canonical = raced != null ? raced : shape;
         if (raced != null) {
-            SHAPES_DEDUPED.incrementAndGet();
-            return raced;
+            SHAPES_DEDUPED.increment();
         }
-        return shape;
+        if (tc.shapes.size() < MAX_THREAD_LOCAL_ENTRIES) {
+            tc.shapes.put(shape, canonical);
+            if (canonical != shape && tc.shapes.size() < MAX_THREAD_LOCAL_ENTRIES) {
+                tc.shapes.put(canonical, canonical);
+            }
+        }
+        return canonical;
     }
 
     public static VoxelShape[] internFaceArray(VoxelShape[] faces) {
         if (!OalgoPerfFlags.BLOCKSTATE_CACHE_DEDUP || faces == null || faces.length == 0) {
             return faces;
         }
-        FACE_ARRAYS_SEEN.incrementAndGet();
+        FACE_ARRAYS_SEEN.increment();
         FaceArrayKey key = new FaceArrayKey(faces);
         VoxelShape[] existing = FACE_ARRAYS.get(key);
         if (existing != null) {
-            FACE_ARRAYS_DEDUPED.incrementAndGet();
+            FACE_ARRAYS_DEDUPED.increment();
             return existing;
         }
+        if (faceArraysFull) {
+            return faces;
+        }
         if (FACE_ARRAYS.size() >= MAX_FACE_ARRAY_ENTRIES) {
+            faceArraysFull = true;
             return faces;
         }
         VoxelShape[] raced = FACE_ARRAYS.putIfAbsent(key, faces);
         if (raced != null) {
-            FACE_ARRAYS_DEDUPED.incrementAndGet();
+            FACE_ARRAYS_DEDUPED.increment();
             return raced;
         }
         return faces;
@@ -118,31 +192,35 @@ public final class BlockStateCacheDedup {
         if (!OalgoPerfFlags.BLOCKSTATE_CACHE_DEDUP || cache == null) {
             return cache;
         }
-        CACHES_SEEN.incrementAndGet();
+        CACHES_SEEN.increment();
         CacheKey key = new CacheKey(collisionShape, largeCollisionShape, faceSturdy, isCollisionShapeFullBlock);
         Object existing = CACHES.get(key);
         if (existing != null && existing.getClass() == cache.getClass()) {
-            CACHES_DEDUPED.incrementAndGet();
+            CACHES_DEDUPED.increment();
             return (C) existing;
         }
+        if (cachesFull) {
+            return cache;
+        }
         if (CACHES.size() >= MAX_CACHE_ENTRIES) {
+            cachesFull = true;
             return cache;
         }
         Object raced = CACHES.putIfAbsent(key, cache);
         if (raced != null && raced.getClass() == cache.getClass()) {
-            CACHES_DEDUPED.incrementAndGet();
+            CACHES_DEDUPED.increment();
             return (C) raced;
         }
         return cache;
     }
 
     public static void clearAfterBoot() {
-        long cSeen = CACHES_SEEN.getAndSet(0);
-        long cDedup = CACHES_DEDUPED.getAndSet(0);
-        long sSeen = SHAPES_SEEN.getAndSet(0);
-        long sDedup = SHAPES_DEDUPED.getAndSet(0);
-        long fSeen = FACE_ARRAYS_SEEN.getAndSet(0);
-        long fDedup = FACE_ARRAYS_DEDUPED.getAndSet(0);
+        long cSeen = CACHES_SEEN.sumThenReset();
+        long cDedup = CACHES_DEDUPED.sumThenReset();
+        long sSeen = SHAPES_SEEN.sumThenReset();
+        long sDedup = SHAPES_DEDUPED.sumThenReset();
+        long fSeen = FACE_ARRAYS_SEEN.sumThenReset();
+        long fDedup = FACE_ARRAYS_DEDUPED.sumThenReset();
         int cUnique = CACHES.size();
         int sUnique = SHAPES.size();
         int fUnique = FACE_ARRAYS.size();
@@ -150,6 +228,11 @@ public final class BlockStateCacheDedup {
         CACHES.clear();
         SHAPES.clear();
         FACE_ARRAYS.clear();
+        shapesFull = false;
+        faceArraysFull = false;
+        cachesFull = false;
+        GENERATION.incrementAndGet();
+        THREAD_CACHE.remove();
 
         if (cSeen > 0 || sSeen > 0 || fSeen > 0) {
             OalgoCraft.LOG.info(
@@ -169,6 +252,18 @@ public final class BlockStateCacheDedup {
 
     public static int totalPoolEntries() {
         return CACHES.size() + SHAPES.size() + FACE_ARRAYS.size();
+    }
+
+    private static final class ThreadCache {
+        int generation;
+        final IdentityHashMap<VoxelShape, VoxelShape> shapes = new IdentityHashMap<>(512);
+        final IdentityHashMap<VoxelShape[], VoxelShape[]> faceArrays = new IdentityHashMap<>(512);
+
+        void reset(int newGen) {
+            this.shapes.clear();
+            this.faceArrays.clear();
+            this.generation = newGen;
+        }
     }
 
     private static final class VoxelShapeKey {
