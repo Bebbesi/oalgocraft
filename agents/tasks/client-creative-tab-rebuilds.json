@@ -1,0 +1,11 @@
+{
+  "id": "client-creative-tab-rebuilds",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Stop rebuilding every Creative tab four times on world entry",
+  "description": "Copycats+ and Create Connected rebuild all Creative tabs each time one of their configs is loaded or synced, on the render thread and with the registries of the integrated server or of the previous world. CreativeModeTabsMixin skips those builds. The parameters of the last build also no longer hold the registries of a world the player has left.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Checked in game on the 1.0.21 pack, singleplayer: four full builds on the render thread per world entry before, none after, in two entries. One of them took 3.0 seconds. The Creative inventory still builds the tabs once when it opens and shows its 12 pages. Not checked: a dedicated server, and changing a Copycats+ or Create Connected toggle while playing."
+}

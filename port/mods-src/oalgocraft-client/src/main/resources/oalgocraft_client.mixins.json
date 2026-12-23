@@ -17,6 +17,7 @@
     "AbstractContainerScreenMixin",
     "CreativeModeTabAccessor",
     "CreativeModeTabMixin",
+    "CreativeModeTabsAccessor",
     "CreativeModeTabsMixin",
     "CreativeModeInventoryScreenMixin",
     "KeyboardHandlerMixin",
