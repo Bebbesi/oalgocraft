@@ -60,6 +60,7 @@
     "client.MultiPartSharedStateMixin",
     "client.QuadCollectionAccessor",
     "client.QuadCollectionBuilderMixin",
+    "client.SessionSearchTreesMixin",
     "client.SoundBufferLibraryAccessor",
     "client.SoundEngineAutoStreamMixin",
     "client.SpriteLoaderMixin",
