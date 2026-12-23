@@ -1,0 +1,3 @@
+[render]
+	#Disable TaCZ's own left pack sidebar so it never overlaps OalgoCraft's unified TaCZ left sub-tab sidebar.
+	RenderCreativePackSidebar = false
