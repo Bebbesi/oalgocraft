@@ -365,8 +365,27 @@ class _Region:
         self.max_h = mh
 
 
-def simulate_stitch(sizes: list[tuple[int, int]], max_size: int = 16384) -> tuple[int, int]:
-    items = sorted(sizes, key=lambda wh: (-wh[1], -wh[0]))
+def smallest_fitting_min_texel(val: int, mip: int) -> int:
+    return ((val >> mip) + (0 if (val & ((1 << mip) - 1)) == 0 else 1)) << mip
+
+
+def simulate_stitch(
+    sizes: list[tuple[int, int]],
+    mip_level: int = 0,
+    padding: int = 0,
+    max_size: int = 16384,
+) -> tuple[int, int]:
+    if padding > 0 or mip_level > 0:
+        padded = [
+            (
+                smallest_fitting_min_texel(w + 2 * padding, mip_level),
+                smallest_fitting_min_texel(h + 2 * padding, mip_level),
+            )
+            for w, h in sizes
+        ]
+    else:
+        padded = sizes
+    items = sorted(padded, key=lambda wh: (-wh[1], -wh[0]))
     sw = sh = 0
     regions: list[_Region] = []
     for w, h in items:
@@ -583,7 +602,7 @@ def verify_atlases(
         "gui": [(32, 32)] * 350,
     }
     max_targets = {
-        "blocks": (8192, 4096),
+        "blocks": (8192, 8192),
         "items": (4096, 4096),
         "particles": (2048, 2048),
         "gui": (2048, 2048),
@@ -650,12 +669,14 @@ def verify_atlases(
             if sb_cnt != 180:
                 errors.append(f"Expected 180 IG stone_backdrop sprites, got {sb_cnt}")
 
-        stitched = simulate_stitch(list(kept.values()) + vanilla_extra[atlas])
+        mip = 2 if atlas == "blocks" else 0
+        pad = (1 << mip) if mip > 0 else 0
+        stitched = simulate_stitch(list(kept.values()) + vanilla_extra[atlas], mip_level=mip, padding=pad)
         area_mpx = sum(w * h for w, h in kept.values()) / 1e6
         vram_mib = stitched[0] * stitched[1] * 4 // 1048576
         print(
             f"  VERIFY minecraft:{atlas:9s} | sprites={len(kept):6,d} | area={area_mpx:5.2f} Mpx | "
-            f"stitched={stitched[0]}x{stitched[1]} ({vram_mib:3d} MiB)"
+            f"stitched={stitched[0]}x{stitched[1]}x{mip} ({vram_mib:3d} MiB base, pad={pad}px)"
         )
         max_w, max_h = max_targets[atlas]
         if stitched[0] * stitched[1] > max_w * max_h:
@@ -717,8 +738,12 @@ def main() -> int:
         for path, content in sorted(expected_files.items()):
             if not path.is_file():
                 mismatches.append(f"MISSING: {path.relative_to(args.repo_root)}")
-            elif path.read_bytes() != content:
-                mismatches.append(f"DIFFERS: {path.relative_to(args.repo_root)}")
+            else:
+                actual = path.read_bytes()
+                if path.suffix.lower() in (".json", ".mcmeta"):
+                    actual = actual.replace(b"\r\n", b"\n")
+                if actual != content:
+                    mismatches.append(f"DIFFERS: {path.relative_to(args.repo_root)}")
         if mismatches:
             print(f"CHECK FAILED: {len(mismatches)} file mismatches:", file=sys.stderr)
             for m in mismatches[:20]:
