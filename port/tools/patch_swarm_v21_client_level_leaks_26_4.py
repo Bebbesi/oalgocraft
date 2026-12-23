@@ -22,6 +22,9 @@ on its own, so all five need the fix:
      MixinEntitySectionStorage.setLevel subscribes the entity storage of every client level to the global
      ShipLoadEventClient and never unsubscribes. Subscribe through a WeakReference; the listener unregisters itself at
      the first event after its level is gone.
+     SeamlessChunksManager registers two packet handlers and a ship listener for every server connection and drops the
+     handles, so the connection of a world that was left stays in memory, and in singleplayer the whole stopped server
+     with it. Keep the handles and unregister them in cleanup(), which already runs when the connection closes.
 
 Exit codes:
   0: patched (or already patched)
@@ -46,7 +49,8 @@ TARGETS = {
     "ntgl": ("com/nukateam/ntgl/common/handlers/PlayerEventHandler",),
     "iv": ("minecrafttransportsimulator/baseclasses/EntityManager", "mcinterface261/WrapperWorld",
            "mcinterface261/WrapperPlayer"),
-    "vs2": ("org/valkyrienskies/mod/mixin/feature/shipyard_entities/MixinEntitySectionStorage",),
+    "vs2": ("org/valkyrienskies/mod/mixin/feature/shipyard_entities/MixinEntitySectionStorage",
+            "org/valkyrienskies/mod/common/assembly/SeamlessChunksManager"),
 }
 FIXED_ZIP_TIME = (2026, 1, 1, 0, 0, 0)
 
@@ -65,6 +69,7 @@ public final class PatchClientLevelLeaks implements Opcodes {
     private static final String IV_PLAYER = "mcinterface261/WrapperPlayer";
 
     private static final String VS_STORAGE = "org/valkyrienskies/mod/mixin/feature/shipyard_entities/MixinEntitySectionStorage";
+    private static final String VS_CHUNKS = "org/valkyrienskies/mod/common/assembly/SeamlessChunksManager";
 
     private static final String MAP = "java/util/Map";
     private static final String WEAK = "java/lang/ref/WeakReference";
@@ -79,6 +84,10 @@ public final class PatchClientLevelLeaks implements Opcodes {
     private static final String LISTENER = "org/valkyrienskies/core/api/event/RegisteredListener";
     private static final String CONSUMER = "org/valkyrienskies/core/api/event/EventConsumer";
     private static final String ON_SHIP_LOAD = "oalgo$onShipLoad";
+    private static final String HANDLES = "oalgo$handles";
+    private static final String HANDLES_DESC = "Ljava/util/ArrayList;";
+    private static final String REMEMBER = "oalgo$remember";
+    private static final String UNREGISTER = "oalgo$unregisterAll";
     private static final String DEREF = "oalgo$entityOf";
     private static final String DROP = "oalgo$dropOtherLevels";
     private static final String DROP_DESC = "(L" + MAP + ";L" + PLAYER + ";)V";
@@ -318,6 +327,72 @@ public final class PatchClientLevelLeaks implements Opcodes {
         return true;
     }
 
+    /** The constructor keeps the handles of its three registrations and cleanup() unregisters them. */
+    private static boolean vsChunks(ClassNode node) {
+        if (has(node, REMEMBER)) return false;
+        MethodNode init = method(node, "<init>");
+        List<MethodInsnNode> registrations = new ArrayList<>();
+        for (AbstractInsnNode n : init.instructions) {
+            if (n instanceof MethodInsnNode m && m.desc.endsWith(")L" + LISTENER + ";")) registrations.add(m);
+        }
+        if (registrations.size() != 3) throw new Mismatch(registrations.size() + " registrations in SeamlessChunksManager");
+        String rememberDesc = "(L" + LISTENER + ";L" + node.name + ";)V";
+        for (MethodInsnNode registration : registrations) {
+            AbstractInsnNode pop = registration.getNext();
+            while (pop != null && (pop.getOpcode() < 0 || pop.getOpcode() == NOP)) pop = pop.getNext();
+            if (pop == null || pop.getOpcode() != POP) throw new Mismatch("a registration handle is used");
+            init.instructions.insertBefore(pop, new VarInsnNode(ALOAD, 0));
+            init.instructions.set(pop, call(INVOKESTATIC, node.name, REMEMBER, rememberDesc));
+        }
+        MethodNode cleanup = method(node, "cleanup");
+        InsnList before = new InsnList();
+        before.add(new VarInsnNode(ALOAD, 0));
+        before.add(call(INVOKESTATIC, node.name, UNREGISTER, "(L" + node.name + ";)V"));
+        cleanup.instructions.insert(before);
+        node.fields.add(new FieldNode(ACC_PRIVATE | ACC_FINAL | ACC_SYNTHETIC, HANDLES, HANDLES_DESC, null, null));
+
+        // this.handles = new ArrayList(), right after super()
+        MethodInsnNode superInit = onlyCall(init, "java/lang/Object", "<init>");
+        InsnList create = new InsnList();
+        create.add(new VarInsnNode(ALOAD, 0));
+        create.add(new TypeInsnNode(NEW, "java/util/ArrayList"));
+        create.add(new InsnNode(DUP));
+        create.add(call(INVOKESPECIAL, "java/util/ArrayList", "<init>", "()V"));
+        create.add(new FieldInsnNode(PUTFIELD, node.name, HANDLES, HANDLES_DESC));
+        init.instructions.insert(superInit, create);
+
+        MethodNode remember = new MethodNode(ACC_PRIVATE | ACC_STATIC | ACC_SYNTHETIC, REMEMBER, rememberDesc, null, null);
+        remember.instructions.add(new VarInsnNode(ALOAD, 1));
+        remember.instructions.add(new FieldInsnNode(GETFIELD, node.name, HANDLES, HANDLES_DESC));
+        remember.instructions.add(new VarInsnNode(ALOAD, 0));
+        remember.instructions.add(call(INVOKEVIRTUAL, "java/util/ArrayList", "add", "(Ljava/lang/Object;)Z"));
+        remember.instructions.add(new InsnNode(POP));
+        remember.instructions.add(new InsnNode(RETURN));
+        node.methods.add(remember);
+
+        // while (!handles.isEmpty()) ((RegisteredListener) handles.removeLast()).unregister();
+        MethodNode unregister = new MethodNode(ACC_PRIVATE | ACC_STATIC | ACC_SYNTHETIC, UNREGISTER, "(L" + node.name + ";)V", null, null);
+        LabelNode loop = new LabelNode(), end = new LabelNode();
+        InsnList code = unregister.instructions;
+        code.add(loop);
+        code.add(new FrameNode(F_SAME, 0, null, 0, null));
+        code.add(new VarInsnNode(ALOAD, 0));
+        code.add(new FieldInsnNode(GETFIELD, node.name, HANDLES, HANDLES_DESC));
+        code.add(call(INVOKEVIRTUAL, "java/util/ArrayList", "isEmpty", "()Z"));
+        code.add(new JumpInsnNode(IFNE, end));
+        code.add(new VarInsnNode(ALOAD, 0));
+        code.add(new FieldInsnNode(GETFIELD, node.name, HANDLES, HANDLES_DESC));
+        code.add(call(INVOKEVIRTUAL, "java/util/ArrayList", "removeLast", "()Ljava/lang/Object;"));
+        code.add(new TypeInsnNode(CHECKCAST, LISTENER));
+        code.add(call(INVOKEINTERFACE, LISTENER, "unregister", "()V"));
+        code.add(new JumpInsnNode(GOTO, loop));
+        code.add(end);
+        code.add(new FrameNode(F_SAME, 0, null, 0, null));
+        code.add(new InsnNode(RETURN));
+        node.methods.add(unregister);
+        return true;
+    }
+
     private static boolean patch(ClassNode node) {
         return switch (node.name) {
             case AZURE -> weakValues(node, "capture", "ENTITY_BY_RENDER_STATE");
@@ -327,6 +402,7 @@ public final class PatchClientLevelLeaks implements Opcodes {
             case IV_WORLD -> ivWorld(node);
             case IV_PLAYER -> ivPlayer(node);
             case VS_STORAGE -> vsStorage(node);
+            case VS_CHUNKS -> vsChunks(node);
             default -> throw new Mismatch("unexpected class");
         };
     }
