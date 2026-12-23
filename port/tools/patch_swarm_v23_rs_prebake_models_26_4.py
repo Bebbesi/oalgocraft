@@ -89,8 +89,9 @@ public class PatchRsPrebakeModelsV2 {
     static final String ABSTRACT_DIR_BLOCK = "com/refinedmods/refinedstorage/common/support/AbstractDirectionalBlock";
     static final String CD_BLOCK = "com/refinedmods/refinedstorage/common/constructordestructor/AbstractConstructorDestructorBlock";
 
-    static final String MARKER_V2 = "oalgo$prebakeV2";
+    static final String MARKER_V3 = "oalgo$prebakeV3";
     static final String OLD_HELPER = "oalgo$prebake";
+    static final String OLD_MARKER_V2 = "oalgo$prebakeV2";
 
     static final String CP5_DESC = "(L" + BLOCK_TINT + ";L" + BLOCK_POS + ";L" + BLOCK_STATE + ";L" + RANDOM + ";Ljava/util/List;)V";
     static final String CP2_DESC = "(L" + RANDOM + ";Ljava/util/List;)V";
@@ -123,13 +124,16 @@ public class PatchRsPrebakeModelsV2 {
     }
 
     static void stripOldV1Helper(ClassNode cn) {
-        cn.methods.removeIf(mn -> mn.name.equals(OLD_HELPER));
+        cn.methods.removeIf(mn -> mn.name.equals(OLD_HELPER)
+            || mn.name.equals(OLD_MARKER_V2)
+            || mn.name.equals("oalgo$bakeOriented")
+            || mn.name.equals("oalgo$bakeByDir")
+            || mn.name.equals("oalgo$initParts"));
         for (MethodNode mn : cn.methods) {
             if (!mn.name.equals("<init>")) continue;
             List<AbstractInsnNode> toRemove = new ArrayList<>();
             for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
                 if (n instanceof MethodInsnNode mi && mi.owner.equals(cn.name) && mi.name.equals(OLD_HELPER)) {
-                    // Remove the 1 or 2 preceding ALOADs + the INVOKESTATIC
                     AbstractInsnNode p = mi.getPrevious();
                     int argCount = Type.getArgumentTypes(mi.desc).length;
                     for (int k = 0; k < argCount && p != null; k++) {
@@ -143,6 +147,13 @@ public class PatchRsPrebakeModelsV2 {
                 mn.instructions.remove(r);
             }
         }
+    }
+
+    static boolean ctorCallsOalgo(MethodNode ctor) {
+        for (AbstractInsnNode n = ctor.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (n instanceof MethodInsnNode mi && mi.name.startsWith("oalgo$")) return true;
+        }
+        return false;
     }
 
     static void patchInterfaceAndFlags(ClassNode cn) {
@@ -165,9 +176,9 @@ public class PatchRsPrebakeModelsV2 {
         mf.maxLocals = 1;
     }
 
-    static void addV2Marker(ClassNode cn) {
-        if (!hasMethod(cn, MARKER_V2)) {
-            MethodNode m = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, MARKER_V2, "()Z", null, null);
+    static void addV3Marker(ClassNode cn) {
+        if (!hasMethod(cn, MARKER_V3)) {
+            MethodNode m = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, MARKER_V3, "()Z", null, null);
             m.instructions.add(new InsnNode(Opcodes.ICONST_1));
             m.instructions.add(new InsnNode(Opcodes.IRETURN));
             m.maxStack = 1;
@@ -296,13 +307,15 @@ public class PatchRsPrebakeModelsV2 {
 
         MethodNode ctor = findMethod(cn, "<init>", "(Lnet/minecraft/client/resources/model/sprite/Material$Baked;L" + MODEL_BAKER + ";)V");
         if (ctor == null) throw new IllegalStateException("Missing DiskDriveBlockStateModel.<init>");
-        InsnList init = new InsnList();
-        init.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        init.add(new VarInsnNode(Opcodes.ALOAD, 2));
-        init.add(new FieldInsnNode(Opcodes.GETSTATIC, DISK_DRIVE_PROPS, "BASE_MODEL", "L" + ID + ";"));
-        init.add(new MethodInsnNode(Opcodes.INVOKESTATIC, DISK_DRIVE, "oalgo$bakeOriented", "(L" + MODEL_BAKER + ";L" + ID + ";)" + PART_ARR, false));
-        init.add(new FieldInsnNode(Opcodes.PUTFIELD, DISK_DRIVE, "oalgo$baseByDir", PART_ARR));
-        injectBeforeReturn(ctor, init);
+        if (!ctorCallsOalgo(ctor)) {
+            InsnList init = new InsnList();
+            init.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            init.add(new VarInsnNode(Opcodes.ALOAD, 2));
+            init.add(new FieldInsnNode(Opcodes.GETSTATIC, DISK_DRIVE_PROPS, "BASE_MODEL", "L" + ID + ";"));
+            init.add(new MethodInsnNode(Opcodes.INVOKESTATIC, DISK_DRIVE, "oalgo$bakeOriented", "(L" + MODEL_BAKER + ";L" + ID + ";)" + PART_ARR, false));
+            init.add(new FieldInsnNode(Opcodes.PUTFIELD, DISK_DRIVE, "oalgo$baseByDir", PART_ARR));
+            injectBeforeReturn(ctor, init);
+        }
 
         // Rewrite 5-arg collectParts to use pre-baked oalgo$baseByDir[dir.ordinal()] (zero ModelBaker calls!)
         MethodNode cp5 = findMethod(cn, "collectParts", CP5_DESC);
@@ -356,7 +369,7 @@ public class PatchRsPrebakeModelsV2 {
             cp2.maxStack = 4;
             cp2.maxLocals = 3;
         }
-        addV2Marker(cn);
+        addV3Marker(cn);
     }
 
     static void patchDiskInterface(ClassNode cn) {
@@ -368,19 +381,21 @@ public class PatchRsPrebakeModelsV2 {
 
         MethodNode ctor = findMethod(cn, "<init>", "(Lnet/minecraft/client/resources/model/sprite/Material$Baked;L" + MODEL_BAKER + ";L" + DYE_COLOR + ";)V");
         if (ctor == null) throw new IllegalStateException("Missing DiskInterfaceBlockStateModel.<init>");
-        InsnList init = new InsnList();
-        init.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        init.add(new VarInsnNode(Opcodes.ALOAD, 2));
-        init.add(new FieldInsnNode(Opcodes.GETSTATIC, DISK_IFACE_PROPS, "INACTIVE_BASE_MODEL", "L" + ID + ";"));
-        init.add(new MethodInsnNode(Opcodes.INVOKESTATIC, DISK_IFACE, "oalgo$bakeOriented", "(L" + MODEL_BAKER + ";L" + ID + ";)" + PART_ARR, false));
-        init.add(new FieldInsnNode(Opcodes.PUTFIELD, DISK_IFACE, "oalgo$inactiveByDir", PART_ARR));
-        init.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        init.add(new VarInsnNode(Opcodes.ALOAD, 2));
-        init.add(new VarInsnNode(Opcodes.ALOAD, 3));
-        init.add(new MethodInsnNode(Opcodes.INVOKESTATIC, DISK_IFACE_PROPS, "getActiveBaseModel", "(L" + DYE_COLOR + ";)L" + ID + ";", false));
-        init.add(new MethodInsnNode(Opcodes.INVOKESTATIC, DISK_IFACE, "oalgo$bakeOriented", "(L" + MODEL_BAKER + ";L" + ID + ";)" + PART_ARR, false));
-        init.add(new FieldInsnNode(Opcodes.PUTFIELD, DISK_IFACE, "oalgo$activeByDir", PART_ARR));
-        injectBeforeReturn(ctor, init);
+        if (!ctorCallsOalgo(ctor)) {
+            InsnList init = new InsnList();
+            init.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            init.add(new VarInsnNode(Opcodes.ALOAD, 2));
+            init.add(new FieldInsnNode(Opcodes.GETSTATIC, DISK_IFACE_PROPS, "INACTIVE_BASE_MODEL", "L" + ID + ";"));
+            init.add(new MethodInsnNode(Opcodes.INVOKESTATIC, DISK_IFACE, "oalgo$bakeOriented", "(L" + MODEL_BAKER + ";L" + ID + ";)" + PART_ARR, false));
+            init.add(new FieldInsnNode(Opcodes.PUTFIELD, DISK_IFACE, "oalgo$inactiveByDir", PART_ARR));
+            init.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            init.add(new VarInsnNode(Opcodes.ALOAD, 2));
+            init.add(new VarInsnNode(Opcodes.ALOAD, 3));
+            init.add(new MethodInsnNode(Opcodes.INVOKESTATIC, DISK_IFACE_PROPS, "getActiveBaseModel", "(L" + DYE_COLOR + ";)L" + ID + ";", false));
+            init.add(new MethodInsnNode(Opcodes.INVOKESTATIC, DISK_IFACE, "oalgo$bakeOriented", "(L" + MODEL_BAKER + ";L" + ID + ";)" + PART_ARR, false));
+            init.add(new FieldInsnNode(Opcodes.PUTFIELD, DISK_IFACE, "oalgo$activeByDir", PART_ARR));
+            injectBeforeReturn(ctor, init);
+        }
 
         MethodNode cp5 = findMethod(cn, "collectParts", CP5_DESC);
         if (cp5 == null) throw new IllegalStateException("Missing DiskInterface collectParts(5)");
@@ -423,18 +438,21 @@ public class PatchRsPrebakeModelsV2 {
         il.add(new TypeInsnNode(Opcodes.CHECKCAST, ORIENTED_DIR));
         il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ORIENTED_DIR, "ordinal", "()I", false));
         il.add(new VarInsnNode(Opcodes.ISTORE, 8));
-        il.add(new VarInsnNode(Opcodes.ALOAD, 5));
         il.add(new VarInsnNode(Opcodes.ILOAD, 6));
         il.add(new JumpInsnNode(Opcodes.IFEQ, lUseInactive));
         il.add(new VarInsnNode(Opcodes.ALOAD, 0));
         il.add(new FieldInsnNode(Opcodes.GETFIELD, DISK_IFACE, "oalgo$activeByDir", PART_ARR));
+        il.add(new VarInsnNode(Opcodes.ASTORE, 9));
         il.add(new JumpInsnNode(Opcodes.GOTO, lEmit));
         il.add(lUseInactive);
-        il.add(new FrameNode(Opcodes.F_APPEND, 3, new Object[]{Opcodes.INTEGER, ENUM_PROP, Opcodes.INTEGER}, 1, new Object[]{"java/util/List"}));
+        il.add(new FrameNode(Opcodes.F_FULL, 9, new Object[]{DISK_IFACE, BLOCK_TINT, BLOCK_POS, BLOCK_STATE, RANDOM, "java/util/List", Opcodes.INTEGER, ENUM_PROP, Opcodes.INTEGER}, 0, null));
         il.add(new VarInsnNode(Opcodes.ALOAD, 0));
         il.add(new FieldInsnNode(Opcodes.GETFIELD, DISK_IFACE, "oalgo$inactiveByDir", PART_ARR));
+        il.add(new VarInsnNode(Opcodes.ASTORE, 9));
         il.add(lEmit);
-        il.add(new FrameNode(Opcodes.F_FULL, 9, new Object[]{DISK_IFACE, BLOCK_TINT, BLOCK_POS, BLOCK_STATE, RANDOM, "java/util/List", Opcodes.INTEGER, ENUM_PROP, Opcodes.INTEGER}, 2, new Object[]{"java/util/List", PART_ARR}));
+        il.add(new FrameNode(Opcodes.F_FULL, 10, new Object[]{DISK_IFACE, BLOCK_TINT, BLOCK_POS, BLOCK_STATE, RANDOM, "java/util/List", Opcodes.INTEGER, ENUM_PROP, Opcodes.INTEGER, PART_ARR}, 0, null));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 5));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 9));
         il.add(new VarInsnNode(Opcodes.ILOAD, 8));
         il.add(new InsnNode(Opcodes.AALOAD));
         il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/List", "add", "(Ljava/lang/Object;)Z", true));
@@ -443,7 +461,7 @@ public class PatchRsPrebakeModelsV2 {
         il.add(new FrameNode(Opcodes.F_FULL, 8, new Object[]{DISK_IFACE, BLOCK_TINT, BLOCK_POS, BLOCK_STATE, RANDOM, "java/util/List", Opcodes.INTEGER, ENUM_PROP}, 0, null));
         il.add(new InsnNode(Opcodes.RETURN));
         cp5.maxStack = 4;
-        cp5.maxLocals = 9;
+        cp5.maxLocals = 10;
 
         MethodNode cp2 = findMethod(cn, "collectParts", CP2_DESC);
         if (cp2 != null) {
@@ -462,7 +480,7 @@ public class PatchRsPrebakeModelsV2 {
             cp2.maxStack = 4;
             cp2.maxLocals = 3;
         }
-        addV2Marker(cn);
+        addV3Marker(cn);
     }
 
     static void patchPortableGrid(ClassNode cn) {
@@ -474,18 +492,20 @@ public class PatchRsPrebakeModelsV2 {
 
         MethodNode ctor = findMethod(cn, "<init>", "(Lnet/minecraft/client/resources/model/sprite/Material$Baked;L" + MODEL_BAKER + ";)V");
         if (ctor == null) throw new IllegalStateException("Missing PortableGridBlockStateModel.<init>");
-        InsnList init = new InsnList();
-        init.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        init.add(new VarInsnNode(Opcodes.ALOAD, 2));
-        init.add(new FieldInsnNode(Opcodes.GETSTATIC, PORTABLE_GRID_PROPS, "INACTIVE_MODEL", "L" + ID + ";"));
-        init.add(new MethodInsnNode(Opcodes.INVOKESTATIC, PORTABLE_GRID, "oalgo$bakeOriented", "(L" + MODEL_BAKER + ";L" + ID + ";)" + PART_ARR, false));
-        init.add(new FieldInsnNode(Opcodes.PUTFIELD, PORTABLE_GRID, "oalgo$inactiveByDir", PART_ARR));
-        init.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        init.add(new VarInsnNode(Opcodes.ALOAD, 2));
-        init.add(new FieldInsnNode(Opcodes.GETSTATIC, PORTABLE_GRID_PROPS, "ACTIVE_MODEL", "L" + ID + ";"));
-        init.add(new MethodInsnNode(Opcodes.INVOKESTATIC, PORTABLE_GRID, "oalgo$bakeOriented", "(L" + MODEL_BAKER + ";L" + ID + ";)" + PART_ARR, false));
-        init.add(new FieldInsnNode(Opcodes.PUTFIELD, PORTABLE_GRID, "oalgo$activeByDir", PART_ARR));
-        injectBeforeReturn(ctor, init);
+        if (!ctorCallsOalgo(ctor)) {
+            InsnList init = new InsnList();
+            init.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            init.add(new VarInsnNode(Opcodes.ALOAD, 2));
+            init.add(new FieldInsnNode(Opcodes.GETSTATIC, PORTABLE_GRID_PROPS, "INACTIVE_MODEL", "L" + ID + ";"));
+            init.add(new MethodInsnNode(Opcodes.INVOKESTATIC, PORTABLE_GRID, "oalgo$bakeOriented", "(L" + MODEL_BAKER + ";L" + ID + ";)" + PART_ARR, false));
+            init.add(new FieldInsnNode(Opcodes.PUTFIELD, PORTABLE_GRID, "oalgo$inactiveByDir", PART_ARR));
+            init.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            init.add(new VarInsnNode(Opcodes.ALOAD, 2));
+            init.add(new FieldInsnNode(Opcodes.GETSTATIC, PORTABLE_GRID_PROPS, "ACTIVE_MODEL", "L" + ID + ";"));
+            init.add(new MethodInsnNode(Opcodes.INVOKESTATIC, PORTABLE_GRID, "oalgo$bakeOriented", "(L" + MODEL_BAKER + ";L" + ID + ";)" + PART_ARR, false));
+            init.add(new FieldInsnNode(Opcodes.PUTFIELD, PORTABLE_GRID, "oalgo$activeByDir", PART_ARR));
+            injectBeforeReturn(ctor, init);
+        }
 
         MethodNode cp5 = findMethod(cn, "collectParts", CP5_DESC);
         if (cp5 == null) throw new IllegalStateException("Missing PortableGrid collectParts(5)");
@@ -527,18 +547,21 @@ public class PatchRsPrebakeModelsV2 {
         il.add(new TypeInsnNode(Opcodes.CHECKCAST, ORIENTED_DIR));
         il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ORIENTED_DIR, "ordinal", "()I", false));
         il.add(new VarInsnNode(Opcodes.ISTORE, 8));
-        il.add(new VarInsnNode(Opcodes.ALOAD, 5));
         il.add(new VarInsnNode(Opcodes.ILOAD, 6));
         il.add(new JumpInsnNode(Opcodes.IFEQ, lUseInactive));
         il.add(new VarInsnNode(Opcodes.ALOAD, 0));
         il.add(new FieldInsnNode(Opcodes.GETFIELD, PORTABLE_GRID, "oalgo$activeByDir", PART_ARR));
+        il.add(new VarInsnNode(Opcodes.ASTORE, 9));
         il.add(new JumpInsnNode(Opcodes.GOTO, lEmit));
         il.add(lUseInactive);
-        il.add(new FrameNode(Opcodes.F_APPEND, 3, new Object[]{Opcodes.INTEGER, ENUM_PROP, Opcodes.INTEGER}, 1, new Object[]{"java/util/List"}));
+        il.add(new FrameNode(Opcodes.F_FULL, 9, new Object[]{PORTABLE_GRID, BLOCK_TINT, BLOCK_POS, BLOCK_STATE, RANDOM, "java/util/List", Opcodes.INTEGER, ENUM_PROP, Opcodes.INTEGER}, 0, null));
         il.add(new VarInsnNode(Opcodes.ALOAD, 0));
         il.add(new FieldInsnNode(Opcodes.GETFIELD, PORTABLE_GRID, "oalgo$inactiveByDir", PART_ARR));
+        il.add(new VarInsnNode(Opcodes.ASTORE, 9));
         il.add(lEmit);
-        il.add(new FrameNode(Opcodes.F_FULL, 9, new Object[]{PORTABLE_GRID, BLOCK_TINT, BLOCK_POS, BLOCK_STATE, RANDOM, "java/util/List", Opcodes.INTEGER, ENUM_PROP, Opcodes.INTEGER}, 2, new Object[]{"java/util/List", PART_ARR}));
+        il.add(new FrameNode(Opcodes.F_FULL, 10, new Object[]{PORTABLE_GRID, BLOCK_TINT, BLOCK_POS, BLOCK_STATE, RANDOM, "java/util/List", Opcodes.INTEGER, ENUM_PROP, Opcodes.INTEGER, PART_ARR}, 0, null));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 5));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 9));
         il.add(new VarInsnNode(Opcodes.ILOAD, 8));
         il.add(new InsnNode(Opcodes.AALOAD));
         il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/List", "add", "(Ljava/lang/Object;)Z", true));
@@ -547,7 +570,7 @@ public class PatchRsPrebakeModelsV2 {
         il.add(new FrameNode(Opcodes.F_FULL, 8, new Object[]{PORTABLE_GRID, BLOCK_TINT, BLOCK_POS, BLOCK_STATE, RANDOM, "java/util/List", Opcodes.INTEGER, ENUM_PROP}, 0, null));
         il.add(new InsnNode(Opcodes.RETURN));
         cp5.maxStack = 4;
-        cp5.maxLocals = 9;
+        cp5.maxLocals = 10;
 
         MethodNode cp2 = findMethod(cn, "collectParts", CP2_DESC);
         if (cp2 != null) {
@@ -566,7 +589,7 @@ public class PatchRsPrebakeModelsV2 {
             cp2.maxStack = 4;
             cp2.maxLocals = 3;
         }
-        addV2Marker(cn);
+        addV3Marker(cn);
     }
 
     static void patchCable(ClassNode cn) {
@@ -653,13 +676,15 @@ public class PatchRsPrebakeModelsV2 {
 
         MethodNode ctor = findMethod(cn, "<init>", "(Lnet/minecraft/client/resources/model/sprite/Material$Baked;L" + MODEL_BAKER + ";L" + DYE_COLOR + ";L" + CABLE_PART + ";)V");
         if (ctor == null) throw new IllegalStateException("Missing CableBlockStateModel.<init>");
-        InsnList call = new InsnList();
-        call.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        call.add(new VarInsnNode(Opcodes.ALOAD, 2));
-        call.add(new VarInsnNode(Opcodes.ALOAD, 3));
-        call.add(new VarInsnNode(Opcodes.ALOAD, 4));
-        call.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, CABLE, "oalgo$initParts", "(L" + MODEL_BAKER + ";L" + DYE_COLOR + ";L" + CABLE_PART + ";)V", false));
-        injectBeforeReturn(ctor, call);
+        if (!ctorCallsOalgo(ctor)) {
+            InsnList call = new InsnList();
+            call.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            call.add(new VarInsnNode(Opcodes.ALOAD, 2));
+            call.add(new VarInsnNode(Opcodes.ALOAD, 3));
+            call.add(new VarInsnNode(Opcodes.ALOAD, 4));
+            call.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, CABLE, "oalgo$initParts", "(L" + MODEL_BAKER + ";L" + DYE_COLOR + ";L" + CABLE_PART + ";)V", false));
+            injectBeforeReturn(ctor, call);
+        }
 
         // Rewrite 5-arg collectParts to use pre-baked fields ONLY (zero ModelBaker calls!)
         MethodNode cp5 = findMethod(cn, "collectParts", CP5_DESC);
@@ -793,7 +818,7 @@ public class PatchRsPrebakeModelsV2 {
             cp2.maxStack = 3;
             cp2.maxLocals = 3;
         }
-        addV2Marker(cn);
+        addV3Marker(cn);
     }
 
     static boolean isPartFieldsPublic(ClassNode cn) {
@@ -823,7 +848,7 @@ public class PatchRsPrebakeModelsV2 {
         new ClassReader(bytes).accept(cn, 0);
 
         boolean isCablePart = cn.name.equals(SIMPLE_CABLE_PART) || cn.name.equals(ACTIVE_CABLE_PART);
-        boolean patched = isCablePart ? isPartFieldsPublic(cn) : hasMethod(cn, MARKER_V2);
+        boolean patched = isCablePart ? isPartFieldsPublic(cn) : hasMethod(cn, MARKER_V3);
         if ("--check".equals(mode)) {
             System.out.println(cn.name + ": " + (patched ? "PATCHED" : "UNPATCHED"));
             System.exit(patched ? 0 : 1);
