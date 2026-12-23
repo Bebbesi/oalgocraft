@@ -17,8 +17,6 @@ flat out vec4 lightCol;
 	flat out vec4 dailyWeatherParams1;
 #endif
 
-out mat4 normalmatrix;
-
 flat out vec3 WsunVec;
 flat out vec3 WsunVec2;
 uniform mat4 dhProjection;

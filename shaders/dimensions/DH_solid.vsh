@@ -1,7 +1,6 @@
 #include "/lib/settings.glsl"
 #include "/lib/res_params.glsl"
 
-out vec4 pos;
 out vec4 localPos;
 out vec4 gcolor;
 out vec2 lightmapCoords;
