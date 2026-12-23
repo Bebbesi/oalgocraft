@@ -353,6 +353,18 @@ public final class PatchJeiSpeedMemory {
         return new FrameNode(Opcodes.F_FULL, locals.length, locals, stack.length, stack);
     }
 
+    private static boolean callsMethod(MethodNode mn, String owner, String name, String desc) {
+        for (AbstractInsnNode insn = mn.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+            if (insn instanceof MethodInsnNode) {
+                MethodInsnNode mi = (MethodInsnNode) insn;
+                if (owner.equals(mi.owner) && name.equals(mi.name) && desc.equals(mi.desc)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     private static void resetMethod(MethodNode mn) {
         mn.instructions.clear();
         mn.tryCatchBlocks.clear();
@@ -1703,29 +1715,32 @@ public final class PatchJeiSpeedMemory {
         requireClass(cn, NF_ING_HELPER);
         MethodNode hasCustom = requireMethod(cn, "hasCustomEnchantmentSupport", "(L" + HOLDER + ";)Z");
         MethodNode getSupported = requireMethod(cn, "getSupportedItems", "(L" + HOLDER + ";)L" + HOLDER_SET + ";");
-        if (findField(cn, "oalgo$CLASS_CACHE") != null
-                && findMethod(cn, "oalgo$filterSinglePass", "(L" + HOLDER_SET + ";L" + HOLDER + ";)L" + HOLDER_SET + ";") != null) {
+        boolean hasCache = findField(cn, "oalgo$CLASS_CACHE") != null;
+        MethodNode existingFilter = findMethod(cn, "oalgo$filterSinglePass", "(L" + HOLDER_SET + ";L" + HOLDER + ";)L" + HOLDER_SET + ";");
+        if (hasCache && existingFilter != null && !callsMethod(existingFilter, HOLDER_SET, "get", "(I)L" + HOLDER + ";")) {
             return 0;
         }
 
-        cn.fields.add(new FieldNode(
-            Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC | Opcodes.ACC_FINAL,
-            "oalgo$CLASS_CACHE", "L" + CHM + ";", null, null
-        ));
-        MethodNode clinit = findMethod(cn, "<clinit>", "()V");
-        InsnList cinit = new InsnList();
-        cinit.add(new TypeInsnNode(Opcodes.NEW, CHM));
-        cinit.add(new InsnNode(Opcodes.DUP));
-        cinit.add(new IntInsnNode(Opcodes.SIPUSH, 512));
-        cinit.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, CHM, "<init>", "(I)V", false));
-        cinit.add(new FieldInsnNode(Opcodes.PUTSTATIC, NF_ING_HELPER, "oalgo$CLASS_CACHE", "L" + CHM + ";"));
-        if (clinit == null) {
-            clinit = new MethodNode(Opcodes.ACC_STATIC, "<clinit>", "()V", null, null);
-            clinit.instructions.add(cinit);
-            clinit.instructions.add(new InsnNode(Opcodes.RETURN));
-            cn.methods.add(clinit);
-        } else {
-            insertBeforeAllReturns(clinit, cinit);
+        if (!hasCache) {
+            cn.fields.add(new FieldNode(
+                Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC | Opcodes.ACC_FINAL,
+                "oalgo$CLASS_CACHE", "L" + CHM + ";", null, null
+            ));
+            MethodNode clinit = findMethod(cn, "<clinit>", "()V");
+            InsnList cinit = new InsnList();
+            cinit.add(new TypeInsnNode(Opcodes.NEW, CHM));
+            cinit.add(new InsnNode(Opcodes.DUP));
+            cinit.add(new IntInsnNode(Opcodes.SIPUSH, 512));
+            cinit.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, CHM, "<init>", "(I)V", false));
+            cinit.add(new FieldInsnNode(Opcodes.PUTSTATIC, NF_ING_HELPER, "oalgo$CLASS_CACHE", "L" + CHM + ";"));
+            if (clinit == null) {
+                clinit = new MethodNode(Opcodes.ACC_STATIC, "<clinit>", "()V", null, null);
+                clinit.instructions.add(cinit);
+                clinit.instructions.add(new InsnNode(Opcodes.RETURN));
+                cn.methods.add(clinit);
+            } else {
+                insertBeforeAllReturns(clinit, cinit);
+            }
         }
 
         // Rewrite hasCustomEnchantmentSupport(Holder<Item>) to cache per Item Class<?>
@@ -1813,100 +1828,81 @@ public final class PatchJeiSpeedMemory {
             il.add(new InsnNode(Opcodes.IRETURN));
         }
 
-        // Add single-pass filter helper:
+        // Add/upgrade O(N) iterator-based single-pass filter helper (avoids AnyHolderSet.get(int) O(N^2)):
         // private static HolderSet oalgo$filterSinglePass(HolderSet supported, Holder enchantment)
-        MethodNode filterSP = new MethodNode(
-            Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC,
-            "oalgo$filterSinglePass",
-            "(L" + HOLDER_SET + ";L" + HOLDER + ";)L" + HOLDER_SET + ";",
-            null, null
-        );
+        MethodNode filterSP;
+        if (existingFilter != null) {
+            filterSP = existingFilter;
+            resetMethod(filterSP);
+        } else {
+            filterSP = new MethodNode(
+                Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC,
+                "oalgo$filterSinglePass",
+                "(L" + HOLDER_SET + ";L" + HOLDER + ";)L" + HOLDER_SET + ";",
+                null, null
+            );
+            cn.methods.add(filterSP);
+        }
         {
             InsnList il = filterSP.instructions;
-            // 0=supported, 1=ench, 2=size, 3=filtered(ALIST, lazy), 4=i, 5=h, 6=j
+            // 0=supported, 1=ench, 2=kept(ALIST), 3=rejected(int), 4=it(ITER), 5=h(HOLDER)
             LabelNode lLoop = new LabelNode();
-            LabelNode lFail = new LabelNode();
-            LabelNode lBackfill = new LabelNode();
-            LabelNode lNext = new LabelNode();
+            LabelNode lKeep = new LabelNode();
             LabelNode lDone = new LabelNode();
+            LabelNode lRetOrig = new LabelNode();
 
-            il.add(new VarInsnNode(Opcodes.ALOAD, 0));
-            il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, HOLDER_SET, "size", "()I", true));
-            il.add(new VarInsnNode(Opcodes.ISTORE, 2));
-            il.add(new InsnNode(Opcodes.ACONST_NULL));
-            il.add(new VarInsnNode(Opcodes.ASTORE, 3));
+            il.add(new TypeInsnNode(Opcodes.NEW, ALIST));
+            il.add(new InsnNode(Opcodes.DUP));
+            il.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, ALIST, "<init>", "()V", false));
+            il.add(new VarInsnNode(Opcodes.ASTORE, 2));
             il.add(new InsnNode(Opcodes.ICONST_0));
-            il.add(new VarInsnNode(Opcodes.ISTORE, 4));
+            il.add(new VarInsnNode(Opcodes.ISTORE, 3));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, HOLDER_SET, "iterator", "()L" + ITER + ";", true));
+            il.add(new VarInsnNode(Opcodes.ASTORE, 4));
 
             il.add(lLoop);
-            il.add(fullFrame(new Object[]{HOLDER_SET, HOLDER, Opcodes.INTEGER, ALIST, Opcodes.INTEGER}, new Object[]{}));
-            il.add(new VarInsnNode(Opcodes.ILOAD, 4));
-            il.add(new VarInsnNode(Opcodes.ILOAD, 2));
-            il.add(new JumpInsnNode(Opcodes.IF_ICMPGE, lDone));
-            il.add(new VarInsnNode(Opcodes.ALOAD, 0));
-            il.add(new VarInsnNode(Opcodes.ILOAD, 4));
-            il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, HOLDER_SET, "get", "(I)L" + HOLDER + ";", true));
+            il.add(fullFrame(new Object[]{HOLDER_SET, HOLDER, ALIST, Opcodes.INTEGER, ITER}, new Object[]{}));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 4));
+            il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, ITER, "hasNext", "()Z", true));
+            il.add(new JumpInsnNode(Opcodes.IFEQ, lDone));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 4));
+            il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, ITER, "next", "()L" + OBJ + ";", true));
+            il.add(new TypeInsnNode(Opcodes.CHECKCAST, HOLDER));
             il.add(new VarInsnNode(Opcodes.ASTORE, 5));
 
             il.add(new VarInsnNode(Opcodes.ALOAD, 5));
+            il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, NF_ING_HELPER, "hasCustomEnchantmentSupport", "(L" + HOLDER + ";)Z", false));
+            il.add(new JumpInsnNode(Opcodes.IFEQ, lKeep));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 5));
             il.add(new VarInsnNode(Opcodes.ALOAD, 1));
             il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, NF_ING_HELPER, "supportsEnchantment", "(L" + HOLDER + ";L" + HOLDER + ";)Z", false));
-            il.add(new JumpInsnNode(Opcodes.IFEQ, lFail));
+            il.add(new JumpInsnNode(Opcodes.IFNE, lKeep));
+            il.add(new InsnNode(Opcodes.ICONST_1));
+            il.add(new VarInsnNode(Opcodes.ISTORE, 3));
+            il.add(new JumpInsnNode(Opcodes.GOTO, lLoop));
 
-            il.add(new VarInsnNode(Opcodes.ALOAD, 3));
-            il.add(new JumpInsnNode(Opcodes.IFNULL, lNext));
-            il.add(new VarInsnNode(Opcodes.ALOAD, 3));
+            il.add(lKeep);
+            il.add(fullFrame(new Object[]{HOLDER_SET, HOLDER, ALIST, Opcodes.INTEGER, ITER, HOLDER}, new Object[]{}));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 2));
             il.add(new VarInsnNode(Opcodes.ALOAD, 5));
             il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ALIST, "add", "(L" + OBJ + ";)Z", false));
             il.add(new InsnNode(Opcodes.POP));
-            il.add(new JumpInsnNode(Opcodes.GOTO, lNext));
-
-            il.add(lFail);
-            il.add(fullFrame(new Object[]{HOLDER_SET, HOLDER, Opcodes.INTEGER, ALIST, Opcodes.INTEGER, HOLDER}, new Object[]{}));
-            il.add(new VarInsnNode(Opcodes.ALOAD, 3));
-            il.add(new JumpInsnNode(Opcodes.IFNONNULL, lNext));
-            il.add(new TypeInsnNode(Opcodes.NEW, ALIST));
-            il.add(new InsnNode(Opcodes.DUP));
-            il.add(new VarInsnNode(Opcodes.ILOAD, 2));
-            il.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, ALIST, "<init>", "(I)V", false));
-            il.add(new VarInsnNode(Opcodes.ASTORE, 3));
-            il.add(new InsnNode(Opcodes.ICONST_0));
-            il.add(new VarInsnNode(Opcodes.ISTORE, 6));
-
-            il.add(lBackfill);
-            il.add(fullFrame(new Object[]{HOLDER_SET, HOLDER, Opcodes.INTEGER, ALIST, Opcodes.INTEGER, HOLDER, Opcodes.INTEGER}, new Object[]{}));
-            il.add(new VarInsnNode(Opcodes.ILOAD, 6));
-            il.add(new VarInsnNode(Opcodes.ILOAD, 4));
-            il.add(new JumpInsnNode(Opcodes.IF_ICMPGE, lNext));
-            il.add(new VarInsnNode(Opcodes.ALOAD, 3));
-            il.add(new VarInsnNode(Opcodes.ALOAD, 0));
-            il.add(new VarInsnNode(Opcodes.ILOAD, 6));
-            il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, HOLDER_SET, "get", "(I)L" + HOLDER + ";", true));
-            il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ALIST, "add", "(L" + OBJ + ";)Z", false));
-            il.add(new InsnNode(Opcodes.POP));
-            il.add(new org.objectweb.asm.tree.IincInsnNode(6, 1));
-            il.add(new JumpInsnNode(Opcodes.GOTO, lBackfill));
-
-            il.add(lNext);
-            il.add(fullFrame(new Object[]{HOLDER_SET, HOLDER, Opcodes.INTEGER, ALIST, Opcodes.INTEGER}, new Object[]{}));
-            il.add(new org.objectweb.asm.tree.IincInsnNode(4, 1));
             il.add(new JumpInsnNode(Opcodes.GOTO, lLoop));
 
             il.add(lDone);
-            il.add(fullFrame(new Object[]{HOLDER_SET, HOLDER, Opcodes.INTEGER, ALIST, Opcodes.INTEGER}, new Object[]{}));
-            LabelNode lRetOrig = new LabelNode();
-            il.add(new VarInsnNode(Opcodes.ALOAD, 3));
-            il.add(new JumpInsnNode(Opcodes.IFNULL, lRetOrig));
-            il.add(new VarInsnNode(Opcodes.ALOAD, 3));
+            il.add(fullFrame(new Object[]{HOLDER_SET, HOLDER, ALIST, Opcodes.INTEGER, ITER}, new Object[]{}));
+            il.add(new VarInsnNode(Opcodes.ILOAD, 3));
+            il.add(new JumpInsnNode(Opcodes.IFEQ, lRetOrig));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 2));
             il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOLDER_SET, "direct", "(L" + LIST + ";)L" + HOLDER_SET_DIRECT + ";", true));
             il.add(new InsnNode(Opcodes.ARETURN));
 
             il.add(lRetOrig);
-            il.add(fullFrame(new Object[]{HOLDER_SET, HOLDER, Opcodes.INTEGER, ALIST, Opcodes.INTEGER}, new Object[]{}));
+            il.add(fullFrame(new Object[]{HOLDER_SET, HOLDER, ALIST, Opcodes.INTEGER, ITER}, new Object[]{}));
             il.add(new VarInsnNode(Opcodes.ALOAD, 0));
             il.add(new InsnNode(Opcodes.ARETURN));
         }
-        cn.methods.add(filterSP);
 
         // Rewrite getSupportedItems to use oalgo$filterSinglePass
         resetMethod(getSupported);
