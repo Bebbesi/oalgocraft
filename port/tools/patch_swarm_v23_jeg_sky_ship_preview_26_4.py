@@ -3,16 +3,17 @@
 
 Target: jegn-1.8.5+neoforge26.4.jar, SkyShipArmadaStructure$SkyShipPiece and $GuardianSpawnPiece
 
-Bug: Seed Renderer draws distant structures by placing them in a stand-in world, on Distant Horizons' worker threads. The
-sky ship asks that world for getLevel(), gets the real ServerLevel and writes to it: ServerLevel.setBlockEntity waits for
-the server thread to load, or generate, a real chunk. Once the server has stopped nobody answers, the worker waits for
-ever, and as it is not a daemon thread the game process stays alive after "Quit Game" with all its memory.
-The preview also schedules the setup of the spawners and the guardian of the ship in the real world.
+Bug: Seed Renderer draws distant structures by placing them in a stand-in world, on Distant Horizons' worker threads.
+The sky ship asks that world for getLevel(), gets the real ServerLevel and writes to it: ServerLevel.setBlockEntity
+waits for the server thread to load, or generate, a real chunk. Once the server has stopped nobody answers, the worker
+waits for ever, and as it is not a daemon thread the game process stays alive after "Quit Game" with all its memory.
+The preview also schedules the spawners, the guardian and the elytra of the ship in the real world.
 
 Fix:
   - ServerLevel.setBlockEntity is only called on the server thread. Real world generation never needs it: its region
     already returns the block entity that belongs to the block.
-  - Spawners and the guardian are only scheduled for a real world (WorldGenRegion or ServerLevel), not for a stand-in.
+  - Spawners, the guardian and the elytra are only scheduled for a real world (WorldGenRegion or ServerLevel),
+    not for a stand-in.
 
 Exit codes:
   0: patched (or already patched)
@@ -144,11 +145,12 @@ public final class PatchJegSkyShipPreview implements Opcodes {
         MethodInsnNode original = onlyCall(spawner, SCHEDULER, "scheduleNextTick");
         spawner.instructions.insertBefore(original, new VarInsnNode(ALOAD, 1));
         spawner.instructions.set(original, call(INVOKESTATIC, node.name, schedule.name, schedule.desc));
+        onlyInRealWorld(node, method(node, "placeDamagedElytra", ACCESSOR));
         node.methods.addAll(List.of(isRealWorld(), set, schedule));
     }
 
-    private static void guardian(ClassNode node) {
-        MethodNode postProcess = method(node, "postProcess", "net/minecraft/world/level/WorldGenLevel");
+    /** if (!isRealWorld(world)) return; where world is the first parameter of the method */
+    private static void onlyInRealWorld(ClassNode node, MethodNode method) {
         LabelNode real = new LabelNode();
         InsnList code = new InsnList();
         code.add(new VarInsnNode(ALOAD, 1));
@@ -156,7 +158,11 @@ public final class PatchJegSkyShipPreview implements Opcodes {
         code.add(new JumpInsnNode(IFNE, real));
         code.add(new InsnNode(RETURN));
         sameFrame(code, real);
-        postProcess.instructions.insert(code);
+        method.instructions.insert(code);
+    }
+
+    private static void guardian(ClassNode node) {
+        onlyInRealWorld(node, method(node, "postProcess", "net/minecraft/world/level/WorldGenLevel"));
         node.methods.add(isRealWorld());
     }
 
