@@ -1,0 +1,11 @@
+{
+  "id": "port-26-goety-layer-pose",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Give Goety model layers the pose of the mob",
+  "description": "Clothes, bands, capes and fur of Goety mobs stayed in the default pose over the animated body, so the mob looked like two models on top of each other. The port had dropped the pose copy from GoetyRenderLayer.coloredCutoutModelCopyLayerRender. port/tools/patch_swarm_v23_goety_layer_pose_26_4.py restores it.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Checked outside the game with the real Goety class. Not checked in game yet."
+}
