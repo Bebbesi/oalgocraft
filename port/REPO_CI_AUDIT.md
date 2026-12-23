@@ -1,89 +1,60 @@
 # Repository & CI Audit
 
-Date: 2026-12-14
-Repository: `C:\Users\SHC\Desktop\bebbe` (`Bebbesi/oalgocraft`)
-Worktree audited: `C:\Users\SHC\Desktop\bebbe\.claude\worktrees\port-26` (`agent/port-26` @ `e3ee57a`)
+Date: 2026-12-23
+Repository: `Bebbesi/oalgocraft` (`origin/main` @ `34bdf97`)
+Release Audited: **OalgoCraft `v1.0.22`** (Minecraft `26.4`, NeoForge `26.4.0.32-beta`, Java 25 LTS)
 
-## 1. `origin/main` Updates (`main..origin/main`)
+## 1. Release Snapshot (`v1.0.22`)
 
-Local `main` (`99581da`) is **2 commits behind** `origin/main` (`b438274`):
+| Dimension | Current State |
+| --- | --- |
+| Release | `v1.0.22` (42 PRs `#341`–`#389` merged on `main`) |
+| Platform | Minecraft `26.4` · NeoForge `26.4.0.32-beta` · Java 25 LTS · Vulkan renderer |
+| Fused Modpack Footprint | `130` fused client JARs (`539` mod IDs) · `120` fused server JARs (client-only rendering/UI JARs stripped) |
+| Shaders | `OalgoCraft-Bliss` bundled for Iris, **disabled by default** for maximum FPS |
+| Creative Menu | `38` mod families (`213` tabs) unified with side-tabs |
+| Survival & Mapping | Tough As Nails removed; Serene Seasons, Nourished, GraveStone, Waystones, JourneyMap (`Alt+J` / `Ctrl+N`), and Antique Atlas active |
+| Zero-Warn & Optimization | Zero-Warn campaign complete (Tracks 2/3/5/8, 23 MC 26.4 TOML config schemas synced, DH/SeedGen/Supplementaries/JEI fixes); VRAM/atlas cap (`SpriteLoaderMixin` + `StitcherMixin`), GC, Fusion bake cache deadlock fix, and Creative tab rebuild optimizations landed |
 
-| Commit | Summary | Scope |
-| --- | --- | --- |
-| `b438274` | Merge pull request #11 from `Bebbesi/docs-mc-26-4-rest` | 8 files (`+13 / -12`) |
-| `77f7901` | Remaining documentation names Minecraft 26.4 | `documentation/{DIMENSIONS,GEAR,MODLIST,PERFORMANCE,PROGRESS}.md`, `documentation/{MOB_PER_ETA,RICERCA_MOD_PERFORMANCE_ETA}.txt`, `scripts/gen_docs.py` |
+## 2. GitHub Actions CI Architecture (`.github/workflows/ci.yml`)
 
-Note: `origin/main` commit `77f7901` states that mod version strings, jar names, past changelog entries, and measurements keep `1.21.1` because they name real files and past results.
+Workflow triggers on `push` to `main` and all `pull_request` events (`permissions: contents: read`), running **6 required jobs**:
 
-## 2. GitHub CI Status — PR #10 (`agent/port-26` -> `main`)
-
-- State: `OPEN` | Mergeable: `MERGEABLE`
-- Title: `Port MC 26.4: platform verified, own mods, Mekanism and TorchMaster (wave 1)`
-- Workflow: `.github/workflows/ci.yml` (6 jobs: `agents`, `checks`, `content`, `jars`, `mods`, `launchers`)
-- Result: **6/6 PASS** (GitHub Actions run `49394765728`):
-
-| Job | Status | Duration |
-| --- | --- | --- |
-| Agent registry and scope | pass | 19s |
-| Build oalgocraft-core and oalgocraft-client | pass | 58s |
-| Build the launchers | pass | 37s |
-| Checks on the mod jars | pass | 34s |
-| Content validators (registry snapshot) | pass | 25s |
-| Pack file checks | pass | 14s |
-
-### `.github/workflows/ci.yml` Notes
-- Triggers on `push` to `main` and all `pull_request` events (`permissions: contents: read`).
-- `agents` runs `test_agents.py`, `test_ci.py`, `agents.py validate`, and `check-scope` using the base branch's `scripts/agents.py` and `agents/blocks.json`.
-- `checks` runs `ci_checks.py`, `ci_coverage.py --list`, `node --check` on `*.js`, and `bash -n` on `*.sh` / `*/gradlew`.
-- `content` runs registry snapshot check/unpack, age/quest/recipe/structure/gear/unify/dimension validators, and `ci_generated.py`.
-- `jars` downloads jars via `ci_compile_jars.py --all` (cached by `scripts/modlist.lock.json`) and runs `ci_jar_checks.py`.
-- `mods` builds `modsrc/oalgocraft-core` and `modsrc/oalgocraft-client` with Gradle `8.14.3` on Temurin JDK 21 and uploads `oalgocraft-mods`.
-- `launchers` runs on `windows-latest`, parses `*.ps1`, and builds `OalgoCraft.Launcher.csproj` (and `NeoForgeServerManager.csproj` if present) in `Release`.
-
-## 3. Local Cleanup Executed
-
-### Worktree Removed
-- `C:\Users\SHC\Desktop\bebbe-ci` (`ci-config` @ `62f906d`): verified `git status -s` was clean, then removed via `git worktree remove`.
-
-### Local Merged Branches Deleted
-All 5 branches were verified with `git merge-base --is-ancestor <branch> origin/main` (`True`) and deleted cleanly with `git branch -d`:
-
-| Branch | Commit | Ancestor of `origin/main` | Result |
+| Job ID | Display Name | Runner | Key Checks |
 | --- | --- | --- | --- |
-| `ci-config` | `62f906d` | True | deleted (`-d`) |
-| `pass4-content-performance` | `31aed70` | True | deleted (`-d`) |
-| `pass5-ui-curios-mekanism` | `50b7beb` | True | deleted (`-d`) |
-| `pass6-accessories-lock-bridge-test` | `ed8b71c` | True | deleted (`-d`) |
-| `pr-9` | `9230ce7` | True | deleted (`-d`) |
+| `agents` | Agent registry and scope | `ubuntu-latest` | `test_agents.py`, `test_ci.py`, `agents.py validate`, and `check-scope` against `origin/$BASE_REF` |
+| `checks` | Pack file checks | `ubuntu-latest` | `ci_checks.py`, `ci_coverage.py --list`, `node --check` (Node 24) on all `*.js`, `bash -n` on `*.sh` and `*/gradlew` |
+| `content` | Content validators (registry snapshot) | `ubuntu-latest` | `ci_registry.py check/unpack`, `validate_ages.py`, `check_quest_content.py`, `check_recipe_ages.py`, `structure_ages.py`, `check_gear.py`, `gen_unify.py --check`, `check_dimensions.py`, `ci_generated.py` |
+| `jars` | Checks on the mod jars | `ubuntu-latest` | `ci_compile_jars.py --all` (cached by `scripts/modlist.lock.json`), `ci_registry.py unpack`, `ci_jar_checks.py` |
+| `mods` | Build oalgocraft-core and oalgocraft-client | `ubuntu-latest` | Gradle `8.14.3` + Temurin JDK 21 building `modsrc/oalgocraft-core` and `modsrc/oalgocraft-client` (note: MC `26.4` sources live under `port/mods-src/` and build locally with Gradle `9.4.1` + JDK 25) |
+| `launchers` | Build the launchers | `windows-latest` | PowerShell parser check on all `*.ps1`, `dotnet build` + `dotnet test` (`OalgoCraft.Launcher.Tests`), and `NeoForgeServerManager.csproj` build in `Release` |
 
-Remaining local branches & worktrees:
-- `main` (`99581da`, behind `origin/main` by 2) — `C:/Users/SHC/Desktop/bebbe`
-- `agent/port-26` (`e3ee57a`) — `C:/Users/SHC/Desktop/bebbe/.claude/worktrees/port-26`
+### Notable CI / Repo Observations
+- `scripts/ci_generated.py` guards `gen_ages`, `gen_unify`, `gen_docs`, `gen_ui_theme`, `gen_classes`, and `gen_gear_textures`; `Website/assets/js/data.js` is validated for JavaScript syntax by `node --check` in the `checks` job and tracked in `ci_coverage.py`.
+- `scripts/__pycache__` tracking issue (`testing-untrack-pycache`) is resolved; `ci_coverage.py --list` covers 100% of tracked files (`6570 / 6570`, `0 problem(s)`).
+- Legacy `modsrc/` remains on Gradle `8.14.3` / JDK 21 for CI `mods` compatibility, while active `v1.0.22` MC `26.4` mod builds live under `port/mods-src/` (Gradle `9.4.1` / JDK 25).
 
-## 4. Merged Remote Branches (NOT Deleted)
+## 3. Agent Registry & Task Audit (`agents/tasks/`)
 
-Per `CONTRIBUTING.md`, remote branches were **not** deleted. All 5 appear in `git branch -r --merged origin/main`. After user confirmation, they can be removed with:
+- Registry structure: `14` blocks, `27` tasks (`19` `done`, `8` `todo`), every tracked file has a single owner.
+- Open `todo` tasks audited:
+  - `client-unit-tests` (`client`)
+  - `launcher-unit-tests` (`launcher`)
+  - `mods-check-deps-exit-code` (`mods`)
+  - `port-26-ceramics` (`port-26`) — **audited and intentionally kept `todo`**: while `ceramics 1.9.0-oalgo.1` exists in fused Tinkers builds, the task deliverables (`port/patches/ceramics` source patch + README, `port/modlist.26.4.lock.json` entry, and refreshed `ci/registry/item_ages.tsv.xz` snapshot — currently `0` `ceramics:` items) are not yet committed to the repository.
+  - `quests-generated-snbt-check` (`quests`)
+  - `quests-validators-clean-checkout` (`quests`)
+  - `server-launcher-unit-tests` (`server-launcher`)
+  - `website-codex-generators-in-ci` (`website`)
 
-```powershell
-git -C "C:\Users\SHC\Desktop\bebbe" push origin --delete ci-full-coverage
-git -C "C:\Users\SHC\Desktop\bebbe" push origin --delete docs-mc-26-4
-git -C "C:\Users\SHC\Desktop\bebbe" push origin --delete docs-mc-26-4-rest
-git -C "C:\Users\SHC\Desktop\bebbe" push origin --delete memory-fix
-git -C "C:\Users\SHC\Desktop\bebbe" push origin --delete multi-agent-system
-```
+## 4. Local Validation Results
 
-Or in a single push:
+Executed on branch `docs/update-website-and-repo-audit` (based on `origin/main` @ `34bdf97`):
 
-```powershell
-git -C "C:\Users\SHC\Desktop\bebbe" push origin --delete ci-full-coverage docs-mc-26-4 docs-mc-26-4-rest memory-fix multi-agent-system
-```
-
-## 5. Local Validation Scripts (`port-26` Worktree)
-
-Executed in `C:\Users\SHC\Desktop\bebbe\.claude\worktrees\port-26`:
-
-| Command | Exit | Output |
+| Command | Exit | Result |
 | --- | --- | --- |
 | `python scripts/ci_checks.py` | 0 | `0 problem(s)` |
-| `python scripts/ci_coverage.py` | 0 | `3131 files, 3126 checked, 0 problem(s)` (5 excluded stale `scripts/__pycache__/*.cpython-314.pyc` files, tracked for task `testing-untrack-pycache`) |
-| `python scripts/agents.py validate` | 0 | `ok: 14 blocks, 12 tasks, every tracked file has one owner` |
+| `python scripts/ci_coverage.py --list` | 0 | `6570 files, 6570 checked, 0 problem(s)` |
+| `python scripts/agents.py validate` | 0 | `ok: 14 blocks, 27 tasks, every tracked file has one owner` |
+| `python -m unittest discover -s scripts -p test_agents.py -v` | 0 | `Ran 7 tests in 8.039s — OK` |
+| `Website/assets/js/data.js` JSON round-trip & JS syntax | 0 | Valid JSON payload (`window.OALGO=...;`), full `node --check` verified by GitHub Actions `checks` job (Node 24) |

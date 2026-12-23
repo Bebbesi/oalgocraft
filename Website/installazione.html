@@ -45,14 +45,17 @@
       <div class="prose">
         <p class="eyebrow">Requirements</p>
         <h2 id="req-t">Before you install</h2>
-        <p>You need a Windows PC and an OalgoCraft account approved by the admin. The launcher downloads Java 25, Minecraft 26.4 and NeoForge.</p>
-        <p>Memory matters: with about <span data-meta="mods"></span> mods, 5 GB is not enough and the game freezes while JEI builds its index.</p>
+        <p>You need a Windows PC and an OalgoCraft account approved by the admin. The launcher downloads Java 25 LTS, Minecraft <span data-meta="mc"></span>, NeoForge <span data-meta="neoforge"></span> and OalgoCraft <span data-meta="release"></span>.</p>
+        <p>Memory matters: with <span data-meta="client_jars"></span> fused client JARs (<span data-meta="mod_ids"></span> mod IDs), 5 GB is not enough and the game freezes while JEI builds its index.</p>
       </div>
       <div class="panel gold">
         <dl class="facts">
+          <dt>Release</dt><dd>OalgoCraft <span data-meta="release"></span></dd>
           <dt>Minecraft</dt><dd>Java Edition <span data-meta="mc"></span></dd>
           <dt>Loader</dt><dd>NeoForge <span data-meta="neoforge"></span></dd>
-          <dt>Java</dt><dd>25</dd>
+          <dt>Java</dt><dd>25 LTS</dd>
+          <dt>Mods</dt><dd><span data-meta="client_jars"></span> fused client JARs (<span data-meta="mod_ids"></span> mod IDs) / <span data-meta="server_jars"></span> server JARs</dd>
+          <dt>Shaders</dt><dd>OalgoCraft-Bliss for Iris (OFF by default)</dd>
           <dt>Memory</dt><dd>8 GB to play on a server, 10 GB in singleplayer</dd>
           <dt>Disk</dt><dd>about 3 GB to download</dd>
         </dl>
@@ -92,15 +95,15 @@
       <div class="cols">
         <div>
           <h3>Loading</h3>
-          <p>The game takes 2–4 minutes to open. On the title screen you hear the OalgoCraft startup sound once and see the logo, the animated panorama and the pack's buttons.</p>
+          <p>The game takes about 1.5–3 minutes to open. On the title screen you hear the OalgoCraft startup sound once and see the logo, the animated panorama and the pack's buttons.</p>
         </div>
         <div>
           <h3>JEI</h3>
-          <p>When you enter a world or server, JEI spends 30–40 seconds building its recipe index. The game may look frozen meanwhile: this is normal.</p>
+          <p>When you enter a world or server, JEI spends about 10–25 seconds building its recipe index. The game may pause briefly meanwhile: this is normal.</p>
         </div>
         <div>
           <h3>In the world</h3>
-          <p>Open the quest book with the button at the top left of the inventory and start with the Primitive Age chapter. <kbd>J</kbd> opens nutrition, <kbd>Alt</kbd>+<kbd>J</kbd> the map, <kbd>Ctrl</kbd>+<kbd>N</kbd> creates a waypoint. The other keys the pack moves are listed under <a href="meccaniche.html#tasti">Mechanics</a>.</p>
+          <p>Open the quest book with the button at the top left of the inventory and start with the Primitive Age chapter. <kbd>J</kbd> opens nutrition, <kbd>Alt</kbd>+<kbd>J</kbd> opens JourneyMap (with Antique Atlas also available), and <kbd>Ctrl</kbd>+<kbd>N</kbd> creates a waypoint. The other keys the pack moves are listed under <a href="meccaniche.html#tasti">Mechanics</a>.</p>
         </div>
       </div>
       <div class="note" style="margin-top:22px">
@@ -114,7 +117,7 @@
       <div>
         <p class="eyebrow">Multiplayer</p>
         <h2 id="server-t">Server</h2>
-        <p>The group's admin runs the server with OalgoCraft Server. Players only need the launcher: rules and Ages come from the server.</p>
+        <p>The group's admin runs the server with OalgoCraft Server (<span data-meta="server_jars"></span> fused server JARs, with client-only rendering and UI mods stripped automatically). Players only need the launcher: rules and Ages come from the server.</p>
         <p class="small muted">Each player's Age is saved in the world, so backing up the <code>world/</code> folder keeps it.</p>
       </div>
       <div>
