@@ -18,22 +18,35 @@ Targets (--target):
                lambda$startWorldGenTaskGroup$1 when the queue is already closing
                (generatorClosingFuture != null) or when server configs have
                unloaded during world shutdown.
+            3. Initializer & AbstractModInitializer: downgrades non-actionable
+               startup notices (Java.awt.headless, G1 Garbage collector detected,
+               and expected Alex's Caves / Chunky partial-compat notices) from
+               DhLogger.warn to DhLogger.info while preserving all behavior
+               (Chunky disableUnchangedChunkCheck API override, chat warnings).
+            4. FullDataToRenderDataTransformer: removes legacy pre-1.13
+               "minecraft:snow_layer" fallback from the snowLayerBlockStates
+               lookup array (retaining "minecraft:snow"), eliminating the
+               BlockStateWrapper WARN on MC 26.4.
 
   seedgen   DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar
             (composes cleanly on top of #332/#334/#335/#336):
-            1. seedrenderer.dh.mixins.json: removes the 5 DH 3.4.1-incompatible
-               mixins (ExtendedLodBlazeUniformMixin, ExtendedLodStampMixin,
-               RetrievalQueueDepthMixin, SchedulerPriorityMixin,
-               StandInTerrainMixin) that DhMixinPlugin always skips with WARN.
+            1. seedrenderer.dh.mixins.json: removes the 6 DH 3.4.1-incompatible
+               mixins (ExtendedLodBlazeShaderMixin, ExtendedLodBlazeUniformMixin,
+               ExtendedLodStampMixin, RetrievalQueueDepthMixin,
+               SchedulerPriorityMixin, StandInTerrainMixin) that DhMixinPlugin
+               always skips with WARN.
             2. GpuSelfTest: skips OpenGL compute shader self-test when
                GlCapabilities reports maxWorkGroupInvocations <= 0 or
                maxComputeStorageBlocks <= 0 (Vulkan/RenderPearl), eliminating
                the startup selftest WARN.
             3. TreeGrower$StandIn: answers getWorldBorder, getLightEngine,
-               getSeaLevel, and getEntities/getEntitiesOfClass/getNearbyEntities
-               in invoke() via OalgoSeedGenPerfHelper, eliminating non-fatal
-               stand-in NPEs (iceandfire, minersdelight, upgrade_aquatic) and
-               unanswered-method log lines.
+               getSeaLevel, getChunkSource, and
+               getEntities/getEntitiesOfClass/getNearbyEntities in invoke() via
+               OalgoSeedGenPerfHelper (eliminating non-fatal stand-in NPEs
+               including Alex's Mobs EventBus finalizeMobSpawn NPE on
+               DH-World Gen Thread), and instantiates OalgoSilentEmptyChunk
+               (EmptyLevelChunk subclass with no-op markPosForPostProcessing)
+               to eliminate ChunkAccess post-processing WARNs.
             4. BiomeTrees$Parser & TreeGrower:
                - Filters underground GenerationStep.Decoration steps
                  (UNDERGROUND_STRUCTURES, STRONGHOLDS, UNDERGROUND_ORES,
@@ -88,10 +101,14 @@ ZIP_DT = (1980, 1, 1, 0, 0, 0)
 DH_TARGET_CLASSES: tuple[str, ...] = (
     "com/seibel/distanthorizons/core/api/internal/chunkUpdating/ChunkUpdateQueueManager.class",
     "com/seibel/distanthorizons/core/generation/queues/WorldGenerationQueue.class",
+    "com/seibel/distanthorizons/core/Initializer.class",
+    "com/seibel/distanthorizons/common/AbstractModInitializer.class",
+    "com/seibel/distanthorizons/core/dataObjects/transformers/FullDataToRenderDataTransformer.class",
 )
 
 SEEDGEN_MIXIN_JSON = "seedrenderer.dh.mixins.json"
 SEEDGEN_INCOMPAT_DH341_MIXINS = {
+    "ExtendedLodBlazeShaderMixin",
     "ExtendedLodBlazeUniformMixin",
     "ExtendedLodStampMixin",
     "RetrievalQueueDepthMixin",
@@ -100,6 +117,11 @@ SEEDGEN_INCOMPAT_DH341_MIXINS = {
 }
 
 SEEDGEN_HELPER_CLASS = "mobius/seedrenderer/compat/OalgoSeedGenPerfHelper.class"
+SEEDGEN_SILENT_CHUNK_CLASS = "mobius/seedrenderer/compat/OalgoSilentEmptyChunk.class"
+SEEDGEN_EXTRA_CLASSES: tuple[str, ...] = (
+    SEEDGEN_HELPER_CLASS,
+    SEEDGEN_SILENT_CHUNK_CLASS,
+)
 
 SEEDGEN_TARGET_CLASSES: tuple[str, ...] = (
     "mobius/seedrenderer/gpu/GpuSelfTest.class",
@@ -163,10 +185,18 @@ public final class DhSeedGenPerfPatcher implements Opcodes {
             "com/seibel/distanthorizons/core/generation/queues/WorldGenerationQueue";
     private static final String DH_EX_UTIL =
             "com/seibel/distanthorizons/core/util/ExceptionUtil";
+    private static final String DH_INIT =
+            "com/seibel/distanthorizons/core/Initializer";
+    private static final String DH_ABS_INIT =
+            "com/seibel/distanthorizons/common/AbstractModInitializer";
+    private static final String DH_FULL_TO_RENDER =
+            "com/seibel/distanthorizons/core/dataObjects/transformers/FullDataToRenderDataTransformer";
 
     // SeedGen types
     private static final String SG_HELPER =
             "mobius/seedrenderer/compat/OalgoSeedGenPerfHelper";
+    private static final String SG_SILENT_CHUNK =
+            "mobius/seedrenderer/compat/OalgoSilentEmptyChunk";
     private static final String SG_GPU_SELF =
             "mobius/seedrenderer/gpu/GpuSelfTest";
     private static final String SG_GL_CAP =
@@ -201,6 +231,20 @@ public final class DhSeedGenPerfPatcher implements Opcodes {
             "net/minecraft/world/level/block/Blocks";
     private static final String MC_LEVEL =
             "net/minecraft/world/level/Level";
+    private static final String MC_SERVER_LEVEL =
+            "net/minecraft/server/level/ServerLevel";
+    private static final String MC_CHUNK_SOURCE =
+            "net/minecraft/world/level/chunk/ChunkSource";
+    private static final String MC_SERVER_CHUNK_CACHE =
+            "net/minecraft/server/level/ServerChunkCache";
+    private static final String MC_EMPTY_CHUNK =
+            "net/minecraft/world/level/chunk/EmptyLevelChunk";
+    private static final String MC_CHUNK_POS =
+            "net/minecraft/world/level/ChunkPos";
+    private static final String MC_BLOCK_POS =
+            "net/minecraft/core/BlockPos";
+    private static final String MC_HOLDER =
+            "net/minecraft/core/Holder";
     private static final String MC_WORLDBORDER =
             "net/minecraft/world/level/border/WorldBorder";
     private static final String MC_LIGHTENGINE =
@@ -347,7 +391,213 @@ public final class DhSeedGenPerfPatcher implements Opcodes {
         boolean pending = false;
         pending |= patchDhChunkUpdateQueueManager(dir.resolve(DH_CUQM + ".class"), apply);
         pending |= patchDhWorldGenerationQueue(dir.resolve(DH_WGQ + ".class"), apply);
+        pending |= patchDhInitializer(dir.resolve(DH_INIT + ".class"), apply);
+        pending |= patchDhAbstractModInitializer(dir.resolve(DH_ABS_INIT + ".class"), apply);
+        pending |= patchDhFullDataToRenderDataTransformer(dir.resolve(DH_FULL_TO_RENDER + ".class"), apply);
         return pending;
+    }
+
+    private static boolean patchDhInitializer(Path path, boolean apply) throws IOException {
+        ClassNode cn = readClass(path);
+        MethodNode preInit = requireMethod(cn, "preConfigInit", "()V");
+        MethodNode postInit = requireMethod(cn, "postConfigInit", "()V");
+
+        // 1. preConfigInit(): "Java.awt.headless is false..." DhLogger.warn -> info
+        MethodInsnNode headlessLog = null;
+        for (AbstractInsnNode n = preInit.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (n instanceof LdcInsnNode ldc && ldc.cst instanceof String s
+                    && s.startsWith("Java.awt.headless is false.")) {
+                AbstractInsnNode cur = n.getNext();
+                for (int steps = 0; cur != null && steps < 12; steps++, cur = cur.getNext()) {
+                    if (cur instanceof MethodInsnNode mi
+                            && DH_LOGGER.equals(mi.owner)
+                            && "(Ljava/lang/String;[Ljava/lang/Object;)V".equals(mi.desc)
+                            && ("warn".equals(mi.name) || "info".equals(mi.name))) {
+                        headlessLog = mi;
+                        break;
+                    }
+                }
+                break;
+            }
+        }
+        if (headlessLog == null) {
+            throw new IllegalStateException("DH Initializer.preConfigInit missing Java.awt.headless log call");
+        }
+
+        // 2. postConfigInit(): logGarbageCollectorWarning -> DhLogger.warn -> info
+        MethodInsnNode gcLog = null;
+        for (AbstractInsnNode n = postInit.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (n instanceof FieldInsnNode fi
+                    && fi.getOpcode() == GETSTATIC
+                    && "logGarbageCollectorWarning".equals(fi.name)) {
+                AbstractInsnNode cur = n.getNext();
+                for (int steps = 0; cur != null && steps < 40; steps++, cur = cur.getNext()) {
+                    if (cur instanceof FieldInsnNode stopFi
+                            && "showGarbageCollectorWarning".equals(stopFi.name)) {
+                        break;
+                    }
+                    if (cur instanceof MethodInsnNode mi
+                            && DH_LOGGER.equals(mi.owner)
+                            && "(Ljava/lang/String;[Ljava/lang/Object;)V".equals(mi.desc)
+                            && ("warn".equals(mi.name) || "info".equals(mi.name))) {
+                        gcLog = mi;
+                        break;
+                    }
+                }
+                break;
+            }
+        }
+        if (gcLog == null) {
+            throw new IllegalStateException("DH Initializer.postConfigInit missing G1GC log call");
+        }
+
+        boolean pending = "warn".equals(headlessLog.name) || "warn".equals(gcLog.name);
+        if (!pending) {
+            return false;
+        }
+        if (!apply) {
+            return true;
+        }
+        headlessLog.name = "info";
+        gcLog.name = "info";
+        writeClass(path, cn);
+        return true;
+    }
+
+    private static boolean patchDhAbstractModInitializer(Path path, boolean apply) throws IOException {
+        ClassNode cn = readClass(path);
+        MethodNode mCompat = requireMethod(cn, "logIncompatibilityWarnings", "()V");
+
+        // 1. Alex's Caves log call (between "alexscaves" and "wwoo")
+        MethodInsnNode alexLog = null;
+        for (AbstractInsnNode n = mCompat.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (n instanceof LdcInsnNode ldc && "alexscaves".equals(ldc.cst)) {
+                AbstractInsnNode cur = n.getNext();
+                for (int steps = 0; cur != null && steps < 40; steps++, cur = cur.getNext()) {
+                    if (cur instanceof LdcInsnNode stopLdc && "wwoo".equals(stopLdc.cst)) {
+                        break;
+                    }
+                    if (cur instanceof MethodInsnNode mi
+                            && DH_LOGGER.equals(mi.owner)
+                            && "(Ljava/lang/String;[Ljava/lang/Object;)V".equals(mi.desc)
+                            && ("warn".equals(mi.name) || "info".equals(mi.name))) {
+                        alexLog = mi;
+                        break;
+                    }
+                }
+                break;
+            }
+        }
+        if (alexLog == null) {
+            throw new IllegalStateException("DH AbstractModInitializer.logIncompatibilityWarnings missing alexscaves log call");
+        }
+
+        // 2. Chunky log call (between "org.popcraft.chunky.api.ChunkyAPI" and disableUnchangedChunkCheck)
+        MethodInsnNode chunkyLog = null;
+        for (AbstractInsnNode n = mCompat.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (n instanceof LdcInsnNode ldc && "org.popcraft.chunky.api.ChunkyAPI".equals(ldc.cst)) {
+                AbstractInsnNode cur = n.getNext();
+                for (int steps = 0; cur != null && steps < 60; steps++, cur = cur.getNext()) {
+                    if (cur instanceof FieldInsnNode stopFi
+                            && "disableUnchangedChunkCheck".equals(stopFi.name)) {
+                        break;
+                    }
+                    if (cur instanceof MethodInsnNode mi
+                            && DH_LOGGER.equals(mi.owner)
+                            && "(Ljava/lang/String;[Ljava/lang/Object;)V".equals(mi.desc)
+                            && ("warn".equals(mi.name) || "info".equals(mi.name))) {
+                        chunkyLog = mi;
+                        break;
+                    }
+                }
+                break;
+            }
+        }
+        if (chunkyLog == null) {
+            throw new IllegalStateException("DH AbstractModInitializer.logIncompatibilityWarnings missing Chunky log call");
+        }
+
+        boolean pending = "warn".equals(alexLog.name) || "warn".equals(chunkyLog.name);
+        if (!pending) {
+            return false;
+        }
+        if (!apply) {
+            return true;
+        }
+        alexLog.name = "info";
+        chunkyLog.name = "info";
+        writeClass(path, cn);
+        return true;
+    }
+
+    private static boolean patchDhFullDataToRenderDataTransformer(Path path, boolean apply) throws IOException {
+        ClassNode cn = readClass(path);
+        requireField(cn, "snowLayerBlockStates", "Ljava/util/HashSet;");
+        MethodNode mTrans = requireMethodByName(cn, "setRenderColumnView");
+
+        // Locate snowLayerBlockStates string array:
+        // Original: ICONST_2, ANEWARRAY String, DUP, ICONST_0, LDC "minecraft:snow", AASTORE,
+        //           DUP, ICONST_1, LDC "minecraft:snow_layer", AASTORE
+        // Patched:  ICONST_1, ANEWARRAY String, DUP, ICONST_0, LDC "minecraft:snow", AASTORE
+        AbstractInsnNode snowLdc = null;
+        AbstractInsnNode snowLayerLdc = null;
+        for (AbstractInsnNode n = mTrans.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (n instanceof LdcInsnNode ldc) {
+                if ("minecraft:snow".equals(ldc.cst)) {
+                    snowLdc = ldc;
+                } else if ("minecraft:snow_layer".equals(ldc.cst)) {
+                    snowLayerLdc = ldc;
+                }
+            }
+        }
+        if (snowLdc == null) {
+            throw new IllegalStateException("FullDataToRenderDataTransformer missing minecraft:snow lookup");
+        }
+
+        // Verify array construction before snowLdc:
+        AbstractInsnNode iZero = prevReal(snowLdc);
+        AbstractInsnNode dup0 = prevReal(iZero);
+        AbstractInsnNode newArr = prevReal(dup0);
+        AbstractInsnNode arrLen = prevReal(newArr);
+        if (iZero == null || iZero.getOpcode() != ICONST_0
+                || dup0 == null || dup0.getOpcode() != DUP
+                || !(newArr instanceof TypeInsnNode tin) || tin.getOpcode() != ANEWARRAY
+                || !"java/lang/String".equals(tin.desc)
+                || arrLen == null) {
+            throw new IllegalStateException("FullDataToRenderDataTransformer unexpected snow array init");
+        }
+
+        if (snowLayerLdc == null) {
+            if (arrLen.getOpcode() == ICONST_1) {
+                return false;
+            }
+            throw new IllegalStateException("FullDataToRenderDataTransformer snow_layer absent with unexpected array length");
+        }
+
+        // Verify exact 2-element array tail:
+        AbstractInsnNode aastore0 = nextReal(snowLdc);
+        AbstractInsnNode dup1 = nextReal(aastore0);
+        AbstractInsnNode iOne = nextReal(dup1);
+        AbstractInsnNode aastore1 = nextReal(snowLayerLdc);
+        if (arrLen.getOpcode() != ICONST_2
+                || aastore0 == null || aastore0.getOpcode() != AASTORE
+                || dup1 == null || dup1.getOpcode() != DUP
+                || iOne == null || iOne.getOpcode() != ICONST_1
+                || nextReal(iOne) != snowLayerLdc
+                || aastore1 == null || aastore1.getOpcode() != AASTORE) {
+            throw new IllegalStateException("FullDataToRenderDataTransformer unexpected minecraft:snow_layer sequence");
+        }
+
+        if (!apply) {
+            return true;
+        }
+        mTrans.instructions.set(arrLen, new InsnNode(ICONST_1));
+        mTrans.instructions.remove(dup1);
+        mTrans.instructions.remove(iOne);
+        mTrans.instructions.remove(snowLayerLdc);
+        mTrans.instructions.remove(aastore1);
+        writeClass(path, cn);
+        return true;
     }
 
     private static boolean patchDhChunkUpdateQueueManager(Path path, boolean apply) throws IOException {
@@ -763,15 +1013,42 @@ public final class DhSeedGenPerfPatcher implements Opcodes {
     // =========================================================================
     // TARGET 2: SeedGen
     // =========================================================================
+    private static boolean helperHasStringConstant(Path path, String methodName, String literal) throws IOException {
+        if (!Files.isRegularFile(path)) {
+            return false;
+        }
+        ClassNode cn = readClass(path);
+        for (MethodNode mn : cn.methods) {
+            if (!methodName.equals(mn.name)) {
+                continue;
+            }
+            for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof LdcInsnNode ldc && literal.equals(ldc.cst)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     private static boolean patchSeedGen(Path dir, boolean apply) throws IOException {
         boolean pending = false;
         Path helperPath = dir.resolve(SG_HELPER + ".class");
-        boolean helperExists = Files.isRegularFile(helperPath);
-        if (!helperExists) {
+        boolean helperUpToDate = helperHasStringConstant(helperPath, "answerStandInExtra", "getChunkSource");
+        if (!helperUpToDate) {
             pending = true;
             if (apply) {
                 Files.createDirectories(helperPath.getParent());
                 writeClass(helperPath, buildSeedGenPerfHelper());
+            }
+        }
+        Path silentChunkPath = dir.resolve(SG_SILENT_CHUNK + ".class");
+        boolean silentChunkExists = Files.isRegularFile(silentChunkPath);
+        if (!silentChunkExists) {
+            pending = true;
+            if (apply) {
+                Files.createDirectories(silentChunkPath.getParent());
+                writeClass(silentChunkPath, buildSilentEmptyChunk());
             }
         }
         pending |= patchGpuSelfTest(dir.resolve(SG_GPU_SELF + ".class"), apply);
@@ -781,12 +1058,39 @@ public final class DhSeedGenPerfPatcher implements Opcodes {
                 dir.resolve(SG_TG_GROWN + ".class"), SG_TG_GROWN, "isEmpty", "()Z", apply);
         pending |= patchTreeGrowerInnerVisibility(
                 dir.resolve(SG_TG_WORLD + ".class"), SG_TG_WORLD, "level", "()L" + MC_LEVEL + ";", apply);
+        pending |= patchTreeGrowerInnerVisibility(
+                dir.resolve(SG_TG_WORLD + ".class"), SG_TG_WORLD, "server", "()L" + MC_SERVER_LEVEL + ";", apply);
         pending |= patchBiomeTreesParser(dir.resolve(SG_BT_PARSER + ".class"), apply);
         pending |= patchSeedWorldGenerator(dir.resolve(SG_SWG + ".class"), apply);
         pending |= patchModStructuresWorld(dir.resolve(SG_MS_WORLD + ".class"), apply);
         pending |= patchSeedGenConfig(dir.resolve(SG_CONFIG + ".class"), apply);
         pending |= patchThroughputLimits(dir.resolve(SG_LIMITS + ".class"), apply);
         return pending;
+    }
+
+    private static ClassNode buildSilentEmptyChunk() {
+        ClassNode cn = new ClassNode();
+        cn.version = V21;
+        cn.access = ACC_PUBLIC | ACC_FINAL | ACC_SUPER;
+        cn.name = SG_SILENT_CHUNK;
+        cn.superName = MC_EMPTY_CHUNK;
+
+        String ctorDesc = "(L" + MC_LEVEL + ";L" + MC_CHUNK_POS + ";L" + MC_HOLDER + ";)V";
+        MethodNode ctor = new MethodNode(ACC_PUBLIC, "<init>", ctorDesc, null, null);
+        ctor.instructions.add(new VarInsnNode(ALOAD, 0));
+        ctor.instructions.add(new VarInsnNode(ALOAD, 1));
+        ctor.instructions.add(new VarInsnNode(ALOAD, 2));
+        ctor.instructions.add(new VarInsnNode(ALOAD, 3));
+        ctor.instructions.add(new MethodInsnNode(INVOKESPECIAL, MC_EMPTY_CHUNK, "<init>", ctorDesc, false));
+        ctor.instructions.add(new InsnNode(RETURN));
+        cn.methods.add(ctor);
+
+        MethodNode mPost = new MethodNode(
+                ACC_PUBLIC, "markPosForPostProcessing", "(L" + MC_BLOCK_POS + ";)V", null, null);
+        mPost.instructions.add(new InsnNode(RETURN));
+        cn.methods.add(mPost);
+
+        return cn;
     }
 
     private static ClassNode buildSeedGenPerfHelper() {
@@ -894,6 +1198,9 @@ public final class DhSeedGenPerfPatcher implements Opcodes {
         LabelNode lSeaFallback = new LabelNode();
         LabelNode lNotEnt = new LabelNode();
         LabelNode lRetEnt = new LabelNode();
+        LabelNode lNotChunkSrc = new LabelNode();
+        LabelNode lChunkSrcTryLevel = new LabelNode();
+        LabelNode lChunkSrcNull = new LabelNode();
 
         ma.add(new VarInsnNode(ALOAD, 1));
         ma.add(new MethodInsnNode(INVOKEVIRTUAL, "java/lang/reflect/Method", "getName", "()Ljava/lang/String;", false));
@@ -987,7 +1294,39 @@ public final class DhSeedGenPerfPatcher implements Opcodes {
         ma.add(new MethodInsnNode(INVOKESTATIC, "java/util/Collections", "emptyList", "()Ljava/util/List;", false));
         ma.add(new InsnNode(ARETURN));
 
+        // getChunkSource
         ma.add(lNotEnt);
+        ma.add(new FrameNode(F_SAME, 0, null, 0, null));
+        ma.add(new LdcInsnNode("getChunkSource"));
+        ma.add(new VarInsnNode(ALOAD, 2));
+        ma.add(new MethodInsnNode(INVOKEVIRTUAL, "java/lang/String", "equals", "(Ljava/lang/Object;)Z", false));
+        ma.add(new JumpInsnNode(IFEQ, lNotChunkSrc));
+        ma.add(new VarInsnNode(ALOAD, 0));
+        ma.add(new JumpInsnNode(IFNULL, lChunkSrcNull));
+        ma.add(new VarInsnNode(ALOAD, 0));
+        ma.add(new MethodInsnNode(INVOKEVIRTUAL, SG_TG_WORLD, "server", "()L" + MC_SERVER_LEVEL + ";", false));
+        ma.add(new VarInsnNode(ASTORE, 3));
+        ma.add(new VarInsnNode(ALOAD, 3));
+        ma.add(new JumpInsnNode(IFNULL, lChunkSrcTryLevel));
+        ma.add(new VarInsnNode(ALOAD, 3));
+        ma.add(new MethodInsnNode(INVOKEVIRTUAL, MC_SERVER_LEVEL, "getChunkSource", "()L" + MC_SERVER_CHUNK_CACHE + ";", false));
+        ma.add(new InsnNode(ARETURN));
+        ma.add(lChunkSrcTryLevel);
+        ma.add(new FrameNode(F_SAME, 0, null, 0, null));
+        ma.add(new VarInsnNode(ALOAD, 0));
+        ma.add(new MethodInsnNode(INVOKEVIRTUAL, SG_TG_WORLD, "level", "()L" + MC_LEVEL + ";", false));
+        ma.add(new VarInsnNode(ASTORE, 3));
+        ma.add(new VarInsnNode(ALOAD, 3));
+        ma.add(new JumpInsnNode(IFNULL, lChunkSrcNull));
+        ma.add(new VarInsnNode(ALOAD, 3));
+        ma.add(new MethodInsnNode(INVOKEVIRTUAL, MC_LEVEL, "getChunkSource", "()L" + MC_CHUNK_SOURCE + ";", false));
+        ma.add(new InsnNode(ARETURN));
+        ma.add(lChunkSrcNull);
+        ma.add(new FrameNode(F_SAME, 0, null, 0, null));
+        ma.add(new InsnNode(ACONST_NULL));
+        ma.add(new InsnNode(ARETURN));
+
+        ma.add(lNotChunkSrc);
         ma.add(new FrameNode(F_SAME, 0, null, 0, null));
         ma.add(new FieldInsnNode(GETSTATIC, SG_HELPER, "UNHANDLED", "Ljava/lang/Object;"));
         ma.add(new InsnNode(ARETURN));
@@ -1422,45 +1761,87 @@ public final class DhSeedGenPerfPatcher implements Opcodes {
         requireField(cn, "UNANSWERED", "Ljava/util/Set;");
         MethodNode invoke = requireMethod(cn, "invoke",
                 "(Ljava/lang/Object;Ljava/lang/reflect/Method;[Ljava/lang/Object;)Ljava/lang/Object;");
-        if (hasCall(invoke, SG_HELPER, "answerStandInExtra",
-                "(L" + SG_TG_WORLD + ";Ljava/lang/reflect/Method;)Ljava/lang/Object;")) {
-            return false;
-        }
+        MethodNode answer = requireMethod(cn, "answer",
+                "(Lmobius/seedrenderer/dh/TreeGrower$StandIn$Call;[Ljava/lang/Object;)Ljava/lang/Object;");
+
+        boolean invokePatched = hasCall(invoke, SG_HELPER, "answerStandInExtra",
+                "(L" + SG_TG_WORLD + ";Ljava/lang/reflect/Method;)Ljava/lang/Object;");
         FieldInsnNode unansweredGet = null;
-        for (AbstractInsnNode n = invoke.instructions.getFirst(); n != null; n = n.getNext()) {
-            if (n instanceof FieldInsnNode fi
-                    && fi.getOpcode() == GETSTATIC
-                    && SG_STANDIN.equals(fi.owner)
-                    && "UNANSWERED".equals(fi.name)) {
-                unansweredGet = fi;
-                break;
+        if (!invokePatched) {
+            for (AbstractInsnNode n = invoke.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof FieldInsnNode fi
+                        && fi.getOpcode() == GETSTATIC
+                        && SG_STANDIN.equals(fi.owner)
+                        && "UNANSWERED".equals(fi.name)) {
+                    unansweredGet = fi;
+                    break;
+                }
+            }
+            if (unansweredGet == null) {
+                throw new IllegalStateException("TreeGrower$StandIn.invoke missing UNANSWERED site");
             }
         }
-        if (unansweredGet == null) {
-            throw new IllegalStateException("TreeGrower$StandIn.invoke missing UNANSWERED site");
+
+        // Check EmptyLevelChunk -> OalgoSilentEmptyChunk in answer()
+        String chunkCtorDesc = "(L" + MC_LEVEL + ";L" + MC_CHUNK_POS + ";L" + MC_HOLDER + ";)V";
+        TypeInsnNode newEmpty = null;
+        MethodInsnNode initEmpty = null;
+        boolean hasSilentNew = false;
+        boolean hasSilentInit = false;
+        for (AbstractInsnNode n = answer.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (n instanceof TypeInsnNode ti && ti.getOpcode() == NEW) {
+                if (MC_EMPTY_CHUNK.equals(ti.desc)) {
+                    newEmpty = ti;
+                } else if (SG_SILENT_CHUNK.equals(ti.desc)) {
+                    hasSilentNew = true;
+                }
+            } else if (n instanceof MethodInsnNode mi
+                    && mi.getOpcode() == INVOKESPECIAL
+                    && "<init>".equals(mi.name)
+                    && chunkCtorDesc.equals(mi.desc)) {
+                if (MC_EMPTY_CHUNK.equals(mi.owner)) {
+                    initEmpty = mi;
+                } else if (SG_SILENT_CHUNK.equals(mi.owner)) {
+                    hasSilentInit = true;
+                }
+            }
+        }
+        boolean chunkPatched = hasSilentNew && hasSilentInit && newEmpty == null && initEmpty == null;
+        if (!chunkPatched && (newEmpty == null || initEmpty == null || hasSilentNew || hasSilentInit)) {
+            throw new IllegalStateException("TreeGrower$StandIn.answer unexpected EmptyLevelChunk state");
+        }
+
+        if (invokePatched && chunkPatched) {
+            return false;
         }
         if (!apply) {
             return true;
         }
-        // Insert right before `getstatic UNANSWERED` (after its label & FrameNode):
-        // aload_0; getfield world; aload_2; invokestatic answerStandInExtra;
-        // dup; getstatic UNHANDLED; if_acmpeq L_pop; areturn;
-        // L_pop: FrameNode(F_SAME1 [Object]); pop;
-        LabelNode lPop = new LabelNode();
-        InsnList ins = new InsnList();
-        ins.add(new VarInsnNode(ALOAD, 0));
-        ins.add(new FieldInsnNode(GETFIELD, SG_STANDIN, "world", "L" + SG_TG_WORLD + ";"));
-        ins.add(new VarInsnNode(ALOAD, 2));
-        ins.add(new MethodInsnNode(INVOKESTATIC, SG_HELPER, "answerStandInExtra",
-                "(L" + SG_TG_WORLD + ";Ljava/lang/reflect/Method;)Ljava/lang/Object;", false));
-        ins.add(new InsnNode(DUP));
-        ins.add(new FieldInsnNode(GETSTATIC, SG_HELPER, "UNHANDLED", "Ljava/lang/Object;"));
-        ins.add(new JumpInsnNode(IF_ACMPEQ, lPop));
-        ins.add(new InsnNode(ARETURN));
-        ins.add(lPop);
-        ins.add(new FrameNode(F_SAME1, 0, null, 1, new Object[]{"java/lang/Object"}));
-        ins.add(new InsnNode(POP));
-        invoke.instructions.insertBefore(unansweredGet, ins);
+        if (!invokePatched) {
+            // Insert right before `getstatic UNANSWERED` (after its label & FrameNode):
+            // aload_0; getfield world; aload_2; invokestatic answerStandInExtra;
+            // dup; getstatic UNHANDLED; if_acmpeq L_pop; areturn;
+            // L_pop: FrameNode(F_SAME1 [Object]); pop;
+            LabelNode lPop = new LabelNode();
+            InsnList ins = new InsnList();
+            ins.add(new VarInsnNode(ALOAD, 0));
+            ins.add(new FieldInsnNode(GETFIELD, SG_STANDIN, "world", "L" + SG_TG_WORLD + ";"));
+            ins.add(new VarInsnNode(ALOAD, 2));
+            ins.add(new MethodInsnNode(INVOKESTATIC, SG_HELPER, "answerStandInExtra",
+                    "(L" + SG_TG_WORLD + ";Ljava/lang/reflect/Method;)Ljava/lang/Object;", false));
+            ins.add(new InsnNode(DUP));
+            ins.add(new FieldInsnNode(GETSTATIC, SG_HELPER, "UNHANDLED", "Ljava/lang/Object;"));
+            ins.add(new JumpInsnNode(IF_ACMPEQ, lPop));
+            ins.add(new InsnNode(ARETURN));
+            ins.add(lPop);
+            ins.add(new FrameNode(F_SAME1, 0, null, 1, new Object[]{"java/lang/Object"}));
+            ins.add(new InsnNode(POP));
+            invoke.instructions.insertBefore(unansweredGet, ins);
+        }
+        if (!chunkPatched) {
+            newEmpty.desc = SG_SILENT_CHUNK;
+            initEmpty.owner = SG_SILENT_CHUNK;
+        }
         writeClass(path, cn);
         return true;
     }
@@ -2143,8 +2524,9 @@ def run_target(mode: str, target: str, jar_path: pathlib.Path) -> int:
             return 2
         extracted: dict[str, bytes] = {c: zf.read(c) for c in required_classes}
         if target == "seedgen":
-            if SEEDGEN_HELPER_CLASS in names:
-                extracted[SEEDGEN_HELPER_CLASS] = zf.read(SEEDGEN_HELPER_CLASS)
+            for extra in SEEDGEN_EXTRA_CLASSES:
+                if extra in names:
+                    extracted[extra] = zf.read(extra)
             mixin_bytes, mixin_pending = patch_seedgen_mixin_json(zf.read(SEEDGEN_MIXIN_JSON))
 
     asm_jars = find_asm_jars()
@@ -2212,14 +2594,15 @@ def run_target(mode: str, target: str, jar_path: pathlib.Path) -> int:
                 replacements[rel] = new_bytes
 
         if target == "seedgen":
-            helper_file = cls_dir / SEEDGEN_HELPER_CLASS
-            if helper_file.is_file():
-                new_helper = helper_file.read_bytes()
-                if SEEDGEN_HELPER_CLASS in extracted:
-                    if new_helper != extracted[SEEDGEN_HELPER_CLASS]:
-                        replacements[SEEDGEN_HELPER_CLASS] = new_helper
-                else:
-                    additions[SEEDGEN_HELPER_CLASS] = new_helper
+            for extra in SEEDGEN_EXTRA_CLASSES:
+                extra_file = cls_dir / extra
+                if extra_file.is_file():
+                    new_extra = extra_file.read_bytes()
+                    if extra in extracted:
+                        if new_extra != extracted[extra]:
+                            replacements[extra] = new_extra
+                    else:
+                        additions[extra] = new_extra
 
         if replacements or additions:
             rewrite_jar_deterministic(jar_path, replacements, additions)
