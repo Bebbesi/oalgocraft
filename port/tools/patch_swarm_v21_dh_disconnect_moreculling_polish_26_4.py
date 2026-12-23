@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Deterministic JAR patcher for DH disconnect error spam, MoreCulling boot stall,
-Hexerei cauldron particle texture, and Immersive Petroleum missing sound events on MC 26.4.
+"""Deterministic JAR patcher for DH disconnect error spam, MoreCulling boot stall &
+cull-shape race, Hexerei cauldron particle texture, Immersive Petroleum missing sound
+events, and Goety Soul Burn screen overlay texture on MC 26.4.
 
 Targets (--target):
   dh          DistantHorizons-3.4.1-26.4-fabric-neoforge.jar (preserves PR #314):
@@ -9,12 +10,24 @@ Targets (--target):
               disconnect decode cleanly and are dropped by NetworkSession.tryHandleMessage
               instead of spamming Netty ERROR dumps ("Message can't be created if no world
               is loaded.").
-  moreculling moreculling-neoforge-26.4-1.10.0-beta.1.jar:
-              Skips the redundant initial-boot eager iteration over all 2.1M+ BlockStates
-              in CacheUtils.resetAllCache() (~2.44s Render-thread win; subsequent F3+T
-              reloads still refresh normally) and adds a lazy-init guard in
-              BlockStateBase_moreMixin.moreculling$hasTextureTranslucency(Direction) so
-              first-access culling queries populate on demand.
+  moreculling moreculling-neoforge-26.4-1.10.0-beta.1.jar (preserves patch_client_qol):
+              1) Skips the redundant initial-boot eager iteration over all 2.1M+
+                 BlockStates in CacheUtils.resetAllCache() (~2.44s Render-thread win;
+                 subsequent F3+T reloads still refresh normally).
+              2) Adds ACC_VOLATILE to BlockStateBase_moreMixin.moreculling$emptyFaces
+                 and moreculling$hasTextureTranslucency, plus a lazy-init guard in
+                 moreculling$hasTextureTranslucency(Direction).
+              3) Fixes the Sodium worker NPE race in BlockStateBase_cullShapeMixin:
+                 adds ACC_VOLATILE to moreculling$cullingShapesByFace, populates a local
+                 VoxelShape[] with null->Shapes.empty() guards BEFORE volatile publication
+                 in moreculling$initCustomCullingShape(), and removes the premature
+                 EMPTY_OCCLUSION_SHAPES pre-store in moreculling$getFaceCullingShape()
+                 with single-volatile-read + null-safe Shapes.empty() fallbacks.
+  goety       goety-3.2.3.jar (preserves PR #351, #385):
+              Fixes ScreenEffectRendererMixin.<clinit>() passing "block/soul_burn" to
+              MC 26.4 Sheets.BLOCKS_MAPPER (which already prepends "block/"), replacing
+              the LDC with "soul_burn" so the Soul Burn screen overlay resolves to
+              goety:block/soul_burn instead of missingno goety:block/block/soul_burn.
   hexerei     hexerei-26.4.jar (preserves PR #270, #301, #314):
               Copies assets/hexerei/textures/block/cauldron_particle.png to
               assets/hexerei/textures/particle/cauldron_particle.png so
@@ -24,7 +37,8 @@ Targets (--target):
               assets/immersivepetroleum/sounds.json backed by the bundled
               immersiveengineering:diesel_generator OGG, eliminating SoundEngine WARNs.
 
-Zero mixins added; ASM targets use ClassWriter.COMPUTE_MAXS + explicit FrameNodes only.
+Zero mixins added; ASM targets use ClassReader.accept(cn, 0) + ClassWriter.COMPUTE_MAXS
++ explicit FrameNodes only.
 """
 
 from __future__ import annotations
@@ -44,6 +58,8 @@ DETERMINISTIC_DT = (2026, 4, 1, 0, 0, 0)
 DH_CLASS = "com/seibel/distanthorizons/core/network/messages/AbstractTrackableMessage.class"
 MC_CACHE_CLASS = "ca/fxco/moreculling/utils/CacheUtils.class"
 MC_STATE_MIXIN = "ca/fxco/moreculling/mixin/blockstates/BlockStateBase_moreMixin.class"
+MC_CULL_SHAPE_MIXIN = "ca/fxco/moreculling/mixin/models/cullshape/BlockStateBase_cullShapeMixin.class"
+GOETY_SCREEN_MIXIN = "com/Polarice3/Goety/mixin/ScreenEffectRendererMixin.class"
 
 HEX_PARTICLE_JSON = "assets/hexerei/particles/cauldron_particle.json"
 HEX_SRC_PNG = "assets/hexerei/textures/block/cauldron_particle.png"
@@ -76,6 +92,7 @@ import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.FieldNode;
 import org.objectweb.asm.tree.FrameNode;
+import org.objectweb.asm.tree.IincInsnNode;
 import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.IntInsnNode;
@@ -84,6 +101,7 @@ import org.objectweb.asm.tree.LabelNode;
 import org.objectweb.asm.tree.LdcInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
 public final class PolishAsmPatcher implements Opcodes {
@@ -102,11 +120,26 @@ public final class PolishAsmPatcher implements Opcodes {
     private static final String MC_MAIN = "ca/fxco/moreculling/MoreCulling";
     private static final String MC_STATE =
             "ca/fxco/moreculling/mixin/blockstates/BlockStateBase_moreMixin";
+    private static final String MC_CULL =
+            "ca/fxco/moreculling/mixin/models/cullshape/BlockStateBase_cullShapeMixin";
     private static final String MC_FLAG = "oalgo$initialLoadSkipped";
+    private static final String VOXEL_SHAPE = "net/minecraft/world/phys/shapes/VoxelShape";
+    private static final String VOXEL_SHAPE_ARR = "[Lnet/minecraft/world/phys/shapes/VoxelShape;";
+    private static final String SHAPES = "net/minecraft/world/phys/shapes/Shapes";
+    private static final String DIRECTION = "net/minecraft/core/Direction";
+    private static final String DIRECTION_ARR = "[Lnet/minecraft/core/Direction;";
+
+    private static final String GOETY_SCREEN = "com/Polarice3/Goety/mixin/ScreenEffectRendererMixin";
+    private static final String GOETY_MAIN = "com/Polarice3/Goety/Goety";
+    private static final String SHEETS = "net/minecraft/client/renderer/Sheets";
+    private static final String SPRITE_MAPPER =
+            "net/minecraft/client/renderer/SpriteMapper";
+    private static final String SPRITE_ID_DESC =
+            "Lnet/minecraft/client/resources/model/sprite/SpriteId;";
 
     public static void main(String[] args) throws Exception {
         if (args.length != 3) {
-            System.err.println("Usage: PolishAsmPatcher <dh|moreculling> <check|apply> <dir>");
+            System.err.println("Usage: PolishAsmPatcher <dh|moreculling|goety> <check|apply> <dir>");
             System.exit(2);
         }
         String target = args[0];
@@ -117,12 +150,20 @@ public final class PolishAsmPatcher implements Opcodes {
         }
         Path dir = Path.of(args[2]);
         boolean pending;
-        if ("dh".equals(target)) {
-            pending = patchDh(dir, apply);
-        } else if ("moreculling".equals(target)) {
-            pending = patchMoreCulling(dir, apply);
-        } else {
-            System.err.println("Unknown target: " + target);
+        try {
+            if ("dh".equals(target)) {
+                pending = patchDh(dir, apply);
+            } else if ("moreculling".equals(target)) {
+                pending = patchMoreCulling(dir, apply);
+            } else if ("goety".equals(target)) {
+                pending = patchGoety(dir, apply);
+            } else {
+                System.err.println("Unknown target: " + target);
+                System.exit(2);
+                return;
+            }
+        } catch (IllegalStateException e) {
+            System.err.println(e.getMessage());
             System.exit(2);
             return;
         }
@@ -246,26 +287,123 @@ public final class PolishAsmPatcher implements Opcodes {
         return true;
     }
 
+    private static AbstractInsnNode nextReal(AbstractInsnNode n) {
+        while (n != null && n.getOpcode() < 0) {
+            n = n.getNext();
+        }
+        return n;
+    }
+
     private static boolean patchMoreCulling(Path dir, boolean apply) throws IOException {
         Path pCache = dir.resolve(MC_CACHE + ".class");
         Path pState = dir.resolve(MC_STATE + ".class");
+        Path pCull = dir.resolve(MC_CULL + ".class");
 
         ClassNode cnCache = readClass(pCache);
         ClassNode cnState = readClass(pState);
+        ClassNode cnCull = readClass(pCull);
 
         MethodNode resetAll = requireMethod(cnCache, "resetAllCache", "()V");
         MethodNode hasTrans = requireMethod(
                 cnState, "moreculling$hasTextureTranslucency", "(Lnet/minecraft/core/Direction;)Z");
         requireMethod(cnState, "moreculling$hasQuadsOnSide", "(Lnet/minecraft/core/Direction;)Z");
-        if (findField(cnState, "moreculling$emptyFaces") == null
-                || findField(cnState, "moreculling$hasTextureTranslucency") == null) {
+        FieldNode fEmptyFaces = findField(cnState, "moreculling$emptyFaces");
+        FieldNode fHasTrans = findField(cnState, "moreculling$hasTextureTranslucency");
+        if (fEmptyFaces == null || fHasTrans == null) {
             throw new IllegalStateException("Precondition failed: BlockStateBase_moreMixin missing expected fields");
         }
 
+        FieldNode fCullShapes = findField(cnCull, "moreculling$cullingShapesByFace");
+        if (fCullShapes == null || !VOXEL_SHAPE_ARR.equals(fCullShapes.desc)
+                || findField(cnCull, "DIRECTIONS") == null
+                || findField(cnCull, "EMPTY_OCCLUSION_SHAPES") == null) {
+            throw new IllegalStateException(
+                    "Precondition failed: BlockStateBase_cullShapeMixin missing expected fields");
+        }
+        MethodNode initCull = requireMethod(cnCull, "moreculling$initCustomCullingShape", "()V");
+        MethodNode getFaceCull = requireMethod(
+                cnCull,
+                "moreculling$getFaceCullingShape",
+                "(L" + DIRECTION + ";)L" + VOXEL_SHAPE + ";");
+
         boolean cacheDone = findField(cnCache, MC_FLAG) != null;
-        boolean stateDone = hasMethodCall(
+        boolean stateGuardDone = hasMethodCall(
                 hasTrans, MC_STATE, "moreculling$hasQuadsOnSide", "(Lnet/minecraft/core/Direction;)Z");
-        if (cacheDone && stateDone) {
+        boolean stateVolDone = (fEmptyFaces.access & ACC_VOLATILE) != 0
+                && (fHasTrans.access & ACC_VOLATILE) != 0;
+
+        // Inspect BlockStateBase_cullShapeMixin.moreculling$initCustomCullingShape()
+        // Original unsafe tail starts with:
+        //   ALOAD 0; GETSTATIC DIRECTIONS; ARRAYLENGTH; ANEWARRAY VoxelShape; PUTFIELD cullingShapesByFace
+        // Patched safe tail starts with:
+        //   GETSTATIC DIRECTIONS; ARRAYLENGTH; ANEWARRAY VoxelShape; ASTORE 2
+        //   ... and finishes with ALOAD 0; ALOAD 2; PUTFIELD cullingShapesByFace; RETURN
+        AbstractInsnNode unsafeAllocStart = null;
+        boolean initSafePatched = false;
+        for (AbstractInsnNode n = initCull.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (n instanceof VarInsnNode vi && vi.getOpcode() == ALOAD && vi.var == 0) {
+                AbstractInsnNode a1 = nextReal(n.getNext());
+                AbstractInsnNode a2 = a1 != null ? nextReal(a1.getNext()) : null;
+                AbstractInsnNode a3 = a2 != null ? nextReal(a2.getNext()) : null;
+                AbstractInsnNode a4 = a3 != null ? nextReal(a3.getNext()) : null;
+                if (a1 instanceof FieldInsnNode fi && fi.getOpcode() == GETSTATIC
+                        && MC_CULL.equals(fi.owner) && "DIRECTIONS".equals(fi.name)
+                        && a2 instanceof InsnNode && a2.getOpcode() == ARRAYLENGTH
+                        && a3 instanceof TypeInsnNode ti && ti.getOpcode() == ANEWARRAY
+                        && VOXEL_SHAPE.equals(ti.desc)
+                        && a4 instanceof FieldInsnNode pf && pf.getOpcode() == PUTFIELD
+                        && MC_CULL.equals(pf.owner) && "moreculling$cullingShapesByFace".equals(pf.name)) {
+                    if (unsafeAllocStart != null) {
+                        throw new IllegalStateException("Multiple unsafe alloc sites in initCustomCullingShape");
+                    }
+                    unsafeAllocStart = n;
+                }
+            }
+            if (n instanceof FieldInsnNode fi && fi.getOpcode() == GETSTATIC
+                    && MC_CULL.equals(fi.owner) && "DIRECTIONS".equals(fi.name)) {
+                AbstractInsnNode a1 = nextReal(n.getNext());
+                AbstractInsnNode a2 = a1 != null ? nextReal(a1.getNext()) : null;
+                AbstractInsnNode a3 = a2 != null ? nextReal(a2.getNext()) : null;
+                if (a1 instanceof InsnNode && a1.getOpcode() == ARRAYLENGTH
+                        && a2 instanceof TypeInsnNode ti && ti.getOpcode() == ANEWARRAY
+                        && VOXEL_SHAPE.equals(ti.desc)
+                        && a3 instanceof VarInsnNode st && st.getOpcode() == ASTORE && st.var == 2) {
+                    initSafePatched = true;
+                }
+            }
+        }
+        if ((unsafeAllocStart == null) == (!initSafePatched)) {
+            throw new IllegalStateException(
+                    "Precondition failed in initCustomCullingShape: unsafe="
+                            + (unsafeAllocStart != null) + " patched=" + initSafePatched);
+        }
+
+        // Inspect BlockStateBase_cullShapeMixin.moreculling$getFaceCullingShape(Direction)
+        boolean getFaceHasPreStore = false;
+        boolean getFaceHasShapesEmpty = hasMethodCall(
+                getFaceCull, SHAPES, "empty", "()L" + VOXEL_SHAPE + ";");
+        boolean getFaceCallsInit = hasMethodCall(
+                getFaceCull, MC_CULL, "moreculling$initCustomCullingShape", "()V");
+        for (AbstractInsnNode n = getFaceCull.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (n instanceof FieldInsnNode fi && fi.getOpcode() == GETSTATIC
+                    && MC_CULL.equals(fi.owner) && "EMPTY_OCCLUSION_SHAPES".equals(fi.name)) {
+                getFaceHasPreStore = true;
+            }
+        }
+        if (!getFaceCallsInit) {
+            throw new IllegalStateException(
+                    "Precondition failed: getFaceCullingShape missing initCustomCullingShape call");
+        }
+        boolean getFaceDone = !getFaceHasPreStore && getFaceHasShapesEmpty;
+        if (!getFaceDone && !getFaceHasPreStore) {
+            throw new IllegalStateException(
+                    "Precondition failed: unexpected getFaceCullingShape bytecode");
+        }
+
+        boolean cullVolDone = (fCullShapes.access & ACC_VOLATILE) != 0;
+        boolean cullDone = cullVolDone && initSafePatched && getFaceDone;
+
+        if (cacheDone && stateGuardDone && stateVolDone && cullDone) {
             return false;
         }
         if (!apply) {
@@ -292,7 +430,13 @@ public final class PolishAsmPatcher implements Opcodes {
             writeClass(pCache, cnCache);
         }
 
-        if (!stateDone) {
+        boolean stateModified = false;
+        if (!stateVolDone) {
+            fEmptyFaces.access |= ACC_VOLATILE;
+            fHasTrans.access |= ACC_VOLATILE;
+            stateModified = true;
+        }
+        if (!stateGuardDone) {
             LabelNode lReady = new LabelNode();
             InsnList guard = new InsnList();
             guard.add(new VarInsnNode(ALOAD, 0));
@@ -311,9 +455,242 @@ public final class PolishAsmPatcher implements Opcodes {
             guard.add(lReady);
             guard.add(new FrameNode(F_SAME, 0, null, 0, null));
             hasTrans.instructions.insert(guard);
+            stateModified = true;
+        }
+        if (stateModified) {
             writeClass(pState, cnState);
         }
 
+        if (!cullDone) {
+            fCullShapes.access |= ACC_VOLATILE;
+
+            if (!initSafePatched) {
+                // Locate final RETURN (the shared exit target of the empty/full-block branches).
+                AbstractInsnNode lastRet = null;
+                for (AbstractInsnNode n = initCull.instructions.getLast(); n != null; n = n.getPrevious()) {
+                    if (n.getOpcode() == RETURN) {
+                        lastRet = n;
+                        break;
+                    }
+                }
+                if (lastRet == null) {
+                    throw new IllegalStateException("Missing trailing RETURN in initCustomCullingShape");
+                }
+                // Walk backwards from lastRet to find the exit LabelNode (before its FrameNode).
+                LabelNode exitLabel = null;
+                for (AbstractInsnNode n = lastRet.getPrevious(); n != null; n = n.getPrevious()) {
+                    if (n instanceof LabelNode ln) {
+                        exitLabel = ln;
+                        break;
+                    }
+                    if (n.getOpcode() >= 0) {
+                        break;
+                    }
+                }
+                if (exitLabel == null) {
+                    throw new IllegalStateException("Missing exit LabelNode before RETURN in initCustomCullingShape");
+                }
+
+                // Remove every instruction from unsafeAllocStart up to (exclusive) exitLabel,
+                // and remove any existing FrameNode between exitLabel and lastRet so we replace it
+                // cleanly with an explicit F_FULL frame.
+                AbstractInsnNode cur = unsafeAllocStart;
+                while (cur != null && cur != exitLabel) {
+                    AbstractInsnNode next = cur.getNext();
+                    initCull.instructions.remove(cur);
+                    cur = next;
+                }
+                cur = exitLabel.getNext();
+                while (cur != null && cur != lastRet) {
+                    AbstractInsnNode next = cur.getNext();
+                    if (cur instanceof FrameNode) {
+                        initCull.instructions.remove(cur);
+                    }
+                    cur = next;
+                }
+                if (initCull.localVariables != null) {
+                    initCull.localVariables.clear();
+                }
+
+                // Emit race-free local array fill + volatile publish after loop:
+                //   VoxelShape[] arr = new VoxelShape[DIRECTIONS.length]; // slot 2
+                //   Direction[] dirs = DIRECTIONS;                        // slot 3
+                //   int len = dirs.length;                                // slot 4
+                //   int i = 0;                                            // slot 5
+                //   while (i < len) {
+                //       Direction d = dirs[i];                            // slot 6
+                //       VoxelShape s = voxelShape.getFaceShape(d);        // slot 7
+                //       if (s == null) s = Shapes.empty();
+                //       arr[d.ordinal()] = s;
+                //       i++;
+                //   }
+                //   this.moreculling$cullingShapesByFace = arr;
+                LabelNode lLoop = new LabelNode();
+                LabelNode lStore = new LabelNode();
+                LabelNode lPublish = new LabelNode();
+                Object[] loopLocals = new Object[] {
+                    MC_CULL, VOXEL_SHAPE, VOXEL_SHAPE_ARR, DIRECTION_ARR, INTEGER, INTEGER
+                };
+                Object[] bodyLocals = new Object[] {
+                    MC_CULL, VOXEL_SHAPE, VOXEL_SHAPE_ARR, DIRECTION_ARR, INTEGER, INTEGER, DIRECTION, VOXEL_SHAPE
+                };
+                InsnList safeTail = new InsnList();
+                safeTail.add(new FieldInsnNode(GETSTATIC, MC_CULL, "DIRECTIONS", DIRECTION_ARR));
+                safeTail.add(new InsnNode(ARRAYLENGTH));
+                safeTail.add(new TypeInsnNode(ANEWARRAY, VOXEL_SHAPE));
+                safeTail.add(new VarInsnNode(ASTORE, 2));
+                safeTail.add(new FieldInsnNode(GETSTATIC, MC_CULL, "DIRECTIONS", DIRECTION_ARR));
+                safeTail.add(new VarInsnNode(ASTORE, 3));
+                safeTail.add(new VarInsnNode(ALOAD, 3));
+                safeTail.add(new InsnNode(ARRAYLENGTH));
+                safeTail.add(new VarInsnNode(ISTORE, 4));
+                safeTail.add(new InsnNode(ICONST_0));
+                safeTail.add(new VarInsnNode(ISTORE, 5));
+
+                safeTail.add(lLoop);
+                safeTail.add(new FrameNode(F_FULL, loopLocals.length, loopLocals, 0, new Object[0]));
+                safeTail.add(new VarInsnNode(ILOAD, 5));
+                safeTail.add(new VarInsnNode(ILOAD, 4));
+                safeTail.add(new JumpInsnNode(IF_ICMPGE, lPublish));
+                safeTail.add(new VarInsnNode(ALOAD, 3));
+                safeTail.add(new VarInsnNode(ILOAD, 5));
+                safeTail.add(new InsnNode(AALOAD));
+                safeTail.add(new VarInsnNode(ASTORE, 6));
+                safeTail.add(new VarInsnNode(ALOAD, 1));
+                safeTail.add(new VarInsnNode(ALOAD, 6));
+                safeTail.add(new MethodInsnNode(
+                        INVOKEVIRTUAL, VOXEL_SHAPE, "getFaceShape",
+                        "(L" + DIRECTION + ";)L" + VOXEL_SHAPE + ";", false));
+                safeTail.add(new VarInsnNode(ASTORE, 7));
+                safeTail.add(new VarInsnNode(ALOAD, 7));
+                safeTail.add(new JumpInsnNode(IFNONNULL, lStore));
+                safeTail.add(new MethodInsnNode(
+                        INVOKESTATIC, SHAPES, "empty", "()L" + VOXEL_SHAPE + ";", false));
+                safeTail.add(new VarInsnNode(ASTORE, 7));
+
+                safeTail.add(lStore);
+                safeTail.add(new FrameNode(F_FULL, bodyLocals.length, bodyLocals, 0, new Object[0]));
+                safeTail.add(new VarInsnNode(ALOAD, 2));
+                safeTail.add(new VarInsnNode(ALOAD, 6));
+                safeTail.add(new MethodInsnNode(INVOKEVIRTUAL, DIRECTION, "ordinal", "()I", false));
+                safeTail.add(new VarInsnNode(ALOAD, 7));
+                safeTail.add(new InsnNode(AASTORE));
+                safeTail.add(new IincInsnNode(5, 1));
+                safeTail.add(new JumpInsnNode(GOTO, lLoop));
+
+                safeTail.add(lPublish);
+                safeTail.add(new FrameNode(F_FULL, loopLocals.length, loopLocals, 0, new Object[0]));
+                safeTail.add(new VarInsnNode(ALOAD, 0));
+                safeTail.add(new VarInsnNode(ALOAD, 2));
+                safeTail.add(new FieldInsnNode(PUTFIELD, MC_CULL, "moreculling$cullingShapesByFace", VOXEL_SHAPE_ARR));
+
+                initCull.instructions.insertBefore(exitLabel, safeTail);
+                initCull.instructions.insert(
+                        exitLabel,
+                        new FrameNode(F_FULL, 2, new Object[] { MC_CULL, VOXEL_SHAPE }, 0, new Object[0]));
+            }
+
+            if (!getFaceDone) {
+                getFaceCull.instructions.clear();
+                getFaceCull.tryCatchBlocks.clear();
+                if (getFaceCull.localVariables != null) {
+                    getFaceCull.localVariables.clear();
+                }
+                LabelNode lHaveArr = new LabelNode();
+                LabelNode lNonNull = new LabelNode();
+                InsnList il = getFaceCull.instructions;
+                il.add(new VarInsnNode(ALOAD, 0));
+                il.add(new FieldInsnNode(GETFIELD, MC_CULL, "moreculling$cullingShapesByFace", VOXEL_SHAPE_ARR));
+                il.add(new VarInsnNode(ASTORE, 2));
+                il.add(new VarInsnNode(ALOAD, 2));
+                il.add(new JumpInsnNode(IFNONNULL, lHaveArr));
+                il.add(new VarInsnNode(ALOAD, 0));
+                il.add(new MethodInsnNode(INVOKEVIRTUAL, MC_CULL, "moreculling$initCustomCullingShape", "()V", false));
+                il.add(new VarInsnNode(ALOAD, 0));
+                il.add(new FieldInsnNode(GETFIELD, MC_CULL, "moreculling$cullingShapesByFace", VOXEL_SHAPE_ARR));
+                il.add(new VarInsnNode(ASTORE, 2));
+                il.add(new VarInsnNode(ALOAD, 2));
+                il.add(new JumpInsnNode(IFNONNULL, lHaveArr));
+                il.add(new MethodInsnNode(INVOKESTATIC, SHAPES, "empty", "()L" + VOXEL_SHAPE + ";", false));
+                il.add(new InsnNode(ARETURN));
+
+                il.add(lHaveArr);
+                il.add(new FrameNode(
+                        F_FULL, 3, new Object[] { MC_CULL, DIRECTION, VOXEL_SHAPE_ARR }, 0, new Object[0]));
+                il.add(new VarInsnNode(ALOAD, 2));
+                il.add(new VarInsnNode(ALOAD, 1));
+                il.add(new MethodInsnNode(INVOKEVIRTUAL, DIRECTION, "ordinal", "()I", false));
+                il.add(new InsnNode(AALOAD));
+                il.add(new VarInsnNode(ASTORE, 3));
+                il.add(new VarInsnNode(ALOAD, 3));
+                il.add(new JumpInsnNode(IFNONNULL, lNonNull));
+                il.add(new MethodInsnNode(INVOKESTATIC, SHAPES, "empty", "()L" + VOXEL_SHAPE + ";", false));
+                il.add(new InsnNode(ARETURN));
+
+                il.add(lNonNull);
+                il.add(new FrameNode(
+                        F_FULL, 4, new Object[] { MC_CULL, DIRECTION, VOXEL_SHAPE_ARR, VOXEL_SHAPE },
+                        0, new Object[0]));
+                il.add(new VarInsnNode(ALOAD, 3));
+                il.add(new InsnNode(ARETURN));
+            }
+
+            writeClass(pCull, cnCull);
+        }
+
+        return true;
+    }
+
+    private static boolean patchGoety(Path dir, boolean apply) throws IOException {
+        Path pScreen = dir.resolve(GOETY_SCREEN + ".class");
+        ClassNode cn = readClass(pScreen);
+        if (findField(cn, "SOUL_BURN") == null) {
+            throw new IllegalStateException("Precondition failed: ScreenEffectRendererMixin missing SOUL_BURN");
+        }
+        MethodNode clinit = requireMethod(cn, "<clinit>", "()V");
+
+        LdcInsnNode targetLdc = null;
+        int patchedMatches = 0;
+        for (AbstractInsnNode n = clinit.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (n instanceof FieldInsnNode fi && fi.getOpcode() == GETSTATIC
+                    && SHEETS.equals(fi.owner) && "BLOCKS_MAPPER".equals(fi.name)) {
+                AbstractInsnNode a1 = nextReal(n.getNext());
+                AbstractInsnNode a2 = a1 != null ? nextReal(a1.getNext()) : null;
+                AbstractInsnNode a3 = a2 != null ? nextReal(a2.getNext()) : null;
+                AbstractInsnNode a4 = a3 != null ? nextReal(a3.getNext()) : null;
+                if (a1 instanceof LdcInsnNode ldc
+                        && a2 instanceof MethodInsnNode mLoc && mLoc.getOpcode() == INVOKESTATIC
+                        && GOETY_MAIN.equals(mLoc.owner) && "location".equals(mLoc.name)
+                        && a3 instanceof MethodInsnNode mApp && mApp.getOpcode() == INVOKEVIRTUAL
+                        && SPRITE_MAPPER.equals(mApp.owner) && "apply".equals(mApp.name)
+                        && a4 instanceof FieldInsnNode pf && pf.getOpcode() == PUTSTATIC
+                        && GOETY_SCREEN.equals(pf.owner) && "SOUL_BURN".equals(pf.name)
+                        && SPRITE_ID_DESC.equals(pf.desc)) {
+                    if ("block/soul_burn".equals(ldc.cst)) {
+                        if (targetLdc != null) {
+                            throw new IllegalStateException("Multiple block/soul_burn sites in <clinit>");
+                        }
+                        targetLdc = ldc;
+                    } else if ("soul_burn".equals(ldc.cst)) {
+                        patchedMatches++;
+                    }
+                }
+            }
+        }
+
+        if (targetLdc == null && patchedMatches == 1) {
+            return false;
+        }
+        if (targetLdc == null || patchedMatches != 0) {
+            throw new IllegalStateException(
+                    "Precondition failed in ScreenEffectRendererMixin.<clinit>: orig="
+                            + (targetLdc != null) + " patched=" + patchedMatches);
+        }
+        if (!apply) {
+            return true;
+        }
+        targetLdc.cst = "soul_burn";
+        writeClass(pScreen, cn);
         return true;
     }
 }
@@ -330,6 +707,7 @@ def find_asm_jars() -> list[pathlib.Path]:
     repo_root = pathlib.Path(__file__).resolve().parents[2]
     search_roots = [
         repo_root.parent / "_build",
+        pathlib.Path.home() / "Documents" / "OalgoCraft Server" / "libraries" / "org" / "ow2" / "asm",
         pathlib.Path.home() / ".gradle" / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm",
     ]
     asm_core: pathlib.Path | None = None
@@ -520,9 +898,9 @@ def handle_ie(jar_path: pathlib.Path, apply: bool) -> int:
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
-        description="Patch DH disconnect spam, MoreCulling boot stall, Hexerei particle, and IE sounds"
+        description="Patch DH disconnect spam, MoreCulling boot stall/race, Goety Soul Burn, Hexerei particle, and IE sounds"
     )
-    parser.add_argument("--target", required=True, choices=("dh", "moreculling", "hexerei", "ie"))
+    parser.add_argument("--target", required=True, choices=("dh", "moreculling", "goety", "hexerei", "ie"))
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--check", action="store_true", help="Exit 0 if up-to-date, 1 if pending, 2 on error")
     group.add_argument("--apply", action="store_true", help="Apply patch deterministically in-place")
@@ -536,7 +914,11 @@ def main(argv: list[str]) -> int:
     if args.target == "dh":
         return handle_asm_target("dh", (DH_CLASS,), args.jar, args.apply)
     if args.target == "moreculling":
-        return handle_asm_target("moreculling", (MC_CACHE_CLASS, MC_STATE_MIXIN), args.jar, args.apply)
+        return handle_asm_target(
+            "moreculling", (MC_CACHE_CLASS, MC_STATE_MIXIN, MC_CULL_SHAPE_MIXIN), args.jar, args.apply
+        )
+    if args.target == "goety":
+        return handle_asm_target("goety", (GOETY_SCREEN_MIXIN,), args.jar, args.apply)
     if args.target == "hexerei":
         return handle_hexerei(args.jar, args.apply)
     if args.target == "ie":
