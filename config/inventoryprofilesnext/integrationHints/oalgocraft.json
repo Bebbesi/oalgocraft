@@ -58,5 +58,791 @@
         "hide": true
       }
     }
+  },
+  "com.hrznstudio.titanium.client.screen.container.BasicAddonScreen": {
+    "playerSideOnly": true
+  },
+  "com.hrznstudio.titanium.client.screen.container.BasicContainerScreen": {
+    "playerSideOnly": true
+  },
+  "com.simibubi.create.content.logistics.filter.AttributeFilterScreen": {
+    "playerSideOnly": true
+  },
+  "com.simibubi.create.content.logistics.filter.FilterScreen": {
+    "playerSideOnly": true
+  },
+  "com.simibubi.create.content.logistics.filter.PackageFilterScreen": {
+    "playerSideOnly": true
+  },
+  "com.simibubi.create.content.logistics.packagePort.PackagePortScreen": {
+    "playerSideOnly": true
+  },
+  "com.simibubi.create.content.logistics.redstoneRequester.RedstoneRequesterScreen": {
+    "playerSideOnly": true
+  },
+  "com.simibubi.create.content.redstone.link.controller.LinkedControllerScreen": {
+    "playerSideOnly": true
+  },
+  "com.simibubi.create.content.schematics.cannon.SchematicannonScreen": {
+    "playerSideOnly": true
+  },
+  "com.simibubi.create.content.schematics.table.SchematicTableScreen": {
+    "playerSideOnly": true
+  },
+  "cy.jdkdigital.productivebees.container.gui.AdvancedBeehiveScreen": {
+    "playerSideOnly": true
+  },
+  "cy.jdkdigital.productivebees.container.gui.BottlerScreen": {
+    "playerSideOnly": true
+  },
+  "cy.jdkdigital.productivebees.container.gui.BreedingChamberScreen": {
+    "playerSideOnly": true
+  },
+  "cy.jdkdigital.productivebees.container.gui.CatcherScreen": {
+    "playerSideOnly": true
+  },
+  "cy.jdkdigital.productivebees.container.gui.CentrifugeScreen": {
+    "playerSideOnly": true
+  },
+  "cy.jdkdigital.productivebees.container.gui.CryoStasisScreen": {
+    "playerSideOnly": true
+  },
+  "cy.jdkdigital.productivebees.container.gui.FeederScreen": {
+    "playerSideOnly": true
+  },
+  "cy.jdkdigital.productivebees.container.gui.GeneIndexerScreen": {
+    "playerSideOnly": true
+  },
+  "cy.jdkdigital.productivebees.container.gui.HoneyGeneratorScreen": {
+    "playerSideOnly": true
+  },
+  "cy.jdkdigital.productivebees.container.gui.IncubatorScreen": {
+    "playerSideOnly": true
+  },
+  "ironfurnaces.gui.BlockWirelessEnergyHeaterScreen": {
+    "playerSideOnly": true
+  },
+  "ironfurnaces.gui.furnaces.BlockCopperFurnaceScreen": {
+    "playerSideOnly": true
+  },
+  "ironfurnaces.gui.furnaces.BlockCrystalFurnaceScreen": {
+    "playerSideOnly": true
+  },
+  "ironfurnaces.gui.furnaces.BlockDiamondFurnaceScreen": {
+    "playerSideOnly": true
+  },
+  "ironfurnaces.gui.furnaces.BlockEmeraldFurnaceScreen": {
+    "playerSideOnly": true
+  },
+  "ironfurnaces.gui.furnaces.BlockGoldFurnaceScreen": {
+    "playerSideOnly": true
+  },
+  "ironfurnaces.gui.furnaces.BlockIronFurnaceScreen": {
+    "playerSideOnly": true
+  },
+  "ironfurnaces.gui.furnaces.BlockMillionFurnaceScreen": {
+    "playerSideOnly": true
+  },
+  "ironfurnaces.gui.furnaces.BlockNetheriteFurnaceScreen": {
+    "playerSideOnly": true
+  },
+  "ironfurnaces.gui.furnaces.BlockObsidianFurnaceScreen": {
+    "playerSideOnly": true
+  },
+  "ironfurnaces.gui.furnaces.BlockSilverFurnaceScreen": {
+    "playerSideOnly": true
+  },
+  "ironfurnaces.gui.furnaces.other.BlockAllthemodiumFurnaceScreen": {
+    "playerSideOnly": true
+  },
+  "ironfurnaces.gui.furnaces.other.BlockUnobtainiumFurnaceScreen": {
+    "playerSideOnly": true
+  },
+  "ironfurnaces.gui.furnaces.other.BlockVibraniumFurnaceScreen": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.GuiBoilerStats": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.GuiChemicalTank": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.GuiConfigurableTile": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.GuiDimensionalStabilizer": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.GuiDynamicTank": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.GuiEnergyCube": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.GuiFilterHolder": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.GuiFluidTank": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.GuiInductionMatrix": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.GuiLaserAmplifier": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.GuiLaserTractorBeam": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.GuiLogisticalSorter": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.GuiMatrixStats": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.GuiMekanism": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.GuiMekanismTile": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.GuiModificationStation": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.GuiModuleTweaker": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.GuiQuantumEntangloporter": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.GuiRadialSelector": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.GuiSPS": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.GuiSecurityDesk": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.GuiTeleporter": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.GuiThermalEvaporationController": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.GuiThermoelectricBoiler": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.GuiUtils": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.GuiArrowSelection": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.GuiBigLight": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.GuiColorPickerSlot": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.GuiDigitalIconToggle": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.GuiDigitalSwitch": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.GuiDropdown": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.GuiElement": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.GuiElementHolder": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.GuiInnerScreen": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.GuiInsetElement": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.GuiScreenSwitch": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.GuiSecurityLight": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.GuiSideHolder": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.GuiSlider": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.GuiTexturedElement": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.bar.GuiBar": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.bar.GuiChemicalBar": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.bar.GuiDigitalBar": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.bar.GuiDynamicHorizontalRateBar": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.bar.GuiEmptyBar": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.bar.GuiFluidBar": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.bar.GuiHorizontalPowerBar": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.bar.GuiHorizontalRateBar": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.bar.GuiTankBar": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.bar.GuiVerticalPowerBar": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.bar.GuiVerticalRateBar": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.button.GuiCloseButton": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.button.GuiDumpButton": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.button.GuiGasMode": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.button.GuiPinButton": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.custom.GuiCrystallizerScreen": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.custom.GuiDictionaryTarget": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.custom.GuiEntityPreview": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.custom.GuiFrequencySelector": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.custom.GuiQIOFrequencyDataScreen": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.custom.GuiResizeControls": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.custom.GuiSupportedUpgrades": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.custom.GuiTeleporterStatus": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.custom.module.GuiModuleScreen": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.gauge.GuiChemicalGauge": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.gauge.GuiEnergyGauge": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.gauge.GuiFluidGauge": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.gauge.GuiGauge": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.gauge.GuiMergedTankGauge": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.gauge.GuiNumberGauge": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.gauge.GuiTankGauge": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.graph.GuiDoubleGraph": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.graph.GuiGraph": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.graph.GuiLongGraph": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.progress.GuiProgress": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.scroll.GuiInstallableScrollList": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.scroll.GuiModuleScrollList": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.scroll.GuiRobitSkinSelectScroll": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.scroll.GuiScrollBar": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.scroll.GuiScrollList": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.scroll.GuiScrollableElement": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.scroll.GuiSlotScroll": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.scroll.GuiTextScrollList": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.scroll.GuiUpgradeScrollList": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.slot.GuiSequencedSlotDisplay": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.slot.GuiSlot": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.slot.GuiVirtualSlot": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.tab.GuiAmplifierTab": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.tab.GuiBoilerTab": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.tab.GuiConfigTypeTab": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.tab.GuiContainerEditModeTab": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.tab.GuiEnergyTab": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.tab.GuiHeatTab": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.tab.GuiInsetToggleElement": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.tab.GuiMatrixTab": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.tab.GuiQIOFrequencyTab": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.tab.GuiRedstoneControlTab": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.tab.GuiSecurityTab": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.tab.GuiSortingTab": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.tab.GuiTabElementType": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.tab.GuiTargetDirectionTab": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.tab.GuiToggleClientConfigTab": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.tab.GuiVisualsTab": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.tab.GuiWarningTab": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.tab.GuiXpContainmentTab": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.tab.window.GuiCraftingWindowTab": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.tab.window.GuiRecipeBookWindowTab": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.tab.window.GuiSideConfigurationTab": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.tab.window.GuiTransporterConfigTab": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.tab.window.GuiUpgradeWindowTab": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.tab.window.GuiWindowCreatorTab": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.text.GuiTextField": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.window.GuiColorWindow": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.window.GuiConfirmationDialog": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.window.GuiCraftingWindow": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.window.GuiMekaSuitHelmetOptions": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.window.GuiRecipeBookWindow": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.window.GuiRobitRename": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.window.GuiRobitSkinSelect": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.window.GuiSideConfiguration": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.window.GuiTransporterConfig": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.window.GuiUpgradeWindow": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.window.GuiWindow": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.window.filter.GuiFilter": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.window.filter.GuiFilterHelper": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.window.filter.GuiFilterSelect": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.window.filter.GuiItemStackFilter": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.window.filter.GuiModIDFilter": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.window.filter.GuiOredictionificatorFilter": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.window.filter.GuiTagFilter": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.window.filter.GuiTextFilter": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.window.filter.miner.GuiMinerFilerSelect": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.window.filter.miner.GuiMinerFilterHelper": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.window.filter.miner.GuiMinerItemStackFilter": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.window.filter.miner.GuiMinerModIDFilter": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.window.filter.miner.GuiMinerTagFilter": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.window.filter.qio.GuiQIOFilterHelper": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.window.filter.qio.GuiQIOItemStackFilter": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.window.filter.qio.GuiQIOModIDFilter": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.window.filter.qio.GuiQIOTagFilter": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.window.filter.transporter.GuiSorterFilerSelect": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.window.filter.transporter.GuiSorterFilterHelper": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.window.filter.transporter.GuiSorterItemStackFilter": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.window.filter.transporter.GuiSorterModIDFilter": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.element.window.filter.transporter.GuiSorterTagFilter": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.item.GuiDictionary": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.item.GuiPortableTeleporter": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.item.GuiSeismicReader": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.machine.GuiAdvancedElectricMachine": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.machine.GuiAntiprotonicNucleosynthesizer": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.machine.GuiChemicalCrystallizer": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.machine.GuiChemicalDissolutionChamber": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.machine.GuiChemicalInfuser": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.machine.GuiChemicalOxidizer": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.machine.GuiChemicalWasher": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.machine.GuiCombiner": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.machine.GuiDigitalMiner": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.machine.GuiDigitalMinerConfig": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.machine.GuiElectricMachine": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.machine.GuiElectricPump": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.machine.GuiElectrolyticSeparator": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.machine.GuiFactory": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.machine.GuiFluidicPlenisher": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.machine.GuiFormulaicAssemblicator": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.machine.GuiFuelwoodHeater": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.machine.GuiIsotopicCentrifuge": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.machine.GuiMetallurgicInfuser": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.machine.GuiNutritionalLiquifier": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.machine.GuiOredictionificator": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.machine.GuiPRC": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.machine.GuiPaintingMachine": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.machine.GuiPigmentExtractor": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.machine.GuiPigmentMixer": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.machine.GuiPrecisionSawmill": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.machine.GuiResistiveHeater": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.machine.GuiRotaryCondensentrator": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.machine.GuiSeismicVibrator": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.machine.GuiSolarNeutronActivator": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.qio.GuiPortableQIODashboard": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.qio.GuiQIODashboard": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.qio.GuiQIODriveArray": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.qio.GuiQIOExporter": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.qio.GuiQIOFilerSelect": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.qio.GuiQIOFilterHandler": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.qio.GuiQIOImporter": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.qio.GuiQIOItemFrequencySelect": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.qio.GuiQIOItemViewer": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.qio.GuiQIORedstoneAdapter": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.qio.GuiQIOTileFrequencySelect": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.robit.GuiRobit": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.robit.GuiRobitCrafting": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.robit.GuiRobitInventory": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.robit.GuiRobitMain": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.robit.GuiRobitRepair": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.gui.robit.GuiRobitSmelting": {
+    "playerSideOnly": true
+  },
+  "mekanism.client.recipe_viewer.GuiElementHandler": {
+    "playerSideOnly": true
+  },
+  "mekanism.common.inventory.GuiComponents": {
+    "playerSideOnly": true
+  },
+  "mekanism.generators.client.gui.GuiBioGenerator": {
+    "playerSideOnly": true
+  },
+  "mekanism.generators.client.gui.GuiFissionReactor": {
+    "playerSideOnly": true
+  },
+  "mekanism.generators.client.gui.GuiFissionReactorLogicAdapter": {
+    "playerSideOnly": true
+  },
+  "mekanism.generators.client.gui.GuiFissionReactorStats": {
+    "playerSideOnly": true
+  },
+  "mekanism.generators.client.gui.GuiFusionReactorController": {
+    "playerSideOnly": true
+  },
+  "mekanism.generators.client.gui.GuiFusionReactorFuel": {
+    "playerSideOnly": true
+  },
+  "mekanism.generators.client.gui.GuiFusionReactorHeat": {
+    "playerSideOnly": true
+  },
+  "mekanism.generators.client.gui.GuiFusionReactorInfo": {
+    "playerSideOnly": true
+  },
+  "mekanism.generators.client.gui.GuiFusionReactorLogicAdapter": {
+    "playerSideOnly": true
+  },
+  "mekanism.generators.client.gui.GuiFusionReactorStats": {
+    "playerSideOnly": true
+  },
+  "mekanism.generators.client.gui.GuiGasGenerator": {
+    "playerSideOnly": true
+  },
+  "mekanism.generators.client.gui.GuiHeatGenerator": {
+    "playerSideOnly": true
+  },
+  "mekanism.generators.client.gui.GuiIndustrialTurbine": {
+    "playerSideOnly": true
+  },
+  "mekanism.generators.client.gui.GuiSolarGenerator": {
+    "playerSideOnly": true
+  },
+  "mekanism.generators.client.gui.GuiTurbineStats": {
+    "playerSideOnly": true
+  },
+  "mekanism.generators.client.gui.GuiWindGenerator": {
+    "playerSideOnly": true
+  },
+  "mekanism.generators.client.gui.element.GuiFissionReactorTab": {
+    "playerSideOnly": true
+  },
+  "mekanism.generators.client.gui.element.GuiFusionReactorTab": {
+    "playerSideOnly": true
+  },
+  "mekanism.generators.client.gui.element.GuiStateTexture": {
+    "playerSideOnly": true
+  },
+  "mekanism.generators.client.gui.element.GuiTurbineTab": {
+    "playerSideOnly": true
+  },
+  "owmii.powah.client.screen.container.CableScreen": {
+    "playerSideOnly": true
+  },
+  "owmii.powah.client.screen.container.DischargerScreen": {
+    "playerSideOnly": true
+  },
+  "owmii.powah.client.screen.container.EnderCellScreen": {
+    "playerSideOnly": true
+  },
+  "owmii.powah.client.screen.container.EnergyCellScreen": {
+    "playerSideOnly": true
+  },
+  "owmii.powah.client.screen.container.EnergyHopperScreen": {
+    "playerSideOnly": true
+  },
+  "owmii.powah.client.screen.container.FurnatorScreen": {
+    "playerSideOnly": true
+  },
+  "owmii.powah.client.screen.container.MagmatorScreen": {
+    "playerSideOnly": true
+  },
+  "owmii.powah.client.screen.container.PlayerTransmitterScreen": {
+    "playerSideOnly": true
+  },
+  "owmii.powah.client.screen.container.ReactorScreen": {
+    "playerSideOnly": true
+  },
+  "owmii.powah.client.screen.container.SolarScreen": {
+    "playerSideOnly": true
+  },
+  "owmii.powah.client.screen.container.ThermoScreen": {
+    "playerSideOnly": true
   }
 }
