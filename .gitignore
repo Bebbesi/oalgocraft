@@ -37,6 +37,8 @@ usernamecache.json
 *.user
 bin/
 obj/
+!kubejs/assets/**/obj/
+!kubejs/assets/**/obj/**
 node_modules/
 
 # graphify: keep graph.html, graph.json and GRAPH_REPORT.md; cache and run state are local
