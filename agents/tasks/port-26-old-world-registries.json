@@ -1,0 +1,11 @@
+{
+  "id": "port-26-old-world-registries",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Stop Rhino and ZeroCore from keeping the data of old worlds",
+  "description": "Rhino keeps each script context in a ThreadLocal that its own value keeps alive, so the KubeJS script manager of every world stayed reachable from the render thread. ZeroCore keeps the registries of the first world for its recipe packets. port/tools/patch_swarm_v21_old_world_registries_26_4.py fixes both (--target rhino, extremereactors).",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Checked in game on the 1.0.21 pack, singleplayer: after entering a world again, 2 ServerScriptManager before and 1 after. Total memory does not go down yet: about 517 MB more are still in use after entering again, because an advancement of the current world (adventure/trim_with_any_armor_pattern) still points to a recipe of the old one. The cause is not known. After /reload, Nourished and Immersive Technology keep the old data until the next world. The two patched jars still have to be built with the script and distributed."
+}
