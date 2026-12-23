@@ -72,6 +72,7 @@ public final class PatchJeiAsyncStart {
     private static final String STARTER_CLASS = "mezz/jei/library/startup/JeiStarter.class";
     private static final String GUI_PLUGIN_CLASS = "mezz/jei/neoforge/plugins/neoforge/NeoForgeGuiPlugin.class";
     private static final String ERROR_UTIL_CLASS = "mezz/jei/common/util/ErrorUtil.class";
+    private static final String PLUGIN_CALLER_CLASS = "mezz/jei/library/load/PluginCaller.class";
     private static final String HELPER_CLASS = "mezz/jei/library/startup/OalgoJeiAsyncStart.class";
 
     private static final String OBSERVER = "mezz/jei/neoforge/startup/StartEventObserver";
@@ -95,6 +96,10 @@ public final class PatchJeiAsyncStart {
     private static final String STOP_CB = "mezz/jei/library/startup/IStopCallback";
     private static final String INTERNAL = "mezz/jei/common/Internal";
     private static final String PLUGIN_CALLER = "mezz/jei/library/load/PluginCaller";
+    private static final String I_MOD_PLUGIN = "mezz/jei/api/IModPlugin";
+    private static final String IDENTIFIER = "net/minecraft/resources/Identifier";
+    private static final String CONSUMER = "java/util/function/Consumer";
+    private static final String COMP_FUTURE = "java/util/concurrent/CompletableFuture";
     private static final String REG_UTIL = "mezz/jei/common/util/RegistryUtil";
     private static final String SLOT_CTX = "net/minecraft/world/item/crafting/display/SlotDisplayContext";
     private static final String VANILLA_LOADER = "mezz/jei/common/recipes/VanillaClientRecipeLoader";
@@ -513,6 +518,8 @@ public final class PatchJeiAsyncStart {
         cn.fields.add(new FieldNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_FINAL, "reg", "L" + REG_ACCESS + ";", null, null));
         cn.fields.add(new FieldNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_FINAL, "ctx", "L" + CONTEXT_MAP + ";", null, null));
         cn.fields.add(new FieldNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_FINAL, "result", "[L" + OBJ + ";", null, null));
+        cn.fields.add(new FieldNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_FINAL, "pluginConsumer", "L" + CONSUMER + ";", null, null));
+        cn.fields.add(new FieldNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_FINAL, "plugin", "L" + I_MOD_PLUGIN + ";", null, null));
 
         // Mode 0 ctor: (JeiStarter, long, Minecraft, ClientLevel, RegistryAccess, ContextMap)V
         {
@@ -545,6 +552,12 @@ public final class PatchJeiAsyncStart {
             il.add(new VarInsnNode(Opcodes.ALOAD, 0));
             il.add(new InsnNode(Opcodes.ACONST_NULL));
             il.add(new FieldInsnNode(Opcodes.PUTFIELD, HELPER, "result", "[L" + OBJ + ";"));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            il.add(new InsnNode(Opcodes.ACONST_NULL));
+            il.add(new FieldInsnNode(Opcodes.PUTFIELD, HELPER, "pluginConsumer", "L" + CONSUMER + ";"));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            il.add(new InsnNode(Opcodes.ACONST_NULL));
+            il.add(new FieldInsnNode(Opcodes.PUTFIELD, HELPER, "plugin", "L" + I_MOD_PLUGIN + ";"));
             il.add(new InsnNode(Opcodes.RETURN));
             cn.methods.add(m);
         }
@@ -580,7 +593,128 @@ public final class PatchJeiAsyncStart {
             il.add(new VarInsnNode(Opcodes.ALOAD, 0));
             il.add(new VarInsnNode(Opcodes.ALOAD, 5));
             il.add(new FieldInsnNode(Opcodes.PUTFIELD, HELPER, "result", "[L" + OBJ + ";"));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            il.add(new InsnNode(Opcodes.ACONST_NULL));
+            il.add(new FieldInsnNode(Opcodes.PUTFIELD, HELPER, "pluginConsumer", "L" + CONSUMER + ";"));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            il.add(new InsnNode(Opcodes.ACONST_NULL));
+            il.add(new FieldInsnNode(Opcodes.PUTFIELD, HELPER, "plugin", "L" + I_MOD_PLUGIN + ";"));
             il.add(new InsnNode(Opcodes.RETURN));
+            cn.methods.add(m);
+        }
+
+        // Mode 2 ctor: (Consumer, IModPlugin)V
+        {
+            MethodNode m = new MethodNode(Opcodes.ACC_PRIVATE, "<init>",
+                    "(L" + CONSUMER + ";L" + I_MOD_PLUGIN + ";)V", null, null);
+            InsnList il = m.instructions;
+            il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            il.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, OBJ, "<init>", "()V", false));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            il.add(new InsnNode(Opcodes.ICONST_2));
+            il.add(new FieldInsnNode(Opcodes.PUTFIELD, HELPER, "mode", "I"));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            il.add(new InsnNode(Opcodes.ACONST_NULL));
+            il.add(new FieldInsnNode(Opcodes.PUTFIELD, HELPER, "starter", "L" + STARTER + ";"));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            il.add(new InsnNode(Opcodes.LCONST_0));
+            il.add(new FieldInsnNode(Opcodes.PUTFIELD, HELPER, "gen", "J"));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            il.add(new InsnNode(Opcodes.ACONST_NULL));
+            il.add(new FieldInsnNode(Opcodes.PUTFIELD, HELPER, "mc", "L" + MC + ";"));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            il.add(new InsnNode(Opcodes.ACONST_NULL));
+            il.add(new FieldInsnNode(Opcodes.PUTFIELD, HELPER, "level", "L" + CLIENT_LEVEL + ";"));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            il.add(new InsnNode(Opcodes.ACONST_NULL));
+            il.add(new FieldInsnNode(Opcodes.PUTFIELD, HELPER, "reg", "L" + REG_ACCESS + ";"));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            il.add(new InsnNode(Opcodes.ACONST_NULL));
+            il.add(new FieldInsnNode(Opcodes.PUTFIELD, HELPER, "ctx", "L" + CONTEXT_MAP + ";"));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            il.add(new InsnNode(Opcodes.ACONST_NULL));
+            il.add(new FieldInsnNode(Opcodes.PUTFIELD, HELPER, "result", "[L" + OBJ + ";"));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 1));
+            il.add(new FieldInsnNode(Opcodes.PUTFIELD, HELPER, "pluginConsumer", "L" + CONSUMER + ";"));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 2));
+            il.add(new FieldInsnNode(Opcodes.PUTFIELD, HELPER, "plugin", "L" + I_MOD_PLUGIN + ";"));
+            il.add(new InsnNode(Opcodes.RETURN));
+            cn.methods.add(m);
+        }
+
+        // public static void invokePlugin(Consumer, IModPlugin)
+        {
+            MethodNode m = new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "invokePlugin",
+                    "(L" + CONSUMER + ";L" + I_MOD_PLUGIN + ";)V", null, null);
+            InsnList il = m.instructions;
+            LabelNode lDirect = new LabelNode();
+            LabelNode lRunAsync = new LabelNode();
+            LabelNode lTryStart = new LabelNode();
+            LabelNode lTryEnd = new LabelNode();
+            LabelNode lCatchIse = new LabelNode();
+
+            // Fast path when not on JEI-AsyncStart
+            il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, THREAD, "currentThread", "()L" + THREAD + ";", false));
+            il.add(new FieldInsnNode(Opcodes.GETSTATIC, HELPER, "ACTIVE_THREAD", "L" + THREAD + ";"));
+            il.add(new JumpInsnNode(Opcodes.IF_ACMPNE, lDirect));
+
+            // Always run jeed on Render thread (Font/StringSplitter triggers lazy glyph copyBufferToTexture)
+            il.add(new VarInsnNode(Opcodes.ALOAD, 1));
+            il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, I_MOD_PLUGIN, "getPluginUid", "()L" + IDENTIFIER + ";", true));
+            il.add(new VarInsnNode(Opcodes.ASTORE, 2));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 2));
+            il.add(new JumpInsnNode(Opcodes.IFNULL, lRunAsync));
+            il.add(new LdcInsnNode("jeed"));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 2));
+            il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, IDENTIFIER, "getNamespace", "()Ljava/lang/String;", false));
+            il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/String", "equals", "(Ljava/lang/Object;)Z", false));
+            il.add(new JumpInsnNode(Opcodes.IFEQ, lRunAsync));
+            il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, MC, "getInstance", "()L" + MC + ";", false));
+            il.add(new TypeInsnNode(Opcodes.NEW, HELPER));
+            il.add(new InsnNode(Opcodes.DUP));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 1));
+            il.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, HELPER, "<init>", "(L" + CONSUMER + ";L" + I_MOD_PLUGIN + ";)V", false));
+            il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, MC, "submit", "(Ljava/lang/Runnable;)L" + COMP_FUTURE + ";", false));
+            il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, COMP_FUTURE, "join", "()L" + OBJ + ";", false));
+            il.add(new InsnNode(Opcodes.POP));
+            il.add(new InsnNode(Opcodes.RETURN));
+
+            // Try on JEI-AsyncStart; on IllegalStateException (e.g. GPU/RenderSystem check), retry once on Render thread
+            il.add(lRunAsync);
+            il.add(new FrameNode(Opcodes.F_FULL, 3, new Object[]{CONSUMER, I_MOD_PLUGIN, IDENTIFIER}, 0, new Object[0]));
+            il.add(lTryStart);
+            il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 1));
+            il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, CONSUMER, "accept", "(L" + OBJ + ";)V", true));
+            il.add(lTryEnd);
+            il.add(new InsnNode(Opcodes.RETURN));
+
+            il.add(lCatchIse);
+            il.add(new FrameNode(Opcodes.F_FULL, 3, new Object[]{CONSUMER, I_MOD_PLUGIN, IDENTIFIER}, 1, new Object[]{"java/lang/IllegalStateException"}));
+            il.add(new InsnNode(Opcodes.POP));
+            il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, MC, "getInstance", "()L" + MC + ";", false));
+            il.add(new TypeInsnNode(Opcodes.NEW, HELPER));
+            il.add(new InsnNode(Opcodes.DUP));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 1));
+            il.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, HELPER, "<init>", "(L" + CONSUMER + ";L" + I_MOD_PLUGIN + ";)V", false));
+            il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, MC, "submit", "(Ljava/lang/Runnable;)L" + COMP_FUTURE + ";", false));
+            il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, COMP_FUTURE, "join", "()L" + OBJ + ";", false));
+            il.add(new InsnNode(Opcodes.POP));
+            il.add(new InsnNode(Opcodes.RETURN));
+
+            il.add(lDirect);
+            il.add(new FrameNode(Opcodes.F_FULL, 2, new Object[]{CONSUMER, I_MOD_PLUGIN}, 0, new Object[0]));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 1));
+            il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, CONSUMER, "accept", "(L" + OBJ + ";)V", true));
+            il.add(new InsnNode(Opcodes.RETURN));
+
+            m.tryCatchBlocks = new ArrayList<>();
+            m.tryCatchBlocks.add(new TryCatchBlockNode(lTryStart, lTryEnd, lCatchIse, "java/lang/IllegalStateException"));
             cn.methods.add(m);
         }
 
@@ -678,9 +812,14 @@ public final class PatchJeiAsyncStart {
             il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, STARTER, "oalgo$onAsyncError", "(L" + THROWABLE + ";)V", false));
             il.add(new InsnNode(Opcodes.RETURN));
 
-            // Mode 1: Render-thread commit
+            // Mode 1 / Mode 2: Render-thread commit or single-plugin dispatch
+            LabelNode lMode2 = new LabelNode();
             il.add(lMode1);
             il.add(new FrameNode(Opcodes.F_FULL, 1, new Object[]{HELPER}, 0, new Object[0]));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            il.add(new FieldInsnNode(Opcodes.GETFIELD, HELPER, "mode", "I"));
+            il.add(new InsnNode(Opcodes.ICONST_1));
+            il.add(new JumpInsnNode(Opcodes.IF_ICMPNE, lMode2));
             il.add(new VarInsnNode(Opcodes.ALOAD, 0));
             il.add(new FieldInsnNode(Opcodes.GETFIELD, HELPER, "starter", "L" + STARTER + ";"));
             il.add(new VarInsnNode(Opcodes.ALOAD, 0));
@@ -691,6 +830,16 @@ public final class PatchJeiAsyncStart {
             il.add(new FieldInsnNode(Opcodes.GETFIELD, HELPER, "result", "[L" + OBJ + ";"));
             il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, STARTER, "oalgo$commitOnMain",
                     "(JL" + MC + ";[L" + OBJ + ";)V", false));
+            il.add(new InsnNode(Opcodes.RETURN));
+
+            // Mode 2: Run single GPU/Font-sensitive plugin on Render thread
+            il.add(lMode2);
+            il.add(new FrameNode(Opcodes.F_FULL, 1, new Object[]{HELPER}, 0, new Object[0]));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            il.add(new FieldInsnNode(Opcodes.GETFIELD, HELPER, "pluginConsumer", "L" + CONSUMER + ";"));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            il.add(new FieldInsnNode(Opcodes.GETFIELD, HELPER, "plugin", "L" + I_MOD_PLUGIN + ";"));
+            il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, CONSUMER, "accept", "(L" + OBJ + ";)V", true));
             il.add(new InsnNode(Opcodes.RETURN));
 
             m.tryCatchBlocks = new ArrayList<>();
@@ -1093,11 +1242,43 @@ public final class PatchJeiAsyncStart {
         return writeAndVerify(cn);
     }
 
-    private static boolean helperHasActiveThread(byte[] rawHelper) {
+    // 6. Patch PluginCaller.callOnPlugins to route jeed / IllegalStateException plugins via OalgoJeiAsyncStart.invokePlugin
+    private static byte[] patchPluginCaller(byte[] raw, boolean checkOnly) throws Exception {
+        ClassNode cn = new ClassNode();
+        new ClassReader(raw).accept(cn, 0);
+
+        MethodNode mn = findMethod(cn, "callOnPlugins", "(Ljava/lang/String;Ljava/util/List;Ljava/util/function/Consumer;)V");
+        if (mn == null) {
+            throw new IllegalStateException("Missing PluginCaller.callOnPlugins");
+        }
+        if (hasMethodCall(mn, HELPER, "invokePlugin")) {
+            return null;
+        }
+        if (checkOnly) {
+            throw new IllegalStateException("UNPATCHED: PluginCaller.callOnPlugins GPU-safe fallback");
+        }
+
+        MethodInsnNode target = null;
+        for (AbstractInsnNode insn = mn.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+            if (insn instanceof MethodInsnNode min && min.getOpcode() == Opcodes.INVOKEINTERFACE
+                    && min.owner.equals(CONSUMER) && min.name.equals("accept")) {
+                target = min;
+                break;
+            }
+        }
+        if (target == null) {
+            throw new IllegalStateException("Missing Consumer.accept in PluginCaller.callOnPlugins");
+        }
+        mn.instructions.set(target, new MethodInsnNode(Opcodes.INVOKESTATIC, HELPER, "invokePlugin",
+                "(L" + CONSUMER + ";L" + I_MOD_PLUGIN + ";)V", false));
+        return writeAndVerify(cn);
+    }
+
+    private static boolean helperHasCurrentVersion(byte[] rawHelper) {
         if (rawHelper == null) return false;
         ClassNode cn = new ClassNode();
         new ClassReader(rawHelper).accept(cn, 0);
-        return hasField(cn, "ACTIVE_THREAD");
+        return hasField(cn, "ACTIVE_THREAD") && findMethod(cn, "invokePlugin", "(L" + CONSUMER + ";L" + I_MOD_PLUGIN + ";)V") != null;
     }
 
     private static void rewriteJarDeterministic(Path jarPath, Map<String, byte[]> replacements) throws Exception {
@@ -1163,13 +1344,14 @@ public final class PatchJeiAsyncStart {
         boolean checkOnly = "check".equals(args[0]);
         Path jarPath = Path.of(args[1]);
 
-        byte[] rawObs, rawStarter, rawGuiPlugin, rawErrorUtil, rawHelper = null;
+        byte[] rawObs, rawStarter, rawGuiPlugin, rawErrorUtil, rawPluginCaller, rawHelper = null;
         try (ZipFile zf = new ZipFile(jarPath.toFile())) {
             ZipEntry zeObs = zf.getEntry(OBSERVER_CLASS);
             ZipEntry zeStarter = zf.getEntry(STARTER_CLASS);
             ZipEntry zeGui = zf.getEntry(GUI_PLUGIN_CLASS);
             ZipEntry zeErr = zf.getEntry(ERROR_UTIL_CLASS);
-            if (zeObs == null || zeStarter == null || zeGui == null || zeErr == null) {
+            ZipEntry zeCaller = zf.getEntry(PLUGIN_CALLER_CLASS);
+            if (zeObs == null || zeStarter == null || zeGui == null || zeErr == null || zeCaller == null) {
                 System.err.println("ERROR: Missing JEI startup classes in " + jarPath);
                 System.exit(2);
                 return;
@@ -1182,17 +1364,19 @@ public final class PatchJeiAsyncStart {
             try (InputStream is = zf.getInputStream(zeStarter)) { rawStarter = readAll(is); }
             try (InputStream is = zf.getInputStream(zeGui)) { rawGuiPlugin = readAll(is); }
             try (InputStream is = zf.getInputStream(zeErr)) { rawErrorUtil = readAll(is); }
+            try (InputStream is = zf.getInputStream(zeCaller)) { rawPluginCaller = readAll(is); }
         }
 
-        boolean hasCurrentHelper = helperHasActiveThread(rawHelper);
-        byte[] patchedObs, patchedStarter, patchedGui, patchedErr;
+        boolean hasCurrentHelper = helperHasCurrentVersion(rawHelper);
+        byte[] patchedObs, patchedStarter, patchedGui, patchedErr, patchedCaller;
         try {
             patchedObs = patchStartEventObserver(rawObs, checkOnly);
             patchedGui = patchNeoForgeGuiPlugin(rawGuiPlugin, checkOnly);
             patchedStarter = patchJeiStarter(rawStarter, hasCurrentHelper, checkOnly);
             patchedErr = patchErrorUtil(rawErrorUtil, checkOnly);
+            patchedCaller = patchPluginCaller(rawPluginCaller, checkOnly);
             if (checkOnly && !hasCurrentHelper) {
-                throw new IllegalStateException("UNPATCHED: OalgoJeiAsyncStart.ACTIVE_THREAD");
+                throw new IllegalStateException("UNPATCHED: OalgoJeiAsyncStart.invokePlugin");
             }
         } catch (IllegalStateException ex) {
             System.err.println("ERROR [jei-async-start]: " + ex.getMessage());
@@ -1200,7 +1384,7 @@ public final class PatchJeiAsyncStart {
             return;
         }
 
-        if (patchedObs == null && patchedGui == null && patchedStarter == null && patchedErr == null && hasCurrentHelper) {
+        if (patchedObs == null && patchedGui == null && patchedStarter == null && patchedErr == null && patchedCaller == null && hasCurrentHelper) {
             System.out.println((checkOnly ? "OK (already patched): " : "NOOP (already patched): ") + jarPath.getFileName());
             return;
         }
@@ -1210,6 +1394,7 @@ public final class PatchJeiAsyncStart {
         if (patchedGui != null) replacements.put(GUI_PLUGIN_CLASS, patchedGui);
         if (patchedStarter != null) replacements.put(STARTER_CLASS, patchedStarter);
         if (patchedErr != null) replacements.put(ERROR_UTIL_CLASS, patchedErr);
+        if (patchedCaller != null) replacements.put(PLUGIN_CALLER_CLASS, patchedCaller);
         if (!hasCurrentHelper) replacements.put(HELPER_CLASS, buildHelperClass());
         rewriteJarDeterministic(jarPath, replacements);
         System.out.println("PATCHED: " + jarPath.getFileName() + " (" + replacements.size() + " classes)");
