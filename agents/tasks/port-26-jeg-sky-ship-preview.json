@@ -1,0 +1,11 @@
+{
+  "id": "port-26-jeg-sky-ship-preview",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Let the game close while a JEG sky ship preview is being drawn",
+  "description": "Seed Renderer draws distant structures in a stand-in world. JEG's sky ship writes to the real ServerLevel from there, which waits for ever once the server has stopped, so the process stayed alive after Quit Game. port/tools/patch_swarm_v23_jeg_sky_ship_preview_26_4.py keeps the preview out of the real world.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Cause taken from a thread dump of a client that did not close: two Distant Horizons world generation threads were the only non-daemon threads of the game left. Checked outside the game with the real JEG classes. Not checked in game."
+}
