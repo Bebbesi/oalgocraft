@@ -26,6 +26,12 @@ public final class OalgoPerfFlags {
             ALL_ENABLED && readBoolean("oalgocraft.perf.fastStitcher", true);
     public static final boolean PARALLEL_BLOCKSTATE_INIT =
             ALL_ENABLED && readBoolean("oalgocraft.perf.parallelBlockStateInit", true);
+    public static final boolean STRIPED_ZIP_READS =
+            ALL_ENABLED && readBoolean("oalgocraft.perf.stripedZipReads", true);
+    public static final boolean FAST_PARALLEL_MAP_TRANSFORM =
+            ALL_ENABLED && readBoolean("oalgocraft.perf.fastParallelMapTransform", true);
+    public static final boolean FAST_MODEL_GROUP_COLLECTOR =
+            ALL_ENABLED && readBoolean("oalgocraft.perf.fastModelGroupCollector", true);
 
     /**
      * Compressed OGG threshold in bytes above which unstreamed sounds are promoted to streaming

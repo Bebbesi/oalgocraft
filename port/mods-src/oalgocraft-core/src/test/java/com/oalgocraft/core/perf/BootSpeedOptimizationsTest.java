@@ -4,15 +4,25 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.oalgocraft.core.client.perf.StitcherRegionBounds;
 import com.oalgocraft.core.mixin.VoxelShapeAccessor;
+import com.oalgocraft.core.resources.StripedZipFilePool;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 import net.minecraft.client.renderer.texture.Stitcher;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.thread.ParallelMapTransform;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.junit.jupiter.api.AfterEach;
@@ -106,6 +116,53 @@ class BootSpeedOptimizationsTest {
             assertNull(placed.put(entry.name(), new int[] {x, y, entry.width(), entry.height()}));
         });
         assertEquals(total, placed.size(), "All 1,000 sprites must be packed");
+    }
+
+    @Test
+    void parallelMapTransformMixinMatchesExactSemanticsWithNullFiltering() {
+        Map<Integer, String> input = new HashMap<>();
+        for (int i = 0; i < 500; i++) {
+            input.put(i, "v" + i);
+        }
+        Map<Integer, String> out = ParallelMapTransform.schedule(
+                        input,
+                        (k, v) -> (k % 3 == 0) ? null : (v + "_ok"),
+                        8,
+                        ForkJoinPool.commonPool())
+                .join();
+        assertInstanceOf(HashMap.class, out);
+        int expected = 0;
+        for (int i = 0; i < 500; i++) {
+            if (i % 3 == 0) {
+                assertFalse(out.containsKey(i));
+            } else {
+                expected++;
+                assertEquals("v" + i + "_ok", out.get(i));
+            }
+        }
+        assertEquals(expected, out.size());
+    }
+
+    @Test
+    void stripedZipFilePoolReadsAndClosesCleanly() throws Exception {
+        Path tmp = Files.createTempFile("oalgo_striped_zip_test", ".zip");
+        try {
+            try (ZipOutputStream zos = new ZipOutputStream(Files.newOutputStream(tmp))) {
+                zos.putNextEntry(new ZipEntry("assets/test/hello.txt"));
+                zos.write("hello_world".getBytes(StandardCharsets.UTF_8));
+                zos.closeEntry();
+            }
+            var supplier = StripedZipFilePool.createSupplier(
+                    tmp,
+                    "assets/test/hello.txt",
+                    () -> new java.io.ByteArrayInputStream("hello_world".getBytes(StandardCharsets.UTF_8)));
+            try (InputStream is = supplier.get()) {
+                assertEquals("hello_world", new String(is.readAllBytes(), StandardCharsets.UTF_8));
+            }
+            StripedZipFilePool.closeAll();
+        } finally {
+            Files.deleteIfExists(tmp);
+        }
     }
 
     private record TestEntry(Identifier name, int width, int height) implements Stitcher.Entry {}

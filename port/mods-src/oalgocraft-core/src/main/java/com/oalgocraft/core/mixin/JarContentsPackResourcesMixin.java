@@ -1,6 +1,8 @@
 package com.oalgocraft.core.mixin;
 
 import com.oalgocraft.core.resources.ArchivePackIndex;
+import com.oalgocraft.core.resources.StripedZipFilePool;
+import java.nio.file.Path;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
@@ -82,7 +84,9 @@ public abstract class JarContentsPackResourcesMixin {
         }
         String fullPath = ArchivePackIndex.rootPrefix(this.prefix, type) + location.getNamespace() + "/" + location.getPath();
         JarResource resource = this.contents.get(fullPath);
-        cir.setReturnValue(resource == null ? null : resource::open);
+        cir.setReturnValue(resource == null
+                ? null
+                : StripedZipFilePool.createSupplier(this.contents.getPrimaryPath(), fullPath, resource::open));
     }
 
     @Inject(method = "getNamespaces", at = @At("HEAD"), cancellable = true)
@@ -123,13 +127,15 @@ public abstract class JarContentsPackResourcesMixin {
             return;
         }
         String nsPrefix = ArchivePackIndex.rootPrefix(this.prefix, type) + namespace + "/";
+        Path jarPath = this.contents.getPrimaryPath();
         for (int i = start; i < end; i++) {
             String relPath = entries[i];
             Identifier id = Identifier.tryBuild(namespace, relPath);
             if (id != null) {
-                JarResource resource = this.contents.get(nsPrefix + relPath);
+                String fullPath = nsPrefix + relPath;
+                JarResource resource = this.contents.get(fullPath);
                 if (resource != null) {
-                    resourceOutput.accept(id, resource::open);
+                    resourceOutput.accept(id, StripedZipFilePool.createSupplier(jarPath, fullPath, resource::open));
                 }
             } else if (!ArchivePackIndex.isIgnorableDocumentationPath(relPath)) {
                 LOGGER.warn("Invalid path in datapack: {}:{}, ignoring", namespace, relPath);
@@ -160,6 +166,7 @@ public abstract class JarContentsPackResourcesMixin {
     private void oalgocraft$clearIndexOnClose(CallbackInfo ci) {
         this.oalgocraft$clientIndex = null;
         this.oalgocraft$dataIndex = null;
+        StripedZipFilePool.closeArchive(this.contents.getPrimaryPath());
     }
 
     @Unique
