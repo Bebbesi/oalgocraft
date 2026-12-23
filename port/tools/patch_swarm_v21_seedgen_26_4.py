@@ -22,7 +22,8 @@ Ports Distant Horizons SeedGen 0.9.1 (26.3 NeoForge) cleanly to MC 26.4 + NeoFor
        - Structure.generate(14 args) & StructureStart.isValid() -> OalgoSeedGenCompat
        - RegistryOps.create(DynamicOps, HolderLookup$Provider) -> HolderGetter$Provider
        - Mth.clamp(III)I -> OalgoSeedGenCompat.clamp(III)I
-       - Commands.LEVEL_GAMEMASTERS -> src.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)
+       - Commands.LEVEL_GAMEMASTERS -> Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER))
+         (MC 26.4 PermissionProviderCheck required by SuggestionBox.fromFullTree)
        - Brigadier IntegerArgumentType/LongArgumentType -> MC 26.4 SerializableArgument
          IntegerArgument/LongArgument (prevents SuggestionBox UnsupportedOperationException)
        - DataPackRegistriesHooks.getDataPackRegistries() -> getWorldRegistriesWithDimensions().toList()
@@ -518,7 +519,45 @@ public final class SeedGenPortPatcher implements Opcodes {
     }
 
     private static boolean patchCommandPermission(ClassNode cn) {
+        boolean dirty = false;
         for (MethodNode mn : cn.methods) {
+            // 1. Replace raw Predicate lambda in register() with MC 26.4 PermissionProviderCheck
+            //    so CommandBox.convertNodePermissionCheck / SuggestionBox.fromFullTree accepts it.
+            if ("register".equals(mn.name)
+                    && "(Lcom/mojang/brigadier/CommandDispatcher;)V".equals(mn.desc)) {
+                for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; ) {
+                    AbstractInsnNode next = n.getNext();
+                    if (n instanceof InvokeDynamicInsnNode indy
+                            && "test".equals(indy.name)
+                            && "()Ljava/util/function/Predicate;".equals(indy.desc)) {
+                        InsnList perm = new InsnList();
+                        perm.add(new TypeInsnNode(NEW, "net/minecraft/server/permissions/PermissionCheck$Require"));
+                        perm.add(new InsnNode(DUP));
+                        perm.add(new FieldInsnNode(
+                                GETSTATIC,
+                                "net/minecraft/server/permissions/Permissions",
+                                "COMMANDS_GAMEMASTER",
+                                "Lnet/minecraft/server/permissions/Permission;"));
+                        perm.add(new MethodInsnNode(
+                                INVOKESPECIAL,
+                                "net/minecraft/server/permissions/PermissionCheck$Require",
+                                "<init>",
+                                "(Lnet/minecraft/server/permissions/Permission;)V",
+                                false));
+                        perm.add(new MethodInsnNode(
+                                INVOKESTATIC,
+                                "net/minecraft/commands/Commands",
+                                "hasPermission",
+                                "(Lnet/minecraft/server/permissions/PermissionCheck;)Lnet/minecraft/server/permissions/PermissionProviderCheck;",
+                                false));
+                        mn.instructions.insertBefore(indy, perm);
+                        mn.instructions.remove(indy);
+                        dirty = true;
+                    }
+                    n = next;
+                }
+            }
+            // 2. Also update lambda$register$0 body so no dead reference to removed LEVEL_GAMEMASTERS remains.
             if (!"lambda$register$0".equals(mn.name)
                     || !"(Lnet/minecraft/commands/CommandSourceStack;)Z".equals(mn.desc)) {
                 continue;
@@ -531,7 +570,7 @@ public final class SeedGenPortPatcher implements Opcodes {
                 }
             }
             if (!hasOld) {
-                return false;
+                continue;
             }
             mn.instructions.clear();
             mn.tryCatchBlocks.clear();
@@ -558,9 +597,9 @@ public final class SeedGenPortPatcher implements Opcodes {
                     "(Lnet/minecraft/server/permissions/Permission;)Z",
                     true));
             il.add(new InsnNode(IRETURN));
-            return true;
+            dirty = true;
         }
-        return false;
+        return dirty;
     }
 
     private static boolean patchDynamicRegistries(ClassNode cn) {
