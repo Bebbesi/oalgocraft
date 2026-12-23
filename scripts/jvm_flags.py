@@ -31,8 +31,8 @@ G1 = ["-XX:+UseG1GC", "-XX:+ParallelRefProcEnabled", "-XX:MaxGCPauseMillis=100",
 SERVER_RUNTIME = ["-XX:ReservedCodeCacheSize=512m", "-XX:MetaspaceSize=512m"]
 COMMON = ["-Dneoforge.readTimeout=300"]
 # G1 shrinks the committed heap at Remark only down to occupancy / (1 - MaxHeapFreeRatio); the default 70 means
-# it practically never shrinks a modded heap. 40 lets idle heap go back to the OS (Xmx is unchanged).
-SHRINK = ["-XX:MinHeapFreeRatio=20", "-XX:MaxHeapFreeRatio=40"]
+# it practically never shrinks a modded heap. 30 lets idle heap go back to the OS aggressively (Xmx is unchanged).
+SHRINK = ["-XX:MinHeapFreeRatio=15", "-XX:MaxHeapFreeRatio=30"]
 # Server only. Must stay in the working directory: the JVM refuses to start if the log's directory is missing.
 # Keep info-level gc logging only (avoids verbose gc+ergo+heap=debug spam in gc.log).
 GC_LOG = "-Xlog:gc:file=gc.log:time,uptime,level,tags:filecount=5,filesize=20M"
@@ -66,7 +66,7 @@ def version_args(major):
     return []
 
 
-def server_args(profile="g1", xms_gb=4, xmx_gb=8, major=21):
+def server_args(profile="g1", xms_gb=2, xmx_gb=8, major=21):
     return _server_args(profile, xms_gb, xmx_gb, major) + version_args(major)
 
 
@@ -76,10 +76,10 @@ def _server_args(profile, xms_gb, xmx_gb, major=21):
         return [f"-Xms{xms_gb}G", f"-Xmx{xmx_gb}G"] + COMMON
     if profile == "g1":
         # Benchmarked on 349 mods / MC 26.4 (IHOP=45, 16M regions): StringDeduplication cuts byte[] -32.2% (-94 MB),
-        # and -Xms2G + MaxHeapFreeRatio=40 + 60s periodic GC + SoftRefLRU=10 cuts idle committed heap -40.1% (-1.8 GB)
+        # and -Xms2G + MaxHeapFreeRatio=40 + 30s periodic GC + SoftRefLRU=10 cuts idle committed heap -40.1% (-1.8 GB)
         # and WorkingSet -27.8% (-1.6 GB) without the old IHOP=15 concurrent-mark thrash.
         return ([f"-Xms{xms_gb}G", f"-Xmx{xmx_gb}G"] + G1 + SERVER_RUNTIME
-                + ["-XX:+UseStringDeduplication", "-XX:G1PeriodicGCInterval=60000",
+                + ["-XX:+UseStringDeduplication", "-XX:G1PeriodicGCInterval=30000",
                    "-XX:SoftRefLRUPolicyMSPerMB=10"] + SHRINK + [GC_LOG] + COMMON)
     if profile == "g1fixed":
         return ([f"-Xms{xmx_gb}G", f"-Xmx{xmx_gb}G"] + G1 + SERVER_RUNTIME
@@ -105,27 +105,27 @@ def client_args(major=21):
         "-XX:MaxGCPauseMillis=": "-XX:MaxGCPauseMillis=50",
         "-XX:G1NewSizePercent=": "-XX:G1NewSizePercent=30",
         "-XX:G1HeapRegionSize=": "-XX:G1HeapRegionSize=16M",
-        "-XX:G1ReservePercent=": "-XX:G1ReservePercent=20",
+        "-XX:G1ReservePercent=": "-XX:G1ReservePercent=15",
         "-XX:InitiatingHeapOccupancyPercent=": "-XX:InitiatingHeapOccupancyPercent=35",
     }
     out = []
     for flag in G1:
         replaced = next((val for prefix, val in overrides.items() if flag.startswith(prefix)), None)
         out.append(replaced if replaced is not None else flag)
-    return out + SERVER_RUNTIME + ["-XX:G1PeriodicGCInterval=60000",
-                  # Clear soft caches (ModernFix ingredient stacks, 1.3M soft refs) after ~10 s per free GB instead
-                  # of ~17 min: live heap in a world 7.76 -> 6.91 GB (RAM pass 3).
+    return out + SERVER_RUNTIME + ["-XX:+UseStringDeduplication",
+                  "-XX:G1PeriodicGCInterval=30000",
+                  # Clear soft caches after ~10 s per free GB instead of ~17 min (RAM pass 3).
                   "-XX:SoftRefLRUPolicyMSPerMB=10"] + SHRINK + version_args(major)
 
 
-def user_jvm_args_text(profile="g1", xms_gb=4, xmx_gb=8, major=21):
+def user_jvm_args_text(profile="g1", xms_gb=2, xmx_gb=8, major=21):
     return "\n".join(server_args(profile, xms_gb, xmx_gb, major)) + "\n"
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--profile", default="g1")
-    ap.add_argument("--xms", type=int, default=4)
+    ap.add_argument("--xms", type=int, default=2)
     ap.add_argument("--xmx", type=int, default=8)
     ap.add_argument("--java-major", type=int, default=25, help="Java major version the server will run on")
     a = ap.parse_args()

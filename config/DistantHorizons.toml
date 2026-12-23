@@ -78,7 +78,7 @@ _version = 6
 				# but will increase memory and GPU usage while zoomed in. 
 				#  
 				# A vanilla spyglass needs 4 detail levels to reach its full quality.
-				maxZoomQualityIncrease = 2
+				maxZoomQualityIncrease = 1
 				#
 				# How should LOD transparency be handled. 
 				# 
@@ -302,7 +302,7 @@ _version = 6
 				#  
 				# Larger numbers texture more distant LODs 
 				# but increase memory usage.
-				maxTexturedLodDetailLevel = 2
+				maxTexturedLodDetailLevel = 1
 				#
 				# A comma separated list of block resource locations 
 				# that DH won't render textures on. 
