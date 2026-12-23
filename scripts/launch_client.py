@@ -162,7 +162,7 @@ def main():
     ap.add_argument("--xmx", default="8G", help="8G to join a server, 10G for singleplayer (5G runs out of memory in JEI)")
     ap.add_argument("--game-dir", help="game directory (default _client/game); use a second one for a second client")
     ap.add_argument("--jvm-arg", action="append", default=[], help="extra JVM argument (repeatable), e.g. a local debug agent")
-    ap.add_argument("--xms", default=None, help="initial heap (default min(4G, Xmx), matching the launcher)")
+    ap.add_argument("--xms", default=None, help="initial heap (default min(2G, Xmx), matching the launcher)")
     ap.add_argument("--plain-jvm", action="store_true", help="omit the pack's client GC flags (benchmark baseline)")
     ap.add_argument("--modernfix", action="append", default=[], metavar="KEY=VALUE",
                     help="append a ModernFix mixin override to this client's private config copy (benchmarks)")
@@ -225,9 +225,9 @@ def main():
         m = re.fullmatch(r"(\d+)([gGmM])", a.xmx.strip())
         if m:
             val, unit = int(m.group(1)), m.group(2).upper()
-            xms = f"{min(4, val)}G" if unit == "G" else f"{min(4096, val)}M"
+            xms = f"{min(2, val)}G" if unit == "G" else f"{min(2048, val)}M"
         else:
-            xms = "4G"
+            xms = "2G"
     jvm = [f"-Xmx{a.xmx}", f"-Xms{xms}"] + ([] if a.plain_jvm else client_args(java_major(java))) + a.jvm_arg + expand(van["arguments"]["jvm"]) + expand(neo["arguments"]["jvm"])
     gargs = expand(van["arguments"]["game"]) + expand(neo["arguments"]["game"])
     if a.join:

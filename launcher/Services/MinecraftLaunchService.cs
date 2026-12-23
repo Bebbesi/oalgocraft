@@ -33,16 +33,17 @@ public sealed class MinecraftLaunchService
     };
 
     // G1 tuned for the client (scripts/jvm_flags.py client_args); measured in documentation/PERFORMANCE.md.
-    // On MC 26.4 / Temurin 25, 16 MB regions, IHOP 35, no string deduplication and -Xms4G (capped at -Xmx)
-    // shaved 6.84 s off warm boot-to-title compared with the previous -Xms1G / dedup / 8M / IHOP 15 profile.
+    // On MC 26.4 / Temurin 25, 16 MB regions, IHOP 35, StringDeduplication, -Xms2G (capped at -Xmx) and 30s periodic
+    // GC let G1 expand smoothly under load while uncommitting idle heap back to Windows.
     private static readonly string[] G1Flags =
     {
         "-XX:+UseG1GC", "-XX:+ParallelRefProcEnabled", "-XX:+UnlockExperimentalVMOptions",
-        "-XX:G1NewSizePercent=30", "-XX:G1MaxNewSizePercent=40", "-XX:G1HeapRegionSize=16M", "-XX:G1ReservePercent=20",
+        "-XX:G1NewSizePercent=30", "-XX:G1MaxNewSizePercent=40", "-XX:G1HeapRegionSize=16M", "-XX:G1ReservePercent=15",
         "-XX:G1HeapWastePercent=5", "-XX:G1MixedGCCountTarget=4", "-XX:InitiatingHeapOccupancyPercent=35",
         "-XX:G1MixedGCLiveThresholdPercent=90", "-XX:G1RSetUpdatingPauseTimePercent=5", "-XX:SurvivorRatio=32",
-        "-XX:MaxTenuringThreshold=1", "-XX:MaxGCPauseMillis=50", "-XX:MinHeapFreeRatio=20", "-XX:MaxHeapFreeRatio=40",
-        "-XX:G1PeriodicGCInterval=60000" // give idle heap back to Windows in menus
+        "-XX:MaxTenuringThreshold=1", "-XX:MaxGCPauseMillis=50", "-XX:+UseStringDeduplication",
+        "-XX:MinHeapFreeRatio=15", "-XX:MaxHeapFreeRatio=30",
+        "-XX:G1PeriodicGCInterval=30000" // give idle heap back to Windows in menus/idle
     };
 
     // Shenandoah: short pauses like ZGC with CompressedOops + Compact Object Headers (lower live heap than ZGC).
@@ -276,8 +277,8 @@ public sealed class MinecraftLaunchService
         var collector = LauncherSettings.GarbageCollector;
         if (collector == GarbageCollector.Shenandoah && !JavaAcceptsFlags(javaPath, GcFlags(collector)))
             collector = GarbageCollector.G1; // e.g. Shenandoah on a Java build without it
-        // G1 boots faster with -Xms6G (capped at -Xmx); ZGC/Shenandoah never uncommit below -Xms, so -Xms2G lets them return idle RAM.
-        var xmsCap = collector == GarbageCollector.G1 ? 6 : 2;
+        // G1/ZGC/Shenandoah never uncommit below -Xms, so capping -Xms at 2G lets idle heap return to Windows.
+        const int xmsCap = 2;
         var xmsGb = Math.Min(xmsCap, Math.Max(1, LauncherSettings.MemoryGb));
         startInfo.ArgumentList.Add($"-Xms{xmsGb}G");
         startInfo.ArgumentList.Add($"-Xmx{LauncherSettings.MemoryGb}G"); // chosen in the launcher, 8 GB by default
