@@ -4,7 +4,7 @@
 Bug: since 26.x the recipes are part of the server registries, about 75,000 in this pack, and some recipes hold the loot
 tables too. One reference to the registries of a world that was left keeps all of it in memory, about 440 MB.
 
-  --target rhino (rhino-2101.2.8-local.1797283071.jar)
+  --target rhino (KubeJS-Suite-26.4.jar, or rhino-2101.2.8-local.1797283071.jar before the v5 fusion)
      Every ContextFactory keeps its contexts in a ThreadLocal of its own. The context points to the factory and the
      factory points to the ThreadLocal, so the value keeps its own weak key alive and the entry stays until the thread
      ends. KubeJS makes a new factory for every world and every /reload, and the render thread never ends. Keep the
