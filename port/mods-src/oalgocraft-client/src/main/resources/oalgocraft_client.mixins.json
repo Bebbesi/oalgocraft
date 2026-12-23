@@ -19,7 +19,9 @@
     "CreativeModeTabMixin",
     "CreativeModeTabsMixin",
     "CreativeModeInventoryScreenMixin",
-    "KeyboardHandlerMixin"
+    "KeyboardHandlerMixin",
+    "SpriteLoaderMixin",
+    "StitcherMixin"
   ],
   "injectors": {
     "defaultRequire": 1
