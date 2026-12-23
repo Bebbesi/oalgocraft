@@ -1,127 +1,148 @@
-# Dedicated server
+# OalgoCraft Dedicated Server Guide (`v1.0.22`)
 
-## OalgoCraft Server app (from a clone of the repository)
+This guide covers installing, running, tuning, and operating an **OalgoCraft `v1.0.22`** dedicated server on **Minecraft `26.4`**, **NeoForge `26.4.0.32-beta`**, and **Eclipse Temurin Java 25 LTS**.
 
-`Start OalgoCraft Server.bat` opens **OalgoCraft Server** (`serverlauncher/`), the [GPUcraft](https://github.com/Bebbesi/GPUcraft)
-server manager adapted to this pack. It needs the .NET 8 Desktop Runtime (the SDK for the first build), Java 25 (a full JDK:
-it builds `oalgocraft-core` from `modsrc/`) and Python 3.9+. The GitHub repository is private, so it works from a clone
-(`git clone https://github.com/Bebbesi/oalgocraft.git`), not from a download link.
+- **Active server mod count:** **`120` fused JARs** (`119` shared `v5` fused suites/standalone mods + server-only `gpucraft-2.0.5.jar`, **`506` server mod IDs**). Eleven strictly client-only JARs (**`33` client-only mod IDs** — `Sodium-Suite`, `Iris`, `FancyMenu-Suite`, `ETF-EMF-Suite`, `ClientQoL-Suite`, `TR7ZW-Suite`, `AmbientSounds-Suite`, `More Culling`, `InventoryProfilesNext`, `libIPN`, `oalgocraft-client`) are stripped automatically so they never load on the server.
+- **Verified live `v1.0.22` server telemetry** (`view-distance=32`, `simulation-distance=16`, 36 loaded dimensions, `-Xms2G -Xmx12G`):
+  - **Boot:** **`Done (9.876s)!`** (`58.1s` full process wall-clock)
+  - **Tick Rate:** **`20.000 TPS`** overall (`7.619 ms/tick`), Overworld **`20.000 TPS` (`1.886 ms/tick`)**
+  - **Memory:** RSS **`7,622.9 MB`**, G1 heap committed `6,512 MiB` / live used **`3,516 MiB`**
+  - **Logs:** **`0` FATAL**, **`0` ERROR**, **`0` registry errors**, **`21` WARN** (`-89.5%` vs `v1.0.21`'s `200` WARNs)
 
-On the **Server** page, **Install / update OalgoCraft** sets up the server folder (default `_dedicated/`), then you
-accept the EULA and press **Start server**. The app has a console for commands, a graceful stop, a dashboard with CPU,
-RAM, players and GPU telemetry, the mods list, world selection and backups. Its differences from GPUcraft are listed in
-[serverlauncher/README.md](../serverlauncher/README.md).
+---
 
-### The installer underneath: `scripts/server_loader.py`
+## 1. Quick Start Options
 
-The app's install button runs `python scripts/server_loader.py --dir <folder> --no-start`. The script also works on
-its own, headless or on Linux (`./start-server.sh`), and then starts the server in the terminal as well. Every step is
-skipped when it is already up to date (about 15 s of checks):
+### Option A — Standalone Server Manager (`OalgoCraft.Server.exe`, Recommended on Windows)
 
-1. checks Java 25 (Minecraft 26.4 requires it); with `--update` it runs `git pull --ff-only` on the clone first.
-   It writes `-XX:+UseCompactObjectHeaders` into `user_jvm_args.txt`, which keeps about 8 % less live heap on the
-   server (PERFORMANCE.md, RAM pass 4). A `user_jvm_args.txt` you wrote yourself is never changed;
-2. installs NeoForge (the version in `scripts/modlist.lock.json`, for 26.4 26.4.0.32-beta);
-3. while `scripts/modlist.lock.json` pins mods for another Minecraft version than `scripts/platform.json` (today: 1.21.1
-   mods, 26.4 platform) it installs no mods and leaves `mods/` alone, so the server starts with NeoForge only. Otherwise
-   it puts the server-side mods of the lock into `mods/`, checked against their sha hashes. It reuses `_build/cache` and
-   `mods/` and downloads the rest from Modrinth and maven.ftb.dev. Jars it installed that left the lock are removed;
-   jars you added yourself stay. `oalgocraft-core` is rebuilt with Gradle when its sources changed;
-4. copies `config/`, `defaultconfigs/` and `kubejs/`: new files, and files the pack changed since the last install.
-   Files the pack didn't change keep your edits and what mods rewrote themselves (FTB Quests saves its chapters, many
-   mods reformat their configs). When the pack updates a file whose server copy differs, the server copy is saved
-   first under `.oalgocraft-loader-backup/<date>/`. On the first run in a folder the loader did not install, every
-   pack file counts as changed;
-5. writes `server.properties` (only if missing) and `user_jvm_args.txt` (only if missing, or with `--xms`/`--xmx`);
-6. without `--no-start`: asks once to accept the [Minecraft EULA](https://aka.ms/MinecraftEULA) (`--accept-eula`
-   skips the question), then starts the server in the console. Type `stop` there to stop it.
+Download **`OalgoCraft.Server.exe`** and the server pack from the [GitHub `v1.0.22` Release](https://github.com/Bebbesi/oalgocraft/releases/latest) (or the offline full archive `OalgoCraft-v1.0.22-v5-all.zip`, which bundles all 130 client/shared JARs, `server-only-mods/gpucraft-2.0.5.jar`, and `modpack.zip` configs/KubeJS/quests).
 
-The world, `server.properties`, ops, whitelist and bans are never touched. Options (all of them:
-`python scripts/server_loader.py --help`):
+- `OalgoCraft.Server.exe` is a standalone Windows desktop manager built on `.NET 8` (WinForms, dark OalgoCraft theme) — no external sidecar scripts required to operate an already-installed server folder.
+- You can also run `Start OalgoCraft Server.bat` from a repository clone to build/launch the manager directly from source.
+- Full manager documentation: [serverlauncher/README.md](../serverlauncher/README.md).
 
-| Option | Effect |
+### Option B — Command-Line Repository Loader (`scripts/server_loader.py`)
+
+When running from a git clone of the repository:
+
+```powershell
+# Install or update NeoForge 26.4.0.32-beta, configs, kubejs, defaultconfigs, and user_jvm_args.txt
+python scripts/server_loader.py --dir C:\oalgocraft-server --xms 2G --xmx 12G --no-start
+```
+
+> **Note on `scripts/modlist.lock.json`:** `scripts/platform.json` pins Minecraft `26.4`, NeoForge `26.4.0.32-beta`, and Java `25`. While `scripts/modlist.lock.json` remains on legacy 1.21.1 metadata, `server_loader.py` installs NeoForge and the pack's `config/`, `defaultconfigs/`, and `kubejs/` layers cleanly without overwriting 26.4 mods — place the `120` fused `v1.0.22` server JARs from `OalgoCraft-v1.0.22-v5-all.zip` (stripping the 11 client-only JARs and adding `server-only-mods/gpucraft-2.0.5.jar`) into `<server>/mods/`.
+
+---
+
+## 2. Server Manager Features (`OalgoCraft.Server.exe` `v1.0.22`)
+
+The manager provides five navigation pages:
+
+1. **Overview (Dashboard):**
+   - One-click **Start**, **Stop** (graceful `/stop`), **Restart**, and **Kill** controls.
+   - Live **TPS**, **MSPT**, and online player telemetry streamed from `GPUCraft` (`.oalgo-metrics.json`) with automatic RCON fallback.
+   - Live **Watchdog** status card, host CPU/RAM/temperature meters, and **NVIDIA GPU / CUDA readiness** probe for GPUCraft `v2.0.5`.
+2. **Server (`SERVER` tab):**
+   - Pack installation/update, Minecraft EULA acceptance, and live **Server Console** (forwards commands to stdin or RCON when attaching to an external process).
+   - **Full Watchdog Panel** (moved directly onto the `SERVER` tab in `v1.0.22`):
+     - Toggle Watchdog monitoring, auto-restart on crash (with **crash-loop breaker**: trips after `3` crashes in `10` minutes), freeze-timeout detection (default `120s`), and scheduled periodic graceful restarts (`0` = disabled, `1..10080` minutes).
+     - **5 customizable RCON `/say` restart broadcast message slots**: `5 min`, `1 min`, `30 sec`, `10 sec`, and `Restarting now` (sent in-game before saving and restarting).
+3. **Players (`PLAYERS` tab):**
+   - Live player list with click-to-manage admin actions: Kick, Ban, Pardon, Heal, Feed, Clear Effects, Kill, XP, Gamemode, OP, TP Spawn, Clear Inventory, and Whisper.
+4. **Mods & World (`MOD & WORLD` tab):**
+   - Installed `.jar` list with a live **Mod Search bar** (instant case-insensitive filename filtering + Clear button and match counter), Add/Remove `.jar`, world selector, and full ZIP backup/restore with exclusive-handle safety checks.
+5. **Settings (`SETTINGS` tab):**
+   - Java 25 executable auto-discovery, heap size (`-Xms2G` + configurable `-Xmx`, 8 GB minimum / 12 GB recommended), `server.properties` editor, and GPUCraft CUDA toggle.
+
+---
+
+## 3. Recommended JVM Flags (`user_jvm_args.txt`)
+
+OalgoCraft `v1.0.22` ships with tuned **Java 25 LTS G1GC + Netty** flags (`scripts/jvm_flags.py --profile g1`, PR `#361`). These eliminate the old `MaxHeapFreeRatio=30` vs `IHOP=45` Concurrent Mark thrashing loop, bound Netty 4 off-heap direct buffers, cap GC log disk usage at 15 MiB, and explicitly disable Project Leyden AOT:
+
+```text
+-Xms2G
+-Xmx12G
+-XX:+UseG1GC
+-XX:+ParallelRefProcEnabled
+-XX:MaxGCPauseMillis=100
+-XX:+UnlockExperimentalVMOptions
+-XX:+DisableExplicitGC
+-XX:G1NewSizePercent=20
+-XX:G1MaxNewSizePercent=40
+-XX:G1HeapRegionSize=16M
+-XX:G1ReservePercent=12
+-XX:G1HeapWastePercent=5
+-XX:G1MixedGCCountTarget=4
+-XX:InitiatingHeapOccupancyPercent=50
+-XX:+G1UseAdaptiveIHOP
+-XX:G1MixedGCLiveThresholdPercent=90
+-XX:G1RSetUpdatingPauseTimePercent=5
+-XX:SurvivorRatio=16
+-XX:+PerfDisableSharedMem
+-XX:MaxTenuringThreshold=4
+-XX:ReservedCodeCacheSize=512m
+-XX:MetaspaceSize=512m
+-XX:MaxDirectMemorySize=2G
+-Dio.netty.allocator.maxOrder=9
+-Dio.netty.allocator.numHeapArenas=4
+-Dio.netty.allocator.numDirectArenas=4
+-Dio.netty.recycler.maxCapacityPerThread=1024
+-Dio.netty.allocator.useCacheForAllThreads=false
+-XX:+UseStringDeduplication
+-XX:G1PeriodicGCInterval=60000
+-XX:SoftRefLRUPolicyMSPerMB=10
+-XX:MinHeapFreeRatio=20
+-XX:MaxHeapFreeRatio=55
+-Xlog:gc:file=gc.log:time,uptime,level,tags:filecount=3,filesize=5M
+-Dneoforge.readTimeout=300
+-XX:AOTMode=off
+```
+
+### Important Java 25 Server Notes
+
+- **Always keep `-XX:AOTMode=off` (and `.oalgo-aot/` empty):** `ServerProcessService` / `AotCacheService` automatically passes `-XX:AOTMode=off` on Java 25+ unless `OALGO_ENABLE_AOT=1` is explicitly set. Project Leyden AOT is disabled in production to prevent `JDK-8397398` C2 `SIGSEGV` crashes during NeoForge 26.4 dynamic class unloading.
+- **Do NOT add `-XX:+UseCompactObjectHeaders` with G1GC:** Omitted intentionally on G1 due to a Temurin `25.0.5.1+2-LTS` G1 concurrent-mark `nKlass` segfault under modded heap load. Only enable `-XX:+UseCompactObjectHeaders` if switching to Generational ZGC (`scripts/jvm_flags.py --profile zgc`).
+- **Native access flag:** `OalgoCraft.Server.exe` automatically passes `--enable-native-access=ALL-UNNAMED` on Java 25+ so `oshi-core-ffm` and native libraries start without FFM access warnings.
+- **Heap sizing:** Minimum **`-Xmx8G`**, recommended **`-Xmx12G`** for multiplayer with high view distance (`view-distance=32`, `simulation-distance=16`) and Distant Horizons LOD sync. Keep `-Xms2G` so G1 can uncommit idle heap back to the OS.
+
+---
+
+## 4. Safe Server Upgrades & Preserved Files
+
+When updating an existing live server to a new OalgoCraft release, **preserve** the following server-owned state:
+
+| Preserved File / Folder | Reason |
 |---|---|
-| `--dir <folder>` | install somewhere else than `_dedicated/` |
-| `--update` | `git pull` the clone before installing |
-| `--xmx 10` / `--xms 4` | heap in GB (default 2/8; 8 is the tested minimum) |
-| `--restart` | restart after a crash (not after `stop`, nor after a crash within the first minute) |
-| `--no-start` / `--start-only` | only install or update / only start |
-| `--rebuild-core` | rebuild `oalgocraft-core` even when it looks current |
+| `world/` (and `world/level.dat`, `world/datapacks/`) | Player builds, claims, chunks, and active world datapacks |
+| `server.properties` | Custom port, `view-distance`, `simulation-distance`, RCON password, MOTD, `online-mode` |
+| `ops.json`, `whitelist.json`, `banned-players.json`, `banned-ips.json` | Operator and access lists |
+| `config/Mekanism/` (and all `Mekanism*` server configs) | Preserves live server energy/generator/worldgen tuning without triggering Mekanism `.bak` rewrites |
+| `libraries/` | NeoForge `26.4.0.32-beta` runtime libraries |
 
-The loader's `server.properties` is the release one (online mode on, no RCON), not the test server's below.
+Always mirror:
+- `mods/` -> exact **`120` fused server JARs** (remove obsolete unfused or client-only JARs so duplicate mod IDs cannot conflict).
+- `kubejs/`, `defaultconfigs/`, and updated non-Mekanism `config/` files (including `config/dragonlib-common.toml` `thread_count = 2` and `config/valkyrienskies/valkyrienskies-core-server.toml` `physicsThreads = 0`, `terrainBakingThreads = 4`).
+- `user_jvm_args.txt` -> canonical `#361` G1GC + Netty template with `-XX:AOTMode=off`.
 
-## Setup (from the server zip)
+---
 
-1. Install Java 25 (Minecraft 26.4 requires it). Add `-XX:+UseCompactObjectHeaders` to `user_jvm_args.txt` for
-   about 8 % less live heap.
-2. Download the **NeoForge 26.4.0.32-beta** installer from https://neoforged.net and run
-   `java -jar neoforge-26.4.0.32-beta-installer.jar --installServer` in an empty folder.
-3. Extract `OalgoCraft-26.4-server.zip` into that folder: `mods/` (server-side jars only, client-only mods are
-   already left out), `config/`, `defaultconfigs/`, `kubejs/`, plus a default `server.properties` and
-   `user_jvm_args.txt`. Let them overwrite the installer's `user_jvm_args.txt`.
-4. `user_jvm_args.txt` ships with `-Xms2G -Xmx8G`, tuned G1 settings and `-Dneoforge.readTimeout=300`. `-Xmx8G` is
-   the minimum: 6 GB ran out with several players joining at once. The heap starts at 2 GB and grows only when needed. Keep the `readTimeout` line (see below). The
-   measurements behind these values, and when ZGC is worth it, are in [PERFORMANCE.md](PERFORMANCE.md).
-5. `server.properties` ships with `allow-flight=true`. Keep it: jetpacks, flight spells, the Aether and
-   dimension teleports otherwise get players kicked with "Flying is not enabled on this server" (seen in testing).
-   It also sets `max-tick-time=180000`: the first chunks generated after a start or `/reload` block the server for
-   30–80 s while Biolith indexes the biome features of this many worldgen mods, and with the vanilla 60 s the
-   watchdog crashed the test server during a login.
-6. Start once with `run.bat` / `run.sh`, accept `eula.txt`, and start again.
+## 5. GPUCraft `v2.0.5` & Thread-Pool Tuning
 
-The first start takes 2–3 minutes (about 370 mods). The server is ready when the log shows `Done (...)! For help, type "help"`.
+- **GPUCraft `v2.0.5`** (`server-only-mods/gpucraft-2.0.5.jar`) accelerates chunk/worldgen math on hosts equipped with an NVIDIA CUDA GPU and streams live TPS/MSPT/player telemetry to `.oalgo-metrics.json` for `OalgoCraft.Server.exe`. On hosts without a CUDA GPU, it falls back gracefully to CPU without errors.
+- **Valkyrien Skies 2 (`#366` `OalgoKrunchIdleSkip`):** Automatically skips `KrunchJni64` physics thread spawning on ship-free dimensions, cutting idle server allocation churn by **`-97%`** (`1.8–4.3 GiB/s` eliminated) and reducing thread creation from `44,511/20s` to `0`.
+- **Distant Horizons & SeedGen (`#360`, `#383`, `#389`):** Fixed `ChunkUpdateQueueManager` busy-spin (`37.9%` idle server CPU) and MP `WORLD_REGISTRIES` loading. Players joining with matching datapacks get real Terratonic/Terralith/Biomes O' Plenty LOD generation; if a server includes extra world-only datapacks, DH cleanly falls back to server-streamed LODs with zero errors.
 
-## Things to know
+---
 
-- A joining client builds JEI's index for 30–40 s, and for over 2 minutes on a slow or busy PC (2.2 minutes measured
-  with two clients and the server on one machine), and doesn't answer the server meanwhile. Vanilla kicks it with
-  "Timed out" after 15–30 s, and JEI rebuilds on every join, so a slow PC would never get in. The `oalgocraft-core`
-  mod extends the keep-alive grace to 300 s (`-Doalgocraft.keepAliveSeconds=<n>` changes it), and
-  `-Dneoforge.readTimeout=300` does the same for the network read timeout. With 120 s a client was kicked after a
-  2.2-minute JEI build; with 300 s see the README's *Testing status and limits*. The cost: a client that really
-  dropped stays listed as online for up to 5 minutes.
+## 6. Networking, Voice Chat & RCON
 
-- Player Ages are stored in the world's scoreboard (`oalgo_age`). Back up `world/` like any other server.
-- `config/oalgocraft/ages.json` and `config/oalgocraft/age_unlock_quests.json` are read at startup. Clients receive the
-  rules automatically, so players don't need to install any config.
-- Quests are in `config/ftbquests/quests/`. Edit them through `quests/content/*.json` + `scripts/gen_quests.py` (see
-  [QUESTS.md](QUESTS.md)), not by hand.
-- Teams: players who join the same FTB team (`/ftbteams party create`, `/ftbteams party invite`) share quest progress
-  and therefore their Age.
-- Useful commands for operators are listed in [ITEM_RESTRICTIONS.md](ITEM_RESTRICTIONS.md).
-- Known harmless startup errors: missing loot tables for optional mods in Steam 'n' Rails, Supplementaries'
-  faucet/rubber compat, a few recipes from mods for absent integrations (ProductiveBees, Primity, Hexerei loot),
-  mixin warnings "Error loading class" for optional targets, Curios "example" slot.
+| Port | Protocol | Service |
+|---:|---|---|
+| `25565` | TCP | Minecraft multiplayer game traffic |
+| `24454` | UDP | Simple Voice Chat (`voicechat` in `VoiceChat-Suite-26.4.jar`) |
+| `25575` | TCP (localhost only) | RCON for `OalgoCraft.Server.exe` Watchdog broadcasts & admin commands |
 
-## Using GPUcraft
+Keep RCON bound to localhost (`127.0.0.1`) or a private firewall rule; never expose port `25575` to the public internet.
 
-OalgoCraft Server (above) is GPUcraft with the pack install built in; use it rather than stock GPUcraft. Stock GPUcraft
-can still host the pack: its zip import only takes packs that contain a `run.bat`, and the OalgoCraft server zip has
-none, so:
-1. Install the server with GPUcraft, using NeoForge **26.4.0.32-beta**.
-2. Stop the server.
-3. Extract `OalgoCraft-26.4-server.zip` over the server folder.
-
-GPUcraft's memory setting rewrites only `-Xms`/`-Xmx` in `user_jvm_args.txt`; the G1 and `readTimeout` lines stay.
-Don't let it install WGAccel (its CPU-only mode still loads WGAccel's CPU changes) until the trial in
-[GPU_EVALUATION.md](GPU_EVALUATION.md#2a-wgaccel-an-existing-gpu-world-generation-mod-found-2026-12-12-not-yet-trialled)
-has been run.
-
-## Pre-generating the world
-
-Generating new terrain is the most expensive thing the server does: about 15 chunks per second on an 8-core
-Ryzen 7 9700X (see PERFORMANCE.md). Generate the area players will explore before they arrive, with Chunky (included):
-
-```
-chunky radius 2000
-chunky start
-```
-
-Chunky uses every core and can be paused (`chunky pause`) and resumed (`chunky continue`). A 2,000-block radius is
-62,500 chunks, which takes roughly 70 minutes on that machine.
-
-## Local test server (for pack developers)
-
-`python scripts/setup_test_server.py` builds `_server/` from the pack, using hard links and junctions.
-`python scripts/mc_server_test.py --fresh --cmd "oalgocraft dump"` starts it headless (offline mode, RCON on 25575),
-runs the commands and summarises the errors in the log.
+For deeper JVM profiling, benchmark tables, and client/server memory optimization details, see [PERFORMANCE.md](PERFORMANCE.md).
