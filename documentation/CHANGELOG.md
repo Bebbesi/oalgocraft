@@ -442,8 +442,45 @@ RAM (plan from a 6-analyst team; measured on the test server at the shipped 8 GB
 - `au_client_measure.py --teleports N`: the client load test with a temporary datapack and the GC log, plus
   `--jvm-arg`, and JAVA_HOME/`OALGO_EXTRA_JVM` in `au_measure.py`, to compare JDKs.
 
+## Minecraft 26.4 Port & Launcher Releases (v1.0.0–v1.0.21) — 2026-12-15 to 2026-12-22
+
+- **MC 26.4 / NeoForge 26.4.0.32-beta / Java 25 LTS port (Waves 29–32):** Ported the full pack onto Minecraft 26.4 with native Vulkan rendering, `OalgoCraft-Bliss-Vulkan` SPIR-V shaders, and initial suite consolidation.
+- **Launchers & R2 sync (`v1.0.1`–`v1.0.21`):** Shipped `OalgoCraft-Setup.exe` (self-installing Windows client launcher with Cloudflare R2 mod sync, self-update, disk maintenance, and access gate) and `OalgoCraft.Server.exe` (dedicated server manager with Watchdog, customizable RCON restart announcements `#255`/`#259`, and live Mod Search `#287`).
+- **Worldgen, maps & progression UX:**
+  - Replaced Xaero maps with **JourneyMap + Antique Atlas** (bundled in the suites) and removed **Tough As Nails** from configs, quests, and GlitchCore-Suite (`#278`).
+  - Configured **Terratonic + Biomes O' Plenty** Overworld worldgen, removing colliding root Terralith overworld definitions (`#282`, `#292`).
+  - Scoped Macabre Blood Moon announcements to `macabre:the_pit` (`#286`) and fixed Macabre Vulkan sky-renderer texture upload crashes (`#281`, `#294`).
+  - Overhauled FTB Quests & Codex layout, rewards, and EN/IT localization (`#249`, `#256`), and unified **36** multi-tab mod families under parent Creative tabs with left sub-tabs (`#280`, `#296`, `#298`, `#315`).
+- **v1.0.17–v1.0.21 stabilization (`#237`–`#298`):** Resolved pack-wide MC 26.4 ABI/Screen/renderer breaks, dedicated-server client-event guards, `FeatureReservoir` server deadlock, missingno item textures/models, Bliss Vulkan exposure/cloud-rain rendering (`#268`), and 30+ entity/block-entity crashes (`#271`, `#275`).
+
+## v1.0.22 Pre-Release Port Polish & Visuals — 2026-12-23
+
+- **Distant Horizons 3.4.1 + SeedGen 0.9.1 (`#332`, `#334`, `#335`, `#336`):** Ported SeedGen 0.9.1 to MC 26.4 / NeoForge 26.4 / DH 3.4.1 Vulkan, fixed `SerializableArgument` and `PermissionProviderCheck`, and added DH lazy dimension init (`#314`) and disconnect-spam fixes (`#325`).
+- **Motschen's Better Leaves 9.6 (`#331`, `#338`):** Bundled Better Leaves 9.6, enabled it by default, and removed the invalid 1.21.1 `giant_leaves` loader override.
+- **Shaders OFF by default (`#312`, `#326`):** Set `enableShaders=false` in `config/iris.properties` (`OalgoCraft-Bliss-Vulkan` remains pre-selected and toggleable via `K`) and fixed Bliss Vulkan Iris options, DH varyings, and Fast Leaves.
+- **Create Ponder 3D, Schematics & Compact Machines (`#305`, `#306`, `#308`, `#337`, `#339`, `#340`):** Fixed Ponder 3D / Schematics rendering and upgraded legacy BlockState NBT schema; fixed Compact Machines MC 26.4 reflection, screen double-blur CTD, and exit-teleport.
+- **Early RAM & config pass (`#328`, `#329`):** Interned VS2 physics blockstates and deduplicated MC 26.4 `BlockState` occlusion shapes in FerriteCore (`~560–750 MB` saved) alongside tighter G1GC/FerriteCore/ImmediatelyFast/DH/JourneyMap/SoundPhysics defaults.
+
+## v1.0.22 — Deep Java Optimization, 30-Suite JAR Fusion & Zero-Warn Blitz (`#341`–`#389`) — 2026-12-23
+
+- **Wave 1 Zero-Bug Sweep (`#341`–`#353`, `#358`, `#365`, `#368`):**
+  - Fixed `BlockEntity.getUpdateTag` MC 26.4 serialization across 41+ block entities and guarded every remaining pack-wide `ItemAccess.forStack` empty-stack call site (`0` unguarded sites remaining).
+  - Fixed Ars Nouveau GeckoLib `PerBoneRender` offsets and `ShockedEffect`, double-blur screen CTDs, and runtime issues across IE, IceAndFire, AE2, and Create suites.
+- **Wave 2 Deep Java, GC & VRAM Optimizations (`#354`–`#367`, `#373`, `#377`, `#379`, `#382`):**
+  - **`oalgocraft-core` 6 mixins (`#354`):** `BakedQuad`/model deduplication, Lazy/Soft DFU, `BlockStateBase$Cache` deduplication, `Identifier`/`Climate.Parameter`/`AttributeSupplier` interning, `ClassInfo.cache` cleanup, and auto-streaming OGG audio `>=256 KiB`.
+  - **VS2 & asset lazy loading (`#355`, `#366`):** `OalgoCompactBlockStateMap` + `OalgoKrunchIdleSkip` (`-97%` allocation churn, eliminating 44.5K JNI threads/20s and `1.8–4.3 GiB/s` Eden churn on ship-free dimensions), plus lazy loading for TaCZ, GeckoLib, and AzureLib (`~430–475 MB` RAM saved).
+  - **FerriteCore (`#357`):** Post-bake `ModelBakery` unbaked tree pruning, lazy `AttributeInstance` maps, and face-slice deduplication.
+  - **Atlas & VRAM budget (`#356`, `#373`):** Halved client texture atlases (`blocks.png` `8192x8192x2` capped at `mip=2` with zero `mip=0` stitcher padding, `items 4096x4096`, `particles 4096x1024`, `gui 2048x2048`), saving `~1.1 GiB` atlas VRAM and `-340 MiB` non-atlas VRAM.
+  - **Startup, tick & GC optimizations:** Moonlight `BlocksColorInternal`/bounded `DynamicResourcesProvider`, Balm `loadedPrimaryModIds()`, Ars Nouveau lazy Lucene search, and `TitleScreenMixin` releasing `38.26 MB` of title textures (`#359`); DH busy-spin/shutdown and SeedGen churn (`#360`, `#371`); G1GC Remark/IHOP tuning with `-XX:AOTMode=off` and bounded Netty/VS2/DragonLib thread pools (`#361`); Fusion lock-free `OalgoFusionBakeCache` & ETF/EMF O(1) indexing (`#362`, `#382`); Create JEI/RuntimeDataGenerator/virtual `ModelData` (`#363`, `#379`); `crimson_curse` player-NBT and `tick.mcfunction` storm elimination (`#364`); JEI startup speed and recipe/ingredient memory (`#367`, `#377`, `#380`).
+- **Worldgen, Leak & Creative Tab Fixes:** Stopped IE blockstate loot condition from deadlocking worldgen (`#341`), stopped 5 mods from leaking old `ClientLevel` instances (`#345`), released the stopped integrated server on world exit (`#347`), eliminated 4x Creative tab rebuilds on world entry (`#375`), and guarded Mekanism `CreativeTabDeferredRegister` when configs are unloaded (`#372`).
+- **30-Suite Addon-to-Parent JAR Fusion (`#369`, `#370`, `#374`, `#378`):** Deterministic v5 addon-to-parent JAR fusion consolidated `207 -> 130` client JARs (**539** mod IDs across **30** fused suites) and `202 -> 120` server JARs (16 client-only JARs stripped from server), deduplicated `KubeJSPlugins.load` on multi-mod suites, fixed `pack.mcmeta > 64` and missing weather datapacks, and bumped the launcher to **`v1.0.22`**.
+- **Zero-Warn Blitz (`#380`–`#389`):**
+  - Restored JEI `AnvilRecipeMaker` `isEnchantable` filter and 1x `setChanged` (`#380`), eliminated Supplementaries `antique_ink`/RoadSign errors and `Hexerei-client.toml` warn (`#381`), and fixed `OalgoFusionBakeCache` re-entrant bake deadlock (`#382`).
+  - Eliminated DH/SeedGen startup, snow, server-mixin, `getChunkSource` NPE, `ChunkAccess` post-processing, and MP Bumblezone `RegistryDataLoader` errors (`#383`, `#389`).
+  - Synced 23 drifted MC 26.4 `config/*.toml` schemas to eliminate `ConfigTracker` warnings (`#384`).
+  - Resolved Track 3 (`pack.mcmeta` `PackFormat`, Easy Mob Farm debug warn, dead mixin refmaps `#385`), Track 5 (Create, Quark, Draconic, GlitchCore suites `#386`), Track 8 (Macabre renderer, AE2 `ScreenStyle`, `builtin/entity`, Sophisticated fallback `#387`), and Track 2 (Blueprint & legacy structure `.nbt` schema patcher `#388`).
+- **NVIDIA NOCA 4-Rig QA & Live Server Verification:** Verified across `kay` (RTX 5090), `asus-rog`, `flyinguwu` (GTX 1060 6 GB), `nerv` (RTX 3070), and `drake` dedicated server (**20.000 TPS**, **1.886 ms/t** Overworld, `Done 9.876s`, **36** loaded dimensions).
+
 ## Not verified in-game
 
-See the README's *Testing status and limits*: a survival playthrough, boss fights and balance, claiming quest rewards
-from the quest book, Curios slots and AE2/RS autocrafting against the lock, the release archives on a clean PC,
-Chemica and Power Grid machines in play, and the Italian quest text in game.
+See the README's *Testing status and limits*: a full unassisted survival playthrough through all 16 Ages, late-game boss balance tuning, claiming all quest rewards directly from the quest book, full AE2/RS autocrafting and Chemica/Power Grid/TFMG production lines, individual class skills in combat, voice casting with a microphone, and a full Italian-locale playthrough.
