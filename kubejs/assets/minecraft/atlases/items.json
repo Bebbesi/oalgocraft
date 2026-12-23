@@ -1,0 +1,11 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:filter",
+      "pattern": {
+        "namespace": "^(blue_skies|byg|create_dd|everycomp|hexcasting|natures_spirit|tfc)$",
+        "path": "^item/"
+      }
+    }
+  ]
+}
