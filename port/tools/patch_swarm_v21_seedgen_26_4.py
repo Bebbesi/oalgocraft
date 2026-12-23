@@ -23,6 +23,8 @@ Ports Distant Horizons SeedGen 0.9.1 (26.3 NeoForge) cleanly to MC 26.4 + NeoFor
        - RegistryOps.create(DynamicOps, HolderLookup$Provider) -> HolderGetter$Provider
        - Mth.clamp(III)I -> OalgoSeedGenCompat.clamp(III)I
        - Commands.LEVEL_GAMEMASTERS -> src.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)
+       - Brigadier IntegerArgumentType/LongArgumentType -> MC 26.4 SerializableArgument
+         IntegerArgument/LongArgument (prevents SuggestionBox UnsupportedOperationException)
        - DataPackRegistriesHooks.getDataPackRegistries() -> getWorldRegistriesWithDimensions().toList()
        - SeedGenConfigScreen: CycleButton$Builder.withValues return type (AbstractCycleButton$Builder),
          lambda$init$0..7 param 1 (AbstractCycleButton), and Screen.extractRenderState(GuiGraphicsExtractor)
@@ -428,6 +430,36 @@ public final class SeedGenPortPatcher implements Opcodes {
                         pops.add(new InsnNode(POP));
                         mn.instructions.insertBefore(mi, pops);
                         mi.desc = "(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V";
+                        dirty = true;
+                    } else if ("com/mojang/brigadier/arguments/IntegerArgumentType".equals(mi.owner)
+                            && "integer".equals(mi.name)
+                            && ("()Lcom/mojang/brigadier/arguments/IntegerArgumentType;".equals(mi.desc)
+                                    || "(I)Lcom/mojang/brigadier/arguments/IntegerArgumentType;".equals(mi.desc)
+                                    || "(II)Lcom/mojang/brigadier/arguments/IntegerArgumentType;".equals(mi.desc))) {
+                        mi.owner = "net/minecraft/commands/arguments/IntegerArgument";
+                        mi.desc = mi.desc.replace(
+                                "Lcom/mojang/brigadier/arguments/IntegerArgumentType;",
+                                "Lcom/mojang/brigadier/arguments/ArgumentType;");
+                        dirty = true;
+                    } else if ("com/mojang/brigadier/arguments/IntegerArgumentType".equals(mi.owner)
+                            && "getInteger".equals(mi.name)
+                            && "(Lcom/mojang/brigadier/context/CommandContext;Ljava/lang/String;)I".equals(mi.desc)) {
+                        mi.owner = "net/minecraft/commands/arguments/IntegerArgument";
+                        dirty = true;
+                    } else if ("com/mojang/brigadier/arguments/LongArgumentType".equals(mi.owner)
+                            && "longArg".equals(mi.name)
+                            && ("()Lcom/mojang/brigadier/arguments/LongArgumentType;".equals(mi.desc)
+                                    || "(J)Lcom/mojang/brigadier/arguments/LongArgumentType;".equals(mi.desc)
+                                    || "(JJ)Lcom/mojang/brigadier/arguments/LongArgumentType;".equals(mi.desc))) {
+                        mi.owner = "net/minecraft/commands/arguments/LongArgument";
+                        mi.desc = mi.desc.replace(
+                                "Lcom/mojang/brigadier/arguments/LongArgumentType;",
+                                "Lcom/mojang/brigadier/arguments/ArgumentType;");
+                        dirty = true;
+                    } else if ("com/mojang/brigadier/arguments/LongArgumentType".equals(mi.owner)
+                            && "getLong".equals(mi.name)
+                            && "(Lcom/mojang/brigadier/context/CommandContext;Ljava/lang/String;)J".equals(mi.desc)) {
+                        mi.owner = "net/minecraft/commands/arguments/LongArgument";
                         dirty = true;
                     }
                 } else if (n instanceof InvokeDynamicInsnNode indy) {
