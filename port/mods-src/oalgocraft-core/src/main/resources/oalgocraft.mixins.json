@@ -30,6 +30,7 @@
     "PaviseBlockEntityMixin",
     "PalettedContainerPackCapMixin",
     "ParallelMapTransformMixin",
+    "ParallelNaturalSpawnerMixin",
     "PropulsionRcsThrusterUnloadMixin",
     "RecipeManagerMixin",
     "ServerChunkCacheMixin",
