@@ -1,0 +1,11 @@
+{
+  "id": "port-26-structure-templates",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Convert old structure templates before the jars are distributed",
+  "description": "About 20,000 of the 23,460 structure templates in the mod jars were saved by older versions of Minecraft, and the game converts each of them with the data fixer while the player explores. port/tools/upgrade_structure_templates_26_4.py does the same conversion once, on the jar.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The jars of the pack still have to be converted with the script and distributed: Worldgen, DungeonsAndTaverns, Moogs and Yungs suites and the_bumblezone hold about 88% of the templates. Templates with content of Create, Curios, CC: Tweaked, Farmer's Delight or Friends & Foes are left alone, because those mods have data fixes of their own."
+}
