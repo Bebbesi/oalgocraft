@@ -187,7 +187,34 @@ public final class CreateUnifiedTabRegistry {
             "immersive_aircraft",
             "immersive_armors",
             "immersive_machinery",
-            "man_of_many_planes"
+            "man_of_many_planes",
+            "mts"
+    );
+
+    private static final Set<String> LETS_DO_NAMESPACES = Set.of(
+            "vinery",
+            "meadow",
+            "beachparty",
+            "bloomingnature",
+            "farm_and_charm",
+            "herbalbrews",
+            "wildernature",
+            "bakery",
+            "brewery",
+            "candlelight",
+            "camping",
+            "nethervinery"
+    );
+
+    private static final Set<String> FOR_BLOCKHEADS_NAMESPACES = Set.of(
+            "farmingforblockheads",
+            "cookingforblockheads"
+    );
+
+    private static final Set<String> BOTANY_POTS_NAMESPACES = Set.of(
+            "botanypots",
+            "botanypotstiers",
+            "botanytrees"
     );
 
     private static final Set<String> MEKANISM_NAMESPACES = Set.of(
@@ -523,17 +550,35 @@ public final class CreateUnifiedTabRegistry {
                     "macabre",
                     id -> matchesNamespace(id, "macabre")),
             family(
-                    "Immersive Suite",
+                    "Immersive Aircraft & Vehicles",
                     "immersive_aircraft",
                     "immersive_aircraft",
                     "immersive_suite",
                     id -> matchesNamespaces(id, IMMERSIVE_SUITE_NAMESPACES)),
             family(
-                    "Immersive Vehicles",
-                    "mts",
-                    "mts",
-                    "mts",
-                    id -> matchesNamespace(id, "mts")),
+                    "Let's Do",
+                    "vinery",
+                    "vinery",
+                    "lets_do",
+                    id -> matchesNamespaces(id, LETS_DO_NAMESPACES)),
+            family(
+                    "For Blockheads",
+                    "farmingforblockheads",
+                    "farmingforblockheads",
+                    "for_blockheads",
+                    id -> matchesNamespaces(id, FOR_BLOCKHEADS_NAMESPACES)),
+            family(
+                    "TaCZ",
+                    "tacz",
+                    "other",
+                    "tacz",
+                    id -> matchesNamespace(id, "tacz")),
+            family(
+                    "Botany Pots",
+                    "botanypots",
+                    "tab",
+                    "botany_pots",
+                    id -> matchesNamespacesOrPrefix(id, BOTANY_POTS_NAMESPACES, "botany")),
             family(
                     "Mekanism",
                     "mekanism",
