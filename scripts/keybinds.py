@@ -77,6 +77,9 @@ OVERRIDES = {
     "key_key.buildinggadgets2.undo": "key.keyboard.u",
     "key_key.buildinggadgets2.anchor": "key.keyboard.h",
     "key_key.buildinggadgets2.range": "key.keyboard.r",
+    # Open Parties and Claims: default G intercepts contextual G (Building Gadgets 2 radial menu);
+    # main menu stays accessible via apostrophe, so unbind the redundant party-screen shortcut.
+    "key_gui.xaero_pac_key_open_party_screen": U,
     # Building Wands (WandsModClient): active only while holding a wand; preserve pack grave.accent menu key.
     "key_key.wands.wand_menu": "key.keyboard.grave.accent",
     "key_key.wands.wand_mode": "key.keyboard.v",
