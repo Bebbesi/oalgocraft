@@ -71,6 +71,7 @@ public final class PatchJeiAsyncStart {
     private static final String OBSERVER_CLASS = "mezz/jei/neoforge/startup/StartEventObserver.class";
     private static final String STARTER_CLASS = "mezz/jei/library/startup/JeiStarter.class";
     private static final String GUI_PLUGIN_CLASS = "mezz/jei/neoforge/plugins/neoforge/NeoForgeGuiPlugin.class";
+    private static final String ERROR_UTIL_CLASS = "mezz/jei/common/util/ErrorUtil.class";
     private static final String HELPER_CLASS = "mezz/jei/library/startup/OalgoJeiAsyncStart.class";
 
     private static final String OBSERVER = "mezz/jei/neoforge/startup/StartEventObserver";
@@ -503,6 +504,7 @@ public final class PatchJeiAsyncStart {
         cn.superName = OBJ;
         cn.interfaces = List.of("java/lang/Runnable");
 
+        cn.fields.add(new FieldNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC | Opcodes.ACC_VOLATILE, "ACTIVE_THREAD", "L" + THREAD + ";", null, null));
         cn.fields.add(new FieldNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_FINAL, "mode", "I", null, null));
         cn.fields.add(new FieldNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_FINAL, "starter", "L" + STARTER + ";", null, null));
         cn.fields.add(new FieldNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_FINAL, "gen", "J", null, null));
@@ -629,6 +631,8 @@ public final class PatchJeiAsyncStart {
 
             // Mode 0: background thread
             il.add(lTryStart);
+            il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, THREAD, "currentThread", "()L" + THREAD + ";", false));
+            il.add(new FieldInsnNode(Opcodes.PUTSTATIC, HELPER, "ACTIVE_THREAD", "L" + THREAD + ";"));
             il.add(new VarInsnNode(Opcodes.ALOAD, 0));
             il.add(new FieldInsnNode(Opcodes.GETFIELD, HELPER, "starter", "L" + STARTER + ";"));
             il.add(new VarInsnNode(Opcodes.ALOAD, 0));
@@ -642,6 +646,8 @@ public final class PatchJeiAsyncStart {
             il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, STARTER, "oalgo$runAsyncPrepare",
                     "(L" + MC + ";L" + CLIENT_LEVEL + ";L" + REG_ACCESS + ";L" + CONTEXT_MAP + ";)[L" + OBJ + ";", false));
             il.add(new VarInsnNode(Opcodes.ASTORE, 1));
+            il.add(new InsnNode(Opcodes.ACONST_NULL));
+            il.add(new FieldInsnNode(Opcodes.PUTSTATIC, HELPER, "ACTIVE_THREAD", "L" + THREAD + ";"));
 
             // Dispatch Mode 1 commit onto Render thread
             il.add(new VarInsnNode(Opcodes.ALOAD, 0));
@@ -664,6 +670,8 @@ public final class PatchJeiAsyncStart {
             il.add(lCatch);
             il.add(new FrameNode(Opcodes.F_FULL, 1, new Object[]{HELPER}, 1, new Object[]{THROWABLE}));
             il.add(new VarInsnNode(Opcodes.ASTORE, 1));
+            il.add(new InsnNode(Opcodes.ACONST_NULL));
+            il.add(new FieldInsnNode(Opcodes.PUTSTATIC, HELPER, "ACTIVE_THREAD", "L" + THREAD + ";"));
             il.add(new VarInsnNode(Opcodes.ALOAD, 0));
             il.add(new FieldInsnNode(Opcodes.GETFIELD, HELPER, "starter", "L" + STARTER + ";"));
             il.add(new VarInsnNode(Opcodes.ALOAD, 1));
@@ -705,8 +713,7 @@ public final class PatchJeiAsyncStart {
             throw new IllegalStateException("Missing expected JeiStarter methods");
         }
 
-        boolean alreadyPatched = hasHelperEntry
-                && hasField(cn, "oalgo$generation")
+        boolean alreadyPatched = hasField(cn, "oalgo$generation")
                 && findMethod(cn, "oalgo$commitOnMain", "(JL" + MC + ";[L" + OBJ + ";)V") != null;
         if (alreadyPatched) {
             return null;
@@ -1056,6 +1063,43 @@ public final class PatchJeiAsyncStart {
         return writeAndVerify(cn);
     }
 
+    // 5. Patch ErrorUtil.assertMainThread() to allow active JEI-AsyncStart prepare thread
+    private static byte[] patchErrorUtil(byte[] raw, boolean checkOnly) throws Exception {
+        ClassNode cn = new ClassNode();
+        new ClassReader(raw).accept(cn, 0);
+
+        MethodNode mn = findMethod(cn, "assertMainThread", "()V");
+        if (mn == null) {
+            throw new IllegalStateException("Missing ErrorUtil.assertMainThread()V");
+        }
+        for (AbstractInsnNode insn = mn.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+            if (insn instanceof FieldInsnNode fin && fin.owner.equals(HELPER) && fin.name.equals("ACTIVE_THREAD")) {
+                return null;
+            }
+        }
+        if (checkOnly) {
+            throw new IllegalStateException("UNPATCHED: ErrorUtil.assertMainThread JEI-AsyncStart allowlist");
+        }
+
+        InsnList pre = new InsnList();
+        LabelNode lContinue = new LabelNode();
+        pre.add(new MethodInsnNode(Opcodes.INVOKESTATIC, THREAD, "currentThread", "()L" + THREAD + ";", false));
+        pre.add(new FieldInsnNode(Opcodes.GETSTATIC, HELPER, "ACTIVE_THREAD", "L" + THREAD + ";"));
+        pre.add(new JumpInsnNode(Opcodes.IF_ACMPNE, lContinue));
+        pre.add(new InsnNode(Opcodes.RETURN));
+        pre.add(lContinue);
+        pre.add(new FrameNode(Opcodes.F_FULL, 0, new Object[0], 0, new Object[0]));
+        mn.instructions.insert(pre);
+        return writeAndVerify(cn);
+    }
+
+    private static boolean helperHasActiveThread(byte[] rawHelper) {
+        if (rawHelper == null) return false;
+        ClassNode cn = new ClassNode();
+        new ClassReader(rawHelper).accept(cn, 0);
+        return hasField(cn, "ACTIVE_THREAD");
+    }
+
     private static void rewriteJarDeterministic(Path jarPath, Map<String, byte[]> replacements) throws Exception {
         Map<String, byte[]> entries = new TreeMap<>();
         Map<String, Boolean> storedFlags = new HashMap<>();
@@ -1119,35 +1163,44 @@ public final class PatchJeiAsyncStart {
         boolean checkOnly = "check".equals(args[0]);
         Path jarPath = Path.of(args[1]);
 
-        byte[] rawObs, rawStarter, rawGuiPlugin;
-        boolean hasHelperEntry;
+        byte[] rawObs, rawStarter, rawGuiPlugin, rawErrorUtil, rawHelper = null;
         try (ZipFile zf = new ZipFile(jarPath.toFile())) {
             ZipEntry zeObs = zf.getEntry(OBSERVER_CLASS);
             ZipEntry zeStarter = zf.getEntry(STARTER_CLASS);
             ZipEntry zeGui = zf.getEntry(GUI_PLUGIN_CLASS);
-            if (zeObs == null || zeStarter == null || zeGui == null) {
+            ZipEntry zeErr = zf.getEntry(ERROR_UTIL_CLASS);
+            if (zeObs == null || zeStarter == null || zeGui == null || zeErr == null) {
                 System.err.println("ERROR: Missing JEI startup classes in " + jarPath);
                 System.exit(2);
                 return;
             }
-            hasHelperEntry = zf.getEntry(HELPER_CLASS) != null;
+            ZipEntry zeHelp = zf.getEntry(HELPER_CLASS);
+            if (zeHelp != null) {
+                try (InputStream is = zf.getInputStream(zeHelp)) { rawHelper = readAll(is); }
+            }
             try (InputStream is = zf.getInputStream(zeObs)) { rawObs = readAll(is); }
             try (InputStream is = zf.getInputStream(zeStarter)) { rawStarter = readAll(is); }
             try (InputStream is = zf.getInputStream(zeGui)) { rawGuiPlugin = readAll(is); }
+            try (InputStream is = zf.getInputStream(zeErr)) { rawErrorUtil = readAll(is); }
         }
 
-        byte[] patchedObs, patchedStarter, patchedGui;
+        boolean hasCurrentHelper = helperHasActiveThread(rawHelper);
+        byte[] patchedObs, patchedStarter, patchedGui, patchedErr;
         try {
             patchedObs = patchStartEventObserver(rawObs, checkOnly);
             patchedGui = patchNeoForgeGuiPlugin(rawGuiPlugin, checkOnly);
-            patchedStarter = patchJeiStarter(rawStarter, hasHelperEntry, checkOnly);
+            patchedStarter = patchJeiStarter(rawStarter, hasCurrentHelper, checkOnly);
+            patchedErr = patchErrorUtil(rawErrorUtil, checkOnly);
+            if (checkOnly && !hasCurrentHelper) {
+                throw new IllegalStateException("UNPATCHED: OalgoJeiAsyncStart.ACTIVE_THREAD");
+            }
         } catch (IllegalStateException ex) {
             System.err.println("ERROR [jei-async-start]: " + ex.getMessage());
             System.exit(checkOnly && ex.getMessage() != null && ex.getMessage().startsWith("UNPATCHED:") ? 1 : 2);
             return;
         }
 
-        if (patchedObs == null && patchedGui == null && patchedStarter == null && hasHelperEntry) {
+        if (patchedObs == null && patchedGui == null && patchedStarter == null && patchedErr == null && hasCurrentHelper) {
             System.out.println((checkOnly ? "OK (already patched): " : "NOOP (already patched): ") + jarPath.getFileName());
             return;
         }
@@ -1156,7 +1209,8 @@ public final class PatchJeiAsyncStart {
         if (patchedObs != null) replacements.put(OBSERVER_CLASS, patchedObs);
         if (patchedGui != null) replacements.put(GUI_PLUGIN_CLASS, patchedGui);
         if (patchedStarter != null) replacements.put(STARTER_CLASS, patchedStarter);
-        if (!hasHelperEntry) replacements.put(HELPER_CLASS, buildHelperClass());
+        if (patchedErr != null) replacements.put(ERROR_UTIL_CLASS, patchedErr);
+        if (!hasCurrentHelper) replacements.put(HELPER_CLASS, buildHelperClass());
         rewriteJarDeterministic(jarPath, replacements);
         System.out.println("PATCHED: " + jarPath.getFileName() + " (" + replacements.size() + " classes)");
     }
