@@ -8,6 +8,7 @@
     "AbstractContainerMenuMixin",
     "AttributeSupplierAccessor",
     "AttributeSupplierBuilderMixin",
+    "BlockCallbacksParallelInitMixin",
     "BlockStateCacheDedupMixin",
     "ChunkGeneratorLocateMixin",
     "ChunkHolderMixin",
@@ -60,6 +61,8 @@
     "client.SoundBufferLibraryAccessor",
     "client.SoundEngineAutoStreamMixin",
     "client.SpriteLoaderMixin",
+    "client.StitcherHolderAccessor",
+    "client.StitcherRegionMixin",
     "client.UndergardenInfusingRecipeTypeMixin",
     "client.VoiceSpellsClientEventsMixin",
     "client.VoiceSpellsControllerMixin"

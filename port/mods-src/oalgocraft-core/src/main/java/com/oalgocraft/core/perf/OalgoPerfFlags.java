@@ -22,6 +22,10 @@ public final class OalgoPerfFlags {
             ALL_ENABLED && readBoolean("oalgocraft.perf.mixinCacheCleanup", true);
     public static final boolean AUTO_STREAM_LARGE_AUDIO =
             ALL_ENABLED && readBoolean("oalgocraft.perf.autoStreamLargeAudio", true);
+    public static final boolean FAST_STITCHER =
+            ALL_ENABLED && readBoolean("oalgocraft.perf.fastStitcher", true);
+    public static final boolean PARALLEL_BLOCKSTATE_INIT =
+            ALL_ENABLED && readBoolean("oalgocraft.perf.parallelBlockStateInit", true);
 
     /**
      * Compressed OGG threshold in bytes above which unstreamed sounds are promoted to streaming
