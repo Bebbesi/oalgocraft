@@ -1,3 +1,2 @@
-# Whether the face of the Animatronics should flicker in dark
-# default: true
+#Whether the face of the Animatronics should flicker in dark
 flickering = true

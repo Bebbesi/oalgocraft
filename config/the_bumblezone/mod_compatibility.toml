@@ -6,28 +6,6 @@
 	#
 	alternativeFluidToReplaceHoneyFluid = ""
 
-["Pokecube Compat"]
-	#----------------------------
-	#
-	# Spawn Pokecube's bee-like pokemon in The Bumblezone and from Honey Brood Blocks.
-	#
-	spawnPokecubeBeePokemon = true
-	#----------------------------
-	#
-	# Pokecube's bee-like pokemon that spawn in The Bumblezone will get
-	# Protection of the Hive effect. Attacking these pokemon in bumblezone will
-	# give you Wrath of the Hive effect and swarmed of angry bees.
-	#
-	beePokemonGetsProtectionEffect = true
-	#----------------------------
-	#
-	# Chance of a Bee spawning from Honeycomb Brood Blocks being replaced by Pokecube's bee Pokemon.
-	# 0 is no Pokemon mobs and 1 is max Pokemon mobs.
-	#
-	# Default: 0.05
-	# Range: 0.0 ~ 1.0
-	spawnrateOfPokecubeBeePokemon = 0.05
-
 ["Tropicraft Compat"]
 	#----------------------------
 	#
@@ -175,20 +153,6 @@
 	# Range: 0.0 ~ 1.0
 	PBOreHoneycombSpawnRateSpiderBeeDungeon = 0.25
 
-["Friends and Foes Compat"]
-	#----------------------------
-	#
-	# Adds Bumblezone items to Friends and Foes's Beekeeper trades!
-	#
-	allowFriendsAndFoesBeekeeperTradesCompat = true
-
-["Quark Compat"]
-	#----------------------------
-	#
-	# Adds Bumblezone items symbols to Quark's enchantment tooltips!
-	#
-	injectBzItemsIntoQuarkEnchantmentTooltipsCompat = true
-
 ["Buzzier Bees Compat"]
 	#----------------------------
 	#
@@ -218,13 +182,6 @@
 	# a regular Honeycomb Brood Block with a larva inside!
 	#
 	allowGoodallBottledBeesRevivingEmptyBroodBlock = true
-
-["Beekeeper Compat"]
-	#----------------------------
-	#
-	# Adds Bumblezone items to Beekeeper mod's Beekeeper trades!
-	#
-	allowBeekeeperTradesCompat = true
 
 ["Lootr Compat"]
 	#----------------------------

@@ -7,8 +7,8 @@ delay = 10
 # Range: > 0
 cost = 0
 #Cooldown for this prayer spell
-# Default: 0
-# Range: > 21000
+# Default: 21000
+# Range: > 0
 cooldown = 21000
 #Base reputation gained from this prayer spell
 # Default: 6

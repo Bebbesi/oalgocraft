@@ -52,7 +52,7 @@
 	#Beta or secondary notice shown on player join
 	joinMessageLine2 = "Open the Nutrition screen from your inventory to see your bars."
 	#Base decay rate per interval for all nutrients
-	# Default: 0.0010000000474974513
+	# Default: 0.1
 	# Range: 0.0 ~ 1.0
 	decayRate = 0.0010000000474974513
 	#Ticks between nutrient decay applications
@@ -68,15 +68,15 @@
 
 [thresholds]
 	#Nutrient level below which critical effects trigger
-	# Default: 0.10000000149011612
+	# Default: 0.25
 	# Range: 0.0 ~ 1.0
 	criticalThreshold = 0.10000000149011612
 	#Nutrient level below which low warnings appear
-	# Default: 0.30000001192092896
+	# Default: 0.4
 	# Range: 0.0 ~ 1.0
 	lowThreshold = 0.30000001192092896
 	#Nutrient level above which excess warnings appear
-	# Default: 0.8999999761581421
+	# Default: 0.9
 	# Range: 0.0 ~ 1.0
 	excessThreshold = 0.8999999761581421
 
@@ -186,7 +186,7 @@
 	# Range: 0.0 ~ 1.0
 	compositeRatioThreshold = 0.4
 	#Minimum fractional contribution (score / total) for a nutrient to qualify in recipe inheritance output
-	# Default: 0.1
+	# Default: 0.2
 	# Range: 0.0 ~ 1.0
 	multiNutrientInheritanceThreshold = 0.1
 
