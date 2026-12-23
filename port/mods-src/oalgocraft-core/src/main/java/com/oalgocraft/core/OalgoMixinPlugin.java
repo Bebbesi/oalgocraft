@@ -1,6 +1,7 @@
 package com.oalgocraft.core;
 
 import java.io.IOException;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 import org.objectweb.asm.ClassReader;
@@ -19,6 +20,7 @@ public final class OalgoMixinPlugin implements IMixinConfigPlugin {
 
     static final Set<String> OPTIONAL_MIXINS = Set.of(
             "com.oalgocraft.core.mixin.BeeReloadListenerMixin",
+            "com.oalgocraft.core.mixin.MoonlightFakeServerLevelMixin",
             "com.oalgocraft.core.mixin.PaviseBlockEntityMixin",
             "com.oalgocraft.core.mixin.PropulsionRcsThrusterUnloadMixin",
             "com.oalgocraft.core.mixin.TfmgEngineBlockStatesMixin",
@@ -28,26 +30,35 @@ public final class OalgoMixinPlugin implements IMixinConfigPlugin {
             "com.oalgocraft.core.mixin.client.VoiceSpellsControllerMixin"
     );
 
+    /** Classes of a second mod that an optional mixin also needs, besides its target. */
+    static final Map<String, String> REQUIRED_CLASSES = Map.of(
+            "com.oalgocraft.core.mixin.MoonlightFakeServerLevelMixin",
+            "org.valkyrienskies.mod.mixinducks.world.level.NoVSLevelDuck"
+    );
+
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        return shouldApplyMixin(targetClassName, mixinClassName, OalgoMixinPlugin::targetClassExists);
+        return shouldApplyMixin(targetClassName, mixinClassName, OalgoMixinPlugin::classExists);
     }
 
     static boolean shouldApplyMixin(
             String targetClassName,
             String mixinClassName,
-            Predicate<String> targetExists) {
+            Predicate<String> classExists) {
         if (!OPTIONAL_MIXINS.contains(mixinClassName)) {
             return true;
         }
-        return targetClassName != null && targetExists.test(targetClassName);
+        String required = REQUIRED_CLASSES.get(mixinClassName);
+        return targetClassName != null
+                && classExists.test(targetClassName)
+                && (required == null || classExists.test(required));
     }
 
-    private static boolean targetClassExists(String targetClassName) {
+    private static boolean classExists(String className) {
         try {
             return MixinService.getService()
                     .getBytecodeProvider()
-                    .getClassNode(targetClassName, true, CLASS_EXISTS_FLAGS) != null;
+                    .getClassNode(className, true, CLASS_EXISTS_FLAGS) != null;
         } catch (ClassNotFoundException | IOException ignored) {
             return false;
         }

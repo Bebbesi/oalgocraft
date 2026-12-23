@@ -15,6 +15,11 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 // Optional integration jars (FTB Quests / FTB Teams) are resolved cleanly at runtime via cached
 // reflection handles guarded by ModList so standalone Gradle builds succeed offline.
 
+sourceSets {
+    // Types of optional mods that mixins implement. Compile only: the mod itself provides them in the game.
+    stubs
+}
+
 configurations {
     localRuntime
     runtimeClasspath.extendsFrom localRuntime
@@ -65,6 +70,8 @@ neoForge {
 }
 
 dependencies {
+    compileOnly sourceSets.stubs.output
+
     // JEI 26.4: API only at compile time, full mod only in the dev client run (optional at runtime).
     compileOnly "mezz.jei:jei-26.4-common-api:${jei_version}"
     compileOnly "mezz.jei:jei-26.4-neoforge-api:${jei_version}"

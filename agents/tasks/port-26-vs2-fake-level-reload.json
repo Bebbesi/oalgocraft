@@ -2,10 +2,12 @@
   "id": "port-26-vs2-fake-level-reload",
   "block": "port-26",
   "priority": 1,
-  "status": "todo",
+  "status": "done",
   "title": "26.4: /reload crashes the server (Valkyrien Skies registers Supplementaries' fake level)",
-  "description": "/reload in a singleplayer world crashes with 'Constraints failed. Stages since last reset: ...' from Valkyrien Skies. Stack: FaucetBehaviorsManager.onLevelLoad (Supplementaries) -> BlockTestLevel.get -> new FakeServerLevel (Moonlight) -> ServerLevel.<init> -> valkyrienskies$onInit -> addDimension, called between ticks when VS does not accept dimensions. The next tick then crashes in setPlayers. Idea to check: VS should not register a FakeServerLevel at all.",
-  "depends_on": ["port-26-pb-recipe-load-order"],
+  "description": "/reload in a singleplayer world crashed with 'Constraints failed. Stages since last reset: ...' from Valkyrien Skies. Supplementaries' FaucetBehaviorsManager creates a Moonlight FakeServerLevel while reloading, and Valkyrien Skies registers every new ServerLevel as a dimension, which it only accepts at some points of a tick. Done: an optional mixin in oalgocraft-core gives FakeServerLevel the NoVSLevelDuck marker, which Valkyrien Skies already checks to skip a level.",
+  "depends_on": [
+    "port-26-pb-recipe-load-order"
+  ],
   "touches": [],
-  "notes": "Seen once, on v1.0.21 plus the Productive Bees fix; without that fix /reload already fails earlier, on the bee recipes. Reproduce: open a world with cheats, run /reload. When a reload fails, tags stay unbound and Immersive Engineering's ArcRecyclingCalculator also crashes the next tick."
+  "notes": "Tested in game on v1.0.21 plus the Productive Bees fix: /reload crashed before and completes now. It takes about 30 s on the server thread, then JEI reloads. Not tested on a dedicated server. Two other mods extend ServerLevel (Create's WrappedServerLevel, Just Enough Resources' DummyWorld): left alone, no failure was seen. When a reload fails for any reason, tags stay unbound and Immersive Engineering's ArcRecyclingCalculator crashes the next tick."
 }

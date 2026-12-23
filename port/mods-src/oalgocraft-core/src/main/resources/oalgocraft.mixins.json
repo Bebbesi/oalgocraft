@@ -20,6 +20,7 @@
     "IFluidExtensionMixin",
     "JarContentsPackResourcesMixin",
     "KeepAliveGraceMixin",
+    "MoonlightFakeServerLevelMixin",
     "MultiPackResourceManagerMixin",
     "PaviseBlockEntityMixin",
     "PalettedContainerPackCapMixin",

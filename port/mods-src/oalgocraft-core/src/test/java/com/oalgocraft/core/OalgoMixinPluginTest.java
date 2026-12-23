@@ -53,6 +53,17 @@ class OalgoMixinPluginTest {
     }
 
     @Test
+    void appliesTheMoonlightMixinOnlyTogetherWithValkyrienSkies() {
+        String target = "net.mehvahdjukaar.moonlight.api.misc.fake_level.FakeServerLevel";
+        String marker = "org.valkyrienskies.mod.mixinducks.world.level.NoVSLevelDuck";
+        String mixin = "com.oalgocraft.core.mixin.MoonlightFakeServerLevelMixin";
+
+        assertTrue(OalgoMixinPlugin.shouldApplyMixin(target, mixin, Set.of(target, marker)::contains));
+        assertFalse(OalgoMixinPlugin.shouldApplyMixin(target, mixin, Set.of(target)::contains));
+        assertFalse(OalgoMixinPlugin.shouldApplyMixin(target, mixin, Set.of(marker)::contains));
+    }
+
+    @Test
     void alwaysAppliesNonGatedMixinsWithoutProbing() {
         AtomicInteger probes = new AtomicInteger();
         assertTrue(OalgoMixinPlugin.shouldApplyMixin(
