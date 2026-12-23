@@ -63,19 +63,19 @@
     "playerSideOnly": true,
     "buttonHints": {
       "SORT": {
-        "horizontalOffset": -22
+        "horizontalOffset": 22
       },
       "SORT_COLUMNS": {
-        "horizontalOffset": -22
+        "horizontalOffset": 22
       },
       "SORT_ROWS": {
-        "horizontalOffset": -22
+        "horizontalOffset": 22
       },
       "MOVE_TO_CONTAINER": {
-        "horizontalOffset": -22
+        "horizontalOffset": 22
       },
       "MOVE_TO_PLAYER": {
-        "horizontalOffset": -22
+        "horizontalOffset": 22
       }
     }
   },
@@ -83,19 +83,19 @@
     "playerSideOnly": true,
     "buttonHints": {
       "SORT": {
-        "horizontalOffset": -22
+        "horizontalOffset": 22
       },
       "SORT_COLUMNS": {
-        "horizontalOffset": -22
+        "horizontalOffset": 22
       },
       "SORT_ROWS": {
-        "horizontalOffset": -22
+        "horizontalOffset": 22
       },
       "MOVE_TO_CONTAINER": {
-        "horizontalOffset": -22
+        "horizontalOffset": 22
       },
       "MOVE_TO_PLAYER": {
-        "horizontalOffset": -22
+        "horizontalOffset": 22
       }
     }
   },
