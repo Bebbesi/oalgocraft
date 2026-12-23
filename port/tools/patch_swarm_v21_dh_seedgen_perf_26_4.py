@@ -105,6 +105,8 @@ SEEDGEN_TARGET_CLASSES: tuple[str, ...] = (
     "mobius/seedrenderer/gpu/GpuSelfTest.class",
     "mobius/seedrenderer/dh/TreeGrower$StandIn.class",
     "mobius/seedrenderer/dh/TreeGrower.class",
+    "mobius/seedrenderer/dh/TreeGrower$Grown.class",
+    "mobius/seedrenderer/dh/TreeGrower$World.class",
     "mobius/seedrenderer/dh/BiomeTrees$Parser.class",
     "mobius/seedrenderer/dh/SeedWorldGenerator.class",
     "mobius/seedrenderer/dh/ModStructures$World.class",
@@ -126,6 +128,7 @@ import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.FieldNode;
 import org.objectweb.asm.tree.FrameNode;
+import org.objectweb.asm.tree.InnerClassNode;
 import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.IntInsnNode;
@@ -774,6 +777,10 @@ public final class DhSeedGenPerfPatcher implements Opcodes {
         pending |= patchGpuSelfTest(dir.resolve(SG_GPU_SELF + ".class"), apply);
         pending |= patchTreeGrowerStandInInvoke(dir.resolve(SG_STANDIN + ".class"), apply);
         pending |= patchTreeGrower(dir.resolve(SG_TG + ".class"), apply);
+        pending |= patchTreeGrowerInnerVisibility(
+                dir.resolve(SG_TG_GROWN + ".class"), SG_TG_GROWN, "isEmpty", "()Z", apply);
+        pending |= patchTreeGrowerInnerVisibility(
+                dir.resolve(SG_TG_WORLD + ".class"), SG_TG_WORLD, "level", "()L" + MC_LEVEL + ";", apply);
         pending |= patchBiomeTreesParser(dir.resolve(SG_BT_PARSER + ".class"), apply);
         pending |= patchSeedWorldGenerator(dir.resolve(SG_SWG + ".class"), apply);
         pending |= patchModStructuresWorld(dir.resolve(SG_MS_WORLD + ".class"), apply);
@@ -1474,89 +1481,146 @@ public final class DhSeedGenPerfPatcher implements Opcodes {
                 && hasCall(grow6, SG_HELPER, "shouldSkipFallbackGround",
                 "(L" + MC_BLOCKSTATE + ";L" + MC_BLOCKSTATE + ";)Z");
         boolean pGrowFeat = hasCall(growFeat, SG_HELPER, "markGrowFailed", "(Ljava/lang/Object;)V");
-        if (pGrow6 && pGrowFeat) {
-            return false;
-        }
         if (pGrow6 != pGrowFeat) {
             throw new IllegalStateException("Partial patch state on TreeGrower");
         }
+        boolean visPending = (cn.access & ACC_PUBLIC) == 0;
+        if (cn.innerClasses != null) {
+            for (InnerClassNode icn : cn.innerClasses) {
+                if ((SG_TG_GROWN.equals(icn.name) || SG_TG_WORLD.equals(icn.name))
+                        && (icn.access & ACC_PUBLIC) == 0) {
+                    visPending = true;
+                }
+            }
+        }
+        if (pGrow6 && pGrowFeat && !visPending) {
+            return false;
+        }
+        boolean codePending = !(pGrow6 && pGrowFeat);
 
-        // Verify preconditions before mutating:
-        // In grow6: find the fallback GROUNDS loop `getstatic GROUNDS`, `if_icmpge L_exit`, `if_acmpne L_try`, `goto L_next`
         JumpInsnNode loopExitJump = null;
         JumpInsnNode sameGroundSkip = null;
         JumpInsnNode sameGroundGoto = null;
-        boolean sawGrounds = false;
-        for (AbstractInsnNode n = grow6.instructions.getFirst(); n != null; n = n.getNext()) {
-            if (n instanceof FieldInsnNode fi && fi.getOpcode() == GETSTATIC && "GROUNDS".equals(fi.name)) {
-                sawGrounds = true;
-            } else if (sawGrounds && loopExitJump == null && n instanceof JumpInsnNode ji && ji.getOpcode() == IF_ICMPGE) {
-                loopExitJump = ji;
-            } else if (sawGrounds && loopExitJump != null && sameGroundSkip == null
-                    && n instanceof JumpInsnNode ji && ji.getOpcode() == IF_ACMPNE
-                    && nextReal(ji) instanceof JumpInsnNode go && go.getOpcode() == GOTO) {
-                sameGroundSkip = ji;
-                sameGroundGoto = go;
-                break;
+        AbstractInsnNode catchStore = null;
+        if (codePending) {
+            // Verify preconditions before mutating:
+            boolean sawGrounds = false;
+            for (AbstractInsnNode n = grow6.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof FieldInsnNode fi && fi.getOpcode() == GETSTATIC && "GROUNDS".equals(fi.name)) {
+                    sawGrounds = true;
+                } else if (sawGrounds && loopExitJump == null && n instanceof JumpInsnNode ji && ji.getOpcode() == IF_ICMPGE) {
+                    loopExitJump = ji;
+                } else if (sawGrounds && loopExitJump != null && sameGroundSkip == null
+                        && n instanceof JumpInsnNode ji && ji.getOpcode() == IF_ACMPNE
+                        && nextReal(ji) instanceof JumpInsnNode go && go.getOpcode() == GOTO) {
+                    sameGroundSkip = ji;
+                    sameGroundGoto = go;
+                    break;
+                }
             }
-        }
-        if (loopExitJump == null || sameGroundSkip == null || sameGroundGoto == null) {
-            throw new IllegalStateException("TreeGrower.grow missing expected GROUNDS loop structure");
-        }
+            if (loopExitJump == null || sameGroundSkip == null || sameGroundGoto == null) {
+                throw new IllegalStateException("TreeGrower.grow missing expected GROUNDS loop structure");
+            }
 
-        // In growFeature: find catch handler label (first TryCatchBlockNode)
-        if (growFeat.tryCatchBlocks.isEmpty()) {
-            throw new IllegalStateException("TreeGrower.growFeature missing exception handler");
-        }
-        LabelNode catchLabel = growFeat.tryCatchBlocks.get(0).handler;
-        AbstractInsnNode catchStore = catchLabel.getNext();
-        while (catchStore instanceof FrameNode || catchStore instanceof org.objectweb.asm.tree.LineNumberNode) {
-            catchStore = catchStore.getNext();
-        }
-        if (!(catchStore instanceof VarInsnNode vi) || vi.getOpcode() != ASTORE) {
-            throw new IllegalStateException("TreeGrower.growFeature catch handler missing ASTORE");
+            if (growFeat.tryCatchBlocks.isEmpty()) {
+                throw new IllegalStateException("TreeGrower.growFeature missing exception handler");
+            }
+            LabelNode catchLabel = growFeat.tryCatchBlocks.get(0).handler;
+            catchStore = catchLabel.getNext();
+            while (catchStore instanceof FrameNode || catchStore instanceof org.objectweb.asm.tree.LineNumberNode) {
+                catchStore = catchStore.getNext();
+            }
+            if (!(catchStore instanceof VarInsnNode vi) || vi.getOpcode() != ASTORE) {
+                throw new IllegalStateException("TreeGrower.growFeature catch handler missing ASTORE");
+            }
         }
 
         if (!apply) {
             return true;
         }
 
-        // 1. Entry guard in grow6: if (hasGrowFailed(feature)) return null;
-        LabelNode lStart = new LabelNode();
-        InsnList entry = new InsnList();
-        entry.add(new VarInsnNode(ALOAD, 0));
-        entry.add(new MethodInsnNode(INVOKESTATIC, SG_HELPER, "hasGrowFailed", "(Ljava/lang/Object;)Z", false));
-        entry.add(new JumpInsnNode(IFEQ, lStart));
-        entry.add(new InsnNode(ACONST_NULL));
-        entry.add(new InsnNode(ARETURN));
-        entry.add(lStart);
-        entry.add(new FrameNode(F_SAME, 0, null, 0, null));
-        grow6.instructions.insert(entry);
-
-        // 2. Inside GROUNDS loop right after `sameGroundSkip.label` (after FrameNode/LineNumberNode):
-        //    if (hasGrowFailed(feature)) goto loopExitJump.label;
-        //    if (shouldSkipFallbackGround(ground, candidate)) goto sameGroundGoto.label;
-        AbstractInsnNode tryAnchor = sameGroundSkip.label.getNext();
-        while (tryAnchor instanceof FrameNode || tryAnchor instanceof org.objectweb.asm.tree.LineNumberNode) {
-            tryAnchor = tryAnchor.getNext();
+        if (visPending) {
+            cn.access = (cn.access & ~(ACC_PRIVATE | ACC_PROTECTED)) | ACC_PUBLIC;
+            if (cn.innerClasses != null) {
+                for (InnerClassNode icn : cn.innerClasses) {
+                    if (SG_TG_GROWN.equals(icn.name) || SG_TG_WORLD.equals(icn.name)) {
+                        icn.access = (icn.access & ~(ACC_PRIVATE | ACC_PROTECTED)) | ACC_PUBLIC;
+                    }
+                }
+            }
         }
-        InsnList loopGuard = new InsnList();
-        loopGuard.add(new VarInsnNode(ALOAD, 0));
-        loopGuard.add(new MethodInsnNode(INVOKESTATIC, SG_HELPER, "hasGrowFailed", "(Ljava/lang/Object;)Z", false));
-        loopGuard.add(new JumpInsnNode(IFNE, loopExitJump.label));
-        loopGuard.add(new VarInsnNode(ALOAD, 4));
-        loopGuard.add(new VarInsnNode(ALOAD, 10));
-        loopGuard.add(new MethodInsnNode(INVOKESTATIC, SG_HELPER, "shouldSkipFallbackGround",
-                "(L" + MC_BLOCKSTATE + ";L" + MC_BLOCKSTATE + ";)Z", false));
-        loopGuard.add(new JumpInsnNode(IFNE, sameGroundGoto.label));
-        grow6.instructions.insertBefore(tryAnchor, loopGuard);
 
-        // 3. In growFeature catch handler right after `astore 7`: markGrowFailed(feature);
-        InsnList markCall = new InsnList();
-        markCall.add(new VarInsnNode(ALOAD, 0));
-        markCall.add(new MethodInsnNode(INVOKESTATIC, SG_HELPER, "markGrowFailed", "(Ljava/lang/Object;)V", false));
-        growFeat.instructions.insert(catchStore, markCall);
+        if (codePending) {
+            // 1. Entry guard in grow6: if (hasGrowFailed(feature)) return null;
+            LabelNode lStart = new LabelNode();
+            InsnList entry = new InsnList();
+            entry.add(new VarInsnNode(ALOAD, 0));
+            entry.add(new MethodInsnNode(INVOKESTATIC, SG_HELPER, "hasGrowFailed", "(Ljava/lang/Object;)Z", false));
+            entry.add(new JumpInsnNode(IFEQ, lStart));
+            entry.add(new InsnNode(ACONST_NULL));
+            entry.add(new InsnNode(ARETURN));
+            entry.add(lStart);
+            entry.add(new FrameNode(F_SAME, 0, null, 0, null));
+            grow6.instructions.insert(entry);
 
+            // 2. Inside GROUNDS loop right after `sameGroundSkip.label` (after FrameNode/LineNumberNode):
+            AbstractInsnNode tryAnchor = sameGroundSkip.label.getNext();
+            while (tryAnchor instanceof FrameNode || tryAnchor instanceof org.objectweb.asm.tree.LineNumberNode) {
+                tryAnchor = tryAnchor.getNext();
+            }
+            InsnList loopGuard = new InsnList();
+            loopGuard.add(new VarInsnNode(ALOAD, 0));
+            loopGuard.add(new MethodInsnNode(INVOKESTATIC, SG_HELPER, "hasGrowFailed", "(Ljava/lang/Object;)Z", false));
+            loopGuard.add(new JumpInsnNode(IFNE, loopExitJump.label));
+            loopGuard.add(new VarInsnNode(ALOAD, 4));
+            loopGuard.add(new VarInsnNode(ALOAD, 10));
+            loopGuard.add(new MethodInsnNode(INVOKESTATIC, SG_HELPER, "shouldSkipFallbackGround",
+                    "(L" + MC_BLOCKSTATE + ";L" + MC_BLOCKSTATE + ";)Z", false));
+            loopGuard.add(new JumpInsnNode(IFNE, sameGroundGoto.label));
+            grow6.instructions.insertBefore(tryAnchor, loopGuard);
+
+            // 3. In growFeature catch handler right after `astore 7`: markGrowFailed(feature);
+            InsnList markCall = new InsnList();
+            markCall.add(new VarInsnNode(ALOAD, 0));
+            markCall.add(new MethodInsnNode(INVOKESTATIC, SG_HELPER, "markGrowFailed", "(Ljava/lang/Object;)V", false));
+            growFeat.instructions.insert(catchStore, markCall);
+        }
+
+        writeClass(path, cn);
+        return true;
+    }
+
+    private static boolean patchTreeGrowerInnerVisibility(
+            Path path, String expectedInternalName, String methodName, String methodDesc, boolean apply)
+            throws IOException {
+        ClassNode cn = readClass(path);
+        if (!expectedInternalName.equals(cn.name)) {
+            throw new IllegalStateException("Unexpected class " + cn.name + " (expected " + expectedInternalName + ")");
+        }
+        MethodNode mn = requireMethod(cn, methodName, methodDesc);
+        boolean pending = (cn.access & ACC_PUBLIC) == 0 || (mn.access & ACC_PUBLIC) == 0;
+        if (cn.innerClasses != null) {
+            for (InnerClassNode icn : cn.innerClasses) {
+                if (expectedInternalName.equals(icn.name) && (icn.access & ACC_PUBLIC) == 0) {
+                    pending = true;
+                }
+            }
+        }
+        if (!pending) {
+            return false;
+        }
+        if (!apply) {
+            return true;
+        }
+        cn.access = (cn.access & ~(ACC_PRIVATE | ACC_PROTECTED)) | ACC_PUBLIC;
+        mn.access = (mn.access & ~(ACC_PRIVATE | ACC_PROTECTED)) | ACC_PUBLIC;
+        if (cn.innerClasses != null) {
+            for (InnerClassNode icn : cn.innerClasses) {
+                if (expectedInternalName.equals(icn.name)) {
+                    icn.access = (icn.access & ~(ACC_PRIVATE | ACC_PROTECTED)) | ACC_PUBLIC;
+                }
+            }
+        }
         writeClass(path, cn);
         return true;
     }
