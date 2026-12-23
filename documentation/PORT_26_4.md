@@ -1,677 +1,692 @@
-# Brief: porting di OalgoCraft a Minecraft 26.4 (Vulkan nativo)
+# Porting di OalgoCraft a Minecraft 26.4 (Vulkan nativo) — COMPLETATO (`v1.0.22` LIVE)
 
-Generato il 2026-12-14 da `scripts/modlist.lock.json` (567 mod) e dall'API Modrinth. Sorgente del pack: MC 1.21.1, NeoForge 21.1.268, Java 21/25.
+> **Stato:** **COMPLETATO & LIVE IN PRODUZIONE (`v1.0.22`, 2026-12-23)** — **0** mod in attesa, **0** bloccanti aperti, **0** `ERROR`/`FATAL` sul server dedicato live (`20.000 TPS`, `1.886 ms/t`).
+>
+> **Catalogo autorevole live MC 26.4:** [`documentation/MODLIST_26_4.md`](MODLIST_26_4.md) (`130` JAR client / `120` JAR server, `542` `modId` live unici + `kotlinforforge-6.6.0-all.jar`, `79` suite multi-mod incluse `30` suite v5).
+> *(Nota: [`documentation/MODLIST.md`](MODLIST.md) resta generato automaticamente dal lock storico MC 1.21.1 `scripts/modlist.lock.json` tramite `scripts/gen_docs.py`.)*
 
-## Obiettivo e vincoli
+## Obiettivo e vincoli (stato finale `v1.0.22`)
 
-- Target: Minecraft **26.4**, NeoForge **26.4.0.x** (ultima vista: 26.4.0.32-beta), **Java 25**.
-- Renderer: il backend **Vulkan di Mojang** (default in 26.4, secondo fonti terze: verificare). VulkanMod non ha build 26.4 e va rimosso, con il patch in `modsrc/vulkanmod-patch/` e `scripts/patch_vulkanmod.py`.
-- Le chiamate OpenGL dirette non funzionano su Vulkan: la colonna `GL` indica quante ne fa il jar 1.21.1 (scan `scripts/scan_gl_calls.py`, tarato su VulkanMod: è un indicatore per difetto, perché esclude le chiamate che VulkanMod emulava e il backend di Mojang non le emula). Vale per il jar 1.21.1, anche nelle righe `BUMP`.
-- Lavorare in un branch/worktree nuovo. Il branch `memory-fix` ha modifiche non committate: non toccarle.
-- Prima di portare un mod a mano: controllare licenza (ARR = non redistribuibile modificato) e se l'autore ha già un branch 26.x. Se non è fattibile, proporre un sostituto o la rimozione e chiedere all'utente.
+- **Piattaforma di produzione:** Minecraft **`26.4`**, NeoForge **`26.4.0.32-beta`** (`loader/earlydisplay 13.0.0`, `moddev-gradle 2.0.150`, Gradle `9.9.4`), **Java `25.0.5.1 LTS`** (`-XX:AOTMode=off` sui profili launcher; `-XX:+UseCompactObjectHeaders` rimosso dopo analisi `hs_err` G1GC su Java 25).
+- **Rendering Vulkan nativo:** backend **Vulkan nativo di Mojang** (`lwjgl-sdl`) + **Iris Vulkan** (`iris-neoforge-1.12.5+mc26.4.1.jar`, shader **OFF** di default). Tutti i JAR propri e portati hanno `0` chiamate dirette OpenGL/GLFW/`GlStateManager`. `VulkanModNeoForge` e `Forgified Fabric API` sono stati rimossi.
+- **Roster consolidato `v1.0.22`:**
+  - **Client:** **`130` JAR** (`1852.4 MiB` — `128` in `client-v4-modlist.txt` + `iris-neoforge-1.12.5+mc26.4.1.jar` + `oalgocraft-client-1.0.0-mc26.4.jar`), **`541` `modId` live** (`539` core + `iris` + `oalgocraft_client`) + `kotlinforforge-6.6.0-all.jar`. Riduzione da `207 -> 130` JAR (`-77` JAR) tramite fusione deterministica v5 (`port/tools/fuse_v5_suites_26_4.py`).
+  - **Server dedicato:** **`120` JAR** (`1720.2 MiB` — `119` JAR condivisi + `gpucraft-2.0.5.jar` server-only), **`507` `modId` live** + `kotlinforforge-6.6.0-all.jar`. Riduzione da `202 -> 120` JAR (`-82` JAR) con rimozione verificata via bytecode di tutti i mod strettamente client-only (`11` JAR client-only esclusi dal server).
+  - **Suite multi-mod:** **`79` suite multi-mod** attive (`30` suite v5 con `0` split package e `@EventBusSubscriber` scoped).
+  - **Tooling riproducibile:** **`331` patcher idempotenti** in `port/tools/` (`patch_*.py`) e **`324` cartelle** in `port/patches/`.
+- **Novità principali su MC 26.4:**
+  - `DistantHorizonsSeedGen` (`SeedGen 0.9.1`, portato per MC 26.4 / DH 3.4.1 Vulkan, PR `#332`–`#336`, `#360`, `#371`, `#383`, `#389`).
+  - `Better-Leaves` (resource pack Motschen's Better Leaves 9.6 attivo di default, PR `#331`, `#338`, `#350`).
+  - `Terratonic` (integrazione pulita Tectonic + Terralith con rimozione dei file colliding, PR `#282`, `#292`).
+  - `gpucraft-2.0.5.jar` (accelerazione CUDA server-side per worldgen MC 26.4).
+- **Rimozioni intenzionali rispetto a 1.21.1:**
+  - `Tough As Nails` (+ `Tough as Mekanism`, PR `#278`).
+  - Suite mappe `Xaero` (`xaeros-minimap`, `xaeros-world-map`, `xaero-train-map`, compat Waystones — sostituita da `JourneyMap` + `Antique Atlas`).
+  - `VulkanModNeoForge` e `Forgified Fabric API` (superati da Vulkan nativo di MC 26.4).
+  - Ecosistema `Create Aeronautics` / `Sable` (fermo a 1.21.1 — sostituito da `Valkyrien Skies 2` + `VS Eureka` in `VS2-Suite-26.4.jar`).
+- **QA live 4-rig & Zero-Warn:** validato su **4 rig client** (`kay` RTX 5090, `asus-rog` RTX 5080, `flyinguwu` GTX 1060 6 GB, `nerv` RTX 3070 8 GB) e sul **server dedicato live** (`20.000 TPS`, `1.886 ms/t` Overworld, `Done 9.876s`, `0` `ERROR`/`FATAL`, `RSS 7.62 GB`), con **Zero-Warn Blitz** completo (`#380`–`#389`).
 
-Prima di iniziare rilanciare `python scripts/port_status.py`: NeoForge 26.4 è recente e le build escono ogni giorno.
+## Contenuti propri portati (`4/4` LIVE)
 
-## Ordine di lavoro
-
-1. Piattaforma vuota 26.4 + NeoForge + Java 25, client Vulkan e server dedicato che partono.
-2. Aggiornare i mod `BUMP` e verificare l'avvio a gruppi.
-3. I **bloccanti del pack** (sezione sotto), poi librerie e radici (colonna `Dip.` alta) e i loro addon. Fare lo scan GL anche sui jar 26.4 delle righe `BUMP`.
-4. Mod foglia; per quelli non portabili, decidere sostituto/rimozione.
-5. Contenuti propri (sotto).
-
-## Contenuti propri da portare
-
-- `modsrc/oalgocraft-core` e `modsrc/oalgocraft-client` (Java).
-- `modsrc/mixin-strip` e le patch di `scripts/patch_mods.py` (rivedere: quasi tutte nate per VulkanMod).
-- `kubejs/` (dipende da un KubeJS 26.4), `config/`, quest FTB, `config/oalgocraft/ages.json` (registry ID e formato dati cambiati), 6 dimensioni custom, script `scripts/gen_*.py` e `check_*.py`.
-
-## Riepilogo
-
-| Stato | Mod | di cui espliciti |
-|---|---|---|
-| PORT (fermo a 1.21.1) | 257 | 235 |
-| PORT (ha 1.21.x) | 26 | 21 |
-| PORT (ha 26.x) | 7 | 5 |
-| ATTESA (NeoForge 26.x) | 165 | 137 |
-| SOLO-FABRIC | 1 | 1 |
-| MANUALE | 5 | 5 |
-| BUMP | 104 | 76 |
-| RIMUOVERE | 2 | 1 |
-
-- `BUMP`: esiste una build NeoForge 26.4 su Modrinth. `SOLO-FABRIC`: esiste per Fabric, serve port di loader.
-- `ATTESA`: c'è una build NeoForge 26.1–26.3; probabilmente basta aspettare.
-- `PORT (...)`: nessuna build 26.4 né NeoForge 26.x; la parentesi indica la versione più alta pubblicata (qualsiasi loader).
-- `MANUALE`: non è su Modrinth (FTB: maven FTB arriva a 26.1.2; Antique Atlas: controllare CurseForge).
-- Alcuni mod `PORT` potrebbero avere una 26.4 solo su CurseForge o GitHub: controllare prima di portare.
-- `Dip.` = mod del pack che ne dipendono, anche indirettamente.
-
-## Bloccanti del pack
-
-Da risolvere per primi: senza di questi il pack non funziona, anche se pochi mod ne dipendono.
-
-| Mod | Stato | Versione / ultima MC | Perché |
+| Componente | Sorgente repo | Stato `v1.0.22` | Note principali |
 |---|---|---|---|
-| ftb-quests | MANUALE | ? | richiesto da oalgocraft-core; tutta la progressione |
-| ftb-library | MANUALE | ? | richiesto da FTB Quests |
-| ftb-teams | MANUALE | ? | richiesto da FTB Quests |
-| ftb-xmod-compat | MANUALE | ? | integrazione quest |
-| Architectury API | BUMP | 23.2.3+neoforge | API usata da oalgocraft-core |
-| Curios API | BUMP | 18.0.0-beta.2+26.4 | integrazione di core (lock degli slot) |
-| Accessories | PORT (ha 1.21.x) | 1.21.10 | integrazione di core (lock degli slot) |
-| Just Enough Items (JEI) | BUMP | 32.4.0.8 | core nasconde gli oggetti futuri |
-| KubeJS | ATTESA (NeoForge 26.x) | 26.1.2-8.0.9+neoforge | 224 oggetti, reliquie, catalizzatore |
-| Rhino | ATTESA (NeoForge 26.x) | 2101.2.8-build.91+Rhino-1.21 | motore di KubeJS |
-| Pufferfish's Skills | ATTESA (NeoForge 26.x) | 0.19.2 | classi e alberi abilità |
-| Almost Unified | PORT (fermo a 1.21.1) | 1.21.1 | unificazione risorse |
-| Nourished | PORT (fermo a 1.21.1) | 1.21.1 | nutrizione |
+| `oalgocraft-core-1.0.0-mc26.4.jar` | `port/mods-src/oalgocraft-core/` | **LIVE (Both)** | 16 Età, `AgeJeiPlugin`, `StructureGateEvents`, `TemptRangeAttributeCompat`, `FallbackItemDefinitionPack`, 6 mixin RAM/boot (`#354`), release server stop (`#347`), `57/57` test JUnit PASS. |
+| `oalgocraft-client-1.0.0-mc26.4.jar` | `port/mods-src/oalgocraft-client/` | **LIVE (Client)** | Vulkan nativo (`GuiGraphicsExtractor`), tab Creative unificati per 36+ famiglie di mod (`#203`/`#280`/`#296`/`#298`/`#315`), eliminazione 4x rebuild Creative tab (`#299`/`#375`), cap mip=2 `blocks` atlas ~1.1 GiB VRAM (`#373`). |
+| `kubejs/`, `config/`, `defaultconfigs/`, `resourcepacks/` | root repo | **LIVE (Both)** | 23 TOML config MC 26.4 sincronizzati (`#384`), overhaul FTB Quests EN/IT (`#249`), `Better-Leaves` resource pack (`#331`/`#338`), 16 Età & loot/recipe unificati. |
+| `gpucraft-2.0.5.jar` | build server-only | **LIVE (Server)** | Accelerazione CUDA server-side per generazione chunk/rumore MC 26.4 (`server-only`, escluso dal client). |
 
-## PORT (fermo a 1.21.1) (257)
+## Riepilogo: triage iniziale (2026-12-14) vs stato finale (`v1.0.22`)
 
-| Mod | Slug | Esplicito | Dip. | GL | Ultima MC | Aggiornato | Versione 26.4 / nota | Licenza |
-|---|---|---|---|---|---|---|---|---|
-| Create | create | sì | 121 | 114 | 1.21.1 | 2026-04-21 |  | LicenseRef-Create-Mod-License |
-| Sable | sable | sì | 22 | 324 | 1.21.1 | 2026-10-03 |  | LicenseRef-PolyForm-Shield-License-1.0.0 |
-| Mekanism | mekanism | sì | 16 |  | 1.21.1 | 2026-04-10 |  | MIT |
-| Farmer's Delight | farmers-delight | sì | 11 |  | 1.21.1 | 2026-08-29 |  | MIT |
-| Blueprint | blueprint | no | 6 |  | 1.21.1 | 2026-12-14 |  | LicenseRef-Abnormals-License |
-| DragonLib | dragonlib | sì | 5 |  | 1.21.1 | 2026-11-30 |  | GPL-3.0-or-later |
-| Create Aeronautics | create-aeronautics | sì | 4 | 2 | 1.21.1 | 2026-11-20 |  | LicenseRef-Simulated-Project-License |
-| [Let's Do] Foundation | lets-do-foundation | no | 4 |  | 1.21.1 | 2026-11-21 |  | LicenseRef-All-Rights-Reserved |
-| Mechanicals Lib | mechanicals-lib | no | 4 | 114 | 1.21.1 | 2026-07-12 |  | LGPL-3.0-only |
-| Ritchie's Projectile Library | rpl | no | 3 |  | 1.21.1 | 2026-02-07 |  | MIT |
-| Ars Nouveau | ars-nouveau | sì | 2 |  | 1.21.1 | 2026-11-30 |  | LicenseRef-All-Rights-Reserved |
-| Botany Pots | botany-pots | sì | 2 |  | 1.21.1 | 2026-06-13 |  | LGPL-2.1-only |
-| Create Big Cannons | create-big-cannons | sì | 2 | 1 | 1.21.1 | 2026-06-22 |  | LicenseRef-Create-Big-Cannons-License |
-| CodeChicken Lib | codechicken-lib | no | 2 | 49 | 1.21.1 | 2026-07-23 |  | LGPL-2.1-or-later |
-| Strut Your Stuff (Struts) | strut-your-stuff | no | 2 |  | 1.21.1 | 2026-09-05 |  | MIT |
-| Zeta | zeta | no | 2 |  | 1.21.1 | 2026-11-25 |  | CC-BY-NC-SA-3.0 |
-| The Aether | aether | sì | 1 |  | 1.21.1 | 2025-10-03 |  | LicenseRef-Custom |
-| Almost Unified | almostunified | sì | 1 |  | 1.21.1 | 2026-05-22 |  | LicenseRef-All-Rights-Reserved |
-| Create: Copycats+ | copycats | sì | 1 |  | 1.21.1 | 2026-11-08 |  | LicenseRef-All-Rights-Reserved |
-| Create: Connected | create-connected | sì | 1 |  | 1.21.1 | 2026-11-28 |  | AGPL-3.0-or-later |
-| Create Encased | create-encased | sì | 1 |  | 1.21.1 | 2026-11-17 |  | MIT |
-| Create: Garnished | create-garnished | sì | 1 |  | 1.21.1 | 2026-09-21 |  | MIT |
-| Create: Power Loader | create-power-loader | sì | 1 |  | 1.21.1 | 2026-05-22 |  | MIT |
-| Create Crafts & Additions | createaddition | sì | 1 |  | 1.21.1 | 2026-10-01 |  | MIT |
-| Immersive Engineering | immersiveengineering | sì | 1 | 4 | 1.21.1 | 2025-07-05 |  | LicenseRef-Custom |
-| Iron's Spells 'n Spellbooks | irons-spells-n-spellbooks | sì | 1 |  | 1.21.1 | 2026-11-19 |  | LicenseRef-All-Rights-Reserved |
-| Create: Linear Bearing | linear-bearing | sì | 1 |  | 1.21.1 | 2026-06-07 |  | Apache-2.0 |
-| Mekanism Generators | mekanism-generators | sì | 1 |  | 1.21.1 | 2026-04-10 |  | MIT |
-| Create: TFMG Community Edition | tfmg-community-edition | sì | 1 |  | 1.21.1 | 2026-11-06 |  | LicenseRef-MIT-NON-AI |
-| Ace's Spell Utils | aces-spell-utils | no | 1 |  | 1.21.1 | 2026-12-05 |  | MIT |
-| Atlas Lib | atlas-lib | no | 1 |  | 1.21.1 | 2026-11-17 |  | LGPL-2.1-only |
-| Azimuth API | azimuth-api | no | 1 |  | 1.21.1 | 2026-10-04 |  | MIT |
-| Brandons Core | brandons-core | no | 1 |  | 1.21.1 | 2025-10-20 |  | LicenseRef-CoFH-Dont-Be-a-Jerk-License |
-| Common Storage Lib | common-storage-lib | no | 1 |  | 1.21.1 | 2026-07-12 |  | MIT |
-| Create: Deployer API | deployer | no | 1 |  | 1.21.1 | 2026-12-14 |  | MIT |
-| FormicAPI | formicapi | no | 1 |  | 1.21.1 | 2026-10-17 |  | MIT |
-| Lionfish-API | lionfish-api | no | 1 |  | 1.21.1 | 2026-06-30 |  | LGPL-3.0-only |
-| MariesLib | marieslib | no | 1 |  | 1.21.1 | 2026-12-08 |  | LGPL-3.0-only |
-| Mysterious Mountain Lib | mmlib | no | 1 |  | 1.21.1 | 2026-12-02 |  | MIT |
-| [NTGL] NukaTeam's Gun Lib | ntgl | no | 1 |  | 1.21.1 | 2026-08-05 |  | LGPL-2.1-or-later |
-| Platform | platform | no | 1 |  | 1.21.1 | 2026-10-25 |  | LGPL-3.0-only |
-| Quark | quark | no | 1 |  | 1.21.1 | 2026-12-11 |  | CC-BY-NC-SA-3.0 |
-| Simply Tooltips | simply-tooltips | no | 1 |  | 1.21.1 | 2026-08-23 |  | LicenseRef-Timefall-Development-License-1.2 |
-| Ad Astra | ad-astra | sì | 0 |  | 1.21.1 | 2026-09-13 |  | LicenseRef-Terrarium-Licence |
-| Advanced Peripherals | advancedperipherals | sì | 0 |  | 1.21.1 | 2026-10-04 |  | Apache-2.0 |
-| Create Aeronautics: Dyeable Components | aeronautics-dyeable-components | sì | 0 |  | 1.21.1 | 2026-06-30 |  | MIT |
-| AU: Immersive Engineering | almost-unified-ie | sì | 0 |  | 1.21.1 | 2025-09-29 |  | LicenseRef-All-Rights-Reserved |
-| Another Furniture | another-furniture | sì | 0 |  | 1.21.1 | 2026-09-23 |  | LicenseRef-Custom |
-| Applied Mekanistics | applied-mekanistics | sì | 0 |  | 1.21.1 | 2025-11-21 |  | LGPL-3.0-only |
-| Aquaculture Delight | aquaculture-delight | sì | 0 |  | 1.21.1 | 2025-02-23 |  | LicenseRef-All-Rights-Reserved |
-| Aquamirae | aquamirae | sì | 0 |  | 1.21.1 | 2026-10-17 |  | LicenseRef-Obscuria-Modding-License |
-| Ars Additions | ars-additions | sì | 0 |  | 1.21.1 | 2026-02-18 |  | LGPL-3.0-only |
-| Ars Énergistique | ars-energistique | sì | 0 |  | 1.21.1 | 2025-02-17 |  | LGPL-3.0-only |
-| Ars Ocultas | ars-ocultas | sì | 0 |  | 1.21.1 | 2026-10-24 |  | LGPL-3.0-only |
-| Atmospheric | atmospheric | sì | 0 |  | 1.21.1 | 2025-10-18 |  | LicenseRef-Abnormals-License |
-| Autumnity | autumnity | sì | 0 |  | 1.21.1 | 2026-12-09 |  | LicenseRef-Abnormals-License |
-| Create: Bells & Whistles | bellsandwhistles | sì | 0 |  | 1.21.1 | 2025-03-13 |  | GPL-3.0-or-later |
-| Create: Blocks & Bogies | blocks-bogies | sì | 0 |  | 1.21.1 | 2026-08-24 |  | LGPL-3.0-only |
-| Born in Chaos | borninchaos | sì | 0 |  | 1.21.1 | 2026-06-17 |  | LicenseRef-All-Rights-Reserved |
-| Bosses of Mass Destruction Forge | bosses-of-mass-destruction-forge | sì | 0 |  | 1.21.1 | 2026-07-17 |  | LGPL-3.0-only |
-| Botany Pots Tiers | botany-pots-tiers | sì | 0 |  | 1.21.1 | 2026-04-05 |  | LGPL-2.1-only |
-| Botany Trees | botany-trees | sì | 0 |  | 1.21.1 | 2026-06-02 |  | LGPL-2.1-only |
-| Brewin' And Chewin' | brewin-and-chewin | sì | 0 |  | 1.21.1 | 2026-06-24 |  | LicenseRef-All-Rights-Reserved |
-| Buzzier Bees | buzzier-bees | sì | 0 |  | 1.21.1 | 2025-09-04 |  | LicenseRef-Abnormals-License |
-| Cataclysm: Spellbooks | cataclysm-spellbooks | sì | 0 |  | 1.21.1 | 2026-10-26 |  | LGPL-2.1-only |
-| CC:C Bridge | cccbridge | sì | 0 |  | 1.21.1 | 2026-06-11 |  | Apache-2.0 |
-| Create: Gunsmithing | cgs | sì | 0 |  | 1.21.1 | 2026-07-24 |  | GPL-2.0-or-later |
-| Charm of Undying | charm-of-undying | sì | 0 |  | 1.21.1 | 2024-10-26 |  | LGPL-3.0-or-later |
-| Chemica | chemica | sì | 0 |  | 1.21.1 | 2026-10-18 |  | LicenseRef-Custom |
-| Chipped | chipped | sì | 0 |  | 1.21.1 | 2024-10-15 |  | LicenseRef-All-Rights-Reserved |
-| Cluttered | cluttered | sì | 0 |  | 1.21.1 | 2025-12-27 |  | GPL-3.0-or-later |
-| Copycats+ aeronautics weight | copycats-plus-aeronautics-weight | sì | 0 |  | 1.21.1 | 2026-05-07 |  | MIT |
-| Corn Delight | corn-delight | sì | 0 |  | 1.21.1 | 2026-06-09 |  | MIT |
-| Create: Access Denied | create-access-denied | sì | 0 |  | 1.21.1 | 2026-04-25 |  | MIT |
-| Create: Additional Logistics | create-additional-logistics | sì | 0 |  | 1.21.1 | 2026-01-14 |  | MIT |
-| Create Aeronautics and Connected Fluid Vessel Compatability | create-aeronautics-and-connected-fluid-vessel-compatability | sì | 0 |  | 1.21.1 | 2026-06-14 |  | MIT |
-| Create Aeronautics: Automated Logistics | create-aeronautics-automated-logistics | sì | 0 |  | 1.21.1 | 2026-10-14 |  | MIT |
-| Climbable Ropes for Create Aeronautics | create-aeronautics-climbable-rope | sì | 0 |  | 1.21.1 | 2026-11-21 |  | MIT |
-| Dyeable Ropes for Create Aeronautics | create-aeronautics-dyeable-ropes | sì | 0 |  | 1.21.1 | 2026-10-06 |  | MIT |
-| Create Aeronautics: Encased Fluid Pipes | create-aeronautics-encased-fluid-pipes | sì | 0 |  | 1.21.1 | 2026-11-18 |  | MIT |
-| Create Aeronautics: Gadgets & Gizmos | create-aeronautics-gadgets-and-gizmos | sì | 0 | 78 | 1.21.1 | 2026-12-14 |  | LicenseRef-All-Rights-Reserved |
-| Create Aeronautics: Mekanism Compatibility | create-aeronautics-mekanism-compatibility | sì | 0 |  | 1.21.1 | 2026-06-22 |  | MIT |
-| Create Aeronautics Physics Gantry | create-aeronautics-physics-gantry | sì | 0 |  | 1.21.1 | 2026-11-12 |  | MIT |
-| Create Aeronautics: Rechiseled Compatibility | create-aeronautics-rechiseled-compatibility | sì | 0 |  | 1.21.1 | 2026-05-01 |  | LicenseRef-All-Rights-Reserved |
-| Create Aeronautics: Throwable Rope Connector | create-aeronautics-throwable-rope-connector | sì | 0 |  | 1.21.1 | 2026-11-23 |  | MIT |
-| Create Aeronautics: Toolgun | create-aeronautics-toolgun | sì | 0 |  | 1.21.1 | 2026-11-06 |  | CC-BY-NC-4.0 |
-| Create Aeronautics: Transmission & Linkage | create-aeronautics-transmission-linkage | sì | 0 |  | 1.21.1 | 2026-11-01 |  | CC-BY-NC-4.0 |
-| Create Aeronautics x Curios API Compat | create-aeronautics-x-curios-api-compat | sì | 0 |  | 1.21.1 | 2026-11-23 |  | LicenseRef-All-Rights-Reserved |
-| Create: Aeroworks | create-aeroworks | sì | 0 |  | 1.21.1 | 2026-08-27 |  | LicenseRef-Create-Aeroworks-License |
-| Create: Ballast | create-ballast | sì | 0 |  | 1.21.1 | 2026-09-13 |  | LicenseRef-All-Rights-Reserved |
-| Create: Better Motors | create-better-motors | sì | 0 |  | 1.21.1 | 2026-06-29 |  | MIT |
-| Create Big Cannons: Going Ballistic | create-big-cannons-going-ballistic | sì | 0 |  | 1.21.1 | 2026-12-14 |  | MIT |
-| Create: Bionics | create-bionics | sì | 0 |  | 1.21.1 | 2026-12-03 |  | MIT |
-| Create: Bits 'n' Bobs | create-bits-n-bobs | sì | 0 |  | 1.21.1 | 2026-09-15 |  | MIT |
-| Create: Central Kitchen | create-central-kitchen | sì | 0 |  | 1.21.1 | 2026-10-09 |  | LGPL-3.0-or-later |
-| Create Cobblestone | create-cobblestone | sì | 0 |  | 1.21.1 | 2026-10-25 |  | CC0-1.0 |
-| Create: Compatible Storage | create-compatible-storage | sì | 0 |  | 1.21.1 | 2026-10-18 |  | GPL-3.0-or-later |
-| Create Configured | create-configured | sì | 0 |  | 1.21.1 | 2026-10-29 |  | MIT |
-| Create Connected: Encased | create-connected-encased | sì | 0 |  | 1.21.1 | 2026-12-08 |  | MIT |
-| Create Contraption Terminals | create-contraption-terminals | sì | 0 |  | 1.21.1 | 2026-08-12 |  | MIT |
-| Create: Copycat Casing | create-copycat-casing | sì | 0 |  | 1.21.1 | 2026-11-12 |  | MIT |
-| Create : CROWNS | create-crowns | sì | 0 |  | 1.21.1 | 2026-07-09 |  | MIT |
-| Create Deco | create-deco | sì | 0 |  | 1.21.1 | 2026-04-18 |  | MIT |
-| Create: Design n' Decor | create-design-n-decor | sì | 0 |  | 1.21.1 | 2026-05-28 |  | LicenseRef-MIT-Code-AND-ARR-Art |
-| Create: Diesel Generators | create-diesel-generators | sì | 0 |  | 1.21.1 | 2026-11-21 |  | MIT |
-| Create: Dreams & Desires | create-dreams-and-desires | sì | 0 |  | 1.21.1 | 2026-05-04 |  | LicenseRef-MIT-Code-AND-ARR-Art |
-| Create: Electro Energetics | create-electro-energetics | sì | 0 |  | 1.21.1 | 2026-10-14 |  | MIT |
-| Create: Enchantable Machinery | create-enchantable-machinery | sì | 0 |  | 1.21.1 | 2026-03-16 |  | MIT |
-| Create: Ender Gateway | create-ender-gateway | sì | 0 |  | 1.21.1 | 2026-08-09 |  | MIT |
-| Create: Ender Transmission | create-ender-transmission | sì | 0 |  | 1.21.1 | 2025-11-17 |  | LicenseRef-All-Rights-Reserved |
-| Create: Factory Controller | create-factory-controller | sì | 0 |  | 1.21.1 | 2026-12-14 |  | MIT |
-| Create: Food | create-food | sì | 0 |  | 1.21.1 | 2026-12-03 |  | GPL-3.0-only |
-| Create: Framed | create-framed | sì | 0 |  | 1.21.1 | 2026-07-08 |  | MIT |
-| Create: Integrated Farming | create-integrated-farming | sì | 0 |  | 1.21.1 | 2026-11-18 |  | LGPL-3.0-only |
-| Create Jetpack | create-jetpack | sì | 0 |  | 1.21.1 | 2026-07-31 |  | LicenseRef-Custom |
-| Create: Mechanical Botany | create-mechanical-botany | sì | 0 |  | 1.21.1 | 2026-05-17 |  | MIT |
-| Create Mechanical Chicken | create-mechanical-chicken | sì | 0 |  | 1.21.1 | 2026-07-12 |  | LGPL-3.0-only |
-| Create Mechanical Extruder | create-mechanical-extruder | sì | 0 |  | 1.21.1 | 2026-07-12 |  | LGPL-3.0-only |
-| Create Mechanical Spawner | create-mechanical-spawner | sì | 0 |  | 1.21.1 | 2026-07-12 |  | LGPL-3.0-only |
-| Create: Metallurgy | create-metallurgy | sì | 0 |  | 1.21.1 | 2026-05-22 |  | MIT |
-| Create: Misc and Things | create-misc-and-things | sì | 0 |  | 1.21.1 | 2026-05-30 |  | CC-BY-ND-4.0 |
-| Create: Mixed Casing | create-mixed-casing | sì | 0 |  | 1.21.1 | 2026-04-10 |  | MIT |
-| Create: Mobile Packages | create-mobile-packages | sì | 0 |  | 1.21.1 | 2026-10-05 |  | MIT |
-| Create: More Girder | create-more-girder | sì | 0 |  | 1.21.1 | 2026-08-20 |  | MIT |
-| Create More: Package Couriers | create-more-package-couriers | sì | 0 |  | 1.21.1 | 2026-10-29 |  | LicenseRef-Lambda-License |
-| Create More Seats | create-more-seats | sì | 0 |  | 1.21.1 | 2026-08-15 |  | AGPL-3.0-only |
-| Create: New Age | create-new-age | sì | 0 |  | 1.21.1 | 2026-06-08 |  | BSD-3-Clause |
-| Create Ore Excavation | create-ore-excavation | sì | 0 |  | 1.21.1 | 2026-09-27 |  | MIT |
-| Create: Pantographs & Wires | create-pantographs-and-wires | sì | 0 |  | 1.21.1 | 2026-06-09 |  | GPL-3.0-or-later |
-| Create Photomovement | create-photomovement | sì | 0 |  | 1.21.1 | 2026-11-14 |  | MIT |
-| Create: Prismatic Shine | create-prismatic-shine | sì | 0 |  | 1.21.1 | 2026-05-07 |  | MIT |
-| Create Propulsion: Simulated | create-propulsion-simulated | sì | 0 | 5 | 1.21.1 | 2026-12-01 |  | LicenseRef-GPL-3.0-and-CC-BY-NC-SA-4.0 |
-| Create: Radars | create-radars | sì | 0 |  | 1.21.1 | 2026-11-24 |  | LicenseRef-Arsenalists-of-Create-Source-Available-License |
-| Create Railways Navigator | create-railways-navigator | sì | 0 |  | 1.21.1 | 2026-11-28 |  | LGPL-3.0-or-later |
-| Create Ratatouille | create-ratatouille | sì | 0 |  | 1.21.1 | 2026-11-28 |  | LicenseRef-All-Rights-Reserved |
-| Create Realism | create-realism | sì | 0 |  | 1.21.1 | 2026-11-26 |  | MIT |
-| Create: Redstone Link GUI | create-redstone-link-gui | sì | 0 |  | 1.21.1 | 2026-12-13 |  | MIT |
-| Create: Remote Terminal | create-remote-terminal | sì | 0 |  | 1.21.1 | 2026-08-22 |  | MIT |
-| Create: Security Program | create-security-program | sì | 0 |  | 1.21.1 | 2026-08-20 |  | CC-BY-ND-4.0 |
-| Create: Shuffle Filter | create-shuffle-filter | sì | 0 |  | 1.21.1 | 2026-08-08 |  | MIT |
-| Create Sifting | create-sifting | sì | 0 |  | 1.21.1 | 2026-07-12 |  | LGPL-3.0-only |
-| Create Simulated Additions | create-simulated-additions | sì | 0 |  | 1.21.1 | 2026-06-09 |  | LicenseRef-All-Rights-Reserved |
-| Create Smart Bounds | create-smart-bounds | sì | 0 |  | 1.21.1 | 2026-11-30 |  | MIT |
-| Create: Solar Powered | create-solar-powered | sì | 0 |  | 1.21.1 | 2026-04-17 |  | MIT |
-| Create: Solarpunk | create-solar-punk | sì | 0 |  | 1.21.1 | 2026-11-23 |  | LicenseRef-All-Rights-Reserved |
-| Create Station Essentials | create-station-essentials | sì | 0 |  | 1.21.1 | 2026-11-30 |  | AGPL-3.0-only |
-| Steam 'n' Rails Neoforge | create-steam-n-rails-1.21.1 | sì | 0 |  | 1.21.1 | 2026-07-27 |  | LGPL-3.0-or-later |
-| Create: Steam Powered | create-steam-powered | sì | 0 |  | 1.21.1 | 2026-03-23 |  | GPL-3.0-or-later |
-| Create Stock Bridge | create-stock-bridge | sì | 0 |  | 1.21.1 | 2026-05-05 |  | MIT |
-| Create: Threaded Trains | create-threaded-trains | sì | 0 |  | 1.21.1 | 2025-11-10 |  | GPL-3.0-or-later |
-| Create: Track Map (UNOFFICIAL FORK) | create-track-map-unofficial-fork | sì | 0 |  | 1.21.1 | 2026-03-08 |  | MIT |
-| Create: Trading floor | create-trading-floor | sì | 0 |  | 1.21.1 | 2026-02-14 |  | MIT |
-| Create Train Lights | create-train-lights | sì | 0 |  | 1.21.1 | 2026-08-14 |  | AGPL-3.0-only |
-| Create Train Parts | create-train-parts | sì | 0 |  | 1.21.1 | 2026-11-23 |  | MIT |
-| Create: Train Perspective | create-train-perspective | sì | 0 |  | 1.21.1 | 2026-06-08 |  | MIT |
-| Create Train Utilities (Create Train Doors) | create-trainutilities | sì | 0 |  | 1.21.1 | 2026-08-16 |  | AGPL-3.0-only |
-| Create: Turbines | create-turbines | sì | 0 |  | 1.21.1 | 2026-10-01 |  | MIT |
-| Create: Tweaked Controllers | create-tweaked-controllers | sì | 0 |  | 1.21.1 | 2026-04-20 |  | MIT |
-| Create Utilities (Unofficial Port) | create-utilities-unofficial-port | sì | 0 |  | 1.21.1 | 2026-07-08 |  | MIT |
-| Create: Vintage | create-vintage-unofficial-port | sì | 0 |  | 1.21.1 | 2026-11-16 |  | MIT |
-| Create: Atomic | createatomic | sì | 0 |  | 1.21.1 | 2026-10-04 |  | MIT |
-| Create: FluidLogistics | createfluidlogistic | sì | 0 |  | 1.21.1 | 2026-11-20 |  | BSD-3-Clause |
-| Create: LazyTick | createlazytick | sì | 0 |  | 1.21.1 | 2026-12-06 |  | GPL-3.0-or-later |
-| Create Nuclear | createnuclear | sì | 0 |  | 1.21.1 | 2026-11-22 |  | LGPL-3.0-only |
-| Creeper Overhaul | creeper-overhaul | sì | 0 |  | 1.21.1 | 2025-01-04 |  | LicenseRef-All-Rights-Reserved |
-| Curious Armor Stands | curious-armor-stands | sì | 0 |  | 1.21.1 | 2026-02-28 |  | MIT |
-| Deep Aether | deep-aether | sì | 0 |  | 1.21.1 | 2026-03-29 |  | LGPL-3.0-only |
-| Draconic Evolution | draconic-evolution | sì | 0 |  | 1.21.1 | 2026-09-03 |  | LicenseRef-CoFH-Dont-Be-a-Jerk-License |
-| Create: Dragons Plus — Aeronautics Coloring Compat | dragons-plus-dyeable-components-compat | sì | 0 |  | 1.21.1 | 2026-07-29 |  | MIT |
-| Dramatic Doors | dramatic-doors | sì | 0 |  | 1.21.1 | 2026-02-15 |  | MIT |
-| Eidolon:Repraised | eidolonrepraised | sì | 0 |  | 1.21.1 | 2026-11-26 |  | GPL-3.0-only |
-| Enderman Overhaul | enderman-overhaul | sì | 0 |  | 1.21.1 | 2026-02-22 |  | LicenseRef-All-Rights-Reserved |
-| End's Delight | ends-delight | sì | 0 |  | 1.21.1 | 2026-08-18 |  | MIT |
-| Environmental | environmental | sì | 0 |  | 1.21.1 | 2025-10-18 |  | LicenseRef-Abnormals-License |
-| Eternal Starlight | eternal-starlight | sì | 0 |  | 1.21.1 | 2026-11-30 |  | MIT |
-| Expanded Delight | expanded-delight | sì | 0 |  | 1.21.1 | 2026-01-10 |  | MIT |
-| Explore Ruins: The Aether - Dungeons & Structures | explore-ruins-aether | sì | 0 |  | 1.21.1 | 2025-08-15 |  | LicenseRef-All-Rights-Reserved |
-| Create: Extended Wrenches | extended-wrenches | sì | 0 |  | 1.21.1 | 2026-04-22 |  | MIT |
-| Create: Extra Gauges | extra-gauges | sì | 0 |  | 1.21.1 | 2026-12-14 |  | MIT |
-| Fruits Delight | fruits-delight | sì | 0 |  | 1.21.1 | 2026-11-24 |  | LGPL-2.1-only |
-| Create: Garnished Additions | garnished-additions | sì | 0 |  | 1.21.1 | 2026-02-10 |  | MIT |
-| Goety - The Dark Arts | goety | sì | 0 |  | 1.21.1 | 2026-12-01 |  | MIT |
-| Gravestone and Sable Compatibility Patch | gravestone-and-sable-compatibility-patch | sì | 0 |  | 1.21.1 | 2026-05-09 |  | MIT |
-| Handcrafted | handcrafted | sì | 0 |  | 1.21.1 | 2025-03-22 |  | LicenseRef-Terrarium-Licence |
-| Hexerei | hexerei | sì | 0 |  | 1.21.1 | 2025-04-02 |  | LGPL-3.0-only |
-| Hybrid Aquatic | hybrid-aquatic | sì | 0 |  | 1.21.1 | 2026-12-05 |  | LicenseRef-All-Rights-Reserved |
-| Create: Hypertubes | hypertube | sì | 0 |  | 1.21.1 | 2026-11-19 |  | Apache-2.0 |
-| Integrated Dungeons Arise | integrated-dungeons-arise | sì | 0 |  | 1.21.1 | 2026-10-02 |  | LicenseRef-All-Rights-Reserved |
-| Create: Interiors | interiors | sì | 0 |  | 1.21.1 | 2026-01-29 |  | GPL-3.0-or-later |
-| Iron's Spells: Incantation | irons-spells-incantation | sì | 0 |  | 1.21.1 | 2026-09-08 |  | MIT |
-| IronSable (Create Aeronautics) | ironsable | sì | 0 |  | 1.21.1 | 2026-12-07 |  | LicenseRef-duble |
-| Jade Sable Compat | jade-sable-compat | sì | 0 |  | 1.21.1 | 2026-08-19 |  | MIT |
-| Just Enough Mekanism Multiblocks | just-enough-mekanism-multiblocks | sì | 0 |  | 1.21.1 | 2026-09-22 |  | MIT |
-| KubeJS Create | kubejs-create | sì | 0 |  | 1.21.1 | 2025-11-12 |  | LGPL-3.0-only |
-| KubeJS Mekanism | kubejs-mekanism | sì | 0 |  | 1.21.1 | 2025-11-12 |  | LGPL-3.0-only |
-| KubeJSable | kubejsable | sì | 0 |  | 1.21.1 | 2026-05-04 |  | MIT |
-| Legendary Monsters | legendary-monsters | sì | 0 |  | 1.21.1 | 2026-10-23 |  | LicenseRef-All-Rights-Reserved |
-| [Let's Do] Beachparty | lets-do-beachparty | sì | 0 |  | 1.21.1 | 2026-12-13 |  | LicenseRef-custom |
-| [Let's Do] BloomingNature | lets-do-bloomingnature | sì | 0 |  | 1.21.1 | 2026-12-10 |  | LicenseRef-Custom |
-| [Let's Do] Farm & Charm | lets-do-farm-charm | sì | 0 |  | 1.21.1 | 2026-12-08 |  | LicenseRef-Custom |
-| [Let's Do] HerbalBrews | lets-do-herbalbrews | sì | 0 |  | 1.21.1 | 2026-09-19 |  | LicenseRef-custom |
-| [Let's Do] Meadow | lets-do-meadow | sì | 0 |  | 1.21.1 | 2026-12-13 |  | LicenseRef-custom |
-| [Let's Do] Vinery | lets-do-vinery | sì | 0 |  | 1.21.1 | 2026-10-16 |  | LicenseRef-custom |
-| [Let's Do] WilderNature | lets-do-wildernature | sì | 0 |  | 1.21.1 | 2026-11-22 |  | LicenseRef-Custom |
-| Linear Bearings Fix | linear-bearings-fix | sì | 0 |  | 1.21.1 | 2026-08-15 |  | Apache-2.0 |
-| Malum | malum | sì | 0 |  | 1.21.1 | 2026-01-12 |  | LGPL-3.0-or-later |
-| MekaGenJei (Mekanism Generator addon) | mekagenjei-mekanism-generator-addon | sì | 0 |  | 1.21.1 | 2026-09-15 |  | LicenseRef-Ora-Et-Labora-License |
-| MekaJadeUpgrades (Mekanism addon) | mekajadeupgrades-mekanism-addon | sì | 0 |  | 1.21.1 | 2026-11-25 |  | MIT |
-| Mekanism: Ad Astra Ores | mekanism-ad-astra-ores | sì | 0 |  | 1.21.1 | 2026-10-03 |  | CC-BY-NC-SA-4.0 |
-| Mekanism Additions | mekanism-additions | sì | 0 |  | 1.21.1 | 2026-04-10 |  | MIT |
-| Mekanism Curios | mekanism-curios | sì | 0 |  | 1.21.1 | 2025-05-31 |  | MIT |
-| Mekanism: Ponders | mekanism-ponders | sì | 0 | 114 | 1.21.1 | 2026-10-09 |  | LGPL-3.0-only |
-| Mekanism Tools | mekanism-tools | sì | 0 |  | 1.21.1 | 2026-04-10 |  | MIT |
-| Mekanism Extra | mekanism_extra | sì | 0 |  | 1.21.1 | 2026-11-06 |  | MIT |
-| Miner's Delight | miners-delight | sì | 0 |  | 1.21.1 | 2026-05-27 |  | LicenseRef-All-Rights-Reserved |
-| More Mekanism Processing | more-mekanism-processing | sì | 0 |  | 1.21.1 | 2025-03-14 |  | MIT |
-| Mowzie's Mobs | mowzies-mobs | sì | 0 |  | 1.21.1 | 2026-04-02 |  | LicenseRef-Mowzies-Mobs-License |
-| My Nether's Delight | my-nethers-delight | sì | 0 |  | 1.21.1 | 2026-09-11 |  | LicenseRef-All-Rights-Reserved |
-| Nature's Aura | natures-aura | sì | 0 |  | 1.21.1 | 2026-09-04 |  | MIT |
-| Neapolitan | neapolitan | sì | 0 |  | 1.21.1 | 2025-10-18 |  | LicenseRef-Abnormals-License |
-| No Tree Punching Remastered | no-tree-punching-remastered | sì | 0 |  | 1.21.1 | 2026-06-18 |  | GPL-3.0-only |
-| Nourished | nourished | sì | 0 |  | 1.21.1 | 2026-11-24 |  | MIT |
-| Create: Numismatics | numismatics | sì | 0 |  | 1.21.1 | 2026-08-27 |  | LGPL-3.0-only |
-| Ocean's Delight | oceans-delight | sì | 0 |  | 1.21.1 | 2026-04-17 |  | MIT |
-| PneumaticCraft: Repressurized | pneumaticcraft-repressurized | sì | 0 |  | 1.21.1 | 2026-10-29 |  | LGPL-2.1-only |
-| Polymorph | polymorph | sì | 0 |  | 1.21.1 | 2026-09-11 |  | LGPL-3.0-or-later |
-| Create: Power Grid | power-grid | sì | 0 |  | 1.21.1 | 2026-09-14 |  | Apache-2.0 |
-| Pretty In Pink | pretty-in-pink | sì | 0 |  | 1.21.1 | 2026-03-03 |  | MIT |
-| Productive Bees | productivebees | sì | 0 |  | 1.21.1 | 2026-01-13 |  | LicenseRef-All-Rights-Reserved |
-| Rechiseled: Create | rechiseled-create | sì | 0 |  | 1.21.1 | 2026-06-22 |  | LicenseRef-All-Rights-Reserved |
-| Refined Storage - Mekanism Integration | refined-storage-mekanism-integration | sì | 0 |  | 1.21.1 | 2026-10-14 |  | MIT |
-| Relics | relics-mod | sì | 0 |  | 1.21.1 | 2026-11-30 |  | LicenseRef-All-Rights-Reserved |
-| Rotten Creatures | rottencreatures | sì | 0 |  | 1.21.1 | 2025-06-21 |  | LicenseRef-All-Rights-Reserved |
-| Create: Steel armor blocks | sab | sì | 0 |  | 1.21.1 | 2026-04-19 |  | LicenseRef-All-Rights-Reserved |
-| Sable & Immersive Engineering Compat | sable-immersive-engineering-compat | sì | 0 |  | 1.21.1 | 2026-07-31 |  | MIT |
-| Sable Power Loader Compat | sable-power-loader-compat | sì | 0 |  | 1.21.1 | 2026-10-24 |  | LicenseRef-All-Rights-Reserved |
-| Sable: Weighted | sable-weighted | sì | 0 |  | 1.21.1 | 2026-08-27 |  | Unlicense |
-| Sable: Physics Compat | sablecompat | sì | 0 |  | 1.21.1 | 2026-04-24 |  | LicenseRef-All-Rights-Reserved |
-| Simple Flint Tools | simple-flint-tools | sì | 0 |  | 1.21.1 | 2025-05-09 |  | MIT |
-| Simply Swords | simply-swords | sì | 0 |  | 1.21.1 | 2026-08-27 |  | LicenseRef-Custom |
-| Aeronautics: simulated copycats | simulated-copycats | sì | 0 |  | 1.21.1 | 2026-08-24 |  | GPL-3.0-or-later |
-| Create Slice & Dice | slice-and-dice | sì | 0 |  | 1.21.1 | 2026-09-20 |  | LicenseRef-Custom |
-| Species | species | sì | 0 |  | 1.21.1 | 2026-11-24 |  | LicenseRef-All-Rights-Reserved |
-| Spelunkery | spelunkery | sì | 0 |  | 1.21.1 | 2026-11-15 |  | LGPL-3.0-only |
-| Supplementaries Squared | supplementaries-squared | sì | 0 |  | 1.21.1 | 2026-06-17 |  | LicenseRef-All-Rights-Reserved |
-| The Hordes | the-hordes | sì | 0 |  | 1.21.1 | 2026-12-13 |  | LGPL-2.1-only |
-| Tips | tips | sì | 0 |  | 1.21.1 | 2026-02-12 |  | LGPL-2.1-only |
-| Tough as Mekanism | tough-as-mekanism | sì | 0 |  | 1.21.1 | 2025-08-11 |  | LicenseRef-All-Rights-Reserved |
-| Twigs | twigs | sì | 0 |  | 1.21.1 | 2026-06-03 |  | LicenseRef-All-Rights-Reserved |
-| Upgrade Aquatic | upgrade-aquatic | sì | 0 |  | 1.21.1 | 2026-09-16 |  | LicenseRef-Abnormals-License |
-| Waystones: Sable (Create Aeronautics Addon) | waystones-sable | sì | 0 |  | 1.21.1 | 2026-11-13 |  | MIT |
-| Doctor Who: Weeping Angels | weeping-angels | sì | 0 |  | 1.21.1 | 2026-09-24 |  | LicenseRef-Custom |
-| When Dungeons Arise | when-dungeons-arise | sì | 0 |  | 1.21.1 | 2025-10-26 |  | LicenseRef-All-Rights-Reserved |
-| Xaero Train Map | xaero-train-map | sì | 0 |  | 1.21.1 | 2025-06-27 |  | MIT |
-| XNet Gases | xnet-gases | sì | 0 |  | 1.21.1 | 2026-02-01 |  | MIT |
-| Zombie Awareness | zombie-awareness | sì | 0 |  | 1.21.1 | 2024-09-17 |  | LicenseRef-All-Rights-Reserved |
-| Integrated Patches | integrated-patches | no | 0 |  | 1.21.1 | 2026-11-27 |  | LicenseRef-All-Rights-Reserved |
+### Prima — Snapshot triage originale (2026-12-14, 567 righe)
 
-## PORT (ha 1.21.x) (26)
+| Categoria iniziale | Righe | Descrizione originale |
+|---|---:|---|
+| `PORT (fermo a 1.21.1)` | 257 | Mod fermi a MC 1.21.1 da portare |
+| `PORT (ha 1.21.x)` | 26 | Mod aggiornati a 1.21.x da portare a 26.4 |
+| `PORT (ha 26.x)` | 7 | Mod su 26.1–26.3 da portare a 26.4 |
+| `ATTESA (NeoForge 26.x)` | 165 | Mod attivi su 26.x in attesa di release 26.4 |
+| `SOLO-FABRIC` | 1 | `enderscape` (solo Fabric) |
+| `MANUALE` | 5 | Suite FTB (`4`) + `Antique Atlas` |
+| `BUMP` | 104 | Mod già rilasciati per NeoForge 26.4 |
+| `RIMUOVERE` | 2 | `VulkanModNeoForge` + `Forgified Fabric API` |
+| **Totale triage iniziale** | **567** | **461 in coda (`PORT`/`ATTESA`/`MANUALE`/`SOLO-FABRIC`) + 104 `BUMP` + 2 `RIMUOVERE`** |
 
-| Mod | Slug | Esplicito | Dip. | GL | Ultima MC | Aggiornato | Versione 26.4 / nota | Licenza |
-|---|---|---|---|---|---|---|---|---|
-| playerAnimator | playeranimator | no | 3 |  | 1.21.7 | 2025-12-28 |  | MIT |
-| Lodestone | lodestonelib | no | 2 | 51 | 1.21.3 | 2026-01-12 |  | LGPL-3.0-only |
-| Accessories | accessories | no | 1 |  | 1.21.10 | 2026-10-16 |  | MIT |
-| CERBON's API | cerbons-api | no | 1 |  | 1.21.6 | 2025-06-28 |  | LGPL-3.0-only |
-| Trimmed | trimmed | no | 1 |  | 1.21.3 | 2024-11-13 |  | MIT |
-| Additional Structures | additional-structures | sì | 0 |  | 1.21.11 | 2025-12-28 |  | LicenseRef-ARR-Expanded |
-| Aether Villages | aether-villages | sì | 0 |  | 1.21.3 | 2025-06-07 |  | LicenseRef-All-Rights-Reserved |
-| Bosses'Rise | bossesrise | sì | 0 |  | 1.21.3 | 2026-05-21 |  | LicenseRef-All-Rights-Reserved |
-| Create: Filters Anywhere | create-filters-anywhere | sì | 0 |  | 1.21.11 | 2026-11-12 |  | AGPL-3.0-only |
-| Create: Meta Logistics | create-meta-logistics | sì | 0 |  | 1.21.11 | 2026-10-20 |  | GPL-3.0-or-later |
-| Create Stuff 'N Additions | create-stuff-additions | sì | 0 |  | 1.21.5 | 2026-12-03 |  | LicenseRef-All-Rights-Reserved |
-| Critters and Companions | critters-and-companions | sì | 0 |  | 1.21.11 | 2026-12-09 |  | LicenseRef-All-Rights-Reserved |
-| Deeper and Darker | deeperdarker | sì | 0 |  | 1.21.2 | 2026-12-05 |  | AGPL-3.0-only |
-| Create: Direct Chute | direct-chute | sì | 0 |  | 1.21.11 | 2026-02-01 |  | MIT |
-| Galosphere | galosphere | sì | 0 |  | 1.21.5 | 2026-06-23 |  | LicenseRef-All-Rights-Reserved |
-| L_Ender's Cataclysm | l_enders-cataclysm | sì | 0 |  | 1.21.5 | 2026-09-20 |  | CC-BY-NC-ND-4.0 |
-| Luki's Crazy Chambers | lukis-crazy-chambers | sì | 0 |  | 1.21.11 | 2026-01-13 |  | LicenseRef-All-Rights-Reserved |
-| Luki's Grand Capitals | lukis-grand-capitals | sì | 0 |  | 1.21.11 | 2026-01-13 |  | LicenseRef-All-Rights-Reserved |
-| Luki's Strongholds | lukis-strongholds | sì | 0 |  | 1.21.11 | 2025-12-18 |  | LicenseRef-All-Rights-Reserved |
-| Luki's Woodland Mansions | lukis-woodland-mansions | sì | 0 |  | 1.21.11 | 2025-11-16 |  | LicenseRef-All-Rights-Reserved |
-| Model Gap Fix | modelfix | sì | 0 |  | 1.21.10 | 2025-10-14 |  | GPL-3.0-only |
-| MouseTweaks x Accessories Fix | mousetweaks-x-accessories-fix | sì | 0 |  | 1.21.10 | 2026-06-21 |  | MIT |
-| Philips Ruins | philips-ruins | sì | 0 |  | 1.21.11 | 2026-01-11 |  | LicenseRef-All-Rights-Reserved |
-| Simple Spears | simple-spears | sì | 0 |  | 1.21.10 | 2025-11-05 |  | LicenseRef-All-Rights-Reserved |
-| TorchMaster | torchmaster | sì | 0 |  | 1.21.10 | 2026-09-22 |  | MIT |
-| When Dungeons Arise: Seven Seas | when-dungeons-arise-seven-seas | sì | 0 |  | 1.21.10 | 2025-10-24 |  | LicenseRef-All-Rights-Reserved |
+### Dopo — Disposizione finale delle 567 righe originali (`v1.0.22`, 2026-12-23)
 
-## PORT (ha 26.x) (7)
+| Stato finale `v1.0.22` | Righe | Quota | Descrizione |
+|---|---:|---:|---|
+| **`FATTO — LIVE`** | **318** | 56.1% | Portati, compilati, patchati e live nel pack `v1.0.22` (incl. `5/5` `MANUALE`, `PORT` e `ATTESA`) |
+| **`BUMP 26.4 — LIVE`** | **98** | 17.3% | Mod `BUMP` ufficiali 26.4 live nel pack (inclusi `kotlinforforge` e JiJ `mezz_config`) |
+| **`RIMOSSO`** | **14** | 2.5% | Rimossi intenzionalmente (`VulkanMod`, `Forgified Fabric API`, `Tough As Nails`, suite `Xaero`, filtro horror/zombie) |
+| **`NON INCLUSO / SOSTITUITO`** | **137** | 24.2% | Esclusi o sostituiti da equivalenti 26.4 (es. `Create Aeronautics`/`Sable` -> `VS2-Suite`, `ModernFix` -> `FerriteCore`+`oalgocraft-core`, `Accessories` -> `Curios-Suite`) |
+| **`IN ATTESA / PENDENTI`** | **0** | **0.0%** | **Tutte le 567 righe del triage originale sono chiuse** |
+| **Totale righe riconciliate** | **567** | **100.0%** | **416** live dal triage originale (`414` `[[mods]]` + `kotlinforforge` + JiJ `mezz_config`) + **128** nuovi `[[mods]]` 26.4 -> **`542` `modId` live unici** (+ `kotlinforforge`) in [`MODLIST_26_4.md`](MODLIST_26_4.md) |
 
-| Mod | Slug | Esplicito | Dip. | GL | Ultima MC | Aggiornato | Versione 26.4 / nota | Licenza |
-|---|---|---|---|---|---|---|---|---|
-| Create: Dragons Plus | create-dragons-plus | no | 3 | 2 | 26.1.2 | 2026-11-18 |  | LGPL-3.0-or-later |
-| oωo (owo-lib) | owo-lib | no | 2 | 1 | 26.2 | 2026-11-18 |  | MIT |
-| Chef's Delight - Farmer's Delight Villagers | chefs-delight | sì | 0 |  | 26.3 | 2026-11-09 |  | MIT |
-| Create: Enchantment Industry | create-enchantment-industry | sì | 0 |  | 26.1.2 | 2026-11-18 |  | LGPL-3.0-or-later |
-| Create: Ultimate Factory | create-ultimate-factory | sì | 0 |  | 26.2 | 2026-09-28 |  | LicenseRef-All-Rights-Reserved |
-| NoisiumForked | noisiumforked | sì | 0 |  | 26.2 | 2026-05-30 |  | LGPL-3.0-only |
-| Rustic Delight | rustic-delight | sì | 0 |  | 26.3 | 2026-09-17 |  | MIT |
+## Bloccanti del pack (`0` aperti — tutti risolti)
 
-## ATTESA (NeoForge 26.x) (165)
+| Mod | Ruolo nel pack | Stato iniziale (2026-12-14) | Stato finale `v1.0.22` | JAR / Suite live |
+|---|---|---|---|---|
+| FTB Quests (`ftbquests`) | Tutte le quest e le 16 Età | `MANUALE` (ARR, bloccante #1) | **FATTO — LIVE** | `FTB-Suite-26.4.jar` |
+| FTB Library (`ftblibrary`) | Base suite FTB | `MANUALE` (ARR) | **FATTO — LIVE** | `FTB-Suite-26.4.jar` |
+| FTB Teams (`ftbteams`) | Team & progressione condivisa | `MANUALE` (ARR) | **FATTO — LIVE** | `FTB-Suite-26.4.jar` |
+| FTB XMod Compat (`ftbxmodcompat`) | Compatibilità JEI / KubeJS / FTB | `MANUALE` (ARR) | **FATTO — LIVE** | `FTB-Suite-26.4.jar` |
+| KubeJS (`kubejs`) | Script di progressione e ricette | `PORT` (913 file, 429 errori) | **FATTO — LIVE** | `KubeJS-Suite-26.4.jar` |
+| Rhino (`rhino`) | Motore JS di KubeJS | `PORT` (315 file) | **FATTO — LIVE** | `KubeJS-Suite-26.4.jar` |
+| Architectury API (`architectury`) | Dipendenza di 31 mod | `BUMP` | **BUMP 26.4 — LIVE** | `SharedLibs-Suite-26.4.jar` |
+| Curios API (`curios`) | Slot equipaggiamento & reliquie | `BUMP` | **BUMP 26.4 — LIVE** | `Curios-Suite-26.4.jar` |
+| Just Enough Items (`jei`) | Ricette, Age gating (`AgeJeiPlugin`) | `BUMP` | **BUMP 26.4 — LIVE** | `JEI-Suite-26.4.jar` |
+| Pufferfish's Skills (`puffish_skills`) | Albero abilità e progressione | `ATTESA` (ARR) | **FATTO — LIVE** | `Puffish-Suite-26.4.jar` |
+| Almost Unified (`almostunified`) | Unificazione lingotti/ricette | `PORT` (ARR) | **FATTO — LIVE** | `AlmostReliable-Suite-26.4.jar` |
+| Nourished (`nourished`) | Meccaniche nutrizione (+ `marieslib`) | `PORT` (bloccato su `MariesLib`) | **FATTO — LIVE** | `Nourished-Suite-26.4.jar` |
+| Accessories (`accessories`) | Compat slot opzionale 1.21.1 | `PORT` (richiedeva `owo-lib`) | **NON INCLUSO / SOSTITUITO** | Sostituito integralmente da `Curios-Suite-26.4.jar` |
 
-| Mod | Slug | Esplicito | Dip. | GL | Ultima MC | Aggiornato | Versione 26.4 / nota | Licenza |
-|---|---|---|---|---|---|---|---|---|
-| YUNG's API | yungs-api | no | 12 |  | 26.1.2 | 2026-09-16 | 26.1.2-NeoForge-6.1.3 | LGPL-3.0-only |
-| Applied Energistics 2 | ae2 | sì | 6 |  | 26.3 | 2026-12-08 | 26.1.15-beta | LicenseRef-Multiple |
-| Bookshelf | bookshelf-lib | no | 6 |  | 26.3 | 2026-09-29 | 26.3.0.4 | LGPL-2.1-only |
-| Moonlight Lib | moonlight | no | 5 |  | 26.1.2 | 2026-12-13 | 26.1.2-4.4.5 | LicenseRef-LGPL-with-additional-dependency-clause |
-| Puzzles Lib | puzzles-lib | no | 5 |  | 26.3 | 2026-11-25 | 26.3.19 | MPL-2.0 |
-| Iceberg | iceberg | no | 4 |  | 26.3 | 2026-12-09 | 1.4.3.2 | CC-BY-NC-ND-4.0 |
-| McJtyLib | mcjtylib | no | 4 | 3 | 26.3 | 2026-12-10 | 26.3-11.0.6 | MIT |
-| Rhino | rhino | no | 4 |  | 26.1.2 | 2026-07-19 | 2101.2.8-build.91+Rhino-1.21 | MPL-2.0 |
-| Sophisticated Core | sophisticated-core | no | 4 |  | 26.3 | 2026-12-10 | 26.2-1.5.46.2537 | LicenseRef-All-Rights-Reserved |
-| KubeJS | kubejs | sì | 3 |  | 26.1.2 | 2026-12-11 | 26.1.2-8.0.9+neoforge | LGPL-3.0-only |
-| RFTools Base | rftools-base | sì | 3 |  | 26.3 | 2026-12-10 | 26.3-9.0.4 | MIT |
-| Cucumber Library | cucumber | no | 3 | 1 | 26.1.2 | 2026-11-05 | 9.0.8 | MIT |
-| Lithostitched | lithostitched | no | 3 |  | 26.4 | 2026-12-08 | 2.0.8-neoforge-26.3 | MIT |
-| CC: Tweaked | cc-tweaked | sì | 2 | 9 | 26.3 | 2026-11-19 | 1.122.0 | LicenseRef-CCPL |
-| Iron's Lib | irons-lib | sì | 2 |  | 26.1.2 | 2026-11-18 | 26.1.2-2.4.0 | LicenseRef-All-Rights-Reserved |
-| Refined Storage | refined-storage | sì | 2 |  | 26.1.2 | 2026-06-07 | 3.2.1 | MIT |
-| Supplementaries | supplementaries | sì | 2 |  | 26.1.2 | 2026-12-11 | 26.1.2-4.0.4 | LicenseRef-Supplementaries-Team-License |
-| Biolith | biolith | no | 2 |  | 26.4 | 2026-11-11 | 3.8.0-beta.2 | LGPL-3.0-only |
-| Placebo | placebo | no | 2 |  | 26.1.2 | 2026-10-13 | 26.1.2-10.0.2 | MIT |
-| Prism | prism-lib | no | 2 |  | 26.3 | 2026-09-22 | 1.1.3 | CC-BY-NC-ND-4.0 |
-| Titanium | titanium | no | 2 |  | 26.1.2 | 2026-12-14 | 26.1.2-4.0.19 | MIT |
-| FLIB | flib | sì | 1 |  | 26.1.2 | 2026-09-07 | 26.1.2-0.2.11 | LicenseRef-All-Rights-Reserved |
-| Immersive Aircraft | immersive-aircraft | sì | 1 |  | 26.2 | 2026-10-18 | 1.7.0+26.2 | GPL-3.0-only |
-| Mystical Agriculture | mystical-agriculture | sì | 1 |  | 26.1.2 | 2026-12-07 | 9.0.12 | MIT |
-| Occultism | occultism | sì | 1 |  | 26.3 | 2026-12-14 | 26.3-neoforge-1.272.1 | MIT |
-| ShatterLib / OctoLib | shatterbyte-lib | sì | 1 |  | 26.3 | 2026-12-05 | 0.7.0.2+26.1.2 | LicenseRef-All-Rights-Reserved |
-| Sophisticated Backpacks | sophisticated-backpacks | sì | 1 |  | 26.3 | 2026-12-11 | 26.3-3.26.29.2294 | LicenseRef-All-Rights-Reserved |
-| Sophisticated Storage | sophisticated-storage | sì | 1 |  | 26.3 | 2026-12-11 | 26.2-1.5.139.2276 | LicenseRef-All-Rights-Reserved |
-| XNet | xnet | sì | 1 |  | 26.3 | 2026-12-07 | 26.3-10.0.4 | MIT |
-| Amendments | amendments | no | 1 |  | 26.1.2 | 2026-12-09 | 26.1.2-3.1.1 | LicenseRef-Supplementaries-Team-License-1.1 |
-| Better Library | better-library | no | 1 |  | 26.3 | 2026-10-25 | 2.1.3 | MIT |
-| CodxLib | codxlib | no | 1 |  | 26.3 | 2026-11-03 | 1.6.1+neoforge-26.3 | CC-BY-NC-ND-4.0 |
-| CoroUtil | coroutil | no | 1 |  | 26.2 | 2026-11-03 | 26.2-1.3.8 | LicenseRef-All-Rights-Reserved |
-| Cristel Lib | cristel-lib | no | 1 |  | 26.3 | 2026-09-19 | neoforge-26.3-3.1.13 | CC-BY-NC-ND-4.0 |
-| Fragmentum | fragmentum | no | 1 |  | 26.1.2 | 2026-12-06 | 4.1.0 | LicenseRef-Obscuria-Ecosystem |
-| Glodium | glodium | no | 1 |  | 26.1.2 | 2026-08-08 | 26.1-1.2-neoforge | MIT |
-| Hybrid API [HAPI] | hybrid-api | no | 1 |  | 26.3 | 2026-12-05 | mc26.3-1.2.1-neoforge | MIT |
-| libIPN | libipn | no | 1 |  | 26.3 | 2026-09-27 | neoforge-26.1.2-6.9.0 | AGPL-3.0-or-later |
-| Library Ferret | library-ferret | no | 1 |  | 26.2 | 2026-10-12 | 5.0.1 | LicenseRef-All-Rights-Reserved |
-| Patchouli | patchouli | no | 1 |  | 26.1.2 | 2026-07-10 | 26.1-94-beta | CC-BY-NC-SA-3.0 |
-| UnionLib | unionlib | no | 1 |  | 26.2 | 2026-09-06 | 26.2-13.3-NeoForge | LicenseRef-All-Rights-Reserved |
-| Valhelsia Core | valhelsia-core | no | 1 |  | 26.2 | 2026-11-23 | 1.1.7 | LicenseRef-Custom |
-| AdoraBuild: Structures | adorabuild-structures | sì | 0 |  | 26.3 | 2026-10-15 | 2.12 | LicenseRef-All-Rights-Reserved |
-| AdvancedAE | advancedae | sì | 0 |  | 26.1.2 | 2026-08-08 | 26.1.7 | LGPL-3.0-or-later |
-| Advancement Plaques | advancement-plaques | sì | 0 |  | 26.3 | 2026-09-22 | 1.7.3 | CC-BY-NC-ND-4.0 |
-| AI Improvements: Performance Tuning | ai-improvements | sì | 0 |  | 26.3 | 2026-10-03 | 0.5.5 | LicenseRef-All-Rights-Reserved |
-| Alex's Mobs Continued | alexs-mobs-continued | sì | 0 |  | 26.3 | 2026-11-07 | 2.3.0+26.3-neoforge | GPL-3.0-only |
-| Alternate Current | alternate-current | sì | 0 |  | 26.4 | 2026-12-08 | neoforge-mc26.3-1.9.0 | MIT |
-| AppleSkin | appleskin | sì | 0 |  | 26.3 | 2026-09-17 | 3.0.10+mc26.3 | Unlicense |
-| Applied Energistics 2 Wireless Terminals | applied-energistics-2-wireless-terminals | sì | 0 |  | 26.3 | 2026-12-13 | 26.1.4-beta | MIT |
-| Aquaculture 2 | aquaculture | sì | 0 |  | 26.3 | 2026-11-15 | 2.11.3 | LicenseRef-All-Rights-Reserved |
-| Armor of the Ages | armor-of-the-ages | sì | 0 |  | 26.3 | 2026-10-19 | 1.8.0 | MIT |
-| Artifacts | artifacts | sì | 0 |  | 26.1.2 | 2026-11-23 | 15.1.3 | MIT |
-| AttributeFix | attributefix | sì | 0 |  | 26.3 | 2026-09-25 | 26.3.0.1 | LGPL-2.1-only |
-| Pufferfish's Attributes | attributes | sì | 0 |  | 26.3 | 2026-11-23 | 0.8.4 | LGPL-3.0-only |
-| Awesome Dungeon Ocean | awesome-dungeon-edition-ocean | sì | 0 |  | 26.2 | 2026-10-12 | 4.0.1 | LicenseRef-All-Rights-Reserved |
-| Battle Towers | battle-towers | sì | 0 |  | 26.2 | 2026-09-09 | 1.3.0+mod | GPL-2.0-or-later |
-| Better Advancements | better-advancements | sì | 0 |  | 26.3 | 2026-10-23 | 0.6.0.81 | LicenseRef-Dont-Be-a-Jerk |
-| Better Combat | better-combat | sì | 0 |  | 26.3 | 2026-09-17 | 3.2.2+26.3-neoforge | LicenseRef-All-Rights-Reserved |
-| BetterF3 | betterf3 | sì | 0 |  | 26.3 | 2026-10-04 | 20.0.0 | MIT |
-| Bloxy's Structures | bloxys-structures | sì | 0 |  | 26.2 | 2026-11-12 | 1.18 | MIT |
-| Bronze | bronze | sì | 0 |  | 26.1.2 | 2026-10-24 | 2.3.0+26.1.x | GPL-3.0-only |
-| Comforts | comforts | sì | 0 |  | 26.2 | 2026-06-22 | 16.0.0+26.2 | LGPL-3.0-or-later |
-| Create: Flight Control | create-flight-control | sì | 0 | 43 | 26.3 | 2026-11-20 | 0.8.4b | LicenseRef-All-Rights-Reserved |
-| ChoiceTheorem's Overhauled Village | ct-overhaul-village | sì | 0 |  | 26.3 | 2026-11-08 | 4.2.2b | CC-BY-NC-ND-4.0 |
-| Cut Through | cut-through | sì | 0 |  | 26.3 | 2026-09-23 | 26.3.0 | MPL-2.0 |
-| Effortless Building | effortless-building | sì | 0 |  | 26.3 | 2026-10-10 | 4.3 | LGPL-3.0-only |
-| Enchantment Descriptions | enchantment-descriptions | sì | 0 |  | 26.3 | 2026-09-27 | 26.3.0.2 | LGPL-2.1-only |
-| Ender IO | enderio | sì | 0 |  | 26.1.2 | 2026-11-15 | v9.0.7-alpha | Unlicense |
-| Epic Knights: Shields Armor and Weapons | epic-knights-shields-armor-and-weapons | sì | 0 |  | 26.3 | 2026-12-12 | 10.19 | LicenseRef-All-Rights-Reserved |
-| Explorer's Compass | explorers-compass | sì | 0 |  | 26.3 | 2026-10-04 | 26.3-3.3.2-neoforge | CC-BY-NC-SA-4.0 |
-| Explorify | explorify | sì | 0 |  | 26.3 | 2026-11-08 | v1.6.6 | LicenseRef-All-Rights-Reserved |
-| Extended AE | extended-ae | sì | 0 |  | 26.1.2 | 2026-08-08 | 26.1-1.0.3-neoforge | LGPL-3.0-or-later |
-| Falling Leaves (NeoForge/Forge) | fallingleavesforge | sì | 0 |  | 26.3 | 2026-10-17 | 26.3-3.1.1-beta | LGPL-3.0-only |
-| FastFurnace | fastfurnace | sì | 0 |  | 26.1.2 | 2026-06-19 | 26.1.2-10.0.0 | LicenseRef-All-Rights-Reserved |
-| FastSuite | fastsuite | sì | 0 |  | 26.1.2 | 2026-06-19 | 26.1.2-7.0.0 | LicenseRef-All-Rights-Reserved |
-| Forbidden and Arcanus  | forbidden-arcanus | sì | 0 |  | 26.2 | 2026-11-23 | 2.8.0 | LicenseRef-All-Rights-Reserved |
-| FramedBlocks | framedblocks | sì | 0 |  | 26.1.2 | 2026-10-11 | 11.4.0 | LGPL-3.0-only |
-| Functional Storage | functional-storage | sì | 0 |  | 26.1.2 | 2026-11-29 | 26.1-1.6.6 | MIT |
-| Get It Together, Drops! | get-it-together-drops | sì | 0 |  | 26.3 | 2026-10-03 | v1.5.2 | MIT |
-| Guard Villagers | guard-villagers | sì | 0 |  | 26.3 | 2026-12-05 | 5.0.1 | LicenseRef-Custom |
-| Hopo Better Mineshaft | hopo-better-mineshaft | sì | 0 |  | 26.3 | 2026-09-29 | 1.3.8 | LGPL-3.0-or-later |
-| Hopo Better Ruined Portals | hopo-better-ruined-portals | sì | 0 |  | 26.3 | 2026-09-29 | 1.5.2 | LGPL-3.0-only |
-| Hopo Better Underwater Ruins | hopo-better-underwater-ruins | sì | 0 |  | 26.3 | 2026-09-29 | 1.2.9 | LGPL-3.0-or-later |
-| Immersive Armors | immersive-armors | sì | 0 |  | 26.3 | 2026-11-28 | 1.8.3+26.3 | GPL-3.0-only |
-| Immersive Machinery | immersive-machinery | sì | 0 |  | 26.2 | 2026-10-10 | 0.2.3+26.2 | GPL-3.0-or-later |
-| Improved Village Placement | improved-village-placement | sì | 0 |  | 26.2 | 2026-07-10 | 1.2.0-neoforge-26.2 | MIT |
-| Incendium Legacy | incendium | sì | 0 |  | 26.3 | 2026-10-12 | 5.5.4+26.3 | LicenseRef-Stardust-Labs-License |
-| Industrial Foregoing | industrial-foregoing | sì | 0 |  | 26.1.2 | 2026-12-14 | 26.1.2-3.7.3 | MIT |
-| Inventory Profiles Next | inventory-profiles-next | sì | 0 |  | 26.3 | 2026-09-27 | neoforge-26.3-2.3.8 | AGPL-3.0-or-later |
-| Iron Furnaces | iron-furnaces | sì | 0 |  | 26.1.2 | 2026-06-25 | 4.4.2 | Apache-2.0 |
-| Iron Jetpacks | iron-jetpacks | sì | 0 |  | 26.1.2 | 2026-12-08 | 9.0.4 | MIT |
-| Item Borders | item-borders | sì | 0 |  | 26.3 | 2026-09-22 | 1.3.3 | CC-BY-NC-ND-4.0 |
-| Item Highlighter | item-highlighter | sì | 0 |  | 26.3 | 2026-09-22 | 1.2.3 | CC-BY-NC-ND-4.0 |
-| Jade Addons (Neo/Forge) | jade-addons-forge | sì | 0 |  | 26.1.2 | 2026-10-04 | 26.0.2+neoforge | LicenseRef-All-Rights-Reserved |
-| Just Enough Effect Descriptions (JEED) | just-enough-effect-descriptions-jeed | sì | 0 |  | 26.1.2 | 2026-11-13 | 26.1.2-2.5.3 | LicenseRef-All-Rights-Reserved |
-| Just Enough Resources (JER) | just-enough-resources-jer | sì | 0 |  | 26.3 | 2026-11-05 | 1.11.0.64 | LicenseRef-Dont-Be-a-Jerk |
-| Just Enough Breeding (JEBr) | justenoughbreeding | sì | 0 |  | 26.3 | 2026-10-10 | 3.4.1 | MIT |
-| Leaves Be Gone | leaves-be-gone | sì | 0 |  | 26.3 | 2026-09-26 | 26.3.0 | MPL-2.0 |
-| Legendary Tooltips | legendary-tooltips | sì | 0 |  | 26.3 | 2026-09-22 | 1.6.3 | CC-BY-NC-ND-4.0 |
-| LootJS: KubeJS Addon | lootjs | sì | 0 |  | 26.1.2 | 2026-08-03 | 26.1.2-4.0.0+neoforge | LGPL-3.0-only |
-| Macaw's Bridges | macaws-bridges | sì | 0 |  | 26.3 | 2026-09-29 | 3.1.2 | LicenseRef-All-Rights-Reserved |
-| Macaw's Doors | macaws-doors | sì | 0 |  | 26.3 | 2026-09-29 | 1.1.5 | MIT |
-| Macaw's Fences and Walls | macaws-fences-and-walls | sì | 0 |  | 26.3 | 2026-09-29 | 1.2.1 | MIT |
-| Macaw's Furniture | macaws-furniture | sì | 0 |  | 26.3 | 2026-09-29 | 3.4.2 | LicenseRef-All-Rights-Reserved |
-| Macaw's Lights and Lamps | macaws-lights-and-lamps | sì | 0 |  | 26.3 | 2026-09-29 | 1.1.5 | LicenseRef-All-Rights-Reserved |
-| Macaw's Paintings | macaws-paintings | sì | 0 |  | 26.3 | 2026-09-29 | 1.1.0 | LicenseRef-All-Rights-Reserved |
-| Macaw's Paths and Pavings | macaws-paths-and-pavings | sì | 0 |  | 26.3 | 2026-09-29 | 1.1.1 | MIT |
-| Macaw's Roofs | macaws-roofs | sì | 0 |  | 26.3 | 2026-09-29 | 2.3.2 | LicenseRef-All-Rights-Reserved |
-| Macaw's Stairs | macaws-stairs | sì | 0 |  | 26.3 | 2026-09-29 | 1.0.2 | LicenseRef-All-Rights-Reserved |
-| Macaw's Trapdoors | macaws-trapdoors | sì | 0 |  | 26.3 | 2026-09-29 | 1.1.5 | MIT |
-| Macaw's Windows | macaws-windows | sì | 0 |  | 26.3 | 2026-11-14 | 2.4.3 | LicenseRef-All-Rights-Reserved |
-| Medieval Buildings [End Edition] | medieval-buildings-end-edition | sì | 0 |  | 26.1.2 | 2026-06-16 | 1.2.1 | LicenseRef-All-Rights-Reserved |
-| Medieval Buildings [Nether Edition] | medieval-buildings-nether-edition | sì | 0 |  | 26.1.2 | 2026-04-20 | 1.2.1 | LicenseRef-All-Rights-Reserved |
-| ME Requester | merequester | sì | 0 |  | 26.1.2 | 2026-11-20 | 26.1.2-1.5.2+neoforge | LGPL-3.0-only |
-| MNS - Moog's Nether Structures | mns-moogs-nether-structures | sì | 0 |  | 26.3 | 2026-12-11 | 3.2.1 | LGPL-3.0-only |
-| ModernFix | modernfix | sì | 0 |  | 26.1.2 | 2026-11-28 | 5.27.27+mc26.1.2 | LGPL-3.0-only |
-| Mutant Monsters | mutant-monsters | sì | 0 |  | 26.3 | 2026-12-06 | 26.1.4 | AGPL-3.0-only |
-| Mystical Agradditions | mystical-agradditions | sì | 0 |  | 26.1.2 | 2026-12-08 | 9.0.5 | MIT |
-| Naturalist | naturalist | sì | 0 | 1 | 26.3 | 2026-10-22 | 2.0.7+26.2-neoforge | LicenseRef-Custom |
-| Nature's Compass | natures-compass | sì | 0 |  | 26.3 | 2026-10-04 | 26.3-3.3.1-neoforge | CC-BY-NC-SA-4.0 |
-| Nullscape | nullscape | sì | 0 |  | 26.3 | 2026-09-28 | 2.0.1+26.3 | LicenseRef-Stardust-Labs-License |
-| Nyf's Spiders | nyfs-spiders | sì | 0 |  | 26.1 | 2026-09-29 | 3.0.1 | LGPL-2.1-only |
-| Open Parties and Claims | open-parties-and-claims | sì | 0 |  | 26.3 | 2026-11-30 | neoforge-26.3-0.34.1 | LGPL-3.0-only |
-| Oritech | oritech | sì | 0 |  | 26.1.2 | 2026-12-09 | 2.0.0-exp17 | CC-BY-4.0 |
-| Overflowing Bars | overflowing-bars | sì | 0 |  | 26.3 | 2026-09-26 | 26.3.0 | MPL-2.0 |
-| Pick Up Notifier | pick-up-notifier | sì | 0 |  | 26.3 | 2026-09-23 | 26.3.0 | MPL-2.0 |
-| Powah! | powah | sì | 0 |  | 26.3 | 2026-11-11 | 9.0.0-alpha-neoforge | LGPL-3.0-only |
-| Primity | primity | sì | 0 |  | 26.3 | 2026-11-14 | 0.3.0-beta.2+26.3-neoforge | LicenseRef-Tonis-MMC-License |
-| Re:Avaritia | re-avaritia | sì | 0 |  | 26.3 | 2026-12-07 | 1.4.5+neoforge-26.3 | MIT |
-| Refined Storage - Curios Integration | refined-storage-curios-integration | sì | 0 |  | 26.1.2 | 2026-04-26 | 2.0.1 | MIT |
-| Repurposed Structures - Neoforge/Forge | repurposed-structures-forge | sì | 0 |  | 26.3 | 2026-12-12 | 7.8.6+26.3-neoforge | LGPL-3.0-only |
-| RFTools Utility | rftools-utility | sì | 0 |  | 26.3 | 2026-12-10 | 26.3-10.0.3 | MIT |
-| Simple Storage Network | simple-storage-network | sì | 0 |  | 26.1.2 | 2026-08-23 | 26.1.2-1.13.2 | LicenseRef-All-Rights-Reserved |
-| Pufferfish's Skills | skills | sì | 0 |  | 26.3 | 2026-10-08 | 0.19.2 | LicenseRef-Custom |
-| Sophisticated Backpacks Create Integration | sophisticated-backpacks-create-integration | sì | 0 |  | 26.3 | 2026-10-30 | 26.3-0.1.10.199 | LicenseRef-All-Rights-Reserved |
-| Sophisticated Storage Create Integration | sophisticated-storage-create-integration | sì | 0 |  | 26.2 | 2026-11-30 | 26.1.2-0.1.16.189 | LicenseRef-All-Rights-Reserved |
-| Sparse Structures | sparsestructures | sì | 0 |  | 26.3 | 2026-10-03 | 3.1.5 | MIT |
-| Storage Drawers | storagedrawers | sì | 0 |  | 26.3 | 2026-10-11 | 26.3.0.2+neoforge | MIT |
-| Structory | structory | sì | 0 |  | 26.3 | 2026-09-24 | 1.3.18+26.3 | LicenseRef-Stardust-Labs-License |
-| Subtle Effects | subtle-effects | sì | 0 |  | 26.3 | 2026-12-04 | 1.15.3 | LicenseRef-All-Rights-Reserved |
-| Summoning Rituals | summoningrituals | sì | 0 |  | 26.1.2 | 2026-12-05 | 26.1.2-3.15.1+neoforge | LicenseRef-All-Rights-Reserved |
-| Super Factory Manager | super-factory-manager | sì | 0 |  | 26.1.2 | 2026-07-04 | 4.34.0 | MPL-2.0 |
-| Tectonic | tectonic | sì | 0 |  | 26.3 | 2026-12-09 | 3.1.0+beta3-neoforge-26.3 | MIT |
-| Terralith | terralith | sì | 0 |  | 26.3 | 2026-09-27 | 2.6.5+26.3 | LicenseRef-Stardust-Labs-License |
-| The Bumblezone - NeoForge/Forge | the-bumblezone | sì | 0 | 1 | 26.1.2 | 2026-12-01 | 7.19.9+26.1.2-neoforge | LicenseRef-All-Rights-Reserved |
-| The Lost Castle | the-lost-castle | sì | 0 |  | 26.1.2 | 2026-05-10 | 2.1.1 | LGPL-3.0-only |
-| The Undergarden | the-undergarden | sì | 0 |  | 26.1.2 | 2026-08-24 | 0.9.8 | MIT |
-| Towns and Towers | towns-and-towers | sì | 0 |  | 26.3 | 2026-10-27 | 1.13.13 | CC-BY-NC-SA-4.0 |
-| Traveler's Titles | travelers-titles | sì | 0 |  | 26.1.2 | 2026-06-24 | 26.1.2-NeoForge-6.1.0 | LGPL-3.0-only |
-| Vic's Point Blank | vics-point-blank | sì | 0 | 3 | 26.1.2 | 2026-09-11 | 2.2.0 | LicenseRef-All-Rights-Reserved |
-| Visuality: Reforged | visuality-forge | sì | 0 |  | 26.3 | 2026-11-18 | 3.0.0 | MIT |
-| Xaero's Minimap & World Map - Waystones Compatibility | xaeros-minimap-world-map-waystones-compatibility-forge | sì | 0 |  | 26.1.2 | 2026-04-24 | 2.1.0 | LicenseRef-All-Rights-Reserved |
-| YUNG's Better Desert Temples | yungs-better-desert-temples | sì | 0 |  | 26.1.2 | 2026-09-10 | 26.1.2-NeoForge-5.1.1 | LGPL-3.0-only |
-| YUNG's Better Dungeons | yungs-better-dungeons | sì | 0 |  | 26.1.2 | 2026-09-10 | 26.1.2-NeoForge-6.1.1 | LGPL-3.0-only |
-| YUNG's Better End Island | yungs-better-end-island | sì | 0 |  | 26.1.2 | 2026-09-10 | 26.1.2-NeoForge-4.1.0 | LGPL-3.0-only |
-| YUNG's Better Jungle Temples | yungs-better-jungle-temples | sì | 0 |  | 26.1.2 | 2026-09-10 | 26.1.2-NeoForge-4.1.1 | LGPL-3.0-only |
-| YUNG's Better Mineshafts | yungs-better-mineshafts | sì | 0 |  | 26.1.2 | 2026-09-10 | 26.1.2-NeoForge-6.1.1 | LGPL-3.0-only |
-| YUNG's Better Nether Fortresses | yungs-better-nether-fortresses | sì | 0 |  | 26.1.2 | 2026-09-10 | 26.1.2-NeoForge-4.1.1 | LGPL-3.0-only |
-| YUNG's Better Ocean Monuments | yungs-better-ocean-monuments | sì | 0 |  | 26.1.2 | 2026-09-10 | 26.1.2-NeoForge-5.1.1 | LGPL-3.0-only |
-| YUNG's Better Strongholds | yungs-better-strongholds | sì | 0 |  | 26.1.2 | 2026-09-10 | 26.1.2-NeoForge-6.1.1 | LGPL-3.0-only |
-| YUNG's Better Witch Huts | yungs-better-witch-huts | sì | 0 |  | 26.1.2 | 2026-09-10 | 26.1.2-NeoForge-5.1.1 | LGPL-3.0-only |
-| YUNG's Bridges | yungs-bridges | sì | 0 |  | 26.1.2 | 2026-06-24 | 26.1.2-NeoForge-6.1.0 | LGPL-3.0-only |
-| YUNG's Extras | yungs-extras | sì | 0 |  | 26.1.2 | 2026-06-24 | 26.1.2-NeoForge-6.1.0 | LGPL-3.0-only |
-| Better Advanced Tooltips | better-advanced-tooltips | no | 0 |  | 26.3 | 2026-10-12 | 2603.1.1-build.13 | MIT |
 
-## SOLO-FABRIC (1)
+## Triage originale: `PORT (fermo a 1.21.1)` (257 — FATTO — LIVE: 134, NON INCLUSO: 116, RIMOSSO: 7)
 
-| Mod | Slug | Esplicito | Dip. | GL | Ultima MC | Aggiornato | Versione 26.4 / nota | Licenza |
-|---|---|---|---|---|---|---|---|---|
-| Enderscape | enderscape | sì | 0 |  | 26.4 | 2026-12-09 | 3.0.7+mc26.4 | LicenseRef-Enderscape-Mod-License |
+| Mod | Slug | Stato `v1.0.22` | JAR / Suite live | Dettaglio / Nota |
+|---|---|---|---|---|
+| Create | `create` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `create` (6.0.11, Both) |
+| Sable | `sable` | **NON INCLUSO** | — | NON INCLUSO — sostituito da Valkyrien Skies 2 + VS Eureka (`VS2-Suite-26.4.jar`) |
+| Mekanism | `mekanism` | **FATTO — LIVE** | `Mekanism-Suite-26.4.jar` | `mekanism` (10.8.0, Both) |
+| Farmer's Delight | `farmers-delight` | **FATTO — LIVE** | `FarmersDelight-Suite-26.4.jar` | `farmersdelight` (1.3.0, Both) |
+| Blueprint | `blueprint` | **FATTO — LIVE** | `Abnormals-Suite-26.4.jar` | `blueprint` (8.2.6, Both) |
+| DragonLib | `dragonlib` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `dragonlib` (3.0.29, Both) |
+| Create Aeronautics | `create-aeronautics` | **NON INCLUSO** | — | NON INCLUSO — sostituito da Valkyrien Skies 2 + VS Eureka (`VS2-Suite-26.4.jar`) |
+| [Let's Do] Foundation | `lets-do-foundation` | **FATTO — LIVE** | `LetsDo-Suite-26.4.jar` | `foundation` (1.1.0, Both) |
+| Mechanicals Lib | `mechanicals-lib` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `mechanicals` (1.0.6+26.4, Both) |
+| Ritchie's Projectile Library | `rpl` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `ritchiesprojectilelib` (2.1.2+mc26.4-neoforge, Both) |
+| Ars Nouveau | `ars-nouveau` | **FATTO — LIVE** | `ArsNouveau-Suite-26.4.jar` | `ars_nouveau` (5.14.0, Both) |
+| Botany Pots | `botany-pots` | **FATTO — LIVE** | `Darkhax-Suite-26.4.jar` | `botanypots` (26.4.0.0, Both) |
+| Create Big Cannons | `create-big-cannons` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| CodeChicken Lib | `codechicken-lib` | **FATTO — LIVE** | `Draconic-Suite-26.4.jar` | `codechickenlib` (4.6.1.1, Both) |
+| Strut Your Stuff (Struts) | `strut-your-stuff` | **NON INCLUSO** | — | NON INCLUSO — sostituito da Valkyrien Skies 2 + VS Eureka (`VS2-Suite-26.4.jar`) |
+| Zeta | `zeta` | **FATTO — LIVE** | `Quark-Suite-26.4.jar` | `zeta` (1.1-41, Both) |
+| The Aether | `aether` | **FATTO — LIVE** | `Aether-Suite-26.4.jar` | `aether` (1.5.10, Both) |
+| Almost Unified | `almostunified` | **FATTO — LIVE** | `AlmostReliable-Suite-26.4.jar` | `almostunified` (26.4-0.0.0, Both) |
+| Create: Copycats+ | `copycats` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `copycats` (3.0.11+mc.26.4-neoforge, Both) |
+| Create: Connected | `create-connected` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `create_connected` (1.3.4-mc1.21.1, Both) |
+| Create Encased | `create-encased` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `createcasing` (1.10.1-fix1, Both) |
+| Create: Garnished | `create-garnished` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `garnished` (2.1.9.2, Both) |
+| Create: Power Loader | `create-power-loader` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `create_power_loader` (2.0.5-mc1.21.1, Both) |
+| Create Crafts & Additions | `createaddition` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `createaddition` (1.7.3, Both) |
+| Immersive Engineering | `immersiveengineering` | **FATTO — LIVE** | `ImmersiveEngineering-Suite-26.4.jar` | `immersiveengineering` (12.4.3-194, Both) |
+| Iron's Spells 'n Spellbooks | `irons-spells-n-spellbooks` | **FATTO — LIVE** | `IronsSpellbooks-Suite-26.4.jar` | `irons_spellbooks` (26.4-3.16.4, Both) |
+| Create: Linear Bearing | `linear-bearing` | **NON INCLUSO** | — | NON INCLUSO — sostituito da Valkyrien Skies 2 + VS Eureka (`VS2-Suite-26.4.jar`) |
+| Mekanism Generators | `mekanism-generators` | **FATTO — LIVE** | `Mekanism-Suite-26.4.jar` | `mekanismgenerators` (10.8.0, Both) |
+| Create: TFMG Community Edition | `tfmg-community-edition` | **NON INCLUSO** | — | NON INCLUSO — licenza `MIT-NON-AI`, fermo a 1.21.1; sostituito da Create Diesel Generators + Immersive Engineering |
+| Ace's Spell Utils | `aces-spell-utils` | **FATTO — LIVE** | `IronsSpellbooks-Suite-26.4.jar` | `aces_spell_utils` (26.4-1.2.7.5, Both) |
+| Atlas Lib | `atlas-lib` | **FATTO — LIVE** | `SharedLibs-Suite-26.4.jar` | `atlaslib` (26.4-1.1.14, Both) |
+| Azimuth API | `azimuth-api` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Brandons Core | `brandons-core` | **FATTO — LIVE** | `Draconic-Suite-26.4.jar` | `brandonscore` (3.2.1.9999, Both) |
+| Common Storage Lib | `common-storage-lib` | **FATTO — LIVE** | `AdAstra-Suite-26.4.jar` | `common_storage_lib` (0.0.10, Both) |
+| Create: Deployer API | `deployer` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| FormicAPI | `formicapi` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Lionfish-API | `lionfish-api` | **FATTO — LIVE** | `Cataclysm-Suite-26.4.jar` | `lionfishapi` (3.1, Both) |
+| MariesLib | `marieslib` | **FATTO — LIVE** | `Nourished-Suite-26.4.jar` | `marieslib` (0.1.2-beta.3, Both) |
+| Mysterious Mountain Lib | `mmlib` | **FATTO — LIVE** | `FarmersDelight-Suite-26.4.jar` | `mysterious_mountain_lib` (1.3.16-1.21.1, Both) |
+| [NTGL] NukaTeam's Gun Lib | `ntgl` | **FATTO — LIVE** | `ntgl-26.4-3.1.8.jar` | `ntgl` (3.1.8, Both) |
+| Platform | `platform` | **FATTO — LIVE** | `SharedLibs-Suite-26.4.jar` | `platform` (1.4.0.2640.1, Both) |
+| Quark | `quark` | **FATTO — LIVE** | `Quark-Suite-26.4.jar` | `quark` (4.1-490-SNAPSHOT, Both) |
+| Simply Tooltips | `simply-tooltips` | **NON INCLUSO** | — | NON INCLUSO — escluso dal roster finale 26.4 (fermo a 1.21.x o non necessario nel pack v1.0.22) |
+| Ad Astra | `ad-astra` | **FATTO — LIVE** | `AdAstra-Suite-26.4.jar` | `ad_astra` (1.16.26, Both) |
+| Advanced Peripherals | `advancedperipherals` | **FATTO — LIVE** | `CC-Suite-26.4.jar` | `advancedperipherals` (0.7.62b+26.4, Both) |
+| Create Aeronautics: Dyeable Components | `aeronautics-dyeable-components` | **NON INCLUSO** | — | NON INCLUSO — sostituito da Valkyrien Skies 2 + VS Eureka (`VS2-Suite-26.4.jar`) |
+| AU: Immersive Engineering | `almost-unified-ie` | **FATTO — LIVE** | `ImmersiveEngineering-Suite-26.4.jar` | `almostunified_ie` (1.0.1-mc26.4, Both) |
+| Another Furniture | `another-furniture` | **NON INCLUSO** | — | NON INCLUSO — escluso dal roster finale 26.4 (fermo a 1.21.x o non necessario nel pack v1.0.22) |
+| Applied Mekanistics | `applied-mekanistics` | **FATTO — LIVE** | `AE2-Suite-26.4.jar` | `appmek` (1.6.0+26.4, Both) |
+| Aquaculture Delight | `aquaculture-delight` | **FATTO — LIVE** | `FarmersDelight-Suite-26.4.jar` | `aquaculturedelight` (1.2.0, Both) |
+| Aquamirae | `aquamirae` | **NON INCLUSO** | — | NON INCLUSO — escluso dal roster finale 26.4 (fermo a 1.21.x o non necessario nel pack v1.0.22) |
+| Ars Additions | `ars-additions` | **FATTO — LIVE** | `ArsNouveau-Suite-26.4.jar` | `ars_additions` (26.4-21.3.0, Both) |
+| Ars Énergistique | `ars-energistique` | **FATTO — LIVE** | `AE2-Suite-26.4.jar` | `arseng` (2.1.1-beta, Both) |
+| Ars Ocultas | `ars-ocultas` | **FATTO — LIVE** | `ArsNouveau-Suite-26.4.jar` | `ars_ocultas` (2.6.2, Both) |
+| Atmospheric | `atmospheric` | **FATTO — LIVE** | `Abnormals-Suite-26.4.jar` | `atmospheric` (7.1.1, Both) |
+| Autumnity | `autumnity` | **FATTO — LIVE** | `Abnormals-Suite-26.4.jar` | `autumnity` (6.1.1, Both) |
+| Create: Bells & Whistles | `bellsandwhistles` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `bellsandwhistles` (0.4.7-1.21.1, Both) |
+| Create: Blocks & Bogies | `blocks-bogies` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `create_bb` (1.0.8, Both) |
+| Born in Chaos | `borninchaos` | **RIMOSSO** | — | RIMOSSO — escluso dal filtro temi horror/gore 26.4 |
+| Bosses of Mass Destruction Forge | `bosses-of-mass-destruction-forge` | **FATTO — LIVE** | `BOMD-Suite-26.4.jar` | `bosses_of_mass_destruction` (1.3.3+26.4, Both) |
+| Botany Pots Tiers | `botany-pots-tiers` | **FATTO — LIVE** | `Darkhax-Suite-26.4.jar` | `botanypotstiers` (26.4.0, Both) |
+| Botany Trees | `botany-trees` | **FATTO — LIVE** | `Darkhax-Suite-26.4.jar` | `botanytrees` (26.4.0, Both) |
+| Brewin' And Chewin' | `brewin-and-chewin` | **NON INCLUSO** | — | NON INCLUSO — escluso dal roster finale 26.4 (fermo a 1.21.x o non necessario nel pack v1.0.22) |
+| Buzzier Bees | `buzzier-bees` | **FATTO — LIVE** | `Abnormals-Suite-26.4.jar` | `buzzier_bees` (7.0.1, Both) |
+| Cataclysm: Spellbooks | `cataclysm-spellbooks` | **FATTO — LIVE** | `IronsSpellbooks-Suite-26.4.jar` | `cataclysm_spellbooks` (26.4-1.1.11, Both) |
+| CC:C Bridge | `cccbridge` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `cccbridge` (1.7.3, Both) |
+| Create: Gunsmithing | `cgs` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Charm of Undying | `charm-of-undying` | **FATTO — LIVE** | `QoL-Bundle-26.4.jar` | `charmofundying` (9.1.0+26.4, Both) |
+| Chemica | `chemica` | **NON INCLUSO** | — | NON INCLUSO — escluso dal roster finale 26.4 (fermo a 1.21.x o non necessario nel pack v1.0.22) |
+| Chipped | `chipped` | **NON INCLUSO** | — | NON INCLUSO — escluso dal roster finale 26.4 (fermo a 1.21.x o non necessario nel pack v1.0.22) |
+| Cluttered | `cluttered` | **FATTO — LIVE** | `cluttered-26.4.jar` | `cluttered` (3.0.3+26.4, Both) |
+| Copycats+ aeronautics weight | `copycats-plus-aeronautics-weight` | **NON INCLUSO** | — | NON INCLUSO — sostituito da Valkyrien Skies 2 + VS Eureka (`VS2-Suite-26.4.jar`) |
+| Corn Delight | `corn-delight` | **FATTO — LIVE** | `FarmersDelight-Suite-26.4.jar` | `corn_delight` (1.1.8-1.21.1, Both) |
+| Create: Access Denied | `create-access-denied` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `create_access_denied` (0.0.4+c6.0.10.mc26.4, Both) |
+| Create: Additional Logistics | `create-additional-logistics` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create Aeronautics and Connected Fluid Vessel Compatability | `create-aeronautics-and-connected-fluid-vessel-compatability` | **NON INCLUSO** | — | NON INCLUSO — sostituito da Valkyrien Skies 2 + VS Eureka (`VS2-Suite-26.4.jar`) |
+| Create Aeronautics: Automated Logistics | `create-aeronautics-automated-logistics` | **NON INCLUSO** | — | NON INCLUSO — sostituito da Valkyrien Skies 2 + VS Eureka (`VS2-Suite-26.4.jar`) |
+| Climbable Ropes for Create Aeronautics | `create-aeronautics-climbable-rope` | **NON INCLUSO** | — | NON INCLUSO — sostituito da Valkyrien Skies 2 + VS Eureka (`VS2-Suite-26.4.jar`) |
+| Dyeable Ropes for Create Aeronautics | `create-aeronautics-dyeable-ropes` | **NON INCLUSO** | — | NON INCLUSO — sostituito da Valkyrien Skies 2 + VS Eureka (`VS2-Suite-26.4.jar`) |
+| Create Aeronautics: Encased Fluid Pipes | `create-aeronautics-encased-fluid-pipes` | **NON INCLUSO** | — | NON INCLUSO — sostituito da Valkyrien Skies 2 + VS Eureka (`VS2-Suite-26.4.jar`) |
+| Create Aeronautics: Gadgets & Gizmos | `create-aeronautics-gadgets-and-gizmos` | **NON INCLUSO** | — | NON INCLUSO — sostituito da Valkyrien Skies 2 + VS Eureka (`VS2-Suite-26.4.jar`) |
+| Create Aeronautics: Mekanism Compatibility | `create-aeronautics-mekanism-compatibility` | **NON INCLUSO** | — | NON INCLUSO — sostituito da Valkyrien Skies 2 + VS Eureka (`VS2-Suite-26.4.jar`) |
+| Create Aeronautics Physics Gantry | `create-aeronautics-physics-gantry` | **NON INCLUSO** | — | NON INCLUSO — sostituito da Valkyrien Skies 2 + VS Eureka (`VS2-Suite-26.4.jar`) |
+| Create Aeronautics: Rechiseled Compatibility | `create-aeronautics-rechiseled-compatibility` | **NON INCLUSO** | — | NON INCLUSO — sostituito da Valkyrien Skies 2 + VS Eureka (`VS2-Suite-26.4.jar`) |
+| Create Aeronautics: Throwable Rope Connector | `create-aeronautics-throwable-rope-connector` | **NON INCLUSO** | — | NON INCLUSO — sostituito da Valkyrien Skies 2 + VS Eureka (`VS2-Suite-26.4.jar`) |
+| Create Aeronautics: Toolgun | `create-aeronautics-toolgun` | **NON INCLUSO** | — | NON INCLUSO — sostituito da Valkyrien Skies 2 + VS Eureka (`VS2-Suite-26.4.jar`) |
+| Create Aeronautics: Transmission & Linkage | `create-aeronautics-transmission-linkage` | **NON INCLUSO** | — | NON INCLUSO — sostituito da Valkyrien Skies 2 + VS Eureka (`VS2-Suite-26.4.jar`) |
+| Create Aeronautics x Curios API Compat | `create-aeronautics-x-curios-api-compat` | **NON INCLUSO** | — | NON INCLUSO — sostituito da Valkyrien Skies 2 + VS Eureka (`VS2-Suite-26.4.jar`) |
+| Create: Aeroworks | `create-aeroworks` | **NON INCLUSO** | — | NON INCLUSO — sostituito da Valkyrien Skies 2 + VS Eureka (`VS2-Suite-26.4.jar`) |
+| Create: Ballast | `create-ballast` | **NON INCLUSO** | — | NON INCLUSO — sostituito da Valkyrien Skies 2 + VS Eureka (`VS2-Suite-26.4.jar`) |
+| Create: Better Motors | `create-better-motors` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create Big Cannons: Going Ballistic | `create-big-cannons-going-ballistic` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create: Bionics | `create-bionics` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `createbionics` (2.5.3, Both) |
+| Create: Bits 'n' Bobs | `create-bits-n-bobs` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create: Central Kitchen | `create-central-kitchen` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `create_central_kitchen` (2.6.2b+26.4, Both) |
+| Create Cobblestone | `create-cobblestone` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create: Compatible Storage | `create-compatible-storage` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create Configured | `create-configured` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create Connected: Encased | `create-connected-encased` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create Contraption Terminals | `create-contraption-terminals` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create: Copycat Casing | `create-copycat-casing` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create : CROWNS | `create-crowns` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create Deco | `create-deco` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `createdeco` (2.1.4, Both) |
+| Create: Design n' Decor | `create-design-n-decor` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create: Diesel Generators | `create-diesel-generators` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `createdieselgenerators` (1.21.1-1.3.16, Both) |
+| Create: Dreams & Desires | `create-dreams-and-desires` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `dndesires` (2.3a-BETA, Both) |
+| Create: Electro Energetics | `create-electro-energetics` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create: Enchantable Machinery | `create-enchantable-machinery` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create: Ender Gateway | `create-ender-gateway` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create: Ender Transmission | `create-ender-transmission` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create: Factory Controller | `create-factory-controller` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create: Food | `create-food` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `createfood` (3.2.0+26.4, Both) |
+| Create: Framed | `create-framed` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create: Integrated Farming | `create-integrated-farming` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create Jetpack | `create-jetpack` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create: Mechanical Botany | `create-mechanical-botany` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create Mechanical Chicken | `create-mechanical-chicken` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create Mechanical Extruder | `create-mechanical-extruder` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `create_mechanical_extruder` (1.7.0+26.4, Both) |
+| Create Mechanical Spawner | `create-mechanical-spawner` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create: Metallurgy | `create-metallurgy` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create: Misc and Things | `create-misc-and-things` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create: Mixed Casing | `create-mixed-casing` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create: Mobile Packages | `create-mobile-packages` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create: More Girder | `create-more-girder` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create More: Package Couriers | `create-more-package-couriers` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create More Seats | `create-more-seats` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create: New Age | `create-new-age` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `create_new_age` (1.2.1+mc26.4, Both) |
+| Create Ore Excavation | `create-ore-excavation` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `createoreexcavation` (1.6.8, Both) |
+| Create: Pantographs & Wires | `create-pantographs-and-wires` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create Photomovement | `create-photomovement` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create: Prismatic Shine | `create-prismatic-shine` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create Propulsion: Simulated | `create-propulsion-simulated` | **NON INCLUSO** | — | NON INCLUSO — sostituito da Valkyrien Skies 2 + VS Eureka (`VS2-Suite-26.4.jar`) |
+| Create: Radars | `create-radars` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create Railways Navigator | `create-railways-navigator` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `createrailwaysnavigator` (0.10.1-beta+mc26.4, Both) |
+| Create Ratatouille | `create-ratatouille` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create Realism | `create-realism` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create: Redstone Link GUI | `create-redstone-link-gui` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create: Remote Terminal | `create-remote-terminal` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create: Security Program | `create-security-program` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create: Shuffle Filter | `create-shuffle-filter` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `createshufflefilter` (2.0.5+mc26.4, Both) |
+| Create Sifting | `create-sifting` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `createsifter` (2.2.0+26.4, Both) |
+| Create Simulated Additions | `create-simulated-additions` | **NON INCLUSO** | — | NON INCLUSO — sostituito da Valkyrien Skies 2 + VS Eureka (`VS2-Suite-26.4.jar`) |
+| Create Smart Bounds | `create-smart-bounds` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `smart_bounds` (1.1.0-26.4, Both) |
+| Create: Solar Powered | `create-solar-powered` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create: Solarpunk | `create-solar-punk` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create Station Essentials | `create-station-essentials` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Steam 'n' Rails Neoforge | `create-steam-n-rails-1.21.1` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `railways` (0.3.0-beta.2+neoforge-mc26.4-local, Both) |
+| Create: Steam Powered | `create-steam-powered` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create Stock Bridge | `create-stock-bridge` | **FATTO — LIVE** | `AE2-Suite-26.4.jar` | `createstockbridge` (0.2.0+mc26.4, Both) |
+| Create: Threaded Trains | `create-threaded-trains` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `createthreadedtrains` (1.0.0-26.4, Both) |
+| Create: Track Map (UNOFFICIAL FORK) | `create-track-map-unofficial-fork` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create: Trading floor | `create-trading-floor` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `trading_floor` (3.0.16, Both) |
+| Create Train Lights | `create-train-lights` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create Train Parts | `create-train-parts` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `create_train_parts` (0.7.1, Both) |
+| Create: Train Perspective | `create-train-perspective` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create Train Utilities (Create Train Doors) | `create-trainutilities` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create: Turbines | `create-turbines` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create: Tweaked Controllers | `create-tweaked-controllers` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create Utilities (Unofficial Port) | `create-utilities-unofficial-port` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `createutilities` (0.3.7, Both) |
+| Create: Vintage | `create-vintage-unofficial-port` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create: Atomic | `createatomic` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create: FluidLogistics | `createfluidlogistic` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create: LazyTick | `createlazytick` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `createlazytick` (2.7.36-26.4, Both) |
+| Create Nuclear | `createnuclear` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `createnuclear` (2.0.2, Both) |
+| Creeper Overhaul | `creeper-overhaul` | **NON INCLUSO** | — | NON INCLUSO — escluso dal roster finale 26.4 (fermo a 1.21.x o non necessario nel pack v1.0.22) |
+| Curious Armor Stands | `curious-armor-stands` | **FATTO — LIVE** | `Curios-Suite-26.4.jar` | `curiousarmorstands` (8.0.0, Both) |
+| Deep Aether | `deep-aether` | **FATTO — LIVE** | `Aether-Suite-26.4.jar` | `deep_aether` (26.4-1.1.5.1, Both) |
+| Draconic Evolution | `draconic-evolution` | **FATTO — LIVE** | `Draconic-Suite-26.4.jar` | `draconicevolution` (3.1.4.9999, Both) |
+| Create: Dragons Plus — Aeronautics Coloring Compat | `dragons-plus-dyeable-components-compat` | **NON INCLUSO** | — | NON INCLUSO — escluso dal roster finale 26.4 (fermo a 1.21.x o non necessario nel pack v1.0.22) |
+| Dramatic Doors | `dramatic-doors` | **FATTO — LIVE** | `dramaticdoors-26.4.jar` | `dramaticdoors` (26.4-3.3.2, Both) |
+| Eidolon:Repraised | `eidolonrepraised` | **FATTO — LIVE** | `eidolon_repraised-26.4.jar` | `eidolon_repraised` (0.5.0.9, Both) |
+| Enderman Overhaul | `enderman-overhaul` | **NON INCLUSO** | — | NON INCLUSO — escluso dal roster finale 26.4 (fermo a 1.21.x o non necessario nel pack v1.0.22) |
+| End's Delight | `ends-delight` | **FATTO — LIVE** | `FarmersDelight-Suite-26.4.jar` | `ends_delight` (2.6.1+neoforge.1.21.1, Both) |
+| Environmental | `environmental` | **FATTO — LIVE** | `Abnormals-Suite-26.4.jar` | `environmental` (5.1.0, Both) |
+| Eternal Starlight | `eternal-starlight` | **FATTO — LIVE** | `eternalstarlight-26.4.jar` | `eternal_starlight` (0.9.2, Both) |
+| Expanded Delight | `expanded-delight` | **FATTO — LIVE** | `FarmersDelight-Suite-26.4.jar` | `expandeddelight` (0.1.4, Both) |
+| Explore Ruins: The Aether - Dungeons & Structures | `explore-ruins-aether` | **FATTO — LIVE** | `Aether-Suite-26.4.jar` | `explore_ruins_aether` (1.0.0, Both) |
+| Create: Extended Wrenches | `extended-wrenches` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `extendedwrenches` (1.2.4+mc26.4, Both) |
+| Create: Extra Gauges | `extra-gauges` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `extra_gauges` (2.4.0, Both) |
+| Fruits Delight | `fruits-delight` | **FATTO — LIVE** | `FarmersDelight-Suite-26.4.jar` | `fruitsdelight` (1.2.14+2, Both) |
+| Create: Garnished Additions | `garnished-additions` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Goety - The Dark Arts | `goety` | **FATTO — LIVE** | `goety-3.2.3.jar` | `goety` (3.2.3, Both) |
+| Gravestone and Sable Compatibility Patch | `gravestone-and-sable-compatibility-patch` | **NON INCLUSO** | — | NON INCLUSO — sostituito da Valkyrien Skies 2 + VS Eureka (`VS2-Suite-26.4.jar`) |
+| Handcrafted | `handcrafted` | **NON INCLUSO** | — | NON INCLUSO — escluso dal roster finale 26.4 (fermo a 1.21.x o non necessario nel pack v1.0.22) |
+| Hexerei | `hexerei` | **FATTO — LIVE** | `hexerei-26.4.jar` | `hexerei` (0.5.0.1, Both) |
+| Hybrid Aquatic | `hybrid-aquatic` | **NON INCLUSO** | — | NON INCLUSO — escluso dal roster finale 26.4 (fermo a 1.21.x o non necessario nel pack v1.0.22) |
+| Create: Hypertubes | `hypertube` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `create_hypertube` (0.6.1, Both) |
+| Integrated Dungeons Arise | `integrated-dungeons-arise` | **FATTO — LIVE** | `Worldgen-Suite-26.4.jar` | `integrated_dungeons_arise` (2.1.3+26.4, Both) |
+| Create: Interiors | `interiors` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `interiors` (0.6.1+mc26.4, Both) |
+| Iron's Spells: Incantation | `irons-spells-incantation` | **FATTO — LIVE** | `IronsSpellbooks-Suite-26.4.jar` | `voicespells` (0.10.6, Both) |
+| IronSable (Create Aeronautics) | `ironsable` | **NON INCLUSO** | — | NON INCLUSO — sostituito da Valkyrien Skies 2 + VS Eureka (`VS2-Suite-26.4.jar`) |
+| Jade Sable Compat | `jade-sable-compat` | **NON INCLUSO** | — | NON INCLUSO — sostituito da Valkyrien Skies 2 + VS Eureka (`VS2-Suite-26.4.jar`) |
+| Just Enough Mekanism Multiblocks | `just-enough-mekanism-multiblocks` | **FATTO — LIVE** | `Mekanism-Suite-26.4.jar` | `jei_mekanism_multiblocks` (26.4-7.23, Both) |
+| KubeJS Create | `kubejs-create` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| KubeJS Mekanism | `kubejs-mekanism` | **NON INCLUSO** | — | NON INCLUSO — addon Mekanism 1.21.1 non incluso; 19 mod Mekanism live in `Mekanism-Suite-26.4.jar` |
+| KubeJSable | `kubejsable` | **NON INCLUSO** | — | NON INCLUSO — sostituito da Valkyrien Skies 2 + VS Eureka (`VS2-Suite-26.4.jar`) |
+| Legendary Monsters | `legendary-monsters` | **NON INCLUSO** | — | NON INCLUSO — escluso dal roster finale 26.4 (fermo a 1.21.x o non necessario nel pack v1.0.22) |
+| [Let's Do] Beachparty | `lets-do-beachparty` | **FATTO — LIVE** | `LetsDo-Suite-26.4.jar` | `beachparty` (2.1.7, Both) |
+| [Let's Do] BloomingNature | `lets-do-bloomingnature` | **FATTO — LIVE** | `LetsDo-Suite-26.4.jar` | `bloomingnature` (1.1.15, Both) |
+| [Let's Do] Farm & Charm | `lets-do-farm-charm` | **FATTO — LIVE** | `LetsDo-Suite-26.4.jar` | `farm_and_charm` (1.1.31, Both) |
+| [Let's Do] HerbalBrews | `lets-do-herbalbrews` | **FATTO — LIVE** | `LetsDo-Suite-26.4.jar` | `herbalbrews` (1.1.4, Both) |
+| [Let's Do] Meadow | `lets-do-meadow` | **FATTO — LIVE** | `LetsDo-Suite-26.4.jar` | `meadow` (1.4.12, Both) |
+| [Let's Do] Vinery | `lets-do-vinery` | **FATTO — LIVE** | `LetsDo-Suite-26.4.jar` | `vinery` (1.5.6, Both) |
+| [Let's Do] WilderNature | `lets-do-wildernature` | **FATTO — LIVE** | `LetsDo-Suite-26.4.jar` | `wildernature` (1.1.8, Both) |
+| Linear Bearings Fix | `linear-bearings-fix` | **NON INCLUSO** | — | NON INCLUSO — sostituito da Valkyrien Skies 2 + VS Eureka (`VS2-Suite-26.4.jar`) |
+| Malum | `malum` | **FATTO — LIVE** | `Malum-Suite-26.4.jar` | `malum` (1.8.2, Both) |
+| MekaGenJei (Mekanism Generator addon) | `mekagenjei-mekanism-generator-addon` | **FATTO — LIVE** | `Mekanism-Suite-26.4.jar` | `mekagenjei` (1.2, Both) |
+| MekaJadeUpgrades (Mekanism addon) | `mekajadeupgrades-mekanism-addon` | **FATTO — LIVE** | `Mekanism-Suite-26.4.jar` | `mekajadeupgrade` (1.5-26.4, Both) |
+| Mekanism: Ad Astra Ores | `mekanism-ad-astra-ores` | **FATTO — LIVE** | `Mekanism-Suite-26.4.jar` | `mekanismaaa` (1.1.0, Both) |
+| Mekanism Additions | `mekanism-additions` | **FATTO — LIVE** | `Mekanism-Suite-26.4.jar` | `mekanismadditions` (10.8.0, Both) |
+| Mekanism Curios | `mekanism-curios` | **FATTO — LIVE** | `Mekanism-Suite-26.4.jar` | `mekanismcurios` (1.2.2, Both) |
+| Mekanism: Ponders | `mekanism-ponders` | **NON INCLUSO** | — | NON INCLUSO — addon Mekanism 1.21.1 non incluso; 19 mod Mekanism live in `Mekanism-Suite-26.4.jar` |
+| Mekanism Tools | `mekanism-tools` | **FATTO — LIVE** | `Mekanism-Suite-26.4.jar` | `mekanismtools` (10.8.0, Both) |
+| Mekanism Extra | `mekanism_extra` | **FATTO — LIVE** | `Mekanism-Suite-26.4.jar` | `mekanism_extras` (26.4-1.3.0, Both) |
+| Miner's Delight | `miners-delight` | **FATTO — LIVE** | `FarmersDelight-Suite-26.4.jar` | `minersdelight` (1.4.5, Both) |
+| More Mekanism Processing | `more-mekanism-processing` | **FATTO — LIVE** | `Mekanism-Suite-26.4.jar` | `moremekanismprocessing` (6.8, Both) |
+| Mowzie's Mobs | `mowzies-mobs` | **FATTO — LIVE** | `mowziesmobs-26.4-1.8.2.jar` | `mowziesmobs` (1.8.2, Both) |
+| My Nether's Delight | `my-nethers-delight` | **FATTO — LIVE** | `FarmersDelight-Suite-26.4.jar` | `mynethersdelight` (1.10.4.1, Both) |
+| Nature's Aura | `natures-aura` | **FATTO — LIVE** | `NaturesAura-Suite-26.4.jar` | `naturesaura` (41.10, Both) |
+| Neapolitan | `neapolitan` | **FATTO — LIVE** | `Abnormals-Suite-26.4.jar` | `neapolitan` (6.1.0, Both) |
+| No Tree Punching Remastered | `no-tree-punching-remastered` | **FATTO — LIVE** | `QoL-Bundle-26.4.jar` | `notreepunchingremastered` (1.2, Both) |
+| Nourished | `nourished` | **FATTO — LIVE** | `Nourished-Suite-26.4.jar` | `nourished` (0.2.7-beta.5, Both) |
+| Create: Numismatics | `numismatics` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `numismatics` (1.1.0+26.4, Both) |
+| Ocean's Delight | `oceans-delight` | **FATTO — LIVE** | `FarmersDelight-Suite-26.4.jar` | `oceansdelight` (1.0.4, Both) |
+| PneumaticCraft: Repressurized | `pneumaticcraft-repressurized` | **FATTO — LIVE** | `pneumaticcraft-repressurized-8.2.25+mc26.4.jar` | `pneumaticcraft` (8.2.25, Both) |
+| Polymorph | `polymorph` | **FATTO — LIVE** | `QoL-Bundle-26.4.jar` | `polymorph` (1.2.0+26.4, Both) |
+| Create: Power Grid | `power-grid` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Pretty In Pink | `pretty-in-pink` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `pretty_in_pink` (1.2.1+mc26.4, Both) |
+| Productive Bees | `productivebees` | **FATTO — LIVE** | `productivebees-26.4-13.13.0.jar` | `productivebees` (26.4-13.13.0, Both) |
+| Rechiseled: Create | `rechiseled-create` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Refined Storage - Mekanism Integration | `refined-storage-mekanism-integration` | **FATTO — LIVE** | `RefinedStorage-Suite-26.4.jar` | `refinedstorage_mekanism_integration` (1.2.0-26.4, Both) |
+| Relics | `relics-mod` | **NON INCLUSO** | — | NON INCLUSO — escluso dal roster finale 26.4 (fermo a 1.21.x o non necessario nel pack v1.0.22) |
+| Rotten Creatures | `rottencreatures` | **RIMOSSO** | — | RIMOSSO — escluso dal filtro temi zombie/horror 26.4 |
+| Create: Steel armor blocks | `sab` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Sable & Immersive Engineering Compat | `sable-immersive-engineering-compat` | **NON INCLUSO** | — | NON INCLUSO — sostituito da Valkyrien Skies 2 + VS Eureka (`VS2-Suite-26.4.jar`) |
+| Sable Power Loader Compat | `sable-power-loader-compat` | **NON INCLUSO** | — | NON INCLUSO — sostituito da Valkyrien Skies 2 + VS Eureka (`VS2-Suite-26.4.jar`) |
+| Sable: Weighted | `sable-weighted` | **NON INCLUSO** | — | NON INCLUSO — sostituito da Valkyrien Skies 2 + VS Eureka (`VS2-Suite-26.4.jar`) |
+| Sable: Physics Compat | `sablecompat` | **NON INCLUSO** | — | NON INCLUSO — sostituito da Valkyrien Skies 2 + VS Eureka (`VS2-Suite-26.4.jar`) |
+| Simple Flint Tools | `simple-flint-tools` | **FATTO — LIVE** | `QoL-Bundle-26.4.jar` | `simple_flint_tools` (1.1.0+26.4, Both) |
+| Simply Swords | `simply-swords` | **NON INCLUSO** | — | NON INCLUSO — escluso dal roster finale 26.4 (fermo a 1.21.x o non necessario nel pack v1.0.22) |
+| Aeronautics: simulated copycats | `simulated-copycats` | **NON INCLUSO** | — | NON INCLUSO — sostituito da Valkyrien Skies 2 + VS Eureka (`VS2-Suite-26.4.jar`) |
+| Create Slice & Dice | `slice-and-dice` | **FATTO — LIVE** | `KotlinAddons-Suite-26.4.jar` | `sliceanddice` (4.3.4, Both) |
+| Species | `species` | **NON INCLUSO** | — | NON INCLUSO — escluso dal roster finale 26.4 (fermo a 1.21.x o non necessario nel pack v1.0.22) |
+| Spelunkery | `spelunkery` | **FATTO — LIVE** | `Supplementaries-Suite-26.4.jar` | `spelunkery` (0.4.5+26.4, Both) |
+| Supplementaries Squared | `supplementaries-squared` | **FATTO — LIVE** | `Supplementaries-Suite-26.4.jar` | `suppsquared` (26.4-1.2.18, Both) |
+| The Hordes | `the-hordes` | **RIMOSSO** | — | RIMOSSO — escluso dal filtro temi infezioni/orde 26.4 |
+| Tips | `tips` | **FATTO — LIVE** | `Darkhax-Suite-26.4.jar` | `tipsmod` (26.4.0.0, Both) |
+| Tough as Mekanism | `tough-as-mekanism` | **RIMOSSO** | — | RIMOSSO — addon di Tough As Nails, rimosso con TAN (PR #278) |
+| Twigs | `twigs` | **NON INCLUSO** | — | NON INCLUSO — escluso dal roster finale 26.4 (fermo a 1.21.x o non necessario nel pack v1.0.22) |
+| Upgrade Aquatic | `upgrade-aquatic` | **FATTO — LIVE** | `Abnormals-Suite-26.4.jar` | `upgrade_aquatic` (7.0.4, Both) |
+| Waystones: Sable (Create Aeronautics Addon) | `waystones-sable` | **NON INCLUSO** | — | NON INCLUSO — sostituito da Valkyrien Skies 2 + VS Eureka (`VS2-Suite-26.4.jar`) |
+| Doctor Who: Weeping Angels | `weeping-angels` | **RIMOSSO** | — | RIMOSSO — escluso dal filtro temi horror 26.4 |
+| When Dungeons Arise | `when-dungeons-arise` | **FATTO — LIVE** | `Worldgen-Suite-26.4.jar` | `dungeons_arise` (2.1.68+26.4, Both) |
+| Xaero Train Map | `xaero-train-map` | **RIMOSSO** | — | RIMOSSO — compat Xaero rimossa con la suite Xaero |
+| XNet Gases | `xnet-gases` | **FATTO — LIVE** | `McJty-Suite-26.4.jar` | `xnetgases` (6.0.2-26.4, Both) |
+| Zombie Awareness | `zombie-awareness` | **RIMOSSO** | — | RIMOSSO — escluso dal filtro temi zombie/horror 26.4 |
+| Integrated Patches | `integrated-patches` | **NON INCLUSO** | — | NON INCLUSO — patch compat 1.21.1 superata dai patcher 26.4 |
 
-## MANUALE (5)
+## Triage originale: `PORT (ha 1.21.x)` (26 — FATTO — LIVE: 18, NON INCLUSO: 8)
 
-| Mod | Slug | Esplicito | Dip. | GL | Ultima MC | Aggiornato | Versione 26.4 / nota | Licenza |
-|---|---|---|---|---|---|---|---|---|
-| ftb-library | ftb-library | sì | 3 |  | ? |  |  | see FTB maven |
-| ftb-teams | ftb-teams | sì | 1 |  | ? |  |  | see FTB maven |
-| Antique Atlas | antique-atlas | sì | 0 |  | ? |  |  | GPL-3.0-only |
-| ftb-quests | ftb-quests | sì | 0 |  | ? |  |  | see FTB maven |
-| ftb-xmod-compat | ftb-xmod-compat | sì | 0 |  | ? |  |  | see FTB maven |
+| Mod | Slug | Stato `v1.0.22` | JAR / Suite live | Dettaglio / Nota |
+|---|---|---|---|---|
+| playerAnimator | `playeranimator` | **FATTO — LIVE** | `IronsSpellbooks-Suite-26.4.jar` | `playeranimator` (2.0.2+mc26.4-neoforge, Both) |
+| Lodestone | `lodestonelib` | **FATTO — LIVE** | `Malum-Suite-26.4.jar` | `lodestone` (1.8.2, Both) |
+| Accessories | `accessories` | **NON INCLUSO** | — | NON INCLUSO — sostituito da Curios API (`Curios-Suite-26.4.jar`); owo-lib non richiesto |
+| CERBON's API | `cerbons-api` | **FATTO — LIVE** | `BOMD-Suite-26.4.jar` | `cerbons_api` (1.5.0, Both) |
+| Trimmed | `trimmed` | **FATTO — LIVE** | `VisualsQoL-Shared-Suite-26.4.jar` | `trimmed` (4.0.1+mc26.4-neoforge, Both) |
+| Additional Structures | `additional-structures` | **FATTO — LIVE** | `Worldgen-Suite-26.4.jar` | `additionalstructures` (8.1.1+26.4, Both) |
+| Aether Villages | `aether-villages` | **FATTO — LIVE** | `Aether-Suite-26.4.jar` | `aether_villages` (1.0.8, Both) |
+| Bosses'Rise | `bossesrise` | **NON INCLUSO** | — | NON INCLUSO — escluso dal roster finale 26.4 (fermo a 1.21.x o non necessario nel pack v1.0.22) |
+| Create: Filters Anywhere | `create-filters-anywhere` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create: Meta Logistics | `create-meta-logistics` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Create Stuff 'N Additions | `create-stuff-additions` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Critters and Companions | `critters-and-companions` | **NON INCLUSO** | — | NON INCLUSO — escluso dal roster finale 26.4 (fermo a 1.21.x o non necessario nel pack v1.0.22) |
+| Deeper and Darker | `deeperdarker` | **FATTO — LIVE** | `deeperdarker-neoforge-26.4-1.4.1.jar` | `deeperdarker` (1.4.1, Both) |
+| Create: Direct Chute | `direct-chute` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `direct_chute` (1.1.2-26.4, Both) |
+| Galosphere | `galosphere` | **NON INCLUSO** | — | NON INCLUSO — escluso dal roster finale 26.4 (fermo a 1.21.x o non necessario nel pack v1.0.22) |
+| L_Ender's Cataclysm | `l_enders-cataclysm` | **FATTO — LIVE** | `Cataclysm-Suite-26.4.jar` | `cataclysm` (3.33, Both) |
+| Luki's Crazy Chambers | `lukis-crazy-chambers` | **FATTO — LIVE** | `Worldgen-Suite-26.4.jar` | `mr_lukis_crazychambers` (1.0.3+26.4, Both) |
+| Luki's Grand Capitals | `lukis-grand-capitals` | **FATTO — LIVE** | `Worldgen-Suite-26.4.jar` | `mr_lukis_grandcapitals` (1.1.3+26.4, Both) |
+| Luki's Strongholds | `lukis-strongholds` | **FATTO — LIVE** | `Worldgen-Suite-26.4.jar` | `mr_lukis_strongholds` (1.0+26.4, Both) |
+| Luki's Woodland Mansions | `lukis-woodland-mansions` | **FATTO — LIVE** | `Worldgen-Suite-26.4.jar` | `mr_lukis_woodlandmansions` (1.0+26.4, Both) |
+| Model Gap Fix | `modelfix` | **FATTO — LIVE** | `ClientQoL-Suite-26.4.jar` | `modelfix` (26.4-1.12, Client) |
+| MouseTweaks x Accessories Fix | `mousetweaks-x-accessories-fix` | **NON INCLUSO** | — | NON INCLUSO — sostituito da Curios API (`Curios-Suite-26.4.jar`); owo-lib non richiesto |
+| Philips Ruins | `philips-ruins` | **FATTO — LIVE** | `Worldgen-Suite-26.4.jar` | `philipsruins` (2.2+26.4, Both) |
+| Simple Spears | `simple-spears` | **FATTO — LIVE** | `QoL-Bundle-26.4.jar` | `spearsmod` (1.7.1+26.4, Both) |
+| TorchMaster | `torchmaster` | **FATTO — LIVE** | `QoL-Bundle-26.4.jar` | `torchmaster` (26.4.0-port, Both) |
+| When Dungeons Arise: Seven Seas | `when-dungeons-arise-seven-seas` | **FATTO — LIVE** | `Worldgen-Suite-26.4.jar` | `dungeons_arise_seven_seas` (1.0.4+26.4, Both) |
 
-## BUMP (104)
+## Triage originale: `PORT (ha 26.x)` (7 — FATTO — LIVE: 5, NON INCLUSO: 2)
 
-| Mod | Slug | Esplicito | Dip. | GL | Ultima MC | Aggiornato | Versione 26.4 / nota | Licenza |
-|---|---|---|---|---|---|---|---|---|
-| Architectury API | architectury-api | sì | 31 |  | 26.4 | 2026-12-14 | 23.2.3+neoforge | LGPL-3.0-only |
-| Geckolib | geckolib | no | 23 |  | 26.4 | 2026-12-10 | 5.6-alpha-1 | MIT |
-| Curios API | curios | no | 17 |  | 26.4 | 2026-12-14 | 18.0.0-beta.2+26.4 | LGPL-3.0-or-later |
-| Balm | balm | no | 10 |  | 26.4 | 2026-12-11 | 26.4.0.3+neoforge-26.4 | LicenseRef-All-Rights-Reserved |
-| Cloth Config API | cloth-config | no | 8 |  | 26.4 | 2026-12-13 | 26.4.173+neoforge | LGPL-3.0-only |
-| GuideME | guideme | no | 8 | 4 | 26.4 | 2026-12-12 | 26.4.1-alpha | LicenseRef-Multiple-OSS-Licenses |
-| SuperMartijn642's Config Lib | supermartijn642s-config-lib | no | 8 |  | 26.4 | 2026-12-08 | 1.1.8-neoforge-mc26.4 | LicenseRef-All-Rights-Reserved |
-| SuperMartijn642's Core Lib | supermartijn642s-core-lib | no | 8 |  | 26.4 | 2026-12-13 | 1.1.28-neoforge-mc26.4 | LicenseRef-All-Rights-Reserved |
-| Prickle | prickle | no | 6 |  | 26.4 | 2026-12-10 | 26.4.0.1 | LGPL-2.1-only |
-| Resourceful Lib | resourceful-lib | no | 5 | 1 | 26.4 | 2026-12-12 | 7.0.0 | MIT |
-| Just Enough Items (JEI) | jei | sì | 4 |  | 26.4 | 2026-12-14 | 32.4.0.8 | MIT |
-| Fusion (Connected Textures) | fusion-connected-textures | no | 4 |  | 26.4 | 2026-12-14 | 1.3.17-neoforge-mc26.4 | LicenseRef-All-Rights-Reserved |
-| Fzzy Config | fzzy-config | no | 4 |  | 26.4 | 2026-12-09 | 0.7.7+26.4+neoforge | LicenseRef-TDL-M |
-| Resourceful Config | resourceful-config | no | 4 |  | 26.4 | 2026-12-10 | 7.0.0 | MIT |
-| YetAnotherConfigLib (YACL) | yacl | no | 4 |  | 26.4 | 2026-12-09 | 3.9.12+26.4-neoforge | LGPL-3.0-or-later |
-| GlitchCore | glitchcore | no | 3 |  | 26.4 | 2026-12-13 | 26.3.0.0.6 | LicenseRef-All-Rights-Reserved |
-| Modonomicon | modonomicon | no | 3 |  | 26.4 | 2026-12-14 | 26.4-2.28.0 | MIT AND CC-BY-4.0 |
-| Moog's Structure Lib (moogs_structures) | moogs-structure-lib | no | 3 |  | 26.4 | 2026-12-10 | 4.1.1-neoforge-26.4 | LGPL-3.0-only |
-| Formations (Structure Library) | formations | sì | 2 |  | 26.4 | 2026-12-08 | 1.0.4-neoforge-mc26.4 | LicenseRef-All-Rights-Reserved |
-| Jade 🔍 | jade | sì | 2 |  | 26.4 | 2026-12-09 | 26.4.1+neoforge | CC-BY-NC-SA-4.0 |
-| Rechiseled | rechiseled | sì | 2 |  | 26.4 | 2026-12-14 | 1.3.0-neoforge-mc26.4 | LicenseRef-All-Rights-Reserved |
-| Waystones | waystones | sì | 2 |  | 26.4 | 2026-12-08 | 26.4.0.1+neoforge-26.4 | LicenseRef-All-Rights-Reserved |
-| Athena | athena-ctm | no | 2 |  | 26.4 | 2026-12-14 | 4.9.0 | MIT |
-| Integrated API | integrated-api | no | 2 |  | 26.4 | 2026-12-13 | 1.10.1 | AGPL-3.0-only |
-| SmartBrainLib | smartbrainlib | no | 2 |  | 26.4 | 2026-12-10 | 2.0.3 | MPL-2.0 |
-| [ETF] Entity Texture Features | entitytexturefeatures | sì | 1 |  | 26.4 | 2026-12-09 | 7.2.9-neoforge-26.4 | LGPL-3.0-only |
-| GraveStone Mod | gravestone-mod | sì | 1 |  | 26.4 | 2026-12-08 | neoforge-1.0.42+26.4 | LicenseRef-All-Rights-Reserved |
-| Mouse Tweaks | mouse-tweaks | sì | 1 |  | 26.4 | 2026-12-10 | 26.4-2.32-neoforge | BSD-3-Clause |
-| Tom's Simple Storage Mod | toms-storage | sì | 1 |  | 26.4 | 2026-12-12 | 26.4-2.13.0 | MIT |
-| Xaero's World Map | xaeros-world-map | sì | 1 | 3 | 26.4 | 2026-12-13 | neoforge-26.4-1.47.6 | LicenseRef-All-Rights-Reserved |
-| Almanac | almanac | no | 1 |  | 26.4 | 2026-12-08 | 1.26.11.1 | LGPL-3.0-only |
-| AzureLib | azurelib | no | 1 |  | 26.4 | 2026-12-08 | 4.1.12 | MIT |
-| Collective | collective | no | 1 |  | 26.4 | 2026-12-14 | 26.4.0-8.98-fabric+forge+neo | LicenseRef-All-Rights-Reserved |
-| CreativeCore | creativecore | no | 1 |  | 26.4 | 2026-12-14 | 2.14.26 | LGPL-3.0-only |
-| JamLib | jamlib | no | 1 |  | 26.4 | 2026-12-09 | 2.3.3+26.4.x | MIT |
-| Searchables | searchables | no | 1 |  | 26.4 | 2026-12-10 | 1.0.1 | MIT |
-| TerraBlender | terrablender | no | 1 |  | 26.4 | 2026-12-12 | 26.3.0.0.10 | LGPL-3.0-only |
-| 3D Skin Layers | 3dskinlayers | sì | 0 |  | 26.4 | 2026-12-09 | 1.12.0 | LicenseRef-tr7zw-Protective-License |
-| Advanced Netherite | advanced-netherite | sì | 0 |  | 26.4 | 2026-12-13 | neoforge-2.4.5-mc26.4 | LicenseRef-Custom |
-| AmbientSounds | ambientsounds | sì | 0 |  | 26.4 | 2026-12-11 | 6.3.12 | LGPL-3.0-only |
-| BadOptimizations | badoptimizations | sì | 0 |  | 26.4 | 2026-12-08 | 3.0.2 | ISC |
-| Biomes O' Plenty | biomes-o-plenty | sì | 0 |  | 26.4 | 2026-12-13 | 26.3.0.0.31 | LicenseRef-All-Rights-Reserved |
-| Building Wands | building-wands | sì | 0 |  | 26.4 | 2026-12-10 | 3.3.5_release_neoforge_26.4 | Apache-2.0 |
-| Chat Heads | chat-heads | sì | 0 |  | 26.4 | 2026-12-09 | 1.3.4 | MPL-2.0 |
-| Chunk Loaders | chunk-loaders | sì | 0 |  | 26.4 | 2026-12-08 | 1.2.9-neoforge-mc26.4 | LicenseRef-All-Rights-Reserved |
-| Chunky | chunky | sì | 0 |  | 26.4 | 2026-12-12 | 1.5.120 | GPL-3.0-only |
-| Clumps | clumps | sì | 0 |  | 26.4 | 2026-12-09 | 26.4.1 | MIT |
-| Connected Glass | connected-glass | sì | 0 |  | 26.4 | 2026-12-08 | 1.1.14-neoforge-mc26.4 | LicenseRef-All-Rights-Reserved |
-| Construction Sticks | construction-sticks | sì | 0 |  | 26.4 | 2026-12-09 | 6.0.0 | MIT |
-| Controlling | controlling | sì | 0 |  | 26.4 | 2026-12-10 | 26.4.3 | MIT |
-| Cooking for Blockheads | cooking-for-blockheads | sì | 0 |  | 26.4 | 2026-12-08 | 26.4.0.1+neoforge-26.4 | LicenseRef-All-Rights-Reserved |
-| Crafting Tweaks | crafting-tweaks | sì | 0 |  | 26.4 | 2026-12-08 | 26.4.0.1+neoforge-26.4 | LicenseRef-All-Rights-Reserved |
-| Crash Assistant | crash-assistant | sì | 0 | 1 | 26.4 | 2026-12-10 | 1.11.15 | LicenseRef-LicenseRef-KostromDan-MML-1.1.3 |
-| Default Options | default-options | sì | 0 |  | 26.4 | 2026-12-08 | 26.4.0.1+neoforge-26.4 | LicenseRef-All-Rights-Reserved |
-| Double Doors | double-doors | sì | 0 |  | 26.4 | 2026-12-11 | 26.4.0-7.5-fabric+forge+neo | LicenseRef-All-Rights-Reserved |
-| Dungeons and Taverns | dungeons-and-taverns | sì | 0 |  | 26.4 | 2026-11-18 | 6.2.0+mod | LicenseRef-All-Rights-Reserved |
-| Dungeons and Taverns Ancient City Overhaul | dungeons-and-taverns-ancient-city-overhaul | sì | 0 |  | 26.4 | 2026-12-09 | 4.1+mod | LicenseRef-All-Rights-Reserved |
-| Dungeons and Taverns Ocean Monument Overhaul | dungeons-and-taverns-ocean-monument-overhaul | sì | 0 |  | 26.4 | 2026-09-17 | 2.3+mod | LicenseRef-All-Rights-Reserved |
-| Dungeons and Taverns Pillager Outpost Overhaul | dungeons-and-taverns-pillager-outpost-overhaul | sì | 0 |  | 26.4 | 2026-09-19 | 3.4.2+mod | LicenseRef-All-Rights-Reserved |
-| Dungeons and Taverns Stronghold Overhaul | dungeons-and-taverns-stronghold-overhaul | sì | 0 |  | 26.4 | 2026-12-09 | 3.1+mod | LicenseRef-All-Rights-Reserved |
-| Dungeons and Taverns Woodland Mansion Overhaul | dungeons-and-taverns-woodland-mansion-overhaul | sì | 0 |  | 26.4 | 2026-09-19 | 2.2.1+mod | LicenseRef-All-Rights-Reserved |
-| Durability Tooltip | durability-tooltip | sì | 0 |  | 26.4 | 2026-12-08 | 1.2.0-neoforge-mc26.4 | LicenseRef-All-Rights-Reserved |
-| Dynamic FPS | dynamic-fps | sì | 0 |  | 26.4 | 2026-12-13 | 3.11.12 | MIT |
-| Ecologics | ecologics | sì | 0 |  | 26.4 | 2026-12-14 | 2.8.1-NeoFab | LicenseRef-Multiple |
-| [EMF] Entity Model Features | entity-model-features | sì | 0 |  | 26.4 | 2026-12-09 | 3.3.16-neoforge-26.4 | LGPL-3.0-only |
-| Entity Culling | entityculling | sì | 0 |  | 26.4 | 2026-12-08 | 1.12.3 | LicenseRef-tr7zw-Protective-License |
-| FallingTree | fallingtree | sì | 0 |  | 26.4 | 2026-12-10 | 26.4-26.4.0.2 | LGPL-3.0-only |
-| Farming for Blockheads | farming-for-blockheads | sì | 0 |  | 26.4 | 2026-12-08 | 26.4.0.1+neoforge-26.4 | LicenseRef-All-Rights-Reserved |
-| FerriteCore | ferrite-core | sì | 0 |  | 26.4 | 2026-03-24 | 9.0.0-neoforge | MIT |
-| Formations Nether | formations-nether | sì | 0 |  | 26.4 | 2026-09-11 | 1.0.5b-mc1.21+ | LicenseRef-All-Rights-Reserved |
-| Formations Overworld | formations-overworld | sì | 0 |  | 26.4 | 2026-09-16 | 1.0.5c-mc1.21+ | LicenseRef-All-Rights-Reserved |
-| Friends&Foes (Forge/NeoForge) | friends-and-foes-forge | sì | 0 |  | 26.4 | 2026-12-09 | neoforge-5.0.7+mc26.4 | CC-BY-NC-ND-4.0 |
-| Item Collectors | item-collectors | sì | 0 |  | 26.4 | 2026-12-08 | 1.1.12-neoforge-mc26.4 | LicenseRef-All-Rights-Reserved |
-| Just Enough Professions (JEP) | just-enough-professions-jep | sì | 0 |  | 26.4 | 2026-12-09 | 14.0.0 | MIT |
-| Just Hammers | just-hammers | sì | 0 |  | 26.4 | 2026-12-11 | 26.4.0.1 | GPL-3.0-only |
-| KleeSlabs | kleeslabs | sì | 0 |  | 26.4 | 2026-12-08 | 26.4.0.1+neoforge-26.4 | LicenseRef-All-Rights-Reserved |
-| Ksyxis | ksyxis | sì | 0 |  | 26.4 | 2026-10-08 | 1.4.6 | MIT |
-| Lithium | lithium | sì | 0 |  | 26.4 | 2026-12-08 | mc26.4-0.27.0-neoforge | LGPL-3.0-only |
-| Let Me Despawn | lmd | sì | 0 |  | 26.4 | 2026-12-08 | 1.26.11.1 | LGPL-3.0-only |
-| Lootr | lootr | sì | 0 |  | 26.4 | 2026-12-13 | 1.26.43.126 | LicenseRef-All-Rights-Reserved |
-| MES - Moog's End Structures | mes-moogs-end-structures | sì | 0 |  | 26.4 | 2026-12-09 | 2.2.1 | LGPL-3.0-only |
-| MVS - Moog's Voyager Structures | moogs-voyager-structures | sì | 0 |  | 26.4 | 2026-12-09 | 5.2.1 | MIT |
-| More Culling | moreculling | sì | 0 |  | 26.4 | 2026-12-09 | 1.10.0-beta.1 | GPL-3.0-only |
-| NetherPortalFix | netherportalfix | sì | 0 |  | 26.4 | 2026-12-08 | 26.4.0.1+neoforge-26.4 | LicenseRef-All-Rights-Reserved |
-| No Chat Reports | no-chat-reports | sì | 0 |  | 26.4 | 2026-12-13 | NeoForge-MC26.4-v2.22.0 | WTFPL |
-| Not Enough Animations | not-enough-animations | sì | 0 |  | 26.4 | 2026-12-09 | 1.12.8 | LicenseRef-tr7zw-Protective-License |
-| Packet Fixer | packet-fixer | sì | 0 |  | 26.4 | 2026-12-09 | 3.3.7 | MIT |
-| Particle Core | particle-core | sì | 0 |  | 26.4 | 2026-12-09 | 0.3.3+26.4+neoforge | MIT |
-| Ping Wheel | ping-wheel | sì | 0 |  | 26.4 | 2026-12-10 | 1.12.1 | MIT |
-| RightClickHarvest | rightclickharvest | sì | 0 |  | 26.4 | 2026-12-09 | 4.7.2+26.4.x | MIT |
-| Serene Seasons | serene-seasons | sì | 0 |  | 26.4 | 2026-12-13 | 26.1.2.0.13 | LicenseRef-All-Rights-Reserved |
-| Shulker Box Tooltip | shulkerboxtooltip | sì | 0 |  | 26.4 | 2026-12-11 | 5.4.4+26.4-neoforge | MIT |
-| Simple Magnets | simple-magnets | sì | 0 |  | 26.4 | 2026-12-14 | 1.1.12.2-neoforge-mc26.4 | LicenseRef-All-Rights-Reserved |
-| Simple Voice Chat | simple-voice-chat | sì | 0 |  | 26.4 | 2026-12-12 | neoforge-2.6.28+26.4 | LicenseRef-All-Rights-Reserved |
-| Sound Physics Remastered | sound-physics-remastered | sì | 0 |  | 26.4 | 2026-12-10 | neoforge-1.5.4+26.4 | GPL-3.0-only |
-| spark | spark | sì | 0 |  | 26.4 | 2026-12-10 | 1.10.201-neoforge | GPL-3.0-only |
-| Structure Layout Optimizer | structure-layout-optimizer | sì | 0 |  | 26.4 | 2026-12-10 | 1.1.6+26.4-neoforge | MIT |
-| Tough As Nails | tough-as-nails | sì | 0 |  | 26.4 | 2026-12-13 | 21.11.0.13 | LicenseRef-All-Rights-Reserved |
-| Trash Cans | trash-cans | sì | 0 |  | 26.4 | 2026-12-08 | 1.1.2-neoforge-mc26.4 | LicenseRef-All-Rights-Reserved |
-| TrashSlot | trashslot | sì | 0 |  | 26.4 | 2026-12-08 | 26.4.0.1+neoforge-26.4 | LicenseRef-All-Rights-Reserved |
-| Trek | trek | sì | 0 |  | 26.4 | 2026-12-14 | B0.6.2.2+mod | MIT |
-| Xaero's Minimap | xaeros-minimap | sì | 0 |  | 26.4 | 2026-12-13 | neoforge-26.4-26.6.5 | LicenseRef-All-Rights-Reserved |
-| Kotlin for Forge | kotlin-for-forge | no | 0 |  | 26.4 | 2026-12-10 | 6.6.0 | LGPL-2.1-only |
-| MezzConfig | mezzconfig | no | 0 |  | 26.4 | 2026-12-14 | 0.7.4 | MIT |
+| Mod | Slug | Stato `v1.0.22` | JAR / Suite live | Dettaglio / Nota |
+|---|---|---|---|---|
+| Create: Dragons Plus | `create-dragons-plus` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `create_dragons_plus` (1.11.9, Both) |
+| oωo (owo-lib) | `owo-lib` | **NON INCLUSO** | — | NON INCLUSO — sostituito da Curios API (`Curios-Suite-26.4.jar`); owo-lib non richiesto |
+| Chef's Delight - Farmer's Delight Villagers | `chefs-delight` | **FATTO — LIVE** | `FarmersDelight-Suite-26.4.jar` | `chefsdelight` (1.0.6, Both) |
+| Create: Enchantment Industry | `create-enchantment-industry` | **FATTO — LIVE** | `Create-Suite-26.4.jar` | `create_enchantment_industry` (2.5.4b, Both) |
+| Create: Ultimate Factory | `create-ultimate-factory` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| NoisiumForked | `noisiumforked` | **FATTO — LIVE** | `PerfUtils-Suite-26.4.jar` | `noisium` (2.8.5+mc26.4-neoforge, Both) |
+| Rustic Delight | `rustic-delight` | **FATTO — LIVE** | `FarmersDelight-Suite-26.4.jar` | `rusticdelight` (1.7.1, Both) |
 
-## RIMUOVERE (2)
+## Triage originale: `ATTESA (NeoForge 26.x)` (165 — FATTO — LIVE: 156, NON INCLUSO: 7, RIMOSSO: 2)
 
-| Mod | Slug | Esplicito | Dip. | GL | Ultima MC | Aggiornato | Versione 26.4 / nota | Licenza |
-|---|---|---|---|---|---|---|---|---|
-| VulkanModNeoForge | vulkanmodneoforge | sì | 0 |  | 1.21.3 | 2026-06-29 | 26.4 ha Vulkan nativo | LGPL-3.0-only |
-| Forgified Fabric API | forgified-fabric-api | no | 0 |  | 26.2 | 2026-10-23 | serviva a VulkanMod; tenere solo se altri la richiedono | Apache-2.0 |
+| Mod | Slug | Stato `v1.0.22` | JAR / Suite live | Dettaglio / Nota |
+|---|---|---|---|---|
+| YUNG's API | `yungs-api` | **FATTO — LIVE** | `Yungs-Suite-26.4.jar` | `yungsapi` (26.4-NeoForge-6.1.3, Both) |
+| Applied Energistics 2 | `ae2` | **FATTO — LIVE** | `AE2-Suite-26.4.jar` | `ae2` (26.4.0-homebaked, Both) |
+| Bookshelf | `bookshelf-lib` | **FATTO — LIVE** | `Darkhax-Suite-26.4.jar` | `bookshelf` (26.4.0.0, Both) |
+| Moonlight Lib | `moonlight` | **FATTO — LIVE** | `Supplementaries-Suite-26.4.jar` | `moonlight` (26.1.2-4.4.3, Both) |
+| Puzzles Lib | `puzzles-lib` | **FATTO — LIVE** | `Fuzs-Suite-26.4.jar` | `puzzleslib` (26.4.1, Both) |
+| Iceberg | `iceberg` | **FATTO — LIVE** | `Iceberg-Suite-26.4.jar` | `iceberg` (1.4.3.2, Both) |
+| McJtyLib | `mcjtylib` | **FATTO — LIVE** | `McJty-Suite-26.4.jar` | `mcjtylib` (26.4-11.0.6, Both) |
+| Rhino | `rhino` | **FATTO — LIVE** | `KubeJS-Suite-26.4.jar` | `rhino` (2101.2.8-local.1797283071, Both) |
+| Sophisticated Core | `sophisticated-core` | **FATTO — LIVE** | `Sophisticated-Suite-26.4.jar` | `sophisticatedcore` (1.5.48, Both) |
+| KubeJS | `kubejs` | **FATTO — LIVE** | `KubeJS-Suite-26.4.jar` | `kubejs` (26.4-8.0.6, Both) |
+| RFTools Base | `rftools-base` | **FATTO — LIVE** | `McJty-Suite-26.4.jar` | `rftoolsbase` (26.4-11.0.6, Both) |
+| Cucumber Library | `cucumber` | **FATTO — LIVE** | `Cucumber-Suite-26.4.jar` | `cucumber` (9.0.8, Both) |
+| Lithostitched | `lithostitched` | **FATTO — LIVE** | `Worldgen-Suite-26.4.jar` | `lithostitched` (2.0.8+beta1, Both) |
+| CC: Tweaked | `cc-tweaked` | **FATTO — LIVE** | `CC-Suite-26.4.jar` | `computercraft` (1.122.0, Both) |
+| Iron's Lib | `irons-lib` | **FATTO — LIVE** | `IronsSpellbooks-Suite-26.4.jar` | `irons_lib` (26.4-2.4.0, Both) |
+| Refined Storage | `refined-storage` | **FATTO — LIVE** | `RefinedStorage-Suite-26.4.jar` | `refinedstorage` (3.2.1-26.4, Both) |
+| Supplementaries | `supplementaries` | **FATTO — LIVE** | `Supplementaries-Suite-26.4.jar` | `supplementaries` (26.1.2-4.0.3, Both) |
+| Biolith | `biolith` | **FATTO — LIVE** | `Quark-Suite-26.4.jar` | `biolith` (3.8.0-beta.2+26.3.99cccd3, Both) |
+| Placebo | `placebo` | **FATTO — LIVE** | `Placebo-Suite-26.4.jar` | `placebo` (10.0.3, Both) |
+| Prism | `prism-lib` | **FATTO — LIVE** | `Iceberg-Suite-26.4.jar` | `prism` (1.1.3, Both) |
+| Titanium | `titanium` | **FATTO — LIVE** | `Titanium-Suite-26.4.jar` | `titanium` (4.0.19, Both) |
+| FLIB | `flib` | **FATTO — LIVE** | `StorageNetwork-Suite-26.4.jar` | `flib` (0.2.11+26.4, Both) |
+| Immersive Aircraft | `immersive-aircraft` | **FATTO — LIVE** | `Immersive-Suite-26.4.jar` | `immersive_aircraft` (26.4-SNAPSHOT, Both) |
+| Mystical Agriculture | `mystical-agriculture` | **FATTO — LIVE** | `Mystical-Suite-26.4.jar` | `mysticalagriculture` (9.0.12, Both) |
+| Occultism | `occultism` | **FATTO — LIVE** | `Occultism-Suite-26.4.jar` | `occultism` (1.272.1, Both) |
+| ShatterLib / OctoLib | `shatterbyte-lib` | **FATTO — LIVE** | `Mekanism-Suite-26.4.jar` | `shatterlib` (0.7.0-beta.7+26.4, Both) |
+| Sophisticated Backpacks | `sophisticated-backpacks` | **FATTO — LIVE** | `Sophisticated-Suite-26.4.jar` | `sophisticatedbackpacks` (3.26.29, Both) |
+| Sophisticated Storage | `sophisticated-storage` | **FATTO — LIVE** | `Sophisticated-Suite-26.4.jar` | `sophisticatedstorage` (1.5.140, Both) |
+| XNet | `xnet` | **FATTO — LIVE** | `McJty-Suite-26.4.jar` | `xnet` (26.4-11.0.6, Both) |
+| Amendments | `amendments` | **FATTO — LIVE** | `Supplementaries-Suite-26.4.jar` | `amendments` (26.1.2-3.1.1, Both) |
+| Better Library | `better-library` | **FATTO — LIVE** | `better_lib-neoforge-26.4-2.1.3.jar` | `better_lib` (2.1.3, Both) |
+| CodxLib | `codxlib` | **FATTO — LIVE** | `AlexsMobs-Suite-26.4.jar` | `codxlib` (1.6.1, Both) |
+| CoroUtil | `coroutil` | **RIMOSSO** | — | RIMOSSO — dipendenza di Zombie Awareness, non necessaria su 26.4 |
+| Cristel Lib | `cristel-lib` | **FATTO — LIVE** | `Worldgen-Suite-26.4.jar` | `cristellib` (3.1.13, Both) |
+| Fragmentum | `fragmentum` | **NON INCLUSO** | — | NON INCLUSO — escluso dal roster finale 26.4 (fermo a 1.21.x o non necessario nel pack v1.0.22) |
+| Glodium | `glodium` | **FATTO — LIVE** | `AE2-Suite-26.4.jar` | `glodium` (26.4-1.2-neoforge, Both) |
+| Hybrid API [HAPI] | `hybrid-api` | **FATTO — LIVE** | `KotlinAddons-Suite-26.4.jar` | `hapi` (1.2.1, Both) |
+| libIPN | `libipn` | **FATTO — LIVE** | `libIPN-neoforge-26.4-6.10.0.jar` | `libipn` (6.10.0, Client) |
+| Library Ferret | `library-ferret` | **FATTO — LIVE** | `Worldgen-Suite-26.4.jar` | `libraryferret` (5.0.1, Both) |
+| Patchouli | `patchouli` | **FATTO — LIVE** | `NaturesAura-Suite-26.4.jar` | `patchouli` (26.4-94, Both) |
+| UnionLib | `unionlib` | **FATTO — LIVE** | `AntiqueAtlas-Suite-26.4.jar` | `unionlib` (26.4-13.3-NeoForge, Both) |
+| Valhelsia Core | `valhelsia-core` | **FATTO — LIVE** | `ForbiddenArcanus-Suite-26.4.jar` | `valhelsia_core` (1.1.7, Both) |
+| AdoraBuild: Structures | `adorabuild-structures` | **FATTO — LIVE** | `Worldgen-Suite-26.4.jar` | `adorabuild_structures` (2.12.0+26.4, Both) |
+| AdvancedAE | `advancedae` | **FATTO — LIVE** | `AE2-Suite-26.4.jar` | `advanced_ae` (26.4.0, Both) |
+| Advancement Plaques | `advancement-plaques` | **FATTO — LIVE** | `Iceberg-Suite-26.4.jar` | `advancementplaques` (1.7.3, Both) |
+| AI Improvements: Performance Tuning | `ai-improvements` | **FATTO — LIVE** | `PerfUtils-Suite-26.4.jar` | `aiimprovements` (0.5.5, Both) |
+| Alex's Mobs Continued | `alexs-mobs-continued` | **FATTO — LIVE** | `AlexsMobs-Suite-26.4.jar` | `alexsmobs` (2.2.3, Both) |
+| Alternate Current | `alternate-current` | **FATTO — LIVE** | `PerfUtils-Suite-26.4.jar` | `alternate_current` (1.9.0, Both) |
+| AppleSkin | `appleskin` | **FATTO — LIVE** | `QoL-Bundle-26.4.jar` | `appleskin` (3.0.10+mc26.4, Both) |
+| Applied Energistics 2 Wireless Terminals | `applied-energistics-2-wireless-terminals` | **FATTO — LIVE** | `AE2-Suite-26.4.jar` | `ae2wtlib` (260.0.0-SNAPSHOT, Both) |
+| Aquaculture 2 | `aquaculture` | **FATTO — LIVE** | `Aquaculture-26.4-2.10.2.jar` | `aquaculture` (2.10.2, Both) |
+| Armor of the Ages | `armor-of-the-ages` | **FATTO — LIVE** | `armoroftheages-neoforge-26.4-1.8.0.jar` | `armoroftheages` (1.8.0, Both) |
+| Artifacts | `artifacts` | **FATTO — LIVE** | `Curios-Suite-26.4.jar` | `artifacts` (15.1.3, Both) |
+| AttributeFix | `attributefix` | **FATTO — LIVE** | `Darkhax-Suite-26.4.jar` | `attributefix` (26.4.0.0, Both) |
+| Pufferfish's Attributes | `attributes` | **FATTO — LIVE** | `Puffish-Suite-26.4.jar` | `puffish_attributes` (0.8.3, Both) |
+| Awesome Dungeon Ocean | `awesome-dungeon-edition-ocean` | **FATTO — LIVE** | `Worldgen-Suite-26.4.jar` | `awesomedungeonocean` (4.0.1+26.4, Both) |
+| Battle Towers | `battle-towers` | **NON INCLUSO** | — | NON INCLUSO — escluso dal roster finale v1.0.22 (coperto da `Worldgen-Suite-26.4.jar` / `DungeonsAndTaverns-Suite-26.4.jar`) |
+| Better Advancements | `better-advancements` | **FATTO — LIVE** | `ClientQoL-Suite-26.4.jar` | `betteradvancements` (0.6.0.82, Client) |
+| Better Combat | `better-combat` | **FATTO — LIVE** | `BetterCombat-Suite-26.4.jar` | `bettercombat` (3.2.2, Both) |
+| BetterF3 | `betterf3` | **FATTO — LIVE** | `ClientQoL-Suite-26.4.jar` | `betterf3` (20.0.0, Client) |
+| Bloxy's Structures | `bloxys-structures` | **FATTO — LIVE** | `Worldgen-Suite-26.4.jar` | `bloxysstructures` (1.18, Both) |
+| Bronze | `bronze` | **FATTO — LIVE** | `Bronze-Suite-26.4.jar` | `bronze` (2.3.0+26.4, Both) |
+| Comforts | `comforts` | **FATTO — LIVE** | `QoL-Bundle-26.4.jar` | `comforts` (16.0.0+26.4, Both) |
+| Create: Flight Control | `create-flight-control` | **NON INCLUSO** | — | NON INCLUSO — sostituito da Valkyrien Skies 2 + VS Eureka (`VS2-Suite-26.4.jar`) |
+| ChoiceTheorem's Overhauled Village | `ct-overhaul-village` | **FATTO — LIVE** | `Worldgen-Suite-26.4.jar` | `ctov` (4.2.2b, Both) |
+| Cut Through | `cut-through` | **FATTO — LIVE** | `Fuzs-Suite-26.4.jar` | `cutthrough` (26.4.0, Both) |
+| Effortless Building | `effortless-building` | **FATTO — LIVE** | `QoL-Bundle-26.4.jar` | `effortlessbuilding` (4.3, Both) |
+| Enchantment Descriptions | `enchantment-descriptions` | **FATTO — LIVE** | `Darkhax-Suite-26.4.jar` | `enchdesc` (26.4.0.0, Both) |
+| Ender IO | `enderio` | **FATTO — LIVE** | `EnderIO-Suite-26.4.jar` | `enderio` (1.0.0.0-port-26.4+51b5c4ad37, Both) |
+| Epic Knights: Shields Armor and Weapons | `epic-knights-shields-armor-and-weapons` | **FATTO — LIVE** | `epic-knights-26.4.jar` | `magistuarmory` (10.19, Both) |
+| Explorer's Compass | `explorers-compass` | **FATTO — LIVE** | `Compass-Suite-26.4.jar` | `explorerscompass` (26.4-3.3.0-neoforge, Both) |
+| Explorify | `explorify` | **FATTO — LIVE** | `Worldgen-Suite-26.4.jar` | `explorify` (1.6.6, Both) |
+| Extended AE | `extended-ae` | **FATTO — LIVE** | `AE2-Suite-26.4.jar` | `extendedae` (26.4-1.1.2-neoforge, Both) |
+| Falling Leaves (NeoForge/Forge) | `fallingleavesforge` | **FATTO — LIVE** | `ClientQoL-Suite-26.4.jar` | `fallingleaves` (1.0.0-Snapshot, Client) |
+| FastFurnace | `fastfurnace` | **FATTO — LIVE** | `Placebo-Suite-26.4.jar` | `fastfurnace` (10.0.0+26.4, Both) |
+| FastSuite | `fastsuite` | **FATTO — LIVE** | `Placebo-Suite-26.4.jar` | `fastsuite` (7.0.0+26.4, Both) |
+| Forbidden and Arcanus | `forbidden-arcanus` | **FATTO — LIVE** | `ForbiddenArcanus-Suite-26.4.jar` | `forbidden_arcanus` (2.8.0, Both) |
+| FramedBlocks | `framedblocks` | **FATTO — LIVE** | `FramedBlocks-12.0.0.jar` | `framedblocks` (12.0.0, Both) |
+| Functional Storage | `functional-storage` | **FATTO — LIVE** | `Titanium-Suite-26.4.jar` | `functionalstorage` (4.0.19, Both) |
+| Get It Together, Drops! | `get-it-together-drops` | **FATTO — LIVE** | `QoL-Bundle-26.4.jar` | `getittogetherdrops` (3.0.10+mc26.4, Both) |
+| Guard Villagers | `guard-villagers` | **FATTO — LIVE** | `QoL-Bundle-26.4.jar` | `guardvillagers` (5.0.2, Both) |
+| Hopo Better Mineshaft | `hopo-better-mineshaft` | **NON INCLUSO** | — | NON INCLUSO — coperto da YUNG's Better Mineshafts (`Yungs-Suite-26.4.jar`); Ruined Portals & Underwater Ruins live in `Worldgen-Suite-26.4.jar` |
+| Hopo Better Ruined Portals | `hopo-better-ruined-portals` | **FATTO — LIVE** | `Worldgen-Suite-26.4.jar` | `hoporp` (1.5.2, Both) |
+| Hopo Better Underwater Ruins | `hopo-better-underwater-ruins` | **FATTO — LIVE** | `Worldgen-Suite-26.4.jar` | `hopour` (1.2.9, Both) |
+| Immersive Armors | `immersive-armors` | **FATTO — LIVE** | `Immersive-Suite-26.4.jar` | `immersive_armors` (1.8.3+26.3, Both) |
+| Immersive Machinery | `immersive-machinery` | **FATTO — LIVE** | `Immersive-Suite-26.4.jar` | `immersive_machinery` (26.4-SNAPSHOT, Both) |
+| Improved Village Placement | `improved-village-placement` | **FATTO — LIVE** | `Worldgen-Suite-26.4.jar` | `improved_village_placement` (1.1.0, Both) |
+| Incendium Legacy | `incendium` | **FATTO — LIVE** | `Worldgen-Suite-26.4.jar` | `incendium` (5.5.4+26.3, Both) |
+| Industrial Foregoing | `industrial-foregoing` | **FATTO — LIVE** | `Titanium-Suite-26.4.jar` | `industrialforegoing` (26.4-3.7, Both) |
+| Inventory Profiles Next | `inventory-profiles-next` | **FATTO — LIVE** | `InventoryProfilesNext-neoforge-26.4-2.3.9.jar` | `inventoryprofilesnext` (2.3.9, Client) |
+| Iron Furnaces | `iron-furnaces` | **FATTO — LIVE** | `QoL-Bundle-26.4.jar` | `ironfurnaces` (4.4.2+26.4, Both) |
+| Iron Jetpacks | `iron-jetpacks` | **FATTO — LIVE** | `Cucumber-Suite-26.4.jar` | `ironjetpacks` (9.0.4, Both) |
+| Item Borders | `item-borders` | **FATTO — LIVE** | `Iceberg-Suite-26.4.jar` | `itemborders` (1.3.3, Both) |
+| Item Highlighter | `item-highlighter` | **FATTO — LIVE** | `Iceberg-Suite-26.4.jar` | `highlighter` (1.2.3, Both) |
+| Jade Addons (Neo/Forge) | `jade-addons-forge` | **NON INCLUSO** | — | NON INCLUSO — integrazioni coperte direttamente da `Jade 26.4.1` + `MekaJadeUpgrades` |
+| Just Enough Effect Descriptions (JEED) | `just-enough-effect-descriptions-jeed` | **FATTO — LIVE** | `JEI-Suite-26.4.jar` | `jeed` (26.4-2.5.3, Both) |
+| Just Enough Resources (JER) | `just-enough-resources-jer` | **FATTO — LIVE** | `JEI-Suite-26.4.jar` | `jeresources` (1.10.1.local, Both) |
+| Just Enough Breeding (JEBr) | `justenoughbreeding` | **FATTO — LIVE** | `JEI-Suite-26.4.jar` | `justenoughbreeding` (3.4.1, Both) |
+| Leaves Be Gone | `leaves-be-gone` | **FATTO — LIVE** | `Fuzs-Suite-26.4.jar` | `leavesbegone` (26.4.0, Both) |
+| Legendary Tooltips | `legendary-tooltips` | **FATTO — LIVE** | `Iceberg-Suite-26.4.jar` | `legendarytooltips` (1.6.3, Both) |
+| LootJS: KubeJS Addon | `lootjs` | **FATTO — LIVE** | `KubeJS-Suite-26.4.jar` | `lootjs` (26.4-4.0.0, Both) |
+| Macaw's Bridges | `macaws-bridges` | **FATTO — LIVE** | `Macaws-Suite-26.4.jar` | `mcwbridges` (3.1.2, Both) |
+| Macaw's Doors | `macaws-doors` | **FATTO — LIVE** | `Macaws-Suite-26.4.jar` | `mcwdoors` (1.1.5, Both) |
+| Macaw's Fences and Walls | `macaws-fences-and-walls` | **FATTO — LIVE** | `Macaws-Suite-26.4.jar` | `mcwfences` (1.2.1, Both) |
+| Macaw's Furniture | `macaws-furniture` | **FATTO — LIVE** | `Macaws-Suite-26.4.jar` | `mcwfurnitures` (3.4.2, Both) |
+| Macaw's Lights and Lamps | `macaws-lights-and-lamps` | **FATTO — LIVE** | `Macaws-Suite-26.4.jar` | `mcwlights` (1.1.5, Both) |
+| Macaw's Paintings | `macaws-paintings` | **FATTO — LIVE** | `Macaws-Suite-26.4.jar` | `mcwpaintings` (1.1.0, Both) |
+| Macaw's Paths and Pavings | `macaws-paths-and-pavings` | **FATTO — LIVE** | `Macaws-Suite-26.4.jar` | `mcwpaths` (1.1.1, Both) |
+| Macaw's Roofs | `macaws-roofs` | **FATTO — LIVE** | `Macaws-Suite-26.4.jar` | `mcwroofs` (2.3.2, Both) |
+| Macaw's Stairs | `macaws-stairs` | **FATTO — LIVE** | `Macaws-Suite-26.4.jar` | `mcwstairs` (1.0.2, Both) |
+| Macaw's Trapdoors | `macaws-trapdoors` | **FATTO — LIVE** | `Macaws-Suite-26.4.jar` | `mcwtrpdoors` (1.1.5, Both) |
+| Macaw's Windows | `macaws-windows` | **FATTO — LIVE** | `Macaws-Suite-26.4.jar` | `mcwwindows` (2.4.3, Both) |
+| Medieval Buildings [End Edition] | `medieval-buildings-end-edition` | **FATTO — LIVE** | `Worldgen-Suite-26.4.jar` | `medieval_end` (1.2.1+26.4, Both) |
+| Medieval Buildings [Nether Edition] | `medieval-buildings-nether-edition` | **FATTO — LIVE** | `Worldgen-Suite-26.4.jar` | `medieval_nether` (1.2.1+26.4, Both) |
+| ME Requester | `merequester` | **FATTO — LIVE** | `AE2-Suite-26.4.jar` | `merequester` (26.4-1.5.2, Both) |
+| MNS - Moog's Nether Structures | `mns-moogs-nether-structures` | **FATTO — LIVE** | `Moogs-Suite-26.4.jar` | `mns` (3.2.1, Both) |
+| ModernFix | `modernfix` | **NON INCLUSO** | — | NON INCLUSO — sostituito da FerriteCore + Lithium + oalgocraft-core (PR #329/#354/#357) |
+| Mutant Monsters | `mutant-monsters` | **FATTO — LIVE** | `Fuzs-Suite-26.4.jar` | `mutantmonsters` (26.4.0, Both) |
+| Mystical Agradditions | `mystical-agradditions` | **FATTO — LIVE** | `Mystical-Suite-26.4.jar` | `mysticalagradditions` (9.0.5, Both) |
+| Naturalist | `naturalist` | **FATTO — LIVE** | `naturalist-neoforge-26.4-2.0.7.jar` | `naturalist` (2.0.7, Both) |
+| Nature's Compass | `natures-compass` | **FATTO — LIVE** | `Compass-Suite-26.4.jar` | `naturescompass` (26.4-3.3.0-neoforge, Both) |
+| Nullscape | `nullscape` | **FATTO — LIVE** | `Worldgen-Suite-26.4.jar` | `nullscape` (2.0.1+26.3, Both) |
+| Nyf's Spiders | `nyfs-spiders` | **FATTO — LIVE** | `QoL-Bundle-26.4.jar` | `nyfsspiders` (3.0.1, Both) |
+| Open Parties and Claims | `open-parties-and-claims` | **FATTO — LIVE** | `open-parties-and-claims-neoforge-26.4-0.34.1.jar` | `openpartiesandclaims` (0.34.1, Both) |
+| Oritech | `oritech` | **FATTO — LIVE** | `oritech-2.0.0-exp18.jar` | `oritech` (2.0.0-exp18, Both) |
+| Overflowing Bars | `overflowing-bars` | **FATTO — LIVE** | `Fuzs-Suite-26.4.jar` | `overflowingbars` (26.4.0, Both) |
+| Pick Up Notifier | `pick-up-notifier` | **FATTO — LIVE** | `Fuzs-Suite-26.4.jar` | `pickupnotifier` (26.4.0, Both) |
+| Powah! | `powah` | **FATTO — LIVE** | `Powah-26.4.0-alpha.jar` | `powah` (26.4.0-alpha, Both) |
+| Primity | `primity` | **FATTO — LIVE** | `KotlinAddons-Suite-26.4.jar` | `primity` (0.3.0-beta.2+26.4-neoforge, Both) |
+| Re:Avaritia | `re-avaritia` | **FATTO — LIVE** | `Re-Avaritia-neoforge-26.4-1.4.4-release.jar` | `avaritia` (1.4.4, Both) |
+| Refined Storage - Curios Integration | `refined-storage-curios-integration` | **FATTO — LIVE** | `RefinedStorage-Suite-26.4.jar` | `refinedstorage_curios_integration` (2.0.1-26.4, Both) |
+| Repurposed Structures - Neoforge/Forge | `repurposed-structures-forge` | **FATTO — LIVE** | `Worldgen-Suite-26.4.jar` | `repurposed_structures` (7.8.5+26.4-neoforge, Both) |
+| RFTools Utility | `rftools-utility` | **FATTO — LIVE** | `McJty-Suite-26.4.jar` | `rftoolsutility` (26.4-11.0.6, Both) |
+| Simple Storage Network | `simple-storage-network` | **FATTO — LIVE** | `StorageNetwork-Suite-26.4.jar` | `storagenetwork` (1.13.2+26.4, Both) |
+| Pufferfish's Skills | `skills` | **FATTO — LIVE** | `Puffish-Suite-26.4.jar` | `puffish_skills` (0.19.2, Both) |
+| Sophisticated Backpacks Create Integration | `sophisticated-backpacks-create-integration` | **FATTO — LIVE** | `Sophisticated-Suite-26.4.jar` | `sophisticatedbackpackscreateintegration` (0.1.10.199+26.4, Both) |
+| Sophisticated Storage Create Integration | `sophisticated-storage-create-integration` | **NON INCLUSO** | — | NON INCLUSO — addon Create 1.21.1 non portato; 46 mod Create/addon live in `Create-Suite-26.4.jar` |
+| Sparse Structures | `sparsestructures` | **FATTO — LIVE** | `Worldgen-Suite-26.4.jar` | `sparsestructures` (3.1.5, Both) |
+| Storage Drawers | `storagedrawers` | **FATTO — LIVE** | `Storage-Addons-Suite-26.4.jar` | `storagedrawers` (26.4.0.2, Both) |
+| Structory | `structory` | **FATTO — LIVE** | `Worldgen-Suite-26.4.jar` | `structory` (1.3.18+26.3, Both) |
+| Subtle Effects | `subtle-effects` | **FATTO — LIVE** | `Fzzy-Effects-Suite-26.4.jar` | `subtle_effects` (1.15.3, Both) |
+| Summoning Rituals | `summoningrituals` | **FATTO — LIVE** | `AlmostReliable-Suite-26.4.jar` | `summoningrituals` (26.4-3.15.1, Both) |
+| Super Factory Manager | `super-factory-manager` | **FATTO — LIVE** | `Super Factory Manager (SFM)-MC26.4-4.34.0.jar` | `sfm` (4.34.0, Both) |
+| Tectonic | `tectonic` | **FATTO — LIVE** | `Worldgen-Suite-26.4.jar` | `tectonic` (3.0.1, Both) |
+| Terralith | `terralith` | **FATTO — LIVE** | `Worldgen-Suite-26.4.jar` | `terralith` (2.6.5+26.4, Both) |
+| The Bumblezone - NeoForge/Forge | `the-bumblezone` | **FATTO — LIVE** | `the_bumblezone-26.4.jar` | `the_bumblezone` (7.19.9+26.4-neoforge, Both) |
+| The Lost Castle | `the-lost-castle` | **FATTO — LIVE** | `Worldgen-Suite-26.4.jar` | `tlc` (2.1.1, Both) |
+| The Undergarden | `the-undergarden` | **FATTO — LIVE** | `The_Undergarden-26.4-0.9.9.jar` | `undergarden` (0.9.9, Both) |
+| Towns and Towers | `towns-and-towers` | **FATTO — LIVE** | `Worldgen-Suite-26.4.jar` | `t_and_t` (1.13.13, Both) |
+| Traveler's Titles | `travelers-titles` | **FATTO — LIVE** | `ClientQoL-Suite-26.4.jar` | `travelerstitles` (26.4-NeoForge-6.1.0, Client) |
+| Vic's Point Blank | `vics-point-blank` | **FATTO — LIVE** | `pointblank-neoforge-26.4-2.2.0.jar` | `pointblank` (2.2.0, Both) |
+| Visuality: Reforged | `visuality-forge` | **FATTO — LIVE** | `VisualsQoL-Shared-Suite-26.4.jar` | `visuality` (3.0.0, Both) |
+| Xaero's Minimap & World Map - Waystones Compatibility | `xaeros-minimap-world-map-waystones-compatibility-forge` | **RIMOSSO** | — | RIMOSSO — compat Xaero rimossa con la suite Xaero |
+| YUNG's Better Desert Temples | `yungs-better-desert-temples` | **FATTO — LIVE** | `Yungs-Suite-26.4.jar` | `betterdeserttemples` (26.4-NeoForge-5.1.1, Both) |
+| YUNG's Better Dungeons | `yungs-better-dungeons` | **FATTO — LIVE** | `Yungs-Suite-26.4.jar` | `betterdungeons` (26.4-NeoForge-6.1.1, Both) |
+| YUNG's Better End Island | `yungs-better-end-island` | **FATTO — LIVE** | `Yungs-Suite-26.4.jar` | `betterendisland` (26.4-NeoForge-4.1.0, Both) |
+| YUNG's Better Jungle Temples | `yungs-better-jungle-temples` | **FATTO — LIVE** | `Yungs-Suite-26.4.jar` | `betterjungletemples` (26.4-NeoForge-4.1.1, Both) |
+| YUNG's Better Mineshafts | `yungs-better-mineshafts` | **FATTO — LIVE** | `Yungs-Suite-26.4.jar` | `bettermineshafts` (26.4-NeoForge-6.1.1, Both) |
+| YUNG's Better Nether Fortresses | `yungs-better-nether-fortresses` | **FATTO — LIVE** | `Yungs-Suite-26.4.jar` | `betterfortresses` (26.4-NeoForge-4.1.1, Both) |
+| YUNG's Better Ocean Monuments | `yungs-better-ocean-monuments` | **FATTO — LIVE** | `Yungs-Suite-26.4.jar` | `betteroceanmonuments` (26.4-NeoForge-5.1.1, Both) |
+| YUNG's Better Strongholds | `yungs-better-strongholds` | **FATTO — LIVE** | `Yungs-Suite-26.4.jar` | `betterstrongholds` (26.4-NeoForge-6.1.1, Both) |
+| YUNG's Better Witch Huts | `yungs-better-witch-huts` | **FATTO — LIVE** | `Yungs-Suite-26.4.jar` | `betterwitchhuts` (26.4-NeoForge-5.1.1, Both) |
+| YUNG's Bridges | `yungs-bridges` | **FATTO — LIVE** | `Yungs-Suite-26.4.jar` | `yungsbridges` (26.4-NeoForge-6.1.0, Both) |
+| YUNG's Extras | `yungs-extras` | **FATTO — LIVE** | `Yungs-Suite-26.4.jar` | `yungsextras` (26.4-NeoForge-6.1.0, Both) |
+| Better Advanced Tooltips | `better-advanced-tooltips` | **FATTO — LIVE** | `KubeJS-Suite-26.4.jar` | `betteradvancedtooltips` (2604.1.1-local.1797492811, Both) |
+
+## Triage originale: `SOLO-FABRIC` (1 — NON INCLUSO: 1)
+
+| Mod | Slug | Stato `v1.0.22` | JAR / Suite live | Dettaglio / Nota |
+|---|---|---|---|---|
+| Enderscape | `enderscape` | **NON INCLUSO** | — | NON INCLUSO — solo Fabric upstream (asset ARR); End coperto da Nullscape + Better End Island + Medieval End |
+
+## Triage originale: `MANUALE` (5 — FATTO — LIVE: 5)
+
+| Mod | Slug | Stato `v1.0.22` | JAR / Suite live | Dettaglio / Nota |
+|---|---|---|---|---|
+| ftb-library | `ftb-library` | **FATTO — LIVE** | `FTB-Suite-26.4.jar` | `ftblibrary` (26.4.0.1, Both) |
+| ftb-teams | `ftb-teams` | **FATTO — LIVE** | `FTB-Suite-26.4.jar` | `ftbteams` (26.4.0.5, Both) |
+| Antique Atlas | `antique-atlas` | **FATTO — LIVE** | `AntiqueAtlas-Suite-26.4.jar` | `antiqueatlas` (26.4-8.0.1, Both) |
+| ftb-quests | `ftb-quests` | **FATTO — LIVE** | `FTB-Suite-26.4.jar` | `ftbquests` (2604.0.10, Both) |
+| ftb-xmod-compat | `ftb-xmod-compat` | **FATTO — LIVE** | `FTB-Suite-26.4.jar` | `ftbxmodcompat` (26.4.0, Both) |
+
+## Triage originale: `BUMP` (104 — BUMP 26.4 — LIVE: 97, BUMP 26.4 — LIVE (JiJ): 1, NON INCLUSO: 3, RIMOSSO: 3)
+
+| Mod | Slug | Stato `v1.0.22` | JAR / Suite live | Dettaglio / Nota |
+|---|---|---|---|---|
+| Architectury API | `architectury-api` | **BUMP 26.4 — LIVE** | `SharedLibs-Suite-26.4.jar` | `architectury` (23.2.3, Both) |
+| Geckolib | `geckolib` | **BUMP 26.4 — LIVE** | `GeckoLib-Suite-26.4.jar` | `geckolib` (5.6-alpha-1, Both) |
+| Curios API | `curios` | **BUMP 26.4 — LIVE** | `Curios-Suite-26.4.jar` | `curios` (18.0.0-beta.2+26.4, Both) |
+| Balm | `balm` | **BUMP 26.4 — LIVE** | `Balm-Suite-26.4.jar` | `balm` (26.4.0.3, Both) |
+| Cloth Config API | `cloth-config` | **BUMP 26.4 — LIVE** | `SharedLibs-Suite-26.4.jar` | `cloth_config` (26.4.173, Both) |
+| GuideME | `guideme` | **BUMP 26.4 — LIVE** | `AE2-Suite-26.4.jar` | `guideme` (26.4.1-alpha, Both) |
+| SuperMartijn642's Config Lib | `supermartijn642s-config-lib` | **BUMP 26.4 — LIVE** | `SuperMartijn642-Suite-26.4.jar` | `supermartijn642configlib` (1.1.8, Both) |
+| SuperMartijn642's Core Lib | `supermartijn642s-core-lib` | **BUMP 26.4 — LIVE** | `SuperMartijn642-Suite-26.4.jar` | `supermartijn642corelib` (1.1.28.1, Both) |
+| Prickle | `prickle` | **BUMP 26.4 — LIVE** | `Darkhax-Suite-26.4.jar` | `prickle` (26.4.0.1, Both) |
+| Resourceful Lib | `resourceful-lib` | **BUMP 26.4 — LIVE** | `AdAstra-Suite-26.4.jar` | `resourcefullib` (7.0.0, Both) |
+| Just Enough Items (JEI) | `jei` | **BUMP 26.4 — LIVE** | `JEI-Suite-26.4.jar` | `jei` (32.4.0.8, Both) |
+| Fusion (Connected Textures) | `fusion-connected-textures` | **BUMP 26.4 — LIVE** | `SuperMartijn642-Suite-26.4.jar` | `fusion` (1.3.17, Both) |
+| Fzzy Config | `fzzy-config` | **BUMP 26.4 — LIVE** | `Fzzy-Effects-Suite-26.4.jar` | `fzzy_config` (0.7.7+26.4+neoforge, Both) |
+| Resourceful Config | `resourceful-config` | **BUMP 26.4 — LIVE** | `AdAstra-Suite-26.4.jar` | `resourcefulconfig` (7.0.0, Both) |
+| YetAnotherConfigLib (YACL) | `yacl` | **BUMP 26.4 — LIVE** | `SharedLibs-Suite-26.4.jar` | `yet_another_config_lib_v3` (3.9.12+26.4-neoforge, Both) |
+| GlitchCore | `glitchcore` | **BUMP 26.4 — LIVE** | `GlitchCore-Suite-26.4.jar` | `glitchcore` (26.3.0.0.6, Both) |
+| Modonomicon | `modonomicon` | **BUMP 26.4 — LIVE** | `Occultism-Suite-26.4.jar` | `modonomicon` (2.28.1, Both) |
+| Moog's Structure Lib (moogs_structures) | `moogs-structure-lib` | **BUMP 26.4 — LIVE** | `Moogs-Suite-26.4.jar` | `moogs_structures` (4.1.1, Both) |
+| Formations (Structure Library) | `formations` | **BUMP 26.4 — LIVE** | `Worldgen-Suite-26.4.jar` | `formations` (1.0.4, Both) |
+| Jade 🔍 | `jade` | **BUMP 26.4 — LIVE** | `Jade-mc26.4-NeoForge-26.4.1.jar` | `jade` (26.4.1+neoforge, Both) |
+| Rechiseled | `rechiseled` | **BUMP 26.4 — LIVE** | `SuperMartijn642-Suite-26.4.jar` | `rechiseled` (1.3.0, Both) |
+| Waystones | `waystones` | **BUMP 26.4 — LIVE** | `Balm-Suite-26.4.jar` | `waystones` (26.4.0.1, Both) |
+| Athena | `athena-ctm` | **BUMP 26.4 — LIVE** | `AdAstra-Suite-26.4.jar` | `athena` (4.9.0, Both) |
+| Integrated API | `integrated-api` | **BUMP 26.4 — LIVE** | `Worldgen-Suite-26.4.jar` | `integrated_api` (1.10.1, Both) |
+| SmartBrainLib | `smartbrainlib` | **BUMP 26.4 — LIVE** | `GeckoLib-Suite-26.4.jar` | `smartbrainlib` (2.0.3, Both) |
+| [ETF] Entity Texture Features | `entitytexturefeatures` | **BUMP 26.4 — LIVE** | `ETF-EMF-Suite-26.4.jar` | `entity_texture_features` (7.2.9, Client) |
+| GraveStone Mod | `gravestone-mod` | **BUMP 26.4 — LIVE** | `QoL-Bundle-26.4.jar` | `gravestone` (1.0.42+26.4, Both) |
+| Mouse Tweaks | `mouse-tweaks` | **BUMP 26.4 — LIVE** | `ClientQoL-Suite-26.4.jar` | `mousetweaks` (2.32, Client) |
+| Tom's Simple Storage Mod | `toms-storage` | **BUMP 26.4 — LIVE** | `Storage-Addons-Suite-26.4.jar` | `toms_storage` (2.13.0, Both) |
+| Xaero's World Map | `xaeros-world-map` | **RIMOSSO** | — | RIMOSSO — sostituito da JourneyMap + Antique Atlas su MC 26.4 |
+| Almanac | `almanac` | **BUMP 26.4 — LIVE** | `Almanac-Suite-26.4.jar` | `almanac` (1.26.11.1, Both) |
+| AzureLib | `azurelib` | **BUMP 26.4 — LIVE** | `IronsSpellbooks-Suite-26.4.jar` | `azurelib` (4.1.12, Both) |
+| Collective | `collective` | **BUMP 26.4 — LIVE** | `QoL-Bundle-26.4.jar` | `collective` (8.98, Both) |
+| CreativeCore | `creativecore` | **BUMP 26.4 — LIVE** | `AmbientSounds-Suite-26.4.jar` | `creativecore` (2.14.26, Client) |
+| JamLib | `jamlib` | **BUMP 26.4 — LIVE** | `QoL-Bundle-26.4.jar` | `jamlib` (2.3.3+26.4.x, Both) |
+| Searchables | `searchables` | **BUMP 26.4 — LIVE** | `ClientQoL-Suite-26.4.jar` | `searchables` (1.0.1, Client) |
+| TerraBlender | `terrablender` | **BUMP 26.4 — LIVE** | `GlitchCore-Suite-26.4.jar` | `terrablender` (26.3.0.0.10, Both) |
+| 3D Skin Layers | `3dskinlayers` | **BUMP 26.4 — LIVE** | `TR7ZW-Suite-26.4.jar` | `skinlayers3d` (1.12.0, Client) |
+| Advanced Netherite | `advanced-netherite` | **BUMP 26.4 — LIVE** | `QoL-Bundle-26.4.jar` | `advancednetherite` (2.4.5, Both) |
+| AmbientSounds | `ambientsounds` | **BUMP 26.4 — LIVE** | `AmbientSounds-Suite-26.4.jar` | `ambientsounds` (6.3.12, Client) |
+| BadOptimizations | `badoptimizations` | **BUMP 26.4 — LIVE** | `ClientQoL-Suite-26.4.jar` | `badoptimizations` (3.0.2, Client) |
+| Biomes O' Plenty | `biomes-o-plenty` | **BUMP 26.4 — LIVE** | `GlitchCore-Suite-26.4.jar` | `biomesoplenty` (26.3.0.0.31, Both) |
+| Building Wands | `building-wands` | **BUMP 26.4 — LIVE** | `QoL-Bundle-26.4.jar` | `wands` (3.3.5, Both) |
+| Chat Heads | `chat-heads` | **BUMP 26.4 — LIVE** | `ClientQoL-Suite-26.4.jar` | `chat_heads` (1.3.4, Client) |
+| Chunk Loaders | `chunk-loaders` | **BUMP 26.4 — LIVE** | `SuperMartijn642-Suite-26.4.jar` | `chunkloaders` (1.2.9, Both) |
+| Chunky | `chunky` | **BUMP 26.4 — LIVE** | `PerfUtils-Suite-26.4.jar` | `chunky` (1.5.120, Both) |
+| Clumps | `clumps` | **BUMP 26.4 — LIVE** | `QoL-Bundle-26.4.jar` | `clumps` (26.4.1, Both) |
+| Connected Glass | `connected-glass` | **BUMP 26.4 — LIVE** | `SuperMartijn642-Suite-26.4.jar` | `connectedglass` (1.1.14, Both) |
+| Construction Sticks | `construction-sticks` | **BUMP 26.4 — LIVE** | `QoL-Bundle-26.4.jar` | `constructionstick` (3.0.10+mc26.4, Both) |
+| Controlling | `controlling` | **BUMP 26.4 — LIVE** | `ClientQoL-Suite-26.4.jar` | `controlling` (26.4.3, Client) |
+| Cooking for Blockheads | `cooking-for-blockheads` | **BUMP 26.4 — LIVE** | `Balm-Suite-26.4.jar` | `cookingforblockheads` (26.4.0.1, Both) |
+| Crafting Tweaks | `crafting-tweaks` | **BUMP 26.4 — LIVE** | `Balm-Suite-26.4.jar` | `craftingtweaks` (26.4.0.1, Both) |
+| Crash Assistant | `crash-assistant` | **BUMP 26.4 — LIVE** | `CrashAssistant-neoforge-26.4-1.11.15.jar` | `crash_assistant` (1.11.15, Both) |
+| Default Options | `default-options` | **BUMP 26.4 — LIVE** | `Balm-Suite-26.4.jar` | `defaultoptions` (26.4.0.1, Both) |
+| Double Doors | `double-doors` | **BUMP 26.4 — LIVE** | `QoL-Bundle-26.4.jar` | `doubledoors` (7.5, Both) |
+| Dungeons and Taverns | `dungeons-and-taverns` | **BUMP 26.4 — LIVE** | `DungeonsAndTaverns-Suite-26.4.jar` | `mr_dungeons_andtaverns` (6.2.0, Both) |
+| Dungeons and Taverns Ancient City Overhaul | `dungeons-and-taverns-ancient-city-overhaul` | **BUMP 26.4 — LIVE** | `DungeonsAndTaverns-Suite-26.4.jar` | `mr_dungeons_andtavernsancientcityoverhaul` (4.1, Both) |
+| Dungeons and Taverns Ocean Monument Overhaul | `dungeons-and-taverns-ocean-monument-overhaul` | **NON INCLUSO** | — | NON INCLUSO — modulo opzionale escluso; core + Ancient City + Woodland Mansion live in `DungeonsAndTaverns-Suite-26.4.jar` |
+| Dungeons and Taverns Pillager Outpost Overhaul | `dungeons-and-taverns-pillager-outpost-overhaul` | **NON INCLUSO** | — | NON INCLUSO — modulo opzionale escluso; core + Ancient City + Woodland Mansion live in `DungeonsAndTaverns-Suite-26.4.jar` |
+| Dungeons and Taverns Stronghold Overhaul | `dungeons-and-taverns-stronghold-overhaul` | **NON INCLUSO** | — | NON INCLUSO — modulo opzionale escluso; core + Ancient City + Woodland Mansion live in `DungeonsAndTaverns-Suite-26.4.jar` |
+| Dungeons and Taverns Woodland Mansion Overhaul | `dungeons-and-taverns-woodland-mansion-overhaul` | **BUMP 26.4 — LIVE** | `DungeonsAndTaverns-Suite-26.4.jar` | `mr_dungeons_andtavernswoodlandmansionoverhaul` (2.2.1, Both) |
+| Durability Tooltip | `durability-tooltip` | **BUMP 26.4 — LIVE** | `SuperMartijn642-Suite-26.4.jar` | `durabilitytooltip` (1.2.0, Both) |
+| Dynamic FPS | `dynamic-fps` | **BUMP 26.4 — LIVE** | `ClientQoL-Suite-26.4.jar` | `dynamic_fps` (3.11.12, Client) |
+| Ecologics | `ecologics` | **BUMP 26.4 — LIVE** | `Ecologics-NeoFab-26.4-2.8.1.jar` | `ecologics` (2.8.1, Both) |
+| [EMF] Entity Model Features | `entity-model-features` | **BUMP 26.4 — LIVE** | `ETF-EMF-Suite-26.4.jar` | `entity_model_features` (3.3.16, Client) |
+| Entity Culling | `entityculling` | **BUMP 26.4 — LIVE** | `TR7ZW-Suite-26.4.jar` | `entityculling` (1.12.3, Client) |
+| FallingTree | `fallingtree` | **BUMP 26.4 — LIVE** | `QoL-Bundle-26.4.jar` | `fallingtree` (25, Both) |
+| Farming for Blockheads | `farming-for-blockheads` | **BUMP 26.4 — LIVE** | `Balm-Suite-26.4.jar` | `farmingforblockheads` (26.4.0.1, Both) |
+| FerriteCore | `ferrite-core` | **BUMP 26.4 — LIVE** | `ferritecore-9.0.0-neoforge.jar` | `ferritecore` (9.0.0, Both) |
+| Formations Nether | `formations-nether` | **BUMP 26.4 — LIVE** | `Worldgen-Suite-26.4.jar` | `formationsnether` (1.0.5+b, Both) |
+| Formations Overworld | `formations-overworld` | **BUMP 26.4 — LIVE** | `Worldgen-Suite-26.4.jar` | `formationsoverworld` (1.0.5+c, Both) |
+| Friends&Foes (Forge/NeoForge) | `friends-and-foes-forge` | **BUMP 26.4 — LIVE** | `friendsandfoes-neoforge-5.0.7+mc26.4.jar` | `friendsandfoes` (5.0.7, Both) |
+| Item Collectors | `item-collectors` | **BUMP 26.4 — LIVE** | `SuperMartijn642-Suite-26.4.jar` | `itemcollectors` (1.1.12, Both) |
+| Just Enough Professions (JEP) | `just-enough-professions-jep` | **BUMP 26.4 — LIVE** | `JEI-Suite-26.4.jar` | `justenoughprofessions` (14.0.0, Both) |
+| Just Hammers | `just-hammers` | **BUMP 26.4 — LIVE** | `JustHammers-Suite-26.4.jar` | `justhammers` (26.4.0.1, Both) |
+| KleeSlabs | `kleeslabs` | **BUMP 26.4 — LIVE** | `QoL-Bundle-26.4.jar` | `kleeslabs` (26.4.0.1, Both) |
+| Ksyxis | `ksyxis` | **BUMP 26.4 — LIVE** | `PerfUtils-Suite-26.4.jar` | `ksyxis` (1.4.6, Both) |
+| Lithium | `lithium` | **BUMP 26.4 — LIVE** | `lithium-neoforge-0.27.0+mc26.4.jar` | `lithium` (0.27.0, Both) |
+| Let Me Despawn | `lmd` | **BUMP 26.4 — LIVE** | `Almanac-Suite-26.4.jar` | `letmedespawn` (1.26.11.1, Both) |
+| Lootr | `lootr` | **BUMP 26.4 — LIVE** | `lootr-neoforge-26.4-1.26.43.126.jar` | `lootr` (1.26.43.126, Both) |
+| MES - Moog's End Structures | `mes-moogs-end-structures` | **BUMP 26.4 — LIVE** | `Moogs-Suite-26.4.jar` | `mes` (2.2.1, Both) |
+| MVS - Moog's Voyager Structures | `moogs-voyager-structures` | **BUMP 26.4 — LIVE** | `Moogs-Suite-26.4.jar` | `mvs` (5.2.1, Both) |
+| More Culling | `moreculling` | **BUMP 26.4 — LIVE** | `moreculling-neoforge-26.4-1.10.0-beta.1.jar` | `moreculling` (1.10.0-beta.1, Client) |
+| NetherPortalFix | `netherportalfix` | **BUMP 26.4 — LIVE** | `QoL-Bundle-26.4.jar` | `netherportalfix` (26.4.0.1, Both) |
+| No Chat Reports | `no-chat-reports` | **BUMP 26.4 — LIVE** | `VisualsQoL-Shared-Suite-26.4.jar` | `nochatreports` (26.4-v2.22.0, Both) |
+| Not Enough Animations | `not-enough-animations` | **BUMP 26.4 — LIVE** | `TR7ZW-Suite-26.4.jar` | `notenoughanimations` (1.12.8, Client) |
+| Packet Fixer | `packet-fixer` | **BUMP 26.4 — LIVE** | `PerfUtils-Suite-26.4.jar` | `packetfixer` (3.3.7, Both) |
+| Particle Core | `particle-core` | **BUMP 26.4 — LIVE** | `ClientQoL-Suite-26.4.jar` | `particle_core` (0.3.3+26.4+neoforge, Client) |
+| Ping Wheel | `ping-wheel` | **BUMP 26.4 — LIVE** | `VisualsQoL-Shared-Suite-26.4.jar` | `pingwheel` (1.12.1, Both) |
+| RightClickHarvest | `rightclickharvest` | **BUMP 26.4 — LIVE** | `QoL-Bundle-26.4.jar` | `rightclickharvest` (4.7.2+26.4.x, Both) |
+| Serene Seasons | `serene-seasons` | **BUMP 26.4 — LIVE** | `GlitchCore-Suite-26.4.jar` | `sereneseasons` (26.1.2.0.13, Both) |
+| Shulker Box Tooltip | `shulkerboxtooltip` | **BUMP 26.4 — LIVE** | `VisualsQoL-Shared-Suite-26.4.jar` | `shulkerboxtooltip` (5.4.4+26.4, Both) |
+| Simple Magnets | `simple-magnets` | **BUMP 26.4 — LIVE** | `SuperMartijn642-Suite-26.4.jar` | `simplemagnets` (1.1.12.2, Both) |
+| Simple Voice Chat | `simple-voice-chat` | **BUMP 26.4 — LIVE** | `VoiceChat-Suite-26.4.jar` | `voicechat` (2.6.28+26.4, Both) |
+| Sound Physics Remastered | `sound-physics-remastered` | **BUMP 26.4 — LIVE** | `VoiceChat-Suite-26.4.jar` | `sound_physics_remastered` (1.5.4+26.4, Both) |
+| spark | `spark` | **BUMP 26.4 — LIVE** | `spark-1.10.201-neoforge.jar` | `spark` (1.10.201, Both) |
+| Structure Layout Optimizer | `structure-layout-optimizer` | **BUMP 26.4 — LIVE** | `Worldgen-Suite-26.4.jar` | `structure_layout_optimizer` (1.1.6+26.4-neoforge, Both) |
+| Tough As Nails | `tough-as-nails` | **RIMOSSO** | — | RIMOSSO — rimosso intenzionalmente dal pack 26.4 (PR #278) |
+| Trash Cans | `trash-cans` | **BUMP 26.4 — LIVE** | `SuperMartijn642-Suite-26.4.jar` | `trashcans` (1.1.2, Both) |
+| TrashSlot | `trashslot` | **BUMP 26.4 — LIVE** | `QoL-Bundle-26.4.jar` | `trashslot` (26.4.0.1, Both) |
+| Trek | `trek` | **BUMP 26.4 — LIVE** | `Worldgen-Suite-26.4.jar` | `mr_trek` (1-B0.6.2.2, Both) |
+| Xaero's Minimap | `xaeros-minimap` | **RIMOSSO** | — | RIMOSSO — sostituito da JourneyMap + Antique Atlas su MC 26.4 |
+| Kotlin for Forge | `kotlin-for-forge` | **BUMP 26.4 — LIVE** | `kotlinforforge-6.6.0-all.jar` | `kotlinforforge-6.6.0-all` (6.6.0 (language provider), Both) |
+| MezzConfig | `mezzconfig` | **BUMP 26.4 — LIVE (JiJ)** | `JEI-Suite-26.4.jar` | mezz_config (JiJ embedded) |
+
+## Triage originale: `RIMUOVERE` (2 — RIMOSSO: 2)
+
+| Mod | Slug | Stato `v1.0.22` | JAR / Suite live | Dettaglio / Nota |
+|---|---|---|---|---|
+| VulkanModNeoForge | `vulkanmodneoforge` | **RIMOSSO** | — | RIMOSSO — MC 26.4 usa Vulkan nativo di Mojang + Iris Vulkan |
+| Forgified Fabric API | `forgified-fabric-api` | **RIMOSSO** | — | RIMOSSO — dipendenza legacy di VulkanMod, non necessaria su MC 26.4 |
 
 ---
 
@@ -746,7 +761,7 @@ La pack 1.21.1 resta completamente invariata.
   - Bloccati su rewrite API: `applied-mekanistics` (Mekanism `10.8` + AE2 `26.4`), `effortless-building`; `macaws-doors`/`macaws-fences-and-walls` fermi a `1.20.4` su GitHub.
 
 ### Risultati Wave 5 + Repo/CI, Java 26+ & Merge JAR (2026-12-14)
-- **Repo & CI (`port/REPO_CI_AUDIT.md`)**: PR #10 **6/6 CI PASS** e `MERGEABLE`. Rimosso worktree stantio `C:\Users\SHC\Desktop\bebbe-ci` e 5 branch locali uniti (`ci-config`, `pass4-*`, `pass5-*`, `pass6-*`, `pr-9`).
+- **Repo & CI (`port/REPO_CI_AUDIT.md`)**: PR #10 **6/6 CI PASS** e `MERGEABLE`. Rimosso worktree stantio ``bebbe-ci` (worktree locale stantio)` e 5 branch locali uniti (`ci-config`, `pass4-*`, `pass5-*`, `pass6-*`, `pr-9`).
 - **6 nuovi jar bloccanti PR-ready compilati** (**28 jar propri/portati totali** in `_build/port-26-jars/`, **0** hit OpenGL/OpenGLES/GLFW/`GlStateManager`/`blaze3d/opengl` su tutti i 28 + **108 `BUMP`** = **136 jar MC 26.4 pronti**):
   - `ftb-library-neoforge-26.4.0.1.jar` (516 classi), `ftb-teams-neoforge-26.4.0.5.jar` (176 classi)
   - `puffish_skills-0.19.2-26.4-neoforge.jar` (329 classi), `almostunified-neoforge-26.4-0.0.0.jar` (150 classi)
@@ -841,7 +856,7 @@ La pack 1.21.1 resta completamente invariata.
   - `battle-towers` (`type` uniform/loot table, `entity_type`)
   - `repurposed_structures`: diagnosticato e documentato in `port/patches/repurposed-structures-forge/README.md` (`ChunkGenerator.createReferences` `IllegalStateException` su NeoForge `26.4.0.32-beta`).
 - **QA Patch**: **97/97** `port/patches/*/changes.patch.txt` verificati UTF-8 no BOM, `NUL=False`, LF, 0 percorsi assoluti Windows.
-- **Google Drive (`ludovicoenator@gmail.com`)**: cartella `OalgoCraft-26.4-Jars` (`https://drive.google.com/drive/folders/1gi4HkYCKOFced6Ahj64qtVBNUGlArfaj`) sincronizzata con tutti i jar MC 26.4.
+- **Google Drive**: cartella `OalgoCraft-26.4-Jars` (`https://drive.google.com/drive/folders/1gi4HkYCKOFced6Ahj64qtVBNUGlArfaj`) sincronizzata con tutti i jar MC 26.4.
 
 ### Risultati Wave 11 — Nuove Suite + Boot Finale Solo JDK 26 & AOT (2026-12-15)
 - **Nuove suite mergiate (0 split packages, 0 collisioni → `_build/port-26-merged/` e Drive `02-merged-suites`)**:
@@ -853,7 +868,7 @@ La pack 1.21.1 resta completamente invariata.
   - **AOT Run (warm world):** Wall-to-`Done` **`51.162s` (−21.3%)**, MC `Done` **`1.172s`**, Total **`54.302s`**, RSS **`3963.0 MB`**.
 - **Comandi verificati** (cold & AOT): `oalgocraft age get`, `list`, `torchmaster torchdump`, `stop` (`rc=0`).
 - **`AE2-Suite-26.4.candidate.jar` NON promossa** (mantenuta la `AE2-Suite-26.4.jar` di Wave 8): 4 nuovi addon (`megacells`, `appflux`, `merequester`, `aeinfinitybooster`) usano `"recipe"` invece di `"recipes"` in `minecraft:recipe_unlocked`.
-- **Google Drive (`ludovicoenator@gmail.com`)**: `02-merged-suites` ora **20** file (**247 file unici totali**: 90 `01-ported-jars`, 20 `02-merged-suites`, 108 `03-bump-official`, 29 `04-bump-extra`).
+- **Google Drive**: `02-merged-suites` ora **20** file (**247 file unici totali**: 90 `01-ported-jars`, 20 `02-merged-suites`, 108 `03-bump-official`, 29 `04-bump-extra`).
 
 ### Risultati Wave 12 — Rifinitura Finale, Suite Addon→Master & Boot JDK 26 + AOT (2026-12-15)
 - **Suite Master aggiornate/nuove (`_build/port-26-merged/`, 0 split packages)**:
@@ -870,7 +885,7 @@ La pack 1.21.1 resta completamente invariata.
 - **Nuovi verdi W12**: `Immersive-Suite` (4), `Moogs-Suite` (4 incl. `mns`), `AE2-Suite` (7 mod), `morenucleosynthesizerrecipes`, `rftoolsbase`, `rftoolsbuilder`, `comforts`, `mcw-paths`.
 - **Comandi verificati** (cold & AOT): `oalgocraft age get`, `list`, `torchmaster torchdump`, `stop` (`rc=0`).
 - **QA Patch**: **97/97** `port/patches/*/changes.patch.txt` verificati UTF-8 no BOM, `NUL=False`, LF, 0 percorsi assoluti Windows.
-- **Google Drive (`ludovicoenator@gmail.com`)**: `OalgoCraft-26.4-Jars` (`https://drive.google.com/drive/folders/1gi4HkYCKOFced6Ahj64qtVBNUGlArfaj`) sincronizzata (**247 file unici**: 90 `01-ported-jars`, 20 `02-merged-suites`, 108 `03-bump-official`, 29 `04-bump-extra`).
+- **Google Drive**: `OalgoCraft-26.4-Jars` (`https://drive.google.com/drive/folders/1gi4HkYCKOFced6Ahj64qtVBNUGlArfaj`) sincronizzata (**247 file unici**: 90 `01-ported-jars`, 20 `02-merged-suites`, 108 `03-bump-official`, 29 `04-bump-extra`).
 
 ### Risultati Wave 13 — 12/13 Suite Master Verdi su JDK 26 + AOT (2026-12-15)
 - **Test integrazione solo JDK 26 + AOT Cache (`port/INTEGRATION_TEST_W13_JDK26.md`)**: **PASS (`rc=0`)** con **129 jar / 160 `modId` unici / 12 su 13 suite master attive** (**+5 mod** rispetto a W12: `rftoolsutility`, `xnet`, `cucumber`, `extendedcrafting`, `ironjetpacks`; **8.850 advancement** [+104 vs W12, +1.111 vs W8]).
@@ -880,7 +895,7 @@ La pack 1.21.1 resta completamente invariata.
   - **Warm AOT Run:** Wall-to-`Done` **`46.377s`** (−0.51s vs W12 anche con +5 mod!), MC `Done` **`1.682s`**, Total **`49.405s`**, RSS **`3951.7 MB`**.
 - **Comandi verificati** (cold, AOT train, AOT run): `oalgocraft age get`, `list`, `torchmaster torchdump`, `stop` (`rc=0`).
 - **Residui isolati (3)**: `mekanismcurios` (`MekanismItemContainerMixin` `@Shadow stack`; gli altri 5 mod di `Mekanism-Suite` sono verdi), `bronze` (`bronze:trowel/*` tag `No key items` + advancement), `biolith` (`BiolithCommands` `string()`).
-- **Google Drive (`ludovicoenator@gmail.com`)**: aggiornate `McJty-Suite`, `Cucumber-Suite`, `Mekanism-Suite` e gli 8 jar ricompilati in-place (**247 file unici**, 0 duplicati).
+- **Google Drive**: aggiornate `McJty-Suite`, `Cucumber-Suite`, `Mekanism-Suite` e gli 8 jar ricompilati in-place (**247 file unici**, 0 duplicati).
 
 ### Risultati Wave 14 — **13/13 Suite Master Verdi** + EnderIO / Primity / Artifacts / Occultism (2026-12-15)
 - **Totale jar MC 26.4 pronti in locale (git-ignored)**: **232 jar** (**94** propri/portati in `_build/port-26-jars/` + **108** `BUMP` base + **30** `BUMP`/datapack extra in `_build/port-26-extra-bump/`).
@@ -896,7 +911,7 @@ La pack 1.21.1 resta completamente invariata.
   - **Warm AOT Run:** Wall-to-`Done` **`73.634s` (−18.8%)**, MC `Done` **`1.430s`**, Total `77.913s`, RSS **`3175.8 MB` (−401.3 MB!)**.
 - **Comandi verificati** (cold, AOT train, AOT run): `oalgocraft age get`, `list`, `torchmaster torchdump`, `stop` (`rc=0`).
 - **QA Patch**: **101/101** `port/patches/*/changes.patch.txt` verificati UTF-8 no BOM, `NUL=False`, LF, 0 percorsi assoluti Windows.
-- **Google Drive (`ludovicoenator@gmail.com`)**: `OalgoCraft-26.4-Jars` (`https://drive.google.com/drive/folders/1gi4HkYCKOFced6Ahj64qtVBNUGlArfaj`) sincronizzata (**252 file unici**: 94 `01-ported-jars`, 20 `02-merged-suites`, 108 `03-bump-official`, 30 `04-bump-extra`).
+- **Google Drive**: `OalgoCraft-26.4-Jars` (`https://drive.google.com/drive/folders/1gi4HkYCKOFced6Ahj64qtVBNUGlArfaj`) sincronizzata (**252 file unici**: 94 `01-ported-jars`, 20 `02-merged-suites`, 108 `03-bump-official`, 30 `04-bump-extra`).
 
 ### Risultati Wave 15 — Occultism, Modonomicon 2.28.1, Bronze & Biolith Verdi (2026-12-15)
 - **Totale jar MC 26.4 pronti in locale (git-ignored)**: **233 jar** (**94** propri/portati + **108** `BUMP` base + **31** `BUMP`/datapack extra incl. `modonomicon-26.4-neoforge-2.28.1.jar`).
@@ -907,7 +922,7 @@ La pack 1.21.1 resta completamente invariata.
   - **Warm AOT Run:** Wall-to-`Done` **`85.769s`**, MC `Done` **`1.755s`**, Total **`88.858s`**, RSS **`3671.7 MB`**.
 - **Comandi verificati** (cold, AOT train, AOT run): `oalgocraft age get`, `list`, `torchmaster torchdump`, `stop` (`rc=0`).
 - **Isolati (2):** `artifacts` (`expandability` JarInJar mixin crash: `FallLocation`/`setInWater`); `EnderIO-Suite-26.4.jar` (doppia registrazione `enderio:engine_soul` quando mergeata — tenuti i sub-jar `endercore` + `enderio` entrambi verdi, non caricata la suite rotta su Drive).
-- **Google Drive (`ludovicoenator@gmail.com`)**: `04-bump-extra` ora **31** file (+`modonomicon-26.4-neoforge-2.28.1.jar`), **253 file unici totali**, 0 duplicati.
+- **Google Drive**: `04-bump-extra` ora **31** file (+`modonomicon-26.4-neoforge-2.28.1.jar`), **253 file unici totali**, 0 duplicati.
 
 ### Risultati Wave 16 — YUNG's, Iceberg, Titanium/IF/FS, Mystical, ExtendedAE, CristelLib & Effortless Building (2026-12-15)
 - **Totale jar MC 26.4 pronti in locale (git-ignored)**: **254 jar** (**115** propri/portati [+21!] + **108** `BUMP` base + **31** `BUMP`/datapack extra).
@@ -1200,3 +1215,51 @@ La pack 1.21.1 resta completamente invariata.
 - **Causa:** da MC 1.21.2 il nome di un oggetto è `item.<ns>.<id>` a meno che le sue `Item.Properties` chiamino `useBlockDescriptionPrefix()`, come fa il vanilla per ogni oggetto-blocco; `org/violetmoon/zeta/registry/ZetaRegistry.createItemBlock(Block)` di `Zeta` crea `new Item.Properties().setId(...)` senza, e i file lang di Quark nominano solo i blocchi (`block.quark.*`).
 - **`patch_swarm_p3a_zeta_block_item_names_26_4.py` (`Zeta-26.4-1.1-41.jar`):** aggiunge `.useBlockDescriptionPrefix()` subito dopo quel `setId(...)` (restituisce le stesse `Properties`, stack e frame invariati). Idempotente, `--check` restituisce `1` su un jar non corretto.
 - **Verifica:** tutti i `767` oggetti-blocco hanno un nome `block.quark.*` in `en_us`, nessuno ha un testo `item.quark.*` diverso, `it_it` non ha oggetti-blocco con solo `item.quark.*`; ogni oggetto non-blocco registrato di Quark ha già un nome `item.quark.*`. `--check`/`--apply`/`--check`/`--apply` su una copia del jar di produzione (`1` problema, poi `0`; due esecuzioni danno lo stesso SHA-256; cambia solo `ZetaRegistry.class`). Non verificati a occhio i nomi in gioco.
+### Risultati Waves 30–32 & Release `v1.0.16`–`v1.0.21` (2026-12-19 / 2026-12-22, PR `#202`–`#339`)
+- **UI & Creative Tabs (`#203`, `#280`, `#296`, `#298`, `#304`, `#307`, `#315`, `#285`):** unificate tutte le **36+ famiglie multi-tab** (`Create`, `Immersive Engineering`, `AE2`, `Industrial Foregoing`, `LetsDo`, `For Blockheads`, `Immersive Aircraft+Vehicles`, `TaCZ`, `Botany Pots`, ecc.) sotto tab padre con sub-tab laterali scorrevoli in `oalgocraft-client`; nascoste le facciate AE2 via `shouldDisplay` preservando `AE2 JEIPlugin`.
+- **Nuovi contenuti & rimozioni di design:**
+  - **`DistantHorizonsSeedGen` (`SeedGen 0.9.1`)** portato a MC 26.4 / NeoForge 26.4 / DH 3.4.1 Vulkan (`#332`, `#334` Brigadier `SerializableArgument`, `#335` `PermissionProviderCheck`, `#336` `TreeGrower` + `ConcurrentHashMap`).
+  - **`Better-Leaves`** (Motschen's Better Leaves 9.6) integrato e attivo di default (`#331`, `#338`).
+  - **Rimozione `Tough As Nails`** da config, quest e `GlitchCore-Suite` (`#278`); sostituzione definitiva della suite `Xaero` con `JourneyMap` + `Antique Atlas`.
+  - **Fix `Terratonic` (`#282`, `#292`):** rimossi i 3 file root collidenti di `Terralith` preservando le density function così che `Tectonic Terratonic` vinca sempre.
+  - **Overhaul FTB Quests & Codex (`#249`):** layout, ricompense e localizzazione EN/IT completi su tutte le 16 Età (incl. mapping `Ceramics` `#208` e namespace `v1.0.16` `#209`).
+- **Rendering Vulkan, Iris & Stabilità MP (`#210`–`#339`):** shader `Bumblezone` convertiti a Vulkan SPIR-V (`#224`), fix Iris/Bliss (`#284`, `#318`, `#326`), `Create` Ponder 3D & Schematics (`#297`, `#306`, `#337`, `#340`), `Compact Machines` (`#305`, `#308`, `#339`), eliminazione siti `IncompatibleClassChangeError` (`#242`) e `NoiseColumn.getBlock` null deref (`#243`), fix `ArsNouveau` / `AdAstra` / `Goety` / `ProductiveBees` / `JEED` / `ArPhEx` (`#290`–`#333`).
+
+### Risultati Wave 1 — Zero-Bug Sweep pack-wide (2026-12-22, PR `#341`–`#353`, `#358`, `#365`, `#368`)
+- **Guardie `ItemAccess.forStack` pack-wide (`0` siti residui):** protetti tutti i call-site contro `ItemStack.EMPTY`/`null` su `Create` (`21` siti, `#343`), Wave 1B-1/2/3/4 (`#344`, `#351` `139` siti su 9 JAR + `ICBlockTags`, `#352` 7 JAR + model/tag WARN, `#358` ultimi 5 JAR promossi).
+- **Ripristino `BlockEntity.getUpdateTag(HolderGetter$Provider)` (`19` JAR):** `Ars Nouveau` (`#346`), Batch 2 (`5` JAR, `#348`), Batch 1 (`13` JAR, `#349`).
+- **Fix CTD & Leak critici:**
+  - `Screen` double-blur CTD risolto su `5` JAR + texture mancanti `Better-Leaves` (`#350`).
+  - Deadlock worldgen in `Immersive Engineering` blockstate loot condition risolto (`#341`).
+  - Eliminati **5 leak di `ClientLevel`** al cambio mondo (`#345`) e rilasciato il server integrato allo stop (`#347`).
+  - Wave 1C/1D/1E zero-warnings sweep (`#353`, `#365` `IceAndFire`/`IE`/`AE2`, `#368` log-storm root causes).
+
+### Risultati Wave 2 — Ottimizzazioni Java, RAM, VRAM & GC (2026-12-22, PR `#328`, `#329`, `#354`–`#367`, `#373`, `#375`)
+- **RAM & Heap:**
+  - `FerriteCore` + `VS2` blockstate interning e deduplica occlusion shapes (`~560–750 MB` RAM risparmiati, `#329`) + pruning post-bake `ModelBakery` e lazy `AttributeInstance` (`#357`).
+  - Compaction `VS2` `VsiBlockState`/map e lazy-loading asset `TaCZ` / `GeckoLib` / `AzureLib` (`~430–475 MB` RAM + boot più rapido, `#355`).
+  - **`oalgocraft-core`**: `6` nuovi mixin di ottimizzazione RAM e boot-time MC 26.4 (`#354`).
+- **VRAM & Atlanti:** dimezzamento atlanti client (`#356`) e cap `blocks` atlas a `mip=2` con zero padding `mip=0` (**`~1.1 GiB` VRAM risparmiati**, `#373`).
+- **CPU, Thread & GC Churn:**
+  - **`VS2` Krunch skip** su dimensioni senza navi (`#366`): elimina **`44.5K` JNI threads / 20s** e **`1.8–4.3 GiB/s` di Eden churn**.
+  - **Eliminazione 4x rebuild tab Creative** all'ingresso nel mondo (`#299`, `#375`).
+  - **JVM G1GC / Netty / Thread pools (`#328`, `#361`):** eliminato Remark/IHOP thrashing, limitata RAM diretta Netty e thread pool `VS2`/`DragonLib`.
+  - **Mod-specific hot paths:** `Moonlight`/`Balm`/`Ars Nouveau` startup + rilascio texture `TitleScreen` (`#359`), `DH` `ChunkUpdateQueueManager` busy-spin & `SeedGen` perf (`#360`), `Fusion` connecting-texture & `ETF`/`EMF` indexing O(1) (`#362`), `Create` JEI plugin & `RuntimeDataGenerator` (`#363`), `crimson_curse` player-NBT & `tick.mcfunction` storms (`#364`), `JEI-Suite` startup e memoria ingredienti (`#367`).
+
+### Risultati Fusione v5 (`30` Suite) & Release `v1.0.22` (2026-12-22 / 2026-12-23, PR `#369`–`#379`)
+- **Fusione deterministica v5 (`port/tools/fuse_v5_suites_26_4.py`, `#369`):**
+  - Consolidati **`30` spec v5** (`29` suite fuse + `1` refresh JiJ `Registrate` su `FarmersDelight-Suite`), portando il pack da **`207 -> 130` JAR client (`-77` JAR)** e da **`202 -> 120` JAR server (`-82` JAR)** con rimozione verificata via bytecode dei JAR strettamente client-only dal server dedicato (`0` split package, `@EventBusSubscriber` scoped automaticamente, `META-INF/accesstransformer.cfg` e AT secondari preservati).
+  - Fix di stabilizzazione v5: deduplica `KubeJSPlugins.load` su suite multi-mod (`#370`), widening `SeedGen TreeGrower` (`#371`), guard duplicati `Mekanism CreativeTabDeferredRegister` (`#372`), `better-advanced-tooltips` spostato in `KubeJS-Suite` + datapack `atmosphere:weather_condition` (`#374`), iterazione single-pass `HolderSet` in `JEI` (`#377`), bump release **`v1.0.22`** (`#378`), propagazione virtual `ModelData` su `Create` shaft/cogwheel (`#379`).
+
+### Risultati Zero-Warn Blitz (`#380`–`#389`) & Verifica Finale 4-Rig / Server Live (2026-12-23)
+- **Zero-Warn Blitz (10 PR consecutive):**
+  - `#380` (`JEI AnvilRecipeMaker` filtro `isEnchantable`), `#381` (`Supplementaries` `antique_ink`/`RoadSign` + `Hexerei-client.toml`), `#382` (`OalgoFusionBakeCache` deadlock rientrante `ModelBaker.compute`), `#383` (`DH` startup/snow + `SeedGen` server mixin + `ChunkAccess` post-processing), `#384` (sync **23** schemi config TOML MC 26.4 per `ConfigTracker`), `#385` (Track 3 `pack.mcmeta` `PackFormat` 26.4, `Easy Mob Farm` debug WARN, refmap morti & compat opzionali), `#386` (Track 5 `Create`/`Quark`/`Draconic`/`GlitchCore`), `#387` (Track 8 `macabre` renderer, `AE2 ScreenStyle`, `builtin/entity`, `Sophisticated`), `#388` (Track 2 `Blueprint` + patcher schema `.nbt` legacy — **`23.996/23.996` `.nbt` verificati via MC 26.4 `NbtIo.readCompressed`, `FAIL=0`**), `#389` (`SeedGen` `NeoForgePlatform.dynamicRegistries` -> `WORLD_REGISTRIES` per MP `Bumblezone`).
+- **Verifica di produzione `v1.0.22` (4 rig client + server dedicato live):**
+
+| Ambiente | Hardware / Profilo | Roster JAR | Esito & Metriche live |
+|---|---|---|---|
+| **Server dedicato live** | Dedicated Server (`MC 26.4`, Java `25.0.5.1 LTS`) | **120** JAR (`119` shared + `gpucraft-2.0.5.jar`) | **PASS** — **`20.000 TPS`**, **`1.886 ms/t`** Overworld, `Done 9.876s`, **`0` `ERROR`/`FATAL`**, `RSS 7.62 GB` |
+| **Client `kay`** | RTX 5090 (Vulkan + Iris, shaders OFF default) | **130** JAR (`128` + `iris` + `oalgocraft-client`) | **PASS** — boot pulito, ingresso MP & rendering Vulkan verificati |
+| **Client `asus-rog`** | RTX 5080 (Vulkan + Iris) | **130** JAR | **PASS** — boot pulito, ingresso MP & rendering Vulkan verificati |
+| **Client `nerv`** | RTX 3070 8 GB (Vulkan + Iris) | **130** JAR | **PASS** — boot pulito, VRAM sotto budget grazie a cap mip=2 (`#373`) |
+| **Client `flyinguwu`** | GTX 1060 6 GB (Vulkan + Iris) | **130** JAR | **PASS** — entry-level 6 GB VRAM verificato senza OOM né crash |
