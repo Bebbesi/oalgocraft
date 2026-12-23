@@ -1126,10 +1126,15 @@ public final class PatchJeiSpeedMemory {
         requireClass(cn, ANVIL_HELPER);
         String desc = "(L" + ANVIL_MENU + ";L" + ITEM_STACK + ";L" + ITEM_STACK + ";)L" + ANVIL_MENU + ";";
         MethodNode m = requireMethod(cn, "setAnvilMenu", desc);
+        int setItemCount = 0;
         for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
-            if (n instanceof MethodInsnNode mi && SIMPLE_CONTAINER.equals(mi.owner) && "setItem".equals(mi.name)) {
-                return 0;
+            if (n instanceof MethodInsnNode mi && SIMPLE_CONTAINER.equals(mi.owner) && "setItem".equals(mi.name)
+                    && ("(IL" + ITEM_STACK + ";Z)V").equals(mi.desc)) {
+                setItemCount++;
             }
+        }
+        if (setItemCount >= 2) {
+            return 0;
         }
 
         resetMethod(m);
@@ -1137,13 +1142,19 @@ public final class PatchJeiSpeedMemory {
         LabelNode lTryStart = new LabelNode();
         LabelNode lTryEnd = new LabelNode();
         LabelNode lCatch = new LabelNode();
+        LabelNode lS0NotEq = new LabelNode();
+        LabelNode lS0Done = new LabelNode();
+        LabelNode lS1NotEq = new LabelNode();
+        LabelNode lS1Done = new LabelNode();
         LabelNode lSlot0Fallback = new LabelNode();
         LabelNode lCheckSlot1 = new LabelNode();
+        LabelNode lSlot1Fallback = new LabelNode();
         LabelNode lRet = new LabelNode();
 
         m.tryCatchBlocks.add(new TryCatchBlockNode(lTryStart, lTryEnd, lCatch, "java/lang/RuntimeException"));
         m.tryCatchBlocks.add(new TryCatchBlockNode(lTryStart, lTryEnd, lCatch, "java/lang/LinkageError"));
 
+        // locals: 0=menu, 1=left, 2=right, 3=slot0, 4=slot1, 5=s0Changed(int), 6=s1Changed(int)
         il.add(lTryStart);
         il.add(new VarInsnNode(Opcodes.ALOAD, 0));
         il.add(new FieldInsnNode(Opcodes.GETFIELD, ANVIL_MENU, "slots", "L" + NON_NULL_LIST + ";"));
@@ -1159,17 +1170,37 @@ public final class PatchJeiSpeedMemory {
         il.add(new TypeInsnNode(Opcodes.CHECKCAST, SLOT));
         il.add(new VarInsnNode(Opcodes.ASTORE, 4));
 
-        // if (slot0.getItem() != left)
+        // s0Changed = (slot0.getItem() != left)
         il.add(new VarInsnNode(Opcodes.ALOAD, 3));
         il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, SLOT, "getItem", "()L" + ITEM_STACK + ";", false));
         il.add(new VarInsnNode(Opcodes.ALOAD, 1));
-        il.add(new JumpInsnNode(Opcodes.IF_ACMPEQ, lCheckSlot1));
+        il.add(new JumpInsnNode(Opcodes.IF_ACMPNE, lS0NotEq));
+        il.add(new InsnNode(Opcodes.ICONST_0));
+        il.add(new JumpInsnNode(Opcodes.GOTO, lS0Done));
+        il.add(lS0NotEq);
+        il.add(fullFrame(new Object[]{ANVIL_MENU, ITEM_STACK, ITEM_STACK, SLOT, SLOT}, new Object[]{}));
+        il.add(new InsnNode(Opcodes.ICONST_1));
+        il.add(lS0Done);
+        il.add(fullFrame(new Object[]{ANVIL_MENU, ITEM_STACK, ITEM_STACK, SLOT, SLOT}, new Object[]{Opcodes.INTEGER}));
+        il.add(new VarInsnNode(Opcodes.ISTORE, 5));
 
-        // If slot1 will also be set AND slot0.container instanceof SimpleContainer -> silent setItem(slot, left, true)
+        // s1Changed = (slot1.getItem() != right)
         il.add(new VarInsnNode(Opcodes.ALOAD, 4));
         il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, SLOT, "getItem", "()L" + ITEM_STACK + ";", false));
         il.add(new VarInsnNode(Opcodes.ALOAD, 2));
-        il.add(new JumpInsnNode(Opcodes.IF_ACMPEQ, lSlot0Fallback));
+        il.add(new JumpInsnNode(Opcodes.IF_ACMPNE, lS1NotEq));
+        il.add(new InsnNode(Opcodes.ICONST_0));
+        il.add(new JumpInsnNode(Opcodes.GOTO, lS1Done));
+        il.add(lS1NotEq);
+        il.add(fullFrame(new Object[]{ANVIL_MENU, ITEM_STACK, ITEM_STACK, SLOT, SLOT, Opcodes.INTEGER}, new Object[]{}));
+        il.add(new InsnNode(Opcodes.ICONST_1));
+        il.add(lS1Done);
+        il.add(fullFrame(new Object[]{ANVIL_MENU, ITEM_STACK, ITEM_STACK, SLOT, SLOT, Opcodes.INTEGER}, new Object[]{Opcodes.INTEGER}));
+        il.add(new VarInsnNode(Opcodes.ISTORE, 6));
+
+        // if (s0Changed): use SimpleContainer.setItem(slot, left, s1Changed) so setChanged fires 0x if s1 also changes, or 1x (not 2x) if only s0 changes
+        il.add(new VarInsnNode(Opcodes.ILOAD, 5));
+        il.add(new JumpInsnNode(Opcodes.IFEQ, lCheckSlot1));
         il.add(new VarInsnNode(Opcodes.ALOAD, 3));
         il.add(new FieldInsnNode(Opcodes.GETFIELD, SLOT, "container", "Lnet/minecraft/world/Container;"));
         il.add(new TypeInsnNode(Opcodes.INSTANCEOF, SIMPLE_CONTAINER));
@@ -1180,28 +1211,43 @@ public final class PatchJeiSpeedMemory {
         il.add(new VarInsnNode(Opcodes.ALOAD, 3));
         il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, SLOT, "getContainerSlot", "()I", false));
         il.add(new VarInsnNode(Opcodes.ALOAD, 1));
-        il.add(new InsnNode(Opcodes.ICONST_1));
+        il.add(new VarInsnNode(Opcodes.ILOAD, 6));
         il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, SIMPLE_CONTAINER, "setItem", "(IL" + ITEM_STACK + ";Z)V", false));
         il.add(new JumpInsnNode(Opcodes.GOTO, lCheckSlot1));
 
         il.add(lSlot0Fallback);
-        il.add(fullFrame(new Object[]{ANVIL_MENU, ITEM_STACK, ITEM_STACK, SLOT, SLOT}, new Object[]{}));
+        il.add(fullFrame(new Object[]{ANVIL_MENU, ITEM_STACK, ITEM_STACK, SLOT, SLOT, Opcodes.INTEGER, Opcodes.INTEGER}, new Object[]{}));
         il.add(new VarInsnNode(Opcodes.ALOAD, 3));
         il.add(new VarInsnNode(Opcodes.ALOAD, 1));
         il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, SLOT, "set", "(L" + ITEM_STACK + ";)V", false));
 
+        // if (s1Changed): use SimpleContainer.setItem(slot, right, false) so setChanged fires EXACTLY 1x (not 2x via Slot.set!)
         il.add(lCheckSlot1);
-        il.add(fullFrame(new Object[]{ANVIL_MENU, ITEM_STACK, ITEM_STACK, SLOT, SLOT}, new Object[]{}));
+        il.add(fullFrame(new Object[]{ANVIL_MENU, ITEM_STACK, ITEM_STACK, SLOT, SLOT, Opcodes.INTEGER, Opcodes.INTEGER}, new Object[]{}));
+        il.add(new VarInsnNode(Opcodes.ILOAD, 6));
+        il.add(new JumpInsnNode(Opcodes.IFEQ, lRet));
         il.add(new VarInsnNode(Opcodes.ALOAD, 4));
-        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, SLOT, "getItem", "()L" + ITEM_STACK + ";", false));
+        il.add(new FieldInsnNode(Opcodes.GETFIELD, SLOT, "container", "Lnet/minecraft/world/Container;"));
+        il.add(new TypeInsnNode(Opcodes.INSTANCEOF, SIMPLE_CONTAINER));
+        il.add(new JumpInsnNode(Opcodes.IFEQ, lSlot1Fallback));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 4));
+        il.add(new FieldInsnNode(Opcodes.GETFIELD, SLOT, "container", "Lnet/minecraft/world/Container;"));
+        il.add(new TypeInsnNode(Opcodes.CHECKCAST, SIMPLE_CONTAINER));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 4));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, SLOT, "getContainerSlot", "()I", false));
         il.add(new VarInsnNode(Opcodes.ALOAD, 2));
-        il.add(new JumpInsnNode(Opcodes.IF_ACMPEQ, lRet));
+        il.add(new InsnNode(Opcodes.ICONST_0));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, SIMPLE_CONTAINER, "setItem", "(IL" + ITEM_STACK + ";Z)V", false));
+        il.add(new JumpInsnNode(Opcodes.GOTO, lRet));
+
+        il.add(lSlot1Fallback);
+        il.add(fullFrame(new Object[]{ANVIL_MENU, ITEM_STACK, ITEM_STACK, SLOT, SLOT, Opcodes.INTEGER, Opcodes.INTEGER}, new Object[]{}));
         il.add(new VarInsnNode(Opcodes.ALOAD, 4));
         il.add(new VarInsnNode(Opcodes.ALOAD, 2));
         il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, SLOT, "set", "(L" + ITEM_STACK + ";)V", false));
 
         il.add(lRet);
-        il.add(fullFrame(new Object[]{ANVIL_MENU, ITEM_STACK, ITEM_STACK, SLOT, SLOT}, new Object[]{}));
+        il.add(fullFrame(new Object[]{ANVIL_MENU, ITEM_STACK, ITEM_STACK, SLOT, SLOT, Opcodes.INTEGER, Opcodes.INTEGER}, new Object[]{}));
         il.add(new VarInsnNode(Opcodes.ALOAD, 0));
         il.add(lTryEnd);
         il.add(new InsnNode(Opcodes.ARETURN));
@@ -1251,209 +1297,220 @@ public final class PatchJeiSpeedMemory {
     private static int patchAnvilMaker(ClassNode cn) {
         requireClass(cn, ANVIL_MAKER);
         MethodNode getBook = requireMethod(cn, "getBookEnchantmentRecipes", "()L" + STREAM + ";");
+        MethodNode getEnchIng = requireMethod(cn, "getEnchantedIngredients", "(L" + ITEM_STACK + ";L" + LIST + ";)L" + LIST + ";");
         MethodNode repairLam = requireMethod(cn, "lambda$getRepairableItems$0", "(L" + HOLDER_REF + ";L" + CONS + ";)V");
-        if (findField(cn, "oalgo$CUSTOM_ENCHANT_CACHE") != null
-                && findMethod(cn, "oalgo$indexByItem", "(L" + LIST + ";)L" + IHM + ";") != null) {
+        boolean hasCache = findField(cn, "oalgo$CUSTOM_ENCHANT_CACHE") != null;
+        boolean hasCustomM = findMethod(cn, "oalgo$hasCustomEnchantmentSupport", "(L" + ITEM + ";)Z") != null;
+        boolean hasIndex = findMethod(cn, "oalgo$indexByItem", "(L" + LIST + ";)L" + IHM + ";") != null;
+        boolean hasEnchCheck = callsMethod(getBook, ITEM_STACK, "isEnchantable", "()Z");
+        boolean fastEnchIng = !callsMethod(getEnchIng, LIST, "stream", "()L" + STREAM + ";");
+        if (hasCache && hasCustomM && hasIndex && hasEnchCheck && fastEnchIng) {
             return 0;
         }
 
-        cn.fields.add(new FieldNode(
-            Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC | Opcodes.ACC_FINAL,
-            "oalgo$CUSTOM_ENCHANT_CACHE", "L" + CHM + ";", null, null
-        ));
-        MethodNode clinit = requireMethod(cn, "<clinit>", "()V");
-        InsnList cinit = new InsnList();
-        cinit.add(new TypeInsnNode(Opcodes.NEW, CHM));
-        cinit.add(new InsnNode(Opcodes.DUP));
-        cinit.add(new IntInsnNode(Opcodes.SIPUSH, 512));
-        cinit.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, CHM, "<init>", "(I)V", false));
-        cinit.add(new FieldInsnNode(Opcodes.PUTSTATIC, ANVIL_MAKER, "oalgo$CUSTOM_ENCHANT_CACHE", "L" + CHM + ";"));
-        insertBeforeAllReturns(clinit, cinit);
+        if (!hasCache) {
+            cn.fields.add(new FieldNode(
+                Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC | Opcodes.ACC_FINAL,
+                "oalgo$CUSTOM_ENCHANT_CACHE", "L" + CHM + ";", null, null
+            ));
+            MethodNode clinit = requireMethod(cn, "<clinit>", "()V");
+            InsnList cinit = new InsnList();
+            cinit.add(new TypeInsnNode(Opcodes.NEW, CHM));
+            cinit.add(new InsnNode(Opcodes.DUP));
+            cinit.add(new IntInsnNode(Opcodes.SIPUSH, 512));
+            cinit.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, CHM, "<init>", "(I)V", false));
+            cinit.add(new FieldInsnNode(Opcodes.PUTSTATIC, ANVIL_MAKER, "oalgo$CUSTOM_ENCHANT_CACHE", "L" + CHM + ";"));
+            insertBeforeAllReturns(clinit, cinit);
+        }
 
         // private static boolean oalgo$hasCustomEnchantmentSupport(Item item)
-        MethodNode hasCustom = new MethodNode(
-            Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC,
-            "oalgo$hasCustomEnchantmentSupport",
-            "(L" + ITEM + ";)Z",
-            null, null
-        );
-        {
-            InsnList il = hasCustom.instructions;
-            LabelNode lMiss = new LabelNode();
-            LabelNode lTryStart = new LabelNode();
-            LabelNode lTryEnd = new LabelNode();
-            LabelNode lCatch = new LabelNode();
-            LabelNode lNotCustom = new LabelNode();
-            LabelNode lStore = new LabelNode();
-            hasCustom.tryCatchBlocks.add(new TryCatchBlockNode(lTryStart, lTryEnd, lCatch, "java/lang/NoSuchMethodException"));
+        if (!hasCustomM) {
+            MethodNode hasCustom = new MethodNode(
+                Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC,
+                "oalgo$hasCustomEnchantmentSupport",
+                "(L" + ITEM + ";)Z",
+                null, null
+            );
+            {
+                InsnList il = hasCustom.instructions;
+                LabelNode lMiss = new LabelNode();
+                LabelNode lTryStart = new LabelNode();
+                LabelNode lTryEnd = new LabelNode();
+                LabelNode lCatch = new LabelNode();
+                LabelNode lNotCustom = new LabelNode();
+                LabelNode lStore = new LabelNode();
+                hasCustom.tryCatchBlocks.add(new TryCatchBlockNode(lTryStart, lTryEnd, lCatch, "java/lang/NoSuchMethodException"));
 
-            // 0=item, 1=cls, 2=cached(Boolean), 3=res(int/bool), 4=decl(Class)
-            il.add(new VarInsnNode(Opcodes.ALOAD, 0));
-            il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, OBJ, "getClass", "()L" + CLS + ";", false));
-            il.add(new VarInsnNode(Opcodes.ASTORE, 1));
-            il.add(new FieldInsnNode(Opcodes.GETSTATIC, ANVIL_MAKER, "oalgo$CUSTOM_ENCHANT_CACHE", "L" + CHM + ";"));
-            il.add(new VarInsnNode(Opcodes.ALOAD, 1));
-            il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, CHM, "get", "(L" + OBJ + ";)L" + OBJ + ";", false));
-            il.add(new TypeInsnNode(Opcodes.CHECKCAST, BOOL));
-            il.add(new VarInsnNode(Opcodes.ASTORE, 2));
-            il.add(new VarInsnNode(Opcodes.ALOAD, 2));
-            il.add(new JumpInsnNode(Opcodes.IFNULL, lMiss));
-            il.add(new VarInsnNode(Opcodes.ALOAD, 2));
-            il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, BOOL, "booleanValue", "()Z", false));
-            il.add(new InsnNode(Opcodes.IRETURN));
+                // 0=item, 1=cls, 2=cached(Boolean), 3=res(int/bool), 4=decl(Class)
+                il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, OBJ, "getClass", "()L" + CLS + ";", false));
+                il.add(new VarInsnNode(Opcodes.ASTORE, 1));
+                il.add(new FieldInsnNode(Opcodes.GETSTATIC, ANVIL_MAKER, "oalgo$CUSTOM_ENCHANT_CACHE", "L" + CHM + ";"));
+                il.add(new VarInsnNode(Opcodes.ALOAD, 1));
+                il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, CHM, "get", "(L" + OBJ + ";)L" + OBJ + ";", false));
+                il.add(new TypeInsnNode(Opcodes.CHECKCAST, BOOL));
+                il.add(new VarInsnNode(Opcodes.ASTORE, 2));
+                il.add(new VarInsnNode(Opcodes.ALOAD, 2));
+                il.add(new JumpInsnNode(Opcodes.IFNULL, lMiss));
+                il.add(new VarInsnNode(Opcodes.ALOAD, 2));
+                il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, BOOL, "booleanValue", "()Z", false));
+                il.add(new InsnNode(Opcodes.IRETURN));
 
-            il.add(lMiss);
-            il.add(fullFrame(new Object[]{ITEM, CLS, BOOL}, new Object[]{}));
-            il.add(lTryStart);
-            il.add(new VarInsnNode(Opcodes.ALOAD, 1));
-            il.add(new LdcInsnNode("supportsEnchantment"));
-            il.add(new InsnNode(Opcodes.ICONST_2));
-            il.add(new TypeInsnNode(Opcodes.ANEWARRAY, CLS));
-            il.add(new InsnNode(Opcodes.DUP));
-            il.add(new InsnNode(Opcodes.ICONST_0));
-            il.add(new LdcInsnNode(Type.getObjectType(ITEM_STACK)));
-            il.add(new InsnNode(Opcodes.AASTORE));
-            il.add(new InsnNode(Opcodes.DUP));
-            il.add(new InsnNode(Opcodes.ICONST_1));
-            il.add(new LdcInsnNode(Type.getObjectType(HOLDER)));
-            il.add(new InsnNode(Opcodes.AASTORE));
-            il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, CLS, "getMethod", "(L" + STR + ";[L" + CLS + ";)Ljava/lang/reflect/Method;", false));
-            il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/reflect/Method", "getDeclaringClass", "()L" + CLS + ";", false));
-            il.add(new VarInsnNode(Opcodes.ASTORE, 4));
-            il.add(new VarInsnNode(Opcodes.ALOAD, 4));
-            il.add(new LdcInsnNode(Type.getObjectType(ITEM)));
-            il.add(new JumpInsnNode(Opcodes.IF_ACMPEQ, lNotCustom));
-            il.add(new VarInsnNode(Opcodes.ALOAD, 4));
-            il.add(new LdcInsnNode(Type.getObjectType(IITEM_EXT)));
-            il.add(new JumpInsnNode(Opcodes.IF_ACMPEQ, lNotCustom));
-            il.add(new InsnNode(Opcodes.ICONST_1));
-            il.add(new VarInsnNode(Opcodes.ISTORE, 3));
-            il.add(new JumpInsnNode(Opcodes.GOTO, lStore));
+                il.add(lMiss);
+                il.add(fullFrame(new Object[]{ITEM, CLS, BOOL}, new Object[]{}));
+                il.add(lTryStart);
+                il.add(new VarInsnNode(Opcodes.ALOAD, 1));
+                il.add(new LdcInsnNode("supportsEnchantment"));
+                il.add(new InsnNode(Opcodes.ICONST_2));
+                il.add(new TypeInsnNode(Opcodes.ANEWARRAY, CLS));
+                il.add(new InsnNode(Opcodes.DUP));
+                il.add(new InsnNode(Opcodes.ICONST_0));
+                il.add(new LdcInsnNode(Type.getObjectType(ITEM_STACK)));
+                il.add(new InsnNode(Opcodes.AASTORE));
+                il.add(new InsnNode(Opcodes.DUP));
+                il.add(new InsnNode(Opcodes.ICONST_1));
+                il.add(new LdcInsnNode(Type.getObjectType(HOLDER)));
+                il.add(new InsnNode(Opcodes.AASTORE));
+                il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, CLS, "getMethod", "(L" + STR + ";[L" + CLS + ";)Ljava/lang/reflect/Method;", false));
+                il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/reflect/Method", "getDeclaringClass", "()L" + CLS + ";", false));
+                il.add(new VarInsnNode(Opcodes.ASTORE, 4));
+                il.add(new VarInsnNode(Opcodes.ALOAD, 4));
+                il.add(new LdcInsnNode(Type.getObjectType(ITEM)));
+                il.add(new JumpInsnNode(Opcodes.IF_ACMPEQ, lNotCustom));
+                il.add(new VarInsnNode(Opcodes.ALOAD, 4));
+                il.add(new LdcInsnNode(Type.getObjectType(IITEM_EXT)));
+                il.add(new JumpInsnNode(Opcodes.IF_ACMPEQ, lNotCustom));
+                il.add(new InsnNode(Opcodes.ICONST_1));
+                il.add(new VarInsnNode(Opcodes.ISTORE, 3));
+                il.add(new JumpInsnNode(Opcodes.GOTO, lStore));
 
-            il.add(lNotCustom);
-            il.add(fullFrame(new Object[]{ITEM, CLS, BOOL, Opcodes.TOP, CLS}, new Object[]{}));
-            il.add(new InsnNode(Opcodes.ICONST_0));
-            il.add(new VarInsnNode(Opcodes.ISTORE, 3));
-            il.add(lTryEnd);
-            il.add(new JumpInsnNode(Opcodes.GOTO, lStore));
+                il.add(lNotCustom);
+                il.add(fullFrame(new Object[]{ITEM, CLS, BOOL, Opcodes.TOP, CLS}, new Object[]{}));
+                il.add(new InsnNode(Opcodes.ICONST_0));
+                il.add(new VarInsnNode(Opcodes.ISTORE, 3));
+                il.add(lTryEnd);
+                il.add(new JumpInsnNode(Opcodes.GOTO, lStore));
 
-            il.add(lCatch);
-            il.add(fullFrame(new Object[]{ITEM, CLS, BOOL}, new Object[]{"java/lang/NoSuchMethodException"}));
-            il.add(new InsnNode(Opcodes.POP));
-            il.add(new InsnNode(Opcodes.ICONST_1));
-            il.add(new VarInsnNode(Opcodes.ISTORE, 3));
+                il.add(lCatch);
+                il.add(fullFrame(new Object[]{ITEM, CLS, BOOL}, new Object[]{"java/lang/NoSuchMethodException"}));
+                il.add(new InsnNode(Opcodes.POP));
+                il.add(new InsnNode(Opcodes.ICONST_1));
+                il.add(new VarInsnNode(Opcodes.ISTORE, 3));
 
-            il.add(lStore);
-            il.add(fullFrame(new Object[]{ITEM, CLS, BOOL, Opcodes.INTEGER}, new Object[]{}));
-            il.add(new FieldInsnNode(Opcodes.GETSTATIC, ANVIL_MAKER, "oalgo$CUSTOM_ENCHANT_CACHE", "L" + CHM + ";"));
-            il.add(new VarInsnNode(Opcodes.ALOAD, 1));
-            il.add(new VarInsnNode(Opcodes.ILOAD, 3));
-            il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, BOOL, "valueOf", "(Z)L" + BOOL + ";", false));
-            il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, CHM, "put", "(L" + OBJ + ";L" + OBJ + ";)L" + OBJ + ";", false));
-            il.add(new InsnNode(Opcodes.POP));
-            il.add(new VarInsnNode(Opcodes.ILOAD, 3));
-            il.add(new InsnNode(Opcodes.IRETURN));
+                il.add(lStore);
+                il.add(fullFrame(new Object[]{ITEM, CLS, BOOL, Opcodes.INTEGER}, new Object[]{}));
+                il.add(new FieldInsnNode(Opcodes.GETSTATIC, ANVIL_MAKER, "oalgo$CUSTOM_ENCHANT_CACHE", "L" + CHM + ";"));
+                il.add(new VarInsnNode(Opcodes.ALOAD, 1));
+                il.add(new VarInsnNode(Opcodes.ILOAD, 3));
+                il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, BOOL, "valueOf", "(Z)L" + BOOL + ";", false));
+                il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, CHM, "put", "(L" + OBJ + ";L" + OBJ + ";)L" + OBJ + ";", false));
+                il.add(new InsnNode(Opcodes.POP));
+                il.add(new VarInsnNode(Opcodes.ILOAD, 3));
+                il.add(new InsnNode(Opcodes.IRETURN));
+            }
+            cn.methods.add(hasCustom);
         }
-        cn.methods.add(hasCustom);
 
         // private static IdentityHashMap oalgo$indexByItem(List enchantments)
-        MethodNode indexByItem = new MethodNode(
-            Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC,
-            "oalgo$indexByItem",
-            "(L" + LIST + ";)L" + IHM + ";",
-            null, null
-        );
-        {
-            InsnList il = indexByItem.instructions;
-            // 0=enchantments, 1=map(IHM), 2=i(int), 3=n(int), 4=ed(ANVIL_ED), 5=it(Iterator), 6=h(Holder), 7=item(Item), 8=list(ALIST)
-            LabelNode lOuter = new LabelNode();
-            LabelNode lInner = new LabelNode();
-            LabelNode lNextOuter = new LabelNode();
-            LabelNode lHasList = new LabelNode();
-            LabelNode lDone = new LabelNode();
+        if (!hasIndex) {
+            MethodNode indexByItem = new MethodNode(
+                Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC,
+                "oalgo$indexByItem",
+                "(L" + LIST + ";)L" + IHM + ";",
+                null, null
+            );
+            {
+                InsnList il = indexByItem.instructions;
+                // 0=enchantments, 1=map(IHM), 2=i(int), 3=n(int), 4=ed(ANVIL_ED), 5=it(Iterator), 6=h(Holder), 7=item(Item), 8=list(ALIST)
+                LabelNode lOuter = new LabelNode();
+                LabelNode lInner = new LabelNode();
+                LabelNode lNextOuter = new LabelNode();
+                LabelNode lHasList = new LabelNode();
+                LabelNode lDone = new LabelNode();
 
-            il.add(new TypeInsnNode(Opcodes.NEW, IHM));
-            il.add(new InsnNode(Opcodes.DUP));
-            il.add(new IntInsnNode(Opcodes.SIPUSH, 2048));
-            il.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, IHM, "<init>", "(I)V", false));
-            il.add(new VarInsnNode(Opcodes.ASTORE, 1));
-            il.add(new InsnNode(Opcodes.ICONST_0));
-            il.add(new VarInsnNode(Opcodes.ISTORE, 2));
-            il.add(new VarInsnNode(Opcodes.ALOAD, 0));
-            il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, LIST, "size", "()I", true));
-            il.add(new VarInsnNode(Opcodes.ISTORE, 3));
+                il.add(new TypeInsnNode(Opcodes.NEW, IHM));
+                il.add(new InsnNode(Opcodes.DUP));
+                il.add(new IntInsnNode(Opcodes.SIPUSH, 2048));
+                il.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, IHM, "<init>", "(I)V", false));
+                il.add(new VarInsnNode(Opcodes.ASTORE, 1));
+                il.add(new InsnNode(Opcodes.ICONST_0));
+                il.add(new VarInsnNode(Opcodes.ISTORE, 2));
+                il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, LIST, "size", "()I", true));
+                il.add(new VarInsnNode(Opcodes.ISTORE, 3));
 
-            il.add(lOuter);
-            il.add(fullFrame(new Object[]{LIST, IHM, Opcodes.INTEGER, Opcodes.INTEGER}, new Object[]{}));
-            il.add(new VarInsnNode(Opcodes.ILOAD, 2));
-            il.add(new VarInsnNode(Opcodes.ILOAD, 3));
-            il.add(new JumpInsnNode(Opcodes.IF_ICMPGE, lDone));
-            il.add(new VarInsnNode(Opcodes.ALOAD, 0));
-            il.add(new VarInsnNode(Opcodes.ILOAD, 2));
-            il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, LIST, "get", "(I)L" + OBJ + ";", true));
-            il.add(new TypeInsnNode(Opcodes.CHECKCAST, ANVIL_ED));
-            il.add(new VarInsnNode(Opcodes.ASTORE, 4));
-            il.add(new VarInsnNode(Opcodes.ALOAD, 4));
-            il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ANVIL_ED, "oalgo$getEnchantment", "()L" + HOLDER + ";", false));
-            il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, HOLDER, "value", "()L" + OBJ + ";", true));
-            il.add(new TypeInsnNode(Opcodes.CHECKCAST, ENCH));
-            il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ENCH, "definition", "()L" + ENCH_DEF + ";", false));
-            il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ENCH_DEF, "supportedItems", "()L" + HOLDER_SET + ";", false));
-            il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, HOLDER_SET, "iterator", "()L" + ITER + ";", true));
-            il.add(new VarInsnNode(Opcodes.ASTORE, 5));
+                il.add(lOuter);
+                il.add(fullFrame(new Object[]{LIST, IHM, Opcodes.INTEGER, Opcodes.INTEGER}, new Object[]{}));
+                il.add(new VarInsnNode(Opcodes.ILOAD, 2));
+                il.add(new VarInsnNode(Opcodes.ILOAD, 3));
+                il.add(new JumpInsnNode(Opcodes.IF_ICMPGE, lDone));
+                il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                il.add(new VarInsnNode(Opcodes.ILOAD, 2));
+                il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, LIST, "get", "(I)L" + OBJ + ";", true));
+                il.add(new TypeInsnNode(Opcodes.CHECKCAST, ANVIL_ED));
+                il.add(new VarInsnNode(Opcodes.ASTORE, 4));
+                il.add(new VarInsnNode(Opcodes.ALOAD, 4));
+                il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ANVIL_ED, "oalgo$getEnchantment", "()L" + HOLDER + ";", false));
+                il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, HOLDER, "value", "()L" + OBJ + ";", true));
+                il.add(new TypeInsnNode(Opcodes.CHECKCAST, ENCH));
+                il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ENCH, "definition", "()L" + ENCH_DEF + ";", false));
+                il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ENCH_DEF, "supportedItems", "()L" + HOLDER_SET + ";", false));
+                il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, HOLDER_SET, "iterator", "()L" + ITER + ";", true));
+                il.add(new VarInsnNode(Opcodes.ASTORE, 5));
 
-            il.add(lInner);
-            il.add(fullFrame(new Object[]{LIST, IHM, Opcodes.INTEGER, Opcodes.INTEGER, ANVIL_ED, ITER}, new Object[]{}));
-            il.add(new VarInsnNode(Opcodes.ALOAD, 5));
-            il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, ITER, "hasNext", "()Z", true));
-            il.add(new JumpInsnNode(Opcodes.IFEQ, lNextOuter));
-            il.add(new VarInsnNode(Opcodes.ALOAD, 5));
-            il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, ITER, "next", "()L" + OBJ + ";", true));
-            il.add(new TypeInsnNode(Opcodes.CHECKCAST, HOLDER));
-            il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, HOLDER, "value", "()L" + OBJ + ";", true));
-            il.add(new TypeInsnNode(Opcodes.CHECKCAST, ITEM));
-            il.add(new VarInsnNode(Opcodes.ASTORE, 7));
-            il.add(new VarInsnNode(Opcodes.ALOAD, 7));
-            il.add(new FieldInsnNode(Opcodes.GETSTATIC, ITEMS, "ENCHANTED_BOOK", "L" + ITEM + ";"));
-            il.add(new JumpInsnNode(Opcodes.IF_ACMPEQ, lInner));
+                il.add(lInner);
+                il.add(fullFrame(new Object[]{LIST, IHM, Opcodes.INTEGER, Opcodes.INTEGER, ANVIL_ED, ITER}, new Object[]{}));
+                il.add(new VarInsnNode(Opcodes.ALOAD, 5));
+                il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, ITER, "hasNext", "()Z", true));
+                il.add(new JumpInsnNode(Opcodes.IFEQ, lNextOuter));
+                il.add(new VarInsnNode(Opcodes.ALOAD, 5));
+                il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, ITER, "next", "()L" + OBJ + ";", true));
+                il.add(new TypeInsnNode(Opcodes.CHECKCAST, HOLDER));
+                il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, HOLDER, "value", "()L" + OBJ + ";", true));
+                il.add(new TypeInsnNode(Opcodes.CHECKCAST, ITEM));
+                il.add(new VarInsnNode(Opcodes.ASTORE, 7));
+                il.add(new VarInsnNode(Opcodes.ALOAD, 7));
+                il.add(new FieldInsnNode(Opcodes.GETSTATIC, ITEMS, "ENCHANTED_BOOK", "L" + ITEM + ";"));
+                il.add(new JumpInsnNode(Opcodes.IF_ACMPEQ, lInner));
 
-            il.add(new VarInsnNode(Opcodes.ALOAD, 1));
-            il.add(new VarInsnNode(Opcodes.ALOAD, 7));
-            il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, IHM, "get", "(L" + OBJ + ";)L" + OBJ + ";", false));
-            il.add(new TypeInsnNode(Opcodes.CHECKCAST, ALIST));
-            il.add(new VarInsnNode(Opcodes.ASTORE, 8));
-            il.add(new VarInsnNode(Opcodes.ALOAD, 8));
-            il.add(new JumpInsnNode(Opcodes.IFNONNULL, lHasList));
-            il.add(new TypeInsnNode(Opcodes.NEW, ALIST));
-            il.add(new InsnNode(Opcodes.DUP));
-            il.add(new IntInsnNode(Opcodes.BIPUSH, 8));
-            il.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, ALIST, "<init>", "(I)V", false));
-            il.add(new VarInsnNode(Opcodes.ASTORE, 8));
-            il.add(new VarInsnNode(Opcodes.ALOAD, 1));
-            il.add(new VarInsnNode(Opcodes.ALOAD, 7));
-            il.add(new VarInsnNode(Opcodes.ALOAD, 8));
-            il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, IHM, "put", "(L" + OBJ + ";L" + OBJ + ";)L" + OBJ + ";", false));
-            il.add(new InsnNode(Opcodes.POP));
+                il.add(new VarInsnNode(Opcodes.ALOAD, 1));
+                il.add(new VarInsnNode(Opcodes.ALOAD, 7));
+                il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, IHM, "get", "(L" + OBJ + ";)L" + OBJ + ";", false));
+                il.add(new TypeInsnNode(Opcodes.CHECKCAST, ALIST));
+                il.add(new VarInsnNode(Opcodes.ASTORE, 8));
+                il.add(new VarInsnNode(Opcodes.ALOAD, 8));
+                il.add(new JumpInsnNode(Opcodes.IFNONNULL, lHasList));
+                il.add(new TypeInsnNode(Opcodes.NEW, ALIST));
+                il.add(new InsnNode(Opcodes.DUP));
+                il.add(new IntInsnNode(Opcodes.BIPUSH, 8));
+                il.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, ALIST, "<init>", "(I)V", false));
+                il.add(new VarInsnNode(Opcodes.ASTORE, 8));
+                il.add(new VarInsnNode(Opcodes.ALOAD, 1));
+                il.add(new VarInsnNode(Opcodes.ALOAD, 7));
+                il.add(new VarInsnNode(Opcodes.ALOAD, 8));
+                il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, IHM, "put", "(L" + OBJ + ";L" + OBJ + ";)L" + OBJ + ";", false));
+                il.add(new InsnNode(Opcodes.POP));
 
-            il.add(lHasList);
-            il.add(fullFrame(new Object[]{LIST, IHM, Opcodes.INTEGER, Opcodes.INTEGER, ANVIL_ED, ITER, Opcodes.TOP, ITEM, ALIST}, new Object[]{}));
-            il.add(new VarInsnNode(Opcodes.ALOAD, 8));
-            il.add(new VarInsnNode(Opcodes.ALOAD, 4));
-            il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ALIST, "add", "(L" + OBJ + ";)Z", false));
-            il.add(new InsnNode(Opcodes.POP));
-            il.add(new JumpInsnNode(Opcodes.GOTO, lInner));
+                il.add(lHasList);
+                il.add(fullFrame(new Object[]{LIST, IHM, Opcodes.INTEGER, Opcodes.INTEGER, ANVIL_ED, ITER, Opcodes.TOP, ITEM, ALIST}, new Object[]{}));
+                il.add(new VarInsnNode(Opcodes.ALOAD, 8));
+                il.add(new VarInsnNode(Opcodes.ALOAD, 4));
+                il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ALIST, "add", "(L" + OBJ + ";)Z", false));
+                il.add(new InsnNode(Opcodes.POP));
+                il.add(new JumpInsnNode(Opcodes.GOTO, lInner));
 
-            il.add(lNextOuter);
-            il.add(fullFrame(new Object[]{LIST, IHM, Opcodes.INTEGER, Opcodes.INTEGER}, new Object[]{}));
-            il.add(new org.objectweb.asm.tree.IincInsnNode(2, 1));
-            il.add(new JumpInsnNode(Opcodes.GOTO, lOuter));
+                il.add(lNextOuter);
+                il.add(fullFrame(new Object[]{LIST, IHM, Opcodes.INTEGER, Opcodes.INTEGER}, new Object[]{}));
+                il.add(new org.objectweb.asm.tree.IincInsnNode(2, 1));
+                il.add(new JumpInsnNode(Opcodes.GOTO, lOuter));
 
-            il.add(lDone);
-            il.add(fullFrame(new Object[]{LIST, IHM, Opcodes.INTEGER, Opcodes.INTEGER}, new Object[]{}));
-            il.add(new VarInsnNode(Opcodes.ALOAD, 1));
-            il.add(new InsnNode(Opcodes.ARETURN));
+                il.add(lDone);
+                il.add(fullFrame(new Object[]{LIST, IHM, Opcodes.INTEGER, Opcodes.INTEGER}, new Object[]{}));
+                il.add(new VarInsnNode(Opcodes.ALOAD, 1));
+                il.add(new InsnNode(Opcodes.ARETURN));
+            }
+            cn.methods.add(indexByItem);
         }
-        cn.methods.add(indexByItem);
 
         // Capture EnchantmentData::new Indy from getBookEnchantmentRecipes
         InvokeDynamicInsnNode edNewIndy = null;
@@ -1521,6 +1578,9 @@ public final class PatchJeiSpeedMemory {
             il.add(new VarInsnNode(Opcodes.ALOAD, 6));
             il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ITEM_STACK, "isEmpty", "()Z", false));
             il.add(new JumpInsnNode(Opcodes.IFNE, lStackLoop));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 6));
+            il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ITEM_STACK, "isEnchantable", "()Z", false));
+            il.add(new JumpInsnNode(Opcodes.IFEQ, lStackLoop));
 
             il.add(new VarInsnNode(Opcodes.ALOAD, 6));
             il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ITEM_STACK, "getItem", "()L" + ITEM + ";", false));
@@ -1618,6 +1678,73 @@ public final class PatchJeiSpeedMemory {
             il.add(fullFrame(new Object[]{ANVIL_MAKER, REGISTRY, LIST, IHM, ALIST, ITER}, new Object[]{}));
             il.add(new VarInsnNode(Opcodes.ALOAD, 4));
             il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ALIST, "stream", "()L" + STREAM + ";", false));
+            il.add(new InsnNode(Opcodes.ARETURN));
+        }
+
+        // Rewrite getEnchantedIngredients(ItemStack, List<ItemStack>) with a tight indexed loop (zero Stream/lambda churn)
+        resetMethod(getEnchIng);
+        {
+            InsnList il = getEnchIng.instructions;
+            // locals: 0=this, 1=left(ItemStack), 2=books(List), 3=size(int), 4=out(ALIST), 5=i(int), 6=book(ItemStack), 7=menu(AnvilMenu), 8=res(ItemStack)
+            LabelNode lLoop = new LabelNode();
+            LabelNode lNext = new LabelNode();
+            LabelNode lDone = new LabelNode();
+
+            il.add(new VarInsnNode(Opcodes.ALOAD, 2));
+            il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, LIST, "size", "()I", true));
+            il.add(new VarInsnNode(Opcodes.ISTORE, 3));
+            il.add(new TypeInsnNode(Opcodes.NEW, ALIST));
+            il.add(new InsnNode(Opcodes.DUP));
+            il.add(new VarInsnNode(Opcodes.ILOAD, 3));
+            il.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, ALIST, "<init>", "(I)V", false));
+            il.add(new VarInsnNode(Opcodes.ASTORE, 4));
+            il.add(new InsnNode(Opcodes.ICONST_0));
+            il.add(new VarInsnNode(Opcodes.ISTORE, 5));
+
+            il.add(lLoop);
+            il.add(fullFrame(new Object[]{ANVIL_MAKER, ITEM_STACK, LIST, Opcodes.INTEGER, ALIST, Opcodes.INTEGER}, new Object[]{}));
+            il.add(new VarInsnNode(Opcodes.ILOAD, 5));
+            il.add(new VarInsnNode(Opcodes.ILOAD, 3));
+            il.add(new JumpInsnNode(Opcodes.IF_ICMPGE, lDone));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 2));
+            il.add(new VarInsnNode(Opcodes.ILOAD, 5));
+            il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, LIST, "get", "(I)L" + OBJ + ";", true));
+            il.add(new TypeInsnNode(Opcodes.CHECKCAST, ITEM_STACK));
+            il.add(new VarInsnNode(Opcodes.ASTORE, 6));
+
+            il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            il.add(new FieldInsnNode(Opcodes.GETFIELD, ANVIL_MAKER, "anvilMenu", "L" + ANVIL_MENU + ";"));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 1));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 6));
+            il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, ANVIL_HELPER, "setAnvilMenu", "(L" + ANVIL_MENU + ";L" + ITEM_STACK + ";L" + ITEM_STACK + ";)L" + ANVIL_MENU + ";", false));
+            il.add(new VarInsnNode(Opcodes.ASTORE, 7));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 7));
+            il.add(new JumpInsnNode(Opcodes.IFNULL, lNext));
+
+            il.add(new VarInsnNode(Opcodes.ALOAD, 7));
+            il.add(new FieldInsnNode(Opcodes.GETFIELD, ANVIL_MENU, "slots", "L" + NON_NULL_LIST + ";"));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 7));
+            il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ANVIL_MENU, "getResultSlot", "()I", false));
+            il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, NON_NULL_LIST, "get", "(I)L" + OBJ + ";", false));
+            il.add(new TypeInsnNode(Opcodes.CHECKCAST, SLOT));
+            il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, SLOT, "getItem", "()L" + ITEM_STACK + ";", false));
+            il.add(new VarInsnNode(Opcodes.ASTORE, 8));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 8));
+            il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ITEM_STACK, "isEmpty", "()Z", false));
+            il.add(new JumpInsnNode(Opcodes.IFNE, lNext));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 4));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 8));
+            il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ALIST, "add", "(L" + OBJ + ";)Z", false));
+            il.add(new InsnNode(Opcodes.POP));
+
+            il.add(lNext);
+            il.add(fullFrame(new Object[]{ANVIL_MAKER, ITEM_STACK, LIST, Opcodes.INTEGER, ALIST, Opcodes.INTEGER}, new Object[]{}));
+            il.add(new IincInsnNode(5, 1));
+            il.add(new JumpInsnNode(Opcodes.GOTO, lLoop));
+
+            il.add(lDone);
+            il.add(fullFrame(new Object[]{ANVIL_MAKER, ITEM_STACK, LIST, Opcodes.INTEGER, ALIST, Opcodes.INTEGER}, new Object[]{}));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 4));
             il.add(new InsnNode(Opcodes.ARETURN));
         }
 
