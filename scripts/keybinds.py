@@ -62,13 +62,45 @@ OVERRIDES = {
     # , and . : Point Blank fire mode / scope keep them
     "key_keybind.ironjetpacks.decrement_throttle": "key.keyboard.comma:ALT",
     "key_keybind.ironjetpacks.increment_throttle": "key.keyboard.period:ALT",
-    # Effortless Building modifiers moved to keypad *
+    # Effortless Building: radial menu on Right Ctrl (prevents GLFW -1 tick spam), modifiers on keypad *,
+    # undo/redo on Shift+Z / Shift+Y (free on all keyboards, including tenkeyless layouts)
     "key_key.effortlessbuilding.open_modifiers_screen": "key.keyboard.keypad.multiply",
-    # Effortless Building polls the radial-menu key every client tick; left unbound (-1) it logs a GLFW
-    # "Invalid key -1" error 20 times a second. Right Ctrl is free and easy to hold.
     "key_key.effortlessbuilding.open_radial_menu": "key.keyboard.right.control",
+    "key_key.effortlessbuilding.undo.desc": "key.keyboard.z:SHIFT",
+    "key_key.effortlessbuilding.redo.desc": "key.keyboard.y:SHIFT",
     # F1 is vanilla "hide HUD" (hard-coded, not a key mapping)
     "key_key.openManual": "key.keyboard.f1:ALT",
+
+    # --- Building Gadgets 2 & building tools (contextual: active only while holding the tool) ---
+    # Building Gadgets 2 uses KeyConflictContextGadget (verified SDL3/HID defaults in KeyBindings.<clinit>).
+    "key_key.buildinggadgets2.settings_menu": "key.keyboard.g",
+    "key_key.buildinggadgets2.undo": "key.keyboard.u",
+    "key_key.buildinggadgets2.anchor": "key.keyboard.h",
+    "key_key.buildinggadgets2.range": "key.keyboard.r",
+    # Building Wands (WandsModClient): active only while holding a wand; preserve pack grave.accent menu key.
+    "key_key.wands.wand_menu": "key.keyboard.grave.accent",
+    "key_key.wands.wand_mode": "key.keyboard.v",
+    "key_key.wands.palette_menu": "key.keyboard.j",
+    "key_key.wands.wand_action": "key.keyboard.h",
+    "key_key.wands.wand_orientation": "key.keyboard.x",
+    "key_key.wands.wand_invert": "key.keyboard.i",
+    "key_key.wands.wand_fill_circle": "key.keyboard.k",
+    "key_key.wands.wand_undo": "key.keyboard.u",
+    "key_key.wands.wand_palette_mode": "key.keyboard.p",
+    "key_key.wands.wand_rotate": "key.keyboard.r",
+    "key_key.wands.toggle_stair_slab": "key.keyboard.period",
+    "key_key.wands.area_diagonal_spread": "key.keyboard.comma",
+    "key_key.wands.inc_sel_block": "key.keyboard.z",
+    "key_key.wands.clear_wand": "key.keyboard.c",
+    "key_key.wands.pin": "key.keyboard.g",
+    "key_key.wands.cycle_palette": "key.keyboard.n",
+    "key_key.wands.blueprint": "key.keyboard.b",
+    # Contextual building modifiers (Create Copycats/Railways/Encased & FramedBlocks)
+    "key_keyinfo.copycats.fill_copycat": "key.keyboard.left.alt",
+    "key_railways.keyinfo.bogey_menu": "key.keyboard.left.alt",
+    "key_railways.keyinfo.cycle_menu": "key.keyboard.left.alt",
+    "key_createcasing.keyinfo.material_selector": "key.keyboard.left.alt",
+    "key_framedblocks.key.unlock_state_cycle": "key.keyboard.left.control",
 
     # --- Essential tooltip, description, documentation, and contextual UI/tool modifiers ---
     # Verified against live MC 26.4 mod defaults (SDL3/HID scancodes). Never leave these unbound.
@@ -117,7 +149,7 @@ OVERRIDES = {
     "key_key.mekanism.key_boost": "key.keyboard.left.control",
 }
 
-# Tooltip, documentation, modifier, and vehicle dismount keys that must never be unbound.
+# Tooltip, documentation, modifier, building tool, and vehicle dismount keys that must never be unbound.
 ESSENTIAL_KEYS = (
     "key_key.mekanism.details",
     "key_key.mekanism.description",
@@ -135,16 +167,36 @@ ESSENTIAL_KEYS = (
     "key_key.jeg.vehicle_dismount",
     "key_key.jeg.vehicle_brake_descend",
     "key_key.ntgl.leave",
+    "key_key.buildinggadgets2.settings_menu",
+    "key_key.buildinggadgets2.undo",
+    "key_key.buildinggadgets2.anchor",
+    "key_key.buildinggadgets2.range",
+    "key_key.wands.wand_menu",
+    "key_key.wands.wand_mode",
+    "key_key.wands.wand_action",
+    "key_key.wands.wand_undo",
+    "key_key.wands.palette_menu",
+    "key_key.wands.clear_wand",
+    "key_key.effortlessbuilding.open_radial_menu",
+    "key_key.effortlessbuilding.open_modifiers_screen",
+    "key_key.effortlessbuilding.undo.desc",
+    "key_key.effortlessbuilding.redo.desc",
+    "key_keyinfo.copycats.fill_copycat",
+    "key_railways.keyinfo.bogey_menu",
+    "key_railways.keyinfo.cycle_menu",
+    "key_createcasing.keyinfo.material_selector",
+    "key_framedblocks.key.unlock_state_cycle",
 )
 
 # Key mappings that act only inside a GUI, a vehicle/mount, or while a specific item/armor is held or worn, or are
 # meant as modifiers. They may share keys with in-world keys without both firing.
 CONTEXTUAL_PREFIXES = (
     "key_key.ftbquests.gui", "key_key.jei.", "key_key.craftingtweaks.", "key_key.sophisticatedcore.", "key_key.trashslot.",
-    "key_key.refinedstorage.", "key_key.hexerei.", "key_key.sfm.", "key_key.ponder.", "key_key.wands.", "key_key.immersive_aircraft.",
-    "key_key.immersive_machinery.", "key_key.jeg.vehicle_", "key_key.ntgl.leave", "key_key.createbigcannons.", "key_tfmg.",
-    "key_key.the_bumblezone.", "key_key.aether.gravitite", "key_pneumaticcraft.boots.", "key_pneumaticcraft.chestplate.",
-    "key_key.pointblack.", "key_create.keyinfo.", "key_dndesires.", "key_railways.", "key_keyinfo.copycats.", "key_key.ae2.",
+    "key_key.refinedstorage.", "key_key.hexerei.", "key_key.sfm.", "key_key.ponder.", "key_key.wands.", "key_key.buildinggadgets2.",
+    "key_key.immersive_aircraft.", "key_key.immersive_machinery.", "key_key.jeg.vehicle_", "key_key.ntgl.leave",
+    "key_key.createbigcannons.", "key_tfmg.", "key_key.the_bumblezone.", "key_key.aether.gravitite",
+    "key_pneumaticcraft.boots.", "key_pneumaticcraft.chestplate.", "key_key.pointblack.", "key_create.keyinfo.",
+    "key_createcasing.keyinfo.", "key_dndesires.", "key_railways.", "key_keyinfo.copycats.", "key_key.ae2.",
     "key_key.extendedae.", "key_key.relics.", "key_legendarytooltips.", "key_key.jade.show_details",
     "key_key.nourished.showTooltipDetails", "key_key.mekanism.details", "key_key.mekanism.description",
     "key_key.mekanism.module_tweaker", "key_key.irons_spellbooks.spell_bar_modifier", "key_keybind.advancedperipherals.",
