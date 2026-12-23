@@ -2,7 +2,7 @@
 """Offline dependency check: read every mod jar's neoforge.mods.toml and report mandatory dependencies that nothing in
 mods/ provides. Exits 1 when one is missing.
    python scripts/check_deps.py [mods_dir] [--server]   (--server: only jars present in _server/mods)"""
-import io, os, sys, tomllib, zipfile
+import io, json, os, sys, tomllib, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BUILT_IN = {"neoforge", "minecraft", "forge", "java"}
@@ -26,6 +26,13 @@ def is_required(dep, side):
     return kind == "required" and str(dep.get("side", "BOTH")).upper() in ("BOTH", side)
 
 
+def jars_inside(jar):
+    """Paths of the jars that NeoForge loads from inside this one. They can be in any folder, e.g. META-INF/jars."""
+    if "META-INF/jarjar/metadata.json" not in jar.namelist():
+        return []
+    return [entry["path"] for entry in json.loads(jar.read("META-INF/jarjar/metadata.json")).get("jars", [])]
+
+
 def scan(jar, side, provided, needs):
     """Add the mods of a jar, and of the jars inside it, to provided and what they require to needs."""
     names = jar.namelist()
@@ -39,14 +46,12 @@ def scan(jar, side, provided, needs):
             needs += [(owner, dep["modId"], dep.get("versionRange", ""))
                       for owner, dep in dependencies(toml, mod_ids) if is_required(dep, side)]
             break
-    for name in names:
-        if name.startswith("META-INF/jarjar/") and name.endswith(".jar"):
-            scan(zipfile.ZipFile(io.BytesIO(jar.read(name))), side, provided, needs)
+    for path in jars_inside(jar):
+        scan(zipfile.ZipFile(io.BytesIO(jar.read(path))), side, provided, needs)
 
 
 def find_missing(mods_dir, side="CLIENT"):
-    """(provided mod ids, {missing dependency: [who needs it]}). A mod that requires itself is not a miss: the metadata
-    of some jars in jars does that (esl)."""
+    """(provided mod ids, {missing dependency: [who needs it]})."""
     provided, needs = set(BUILT_IN), []
     for f in sorted(os.listdir(mods_dir)):
         if f.endswith(".jar"):
@@ -57,7 +62,7 @@ def find_missing(mods_dir, side="CLIENT"):
                 print("cannot read", f, e)
     missing = {}
     for owner, dep, versions in needs:
-        if dep not in provided and dep != owner:
+        if dep not in provided:
             missing.setdefault(dep, set()).add(f"{owner} {versions}".strip())
     return provided, {dep: sorted(by) for dep, by in sorted(missing.items())}
 

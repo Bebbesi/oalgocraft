@@ -130,8 +130,15 @@ class Dependencies(Files):
         self.assertEqual(self.missing(a=toml), ({}, 0))
         self.assertEqual(self.missing("--server", a=toml), ({"y": ["a"]}, 1))
 
-    def test_self_dependency_is_not_missing(self):
-        self.assertEqual(self.missing(esl='[[dependencies.esl]]\nmodId="esl"\nversionRange="[1.0.3]"\n'), ({}, 0))
+    def test_jar_inside_a_jar_counts_wherever_it_is(self):
+        inner = io.BytesIO()
+        with zipfile.ZipFile(inner, "w") as jar:
+            jar.writestr("META-INF/neoforge.mods.toml", '[[mods]]\nmodId="lib"\n')
+        with zipfile.ZipFile(os.path.join(self.dir, "a.jar"), "w") as jar:
+            jar.writestr("META-INF/neoforge.mods.toml", '[[mods]]\nmodId="a"\n[[dependencies.a]]\nmodId="lib"\n')
+            jar.writestr("META-INF/jarjar/metadata.json", '{"jars": [{"path": "META-INF/jars/lib.jar"}]}')
+            jar.writestr("META-INF/jars/lib.jar", inner.getvalue())
+        self.assertEqual(self.missing(), ({}, 0))
 
 
 class Resolver(unittest.TestCase):
