@@ -78,6 +78,18 @@ Targets (--target):
                  ThroughputLimits.RENDER_YIELD_QUEUE from Integer.MAX_VALUE to
                  64 (still overridable via -Dseedrenderer.renderYieldQueue),
                  reining in background DH/SeedGen Eden allocation churn.
+            7. NeoForgePlatform.dynamicRegistries:
+               - Returns RegistryDataLoader.WORLD_REGISTRIES (which NeoForge's
+                 DataPackRegistriesHooks.captureWorldRegistries populates with
+                 all vanilla + modded dynamic world registries, WITHOUT
+                 DIMENSION_REGISTRIES) instead of
+                 DataPackRegistriesHooks.getWorldRegistriesWithDimensions().
+                 ClientWorldgen.attempt() explicitly loads DIMENSION_REGISTRIES
+                 in Pass 2 after WORLD_REGISTRIES are frozen and tags bound;
+                 including minecraft:dimension in Pass 1 raced against
+                 minecraft:worldgen/noise_settings, throwing unbound
+                 the_bumblezone:bz_noise_settings RegistryDataLoader ERRORs and
+                 forcing MP clients to fall back to vanilla worldgen.
 
 Uses ClassWriter.COMPUTE_MAXS + explicit FrameNodes only.
 Strict precondition guards exit with code 2 on unexpected bytecode or missing entries.
@@ -134,6 +146,7 @@ SEEDGEN_TARGET_CLASSES: tuple[str, ...] = (
     "mobius/seedrenderer/dh/ModStructures$World.class",
     "mobius/seedrenderer/config/SeedGenConfig.class",
     "mobius/seedrenderer/dh/ThroughputLimits.class",
+    "mobius/seedrenderer/neoforge/NeoForgePlatform.class",
 )
 
 JAVA_PATCHER_SOURCE = r"""
@@ -223,6 +236,12 @@ public final class DhSeedGenPerfPatcher implements Opcodes {
             "mobius/seedrenderer/config/SeedGenConfig$Throughput";
     private static final String SG_LIMITS =
             "mobius/seedrenderer/dh/ThroughputLimits";
+    private static final String SG_NF_PLATFORM =
+            "mobius/seedrenderer/neoforge/NeoForgePlatform";
+    private static final String MC_REG_LOADER =
+            "net/minecraft/resources/RegistryDataLoader";
+    private static final String NF_DP_HOOKS =
+            "net/neoforged/neoforge/registries/DataPackRegistriesHooks";
     private static final String MC_BLOCKSTATE =
             "net/minecraft/world/level/block/state/BlockState";
     private static final String MC_BLOCK =
@@ -1065,6 +1084,7 @@ public final class DhSeedGenPerfPatcher implements Opcodes {
         pending |= patchModStructuresWorld(dir.resolve(SG_MS_WORLD + ".class"), apply);
         pending |= patchSeedGenConfig(dir.resolve(SG_CONFIG + ".class"), apply);
         pending |= patchThroughputLimits(dir.resolve(SG_LIMITS + ".class"), apply);
+        pending |= patchNeoForgePlatformDynamicRegistries(dir.resolve(SG_NF_PLATFORM + ".class"), apply);
         return pending;
     }
 
@@ -2403,6 +2423,41 @@ public final class DhSeedGenPerfPatcher implements Opcodes {
             return true;
         }
         clinit.instructions.set(ldcMax, new IntInsnNode(BIPUSH, 64));
+        writeClass(path, cn);
+        return true;
+    }
+
+    private static boolean patchNeoForgePlatformDynamicRegistries(Path path, boolean apply) throws IOException {
+        ClassNode cn = readClass(path);
+        MethodNode mn = requireMethod(cn, "dynamicRegistries", "()Ljava/util/List;");
+        boolean hasOldCall = hasCall(mn, NF_DP_HOOKS, "getWorldRegistriesWithDimensions", "()Ljava/util/stream/Stream;");
+        boolean hasWorldRegs = false;
+        for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (n instanceof FieldInsnNode fi
+                    && fi.getOpcode() == GETSTATIC
+                    && MC_REG_LOADER.equals(fi.owner)
+                    && "WORLD_REGISTRIES".equals(fi.name)
+                    && "Ljava/util/List;".equals(fi.desc)) {
+                hasWorldRegs = true;
+                break;
+            }
+        }
+        if (hasWorldRegs && !hasOldCall) {
+            return false;
+        }
+        if (!hasOldCall || hasWorldRegs) {
+            throw new IllegalStateException("NeoForgePlatform.dynamicRegistries unexpected bytecode");
+        }
+        if (!apply) {
+            return true;
+        }
+        mn.instructions.clear();
+        mn.tryCatchBlocks.clear();
+        if (mn.localVariables != null) {
+            mn.localVariables.clear();
+        }
+        mn.instructions.add(new FieldInsnNode(GETSTATIC, MC_REG_LOADER, "WORLD_REGISTRIES", "Ljava/util/List;"));
+        mn.instructions.add(new InsnNode(ARETURN));
         writeClass(path, cn);
         return true;
     }
