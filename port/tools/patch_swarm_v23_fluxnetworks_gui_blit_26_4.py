@@ -1,25 +1,23 @@
 #!/usr/bin/env python3
 """
 v23 P1 Visual Bug fix for FluxNetworks-26.4-8.1.0-SNAPSHOT.jar:
-Giant blown-up white over-scaled texture quad covering the left half of all FluxNetworks GUIs.
+Fixes FluxNetworks GUI background panel, border frame, and icon rendering (#2573, #2603).
 
-Root cause (caught live opening `fluxnetworks:flux_controller`, #2573):
-  MC 26.4's `GuiGraphicsExtractor.blit(Identifier, int, int, int, int, float, float, float, float)`
-  takes `(texture, x0, y0, x1, y1, u0, v0, u1, v1)`.
-  `sonar/fluxnetworks/client/gui/basic/GuiFocusable` passed legacy 1.21 `innerBlit`
-  argument order `(x0, x1, y0, y1, u0, u1, v0, v1)` in BOTH helper methods:
-    1. `blitBackgroundOrFrame(GuiGraphicsExtractor)`: passed `(cx-86, cx+86, cy-86, cy+86, 0f, 1f, 0f, 1f)`
-       instead of `(cx-86, cy-86, cx+86, cy+86, 0f, 0f, 1f, 1f)`.
-    2. `blitF(GuiGraphicsExtractor, float x, float y, float w, float h, float u, float v, float uw, float vh)`:
-       passed `((int)x, (int)(x+w), (int)y, (int)(y+h), u0, u1, v0, v1)`
-       instead of `((int)x, (int)y, (int)(x+w), (int)(y+h), u0, v0, u1, v1)`.
-  Swapping `(x1, y0)` and `(u1, v0)` stretched `gui_background.png` (`688x688`, `blur: true`)
-  and all `gui_icon.png` buttons into giant white quads across the left half of the screen.
+Root cause (verified via javap on MC 26.4 GuiGraphicsExtractor.blit + innerBlit):
+  `GuiGraphicsExtractor.blit(Identifier, int a, int b, int c, int d, float u0, float u1, float v0, float v1)`
+  swaps (b, c) once when calling `innerBlit(GuiPipeline, Identifier, ...)` and swaps them BACK when
+  calling `innerBlit(GuiPipeline, GpuTextureView, GpuSampler, ...)` -> net parameter order is:
+    `(texture, x0, y0, x1, y1, u0, u1, v0, v1)`!
+  - Original FluxNetworks passed `(x0, x1, y0, y1, u0, u1, v0, v1)` -> swapped XY stretched panels into giant quads.
+  - PR #425 fixed XY to `(x0, y0, x1, y1)` but also swapped UV to `(u0, v0, u1, v1)` -> `u0=0, u1=0` (zero-width UV)
+    made `gui_background.png` completely transparent/invisible and garbled `gui_icon.png` tab buttons.
 
 Fix (idempotent, deterministic, OW2 ASM 9.x — ClassReader.accept(cn, 0) +
 ClassWriter.COMPUTE_MAXS + BasicVerifier; never COMPUTE_FRAMES):
-  Rewrites both `GuiFocusable.blitBackgroundOrFrame` and `GuiFocusable.blitF` to pass
-  `(x0, y0, x1, y1, u0, v0, u1, v1)` to `GuiGraphicsExtractor.blit`.
+  1. Rewrites `GuiFocusable.blitBackgroundOrFrame` to draw BOTH `BACKGROUND` and `FRAME` with
+     `(cx-86, cy-86, cx+86, cy+86, 0f, 1f, 0f, 1f)`.
+  2. Rewrites `GuiFocusable.blitF` to draw `ICON` with
+     `((int)x, (int)y, (int)(x+w), (int)(y+h), u0, u1, v0, v1)`.
 """
 
 from __future__ import annotations
@@ -56,52 +54,13 @@ public class PatchFluxGuiBlit {
     static final String GUI_GFX = "net/minecraft/client/gui/GuiGraphicsExtractor";
     static final String ID_DESC = "Lnet/minecraft/resources/Identifier;";
     static final String BLIT_DESC = "(" + ID_DESC + "IIIIFFFF)V";
+    static final String MARKER_NAME = "oalgo$fluxBlitV2";
 
-    static List<AbstractInsnNode> realInsns(InsnList list) {
-        List<AbstractInsnNode> out = new ArrayList<>();
-        for (AbstractInsnNode n = list.getFirst(); n != null; n = n.getNext()) {
-            if (n.getOpcode() >= 0) out.add(n);
+    static boolean hasMarker(ClassNode cn) {
+        for (MethodNode mn : cn.methods) {
+            if (MARKER_NAME.equals(mn.name)) return true;
         }
-        return out;
-    }
-
-    static int checkBgState(MethodNode mn) {
-        List<AbstractInsnNode> insns = realInsns(mn.instructions);
-        for (int i = 4; i < insns.size(); i++) {
-            if (insns.get(i) instanceof MethodInsnNode m
-                    && GUI_GFX.equals(m.owner) && "blit".equals(m.name) && BLIT_DESC.equals(m.desc)) {
-                int o1 = insns.get(i - 4).getOpcode();
-                int o2 = insns.get(i - 3).getOpcode();
-                int o3 = insns.get(i - 2).getOpcode();
-                int o4 = insns.get(i - 1).getOpcode();
-                if (o1 == Opcodes.FCONST_0 && o2 == Opcodes.FCONST_0 && o3 == Opcodes.FCONST_1 && o4 == Opcodes.FCONST_1) {
-                    return 0; // patched
-                }
-                if (o1 == Opcodes.FCONST_0 && o2 == Opcodes.FCONST_1 && o3 == Opcodes.FCONST_0 && o4 == Opcodes.FCONST_1) {
-                    return 1; // unpatched
-                }
-            }
-        }
-        return 2; // mismatch
-    }
-
-    static int checkBlitFState(MethodNode mn) {
-        List<AbstractInsnNode> insns = realInsns(mn.instructions);
-        for (int i = 4; i < insns.size(); i++) {
-            if (insns.get(i) instanceof MethodInsnNode m
-                    && GUI_GFX.equals(m.owner) && "blit".equals(m.name) && BLIT_DESC.equals(m.desc)) {
-                if (insns.get(i - 4) instanceof VarInsnNode v1
-                        && insns.get(i - 3) instanceof VarInsnNode v2
-                        && insns.get(i - 2) instanceof VarInsnNode v3
-                        && insns.get(i - 1) instanceof VarInsnNode v4
-                        && v1.getOpcode() == Opcodes.FLOAD && v2.getOpcode() == Opcodes.FLOAD
-                        && v3.getOpcode() == Opcodes.FLOAD && v4.getOpcode() == Opcodes.FLOAD) {
-                    if (v1.var == 9 && v2.var == 10 && v3.var == 11 && v4.var == 12) return 0; // patched
-                    if (v1.var == 9 && v2.var == 11 && v3.var == 10 && v4.var == 12) return 1; // unpatched
-                }
-            }
-        }
-        return 2; // mismatch
+        return false;
     }
 
     static void rewriteBg(MethodNode mn) {
@@ -123,27 +82,32 @@ public class PatchFluxGuiBlit {
         il.add(new InsnNode(Opcodes.ICONST_5));
         il.add(new InsnNode(Opcodes.IADD));
         il.add(new VarInsnNode(Opcodes.ISTORE, 3));
-        // guiGraphics.blit(BACKGROUND, cx - 86, cy - 86, cx + 86, cy + 86, 0f, 0f, 1f, 1f);
-        il.add(new VarInsnNode(Opcodes.ALOAD, 1));
-        il.add(new FieldInsnNode(Opcodes.GETSTATIC, OWNER, "BACKGROUND", ID_DESC));
-        il.add(new VarInsnNode(Opcodes.ILOAD, 2));
-        il.add(new IntInsnNode(Opcodes.BIPUSH, 86));
-        il.add(new InsnNode(Opcodes.ISUB));
-        il.add(new VarInsnNode(Opcodes.ILOAD, 3));
-        il.add(new IntInsnNode(Opcodes.BIPUSH, 86));
-        il.add(new InsnNode(Opcodes.ISUB));
-        il.add(new VarInsnNode(Opcodes.ILOAD, 2));
-        il.add(new IntInsnNode(Opcodes.BIPUSH, 86));
-        il.add(new InsnNode(Opcodes.IADD));
-        il.add(new VarInsnNode(Opcodes.ILOAD, 3));
-        il.add(new IntInsnNode(Opcodes.BIPUSH, 86));
-        il.add(new InsnNode(Opcodes.IADD));
-        il.add(new InsnNode(Opcodes.FCONST_0));
-        il.add(new InsnNode(Opcodes.FCONST_0));
-        il.add(new InsnNode(Opcodes.FCONST_1));
-        il.add(new InsnNode(Opcodes.FCONST_1));
-        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, GUI_GFX, "blit", BLIT_DESC, false));
+        // guiGraphics.blit(BACKGROUND, cx - 86, cy - 86, cx + 86, cy + 86, 0f, 1f, 0f, 1f);
+        // guiGraphics.blit(FRAME,      cx - 86, cy - 86, cx + 86, cy + 86, 0f, 1f, 0f, 1f);
+        for (String field : new String[]{"BACKGROUND", "FRAME"}) {
+            il.add(new VarInsnNode(Opcodes.ALOAD, 1));
+            il.add(new FieldInsnNode(Opcodes.GETSTATIC, OWNER, field, ID_DESC));
+            il.add(new VarInsnNode(Opcodes.ILOAD, 2));
+            il.add(new IntInsnNode(Opcodes.BIPUSH, 86));
+            il.add(new InsnNode(Opcodes.ISUB));
+            il.add(new VarInsnNode(Opcodes.ILOAD, 3));
+            il.add(new IntInsnNode(Opcodes.BIPUSH, 86));
+            il.add(new InsnNode(Opcodes.ISUB));
+            il.add(new VarInsnNode(Opcodes.ILOAD, 2));
+            il.add(new IntInsnNode(Opcodes.BIPUSH, 86));
+            il.add(new InsnNode(Opcodes.IADD));
+            il.add(new VarInsnNode(Opcodes.ILOAD, 3));
+            il.add(new IntInsnNode(Opcodes.BIPUSH, 86));
+            il.add(new InsnNode(Opcodes.IADD));
+            il.add(new InsnNode(Opcodes.FCONST_0));
+            il.add(new InsnNode(Opcodes.FCONST_1));
+            il.add(new InsnNode(Opcodes.FCONST_0));
+            il.add(new InsnNode(Opcodes.FCONST_1));
+            il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, GUI_GFX, "blit", BLIT_DESC, false));
+        }
         il.add(new InsnNode(Opcodes.RETURN));
+        mn.maxStack = 12;
+        mn.maxLocals = 4;
     }
 
     static void rewriteBlitF(MethodNode mn) {
@@ -175,7 +139,7 @@ public class PatchFluxGuiBlit {
         il.add(new LdcInsnNode(512.0f));
         il.add(new InsnNode(Opcodes.FDIV));
         il.add(new VarInsnNode(Opcodes.FSTORE, 12));
-        // guiGraphics.blit(ICON, (int)x, (int)y, (int)(x + w), (int)(y + h), u0, v0, u1, v1);
+        // guiGraphics.blit(ICON, (int)x, (int)y, (int)(x + w), (int)(y + h), u0, u1, v0, v1);
         il.add(new VarInsnNode(Opcodes.ALOAD, 0));
         il.add(new FieldInsnNode(Opcodes.GETSTATIC, OWNER, "ICON", ID_DESC));
         il.add(new VarInsnNode(Opcodes.FLOAD, 1));
@@ -191,11 +155,13 @@ public class PatchFluxGuiBlit {
         il.add(new InsnNode(Opcodes.FADD));
         il.add(new InsnNode(Opcodes.F2I));
         il.add(new VarInsnNode(Opcodes.FLOAD, 9));
-        il.add(new VarInsnNode(Opcodes.FLOAD, 10));
         il.add(new VarInsnNode(Opcodes.FLOAD, 11));
+        il.add(new VarInsnNode(Opcodes.FLOAD, 10));
         il.add(new VarInsnNode(Opcodes.FLOAD, 12));
         il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, GUI_GFX, "blit", BLIT_DESC, false));
         il.add(new InsnNode(Opcodes.RETURN));
+        mn.maxStack = 12;
+        mn.maxLocals = 13;
     }
 
     public static void main(String[] args) throws Exception {
@@ -228,33 +194,35 @@ public class PatchFluxGuiBlit {
             System.exit(2);
         }
 
-        int sBg = checkBgState(bgMethod);
-        int sBf = checkBlitFState(blitFMethod);
-        if (sBg == 2 || sBf == 2) {
-            System.err.println("MISMATCH sBg=" + sBg + " sBf=" + sBf);
-            System.exit(2);
-        }
-        if (sBg == 0 && sBf == 0) {
-            System.out.println("PATCHED sites=2");
+        if (hasMarker(cn)) {
+            System.out.println("PATCHED sites=2 (v2)");
             System.exit(0);
         }
         if (checkOnly) {
-            System.out.println("UNPATCHED sBg=" + sBg + " sBf=" + sBf);
+            System.out.println("UNPATCHED sites=2");
             System.exit(1);
         }
 
-        if (sBg == 1) rewriteBg(bgMethod);
-        if (sBf == 1) rewriteBlitF(blitFMethod);
+        rewriteBg(bgMethod);
+        rewriteBlitF(blitFMethod);
+
+        MethodNode marker = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, MARKER_NAME, "()Z", null, null);
+        marker.instructions.add(new InsnNode(Opcodes.ICONST_1));
+        marker.instructions.add(new InsnNode(Opcodes.IRETURN));
+        marker.maxStack = 1;
+        marker.maxLocals = 0;
+        cn.methods.add(marker);
 
         Analyzer<BasicValue> analyzer = new Analyzer<>(new BasicVerifier());
         analyzer.analyze(cn.name, bgMethod);
         analyzer.analyze(cn.name, blitFMethod);
+        analyzer.analyze(cn.name, marker);
 
         ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         cn.accept(cw);
         Files.createDirectories(outFile.getParent());
         Files.write(outFile, cw.toByteArray());
-        System.out.println("APPLIED sites=2");
+        System.out.println("APPLIED sites=2 (v2)");
         System.exit(0);
     }
 }
