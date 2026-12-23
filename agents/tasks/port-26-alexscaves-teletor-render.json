@@ -1,0 +1,11 @@
+{
+  "id": "port-26-alexscaves-teletor-render",
+  "block": "port-26",
+  "priority": 1,
+  "status": "blocked",
+  "title": "26.4: a Teletor (Alex's Caves) in view crashes the client",
+  "description": "NoSuchElementException from PoseStack.popPose, called by TeletorModel.translateToHead, called by TeletorRenderer.extractRenderState when the Teletor holds a weapon. The method creates its own PoseStack, never pushes, and pops at the end: MC 26.4 throws on that. An optional mixin in oalgocraft-core skips that pop; the stack is thrown away right after, so nothing else changes.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Blocked on an in-game check: keep a Teletor with its weapon in view for some seconds and see that it renders and the client stays up. Builds and unit tests pass, and the client boots with the mixin, but no Teletor was watched long enough. No other method of the mod pops more than it pushes."
+}

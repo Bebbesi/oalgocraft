@@ -19,6 +19,8 @@ class OalgoMixinPluginTest {
                     "com.oalgocraft.core.mixin.TfmgEngineBlockStatesMixin"},
             {"com.ninni.species.server.block.SpringlingEggBlock",
                     "com.oalgocraft.core.mixin.SpringlingEggBlockMixin"},
+            {"com.github.alexmodguy.alexscaves.client.model.TeletorModel",
+                    "com.oalgocraft.core.mixin.client.TeletorModelMixin"},
             {"quek.undergarden.compat.jei.category.InfusingJEIRecipeCategory",
                     "com.oalgocraft.core.mixin.client.UndergardenInfusingRecipeTypeMixin"},
             {"com.niko.voicespells.client.ClientEvents",

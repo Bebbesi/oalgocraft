@@ -1,0 +1,1 @@
+- **port-26 / core:** a Teletor from Alex's Caves holding a weapon no longer crashes the client when it comes into view.

@@ -47,6 +47,7 @@
     "client.GarnishedJeiCategoriesMixin",
     "client.MariesLibItemEditorJeiMixin",
     "client.SpriteLoaderMixin",
+    "client.TeletorModelMixin",
     "client.UndergardenInfusingRecipeTypeMixin",
     "client.VoiceSpellsClientEventsMixin",
     "client.VoiceSpellsControllerMixin"
