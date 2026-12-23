@@ -1,8 +1,34 @@
-# OalgoCraft Custom Dimensions
+# OalgoCraft Dimensions
 
-All custom dimensions live under the `oalgocraft` namespace in `kubejs/data/oalgocraft/` (Minecraft 26.4 NeoForge; the files still declare datapack format `48` and move to the 26.4 format during the port) and are validated with [`scripts/check_dimensions.py`](file:///D:/oalgoCraft/scripts/check_dimensions.py).
+OalgoCraft **v1.0.22** maps **35 dimensions** across its 16 Ages in `config/oalgocraft/ages.json` (**6** custom `oalgocraft:*` realms plus **29** vanilla and modded dimensions), with **36 loaded server dimensions** verified live on the dedicated server. All six custom dimensions live under `kubejs/data/oalgocraft/` for Minecraft 26.4 NeoForge and are validated offline with [scripts/check_dimensions.py](../scripts/check_dimensions.py).
 
-## Quick Reference (Age-Lock & Core Mod Integration)
+## Pack-Wide Dimension Map (`config/oalgocraft/ages.json`)
+
+| Age | Dimension IDs |
+| --- | --- |
+| Age 01 (Primitive) | `minecraft:overworld` |
+| Age 04 (Bronze) | `the_bumblezone:the_bumblezone` |
+| Age 05 (Iron) | `aether:the_aether`, `bloxysstructures:adventure_realm`, `twilightforest:twilight_forest` |
+| Age 06 (Nether) | `minecraft:the_nether`, `undergarden:undergarden` |
+| Age 07 (Renaissance) | `oalgocraft:age07`, `arphex:the_crawling`, `arphex:the_webrooms`, `crimson_curse:drill`, `irons_spellbooks:pocket_dimension`, `macabre:limbo`, `macabre:the_pit` |
+| Age 09 (Electrical) | `oalgocraft:age09` |
+| Age 10 (End) | `minecraft:the_end` |
+| Age 11 (Digital) | `ad_astra:earth_orbit`, `ad_astra:moon`, `ad_astra:moon_orbit`, `ae2:spatial_storage`, `compactmachines:compact_world`, `deeperdarker:otherside` |
+| Age 12 (Space) | `ad_astra:glacio`, `ad_astra:glacio_orbit`, `ad_astra:mars`, `ad_astra:mars_orbit`, `ad_astra:mercury`, `ad_astra:mercury_orbit`, `ad_astra:venus`, `ad_astra:venus_orbit`, `eternal_starlight:starlight` |
+| Age 13 (Divine) | `oalgocraft:age13` |
+| Age 14 (Dimensional) | `oalgocraft:age14` |
+| Age 15 (Oblivion) | `oalgocraft:age15` |
+| Age 16 (Endgame) | `oalgocraft:age16` |
+
+### Worldgen & Notable Modded Dimension Notes (`v1.0.22`)
+
+- **Overworld (`minecraft:overworld` — Age 1):** Generated with **Terratonic + Biomes O' Plenty** (colliding root Terralith overworld definitions removed in `#282`/`#292` so Tectonic Terratonic terrain always takes precedence), paired with **Distant Horizons 3.4.1 + SeedGen 0.9.1** for long-range Vulkan LODs.
+- **Macabre (`macabre:the_pit`, `macabre:limbo` — Age 7):** Blood Moon chat announcements and sky effects are strictly scoped to Macabre dimensions (`#286`), keeping the Overworld unaffected; Vulkan render-pass sky texture uploads are preloaded safely (`#281`, `#294`).
+- **Compact Machines (`compactmachines:compact_world` — Age 11):** Spatial pocket-factory dimension; room previews are disabled by default (`#305`) and MC 26.4 screen double-blur CTDs and exit-teleport issues are resolved (`#308`, `#339`).
+
+---
+
+## Custom Dimensions Quick Reference (`oalgocraft:*`)
 
 | Age | Dimension ID | Display Name | Dimension Type | Noise Settings | Biomes | Y Range | Time / Light |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -158,7 +184,7 @@ python scripts/check_dimensions.py --reports <path_to_generated_dir>
 
 ## Optional Modded Mob Recommendations (Not in Datapack JSON)
 
-Datapack JSONs intentionally reference **only vanilla `minecraft:*` IDs** so they never fail worldgen loading if a mod entity ID changes. If the KubeJS / BiomeModifier team wants to layer modded mobs onto these biomes later, suitable pack mods already present in `scripts/modlist.json` include:
+Datapack JSONs intentionally reference **only vanilla `minecraft:*` IDs** so they never fail worldgen loading if a mod entity ID changes. If the KubeJS / BiomeModifier team wants to layer modded mobs onto these biomes later, suitable pack mods already present include:
 
 - **Age 07 (`oalgocraft:age07_*`)**: *Ars Nouveau*, *Iron's Spells 'n Spellbooks*, *Hexerei* / *Eidolon* magical/arcane mobs.
 - **Age 09 (`oalgocraft:age09_*`)**: *Creeper Overhaul* storm variants, *Alex's Mobs* / *PneumaticCraft* / *Immersive Engineering* hazards.
