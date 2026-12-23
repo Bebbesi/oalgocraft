@@ -1,0 +1,11 @@
+{
+  "id": "port-26-goety-line-vertices",
+  "block": "port-26",
+  "priority": 1,
+  "status": "todo",
+  "title": "26.4: a Goety entity crashes the client with incomplete vertices",
+  "description": "IllegalStateException 'Missing elements in vertex: UV2, UV3, Normal, LineWidth' from BufferBuilder.endLastVertex, called by GoetyBufferSource.lambda$endBatch$0. GoetyBufferSource replays recorded vertices into a format with more elements than were recorded, so an effect draws to a render type whose format changed in 26.4. Find which render type is being replayed and which elements it needs.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Seen once on v1.0.21, singleplayer. The crash came while the entities goety:arrow_rain_trap to goety:crusher_servant (registry order) were being summoned in groups of 8, so the exact entity is not known: summon them one at a time to find it."
+}

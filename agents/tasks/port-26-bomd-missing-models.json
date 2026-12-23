@@ -1,0 +1,11 @@
+{
+  "id": "port-26-bomd-missing-models",
+  "block": "port-26",
+  "priority": 2,
+  "status": "todo",
+  "title": "26.4: three Bosses of Mass Destruction bosses have no model",
+  "description": "GeckoLib logs 'Unable to find model: bosses_of_mass_destruction:geo/void_blossom.geo.json' (also gauntlet and obsidilith), after 'Superfluous prefix or suffix found in model resource path'. The files are in the jar under assets/bosses_of_mass_destruction/geo/, but GeckoLib 5 wants the path without prefix and suffix. The names are built in BMDClientRenderers. Check the lich, comet and levitation_block models too: they use the same folder.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Seen in the log of v1.0.21 while the bosses were summoned. Whether they are invisible in game was not checked."
+}
