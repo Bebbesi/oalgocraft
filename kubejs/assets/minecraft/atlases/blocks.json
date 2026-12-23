@@ -1,15 +1,116 @@
 {
   "sources": [
-    {"type": "minecraft:filter", "pattern": {"namespace": "^createbionics$", "path": "^item/entity/organ/(exhaust/|sustain/|organ_emit$|organ_redstone)"}},
-    {"type": "minecraft:filter", "pattern": {"namespace": "^(?!avaritia$|createnuclear$).*$", "path": "^(misc|models)/"}},
-    {"type": "minecraft:filter", "pattern": {"namespace": "^createnuclear$", "path": "^misc/"}},
-    {"type": "minecraft:filter", "pattern": {"namespace": "^oritech$", "path": "^block/models/"}},
-    {"type": "minecraft:filter", "pattern": {"namespace": "^pointblank$", "path": "^item/(?!gunmetal_|l96a1_hyperbeast$|m4a1_asiimov$|m4sopmodii_bartender$)[^.]+$"}},
-    {"type": "minecraft:filter", "pattern": {"namespace": "^createbionics$", "path": "^item/entity/(oxhauler/(gui/|oxhauler_(0|2|glow[123])$|color/([0-46-9]|1[0-5])$)|organ/oxhauler_|replete/replete_(0|1|alt|glow[123])$|matchbox/matchbox_(alt|glow_[0-3])$|seeker/seeker_glow)"}},
-    {"type": "minecraft:filter", "pattern": {"namespace": "^dndecor$", "path": "^block/(\\.new/|(.*/)?(aluminum|bronze|cast_iron|constantan|electrum|invar|lead|nickel|platinum|silver|steel|tin|tungsten|uranium|wrought_iron|tarnished)(_|$))"}},
-    {"type": "minecraft:filter", "pattern": {"namespace": "^create_radar$", "path": "^item/binoculars_scope$"}},
-    {"type": "minecraft:filter", "pattern": {"namespace": "^malum$", "path": "^particle/"}},
-    {"type": "minecraft:filter", "pattern": {"namespace": "^(ctl|trainutilities)$", "path": "^item/barrier$"}},
-    {"type": "minecraft:filter", "pattern": {"namespace": "^simplyswords$", "path": "^item/bramblethorn_layer_old$"}}
+    {
+      "type": "minecraft:filter",
+      "pattern": {
+        "namespace": "^createbionics$",
+        "path": "^item/entity/organ/(exhaust/|sustain/|organ_emit$|organ_redstone)"
+      }
+    },
+    {
+      "type": "minecraft:filter",
+      "pattern": {
+        "namespace": "^(?!avaritia$|createnuclear$).*$",
+        "path": "^(misc|models)/"
+      }
+    },
+    {
+      "type": "minecraft:filter",
+      "pattern": {
+        "namespace": "^createnuclear$",
+        "path": "^misc/"
+      }
+    },
+    {
+      "type": "minecraft:filter",
+      "pattern": {
+        "namespace": "^oritech$",
+        "path": "^block/models/"
+      }
+    },
+    {
+      "type": "minecraft:filter",
+      "pattern": {
+        "namespace": "^pointblank$",
+        "path": "^item/(?!gunmetal_|l96a1_hyperbeast$|m4a1_asiimov$|m4sopmodii_bartender$)[^.]+$"
+      }
+    },
+    {
+      "type": "minecraft:filter",
+      "pattern": {
+        "namespace": "^createbionics$",
+        "path": "^item/entity/(oxhauler/(gui/|oxhauler_(0|2|glow[123])$|color/([0-46-9]|1[0-5])$)|organ/oxhauler_|replete/replete_(0|1|alt|glow[123])$|matchbox/matchbox_(alt|glow_[0-3])$|seeker/seeker_glow)"
+      }
+    },
+    {
+      "type": "minecraft:filter",
+      "pattern": {
+        "namespace": "^dndecor$",
+        "path": "^block/(\\.new/|(.*/)?(aluminum|bronze|cast_iron|constantan|electrum|invar|lead|nickel|platinum|silver|steel|tin|tungsten|uranium|wrought_iron|tarnished)(_|$))"
+      }
+    },
+    {
+      "type": "minecraft:filter",
+      "pattern": {
+        "namespace": "^create_radar$",
+        "path": "^item/binoculars_scope$"
+      }
+    },
+    {
+      "type": "minecraft:filter",
+      "pattern": {
+        "namespace": "^malum$",
+        "path": "^particle/"
+      }
+    },
+    {
+      "type": "minecraft:filter",
+      "pattern": {
+        "namespace": "^(ctl|trainutilities)$",
+        "path": "^item/barrier$"
+      }
+    },
+    {
+      "type": "minecraft:filter",
+      "pattern": {
+        "namespace": "^simplyswords$",
+        "path": "^item/bramblethorn_layer_old$"
+      }
+    },
+    {
+      "type": "minecraft:filter",
+      "pattern": {
+        "namespace": "^(blue_skies|byg|create_dd|everycomp|hexcasting|natures_spirit|tfc)$",
+        "path": "^block/"
+      }
+    },
+    {
+      "type": "minecraft:filter",
+      "pattern": {
+        "namespace": "^bloxysstructures$",
+        "path": "^block/cratetx$"
+      }
+    },
+    {
+      "type": "minecraft:filter",
+      "pattern": {
+        "namespace": "^macabre$",
+        "path": "^block/macabreicon$"
+      }
+    },
+    {
+      "type": "minecraft:filter",
+      "pattern": {
+        "namespace": "^immersivegeology$",
+        "path": "^palette/(?!block/stone_backdrop/|(?:block/ore_bearing/(?:crystal/(?:normal_1_(?:corroded_pyrite|pristine_pyrite|tarnished_pyrite)|normal_2_(?:corroded_pyrite|pristine_pyrite|tarnished_pyrite)|poor_1_(?:corroded_pyrite|pristine_pyrite|tarnished_pyrite)|poor_2_(?:corroded_pyrite|pristine_pyrite|tarnished_pyrite)|rich_1_(?:corroded_pyrite|pristine_pyrite|tarnished_pyrite)|rich_2_(?:corroded_pyrite|pristine_pyrite|tarnished_pyrite))|layered/(?:normal_1_(?:corroded_chalcopyrite|corroded_cuprite|corroded_hematite|corroded_pyrite|pristine_anthracite|pristine_bauxite|pristine_bituminous|pristine_chalcopyrite|pristine_cuprite|pristine_hematite|pristine_lead|pristine_lignite|pristine_molybdenite|pristine_monazite|pristine_platinum|pristine_pyrite|pristine_pyrolusite|pristine_scheelite|pristine_smithsonite|pristine_thorianite|pristine_thorite|tarnished_chalcopyrite|tarnished_cuprite|tarnished_hematite|tarnished_pyrite)|normal_2_(?:corroded_chalcopyrite|corroded_cuprite|corroded_hematite|corroded_pyrite|pristine_bauxite|pristine_bituminous|pristine_chalcopyrite|pristine_cuprite|pristine_hematite|pristine_lead|pristine_lignite|pristine_molybdenite|pristine_monazite|pristine_platinum|pristine_pyrite|pristine_pyrolusite|pristine_scheelite|pristine_smithsonite|pristine_thorianite|pristine_thorite|tarnished_chalcopyrite|tarnished_cuprite|tarnished_hematite|tarnished_pyrite)|poor_1_(?:corroded_chalcopyrite|corroded_cuprite|corroded_hematite|corroded_pyrite|pristine_anthracite|pristine_bauxite|pristine_bituminous|pristine_chalcopyrite|pristine_cuprite|pristine_hematite|pristine_lead|pristine_lignite|pristine_molybdenite|pristine_monazite|pristine_platinum|pristine_pyrite|pristine_pyrolusite|pristine_scheelite|pristine_smithsonite|pristine_thorianite|pristine_thorite|tarnished_chalcopyrite|tarnished_cuprite|tarnished_hematite|tarnished_pyrite)|poor_2_(?:corroded_chalcopyrite|corroded_cuprite|corroded_hematite|corroded_pyrite|pristine_bauxite|pristine_bituminous|pristine_chalcopyrite|pristine_cuprite|pristine_hematite|pristine_lead|pristine_lignite|pristine_molybdenite|pristine_monazite|pristine_platinum|pristine_pyrite|pristine_pyrolusite|pristine_scheelite|pristine_smithsonite|pristine_thorianite|pristine_thorite|tarnished_chalcopyrite|tarnished_cuprite|tarnished_hematite|tarnished_pyrite)|rich_1_(?:corroded_chalcopyrite|corroded_cuprite|corroded_hematite|corroded_pyrite|pristine_anthracite|pristine_bauxite|pristine_bituminous|pristine_chalcopyrite|pristine_cuprite|pristine_hematite|pristine_lead|pristine_lignite|pristine_molybdenite|pristine_monazite|pristine_platinum|pristine_pyrite|pristine_pyrolusite|pristine_scheelite|pristine_smithsonite|pristine_thorianite|pristine_thorite|tarnished_chalcopyrite|tarnished_cuprite|tarnished_hematite|tarnished_pyrite)|rich_2_(?:corroded_chalcopyrite|corroded_cuprite|corroded_hematite|corroded_pyrite|pristine_bauxite|pristine_bituminous|pristine_chalcopyrite|pristine_cuprite|pristine_hematite|pristine_lead|pristine_lignite|pristine_molybdenite|pristine_monazite|pristine_platinum|pristine_pyrite|pristine_pyrolusite|pristine_scheelite|pristine_smithsonite|pristine_thorianite|pristine_thorite|tarnished_chalcopyrite|tarnished_cuprite|tarnished_hematite|tarnished_pyrite))|mineral/(?:normal_1_(?:corroded_chalcocite|corroded_chalcopyrite|corroded_cuprite|corroded_magnetite|pristine_acanthite|pristine_alumina|pristine_anatase|pristine_apatite|pristine_bauxite|pristine_cassiterite|pristine_chalcocite|pristine_chalcopyrite|pristine_chromite|pristine_cobaltite|pristine_cryolite|pristine_cuprite|pristine_fluorite|pristine_galena|pristine_gypsum|pristine_ilmenite|pristine_magnetite|pristine_millerite|pristine_molybdenite|pristine_monazite|pristine_pyrolusite|pristine_scheelite|pristine_smithsonite|pristine_sphalerite|pristine_thorianite|pristine_thorite|pristine_unobtania|pristine_uraninite|pristine_vanadinite|pristine_wolframite|pristine_zircon|tarnished_chalcocite|tarnished_chalcopyrite|tarnished_cuprite|tarnished_magnetite)|normal_2_(?:corroded_chalcocite|corroded_chalcopyrite|corroded_cuprite|corroded_magnetite|pristine_acanthite|pristine_alumina|pristine_anatase|pristine_apatite|pristine_bauxite|pristine_cassiterite|pristine_chalcocite|pristine_chalcopyrite|pristine_chromite|pristine_cobaltite|pristine_cryolite|pristine_cuprite|pristine_fluorite|pristine_galena|pristine_gypsum|pristine_ilmenite|pristine_magnetite|pristine_millerite|pristine_molybdenite|pristine_monazite|pristine_pyrolusite|pristine_scheelite|pristine_smithsonite|pristine_sphalerite|pristine_thorianite|pristine_thorite|pristine_unobtania|pristine_uraninite|pristine_vanadinite|pristine_wolframite|pristine_zircon|tarnished_chalcocite|tarnished_chalcopyrite|tarnished_cuprite|tarnished_magnetite)|poor_1_(?:corroded_chalcocite|corroded_chalcopyrite|corroded_cuprite|corroded_magnetite|pristine_acanthite|pristine_alumina|pristine_anatase|pristine_apatite|pristine_bauxite|pristine_cassiterite|pristine_chalcocite|pristine_chalcopyrite|pristine_chromite|pristine_cobaltite|pristine_cryolite|pristine_cuprite|pristine_fluorite|pristine_galena|pristine_gypsum|pristine_ilmenite|pristine_magnetite|pristine_millerite|pristine_molybdenite|pristine_monazite|pristine_pyrolusite|pristine_scheelite|pristine_smithsonite|pristine_sphalerite|pristine_thorianite|pristine_thorite|pristine_unobtania|pristine_uraninite|pristine_vanadinite|pristine_wolframite|pristine_zircon|tarnished_chalcocite|tarnished_chalcopyrite|tarnished_cuprite|tarnished_magnetite)|poor_2_(?:corroded_chalcocite|corroded_chalcopyrite|corroded_cuprite|corroded_magnetite|pristine_acanthite|pristine_alumina|pristine_anatase|pristine_apatite|pristine_bauxite|pristine_cassiterite|pristine_chalcocite|pristine_chalcopyrite|pristine_chromite|pristine_cobaltite|pristine_cryolite|pristine_cuprite|pristine_fluorite|pristine_galena|pristine_gypsum|pristine_ilmenite|pristine_magnetite|pristine_millerite|pristine_molybdenite|pristine_monazite|pristine_pyrolusite|pristine_scheelite|pristine_smithsonite|pristine_sphalerite|pristine_thorianite|pristine_thorite|pristine_unobtania|pristine_uraninite|pristine_vanadinite|pristine_wolframite|pristine_zircon|tarnished_chalcocite|tarnished_chalcopyrite|tarnished_cuprite|tarnished_magnetite)|rich_1_(?:corroded_chalcocite|corroded_chalcopyrite|corroded_cuprite|corroded_magnetite|pristine_acanthite|pristine_alumina|pristine_anatase|pristine_apatite|pristine_bauxite|pristine_cassiterite|pristine_chalcocite|pristine_chalcopyrite|pristine_chromite|pristine_cobaltite|pristine_cryolite|pristine_cuprite|pristine_fluorite|pristine_galena|pristine_gypsum|pristine_ilmenite|pristine_magnetite|pristine_millerite|pristine_molybdenite|pristine_monazite|pristine_pyrolusite|pristine_scheelite|pristine_smithsonite|pristine_sphalerite|pristine_thorianite|pristine_thorite|pristine_unobtania|pristine_uraninite|pristine_vanadinite|pristine_wolframite|pristine_zircon|tarnished_chalcocite|tarnished_chalcopyrite|tarnished_cuprite|tarnished_magnetite)|rich_2_(?:corroded_chalcocite|corroded_chalcopyrite|corroded_cuprite|corroded_magnetite|pristine_acanthite|pristine_alumina|pristine_anatase|pristine_apatite|pristine_bauxite|pristine_cassiterite|pristine_chalcocite|pristine_chalcopyrite|pristine_chromite|pristine_cobaltite|pristine_cryolite|pristine_cuprite|pristine_fluorite|pristine_galena|pristine_gypsum|pristine_ilmenite|pristine_magnetite|pristine_millerite|pristine_molybdenite|pristine_monazite|pristine_pyrolusite|pristine_scheelite|pristine_smithsonite|pristine_sphalerite|pristine_thorianite|pristine_thorite|pristine_unobtania|pristine_uraninite|pristine_vanadinite|pristine_wolframite|pristine_zircon|tarnished_chalcocite|tarnished_chalcopyrite|tarnished_cuprite|tarnished_magnetite))|native_metal/(?:normal_1_(?:corroded_copper|corroded_silver|pristine_copper|pristine_gold|pristine_lead|pristine_platinum|pristine_silver|tarnished_copper|tarnished_silver)|normal_2_(?:corroded_copper|corroded_silver|pristine_copper|pristine_gold|pristine_lead|pristine_platinum|pristine_silver|tarnished_copper|tarnished_silver)|poor_1_(?:corroded_copper|corroded_silver|pristine_copper|pristine_gold|pristine_lead|pristine_platinum|pristine_silver|tarnished_copper|tarnished_silver)|poor_2_(?:corroded_copper|corroded_silver|pristine_copper|pristine_gold|pristine_lead|pristine_platinum|pristine_silver|tarnished_copper|tarnished_silver)|rich_1_(?:corroded_copper|corroded_silver|pristine_copper|pristine_gold|pristine_lead|pristine_platinum|pristine_silver|tarnished_copper|tarnished_silver)|rich_2_(?:corroded_copper|corroded_silver|pristine_copper|pristine_gold|pristine_lead|pristine_platinum|pristine_silver|tarnished_copper|tarnished_silver)))|block/stone_backdrop/native_metal/(?:normal_1_(?:base_minecraft_andesite|base_minecraft_basalt|base_minecraft_deepslate|base_minecraft_diorite|base_minecraft_granite|base_minecraft_netherrack|base_minecraft_stone|base_tfc_andesite|base_tfc_basalt|base_tfc_dacite|base_tfc_diorite|base_tfc_gabbro|base_tfc_granite|base_tfc_rhyolite)|normal_2_(?:base_minecraft_andesite|base_minecraft_basalt|base_minecraft_deepslate|base_minecraft_diorite|base_minecraft_granite|base_minecraft_netherrack|base_minecraft_stone|base_tfc_andesite|base_tfc_basalt|base_tfc_dacite|base_tfc_diorite|base_tfc_gabbro|base_tfc_granite|base_tfc_rhyolite)|poor_1_(?:base_minecraft_andesite|base_minecraft_basalt|base_minecraft_deepslate|base_minecraft_diorite|base_minecraft_granite|base_minecraft_netherrack|base_minecraft_stone|base_tfc_andesite|base_tfc_basalt|base_tfc_dacite|base_tfc_diorite|base_tfc_gabbro|base_tfc_granite|base_tfc_rhyolite)|poor_2_(?:base_minecraft_andesite|base_minecraft_basalt|base_minecraft_deepslate|base_minecraft_diorite|base_minecraft_granite|base_minecraft_netherrack|base_minecraft_stone|base_tfc_andesite|base_tfc_basalt|base_tfc_dacite|base_tfc_diorite|base_tfc_gabbro|base_tfc_granite|base_tfc_rhyolite)|rich_1_(?:base_minecraft_andesite|base_minecraft_basalt|base_minecraft_deepslate|base_minecraft_diorite|base_minecraft_granite|base_minecraft_netherrack|base_minecraft_stone|base_tfc_andesite|base_tfc_basalt|base_tfc_dacite|base_tfc_diorite|base_tfc_gabbro|base_tfc_granite|base_tfc_rhyolite)|rich_2_(?:base_minecraft_andesite|base_minecraft_basalt|base_minecraft_deepslate|base_minecraft_diorite|base_minecraft_granite|base_minecraft_netherrack|base_minecraft_stone|base_tfc_andesite|base_tfc_basalt|base_tfc_dacite|base_tfc_diorite|base_tfc_gabbro|base_tfc_granite|base_tfc_rhyolite))|block/storage_block/type_1_(?:pristine_aluminum|pristine_calcium|pristine_copper|pristine_gold|pristine_high_speed_steel|pristine_iron|pristine_lead|pristine_magnesium|pristine_molten_mantle|pristine_neodymium|pristine_nickel|pristine_refined_uranium|pristine_silver|pristine_sodium|pristine_steel|pristine_tungsten_carbide|pristine_uranium)|item/compound_dust/type_1_(?:pristine_calcium|pristine_chromium|pristine_magnesium|pristine_manganese|pristine_molybdenum|pristine_neodymium|pristine_osmium|pristine_sodium|pristine_thorium|pristine_tungsten|pristine_vanadium|pristine_zinc|pristine_zirconium)|item/crushed_ore/(?:type_1_(?:pristine_alumina|pristine_cassiterite|pristine_hematite|pristine_millerite|pristine_monazite|pristine_pyrolusite|pristine_scheelite|pristine_thorianite|pristine_thorite|pristine_zircon)|type_2_pristine_wolframite|type_3_pristine_iron|type_4_(?:pristine_gold|pristine_smithsonite|pristine_sphalerite|pristine_vanadinite)|type_5_(?:pristine_gypsum|pristine_magnetite|pristine_molybdenite|pristine_pyrite|pristine_unobtania))|item/dirty_crushed_ore/(?:type_1_(?:corroded_pyrite|pristine_cassiterite|pristine_gypsum|pristine_millerite|pristine_molybdenite|pristine_monazite|pristine_pyrolusite|pristine_smithsonite|pristine_sphalerite|pristine_thorianite|pristine_vanadinite|pristine_wolframite|pristine_zircon)|type_2_(?:corroded_hematite|corroded_magnetite|pristine_gold|pristine_iron|pristine_scheelite|pristine_thorite|pristine_unobtania))|item/gear/(?:type_1_(?:pristine_high_speed_steel|pristine_unobtanium|pristine_zinc)|type_2_(?:pristine_gold|pristine_neodymium|pristine_nickel|pristine_osmium)|type_3_pristine_zirconium|type_4_(?:pristine_hastelloy|pristine_iron|pristine_vanadium)|type_5_(?:pristine_magnesium|pristine_stainless_steel|pristine_steel|pristine_tungsten_carbide)|type_6_pristine_tungsten)|item/grit/type_1_(?:corroded_hematite|corroded_magnetite|corroded_pyrite|pristine_bronze|pristine_carnallite|pristine_cassiterite|pristine_gold|pristine_hastelloy|pristine_iron|pristine_magnesium|pristine_manganese|pristine_millerite|pristine_molten_mantle|pristine_molybdenum|pristine_monazite|pristine_neodymium|pristine_nickel|pristine_osmium|pristine_pyrolusite|pristine_rocksalt|pristine_saltpeter|pristine_scheelite|pristine_smithsonite|pristine_sodium|pristine_sphalerite|pristine_stainless_steel|pristine_steel|pristine_thorianite|pristine_thorite|pristine_thorium|pristine_tin|pristine_tungsten|pristine_tungsten_carbide|pristine_unobtania|pristine_vanadinite|pristine_vanadium|pristine_wolframite|pristine_zinc|pristine_zircon|pristine_zirconium)|item/ingot/(?:type_11_pristine_gold|type_12_(?:pristine_iron|pristine_magnesium|pristine_stainless_steel|pristine_tungsten_carbide)|type_13_pristine_neodymium|type_2_pristine_zinc|type_5_(?:pristine_hastelloy|pristine_nickel)|type_6_(?:pristine_osmium|pristine_tungsten|pristine_zirconium)|type_8_(?:pristine_copper|pristine_molybdenum)|type_9_(?:pristine_high_speed_steel|pristine_steel|pristine_vanadium))|item/metal_oxide/type_1_(?:corroded_calcium|corroded_iron|corroded_magnesium|corroded_manganese|corroded_molybdenum|corroded_neodymium|corroded_nickel|corroded_sodium|corroded_thorium|corroded_tin|corroded_tungsten|corroded_vanadium|corroded_zinc|corroded_zirconium)|item/normal_ore/(?:type_1_(?:corroded_hematite|pristine_pyrolusite|pristine_thorianite|pristine_thorite|pristine_unobtania)|type_2_corroded_magnetite|type_3_corroded_pyrite|type_5_pristine_scheelite|type_6_(?:pristine_molybdenite|pristine_monazite|pristine_zircon)|type_7_(?:pristine_gypsum|pristine_millerite|pristine_smithsonite|pristine_sphalerite|pristine_vanadinite|pristine_wolframite))|item/nugget/(?:type_1_(?:pristine_high_speed_steel|pristine_zinc)|type_2_(?:pristine_gold|pristine_neodymium|pristine_nickel|pristine_osmium)|type_3_pristine_zirconium|type_4_(?:pristine_hastelloy|pristine_iron|pristine_vanadium)|type_5_(?:pristine_magnesium|pristine_molybdenum|pristine_stainless_steel|pristine_steel|pristine_tungsten_carbide)|type_6_(?:pristine_sodium|pristine_tungsten|pristine_uranium))|item/plate/(?:type_1_(?:pristine_molybdenum|pristine_neodymium|pristine_nickel|pristine_osmium|pristine_stainless_steel|pristine_steel|pristine_tungsten|pristine_tungsten_carbide|pristine_uranium|pristine_vanadium)|type_2_(?:pristine_gold|pristine_hastelloy|pristine_high_speed_steel|pristine_iron|pristine_magnesium|pristine_zinc|pristine_zirconium))|item/poor_ore/(?:type_1_(?:corroded_hematite|pristine_pyrolusite|pristine_thorianite|pristine_thorite|pristine_unobtania)|type_2_corroded_magnetite|type_3_corroded_pyrite|type_5_pristine_scheelite|type_6_(?:pristine_molybdenite|pristine_monazite|pristine_zircon)|type_7_(?:pristine_gypsum|pristine_millerite|pristine_smithsonite|pristine_sphalerite|pristine_vanadinite|pristine_wolframite))|item/powder/type_1_(?:corroded_hematite|corroded_magnetite|corroded_pyrite|pristine_carnallite|pristine_cassiterite|pristine_millerite|pristine_monazite|pristine_pyrolusite|pristine_rocksalt|pristine_saltpeter|pristine_scheelite|pristine_smithsonite|pristine_sphalerite|pristine_thorianite|pristine_thorite|pristine_tungsten|pristine_tungsten_carbide|pristine_unobtania|pristine_vanadinite|pristine_wolframite|pristine_zircon)|item/powdered_slag/type_1_(?:corroded_pyrite|pristine_calcium|pristine_millerite|pristine_molybdenite|pristine_smithsonite|pristine_sphalerite|pristine_vanadinite)|item/rich_ore/(?:type_1_(?:corroded_hematite|pristine_pyrolusite|pristine_thorianite|pristine_thorite|pristine_unobtania)|type_2_corroded_magnetite|type_3_corroded_pyrite|type_5_pristine_scheelite|type_6_(?:pristine_molybdenite|pristine_monazite|pristine_zircon)|type_7_(?:pristine_gypsum|pristine_millerite|pristine_smithsonite|pristine_sphalerite|pristine_vanadinite|pristine_wolframite))|item/slag/type_1_(?:pristine_calcium|pristine_millerite|pristine_molybdenite|pristine_pyrite|pristine_smithsonite|pristine_sphalerite|pristine_vanadinite)|item/tool_hoe/type_1_pristine_unobtanium)$)"
+      }
+    },
+    {
+      "type": "minecraft:filter",
+      "pattern": {
+        "namespace": "^immersivegeology$",
+        "path": "^block/greyscale/scaffolding/scaffolding(?:_top_(?:grate|wooden)_top)?_"
+      }
+    }
   ]
 }
