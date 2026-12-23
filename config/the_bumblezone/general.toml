@@ -218,13 +218,6 @@
 	#
 	superCandlesBurnsMobs = true
 
-["Music Disc Options"]
-	#----------------------------
-	#
-	# Whether Wandering Traders can have a rare trade for Bumblezone Music Discs.
-	#
-	allowWanderingTraderMusicDiscsTrades = true
-
 ["Essence Item And Events Options"]
 	#----------------------------
 	#

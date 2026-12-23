@@ -10,7 +10,7 @@
 	# Default: 60
 	# Range: 40 ~ 120
 	hudBarWidth = 44
-	# Default: 1.0
+	# Default: 1.4
 	# Range: 0.3 ~ 3.0
 	hudScale = 0.6
 	# Default: 52
@@ -26,7 +26,7 @@
 	hudShowAboveThreshold = 1.0
 	hudShowZeroBars = false
 	hudRevealOnNutrientGain = true
-	# Default: 0.8
+	# Default: 0.796078431372549
 	# Range: 0.0 ~ 1.0
 	hudBackgroundOpacity = 0.55
 	# Default: 1.0
@@ -71,7 +71,7 @@
 	#Allowed Values: DYNAMIC, HUB
 	dietScreenMode = "DYNAMIC"
 	dietScreenModeMigrationDone = true
-	# Default: 0.8
+	# Default: 0.796078431372549
 	# Range: 0.0 ~ 1.0
 	dietBackgroundOpacity = 0.8
 	showRecentMeals = true
