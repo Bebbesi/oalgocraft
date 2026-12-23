@@ -34,6 +34,17 @@ class BootSpeedOptimizationsTest {
     }
 
     @Test
+    void blockCallbacksParallelInitPartitionsByModRootPackage() {
+        assertEquals("ca.teamdman", BlockCallbacksParallelInit.rootPackage("ca.teamdman.sfm.common.block"));
+        assertEquals("mekanism.common", BlockCallbacksParallelInit.rootPackage("mekanism.common.block.basic"));
+        assertEquals("single", BlockCallbacksParallelInit.rootPackage("single"));
+        assertEquals("com.oalgocraft", BlockCallbacksParallelInit.bucketKeyForClass(BootSpeedOptimizationsTest.class));
+        assertEquals(
+                "net.minecraft.world.level.block.Block",
+                BlockCallbacksParallelInit.bucketKeyForClass(net.minecraft.world.level.block.Block.class));
+    }
+
+    @Test
     void blockCallbacksParallelInitWorkStealingVisitsEveryItemExactlyOnce() {
         int n = 1000;
         List<AtomicInteger> counters = new ArrayList<>(n);
