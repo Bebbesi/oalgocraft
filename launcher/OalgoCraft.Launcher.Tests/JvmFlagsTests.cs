@@ -1,0 +1,82 @@
+using System.IO;
+using OalgoCraft.Launcher.Services;
+using Xunit;
+
+namespace OalgoCraft.Launcher.Tests;
+
+public sealed class JvmFlagsTests
+{
+    private static int ParseIntFlag(IReadOnlyList<string> flags, string prefix)
+    {
+        var match = flags.Single(flag => flag.StartsWith(prefix, StringComparison.Ordinal));
+        return int.Parse(match[prefix.Length..]);
+    }
+
+    [Fact]
+    public void G1Flags_AvoidRemarkShrinkVsIhopThrashing()
+    {
+        var flags = MinecraftLaunchService.GcFlags(GarbageCollector.G1);
+
+        var maxFreeRatio = ParseIntFlag(flags, "-XX:MaxHeapFreeRatio=");
+        var minFreeRatio = ParseIntFlag(flags, "-XX:MinHeapFreeRatio=");
+        var ihop = ParseIntFlag(flags, "-XX:InitiatingHeapOccupancyPercent=");
+        var shrunkOccupancy = 100 - maxFreeRatio;
+
+        Assert.True(minFreeRatio < maxFreeRatio, "MinHeapFreeRatio must be strictly less than MaxHeapFreeRatio.");
+        Assert.True(shrunkOccupancy < ihop,
+            $"Remark-shrunk occupancy ({shrunkOccupancy}%) must stay strictly below IHOP ({ihop}%) to prevent continuous Concurrent Mark thrashing.");
+        Assert.Contains("-XX:+G1UseAdaptiveIHOP", flags);
+        Assert.Contains("-XX:G1HeapRegionSize=16M", flags);
+        Assert.Contains("-XX:G1PeriodicGCInterval=60000", flags);
+        Assert.DoesNotContain("-XX:+UseCompactObjectHeaders", flags);
+    }
+
+    [Fact]
+    public void CommonGcFlags_BoundMetaspaceDirectMemoryAndNettyArenas()
+    {
+        foreach (var collector in new[] { GarbageCollector.G1, GarbageCollector.Zgc, GarbageCollector.Shenandoah })
+        {
+            var flags = MinecraftLaunchService.GcFlags(collector);
+            Assert.Contains("-XX:ReservedCodeCacheSize=512m", flags);
+            Assert.Contains("-XX:MetaspaceSize=512m", flags);
+            Assert.Contains("-XX:SoftRefLRUPolicyMSPerMB=10", flags);
+            Assert.Contains("-XX:MaxDirectMemorySize=4G", flags);
+            Assert.Contains("-Dio.netty.allocator.maxOrder=9", flags);
+            Assert.Contains("-Dio.netty.allocator.numHeapArenas=2", flags);
+            Assert.Contains("-Dio.netty.allocator.numDirectArenas=2", flags);
+            Assert.Contains("-Dio.netty.recycler.maxCapacityPerThread=1024", flags);
+            Assert.Contains("-Dio.netty.allocator.useCacheForAllThreads=false", flags);
+        }
+    }
+
+    [Fact]
+    public void AotCacheService_DefaultsToExplicitOffOnJava25Plus()
+    {
+        var prevEnable = Environment.GetEnvironmentVariable("OALGO_ENABLE_AOT");
+        var prevDisable = Environment.GetEnvironmentVariable("OALGO_DISABLE_AOT");
+        var tempRoot = Path.Combine(Path.GetTempPath(), "oalgo-aot-test-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Environment.SetEnvironmentVariable("OALGO_ENABLE_AOT", null);
+            Environment.SetEnvironmentVariable("OALGO_DISABLE_AOT", null);
+            var plan = AotCacheService.Prepare(
+                tempRoot,
+                Path.Combine(tempRoot, "game"),
+                "java.exe",
+                25,
+                "neoforge-26.4",
+                MinecraftLaunchService.GcFlags(GarbageCollector.G1));
+
+            Assert.Equal(AotAction.Disabled, plan.Action);
+            Assert.Contains("-XX:AOTMode=off", plan.JvmArgs);
+            Assert.False(Directory.Exists(AotCacheService.GetCacheDirectory(tempRoot)));
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("OALGO_ENABLE_AOT", prevEnable);
+            Environment.SetEnvironmentVariable("OALGO_DISABLE_AOT", prevDisable);
+            if (Directory.Exists(tempRoot))
+                Directory.Delete(tempRoot, recursive: true);
+        }
+    }
+}

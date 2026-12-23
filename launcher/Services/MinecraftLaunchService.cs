@@ -20,6 +20,12 @@ public sealed class MinecraftLaunchService
         "-XX:+DisableExplicitGC", "-XX:+PerfDisableSharedMem",
         // Avoid CodeCache GC Threshold pauses (default 240M overflows on 349 mods) and early boot Metadata GC churn.
         "-XX:ReservedCodeCacheSize=512m", "-XX:MetaspaceSize=512m",
+        // Bound off-heap direct memory and Netty 4 pooled direct arenas/recyclers so high-core hosts do not reserve
+        // hundreds of MiB of unused direct buffers or leak PoolThreadCache buffers on non-Netty threads.
+        "-XX:MaxDirectMemorySize=4G",
+        "-Dio.netty.allocator.maxOrder=9", "-Dio.netty.allocator.numHeapArenas=2",
+        "-Dio.netty.allocator.numDirectArenas=2", "-Dio.netty.recycler.maxCapacityPerThread=1024",
+        "-Dio.netty.allocator.useCacheForAllThreads=false",
         // Clear soft caches (ModernFix keeps recipe ingredient stacks behind 1.3M soft references) after ~10 s per free
         // GB instead of ~17 min; documentation/PERFORMANCE.md, RAM pass 3.
         "-XX:SoftRefLRUPolicyMSPerMB=10"
@@ -33,17 +39,19 @@ public sealed class MinecraftLaunchService
     };
 
     // G1 tuned for the client (scripts/jvm_flags.py client_args); measured in documentation/PERFORMANCE.md.
-    // On MC 26.4 / Temurin 25, 16 MB regions, IHOP 35, StringDeduplication, -Xms2G (capped at -Xmx) and 30s periodic
-    // GC let G1 expand smoothly under load while uncommitting idle heap back to Windows.
+    // On MC 26.4 / Temurin 25, MaxHeapFreeRatio=55 keeps Remark-shrunk occupancy (45%) strictly below IHOP=50
+    // (+ Adaptive IHOP), eliminating the old MaxHeapFreeRatio=30 vs IHOP=35 Concurrent Mark thrash loop while
+    // 16 MB regions, StringDeduplication, -Xms2G and 60s periodic GC still return idle heap back to Windows.
     private static readonly string[] G1Flags =
     {
         "-XX:+UseG1GC", "-XX:+ParallelRefProcEnabled", "-XX:+UnlockExperimentalVMOptions",
-        "-XX:G1NewSizePercent=30", "-XX:G1MaxNewSizePercent=40", "-XX:G1HeapRegionSize=16M", "-XX:G1ReservePercent=15",
-        "-XX:G1HeapWastePercent=5", "-XX:G1MixedGCCountTarget=4", "-XX:InitiatingHeapOccupancyPercent=35",
-        "-XX:G1MixedGCLiveThresholdPercent=90", "-XX:G1RSetUpdatingPauseTimePercent=5", "-XX:SurvivorRatio=32",
-        "-XX:MaxTenuringThreshold=1", "-XX:MaxGCPauseMillis=50", "-XX:+UseStringDeduplication",
-        "-XX:MinHeapFreeRatio=15", "-XX:MaxHeapFreeRatio=30",
-        "-XX:G1PeriodicGCInterval=30000" // give idle heap back to Windows in menus/idle
+        "-XX:G1NewSizePercent=30", "-XX:G1MaxNewSizePercent=40", "-XX:G1HeapRegionSize=16M", "-XX:G1ReservePercent=12",
+        "-XX:G1HeapWastePercent=5", "-XX:G1MixedGCCountTarget=4",
+        "-XX:InitiatingHeapOccupancyPercent=50", "-XX:+G1UseAdaptiveIHOP",
+        "-XX:G1MixedGCLiveThresholdPercent=90", "-XX:G1RSetUpdatingPauseTimePercent=5", "-XX:SurvivorRatio=16",
+        "-XX:MaxTenuringThreshold=4", "-XX:MaxGCPauseMillis=50", "-XX:+UseStringDeduplication",
+        "-XX:MinHeapFreeRatio=20", "-XX:MaxHeapFreeRatio=55",
+        "-XX:G1PeriodicGCInterval=60000" // give idle heap back to Windows in menus/idle without thrashing
     };
 
     // Shenandoah: short pauses like ZGC with CompressedOops + Compact Object Headers (lower live heap than ZGC).
