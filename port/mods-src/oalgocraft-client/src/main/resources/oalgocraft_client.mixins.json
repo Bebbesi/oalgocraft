@@ -22,7 +22,10 @@
     "CreativeModeInventoryScreenMixin",
     "KeyboardHandlerMixin",
     "SpriteLoaderMixin",
-    "StitcherMixin"
+    "StitcherMixin",
+    "EntityIdAccessor",
+    "EntityRenderDispatcherMixin",
+    "ItemModelResolverMixin"
   ],
   "injectors": {
     "defaultRequire": 1
