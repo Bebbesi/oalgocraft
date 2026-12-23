@@ -24,7 +24,8 @@ processResources {
 // Debug switches forwarded to the game as -Doalgocraft.* system properties, e.g.
 //   gw.cmd runClient -Poalgocraft.autoscreenshot=true -Poalgocraft.autoquit=true
 def oalgoDebugProps = ['oalgocraft.autoscreenshot', 'oalgocraft.autoquit', 'oalgocraft.autoworld',
-                       'oalgocraft.autoreturn', 'oalgocraft.autodelay', 'oalgocraft.worldwait']
+                       'oalgocraft.autoreturn', 'oalgocraft.autodelay', 'oalgocraft.worldwait',
+                       'oalgocraft.ctl', 'oalgocraft.ctl.port']
 
 neoForge {
     version = neo_version
@@ -59,6 +60,21 @@ neoForge {
 
     mods {
         oalgocraft_client { sourceSet(sourceSets.main) }
+    }
+}
+
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation 'com.google.code.gson:gson:2.11.0'
+    testRuntimeOnly 'org.slf4j:slf4j-simple:2.0.16'
+}
+
+test {
+    useJUnitPlatform()
+    testLogging {
+        events 'passed', 'failed', 'skipped'
+        exceptionFormat = 'full'
     }
 }
 

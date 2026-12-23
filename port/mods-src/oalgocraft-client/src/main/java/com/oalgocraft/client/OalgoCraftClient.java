@@ -1,5 +1,6 @@
 package com.oalgocraft.client;
 
+import com.oalgocraft.client.ctl.OalgoControlServer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.neoforged.bus.api.IEventBus;
@@ -17,5 +18,6 @@ public final class OalgoCraftClient {
 
     public OalgoCraftClient(IEventBus modBus) {
         VoskNatives.prepare();   // before Iron's Spells: Incantation loads its speech engine
+        OalgoControlServer.startDefaultIfEnabled();
     }
 }
