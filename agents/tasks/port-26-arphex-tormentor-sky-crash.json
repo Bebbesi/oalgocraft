@@ -1,0 +1,11 @@
+{
+  "id": "port-26-arphex-tormentor-sky-crash",
+  "block": "port-26",
+  "priority": 1,
+  "status": "todo",
+  "title": "26.4: ArPhEx Tormentor effects crash the client while the sky is drawn",
+  "description": "With Tormentor entities nearby the client crashes with IllegalStateException 'Close the existing render pass before creating a new one!'. Stack: LevelRenderer.lambda$addSkyPass$0 -> RenderLevelStageEvent.AfterSky -> RenderTest6Procedure.drawSky -> drawStage -> WorldRendererSupport.drawInMainPass -> createRenderPass. Cause: MC 26.4 / NeoForge post AfterSky inside the open sky pass (the pass closes only after the event), and drawInMainPass always opens another one. The open pass can't simply be reused: it is COLOR_ONLY and drawInMainPass uses COLOR_DEPTH. Idea to check: collect the sky shapes and draw them once the sky pass is closed, or in a later stage that exposes its pass (drawStage already uses the pass of AfterTranslucentParticles). Look at the result in game: the order decides whether the effect is behind the terrain.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Seen once on v1.0.21, singleplayer, spectator, shader settings of the pack. Reproduce: summon the arphex:tormentor* entities with cheats; the crash came 2.5 s after arphex:tormentor_flash_anim and the entities next to it in the registry, so the exact one is not known. RenderTest7Procedure also calls drawInMainPass: check from which event."
+}
