@@ -30,8 +30,13 @@ public final class OalgoCraft {
     }
 
     private static void onLoadComplete(FMLLoadCompleteEvent event) {
-        BlockStateCacheDedup.clearAfterBoot();
-        ValueInterner.clearBootTables();
-        MixinCacheCleaner.pruneOnceAfterLoadComplete();
+        // FMLLoadCompleteEvent is a ParallelDispatchEvent; enqueueWork runs serially on the
+        // main/sync thread after all modloading-worker threads finish, avoiding races with
+        // SpongeMixin's unsynchronized ClassInfo.cache HashMap and late registry workers.
+        event.enqueueWork(() -> {
+            BlockStateCacheDedup.clearAfterBoot();
+            ValueInterner.clearBootTables();
+            MixinCacheCleaner.pruneOnceAfterLoadComplete();
+        });
     }
 }
