@@ -86,7 +86,7 @@ uniform int framemod8;
 //Mie phase function
 float phaseg(float x, float g){
 	float gg = g * g;
-	return (gg * -0.25 + 0.25) * pow(-2.0 * (g * x) + (gg + 1.0), -1.5) / 3.14;
+	return (gg * -0.25 + 0.25) * pow(max(-2.0 * (g * x) + (gg + 1.0), 1e-4), -1.5) / 3.14;
 }
 
 // #undef BASIC_SHADOW_FILTER

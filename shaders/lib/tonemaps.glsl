@@ -67,7 +67,7 @@ vec3 Tonemap_Lottes(vec3 x){
 	const float b = (-pow(midIn, a) + pow(hdrMax, a) * midOut) / ((pow(hdrMax, a * d) - pow(midIn, a * d)) * midOut);
 	const float c = (pow(hdrMax, a * d) * pow(midIn, a) - pow(hdrMax, a) * pow(midIn, a * d) * midOut) / ((pow(hdrMax, a * d) - pow(midIn, a * d)) * midOut);
 
-	vec3 xp = max(x, vec3(0.0));
+	vec3 xp = max(x, vec3(1e-6));
 	return pow(xp,vec3(a)) / (pow(xp, vec3(a * d)) * b + c);
 }
 
@@ -91,7 +91,7 @@ vec3 Tonemap_Uchimura_Modified(vec3 x, float P, float a, float m, float l, float
 	vec3 w2 = step(m + l0, x);
 	vec3 w1 = 1.0 - w0 - w2;
 
-	vec3 T = m * pow(max(x / m, vec3(0.0)), vec3(c)) + b;
+	vec3 T = m * pow(max(x / m, vec3(1e-6)), vec3(c)) + b;
 	vec3 S = P - (P - S1) * curve(CP * (x - S0));
 	vec3 L = m + a * (x - m);
 
@@ -115,7 +115,7 @@ vec3 Tonemap_Uchimura(vec3 x, float P, float a, float m, float l, float c, float
 	vec3 w2 = step(m + l0, x);
 	vec3 w1 = 1.0 - w0 - w2;
 
-	vec3 T = m * pow(max(x / m, vec3(0.0)), vec3(c)) + b;
+	vec3 T = m * pow(max(x / m, vec3(1e-6)), vec3(c)) + b;
 	vec3 S = P - (P - S1) * exp(CP * (x - S0));
 	vec3 L = m + a * (x - m);
 

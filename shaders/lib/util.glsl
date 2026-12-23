@@ -86,7 +86,7 @@ vec3 toLinear(vec3 sRGB){
 vec3 srgbToLinear(vec3 srgb) {
 	return mix(
 		srgb / 12.92,
-		pow(.947867 * srgb + .0521327, vec3(2.4)),
+		pow(max(.947867 * srgb + .0521327, vec3(1e-6)), vec3(2.4)),
 		step( .04045, srgb )
 	);
 }
@@ -94,14 +94,15 @@ vec3 srgbToLinear(vec3 srgb) {
 vec3 linearToSRGB(vec3 linear) {
 	return mix(
 		linear * 12.92,
-		pow(linear, vec3(1./2.4)) * 1.055 - .055,
+		pow(max(linear, vec3(1e-6)), vec3(1./2.4)) * 1.055 - .055,
 		step( .0031308, linear)
 	);
 }
 
 vec3 blackbody(float Temp) {
-	float t = pow(Temp, -1.5);
-	float lt = log(Temp);
+	float safeTemp = max(Temp, 1.0);
+	float t = pow(safeTemp, -1.5);
+	float lt = log(safeTemp);
 
 	vec3 col = vec3(0.0);
 	col.x = 220000.0 * t + 0.58039215686;

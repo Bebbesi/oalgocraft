@@ -538,7 +538,7 @@ vec3 SubsurfaceScattering_sun(vec3 albedo, float Scattering, float Density, floa
 	scatterDepth *= exp(-7.0 * (1.0-scatterDepth));
 
 	vec3 absorbColor = exp(max(luma(albedo) - albedo*vec3(1.0,1.1,1.2), 0.0) * -20.0 * sss_absorbance_multiplier);
-	vec3 scatter =  scatterDepth * mix(absorbColor, vec3(1.0), scatterDepth) * pow(Density, LabSSS_Curve);//* (1-min(max((1-Density)-0.9, 0.0)/(1.0-0.9),1.0));
+	vec3 scatter =  scatterDepth * mix(absorbColor, vec3(1.0), scatterDepth) * (Density > 0.0 ? pow(max(Density, 1e-6), LabSSS_Curve) : 0.0);//* (1-min(max((1-Density)-0.9, 0.0)/(1.0-0.9),1.0));
 
 	scatter *= 1.0 + CustomPhase(lightPos)*6.0; // ~10x brighter at the peak
 
@@ -548,17 +548,17 @@ vec3 SubsurfaceScattering_sun(vec3 albedo, float Scattering, float Density, floa
 vec3 SubsurfaceScattering_sky(vec3 albedo, float Scattering, float Density){
 
 	#ifdef OLD_INDIRECT_SSS
-		float scatterDepth = 1.0 - pow(1.0-Scattering, 0.5 + Density * 2.5);
+		float scatterDepth = 1.0 - pow(max(1.0-Scattering, 1e-6), 0.5 + Density * 2.5);
 		vec3 absorbColor = vec3(1.0) * exp(-(15.0 - 10.0*scatterDepth)  * sss_absorbance_multiplier * 0.01);
-		vec3 scatter =  scatterDepth *  absorbColor * pow(Density, LabSSS_Curve);
+		vec3 scatter =  scatterDepth *  absorbColor * (Density > 0.0 ? pow(max(Density, 1e-6), LabSSS_Curve) : 0.0);
 	#else
-		float scatterDepth = pow(max(Scattering, 0.0), 3.5);
+		float scatterDepth = Scattering > 0.0 ? pow(max(Scattering, 1e-6), 3.5) : 0.0;
 		float oms = 1.0 - scatterDepth;
 		float oms2 = oms * oms;
 		scatterDepth = 1.0 - oms2 * oms2 * oms;
 
 		vec3 absorbColor = exp(max(luma(albedo) - albedo*vec3(1.0,1.1,1.2), 0.0) * -20.0 * sss_absorbance_multiplier);
-		vec3 scatter = scatterDepth * mix(absorbColor, vec3(1.0), scatterDepth) * pow(Density, LabSSS_Curve);
+		vec3 scatter = scatterDepth * mix(absorbColor, vec3(1.0), scatterDepth) * (Density > 0.0 ? pow(max(Density, 1e-6), LabSSS_Curve) : 0.0);
 	#endif
 
 	// scatter *= 1.0 + exp(-7.0*(-playerPosNormalized.y*0.5+0.5));
@@ -578,7 +578,9 @@ void applyPuddles(
 	float lightmapMax = min(max(lightmap - 0.9,0.0) * 10.0,1.0) ;
 	float lightmapMin = min(max(lightmap - 0.8,0.0) * 5.0,1.0) ;
 	lightmap = clamp(lightmapMax + noise*lightmapMin*2.0,0.0,1.0);
-	lightmap = pow(1.0-pow(1.0-lightmap,3.0),2.0);
+	float lmInv = 1.0 - lightmap;
+	float lmCurve = 1.0 - lmInv * lmInv * lmInv;
+	lightmap = lmCurve * lmCurve;
 	
 	float puddles = max(halfWet - noise,0.0);
 	puddles = clamp(halfWet - exp(-25.0 * puddles * puddles * puddles * puddles * puddles),0.0,1.0);
@@ -599,7 +601,7 @@ void applyPuddles(
 	#elif MATERIAL_WETNESS_TYPE == 1
 		roughness = mix(roughness, 1.0, wetnessStages);
 	#endif
-	if(wetnessStages > 1e-4 && f0 < 229.5/255.0) albedo = pow(albedo * (1.0 - 0.08*wetnessStages), vec3(1.0 + 0.7*wetnessStages));
+	if(wetnessStages > 1e-4 && f0 < 229.5/255.0) albedo = pow(max(albedo * (1.0 - 0.08*wetnessStages), vec3(1e-6)), vec3(1.0 + 0.7*wetnessStages));
 
 	//////////////// snow
 	// vec3 unchangedNormals = normals;
@@ -979,7 +981,9 @@ void main() {
 				float SkylightDir = indirectNormal.y;
 				if(isGrass) SkylightDir = 1.0;
 				
-				SkylightDir = clamp(SkylightDir*0.7+0.3, 0.0, pow(1.0-pow(1.0-ssaoSafe, 0.5),4.0) * 0.7 + 0.3);
+				float ssaoRoot = 1.0 - sqrt(max(1.0 - ssaoSafe, 0.0));
+				float ssaoPow2 = ssaoRoot * ssaoRoot;
+				SkylightDir = clamp(SkylightDir*0.7+0.3, 0.0, (ssaoPow2 * ssaoPow2) * 0.7 + 0.3);
 
 				skylight = mix(0.2 + 2.3*(1.0-lightmap.y), 2.5, SkylightDir);
 
@@ -996,7 +1000,8 @@ void main() {
 			
 			#if indirect_effect == 1
 				float ssaoSafeNether = clamp(SSAO_SSS.x, 0.0, 1.0);
-				Indirect_lighting = mix(up, Indirect_lighting,  clamp(pow(1.0-pow(1.0-ssaoSafeNether, 0.5),2.0),0.0,1.0));
+				float ssaoNetherRoot = 1.0 - sqrt(max(1.0 - ssaoSafeNether, 0.0));
+				Indirect_lighting = mix(up, Indirect_lighting,  clamp(ssaoNetherRoot * ssaoNetherRoot,0.0,1.0));
 			#endif
 			
 			AmbientLightColor = Indirect_lighting;
@@ -1004,8 +1009,9 @@ void main() {
 		
 		#ifdef END_SHADER
 			float ssaoSafeEnd = clamp(SSAO_SSS.x, 0.0, 1.0);
+			float ssaoEndRoot = 1.0 - sqrt(max(1.0 - ssaoSafeEnd, 0.0));
 			Indirect_lighting = vec3(0.3,0.6,1.0);
-			Indirect_lighting = Indirect_lighting + 0.7*mix(-Indirect_lighting, Indirect_lighting * dot(slopednormal, feetPlayerPos_normalized), clamp(pow(1.0-pow(1.0-ssaoSafeEnd, 0.5),2.0),0.0,1.0));
+			Indirect_lighting = Indirect_lighting + 0.7*mix(-Indirect_lighting, Indirect_lighting * dot(slopednormal, feetPlayerPos_normalized), clamp(ssaoEndRoot * ssaoEndRoot,0.0,1.0));
 			Indirect_lighting *= 0.1;
 
 			Indirect_lighting += lightColors * (endPhase*endPhase) * (1.0-exp(vec3(0.6,2.0,2.0) * -(endPhase*0.01))) /1000.0;
@@ -1038,19 +1044,25 @@ void main() {
 		vec3 AO = vec3(1.0);
 
 		#if indirect_effect == 0
-			AO = vec3(pow(1.0 - vanilla_AO*vanilla_AO,5.0));
+			float vaoBase = clamp(1.0 - vanilla_AO*vanilla_AO, 0.0, 1.0);
+			float vao2 = vaoBase * vaoBase;
+			AO = vec3(vao2 * vao2 * vaoBase);
 			Indirect_lighting *= AO;
 
 		#elif indirect_effect == 1
 			SkySSS = SSAO_SSS.y;
-			float SSAO_curve = pow(clamp(SSAO_SSS.x, 0.0, 1.0),4.0);
+			float ssaoClamped = clamp(SSAO_SSS.x, 0.0, 1.0);
+			float ssaoSq = ssaoClamped * ssaoClamped;
+			float SSAO_curve = ssaoSq * ssaoSq;
 
 			AO = vec3(SSAO_curve);
 			Indirect_lighting *= AO;
 
 		// GTAO... this is so dumb but whatevverrr
 		#elif indirect_effect == 2
-			float vanillaAO_curve = pow(1.0 - vanilla_AO*vanilla_AO,5.0);
+			float vaoBase2 = clamp(1.0 - vanilla_AO*vanilla_AO, 0.0, 1.0);
+			float vao2Sq = vaoBase2 * vaoBase2;
+			float vanillaAO_curve = vao2Sq * vao2Sq * vaoBase2;
 
 			vec2 r2 = fract(R2_samples((frameCounter%40000) + frameCounter*2) + bnoise);
 			float GTAO =  !hand ? ambient_occlusion(vec3(texcoord/RENDER_SCALE-TAA_Offset*texelSize*0.5, z), viewPos, worldToView(slopednormal), r2) : 1.0;

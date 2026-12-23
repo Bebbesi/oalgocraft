@@ -54,7 +54,8 @@ vec4 applyNoise(in vec4 fragColor, const in vec3 viewPos, const in float viewDis
 
 	float noiseAmplification = noiseIntensity * 0.01;
 	float lum = (fragColor.r + fragColor.g + fragColor.b) / 3.0;
-	noiseAmplification = (1.0 - pow(lum * 2.0 - 1.0, 2.0)) * noiseAmplification; // Lessen the effect on depending on how dark the object is, equasion for this is -(2x-1)^{2}+1
+	float lumDelta = lum * 2.0 - 1.0;
+	noiseAmplification = (1.0 - lumDelta * lumDelta) * noiseAmplification; // Lessen the effect on depending on how dark the object is, equasion for this is -(2x-1)^{2}+1
 	noiseAmplification *= fragColor.a; // The effect would lessen on transparent objects
     
 	// Mikis idea. make it such that you can control the step amount as distance increases out from where vanilla chunks end.
