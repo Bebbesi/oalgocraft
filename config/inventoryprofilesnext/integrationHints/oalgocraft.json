@@ -60,10 +60,44 @@
     }
   },
   "com.hrznstudio.titanium.client.screen.container.BasicAddonScreen": {
-    "playerSideOnly": true
+    "playerSideOnly": true,
+    "buttonHints": {
+      "SORT": {
+        "horizontalOffset": -22
+      },
+      "SORT_COLUMNS": {
+        "horizontalOffset": -22
+      },
+      "SORT_ROWS": {
+        "horizontalOffset": -22
+      },
+      "MOVE_TO_CONTAINER": {
+        "horizontalOffset": -22
+      },
+      "MOVE_TO_PLAYER": {
+        "horizontalOffset": -22
+      }
+    }
   },
   "com.hrznstudio.titanium.client.screen.container.BasicContainerScreen": {
-    "playerSideOnly": true
+    "playerSideOnly": true,
+    "buttonHints": {
+      "SORT": {
+        "horizontalOffset": -22
+      },
+      "SORT_COLUMNS": {
+        "horizontalOffset": -22
+      },
+      "SORT_ROWS": {
+        "horizontalOffset": -22
+      },
+      "MOVE_TO_CONTAINER": {
+        "horizontalOffset": -22
+      },
+      "MOVE_TO_PLAYER": {
+        "horizontalOffset": -22
+      }
+    }
   },
   "com.simibubi.create.content.logistics.filter.AttributeFilterScreen": {
     "playerSideOnly": true
