@@ -128,17 +128,20 @@ class StructureTemplates(unittest.TestCase):
                 z.writestr("data/a/structures/unversioned.nbt", gzip.compress(b"minecraft:stone"))
                 z.writestr("data/a/structure/new.nbt", gzip.compress(new))
                 z.writestr("data/a/structure/create.nbt", gzip.compress(old + b"create:shaft"))
+                z.writestr("data/a/structure/curios_empty.nbt", gzip.compress(old + tool.EMPTY_CURIOS))
+                z.writestr("data/a/structure/curios_item.nbt", gzip.compress(old + b"curios:inventory" + b"minecraft:a"))
                 z.writestr("assets/a/structure/old.nbt", gzip.compress(old))
             names, left = tool.find_old_templates(jar)
-            self.assertEqual(names, ["data/a/structure/old.nbt", "data/a/structures/unversioned.nbt"])
-            self.assertEqual(left, 1)
+            self.assertEqual(names, ["data/a/structure/old.nbt", "data/a/structures/unversioned.nbt",
+                                     "data/a/structure/curios_empty.nbt"])
+            self.assertEqual(left, 2)
             for name in names:
                 (converted / name).parent.mkdir(parents=True, exist_ok=True)
                 (converted / name).write_bytes(gzip.compress(new))
             tool.rewrite_jar(jar, set(names), converted)
-            self.assertEqual(tool.find_old_templates(jar), ([], 1))
+            self.assertEqual(tool.find_old_templates(jar), ([], 2))
             with zipfile.ZipFile(jar) as z:
-                self.assertEqual(len(z.namelist()), 5)
+                self.assertEqual(len(z.namelist()), 7)
                 self.assertEqual(gzip.decompress(z.read("data/a/structure/create.nbt")), old + b"create:shaft")
 
 

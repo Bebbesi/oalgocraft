@@ -45,6 +45,8 @@ VERSION_TAG = b"\x03\x00\x0bDataVersion"
 # Mods of the pack that add or change data fixes, found by scanning the jars for com.mojang.datafixers.schemas.Schema.
 MOD_FIXERS = ("computercraft", "create", "curios", "farmersdelight", "friendsandfoes", "railways")
 MOD_CONTENT = re.compile(rb"(?<![a-z0-9_.-])(?:" + "|".join(MOD_FIXERS).encode() + rb"):[a-z]")
+# An entity saved with an empty Curios inventory has nothing for the data fix of Curios.
+EMPTY_CURIOS = b"\n\x00\x10curios:inventory\t\x00\x06Curios\x00\x00\x00\x00\x00\x00"
 
 JAVA_SOURCE = r"""
 import java.io.*;
@@ -125,7 +127,7 @@ def find_old_templates(jar_path: Path) -> tuple[list[str], int]:
             nbt = gzip.decompress(data)
             if not is_old(nbt):
                 continue
-            if MOD_CONTENT.search(nbt):
+            if MOD_CONTENT.search(nbt.replace(EMPTY_CURIOS, b"")):
                 left_to_mods += 1
             else:
                 names.append(name)
