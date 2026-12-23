@@ -1,0 +1,11 @@
+{
+  "id": "port-26-release-stopped-server",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Release the integrated server when the player leaves a world",
+  "description": "In singleplayer the stopped server, its 36 levels and its players stayed in memory after leaving a world and entering it again. Static fields of seven other mods still pointed to it. StaleServerReferences in oalgocraft-core lists those fields and clears them on ServerStoppedEvent.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Checked in game on the 1.0.21 pack, singleplayer, by counting objects after entering the same world twice: 2 IntegratedServer and 72 ServerLevel before, 1 and 36 after. This also needs the Valkyrien Skies part of patch_swarm_v21_client_level_leaks_26_4.py (task port-26-client-level-leaks): without that jar the old server is still held by its client connection. About 440 MB still stay after entering again, mostly recipes, registries and loot tables. The cause is not known yet. Not checked: a dedicated server, where the code returns at once."
+}
