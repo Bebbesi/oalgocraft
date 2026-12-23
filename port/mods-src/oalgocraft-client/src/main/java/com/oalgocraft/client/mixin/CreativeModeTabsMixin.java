@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -54,6 +55,10 @@ public abstract class CreativeModeTabsMixin {
     @Unique
     private static final Logger OALGOCRAFT$LOGGER = LoggerFactory.getLogger("oalgocraft_client");
 
+    /** The parameters that {@code tryRebuildTabContents} is about to build with. */
+    @Unique
+    private static volatile CreativeModeTab.ItemDisplayParameters oalgocraft$requested;
+
     @Inject(method = "tryRebuildTabContents", at = @At("HEAD"), cancellable = true)
     private static void oalgocraft$deduplicateTabRebuild(
             FeatureFlagSet enabledFeatures,
@@ -93,6 +98,34 @@ public abstract class CreativeModeTabsMixin {
                     cached.hasPermissions(),
                     hasPermissions);
             cir.setReturnValue(true);
+        }
+    }
+
+    @Inject(
+            method = "tryRebuildTabContents",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/CreativeModeTabs;buildAllTabContents(Lnet/minecraft/world/item/CreativeModeTab$ItemDisplayParameters;)V"))
+    private static void oalgocraft$markRequestedBuild(CallbackInfoReturnable<Boolean> cir) {
+        oalgocraft$requested = CACHED_PARAMETERS;
+    }
+
+    /**
+     * Copycats+ and Create Connected call {@code buildAllTabContents} with the cached parameters each time one of their
+     * configs is loaded or synced: four times for every world the player enters, about 3 seconds each, on the render
+     * thread. The parameters then still belong to the integrated server or to the previous world. Skip those builds: the
+     * Creative inventory builds the tabs with the registries of the current level when it opens, with the new config.
+     */
+    @Inject(method = "buildAllTabContents", at = @At("HEAD"), cancellable = true)
+    private static void oalgocraft$skipRefreshWithOtherRegistries(
+            CreativeModeTab.ItemDisplayParameters parameters,
+            CallbackInfo ci) {
+        if (parameters == oalgocraft$requested) {
+            oalgocraft$requested = null;
+            return;
+        }
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null || parameters.holders() != level.registryAccess()) {
+            OALGOCRAFT$LOGGER.debug("[oalgocraft-client] Skipped a Creative tab refresh with the registries of another world");
+            ci.cancel();
         }
     }
 
