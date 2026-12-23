@@ -277,6 +277,14 @@ vec4 computeTAA(vec2 texcoord, bool hand){
 		vec3 col6 = texture2D(colortex3, adjTC + vec2( 0.0,			-texelSize.y)).rgb;
 		vec3 col7 = texture2D(colortex3, adjTC + vec2(-texelSize.x,	 		 0.0)).rgb;
 		vec3 col8 = texture2D(colortex3, adjTC + vec2( texelSize.x,	 		 0.0)).rgb;
+		if (any(isnan(col1)) || any(isinf(col1))) col1 = col0;
+		if (any(isnan(col2)) || any(isinf(col2))) col2 = col0;
+		if (any(isnan(col3)) || any(isinf(col3))) col3 = col0;
+		if (any(isnan(col4)) || any(isinf(col4))) col4 = col0;
+		if (any(isnan(col5)) || any(isinf(col5))) col5 = col0;
+		if (any(isnan(col6)) || any(isinf(col6))) col6 = col0;
+		if (any(isnan(col7)) || any(isinf(col7))) col7 = col0;
+		if (any(isnan(col8)) || any(isinf(col8))) col8 = col0;
 
 		vec3 colMax = max(col0,max(col1,max(col2,max(col3, max(col4, max(col5, max(col6, max(col7, col8))))))));
 		vec3 colMin = min(col0,min(col1,min(col2,min(col3, min(col4, min(col5, min(col6, min(col7, col8))))))));

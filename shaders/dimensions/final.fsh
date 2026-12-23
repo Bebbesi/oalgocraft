@@ -216,5 +216,6 @@ void main() {
 		COLOR = vec3(ld(texture2D(depthtex1, texcoord*RENDER_SCALE).r));
 	#endif
 
+	if (any(isnan(COLOR)) || any(isinf(COLOR))) COLOR = vec3(0.0);
 	gl_FragColor = vec4(COLOR, 1.0);
 }
