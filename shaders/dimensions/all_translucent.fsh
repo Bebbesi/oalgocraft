@@ -105,8 +105,6 @@ uniform float waterEnteredAltitude;
 	uniform int worldTime;
 	uniform int worldDay;
 
-	flat in float Flashing;
-	
 	#include "/lib/lightning_stuff.glsl"
 
 	flat in vec4 dailyWeatherParams0;
@@ -430,9 +428,11 @@ void main() {
 			
 				vec3 bump = normalize(getWaveNormal(waterPos, playerPos, false));
 
-				#if defined OVERWORLD_SHADER && defined WATER_RIPPLES
-					vec3 rippleNormal = drawRipples(worldPos.xz * 5.0, frameTimeCounter) * 0.5 * isRaining * lightmap * clamp(1.0 - length(playerPos) / 128.0, 0.0, 1.0);
-					bump = normalize(bump + rippleNormal);
+				#ifdef OVERWORLD_SHADER
+					#ifdef WATER_RIPPLES
+						vec3 rippleNormal = drawRipples(worldPos.xz * 5.0, frameTimeCounter) * 0.5 * isRaining * lightmap * clamp(1.0 - length(playerPos) / 128.0, 0.0, 1.0);
+						bump = normalize(bump + rippleNormal);
+					#endif
 				#endif
 
 				float bumpmult = WATER_WAVE_STRENGTH + 0.5 * rainStrength;

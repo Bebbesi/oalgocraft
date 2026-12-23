@@ -140,7 +140,6 @@ float convertHandDepth_2(in float depth, bool hand) {
 
 	#define CLOUDSHADOWSONLY
 	#include "/lib/volumetricClouds.glsl"
-	#define CLOUDS_INTERSECT_TERRAIN
 #endif
 
 #ifdef IS_LPV_ENABLED

@@ -39,7 +39,6 @@ out vec3 flatnormal;
 
 out vec3 viewVector;
 
-flat out int glass;
 uniform int entityId;
 #if defined ENTITIES && defined IS_IRIS
 	flat out int NAMETAG;
@@ -51,8 +50,6 @@ attribute vec4 mc_Entity;
 uniform vec3 sunPosition;
 uniform vec3 moonPosition;
 uniform float sunElevation;
-
-out vec4 tangent_other;
 
 uniform int frameCounter;
 // uniform float far;
