@@ -21,6 +21,7 @@
     "CopycatsMigrationManagerMixin",
     "DataFixersMixin",
     "DataFixTypesMixin",
+    "DensityFunctionOptMixin",
     "EntityMixin",
     "ExplorersCompassListMixin",
     "ExplorersCompassSearchMixin",
