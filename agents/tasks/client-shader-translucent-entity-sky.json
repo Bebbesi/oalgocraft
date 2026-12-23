@@ -1,0 +1,11 @@
+{
+  "id": "client-shader-translucent-entity-sky",
+  "block": "client",
+  "priority": 1,
+  "status": "done",
+  "title": "Draw translucent entities in front of the sky",
+  "description": "With TRANSLUCENT_ENTITIES off (#326) the entities drawn with a translucent render type, such as slimes and the Gatekeeper of Eternal Starlight, take the color of the sky where the sky is behind them. Turn the option on again: the darkening it was turned off for came from the block breaking effect, which #326 also limited to block damage.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Checked in game with the same scene before and after: Gatekeeper and slime against the sky, zombie and wither skeleton as a control. scripts/ci_checks.py fails if the option is turned off again."
+}
