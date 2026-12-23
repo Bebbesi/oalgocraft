@@ -1,6 +1,7 @@
 package com.oalgocraft.core.events;
 
 import com.oalgocraft.core.OalgoCraft;
+import com.oalgocraft.core.compat.StaleServerReferences;
 import com.oalgocraft.core.network.AgeStatePayload;
 import com.oalgocraft.core.network.RulesSyncPayload;
 import com.oalgocraft.core.progression.AgeState;
@@ -99,6 +100,7 @@ public final class CoreEvents {
     public static void onServerStopped(ServerStoppedEvent event) {
         clearAllLockNoticeState();
         AgeState.clearCache();
+        StaleServerReferences.release(event.getServer());
     }
 
     @SubscribeEvent
