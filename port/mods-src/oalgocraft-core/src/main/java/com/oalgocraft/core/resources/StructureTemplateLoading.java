@@ -1,6 +1,7 @@
 package com.oalgocraft.core.resources;
 
 import com.mojang.datafixers.DataFixer;
+import com.oalgocraft.core.perf.DataFixerCaches;
 import net.minecraft.util.datafix.DataFixTypes;
 
 import java.lang.ref.WeakReference;
@@ -40,7 +41,8 @@ import java.util.function.Supplier;
  * from a {@link ForkJoinWorkerThread} on a single dedicated non-ForkJoin daemon thread (parking the
  * caller on a plain {@link CountDownLatch} — never {@code CompletableFuture.join()}) until the
  * {@code (DataFixer, DataFixTypes, fromVersion, toVersion)} rule has been compiled into DFU's
- * permanent {@code Type.REWRITE_CACHE}, after which all calls run inline at full concurrency.
+ * {@code Type.REWRITE_CACHE}, after which all calls run inline at full concurrency until
+ * {@link DataFixerCaches} empties that cache.
  */
 public final class StructureTemplateLoading {
     private static final long DFU_THREAD_IDLE_TIMEOUT_SECONDS = 30L;
@@ -116,6 +118,16 @@ public final class StructureTemplateLoading {
         if (fixer == null || fixType == null || fromVersion >= toVersion) {
             return updateCall.get();
         }
+        return DataFixerCaches.whileInUse(() -> updateOldData(fixer, fixType, fromVersion, toVersion, updateCall));
+    }
+
+    private static <T> T updateOldData(
+            DataFixer fixer,
+            DataFixTypes fixType,
+            int fromVersion,
+            int toVersion,
+            Supplier<T> updateCall
+    ) {
         Set<WarmKey> warmed = warmedSetFor(fixer);
         WarmKey key = new WarmKey(fixType, fromVersion, toVersion);
         if (warmed.contains(key)) {
@@ -174,6 +186,14 @@ public final class StructureTemplateLoading {
         }
         if (interrupted) {
             Thread.currentThread().interrupt();
+        }
+    }
+
+    /** For {@link DataFixerCaches}, when it empties {@code Type.REWRITE_CACHE}: every rule is cold again. */
+    public static void forgetWarmedRules() {
+        synchronized (WARMED_BY_FIXER) {
+            WARMED_BY_FIXER.clear();
+            cachedEntry = null;
         }
     }
 
