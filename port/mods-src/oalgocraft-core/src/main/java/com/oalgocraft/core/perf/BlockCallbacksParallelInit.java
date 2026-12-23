@@ -4,6 +4,7 @@ import com.oalgocraft.core.OalgoCraft;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -20,10 +21,12 @@ import net.minecraft.world.level.block.state.BlockState;
  * Parallelizes NeoForge {@code NeoForgeRegistryCallbacks$BlockCallbacks.lambda$onBake$0()}
  * ({@code BlockStateBase::initCache}) across all available CPU cores.
  *
- * <p>Blocks are sorted largest-state-count-first (LPT scheduling) and dispatched via a shared
- * work-stealing index so each {@link Block}'s {@code getPossibleStates()} runs sequentially on a
- * single worker thread (preventing any per-block non-concurrent lazy shape cache races) while
- * distinct blocks execute in parallel across cores.
+ * <p>Blocks are partitioned by the root package of their highest non-vanilla {@link Block}
+ * superclass (e.g. {@code ca.teamdman} for all SFM blocks, {@code com.simibubi} for Create and
+ * addons extending Create base blocks) so every block belonging to the same mod or shared library
+ * executes sequentially on a single worker thread — preventing concurrent access to mod-level
+ * static {@code HashMap} shape caches (such as SFM's {@code ShapeCache}) — while independent mods
+ * execute in parallel across cores in LPT (largest-state-count-first) order.
  *
  * <p>Safety guard: if FerriteCore's {@code BlockStateCacheImpl} is present on the classpath and
  * its {@code CACHE_COLLIDE} or {@code CACHE_FACE_STURDY} maps are NOT synchronized/concurrent,
@@ -36,7 +39,7 @@ public final class BlockCallbacksParallelInit {
 
     /**
      * Checks whether it is safe to run {@code BlockStateBase.initCache()} concurrently across
-     * distinct {@link Block} instances.
+     * distinct mod buckets.
      */
     public static boolean isSafeToParallelize() {
         if (!OalgoPerfFlags.PARALLEL_BLOCKSTATE_INIT) {
@@ -57,8 +60,6 @@ public final class BlockCallbacksParallelInit {
             return isThreadSafeMapField(impl, "CACHE_COLLIDE")
                     && isThreadSafeMapField(impl, "CACHE_FACE_STURDY");
         } catch (ClassNotFoundException ignored) {
-            // FerriteCore not installed -> vanilla Block.SHAPE_FULL_BLOCK_CACHE (Guava LoadingCache)
-            // and Block.OCCLUSION_CACHE (ThreadLocal) are thread-safe.
             return true;
         } catch (Throwable t) {
             OalgoCraft.LOG.warn(
@@ -87,9 +88,42 @@ public final class BlockCallbacksParallelInit {
     }
 
     /**
-     * Runs {@code BlockStateBase::initCache} across all {@code addedBlocks} in parallel (by block)
-     * and clears {@code addedBlocks}. Returns {@code true} if handled in parallel; {@code false}
-     * to let vanilla sequential loop run.
+     * Computes a concurrency-isolation bucket key for a {@link Block} class by walking up to its
+     * highest non-vanilla {@link Block} superclass and taking the first two package segments
+     * (e.g. {@code ca.teamdman.sfm.common.block.FancyCableBlock} -> {@code ca.teamdman}).
+     * Vanilla {@code net.minecraft.*} blocks are thread-safe and grouped per class.
+     */
+    static String bucketKeyForClass(Class<?> blockClass) {
+        Class<?> highestModded = null;
+        for (Class<?> c = blockClass; c != null && c != Object.class; c = c.getSuperclass()) {
+            String name = c.getName();
+            if (name.startsWith("net.minecraft.") || name.startsWith("net.neoforged.")) {
+                break;
+            }
+            highestModded = c;
+        }
+        if (highestModded == null) {
+            return blockClass.getName();
+        }
+        return rootPackage(highestModded.getPackageName());
+    }
+
+    static String rootPackage(String pkg) {
+        if (pkg == null || pkg.isEmpty()) {
+            return "";
+        }
+        int firstDot = pkg.indexOf('.');
+        if (firstDot < 0) {
+            return pkg;
+        }
+        int secondDot = pkg.indexOf('.', firstDot + 1);
+        return secondDot < 0 ? pkg : pkg.substring(0, secondDot);
+    }
+
+    /**
+     * Runs {@code BlockStateBase::initCache} across all {@code addedBlocks} in parallel (partitioned
+     * by mod root package) and clears {@code addedBlocks}. Returns {@code true} if handled in
+     * parallel; {@code false} to let vanilla sequential loop run.
      */
     public static boolean initAllParallel(Set<Block> addedBlocks) {
         if (addedBlocks == null || addedBlocks.size() < MIN_PARALLEL_BLOCKS) {
@@ -102,33 +136,47 @@ public final class BlockCallbacksParallelInit {
         }
 
         long t0 = System.nanoTime();
-        List<Block> blocks = new ArrayList<>(addedBlocks);
-        // LPT scheduling: largest state-count blocks first so no single massive block straggles at the end.
-        blocks.sort(Comparator.comparingInt(
-                (Block b) -> b.getStateDefinition().getPossibleStates().size()).reversed());
-
+        Map<String, Bucket> byKey = new HashMap<>(256);
         int totalStates = 0;
-        for (int i = 0, n = blocks.size(); i < n; i++) {
-            totalStates += blocks.get(i).getStateDefinition().getPossibleStates().size();
+        for (Block block : addedBlocks) {
+            int stateCount = block.getStateDefinition().getPossibleStates().size();
+            totalStates += stateCount;
+            String key = bucketKeyForClass(block.getClass());
+            Bucket bucket = byKey.computeIfAbsent(key, ignored -> new Bucket());
+            bucket.blocks.add(block);
+            bucket.totalStates += stateCount;
         }
 
-        int workers = Math.max(1, Math.min(Runtime.getRuntime().availableProcessors(), blocks.size()));
-        runWorkStealing(blocks, workers, block -> {
-            List<BlockState> states = block.getStateDefinition().getPossibleStates();
-            for (int i = 0, n = states.size(); i < n; i++) {
-                states.get(i).initCache();
+        List<Bucket> buckets = new ArrayList<>(byKey.values());
+        // LPT scheduling: largest state-count mod buckets first so no large mod straggles at the end.
+        buckets.sort(Comparator.comparingInt((Bucket b) -> b.totalStates).reversed());
+
+        int workers = Math.max(1, Math.min(Runtime.getRuntime().availableProcessors(), buckets.size()));
+        runWorkStealing(buckets, workers, bucket -> {
+            List<Block> blocks = bucket.blocks;
+            for (int bi = 0, bn = blocks.size(); bi < bn; bi++) {
+                List<BlockState> states = blocks.get(bi).getStateDefinition().getPossibleStates();
+                for (int si = 0, sn = states.size(); si < sn; si++) {
+                    states.get(si).initCache();
+                }
             }
         });
         addedBlocks.clear();
 
         long elapsedMs = (System.nanoTime() - t0) / 1_000_000L;
         OalgoCraft.LOG.info(
-                "[oalgocraft-perf] Parallel BlockState.initCache completed: {} states across {} blocks in {} ms ({} workers)",
+                "[oalgocraft-perf] Parallel BlockState.initCache completed: {} states across {} blocks ({} buckets) in {} ms ({} workers)",
                 totalStates,
-                blocks.size(),
+                byKey.values().stream().mapToInt(b -> b.blocks.size()).sum(),
+                buckets.size(),
                 elapsedMs,
                 workers);
         return true;
+    }
+
+    private static final class Bucket {
+        final List<Block> blocks = new ArrayList<>();
+        int totalStates;
     }
 
     static <T> void runWorkStealing(List<T> items, int workers, Consumer<T> action) {
