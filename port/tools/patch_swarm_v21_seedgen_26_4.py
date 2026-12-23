@@ -29,10 +29,17 @@ Ports Distant Horizons SeedGen 0.9.1 (26.3 NeoForge) cleanly to MC 26.4 + NeoFor
        - DataPackRegistriesHooks.getDataPackRegistries() -> getWorldRegistriesWithDimensions().toList()
        - SeedGenConfigScreen: CycleButton$Builder.withValues return type (AbstractCycleButton$Builder),
          lambda$init$0..7 param 1 (AbstractCycleButton), and Screen.extractRenderState(GuiGraphicsExtractor)
-  3. Vulkan RenderPearl safety:
+  3. Vulkan RenderPearl & DH 3.4.1 compatibility:
        - Strips the 6 OpenGL-only ExtendedLod* mixins from seedrenderer.dh.mixins.json
          and no-ops ExtendedLod.beginTerrainPass(int) / beforeDraw(ScaledLodBuffer) so
          missing org.lwjgl.opengl.GL20 can never throw NoClassDefFoundError on Vulkan.
+       - Updates WorldGeneratorInjectorAccessor.seedgen$generatorsByLevel() and its
+         callers (SeedWorldGenBinding.standDownFromLevel, WorldUnloadCleanup.dropGeneratorBindings)
+         from java/util/HashMap -> java/util/concurrent/ConcurrentHashMap to match DH 3.4.1's
+         WorldGeneratorInjector.worldGeneratorByLevelWrapper field (fixes InvalidAccessorException
+         & shutdown watchdog deadlock).
+       - Removes removed LevelReader.getBiomeManager() probe from TreeGrower$StandIn.recognise
+         (prevents NoSuchMethodError during SeedWorldGenerator.createOrNull).
   4. AccessTransformer parity:
        - Adds `public net.minecraft.world.level.chunk.ChunkGenerator featuresPerStep`
          to META-INF/accesstransformer.cfg (matching seedrenderer.accesswidener).
@@ -113,6 +120,10 @@ public final class SeedGenPortPatcher implements Opcodes {
     private static final String CMD_CLASS = "mobius/seedrenderer/command/SeedRendererCommand";
     private static final String NF_PLATFORM = "mobius/seedrenderer/neoforge/NeoForgePlatform";
     private static final String EXT_LOD = "mobius/seedrenderer/dh/ExtendedLod";
+    private static final String TREE_STANDIN = "mobius/seedrenderer/dh/TreeGrower$StandIn";
+    private static final String WG_INJ_ACC = "mobius/seedrenderer/mixin/dh/WorldGeneratorInjectorAccessor";
+    private static final String WG_BINDING = "mobius/seedrenderer/dh/SeedWorldGenBinding";
+    private static final String WG_CLEANUP = "mobius/seedrenderer/dh/WorldUnloadCleanup";
 
     private static final Map<String, String> TYPE_MAP = new LinkedHashMap<>();
     static {
@@ -513,6 +524,10 @@ public final class SeedGenPortPatcher implements Opcodes {
             dirty |= patchConfigScreen(cn);
         } else if (EXT_LOD.equals(cn.name)) {
             dirty |= patchExtendedLod(cn);
+        } else if (TREE_STANDIN.equals(cn.name)) {
+            dirty |= patchTreeGrowerStandIn(cn);
+        } else if (WG_INJ_ACC.equals(cn.name) || WG_BINDING.equals(cn.name) || WG_CLEANUP.equals(cn.name)) {
+            dirty |= patchWorldGeneratorInjectorMap(cn);
         }
 
         return dirty;
@@ -742,6 +757,126 @@ public final class SeedGenPortPatcher implements Opcodes {
             }
             mn.instructions.add(new InsnNode(RETURN));
             dirty = true;
+        }
+        return dirty;
+    }
+
+    private static boolean patchTreeGrowerStandIn(ClassNode cn) {
+        boolean dirty = false;
+        for (MethodNode mn : cn.methods) {
+            if (!"recognise".equals(mn.name)) {
+                continue;
+            }
+            for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; ) {
+                AbstractInsnNode next = n.getNext();
+                if (n instanceof InvokeDynamicInsnNode indy && indy.bsmArgs != null) {
+                    boolean isGetBiomeManager = false;
+                    for (Object a : indy.bsmArgs) {
+                        if (a instanceof Handle h
+                                && "net/minecraft/world/level/LevelReader".equals(h.getOwner())
+                                && "getBiomeManager".equals(h.getName())) {
+                            isGetBiomeManager = true;
+                            break;
+                        }
+                    }
+                    if (isGetBiomeManager) {
+                        // Sequence: aload_0; getstatic BIOME_MANAGER; aload_1; dup;
+                        //           invokestatic Objects.requireNonNull; pop; invokedynamic; invokevirtual learn
+                        AbstractInsnNode start = indy;
+                        while (start != null) {
+                            if (start instanceof FieldInsnNode fi
+                                    && fi.getOpcode() == GETSTATIC
+                                    && "BIOME_MANAGER".equals(fi.name)) {
+                                if (start.getPrevious() instanceof VarInsnNode vi
+                                        && vi.getOpcode() == ALOAD
+                                        && vi.var == 0) {
+                                    start = vi;
+                                }
+                                break;
+                            }
+                            start = start.getPrevious();
+                        }
+                        AbstractInsnNode end = indy.getNext();
+                        if (start != null
+                                && end instanceof MethodInsnNode mi
+                                && mi.getOpcode() == INVOKEVIRTUAL
+                                && "learn".equals(mi.name)) {
+                            next = end.getNext();
+                            for (AbstractInsnNode cur = start; cur != next; ) {
+                                AbstractInsnNode curNext = cur.getNext();
+                                mn.instructions.remove(cur);
+                                cur = curNext;
+                            }
+                            dirty = true;
+                        }
+                    }
+                }
+                n = next;
+            }
+        }
+        return dirty;
+    }
+
+    private static boolean patchWorldGeneratorInjectorMap(ClassNode cn) {
+        final String oldMap = "java/util/HashMap";
+        final String newMap = "java/util/concurrent/ConcurrentHashMap";
+        boolean dirty = false;
+        for (MethodNode mn : cn.methods) {
+            boolean targetMethod = WG_INJ_ACC.equals(cn.name)
+                    || (WG_BINDING.equals(cn.name) && "standDownFromLevel".equals(mn.name))
+                    || (WG_CLEANUP.equals(cn.name) && "dropGeneratorBindings".equals(mn.name));
+            if (!targetMethod) {
+                continue;
+            }
+            if (mn.desc.contains("L" + oldMap + ";")) {
+                mn.desc = mn.desc.replace("L" + oldMap + ";", "L" + newMap + ";");
+                dirty = true;
+            }
+            if (mn.signature != null && mn.signature.contains("L" + oldMap)) {
+                mn.signature = mn.signature.replace("L" + oldMap, "L" + newMap);
+                dirty = true;
+            }
+            if (mn.localVariables != null) {
+                for (LocalVariableNode lv : mn.localVariables) {
+                    if (lv.desc != null && lv.desc.contains("L" + oldMap + ";")) {
+                        lv.desc = lv.desc.replace("L" + oldMap + ";", "L" + newMap + ";");
+                        dirty = true;
+                    }
+                    if (lv.signature != null && lv.signature.contains("L" + oldMap)) {
+                        lv.signature = lv.signature.replace("L" + oldMap, "L" + newMap);
+                        dirty = true;
+                    }
+                }
+            }
+            for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode mi) {
+                    if (oldMap.equals(mi.owner)) {
+                        mi.owner = newMap;
+                        dirty = true;
+                    }
+                    if (mi.desc.contains("L" + oldMap + ";")) {
+                        mi.desc = mi.desc.replace("L" + oldMap + ";", "L" + newMap + ";");
+                        dirty = true;
+                    }
+                } else if (n instanceof FrameNode fn) {
+                    if (fn.local != null) {
+                        for (int i = 0; i < fn.local.size(); i++) {
+                            if (oldMap.equals(fn.local.get(i))) {
+                                fn.local.set(i, newMap);
+                                dirty = true;
+                            }
+                        }
+                    }
+                    if (fn.stack != null) {
+                        for (int i = 0; i < fn.stack.size(); i++) {
+                            if (oldMap.equals(fn.stack.get(i))) {
+                                fn.stack.set(i, newMap);
+                                dirty = true;
+                            }
+                        }
+                    }
+                }
+            }
         }
         return dirty;
     }
