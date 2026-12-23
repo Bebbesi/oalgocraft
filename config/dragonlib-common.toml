@@ -52,4 +52,4 @@
 		#A WORLD RESTART IS REQUIRED FOR CHANGES TO TAKE EFFECT!
 		# Default: 0
 		# Range: 0 ~ 32
-		thread_count = 0
+		thread_count = 2

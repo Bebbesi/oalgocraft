@@ -25,9 +25,10 @@ from jvm_flags import server_args  # noqa: E402
 
 SERVER_JVM_ARGS = (
     "# OalgoCraft: 349 mods. -Xmx 8G is the minimum (10-12G recommended with multiple players). Starting at -Xms2G with\n"
-    "# IHOP=45, StringDeduplication and 30s periodic GC returns idle RAM to the OS while expanding smoothly under load. See documentation/PERFORMANCE.md.\n"
+    "# IHOP=50 + Adaptive IHOP, MaxHeapFreeRatio=55, StringDeduplication, Netty arena caps, 60s periodic GC, and AOTMode=off\n"
+    "# returns idle RAM to the OS without Remark/IHOP concurrent-mark thrashing. See documentation/PERFORMANCE.md.\n"
     "# -Dneoforge.readTimeout=300: joining clients can spend minutes building JEI; it avoids spurious kicks.\n"
-    + "\n".join(server_args("g1", 2, 8)) + "\n"
+    + "\n".join(server_args("g1", 2, 8, major=25)) + "\n"
 )
 RUNTIME_DIRS = ("config", "defaultconfigs", "kubejs", "quests", "scripts", "documentation")
 CUSTOM_JARS = (

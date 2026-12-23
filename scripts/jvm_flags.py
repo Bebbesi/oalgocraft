@@ -3,17 +3,18 @@
 
 Profiles (pick with --profile or OALGO_JVM_PROFILE):
   plain   -Xms/-Xmx only (what the pack used before; JVM-default G1).
-  g1      G1 tuned for a 349-mod MC 26.4 server (Temurin 25, -Xms2G, 16M regions, IHOP 45, 100ms pause target,
-          512m CodeCache & MetaspaceSize, StringDeduplication, SoftRefLRU=10, and 60s idle heap return).
+  g1      G1 tuned for a 349-mod MC 26.4 server (Temurin 25, -Xms2G, 16M regions, IHOP 50 + Adaptive IHOP,
+          MaxHeapFreeRatio 55 so Remark shrinking stays strictly below IHOP, 100ms pause target, 512m CodeCache &
+          MetaspaceSize, StringDeduplication, SoftRefLRU=10, Netty pooled-arena caps, 60s idle heap return, AOT OFF).
   g1fixed The same G1 flags with Xms = Xmx and pre-touched memory: steadier under load, highest idle RAM.
   zgc     Generational ZGC (JDK 21 needs -XX:+ZGenerational): sub-millisecond pauses, 30s ZUncommit, compact headers
           on Java 25+, string deduplication.
 Every profile adds -Dneoforge.readTimeout=300 (slow first chunk on a 400-mod server). Measured results are in
 documentation/PERFORMANCE.md.
 
-Java 25+ -XX:+UseCompactObjectHeaders (JEP 519) is disabled on G1 (version_args returns []) to avoid a
-Temurin 25.0.5.1+2-LTS G1GC concurrent-mark nKlass segfault under modded heap load, and enabled only on ZGC (Java 25+).
-Callers still pass the Java major version for forward compatibility.
+Java 25+ -XX:+UseCompactObjectHeaders (JEP 519) is disabled on G1 to avoid a Temurin 25.0.5.1+2-LTS G1GC
+concurrent-mark nKlass segfault under modded heap load, and enabled only on ZGC (Java 25+). Java 25+ also
+receives -XX:AOTMode=off to prevent Leyden AOT bootstrap hangs/crashes on dynamic NeoForge 26.4 class unloading.
 """
 import argparse
 import os
@@ -22,21 +23,33 @@ import subprocess
 
 G1 = ["-XX:+UseG1GC", "-XX:+ParallelRefProcEnabled", "-XX:MaxGCPauseMillis=100", "-XX:+UnlockExperimentalVMOptions",
       "-XX:+DisableExplicitGC", "-XX:G1NewSizePercent=20", "-XX:G1MaxNewSizePercent=40", "-XX:G1HeapRegionSize=16M",
-      "-XX:G1ReservePercent=15", "-XX:G1HeapWastePercent=5", "-XX:G1MixedGCCountTarget=4",
-      "-XX:InitiatingHeapOccupancyPercent=45", "-XX:G1MixedGCLiveThresholdPercent=90",
-      "-XX:G1RSetUpdatingPauseTimePercent=5", "-XX:SurvivorRatio=32", "-XX:+PerfDisableSharedMem",
-      "-XX:MaxTenuringThreshold=1"]
+      "-XX:G1ReservePercent=12", "-XX:G1HeapWastePercent=5", "-XX:G1MixedGCCountTarget=4",
+      "-XX:InitiatingHeapOccupancyPercent=50", "-XX:+G1UseAdaptiveIHOP", "-XX:G1MixedGCLiveThresholdPercent=90",
+      "-XX:G1RSetUpdatingPauseTimePercent=5", "-XX:SurvivorRatio=16", "-XX:+PerfDisableSharedMem",
+      "-XX:MaxTenuringThreshold=4"]
 # Avoid CodeCache GC Threshold pauses (default 240M overflows on 331 mods) and early boot Metadata GC churn
 # (steady-state server Metaspace is ~690 MB; MetaspaceSize only raises the first-GC threshold, not reserved RAM).
-SERVER_RUNTIME = ["-XX:ReservedCodeCacheSize=512m", "-XX:MetaspaceSize=512m"]
+SERVER_RUNTIME = ["-XX:ReservedCodeCacheSize=512m", "-XX:MetaspaceSize=512m", "-XX:MaxDirectMemorySize=2G"]
+CLIENT_RUNTIME = ["-XX:ReservedCodeCacheSize=512m", "-XX:MetaspaceSize=512m", "-XX:MaxDirectMemorySize=4G"]
+# Bound Netty 4 pooled direct arenas/chunks and per-thread recyclers so high-core hosts do not reserve hundreds of
+# MiB of off-heap direct buffers or leak PoolThreadCache buffers on non-Netty worker threads.
+NETTY_SERVER = ["-Dio.netty.allocator.maxOrder=9", "-Dio.netty.allocator.numHeapArenas=4",
+                "-Dio.netty.allocator.numDirectArenas=4", "-Dio.netty.recycler.maxCapacityPerThread=1024",
+                "-Dio.netty.allocator.useCacheForAllThreads=false"]
+NETTY_CLIENT = ["-Dio.netty.allocator.maxOrder=9", "-Dio.netty.allocator.numHeapArenas=2",
+                "-Dio.netty.allocator.numDirectArenas=2", "-Dio.netty.recycler.maxCapacityPerThread=1024",
+                "-Dio.netty.allocator.useCacheForAllThreads=false"]
 COMMON = ["-Dneoforge.readTimeout=300"]
-# G1 shrinks the committed heap at Remark only down to occupancy / (1 - MaxHeapFreeRatio); the default 70 means
-# it practically never shrinks a modded heap. 30 lets idle heap go back to the OS aggressively (Xmx is unchanged).
-SHRINK = ["-XX:MinHeapFreeRatio=15", "-XX:MaxHeapFreeRatio=30"]
+# G1 shrinks the committed heap at Remark down to live / (1 - MaxHeapFreeRatio/100). Setting MaxHeapFreeRatio=30
+# forced occupancy to 70% — permanently above IHOP=45/35 — causing continuous Concurrent Mark + Mixed GC thrashing.
+# MaxHeapFreeRatio=55 shrinks idle heap to 45% occupancy, keeping a clean 5-point margin below IHOP=50 while still
+# returning excess idle heap to the OS.
+SHRINK = ["-XX:MinHeapFreeRatio=20", "-XX:MaxHeapFreeRatio=55"]
 # Server only. Must stay in the working directory: the JVM refuses to start if the log's directory is missing.
-# Keep info-level gc logging only (avoids verbose gc+ergo+heap=debug spam in gc.log).
-GC_LOG = "-Xlog:gc:file=gc.log:time,uptime,level,tags:filecount=5,filesize=20M"
+# Keep info-level gc logging only and cap total rotated logs at 15 MiB (3 x 5M) to avoid disk churn.
+GC_LOG = "-Xlog:gc:file=gc.log:time,uptime,level,tags:filecount=3,filesize=5M"
 COMPACT_HEADERS = "-XX:+UseCompactObjectHeaders"
+AOT_OFF = "-XX:AOTMode=off"
 
 
 def java_major(java="java"):
@@ -60,10 +73,10 @@ def java_major(java="java"):
 
 def version_args(major):
     """Flags that only some Java versions accept."""
-    # Intentionally omit COMPACT_HEADERS (-XX:+UseCompactObjectHeaders, JEP 519): triggers a
+    # Intentionally omit COMPACT_HEADERS (-XX:+UseCompactObjectHeaders, JEP 519) on G1: triggers a
     # Temurin 25.0.5.1+2-LTS G1GC concurrent-mark nKlass segfault under modded heap load.
-    _ = major
-    return []
+    # Explicitly pass -XX:AOTMode=off on Java 25+ so Leyden AOT never activates implicitly.
+    return [AOT_OFF] if major and major >= 25 else []
 
 
 def server_args(profile="g1", xms_gb=2, xmx_gb=8, major=21):
@@ -75,14 +88,14 @@ def _server_args(profile, xms_gb, xmx_gb, major=21):
     if profile == "plain":
         return [f"-Xms{xms_gb}G", f"-Xmx{xmx_gb}G"] + COMMON
     if profile == "g1":
-        # Benchmarked on 349 mods / MC 26.4 (IHOP=45, 16M regions): StringDeduplication cuts byte[] -32.2% (-94 MB),
-        # and -Xms2G + MaxHeapFreeRatio=40 + 30s periodic GC + SoftRefLRU=10 cuts idle committed heap -40.1% (-1.8 GB)
-        # and WorkingSet -27.8% (-1.6 GB) without the old IHOP=15 concurrent-mark thrash.
-        return ([f"-Xms{xms_gb}G", f"-Xmx{xmx_gb}G"] + G1 + SERVER_RUNTIME
-                + ["-XX:+UseStringDeduplication", "-XX:G1PeriodicGCInterval=30000",
+        # Benchmarked on MC 26.4 / Temurin 25: MaxHeapFreeRatio=55 keeps Remark occupancy (45%) strictly below
+        # IHOP=50 (+ Adaptive IHOP), eliminating the old MaxHeapFreeRatio=30 vs IHOP=45 Concurrent Mark thrash loop
+        # while 60s periodic GC + SoftRefLRU=10 + Netty arena caps keep idle heap and off-heap direct RAM bounded.
+        return ([f"-Xms{xms_gb}G", f"-Xmx{xmx_gb}G"] + G1 + SERVER_RUNTIME + NETTY_SERVER
+                + ["-XX:+UseStringDeduplication", "-XX:G1PeriodicGCInterval=60000",
                    "-XX:SoftRefLRUPolicyMSPerMB=10"] + SHRINK + [GC_LOG] + COMMON)
     if profile == "g1fixed":
-        return ([f"-Xms{xmx_gb}G", f"-Xmx{xmx_gb}G"] + G1 + SERVER_RUNTIME
+        return ([f"-Xms{xmx_gb}G", f"-Xmx{xmx_gb}G"] + G1 + SERVER_RUNTIME + NETTY_SERVER
                 + ["-XX:+UseStringDeduplication", "-XX:+AlwaysPreTouch"] + COMMON)
     if profile == "zgc":
         zgc = ["-XX:+UseZGC", "-XX:ZUncommitDelay=30", "-XX:+UseStringDeduplication",
@@ -92,28 +105,28 @@ def _server_args(profile, xms_gb, xmx_gb, major=21):
         if major and major >= 25:
             zgc.append(COMPACT_HEADERS)
         return [f"-Xms{xms_gb}G", f"-Xmx{xmx_gb}G"] + zgc + [
-                "-XX:+DisableExplicitGC", "-XX:+PerfDisableSharedMem"] + SERVER_RUNTIME + COMMON
+                "-XX:+DisableExplicitGC", "-XX:+PerfDisableSharedMem"] + SERVER_RUNTIME + NETTY_SERVER + COMMON
     raise ValueError("unknown JVM profile " + profile)
 
 
 def client_args(major=21):
-    """G1 for the client: tuned from the server flags with a shorter pause target, 16 MB regions, IHOP 35 and no
-    string deduplication (measured faster boot to title on MC 26.4 / Java 25 without raising startup errors; see
-    documentation/PERFORMANCE.md). The heap size is set by the launcher. Keep in step with ClientGcFlags in
+    """G1 for the client: tuned from the server flags with a shorter pause target (50 ms), 16 MB regions, IHOP 50 +
+    Adaptive IHOP, MaxHeapFreeRatio 55 (45% Remark occupancy < IHOP 50), Netty arena caps, and 60s idle heap return.
+    The heap size is set by the launcher. Keep in step with G1Flags/CommonGcFlags in
     launcher/Services/MinecraftLaunchService.cs."""
     overrides = {
         "-XX:MaxGCPauseMillis=": "-XX:MaxGCPauseMillis=50",
         "-XX:G1NewSizePercent=": "-XX:G1NewSizePercent=30",
         "-XX:G1HeapRegionSize=": "-XX:G1HeapRegionSize=16M",
-        "-XX:G1ReservePercent=": "-XX:G1ReservePercent=15",
-        "-XX:InitiatingHeapOccupancyPercent=": "-XX:InitiatingHeapOccupancyPercent=35",
+        "-XX:G1ReservePercent=": "-XX:G1ReservePercent=12",
+        "-XX:InitiatingHeapOccupancyPercent=": "-XX:InitiatingHeapOccupancyPercent=50",
     }
     out = []
     for flag in G1:
         replaced = next((val for prefix, val in overrides.items() if flag.startswith(prefix)), None)
         out.append(replaced if replaced is not None else flag)
-    return out + SERVER_RUNTIME + ["-XX:+UseStringDeduplication",
-                  "-XX:G1PeriodicGCInterval=30000",
+    return out + CLIENT_RUNTIME + NETTY_CLIENT + ["-XX:+UseStringDeduplication",
+                  "-XX:G1PeriodicGCInterval=60000",
                   # Clear soft caches after ~10 s per free GB instead of ~17 min (RAM pass 3).
                   "-XX:SoftRefLRUPolicyMSPerMB=10"] + SHRINK + version_args(major)
 

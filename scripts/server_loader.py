@@ -350,8 +350,8 @@ def warn_compact_headers(target: Path, major: int) -> None:
 
 def write_server_files(target: Path, xms: int | None, xmx: int | None, major: int) -> None:
     """server.properties if missing, and user_jvm_args.txt: rewritten when the heap is given, when there is none, or
-    when the loader's own file was written for another Java (-XX:+UseCompactObjectHeaders needs Java 25, and Java 21
-    refuses to start with it). A file the server owner wrote is never changed."""
+    when the loader's own managed file is out of date with scripts/jvm_flags.py. A file the server owner wrote is
+    never changed."""
     props = target / "server.properties"
     if not props.is_file():
         props.write_text(SERVER_PROPERTIES, encoding="utf-8")
@@ -360,21 +360,21 @@ def write_server_files(target: Path, xms: int | None, xmx: int | None, major: in
     text = jvm.read_text(encoding="utf-8", errors="replace") if jvm.is_file() else ""
     managed = text.startswith(JVM_HEADER)
     has_heap = re.search(r"(?m)^\s*-Xmx", text) is not None
-    has_compact = re.search(r"(?m)^\s*" + re.escape(COMPACT_HEADERS), text) is not None
     if not managed:
         warn_compact_headers(target, major)
-    if xms is None and xmx is None and (managed and has_compact == bool(version_args(major)) or not managed and has_heap):
-        return
     old_xms = re.search(r"(?m)^-Xms(\d+)G", text)
     old_xmx = re.search(r"(?m)^-Xmx(\d+)G", text)
     new_xmx = xmx if xmx is not None else (int(old_xmx.group(1)) if managed and old_xmx else 8)
     new_xms = xms if xms is not None else (int(old_xms.group(1)) if managed and old_xms else 2)
+    new_xms = min(new_xms, new_xmx)
+    expected = JVM_HEADER + "\n" + "\n".join(server_args("g1", new_xms, new_xmx, major)) + "\n"
+    if xms is None and xmx is None and ((managed and text == expected) or (not managed and has_heap)):
+        return
     if new_xmx < 8:
         log(f"user_jvm_args.txt: WARNING -Xmx{new_xmx}G is below the tested minimum of 8G (documentation/SERVER.md)")
-    new_xms = min(new_xms, new_xmx)
-    jvm.write_text(JVM_HEADER + "\n" + "\n".join(server_args("g1", new_xms, new_xmx, major)) + "\n", encoding="utf-8")
+    jvm.write_text(expected, encoding="utf-8")
     log(f"user_jvm_args.txt: -Xms{new_xms}G -Xmx{new_xmx}G, G1 and readTimeout settings from scripts/jvm_flags.py"
-        + (f", compact object headers (Java {major})" if version_args(major) else ""))
+        + (f", AOTMode=off (Java {major})" if version_args(major) else ""))
 
 
 def ensure_eula(target: Path, accept: bool) -> None:
