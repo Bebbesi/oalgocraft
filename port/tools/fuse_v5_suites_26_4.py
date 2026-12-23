@@ -1073,14 +1073,26 @@ def merge_pack_mcmeta(chunks: list[tuple[str, bytes]], suite_name: str) -> bytes
     elif max_pf and "min_format" not in base_pack and "supported_formats" not in base_pack:
         base_pack["pack_format"] = max(int(base_pack.get("pack_format", 0)), max_pf)
 
-    # MC 26.4 PackMetadataSection rejects pack_format > 64 (client) or > 81 (server)
-    # unless both mandatory min_format and max_format fields are also present.
+    # MC 26.4 PackFormat.validateNewFormat() rejects pack_format > 64 (client)
+    # or > 81 (server) unless both min_format and max_format are present. When
+    # min_format <= 81, supported_formats is required; when min_format > 81
+    # (e.g. 104), supported_formats is forbidden and min_format <= pack_format <= max_format.
     pf_final = base_pack.get("pack_format")
     if isinstance(pf_final, int) and pf_final > 64:
         if "min_format" not in base_pack:
-            base_pack["min_format"] = 15
+            base_pack["min_format"] = 104 if pf_final >= 104 else 82
         if "max_format" not in base_pack:
-            base_pack["max_format"] = 2147483647
+            base_pack["max_format"] = max(129, pf_final)
+        min_raw = base_pack["min_format"]
+        max_raw = base_pack["max_format"]
+        min_major = int(min_raw[0]) if isinstance(min_raw, list) else int(min_raw)
+        max_major = int(max_raw[0]) if isinstance(max_raw, list) else int(max_raw)
+        if pf_final < min_major:
+            base_pack["pack_format"] = min_major
+        elif pf_final > max_major:
+            base_pack["max_format"] = pf_final
+        if min_major > 81:
+            base_pack.pop("supported_formats", None)
 
     result: dict = {"pack": base_pack}
     if overlays_entries:
@@ -1607,10 +1619,34 @@ def verify_jar_integrity(
             pk = pm.get("pack")
             if isinstance(pk, dict):
                 pf = pk.get("pack_format")
-                if isinstance(pf, int) and pf > 64 and ("min_format" not in pk or "max_format" not in pk):
+                has_min = "min_format" in pk
+                has_max = "max_format" in pk
+                if has_min != has_max:
+                    raise ValueError(f"{jar_path.name}: pack.mcmeta must declare both min_format and max_format")
+                if isinstance(pf, int) and pf > 64 and not (has_min and has_max):
                     raise ValueError(
                         f"{jar_path.name}: pack.mcmeta has pack_format={pf} > 64 without mandatory min_format/max_format"
                     )
+                if has_min and has_max:
+                    min_raw, max_raw = pk["min_format"], pk["max_format"]
+                    min_major = int(min_raw[0]) if isinstance(min_raw, list) else int(min_raw)
+                    max_major = int(max_raw[0]) if isinstance(max_raw, list) else int(max_raw)
+                    if min_major > max_major:
+                        raise ValueError(
+                            f"{jar_path.name}: pack.mcmeta min_format ({min_major}) > max_format ({max_major})"
+                        )
+                    if min_major <= 81 and "supported_formats" not in pk:
+                        raise ValueError(
+                            f"{jar_path.name}: pack.mcmeta min_format={min_major} <= 81 requires supported_formats"
+                        )
+                    if min_major > 81 and "supported_formats" in pk:
+                        raise ValueError(
+                            f"{jar_path.name}: pack.mcmeta min_format={min_major} > 81 forbids supported_formats"
+                        )
+                    if isinstance(pf, int) and (pf < min_major or pf > max_major):
+                        raise ValueError(
+                            f"{jar_path.name}: pack.mcmeta pack_format={pf} outside [{min_major}, {max_major}]"
+                        )
         for extra_path, extra_text in expected_extra_files:
             if extra_path not in name_set:
                 raise ValueError(f"{jar_path.name}: missing required extra_file {extra_path}")
