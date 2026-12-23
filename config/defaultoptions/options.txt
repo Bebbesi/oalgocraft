@@ -14,6 +14,6 @@ onboardAccessibility:false
 skipMultiplayerWarning:true
 joinedFirstServer:true
 narrator:0
-resourcePacks:["vanilla","mod_resources","file/OalgoCraft-UI"]
+resourcePacks:["vanilla","mod_resources","file/Better-Leaves","file/OalgoCraft-UI"]
 mipmapLevels:2
 syncChunkWrites:false
