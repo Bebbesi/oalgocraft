@@ -89,9 +89,10 @@ public class PatchRsPrebakeModelsV2 {
     static final String ABSTRACT_DIR_BLOCK = "com/refinedmods/refinedstorage/common/support/AbstractDirectionalBlock";
     static final String CD_BLOCK = "com/refinedmods/refinedstorage/common/constructordestructor/AbstractConstructorDestructorBlock";
 
-    static final String MARKER_V3 = "oalgo$prebakeV3";
+    static final String MARKER_V4 = "oalgo$prebakeV4";
     static final String OLD_HELPER = "oalgo$prebake";
     static final String OLD_MARKER_V2 = "oalgo$prebakeV2";
+    static final String OLD_MARKER_V3 = "oalgo$prebakeV3";
 
     static final String CP5_DESC = "(L" + BLOCK_TINT + ";L" + BLOCK_POS + ";L" + BLOCK_STATE + ";L" + RANDOM + ";Ljava/util/List;)V";
     static final String CP2_DESC = "(L" + RANDOM + ";Ljava/util/List;)V";
@@ -126,6 +127,7 @@ public class PatchRsPrebakeModelsV2 {
     static void stripOldV1Helper(ClassNode cn) {
         cn.methods.removeIf(mn -> mn.name.equals(OLD_HELPER)
             || mn.name.equals(OLD_MARKER_V2)
+            || mn.name.equals(OLD_MARKER_V3)
             || mn.name.equals("oalgo$bakeOriented")
             || mn.name.equals("oalgo$bakeByDir")
             || mn.name.equals("oalgo$initParts"));
@@ -176,9 +178,9 @@ public class PatchRsPrebakeModelsV2 {
         mf.maxLocals = 1;
     }
 
-    static void addV3Marker(ClassNode cn) {
-        if (!hasMethod(cn, MARKER_V3)) {
-            MethodNode m = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, MARKER_V3, "()Z", null, null);
+    static void addV4Marker(ClassNode cn) {
+        if (!hasMethod(cn, MARKER_V4)) {
+            MethodNode m = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, MARKER_V4, "()Z", null, null);
             m.instructions.add(new InsnNode(Opcodes.ICONST_1));
             m.instructions.add(new InsnNode(Opcodes.IRETURN));
             m.maxStack = 1;
@@ -369,7 +371,7 @@ public class PatchRsPrebakeModelsV2 {
             cp2.maxStack = 4;
             cp2.maxLocals = 3;
         }
-        addV3Marker(cn);
+        addV4Marker(cn);
     }
 
     static void patchDiskInterface(ClassNode cn) {
@@ -480,7 +482,7 @@ public class PatchRsPrebakeModelsV2 {
             cp2.maxStack = 4;
             cp2.maxLocals = 3;
         }
-        addV3Marker(cn);
+        addV4Marker(cn);
     }
 
     static void patchPortableGrid(ClassNode cn) {
@@ -589,7 +591,7 @@ public class PatchRsPrebakeModelsV2 {
             cp2.maxStack = 4;
             cp2.maxLocals = 3;
         }
-        addV3Marker(cn);
+        addV4Marker(cn);
     }
 
     static void patchCable(ClassNode cn) {
@@ -757,7 +759,7 @@ public class PatchRsPrebakeModelsV2 {
         il.add(new VarInsnNode(Opcodes.ALOAD, 7));
         il.add(new TypeInsnNode(Opcodes.CHECKCAST, ABSTRACT_DIR_BLOCK));
         il.add(new VarInsnNode(Opcodes.ALOAD, 3));
-        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ABSTRACT_DIR_BLOCK, "getDirection", "(L" + BLOCK_STATE + ";)Ljava/lang/Object;", false));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ABSTRACT_DIR_BLOCK, "getDirection", "(L" + BLOCK_STATE + ";)Ljava/lang/Enum;", false));
         il.add(new VarInsnNode(Opcodes.ASTORE, 8));
         il.add(new VarInsnNode(Opcodes.ALOAD, 8));
         il.add(new TypeInsnNode(Opcodes.INSTANCEOF, DIRECTION));
@@ -789,7 +791,7 @@ public class PatchRsPrebakeModelsV2 {
         il.add(new InsnNode(Opcodes.POP));
         il.add(new JumpInsnNode(Opcodes.GOTO, lAfterPart));
         il.add(lPartInactive);
-        il.add(new FrameNode(Opcodes.F_APPEND, 3, new Object[]{"net/minecraft/world/level/block/Block", "java/lang/Object", Opcodes.INTEGER}, 0, null));
+        il.add(new FrameNode(Opcodes.F_APPEND, 3, new Object[]{"net/minecraft/world/level/block/Block", "java/lang/Enum", Opcodes.INTEGER}, 0, null));
         il.add(new VarInsnNode(Opcodes.ALOAD, 5));
         il.add(new VarInsnNode(Opcodes.ALOAD, 0));
         il.add(new FieldInsnNode(Opcodes.GETFIELD, CABLE, "oalgo$partInactiveByDir", PART_ARR));
@@ -818,7 +820,7 @@ public class PatchRsPrebakeModelsV2 {
             cp2.maxStack = 3;
             cp2.maxLocals = 3;
         }
-        addV3Marker(cn);
+        addV4Marker(cn);
     }
 
     static boolean isPartFieldsPublic(ClassNode cn) {
@@ -848,7 +850,7 @@ public class PatchRsPrebakeModelsV2 {
         new ClassReader(bytes).accept(cn, 0);
 
         boolean isCablePart = cn.name.equals(SIMPLE_CABLE_PART) || cn.name.equals(ACTIVE_CABLE_PART);
-        boolean patched = isCablePart ? isPartFieldsPublic(cn) : hasMethod(cn, MARKER_V3);
+        boolean patched = isCablePart ? isPartFieldsPublic(cn) : hasMethod(cn, MARKER_V4);
         if ("--check".equals(mode)) {
             System.out.println(cn.name + ": " + (patched ? "PATCHED" : "UNPATCHED"));
             System.exit(patched ? 0 : 1);
@@ -887,10 +889,17 @@ TARGET_CLASSES = [
     "com/refinedmods/refinedstorage/neoforge/networking/ActiveInactiveCablePart.class",
 ]
 
-CABLE_BASE_JSONS = [
-    "assets/refinedstorage/models/block/cable/core/base.json",
-    "assets/refinedstorage/models/block/cable/extension/base.json",
-]
+PARTICLE_MODEL_JSONS = {
+    "assets/refinedstorage/models/block/cable/core/base.json": "#cable",
+    "assets/refinedstorage/models/block/cable/extension/base.json": "#cable",
+    "assets/refinedstorage/models/block/destructor/active.json": "#front",
+    "assets/refinedstorage/models/block/destructor/inactive.json": "#front",
+    "assets/refinedstorage/models/block/constructor/active.json": "#front",
+    "assets/refinedstorage/models/block/constructor/inactive.json": "#front",
+    "assets/refinedstorage/models/block/importer/base.json": "#border",
+    "assets/refinedstorage/models/block/exporter/base.json": "#border",
+    "assets/refinedstorage/models/block/external_storage/base.json": "#border",
+}
 
 
 def find_asm_classpath():
@@ -919,19 +928,19 @@ def compile_helper(tmp_dir, asm_cp):
     subprocess.run(["javac", "-cp", asm_cp, "-d", tmp_dir, src], check=True)
 
 
-def check_cable_base_json(raw_bytes):
+def check_particle_json(raw_bytes, expected_particle):
     obj = json.loads(raw_bytes.decode("utf-8"))
     tex = obj.get("textures")
-    return isinstance(tex, dict) and tex.get("particle") == "#cable"
+    return isinstance(tex, dict) and tex.get("particle") == expected_particle
 
 
-def patch_cable_base_json(raw_bytes):
+def patch_particle_json(raw_bytes, expected_particle):
     obj = json.loads(raw_bytes.decode("utf-8"))
     tex = obj.get("textures")
     if not isinstance(tex, dict):
         tex = {}
         obj["textures"] = tex
-    tex["particle"] = "#cable"
+    tex["particle"] = expected_particle
     return (json.dumps(obj, indent=2) + "\n").encode("utf-8")
 
 
@@ -964,7 +973,7 @@ def main():
     try:
         with zipfile.ZipFile(args.jar_path, "r") as z:
             names = set(z.namelist())
-            missing = [c for c in TARGET_CLASSES + CABLE_BASE_JSONS if c not in names]
+            missing = [c for c in TARGET_CLASSES + list(PARTICLE_MODEL_JSONS.keys()) if c not in names]
             if missing:
                 print(f"ERROR: Target entries not found in JAR: {missing}", file=sys.stderr)
                 sys.exit(2)
@@ -987,8 +996,8 @@ def main():
                     r = subprocess.run(["java", "-cp", cp, "PatchRsPrebakeModelsV2", "--check", in_f])
                     if r.returncode != 0:
                         all_patched = False
-                for jp in CABLE_BASE_JSONS:
-                    ok = check_cable_base_json(z.read(jp))
+                for jp, particle_val in PARTICLE_MODEL_JSONS.items():
+                    ok = check_particle_json(z.read(jp), particle_val)
                     print(f"{jp}: {'PATCHED' if ok else 'UNPATCHED'}")
                     if not ok:
                         all_patched = False
@@ -1007,16 +1016,16 @@ def main():
                 )
                 with open(out_f, "rb") as f:
                     replacements[cls] = f.read()
-            for jp in CABLE_BASE_JSONS:
+            for jp, particle_val in PARTICLE_MODEL_JSONS.items():
                 raw = z.read(jp)
-                if not check_cable_base_json(raw):
-                    replacements[jp] = patch_cable_base_json(raw)
+                if not check_particle_json(raw, particle_val):
+                    replacements[jp] = patch_particle_json(raw, particle_val)
                     print(f"{jp}: PATCHED_OK")
                 else:
                     print(f"{jp}: ALREADY_PATCHED")
 
         rewrite_jar_deterministic(args.jar_path, replacements)
-        print(f"OK: Patched {len(TARGET_CLASSES)} RS classes + {len(CABLE_BASE_JSONS)} cable base JSONs in {args.jar_path}")
+        print(f"OK: Patched {len(TARGET_CLASSES)} RS classes + {len(PARTICLE_MODEL_JSONS)} particle model JSONs in {args.jar_path}")
 
 
 if __name__ == "__main__":
