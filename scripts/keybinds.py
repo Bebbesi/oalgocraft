@@ -1,20 +1,22 @@
 #!/usr/bin/env python3
 """OalgoCraft default keybinds.
 
-The ~400 mods ship many default keys on the same letter (R, V, G, H...). Keys that only act in a GUI, in a vehicle
+The ~500 mods ship many default keys on the same letter (R, V, G, H...). Keys that only act in a GUI, in a vehicle
 or with specific armor/items held may share a key with gameplay keys; keys that act anywhere in the world must not
-share one. OVERRIDES moves the colliding in-world keys to free keys or Alt/Ctrl combinations.
+share one. OVERRIDES moves the colliding in-world keys to free keys or Alt/Ctrl combinations, and preserves essential
+tooltip/details/modifier and vehicle dismount defaults so they are never left unbound.
 
   python scripts/keybinds.py write            -> merges OVERRIDES into config/defaultoptions/keybindings.txt, which the
                                                 Default Options mod applies on a fresh instance and uses for "Reset"
   python scripts/keybinds.py apply FILE        -> applies OVERRIDES to an existing options.txt (keeps other lines)
-  python scripts/keybinds.py check FILE        -> lists remaining collisions between in-world keys (exit 1 if any)
+  python scripts/keybinds.py check FILE        -> lists remaining collisions between in-world keys or missing essential
+                                                tooltip/vehicle keys (exit 1 if any)
 """
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA_VERSION = 3955  # Minecraft 1.21.1
+DATA_VERSION = 4671  # Minecraft 26.4
 
 U = "key.keyboard.unknown"
 OVERRIDES = {
@@ -25,8 +27,8 @@ OVERRIDES = {
     "key_quark.keybind.variant_selector": "key.keyboard.r:CONTROL",
     "key_key.ad_astra.open_radio": "key.keyboard.semicolon",
     "key_iris.keybind.reload": U,  # also available in the shader pack screen
-    # V: Iron's Spellbooks keeps cast on V
-    "key_key.voice_chat": "key.keyboard.v:ALT",
+    # V: Iron's Spellbooks keeps cast on V; easy_villagers.pick_up holds Alt+V
+    "key_key.voice_chat": U,
     "key_supplementaries.keybind.quiver": "key.keyboard.v:CONTROL",
     "key_key.ad_astra.toggle_suit_flight": "key.keyboard.f:ALT",
     "key_keybind.ironjetpacks.engine": "key.keyboard.e:ALT",
@@ -35,24 +37,24 @@ OVERRIDES = {
     # H: Accessories keeps H
     "key_key.mekanism.key_hud": "key.keyboard.h:ALT",
     "key_key.jetpack.toggle_hover.description": "key.keyboard.h:CONTROL",
-    "key_keybind.ironjetpacks.hover": "key.keyboard.o:ALT",
-    "key_pneumaticcraft.helmet.hack": "key.keyboard.p:ALT",
+    # Alt+O is ae2.part_placement_opposite; Alt+P is voicespells.push_to_talk
+    "key_keybind.ironjetpacks.hover": U,
+    "key_pneumaticcraft.helmet.hack": U,
     "key_simplemagnets.keys.toggle": "key.keyboard.m:ALT",
     # MekaSuit modes: change them in the Module Tweaker (backslash) instead of four more letters
     "key_key.mekanism.head_mode": U,
     "key_key.mekanism.chest_mode": U,
     "key_key.mekanism.legs_mode": U,
     "key_key.mekanism.feet_mode": U,
-    # J: Nourished diet screen keeps J
-    "key_key.nourished.editDietScreen": "key.keyboard.j:ALT",
+    # J: Nourished diet screen keeps J; Alt+J is journeymap.map_toggle_alt
+    "key_key.nourished.editDietScreen": U,
     # K: Iris shader toggle keeps K
     "key_quark.keybind.lock_rotation": "key.keyboard.k:ALT",
-    # N: Mekanism item mode keeps N
-    # U: secondary armor/voice toggles moved to Alt/Ctrl
-    "key_key.mekanismadditions.voice": "key.keyboard.u:ALT",
-    "key_pneumaticcraft.armor.options": "key.keyboard.u:CONTROL",
-    # Y / Z: secondary utility keys moved to Alt
-    "key_pneumaticcraft.helmet.debugging.drone": "key.keyboard.y:ALT",
+    # N: Mekanism item mode keeps N; Ctrl+N is journeymap.create_waypoint
+    # Alt+U is curios.open.desc; Ctrl+U is tacz.unload.desc; Alt+Y is easy_villagers.cycle_trades
+    "key_key.mekanismadditions.voice": U,
+    "key_pneumaticcraft.armor.options": U,
+    "key_pneumaticcraft.helmet.debugging.drone": U,
     "key_quark.keybind.change_hotbar": "key.keyboard.z:ALT",
     # C: Ars Nouveau book keeps C
     "key_key.sophisticatedbackpacks.inventory_interaction": "key.keyboard.c:ALT",
@@ -63,25 +65,93 @@ OVERRIDES = {
     # Effortless Building modifiers moved to keypad *
     "key_key.effortlessbuilding.open_modifiers_screen": "key.keyboard.keypad.multiply",
     # Effortless Building polls the radial-menu key every client tick; left unbound (-1) it logs a GLFW
-    # "Invalid key -1" error 20 times a second. Right Ctrl was the only free key that is easy to hold.
+    # "Invalid key -1" error 20 times a second. Right Ctrl is free and easy to hold.
     "key_key.effortlessbuilding.open_radial_menu": "key.keyboard.right.control",
     # F1 is vanilla "hide HUD" (hard-coded, not a key mapping)
     "key_key.openManual": "key.keyboard.f1:ALT",
+
+    # --- Essential tooltip, description, documentation, and contextual UI/tool modifiers ---
+    # Verified against live MC 26.4 mod defaults (SDL3/HID scancodes). Never leave these unbound.
+    "key_key.mekanism.details": "key.keyboard.left.shift",
+    "key_key.mekanism.description": "key.keyboard.left.alt",
+    "key_key.mekanism.module_tweaker": "key.keyboard.backslash",
+    "key_key.jade.show_details": "key.keyboard.left.shift",
+    "key_key.nourished.showTooltipDetails": "key.keyboard.left.shift",
+    "key_key.modularrouters.moduleInfo": "key.keyboard.c",
+    "key_key.modularrouters.configure": "key.keyboard.c",
+    "key_key.guideme.guide": "key.keyboard.g",
+    "key_key.modonomicon.open_associated_entry": "key.keyboard.left.alt",
+    "key_key.ars_nouveau.open_documentation": "key.keyboard.left.control",
+    "key_create.keyinfo.shift_modifier": "key.keyboard.left.shift",
+    "key_create.keyinfo.ctrl_modifier": "key.keyboard.left.control",
+    "key_create.keyinfo.alt_modifier": "key.keyboard.left.alt",
+    "key_create.keyinfo.toolbelt": "key.keyboard.left.alt",
+    "key_create.keyinfo.toolmenu": "key.keyboard.left.alt",
+    "key_key.ae2.mouse_wheel_item_modifier": "key.keyboard.left.shift",
+    "key_key.sfm.label_gun.clear_modifier": "key.keyboard.left.shift",
+    "key_key.sfm.label_gun.scroll_modifier": "key.keyboard.left.shift",
+    "key_key.sfm.label_gun.pull_modifier": "key.keyboard.left.shift",
+    "key_key.sfm.label_gun.pick_block_modifier": "key.keyboard.left.alt",
+    "key_key.sfm.toggle_network_tool_overlay": "key.keyboard.left.alt",
+    "key_key.carry.desc": "key.keyboard.left.shift",
+
+    # --- Vehicle / mount dismount and essential flight/movement defaults ---
+    # Vehicle keys only fire while seated in a vehicle/armor; keep mod defaults bound.
+    "key_key.immersive_aircraft.dismount": "key.keyboard.r",
+    "key_key.immersive_aircraft.boost": "key.keyboard.b",
+    "key_key.immersive_aircraft.free_look": "key.keyboard.left.alt",
+    "key_key.immersive_aircraft.mouse_control": "key.keyboard.grave.accent",
+    "key_key.immersive_machinery.action": "key.keyboard.h",
+    "key_key.jeg.vehicle_dismount": "key.keyboard.left.alt",
+    "key_key.jeg.vehicle_brake_descend": "key.keyboard.left.control",
+    "key_key.jeg.vehicle_change_seat": "key.keyboard.b",
+    "key_key.jeg.vehicle_free_look": "key.keyboard.c",
+    "key_key.jeg.vehicle_switch_weapon": "key.keyboard.x",
+    "key_key.jeg.vehicle_previous_weapon": "key.keyboard.z",
+    "key_key.jeg.vehicle_deploy_decoy": "key.keyboard.g",
+    "key_key.jeg.vehicle_seek": "key.keyboard.v",
+    "key_key.jeg.vehicle_player_inventory": "key.keyboard.h",
+    "key_key.ntgl.leave": "key.keyboard.g",
+    "key_pneumaticcraft.boots.jet_boots": "key.keyboard.space",
+    "key_key.aether.gravitite_jump_ability.desc": "key.keyboard.space",
+    "key_key.mekanism.key_boost": "key.keyboard.left.control",
 }
+
+# Tooltip, documentation, modifier, and vehicle dismount keys that must never be unbound.
+ESSENTIAL_KEYS = (
+    "key_key.mekanism.details",
+    "key_key.mekanism.description",
+    "key_key.mekanism.module_tweaker",
+    "key_key.jade.show_details",
+    "key_key.nourished.showTooltipDetails",
+    "key_key.modularrouters.moduleInfo",
+    "key_key.guideme.guide",
+    "key_key.modonomicon.open_associated_entry",
+    "key_key.ars_nouveau.open_documentation",
+    "key_create.keyinfo.shift_modifier",
+    "key_create.keyinfo.ctrl_modifier",
+    "key_create.keyinfo.alt_modifier",
+    "key_key.immersive_aircraft.dismount",
+    "key_key.jeg.vehicle_dismount",
+    "key_key.jeg.vehicle_brake_descend",
+    "key_key.ntgl.leave",
+)
 
 # Key mappings that act only inside a GUI, a vehicle/mount, or while a specific item/armor is held or worn, or are
 # meant as modifiers. They may share keys with in-world keys without both firing.
 CONTEXTUAL_PREFIXES = (
     "key_key.ftbquests.gui", "key_key.jei.", "key_key.craftingtweaks.", "key_key.sophisticatedcore.", "key_key.trashslot.",
     "key_key.refinedstorage.", "key_key.hexerei.", "key_key.sfm.", "key_key.ponder.", "key_key.wands.", "key_key.immersive_aircraft.",
-    "key_key.immersive_machinery.", "key_key.createbigcannons.", "key_tfmg.", "key_key.the_bumblezone.", "key_key.aether.gravitite",
-    "key_pneumaticcraft.boots.", "key_pneumaticcraft.chestplate.", "key_key.pointblack.", "key_create.keyinfo.", "key_dndesires.",
-    "key_railways.", "key_keyinfo.copycats.", "key_key.ae2.", "key_key.extendedae.", "key_key.relics.", "key_legendarytooltips.",
-    "key_key.jade.show_details", "key_key.nourished.showTooltipDetails", "key_key.mekanism.details", "key_key.mekanism.description",
+    "key_key.immersive_machinery.", "key_key.jeg.vehicle_", "key_key.ntgl.leave", "key_key.createbigcannons.", "key_tfmg.",
+    "key_key.the_bumblezone.", "key_key.aether.gravitite", "key_pneumaticcraft.boots.", "key_pneumaticcraft.chestplate.",
+    "key_key.pointblack.", "key_create.keyinfo.", "key_dndesires.", "key_railways.", "key_keyinfo.copycats.", "key_key.ae2.",
+    "key_key.extendedae.", "key_key.relics.", "key_legendarytooltips.", "key_key.jade.show_details",
+    "key_key.nourished.showTooltipDetails", "key_key.mekanism.details", "key_key.mekanism.description",
     "key_key.mekanism.module_tweaker", "key_key.irons_spellbooks.spell_bar_modifier", "key_keybind.advancedperipherals.",
     "key_key.storagenetwork.", "key_key.extend", "key_key.retract", "key_key.nextDestination", "key_key.prevDestination",
     "key_key.mekanism.key_boost", "key_key.eidolon_repraised.open_docs", "key_key.ars_nouveau.open_documentation",
     "key_key.sophisticatedbackpacks.toggle_upgrade", "key_iris.keybind.shaderPackSelection",
+    "key_key.modularrouters.", "key_key.guideme.", "key_key.modonomicon.", "key_key.carry.",
 )
 # Shared keys that are intended (jump also triggers jump abilities, sneak/sprint are vanilla modifiers).
 INTENDED = {"key.keyboard.space", "key.keyboard.left.shift", "key.keyboard.left.control", "key.keyboard.left.alt"}
@@ -107,6 +177,10 @@ def conflicts(binds: dict) -> dict:
     return {k: v for k, v in by_key.items() if len(v) > 1}
 
 
+def unbound_essential(binds: dict) -> list:
+    return [k for k in ESSENTIAL_KEYS if binds.get(k) == U]
+
+
 def main() -> int:
     cmd = sys.argv[1] if len(sys.argv) > 1 else "check"
     path = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / "config" / "defaultoptions" / "keybindings.txt"
@@ -119,14 +193,19 @@ def main() -> int:
                 lines[i] = f"{name}:{OVERRIDES[name]}"
                 seen.add(name)
         lines += [f"{k}:{v}" for k, v in OVERRIDES.items() if k not in seen]
-        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
         print(f"applied {len(OVERRIDES)} keybinds to {path}")
         return 0
-    found = conflicts(parse(path))
+    binds = parse(path)
+    found = conflicts(binds)
+    missing = unbound_essential(binds)
     for key, names in sorted(found.items()):
         print(f"CONFLICT {key}: {' '.join(names)}")
+    for name in missing:
+        print(f"UNBOUND_ESSENTIAL {name}")
     print("in-world keybind conflicts:", len(found))
-    return 1 if found else 0
+    print("unbound essential tooltip/vehicle keys:", len(missing))
+    return 1 if (found or missing) else 0
 
 
 if __name__ == "__main__":
