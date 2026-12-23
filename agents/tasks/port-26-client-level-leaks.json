@@ -1,0 +1,11 @@
+{
+  "id": "port-26-client-level-leaks",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Stop five mods from keeping every old client level in memory",
+  "description": "Every dimension change left the previous ClientLevel, its LocalPlayer and its chunks in memory until the game was closed. Immersive Vehicles, AzureLib, Citadel, NTGL and Valkyrien Skies each kept them alive through a static field. port/tools/patch_swarm_v21_client_level_leaks_26_4.py fixes all five jars (--target ironsspells, alexscaves, ntgl, iv, vs2).",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Checked in game on the 1.0.21 pack, singleplayer, by counting objects at the title screen after 11 dimension changes: 12 ClientLevel and 12 LocalPlayer before, 2 of each after. Not checked: multiplayer, and a Valkyrien Skies ship loading after a dimension change. This does not fix the whole memory problem: a tour of 33 dimensions still filled a 10 GB heap, because the integrated server of a world that was left stays in memory and chunks of dimensions without players pile up. The five patched jars still have to be built with the script and distributed."
+}
