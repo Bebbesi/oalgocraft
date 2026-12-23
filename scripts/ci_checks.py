@@ -1,5 +1,6 @@
 """Static checks of the pack files, run by CI: every Python script compiles, every JSON file parses, every TOML config
-parses, and the mod lock has a unique, complete entry per mod. Usage: python scripts/ci_checks.py"""
+parses, the mod lock has a unique, complete entry per mod, and the shaders draw translucent entities.
+Usage: python scripts/ci_checks.py"""
 import glob, json, os, sys, tomllib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -43,6 +44,11 @@ for m in lock["mods"]:
     if m.get("slug") in seen:
         errors.append(f"lock: {m['slug']} appears twice")
     seen.add(m.get("slug"))
+
+# With this option off, slimes and other translucent entities turn into cut-outs of the sky.
+shader_settings = open(os.path.join(ROOT, "shaders", "lib", "settings.glsl"), encoding="utf-8").read()
+if "\n\t#define TRANSLUCENT_ENTITIES\n" not in shader_settings:
+    errors.append("shaders: lib/settings.glsl must define TRANSLUCENT_ENTITIES")
 
 for e in errors:
     print(e)
