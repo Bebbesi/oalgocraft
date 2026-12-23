@@ -5,8 +5,10 @@ and ETF/EMF (ETF-EMF-Suite) on MC 26.4 / NeoForge 26.4.
 Targets (--target):
   supermartijn642  SuperMartijn642-Suite-26.4.jar (preserves PR #344 TrashCanResourceHandlers):
                    1. SingleVariantMixin.bake: caches baked Fusion BlockStateModels per reload via
-                      ModelBaker.compute(SharedOperationKey), deduplicating ~36.3% duplicate
-                      (modelLocation, modelState) variants across 62.7K Rechiseled/Fusion states.
+                      a lock-free per-ModelBaker ConcurrentHashMap (get -> bake -> putIfAbsent,
+                      ZERO re-entrant ModelBaker.compute / computeIfAbsent calls), deduplicating
+                      ~36.3% duplicate (modelLocation, modelState) variants across 62.7K
+                      Rechiseled/Fusion states without deadlocking or Recursive update exceptions.
                    2. ConnectingTextureType + OalgoConnectingQuadProcessor: replaces the 10-object
                       per-quad closure graph (~450 B/quad: ConnectingTextureType$1, eager quadCopy
                       MutableQuadImpl, BlockStateQuadProcessor[], AtomicReferenceArray+Object[],
@@ -337,8 +339,36 @@ public final class FusionEtfOptPatcher implements Opcodes {
                 && Files.isRegularFile(dir.resolve(OALGO_SURR_SUP + ".class"))
                 && Files.isRegularFile(dir.resolve(OALGO_PIECED_XFORM + ".class"));
 
+        boolean bakeCacheV2 = false;
+        if (helpersPresent) {
+            ClassNode cnCache = readClass(dir.resolve(OALGO_BAKE_CACHE + ".class"));
+            ClassNode cnConnProc = readClass(dir.resolve(OALGO_CONN_PROC + ".class"));
+            MethodNode mBakeCached = null;
+            MethodNode mClearCache = null;
+            for (MethodNode mn : cnCache.methods) {
+                if ("bakeCached".equals(mn.name)) {
+                    mBakeCached = mn;
+                } else if ("clear".equals(mn.name) && "()V".equals(mn.desc)) {
+                    mClearCache = mn;
+                }
+            }
+            MethodNode mClearTrans = null;
+            for (MethodNode mn : cnConnProc.methods) {
+                if ("clearTransientCaches".equals(mn.name) && "()V".equals(mn.desc)) {
+                    mClearTrans = mn;
+                }
+            }
+            bakeCacheV2 = mBakeCached != null
+                    && mClearCache != null
+                    && !hasMethodCall(mBakeCached, MODEL_BAKER, "compute", "(L" + SHARED_OP_KEY + ";)Ljava/lang/Object;")
+                    && hasMethodCall(mBakeCached, "java/util/concurrent/ConcurrentHashMap", "putIfAbsent",
+                            "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;")
+                    && mClearTrans != null
+                    && hasMethodCall(mClearTrans, OALGO_BAKE_CACHE, "clear", "()V");
+        }
+
         boolean pending = !(singleDone && mquadDone && connDone && simpleDone
-                && isFusionDone && mgrDone && bakeryDone && helpersPresent);
+                && isFusionDone && mgrDone && bakeryDone && helpersPresent && bakeCacheV2);
         if (!apply || !pending) {
             return pending;
         }
@@ -1260,6 +1290,8 @@ public final class FusionEtfOptPatcher implements Opcodes {
         cn.visitInnerClass(OALGO_FALSE_PRED, OALGO_BAKE_CACHE, "FalsePredicate", ACC_PRIVATE | ACC_STATIC | ACC_FINAL);
 
         cn.fields.add(new FieldNode(ACC_PUBLIC | ACC_STATIC | ACC_FINAL, "FALSE_PREDICATE", "Ljava/util/function/Predicate;", null, null));
+        cn.fields.add(new FieldNode(ACC_PRIVATE | ACC_STATIC | ACC_VOLATILE, "activeBaker", "L" + MODEL_BAKER + ";", null, null));
+        cn.fields.add(new FieldNode(ACC_PRIVATE | ACC_STATIC | ACC_VOLATILE, "activeMap", "Ljava/util/concurrent/ConcurrentHashMap;", null, null));
 
         // <clinit>
         MethodNode clinit = new MethodNode(ACC_STATIC, "<clinit>", "()V", null, null);
@@ -1277,19 +1309,202 @@ public final class FusionEtfOptPatcher implements Opcodes {
         init.instructions.add(new InsnNode(RETURN));
         cn.methods.add(init);
 
+        // public static synchronized void clear()
+        // Unpublishes activeBaker first, then clears activeMap so no reader can observe stale map.
+        MethodNode mClear = new MethodNode(ACC_PUBLIC | ACC_STATIC | ACC_SYNCHRONIZED, "clear", "()V", null, null);
+        mClear.instructions.add(new InsnNode(ACONST_NULL));
+        mClear.instructions.add(new FieldInsnNode(PUTSTATIC, OALGO_BAKE_CACHE, "activeBaker", "L" + MODEL_BAKER + ";"));
+        mClear.instructions.add(new InsnNode(ACONST_NULL));
+        mClear.instructions.add(new FieldInsnNode(PUTSTATIC, OALGO_BAKE_CACHE, "activeMap", "Ljava/util/concurrent/ConcurrentHashMap;"));
+        mClear.instructions.add(new InsnNode(RETURN));
+        cn.methods.add(mClear);
+
+        // private static ConcurrentHashMap mapFor(ModelBaker baker)
+        MethodNode mMapFor = new MethodNode(ACC_PRIVATE | ACC_STATIC, "mapFor",
+                "(L" + MODEL_BAKER + ";)Ljava/util/concurrent/ConcurrentHashMap;", null, null);
+        {
+            InsnList il = mMapFor.instructions;
+            LabelNode lSlow = new LabelNode();
+            il.add(new VarInsnNode(ALOAD, 0));
+            il.add(new FieldInsnNode(GETSTATIC, OALGO_BAKE_CACHE, "activeBaker", "L" + MODEL_BAKER + ";"));
+            il.add(new JumpInsnNode(IF_ACMPNE, lSlow));
+            il.add(new FieldInsnNode(GETSTATIC, OALGO_BAKE_CACHE, "activeMap", "Ljava/util/concurrent/ConcurrentHashMap;"));
+            il.add(new VarInsnNode(ASTORE, 1));
+            il.add(new VarInsnNode(ALOAD, 1));
+            il.add(new JumpInsnNode(IFNULL, lSlow));
+            il.add(new VarInsnNode(ALOAD, 1));
+            il.add(new InsnNode(ARETURN));
+
+            il.add(lSlow);
+            il.add(new FrameNode(F_FULL, 1, new Object[]{MODEL_BAKER}, 0, new Object[]{}));
+            il.add(new VarInsnNode(ALOAD, 0));
+            il.add(new MethodInsnNode(INVOKESTATIC, OALGO_BAKE_CACHE, "mapForSlow",
+                    "(L" + MODEL_BAKER + ";)Ljava/util/concurrent/ConcurrentHashMap;", false));
+            il.add(new InsnNode(ARETURN));
+        }
+        cn.methods.add(mMapFor);
+
+        // private static synchronized ConcurrentHashMap mapForSlow(ModelBaker baker)
+        // Publishes activeMap BEFORE activeBaker for JMM happens-before visibility.
+        MethodNode mMapForSlow = new MethodNode(ACC_PRIVATE | ACC_STATIC | ACC_SYNCHRONIZED, "mapForSlow",
+                "(L" + MODEL_BAKER + ";)Ljava/util/concurrent/ConcurrentHashMap;", null, null);
+        {
+            InsnList il = mMapForSlow.instructions;
+            LabelNode lNew = new LabelNode();
+            il.add(new VarInsnNode(ALOAD, 0));
+            il.add(new FieldInsnNode(GETSTATIC, OALGO_BAKE_CACHE, "activeBaker", "L" + MODEL_BAKER + ";"));
+            il.add(new JumpInsnNode(IF_ACMPNE, lNew));
+            il.add(new FieldInsnNode(GETSTATIC, OALGO_BAKE_CACHE, "activeMap", "Ljava/util/concurrent/ConcurrentHashMap;"));
+            il.add(new VarInsnNode(ASTORE, 1));
+            il.add(new VarInsnNode(ALOAD, 1));
+            il.add(new JumpInsnNode(IFNULL, lNew));
+            il.add(new VarInsnNode(ALOAD, 1));
+            il.add(new InsnNode(ARETURN));
+
+            il.add(lNew);
+            il.add(new FrameNode(F_FULL, 1, new Object[]{MODEL_BAKER}, 0, new Object[]{}));
+            il.add(new TypeInsnNode(NEW, "java/util/concurrent/ConcurrentHashMap"));
+            il.add(new InsnNode(DUP));
+            il.add(new IntInsnNode(SIPUSH, 4096));
+            il.add(new MethodInsnNode(INVOKESPECIAL, "java/util/concurrent/ConcurrentHashMap", "<init>", "(I)V", false));
+            il.add(new VarInsnNode(ASTORE, 1));
+            il.add(new VarInsnNode(ALOAD, 1));
+            il.add(new FieldInsnNode(PUTSTATIC, OALGO_BAKE_CACHE, "activeMap", "Ljava/util/concurrent/ConcurrentHashMap;"));
+            il.add(new VarInsnNode(ALOAD, 0));
+            il.add(new FieldInsnNode(PUTSTATIC, OALGO_BAKE_CACHE, "activeBaker", "L" + MODEL_BAKER + ";"));
+            il.add(new VarInsnNode(ALOAD, 1));
+            il.add(new InsnNode(ARETURN));
+        }
+        cn.methods.add(mMapForSlow);
+
+        // private static BlockStateModel bakeDirect(ModelBaker baker, Identifier loc, Variant$SimpleModelState state)
+        MethodNode mDirect = new MethodNode(ACC_PRIVATE | ACC_STATIC, "bakeDirect",
+                "(L" + MODEL_BAKER + ";L" + ID + ";L" + SIMPLE_MODEL_STATE + ";)L" + BLOCK_STATE_MODEL + ";", null, null);
+        {
+            InsnList il = mDirect.instructions;
+            LabelNode lHaveModel = new LabelNode();
+            LabelNode lHaveData = new LabelNode();
+
+            il.add(new VarInsnNode(ALOAD, 0));
+            il.add(new VarInsnNode(ALOAD, 1));
+            il.add(new MethodInsnNode(INVOKEINTERFACE, MODEL_BAKER, "getModel", "(L" + ID + ";)L" + RESOLVED_MODEL + ";", true));
+            il.add(new VarInsnNode(ASTORE, 3));
+            il.add(new VarInsnNode(ALOAD, 3));
+            il.add(new JumpInsnNode(IFNONNULL, lHaveModel));
+            il.add(new InsnNode(ACONST_NULL));
+            il.add(new InsnNode(ARETURN));
+
+            il.add(lHaveModel);
+            il.add(new FrameNode(F_FULL, 4, new Object[]{MODEL_BAKER, ID, SIMPLE_MODEL_STATE, RESOLVED_MODEL}, 0, new Object[]{}));
+            il.add(new VarInsnNode(ALOAD, 3));
+            il.add(new MethodInsnNode(INVOKEINTERFACE, RESOLVED_MODEL, "wrapped", "()L" + UNBAKED_MODEL + ";", true));
+            il.add(new MethodInsnNode(INVOKESTATIC, FUSION_BLOCK_DATA, "get", "(L" + UNBAKED_MODEL + ";)L" + FUSION_BLOCK_DATA + ";", false));
+            il.add(new VarInsnNode(ASTORE, 4));
+            il.add(new VarInsnNode(ALOAD, 4));
+            il.add(new JumpInsnNode(IFNONNULL, lHaveData));
+
+            il.add(new VarInsnNode(ALOAD, 3));
+            il.add(new MethodInsnNode(INVOKEINTERFACE, RESOLVED_MODEL, "wrapped", "()L" + UNBAKED_MODEL + ";", true));
+            il.add(new MethodInsnNode(INVOKESTATIC, FUSION_BLOCK_DATA, "getModelInstance", "(L" + UNBAKED_MODEL + ";)L" + FUSION_UNTYPED + ";", false));
+            il.add(new VarInsnNode(ASTORE, 5));
+            il.add(new TypeInsnNode(NEW, FUSION_BLOCK_DATA));
+            il.add(new InsnNode(DUP));
+            il.add(new VarInsnNode(ALOAD, 1));
+            il.add(new VarInsnNode(ALOAD, 5));
+            il.add(new MethodInsnNode(INVOKESPECIAL, FUSION_BLOCK_DATA, "<init>", "(L" + ID + ";L" + FUSION_UNTYPED + ";)V", false));
+            il.add(new VarInsnNode(ASTORE, 4));
+
+            il.add(lHaveData);
+            il.add(new FrameNode(F_FULL, 5, new Object[]{MODEL_BAKER, ID, SIMPLE_MODEL_STATE, RESOLVED_MODEL, FUSION_BLOCK_DATA}, 0, new Object[]{}));
+            il.add(new VarInsnNode(ALOAD, 4));
+            il.add(new VarInsnNode(ALOAD, 3));
+            il.add(new VarInsnNode(ALOAD, 0));
+            il.add(new VarInsnNode(ALOAD, 2));
+            il.add(new MethodInsnNode(INVOKEVIRTUAL, SIMPLE_MODEL_STATE, "asModelState", "()L" + MODEL_STATE + ";", false));
+            il.add(new MethodInsnNode(INVOKEVIRTUAL, FUSION_BLOCK_DATA, "bakeBlockModel",
+                    "(L" + RESOLVED_MODEL + ";L" + MODEL_BAKER + ";L" + MODEL_STATE + ";)L" + BLOCK_STATE_MODEL + ";", false));
+            il.add(new InsnNode(ARETURN));
+        }
+        cn.methods.add(mDirect);
+
         // public static BlockStateModel bakeCached(ModelBaker baker, Identifier loc, Variant$SimpleModelState state)
+        // Lock-free get() -> bakeDirect() -> putIfAbsent() on per-ModelBaker ConcurrentHashMap.
+        // Never calls ModelBaker.compute() or ConcurrentHashMap.computeIfAbsent().
         MethodNode mBake = new MethodNode(ACC_PUBLIC | ACC_STATIC, "bakeCached",
                 "(L" + MODEL_BAKER + ";L" + ID + ";L" + SIMPLE_MODEL_STATE + ";)L" + BLOCK_STATE_MODEL + ";", null, null);
         {
             InsnList il = mBake.instructions;
+            LabelNode lNotNullBaker = new LabelNode();
+            LabelNode lMiss = new LabelNode();
+            LabelNode lHaveBaked = new LabelNode();
+            LabelNode lRetBaked = new LabelNode();
+
             il.add(new VarInsnNode(ALOAD, 0));
+            il.add(new JumpInsnNode(IFNONNULL, lNotNullBaker));
+            il.add(new InsnNode(ACONST_NULL));
+            il.add(new InsnNode(ARETURN));
+
+            il.add(lNotNullBaker);
+            il.add(new FrameNode(F_FULL, 3, new Object[]{MODEL_BAKER, ID, SIMPLE_MODEL_STATE}, 0, new Object[]{}));
+            il.add(new VarInsnNode(ALOAD, 0));
+            il.add(new MethodInsnNode(INVOKESTATIC, OALGO_BAKE_CACHE, "mapFor",
+                    "(L" + MODEL_BAKER + ";)Ljava/util/concurrent/ConcurrentHashMap;", false));
+            il.add(new VarInsnNode(ASTORE, 3));
+
             il.add(new TypeInsnNode(NEW, OALGO_BAKE_KEY));
             il.add(new InsnNode(DUP));
             il.add(new VarInsnNode(ALOAD, 1));
             il.add(new VarInsnNode(ALOAD, 2));
             il.add(new MethodInsnNode(INVOKESPECIAL, OALGO_BAKE_KEY, "<init>", "(L" + ID + ";L" + SIMPLE_MODEL_STATE + ";)V", false));
-            il.add(new MethodInsnNode(INVOKEINTERFACE, MODEL_BAKER, "compute", "(L" + SHARED_OP_KEY + ";)Ljava/lang/Object;", true));
+            il.add(new VarInsnNode(ASTORE, 4));
+
+            il.add(new VarInsnNode(ALOAD, 3));
+            il.add(new VarInsnNode(ALOAD, 4));
+            il.add(new MethodInsnNode(INVOKEVIRTUAL, "java/util/concurrent/ConcurrentHashMap", "get",
+                    "(Ljava/lang/Object;)Ljava/lang/Object;", false));
             il.add(new TypeInsnNode(CHECKCAST, BLOCK_STATE_MODEL));
+            il.add(new VarInsnNode(ASTORE, 5));
+            il.add(new VarInsnNode(ALOAD, 5));
+            il.add(new JumpInsnNode(IFNULL, lMiss));
+            il.add(new VarInsnNode(ALOAD, 5));
+            il.add(new InsnNode(ARETURN));
+
+            il.add(lMiss);
+            il.add(new FrameNode(F_FULL, 5, new Object[]{
+                MODEL_BAKER, ID, SIMPLE_MODEL_STATE, "java/util/concurrent/ConcurrentHashMap", OALGO_BAKE_KEY
+            }, 0, new Object[]{}));
+            il.add(new VarInsnNode(ALOAD, 0));
+            il.add(new VarInsnNode(ALOAD, 1));
+            il.add(new VarInsnNode(ALOAD, 2));
+            il.add(new MethodInsnNode(INVOKESTATIC, OALGO_BAKE_CACHE, "bakeDirect",
+                    "(L" + MODEL_BAKER + ";L" + ID + ";L" + SIMPLE_MODEL_STATE + ";)L" + BLOCK_STATE_MODEL + ";", false));
+            il.add(new VarInsnNode(ASTORE, 5));
+            il.add(new VarInsnNode(ALOAD, 5));
+            il.add(new JumpInsnNode(IFNONNULL, lHaveBaked));
+            il.add(new InsnNode(ACONST_NULL));
+            il.add(new InsnNode(ARETURN));
+
+            il.add(lHaveBaked);
+            il.add(new FrameNode(F_FULL, 6, new Object[]{
+                MODEL_BAKER, ID, SIMPLE_MODEL_STATE, "java/util/concurrent/ConcurrentHashMap", OALGO_BAKE_KEY, BLOCK_STATE_MODEL
+            }, 0, new Object[]{}));
+            il.add(new VarInsnNode(ALOAD, 3));
+            il.add(new VarInsnNode(ALOAD, 4));
+            il.add(new VarInsnNode(ALOAD, 5));
+            il.add(new MethodInsnNode(INVOKEVIRTUAL, "java/util/concurrent/ConcurrentHashMap", "putIfAbsent",
+                    "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;", false));
+            il.add(new TypeInsnNode(CHECKCAST, BLOCK_STATE_MODEL));
+            il.add(new VarInsnNode(ASTORE, 6));
+            il.add(new VarInsnNode(ALOAD, 6));
+            il.add(new JumpInsnNode(IFNULL, lRetBaked));
+            il.add(new VarInsnNode(ALOAD, 6));
+            il.add(new InsnNode(ARETURN));
+
+            il.add(lRetBaked);
+            il.add(new FrameNode(F_FULL, 6, new Object[]{
+                MODEL_BAKER, ID, SIMPLE_MODEL_STATE, "java/util/concurrent/ConcurrentHashMap", OALGO_BAKE_KEY, BLOCK_STATE_MODEL
+            }, 0, new Object[]{}));
+            il.add(new VarInsnNode(ALOAD, 5));
             il.add(new InsnNode(ARETURN));
         }
         cn.methods.add(mBake);
@@ -1354,11 +1569,12 @@ public final class FusionEtfOptPatcher implements Opcodes {
 
     private static ClassNode buildFusionBakeKey() {
         ClassNode cn = new ClassNode();
-        cn.visit(V21, ACC_FINAL | ACC_SUPER, OALGO_BAKE_KEY, null, "java/lang/Object", new String[]{SHARED_OP_KEY});
+        cn.visit(V21, ACC_FINAL | ACC_SUPER, OALGO_BAKE_KEY, null, "java/lang/Object", null);
         cn.visitInnerClass(OALGO_BAKE_KEY, OALGO_BAKE_CACHE, "Key", ACC_PRIVATE | ACC_STATIC | ACC_FINAL);
 
         cn.fields.add(new FieldNode(ACC_PRIVATE | ACC_FINAL, "modelLocation", "L" + ID + ";", null, null));
         cn.fields.add(new FieldNode(ACC_PRIVATE | ACC_FINAL, "modelState", "L" + SIMPLE_MODEL_STATE + ";", null, null));
+        cn.fields.add(new FieldNode(ACC_PRIVATE | ACC_FINAL, "hash", "I", null, null));
 
         MethodNode init = new MethodNode(0, "<init>", "(L" + ID + ";L" + SIMPLE_MODEL_STATE + ";)V", null, null);
         init.instructions.add(new VarInsnNode(ALOAD, 0));
@@ -1369,60 +1585,17 @@ public final class FusionEtfOptPatcher implements Opcodes {
         init.instructions.add(new VarInsnNode(ALOAD, 0));
         init.instructions.add(new VarInsnNode(ALOAD, 2));
         init.instructions.add(new FieldInsnNode(PUTFIELD, OALGO_BAKE_KEY, "modelState", "L" + SIMPLE_MODEL_STATE + ";"));
+        init.instructions.add(new VarInsnNode(ALOAD, 0));
+        init.instructions.add(new IntInsnNode(BIPUSH, 31));
+        init.instructions.add(new VarInsnNode(ALOAD, 1));
+        init.instructions.add(new MethodInsnNode(INVOKESTATIC, "java/util/Objects", "hashCode", "(Ljava/lang/Object;)I", false));
+        init.instructions.add(new InsnNode(IMUL));
+        init.instructions.add(new VarInsnNode(ALOAD, 2));
+        init.instructions.add(new MethodInsnNode(INVOKESTATIC, "java/util/Objects", "hashCode", "(Ljava/lang/Object;)I", false));
+        init.instructions.add(new InsnNode(IADD));
+        init.instructions.add(new FieldInsnNode(PUTFIELD, OALGO_BAKE_KEY, "hash", "I"));
         init.instructions.add(new InsnNode(RETURN));
         cn.methods.add(init);
-
-        // public Object compute(ModelBaker baker)
-        MethodNode mComp = new MethodNode(ACC_PUBLIC, "compute", "(L" + MODEL_BAKER + ";)Ljava/lang/Object;", null, null);
-        {
-            InsnList il = mComp.instructions;
-            LabelNode lHaveModel = new LabelNode();
-            LabelNode lHaveData = new LabelNode();
-
-            il.add(new VarInsnNode(ALOAD, 1));
-            il.add(new VarInsnNode(ALOAD, 0));
-            il.add(new FieldInsnNode(GETFIELD, OALGO_BAKE_KEY, "modelLocation", "L" + ID + ";"));
-            il.add(new MethodInsnNode(INVOKEINTERFACE, MODEL_BAKER, "getModel", "(L" + ID + ";)L" + RESOLVED_MODEL + ";", true));
-            il.add(new VarInsnNode(ASTORE, 2));
-            il.add(new VarInsnNode(ALOAD, 2));
-            il.add(new JumpInsnNode(IFNONNULL, lHaveModel));
-            il.add(new InsnNode(ACONST_NULL));
-            il.add(new InsnNode(ARETURN));
-
-            il.add(lHaveModel);
-            il.add(new FrameNode(F_FULL, 3, new Object[]{OALGO_BAKE_KEY, MODEL_BAKER, RESOLVED_MODEL}, 0, new Object[]{}));
-            il.add(new VarInsnNode(ALOAD, 2));
-            il.add(new MethodInsnNode(INVOKEINTERFACE, RESOLVED_MODEL, "wrapped", "()L" + UNBAKED_MODEL + ";", true));
-            il.add(new MethodInsnNode(INVOKESTATIC, FUSION_BLOCK_DATA, "get", "(L" + UNBAKED_MODEL + ";)L" + FUSION_BLOCK_DATA + ";", false));
-            il.add(new VarInsnNode(ASTORE, 3));
-            il.add(new VarInsnNode(ALOAD, 3));
-            il.add(new JumpInsnNode(IFNONNULL, lHaveData));
-
-            il.add(new VarInsnNode(ALOAD, 2));
-            il.add(new MethodInsnNode(INVOKEINTERFACE, RESOLVED_MODEL, "wrapped", "()L" + UNBAKED_MODEL + ";", true));
-            il.add(new MethodInsnNode(INVOKESTATIC, FUSION_BLOCK_DATA, "getModelInstance", "(L" + UNBAKED_MODEL + ";)L" + FUSION_UNTYPED + ";", false));
-            il.add(new VarInsnNode(ASTORE, 4));
-            il.add(new TypeInsnNode(NEW, FUSION_BLOCK_DATA));
-            il.add(new InsnNode(DUP));
-            il.add(new VarInsnNode(ALOAD, 0));
-            il.add(new FieldInsnNode(GETFIELD, OALGO_BAKE_KEY, "modelLocation", "L" + ID + ";"));
-            il.add(new VarInsnNode(ALOAD, 4));
-            il.add(new MethodInsnNode(INVOKESPECIAL, FUSION_BLOCK_DATA, "<init>", "(L" + ID + ";L" + FUSION_UNTYPED + ";)V", false));
-            il.add(new VarInsnNode(ASTORE, 3));
-
-            il.add(lHaveData);
-            il.add(new FrameNode(F_FULL, 4, new Object[]{OALGO_BAKE_KEY, MODEL_BAKER, RESOLVED_MODEL, FUSION_BLOCK_DATA}, 0, new Object[]{}));
-            il.add(new VarInsnNode(ALOAD, 3));
-            il.add(new VarInsnNode(ALOAD, 2));
-            il.add(new VarInsnNode(ALOAD, 1));
-            il.add(new VarInsnNode(ALOAD, 0));
-            il.add(new FieldInsnNode(GETFIELD, OALGO_BAKE_KEY, "modelState", "L" + SIMPLE_MODEL_STATE + ";"));
-            il.add(new MethodInsnNode(INVOKEVIRTUAL, SIMPLE_MODEL_STATE, "asModelState", "()L" + MODEL_STATE + ";", false));
-            il.add(new MethodInsnNode(INVOKEVIRTUAL, FUSION_BLOCK_DATA, "bakeBlockModel",
-                    "(L" + RESOLVED_MODEL + ";L" + MODEL_BAKER + ";L" + MODEL_STATE + ";)L" + BLOCK_STATE_MODEL + ";", false));
-            il.add(new InsnNode(ARETURN));
-        }
-        cn.methods.add(mComp);
 
         // equals(Object)
         MethodNode mEq = new MethodNode(ACC_PUBLIC, "equals", "(Ljava/lang/Object;)Z", null, null);
@@ -1445,6 +1618,11 @@ public final class FusionEtfOptPatcher implements Opcodes {
             il.add(new TypeInsnNode(CHECKCAST, OALGO_BAKE_KEY));
             il.add(new VarInsnNode(ASTORE, 2));
             il.add(new VarInsnNode(ALOAD, 0));
+            il.add(new FieldInsnNode(GETFIELD, OALGO_BAKE_KEY, "hash", "I"));
+            il.add(new VarInsnNode(ALOAD, 2));
+            il.add(new FieldInsnNode(GETFIELD, OALGO_BAKE_KEY, "hash", "I"));
+            il.add(new JumpInsnNode(IF_ICMPNE, lFalse));
+            il.add(new VarInsnNode(ALOAD, 0));
             il.add(new FieldInsnNode(GETFIELD, OALGO_BAKE_KEY, "modelLocation", "L" + ID + ";"));
             il.add(new VarInsnNode(ALOAD, 2));
             il.add(new FieldInsnNode(GETFIELD, OALGO_BAKE_KEY, "modelLocation", "L" + ID + ";"));
@@ -1466,19 +1644,9 @@ public final class FusionEtfOptPatcher implements Opcodes {
 
         // hashCode()
         MethodNode mHash = new MethodNode(ACC_PUBLIC, "hashCode", "()I", null, null);
-        {
-            InsnList il = mHash.instructions;
-            il.add(new IntInsnNode(BIPUSH, 31));
-            il.add(new VarInsnNode(ALOAD, 0));
-            il.add(new FieldInsnNode(GETFIELD, OALGO_BAKE_KEY, "modelLocation", "L" + ID + ";"));
-            il.add(new MethodInsnNode(INVOKESTATIC, "java/util/Objects", "hashCode", "(Ljava/lang/Object;)I", false));
-            il.add(new InsnNode(IMUL));
-            il.add(new VarInsnNode(ALOAD, 0));
-            il.add(new FieldInsnNode(GETFIELD, OALGO_BAKE_KEY, "modelState", "L" + SIMPLE_MODEL_STATE + ";"));
-            il.add(new MethodInsnNode(INVOKESTATIC, "java/util/Objects", "hashCode", "(Ljava/lang/Object;)I", false));
-            il.add(new InsnNode(IADD));
-            il.add(new InsnNode(IRETURN));
-        }
+        mHash.instructions.add(new VarInsnNode(ALOAD, 0));
+        mHash.instructions.add(new FieldInsnNode(GETFIELD, OALGO_BAKE_KEY, "hash", "I"));
+        mHash.instructions.add(new InsnNode(IRETURN));
         cn.methods.add(mHash);
         return cn;
     }
@@ -1779,6 +1947,7 @@ public final class FusionEtfOptPatcher implements Opcodes {
         mClear.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, "java/util/concurrent/ConcurrentHashMap", "clear", "()V", false));
         mClear.instructions.add(new FieldInsnNode(GETSTATIC, OALGO_CONN_PROC, "META_CACHE", "Ljava/util/concurrent/ConcurrentHashMap;"));
         mClear.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, "java/util/concurrent/ConcurrentHashMap", "clear", "()V", false));
+        mClear.instructions.add(new MethodInsnNode(INVOKESTATIC, OALGO_BAKE_CACHE, "clear", "()V", false));
         mClear.instructions.add(new InsnNode(RETURN));
         cn.methods.add(mClear);
 
