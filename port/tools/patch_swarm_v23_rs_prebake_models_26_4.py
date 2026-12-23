@@ -1,21 +1,25 @@
 #!/usr/bin/env python3
 """
-Deterministic OW2 ASM 9.x patcher for RefinedStorage-Suite-26.4.jar:
+Deterministic OW2 ASM 9.x patcher (v2) for RefinedStorage-Suite-26.4.jar:
 Fixes custom BlockStateModel rendering (disk_drive, cable, importer, exporter,
 external_storage, constructor, destructor, disk_interface, portable_grid) in
-Minecraft / NeoForge 26.4:
+Minecraft / NeoForge 26.4 (#2546, #2573, #2584, #2591, #2610):
   1. Switches all 4 custom BlockStateModel implementations
      (DiskDriveBlockStateModel, CableBlockStateModel,
      DiskInterfaceBlockStateModel, PortableGridBlockStateModel) from plain
-     BlockStateModel to net.neoforged.neoforge.client.model.DynamicBlockStateModel.
-  2. Returns -1 (all material flags) from materialFlags() instead of 0.
-  3. Pre-bakes all static SimpleModelWrapper parts inside each model constructor
-     (which runs during Unbaked.bake(ModelBaker)) via a synthesized private
-     static oalgo$prebake(...) helper so ModelBaker is populated eagerly during
-     resource reload rather than lazily during chunk compilation.
-  4. Replaces no-op 2-arg collectParts(RandomSource, List) on DiskDrive,
-     DiskInterface, and PortableGrid with default OrientedDirection.NORTH base
-     part emission.
+     BlockStateModel to net.neoforged.neoforge.client.model.DynamicBlockStateModel
+     with materialFlags() = -1.
+  2. Eliminates ALL ModelBaker.compute(...) calls (both during bake() and during
+     chunk-compile collectParts()), fixing BOTH:
+       - java.lang.IllegalStateException: Recursive update in ConcurrentHashMap
+       - "Requested a model that was not discovered previously" missingno cubes
+     Instead, pre-bakes all static BlockStateModelPart arrays directly via
+     SimpleModelWrapper.bake(modelBaker, id, rotation) inside each model
+     constructor (during Unbaked.bake(ModelBaker)) and reads directly from
+     pre-baked instance fields in collectParts().
+  3. Adds "textures": {"particle": "#cable"} to cable/core/base.json and
+     cable/extension/base.json, eliminating all 32 MaterialBaker missing
+     particle WARNs across all 16 dye colors.
 
 Usage:
     python patch_swarm_v23_rs_prebake_models_26_4.py --check <jar>
@@ -23,8 +27,8 @@ Usage:
 """
 
 import argparse
+import json
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -34,40 +38,81 @@ JAVA_SRC = r'''
 import org.objectweb.asm.*;
 import org.objectweb.asm.tree.*;
 import org.objectweb.asm.tree.analysis.*;
-import java.io.*;
 import java.nio.file.*;
 import java.util.*;
 
-public class PatchRsPrebakeModels {
+public class PatchRsPrebakeModelsV2 {
     static final String BLOCK_STATE_MODEL = "net/minecraft/client/renderer/block/dispatch/BlockStateModel";
     static final String DYNAMIC_BLOCK_STATE_MODEL = "net/neoforged/neoforge/client/model/DynamicBlockStateModel";
+    static final String PART = "net/minecraft/client/renderer/block/dispatch/BlockStateModelPart";
+    static final String PART_DESC = "L" + PART + ";";
+    static final String PART_ARR = "[L" + PART + ";";
     static final String MODEL_BAKER = "net/minecraft/client/resources/model/ModelBaker";
-    static final String SHARED_OP_KEY = "net/minecraft/client/resources/model/ModelBaker$SharedOperationKey";
+    static final String MODEL_STATE = "net/minecraft/client/renderer/block/dispatch/ModelState";
+    static final String SIMPLE_WRAPPER = "net/minecraft/client/resources/model/SimpleModelWrapper";
+    static final String BLOCK_ROT = "net/minecraft/client/renderer/block/dispatch/BlockModelRotation";
+    static final String ID = "net/minecraft/resources/Identifier";
+    static final String ID_UTIL = "com/refinedmods/refinedstorage/common/util/IdentifierUtil";
+    static final String CLIENT_UTIL = "com/refinedmods/refinedstorage/common/util/ClientPlatformUtil";
     static final String ORIENTED_DIR = "com/refinedmods/refinedstorage/common/support/direction/OrientedDirection";
+    static final String ORIENTED_DIR_TYPE = "com/refinedmods/refinedstorage/common/support/direction/OrientedDirectionType";
+    static final String DIR_TYPE = "com/refinedmods/refinedstorage/common/support/direction/DirectionType";
+    static final String DIRECTION = "net/minecraft/core/Direction";
     static final String DYE_COLOR = "net/minecraft/world/item/DyeColor";
-    static final String DISK = "com/refinedmods/refinedstorage/common/storage/Disk";
-    static final String CABLE_CONNS = "com/refinedmods/refinedstorage/common/networking/CableConnections";
+    static final String BLOCK_STATE = "net/minecraft/world/level/block/state/BlockState";
+    static final String PROPERTY = "net/minecraft/world/level/block/state/properties/Property";
+    static final String ENUM_PROP = "net/minecraft/world/level/block/state/properties/EnumProperty";
+    static final String BOOL_PROP = "net/minecraft/world/level/block/state/properties/BooleanProperty";
+    static final String BLOCK_TINT = "net/minecraft/client/renderer/block/BlockAndTintGetter";
+    static final String BLOCK_POS = "net/minecraft/core/BlockPos";
+    static final String RANDOM = "net/minecraft/util/RandomSource";
+    static final String MODEL_DATA = "net/neoforged/neoforge/model/data/ModelData";
+    static final String MODEL_PROP = "net/neoforged/neoforge/model/data/ModelProperty";
 
     static final String DISK_DRIVE = "com/refinedmods/refinedstorage/neoforge/storage/diskdrive/DiskDriveBlockStateModel";
-    static final String DISK_DRIVE_KEY = DISK_DRIVE + "$DiskDriveOperationKey";
+    static final String DISK_DRIVE_PROPS = "com/refinedmods/refinedstorage/neoforge/storage/diskdrive/DiskDriveRenderingProperties";
 
     static final String DISK_IFACE = "com/refinedmods/refinedstorage/neoforge/storage/diskinterface/DiskInterfaceBlockStateModel";
-    static final String DISK_IFACE_KEY = DISK_IFACE + "$DiskInterfaceOperationKey";
+    static final String DISK_IFACE_PROPS = "com/refinedmods/refinedstorage/neoforge/storage/diskinterface/DiskInterfaceRenderingProperties";
+    static final String ACTIVE_COLORED_BLOCK = "com/refinedmods/refinedstorage/common/support/AbstractActiveColoredDirectionalBlock";
 
     static final String PORTABLE_GRID = "com/refinedmods/refinedstorage/neoforge/storage/portablegrid/PortableGridBlockStateModel";
-    static final String PORTABLE_GRID_KEY = PORTABLE_GRID + "$PortableGridOperationKey";
+    static final String PORTABLE_GRID_PROPS = "com/refinedmods/refinedstorage/neoforge/storage/portablegrid/PortableGridRenderingProperties";
+    static final String PORTABLE_GRID_BLOCK = "com/refinedmods/refinedstorage/common/storage/portablegrid/PortableGridBlock";
 
     static final String CABLE = "com/refinedmods/refinedstorage/neoforge/networking/CableBlockStateModel";
-    static final String CABLE_CORE_KEY = CABLE + "$CoreSharedOperationKey";
-    static final String CABLE_SHARED_KEY = CABLE + "$SharedOperationKey";
+    static final String CABLE_PART = "com/refinedmods/refinedstorage/neoforge/networking/CablePart";
+    static final String SIMPLE_CABLE_PART = "com/refinedmods/refinedstorage/neoforge/networking/SimpleCablePart";
+    static final String ACTIVE_CABLE_PART = "com/refinedmods/refinedstorage/neoforge/networking/ActiveInactiveCablePart";
+    static final String CABLE_CONNS = "com/refinedmods/refinedstorage/common/networking/CableConnections";
+    static final String MODEL_PROPS = "com/refinedmods/refinedstorage/neoforge/support/render/ModelProperties";
+    static final String ABSTRACT_DIR_BLOCK = "com/refinedmods/refinedstorage/common/support/AbstractDirectionalBlock";
+    static final String CD_BLOCK = "com/refinedmods/refinedstorage/common/constructordestructor/AbstractConstructorDestructorBlock";
 
-    static final String HELPER_NAME = "oalgo$prebake";
+    static final String MARKER_V2 = "oalgo$prebakeV2";
+    static final String OLD_HELPER = "oalgo$prebake";
+
+    static final String CP5_DESC = "(L" + BLOCK_TINT + ";L" + BLOCK_POS + ";L" + BLOCK_STATE + ";L" + RANDOM + ";Ljava/util/List;)V";
+    static final String CP2_DESC = "(L" + RANDOM + ";Ljava/util/List;)V";
 
     static boolean hasMethod(ClassNode cn, String name) {
         for (MethodNode mn : cn.methods) {
             if (mn.name.equals(name)) return true;
         }
         return false;
+    }
+
+    static boolean hasField(ClassNode cn, String name) {
+        for (FieldNode fn : cn.fields) {
+            if (fn.name.equals(name)) return true;
+        }
+        return false;
+    }
+
+    static void ensureField(ClassNode cn, int access, String name, String desc) {
+        if (!hasField(cn, name)) {
+            cn.fields.add(new FieldNode(access, name, desc, null, null));
+        }
     }
 
     static MethodNode findMethod(ClassNode cn, String name, String desc) {
@@ -77,19 +122,27 @@ public class PatchRsPrebakeModels {
         return null;
     }
 
-    static boolean isMaterialFlagsAll(ClassNode cn) {
-        MethodNode mn = findMethod(cn, "materialFlags", "()I");
-        if (mn == null) return false;
-        for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
-            if (n.getOpcode() == Opcodes.ICONST_M1) return true;
+    static void stripOldV1Helper(ClassNode cn) {
+        cn.methods.removeIf(mn -> mn.name.equals(OLD_HELPER));
+        for (MethodNode mn : cn.methods) {
+            if (!mn.name.equals("<init>")) continue;
+            List<AbstractInsnNode> toRemove = new ArrayList<>();
+            for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode mi && mi.owner.equals(cn.name) && mi.name.equals(OLD_HELPER)) {
+                    // Remove the 1 or 2 preceding ALOADs + the INVOKESTATIC
+                    AbstractInsnNode p = mi.getPrevious();
+                    int argCount = Type.getArgumentTypes(mi.desc).length;
+                    for (int k = 0; k < argCount && p != null; k++) {
+                        toRemove.add(p);
+                        p = p.getPrevious();
+                    }
+                    toRemove.add(mi);
+                }
+            }
+            for (AbstractInsnNode r : toRemove) {
+                mn.instructions.remove(r);
+            }
         }
-        return false;
-    }
-
-    static boolean isAlreadyPatched(ClassNode cn) {
-        return cn.interfaces.contains(DYNAMIC_BLOCK_STATE_MODEL)
-            && isMaterialFlagsAll(cn)
-            && hasMethod(cn, HELPER_NAME);
     }
 
     static void patchInterfaceAndFlags(ClassNode cn) {
@@ -112,6 +165,17 @@ public class PatchRsPrebakeModels {
         mf.maxLocals = 1;
     }
 
+    static void addV2Marker(ClassNode cn) {
+        if (!hasMethod(cn, MARKER_V2)) {
+            MethodNode m = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, MARKER_V2, "()Z", null, null);
+            m.instructions.add(new InsnNode(Opcodes.ICONST_1));
+            m.instructions.add(new InsnNode(Opcodes.IRETURN));
+            m.maxStack = 1;
+            m.maxLocals = 0;
+            cn.methods.add(m);
+        }
+    }
+
     static void injectBeforeReturn(MethodNode ctor, InsnList inject) {
         AbstractInsnNode ret = null;
         for (AbstractInsnNode n = ctor.instructions.getLast(); n != null; n = n.getPrevious()) {
@@ -132,288 +196,622 @@ public class PatchRsPrebakeModels {
         }
     }
 
-    static void patchDiskDrive(ClassNode cn) {
-        patchInterfaceAndFlags(cn);
-
-        MethodNode helper = new MethodNode(
+    // Helper: static BlockStateModelPart[] oalgo$bakeOriented(ModelBaker baker, Identifier id)
+    static void addBakeOrientedHelper(ClassNode cn) {
+        MethodNode m = new MethodNode(
             Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC,
-            HELPER_NAME,
-            "(L" + MODEL_BAKER + ";)V",
+            "oalgo$bakeOriented",
+            "(L" + MODEL_BAKER + ";L" + ID + ";)" + PART_ARR,
             null, null
         );
-        InsnList il = helper.instructions;
-        LabelNode lLoop = new LabelNode();
-        LabelNode lEnd = new LabelNode();
-        il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, ORIENTED_DIR, "values", "()[L" + ORIENTED_DIR + ";", false));
-        il.add(new VarInsnNode(Opcodes.ASTORE, 1));
-        il.add(new VarInsnNode(Opcodes.ALOAD, 1));
-        il.add(new InsnNode(Opcodes.ARRAYLENGTH));
-        il.add(new VarInsnNode(Opcodes.ISTORE, 2));
-        il.add(new InsnNode(Opcodes.ICONST_0));
-        il.add(new VarInsnNode(Opcodes.ISTORE, 3));
-        il.add(lLoop);
-        il.add(new FrameNode(Opcodes.F_APPEND, 3, new Object[]{"[L" + ORIENTED_DIR + ";", Opcodes.INTEGER, Opcodes.INTEGER}, 0, null));
-        il.add(new VarInsnNode(Opcodes.ILOAD, 3));
-        il.add(new VarInsnNode(Opcodes.ILOAD, 2));
-        il.add(new JumpInsnNode(Opcodes.IF_ICMPGE, lEnd));
-        il.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        il.add(new TypeInsnNode(Opcodes.NEW, DISK_DRIVE_KEY));
-        il.add(new InsnNode(Opcodes.DUP));
-        il.add(new VarInsnNode(Opcodes.ALOAD, 1));
-        il.add(new VarInsnNode(Opcodes.ILOAD, 3));
-        il.add(new InsnNode(Opcodes.AALOAD));
-        il.add(new FieldInsnNode(Opcodes.GETSTATIC, DISK_DRIVE, "NO_DISKS", "[L" + DISK + ";"));
-        il.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, DISK_DRIVE_KEY, "<init>", "(L" + ORIENTED_DIR + ";[L" + DISK + ";)V", false));
-        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, MODEL_BAKER, "compute", "(L" + SHARED_OP_KEY + ";)Ljava/lang/Object;", true));
-        il.add(new InsnNode(Opcodes.POP));
-        il.add(new IincInsnNode(3, 1));
-        il.add(new JumpInsnNode(Opcodes.GOTO, lLoop));
-        il.add(lEnd);
-        il.add(new FrameNode(Opcodes.F_CHOP, 3, null, 0, null));
-        il.add(new InsnNode(Opcodes.RETURN));
-        helper.maxStack = 6;
-        helper.maxLocals = 4;
-        cn.methods.add(helper);
-
-        MethodNode ctor = findMethod(cn, "<init>", "(Lnet/minecraft/client/resources/model/sprite/Material$Baked;L" + MODEL_BAKER + ";)V");
-        if (ctor == null) throw new IllegalStateException("Missing DiskDriveBlockStateModel.<init>");
-        InsnList call = new InsnList();
-        call.add(new VarInsnNode(Opcodes.ALOAD, 2));
-        call.add(new MethodInsnNode(Opcodes.INVOKESTATIC, DISK_DRIVE, HELPER_NAME, "(L" + MODEL_BAKER + ";)V", false));
-        injectBeforeReturn(ctor, call);
-
-        MethodNode cp2 = findMethod(cn, "collectParts", "(Lnet/minecraft/util/RandomSource;Ljava/util/List;)V");
-        if (cp2 != null) {
-            cp2.instructions.clear();
-            cp2.tryCatchBlocks.clear();
-            cp2.localVariables = null;
-            cp2.instructions.add(new VarInsnNode(Opcodes.ALOAD, 2));
-            cp2.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
-            cp2.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, DISK_DRIVE, "modelBaker", "L" + MODEL_BAKER + ";"));
-            cp2.instructions.add(new TypeInsnNode(Opcodes.NEW, DISK_DRIVE_KEY));
-            cp2.instructions.add(new InsnNode(Opcodes.DUP));
-            cp2.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, ORIENTED_DIR, "NORTH", "L" + ORIENTED_DIR + ";"));
-            cp2.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, DISK_DRIVE, "NO_DISKS", "[L" + DISK + ";"));
-            cp2.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, DISK_DRIVE_KEY, "<init>", "(L" + ORIENTED_DIR + ";[L" + DISK + ";)V", false));
-            cp2.instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, MODEL_BAKER, "compute", "(L" + SHARED_OP_KEY + ";)Ljava/lang/Object;", true));
-            cp2.instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, "java/util/Collection"));
-            cp2.instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/List", "addAll", "(Ljava/util/Collection;)Z", true));
-            cp2.instructions.add(new InsnNode(Opcodes.POP));
-            cp2.instructions.add(new InsnNode(Opcodes.RETURN));
-            cp2.maxStack = 6;
-            cp2.maxLocals = 3;
-        }
-    }
-
-    static void patchDiskInterface(ClassNode cn) {
-        patchInterfaceAndFlags(cn);
-
-        MethodNode helper = new MethodNode(
-            Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC,
-            HELPER_NAME,
-            "(L" + MODEL_BAKER + ";L" + DYE_COLOR + ";)V",
-            null, null
-        );
-        InsnList il = helper.instructions;
+        InsnList il = m.instructions;
         LabelNode lLoop = new LabelNode();
         LabelNode lEnd = new LabelNode();
         il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, ORIENTED_DIR, "values", "()[L" + ORIENTED_DIR + ";", false));
         il.add(new VarInsnNode(Opcodes.ASTORE, 2));
         il.add(new VarInsnNode(Opcodes.ALOAD, 2));
         il.add(new InsnNode(Opcodes.ARRAYLENGTH));
-        il.add(new VarInsnNode(Opcodes.ISTORE, 3));
+        il.add(new TypeInsnNode(Opcodes.ANEWARRAY, PART));
+        il.add(new VarInsnNode(Opcodes.ASTORE, 3));
         il.add(new InsnNode(Opcodes.ICONST_0));
         il.add(new VarInsnNode(Opcodes.ISTORE, 4));
         il.add(lLoop);
-        il.add(new FrameNode(Opcodes.F_APPEND, 3, new Object[]{"[L" + ORIENTED_DIR + ";", Opcodes.INTEGER, Opcodes.INTEGER}, 0, null));
+        il.add(new FrameNode(Opcodes.F_APPEND, 3, new Object[]{"[L" + ORIENTED_DIR + ";", PART_ARR, Opcodes.INTEGER}, 0, null));
         il.add(new VarInsnNode(Opcodes.ILOAD, 4));
-        il.add(new VarInsnNode(Opcodes.ILOAD, 3));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        il.add(new InsnNode(Opcodes.ARRAYLENGTH));
         il.add(new JumpInsnNode(Opcodes.IF_ICMPGE, lEnd));
-        for (int activeConst : new int[]{Opcodes.ICONST_0, Opcodes.ICONST_1}) {
-            il.add(new VarInsnNode(Opcodes.ALOAD, 0));
-            il.add(new TypeInsnNode(Opcodes.NEW, DISK_IFACE_KEY));
-            il.add(new InsnNode(Opcodes.DUP));
-            il.add(new InsnNode(activeConst));
-            il.add(new VarInsnNode(Opcodes.ALOAD, 1));
-            il.add(new VarInsnNode(Opcodes.ALOAD, 2));
-            il.add(new VarInsnNode(Opcodes.ILOAD, 4));
-            il.add(new InsnNode(Opcodes.AALOAD));
-            il.add(new FieldInsnNode(Opcodes.GETSTATIC, DISK_IFACE, "NO_DISKS", "[L" + DISK + ";"));
-            il.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, DISK_IFACE_KEY, "<init>", "(ZL" + DYE_COLOR + ";L" + ORIENTED_DIR + ";[L" + DISK + ";)V", false));
-            il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, MODEL_BAKER, "compute", "(L" + SHARED_OP_KEY + ";)Ljava/lang/Object;", true));
-            il.add(new InsnNode(Opcodes.POP));
-        }
+        il.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        il.add(new VarInsnNode(Opcodes.ILOAD, 4));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        il.add(new VarInsnNode(Opcodes.ILOAD, 4));
+        il.add(new InsnNode(Opcodes.AALOAD));
+        il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, CLIENT_UTIL, "getRotation", "(L" + ORIENTED_DIR + ";)L" + BLOCK_ROT + ";", false));
+        il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, SIMPLE_WRAPPER, "bake", "(L" + MODEL_BAKER + ";L" + ID + ";L" + MODEL_STATE + ";)" + PART_DESC, false));
+        il.add(new InsnNode(Opcodes.AASTORE));
         il.add(new IincInsnNode(4, 1));
         il.add(new JumpInsnNode(Opcodes.GOTO, lLoop));
         il.add(lEnd);
-        il.add(new FrameNode(Opcodes.F_CHOP, 3, null, 0, null));
+        il.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        il.add(new InsnNode(Opcodes.ARETURN));
+        m.maxStack = 6;
+        m.maxLocals = 5;
+        cn.methods.add(m);
+    }
+
+    // Helper: static BlockStateModelPart[] oalgo$bakeByDir(ModelBaker baker, Identifier id)
+    static void addBakeByDirHelper(ClassNode cn) {
+        MethodNode m = new MethodNode(
+            Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC,
+            "oalgo$bakeByDir",
+            "(L" + MODEL_BAKER + ";L" + ID + ";)" + PART_ARR,
+            null, null
+        );
+        InsnList il = m.instructions;
+        LabelNode lLoop = new LabelNode();
+        LabelNode lEnd = new LabelNode();
+        il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, DIRECTION, "values", "()[L" + DIRECTION + ";", false));
+        il.add(new VarInsnNode(Opcodes.ASTORE, 2));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        il.add(new InsnNode(Opcodes.ARRAYLENGTH));
+        il.add(new TypeInsnNode(Opcodes.ANEWARRAY, PART));
+        il.add(new VarInsnNode(Opcodes.ASTORE, 3));
+        il.add(new InsnNode(Opcodes.ICONST_0));
+        il.add(new VarInsnNode(Opcodes.ISTORE, 4));
+        il.add(lLoop);
+        il.add(new FrameNode(Opcodes.F_APPEND, 3, new Object[]{"[L" + DIRECTION + ";", PART_ARR, Opcodes.INTEGER}, 0, null));
+        il.add(new VarInsnNode(Opcodes.ILOAD, 4));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        il.add(new InsnNode(Opcodes.ARRAYLENGTH));
+        il.add(new JumpInsnNode(Opcodes.IF_ICMPGE, lEnd));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        il.add(new VarInsnNode(Opcodes.ILOAD, 4));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        il.add(new VarInsnNode(Opcodes.ILOAD, 4));
+        il.add(new InsnNode(Opcodes.AALOAD));
+        il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, CABLE, "getRotation", "(L" + DIRECTION + ";)L" + BLOCK_ROT + ";", false));
+        il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, SIMPLE_WRAPPER, "bake", "(L" + MODEL_BAKER + ";L" + ID + ";L" + MODEL_STATE + ";)" + PART_DESC, false));
+        il.add(new InsnNode(Opcodes.AASTORE));
+        il.add(new IincInsnNode(4, 1));
+        il.add(new JumpInsnNode(Opcodes.GOTO, lLoop));
+        il.add(lEnd);
+        il.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        il.add(new InsnNode(Opcodes.ARETURN));
+        m.maxStack = 6;
+        m.maxLocals = 5;
+        cn.methods.add(m);
+    }
+
+    static void patchDiskDrive(ClassNode cn) {
+        stripOldV1Helper(cn);
+        patchInterfaceAndFlags(cn);
+        ensureField(cn, Opcodes.ACC_PRIVATE, "oalgo$baseByDir", PART_ARR);
+        addBakeOrientedHelper(cn);
+
+        MethodNode ctor = findMethod(cn, "<init>", "(Lnet/minecraft/client/resources/model/sprite/Material$Baked;L" + MODEL_BAKER + ";)V");
+        if (ctor == null) throw new IllegalStateException("Missing DiskDriveBlockStateModel.<init>");
+        InsnList init = new InsnList();
+        init.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        init.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        init.add(new FieldInsnNode(Opcodes.GETSTATIC, DISK_DRIVE_PROPS, "BASE_MODEL", "L" + ID + ";"));
+        init.add(new MethodInsnNode(Opcodes.INVOKESTATIC, DISK_DRIVE, "oalgo$bakeOriented", "(L" + MODEL_BAKER + ";L" + ID + ";)" + PART_ARR, false));
+        init.add(new FieldInsnNode(Opcodes.PUTFIELD, DISK_DRIVE, "oalgo$baseByDir", PART_ARR));
+        injectBeforeReturn(ctor, init);
+
+        // Rewrite 5-arg collectParts to use pre-baked oalgo$baseByDir[dir.ordinal()] (zero ModelBaker calls!)
+        MethodNode cp5 = findMethod(cn, "collectParts", CP5_DESC);
+        if (cp5 == null) throw new IllegalStateException("Missing DiskDrive collectParts(5)");
+        cp5.instructions.clear();
+        cp5.tryCatchBlocks.clear();
+        cp5.localVariables = null;
+        InsnList il = cp5.instructions;
+        LabelNode lRet = new LabelNode();
+        il.add(new FieldInsnNode(Opcodes.GETSTATIC, ORIENTED_DIR_TYPE, "INSTANCE", "L" + DIR_TYPE + ";"));
+        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, DIR_TYPE, "getProperty", "()L" + ENUM_PROP + ";", true));
+        il.add(new VarInsnNode(Opcodes.ASTORE, 6));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 6));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, BLOCK_STATE, "hasProperty", "(L" + PROPERTY + ";)Z", false));
+        il.add(new JumpInsnNode(Opcodes.IFEQ, lRet));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 6));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, BLOCK_STATE, "getValue", "(L" + PROPERTY + ";)Ljava/lang/Comparable;", false));
+        il.add(new TypeInsnNode(Opcodes.CHECKCAST, ORIENTED_DIR));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ORIENTED_DIR, "ordinal", "()I", false));
+        il.add(new VarInsnNode(Opcodes.ISTORE, 7));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 5));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        il.add(new FieldInsnNode(Opcodes.GETFIELD, DISK_DRIVE, "oalgo$baseByDir", PART_ARR));
+        il.add(new VarInsnNode(Opcodes.ILOAD, 7));
+        il.add(new InsnNode(Opcodes.AALOAD));
+        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/List", "add", "(Ljava/lang/Object;)Z", true));
+        il.add(new InsnNode(Opcodes.POP));
+        il.add(lRet);
+        il.add(new FrameNode(Opcodes.F_APPEND, 1, new Object[]{ENUM_PROP}, 0, null));
         il.add(new InsnNode(Opcodes.RETURN));
-        helper.maxStack = 8;
-        helper.maxLocals = 5;
-        cn.methods.add(helper);
+        cp5.maxStack = 4;
+        cp5.maxLocals = 8;
+
+        // 2-arg collectParts
+        MethodNode cp2 = findMethod(cn, "collectParts", CP2_DESC);
+        if (cp2 != null) {
+            cp2.instructions.clear();
+            cp2.tryCatchBlocks.clear();
+            cp2.localVariables = null;
+            cp2.instructions.add(new VarInsnNode(Opcodes.ALOAD, 2));
+            cp2.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            cp2.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, DISK_DRIVE, "oalgo$baseByDir", PART_ARR));
+            cp2.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, ORIENTED_DIR, "NORTH", "L" + ORIENTED_DIR + ";"));
+            cp2.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ORIENTED_DIR, "ordinal", "()I", false));
+            cp2.instructions.add(new InsnNode(Opcodes.AALOAD));
+            cp2.instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/List", "add", "(Ljava/lang/Object;)Z", true));
+            cp2.instructions.add(new InsnNode(Opcodes.POP));
+            cp2.instructions.add(new InsnNode(Opcodes.RETURN));
+            cp2.maxStack = 4;
+            cp2.maxLocals = 3;
+        }
+        addV2Marker(cn);
+    }
+
+    static void patchDiskInterface(ClassNode cn) {
+        stripOldV1Helper(cn);
+        patchInterfaceAndFlags(cn);
+        ensureField(cn, Opcodes.ACC_PRIVATE, "oalgo$inactiveByDir", PART_ARR);
+        ensureField(cn, Opcodes.ACC_PRIVATE, "oalgo$activeByDir", PART_ARR);
+        addBakeOrientedHelper(cn);
 
         MethodNode ctor = findMethod(cn, "<init>", "(Lnet/minecraft/client/resources/model/sprite/Material$Baked;L" + MODEL_BAKER + ";L" + DYE_COLOR + ";)V");
         if (ctor == null) throw new IllegalStateException("Missing DiskInterfaceBlockStateModel.<init>");
-        InsnList call = new InsnList();
-        call.add(new VarInsnNode(Opcodes.ALOAD, 2));
-        call.add(new VarInsnNode(Opcodes.ALOAD, 3));
-        call.add(new MethodInsnNode(Opcodes.INVOKESTATIC, DISK_IFACE, HELPER_NAME, "(L" + MODEL_BAKER + ";L" + DYE_COLOR + ";)V", false));
-        injectBeforeReturn(ctor, call);
+        InsnList init = new InsnList();
+        init.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        init.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        init.add(new FieldInsnNode(Opcodes.GETSTATIC, DISK_IFACE_PROPS, "INACTIVE_BASE_MODEL", "L" + ID + ";"));
+        init.add(new MethodInsnNode(Opcodes.INVOKESTATIC, DISK_IFACE, "oalgo$bakeOriented", "(L" + MODEL_BAKER + ";L" + ID + ";)" + PART_ARR, false));
+        init.add(new FieldInsnNode(Opcodes.PUTFIELD, DISK_IFACE, "oalgo$inactiveByDir", PART_ARR));
+        init.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        init.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        init.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        init.add(new MethodInsnNode(Opcodes.INVOKESTATIC, DISK_IFACE_PROPS, "getActiveBaseModel", "(L" + DYE_COLOR + ";)L" + ID + ";", false));
+        init.add(new MethodInsnNode(Opcodes.INVOKESTATIC, DISK_IFACE, "oalgo$bakeOriented", "(L" + MODEL_BAKER + ";L" + ID + ";)" + PART_ARR, false));
+        init.add(new FieldInsnNode(Opcodes.PUTFIELD, DISK_IFACE, "oalgo$activeByDir", PART_ARR));
+        injectBeforeReturn(ctor, init);
 
-        MethodNode cp2 = findMethod(cn, "collectParts", "(Lnet/minecraft/util/RandomSource;Ljava/util/List;)V");
+        MethodNode cp5 = findMethod(cn, "collectParts", CP5_DESC);
+        if (cp5 == null) throw new IllegalStateException("Missing DiskInterface collectParts(5)");
+        cp5.instructions.clear();
+        cp5.tryCatchBlocks.clear();
+        cp5.localVariables = null;
+        InsnList il = cp5.instructions;
+        LabelNode lInactive = new LabelNode();
+        LabelNode lHaveActive = new LabelNode();
+        LabelNode lRet = new LabelNode();
+        LabelNode lUseInactive = new LabelNode();
+        LabelNode lEmit = new LabelNode();
+        // boolean active (local 6)
+        il.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        il.add(new FieldInsnNode(Opcodes.GETSTATIC, ACTIVE_COLORED_BLOCK, "ACTIVE", "L" + BOOL_PROP + ";"));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, BLOCK_STATE, "hasProperty", "(L" + PROPERTY + ";)Z", false));
+        il.add(new JumpInsnNode(Opcodes.IFEQ, lInactive));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        il.add(new FieldInsnNode(Opcodes.GETSTATIC, ACTIVE_COLORED_BLOCK, "ACTIVE", "L" + BOOL_PROP + ";"));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, BLOCK_STATE, "getValue", "(L" + PROPERTY + ";)Ljava/lang/Comparable;", false));
+        il.add(new TypeInsnNode(Opcodes.CHECKCAST, "java/lang/Boolean"));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/Boolean", "booleanValue", "()Z", false));
+        il.add(new JumpInsnNode(Opcodes.GOTO, lHaveActive));
+        il.add(lInactive);
+        il.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+        il.add(new InsnNode(Opcodes.ICONST_0));
+        il.add(lHaveActive);
+        il.add(new FrameNode(Opcodes.F_SAME1, 0, null, 1, new Object[]{Opcodes.INTEGER}));
+        il.add(new VarInsnNode(Opcodes.ISTORE, 6));
+        il.add(new FieldInsnNode(Opcodes.GETSTATIC, ORIENTED_DIR_TYPE, "INSTANCE", "L" + DIR_TYPE + ";"));
+        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, DIR_TYPE, "getProperty", "()L" + ENUM_PROP + ";", true));
+        il.add(new VarInsnNode(Opcodes.ASTORE, 7));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 7));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, BLOCK_STATE, "hasProperty", "(L" + PROPERTY + ";)Z", false));
+        il.add(new JumpInsnNode(Opcodes.IFEQ, lRet));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 7));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, BLOCK_STATE, "getValue", "(L" + PROPERTY + ";)Ljava/lang/Comparable;", false));
+        il.add(new TypeInsnNode(Opcodes.CHECKCAST, ORIENTED_DIR));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ORIENTED_DIR, "ordinal", "()I", false));
+        il.add(new VarInsnNode(Opcodes.ISTORE, 8));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 5));
+        il.add(new VarInsnNode(Opcodes.ILOAD, 6));
+        il.add(new JumpInsnNode(Opcodes.IFEQ, lUseInactive));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        il.add(new FieldInsnNode(Opcodes.GETFIELD, DISK_IFACE, "oalgo$activeByDir", PART_ARR));
+        il.add(new JumpInsnNode(Opcodes.GOTO, lEmit));
+        il.add(lUseInactive);
+        il.add(new FrameNode(Opcodes.F_APPEND, 3, new Object[]{Opcodes.INTEGER, ENUM_PROP, Opcodes.INTEGER}, 1, new Object[]{"java/util/List"}));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        il.add(new FieldInsnNode(Opcodes.GETFIELD, DISK_IFACE, "oalgo$inactiveByDir", PART_ARR));
+        il.add(lEmit);
+        il.add(new FrameNode(Opcodes.F_FULL, 9, new Object[]{DISK_IFACE, BLOCK_TINT, BLOCK_POS, BLOCK_STATE, RANDOM, "java/util/List", Opcodes.INTEGER, ENUM_PROP, Opcodes.INTEGER}, 2, new Object[]{"java/util/List", PART_ARR}));
+        il.add(new VarInsnNode(Opcodes.ILOAD, 8));
+        il.add(new InsnNode(Opcodes.AALOAD));
+        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/List", "add", "(Ljava/lang/Object;)Z", true));
+        il.add(new InsnNode(Opcodes.POP));
+        il.add(lRet);
+        il.add(new FrameNode(Opcodes.F_FULL, 8, new Object[]{DISK_IFACE, BLOCK_TINT, BLOCK_POS, BLOCK_STATE, RANDOM, "java/util/List", Opcodes.INTEGER, ENUM_PROP}, 0, null));
+        il.add(new InsnNode(Opcodes.RETURN));
+        cp5.maxStack = 4;
+        cp5.maxLocals = 9;
+
+        MethodNode cp2 = findMethod(cn, "collectParts", CP2_DESC);
         if (cp2 != null) {
             cp2.instructions.clear();
             cp2.tryCatchBlocks.clear();
             cp2.localVariables = null;
             cp2.instructions.add(new VarInsnNode(Opcodes.ALOAD, 2));
             cp2.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
-            cp2.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, DISK_IFACE, "modelBaker", "L" + MODEL_BAKER + ";"));
-            cp2.instructions.add(new TypeInsnNode(Opcodes.NEW, DISK_IFACE_KEY));
-            cp2.instructions.add(new InsnNode(Opcodes.DUP));
-            cp2.instructions.add(new InsnNode(Opcodes.ICONST_0));
-            cp2.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
-            cp2.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, DISK_IFACE, "color", "L" + DYE_COLOR + ";"));
+            cp2.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, DISK_IFACE, "oalgo$inactiveByDir", PART_ARR));
             cp2.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, ORIENTED_DIR, "NORTH", "L" + ORIENTED_DIR + ";"));
-            cp2.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, DISK_IFACE, "NO_DISKS", "[L" + DISK + ";"));
-            cp2.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, DISK_IFACE_KEY, "<init>", "(ZL" + DYE_COLOR + ";L" + ORIENTED_DIR + ";[L" + DISK + ";)V", false));
-            cp2.instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, MODEL_BAKER, "compute", "(L" + SHARED_OP_KEY + ";)Ljava/lang/Object;", true));
-            cp2.instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, "java/util/Collection"));
-            cp2.instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/List", "addAll", "(Ljava/util/Collection;)Z", true));
+            cp2.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ORIENTED_DIR, "ordinal", "()I", false));
+            cp2.instructions.add(new InsnNode(Opcodes.AALOAD));
+            cp2.instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/List", "add", "(Ljava/lang/Object;)Z", true));
             cp2.instructions.add(new InsnNode(Opcodes.POP));
             cp2.instructions.add(new InsnNode(Opcodes.RETURN));
-            cp2.maxStack = 8;
+            cp2.maxStack = 4;
             cp2.maxLocals = 3;
         }
+        addV2Marker(cn);
     }
 
     static void patchPortableGrid(ClassNode cn) {
+        stripOldV1Helper(cn);
         patchInterfaceAndFlags(cn);
-
-        MethodNode helper = new MethodNode(
-            Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC,
-            HELPER_NAME,
-            "(L" + MODEL_BAKER + ";)V",
-            null, null
-        );
-        InsnList il = helper.instructions;
-        LabelNode lLoop = new LabelNode();
-        LabelNode lEnd = new LabelNode();
-        il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, ORIENTED_DIR, "values", "()[L" + ORIENTED_DIR + ";", false));
-        il.add(new VarInsnNode(Opcodes.ASTORE, 1));
-        il.add(new VarInsnNode(Opcodes.ALOAD, 1));
-        il.add(new InsnNode(Opcodes.ARRAYLENGTH));
-        il.add(new VarInsnNode(Opcodes.ISTORE, 2));
-        il.add(new InsnNode(Opcodes.ICONST_0));
-        il.add(new VarInsnNode(Opcodes.ISTORE, 3));
-        il.add(lLoop);
-        il.add(new FrameNode(Opcodes.F_APPEND, 3, new Object[]{"[L" + ORIENTED_DIR + ";", Opcodes.INTEGER, Opcodes.INTEGER}, 0, null));
-        il.add(new VarInsnNode(Opcodes.ILOAD, 3));
-        il.add(new VarInsnNode(Opcodes.ILOAD, 2));
-        il.add(new JumpInsnNode(Opcodes.IF_ICMPGE, lEnd));
-        for (int activeConst : new int[]{Opcodes.ICONST_0, Opcodes.ICONST_1}) {
-            il.add(new VarInsnNode(Opcodes.ALOAD, 0));
-            il.add(new TypeInsnNode(Opcodes.NEW, PORTABLE_GRID_KEY));
-            il.add(new InsnNode(Opcodes.DUP));
-            il.add(new VarInsnNode(Opcodes.ALOAD, 1));
-            il.add(new VarInsnNode(Opcodes.ILOAD, 3));
-            il.add(new InsnNode(Opcodes.AALOAD));
-            il.add(new InsnNode(activeConst));
-            il.add(new FieldInsnNode(Opcodes.GETSTATIC, PORTABLE_GRID, "NO_DISK", "L" + DISK + ";"));
-            il.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, PORTABLE_GRID_KEY, "<init>", "(L" + ORIENTED_DIR + ";ZL" + DISK + ";)V", false));
-            il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, MODEL_BAKER, "compute", "(L" + SHARED_OP_KEY + ";)Ljava/lang/Object;", true));
-            il.add(new InsnNode(Opcodes.POP));
-        }
-        il.add(new IincInsnNode(3, 1));
-        il.add(new JumpInsnNode(Opcodes.GOTO, lLoop));
-        il.add(lEnd);
-        il.add(new FrameNode(Opcodes.F_CHOP, 3, null, 0, null));
-        il.add(new InsnNode(Opcodes.RETURN));
-        helper.maxStack = 7;
-        helper.maxLocals = 4;
-        cn.methods.add(helper);
+        ensureField(cn, Opcodes.ACC_PRIVATE, "oalgo$inactiveByDir", PART_ARR);
+        ensureField(cn, Opcodes.ACC_PRIVATE, "oalgo$activeByDir", PART_ARR);
+        addBakeOrientedHelper(cn);
 
         MethodNode ctor = findMethod(cn, "<init>", "(Lnet/minecraft/client/resources/model/sprite/Material$Baked;L" + MODEL_BAKER + ";)V");
         if (ctor == null) throw new IllegalStateException("Missing PortableGridBlockStateModel.<init>");
-        InsnList call = new InsnList();
-        call.add(new VarInsnNode(Opcodes.ALOAD, 2));
-        call.add(new MethodInsnNode(Opcodes.INVOKESTATIC, PORTABLE_GRID, HELPER_NAME, "(L" + MODEL_BAKER + ";)V", false));
-        injectBeforeReturn(ctor, call);
+        InsnList init = new InsnList();
+        init.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        init.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        init.add(new FieldInsnNode(Opcodes.GETSTATIC, PORTABLE_GRID_PROPS, "INACTIVE_MODEL", "L" + ID + ";"));
+        init.add(new MethodInsnNode(Opcodes.INVOKESTATIC, PORTABLE_GRID, "oalgo$bakeOriented", "(L" + MODEL_BAKER + ";L" + ID + ";)" + PART_ARR, false));
+        init.add(new FieldInsnNode(Opcodes.PUTFIELD, PORTABLE_GRID, "oalgo$inactiveByDir", PART_ARR));
+        init.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        init.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        init.add(new FieldInsnNode(Opcodes.GETSTATIC, PORTABLE_GRID_PROPS, "ACTIVE_MODEL", "L" + ID + ";"));
+        init.add(new MethodInsnNode(Opcodes.INVOKESTATIC, PORTABLE_GRID, "oalgo$bakeOriented", "(L" + MODEL_BAKER + ";L" + ID + ";)" + PART_ARR, false));
+        init.add(new FieldInsnNode(Opcodes.PUTFIELD, PORTABLE_GRID, "oalgo$activeByDir", PART_ARR));
+        injectBeforeReturn(ctor, init);
 
-        MethodNode cp2 = findMethod(cn, "collectParts", "(Lnet/minecraft/util/RandomSource;Ljava/util/List;)V");
+        MethodNode cp5 = findMethod(cn, "collectParts", CP5_DESC);
+        if (cp5 == null) throw new IllegalStateException("Missing PortableGrid collectParts(5)");
+        cp5.instructions.clear();
+        cp5.tryCatchBlocks.clear();
+        cp5.localVariables = null;
+        InsnList il = cp5.instructions;
+        LabelNode lInactive = new LabelNode();
+        LabelNode lHaveActive = new LabelNode();
+        LabelNode lRet = new LabelNode();
+        LabelNode lUseInactive = new LabelNode();
+        LabelNode lEmit = new LabelNode();
+        il.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        il.add(new FieldInsnNode(Opcodes.GETSTATIC, PORTABLE_GRID_BLOCK, "ACTIVE", "L" + BOOL_PROP + ";"));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, BLOCK_STATE, "hasProperty", "(L" + PROPERTY + ";)Z", false));
+        il.add(new JumpInsnNode(Opcodes.IFEQ, lInactive));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        il.add(new FieldInsnNode(Opcodes.GETSTATIC, PORTABLE_GRID_BLOCK, "ACTIVE", "L" + BOOL_PROP + ";"));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, BLOCK_STATE, "getValue", "(L" + PROPERTY + ";)Ljava/lang/Comparable;", false));
+        il.add(new TypeInsnNode(Opcodes.CHECKCAST, "java/lang/Boolean"));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/Boolean", "booleanValue", "()Z", false));
+        il.add(new JumpInsnNode(Opcodes.GOTO, lHaveActive));
+        il.add(lInactive);
+        il.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+        il.add(new InsnNode(Opcodes.ICONST_0));
+        il.add(lHaveActive);
+        il.add(new FrameNode(Opcodes.F_SAME1, 0, null, 1, new Object[]{Opcodes.INTEGER}));
+        il.add(new VarInsnNode(Opcodes.ISTORE, 6));
+        il.add(new FieldInsnNode(Opcodes.GETSTATIC, ORIENTED_DIR_TYPE, "INSTANCE", "L" + DIR_TYPE + ";"));
+        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, DIR_TYPE, "getProperty", "()L" + ENUM_PROP + ";", true));
+        il.add(new VarInsnNode(Opcodes.ASTORE, 7));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 7));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, BLOCK_STATE, "hasProperty", "(L" + PROPERTY + ";)Z", false));
+        il.add(new JumpInsnNode(Opcodes.IFEQ, lRet));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 7));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, BLOCK_STATE, "getValue", "(L" + PROPERTY + ";)Ljava/lang/Comparable;", false));
+        il.add(new TypeInsnNode(Opcodes.CHECKCAST, ORIENTED_DIR));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ORIENTED_DIR, "ordinal", "()I", false));
+        il.add(new VarInsnNode(Opcodes.ISTORE, 8));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 5));
+        il.add(new VarInsnNode(Opcodes.ILOAD, 6));
+        il.add(new JumpInsnNode(Opcodes.IFEQ, lUseInactive));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        il.add(new FieldInsnNode(Opcodes.GETFIELD, PORTABLE_GRID, "oalgo$activeByDir", PART_ARR));
+        il.add(new JumpInsnNode(Opcodes.GOTO, lEmit));
+        il.add(lUseInactive);
+        il.add(new FrameNode(Opcodes.F_APPEND, 3, new Object[]{Opcodes.INTEGER, ENUM_PROP, Opcodes.INTEGER}, 1, new Object[]{"java/util/List"}));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        il.add(new FieldInsnNode(Opcodes.GETFIELD, PORTABLE_GRID, "oalgo$inactiveByDir", PART_ARR));
+        il.add(lEmit);
+        il.add(new FrameNode(Opcodes.F_FULL, 9, new Object[]{PORTABLE_GRID, BLOCK_TINT, BLOCK_POS, BLOCK_STATE, RANDOM, "java/util/List", Opcodes.INTEGER, ENUM_PROP, Opcodes.INTEGER}, 2, new Object[]{"java/util/List", PART_ARR}));
+        il.add(new VarInsnNode(Opcodes.ILOAD, 8));
+        il.add(new InsnNode(Opcodes.AALOAD));
+        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/List", "add", "(Ljava/lang/Object;)Z", true));
+        il.add(new InsnNode(Opcodes.POP));
+        il.add(lRet);
+        il.add(new FrameNode(Opcodes.F_FULL, 8, new Object[]{PORTABLE_GRID, BLOCK_TINT, BLOCK_POS, BLOCK_STATE, RANDOM, "java/util/List", Opcodes.INTEGER, ENUM_PROP}, 0, null));
+        il.add(new InsnNode(Opcodes.RETURN));
+        cp5.maxStack = 4;
+        cp5.maxLocals = 9;
+
+        MethodNode cp2 = findMethod(cn, "collectParts", CP2_DESC);
         if (cp2 != null) {
             cp2.instructions.clear();
             cp2.tryCatchBlocks.clear();
             cp2.localVariables = null;
             cp2.instructions.add(new VarInsnNode(Opcodes.ALOAD, 2));
             cp2.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
-            cp2.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, PORTABLE_GRID, "modelBaker", "L" + MODEL_BAKER + ";"));
-            cp2.instructions.add(new TypeInsnNode(Opcodes.NEW, PORTABLE_GRID_KEY));
-            cp2.instructions.add(new InsnNode(Opcodes.DUP));
+            cp2.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, PORTABLE_GRID, "oalgo$inactiveByDir", PART_ARR));
             cp2.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, ORIENTED_DIR, "NORTH", "L" + ORIENTED_DIR + ";"));
-            cp2.instructions.add(new InsnNode(Opcodes.ICONST_0));
-            cp2.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, PORTABLE_GRID, "NO_DISK", "L" + DISK + ";"));
-            cp2.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, PORTABLE_GRID_KEY, "<init>", "(L" + ORIENTED_DIR + ";ZL" + DISK + ";)V", false));
-            cp2.instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, MODEL_BAKER, "compute", "(L" + SHARED_OP_KEY + ";)Ljava/lang/Object;", true));
-            cp2.instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, "java/util/Collection"));
-            cp2.instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/List", "addAll", "(Ljava/util/Collection;)Z", true));
+            cp2.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ORIENTED_DIR, "ordinal", "()I", false));
+            cp2.instructions.add(new InsnNode(Opcodes.AALOAD));
+            cp2.instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/List", "add", "(Ljava/lang/Object;)Z", true));
             cp2.instructions.add(new InsnNode(Opcodes.POP));
             cp2.instructions.add(new InsnNode(Opcodes.RETURN));
-            cp2.maxStack = 7;
+            cp2.maxStack = 4;
             cp2.maxLocals = 3;
         }
+        addV2Marker(cn);
     }
 
     static void patchCable(ClassNode cn) {
+        stripOldV1Helper(cn);
         patchInterfaceAndFlags(cn);
+        ensureField(cn, Opcodes.ACC_PRIVATE, "oalgo$core", PART_DESC);
+        ensureField(cn, Opcodes.ACC_PRIVATE, "oalgo$extByDir", PART_ARR);
+        ensureField(cn, Opcodes.ACC_PRIVATE, "oalgo$partInactiveByDir", PART_ARR);
+        ensureField(cn, Opcodes.ACC_PRIVATE, "oalgo$partActiveByDir", PART_ARR);
+        addBakeByDirHelper(cn);
 
-        MethodNode helper = new MethodNode(
-            Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC,
-            HELPER_NAME,
-            "(L" + MODEL_BAKER + ";L" + DYE_COLOR + ";)V",
+        // Private instance helper: void oalgo$initParts(ModelBaker baker, DyeColor color, CablePart part)
+        MethodNode initH = new MethodNode(
+            Opcodes.ACC_PRIVATE,
+            "oalgo$initParts",
+            "(L" + MODEL_BAKER + ";L" + DYE_COLOR + ";L" + CABLE_PART + ";)V",
             null, null
         );
-        InsnList il = helper.instructions;
-        // Core
-        il.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        il.add(new TypeInsnNode(Opcodes.NEW, CABLE_CORE_KEY));
-        il.add(new InsnNode(Opcodes.DUP));
-        il.add(new VarInsnNode(Opcodes.ALOAD, 1));
-        il.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, CABLE_CORE_KEY, "<init>", "(L" + DYE_COLOR + ";)V", false));
-        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, MODEL_BAKER, "compute", "(L" + SHARED_OP_KEY + ";)Ljava/lang/Object;", true));
-        il.add(new InsnNode(Opcodes.POP));
-        // NONE connections
-        il.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        il.add(new TypeInsnNode(Opcodes.NEW, CABLE_SHARED_KEY));
-        il.add(new InsnNode(Opcodes.DUP));
-        il.add(new VarInsnNode(Opcodes.ALOAD, 1));
-        il.add(new FieldInsnNode(Opcodes.GETSTATIC, CABLE_CONNS, "NONE", "L" + CABLE_CONNS + ";"));
-        il.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, CABLE_SHARED_KEY, "<init>", "(L" + DYE_COLOR + ";L" + CABLE_CONNS + ";)V", false));
-        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, MODEL_BAKER, "compute", "(L" + SHARED_OP_KEY + ";)Ljava/lang/Object;", true));
-        il.add(new InsnNode(Opcodes.POP));
-        // ALL 6 extensions
-        il.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        il.add(new TypeInsnNode(Opcodes.NEW, CABLE_SHARED_KEY));
-        il.add(new InsnNode(Opcodes.DUP));
-        il.add(new VarInsnNode(Opcodes.ALOAD, 1));
-        il.add(new TypeInsnNode(Opcodes.NEW, CABLE_CONNS));
-        il.add(new InsnNode(Opcodes.DUP));
-        for (int k = 0; k < 6; k++) il.add(new InsnNode(Opcodes.ICONST_1));
-        il.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, CABLE_CONNS, "<init>", "(ZZZZZZ)V", false));
-        il.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, CABLE_SHARED_KEY, "<init>", "(L" + DYE_COLOR + ";L" + CABLE_CONNS + ";)V", false));
-        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, MODEL_BAKER, "compute", "(L" + SHARED_OP_KEY + ";)Ljava/lang/Object;", true));
-        il.add(new InsnNode(Opcodes.POP));
-        il.add(new InsnNode(Opcodes.RETURN));
-        helper.maxStack = 12;
-        helper.maxLocals = 2;
-        cn.methods.add(helper);
+        InsnList hi = initH.instructions;
+        LabelNode lCheckActive = new LabelNode();
+        LabelNode lDonePart = new LabelNode();
+        // String cName = color.getName(); (local 4)
+        hi.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        hi.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, DYE_COLOR, "getName", "()Ljava/lang/String;", false));
+        hi.add(new VarInsnNode(Opcodes.ASTORE, 4));
+        // this.oalgo$core = SimpleModelWrapper.bake(baker, IdentifierUtil.createIdentifier("block/cable/core/".concat(cName)), BlockModelRotation.IDENTITY);
+        hi.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        hi.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        hi.add(new LdcInsnNode("block/cable/core/"));
+        hi.add(new VarInsnNode(Opcodes.ALOAD, 4));
+        hi.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/String", "concat", "(Ljava/lang/String;)Ljava/lang/String;", false));
+        hi.add(new MethodInsnNode(Opcodes.INVOKESTATIC, ID_UTIL, "createIdentifier", "(Ljava/lang/String;)L" + ID + ";", false));
+        hi.add(new FieldInsnNode(Opcodes.GETSTATIC, BLOCK_ROT, "IDENTITY", "L" + BLOCK_ROT + ";"));
+        hi.add(new MethodInsnNode(Opcodes.INVOKESTATIC, SIMPLE_WRAPPER, "bake", "(L" + MODEL_BAKER + ";L" + ID + ";L" + MODEL_STATE + ";)" + PART_DESC, false));
+        hi.add(new FieldInsnNode(Opcodes.PUTFIELD, CABLE, "oalgo$core", PART_DESC));
+        // this.oalgo$extByDir = oalgo$bakeByDir(baker, IdentifierUtil.createIdentifier("block/cable/extension/".concat(cName)));
+        hi.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        hi.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        hi.add(new LdcInsnNode("block/cable/extension/"));
+        hi.add(new VarInsnNode(Opcodes.ALOAD, 4));
+        hi.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/String", "concat", "(Ljava/lang/String;)Ljava/lang/String;", false));
+        hi.add(new MethodInsnNode(Opcodes.INVOKESTATIC, ID_UTIL, "createIdentifier", "(Ljava/lang/String;)L" + ID + ";", false));
+        hi.add(new MethodInsnNode(Opcodes.INVOKESTATIC, CABLE, "oalgo$bakeByDir", "(L" + MODEL_BAKER + ";L" + ID + ";)" + PART_ARR, false));
+        hi.add(new FieldInsnNode(Opcodes.PUTFIELD, CABLE, "oalgo$extByDir", PART_ARR));
+        // if (part instanceof SimpleCablePart scp) { oalgo$partInactiveByDir = oalgo$bakeByDir(baker, scp.model); }
+        hi.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        hi.add(new TypeInsnNode(Opcodes.INSTANCEOF, SIMPLE_CABLE_PART));
+        hi.add(new JumpInsnNode(Opcodes.IFEQ, lCheckActive));
+        hi.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        hi.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        hi.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        hi.add(new TypeInsnNode(Opcodes.CHECKCAST, SIMPLE_CABLE_PART));
+        hi.add(new FieldInsnNode(Opcodes.GETFIELD, SIMPLE_CABLE_PART, "model", "L" + ID + ";"));
+        hi.add(new MethodInsnNode(Opcodes.INVOKESTATIC, CABLE, "oalgo$bakeByDir", "(L" + MODEL_BAKER + ";L" + ID + ";)" + PART_ARR, false));
+        hi.add(new FieldInsnNode(Opcodes.PUTFIELD, CABLE, "oalgo$partInactiveByDir", PART_ARR));
+        hi.add(new JumpInsnNode(Opcodes.GOTO, lDonePart));
+        // else if (part instanceof ActiveInactiveCablePart acp) { ... }
+        hi.add(lCheckActive);
+        hi.add(new FrameNode(Opcodes.F_APPEND, 1, new Object[]{"java/lang/String"}, 0, null));
+        hi.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        hi.add(new TypeInsnNode(Opcodes.INSTANCEOF, ACTIVE_CABLE_PART));
+        hi.add(new JumpInsnNode(Opcodes.IFEQ, lDonePart));
+        hi.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        hi.add(new TypeInsnNode(Opcodes.CHECKCAST, ACTIVE_CABLE_PART));
+        hi.add(new VarInsnNode(Opcodes.ASTORE, 5));
+        hi.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        hi.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        hi.add(new VarInsnNode(Opcodes.ALOAD, 5));
+        hi.add(new FieldInsnNode(Opcodes.GETFIELD, ACTIVE_CABLE_PART, "inactiveModel", "L" + ID + ";"));
+        hi.add(new MethodInsnNode(Opcodes.INVOKESTATIC, CABLE, "oalgo$bakeByDir", "(L" + MODEL_BAKER + ";L" + ID + ";)" + PART_ARR, false));
+        hi.add(new FieldInsnNode(Opcodes.PUTFIELD, CABLE, "oalgo$partInactiveByDir", PART_ARR));
+        hi.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        hi.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        hi.add(new VarInsnNode(Opcodes.ALOAD, 5));
+        hi.add(new FieldInsnNode(Opcodes.GETFIELD, ACTIVE_CABLE_PART, "activeModel", "L" + ID + ";"));
+        hi.add(new MethodInsnNode(Opcodes.INVOKESTATIC, CABLE, "oalgo$bakeByDir", "(L" + MODEL_BAKER + ";L" + ID + ";)" + PART_ARR, false));
+        hi.add(new FieldInsnNode(Opcodes.PUTFIELD, CABLE, "oalgo$partActiveByDir", PART_ARR));
+        hi.add(lDonePart);
+        hi.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+        hi.add(new InsnNode(Opcodes.RETURN));
+        initH.maxStack = 6;
+        initH.maxLocals = 6;
+        cn.methods.add(initH);
 
-        MethodNode ctor = findMethod(cn, "<init>", "(Lnet/minecraft/client/resources/model/sprite/Material$Baked;L" + MODEL_BAKER + ";L" + DYE_COLOR + ";Lcom/refinedmods/refinedstorage/neoforge/networking/CablePart;)V");
+        MethodNode ctor = findMethod(cn, "<init>", "(Lnet/minecraft/client/resources/model/sprite/Material$Baked;L" + MODEL_BAKER + ";L" + DYE_COLOR + ";L" + CABLE_PART + ";)V");
         if (ctor == null) throw new IllegalStateException("Missing CableBlockStateModel.<init>");
         InsnList call = new InsnList();
+        call.add(new VarInsnNode(Opcodes.ALOAD, 0));
         call.add(new VarInsnNode(Opcodes.ALOAD, 2));
         call.add(new VarInsnNode(Opcodes.ALOAD, 3));
-        call.add(new MethodInsnNode(Opcodes.INVOKESTATIC, CABLE, HELPER_NAME, "(L" + MODEL_BAKER + ";L" + DYE_COLOR + ";)V", false));
+        call.add(new VarInsnNode(Opcodes.ALOAD, 4));
+        call.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, CABLE, "oalgo$initParts", "(L" + MODEL_BAKER + ";L" + DYE_COLOR + ";L" + CABLE_PART + ";)V", false));
         injectBeforeReturn(ctor, call);
+
+        // Rewrite 5-arg collectParts to use pre-baked fields ONLY (zero ModelBaker calls!)
+        MethodNode cp5 = findMethod(cn, "collectParts", CP5_DESC);
+        if (cp5 == null) throw new IllegalStateException("Missing Cable collectParts(5)");
+        cp5.instructions.clear();
+        cp5.tryCatchBlocks.clear();
+        cp5.localVariables = null;
+        InsnList il = cp5.instructions;
+        LabelNode lAfterConns = new LabelNode();
+        LabelNode lDirLoop = new LabelNode();
+        LabelNode lDirNext = new LabelNode();
+        LabelNode lAfterPart = new LabelNode();
+        LabelNode lPartInactive = new LabelNode();
+        // parts.add(this.oalgo$core);
+        il.add(new VarInsnNode(Opcodes.ALOAD, 5));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        il.add(new FieldInsnNode(Opcodes.GETFIELD, CABLE, "oalgo$core", PART_DESC));
+        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/List", "add", "(Ljava/lang/Object;)Z", true));
+        il.add(new InsnNode(Opcodes.POP));
+        // CableConnections conns = level.getModelData(pos).get(ModelProperties.CABLE_CONNECTIONS); (local 6)
+        il.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, BLOCK_TINT, "getModelData", "(L" + BLOCK_POS + ";)L" + MODEL_DATA + ";", true));
+        il.add(new FieldInsnNode(Opcodes.GETSTATIC, MODEL_PROPS, "CABLE_CONNECTIONS", "L" + MODEL_PROP + ";"));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, MODEL_DATA, "get", "(L" + MODEL_PROP + ";)Ljava/lang/Object;", false));
+        il.add(new TypeInsnNode(Opcodes.CHECKCAST, CABLE_CONNS));
+        il.add(new VarInsnNode(Opcodes.ASTORE, 6));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 6));
+        il.add(new JumpInsnNode(Opcodes.IFNULL, lAfterConns));
+        // for (Direction d : Direction.values()) if (conns.isConnected(d)) parts.add(oalgo$extByDir[d.ordinal()]);
+        il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, DIRECTION, "values", "()[L" + DIRECTION + ";", false));
+        il.add(new VarInsnNode(Opcodes.ASTORE, 7));
+        il.add(new InsnNode(Opcodes.ICONST_0));
+        il.add(new VarInsnNode(Opcodes.ISTORE, 8));
+        il.add(lDirLoop);
+        il.add(new FrameNode(Opcodes.F_APPEND, 3, new Object[]{CABLE_CONNS, "[L" + DIRECTION + ";", Opcodes.INTEGER}, 0, null));
+        il.add(new VarInsnNode(Opcodes.ILOAD, 8));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 7));
+        il.add(new InsnNode(Opcodes.ARRAYLENGTH));
+        il.add(new JumpInsnNode(Opcodes.IF_ICMPGE, lAfterConns));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 6));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 7));
+        il.add(new VarInsnNode(Opcodes.ILOAD, 8));
+        il.add(new InsnNode(Opcodes.AALOAD));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, CABLE_CONNS, "isConnected", "(L" + DIRECTION + ";)Z", false));
+        il.add(new JumpInsnNode(Opcodes.IFEQ, lDirNext));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 5));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        il.add(new FieldInsnNode(Opcodes.GETFIELD, CABLE, "oalgo$extByDir", PART_ARR));
+        il.add(new VarInsnNode(Opcodes.ILOAD, 8));
+        il.add(new InsnNode(Opcodes.AALOAD));
+        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/List", "add", "(Ljava/lang/Object;)Z", true));
+        il.add(new InsnNode(Opcodes.POP));
+        il.add(lDirNext);
+        il.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+        il.add(new IincInsnNode(8, 1));
+        il.add(new JumpInsnNode(Opcodes.GOTO, lDirLoop));
+        // Part attachment (importer/exporter/external_storage/constructor/destructor)
+        il.add(lAfterConns);
+        il.add(new FrameNode(Opcodes.F_FULL, 7, new Object[]{CABLE, BLOCK_TINT, BLOCK_POS, BLOCK_STATE, RANDOM, "java/util/List", CABLE_CONNS}, 0, null));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        il.add(new FieldInsnNode(Opcodes.GETFIELD, CABLE, "oalgo$partInactiveByDir", PART_ARR));
+        il.add(new JumpInsnNode(Opcodes.IFNULL, lAfterPart));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, BLOCK_STATE, "getBlock", "()Lnet/minecraft/world/level/block/Block;", false));
+        il.add(new VarInsnNode(Opcodes.ASTORE, 7));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 7));
+        il.add(new TypeInsnNode(Opcodes.INSTANCEOF, ABSTRACT_DIR_BLOCK));
+        il.add(new JumpInsnNode(Opcodes.IFEQ, lAfterPart));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 7));
+        il.add(new TypeInsnNode(Opcodes.CHECKCAST, ABSTRACT_DIR_BLOCK));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ABSTRACT_DIR_BLOCK, "getDirection", "(L" + BLOCK_STATE + ";)Ljava/lang/Object;", false));
+        il.add(new VarInsnNode(Opcodes.ASTORE, 8));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 8));
+        il.add(new TypeInsnNode(Opcodes.INSTANCEOF, DIRECTION));
+        il.add(new JumpInsnNode(Opcodes.IFEQ, lAfterPart));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 8));
+        il.add(new TypeInsnNode(Opcodes.CHECKCAST, DIRECTION));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, DIRECTION, "ordinal", "()I", false));
+        il.add(new VarInsnNode(Opcodes.ISTORE, 9));
+        // If active array != null && state has ACTIVE && state.getValue(ACTIVE) -> emit active, else inactive
+        il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        il.add(new FieldInsnNode(Opcodes.GETFIELD, CABLE, "oalgo$partActiveByDir", PART_ARR));
+        il.add(new JumpInsnNode(Opcodes.IFNULL, lPartInactive));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        il.add(new FieldInsnNode(Opcodes.GETSTATIC, CD_BLOCK, "ACTIVE", "L" + BOOL_PROP + ";"));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, BLOCK_STATE, "hasProperty", "(L" + PROPERTY + ";)Z", false));
+        il.add(new JumpInsnNode(Opcodes.IFEQ, lPartInactive));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        il.add(new FieldInsnNode(Opcodes.GETSTATIC, CD_BLOCK, "ACTIVE", "L" + BOOL_PROP + ";"));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, BLOCK_STATE, "getValue", "(L" + PROPERTY + ";)Ljava/lang/Comparable;", false));
+        il.add(new TypeInsnNode(Opcodes.CHECKCAST, "java/lang/Boolean"));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/Boolean", "booleanValue", "()Z", false));
+        il.add(new JumpInsnNode(Opcodes.IFEQ, lPartInactive));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 5));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        il.add(new FieldInsnNode(Opcodes.GETFIELD, CABLE, "oalgo$partActiveByDir", PART_ARR));
+        il.add(new VarInsnNode(Opcodes.ILOAD, 9));
+        il.add(new InsnNode(Opcodes.AALOAD));
+        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/List", "add", "(Ljava/lang/Object;)Z", true));
+        il.add(new InsnNode(Opcodes.POP));
+        il.add(new JumpInsnNode(Opcodes.GOTO, lAfterPart));
+        il.add(lPartInactive);
+        il.add(new FrameNode(Opcodes.F_APPEND, 3, new Object[]{"net/minecraft/world/level/block/Block", "java/lang/Object", Opcodes.INTEGER}, 0, null));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 5));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        il.add(new FieldInsnNode(Opcodes.GETFIELD, CABLE, "oalgo$partInactiveByDir", PART_ARR));
+        il.add(new VarInsnNode(Opcodes.ILOAD, 9));
+        il.add(new InsnNode(Opcodes.AALOAD));
+        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/List", "add", "(Ljava/lang/Object;)Z", true));
+        il.add(new InsnNode(Opcodes.POP));
+        il.add(lAfterPart);
+        il.add(new FrameNode(Opcodes.F_FULL, 7, new Object[]{CABLE, BLOCK_TINT, BLOCK_POS, BLOCK_STATE, RANDOM, "java/util/List", CABLE_CONNS}, 0, null));
+        il.add(new InsnNode(Opcodes.RETURN));
+        cp5.maxStack = 4;
+        cp5.maxLocals = 10;
+
+        // 2-arg collectParts
+        MethodNode cp2 = findMethod(cn, "collectParts", CP2_DESC);
+        if (cp2 != null) {
+            cp2.instructions.clear();
+            cp2.tryCatchBlocks.clear();
+            cp2.localVariables = null;
+            cp2.instructions.add(new VarInsnNode(Opcodes.ALOAD, 2));
+            cp2.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            cp2.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, CABLE, "oalgo$core", PART_DESC));
+            cp2.instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/List", "add", "(Ljava/lang/Object;)Z", true));
+            cp2.instructions.add(new InsnNode(Opcodes.POP));
+            cp2.instructions.add(new InsnNode(Opcodes.RETURN));
+            cp2.maxStack = 3;
+            cp2.maxLocals = 3;
+        }
+        addV2Marker(cn);
+    }
+
+    static boolean isPartFieldsPublic(ClassNode cn) {
+        for (FieldNode fn : cn.fields) {
+            if ((fn.name.equals("model") || fn.name.equals("activeModel") || fn.name.equals("inactiveModel"))
+                && (fn.access & Opcodes.ACC_PUBLIC) == 0) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    static void makePartFieldsPublic(ClassNode cn) {
+        for (FieldNode fn : cn.fields) {
+            if (fn.name.equals("model") || fn.name.equals("activeModel") || fn.name.equals("inactiveModel")) {
+                fn.access = (fn.access & ~(Opcodes.ACC_PRIVATE | Opcodes.ACC_PROTECTED)) | Opcodes.ACC_PUBLIC;
+            }
+        }
     }
 
     public static void main(String[] args) throws Exception {
@@ -421,11 +819,11 @@ public class PatchRsPrebakeModels {
         Path inPath = Paths.get(args[1]);
         Path outPath = args.length > 2 ? Paths.get(args[2]) : null;
         byte[] bytes = Files.readAllBytes(inPath);
-        ClassReader cr = new ClassReader(bytes);
         ClassNode cn = new ClassNode();
-        cr.accept(cn, 0);
+        new ClassReader(bytes).accept(cn, 0);
 
-        boolean patched = isAlreadyPatched(cn);
+        boolean isCablePart = cn.name.equals(SIMPLE_CABLE_PART) || cn.name.equals(ACTIVE_CABLE_PART);
+        boolean patched = isCablePart ? isPartFieldsPublic(cn) : hasMethod(cn, MARKER_V2);
         if ("--check".equals(mode)) {
             System.out.println(cn.name + ": " + (patched ? "PATCHED" : "UNPATCHED"));
             System.exit(patched ? 0 : 1);
@@ -440,12 +838,12 @@ public class PatchRsPrebakeModels {
             case DISK_IFACE -> patchDiskInterface(cn);
             case PORTABLE_GRID -> patchPortableGrid(cn);
             case CABLE -> patchCable(cn);
+            case SIMPLE_CABLE_PART, ACTIVE_CABLE_PART -> makePartFieldsPublic(cn);
             default -> throw new IllegalArgumentException("Unexpected class: " + cn.name);
         }
         ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         cn.accept(cw);
         byte[] outBytes = cw.toByteArray();
-        // Verify rewritten bytecode with BasicVerifier
         ClassNode vcn = new ClassNode();
         new ClassReader(outBytes).accept(vcn, 0);
         verifyClass(vcn);
@@ -460,6 +858,13 @@ TARGET_CLASSES = [
     "com/refinedmods/refinedstorage/neoforge/storage/diskinterface/DiskInterfaceBlockStateModel.class",
     "com/refinedmods/refinedstorage/neoforge/storage/portablegrid/PortableGridBlockStateModel.class",
     "com/refinedmods/refinedstorage/neoforge/networking/CableBlockStateModel.class",
+    "com/refinedmods/refinedstorage/neoforge/networking/SimpleCablePart.class",
+    "com/refinedmods/refinedstorage/neoforge/networking/ActiveInactiveCablePart.class",
+]
+
+CABLE_BASE_JSONS = [
+    "assets/refinedstorage/models/block/cable/core/base.json",
+    "assets/refinedstorage/models/block/cable/extension/base.json",
 ]
 
 
@@ -483,13 +888,26 @@ def find_asm_classpath():
 
 
 def compile_helper(tmp_dir, asm_cp):
-    src = os.path.join(tmp_dir, "PatchRsPrebakeModels.java")
+    src = os.path.join(tmp_dir, "PatchRsPrebakeModelsV2.java")
     with open(src, "w", encoding="utf-8") as f:
         f.write(JAVA_SRC)
-    subprocess.run(
-        ["javac", "-cp", asm_cp, "-d", tmp_dir, src],
-        check=True,
-    )
+    subprocess.run(["javac", "-cp", asm_cp, "-d", tmp_dir, src], check=True)
+
+
+def check_cable_base_json(raw_bytes):
+    obj = json.loads(raw_bytes.decode("utf-8"))
+    tex = obj.get("textures")
+    return isinstance(tex, dict) and tex.get("particle") == "#cable"
+
+
+def patch_cable_base_json(raw_bytes):
+    obj = json.loads(raw_bytes.decode("utf-8"))
+    tex = obj.get("textures")
+    if not isinstance(tex, dict):
+        tex = {}
+        obj["textures"] = tex
+    tex["particle"] = "#cable"
+    return (json.dumps(obj, indent=2) + "\n").encode("utf-8")
 
 
 def rewrite_jar_deterministic(jar_path, replacements):
@@ -521,9 +939,9 @@ def main():
     try:
         with zipfile.ZipFile(args.jar_path, "r") as z:
             names = set(z.namelist())
-            missing = [c for c in TARGET_CLASSES if c not in names]
+            missing = [c for c in TARGET_CLASSES + CABLE_BASE_JSONS if c not in names]
             if missing:
-                print(f"ERROR: Target classes not found in JAR: {missing}", file=sys.stderr)
+                print(f"ERROR: Target entries not found in JAR: {missing}", file=sys.stderr)
                 sys.exit(2)
     except zipfile.BadZipFile:
         print(f"ERROR: Not a valid JAR/ZIP: {args.jar_path}", file=sys.stderr)
@@ -541,8 +959,13 @@ def main():
                     in_f = os.path.join(tmp, os.path.basename(cls))
                     with open(in_f, "wb") as f:
                         f.write(z.read(cls))
-                    r = subprocess.run(["java", "-cp", cp, "PatchRsPrebakeModels", "--check", in_f])
+                    r = subprocess.run(["java", "-cp", cp, "PatchRsPrebakeModelsV2", "--check", in_f])
                     if r.returncode != 0:
+                        all_patched = False
+                for jp in CABLE_BASE_JSONS:
+                    ok = check_cable_base_json(z.read(jp))
+                    print(f"{jp}: {'PATCHED' if ok else 'UNPATCHED'}")
+                    if not ok:
                         all_patched = False
             sys.exit(0 if all_patched else 1)
 
@@ -554,14 +977,21 @@ def main():
                 with open(in_f, "wb") as f:
                     f.write(z.read(cls))
                 subprocess.run(
-                    ["java", "-cp", cp, "PatchRsPrebakeModels", "--apply", in_f, out_f],
+                    ["java", "-cp", cp, "PatchRsPrebakeModelsV2", "--apply", in_f, out_f],
                     check=True,
                 )
                 with open(out_f, "rb") as f:
                     replacements[cls] = f.read()
+            for jp in CABLE_BASE_JSONS:
+                raw = z.read(jp)
+                if not check_cable_base_json(raw):
+                    replacements[jp] = patch_cable_base_json(raw)
+                    print(f"{jp}: PATCHED_OK")
+                else:
+                    print(f"{jp}: ALREADY_PATCHED")
 
         rewrite_jar_deterministic(args.jar_path, replacements)
-        print(f"OK: Patched {len(replacements)} RefinedStorage BlockStateModel classes in {args.jar_path}")
+        print(f"OK: Patched {len(TARGET_CLASSES)} RS classes + {len(CABLE_BASE_JSONS)} cable base JSONs in {args.jar_path}")
 
 
 if __name__ == "__main__":
