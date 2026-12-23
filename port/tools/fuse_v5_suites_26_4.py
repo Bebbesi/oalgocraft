@@ -97,6 +97,7 @@ class FusionSpec:
     embed_standalone_jij: tuple[str, ...] = ()
     refresh_jij_from_standalone: tuple[tuple[str, str], ...] = ()  # (coord, standalone_jar_name)
     mod_loader: str = "javafml"
+    extra_files: tuple[tuple[str, str], ...] = ()  # (zip_entry_path, utf8_text)
 
 
 # Complete verified Full Tier 1 + Tier 2 + Tier 3 Fusion Specification
@@ -251,7 +252,6 @@ FUSION_SPECS: tuple[FusionSpec, ...] = (
             "BetterF3-NeoForge-26.4-20.0.0+mc26.4.jar",
             "BetterAdvancements-NeoForge-26.4-0.6.0.82.jar",
             "MouseTweaks-neoforge-mc26.4-2.32.jar",
-            "better-advanced-tooltips-2604.1.1-local.1797492811.jar",
             "chat_heads-1.3.4-neoforge-26.4.jar",
         ),
     ),
@@ -265,6 +265,7 @@ FUSION_SPECS: tuple[FusionSpec, ...] = (
             "kubejs-neoforge-26.4-8.0.6.jar",
             "rhino-2101.2.8-local.1797283071.jar",
             "lootjs-26.4.jar",
+            "better-advanced-tooltips-2604.1.1-local.1797492811.jar",
         ),
     ),
     FusionSpec(
@@ -398,6 +399,29 @@ FUSION_SPECS: tuple[FusionSpec, ...] = (
             "hapi-neoforge-26.4-1.2.1.jar",
         ),
         mod_loader="kotlinforforge",
+        # Upstream atmosphere-26.4-neoforge-1.0.18+26.4.jar (JiJ in sliceanddice)
+        # registers the atmosphere:weather_condition datapack registry and calls
+        # Registry.getOrThrow(WeatherCondition.SUNNY) in LevelMixin.isRainingAt,
+        # but shipped with 0 data/ files. Provide the 4 builtin WeatherCondition
+        # entries matching WeatherCondition.CODEC (Biome$Precipitation.CODEC).
+        extra_files=(
+            (
+                "data/minecraft/atmosphere/weather_condition/sunny.json",
+                '{\n  "precipitation": "none"\n}\n',
+            ),
+            (
+                "data/minecraft/atmosphere/weather_condition/rain.json",
+                '{\n  "precipitation": "rain"\n}\n',
+            ),
+            (
+                "data/minecraft/atmosphere/weather_condition/snow.json",
+                '{\n  "precipitation": "snow"\n}\n',
+            ),
+            (
+                "data/minecraft/atmosphere/weather_condition/thunder_storm.json",
+                '{\n  "precipitation": "rain"\n}\n',
+            ),
+        ),
     ),
 
     # --- Tier 3: Shared Libraries & Shared Visuals/HUD Consolidation ---
@@ -1049,6 +1073,15 @@ def merge_pack_mcmeta(chunks: list[tuple[str, bytes]], suite_name: str) -> bytes
     elif max_pf and "min_format" not in base_pack and "supported_formats" not in base_pack:
         base_pack["pack_format"] = max(int(base_pack.get("pack_format", 0)), max_pf)
 
+    # MC 26.4 PackMetadataSection rejects pack_format > 64 (client) or > 81 (server)
+    # unless both mandatory min_format and max_format fields are also present.
+    pf_final = base_pack.get("pack_format")
+    if isinstance(pf_final, int) and pf_final > 64:
+        if "min_format" not in base_pack:
+            base_pack["min_format"] = 15
+        if "max_format" not in base_pack:
+            base_pack["max_format"] = 2147483647
+
     result: dict = {"pack": base_pack}
     if overlays_entries:
         result["overlays"] = {"entries": overlays_entries}
@@ -1470,6 +1503,10 @@ def fuse_one_suite(
             raise ValueError(f"{spec.output}: internal entry collision on {name}")
         out_entries[name] = data
 
+    for extra_path, extra_text in spec.extra_files:
+        if extra_path not in out_entries:
+            out_entries[extra_path] = extra_text.encode("utf-8")
+
     with zipfile.ZipFile(tmp_path, "w") as out_zf:
         for name in sorted(out_entries):
             if name.endswith(".class"):
@@ -1479,7 +1516,11 @@ def fuse_one_suite(
     os.replace(tmp_path, out_path)
 
     # Self-verify written archive
-    verify_jar_integrity(out_path, expected_mod_ids=mod_ids)
+    verify_jar_integrity(
+        out_path,
+        expected_mod_ids=mod_ids,
+        expected_extra_files=spec.extra_files,
+    )
 
     elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 1)
     return {
@@ -1511,7 +1552,11 @@ def fuse_one_suite(
     }
 
 
-def verify_jar_integrity(jar_path: Path, expected_mod_ids: list[str] | None = None) -> dict:
+def verify_jar_integrity(
+    jar_path: Path,
+    expected_mod_ids: list[str] | None = None,
+    expected_extra_files: tuple[tuple[str, str], ...] = (),
+) -> dict:
     with zipfile.ZipFile(jar_path, "r") as zf:
         bad = zf.testzip()
         if bad is not None:
@@ -1557,6 +1602,20 @@ def verify_jar_integrity(jar_path: Path, expected_mod_ids: list[str] | None = No
                     raise ValueError(f"{jar_path.name}: declared JiJ jar missing: {jp}")
                 if info_by_name[jp].compress_type != zipfile.ZIP_STORED:
                     raise ValueError(f"{jar_path.name}: declared JiJ jar not ZIP_STORED: {jp}")
+        if "pack.mcmeta" in name_set:
+            pm = json.loads(zf.read("pack.mcmeta").decode("utf-8-sig"))
+            pk = pm.get("pack")
+            if isinstance(pk, dict):
+                pf = pk.get("pack_format")
+                if isinstance(pf, int) and pf > 64 and ("min_format" not in pk or "max_format" not in pk):
+                    raise ValueError(
+                        f"{jar_path.name}: pack.mcmeta has pack_format={pf} > 64 without mandatory min_format/max_format"
+                    )
+        for extra_path, extra_text in expected_extra_files:
+            if extra_path not in name_set:
+                raise ValueError(f"{jar_path.name}: missing required extra_file {extra_path}")
+            if zf.read(extra_path) != extra_text.encode("utf-8"):
+                raise ValueError(f"{jar_path.name}: extra_file content mismatch for {extra_path}")
     return {"mod_ids": actual_ids, "entries": len(names)}
 
 
@@ -1648,8 +1707,17 @@ def main() -> int:
                 if not jp.is_file():
                     print(f"PENDING: missing fused suite {jp}")
                     return 1
-                verify_jar_integrity(jp)
+                verify_jar_integrity(jp, expected_extra_files=spec.extra_files)
                 checked += 1
+            # Verify betteradvancedtooltips resides in shared KubeJS-Suite (not client-only ClientQoL-Suite)
+            kjs_jar = args.out_dir / "KubeJS-Suite-26.4.jar"
+            cqol_jar = args.out_dir / "ClientQoL-Suite-26.4.jar"
+            kjs_ids = verify_jar_integrity(kjs_jar)["mod_ids"]
+            cqol_ids = verify_jar_integrity(cqol_jar)["mod_ids"]
+            if "betteradvancedtooltips" not in kjs_ids:
+                raise ValueError("KubeJS-Suite-26.4.jar missing required shared modId 'betteradvancedtooltips'")
+            if "betteradvancedtooltips" in cqol_ids:
+                raise ValueError("ClientQoL-Suite-26.4.jar still contains 'betteradvancedtooltips'")
             print(
                 f"OK: verified {checked}/{len(FUSION_SPECS)} fused suites, "
                 f"client={len(orig_client)} (missing=0, dups=0), "
