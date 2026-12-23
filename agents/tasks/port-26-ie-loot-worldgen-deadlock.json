@@ -1,0 +1,11 @@
+{
+  "id": "port-26-ie-loot-worldgen-deadlock",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Stop an Immersive Engineering loot condition from freezing world generation",
+  "description": "The immersiveengineering:blockstate loot condition reads the block at the loot origin with ServerLevel.getBlockState. When a structure rolls loot while it generates (the Twilight Forest Lich Tower fills Mason Jars), the world generation worker waits for the chunk it is generating and the server freezes with no crash report. port/tools/patch_swarm_v21_ie_loot_worldgen_deadlock_26_4.py makes the condition return false when ServerChunkCache.getChunkNow finds no loaded chunk.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Checked in game on the 1.0.21 pack, singleplayer: at Twilight Forest 1000 140 1000 (seed 20261222) the unpatched jar froze the server, with the thread dump showing the wait; with the patched jar the same tower generated twice, and the 36 dimensions were all reached. Not checked: a dedicated server, and the 6.2 % blueprint drop from a trial vault. The patched ImmersiveEngineering-Suite-26.4.jar still has to be built with the script and distributed with the pack."
+}
