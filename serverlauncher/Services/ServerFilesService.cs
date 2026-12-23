@@ -178,7 +178,7 @@ public static class ServerFilesService
         var lines = File.Exists(path) ? File.ReadAllLines(path).ToList() : new List<string>();
         lines.RemoveAll(line => Regex.IsMatch(line.Trim(), @"^-Xm[sx]\S*", RegexOptions.IgnoreCase));
         lines.Insert(0, $"-Xmx{gigabytes}G");
-        lines.Insert(0, $"-Xms{Math.Min(2, gigabytes)}G");
+        lines.Insert(0, $"-Xms{Math.Min(4, gigabytes)}G");
         File.WriteAllLines(path, lines, new UTF8Encoding(false));
     }
 

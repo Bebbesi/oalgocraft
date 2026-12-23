@@ -38,6 +38,7 @@ internal static class AotCacheService
     internal const long MaxClasspathManifestBytes = 64L * 1024; // 64 KiB
     private const string EnableEnvVar = "OALGO_ENABLE_AOT";
     private const string DisableEnvVar = "OALGO_DISABLE_AOT";
+    private static readonly IReadOnlyList<string> ExplicitOffJvmArgs = new[] { "-XX:AOTMode=off" };
 
     internal static string GetCacheDirectory(string clientRoot) =>
         Path.Combine(clientRoot, "cache", "aot");
@@ -55,13 +56,18 @@ internal static class AotCacheService
             if (javaMajor < 25)
                 return AotPlan.Disabled;
 
+            var hasConflictingFlags = HasConflictingJvmFlags(jvmArgsSnapshot);
             if (!IsEnabledByEnvironment() || IsDisabledByEnvironment())
-                return AotPlan.Disabled;
+            {
+                return !hasConflictingFlags
+                    ? new AotPlan(AotAction.Disabled, null, null, null, null, ExplicitOffJvmArgs)
+                    : AotPlan.Disabled;
+            }
 
             // Never combine JFR (-XX:StartFlightRecording) with -XX:AOTCacheOutput= (JDK 26 G1PauseRemark crash),
             // never override explicit user AOT/CDS flags, and never run AOT training when a classpath jar has
             // an oversized META-INF/MANIFEST.MF (HotSpot JDK 25/26 AOTMode=record bootstrap hang).
-            if (HasConflictingJvmFlags(jvmArgsSnapshot) || HasOversizedClasspathManifest(jvmArgsSnapshot))
+            if (hasConflictingFlags || HasOversizedClasspathManifest(jvmArgsSnapshot))
                 return AotPlan.Disabled;
 
             var cacheDir = GetCacheDirectory(clientRoot);

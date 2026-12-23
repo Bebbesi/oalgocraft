@@ -34,7 +34,8 @@ COMMON = ["-Dneoforge.readTimeout=300"]
 # it practically never shrinks a modded heap. 40 lets idle heap go back to the OS (Xmx is unchanged).
 SHRINK = ["-XX:MinHeapFreeRatio=20", "-XX:MaxHeapFreeRatio=40"]
 # Server only. Must stay in the working directory: the JVM refuses to start if the log's directory is missing.
-GC_LOG = "-Xlog:gc*,gc+ergo+heap=debug:file=gc.log:time,uptime,level,tags:filecount=5,filesize=20M"
+# Keep info-level gc logging only (avoids verbose gc+ergo+heap=debug spam in gc.log).
+GC_LOG = "-Xlog:gc:file=gc.log:time,uptime,level,tags:filecount=5,filesize=20M"
 COMPACT_HEADERS = "-XX:+UseCompactObjectHeaders"
 
 
@@ -65,7 +66,7 @@ def version_args(major):
     return []
 
 
-def server_args(profile="g1", xms_gb=2, xmx_gb=8, major=21):
+def server_args(profile="g1", xms_gb=4, xmx_gb=8, major=21):
     return _server_args(profile, xms_gb, xmx_gb, major) + version_args(major)
 
 
@@ -117,14 +118,14 @@ def client_args(major=21):
                   "-XX:SoftRefLRUPolicyMSPerMB=10"] + SHRINK + version_args(major)
 
 
-def user_jvm_args_text(profile="g1", xms_gb=2, xmx_gb=8, major=21):
+def user_jvm_args_text(profile="g1", xms_gb=4, xmx_gb=8, major=21):
     return "\n".join(server_args(profile, xms_gb, xmx_gb, major)) + "\n"
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--profile", default="g1")
-    ap.add_argument("--xms", type=int, default=2)
+    ap.add_argument("--xms", type=int, default=4)
     ap.add_argument("--xmx", type=int, default=8)
     ap.add_argument("--java-major", type=int, default=25, help="Java major version the server will run on")
     a = ap.parse_args()

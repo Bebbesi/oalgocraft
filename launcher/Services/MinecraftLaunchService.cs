@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -276,8 +276,8 @@ public sealed class MinecraftLaunchService
         var collector = LauncherSettings.GarbageCollector;
         if (collector == GarbageCollector.Shenandoah && !JavaAcceptsFlags(javaPath, GcFlags(collector)))
             collector = GarbageCollector.G1; // e.g. Shenandoah on a Java build without it
-        // G1 boots faster with -Xms4G; ZGC/Shenandoah never uncommit below -Xms, so -Xms2G lets them return idle RAM.
-        var xmsCap = collector == GarbageCollector.G1 ? 4 : 2;
+        // G1 boots faster with -Xms6G (capped at -Xmx); ZGC/Shenandoah never uncommit below -Xms, so -Xms2G lets them return idle RAM.
+        var xmsCap = collector == GarbageCollector.G1 ? 6 : 2;
         var xmsGb = Math.Min(xmsCap, Math.Max(1, LauncherSettings.MemoryGb));
         startInfo.ArgumentList.Add($"-Xms{xmsGb}G");
         startInfo.ArgumentList.Add($"-Xmx{LauncherSettings.MemoryGb}G"); // chosen in the launcher, 8 GB by default
