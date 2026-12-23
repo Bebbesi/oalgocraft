@@ -1,16 +1,20 @@
 package com.oalgocraft.client.mixin;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.LogoRenderer;
 import net.minecraft.client.gui.components.SplashRenderer;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(TitleScreen.class)
 public abstract class TitleScreenMixin {
@@ -20,6 +24,9 @@ public abstract class TitleScreenMixin {
             "oalgocraft_client", "textures/gui/title/far.png");
     private static final Identifier NEAR = Identifier.fromNamespaceAndPath(
             "oalgocraft_client", "textures/gui/title/near.png");
+    @Unique
+    private static final Identifier OALGOCRAFT$LOGO = Identifier.fromNamespaceAndPath(
+            "oalgocraft_client", "textures/gui/title/logo.png");
     @Unique
     private static final long OALGOCRAFT$START_NANOS = System.nanoTime();
 
@@ -51,6 +58,18 @@ public abstract class TitleScreenMixin {
                     target = "Lnet/minecraft/client/gui/components/SplashRenderer;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;ILnet/minecraft/client/gui/Font;F)V"))
     private void oalgocraft$skipVanillaSplash(SplashRenderer splash, GuiGraphicsExtractor graphics, int width, Font font, float alpha) {
         // Hidden so splash text never overlaps the OalgoCraft tagline.
+    }
+
+    @Inject(method = "removed", at = @At("TAIL"))
+    private void oalgocraft$releaseTitleTextures(CallbackInfo ci) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc == null) return;
+        TextureManager textures = mc.getTextureManager();
+        if (textures == null) return;
+        textures.release(SKY);
+        textures.release(FAR);
+        textures.release(NEAR);
+        textures.release(OALGOCRAFT$LOGO);
     }
 
     @Unique
