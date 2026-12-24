@@ -1,0 +1,52 @@
+package com.oalgocraft.client.mixin;
+
+import java.util.List;
+import java.util.Set;
+import org.objectweb.asm.tree.ClassNode;
+import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
+import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
+
+/**
+ * Guards optional mod-integration mixins (e.g. Distant Horizons) so they only apply
+ * when the target class actually exists on the classpath, without loading target classes.
+ */
+public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
+    private static final String DH_OVERDRAW_MIXIN = "com.oalgocraft.client.mixin.DhOverdrawAutoClampMixin";
+    private static final String DH_NEAR_RING_MIXIN = "com.oalgocraft.client.mixin.DhNearRingPriorityMixin";
+
+    @Override
+    public void onLoad(String mixinPackage) {}
+
+    @Override
+    public String getRefMapperConfig() {
+        return null;
+    }
+
+    @Override
+    public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (DH_OVERDRAW_MIXIN.equals(mixinClassName) || DH_NEAR_RING_MIXIN.equals(mixinClassName)) {
+            return classExists(targetClassName);
+        }
+        return true;
+    }
+
+    private static boolean classExists(String className) {
+        String resource = className.replace('.', '/') + ".class";
+        ClassLoader cl = OalgoClientMixinPlugin.class.getClassLoader();
+        return cl != null && cl.getResource(resource) != null;
+    }
+
+    @Override
+    public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {}
+
+    @Override
+    public List<String> getMixins() {
+        return null;
+    }
+
+    @Override
+    public void preApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {}
+
+    @Override
+    public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {}
+}
