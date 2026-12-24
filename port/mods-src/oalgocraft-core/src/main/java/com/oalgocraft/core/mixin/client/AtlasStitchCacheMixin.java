@@ -200,7 +200,7 @@ public abstract class AtlasStitchCacheMixin {
             ));
         } catch (Throwable t) {
             OALGO_PENDING_SAVE.remove();
-            OALGO_ATLAS_LOGGER.debug("[oalgocraft-cache] AtlasStitchCache: fallback to vanilla for {}: {}", this.location, t.toString());
+            OALGO_ATLAS_LOGGER.warn("[oalgocraft-cache] AtlasStitchCache: fallback to vanilla for {}: {}", this.location, t.toString());
         }
     }
 
@@ -248,7 +248,7 @@ public abstract class AtlasStitchCacheMixin {
                     elapsedMs
             );
         } catch (Throwable t) {
-            OALGO_ATLAS_LOGGER.debug("[oalgocraft-cache] AtlasStitchCache: save error for {}: {}", this.location, t.toString());
+            OALGO_ATLAS_LOGGER.warn("[oalgocraft-cache] AtlasStitchCache: save error for {}: {}", this.location, t.toString());
         }
     }
 

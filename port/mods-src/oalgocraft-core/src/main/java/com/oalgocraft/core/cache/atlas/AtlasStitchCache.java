@@ -126,11 +126,13 @@ public final class AtlasStitchCache {
         }
         Path file = cacheDir.resolve(request.fileName());
         if (!Files.isRegularFile(file)) {
+            logIfStaleHashExists(cacheDir, request);
             return null;
         }
         try {
             byte[] allBytes = Files.readAllBytes(file);
             if (allBytes.length < 4 + 4 + 32 + 20 + 4) {
+                LOGGER.info("[oalgocraft-cache] AtlasStitchCache: REJECT atlas={} reason=truncated len={}", request.atlasLocation(), allBytes.length);
                 deleteQuietly(file);
                 return null;
             }
@@ -142,6 +144,7 @@ public final class AtlasStitchCache {
             CRC32 crc = new CRC32();
             crc.update(allBytes, 0, payloadLen);
             if ((int) crc.getValue() != storedCrc) {
+                LOGGER.info("[oalgocraft-cache] AtlasStitchCache: REJECT atlas={} reason=crc_mismatch", request.atlasLocation());
                 deleteQuietly(file);
                 return null;
             }
@@ -151,12 +154,14 @@ public final class AtlasStitchCache {
                 int magic = in.readInt();
                 int version = in.readInt();
                 if (magic != MAGIC || version != FORMAT_VERSION) {
+                    LOGGER.info("[oalgocraft-cache] AtlasStitchCache: REJECT atlas={} reason=bad_header", request.atlasLocation());
                     deleteQuietly(file);
                     return null;
                 }
                 byte[] storedHash = new byte[32];
                 in.readFully(storedHash);
                 if (!Arrays.equals(storedHash, request.sha256())) {
+                    LOGGER.info("[oalgocraft-cache] AtlasStitchCache: REJECT atlas={} reason=sha256_mismatch", request.atlasLocation());
                     deleteQuietly(file);
                     return null;
                 }
@@ -170,8 +175,12 @@ public final class AtlasStitchCache {
                         || atlasWidth > request.maxTextureSize()
                         || atlasHeight > request.maxTextureSize()
                         || mipLevel != request.mipLevel()
-                        || padding != request.padding()
+                        || padding < 0
                         || count != request.sortedSprites().size()) {
+                    LOGGER.info(
+                            "[oalgocraft-cache] AtlasStitchCache: REJECT atlas={} reason=meta_mismatch size={}x{} mip={} pad={} count={}",
+                            request.atlasLocation(), atlasWidth, atlasHeight, mipLevel, padding, count
+                    );
                     deleteQuietly(file);
                     return null;
                 }
@@ -184,8 +193,12 @@ public final class AtlasStitchCache {
                     int w = in.readInt();
                     int h = in.readInt();
                     if (x < 0 || y < 0 || w <= 0 || h <= 0
-                            || (long) x + w + (long) padding * 2 > atlasWidth
-                            || (long) y + h + (long) padding * 2 > atlasHeight) {
+                            || (long) x + w > atlasWidth
+                            || (long) y + h > atlasHeight) {
+                        LOGGER.info(
+                                "[oalgocraft-cache] AtlasStitchCache: REJECT atlas={} reason=bounds id={} x={} y={} w={} h={} atlas={}x{}",
+                                request.atlasLocation(), id, x, y, w, h, atlasWidth, atlasHeight
+                        );
                         deleteQuietly(file);
                         return null;
                     }
@@ -193,6 +206,7 @@ public final class AtlasStitchCache {
                 }
 
                 if (in.read() != -1 || placements.size() != count) {
+                    LOGGER.info("[oalgocraft-cache] AtlasStitchCache: REJECT atlas={} reason=trailing_or_count", request.atlasLocation());
                     deleteQuietly(file);
                     return null;
                 }
@@ -201,6 +215,7 @@ public final class AtlasStitchCache {
                 for (SpriteDim dim : request.sortedSprites()) {
                     Placement p = placements.get(dim.id());
                     if (p == null || p.width() != dim.width() || p.height() != dim.height()) {
+                        LOGGER.info("[oalgocraft-cache] AtlasStitchCache: REJECT atlas={} reason=sprite_mismatch id={}", request.atlasLocation(), dim.id());
                         deleteQuietly(file);
                         return null;
                     }
@@ -209,8 +224,30 @@ public final class AtlasStitchCache {
                 return new CachedLayout(atlasWidth, atlasHeight, mipLevel, padding, placements);
             }
         } catch (Throwable t) {
+            LOGGER.info("[oalgocraft-cache] AtlasStitchCache: REJECT atlas={} reason=exception err={}", request.atlasLocation(), t.toString());
             deleteQuietly(file);
             return null;
+        }
+    }
+
+    private static void logIfStaleHashExists(Path cacheDir, Request request) {
+        if (!Files.isDirectory(cacheDir)) {
+            return;
+        }
+        try (DirectoryStream<Path> ds = Files.newDirectoryStream(cacheDir, request.sanitizedAtlasPrefix() + "*.bin")) {
+            for (Path p : ds) {
+                LOGGER.info(
+                        "[oalgocraft-cache] AtlasStitchCache: HASH_CHANGED atlas={} expected={} found={} sprites={} mip={} aniso={}",
+                        request.atlasLocation(),
+                        request.shortHex(),
+                        p.getFileName(),
+                        request.sortedSprites().size(),
+                        request.mipLevel(),
+                        request.anisotropyBit()
+                );
+                return;
+            }
+        } catch (IOException ignored) {
         }
     }
 
@@ -229,6 +266,10 @@ public final class AtlasStitchCache {
             return false;
         }
         if (atlasWidth <= 0 || atlasHeight <= 0 || placements.size() != request.sortedSprites().size()) {
+            LOGGER.info(
+                    "[oalgocraft-cache] AtlasStitchCache: SAVE_SKIP atlas={} reason=size_mismatch atlas={}x{} placements={} requested={}",
+                    request.atlasLocation(), atlasWidth, atlasHeight, placements.size(), request.sortedSprites().size()
+            );
             return false;
         }
         Path tmp = null;
