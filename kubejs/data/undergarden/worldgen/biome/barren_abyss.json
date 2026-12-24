@@ -1,0 +1,131 @@
+{
+  "attributes": {
+    "minecraft:audio/ambient_sounds": {
+      "additions": {
+        "sound": "undergarden:ambient.abyss_addition",
+        "tick_chance": 0.00555
+      },
+      "loop": "undergarden:ambient.abyss",
+      "mood": {
+        "block_search_extent": 8,
+        "offset": 2.0,
+        "sound": "undergarden:ambient.mood",
+        "tick_delay": 6000
+      }
+    },
+    "minecraft:gameplay/creature_world_gen_spawn_probability": 0.5,
+    "minecraft:gameplay/natural_mob_spawns": {
+      "argument": {
+        "spawn_costs": {},
+        "spawns_by_category": {
+          "creature": [
+            {
+              "type": "undergarden:smog_mog",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 4
+              },
+              "weight": 100
+            }
+          ],
+          "monster": [
+            {
+              "type": "undergarden:nargoyle",
+              "count": 1,
+              "weight": 50
+            },
+            {
+              "type": "undergarden:muncher",
+              "count": 1,
+              "weight": 50
+            },
+            {
+              "type": "undergarden:sploogie",
+              "count": 1,
+              "weight": 50
+            },
+            {
+              "type": "undergarden:rotling",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 4
+              },
+              "weight": 100
+            },
+            {
+              "type": "undergarden:rotwalker",
+              "count": 4,
+              "weight": 100
+            },
+            {
+              "type": "undergarden:rotbelcher",
+              "count": 4,
+              "weight": 100
+            },
+            {
+              "type": "undergarden:rotbeast",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              },
+              "weight": 100
+            }
+          ]
+        }
+      },
+      "modifier": "overlay"
+    },
+    "minecraft:visual/ambient_particles": [
+      {
+        "particle": {
+          "type": "minecraft:ash"
+        },
+        "probability": 0.118093334
+      }
+    ],
+    "minecraft:visual/fog_color": "#272727"
+  },
+  "carvers": "undergarden:undergarden_cave",
+  "downfall": 0.0,
+  "effects": {
+    "foliage_color": "#737c77",
+    "grass_color": "#737c77",
+    "water_color": "#053922"
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "undergarden:deepsoil_ore",
+      "undergarden:sediment_ore",
+      "undergarden:shiverstone_ore",
+      "undergarden:coal_ore",
+      "undergarden:iron_ore",
+      "undergarden:gold_ore",
+      "undergarden:diamond_ore",
+      "undergarden:cloggrum_ore",
+      "undergarden:utherium_ore",
+      "undergarden:regalium_ore"
+    ],
+    [],
+    [],
+    [
+      "undergarden:blood_mushroom_patch",
+      "undergarden:indigo_mushroom_patch",
+      "undergarden:ink_mushroom_patch",
+      "undergarden:veil_mushroom_patch",
+      "undergarden:depthrock_pebble_patch",
+      "undergarden:ditchbulb_patch",
+      "undergarden:twistybush_patch"
+    ]
+  ],
+  "has_precipitation": false,
+  "temperature": 0.2
+}

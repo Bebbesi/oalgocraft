@@ -1,0 +1,11 @@
+{
+  "id": "content-undergarden-mobs",
+  "block": "content",
+  "priority": 1,
+  "status": "done",
+  "title": "Bring the Undergarden's own mobs back",
+  "description": "Minecraft 26.4 reads the mobs of a biome from attributes, under minecraft:gameplay/natural_mob_spawns, and ignores the old spawners key without a message. 19 of the 20 biomes in The_Undergarden-26.4-0.9.9.jar still use the old key, so none of the mod's mobs spawned by themselves. kubejs/data/undergarden/worldgen/biome has the same biomes in the new format.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The files are the biomes of the jar with only the keys spawners, spawn_costs and creature_spawn_probability moved to attributes; numbers are the same. They can be removed once the jar itself has the new format. All other mod biomes in the pack were checked and use the new format or add their mobs with biome modifiers."
+}
