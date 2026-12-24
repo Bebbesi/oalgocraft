@@ -1,5 +1,14 @@
 package com.oalgocraft.client.cache;
 
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
+import java.lang.reflect.Proxy;
+import java.nio.charset.StandardCharsets;
+import java.util.Set;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.PackResources;
+import net.minecraft.server.packs.resources.IoSupplier;
+import java.util.ArrayList;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -156,5 +165,36 @@ class ClientDiskCacheTest {
             if (prevSounds == null) System.clearProperty("oalgocraft.cache.sounds");
             else System.setProperty("oalgocraft.cache.sounds", prevSounds);
         }
+    }
+
+    @Test
+    void generatedPackIsFingerprintedByContent() {
+        Identifier file = Identifier.fromNamespaceAndPath("generated", "lang/en_us.json");
+        assertEquals(fingerprint(file, "{\"a\":1}"), fingerprint(file, "{\"a\":1}"));
+        assertNotEquals(fingerprint(file, "{\"a\":1}"), fingerprint(file, "{\"a\":2}"));
+    }
+
+    private static String fingerprint(Identifier file, String content) {
+        PackResources pack = (PackResources) Proxy.newProxyInstance(PackResources.class.getClassLoader(),
+                new Class<?>[]{PackResources.class}, (proxy, method, args) -> {
+                    IoSupplier<InputStream> data = () -> new ByteArrayInputStream(content.getBytes(StandardCharsets.UTF_8));
+                    switch (method.getName()) {
+                        case "getNamespaces":
+                            return Set.of("generated");
+                        case "getResource":
+                            return args[1].equals(file) ? data : null;
+                        case "listResources":
+                            if (file.getPath().startsWith(args[2] + "/")) {
+                                ((PackResources.ResourceOutput) args[3]).accept(file, data);
+                            }
+                            return null;
+                        default:
+                            throw new UnsupportedOperationException(method.getName());
+                    }
+                });
+        List<String> descriptors = new ArrayList<>();
+        PackFingerprint.appendContent(descriptors, pack);
+        assertEquals(1, descriptors.size());
+        return PackFingerprint.computeFromDescriptors(descriptors).shortHex();
     }
 }

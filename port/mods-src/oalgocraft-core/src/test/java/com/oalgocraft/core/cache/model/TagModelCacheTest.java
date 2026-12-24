@@ -1,5 +1,15 @@
 package com.oalgocraft.core.cache.model;
 
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
+import java.lang.reflect.Proxy;
+import java.util.Set;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.PackResources;
+import net.minecraft.server.packs.resources.IoSupplier;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -168,5 +178,39 @@ class TagModelCacheTest {
         Path pBlock = TagModelCache.cacheFileFor(tempDir, "tags/block", "deadbeef01234567");
         Path pItem = TagModelCache.cacheFileFor(tempDir, "tags/item", "deadbeef01234567");
         assertNotEquals(pBlock, pItem);
+    }
+
+    @Test
+    void generatedPackIsFingerprintedByContent() {
+        Identifier file = Identifier.fromNamespaceAndPath("generated", "tags/item/planks.json");
+        assertEquals(fingerprint(file, "{\"a\":1}"), fingerprint(file, "{\"a\":1}"));
+        assertNotEquals(fingerprint(file, "{\"a\":1}"), fingerprint(file, "{\"a\":2}"));
+    }
+
+    private static String fingerprint(Identifier file, String content) {
+        PackResources pack = (PackResources) Proxy.newProxyInstance(PackResources.class.getClassLoader(),
+                new Class<?>[]{PackResources.class}, (proxy, method, args) -> {
+                    IoSupplier<InputStream> data = () -> new ByteArrayInputStream(content.getBytes(StandardCharsets.UTF_8));
+                    switch (method.getName()) {
+                        case "getNamespaces":
+                            return Set.of("generated");
+                        case "getResource":
+                            return args[1].equals(file) ? data : null;
+                        case "listResources":
+                            if (file.getPath().startsWith(args[2] + "/")) {
+                                ((PackResources.ResourceOutput) args[3]).accept(file, data);
+                            }
+                            return null;
+                        default:
+                            throw new UnsupportedOperationException(method.getName());
+                    }
+                });
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            TagPackFingerprint.hashVirtualPack(md, pack);
+            return HexFormat.of().formatHex(md.digest());
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
     }
 }

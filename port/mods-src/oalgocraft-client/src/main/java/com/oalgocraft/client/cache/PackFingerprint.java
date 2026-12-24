@@ -1,12 +1,19 @@
 package com.oalgocraft.client.cache;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.FilePackResources;
 import net.minecraft.server.packs.PackResources;
+import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.PathPackResources;
+import net.minecraft.server.packs.VanillaPackResources;
 import net.minecraft.server.packs.repository.KnownPack;
+import net.minecraft.server.packs.resources.IoSupplier;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.neoforged.neoforge.resource.JarContentsPackResources;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -17,7 +24,9 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 import java.util.stream.Stream;
 
 /**
@@ -69,6 +78,9 @@ public final class PackFingerprint {
                     sb.append("|pathpack");
                 }
                 descriptors.add(sb.toString());
+                if (!isCoveredByFileMetadata(pack)) {
+                    appendContent(descriptors, pack);
+                }
             });
         }
 
@@ -88,6 +100,39 @@ public final class PackFingerprint {
         }
 
         return computeFromDescriptors(descriptors);
+    }
+
+    /**
+     * Zips and mod jars change together with the size or time of a file in {@code mods/} or {@code resourcepacks/}, and
+     * the vanilla pack changes with the version of the game.
+     */
+    private static boolean isCoveredByFileMetadata(PackResources pack) {
+        return pack instanceof FilePackResources
+                || pack instanceof JarContentsPackResources
+                || pack instanceof VanillaPackResources;
+    }
+
+    /**
+     * Adds the hash of every language file and {@code sounds.json} of a pack. Without it the caches keep old texts when
+     * only a folder such as {@code kubejs/assets} changes, or a pack that a mod or a script generates in memory.
+     */
+    static void appendContent(List<String> out, PackResources pack) {
+        Map<String, IoSupplier<InputStream>> files = new TreeMap<>();
+        for (String namespace : pack.getNamespaces(PackType.CLIENT_RESOURCES)) {
+            pack.listResources(PackType.CLIENT_RESOURCES, namespace, "lang", (id, file) -> files.put(id.toString(), file));
+            Identifier sounds = Identifier.fromNamespaceAndPath(namespace, "sounds.json");
+            IoSupplier<InputStream> file = pack.getResource(PackType.CLIENT_RESOURCES, sounds);
+            if (file != null) {
+                files.put(sounds.toString(), file);
+            }
+        }
+        files.forEach((name, file) -> {
+            try (InputStream in = file.get()) {
+                out.add("C|" + name + "|" + HexFormat.of().formatHex(sha256Digest().digest(in.readAllBytes())));
+            } catch (IOException e) {
+                out.add("C|" + name + "|unreadable");
+            }
+        });
     }
 
     private static void appendDirectoryEntries(List<String> out, String tag, Path dir) {
@@ -119,17 +164,21 @@ public final class PackFingerprint {
     }
 
     public static PackFingerprint computeFromDescriptors(List<String> descriptors) {
+        MessageDigest md = sha256Digest();
+        for (String d : descriptors) {
+            byte[] b = d.getBytes(StandardCharsets.UTF_8);
+            md.update((byte) (b.length >>> 24));
+            md.update((byte) (b.length >>> 16));
+            md.update((byte) (b.length >>> 8));
+            md.update((byte) b.length);
+            md.update(b);
+        }
+        return new PackFingerprint(md.digest());
+    }
+
+    private static MessageDigest sha256Digest() {
         try {
-            MessageDigest md = MessageDigest.getInstance("SHA-256");
-            for (String d : descriptors) {
-                byte[] b = d.getBytes(StandardCharsets.UTF_8);
-                md.update((byte) (b.length >>> 24));
-                md.update((byte) (b.length >>> 16));
-                md.update((byte) (b.length >>> 8));
-                md.update((byte) b.length);
-                md.update(b);
-            }
-            return new PackFingerprint(md.digest());
+            return MessageDigest.getInstance("SHA-256");
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException("SHA-256 unavailable", e);
         }
