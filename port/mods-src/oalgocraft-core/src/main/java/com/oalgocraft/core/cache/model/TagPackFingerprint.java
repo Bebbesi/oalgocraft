@@ -1,0 +1,263 @@
+package com.oalgocraft.core.cache.model;
+
+import java.io.IOException;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
+import java.util.stream.Stream;
+import net.minecraft.SharedConstants;
+import net.minecraft.server.packs.PackResources;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.resources.ResourceManager;
+
+/**
+ * Computes a strict SHA-256 fingerprint for a {@link ResourceManager}'s active pack stack
+ * (pack order, pack IDs, JAR/ZIP sizes &amp; mtimes, directory datapack JSON sizes &amp; mtimes,
+ * and KubeJS script/data sizes &amp; mtimes).
+ *
+ * <p>Cached per {@link ResourceManager} identity in a weak map so all ~100+ {@code TagLoader.load}
+ * invocations during a single reload share one fingerprint computation.
+ */
+public final class TagPackFingerprint {
+    private static final Map<ResourceManager, String> CACHE = Collections.synchronizedMap(new WeakHashMap<>());
+
+    private TagPackFingerprint() {
+    }
+
+    public static String forResourceManager(ResourceManager resourceManager) {
+        String existing = CACHE.get(resourceManager);
+        if (existing != null) {
+            return existing;
+        }
+        String computed = computeResourceManagerFingerprint(resourceManager);
+        CACHE.put(resourceManager, computed);
+        return computed;
+    }
+
+    private static String computeResourceManagerFingerprint(ResourceManager resourceManager) {
+        MessageDigest md = sha256();
+        updateUtf(md, "OALGTAG_FP_V1");
+        try {
+            updateUtf(md, SharedConstants.getCurrentVersion().id());
+        } catch (Throwable ignored) {
+            updateUtf(md, "26.4");
+        }
+
+        try (Stream<PackResources> packs = resourceManager.listPacks()) {
+            packs.forEach(pack -> hashPack(md, pack));
+        } catch (Throwable ex) {
+            // Fallback: non-cacheable dynamic manager
+            updateUtf(md, "FALLBACK:" + System.nanoTime());
+        }
+
+        // Include KubeJS scripts/data mtimes so any KubeJS tag change invalidates the cache immediately
+        Path gameDir = TagModelCacheConfig.resolveGameDir();
+        hashDirectoryTree(md, gameDir.resolve("kubejs").resolve("server_scripts"), ".js");
+        hashDirectoryTree(md, gameDir.resolve("kubejs").resolve("data"), ".json");
+
+        return toHex16(md.digest());
+    }
+
+    private static void hashPack(MessageDigest md, PackResources pack) {
+        updateUtf(md, "PACK");
+        updateUtf(md, pack.packId());
+        updateUtf(md, pack.getClass().getName());
+
+        Path backingPath = tryExtractBackingPath(pack);
+        if (backingPath != null) {
+            hashPath(md, backingPath);
+            return;
+        }
+
+        // Virtual/in-memory pack (e.g. vanilla or mod-generated): include sorted server namespaces
+        try {
+            Set<String> namespaces = pack.getNamespaces(PackType.SERVER_DATA);
+            List<String> sorted = new ArrayList<>(namespaces);
+            Collections.sort(sorted);
+            updateUtf(md, "NS:" + sorted.size());
+            for (String ns : sorted) {
+                updateUtf(md, ns);
+            }
+        } catch (Throwable ignored) {
+            updateUtf(md, "NS:ERR");
+        }
+    }
+
+    private static Path tryExtractBackingPath(PackResources pack) {
+        // Check common Path / File fields on PathPackResources, FilePackResources, JarContentsPackResources, etc.
+        Class<?> cls = pack.getClass();
+        while (cls != null && cls != Object.class) {
+            for (Field f : cls.getDeclaredFields()) {
+                Class<?> ft = f.getType();
+                if (ft == Path.class || ft == java.io.File.class) {
+                    try {
+                        f.setAccessible(true);
+                        Object val = f.get(pack);
+                        if (val instanceof Path p) {
+                            return p;
+                        }
+                        if (val instanceof java.io.File file) {
+                            return file.toPath();
+                        }
+                    } catch (Throwable ignored) {
+                        // Ignore inaccessible fields
+                    }
+                }
+            }
+            // Check SharedZipFileAccess / JarContents nested backing file
+            for (String fieldName : new String[]{"zipFileAccess", "content", "jarContents"}) {
+                try {
+                    Field f = cls.getDeclaredField(fieldName);
+                    f.setAccessible(true);
+                    Object nested = f.get(pack);
+                    if (nested != null) {
+                        Path p = tryExtractPathFromObject(nested);
+                        if (p != null) {
+                            return p;
+                        }
+                    }
+                } catch (Throwable ignored) {
+                    // Field not present on this pack type
+                }
+            }
+            cls = cls.getSuperclass();
+        }
+        return null;
+    }
+
+    private static Path tryExtractPathFromObject(Object obj) {
+        try {
+            Method m = obj.getClass().getMethod("getPrimaryPath");
+            Object res = m.invoke(obj);
+            if (res instanceof Path p) {
+                return p;
+            }
+        } catch (Throwable ignored) {
+            // Try fields
+        }
+        Class<?> cls = obj.getClass();
+        while (cls != null && cls != Object.class) {
+            for (Field f : cls.getDeclaredFields()) {
+                if (f.getType() == Path.class || f.getType() == java.io.File.class) {
+                    try {
+                        f.setAccessible(true);
+                        Object val = f.get(obj);
+                        if (val instanceof Path p) {
+                            return p;
+                        }
+                        if (val instanceof java.io.File file) {
+                            return file.toPath();
+                        }
+                    } catch (Throwable ignored) {
+                        // Ignore
+                    }
+                }
+            }
+            cls = cls.getSuperclass();
+        }
+        return null;
+    }
+
+    private static void hashPath(MessageDigest md, Path path) {
+        try {
+            if (Files.isRegularFile(path)) {
+                updateUtf(md, "FILE");
+                updateUtf(md, path.getFileName().toString());
+                updateLong(md, Files.size(path));
+                updateLong(md, Files.getLastModifiedTime(path).toMillis());
+            } else if (Files.isDirectory(path)) {
+                updateUtf(md, "DIR");
+                updateUtf(md, path.toAbsolutePath().normalize().toString());
+                hashDirectoryTree(md, path.resolve("data"), ".json");
+            }
+        } catch (IOException ex) {
+            updateUtf(md, "IOERR:" + path.getFileName());
+        }
+    }
+
+    public static void hashDirectoryTree(MessageDigest md, Path root, String suffix) {
+        if (!Files.isDirectory(root)) {
+            return;
+        }
+        try (Stream<Path> walk = Files.walk(root, 12)) {
+            List<Path> files = walk
+                    .filter(Files::isRegularFile)
+                    .filter(p -> p.getFileName().toString().endsWith(suffix))
+                    .sorted(Comparator.comparing(p -> root.relativize(p).toString()))
+                    .toList();
+            updateLong(md, files.size());
+            for (Path f : files) {
+                updateUtf(md, root.relativize(f).toString().replace('\\', '/'));
+                updateLong(md, Files.size(f));
+                updateLong(md, Files.getLastModifiedTime(f).toMillis());
+            }
+        } catch (IOException ignored) {
+            updateUtf(md, "WALKERR");
+        }
+    }
+
+    /**
+     * Pure-Java helper for computing a deterministic fingerprint over an ordered list of files/dirs.
+     */
+    public static String computeFilesFingerprint(List<Path> paths) {
+        MessageDigest md = sha256();
+        updateUtf(md, "FILES_FP_V1");
+        for (Path p : paths) {
+            hashPath(md, p);
+        }
+        return toHex16(md.digest());
+    }
+
+    public static String hashString(String input) {
+        MessageDigest md = sha256();
+        updateUtf(md, input);
+        return toHex16(md.digest());
+    }
+
+    private static MessageDigest sha256() {
+        try {
+            return MessageDigest.getInstance("SHA-256");
+        } catch (NoSuchAlgorithmException ex) {
+            throw new IllegalStateException("SHA-256 unavailable", ex);
+        }
+    }
+
+    private static void updateUtf(MessageDigest md, String s) {
+        byte[] bytes = s.getBytes(StandardCharsets.UTF_8);
+        updateLong(md, bytes.length);
+        md.update(bytes);
+    }
+
+    private static void updateLong(MessageDigest md, long v) {
+        md.update((byte) (v >>> 56));
+        md.update((byte) (v >>> 48));
+        md.update((byte) (v >>> 40));
+        md.update((byte) (v >>> 32));
+        md.update((byte) (v >>> 24));
+        md.update((byte) (v >>> 16));
+        md.update((byte) (v >>> 8));
+        md.update((byte) v);
+    }
+
+    private static String toHex16(byte[] digest) {
+        char[] hex = new char[16];
+        final char[] digits = "0123456789abcdef".toCharArray();
+        for (int i = 0; i < 8; i++) {
+            int b = digest[i] & 0xFF;
+            hex[i * 2] = digits[b >>> 4];
+            hex[i * 2 + 1] = digits[b & 0x0F];
+        }
+        return new String(hex);
+    }
+}
