@@ -1,0 +1,22 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "beachparty:textures/models/armor/trunks",
+        "dyeable": {}
+      },
+      {
+        "texture": "beachparty:textures/models/armor/trunks_overlay"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "beachparty:textures/models/armor/trunks",
+        "dyeable": {}
+      },
+      {
+        "texture": "beachparty:textures/models/armor/trunks_overlay"
+      }
+    ]
+  }
+}

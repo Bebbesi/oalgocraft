@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "malum:textures/armor/soul_hunter"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "malum:textures/armor/soul_hunter"
+      }
+    ]
+  }
+}

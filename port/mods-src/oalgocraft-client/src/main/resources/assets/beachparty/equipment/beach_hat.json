@@ -1,0 +1,16 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "beachparty:textures/models/armor/beach_hat",
+        "dyeable": {}
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "beachparty:textures/models/armor/beach_hat",
+        "dyeable": {}
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "port-26-invisible-worn-armor",
+  "block": "port-26",
+  "priority": 2,
+  "status": "done",
+  "title": "Show the worn armor of nine mods again",
+  "description": "Minecraft draws worn armor only when a file in assets/<mod>/equipment describes it. The ports of Immersive Engineering, Immersive Geology, Deeper Darker, Malum, Beach Party, Farm & Charm, Meadow, WilderNature and Quark do not have these files, so their armor was invisible. oalgocraft-client adds the files and corrects the models of Malum and Let's Do.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The files name the old texture paths of the mods, for example textures/models/armor/steel_layer_1. EquipmentLayerTextureMixin makes these paths work. The armor of the OalgoCraft Ages is not part of this task: see #580."
+}

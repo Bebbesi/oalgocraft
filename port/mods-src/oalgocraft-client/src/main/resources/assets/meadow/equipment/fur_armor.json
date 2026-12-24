@@ -1,0 +1,16 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "meadow:textures/models/armor/fur",
+        "dyeable": {}
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "meadow:textures/models/armor/fur",
+        "dyeable": {}
+      }
+    ]
+  }
+}

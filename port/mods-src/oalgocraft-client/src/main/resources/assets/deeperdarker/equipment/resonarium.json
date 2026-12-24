@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "deeperdarker:textures/models/armor/resonarium_layer_1"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "deeperdarker:textures/models/armor/resonarium_layer_2"
+      }
+    ]
+  }
+}

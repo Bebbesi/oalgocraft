@@ -1,0 +1,16 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "farm_and_charm:textures/models/armor/dungarees",
+        "dyeable": {}
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "farm_and_charm:textures/models/armor/dungarees",
+        "dyeable": {}
+      }
+    ]
+  }
+}
