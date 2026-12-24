@@ -48,7 +48,7 @@ public final class PatchPhase1JarWalkers {
     private static final String CRISTEL_ENTRY = CRISTEL_OWNER + ".class";
     private static final String CRISTEL_COLLECTOR = "de/cristelknight/cristellib/platform/OalgoNsCollector";
     private static final String CRISTEL_COLLECTOR_ENTRY = CRISTEL_COLLECTOR + ".class";
-    private static final String CRISTEL_MARKER = "oalgo$cristelNsPartitionV1";
+    private static final String CRISTEL_MARKER = "oalgo$cristelNsPartitionV2";
 
     // Target 2: MoogsStructures in Moogs-Suite-26.4.jar
     private static final String MOOGS_OWNER = "com/finndog/moogs_structures/config/neoforge/PlatformConfigImpl";
@@ -328,7 +328,18 @@ public final class PatchPhase1JarWalkers {
 
     private static byte[] patchCristelHelper(byte[] origBytes) {
         ClassNode cn = new ClassNode();
-        new ClassReader(origBytes).accept(cn, ClassReader.EXPAND_FRAMES);
+        new ClassReader(origBytes).accept(cn, 0);
+
+        // Remove any prior V1 fields/methods so --apply heals V1 -> V2 cleanly
+        cn.fields.removeIf(f -> "oalgo$nsWalkCacheRef".equals(f.name));
+        cn.methods.removeIf(m ->
+            "oalgo$nsCacheMap".equals(m.name)
+            || "oalgo$getDataByNs".equals(m.name)
+            || "oalgo$emitList".equals(m.name)
+            || "oalgo$tryFastMergedDataWalk".equals(m.name)
+            || "oalgo$cristelNsPartitionV1".equals(m.name)
+            || CRISTEL_MARKER.equals(m.name)
+        );
 
         // Add field oalgo$nsWalkCacheRef
         cn.fields.add(new FieldNode(
@@ -338,7 +349,7 @@ public final class PatchPhase1JarWalkers {
             null, null
         ));
 
-        // Patch findInModFiles(String, String, Predicate, Consumer)
+        // Rewrite findInModFiles(String, String, Predicate, Consumer) cleanly with exact StackMapTable frames
         MethodNode findMethod = null;
         for (MethodNode mn : cn.methods) {
             if ("findInModFiles".equals(mn.name) && "(Ljava/lang/String;Ljava/lang/String;Ljava/util/function/Predicate;Ljava/util/function/Consumer;)V".equals(mn.desc)) {
@@ -350,47 +361,63 @@ public final class PatchPhase1JarWalkers {
             throw new IllegalStateException("findInModFiles not found in " + CRISTEL_OWNER);
         }
 
-        // Insert fast-path right before scopeConsumerForMergedJar call
-        AbstractInsnNode insertBefore = null;
-        for (AbstractInsnNode n = findMethod.instructions.getFirst(); n != null; n = n.getNext()) {
-            if (n instanceof MethodInsnNode mi && "scopeConsumerForMergedJar".equals(mi.name)) {
-                // Walk back to the ALOAD 5 that starts pushing args for scopeConsumerForMergedJar
-                AbstractInsnNode p = n.getPrevious();
-                while (p != null) {
-                    if (p instanceof VarInsnNode vi && vi.getOpcode() == Opcodes.ALOAD && vi.var == 5) {
-                        insertBefore = p;
-                        break;
-                    }
-                    p = p.getPrevious();
-                }
-                break;
-            }
-        }
-        if (insertBefore == null) {
-            throw new IllegalStateException("scopeConsumerForMergedJar call site not found in findInModFiles");
-        }
+        findMethod.instructions.clear();
+        findMethod.tryCatchBlocks.clear();
+        findMethod.localVariables = null;
 
-        InsnList fastPath = new InsnList();
+        InsnList il = findMethod.instructions;
+        LabelNode lNonNull = new LabelNode();
         LabelNode lFallback = new LabelNode();
-        fastPath.add(new VarInsnNode(Opcodes.ALOAD, 5)); // IModFile
-        fastPath.add(new VarInsnNode(Opcodes.ALOAD, 1)); // modId
-        fastPath.add(new VarInsnNode(Opcodes.ALOAD, 2)); // startingFolder
-        fastPath.add(new VarInsnNode(Opcodes.ALOAD, 3)); // filter
-        fastPath.add(new VarInsnNode(Opcodes.ALOAD, 4)); // consumer
-        fastPath.add(new MethodInsnNode(
+
+        // IModFile modFile = getModFile(modId); if (modFile == null) return;
+        il.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, CRISTEL_OWNER, "getModFile", "(Ljava/lang/String;)L" + IMODFILE + ";", false));
+        il.add(new VarInsnNode(Opcodes.ASTORE, 5));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 5));
+        il.add(new JumpInsnNode(Opcodes.IFNONNULL, lNonNull));
+        il.add(new InsnNode(Opcodes.RETURN));
+
+        il.add(lNonNull);
+        il.add(new FrameNode(Opcodes.F_APPEND, 1, new Object[]{IMODFILE}, 0, null));
+        // if (oalgo$tryFastMergedDataWalk(modFile, modId, startingFolder, filter, consumer)) return;
+        il.add(new VarInsnNode(Opcodes.ALOAD, 5));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 4));
+        il.add(new MethodInsnNode(
             Opcodes.INVOKESTATIC, CRISTEL_OWNER, "oalgo$tryFastMergedDataWalk",
             "(L" + IMODFILE + ";Ljava/lang/String;Ljava/lang/String;Ljava/util/function/Predicate;Ljava/util/function/Consumer;)Z",
             false
         ));
-        fastPath.add(new JumpInsnNode(Opcodes.IFEQ, lFallback));
-        fastPath.add(new InsnNode(Opcodes.RETURN));
-        fastPath.add(lFallback);
-        fastPath.add(new FrameNode(
-            Opcodes.F_FULL, 6,
-            new Object[]{CRISTEL_OWNER, "java/lang/String", "java/lang/String", "java/util/function/Predicate", "java/util/function/Consumer", IMODFILE},
-            0, new Object[]{}
+        il.add(new JumpInsnNode(Opcodes.IFEQ, lFallback));
+        il.add(new InsnNode(Opcodes.RETURN));
+
+        il.add(lFallback);
+        il.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+        // consumer = scopeConsumerForMergedJar(modFile, modId, startingFolder, consumer);
+        il.add(new VarInsnNode(Opcodes.ALOAD, 5));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 4));
+        il.add(new MethodInsnNode(
+            Opcodes.INVOKESTATIC, CRISTEL_OWNER, "scopeConsumerForMergedJar",
+            "(L" + IMODFILE + ";Ljava/lang/String;Ljava/lang/String;Ljava/util/function/Consumer;)Ljava/util/function/Consumer;",
+            false
         ));
-        findMethod.instructions.insertBefore(insertBefore, fastPath);
+        il.add(new VarInsnNode(Opcodes.ASTORE, 4));
+        // walk(modFile.getContents(), startingFolder, filter, consumer);
+        il.add(new VarInsnNode(Opcodes.ALOAD, 5));
+        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, IMODFILE, "getContents", "()L" + JAR_CONTENTS + ";", true));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 4));
+        il.add(new MethodInsnNode(
+            Opcodes.INVOKESTATIC, CRISTEL_OWNER, "walk",
+            "(L" + JAR_CONTENTS + ";Ljava/lang/String;Ljava/util/function/Predicate;Ljava/util/function/Consumer;)V",
+            false
+        ));
+        il.add(new InsnNode(Opcodes.RETURN));
 
         // Add helper methods
         cn.methods.add(buildSoftRefCacheMethod(CRISTEL_OWNER, "oalgo$nsCacheMap", "oalgo$nsWalkCacheRef"));
@@ -834,7 +861,7 @@ public final class PatchPhase1JarWalkers {
 
     private static byte[] patchMoogsPlatformConfig(byte[] origBytes) {
         ClassNode cn = new ClassNode();
-        new ClassReader(origBytes).accept(cn, ClassReader.EXPAND_FRAMES);
+        new ClassReader(origBytes).accept(cn, 0);
 
         cn.fields.add(new FieldNode(
             Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC | Opcodes.ACC_VOLATILE,
