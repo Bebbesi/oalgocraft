@@ -51,6 +51,7 @@
     "VoxelShapeAccessor"
   ],
   "client": [
+    "client.AtlasStitchCacheMixin",
     "client.ClientCommandHandlerMixin",
     "client.ClientHooksMixin",
     "client.ClientPacketListenerMixin",
