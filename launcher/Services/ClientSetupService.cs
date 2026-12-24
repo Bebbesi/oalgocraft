@@ -106,7 +106,7 @@ public sealed class ClientSetupService : IDisposable
                 ["performance"] = new JsonObject
                 {
                     ["chunk_builder_threads"] = 2,
-                    ["chunk_build_defer_mode"] = "ALWAYS",
+                    ["chunk_build_defer_mode"] = "ONE_FRAME",
                 }
             };
             File.WriteAllText(sodiumPath, root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + "\n",
@@ -149,7 +149,7 @@ public sealed class ClientSetupService : IDisposable
                 root["performance"] = perf;
             }
             perf["chunk_builder_threads"] = 2;
-            perf["chunk_build_defer_mode"] = "ALWAYS";
+            perf["chunk_build_defer_mode"] = "ONE_FRAME";
             File.WriteAllText(sodiumPath, root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + "\n",
                 new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
         }
