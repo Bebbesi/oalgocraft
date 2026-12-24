@@ -1,5 +1,8 @@
 package com.oalgocraft.core.client;
 
+import com.mojang.blaze3d.platform.NativeImage;
+import com.oalgocraft.core.mixin.client.SpriteContentsOriginalImageAccessor;
+import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.Identifier;
 
@@ -42,11 +45,47 @@ public final class ParallelMipmapRunner {
 
         TextureAtlasSprite[] array = sprites.values().toArray(TextureAtlasSprite[]::new);
         runIndexed(array.length, cores, index -> {
-            var sc = array[index].contents();
-            int safeMip = safeMipLevelForDimensions(sc.width(), sc.height(), mipLevel);
+            SpriteContents sc = array[index].contents();
+            int safeMip = safeMipLevelForSprite(sc, mipLevel);
             sc.increaseMipLevel(safeMip);
         });
         return true;
+    }
+
+    /**
+     * Computes a safe mip level for a {@link SpriteContents} by clamping against both its
+     * logical frame dimensions and its actual backing {@code originalImage} dimensions.
+     */
+    public static int safeMipLevelForSprite(SpriteContents sc, int requestedMipLevel) {
+        if (sc == null) {
+            return 0;
+        }
+        int frameW = sc.width();
+        int frameH = sc.height();
+        int imageW = frameW;
+        int imageH = frameH;
+        if (sc instanceof SpriteContentsOriginalImageAccessor accessor) {
+            NativeImage orig = accessor.oalgo$getOriginalImage();
+            if (orig != null) {
+                imageW = orig.getWidth();
+                imageH = orig.getHeight();
+            }
+        }
+        return safeMipLevelForSpriteDimensions(frameW, frameH, imageW, imageH, requestedMipLevel);
+    }
+
+    /**
+     * Clamps {@code requestedMipLevel} against the minimum of logical frame dimensions and
+     * backing image dimensions so {@code width >> mip >= 1} and {@code height >> mip >= 1}.
+     */
+    public static int safeMipLevelForSpriteDimensions(
+            int frameWidth, int frameHeight, int imageWidth, int imageHeight, int requestedMipLevel
+    ) {
+        return safeMipLevelForDimensions(
+                Math.min(frameWidth, imageWidth),
+                Math.min(frameHeight, imageHeight),
+                requestedMipLevel
+        );
     }
 
     /**

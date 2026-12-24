@@ -89,6 +89,7 @@
     "client.SessionSearchTreesMixin",
     "client.SoundBufferLibraryAccessor",
     "client.SoundEngineAutoStreamMixin",
+    "client.SpriteContentsOriginalImageAccessor",
     "client.SpriteLoaderMixin",
     "client.StitcherHolderAccessor",
     "client.StitcherRegionMixin",
