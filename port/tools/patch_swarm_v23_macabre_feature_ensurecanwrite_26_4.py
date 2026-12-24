@@ -46,6 +46,7 @@ public class PatchMacabreEnsureCanWrite {
     private static final String HELPER_OWNER = "com/curseforge/macabrefix/OalgoSafeWorldGen";
     private static final String HELPER_NAME = "safeSetBlock";
     private static final String WGL = "net/minecraft/world/level/WorldGenLevel";
+    private static final String WGR = "net/minecraft/server/level/WorldGenRegion";
     private static final String BLOCK_POS = "net/minecraft/core/BlockPos";
     private static final String BLOCK_STATE = "net/minecraft/world/level/block/state/BlockState";
     private static final String SET_BLOCK_DESC = "(L" + BLOCK_POS + ";L" + BLOCK_STATE + ";I)Z";
@@ -65,16 +66,32 @@ public class PatchMacabreEnsureCanWrite {
         cn.methods.add(init);
 
         MethodNode mn = new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, HELPER_NAME, HELPER_DESC, null, null);
+        LabelNode notWgr = new LabelNode();
+        LabelNode doSet = new LabelNode();
         LabelNode falseLbl = new LabelNode();
         InsnList insns = mn.instructions;
         insns.add(new VarInsnNode(Opcodes.ALOAD, 0));
         insns.add(new JumpInsnNode(Opcodes.IFNULL, falseLbl));
         insns.add(new VarInsnNode(Opcodes.ALOAD, 1));
         insns.add(new JumpInsnNode(Opcodes.IFNULL, falseLbl));
+        // Silent check on WorldGenRegion to avoid DevUtil.logAndPauseIfInIde inside ensureCanWrite
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        insns.add(new TypeInsnNode(Opcodes.INSTANCEOF, WGR));
+        insns.add(new JumpInsnNode(Opcodes.IFEQ, notWgr));
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        insns.add(new TypeInsnNode(Opcodes.CHECKCAST, WGR));
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, WGR, "isWithinWriteZone", "(L" + BLOCK_POS + ";)Z", false));
+        insns.add(new JumpInsnNode(Opcodes.IFEQ, falseLbl));
+        insns.add(new JumpInsnNode(Opcodes.GOTO, doSet));
+        insns.add(notWgr);
+        insns.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
         insns.add(new VarInsnNode(Opcodes.ALOAD, 0));
         insns.add(new VarInsnNode(Opcodes.ALOAD, 1));
         insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, WGL, "ensureCanWrite", "(L" + BLOCK_POS + ";)Z", true));
         insns.add(new JumpInsnNode(Opcodes.IFEQ, falseLbl));
+        insns.add(doSet);
+        insns.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
         insns.add(new VarInsnNode(Opcodes.ALOAD, 0));
         insns.add(new VarInsnNode(Opcodes.ALOAD, 1));
         insns.add(new VarInsnNode(Opcodes.ALOAD, 2));
