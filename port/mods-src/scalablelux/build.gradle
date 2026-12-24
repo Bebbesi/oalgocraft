@@ -1,4 +1,4 @@
-plugins {
+﻿plugins {
     id 'java-library'
     id 'net.neoforged.moddev' version '2.0.150'
 }
@@ -38,7 +38,7 @@ tasks.named('test', Test) {
 }
 
 tasks.named('jar', Jar) {
-    from('LICENSE') {
+    from('LICENSE.txt') {
         rename { "${it}_ScalableLux" }
     }
     archiveFileName = 'ScalableLux-NeoForge-26.4.jar'
