@@ -27,14 +27,14 @@ Nested META-INF/jarjar/*.jar entries are always repacked strictly with ZIP_STORE
 from __future__ import annotations
 
 import argparse
-import hashlib
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
 from pathlib import Path
+
+from jar_tools import find_asm_classpath as find_asm_cp, find_java_tool as find_jdk_tool, sha256_file
 
 PATCHER_VERSION = "p3r-tacz-26.4-v2"
 SBM_ENTRY = "META-INF/jarjar/com.github.mcmodderanchor.simplebedrockmodel-2.6.4-neoforge-mc26.4.jar"
@@ -405,45 +405,6 @@ public class TaczP3rPatch {
     }
 }
 """
-
-
-def find_asm_cp() -> str:
-    env_cp = os.environ.get("ASM_CP")
-    if env_cp:
-        return env_cp
-    gradle_cache = Path.home() / ".gradle" / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm"
-    jars = {}
-    for mod in ("asm", "asm-tree"):
-        mod_dir = gradle_cache / mod
-        if not mod_dir.exists():
-            continue
-        found = sorted(mod_dir.glob("*/*/*.jar"))
-        found = [j for j in found if "-sources" not in j.name and "-javadoc" not in j.name]
-        if found:
-            jars[mod] = str(found[-1])
-    if len(jars) == 2:
-        return os.pathsep.join([jars["asm"], jars["asm-tree"]])
-    raise RuntimeError("Could not locate org.ow2.asm:asm and asm-tree JARs; set ASM_CP")
-
-
-def find_jdk_tool(name: str) -> str:
-    java_home = os.environ.get("JAVA_HOME")
-    if java_home:
-        cand = Path(java_home) / "bin" / (name + (".exe" if os.name == "nt" else ""))
-        if cand.exists():
-            return str(cand)
-    found = shutil.which(name)
-    if found:
-        return found
-    raise RuntimeError(f"Could not locate JDK tool '{name}'; set JAVA_HOME or PATH")
-
-
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def run_helper(java_bin: str, cp: str, work: Path, mode: str, raw: bytes) -> tuple[bool, bytes]:

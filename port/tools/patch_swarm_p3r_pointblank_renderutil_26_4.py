@@ -52,6 +52,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from jar_tools import find_asm_paths as collect_asm_jars
+
 POINTBLANK_JAR = "pointblank-neoforge-26.4-2.2.0.jar"
 MARKER_ENTRY = "META-INF/oalgo-p3r-pointblank-renderutil-26.4.marker"
 
@@ -610,34 +612,6 @@ def find_executable(candidates: tuple[str, ...], fallback_name: str) -> str:
     if found:
         return found
     raise FileNotFoundError(f"Could not locate {fallback_name} executable")
-
-
-def collect_asm_jars(asm_dir: Path | None) -> list[str]:
-    roots: list[Path] = []
-    if asm_dir is not None:
-        roots.append(asm_dir)
-    for p in _default_asm_roots():
-        if p.exists():
-            roots.append(p)
-    wanted = ("asm-", "asm-tree-", "asm-util-", "asm-analysis-", "asm-commons-")
-    best: dict[str, Path] = {}
-    for root in roots:
-        for jar in root.rglob("*.jar"):
-            name = jar.name
-            if name.endswith("-sources.jar") or name.endswith("-javadoc.jar"):
-                continue
-            for prefix in wanted:
-                if name.startswith(prefix):
-                    rest = name[len(prefix) :]
-                    if rest and rest[0].isdigit():
-                        prev = best.get(prefix)
-                        if prev is None or name > prev.name:
-                            best[prefix] = jar
-                        break
-    missing = [w for w in ("asm-", "asm-tree-", "asm-util-", "asm-analysis-") if w not in best]
-    if missing:
-        raise FileNotFoundError(f"Missing OW2 ASM jars ({', '.join(missing)}) under {roots}")
-    return [str(p) for p in best.values()]
 
 
 def verify_zip_python(jar_path: Path) -> None:

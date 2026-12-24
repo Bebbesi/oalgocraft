@@ -35,11 +35,12 @@ import os
 import re
 import sys
 import tempfile
-import time
 import tomllib
 import zipfile
 import zlib
 from pathlib import Path
+
+from jar_tools import atomic_replace
 
 AT_PATH = "META-INF/accesstransformer.cfg"
 TOML_PATH = "META-INF/neoforge.mods.toml"
@@ -155,17 +156,6 @@ def collect_targets(paths: list[str]) -> list[tuple[Path, str, tuple[str, ...]]]
             if m is not None:
                 out.append((c, m[0], m[1]))
     return out
-
-
-def atomic_replace(src: Path, dst: Path) -> None:
-    for attempt in range(8):
-        try:
-            os.replace(src, dst)
-            return
-        except PermissionError:
-            if attempt == 7:
-                raise
-            time.sleep(0.5)
 
 
 def rewrite_jar(jar_path: Path, replace: dict[str, bytes]) -> None:

@@ -22,7 +22,6 @@ Uses OW2 ASM 9.x ClassWriter.COMPUTE_MAXS + explicit FrameNodes ONLY (never COMP
 from __future__ import annotations
 
 import argparse
-import hashlib
 import os
 import shutil
 import subprocess
@@ -30,6 +29,8 @@ import sys
 import tempfile
 import zipfile
 from pathlib import Path
+
+from jar_tools import find_asm_classpath as find_asm_cp, find_java_tools as find_jdk, sha256_file
 
 WORLDGEN_DEFAULT = r"C:\oalgocraft\_build\merged-suites-v5\Worldgen-Suite-26.4.jar"
 MOOGS_DEFAULT = r"C:\oalgocraft\_build\merged-suites-v4\Moogs-Suite-26.4.jar"
@@ -1093,34 +1094,6 @@ public final class VerifyTargetClasses {
 """
 
 
-def find_jdk() -> tuple[str, str]:
-    for cand in [Path(r"C:\oalgocraft\_build\jdk25"), Path(os.environ.get("JAVA_HOME", ""))]:
-        if (cand / "bin" / "javac.exe").is_file():
-            return str(cand / "bin" / "javac.exe"), str(cand / "bin" / "java.exe")
-    return "javac", "java"
-
-
-def find_asm_cp() -> str:
-    roots = [
-        Path.home() / ".gradle" / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm",
-        Path(r"C:\oalgocraft\_build"),
-    ]
-    jars: dict[str, Path] = {}
-    for root in roots:
-        if not root.is_dir():
-            continue
-        for name in ("asm-9.", "asm-tree-9.", "asm-analysis-9.", "asm-util-9."):
-            if name in jars:
-                continue
-            for p in root.rglob(f"{name}*.jar"):
-                if "sources" not in p.name and "javadoc" not in p.name:
-                    jars[name] = p
-                    break
-    if "asm-9." not in jars or "asm-tree-9." not in jars:
-        raise RuntimeError(f"OW2 ASM 9.x JARs not found (found: {list(jars.keys())})")
-    return os.pathsep.join(str(p) for p in jars.values())
-
-
 def compile_tools(tmp_dir: Path, asm_cp: str) -> str:
     javac, _ = find_jdk()
     p1 = tmp_dir / "PatchPhase1JarWalkers.java"
@@ -1138,14 +1111,6 @@ def run_tool(cp: str, target: str, mode: str, jar_path: str) -> subprocess.Compl
         capture_output=True,
         text=True,
     )
-
-
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def check_zip_and_jij(path: Path) -> None:

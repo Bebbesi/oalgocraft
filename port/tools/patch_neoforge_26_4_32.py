@@ -33,6 +33,8 @@ import tomllib
 import zipfile
 from pathlib import Path
 
+from jar_tools import find_asm_paths as find_asm_jars
+
 JAVA_PATCHER_SOURCE = r"""
 import org.objectweb.asm.*;
 import org.objectweb.asm.commons.*;
@@ -504,24 +506,6 @@ IGNORED_DATAGEN_CLASSES = {
     "net/neoforged/neoforge/data/event/PackGenerator$DataProviderFromOutput",
     "net/neoforged/neoforge/data/event/PackGenerator$DataProviderFromOutputLookup",
 }
-
-
-def find_asm_jars(explicit_dir: str | None) -> list[str]:
-    candidates = []
-    if explicit_dir:
-        candidates.append(Path(explicit_dir))
-    repo_root = Path(__file__).resolve().parents[2]
-    candidates.append(repo_root / "_client" / "libraries" / "org" / "ow2" / "asm")
-    local_app_data = os.environ.get("LOCALAPPDATA")
-    if local_app_data:
-        candidates.append(Path(local_app_data) / "OalgoCraft" / "_client" / "libraries" / "org" / "ow2" / "asm")
-
-    for base in candidates:
-        if base.is_dir():
-            jars = sorted(str(p) for p in base.rglob("*.jar"))
-            if jars:
-                return jars
-    return []
 
 
 def find_neoforge_jar(explicit_jar: str | None) -> Path | None:

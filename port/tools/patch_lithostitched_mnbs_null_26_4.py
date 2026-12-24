@@ -26,10 +26,11 @@ from __future__ import annotations
 import argparse
 import os
 import pathlib
-import shutil
 import subprocess
 import tempfile
 import zipfile
+
+from jar_tools import find_asm_paths as find_asm_jars, find_java_tool
 
 TARGET_CLASS = "dev/worldgen/lithostitched/mixin/common/mnbs/MNBSMixin.class"
 MARKER = "META-INF/oalgo-lithostitched-mnbs-null-26.4.marker"
@@ -253,51 +254,6 @@ public final class LithoMnbsNullPatcher {
     }
 }
 """
-
-
-def find_java_tool(name: str) -> str:
-    exe = f"{name}.exe" if os.name == "nt" else name
-    home = os.environ.get("JAVA_HOME")
-    if home:
-        cand = os.path.join(home, "bin", exe)
-        if os.path.isfile(cand):
-            return cand
-    found = shutil.which(name)
-    if found:
-        return found
-    raise RuntimeError(f"Could not locate JDK tool '{name}'; set JAVA_HOME or PATH.")
-
-
-def find_asm_jars(explicit_dir: str | None) -> list[str]:
-    roots: list[pathlib.Path] = []
-    if explicit_dir:
-        roots.append(pathlib.Path(explicit_dir))
-    for env_key in ("OALGO_ASM_DIR", "ASM_DIR"):
-        v = os.environ.get(env_key)
-        if v:
-            roots.append(pathlib.Path(v))
-    home = pathlib.Path.home()
-    roots.append(home / ".gradle" / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm")
-    roots.append(home / ".m2" / "repository" / "org" / "ow2" / "asm")
-
-    needed = ("asm", "asm-tree", "asm-analysis", "asm-util")
-    for root in roots:
-        if not root.is_dir():
-            continue
-        found: dict[str, pathlib.Path] = {}
-        for jar in sorted(root.rglob("*.jar"), reverse=True):
-            nm = jar.name
-            if nm.endswith(("-sources.jar", "-javadoc.jar")):
-                continue
-            for art in needed:
-                if art not in found and nm.startswith(f"{art}-") and nm[len(art) + 1 : len(art) + 2].isdigit():
-                    found[art] = jar
-        if len(found) == len(needed):
-            return [str(found[a]) for a in needed]
-    raise RuntimeError(
-        "Could not locate OW2 ASM 9.x jars (asm, asm-tree, asm-analysis, asm-util); "
-        "pass --asm-dir or set OALGO_ASM_DIR."
-    )
 
 
 def strip_manifest_digests(raw: bytes) -> bytes:

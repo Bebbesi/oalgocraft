@@ -29,6 +29,8 @@ import sys
 import tempfile
 import zipfile
 
+from jar_tools import is_signature_entry as is_sig_entry
+
 DEFAULT_PARTICLE = "minecraft:block/stone"
 BUILTIN_ENTITY_PARENTS = ("builtin/entity", "minecraft:builtin/entity")
 
@@ -40,13 +42,6 @@ TARGETS: dict[str, tuple[str, str]] = {
     "tacz": ("tacz", "assets/tacz/models/item/modern_kinetic_gun.json"),
     "adastra": ("ad_astra", "assets/ad_astra/models/item/rendered_item.json"),
 }
-
-
-def is_sig_entry(name: str) -> bool:
-    if not name.startswith("META-INF/"):
-        return False
-    up = name.upper()
-    return up.endswith(".SF") or up.endswith(".RSA") or up.endswith(".DSA") or up.endswith(".EC")
 
 
 def patch_model_bytes(raw: bytes) -> bytes | None:

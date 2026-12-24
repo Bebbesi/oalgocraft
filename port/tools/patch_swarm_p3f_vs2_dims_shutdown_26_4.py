@@ -44,14 +44,14 @@ from __future__ import annotations
 import argparse
 import os
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
-import time
 import zipfile
 import zlib
 from pathlib import Path
+
+from jar_tools import atomic_replace, find_asm_classpath as find_asm_cp, find_java_tools as find_jdk
 
 MIXIN_SERVER_CLASS = "org/valkyrienskies/mod/mixin/server/MixinMinecraftServer.class"
 PIPELINE_CLASS = "org/valkyrienskies/core/impl/shadow/FQ.class"
@@ -568,50 +568,6 @@ public final class PatchVs2DimsShutdown {
 """
 
 
-def find_asm_cp(explicit: str | None) -> str:
-    dirs: list[str] = []
-    if explicit:
-        dirs.append(explicit)
-    if os.environ.get("ASM_DIR"):
-        dirs.append(os.environ["ASM_DIR"])
-    dirs.extend(DEFAULT_ASM_DIRS)
-
-    for d in dirs:
-        if not d or not os.path.isdir(d):
-            continue
-        jars: dict[str, Path] = {}
-        for p in sorted(Path(d).rglob("*.jar")):
-            name = p.name
-            if name.startswith("asm-") and not name.endswith(("-sources.jar", "-javadoc.jar")):
-                parts = name.split("-", 2)
-                if len(parts) >= 2:
-                    key = parts[1] if parts[1] in ("commons", "tree", "util", "analysis") else "core"
-                    jars[key] = p
-        needed = ("core", "tree", "util", "analysis")
-        if all(k in jars for k in needed):
-            return os.pathsep.join(str(jars[k]) for k in needed)
-    raise FileNotFoundError(f"Missing OW2 ASM 9.x jars (core/tree/util/analysis) in {dirs}")
-
-
-def find_jdk() -> tuple[str, str]:
-    javac = os.environ.get("JAVAC") or shutil.which("javac")
-    java = os.environ.get("JAVA") or shutil.which("java")
-    if javac and java and Path(javac).is_file() and Path(java).is_file():
-        return javac, java
-    roots = [Path(r"C:\Program Files\Eclipse Adoptium"), Path(r"C:\Program Files\Java")]
-    if os.environ.get("JAVA_HOME"):
-        roots.insert(0, Path(os.environ["JAVA_HOME"]))
-    for root in roots:
-        if not root.is_dir():
-            continue
-        for bin_dir in [root / "bin", *sorted(root.glob("jdk-25*/bin"), reverse=True), *sorted(root.glob("jdk-21*/bin"), reverse=True)]:
-            jc = bin_dir / ("javac.exe" if os.name == "nt" else "javac")
-            jv = bin_dir / ("java.exe" if os.name == "nt" else "java")
-            if jc.is_file() and jv.is_file():
-                return str(jc), str(jv)
-    raise FileNotFoundError("Could not locate javac/java (set JAVAC/JAVA)")
-
-
 def compile_helper(tmp: Path, asm_cp: str) -> tuple[str, str]:
     javac, java = find_jdk()
     src = tmp / "PatchVs2DimsShutdown.java"
@@ -645,17 +601,6 @@ def collect_targets(paths: list[str]) -> list[Path]:
                 seen.add(rc)
                 out.append(c)
     return out
-
-
-def atomic_replace(src: Path, dst: Path) -> None:
-    for attempt in range(8):
-        try:
-            os.replace(src, dst)
-            return
-        except PermissionError:
-            if attempt == 7:
-                raise
-            time.sleep(0.5)
 
 
 def process_jar(jar_path: Path, java: str, cp: str, apply: bool, tmp: Path) -> int:

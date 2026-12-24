@@ -35,6 +35,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from jar_tools import find_asm_classpath as find_asm_cp
+
 DEFAULT_JAR = Path(r"C:\oalgocraft\_build\merged-suites-v5\Curios-Suite-26.4.jar")
 HELPER_CLASS = "top/theillusivec4/curios/OalgoCuriosTx.class"
 TARGET_CLASSES = (
@@ -340,21 +342,6 @@ public class PatchCuriosTxLeak {
     }
 }
 """
-
-
-def find_asm_cp() -> str:
-    candidates = [
-        Path(r"C:\oalgocraft\_qa_museum\srv_after_v5_test\libraries\org\ow2\asm"),
-        Path(r"C:\oalgocraft\_build\gradle-9.4.1\lib"),
-    ]
-    for base in candidates:
-        if not base.is_dir():
-            continue
-        jars = sorted(base.rglob("asm*.jar"))
-        asm_core = [str(j) for j in jars if j.name.startswith(("asm-9.", "asm-tree-9."))]
-        if len(asm_core) >= 2:
-            return os.pathsep.join(asm_core)
-    raise RuntimeError("Could not locate OW2 ASM 9.x jars (asm + asm-tree)")
 
 
 def rewrite_jar(jar_path: Path, updates: dict[str, bytes]) -> None:

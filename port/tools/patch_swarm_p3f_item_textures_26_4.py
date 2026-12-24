@@ -42,10 +42,11 @@ import re
 import struct
 import sys
 import tempfile
-import time
 import zipfile
 import zlib
 from pathlib import Path
+
+from jar_tools import atomic_replace
 
 DEFLATE_LEVEL = 6
 ENTRY_TIME = (2026, 4, 1, 0, 0, 0)
@@ -236,17 +237,6 @@ def pending_changes(jar: Path) -> dict[str, bytes]:
         if path.endswith(".json"):
             json.loads(data)
     return out
-
-
-def atomic_replace(src: Path, dst: Path) -> None:
-    for attempt in range(8):
-        try:
-            os.replace(src, dst)
-            return
-        except PermissionError:
-            if attempt == 7:
-                raise
-            time.sleep(0.5)
 
 
 def write_jar(jar: Path, changes: dict[str, bytes]) -> None:

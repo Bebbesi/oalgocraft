@@ -59,6 +59,8 @@ import tomllib
 import zipfile
 from pathlib import Path
 
+from jar_tools import find_asm_paths as find_asm_jars
+
 BATCH3_JARS = (
     "AI-Improvements-26.4-0.5.5.jar",
     "almostunified-neoforge-26.4-0.0.0.jar",
@@ -1359,23 +1361,6 @@ DANGLING_ZEROCORE_SERVICES = {
     "META-INF/services/it.zerono.mods.zerocore.lib.compat.patchouli.IPatchouliClientService",
     "META-INF/services/it.zerono.mods.zerocore.lib.compat.patchouli.IPatchouliService",
 }
-
-
-def find_asm_jars(explicit_dir: str | None) -> list[str]:
-    candidates = []
-    if explicit_dir:
-        candidates.append(Path(explicit_dir))
-    repo_root = Path(__file__).resolve().parents[2]
-    candidates.append(repo_root / "_client" / "libraries" / "org" / "ow2" / "asm")
-    local_app_data = os.environ.get("LOCALAPPDATA")
-    if local_app_data:
-        candidates.append(Path(local_app_data) / "OalgoCraft" / "_client" / "libraries" / "org" / "ow2" / "asm")
-    for base in candidates:
-        if base.is_dir():
-            jars = sorted(str(p) for p in base.rglob("*.jar"))
-            if jars:
-                return jars
-    return []
 
 
 def collect_batch3_jars(paths: list[str]) -> list[Path]:

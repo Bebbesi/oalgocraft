@@ -104,11 +104,12 @@ import subprocess
 import sys
 import tempfile
 import zipfile
-import zlib
 from pathlib import Path
 from typing import Any
 
 from PIL import Image
+
+from jar_tools import find_asm_classpath, write_zip_entry
 
 CLIENT_DIR = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local")) / "OalgoCraft" / "_client"
 DEFAULT_MODS_DIR = Path(os.environ.get("OALGO_MODS_DIR", str(CLIENT_DIR / "game" / "mods")))
@@ -857,23 +858,6 @@ public class SwarmPolishAsmPatcher {
 """
 
 
-def write_zip_entry(zout: zipfile.ZipFile, zi: zipfile.ZipInfo, data: bytes) -> None:
-    """Write a ZipInfo preserving STORED size/CRC32 exactly when compress_type is ZIP_STORED."""
-    out_zi = zipfile.ZipInfo(zi.filename, date_time=zi.date_time)
-    out_zi.compress_type = zi.compress_type
-    out_zi.external_attr = zi.external_attr
-    out_zi.create_system = zi.create_system
-    out_zi.comment = zi.comment
-    out_zi.extra = b""
-    if out_zi.compress_type == zipfile.ZIP_STORED:
-        out_zi.file_size = len(data)
-        out_zi.compress_size = len(data)
-        out_zi.CRC = zlib.crc32(data) & 0xFFFFFFFF
-        zout.writestr(out_zi, data, compress_type=zipfile.ZIP_STORED)
-    else:
-        zout.writestr(out_zi, data, compress_type=out_zi.compress_type)
-
-
 def rewrite_zip_in_memory(
     raw_zip: bytes,
     replacements: dict[str, bytes],
@@ -1156,21 +1140,6 @@ def ensure_empty_sound_events(
     if not added:
         return {}, []
     return {sounds_entry: dump_json_bytes(data)}, [f"{sounds_entry}: added empty {added}"]
-
-
-def find_asm_classpath(asm_dir: Path) -> str:
-    jars = sorted(str(p) for p in asm_dir.rglob("*.jar"))
-    if not jars:
-        raise FileNotFoundError(f"No ASM jars found under {asm_dir}")
-    needed_prefixes = ("asm-", "asm-tree-", "asm-util-")
-    # Verify core asm jar is present
-    names = {Path(j).name for j in jars}
-    if not any(n.startswith("asm-9.") or n.startswith("asm-tree-") for n in names):
-        raise FileNotFoundError(f"Expected OW2 ASM 9.x jars under {asm_dir}, got {sorted(names)}")
-    for pref in needed_prefixes:
-        if not any(n.startswith(pref) for n in names):
-            raise FileNotFoundError(f"Missing {pref}*.jar under {asm_dir}")
-    return os.pathsep.join(jars)
 
 
 def compile_and_run_asm(

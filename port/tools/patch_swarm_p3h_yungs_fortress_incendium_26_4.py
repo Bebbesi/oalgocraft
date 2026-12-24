@@ -34,10 +34,11 @@ import os
 import re
 import sys
 import tempfile
-import time
 import zipfile
 import zlib
 from pathlib import Path
+
+from jar_tools import atomic_replace
 
 FORTRESS_SET = "data/betterfortresses/worldgen/structure_set/fortress.json"
 FORTRESS_AVOID = "data/betterfortresses/tags/worldgen/structure_set/fortress_avoid.json"
@@ -45,17 +46,6 @@ TARGET_CHUNK_COUNT = 4
 DEFLATE_LEVEL = 6
 ENTRY_TIME = (2026, 4, 1, 0, 0, 0)
 SIG_RE = re.compile(r"^META-INF/[^/]+\.(?:SF|RSA|DSA|EC)$", re.IGNORECASE)
-
-
-def atomic_replace(src: Path, dst: Path) -> None:
-    for attempt in range(8):
-        try:
-            os.replace(src, dst)
-            return
-        except PermissionError:
-            if attempt == 7:
-                raise
-            time.sleep(0.5)
 
 
 def is_yungs_fortress_jar(jar_path: Path) -> bool:

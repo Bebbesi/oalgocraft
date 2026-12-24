@@ -67,10 +67,11 @@ import struct
 import subprocess
 import sys
 import tempfile
-import time
 import zipfile
 import zlib
 from pathlib import Path
+
+from jar_tools import atomic_replace, find_asm_classpath as find_asm_cp
 
 DEFLATE_LEVEL = 6
 ENTRY_TIME = (2026, 4, 1, 0, 0, 0)
@@ -976,19 +977,6 @@ public final class PatchFluxStorageRenderer implements Opcodes {
 """
 
 
-def find_asm_cp(asm_dir: str | None) -> str:
-    dirs = [asm_dir] if asm_dir else DEFAULT_ASM_DIRS
-    for base in dirs:
-        if not base or not os.path.isdir(base):
-            continue
-        jars = sorted(str(p) for p in Path(base).rglob("asm*.jar") if p.is_file())
-        if any("asm-" in os.path.basename(j) and "tree" not in os.path.basename(j) for j in jars) and any(
-            "asm-tree-" in os.path.basename(j) for j in jars
-        ):
-            return os.pathsep.join(jars)
-    raise RuntimeError(f"ASM jars (asm + asm-tree) not found; pass --asm-dir (searched {dirs})")
-
-
 def compile_flux_helper(tmp: Path, asm_cp: str) -> str:
     src = tmp / "PatchFluxStorageRenderer.java"
     src.write_text(FLUX_ASM_HELPER, encoding="utf-8")
@@ -1087,17 +1075,6 @@ def strip_manifest_digests(raw: bytes) -> bytes:
         elif not any("-Digest" in l.split(":", 1)[0] for l in lines):
             out_sections.append("\r\n".join(lines))
     return ("\r\n\r\n".join(out_sections) + "\r\n\r\n").encode("utf-8")
-
-
-def atomic_replace(src: Path, dst: Path) -> None:
-    for attempt in range(8):
-        try:
-            os.replace(src, dst)
-            return
-        except PermissionError:
-            if attempt == 7:
-                raise
-            time.sleep(0.5)
 
 
 def write_jar(jar: Path, changes: dict[str, bytes]) -> None:

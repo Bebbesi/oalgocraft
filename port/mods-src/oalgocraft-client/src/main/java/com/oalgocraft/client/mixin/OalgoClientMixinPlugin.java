@@ -12,6 +12,7 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
  */
 public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
     private static final String DH_NEAR_RING_MIXIN = "com.oalgocraft.client.mixin.DhNearRingPriorityMixin";
+    private static final String DH_DYNAMIC_NEAR_CLIP_MIXIN = "com.oalgocraft.client.mixin.DhDynamicLoadedRadiusMixin";
     private static final String SEEDGEN_BIOME_MIXIN = "com.oalgocraft.client.mixin.SeedGenBiomeInitMixin";
 
     @Override
@@ -24,7 +25,9 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        if (DH_NEAR_RING_MIXIN.equals(mixinClassName) || SEEDGEN_BIOME_MIXIN.equals(mixinClassName)) {
+        if (DH_NEAR_RING_MIXIN.equals(mixinClassName)
+                || DH_DYNAMIC_NEAR_CLIP_MIXIN.equals(mixinClassName)
+                || SEEDGEN_BIOME_MIXIN.equals(mixinClassName)) {
             return classExists(targetClassName);
         }
         return true;
