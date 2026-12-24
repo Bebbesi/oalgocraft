@@ -54,6 +54,7 @@
   ],
   "client": [
     "client.AtlasStitchCacheMixin",
+    "client.BlockStateModelLoaderMixin",
     "client.ClientCommandHandlerMixin",
     "client.ClientHooksMixin",
     "client.ClientPacketListenerMixin",
