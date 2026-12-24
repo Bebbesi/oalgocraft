@@ -1,0 +1,11 @@
+{
+  "id": "port-26-structure-items",
+  "block": "port-26",
+  "priority": 2,
+  "status": "done",
+  "title": "Bring back the contents of mod blocks in structures",
+  "description": "The data fixer does not look inside the block entities of most mods, so items in structure templates kept the format of Minecraft 1.20.4: enchanted books in book piles are blank, and Create item vaults, toolboxes, tanks and Farmer's Delight cutting boards are placed empty. port/tools/patch_swarm_v23_structure_items_26_4.py finishes the conversion.",
+  "depends_on": ["port-26-structure-templates"],
+  "touches": [],
+  "notes": "The jars still have to be patched and distributed. Most entries are in the Worldgen suite. Structures that are already in a world do not change."
+}

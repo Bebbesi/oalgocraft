@@ -174,6 +174,72 @@ class StructureTemplates(unittest.TestCase):
                 self.assertEqual(gzip.decompress(z.read("data/a/structure/create.nbt")), old + b"create:shaft")
 
 
+class StructureItems(unittest.TestCase):
+    """port/tools/patch_swarm_v23_structure_items_26_4.py: what it converts, and what it leaves byte for byte."""
+
+    def setUp(self):
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "port", "tools"))
+        import patch_swarm_v23_structure_items_26_4 as tool
+        self.tool = tool
+
+    def template(self, block_entity, version=5136):
+        tool = self.tool
+        block = {b"nbt": [tool.COMPOUND, block_entity], b"state": [tool.INT, 0]}
+        root = {b"DataVersion": [tool.INT, version], b"blocks": [tool.LIST, [tool.COMPOUND, [block]]]}
+        return tool.write_root([tool.COMPOUND, root])
+
+    def item(self, name, amount=1, slot=0, tag=None):
+        tool = self.tool
+        item = {b"id": [tool.STRING, name], b"Count": [tool.BYTE, amount], b"Slot": [tool.BYTE, slot]}
+        if tag is not None:
+            item[b"tag"] = [tool.COMPOUND, tag]
+        return item
+
+    def convert(self, block_entity):
+        nbt, changes = self.tool.convert_template(self.template(block_entity))
+        self.assertEqual(self.tool.convert_template(nbt), (nbt, 0))
+        return self.tool.Nbt(nbt).root()[1][b"blocks"][1][1][0][b"nbt"][1], changes
+
+    def test_enchanted_book_keeps_its_enchantment(self):
+        tool = self.tool
+        enchantment = {b"id": [tool.STRING, b"sweeping"], b"lvl": [tool.SHORT, 3]}
+        book = self.item(b"minecraft:enchanted_book",
+                         tag={b"StoredEnchantments": [tool.LIST, [tool.COMPOUND, [enchantment]]]})
+        pile, changes = self.convert({b"id": [tool.STRING, b"supplementaries:book_pile"],
+                                      b"Items": [tool.LIST, [tool.COMPOUND, [book]]]})
+        converted = pile[b"Items"][1][1][0]
+        self.assertEqual(changes, 1)
+        self.assertEqual(converted[b"count"], [tool.INT, 1])
+        self.assertEqual(converted[b"Slot"], [tool.BYTE, 0])
+        self.assertEqual(converted[b"components"][1][b"minecraft:stored_enchantments"][1],
+                         {b"minecraft:sweeping_edge": [tool.INT, 3]})
+        self.assertNotIn(b"tag", converted)
+
+    def test_inventory_and_fluid_become_stacks(self):
+        tool = self.tool
+        items = [self.item(b"minecraft:lava_bucket", 1, 2), self.item(b"minecraft:air", 0, 0)]
+        vault, _ = self.convert({b"id": [tool.STRING, b"create:item_vault"], b"Inventory": [tool.COMPOUND, {
+            b"Items": [tool.LIST, [tool.COMPOUND, items]], b"Size": [tool.INT, 4]}]})
+        self.assertEqual(vault[b"Inventory"][1], {b"stacks": [tool.LIST, [tool.COMPOUND, [
+            {}, {}, {b"id": [tool.STRING, b"minecraft:lava_bucket"], b"count": [tool.INT, 1]}, {}]]]})
+        tank, _ = self.convert({b"id": [tool.STRING, b"create:fluid_tank"], b"TankContent": [tool.COMPOUND, {
+            b"FluidName": [tool.STRING, b"minecraft:water"], b"Amount": [tool.INT, 4000]}]})
+        self.assertEqual(tank[b"TankContent"][1][b"stacks"][1][1],
+                         [{b"id": [tool.STRING, b"minecraft:water"], b"amount": [tool.INT, 4000]}])
+
+    def test_what_the_game_converts_or_the_script_does_not_know_is_left_alone(self):
+        tool = self.tool
+        items = [tool.LIST, [tool.COMPOUND, [self.item(b"minecraft:bucket", 16)]]]
+        potion = [tool.LIST, [tool.COMPOUND, [self.item(b"minecraft:potion", 1, 0, {b"Potion": [tool.STRING, b"x"]})]]]
+        for block_entity in ({b"id": [tool.STRING, b"minecraft:chest"], b"Items": items},
+                             {b"id": [tool.STRING, b"a:spawner"], b"SpawnData": [tool.COMPOUND, {b"HandItems": items}]},
+                             {b"id": [tool.STRING, b"supplementaries:jar"], b"Items": potion}):
+            nbt = self.template(block_entity)
+            self.assertEqual(tool.convert_template(nbt), (nbt, 0))
+        old = self.template({b"id": [tool.STRING, b"supplementaries:book_pile"], b"Items": items}, version=3465)
+        self.assertEqual(tool.convert_template(old), (old, 0))
+
+
 class Resolver(unittest.TestCase):
     def test_resolution_order(self):
         config = {"exempt_items": ["a:book", "a:free_*"], "items": {"a:sword": 3},
