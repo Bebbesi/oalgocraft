@@ -157,7 +157,7 @@ class AtlasStitchCacheTest {
             placements.put(id, new AtlasStitchCache.Placement(x, y, 16, 16));
         }
         AtlasStitchCache.Request req1 = AtlasStitchCache.buildRequest(
-                "minecraft:textures/atlas/blocks.png", 16384, 4, 0, 16, dims
+                "minecraft:textures/atlas/blocks.png", 16384, 0, 0, 0, dims
         );
         assertNotNull(req1);
         assertTrue(AtlasStitchCache.save(tempDir, req1, 8192, 8192, placements));
@@ -166,7 +166,7 @@ class AtlasStitchCacheTest {
         java.util.List<AtlasStitchCache.SpriteDim> shuffled = new java.util.ArrayList<>(dims);
         java.util.Collections.shuffle(shuffled, new java.util.Random(42L));
         AtlasStitchCache.Request req2 = AtlasStitchCache.buildRequest(
-                "minecraft:textures/atlas/blocks.png", 16384, 4, 0, 16, shuffled
+                "minecraft:textures/atlas/blocks.png", 16384, 0, 0, 0, shuffled
         );
         assertNotNull(req2);
         assertEquals(req1.fileName(), req2.fileName());
@@ -216,6 +216,57 @@ class AtlasStitchCacheTest {
         assertEquals(2, com.oalgocraft.core.client.ParallelMipmapRunner.safeMipLevelForDimensions(4, 4, 2));
         assertEquals(2, com.oalgocraft.core.client.ParallelMipmapRunner.safeMipLevelForDimensions(16, 16, 2));
         assertEquals(4, com.oalgocraft.core.client.ParallelMipmapRunner.safeMipLevelForDimensions(16, 16, 4));
+    }
+
+    @Test
+    void zeroPaddingTightEdgeAtlasRoundTripsCleanly() {
+        List<AtlasStitchCache.SpriteDim> guiSprites = List.of(
+                new AtlasStitchCache.SpriteDim("minecraft:tooltip/background", 16, 16),
+                new AtlasStitchCache.SpriteDim("minecraft:tooltip/frame", 16, 16),
+                new AtlasStitchCache.SpriteDim("minecraft:missingno", 16, 16)
+        );
+        // Tightly packed with padding = 0 right up to the atlas right/bottom edges (x + w == 32, y + h == 32)
+        Map<String, AtlasStitchCache.Placement> tightPlacements = new HashMap<>();
+        tightPlacements.put("minecraft:tooltip/background", new AtlasStitchCache.Placement(0, 0, 16, 16));
+        tightPlacements.put("minecraft:tooltip/frame", new AtlasStitchCache.Placement(16, 0, 16, 16));
+        tightPlacements.put("minecraft:missingno", new AtlasStitchCache.Placement(16, 16, 16, 16));
+
+        AtlasStitchCache.Request req = AtlasStitchCache.buildRequest(
+                "minecraft:textures/atlas/gui.png", 16384, 0, 0, 0, guiSprites
+        );
+        assertNotNull(req);
+        assertTrue(AtlasStitchCache.save(tempDir, req, 32, 32, 0, 0, tightPlacements));
+
+        AtlasStitchCache.CachedLayout loaded = AtlasStitchCache.tryLoad(tempDir, req);
+        assertNotNull(loaded);
+        assertEquals(0, loaded.mipLevel());
+        assertEquals(0, loaded.padding());
+        assertEquals(tightPlacements, loaded.placements());
+    }
+
+    @Test
+    void mismatchedPaddingExceedingAtlasBoundsIsRejected() {
+        List<AtlasStitchCache.SpriteDim> particleSprites = List.of(
+                new AtlasStitchCache.SpriteDim("minecraft:particle/bubble", 8, 8),
+                new AtlasStitchCache.SpriteDim("minecraft:missingno", 8, 8)
+        );
+        // Packed tightly for padding = 0 on a 16x8 atlas (x + w == 16, y + h == 8)
+        Map<String, AtlasStitchCache.Placement> tightPlacements = new HashMap<>();
+        tightPlacements.put("minecraft:particle/bubble", new AtlasStitchCache.Placement(0, 0, 8, 8));
+        tightPlacements.put("minecraft:missingno", new AtlasStitchCache.Placement(8, 0, 8, 8));
+
+        AtlasStitchCache.Request req = AtlasStitchCache.buildRequest(
+                "minecraft:textures/atlas/particles.png", 16384, 0, 0, 1, particleSprites
+        );
+        assertNotNull(req);
+        // Persisting with mismatched padding = 1 on an edge-aligned padding = 0 atlas must be
+        // rejected by tryLoad (x + w + padding * 2 > atlasWidth) and auto-deleted.
+        assertTrue(AtlasStitchCache.save(tempDir, req, 16, 8, 0, 1, tightPlacements));
+        Path cacheFile = tempDir.resolve(req.fileName());
+        assertTrue(Files.exists(cacheFile));
+
+        assertNull(AtlasStitchCache.tryLoad(tempDir, req));
+        assertFalse(Files.exists(cacheFile));
     }
 
     @Test

@@ -8,6 +8,7 @@
     "AbstractContainerMenuMixin",
     "AttributeSupplierAccessor",
     "AttributeSupplierBuilderMixin",
+    "BiomeManagerAccessor",
     "BiomeSourceBatchedClimateMixin",
     "BlockCallbacksParallelInitMixin",
     "BlockStateCacheDedupMixin",
@@ -29,6 +30,7 @@
     "DataFixersMixin",
     "DataFixTypesMixin",
     "DensityFunctionOptMixin",
+    "DhSeedCacheGuardMixin",
     "DiskFeatureMixin",
     "EncoderCacheAccessor",
     "EncoderCacheMixin",
@@ -95,6 +97,7 @@
     "client.SpriteLoaderMixin",
     "client.StitcherHolderAccessor",
     "client.StitcherRegionMixin",
+    "client.TextureAtlasSpritePaddingAccessor",
     "client.UndergardenInfusingRecipeTypeMixin",
     "client.VoiceSpellsClientEventsMixin",
     "client.VoiceSpellsControllerMixin"

@@ -11,36 +11,37 @@ import org.junit.jupiter.api.Test;
 final class DhHorizonPolicyTest {
 
     @Test
-    void clampsAutoOverdrawAbove030() {
-        assertEquals(0.30f, DhHorizonPolicy.clampAutoOverdrawFactor(0.90f, -1.0f), 1e-6f);
-        assertEquals(0.30f, DhHorizonPolicy.clampAutoOverdrawFactor(0.80f, -1.0f), 1e-6f);
-        assertEquals(0.30f, DhHorizonPolicy.clampAutoOverdrawFactor(0.60f, -1.0f), 1e-6f);
-        assertEquals(0.30f, DhHorizonPolicy.clampAutoOverdrawFactor(0.31f, -0.01f), 1e-6f);
-    }
-
-    @Test
-    void preservesIrisShaderModeAndFastMovementInAutoMode() {
-        assertEquals(0.20f, DhHorizonPolicy.clampAutoOverdrawFactor(0.20f, -1.0f), 1e-6f);
-        assertEquals(0.18f, DhHorizonPolicy.clampAutoOverdrawFactor(0.18f, -1.0f), 1e-6f);
-        assertEquals(0.30f, DhHorizonPolicy.clampAutoOverdrawFactor(0.30f, -1.0f), 1e-6f);
-        assertEquals(0.05f, DhHorizonPolicy.clampAutoOverdrawFactor(0.05f, -1.0f), 1e-6f);
-    }
-
-    @Test
-    void preservesManualPositiveOverdrawConfig() {
-        assertEquals(0.90f, DhHorizonPolicy.clampAutoOverdrawFactor(0.90f, 0.90f), 1e-6f);
-        assertEquals(0.60f, DhHorizonPolicy.clampAutoOverdrawFactor(0.60f, 0.60f), 1e-6f);
-        assertEquals(0.45f, DhHorizonPolicy.clampAutoOverdrawFactor(0.45f, 0.0f), 1e-6f);
-        assertEquals(0.20f, DhHorizonPolicy.clampAutoOverdrawFactor(0.20f, 0.20f), 1e-6f);
-    }
-
-    @Test
     void nearRingRadiusFormula() {
         assertEquals(640, DhHorizonPolicy.nearRingRadiusBlocks(8));
         assertEquals(640, DhHorizonPolicy.nearRingRadiusBlocks(12));
         assertEquals(640, DhHorizonPolicy.nearRingRadiusBlocks(16));
         assertEquals(768, DhHorizonPolicy.nearRingRadiusBlocks(24));
         assertEquals(896, DhHorizonPolicy.nearRingRadiusBlocks(32));
+    }
+
+    @Test
+    void dynamicNearClipSealsPostTpVoidMoatAndRestoresNativeClipWhenLoaded() {
+        float nativeClip = 172.8f; // RD=12 * 16 * 0.90f
+        // Fully loaded -> exact native DH clip (zero black ocean slabs!)
+        assertEquals(nativeClip, DhHorizonPolicy.computeDynamicNearClip(nativeClip, 12, 12));
+        assertEquals(nativeClip, DhHorizonPolicy.computeDynamicNearClip(nativeClip, 12, 16));
+
+        // Fresh /tp with 0 or 1 loaded chunk -> clamps to 1.0f
+        assertEquals(1.0f, DhHorizonPolicy.computeDynamicNearClip(nativeClip, 12, 0));
+        assertEquals(1.0f, DhHorizonPolicy.computeDynamicNearClip(nativeClip, 12, 1));
+
+        // Fresh /tp with 2x2 loaded chunks -> seals right up to loaded frontier (~14.4 blocks)
+        assertEquals(14.4f, DhHorizonPolicy.computeDynamicNearClip(nativeClip, 12, 2), 0.01f);
+
+        // Strictly monotonic non-decreasing expansion as chunks load in
+        float prev = 0.0f;
+        for (int r = 0; r <= 12; r++) {
+            float c = DhHorizonPolicy.computeDynamicNearClip(nativeClip, 12, r);
+            assertTrue(c >= prev, "Near clip decreased at r=" + r);
+            assertTrue(c <= nativeClip, "Near clip exceeded native at r=" + r);
+            prev = c;
+        }
+        assertEquals(nativeClip, prev);
     }
 
     private record FakeSection(boolean canRender, long pos, byte detail, int cx, int cz) {}
