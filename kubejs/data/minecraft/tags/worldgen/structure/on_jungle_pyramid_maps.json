@@ -1,0 +1,9 @@
+{
+  "replace": true,
+  "values": [
+    {
+      "id": "betterjungletemples:jungle_temple",
+      "required": false
+    }
+  ]
+}
