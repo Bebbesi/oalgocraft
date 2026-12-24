@@ -29,7 +29,9 @@
     "ClientLanguageMixin",
     "SoundManagerPreparationsInvoker",
     "SoundManagerMixin",
-    "VulkanGpuSurfaceMixin"
+    "VulkanGpuSurfaceMixin",
+    "OalgoLoadingOverlayMixin",
+    "LanguageSelectScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1
