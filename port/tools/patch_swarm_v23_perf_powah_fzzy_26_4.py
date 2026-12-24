@@ -142,10 +142,37 @@ public final class PatchPowahFzzy {
 
     private static boolean isPowahPatched(byte[] bytes) {
         ClassNode cn = new ClassNode();
-        new ClassReader(bytes).accept(cn, ClassReader.SKIP_CODE);
+        new ClassReader(bytes).accept(cn, 0);
+        boolean hasField = false;
         for (FieldNode f : cn.fields) {
             if (POWAH_DIRS_FIELD.equals(f.name)) {
-                return true;
+                hasField = true;
+                break;
+            }
+        }
+        if (!hasField) {
+            return false;
+        }
+        // Verify extractFromSides has the valid F_APPEND([LONG]) frame before GETSTATIC OALGO$DIRS
+        for (MethodNode m : cn.methods) {
+            if ("extractFromSides".equals(m.name) && "(Lnet/minecraft/world/level/Level;)J".equals(m.desc)) {
+                for (AbstractInsnNode insn = m.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+                    if (insn.getOpcode() == Opcodes.GETSTATIC && insn instanceof FieldInsnNode fi
+                            && POWAH_OWNER.equals(fi.owner) && POWAH_DIRS_FIELD.equals(fi.name)) {
+                        AbstractInsnNode prev = fi.getPrevious();
+                        while (prev != null && (prev instanceof LineNumberNode || prev instanceof LabelNode)) {
+                            prev = prev.getPrevious();
+                        }
+                        if (prev instanceof FrameNode fn
+                                && fn.type == Opcodes.F_APPEND
+                                && fn.local != null
+                                && fn.local.size() == 1
+                                && Opcodes.LONG.equals(fn.local.get(0))) {
+                            return true;
+                        }
+                        return false;
+                    }
+                }
             }
         }
         return false;
@@ -155,37 +182,47 @@ public final class PatchPowahFzzy {
         ClassNode cn = new ClassNode();
         new ClassReader(bytes).accept(cn, 0);
 
-        // 1. Add private static final Direction[] OALGO$DIRS
-        cn.fields.add(new FieldNode(
-                Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC | Opcodes.ACC_FINAL,
-                POWAH_DIRS_FIELD,
-                "[Lnet/minecraft/core/Direction;",
-                null,
-                null));
-
-        // 2. Initialize OALGO$DIRS in <clinit>
-        MethodNode clinit = null;
-        for (MethodNode m : cn.methods) {
-            if ("<clinit>".equals(m.name) && "()V".equals(m.desc)) {
-                clinit = m;
+        boolean hasField = false;
+        for (FieldNode f : cn.fields) {
+            if (POWAH_DIRS_FIELD.equals(f.name)) {
+                hasField = true;
                 break;
             }
         }
-        if (clinit == null) {
-            clinit = new MethodNode(Opcodes.ACC_STATIC, "<clinit>", "()V", null, null);
-            clinit.instructions.add(new MethodInsnNode(
-                    Opcodes.INVOKESTATIC, "net/minecraft/core/Direction", "values", "()[Lnet/minecraft/core/Direction;", false));
-            clinit.instructions.add(new FieldInsnNode(
-                    Opcodes.PUTSTATIC, POWAH_OWNER, POWAH_DIRS_FIELD, "[Lnet/minecraft/core/Direction;"));
-            clinit.instructions.add(new InsnNode(Opcodes.RETURN));
-            cn.methods.add(clinit);
-        } else {
-            InsnList init = new InsnList();
-            init.add(new MethodInsnNode(
-                    Opcodes.INVOKESTATIC, "net/minecraft/core/Direction", "values", "()[Lnet/minecraft/core/Direction;", false));
-            init.add(new FieldInsnNode(
-                    Opcodes.PUTSTATIC, POWAH_OWNER, POWAH_DIRS_FIELD, "[Lnet/minecraft/core/Direction;"));
-            clinit.instructions.insert(init);
+
+        if (!hasField) {
+            // 1. Add private static final Direction[] OALGO$DIRS
+            cn.fields.add(new FieldNode(
+                    Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC | Opcodes.ACC_FINAL,
+                    POWAH_DIRS_FIELD,
+                    "[Lnet/minecraft/core/Direction;",
+                    null,
+                    null));
+
+            // 2. Initialize OALGO$DIRS in <clinit>
+            MethodNode clinit = null;
+            for (MethodNode m : cn.methods) {
+                if ("<clinit>".equals(m.name) && "()V".equals(m.desc)) {
+                    clinit = m;
+                    break;
+                }
+            }
+            if (clinit == null) {
+                clinit = new MethodNode(Opcodes.ACC_STATIC, "<clinit>", "()V", null, null);
+                clinit.instructions.add(new MethodInsnNode(
+                        Opcodes.INVOKESTATIC, "net/minecraft/core/Direction", "values", "()[Lnet/minecraft/core/Direction;", false));
+                clinit.instructions.add(new FieldInsnNode(
+                        Opcodes.PUTSTATIC, POWAH_OWNER, POWAH_DIRS_FIELD, "[Lnet/minecraft/core/Direction;"));
+                clinit.instructions.add(new InsnNode(Opcodes.RETURN));
+                cn.methods.add(clinit);
+            } else {
+                InsnList init = new InsnList();
+                init.add(new MethodInsnNode(
+                        Opcodes.INVOKESTATIC, "net/minecraft/core/Direction", "values", "()[Lnet/minecraft/core/Direction;", false));
+                init.add(new FieldInsnNode(
+                        Opcodes.PUTSTATIC, POWAH_OWNER, POWAH_DIRS_FIELD, "[Lnet/minecraft/core/Direction;"));
+                clinit.instructions.insert(init);
+            }
         }
 
         // 3. Replace all Direction.values() calls with GETSTATIC OALGO$DIRS (except in <clinit>)
@@ -209,35 +246,49 @@ public final class PatchPowahFzzy {
                 insn = next;
             }
 
-            // 4. Add early-out `if (this.getEnergy().getStored() <= 0L) return 0L;` in extractFromSides
+            // 4. Add or repair early-out `if (this.getEnergy().getStored() <= 0L) return 0L;` in extractFromSides
             if ("extractFromSides".equals(m.name) && "(Lnet/minecraft/world/level/Level;)J".equals(m.desc)) {
-                // Insert right before the GETSTATIC OALGO$DIRS at the start of the loop (after `if (!isRemote())`)
                 for (AbstractInsnNode insn = m.instructions.getFirst(); insn != null; insn = insn.getNext()) {
                     if (insn.getOpcode() == Opcodes.GETSTATIC && insn instanceof FieldInsnNode fi
                             && POWAH_OWNER.equals(fi.owner) && POWAH_DIRS_FIELD.equals(fi.name)) {
-                        LabelNode continueLoop = new LabelNode();
-                        InsnList guard = new InsnList();
-                        guard.add(new VarInsnNode(Opcodes.ALOAD, 0));
-                        guard.add(new MethodInsnNode(
-                                Opcodes.INVOKEVIRTUAL, POWAH_OWNER, "getEnergy", "()Lowmii/powah/lib/logistics/energy/Energy;", false));
-                        guard.add(new MethodInsnNode(
-                                Opcodes.INVOKEVIRTUAL, "owmii/powah/lib/logistics/energy/Energy", "getStored", "()J", false));
-                        guard.add(new InsnNode(Opcodes.LCONST_0));
-                        guard.add(new InsnNode(Opcodes.LCMP));
-                        guard.add(new JumpInsnNode(Opcodes.IFGT, continueLoop));
-                        guard.add(new InsnNode(Opcodes.LCONST_0));
-                        guard.add(new InsnNode(Opcodes.LRETURN));
-                        guard.add(continueLoop);
-                        guard.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
-                        m.instructions.insertBefore(fi, guard);
-                        patchedExtract = true;
-                        break;
+                        AbstractInsnNode prev = fi.getPrevious();
+                        while (prev != null && (prev instanceof LineNumberNode || prev instanceof LabelNode)) {
+                            prev = prev.getPrevious();
+                        }
+                        if (hasField && prev instanceof FrameNode fn && fn.type == Opcodes.F_SAME) {
+                            // Upgrade v1-patched JAR in-place: replace broken F_SAME with F_APPEND([LONG])
+                            m.instructions.set(fn, new FrameNode(
+                                    Opcodes.F_APPEND, 1, new Object[] { Opcodes.LONG }, 0, null));
+                            patchedExtract = true;
+                            break;
+                        }
+                        if (!hasField) {
+                            LabelNode continueLoop = new LabelNode();
+                            InsnList guard = new InsnList();
+                            guard.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                            guard.add(new MethodInsnNode(
+                                    Opcodes.INVOKEVIRTUAL, POWAH_OWNER, "getEnergy", "()Lowmii/powah/lib/logistics/energy/Energy;", false));
+                            guard.add(new MethodInsnNode(
+                                    Opcodes.INVOKEVIRTUAL, "owmii/powah/lib/logistics/energy/Energy", "getStored", "()J", false));
+                            guard.add(new InsnNode(Opcodes.LCONST_0));
+                            guard.add(new InsnNode(Opcodes.LCMP));
+                            guard.add(new JumpInsnNode(Opcodes.IFGT, continueLoop));
+                            guard.add(new InsnNode(Opcodes.LCONST_0));
+                            guard.add(new InsnNode(Opcodes.LRETURN));
+                            guard.add(continueLoop);
+                            guard.add(new FrameNode(
+                                    Opcodes.F_APPEND, 1, new Object[] { Opcodes.LONG }, 0, null));
+                            m.instructions.insertBefore(fi, guard);
+                            patchedExtract = true;
+                            break;
+                        }
                     }
                 }
             }
         }
-        if (replacedCalls < 1 || !patchedExtract) {
-            throw new IllegalStateException("Unexpected Powah bytecode shape: replacedCalls=" + replacedCalls + " patchedExtract=" + patchedExtract);
+        if ((!hasField && replacedCalls < 1) || !patchedExtract) {
+            throw new IllegalStateException("Unexpected Powah bytecode shape: hasField=" + hasField
+                    + " replacedCalls=" + replacedCalls + " patchedExtract=" + patchedExtract);
         }
 
         ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
