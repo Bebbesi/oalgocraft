@@ -31,6 +31,7 @@ def problems(manifest: dict, scripts: set[str]) -> tuple[list[str], list[str]]:
     """Return the errors in the list and the existing scripts that are missing from it."""
     errors = []
     seen = set()
+    calls = set()
     for number, patch in enumerate(manifest["patches"], 1):
         name = patch.get("script", f"patch {number}")
         if set(patch) != KEYS:
@@ -40,8 +41,10 @@ def problems(manifest: dict, scripts: set[str]) -> tuple[list[str], list[str]]:
             errors.append(f"{name}: no such script in port/tools")
         if not patch["jars"]:
             errors.append(f"{name}: names no jar")
-        if name in seen:
-            errors.append(f"{name}: is in the list twice")
+        call = (name, *patch["check"])
+        if call in calls:
+            errors.append(f"{name}: is in the list twice with the same call")
+        calls.add(call)
         seen.add(name)
     old = set(manifest["old"])
     errors += [f"{name}: is in 'patches', so remove it from 'old'" for name in sorted(old & seen)]
@@ -122,7 +125,8 @@ def main() -> int:
             print(f"ERROR: {error}")
         for name in unlisted:
             print(f"WARNING: {name} is not in port/jar-patches.json. See documentation/JAR_PATCHES.md.")
-        print(f"{len(manifest['patches'])} patches listed, {len(manifest['old'])} old scripts to sort, "
+        listed = {patch["script"] for patch in manifest["patches"]}
+        print(f"{len(listed)} scripts listed, {len(manifest['old'])} old scripts to sort, "
               f"{len(unlisted)} new scripts missing, {len(errors)} error(s)")
         return 1 if errors else 0
 

@@ -28,6 +28,7 @@ or crash back without any error message.
 
    `{mods}` stands for the folder with the jars. Use the file names of the jars that players get. If a jar is renamed or
    fused into a suite, change its name here in the same pull request.
+   A script that changes one jar per call has one entry for each jar.
 3. Run `python port/tools/jar_patches.py check`, and `verify` on a folder with the patched jar.
 
 ## Commands

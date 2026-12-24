@@ -340,6 +340,8 @@ sys.exit(0 if name in jar.read_text() or action == "--apply" else 1)
         manifest = {"patches": [good], "old": ["patch_old.py"]}
         scripts = {"patch_a.py", "patch_old.py", "patch_new.py"}
         self.assertEqual(([], ["patch_new.py"]), self.tool.problems(manifest, scripts))
+        other_jar = {**good, "check": ["--check", "{mods}/Other.jar"]}
+        self.assertEqual(([], ["patch_new.py"]), self.tool.problems({**manifest, "patches": [good, other_jar]}, scripts))
         for patches, old in (([good, good], []), ([good], ["patch_a.py"]), ([good], ["patch_gone.py"]),
                              ([{**good, "jars": []}], []), ([{"script": "patch_a.py"}], []),
                              ([{**good, "script": "patch_gone.py"}], [])):
