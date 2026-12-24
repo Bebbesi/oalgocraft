@@ -73,6 +73,35 @@ class JarToolsTests(unittest.TestCase):
         self.assertFalse(self.tools.is_signature_entry("META-INF/MANIFEST.MF"))
         self.assertFalse(self.tools.is_signature_entry("data/key.rsa"))
 
+    def _asm_folder(self, versions):
+        """Make a folder with empty ASM jars, for example {"9.8": ["asm", "asm-tree"]}."""
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        for version, parts in versions.items():
+            for part in parts:
+                (Path(folder.name) / f"{part}-{version}.jar").touch()
+        return Path(folder.name)
+
+    def test_asm_jars_are_all_of_the_newest_version(self):
+        folder = self._asm_folder({"9.8": self.tools.ASM_PARTS, "9.11": self.tools.ASM_PARTS, "9.12": ["asm"]})
+        (folder / "asm-9.13-sources.jar").touch()
+        self.assertEqual([f"{part}-9.11.jar" for part in self.tools.ASM_PARTS],
+                         [jar.name for jar in self.tools.find_asm_jars(folder)])
+
+    def test_the_given_asm_folder_wins(self):
+        given = self._asm_folder({"9.8": ["asm", "asm-tree"]})
+        usual = self._asm_folder({"9.11": self.tools.ASM_PARTS})
+        with mock.patch.dict(os.environ, {"ASM_LIB_DIR": str(usual), "OALGO_ASM_CP": "ready.jar"}):
+            self.assertEqual({given}, {jar.parent for jar in self.tools.find_asm_jars(given)})
+            self.assertNotEqual("ready.jar", self.tools.find_asm_classpath(given))
+            self.assertEqual("ready.jar", self.tools.find_asm_classpath())
+
+    def test_no_asm_fails_in_both_ways_scripts_expect(self):
+        with mock.patch.object(self.tools, "_asm_folders", return_value=[]):
+            for error in (FileNotFoundError, RuntimeError):
+                with self.assertRaises(error):
+                    self.tools.find_asm_jars()
+
 
 class Files(unittest.TestCase):
     def setUp(self):
