@@ -1,7 +1,7 @@
 {
   "id": "port-26-optional-as-value",
   "block": "port-26",
-  "priority": 0,
+  "priority": 1,
   "status": "done",
   "title": "Stop Create from losing every railway when a world is reopened",
   "description": "CompoundTag.getInt and getString return an Optional since Minecraft 1.21.5. Ported code that passes the result to a method with an Object parameter compiles but never matches. Create drops the tracks, stations and trains of the whole world this way. port/tools/patch_swarm_v23_optional_as_value_26_4.py fixes it and the same mistake in nine other mods.",
