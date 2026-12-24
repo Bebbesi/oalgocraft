@@ -1,4 +1,4 @@
-﻿plugins {
+plugins {
     id 'java-library'
     id 'net.neoforged.moddev' version '2.0.150'
 }
@@ -38,6 +38,7 @@ tasks.named('test', Test) {
 }
 
 tasks.named('jar', Jar) {
+    exclude 'ca/spottedleaf/starlight/interndep/flowsched/executor/test/**'
     from('LICENSE.txt') {
         rename { "${it}_ScalableLux" }
     }

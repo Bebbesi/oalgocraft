@@ -13,7 +13,9 @@ import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.NeoForge;
 
 import java.io.IOException;
-import java.lang.reflect.Method;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -48,26 +50,34 @@ public final class QuestAgeProgression {
 
     private record FtbHandles(
             Class<? extends Event> questProgressEventClass,
-            Method getEventData,
-            Method dataType,
-            Method dataProgressData,
-            Method progressObject,
-            Method progressTeamData,
-            Method progressOnlineMembers,
-            Method questObjectId,
-            Method serverQuestFileExists,
-            Method serverQuestFileInstance,
-            Method questFileGetQuest,
-            Method questFileGetTeamData,
-            Method teamDataIsCompleted,
-            Method teamDataOnlineMembers,
-            Method teamsApi,
-            Method teamsIsManagerLoaded,
-            Method teamsGetManager,
-            Method teamManagerGetTeamForPlayer,
-            Method teamOnlineMembers
+            MethodHandle getEventData,
+            MethodHandle dataType,
+            MethodHandle dataProgressData,
+            MethodHandle progressObject,
+            MethodHandle progressTeamData,
+            MethodHandle progressOnlineMembers,
+            MethodHandle questObjectId,
+            MethodHandle serverQuestFileExists,
+            MethodHandle serverQuestFileInstance,
+            MethodHandle questFileGetQuest,
+            MethodHandle questFileGetTeamData,
+            MethodHandle teamDataIsCompleted,
+            MethodHandle teamDataOnlineMembers,
+            MethodHandle teamsApi,
+            MethodHandle teamsIsManagerLoaded,
+            MethodHandle teamsGetManager,
+            MethodHandle teamManagerGetTeamForPlayer,
+            MethodHandle teamOnlineMembers
     ) {
         static FtbHandles resolve() throws ReflectiveOperationException {
+            MethodHandles.Lookup lookup = MethodHandles.publicLookup();
+            MethodType obj0 = MethodType.methodType(Object.class);
+            MethodType bool0 = MethodType.methodType(boolean.class);
+            MethodType obj1 = MethodType.methodType(Object.class, Object.class);
+            MethodType bool1 = MethodType.methodType(boolean.class, Object.class);
+            MethodType obj2 = MethodType.methodType(Object.class, Object.class, Object.class);
+            MethodType bool2 = MethodType.methodType(boolean.class, Object.class, Object.class);
+
             @SuppressWarnings("unchecked")
             Class<? extends Event> qpClass = (Class<? extends Event>)
                     Class.forName("dev.ftb.mods.ftbquests.api.neoforge.FTBQuestsEvent$QuestProgress");
@@ -80,38 +90,42 @@ public final class QuestAgeProgression {
             Class<?> baseQuestFileClass = Class.forName("dev.ftb.mods.ftbquests.quest.BaseQuestFile");
             Class<?> teamDataClass = Class.forName("dev.ftb.mods.ftbquests.quest.TeamData");
 
-            Method teamsApi = null;
-            Method teamsIsManagerLoaded = null;
-            Method teamsGetManager = null;
-            Method teamManagerGetTeamForPlayer = null;
-            Method teamOnlineMembers = null;
+            MethodHandle teamsApi = null;
+            MethodHandle teamsIsManagerLoaded = null;
+            MethodHandle teamsGetManager = null;
+            MethodHandle teamManagerGetTeamForPlayer = null;
+            MethodHandle teamOnlineMembers = null;
             if (ModList.get().isLoaded("ftbteams")) {
                 Class<?> ftbTeamsApiClass = Class.forName("dev.ftb.mods.ftbteams.api.FTBTeamsAPI");
                 Class<?> ftbTeamsApiIface = Class.forName("dev.ftb.mods.ftbteams.api.FTBTeamsAPI$API");
                 Class<?> teamManagerClass = Class.forName("dev.ftb.mods.ftbteams.api.TeamManager");
                 Class<?> teamClass = Class.forName("dev.ftb.mods.ftbteams.api.Team");
-                teamsApi = ftbTeamsApiClass.getMethod("api");
-                teamsIsManagerLoaded = ftbTeamsApiIface.getMethod("isManagerLoaded");
-                teamsGetManager = ftbTeamsApiIface.getMethod("getManager");
-                teamManagerGetTeamForPlayer = teamManagerClass.getMethod("getTeamForPlayer", ServerPlayer.class);
-                teamOnlineMembers = teamClass.getMethod("getOnlineMembers");
+                teamsApi = lookup.unreflect(ftbTeamsApiClass.getMethod("api")).asType(obj0);
+                teamsIsManagerLoaded = lookup.unreflect(ftbTeamsApiIface.getMethod("isManagerLoaded")).asType(bool1);
+                teamsGetManager = lookup.unreflect(ftbTeamsApiIface.getMethod("getManager")).asType(obj1);
+                teamManagerGetTeamForPlayer = lookup.unreflect(teamManagerClass.getMethod("getTeamForPlayer", ServerPlayer.class))
+                        .asType(MethodType.methodType(Object.class, Object.class, ServerPlayer.class));
+                teamOnlineMembers = lookup.unreflect(teamClass.getMethod("getOnlineMembers")).asType(obj1);
             }
 
             return new FtbHandles(
                     qpClass,
-                    baseEventClass.getMethod("getEventData"),
-                    dataClass.getMethod("type"),
-                    dataClass.getMethod("progressData"),
-                    progressDataClass.getMethod("object"),
-                    progressDataClass.getMethod("teamData"),
-                    progressDataClass.getMethod("onlineMembers"),
-                    questObjectBaseClass.getMethod("getId"),
-                    serverQuestFileClass.getMethod("exists"),
-                    serverQuestFileClass.getMethod("getInstance"),
-                    baseQuestFileClass.getMethod("getQuest", long.class),
-                    baseQuestFileClass.getMethod("getTeamData", Player.class),
-                    teamDataClass.getMethod("isCompleted", questObjectClass),
-                    teamDataClass.getMethod("getOnlineMembers"),
+                    lookup.unreflect(baseEventClass.getMethod("getEventData")).asType(obj1),
+                    lookup.unreflect(dataClass.getMethod("type")).asType(obj1),
+                    lookup.unreflect(dataClass.getMethod("progressData")).asType(obj1),
+                    lookup.unreflect(progressDataClass.getMethod("object")).asType(obj1),
+                    lookup.unreflect(progressDataClass.getMethod("teamData")).asType(obj1),
+                    lookup.unreflect(progressDataClass.getMethod("onlineMembers")).asType(obj1),
+                    lookup.unreflect(questObjectBaseClass.getMethod("getId"))
+                            .asType(MethodType.methodType(long.class, Object.class)),
+                    lookup.unreflect(serverQuestFileClass.getMethod("exists")).asType(bool0),
+                    lookup.unreflect(serverQuestFileClass.getMethod("getInstance")).asType(obj0),
+                    lookup.unreflect(baseQuestFileClass.getMethod("getQuest", long.class))
+                            .asType(MethodType.methodType(Object.class, Object.class, long.class)),
+                    lookup.unreflect(baseQuestFileClass.getMethod("getTeamData", Player.class))
+                            .asType(MethodType.methodType(Object.class, Object.class, Player.class)),
+                    lookup.unreflect(teamDataClass.getMethod("isCompleted", questObjectClass)).asType(bool2),
+                    lookup.unreflect(teamDataClass.getMethod("getOnlineMembers")).asType(obj1),
                     teamsApi,
                     teamsIsManagerLoaded,
                     teamsGetManager,
@@ -154,12 +168,12 @@ public final class QuestAgeProgression {
         FtbHandles handles = ftbHandles;
         if (handles != null && handles.teamsApi() != null) {
             try {
-                Object api = handles.teamsApi().invoke(null);
-                if (api != null && Boolean.TRUE.equals(handles.teamsIsManagerLoaded().invoke(api))) {
-                    Object manager = handles.teamsGetManager().invoke(api);
-                    Object optTeam = handles.teamManagerGetTeamForPlayer().invoke(manager, claimant);
+                Object api = handles.teamsApi().invokeExact();
+                if (api != null && (boolean) handles.teamsIsManagerLoaded().invokeExact(api)) {
+                    Object manager = handles.teamsGetManager().invokeExact(api);
+                    Object optTeam = handles.teamManagerGetTeamForPlayer().invokeExact(manager, claimant);
                     if (optTeam instanceof Optional<?> opt && opt.isPresent()) {
-                        Object membersObj = handles.teamOnlineMembers().invoke(opt.get());
+                        Object membersObj = handles.teamOnlineMembers().invokeExact(opt.get());
                         if (membersObj instanceof Collection<?> members && !members.isEmpty()) {
                             boolean unlockedAny = false;
                             for (Object m : members) {
@@ -190,19 +204,19 @@ public final class QuestAgeProgression {
 
         int highest = AgeState.MIN_AGE;
         try {
-            if (!Boolean.TRUE.equals(handles.serverQuestFileExists().invoke(null))) {
+            if (!(boolean) handles.serverQuestFileExists().invokeExact()) {
                 return AgeState.MIN_AGE;
             }
-            Object file = handles.serverQuestFileInstance().invoke(null);
+            Object file = handles.serverQuestFileInstance().invokeExact();
             if (file == null) return AgeState.MIN_AGE;
-            Object optTeamData = handles.questFileGetTeamData().invoke(file, player);
+            Object optTeamData = handles.questFileGetTeamData().invokeExact(file, (Player) player);
             if (!(optTeamData instanceof Optional<?> opt) || opt.isEmpty()) {
                 return AgeState.MIN_AGE;
             }
             Object teamData = opt.get();
             for (Map.Entry<Long, Integer> entry : map.entrySet()) {
-                Object quest = handles.questFileGetQuest().invoke(file, entry.getKey());
-                if (quest != null && Boolean.TRUE.equals(handles.teamDataIsCompleted().invoke(teamData, quest))) {
+                Object quest = handles.questFileGetQuest().invokeExact(file, entry.getKey().longValue());
+                if (quest != null && (boolean) handles.teamDataIsCompleted().invokeExact(teamData, quest)) {
                     highest = Math.max(highest, entry.getValue());
                 }
             }
@@ -217,30 +231,30 @@ public final class QuestAgeProgression {
         FtbHandles handles = ftbHandles;
         if (handles == null) return;
         try {
-            Object data = handles.getEventData().invoke(event);
+            Object data = handles.getEventData().invokeExact((Object) event);
             if (data == null) return;
-            Object type = handles.dataType().invoke(data);
+            Object type = handles.dataType().invokeExact(data);
             if (type == null || !"COMPLETED".equals(type.toString())) return;
 
-            Object progressData = handles.dataProgressData().invoke(data);
+            Object progressData = handles.dataProgressData().invokeExact(data);
             if (progressData == null) return;
-            Object quest = handles.progressObject().invoke(progressData);
+            Object quest = handles.progressObject().invokeExact(progressData);
             if (quest == null) return;
 
-            long questId = ((Number) handles.questObjectId().invoke(quest)).longValue();
+            long questId = (long) handles.questObjectId().invokeExact(quest);
             Integer unlockedAge = ageByQuestId().get(questId);
             if (unlockedAge == null) return;
 
-            Object teamData = handles.progressTeamData().invoke(progressData);
+            Object teamData = handles.progressTeamData().invokeExact(progressData);
             Collection<?> members = null;
             if (teamData != null) {
-                Object tdMembers = handles.teamDataOnlineMembers().invoke(teamData);
+                Object tdMembers = handles.teamDataOnlineMembers().invokeExact(teamData);
                 if (tdMembers instanceof Collection<?> c && !c.isEmpty()) {
                     members = c;
                 }
             }
             if (members == null) {
-                Object pdMembers = handles.progressOnlineMembers().invoke(progressData);
+                Object pdMembers = handles.progressOnlineMembers().invokeExact(progressData);
                 if (pdMembers instanceof Collection<?> c) {
                     members = c;
                 }

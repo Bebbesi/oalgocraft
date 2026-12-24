@@ -6,7 +6,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.ModList;
 
-import java.lang.reflect.Method;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -16,37 +18,47 @@ import java.util.function.Predicate;
  * Curios keeps its own equipment and cosmetic slots (rings, charms, belts, back slots, Artifacts, Aether accessories)
  * separate from the vanilla player inventory, so the Age lock must scan and eject locked stacks from them too.
  *
- * <p>Uses cached reflection handles guarded by {@link ModList} so standalone Gradle builds succeed without adding the
- * Curios jar to the compile classpath while running without per-tick class lookups at runtime.
+ * <p>Uses cached {@link MethodHandle}s guarded by {@link ModList} so standalone Gradle builds succeed without adding
+ * the Curios jar to the compile classpath while running via {@code invokeExact} with zero per-call boxing or
+ * reflective array allocations at runtime.
  */
 public final class CuriosCompat {
     private static volatile boolean resolved;
     private static volatile CuriosHandles handles;
 
     private record CuriosHandles(
-            Method getCuriosInventory,
-            Method getCurios,
-            Method getStacks,
-            Method getCosmeticStacks,
-            Method getSlots,
-            Method getStackInSlot,
-            Method extractItem,
-            Method setStackInSlot
+            MethodHandle getCuriosInventory,
+            MethodHandle getCurios,
+            MethodHandle getStacks,
+            MethodHandle getCosmeticStacks,
+            MethodHandle getSlots,
+            MethodHandle getStackInSlot,
+            MethodHandle extractItem,
+            MethodHandle setStackInSlot
     ) {
         static CuriosHandles resolve() throws ReflectiveOperationException {
+            MethodHandles.Lookup lookup = MethodHandles.publicLookup();
             Class<?> apiClass = Class.forName("top.theillusivec4.curios.api.CuriosApi");
             Class<?> invHandlerClass = Class.forName("top.theillusivec4.curios.api.type.capability.ICuriosItemHandler");
             Class<?> stacksHandlerClass = Class.forName("top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler");
             Class<?> dynamicHandlerClass = Class.forName("top.theillusivec4.curios.api.type.inventory.IDynamicStackHandler");
             return new CuriosHandles(
-                    apiClass.getMethod("getCuriosInventory", LivingEntity.class),
-                    invHandlerClass.getMethod("getCurios"),
-                    stacksHandlerClass.getMethod("getStacks"),
-                    stacksHandlerClass.getMethod("getCosmeticStacks"),
-                    dynamicHandlerClass.getMethod("getSlots"),
-                    dynamicHandlerClass.getMethod("getStackInSlot", int.class),
-                    dynamicHandlerClass.getMethod("extractItem", int.class, int.class, boolean.class),
-                    dynamicHandlerClass.getMethod("setStackInSlot", int.class, ItemStack.class)
+                    lookup.unreflect(apiClass.getMethod("getCuriosInventory", LivingEntity.class))
+                            .asType(MethodType.methodType(Object.class, LivingEntity.class)),
+                    lookup.unreflect(invHandlerClass.getMethod("getCurios"))
+                            .asType(MethodType.methodType(Object.class, Object.class)),
+                    lookup.unreflect(stacksHandlerClass.getMethod("getStacks"))
+                            .asType(MethodType.methodType(Object.class, Object.class)),
+                    lookup.unreflect(stacksHandlerClass.getMethod("getCosmeticStacks"))
+                            .asType(MethodType.methodType(Object.class, Object.class)),
+                    lookup.unreflect(dynamicHandlerClass.getMethod("getSlots"))
+                            .asType(MethodType.methodType(int.class, Object.class)),
+                    lookup.unreflect(dynamicHandlerClass.getMethod("getStackInSlot", int.class))
+                            .asType(MethodType.methodType(Object.class, Object.class, int.class)),
+                    lookup.unreflect(dynamicHandlerClass.getMethod("extractItem", int.class, int.class, boolean.class))
+                            .asType(MethodType.methodType(Object.class, Object.class, int.class, int.class, boolean.class)),
+                    lookup.unreflect(dynamicHandlerClass.getMethod("setStackInSlot", int.class, ItemStack.class))
+                            .asType(MethodType.methodType(void.class, Object.class, int.class, ItemStack.class))
             );
         }
     }
@@ -82,18 +94,18 @@ public final class CuriosCompat {
         CuriosHandles h = resolveHandles();
         if (h == null) return false;
         try {
-            Object optInv = h.getCuriosInventory().invoke(null, player);
+            Object optInv = h.getCuriosInventory().invokeExact((LivingEntity) player);
             if (!(optInv instanceof Optional<?> opt) || opt.isEmpty()) return false;
-            Object mapObj = h.getCurios().invoke(opt.get());
+            Object mapObj = h.getCurios().invokeExact(opt.get());
             if (!(mapObj instanceof Map<?, ?> curiosMap) || curiosMap.isEmpty()) return false;
             boolean found = false;
             for (Object entry : curiosMap.values()) {
                 if (entry == null) continue;
-                Object active = h.getStacks().invoke(entry);
+                Object active = h.getStacks().invokeExact(entry);
                 if (active != null) {
                     found |= ejectDynamicHandler(active, h.getSlots(), h.getStackInSlot(), h.extractItem(), h.setStackInSlot(), locked, drop);
                 }
-                Object cosmetic = h.getCosmeticStacks().invoke(entry);
+                Object cosmetic = h.getCosmeticStacks().invokeExact(entry);
                 if (cosmetic != null) {
                     found |= ejectDynamicHandler(cosmetic, h.getSlots(), h.getStackInSlot(), h.extractItem(), h.setStackInSlot(), locked, drop);
                 }
@@ -107,25 +119,25 @@ public final class CuriosCompat {
 
     static boolean ejectDynamicHandler(
             Object handler,
-            Method getSlots,
-            Method getStackInSlot,
-            Method extractItem,
-            Method setStackInSlot,
+            MethodHandle getSlots,
+            MethodHandle getStackInSlot,
+            MethodHandle extractItem,
+            MethodHandle setStackInSlot,
             Predicate<ItemStack> locked,
             Consumer<ItemStack> drop
-    ) throws ReflectiveOperationException {
-        int slots = ((Number) getSlots.invoke(handler)).intValue();
+    ) throws Throwable {
+        int slots = (int) getSlots.invokeExact(handler);
         boolean found = false;
         for (int i = 0; i < slots; i++) {
-            Object stackObj = getStackInSlot.invoke(handler, i);
+            Object stackObj = getStackInSlot.invokeExact(handler, i);
             if (!(stackObj instanceof ItemStack stack) || stack.isEmpty() || !locked.test(stack)) continue;
             // extractItem lets Curios run its unequip hooks; a slot that refuses (e.g. Curse of Binding) is cleared
             // directly so a sealed item cannot stay worn, while preserving a copy for the caller to drop.
-            Object extractedObj = extractItem.invoke(handler, i, stack.getCount(), false);
+            Object extractedObj = extractItem.invokeExact(handler, i, stack.getCount(), false);
             ItemStack removed = extractedObj instanceof ItemStack s ? s : ItemStack.EMPTY;
             if (removed.isEmpty()) {
                 removed = stack.copy();
-                setStackInSlot.invoke(handler, i, ItemStack.EMPTY);
+                setStackInSlot.invokeExact(handler, i, ItemStack.EMPTY);
             }
             if (removed.isEmpty()) continue;
             drop.accept(removed);

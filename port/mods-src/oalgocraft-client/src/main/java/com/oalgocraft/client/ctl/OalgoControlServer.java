@@ -29,7 +29,6 @@ import java.util.Objects;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Opt-in loopback-only newline-delimited JSON control server for automated QA and diagnostics.
@@ -45,7 +44,6 @@ public final class OalgoControlServer implements AutoCloseable {
     private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();
     private static final int SOCKET_TIMEOUT_MS = 15_000;
     private static final int MAX_LINE_LENGTH = 65_536;
-    private static final int MAX_WORKERS = 4;
 
     private static volatile OalgoControlServer activeInstance;
 
@@ -152,12 +150,7 @@ public final class OalgoControlServer implements AutoCloseable {
         this.serverSocket = new ServerSocket(requestedPort, 16, loopback);
         this.running.set(true);
 
-        AtomicInteger workerId = new AtomicInteger(1);
-        this.clientPool = Executors.newFixedThreadPool(MAX_WORKERS, r -> {
-            Thread t = new Thread(r, "OalgoControl-Worker-" + workerId.getAndIncrement());
-            t.setDaemon(true);
-            return t;
-        });
+        this.clientPool = Executors.newVirtualThreadPerTaskExecutor();
 
         writeDiscoveryFile();
 
