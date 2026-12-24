@@ -51,7 +51,7 @@ import zipfile
 import zlib
 from pathlib import Path
 
-from jar_tools import atomic_replace, find_java_tools as find_jdk
+from jar_tools import atomic_replace, find_asm_classpath as find_asm_cp, find_java_tools as find_jdk
 
 MIXIN_SERVER_CLASS = "org/valkyrienskies/mod/mixin/server/MixinMinecraftServer.class"
 PIPELINE_CLASS = "org/valkyrienskies/core/impl/shadow/FQ.class"
@@ -566,31 +566,6 @@ public final class PatchVs2DimsShutdown {
     }
 }
 """
-
-
-def find_asm_cp(explicit: str | None) -> str:
-    dirs: list[str] = []
-    if explicit:
-        dirs.append(explicit)
-    if os.environ.get("ASM_DIR"):
-        dirs.append(os.environ["ASM_DIR"])
-    dirs.extend(DEFAULT_ASM_DIRS)
-
-    for d in dirs:
-        if not d or not os.path.isdir(d):
-            continue
-        jars: dict[str, Path] = {}
-        for p in sorted(Path(d).rglob("*.jar")):
-            name = p.name
-            if name.startswith("asm-") and not name.endswith(("-sources.jar", "-javadoc.jar")):
-                parts = name.split("-", 2)
-                if len(parts) >= 2:
-                    key = parts[1] if parts[1] in ("commons", "tree", "util", "analysis") else "core"
-                    jars[key] = p
-        needed = ("core", "tree", "util", "analysis")
-        if all(k in jars for k in needed):
-            return os.pathsep.join(str(jars[k]) for k in needed)
-    raise FileNotFoundError(f"Missing OW2 ASM 9.x jars (core/tree/util/analysis) in {dirs}")
 
 
 def compile_helper(tmp: Path, asm_cp: str) -> tuple[str, str]:

@@ -59,6 +59,8 @@ import time
 import zipfile
 from pathlib import Path
 
+from jar_tools import find_asm_paths as find_asm_jars
+
 TARGET_JAR = "jegn-1.8.5+neoforge26.4.jar"
 ADVANCEMENT_ENTRY = "data/jeg/advancement/guide/battle/six_fronts.json"
 DISABLED_FACTION = "night_of_the_undead"
@@ -504,29 +506,6 @@ def find_executable(name: str, candidates: tuple[str, ...]) -> str:
     if found:
         return found
     raise FileNotFoundError(f"Could not locate {name}. Checked: {candidates}")
-
-
-def find_asm_jars(asm_dir: str | None) -> list[str]:
-    roots: list[Path] = []
-    if asm_dir:
-        roots.append(Path(asm_dir))
-    for cand in DEFAULT_ASM_ROOTS:
-        roots.append(Path(cand))
-    required = ("asm-9.", "asm-tree-9.", "asm-util-9.", "asm-analysis-9.")
-    for root in roots:
-        if not root.is_dir():
-            continue
-        jars: dict[str, str] = {}
-        for jar in sorted(root.rglob("asm*.jar")):
-            n = jar.name
-            for req in required:
-                if n.startswith(req) and req not in jars:
-                    jars[req] = str(jar)
-        if len(jars) == len(required):
-            return [jars[r] for r in required]
-    raise FileNotFoundError(
-        "Could not locate OW2 ASM 9.x jars (asm, asm-tree, asm-util, asm-analysis 9.x). Pass --asm-dir."
-    )
 
 
 def build_patched_six_fronts(jar_path: Path) -> bytes:

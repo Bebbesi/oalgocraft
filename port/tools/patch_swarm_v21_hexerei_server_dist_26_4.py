@@ -37,7 +37,7 @@ import sys
 import tempfile
 import zipfile
 
-from jar_tools import find_java_tools, sha256_file
+from jar_tools import find_asm_classpath as collect_asm_cp, find_java_tools, sha256_file
 
 ZIP_DT = (1980, 1, 1, 0, 0, 0)
 
@@ -290,14 +290,6 @@ public final class V21HexereiServerDistPatcher {
     }
 }
 '''
-
-
-def collect_asm_cp(asm_dir: pathlib.Path) -> str:
-    jars = sorted(asm_dir.rglob("*.jar"))
-    asm_jars = [str(p) for p in jars if "asm" in p.name.lower()]
-    if not asm_jars:
-        raise RuntimeError(f"No OW2 ASM jars found under {asm_dir}")
-    return os.pathsep.join(asm_jars)
 
 
 def compile_java_patcher(tmp_dir: pathlib.Path, asm_cp: str, javac: str) -> None:

@@ -34,7 +34,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from jar_tools import find_java_tools
+from jar_tools import find_asm_jars, find_java_tools
 
 TARGET_JAR = "lithium-neoforge-0.27.0+mc26.4.jar"
 
@@ -794,24 +794,6 @@ public final class PatchLithiumBlockInfo {
     }
 }
 """
-
-
-def find_asm_jars(asm_dir: str | None) -> list[Path]:
-    cands = [Path(asm_dir)] if asm_dir else [Path(d) for d in DEFAULT_ASM_DIRS]
-    prefixes = ("asm-9.", "asm-tree-9.", "asm-commons-9.", "asm-util-9.", "asm-analysis-9.")
-    for d in cands:
-        if d.is_dir():
-            jars = sorted(d.rglob("*.jar"))
-            by_prefix: dict[str, Path] = {}
-            for j in jars:
-                if "-sources" in j.name or "-javadoc" in j.name:
-                    continue
-                for pfx in prefixes:
-                    if j.name.startswith(pfx):
-                        by_prefix[pfx] = j
-            if all(pfx in by_prefix for pfx in ("asm-9.", "asm-tree-9.", "asm-util-9.", "asm-analysis-9.")):
-                return list(by_prefix.values())
-    raise FileNotFoundError("OW2 ASM 9.x jars not found; pass --asm-dir")
 
 
 def resolve_jar(path_arg: str) -> Path:

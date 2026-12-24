@@ -20,7 +20,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from jar_tools import find_java_tool as find_jdk_tool
+from jar_tools import find_asm_paths as find_asm_jars, find_java_tool as find_jdk_tool
 
 DEFAULT_JAR = Path(r"C:\oalgocraft\_build\missing-mods-staged\arphex-26.4.jar")
 HELPER_CLASS = "net/arphex/OalgoArphexCache.class"
@@ -144,21 +144,6 @@ public class PatchArphexDirections {
     }
 }
 """
-
-
-def find_asm_jars() -> list[str]:
-    root = Path.home() / ".gradle" / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm"
-    jars: list[str] = []
-    for artifact in ("asm", "asm-tree"):
-        adir = root / artifact
-        cands = sorted(
-            p for p in adir.rglob(f"{artifact}-9.*.jar")
-            if not p.name.endswith(("-sources.jar", "-javadoc.jar"))
-        )
-        if not cands:
-            raise FileNotFoundError(f"Missing OW2 ASM 9.x jar for {artifact}")
-        jars.append(str(cands[-1]))
-    return jars
 
 
 def rewrite_jar(jar_path: Path, replacements: dict[str, bytes]) -> None:

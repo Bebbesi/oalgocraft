@@ -45,6 +45,8 @@ import zipfile
 import zlib
 from pathlib import Path
 
+from jar_tools import find_asm_paths as find_asm_jars
+
 DEFLATE_LEVEL = 6
 TARGET_CLASS = "net/mehvahdjukaar/supplementaries/common/misc/mob_container/MobContainer.class"
 SIG_RE = re.compile(r"^META-INF/[^/]+\.(?:SF|RSA|DSA|EC)$", re.IGNORECASE)
@@ -205,25 +207,6 @@ public final class SwarmP3hSupplementariesJarPatcher {
 def default_client_root() -> Path:
     local_app_data = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local"))
     return local_app_data / "OalgoCraft" / "_client"
-
-
-def find_asm_jars(explicit_dir: str | None) -> list[str]:
-    candidates: list[Path] = []
-    if explicit_dir:
-        candidates.append(Path(explicit_dir))
-    env_dir = os.environ.get("OALGO_ASM_DIR") or os.environ.get("ASM_DIR")
-    if env_dir:
-        candidates.append(Path(env_dir))
-    repo_root = Path(__file__).resolve().parents[2]
-    candidates.append(repo_root / "_client" / "libraries" / "org" / "ow2" / "asm")
-    candidates.append(default_client_root() / "libraries" / "org" / "ow2" / "asm")
-    candidates.append(Path.home() / "Documents" / "OalgoCraft Server" / "libraries" / "org" / "ow2" / "asm")
-    for base in candidates:
-        if base.is_dir():
-            jars = sorted(str(p) for p in base.rglob("*.jar"))
-            if jars:
-                return jars
-    return []
 
 
 def find_jdk_executable(name: str, extra_fallbacks: list[Path]) -> str:

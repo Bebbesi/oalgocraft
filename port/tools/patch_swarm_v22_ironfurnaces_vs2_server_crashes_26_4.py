@@ -45,7 +45,7 @@ import sys
 import tempfile
 import zipfile
 
-from jar_tools import find_java_tools as find_jdk_bin
+from jar_tools import find_asm_jars, find_java_tools as find_jdk_bin
 
 ZIP_DT = (2026, 4, 1, 0, 0, 0)
 
@@ -484,42 +484,6 @@ public final class IronFurnacesVs2AsmPatcher implements Opcodes {
     }
 }
 """
-
-
-def find_asm_jars(asm_dir: pathlib.Path | None = None) -> list[pathlib.Path]:
-    env_cp = os.environ.get("OALGO_ASM_CP", "").strip()
-    if env_cp:
-        parts = [pathlib.Path(p) for p in env_cp.split(os.pathsep) if p.strip()]
-        if all(p.is_file() for p in parts) and len(parts) >= 2:
-            return parts
-
-    candidates: list[pathlib.Path] = []
-    if asm_dir is not None:
-        candidates.append(asm_dir)
-    env_dir = os.environ.get("OALGOCRAFT_ASM_DIR", "").strip()
-    if env_dir:
-        candidates.append(pathlib.Path(env_dir))
-    home = pathlib.Path.home()
-    candidates.extend([
-        home / "Documents" / "OalgoCraft Server" / "libraries" / "org" / "ow2" / "asm",
-        home / ".gradle" / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm",
-    ])
-    for root in candidates:
-        if not root.is_dir():
-            continue
-        asm_core = None
-        asm_tree = None
-        for cand in sorted(root.rglob("asm-*.jar"), reverse=True):
-            n = cand.name
-            if n.endswith("-sources.jar") or n.endswith("-javadoc.jar"):
-                continue
-            if n.startswith("asm-tree-9.") and asm_tree is None:
-                asm_tree = cand
-            elif n.startswith("asm-9.") and asm_core is None:
-                asm_core = cand
-        if asm_core and asm_tree:
-            return [asm_core, asm_tree]
-    raise RuntimeError("Could not locate OW2 ASM 9.x asm + asm-tree jars")
 
 
 def sha256_file(path: pathlib.Path) -> str:

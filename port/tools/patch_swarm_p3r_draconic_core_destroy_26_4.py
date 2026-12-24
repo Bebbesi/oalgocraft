@@ -64,6 +64,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from jar_tools import find_asm_paths as find_asm_jars
+
 BC_JAR = "BrandonsCore-26.4-3.2.1.9999.jar"
 DE_JAR = "Draconic-Evolution-26.4-3.1.4.9999.jar"
 MARKER_ENTRY = "META-INF/oalgo-p3r-draconic-core-destroy-26.4.marker"
@@ -714,28 +716,6 @@ def find_exe(candidates: tuple[str, ...], fallback_name: str) -> str:
     if found:
         return found
     raise FileNotFoundError(f"Could not find {fallback_name}")
-
-
-def find_asm_jars(explicit_dir: str | None) -> list[str]:
-    roots = [Path(explicit_dir)] if explicit_dir else [Path(r) for r in DEFAULT_ASM_ROOTS]
-    needed = ("asm", "asm-tree", "asm-util", "asm-analysis")
-    best: dict[str, Path] = {}
-    for root in roots:
-        if not root.exists():
-            continue
-        for p in root.rglob("*.jar"):
-            name = p.name
-            if "sources" in name or "javadoc" in name:
-                continue
-            for art in needed:
-                if name.startswith(f"{art}-9.") and name.endswith(".jar"):
-                    prev = best.get(art)
-                    if prev is None or name > prev.name:
-                        best[art] = p
-    missing = [a for a in needed if a not in best]
-    if missing:
-        raise FileNotFoundError(f"Missing OW2 ASM 9.x jars {missing} under {[str(r) for r in roots]}")
-    return [str(best[a]) for a in needed]
 
 
 def verify_zip_integrity(jar_path: Path) -> None:

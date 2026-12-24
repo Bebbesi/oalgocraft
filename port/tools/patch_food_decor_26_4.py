@@ -93,7 +93,7 @@ import tomllib
 import zipfile
 from pathlib import Path
 
-from jar_tools import find_java_tool as find_jdk_tool
+from jar_tools import find_asm_paths as find_asm_jars, find_java_tool as find_jdk_tool
 
 BATCH7_JARS = (
     "amendments-26.1.2-3.1.1-neoforge.jar",
@@ -872,22 +872,6 @@ public class Batch7AsmPatcher {
     }
 }
 """
-
-
-def find_asm_jars(asm_dir: str | None) -> list[str]:
-    candidates: list[Path] = []
-    if asm_dir:
-        candidates.append(Path(asm_dir))
-    candidates.extend([
-        Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local")) / "OalgoCraft" / "_client" / "libraries" / "org" / "ow2" / "asm",
-        Path.home() / "AppData/Local/OalgoCraft/_client/libraries/org/ow2/asm",
-    ])
-    for cand in candidates:
-        if cand.is_dir():
-            jars = sorted(str(p) for p in cand.rglob("*.jar"))
-            if jars:
-                return jars
-    return []
 
 
 def run_asm_tool(mode: str, jars: list[Path], asm_dir: str | None) -> int:

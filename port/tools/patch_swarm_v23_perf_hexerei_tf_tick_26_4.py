@@ -34,7 +34,7 @@ import sys
 import tempfile
 import zipfile
 
-from jar_tools import find_java_tool as find_jdk_tool
+from jar_tools import find_asm_paths as find_asm_jars, find_java_tool as find_jdk_tool
 
 HEXEREI_CLASS = "net/joefoxe/hexerei/data/books/PageDrawingEvents.class"
 TF_CLASS = "twilightforest/client/event/CloudEvents.class"
@@ -717,31 +717,6 @@ public class PatchHexereiTfTick {
     }
 }
 """
-
-
-def find_asm_jars() -> list[str]:
-    roots = [
-        pathlib.Path.home() / ".gradle" / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm",
-        pathlib.Path(r"C:\oalgocraft\_build\asm"),
-    ]
-    needed = {}
-    for root in roots:
-        if not root.exists():
-            continue
-        for artifact in ("asm", "asm-tree"):
-            adir = root / artifact
-            if not adir.exists():
-                continue
-            jars = sorted(
-                (p for p in adir.rglob(f"{artifact}-9.*.jar") if not p.name.endswith(("-sources.jar", "-javadoc.jar"))),
-                key=lambda p: p.name,
-                reverse=True,
-            )
-            if jars and artifact not in needed:
-                needed[artifact] = str(jars[0])
-    if len(needed) < 2:
-        raise RuntimeError(f"Could not find OW2 ASM 9.x asm + asm-tree jars (found: {needed})")
-    return [needed["asm"], needed["asm-tree"]]
 
 
 def rewrite_jar_deterministic(jar_path: pathlib.Path, replacements: dict[str, bytes]) -> None:

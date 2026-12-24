@@ -34,7 +34,7 @@ import zipfile
 import zlib
 from pathlib import Path
 
-from jar_tools import atomic_replace
+from jar_tools import atomic_replace, find_asm_classpath as find_asm_cp
 
 TARGET_JAR = "Iceberg-Suite-26.4.jar"
 TARGET_CLASS = "com/anthonyhilyard/highlighter/Highlighter.class"
@@ -141,26 +141,6 @@ public final class PatchHighlighterCme {
     }
 }
 """
-
-
-def find_asm_cp(explicit: str | None) -> str:
-    dirs = [explicit] if explicit else DEFAULT_ASM_DIRS
-    jars: dict[str, Path] = {}
-    for d in dirs:
-        if not d or not os.path.isdir(d):
-            continue
-        for p in sorted(Path(d).rglob("*.jar")):
-            name = p.name
-            if name.startswith("asm-") and not name.endswith(("-sources.jar", "-javadoc.jar")):
-                prefix = name.split("-", 2)
-                if len(prefix) >= 2:
-                    key = prefix[1] if prefix[1] in ("commons", "tree", "util", "analysis") else "core"
-                    jars[key] = p
-    needed = ("core", "tree", "util", "analysis")
-    missing = [k for k in needed if k not in jars]
-    if missing:
-        raise FileNotFoundError(f"Missing OW2 ASM jars ({missing}) in {dirs}")
-    return os.pathsep.join(str(jars[k]) for k in needed)
 
 
 def compile_helper(tmp: Path, asm_cp: str) -> str:

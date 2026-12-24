@@ -26,7 +26,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from jar_tools import find_java_tools
+from jar_tools import find_asm_jars, find_java_tools
 
 TARGET_JAR = "productivebees-26.4-13.13.0.jar"
 
@@ -239,17 +239,6 @@ public class PatchPbJeiNpe {
     }
 }
 """
-
-
-def find_asm_jars(asm_dir: str | None) -> list[Path]:
-    cands = [Path(asm_dir)] if asm_dir else [Path(d) for d in DEFAULT_ASM_DIRS]
-    for d in cands:
-        if d.is_dir():
-            jars = sorted(d.rglob("*.jar"))
-            needed = [j for j in jars if any(k in j.name for k in ("asm-", "asm-tree-", "asm-commons-", "asm-util-", "asm-analysis-"))]
-            if needed:
-                return needed
-    raise FileNotFoundError("OW2 ASM 9.x jars not found; pass --asm-dir")
 
 
 def resolve_jar(path_arg: str) -> Path:

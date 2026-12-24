@@ -48,6 +48,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from jar_tools import find_asm_paths as find_asm_jars
+
 REGISTRATE_JAR = "Registrate-MC26.4-1.6.0+nknown.jar"
 
 DEFAULT_JAVA_CANDIDATES: tuple[str, ...] = (
@@ -634,30 +636,6 @@ def find_executable(name: str, candidates: tuple[str, ...]) -> str:
     if found:
         return found
     raise FileNotFoundError(f"Could not locate {name} executable.")
-
-
-def find_asm_jars(asm_dir: str | None) -> list[str]:
-    roots: list[Path] = []
-    if asm_dir:
-        roots.append(Path(asm_dir))
-    for cand in DEFAULT_ASM_ROOTS:
-        p = Path(cand)
-        if p.exists():
-            roots.append(p)
-    for root in roots:
-        if not root.is_dir():
-            continue
-        found: dict[str, Path] = {}
-        for jar in sorted(root.rglob("asm*.jar")):
-            base = jar.name.lower()
-            for prefix in ("asm-9.", "asm-tree-9.", "asm-commons-9.", "asm-util-9.", "asm-analysis-9."):
-                if base.startswith(prefix) and not base.endswith(("-sources.jar", "-javadoc.jar")):
-                    found[prefix] = jar
-        if "asm-9." in found and "asm-tree-9." in found:
-            return [str(p) for p in sorted(found.values())]
-    raise FileNotFoundError(
-        "Could not locate OW2 ASM 9.x jars (asm-9.*.jar, asm-tree-9.*.jar). Pass --asm-dir."
-    )
 
 
 def run_asm_tool(mode: str, jars: list[Path], asm_dir: str | None) -> int:

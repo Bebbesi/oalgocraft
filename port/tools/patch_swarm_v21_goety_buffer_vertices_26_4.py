@@ -37,7 +37,7 @@ import sys
 import tempfile
 import zipfile
 
-from jar_tools import find_java_tools as find_jdk_bin
+from jar_tools import find_asm_jars, find_java_tools as find_jdk_bin
 
 TARGET_CLASSES = (
     "com/Polarice3/Goety/client/render/GoetyBufferSource.class",
@@ -440,39 +440,6 @@ public final class GoetyVertexPatcher implements Opcodes {
     }
 }
 """
-
-
-def find_asm_jars() -> list[pathlib.Path]:
-    env_cp = os.environ.get("OALGO_ASM_CP", "").strip()
-    if env_cp:
-        parts = [pathlib.Path(p) for p in env_cp.split(os.pathsep) if p.strip()]
-        if all(p.is_file() for p in parts) and len(parts) >= 2:
-            return parts
-
-    repo_root = pathlib.Path(__file__).resolve().parents[2]
-    search_roots = [
-        repo_root.parent / "_build",
-        pathlib.Path.home() / ".gradle" / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm",
-    ]
-    asm_core: pathlib.Path | None = None
-    asm_tree: pathlib.Path | None = None
-    for root in search_roots:
-        if not root.is_dir():
-            continue
-        for candidate in sorted(root.rglob("asm-*.jar"), reverse=True):
-            name = candidate.name
-            if name.endswith("-sources.jar") or name.endswith("-javadoc.jar"):
-                continue
-            if name.startswith("asm-tree-") and asm_tree is None:
-                asm_tree = candidate
-            elif name.startswith("asm-") and not any(
-                name.startswith(p) for p in ("asm-tree-", "asm-util-", "asm-analysis-", "asm-commons-")
-            ) and asm_core is None:
-                asm_core = candidate
-        if asm_core and asm_tree:
-            return [asm_core, asm_tree]
-
-    raise RuntimeError("Could not locate asm.jar and asm-tree.jar (set OALGO_ASM_CP)")
 
 
 def run_asm(mode: str, work_dir: pathlib.Path) -> int:

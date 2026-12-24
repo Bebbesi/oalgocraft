@@ -56,6 +56,8 @@ import tomllib
 import zipfile
 from pathlib import Path
 
+from jar_tools import find_asm_classpath as find_asm_cp
+
 DEFLATE_LEVEL = 6
 ENTRY_TIME = (2026, 4, 1, 0, 0, 0)
 SIG_RE = re.compile(r"^META-INF/[^/]+\.(?:SF|RSA|DSA|EC)$", re.IGNORECASE)
@@ -275,23 +277,6 @@ public final class PatchP3pTfPortalFluidTick implements Opcodes {
     }
 }
 """
-
-
-def find_asm_cp(asm_dir: str | None) -> str:
-    dirs = [asm_dir] if asm_dir else DEFAULT_ASM_DIRS
-    for base in dirs:
-        if not base or not os.path.isdir(base):
-            continue
-        jars = sorted(str(p) for p in Path(base).rglob("asm*.jar") if p.is_file())
-        names = [os.path.basename(j) for j in jars]
-        if (
-            any("asm-" in n and "tree" not in n and "util" not in n and "analysis" not in n for n in names)
-            and any("asm-tree-" in n for n in names)
-            and any("asm-util-" in n for n in names)
-            and any("asm-analysis-" in n for n in names)
-        ):
-            return os.pathsep.join(jars)
-    raise RuntimeError(f"ASM jars (asm + asm-tree + asm-util) not found; pass --asm-dir or set ASM_DIR (searched {dirs})")
 
 
 def compile_helper(tmp: Path, asm_cp: str) -> None:

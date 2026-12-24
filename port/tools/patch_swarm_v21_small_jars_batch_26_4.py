@@ -48,7 +48,7 @@ import sys
 import tempfile
 import zipfile
 
-from jar_tools import find_java_tool, sha256_file
+from jar_tools import find_asm_classpath, find_java_tool, sha256_file
 
 ZIP_DT = (1980, 1, 1, 0, 0, 0)
 
@@ -609,38 +609,6 @@ public final class V21SmallJarsBatchPatcher {
     }
 }
 '''
-
-
-def find_asm_classpath(asm_dir: str | None) -> str:
-    search_roots = []
-    if asm_dir:
-        search_roots.append(pathlib.Path(asm_dir))
-    env_asm = os.environ.get("OALGO_ASM_DIR")
-    if env_asm:
-        search_roots.append(pathlib.Path(env_asm))
-    search_roots.extend([
-        pathlib.Path.home() / ".gradle" / "caches",
-        pathlib.Path.home() / ".m2" / "repository" / "org" / "ow2" / "asm",
-    ])
-    needed = ("asm-", "asm-tree-", "asm-commons-", "asm-util-")
-    found: dict[str, pathlib.Path] = {}
-    for root in search_roots:
-        if not root.is_dir():
-            continue
-        for jar in sorted(root.rglob("asm*.jar")):
-            bn = jar.name
-            if "sources" in bn or "javadoc" in bn:
-                continue
-            for pref in needed:
-                if bn.startswith(pref) and bn.endswith(".jar"):
-                    ver_part = bn[len(pref):-4]
-                    if ver_part.startswith("9."):
-                        found[pref] = jar
-        if len(found) >= 2 and "asm-" in found and "asm-tree-" in found:
-            break
-    if "asm-" not in found or "asm-tree-" not in found:
-        raise RuntimeError(f"Could not locate OW2 ASM 9.x JARs; found={found}")
-    return os.pathsep.join(str(p) for _, p in sorted(found.items()))
 
 
 def compile_java_patcher(work: pathlib.Path, asm_cp: str) -> pathlib.Path:

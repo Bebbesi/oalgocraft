@@ -25,7 +25,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from jar_tools import find_java_tool as find_jdk_tool
+from jar_tools import find_asm_classpath, find_java_tool as find_jdk_tool
 
 TARGET_BESTIARY = "com/github/alexthe666/iceandfire/client/gui/bestiary/GuiBestiary.class"
 TARGET_CYCLOPS = "com/github/alexthe666/iceandfire/world/gen/WorldGenCyclopsCave.class"
@@ -244,17 +244,6 @@ public class IceAndFireWaveC1Patcher {
     }
 }
 """
-
-
-def find_asm_classpath() -> str:
-    root = Path(os.environ.get("GRADLE_USER_HOME", Path.home() / ".gradle")) / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm"
-    asm = next((p for p in sorted(root.rglob("asm-9.*.jar"), reverse=True)
-                if not any(k in p.name for k in ("sources", "javadoc", "tree", "util", "analysis", "commons"))), None)
-    tree = next((p for p in sorted(root.rglob("asm-tree-9.*.jar"), reverse=True)
-                 if not any(k in p.name for k in ("sources", "javadoc"))), None)
-    if not asm or not tree:
-        raise FileNotFoundError("Could not locate OW2 ASM 9.x jars in Gradle cache")
-    return f"{asm}{os.pathsep}{tree}"
 
 
 def check_or_apply(jar_path: Path, apply_mode: bool) -> int:

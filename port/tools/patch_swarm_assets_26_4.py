@@ -112,7 +112,7 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
-from jar_tools import find_java_tools as find_javac_and_java, is_signature_entry
+from jar_tools import find_asm_paths as find_asm_jars, find_java_tools as find_javac_and_java, is_signature_entry
 
 TARGET_JARS = (
     "mekanisticrouters-1.2.0.jar",
@@ -940,23 +940,6 @@ public final class SwarmAssetsAsmPatcher {
     }
 }
 """
-
-
-def find_asm_jars(explicit_dir: str | None) -> list[str]:
-    candidates: list[Path] = []
-    if explicit_dir:
-        candidates.append(Path(explicit_dir))
-    repo_root = Path(__file__).resolve().parents[2]
-    candidates.append(repo_root / "_client" / "libraries" / "org" / "ow2" / "asm")
-    local_app_data = os.environ.get("LOCALAPPDATA")
-    if local_app_data:
-        candidates.append(Path(local_app_data) / "OalgoCraft" / "_client" / "libraries" / "org" / "ow2" / "asm")
-    for base in candidates:
-        if base.is_dir():
-            jars = sorted(str(p) for p in base.rglob("*.jar"))
-            if jars:
-                return jars
-    return []
 
 
 def run_asm_tool(mode: str, jars: list[Path], asm_dir: str | None) -> int:

@@ -31,7 +31,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from jar_tools import find_jdk_bin
+from jar_tools import find_asm_classpath as find_asm_cp, find_jdk_bin
 
 ICEBERG_DEFAULT = r"C:\oalgocraft\_release_staging\v1.0.15\mods\Iceberg-Suite-26.4.jar"
 FZZY_DEFAULT = r"C:\oalgocraft\_build\merged-suites-v2\Fzzy-Effects-Suite-26.4.jar"
@@ -589,26 +589,6 @@ public final class PatchIcebergFzzyR2 {
     }
 }
 """
-
-
-def find_asm_cp() -> str:
-    asm_dirs = [
-        Path(r"C:\oalgocraft\_tech_lab_server\libraries\org\ow2\asm"),
-        Path(r"C:\oalgocraft\_build\gradle-9.4.1\lib"),
-    ]
-    jars: list[str] = []
-    for root in asm_dirs:
-        if root.is_dir():
-            for name in ("asm-9.", "asm-tree-9.", "asm-commons-9.", "asm-util-9.", "asm-analysis-9."):
-                for p in sorted(root.rglob(f"{name}*.jar")):
-                    if not p.name.endswith(("-sources.jar", "-javadoc.jar")):
-                        jars.append(str(p))
-                        break
-        if len(jars) >= 2:
-            break
-    if len(jars) < 2:
-        raise FileNotFoundError(f"OW2 ASM 9.x jars not found (found: {jars})")
-    return os.pathsep.join(jars)
 
 
 def main() -> int:

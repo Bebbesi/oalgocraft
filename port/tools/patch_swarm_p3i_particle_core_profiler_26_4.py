@@ -42,7 +42,7 @@ import zipfile
 import zlib
 from pathlib import Path
 
-from jar_tools import atomic_replace, find_java_tools as find_jdk
+from jar_tools import atomic_replace, find_asm_classpath as find_asm_cp, find_java_tools as find_jdk
 
 TARGET_JAR = "particle_core-0.3.3+26.4+neoforge.jar"
 MIXIN_CLASS = "me/fzzyhmstrs/particle_core/mixins/ParticleEngineAsyncMixin.class"
@@ -467,25 +467,6 @@ public final class PatchParticleCoreProfiler {
     }
 }
 """
-
-
-def find_asm_cp(asm_dir_arg: str | None) -> str:
-    candidates: list[Path] = []
-    if asm_dir_arg:
-        candidates.append(Path(asm_dir_arg))
-    env_dir = os.environ.get("OALGO_ASM_DIR")
-    if env_dir:
-        candidates.append(Path(env_dir))
-    local_app = os.environ.get("LOCALAPPDATA")
-    if local_app:
-        candidates.append(Path(local_app) / "OalgoCraft" / "_client" / "libraries" / "org" / "ow2" / "asm")
-    candidates.append(Path.home() / "Documents" / "OalgoCraft Server" / "libraries" / "org" / "ow2" / "asm")
-    for base in candidates:
-        if base.is_dir():
-            jars = sorted(str(j) for j in base.rglob("*.jar"))
-            if any("asm-tree" in j for j in jars) and any("asm-util" in j for j in jars):
-                return os.pathsep.join(jars)
-    raise FileNotFoundError("Could not locate OW2 ASM jars (asm, asm-tree, asm-util); pass --asm-dir")
 
 
 def compile_helper(tmp: Path, asm_cp: str, javac: str) -> str:
