@@ -404,16 +404,17 @@ earth/terrarium/adastra/common/blocks/LaunchPadBlock neighborChanged wasExploded
 earth/terrarium/adastra/common/blocks/SlidingDoorBlock neighborChanged wasExploded
 earth/terrarium/adastra/common/blocks/base/MachineBlock neighborChanged getAnalogOutputSignal
 earth/terrarium/adastra/common/blocks/fluids/CryoFuelLiquidBlock neighborChanged entityInside
+earth/terrarium/adastra/common/blocks/machines/EnergizerBlock useItemOn
 earth/terrarium/adastra/common/blocks/pipes/PipeBlock updateShape
 earth/terrarium/adastra/common/entities/vehicles/Lander causeFallDamage
 earth/terrarium/adastra/common/entities/vehicles/Vehicle canBeCollidedWith interact
 earth/terrarium/adastra/common/entities/vehicles/VehiclePart interact
-earth/terrarium/adastra/common/items/EtrionicCapacitorItem appendHoverText inventoryTick
-earth/terrarium/adastra/common/items/GasTankItem appendHoverText
+earth/terrarium/adastra/common/items/EtrionicCapacitorItem appendHoverText inventoryTick use
+earth/terrarium/adastra/common/items/GasTankItem appendHoverText use
 earth/terrarium/adastra/common/items/Ti69Item appendHoverText
 earth/terrarium/adastra/common/items/TooltipBlockItem appendHoverText
 earth/terrarium/adastra/common/items/WrenchItem appendHoverText
-earth/terrarium/adastra/common/items/ZipGunItem appendHoverText
+earth/terrarium/adastra/common/items/ZipGunItem appendHoverText use
 earth/terrarium/adastra/common/items/armor/SpaceSuitItem appendHoverText
 earth/terrarium/adastra/common/items/machines/EnergizerBlockItem appendHoverText
 earth/terrarium/adastra/common/items/vehicles/VehicleItem appendHoverText

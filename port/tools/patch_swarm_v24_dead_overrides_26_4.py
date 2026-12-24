@@ -103,7 +103,10 @@ public final class PatchDeadOverrides {
             "EquipmentSlot", "world/entity/EquipmentSlot",
             "Vec3", "world/phys/Vec3",
             "String", "/java/lang/String",
-            "Component", "network/chat/Component"
+            "Component", "network/chat/Component",
+            "BlockHitResult", "world/phys/BlockHitResult",
+            "AdAstraItemResult", "/earth/terrarium/adastra/compat264/InteractionResultHolderCompat",
+            "AdAstraBlockResult", "/earth/terrarium/adastra/compat264/ItemInteractionResultCompat"
     };
 
     private static String descriptor(String type) {
@@ -352,7 +355,13 @@ public final class PatchDeadOverrides {
                 "void", ""),
         new Rule("hasClickedOutside", "double double int int",
                 "double double",
-                "boolean", "1 2 leftPos topPos")
+                "boolean", "1 2 leftPos topPos"),
+        new Rule("use", "Level Player InteractionHand",
+                "Level Player InteractionHand",
+                "AdAstraItemResult > InteractionResult", "1 2 3"),
+        new Rule("useItemOn", "ItemStack BlockState Level BlockPos Player InteractionHand BlockHitResult",
+                "ItemStack BlockState Level BlockPos Player InteractionHand BlockHitResult",
+                "AdAstraBlockResult > InteractionResult", "1 2 3 4 5 6 7")
     };
 
     /** Local variable after the parameters of appendHoverText. */
@@ -415,6 +424,11 @@ public final class PatchDeadOverrides {
         }
     }
 
+    private static void interactionResult(MethodNode code, String name, String type) {
+        String result = MC + "world/InteractionResult";
+        code.visitFieldInsn(GETSTATIC, result, name, "L" + result + "$" + type + ";");
+    }
+
     private static MethodNode bridge(ClassNode owner, MethodNode old, Rule rule) {
         MethodNode code = new MethodNode(ACC_PUBLIC, rule.newName(), rule.newDesc(), null, null);
         Type[] parameters = Type.getArgumentTypes(rule.newDesc()), wanted = Type.getArgumentTypes(old.desc);
@@ -433,6 +447,21 @@ public final class PatchDeadOverrides {
             case "void > boolean" -> code.visitInsn(ICONST_1);
             case "String > Component" -> code.visitMethodInsn(INVOKESTATIC, MC + "network/chat/Component",
                     "translatable", "(Ljava/lang/String;)L" + MC + "network/chat/MutableComponent;", true);
+            case "AdAstraItemResult > InteractionResult" -> { // these methods always return "pass"
+                code.visitInsn(POP);
+                interactionResult(code, "PASS", "Pass");
+            }
+            case "AdAstraBlockResult > InteractionResult" -> {
+                Label pass = new Label();
+                String result = Type.getReturnType(old.desc).getInternalName();
+                code.visitFieldInsn(GETSTATIC, result, "SUCCESS", "L" + result + ";");
+                code.visitJumpInsn(IF_ACMPNE, pass);
+                interactionResult(code, "SUCCESS", "Success");
+                code.visitInsn(ARETURN);
+                code.visitLabel(pass);
+                code.visitFrame(F_SAME, 0, null, 0, null);
+                interactionResult(code, "TRY_WITH_EMPTY_HAND", "TryEmptyHandInteraction");
+            }
             default -> { }
         }
         code.visitInsn(Type.getReturnType(rule.newDesc()).getOpcode(IRETURN));

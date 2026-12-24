@@ -7,5 +7,5 @@
   "description": "Follow-up of port-26-dead-overrides. Its search counted a super call inside a method as a use of this method and missed entityInside, getAnalogOutputSignal, appendHoverText, interact and others. patch_swarm_v24_dead_overrides_26_4.py now has rules for them, and it is in port/jar-patches.json.",
   "depends_on": [],
   "touches": [],
-  "notes": "Left out on purpose: doHurtTarget in the Martian raptor of Ad Astra, because the old method calls the new one, and canPerformAction in the tendon whip of Alex's Mobs, because it needs the item stack. The use methods of Ad Astra items return a type of the port, so they need their own fix."
+  "notes": "Left out on purpose: doHurtTarget in the Martian raptor of Ad Astra, because the old method calls the new one, and canPerformAction in the tendon whip of Alex's Mobs, because it needs the item stack."
 }
