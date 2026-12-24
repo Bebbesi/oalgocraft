@@ -140,7 +140,7 @@ Every optimization below is built into `modsrc/oalgocraft-core`, `modsrc/oalgocr
 | **Client GPU** | 6 GB VRAM Vulkan-capable GPU (GTX 1060 6 GB verified at `2.1 GiB` VRAM) | 8 GB+ VRAM GPU (RTX 3070 / RTX 5080 / RTX 5090 for Bliss Vulkan shaders) |
 | **Dedicated Server** | `-Xms2G -Xmx8G`, 4+ CPU threads | `-Xms2G -Xmx12G`, 6+ CPU threads, NVMe SSD, optional NVIDIA CUDA GPU for GPUCraft `v2.0.5` |
 
-> **Client tip:** The launcher automatically allocates `12 GB` on hosts with `>=24 GB` RAM, `10 GB` on `>=16 GB`, and `8 GB` on smaller hosts, while reserving at least 4 GB for Windows and native Vulkan/Distant Horizons memory. Do not over-allocate `-Xmx` above `RAM - 4 GB` or Windows will page native Vulkan buffers to disk.
+> **Client tip:** The launcher automatically allocates `12 GB` on hosts with `>=24 GB` RAM, `8 GB` on `>=16 GB`, and `6 GB` on smaller hosts, while reserving at least 4 GB for Windows and native Vulkan/Distant Horizons memory. Do not over-allocate `-Xmx` above `RAM - 4 GB` or Windows will page native Vulkan buffers to disk.
 
 ---
 

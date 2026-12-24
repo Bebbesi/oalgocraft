@@ -10,8 +10,8 @@ Windows WPF desktop launcher for **OalgoCraft `v1.0.22`** (**Minecraft `26.4`**,
 - **Non-destructive updates:** Tracks pack-managed files in `.oalgocraft-install.json` so updates only download changed files, remove obsolete unfused JARs cleanly, and never touch personal worlds, screenshots, or extra user-added mods.
 - **Host-RAM-aware memory sizing:** `LauncherSettings.ComputeDefaultMemoryGb()` automatically selects:
   - **`12 GB`** on hosts with `>= 24 GB` RAM
-  - **`10 GB`** on hosts with `>= 16 GB` RAM
-  - **`8 GB`** on smaller hosts
+  - **`8 GB`** on hosts with `>= 16 GB` RAM
+  - **`6 GB`** on smaller hosts
   - Always reserves at least `4 GB` for Windows and native Vulkan / Distant Horizons buffers (`MinMemoryGb = 4`, `MaxMemoryGb = max(4, totalRamGb - 4)`).
 - **Tuned `#361` G1GC + Netty 4 defaults (Java 25 LTS):**
   - Starts with `-Xms2G` (capped at `2G` so idle heap uncommits back to Windows) and `-Xmx<MemoryGb>G`.

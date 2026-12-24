@@ -1,0 +1,13 @@
+{
+  "id": "launcher-default-memory",
+  "block": "launcher",
+  "priority": 2,
+  "status": "done",
+  "title": "Give the game 8 GB by default on PCs with 16 GB",
+  "description": "The launcher gave the game 10 GB on PCs with 16 to 23 GB of memory, although INSTALL.md says that 8 GB is the default. Java also needs memory outside the heap, so little was left for Windows and the graphics driver.",
+  "depends_on": [],
+  "touches": [
+    "documentation/PERFORMANCE.md"
+  ],
+  "notes": "A value that the player chose with the slider stays."
+}
