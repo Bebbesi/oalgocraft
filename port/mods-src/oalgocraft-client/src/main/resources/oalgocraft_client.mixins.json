@@ -25,7 +25,10 @@
     "StitcherMixin",
     "EntityIdAccessor",
     "EntityRenderDispatcherMixin",
-    "ItemModelResolverMixin"
+    "ItemModelResolverMixin",
+    "ClientLanguageMixin",
+    "SoundManagerPreparationsInvoker",
+    "SoundManagerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
