@@ -19,6 +19,7 @@ public final class RenderingCompatibility {
     public static final String MOD_EMBEDDIUM = "embeddium";
     public static final String MOD_OCULUS = "oculus";
     public static final String MOD_IRIS = "iris";
+    public static final String MOD_RADIANTE = "radiante";
     public static final String MOD_FLYWHEEL = "flywheel";
     public static final String MOD_VULKANMOD = "vulkanmod";
 
@@ -45,6 +46,7 @@ public final class RenderingCompatibility {
     private volatile boolean embeddiumLoaded;
     private volatile boolean oculusLoaded;
     private volatile boolean irisLoaded;
+    private volatile boolean radianteLoaded;
     private volatile boolean flywheelLoaded;
     private volatile boolean vulkanModLoaded;
     private volatile RenderBackend activeBackend = RenderBackend.NATIVE_VULKAN;
@@ -69,6 +71,7 @@ public final class RenderingCompatibility {
         this.embeddiumLoaded = safeCheck(MOD_EMBEDDIUM);
         this.oculusLoaded = safeCheck(MOD_OCULUS);
         this.irisLoaded = safeCheck(MOD_IRIS);
+        this.radianteLoaded = safeCheck(MOD_RADIANTE);
         this.flywheelLoaded = safeCheck(MOD_FLYWHEEL);
         this.vulkanModLoaded = safeCheck(MOD_VULKANMOD);
 
@@ -124,6 +127,10 @@ public final class RenderingCompatibility {
         return irisLoaded;
     }
 
+    public boolean isRadianteLoaded() {
+        return radianteLoaded;
+    }
+
     public boolean isFlywheelLoaded() {
         return flywheelLoaded;
     }
@@ -133,7 +140,7 @@ public final class RenderingCompatibility {
     }
 
     public boolean isShaderModActive() {
-        return irisLoaded || oculusLoaded;
+        return irisLoaded || oculusLoaded || radianteLoaded;
     }
 
     public boolean isChunkRendererModActive() {
@@ -211,6 +218,7 @@ public final class RenderingCompatibility {
         map.put(MOD_EMBEDDIUM, embeddiumLoaded);
         map.put(MOD_OCULUS, oculusLoaded);
         map.put(MOD_IRIS, irisLoaded);
+        map.put(MOD_RADIANTE, radianteLoaded);
         map.put(MOD_FLYWHEEL, flywheelLoaded);
         map.put(MOD_VULKANMOD, vulkanModLoaded);
         return Collections.unmodifiableMap(map);
@@ -223,6 +231,7 @@ public final class RenderingCompatibility {
         if (embeddiumLoaded) sb.append(", Embeddium");
         if (oculusLoaded) sb.append(", Oculus");
         if (irisLoaded) sb.append(", Iris");
+        if (radianteLoaded) sb.append(", Radiante");
         if (flywheelLoaded) sb.append(", Flywheel");
         if (vulkanModLoaded) sb.append(", VulkanMod");
         return sb.toString();
