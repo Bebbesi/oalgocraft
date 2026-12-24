@@ -280,9 +280,10 @@ def check_or_apply(jar_path: Path, apply_mode: bool) -> int:
         return 2
     with zipfile.ZipFile(jar_path, "r") as zf:
         names = set(zf.namelist())
-        if JIJ_REGISTRATE not in names or CREATE_REG_ENTRY not in names:
-            print(f"ERROR: Not a valid Create-Suite JAR; missing {JIJ_REGISTRATE} or {CREATE_REG_ENTRY}", file=sys.stderr)
+        if JIJ_REGISTRATE not in names:
+            print(f"ERROR: Not a Registrate-bundling JAR; missing {JIJ_REGISTRATE}", file=sys.stderr)
             return 2
+        has_create_reg = CREATE_REG_ENTRY in names
 
     javac = find_jdk_tool("javac")
     java = find_jdk_tool("java")
@@ -301,7 +302,8 @@ def check_or_apply(jar_path: Path, apply_mode: bool) -> int:
 
         with zipfile.ZipFile(jar_path, "r") as zf:
             jij_path.write_bytes(zf.read(JIJ_REGISTRATE))
-            creg_in.write_bytes(zf.read(CREATE_REG_ENTRY))
+            if has_create_reg:
+                creg_in.write_bytes(zf.read(CREATE_REG_ENTRY))
 
         with zipfile.ZipFile(jij_path, "r") as jzf:
             if ABS_REG_ENTRY not in jzf.namelist():
@@ -310,8 +312,11 @@ def check_or_apply(jar_path: Path, apply_mode: bool) -> int:
             abs_in.write_bytes(jzf.read(ABS_REG_ENTRY))
 
         r1 = subprocess.run([java, "-cp", cp, "RegistrateThreadSafePatcher", "check", "absreg", str(abs_in)], capture_output=True, text=True)
-        r2 = subprocess.run([java, "-cp", cp, "RegistrateThreadSafePatcher", "check", "createreg", str(creg_in)], capture_output=True, text=True)
-        all_ok = (r1.returncode == 0 and r2.returncode == 0)
+        r2_ok = True
+        if has_create_reg:
+            r2 = subprocess.run([java, "-cp", cp, "RegistrateThreadSafePatcher", "check", "createreg", str(creg_in)], capture_output=True, text=True)
+            r2_ok = (r2.returncode == 0)
+        all_ok = (r1.returncode == 0 and r2_ok)
 
         if not apply_mode:
             print("PATCHED" if all_ok else "UNPATCHED")
@@ -324,7 +329,8 @@ def check_or_apply(jar_path: Path, apply_mode: bool) -> int:
         abs_out = work / "AbstractRegistrate.patched.class"
         creg_out = work / "CreateRegistrate.patched.class"
         subprocess.run([java, "-cp", cp, "RegistrateThreadSafePatcher", "apply", "absreg", str(abs_in), str(abs_out)], check=True)
-        subprocess.run([java, "-cp", cp, "RegistrateThreadSafePatcher", "apply", "createreg", str(creg_in), str(creg_out)], check=True)
+        if has_create_reg:
+            subprocess.run([java, "-cp", cp, "RegistrateThreadSafePatcher", "apply", "createreg", str(creg_in), str(creg_out)], check=True)
 
         # Rebuild inner Registrate JiJ JAR deterministically
         jij_tmp = work / "registrate.patched.jar"
@@ -336,15 +342,15 @@ def check_or_apply(jar_path: Path, apply_mode: bool) -> int:
                 ni.external_attr = info.external_attr
                 jout.writestr(ni, data)
         jij_bytes = jij_tmp.read_bytes()
-        creg_bytes = creg_out.read_bytes()
+        creg_bytes = creg_out.read_bytes() if has_create_reg else None
 
-        # Rebuild outer Create-Suite JAR preserving ZIP_STORED on all JiJ JARs
+        # Rebuild outer JAR preserving ZIP_STORED on all JiJ JARs
         tmp_jar = jar_path.with_suffix(".jar.tmp")
         with zipfile.ZipFile(jar_path, "r") as zin, zipfile.ZipFile(tmp_jar, "w") as zout:
             for info in zin.infolist():
                 if info.filename == JIJ_REGISTRATE:
                     data = jij_bytes
-                elif info.filename == CREATE_REG_ENTRY:
+                elif has_create_reg and info.filename == CREATE_REG_ENTRY:
                     data = creg_bytes
                 else:
                     data = zin.read(info.filename)
