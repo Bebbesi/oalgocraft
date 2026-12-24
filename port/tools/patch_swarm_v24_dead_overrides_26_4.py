@@ -82,6 +82,11 @@ public final class PatchDeadOverrides {
             "ItemAbility", "/net/neoforged/neoforge/common/ItemAbility",
             "StructureBlockInfo", "world/level/levelgen/structure/templatesystem/StructureTemplate$StructureBlockInfo",
             "StructurePlaceSettings", "world/level/levelgen/structure/templatesystem/StructurePlaceSettings",
+            "MobEffectInstance", "world/effect/MobEffectInstance",
+            "TooltipContext", "world/item/Item$TooltipContext",
+            "TooltipFlag", "world/item/TooltipFlag",
+            "Object", "/java/lang/Object",
+            "List", "/java/util/List",
             "StructureTemplate", "world/level/levelgen/structure/templatesystem/StructureTemplate"
     };
 
@@ -107,17 +112,25 @@ public final class PatchDeadOverrides {
     }
 
     /**
-     * Parameters of the old method (* for any single one), parameters of the new method, result, and what the old
-     * method gets: a number is a parameter of the new method, counted from 1. After a colon follows a conversion.
-     * Other words are fixed values.
+     * Name of the old method (then " > " and the new name, if it changed), parameters of the old method (* for any
+     * single one), parameters of the new method, result, and what the old method gets: a number is a parameter of the
+     * new method, counted from 1. After a colon follows a conversion. Other words are fixed values.
      */
     private record Rule(String name, String oldParameters, String newParameters, String result, String arguments) {
+        String oldName() {
+            return name.split(" > ")[0];
+        }
+
+        String newName() {
+            return name.substring(name.lastIndexOf(' ') + 1);
+        }
+
         String newDesc() {
             return descriptor(newParameters, result);
         }
 
         boolean matches(MethodNode method) {
-            if (!method.name.equals(name) || (method.access & (ACC_STATIC | ACC_SYNTHETIC)) != 0) return false;
+            if (!method.name.equals(oldName()) || (method.access & (ACC_STATIC | ACC_SYNTHETIC)) != 0) return false;
             return oldParameters.equals("*") ? Type.getArgumentTypes(method.desc).length == 1
                     : method.desc.equals(descriptor(oldParameters, result));
         }
@@ -153,7 +166,7 @@ public final class PatchDeadOverrides {
                 "void", "1 2 3 4 3"),
         new Rule("updateShape", "BlockState Direction BlockState LevelAccessor BlockPos BlockPos",
                 "BlockState LevelReader ScheduledTickAccess BlockPos Direction BlockPos BlockState RandomSource",
-                "BlockState", "1 5 7 2:LevelAccessor 4 6"),
+                "BlockState", "1 5 7 2:cast 4 6"),
         new Rule("applyEffectTick", "LivingEntity int",
                 "ServerLevel LivingEntity int",
                 "boolean", "2 3"),
@@ -236,7 +249,25 @@ public final class PatchDeadOverrides {
                 "boolean", "1 2 3"),
         new Rule("shouldRenderOffScreen", "*",
                 "",
-                "boolean", "null")
+                "boolean", "null"),
+        new Rule("canConnectRedstone > shouldRedstoneWireConnectTo", "BlockState BlockGetter BlockPos Direction",
+                "BlockState BlockGetter BlockPos Direction",
+                "boolean", "1 2 3 4"),
+        new Rule("getLightBlock > getLightDampening", "BlockState BlockGetter BlockPos",
+                "BlockState",
+                "int", "1 empty origin"),
+        new Rule("canChangeDimensions > canTeleport", "",
+                "Level Level",
+                "boolean", ""),
+        new Rule("blockedByShield > blockedByItem", "LivingEntity",
+                "LivingEntity DamageSource float boolean",
+                "void", "1"),
+        new Rule("getTooltip", "MobEffectInstance TooltipFlag",
+                "Object TooltipContext Player TooltipFlag",
+                "List", "1:cast 4"),
+        new Rule("blockedByItem", "LivingEntity",
+                "LivingEntity DamageSource float boolean",
+                "void", "1")
     };
 
     private static void argument(MethodNode code, String argument, Type[] parameters, Type wanted) {
@@ -262,7 +293,7 @@ public final class PatchDeadOverrides {
                 switch (parts.length == 1 ? "" : parts[1]) {
                     case "" -> { }
                     case "float" -> code.visitInsn(D2F);
-                    case "LevelAccessor" -> code.visitTypeInsn(CHECKCAST, wanted.getInternalName());
+                    case "cast" -> code.visitTypeInsn(CHECKCAST, wanted.getInternalName());
                     case "level" -> code.visitMethodInsn(INVOKEVIRTUAL, MC + "world/entity/player/Player", "level",
                             "()L" + LEVEL + "Level;", false);
                     case "block" -> code.visitMethodInsn(INVOKEVIRTUAL, BLOCK + "state/BlockState", "getBlock",
@@ -276,7 +307,7 @@ public final class PatchDeadOverrides {
     }
 
     private static MethodNode bridge(ClassNode owner, MethodNode old, Rule rule) {
-        MethodNode code = new MethodNode(ACC_PUBLIC, rule.name, rule.newDesc(), null, null);
+        MethodNode code = new MethodNode(ACC_PUBLIC, rule.newName(), rule.newDesc(), null, null);
         Type[] parameters = Type.getArgumentTypes(rule.newDesc()), wanted = Type.getArgumentTypes(old.desc);
         String[] arguments = rule.arguments.isEmpty() ? new String[0] : rule.arguments.split(" ");
         code.visitCode();
@@ -299,13 +330,13 @@ public final class PatchDeadOverrides {
             for (String name : Arrays.asList(site).subList(2, site.length)) {
                 int found = 0;
                 for (Rule rule : RULES) {
-                    if (!rule.name.equals(name)) continue;
+                    if (!rule.oldName().equals(name)) continue;
                     for (MethodNode old : node.methods) {
                         if (!rule.matches(old)) continue;
                         found++;
                         MethodNode bridge = bridge(node, old, rule);
                         if (Stream.concat(node.methods.stream(), added.stream())
-                                .noneMatch(m -> m.name.equals(name) && m.desc.equals(bridge.desc))) added.add(bridge);
+                                .noneMatch(m -> (m.name + m.desc).equals(bridge.name + bridge.desc))) added.add(bridge);
                     }
                 }
                 if (found == 0) {
