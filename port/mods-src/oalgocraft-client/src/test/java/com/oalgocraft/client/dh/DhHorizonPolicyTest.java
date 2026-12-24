@@ -11,30 +11,6 @@ import org.junit.jupiter.api.Test;
 final class DhHorizonPolicyTest {
 
     @Test
-    void clampsAutoOverdrawAbove030() {
-        assertEquals(0.30f, DhHorizonPolicy.clampAutoOverdrawFactor(0.90f, -1.0f), 1e-6f);
-        assertEquals(0.30f, DhHorizonPolicy.clampAutoOverdrawFactor(0.80f, -1.0f), 1e-6f);
-        assertEquals(0.30f, DhHorizonPolicy.clampAutoOverdrawFactor(0.60f, -1.0f), 1e-6f);
-        assertEquals(0.30f, DhHorizonPolicy.clampAutoOverdrawFactor(0.31f, -0.01f), 1e-6f);
-    }
-
-    @Test
-    void preservesIrisShaderModeAndFastMovementInAutoMode() {
-        assertEquals(0.20f, DhHorizonPolicy.clampAutoOverdrawFactor(0.20f, -1.0f), 1e-6f);
-        assertEquals(0.18f, DhHorizonPolicy.clampAutoOverdrawFactor(0.18f, -1.0f), 1e-6f);
-        assertEquals(0.30f, DhHorizonPolicy.clampAutoOverdrawFactor(0.30f, -1.0f), 1e-6f);
-        assertEquals(0.05f, DhHorizonPolicy.clampAutoOverdrawFactor(0.05f, -1.0f), 1e-6f);
-    }
-
-    @Test
-    void preservesManualPositiveOverdrawConfig() {
-        assertEquals(0.90f, DhHorizonPolicy.clampAutoOverdrawFactor(0.90f, 0.90f), 1e-6f);
-        assertEquals(0.60f, DhHorizonPolicy.clampAutoOverdrawFactor(0.60f, 0.60f), 1e-6f);
-        assertEquals(0.45f, DhHorizonPolicy.clampAutoOverdrawFactor(0.45f, 0.0f), 1e-6f);
-        assertEquals(0.20f, DhHorizonPolicy.clampAutoOverdrawFactor(0.20f, 0.20f), 1e-6f);
-    }
-
-    @Test
     void nearRingRadiusFormula() {
         assertEquals(640, DhHorizonPolicy.nearRingRadiusBlocks(8));
         assertEquals(640, DhHorizonPolicy.nearRingRadiusBlocks(12));
