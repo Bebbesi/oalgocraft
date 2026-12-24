@@ -65,6 +65,8 @@ public class PatchTaczScopes {
     private static final String POSE = "com/mojang/blaze3d/vertex/PoseStack";
     private static final String RTYPE = "net/minecraft/client/renderer/rendertype/RenderType";
     private static final String MBS = "com/github/mcmodderanchor/simplebedrockmodel/v1/client/renderer/MultiBufferSource";
+    private static final String RENDER_ENTRY_DESC =
+        "(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;L" + POSE + ";L" + CTX + ";L" + RTYPE + ";IIFL" + MBS + ";)V";
     private static final String RENDER_DESC =
         "(L" + POSE + ";L" + CTX + ";L" + RTYPE + ";IIL" + MBS + ";)V";
     private static final String TEMP_PART_DESC =
@@ -121,7 +123,16 @@ public class PatchTaczScopes {
                 break;
             }
         }
-        return divPatched;
+        MethodNode entryRender = findMethod(cn, "render", RENDER_ENTRY_DESC);
+        if (entryRender == null) return false;
+        boolean entryPatched = false;
+        for (AbstractInsnNode n = entryRender.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (n instanceof MethodInsnNode m && MODEL_OWNER.equals(m.owner) && ADS_HELPER_NAME.equals(m.name)) {
+                entryPatched = true;
+                break;
+            }
+        }
+        return divPatched && entryPatched;
     }
 
     private static MethodNode buildAdsHelper() {
@@ -311,6 +322,68 @@ public class PatchTaczScopes {
         mn.instructions.insertBefore(anchor, ins);
     }
 
+    private static void patchEntryRender(MethodNode mn) {
+        for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (n instanceof MethodInsnNode m && MODEL_OWNER.equals(m.owner) && ADS_HELPER_NAME.equals(m.name)) {
+                return;
+            }
+        }
+        // Anchor: right after `this.attachmentItem = attachment;` (before `ctx.firstPerson()`).
+        AbstractInsnNode anchor = null;
+        for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (n instanceof FieldInsnNode f
+                    && f.getOpcode() == Opcodes.PUTFIELD
+                    && MODEL_OWNER.equals(f.owner)
+                    && "attachmentItem".equals(f.name)) {
+                anchor = n;
+                break;
+            }
+        }
+        if (anchor == null) {
+            throw new IllegalStateException("Missing attachmentItem PUTFIELD anchor in render");
+        }
+
+        LabelNode cont = new LabelNode();
+        Object[] locals = new Object[]{
+            MODEL_OWNER,
+            "net/minecraft/world/item/ItemStack",
+            "net/minecraft/world/item/ItemStack",
+            POSE,
+            CTX,
+            RTYPE,
+            Opcodes.INTEGER,
+            Opcodes.INTEGER,
+            Opcodes.FLOAT,
+            MBS
+        };
+        InsnList ins = new InsnList();
+        // if (!this.isScope) goto cont;
+        ins.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        ins.add(new FieldInsnNode(Opcodes.GETFIELD, MODEL_OWNER, "isScope", "Z"));
+        ins.add(new JumpInsnNode(Opcodes.IFEQ, cont));
+        // if (TaczRenderTypes.oalgo$isStencilEnabled()) goto cont;
+        ins.add(new MethodInsnNode(Opcodes.INVOKESTATIC, RT_OWNER, "oalgo$isStencilEnabled", "()Z", false));
+        ins.add(new JumpInsnNode(Opcodes.IFNE, cont));
+        // if (!oalgo$isFullAdsFirstPerson(ctx)) goto cont;
+        ins.add(new VarInsnNode(Opcodes.ALOAD, 4));
+        ins.add(new MethodInsnNode(Opcodes.INVOKESTATIC, MODEL_OWNER, ADS_HELPER_NAME, ADS_HELPER_DESC, false));
+        ins.add(new JumpInsnNode(Opcodes.IFEQ, cont));
+        // Full ADS non-stencil: render ONLY divisionNodePaths and return BEFORE line 241 super.render(...)!
+        ins.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        ins.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        ins.add(new VarInsnNode(Opcodes.ALOAD, 4));
+        ins.add(new VarInsnNode(Opcodes.ALOAD, 5));
+        ins.add(new VarInsnNode(Opcodes.ILOAD, 6));
+        ins.add(new VarInsnNode(Opcodes.ILOAD, 7));
+        ins.add(new VarInsnNode(Opcodes.ALOAD, 9));
+        ins.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, MODEL_OWNER, "renderDivisionOnly", RENDER_DESC, false));
+        ins.add(new InsnNode(Opcodes.RETURN));
+        ins.add(cont);
+        ins.add(new FrameNode(Opcodes.F_FULL, locals.length, locals, 0, new Object[]{}));
+
+        mn.instructions.insert(anchor, ins);
+    }
+
     private static void patchDivisionOnly(MethodNode mn) {
         int patched = 0;
         for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
@@ -375,11 +448,31 @@ public class PatchTaczScopes {
             MethodNode rScope = findMethod(modelCn, "renderScope", RENDER_DESC);
             MethodNode rBoth = findMethod(modelCn, "renderBoth", RENDER_DESC);
             MethodNode rDiv = findMethod(modelCn, "renderDivisionOnly", RENDER_DESC);
-            if (rScope == null || rBoth == null || rDiv == null) {
+            MethodNode rEntry = findMethod(modelCn, "render", RENDER_ENTRY_DESC);
+            if (rScope == null || rBoth == null || rDiv == null || rEntry == null) {
                 throw new IllegalStateException("Missing scope render methods in BedrockAttachmentModel");
             }
-            patchScopeMethod(rScope);
-            patchScopeMethod(rBoth);
+            boolean scopeDone = false;
+            for (AbstractInsnNode n = rScope.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode m && MODEL_OWNER.equals(m.owner) && "renderDivisionOnly".equals(m.name)) {
+                    scopeDone = true;
+                    break;
+                }
+            }
+            if (!scopeDone) {
+                patchScopeMethod(rScope);
+            }
+            boolean bothDone = false;
+            for (AbstractInsnNode n = rBoth.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode m && MODEL_OWNER.equals(m.owner) && "renderDivisionOnly".equals(m.name)) {
+                    bothDone = true;
+                    break;
+                }
+            }
+            if (!bothDone) {
+                patchScopeMethod(rBoth);
+            }
+            patchEntryRender(rEntry);
             boolean divAlreadyPatched = false;
             for (AbstractInsnNode n = rDiv.instructions.getFirst(); n != null; n = n.getNext()) {
                 if (n instanceof MethodInsnNode m && RT_OWNER.equals(m.owner) && "oalgo$isStencilEnabled".equals(m.name)) {
