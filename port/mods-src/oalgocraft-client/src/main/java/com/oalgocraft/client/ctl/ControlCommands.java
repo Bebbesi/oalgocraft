@@ -36,6 +36,7 @@ import java.util.function.Supplier;
  */
 public final class ControlCommands {
     private static final long RENDER_THREAD_TIMEOUT_SEC = 10L;
+    private static final long AUDIT_THREAD_TIMEOUT_SEC = 120L;
 
     private ControlCommands() {}
 
@@ -54,6 +55,7 @@ public final class ControlCommands {
             case "memory" -> onRenderThread(() -> MemoryCensus.collectFullCensus(Minecraft.getInstance()));
             case "screen" -> onRenderThread(() -> handleScreen(Minecraft.getInstance()));
             case "action" -> handleAction(args);
+            case "audit_items" -> onRenderThread(() -> ItemAuditor.runAudit(Minecraft.getInstance(), args), AUDIT_THREAD_TIMEOUT_SEC);
             default -> throw new IllegalArgumentException("Unknown command: " + cmd);
         };
     }
@@ -327,6 +329,10 @@ public final class ControlCommands {
     }
 
     private static <T> T onRenderThread(Supplier<T> task) throws Exception {
+        return onRenderThread(task, RENDER_THREAD_TIMEOUT_SEC);
+    }
+
+    private static <T> T onRenderThread(Supplier<T> task, long timeoutSeconds) throws Exception {
         Minecraft mc = Minecraft.getInstance();
         if (mc == null) {
             throw new IllegalStateException("Minecraft instance not initialized");
@@ -342,6 +348,6 @@ public final class ControlCommands {
                 future.completeExceptionally(t);
             }
         });
-        return future.get(RENDER_THREAD_TIMEOUT_SEC, TimeUnit.SECONDS);
+        return future.get(timeoutSeconds, TimeUnit.SECONDS);
     }
 }
