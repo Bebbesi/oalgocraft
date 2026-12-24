@@ -1,0 +1,146 @@
+package com.oalgocraft.core.cache.atlas;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class AtlasStitchCacheTest {
+
+    @TempDir
+    Path tempDir;
+
+    @AfterEach
+    void clearSystemProperty() {
+        System.clearProperty(AtlasStitchCache.DISABLE_PROPERTY);
+    }
+
+    private static List<AtlasStitchCache.SpriteDim> sampleSprites() {
+        return List.of(
+                new AtlasStitchCache.SpriteDim("minecraft:block/stone", 16, 16),
+                new AtlasStitchCache.SpriteDim("minecraft:block/dirt", 16, 16),
+                new AtlasStitchCache.SpriteDim("create:block/brass_casing", 32, 32),
+                new AtlasStitchCache.SpriteDim("minecraft:missingno", 16, 16)
+        );
+    }
+
+    private static Map<String, AtlasStitchCache.Placement> samplePlacements() {
+        Map<String, AtlasStitchCache.Placement> map = new HashMap<>();
+        map.put("minecraft:block/stone", new AtlasStitchCache.Placement(0, 0, 16, 16));
+        map.put("minecraft:block/dirt", new AtlasStitchCache.Placement(32, 0, 16, 16));
+        map.put("create:block/brass_casing", new AtlasStitchCache.Placement(64, 0, 32, 32));
+        map.put("minecraft:missingno", new AtlasStitchCache.Placement(0, 32, 16, 16));
+        return map;
+    }
+
+    @Test
+    void missThenSaveThenHitReturnsExactPlacements() {
+        AtlasStitchCache.Request req = AtlasStitchCache.buildRequest(
+                "minecraft:textures/atlas/blocks.png", 16384, 4, 0, 16, sampleSprites()
+        );
+        assertNotNull(req);
+        assertNull(AtlasStitchCache.tryLoad(tempDir, req));
+
+        assertTrue(AtlasStitchCache.save(tempDir, req, 256, 128, samplePlacements()));
+
+        // Independent request with reversed sprite order must produce identical fingerprint and hit
+        List<AtlasStitchCache.SpriteDim> reversed = sampleSprites().reversed();
+        AtlasStitchCache.Request req2 = AtlasStitchCache.buildRequest(
+                "minecraft:textures/atlas/blocks.png", 16384, 4, 0, 16, reversed
+        );
+        assertNotNull(req2);
+        assertEquals(req.fileName(), req2.fileName());
+
+        AtlasStitchCache.CachedLayout loaded = AtlasStitchCache.tryLoad(tempDir, req2);
+        assertNotNull(loaded);
+        assertEquals(256, loaded.atlasWidth());
+        assertEquals(128, loaded.atlasHeight());
+        assertEquals(4, loaded.mipLevel());
+        assertEquals(16, loaded.padding());
+        assertEquals(samplePlacements(), loaded.placements());
+    }
+
+    @Test
+    void fingerprintInvalidatesOnSpriteChangeAndPrunesOldFile() throws Exception {
+        AtlasStitchCache.Request req1 = AtlasStitchCache.buildRequest(
+                "minecraft:textures/atlas/blocks.png", 16384, 4, 0, 16, sampleSprites()
+        );
+        assertNotNull(req1);
+        assertTrue(AtlasStitchCache.save(tempDir, req1, 256, 128, samplePlacements()));
+        Path oldFile = tempDir.resolve(req1.fileName());
+        assertTrue(Files.exists(oldFile));
+
+        // Change one sprite dimension -> different fingerprint -> cache miss
+        List<AtlasStitchCache.SpriteDim> updatedSprites = List.of(
+                new AtlasStitchCache.SpriteDim("minecraft:block/stone", 32, 32),
+                new AtlasStitchCache.SpriteDim("minecraft:block/dirt", 16, 16),
+                new AtlasStitchCache.SpriteDim("create:block/brass_casing", 32, 32),
+                new AtlasStitchCache.SpriteDim("minecraft:missingno", 16, 16)
+        );
+        AtlasStitchCache.Request req2 = AtlasStitchCache.buildRequest(
+                "minecraft:textures/atlas/blocks.png", 16384, 4, 0, 16, updatedSprites
+        );
+        assertNotNull(req2);
+        assertNotEquals(req1.fileName(), req2.fileName());
+        assertNull(AtlasStitchCache.tryLoad(tempDir, req2));
+
+        // Saving updated layout prunes old stale file for the same atlas
+        Map<String, AtlasStitchCache.Placement> updatedPlacements = new HashMap<>(samplePlacements());
+        updatedPlacements.put("minecraft:block/stone", new AtlasStitchCache.Placement(0, 0, 32, 32));
+        assertTrue(AtlasStitchCache.save(tempDir, req2, 256, 256, updatedPlacements));
+        assertFalse(Files.exists(oldFile));
+        assertTrue(Files.exists(tempDir.resolve(req2.fileName())));
+    }
+
+    @Test
+    void corruptOrTruncatedFileFallsBackAndDeletesSilently() throws Exception {
+        AtlasStitchCache.Request req = AtlasStitchCache.buildRequest(
+                "minecraft:textures/atlas/blocks.png", 16384, 4, 0, 16, sampleSprites()
+        );
+        assertNotNull(req);
+        assertTrue(AtlasStitchCache.save(tempDir, req, 256, 128, samplePlacements()));
+        Path cacheFile = tempDir.resolve(req.fileName());
+
+        // Flip a byte in the payload -> CRC32 mismatch -> null + deleted
+        byte[] bytes = Files.readAllBytes(cacheFile);
+        bytes[12] ^= 0x5A;
+        Files.write(cacheFile, bytes);
+
+        assertNull(AtlasStitchCache.tryLoad(tempDir, req));
+        assertFalse(Files.exists(cacheFile));
+
+        // Truncated file -> null + deleted
+        Files.write(cacheFile, new byte[]{1, 2, 3, 4});
+        assertNull(AtlasStitchCache.tryLoad(tempDir, req));
+        assertFalse(Files.exists(cacheFile));
+    }
+
+    @Test
+    void killSwitchDisablesLoadAndSave() {
+        System.setProperty(AtlasStitchCache.DISABLE_PROPERTY, "false");
+        assertFalse(AtlasStitchCache.isEnabled());
+
+        AtlasStitchCache.Request req = AtlasStitchCache.buildRequest(
+                "minecraft:textures/atlas/blocks.png", 16384, 4, 0, 16, sampleSprites()
+        );
+        assertNotNull(req);
+        assertFalse(AtlasStitchCache.save(tempDir, req, 256, 128, samplePlacements()));
+        assertNull(AtlasStitchCache.tryLoad(tempDir, req));
+    }
+
+    @Test
+    void duplicateSpriteIdsReturnNullRequest() {
+        List<AtlasStitchCache.SpriteDim> dupes = List.of(
+                new AtlasStitchCache.SpriteDim("minecraft:block/stone", 16, 16),
+                new AtlasStitchCache.SpriteDim("minecraft:block/stone", 16, 16)
+        );
+        assertNull(AtlasStitchCache.buildRequest("minecraft:textures/atlas/blocks.png", 16384, 4, 0, 16, dupes));
+    }
+}
