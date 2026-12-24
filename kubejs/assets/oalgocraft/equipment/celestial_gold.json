@@ -2,12 +2,12 @@
   "layers": {
     "humanoid": [
       {
-        "texture": "oalgocraft:textures/models/armor/celestial_gold_layer_1"
+        "texture": "oalgocraft:celestial_gold"
       }
     ],
     "humanoid_leggings": [
       {
-        "texture": "oalgocraft:textures/models/armor/celestial_gold_layer_2"
+        "texture": "oalgocraft:celestial_gold"
       }
     ]
   }

@@ -2,12 +2,12 @@
   "layers": {
     "humanoid": [
       {
-        "texture": "oalgocraft:textures/models/armor/copper_layer_1"
+        "texture": "oalgocraft:copper"
       }
     ],
     "humanoid_leggings": [
       {
-        "texture": "oalgocraft:textures/models/armor/copper_layer_2"
+        "texture": "oalgocraft:copper"
       }
     ]
   }

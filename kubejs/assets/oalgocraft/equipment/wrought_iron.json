@@ -2,12 +2,12 @@
   "layers": {
     "humanoid": [
       {
-        "texture": "oalgocraft:textures/models/armor/wrought_iron_layer_1"
+        "texture": "oalgocraft:wrought_iron"
       }
     ],
     "humanoid_leggings": [
       {
-        "texture": "oalgocraft:textures/models/armor/wrought_iron_layer_2"
+        "texture": "oalgocraft:wrought_iron"
       }
     ]
   }

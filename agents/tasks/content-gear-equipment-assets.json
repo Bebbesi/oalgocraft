@@ -1,0 +1,11 @@
+{
+  "id": "content-gear-equipment-assets",
+  "block": "content",
+  "priority": 1,
+  "status": "done",
+  "title": "Show the worn Age armor on 26.4",
+  "description": "All 16 OalgoCraft armor sets are invisible when worn, in the world and on the inventory model. Minecraft 26.4 draws armor from assets/oalgocraft/equipment/<age>.json and textures/entity/equipment/<layer>/<age>.png, and the pack only has the 1.21.1 files in textures/models/armor.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "gen_gear_textures.py writes the 16 equipment assets and 32 layer textures (same pixels as the 1.21.1 layers, which stay). check_gear.py fails when one is missing or not 64x32. Checked in game with KubeJS, oalgocraft-core and oalgocraft-client only: all 16 sets on armor stands, the Abyssal set on a player and in the inventory. Not checked with the full mod set. Baby mobs still show nothing: their layer (humanoid_baby) has another layout and needs its own textures."
+}

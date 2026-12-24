@@ -1,0 +1,13 @@
+{
+  "id": "docs-gear-equipment-assets",
+  "block": "docs",
+  "priority": 3,
+  "status": "todo",
+  "title": "Update GEAR.md for the 26.4 armor files",
+  "description": "documentation/GEAR.md says that the armor textures move to equipment assets during the port and that worn armor still needs an in-game check. Both are done in content-gear-equipment-assets: describe assets/oalgocraft/equipment and textures/entity/equipment, correct the texture count, and keep only the recipe check as open.",
+  "depends_on": [
+    "content-gear-equipment-assets"
+  ],
+  "touches": [],
+  "notes": ""
+}

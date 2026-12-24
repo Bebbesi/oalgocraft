@@ -2,12 +2,12 @@
   "layers": {
     "humanoid": [
       {
-        "texture": "oalgocraft:textures/models/armor/abyssal_layer_1"
+        "texture": "oalgocraft:abyssal"
       }
     ],
     "humanoid_leggings": [
       {
-        "texture": "oalgocraft:textures/models/armor/abyssal_layer_2"
+        "texture": "oalgocraft:abyssal"
       }
     ]
   }

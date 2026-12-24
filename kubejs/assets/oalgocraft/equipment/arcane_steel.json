@@ -2,12 +2,12 @@
   "layers": {
     "humanoid": [
       {
-        "texture": "oalgocraft:textures/models/armor/arcane_steel_layer_1"
+        "texture": "oalgocraft:arcane_steel"
       }
     ],
     "humanoid_leggings": [
       {
-        "texture": "oalgocraft:textures/models/armor/arcane_steel_layer_2"
+        "texture": "oalgocraft:arcane_steel"
       }
     ]
   }

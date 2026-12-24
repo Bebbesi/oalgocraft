@@ -2,12 +2,12 @@
   "layers": {
     "humanoid": [
       {
-        "texture": "oalgocraft:textures/models/armor/quantum_layer_1"
+        "texture": "oalgocraft:quantum"
       }
     ],
     "humanoid_leggings": [
       {
-        "texture": "oalgocraft:textures/models/armor/quantum_layer_2"
+        "texture": "oalgocraft:quantum"
       }
     ]
   }

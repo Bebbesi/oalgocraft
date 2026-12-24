@@ -2,12 +2,12 @@
   "layers": {
     "humanoid": [
       {
-        "texture": "oalgocraft:textures/models/armor/singularity_layer_1"
+        "texture": "oalgocraft:singularity"
       }
     ],
     "humanoid_leggings": [
       {
-        "texture": "oalgocraft:textures/models/armor/singularity_layer_2"
+        "texture": "oalgocraft:singularity"
       }
     ]
   }

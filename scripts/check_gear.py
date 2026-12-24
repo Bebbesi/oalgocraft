@@ -158,6 +158,27 @@ def main() -> None:
                 if image.size != (64, 32):
                     fail(f"{path.relative_to(ROOT)} is {image.size}, expected 64x32")
 
+    # Minecraft 26.4 draws worn armor from equipment/<asset id>.json only: without it the set is invisible when worn.
+    if "McEquipmentAssets.ROOT_ID, Identifier26.fromNamespaceAndPath('oalgocraft', age.id)" not in startup:
+        fail("startup script does not name the armor equipment asset oalgocraft:<age>")
+    for slug in AGE_IDS:
+        asset_path = ROOT / "kubejs/assets/oalgocraft/equipment" / f"{slug}.json"
+        if not asset_path.is_file():
+            fail(f"missing equipment asset, the armor would be invisible: {asset_path.relative_to(ROOT)}")
+        layers = json.loads(asset_path.read_text(encoding="utf-8")).get("layers", {})
+        for layer_type in ("humanoid", "humanoid_leggings"):
+            if not layers.get(layer_type):
+                fail(f"{asset_path.relative_to(ROOT)} has no {layer_type} layer")
+        for layer_type, entries in layers.items():
+            for entry in entries:
+                namespace, name = entry["texture"].split(":", 1)
+                path = ROOT / "kubejs/assets" / namespace / "textures/entity/equipment" / layer_type / f"{name}.png"
+                if not path.is_file():
+                    fail(f"{asset_path.relative_to(ROOT)} uses a missing texture: {path.relative_to(ROOT)}")
+                with Image.open(path) as image:
+                    if image.size != (64, 32):
+                        fail(f"{path.relative_to(ROOT)} is {image.size}, expected 64x32")
+
     for event_name in (
         "ItemEvents.toolTierRegistry",
         "StartupEvents.registry('armor_material'",

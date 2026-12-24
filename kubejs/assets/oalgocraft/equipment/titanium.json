@@ -2,12 +2,12 @@
   "layers": {
     "humanoid": [
       {
-        "texture": "oalgocraft:textures/models/armor/titanium_layer_1"
+        "texture": "oalgocraft:titanium"
       }
     ],
     "humanoid_leggings": [
       {
-        "texture": "oalgocraft:textures/models/armor/titanium_layer_2"
+        "texture": "oalgocraft:titanium"
       }
     ]
   }
