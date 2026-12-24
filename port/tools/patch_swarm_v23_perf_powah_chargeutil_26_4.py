@@ -60,6 +60,10 @@ public class PatchPowahChargeUtil {
         LabelNode loopNext = new LabelNode();
         LabelNode loopEnd = new LabelNode();
 
+        Object[] paramLocals = new Object[]{
+            RES_HANDLER, Opcodes.INTEGER, Opcodes.INTEGER, Opcodes.INTEGER,
+            Opcodes.LONG, Opcodes.LONG, TX_CTX
+        };
         Object[] loopLocals = new Object[]{
             RES_HANDLER, Opcodes.INTEGER, Opcodes.INTEGER, Opcodes.INTEGER,
             Opcodes.LONG, Opcodes.LONG, TX_CTX, Opcodes.LONG, Opcodes.INTEGER
@@ -170,10 +174,19 @@ public class PatchPowahChargeUtil {
         insns.add(new InsnNode(Opcodes.LRETURN));
 
         insns.add(retZero);
-        insns.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+        insns.add(new FrameNode(Opcodes.F_FULL, paramLocals.length, paramLocals, 0, new Object[]{}));
         insns.add(new InsnNode(Opcodes.LCONST_0));
         insns.add(new InsnNode(Opcodes.LRETURN));
         return mn;
+    }
+
+    private static boolean hasValidRetZeroFrame(MethodNode mn) {
+        FrameNode lastFrame = null;
+        for (AbstractInsnNode i = mn.instructions.getFirst(); i != null; i = i.getNext()) {
+            if (i instanceof FrameNode fn) lastFrame = fn;
+        }
+        return lastFrame != null && lastFrame.type == Opcodes.F_FULL
+                && lastFrame.local != null && lastFrame.local.size() == 7;
     }
 
     private static void rewriteChargeItemsInContainer(MethodNode mn) {
@@ -252,20 +265,20 @@ public class PatchPowahChargeUtil {
         ClassNode cn = new ClassNode();
         new ClassReader(raw).accept(cn, 0);
 
-        MethodNode mCont = null, mInv = null, mDis = null;
-        boolean hasHelper = false;
+        MethodNode mCont = null, mInv = null, mDis = null, mHelper = null;
         for (MethodNode mn : cn.methods) {
             if ("chargeItemsInContainer".equals(mn.name) && ("(L" + CONTAINER + ";JJL" + TX_CTX + ";)J").equals(mn.desc)) mCont = mn;
             else if ("chargeItemsInInventory".equals(mn.name) && ("(L" + POWAH_INV + ";IIJJL" + TX_CTX + ";)J").equals(mn.desc)) mInv = mn;
             else if ("dischargeItemsInInventory".equals(mn.name) && ("(L" + POWAH_INV + ";JJL" + TX_CTX + ";)J").equals(mn.desc)) mDis = mn;
-            else if (HELPER_NAME.equals(mn.name) && HELPER_DESC.equals(mn.desc)) hasHelper = true;
+            else if (HELPER_NAME.equals(mn.name) && HELPER_DESC.equals(mn.desc)) mHelper = mn;
         }
         if (mCont == null || mInv == null || mDis == null) {
             System.err.println("MISSING_METHODS chargeItemsInContainer/Inventory/discharge");
             System.exit(2);
         }
 
-        boolean alreadyPatched = hasHelper && callsHelper(mCont) && callsHelper(mInv) && callsHelper(mDis);
+        boolean alreadyPatched = mHelper != null && hasValidRetZeroFrame(mHelper)
+                && callsHelper(mCont) && callsHelper(mInv) && callsHelper(mDis);
 
         if ("check".equals(mode)) {
             if (alreadyPatched) {
@@ -282,7 +295,8 @@ public class PatchPowahChargeUtil {
                 System.out.println("NOOP_ALREADY_PATCHED Powah ChargeUtil");
                 System.exit(0);
             }
-            if (!hasHelper) cn.methods.add(buildTransferRange());
+            if (mHelper != null) cn.methods.remove(mHelper);
+            cn.methods.add(buildTransferRange());
             rewriteChargeItemsInContainer(mCont);
             rewriteChargeItemsInInventory(mInv);
             rewriteDischargeItemsInInventory(mDis);
