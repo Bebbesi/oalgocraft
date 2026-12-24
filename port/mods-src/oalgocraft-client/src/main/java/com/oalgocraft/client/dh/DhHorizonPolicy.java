@@ -6,24 +6,10 @@ package com.oalgocraft.client.dh;
  * overdraw clamping and TimSort strict weak ordering invariants.
  */
 public final class DhHorizonPolicy {
-    public static final float AUTO_OVERDRAW_MAX = 0.30f;
     public static final int NEAR_RING_EXTRA_BLOCKS = 384; // +24 chunks beyond vanilla render distance
     public static final int NEAR_RING_MIN_BLOCKS = 640;   // minimum 40-chunk near ring
 
     private DhHorizonPolicy() {}
-
-    /**
-     * In DH AUTO overdraw mode ({@code configuredOverdraw < 0}), caps {@code overdrawFactor}
-     * at {@link #AUTO_OVERDRAW_MAX} (0.30f) so non-shader mode doesn't clip near LODs at 0.90f
-     * and open a void gap behind vanilla chunks. Preserves manual positive values, Iris shader
-     * mode (0.20f), and fast-movement dynamic reduction (&lt; 0.30f).
-     */
-    public static float clampAutoOverdrawFactor(float overdrawFactor, float configuredOverdraw) {
-        if (configuredOverdraw < 0.0f && overdrawFactor > AUTO_OVERDRAW_MAX) {
-            return AUTO_OVERDRAW_MAX;
-        }
-        return overdrawFactor;
-    }
 
     /**
      * Radius (in blocks) of the near border ring around the player whose missing DH sections
