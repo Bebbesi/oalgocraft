@@ -40,7 +40,7 @@ public sealed class FourCoreFreshInstallProfileTests : IDisposable
         var sodiumNode = JsonNode.Parse(File.ReadAllText(Path.Combine(_tempRoot, "config", "sodium-options.json")))!.AsObject();
         var perf = sodiumNode["performance"]!.AsObject();
         Assert.Equal(2, perf["chunk_builder_threads"]!.GetValue<int>());
-        Assert.Equal("ALWAYS", perf["chunk_build_defer_mode"]!.GetValue<string>());
+        Assert.Equal("ONE_FRAME", perf["chunk_build_defer_mode"]!.GetValue<string>());
 
         var dhText = File.ReadAllText(Path.Combine(_tempRoot, "config", "DistantHorizons.toml"));
         Assert.Contains("lodChunkRenderDistanceRadius = 32", dhText);
@@ -101,7 +101,7 @@ public sealed class FourCoreFreshInstallProfileTests : IDisposable
                 {
                   "performance": {
                     "chunk_builder_threads": 0,
-                    "chunk_build_defer_mode": "ONE_FRAME",
+                    "chunk_build_defer_mode": "ALWAYS",
                     "use_no_error_g_l_context": true
                   }
                 }
@@ -131,7 +131,7 @@ public sealed class FourCoreFreshInstallProfileTests : IDisposable
         var sodiumNode = JsonNode.Parse(File.ReadAllText(Path.Combine(paths.GameDirectory, "config", "sodium-options.json")))!.AsObject();
         var perf = sodiumNode["performance"]!.AsObject();
         Assert.Equal(2, perf["chunk_builder_threads"]!.GetValue<int>());
-        Assert.Equal("ALWAYS", perf["chunk_build_defer_mode"]!.GetValue<string>());
+        Assert.Equal("ONE_FRAME", perf["chunk_build_defer_mode"]!.GetValue<string>());
         Assert.True(perf["use_no_error_g_l_context"]!.GetValue<bool>());
 
         // Fresh 4-core install tuned DistantHorizons.toml while preserving other keys
