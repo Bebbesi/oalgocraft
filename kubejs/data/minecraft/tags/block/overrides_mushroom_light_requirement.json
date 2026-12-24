@@ -1,0 +1,85 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "bloomingnature:fen_moss",
+      "required": false
+    },
+    {
+      "id": "bloomingnature:forest_moss",
+      "required": false
+    },
+    {
+      "id": "cluttered:tarrey_town_planter_beige",
+      "required": false
+    },
+    {
+      "id": "cluttered:tarrey_town_planter_blue",
+      "required": false
+    },
+    {
+      "id": "cluttered:tarrey_town_planter_fluorescent",
+      "required": false
+    },
+    {
+      "id": "cluttered:tarrey_town_planter_green",
+      "required": false
+    },
+    {
+      "id": "cluttered:tarrey_town_planter_pink",
+      "required": false
+    },
+    {
+      "id": "cluttered:tarrey_town_planter_purple",
+      "required": false
+    },
+    {
+      "id": "cluttered:tarrey_town_planter_red",
+      "required": false
+    },
+    {
+      "id": "cluttered:tarrey_town_planter_yellow",
+      "required": false
+    },
+    {
+      "id": "environmental:muddy_podzol",
+      "required": false
+    },
+    {
+      "id": "eternal_starlight:nightfall_dirt",
+      "required": false
+    },
+    {
+      "id": "eternal_starlight:nightfall_grass_block",
+      "required": false
+    },
+    {
+      "id": "eternal_starlight:nightfall_podzol",
+      "required": false
+    },
+    {
+      "id": "farmersdelight:organic_compost",
+      "required": false
+    },
+    {
+      "id": "farmersdelight:rich_soil",
+      "required": false
+    },
+    {
+      "id": "mynethersdelight:letios_compost",
+      "required": false
+    },
+    {
+      "id": "mynethersdelight:resurgent_soil",
+      "required": false
+    },
+    {
+      "id": "mynethersdelight:resurgent_soil_farmland",
+      "required": false
+    },
+    {
+      "id": "supplementaries:planter",
+      "required": false
+    }
+  ]
+}

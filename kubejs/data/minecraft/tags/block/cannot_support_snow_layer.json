@@ -1,0 +1,57 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "aether:icestone",
+      "required": false
+    },
+    {
+      "id": "ars_nouveau:alteration_table",
+      "required": false
+    },
+    {
+      "id": "ars_nouveau:arcane_pedestal",
+      "required": false
+    },
+    {
+      "id": "ars_nouveau:enchanting_apparatus",
+      "required": false
+    },
+    {
+      "id": "ars_nouveau:imbuement_chamber",
+      "required": false
+    },
+    {
+      "id": "ars_nouveau:potion_melder",
+      "required": false
+    },
+    {
+      "id": "ars_nouveau:scribes_table",
+      "required": false
+    },
+    {
+      "id": "ars_nouveau:scryers_oculus",
+      "required": false
+    },
+    {
+      "id": "ars_nouveau:storage_lectern",
+      "required": false
+    },
+    {
+      "id": "ars_nouveau:wixie_cauldron",
+      "required": false
+    },
+    {
+      "id": "eternal_starlight:thin_eternal_ice",
+      "required": false
+    },
+    {
+      "id": "immersiveengineering:watermill",
+      "required": false
+    },
+    {
+      "id": "immersiveengineering:windmill",
+      "required": false
+    }
+  ]
+}

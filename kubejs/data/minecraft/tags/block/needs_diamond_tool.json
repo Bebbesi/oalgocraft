@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "bloxysstructures:loot_crate",
+      "required": false
+    },
+    {
+      "id": "bloxysstructures:tower_spawner",
+      "required": false
+    }
+  ]
+}

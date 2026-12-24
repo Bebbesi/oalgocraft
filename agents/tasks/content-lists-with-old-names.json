@@ -1,0 +1,11 @@
+{
+  "id": "content-lists-with-old-names",
+  "block": "content",
+  "priority": 2,
+  "status": "done",
+  "title": "Move entries of mods to the tags that Minecraft 26.4 reads",
+  "description": "Minecraft 26.4 renamed or removed many tags without any message for mods that still use the old names. The largest loss: the item tag dyeable is gone and every item needs its own dyeing recipe, so 25 items could not be dyed. kubejs/data has these recipes and the entries of 14 renamed tags.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Found by comparing the minecraft tags in all mod jars with those of the game. Not included: 22 items whose model does not show a colour yet, such as the space suits of Ad Astra, the backpack of Quark and the beach clothes; they need tinted models first. The structures of When Dungeons Arise in on_woodland_explorer_maps are left out on purpose, because each one makes the search for a woodland mansion slower."
+}

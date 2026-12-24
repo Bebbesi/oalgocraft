@@ -1,0 +1,77 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "the_bumblezone:luminescent_wax_channel_blue",
+      "required": false
+    },
+    {
+      "id": "the_bumblezone:luminescent_wax_channel_green",
+      "required": false
+    },
+    {
+      "id": "the_bumblezone:luminescent_wax_channel_purple",
+      "required": false
+    },
+    {
+      "id": "the_bumblezone:luminescent_wax_channel_red",
+      "required": false
+    },
+    {
+      "id": "the_bumblezone:luminescent_wax_channel_white",
+      "required": false
+    },
+    {
+      "id": "the_bumblezone:luminescent_wax_channel_yellow",
+      "required": false
+    },
+    {
+      "id": "the_bumblezone:luminescent_wax_corner_blue",
+      "required": false
+    },
+    {
+      "id": "the_bumblezone:luminescent_wax_corner_green",
+      "required": false
+    },
+    {
+      "id": "the_bumblezone:luminescent_wax_corner_purple",
+      "required": false
+    },
+    {
+      "id": "the_bumblezone:luminescent_wax_corner_red",
+      "required": false
+    },
+    {
+      "id": "the_bumblezone:luminescent_wax_corner_white",
+      "required": false
+    },
+    {
+      "id": "the_bumblezone:luminescent_wax_corner_yellow",
+      "required": false
+    },
+    {
+      "id": "the_bumblezone:luminescent_wax_node_blue",
+      "required": false
+    },
+    {
+      "id": "the_bumblezone:luminescent_wax_node_green",
+      "required": false
+    },
+    {
+      "id": "the_bumblezone:luminescent_wax_node_purple",
+      "required": false
+    },
+    {
+      "id": "the_bumblezone:luminescent_wax_node_red",
+      "required": false
+    },
+    {
+      "id": "the_bumblezone:luminescent_wax_node_white",
+      "required": false
+    },
+    {
+      "id": "the_bumblezone:luminescent_wax_node_yellow",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "extendedwrenches"
+    }
+  ],
+  "type": "minecraft:crafting_dye",
+  "group": "oalgocraft:dyed_extendedwrenches",
+  "target": "extendedwrenches:extended_wrench",
+  "dye": "#minecraft:dyes",
+  "result": {
+    "id": "extendedwrenches:extended_wrench"
+  }
+}

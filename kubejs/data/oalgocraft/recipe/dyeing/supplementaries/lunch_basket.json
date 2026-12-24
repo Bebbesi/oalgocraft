@@ -1,0 +1,15 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "supplementaries"
+    }
+  ],
+  "type": "minecraft:crafting_dye",
+  "group": "oalgocraft:dyed_supplementaries",
+  "target": "supplementaries:lunch_basket",
+  "dye": "#minecraft:dyes",
+  "result": {
+    "id": "supplementaries:lunch_basket"
+  }
+}
