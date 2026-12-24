@@ -80,7 +80,8 @@ public final class FlatClimateTree<T> {
         long sum = 0;
         for (int dimension = 0; dimension < DIMENSIONS; dimension++, i += 2) {
             long t = target[dimension];
-            long above = t - b[i + 1];
+            // Match MC 26.4 Climate$Parameter.distance(long): above = val - max + 1L (half-open upper bound).
+            long above = t - b[i + 1] + 1L;
             long below = b[i] - t;
             long d = above > 0 ? above : Math.max(below, 0);
             sum += d * d;
