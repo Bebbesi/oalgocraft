@@ -7,5 +7,5 @@
   "description": "Clothes, bands, capes and fur of Goety mobs stayed in the default pose over the animated body, so the mob looked like two models on top of each other. The port had dropped the pose copy from GoetyRenderLayer.coloredCutoutModelCopyLayerRender. port/tools/patch_swarm_v23_goety_layer_pose_26_4.py restores it.",
   "depends_on": [],
   "touches": [],
-  "notes": "Checked outside the game with the real Goety class. Not checked in game yet."
+  "notes": "Checked outside the game with the real Goety class. In game: clothes and bands follow the body on standing mobs, and the shields of the Wildfire no longer flicker. Walking mobs were not checked."
 }
