@@ -2,7 +2,7 @@
 """p3k MC 26.4 patcher: fix all 46 AbstractMethodError defects + unregistered LevelRendererAccessor in Ad Astra.
 
 Root cause (board #462 / #463 / #465 / #473):
-  `adastra-26.4-1.16.26-neoforge.jar` had 4 `INVOKESPECIAL` calls targeting abstract
+  `AdAstra-Suite-26.4.jar` had 4 `INVOKESPECIAL` calls targeting abstract
   `Entity` save/load methods, 42 missing MC 26.4 abstract superclass implementations,
   and 1 unregistered referenced accessor mixin (`LevelRendererAccessor`):
     1. `Vehicle` and `AirVortex`: `Pass36Compat` already bridges `ValueInput`/`ValueOutput`
@@ -27,7 +27,7 @@ Root cause (board #462 / #463 / #465 / #473):
        referenced by `ModSkyRenderer` and `DimensionRenderingUtils`, causing
        `IllegalClassLoadError` on Ad Astra planet sky rendering.
 
-Fix (`adastra-26.4-1.16.26-neoforge.jar`, deterministic & idempotent OW2 ASM 9.x):
+Fix (`AdAstra-Suite-26.4.jar`, deterministic & idempotent OW2 ASM 9.x):
   - Strips abstract `invokespecial Entity.<add|read>AdditionalSaveData` in `Vehicle` and
     `AirVortex` (preserving full `Pass36Compat` `CompoundTag` persistence for fuel, inventory,
     launch state, speed, and angle).
@@ -66,9 +66,9 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from jar_tools import is_signature_entry
+from jar_tools import find_asm_paths as find_asm_jars, is_signature_entry
 
-ADASTRA_JAR = "adastra-26.4-1.16.26-neoforge.jar"
+ADASTRA_JAR = "AdAstra-Suite-26.4.jar"
 TARGET_JARS = (ADASTRA_JAR,)
 TARGET_SET = set(TARGET_JARS)
 
@@ -115,7 +115,7 @@ import org.objectweb.asm.tree.VarInsnNode;
 import org.objectweb.asm.util.CheckClassAdapter;
 
 public final class SwarmP3kAdAstraPatcher {
-    private static final String ADASTRA_JAR = "adastra-26.4-1.16.26-neoforge.jar";
+    private static final String ADASTRA_JAR = "AdAstra-Suite-26.4.jar";
 
     private static final String ENTITY = "net/minecraft/world/entity/Entity";
     private static final String VALUE_INPUT = "net/minecraft/world/level/storage/ValueInput";
@@ -1100,21 +1100,6 @@ public final class SwarmP3kAdAstraPatcher {
 def default_client_root() -> Path:
     local_app_data = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local"))
     return local_app_data / "OalgoCraft" / "_client"
-
-
-def find_asm_jars(explicit_dir: str | None) -> list[str]:
-    candidates: list[Path] = []
-    if explicit_dir:
-        candidates.append(Path(explicit_dir))
-    repo_root = Path(__file__).resolve().parents[2]
-    candidates.append(repo_root / "_client" / "libraries" / "org" / "ow2" / "asm")
-    candidates.append(default_client_root() / "libraries" / "org" / "ow2" / "asm")
-    for base in candidates:
-        if base.is_dir():
-            jars = sorted(str(p) for p in base.rglob("*.jar"))
-            if jars:
-                return jars
-    return []
 
 
 def find_jdk_executable(name: str, extra_fallbacks: list[Path]) -> str:

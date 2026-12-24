@@ -4,7 +4,7 @@
 Deterministic, idempotent, stdlib-only, Python 3.12-compatible --apply / --check
 script covering ONLY these 2 jars:
 
-  1. ars_nouveau-26.4-5.14.0.jar:
+  1. ArsNouveau-Suite-26.4.jar:
      - Rewrite the 2 builtin/entity item models whose matching textures/item/<stem>.png
        are verified real 16x16 2D icons (NOT GeckoLib 3D UV atlas sheets) and have no
        assets/ars_nouveau/items/<stem>.json override:
@@ -23,7 +23,7 @@ script covering ONLY these 2 jars:
        GeckoLib 3D UV atlas sheets (32x32/64x64 folded boxes, or 16x16 5x2 corner
        patch for starbuncle_shades), NOT 2D icons.
 
-  2. letsdo-meadow-neoforge-26.4-1.4.12.jar:
+  2. LetsDo-Suite-26.4.jar:
      - Clamp output stack result.count -> 1 in the 2 cooking pot recipes producing
        unstackable vanilla soups/stews (max stack size 1; fixes 2 ItemStackTemplate
        JEI WARNs):
@@ -56,8 +56,8 @@ import zlib
 from pathlib import Path
 from typing import Any
 
-ARS_JAR = "ars_nouveau-26.4-5.14.0.jar"
-MEADOW_JAR = "letsdo-meadow-neoforge-26.4-1.4.12.jar"
+ARS_JAR = "ArsNouveau-Suite-26.4.jar"
+MEADOW_JAR = "LetsDo-Suite-26.4.jar"
 
 TARGET_JARS = (ARS_JAR, MEADOW_JAR)
 TARGET_SET = set(TARGET_JARS)

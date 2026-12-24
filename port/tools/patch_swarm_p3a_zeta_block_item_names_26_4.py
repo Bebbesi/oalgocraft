@@ -4,7 +4,7 @@
 Deterministic, idempotent --apply / --check script for MC 26.4 / NeoForge 26.4.0.32-beta.
 
 Target jar:
-  Zeta-26.4-1.1-41.jar (1 class, 1 instruction added)
+  Quark-Suite-26.4.jar (1 class, 1 instruction added)
 
 Symptom (client): every Quark block item shows its raw translation key instead of its name, for example
 `item.quark.stripped_cherry_post` instead of "Stripped Cherry Post" (767 of Quark's 825 items).
@@ -43,9 +43,9 @@ import tempfile
 import time
 from pathlib import Path
 
-from jar_tools import verify_zip_integrity
+from jar_tools import find_asm_paths as find_asm_jars, verify_zip_integrity
 
-TARGET_JAR = "Zeta-26.4-1.1-41.jar"
+TARGET_JAR = "Quark-Suite-26.4.jar"
 
 _CLIENT_DIR = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local")) / "OalgoCraft" / "_client"
 
@@ -312,31 +312,6 @@ def find_executable(name: str, candidates: tuple[str, ...]) -> str:
     if found:
         return found
     raise FileNotFoundError(f"Could not locate {name} executable (set OALGO_{name.upper()}_EXE).")
-
-
-def find_asm_jars(asm_dir: str | None) -> list[str]:
-    roots: list[Path] = []
-    if asm_dir:
-        roots.append(Path(asm_dir))
-    for cand in DEFAULT_ASM_ROOTS:
-        p = Path(cand)
-        if p.exists():
-            roots.append(p)
-    required = ("asm-9.", "asm-tree-9.", "asm-util-9.", "asm-analysis-9.")
-    for root in roots:
-        if not root.is_dir():
-            continue
-        found: dict[str, Path] = {}
-        for jar in sorted(root.rglob("asm*.jar")):
-            base = jar.name.lower()
-            for prefix in required:
-                if base.startswith(prefix) and not base.endswith(("-sources.jar", "-javadoc.jar")):
-                    found[prefix] = jar
-        if all(k in found for k in required):
-            return [str(p) for p in sorted(found.values())]
-    raise FileNotFoundError(
-        "Could not locate OW2 ASM 9.x jars (asm, asm-tree, asm-util, asm-analysis 9.x). Pass --asm-dir."
-    )
 
 
 def run_asm_tool(mode: str, jar_path: Path, asm_dir: str | None) -> int:

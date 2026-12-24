@@ -98,6 +98,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from jar_tools import find_asm_jars
+
 ZIP_DT = (1980, 1, 1, 0, 0, 0)
 DEFLATE_LEVEL = 6
 SIG_RE = re.compile(r"^META-INF/[^/]+\.(?:SF|DSA|RSA|EC)$", re.IGNORECASE)
@@ -3369,34 +3371,6 @@ public final class PatchJeiSpeedMemory {
     }
 }
 """
-
-
-def find_asm_jars() -> list[Path]:
-    needed = ("asm", "asm-tree", "asm-util", "asm-analysis", "asm-commons")
-    roots: list[Path] = []
-    gradle_home = os.environ.get("GRADLE_USER_HOME")
-    if gradle_home:
-        roots.append(Path(gradle_home) / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm")
-    roots.append(Path.home() / ".gradle" / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm")
-    roots.append(Path.home() / ".m2" / "repository" / "org" / "ow2" / "asm")
-
-    for root in roots:
-        if not root.is_dir():
-            continue
-        found: dict[str, Path] = {}
-        for art in needed:
-            art_dir = root / art
-            if not art_dir.is_dir():
-                continue
-            candidates = sorted(
-                p for p in art_dir.rglob(f"{art}-9.*.jar")
-                if not p.name.endswith(("-sources.jar", "-javadoc.jar"))
-            )
-            if candidates:
-                found[art] = candidates[-1]
-        if len(found) == len(needed):
-            return [found[a] for a in needed]
-    raise RuntimeError("Could not locate OW2 ASM 9.x jars (asm, asm-tree, asm-util, asm-analysis, asm-commons)")
 
 
 def compile_java_patcher(tmp_dir: Path, asm_jars: list[Path]) -> tuple[Path, str]:

@@ -1,0 +1,13 @@
+{
+  "id": "port-26-apply-lost-jar-patches",
+  "block": "port-26",
+  "priority": 1,
+  "status": "todo",
+  "title": "Apply three lost fixes to the jars and publish them",
+  "description": "Run jar_patches.py apply on a copy of the current client and server jars, then publish the changed ones: AE2, AdAstra, AlmostReliable, Create, ImmersiveEngineering, Quark and RefinedStorage suites and QoL-Bundle. patch_swarm_v24_gui_text_alpha changes 48 jars; the list has their names. Until then breaking a chemical storage block of Refined Storage loses its contents, and drawing a player that Quark counts as a developer crashes the client.",
+  "depends_on": [
+    "port-26-lost-jar-patches"
+  ],
+  "touches": [],
+  "notes": "The loot tables also matter on the server. Done when jar_patches.py verify shows ok for patch_swarm_loot, patch_swarm_p2z_quark_dev_cape and patch_swarm_v24_gui_text_alpha on the published jars."
+}

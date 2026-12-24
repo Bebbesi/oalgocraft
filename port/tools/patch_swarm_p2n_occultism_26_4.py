@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Swarm Phase 2n (Goal Wave G7B-1) Occultism empty-resource extract patcher for MC 26.4.
 
-Target: MC 26.4 / NeoForge 26.4.0.32-beta (occultism-26.4-neoforge-1.272.1.jar).
+Target: MC 26.4 / NeoForge 26.4.0.32-beta (Occultism-Suite-26.4.jar).
 Deterministic, idempotent --apply / --check patcher using Python stdlib plus
 OW2 ASM 9.x (ClassReader.EXPAND_FRAMES + ClassWriter(COMPUTE_MAXS) + explicit
 FrameNode(F_FULL) + CheckClassAdapter(..., true)) fixing IllegalArgumentException
@@ -50,7 +50,7 @@ import zipfile
 import zlib
 from pathlib import Path
 
-OCC_JAR = "occultism-26.4-neoforge-1.272.1.jar"
+OCC_JAR = "Occultism-Suite-26.4.jar"
 TARGET_JARS = (OCC_JAR,)
 
 DEFLATE_LEVEL = 6

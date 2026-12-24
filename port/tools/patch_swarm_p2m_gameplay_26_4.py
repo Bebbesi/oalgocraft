@@ -18,19 +18,19 @@ Target jars (5):
    - Verifies all other `GunEvents.onPlayerLogin` calls (`MagazineModeServer.login`,
      `grantStartingManual`, `NetworkHandler.sendUiConfig`, `NetworkHandler.sendVehicleData`,
      `restoreVehicleSeat`) remain intact.
-3. `waystones-neoforge-26.4-26.4.0.1.jar`:
+3. `Balm-Suite-26.4.jar`:
    - `data/waystones/rs_pieces_spawn_counts/village_ocean.json`:
      changes `"always_spawn_this_many": 1` -> `0` for
      `waystones:village/common/waystone_waterlogged` (keeping
      `"never_spawn_more_than_this_many": 1` and `rs_pool_additions` weight `3`), eliminating
      the terrain-dependent Repurposed Structures `ERROR` when an ocean village cannot fit
      the piece.
-4. `neapolitan-26.4-6.1.0.jar`:
+4. `Abnormals-Suite-26.4.jar`:
    - `data/neapolitan/worldgen/biome/strawberry_fields.json`:
      swaps `minecraft:patch_sugar_cane` and `minecraft:patch_pumpkin` in `features[9]`
      (`vegetal_decoration`) so `patch_pumpkin` precedes `patch_sugar_cane`, matching vanilla
      `plains`/`forest`/`river` order and eliminating the `biolith` feature-order cycle WARN.
-5. `trashcans-1.1.2-neoforge-mc26.4.jar`:
+5. `SuperMartijn642-Suite-26.4.jar`:
    - `com/supermartijn642/trashcans/compat/jei/TrashCansJEIPlugin.getPluginUid()`:
      inlines `net/minecraft/resources/Identifier.fromNamespaceAndPath("trashcans", "jei_plugin")`
      instead of calling `TrashCans.identifier("jei_plugin")`, preventing eager initialization
@@ -60,11 +60,13 @@ import time
 import zipfile
 from pathlib import Path
 
+from jar_tools import find_asm_paths as find_asm_jars
+
 COMPACT_MACHINES_JAR = "compactmachines-neoforge-7.0.89.jar"
 JEGN_JAR = "jegn-1.8.5+neoforge26.4.jar"
-WAYSTONES_JAR = "waystones-neoforge-26.4-26.4.0.1.jar"
-NEAPOLITAN_JAR = "neapolitan-26.4-6.1.0.jar"
-TRASHCANS_JAR = "trashcans-1.1.2-neoforge-mc26.4.jar"
+WAYSTONES_JAR = "Balm-Suite-26.4.jar"
+NEAPOLITAN_JAR = "Abnormals-Suite-26.4.jar"
+TRASHCANS_JAR = "SuperMartijn642-Suite-26.4.jar"
 
 WAYSTONES_ENTRY = "data/waystones/rs_pieces_spawn_counts/village_ocean.json"
 NEAPOLITAN_ENTRY = "data/neapolitan/worldgen/biome/strawberry_fields.json"
@@ -150,7 +152,7 @@ public final class SwarmP2mGameplayAsmPatcher {
         "(Lnet/neoforged/neoforge/event/entity/player/PlayerEvent$PlayerLoggedInEvent;)V";
 
     // 3. TrashCans
-    private static final String TRASH_JAR = "trashcans-1.1.2-neoforge-mc26.4.jar";
+    private static final String TRASH_JAR = "SuperMartijn642-Suite-26.4.jar";
     private static final String TRASH_JEI = "com/supermartijn642/trashcans/compat/jei/TrashCansJEIPlugin";
     private static final String TRASH_MAIN = "com/supermartijn642/trashcans/TrashCans";
     private static final String IDENTIFIER = "net/minecraft/resources/Identifier";
@@ -604,31 +606,6 @@ def find_executable(name: str, candidates: tuple[str, ...]) -> str:
     if found:
         return found
     raise FileNotFoundError(f"Could not locate {name} executable.")
-
-
-def find_asm_jars(asm_dir: str | None) -> list[str]:
-    roots: list[Path] = []
-    if asm_dir:
-        roots.append(Path(asm_dir))
-    for cand in DEFAULT_ASM_ROOTS:
-        p = Path(cand)
-        if p.exists():
-            roots.append(p)
-    required = ("asm-9.", "asm-tree-9.", "asm-util-9.", "asm-analysis-9.")
-    for root in roots:
-        if not root.is_dir():
-            continue
-        found: dict[str, Path] = {}
-        for jar in sorted(root.rglob("asm*.jar")):
-            base = jar.name.lower()
-            for prefix in required:
-                if base.startswith(prefix) and not base.endswith(("-sources.jar", "-javadoc.jar")):
-                    found[prefix] = jar
-        if all(k in found for k in required):
-            return [str(p) for p in sorted(found.values())]
-    raise FileNotFoundError(
-        "Could not locate OW2 ASM 9.x jars (asm, asm-tree, asm-util, asm-analysis 9.x). Pass --asm-dir."
-    )
 
 
 def verify_zip_integrity(jar_path: Path) -> None:

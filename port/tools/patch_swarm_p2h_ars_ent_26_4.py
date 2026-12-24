@@ -21,7 +21,7 @@ Root cause:
   (e.g. EntityProjectileSpell.onHit:412 resolveEmitter.setPosition(Vec3)).
 
 Fixes applied (1 jar, 4 classes, 5 methods, 4 synthetic helpers, 18 call sites):
-  ars_nouveau-26.4-5.14.0.jar:
+  ArsNouveau-Suite-26.4.jar:
     - EntityProjectileSpell:
         Add 4 public static synthetic null-safe forwarding helpers:
           oalgo$safeSetPosition(ParticleEmitter, Vec3)V
@@ -64,7 +64,7 @@ import zipfile
 import zlib
 from pathlib import Path
 
-ARS_JAR = "ars_nouveau-26.4-5.14.0.jar"
+ARS_JAR = "ArsNouveau-Suite-26.4.jar"
 TARGET_JARS = (ARS_JAR,)
 DEFLATE_LEVEL = 6
 ENTRY_TIME = (2026, 4, 1, 0, 0, 0)

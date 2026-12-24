@@ -58,7 +58,7 @@ import zipfile
 import zlib
 from pathlib import Path
 
-from jar_tools import atomic_replace
+from jar_tools import atomic_replace, find_asm_classpath as find_asm_cp
 
 DEFLATE_LEVEL = 6
 ENTRY_TIME = (2026, 4, 1, 0, 0, 0)
@@ -548,17 +548,6 @@ def plan_ars_additions(z: zipfile.ZipFile) -> tuple[dict[str, bytes], set[str]]:
 # ---------------------------------------------------------------------------
 # JAR rewriter + CLI
 # ---------------------------------------------------------------------------
-def find_asm_cp(asm_dir: str | None) -> str:
-    dirs = [asm_dir] if asm_dir else DEFAULT_ASM_DIRS
-    for base in dirs:
-        if not base or not os.path.isdir(base):
-            continue
-        jars = sorted(str(p) for p in Path(base).rglob("asm*.jar") if p.is_file())
-        if any("asm-" in os.path.basename(j) and "tree" not in os.path.basename(j) for j in jars) and any(
-            "asm-tree-" in os.path.basename(j) for j in jars
-        ):
-            return os.pathsep.join(jars)
-    raise RuntimeError(f"ASM jars (asm + asm-tree) not found; pass --asm-dir (searched {dirs})")
 
 
 def strip_manifest_digests(raw: bytes) -> bytes:

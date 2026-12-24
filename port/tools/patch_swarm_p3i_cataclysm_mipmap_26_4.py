@@ -5,7 +5,7 @@ Root cause:
   MC 26.4 SpriteLoader computes the blocks atlas mipmap level from the minimum
   ``Integer.lowestOneBit(width)`` / ``Integer.lowestOneBit(height)`` across every
   sprite stitched into ``minecraft:textures/atlas/blocks.png``.
-  ``L_Enders_Cataclysm-26.4-3.33.jar`` contains 18 GUI head sprites under
+  ``Cataclysm-Suite-26.4.jar`` contains 18 GUI head sprites under
   ``assets/cataclysm/textures/block/gui_{aptrgangr_head,draugr_head,kobolediator_skull}_*.png``
   with dimensions ``10x7``, ``12x7``, ``10x12``, ``8x9``, and ``8x8`` (all < 16x16,
   with odd dimensions 7 and 9 having ``lowestOneBit == 1``), forcing the entire

@@ -26,7 +26,6 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import glob
 import hashlib
 import os
 import shutil
@@ -34,6 +33,8 @@ import subprocess
 import sys
 import tempfile
 import zipfile
+
+from jar_tools import find_asm_classpath, find_java_tool as find_java_bin
 
 TARGET_ENTRY = "com/hollingsworth/arsnouveau/api/documentation/DocClientUtils.class"
 
@@ -144,56 +145,6 @@ _ASM_CP_CACHE: str | None = None
 
 def is_jij_jar(name: str) -> bool:
     return name.startswith("META-INF/jarjar/") and name.endswith(".jar")
-
-
-def find_java_bin(tool: str) -> str:
-    exe = f"{tool}.exe" if os.name == "nt" else tool
-    candidates = []
-    java_home = os.environ.get("JAVA_HOME")
-    if java_home:
-        candidates.append(os.path.join(java_home, "bin", exe))
-    candidates.append(os.path.join("C:\\oalgocraft\\_build\\jdk25\\bin", exe))
-    for c in candidates:
-        if os.path.isfile(c):
-            return c
-    found = shutil.which(tool)
-    if found:
-        return found
-    raise FileNotFoundError(f"Unable to locate {tool}")
-
-
-def find_asm_classpath() -> str:
-    global _ASM_CP_CACHE
-    if _ASM_CP_CACHE is not None:
-        return _ASM_CP_CACHE
-    search_roots = []
-    gradle_home = os.environ.get("GRADLE_USER_HOME")
-    if gradle_home:
-        search_roots.append(os.path.join(gradle_home, "caches", "modules-2", "files-2.1", "org.ow2.asm"))
-        search_roots.append(os.path.join(gradle_home, "caches"))
-    user_caches = os.path.join(os.path.expanduser("~"), ".gradle", "caches")
-    search_roots.append(os.path.join(user_caches, "modules-2", "files-2.1", "org.ow2.asm"))
-    search_roots.append(user_caches)
-    found: dict[str, str] = {}
-    for root in search_roots:
-        if not os.path.isdir(root):
-            continue
-        for prefix in ("asm-9.", "asm-tree-9.", "asm-commons-9.", "asm-util-9."):
-            if prefix in found:
-                continue
-            pattern = os.path.join(root, "**", f"{prefix}*.jar")
-            matches = [
-                p for p in glob.glob(pattern, recursive=True)
-                if not p.endswith("-sources.jar") and not p.endswith("-javadoc.jar")
-            ]
-            if matches:
-                found[prefix] = sorted(matches)[-1]
-        if "asm-9." in found and "asm-tree-9." in found:
-            break
-    if "asm-9." not in found or "asm-tree-9." not in found:
-        raise FileNotFoundError("Unable to locate OW2 ASM 9.x JARs")
-    _ASM_CP_CACHE = os.pathsep.join(found.values())
-    return _ASM_CP_CACHE
 
 
 def run_asm_tool(mode: str, jar_path: str, out_dir: str | None = None) -> subprocess.CompletedProcess[str]:

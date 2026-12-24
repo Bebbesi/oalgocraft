@@ -1,0 +1,13 @@
+{
+  "id": "tooling-require-listed-jar-patches",
+  "block": "tooling",
+  "priority": 2,
+  "status": "blocked",
+  "title": "Fail CI when a new patch script is not in port/jar-patches.json",
+  "description": "In scripts/ci_checks.py turn the warning for unlisted patch scripts into an error.",
+  "depends_on": [
+    "port-26-jar-patch-list"
+  ],
+  "touches": [],
+  "notes": "Waits until the open pull requests that add patch scripts are merged and their scripts are in the list. Before that it would break main. Ask Katseisu before turning it on."
+}

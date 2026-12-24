@@ -86,13 +86,14 @@ import argparse
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
 import tomllib
 import zipfile
 from pathlib import Path
+
+from jar_tools import find_asm_paths as find_asm_jars, find_java_tool as find_jdk_tool
 
 BATCH7_JARS = (
     "amendments-26.1.2-3.1.1-neoforge.jar",
@@ -871,36 +872,6 @@ public class Batch7AsmPatcher {
     }
 }
 """
-
-
-def find_asm_jars(asm_dir: str | None) -> list[str]:
-    candidates: list[Path] = []
-    if asm_dir:
-        candidates.append(Path(asm_dir))
-    candidates.extend([
-        Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local")) / "OalgoCraft" / "_client" / "libraries" / "org" / "ow2" / "asm",
-        Path.home() / "AppData/Local/OalgoCraft/_client/libraries/org/ow2/asm",
-    ])
-    for cand in candidates:
-        if cand.is_dir():
-            jars = sorted(str(p) for p in cand.rglob("*.jar"))
-            if jars:
-                return jars
-    return []
-
-
-def find_jdk_tool(name: str) -> str:
-    found = shutil.which(name)
-    if found:
-        return found
-    for base in [
-        Path(r"C:\Program Files\Eclipse Adoptium\jdk-21.0.12.8-hotspot\bin"),
-        Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local")) / "OalgoCraft" / "_client" / "runtime" / "java-25" / "bin",
-    ]:
-        exe = base / f"{name}.exe"
-        if exe.is_file():
-            return str(exe)
-    return name
 
 
 def run_asm_tool(mode: str, jars: list[Path], asm_dir: str | None) -> int:

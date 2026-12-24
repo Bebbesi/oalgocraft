@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Swarm Phase 2n (Goal Wave G8A) Tinkers' Construct EmptyFluidHandlerItem IOOBE patcher.
 
-Target: MC 26.4 / NeoForge 26.4.0.32-beta (TinkersConstruct-26.4-3.12.1-port.11.jar).
+Target: MC 26.4 / NeoForge 26.4.0.32-beta (Tinkers-Suite-26.4.jar).
 Deterministic, idempotent --apply / --check patcher using Python stdlib plus
 OW2 ASM 9.x (ClassReader.EXPAND_FRAMES + ClassWriter(COMPUTE_MAXS) + explicit
 FrameNode(F_FULL) + CheckClassAdapter(..., true)) fixing
@@ -52,7 +52,7 @@ import zipfile
 import zlib
 from pathlib import Path
 
-TCON_JAR = "TinkersConstruct-26.4-3.12.1-port.11.jar"
+TCON_JAR = "Tinkers-Suite-26.4.jar"
 TARGET_JARS = (TCON_JAR,)
 
 DEFLATE_LEVEL = 6

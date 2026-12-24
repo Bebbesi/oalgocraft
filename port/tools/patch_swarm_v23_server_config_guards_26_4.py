@@ -32,6 +32,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from jar_tools import find_asm_paths as find_asm_classpath, find_java_tool as find_jdk_bin
+
 JAVA_HELPER = r"""
 import java.io.*;
 import java.nio.file.*;
@@ -237,36 +239,6 @@ TARGETS = {
         ("ntgl_snd", "com/nukateam/ntgl/client/util/handler/SoundHandler.class"),
     ],
 }
-
-
-def find_jdk_bin(tool: str) -> str:
-    for base in [
-        os.environ.get("JAVA_HOME", ""),
-        r"C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot",
-        r"C:\oalgocraft\_build\jdk25",
-    ]:
-        if base:
-            cand = Path(base) / "bin" / f"{tool}.exe"
-            if cand.exists():
-                return str(cand)
-    return tool
-
-
-def find_asm_classpath() -> list[str]:
-    candidates = []
-    for root in [
-        Path(r"C:\oalgocraft\_tools\asm"),
-        Path.home() / ".gradle" / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm",
-    ]:
-        if root.exists():
-            for p in sorted(root.rglob("asm-*9.*.jar")):
-                if "sources" not in p.name and "javadoc" not in p.name:
-                    candidates.append(str(p))
-            if candidates:
-                break
-    if not candidates:
-        raise RuntimeError("Could not locate OW2 ASM 9.x jars")
-    return candidates
 
 
 def detect_suite(zf: zipfile.ZipFile) -> str | None:

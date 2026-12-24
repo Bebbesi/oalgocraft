@@ -39,6 +39,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from jar_tools import find_asm_classpath as find_asm_cp
+
 HELPER = "PatchCreateSuiteV17"
 MARKER = "dev/averageanime/config/ForeignFoodPatcher.class"
 DEFLATE_LEVEL = 6
@@ -507,20 +509,6 @@ def find_java_tools() -> tuple[str, str]:
         if j.is_file() and jc.is_file():
             return str(j), str(jc)
     return "java", "javac"
-
-
-def find_asm_cp(asm_dir: str | None) -> str:
-    dirs = [asm_dir] if asm_dir else DEFAULT_ASM_DIRS
-    jars: list[str] = []
-    for d in dirs:
-        if not d:
-            continue
-        p = Path(d)
-        if p.is_dir():
-            jars.extend(str(j) for j in sorted(p.rglob("*.jar")))
-    if not jars:
-        raise RuntimeError(f"No OW2 ASM jars found in {dirs}; pass --asm-dir")
-    return os.pathsep.join(jars)
 
 
 def compute_resource_changes(jar_path: Path) -> dict[str, bytes]:

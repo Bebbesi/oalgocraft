@@ -31,7 +31,6 @@ from __future__ import annotations
 import argparse
 import os
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -39,7 +38,7 @@ import zipfile
 import zlib
 from pathlib import Path
 
-from jar_tools import atomic_replace
+from jar_tools import atomic_replace, find_asm_classpath as find_asm_cp, find_java_tools as find_jdk
 
 MOB_ENTRY_CLASS = "jeresources/entry/MobEntry.class"
 MOB_REGISTRY_CLASS = "jeresources/registry/MobRegistry.class"
@@ -248,47 +247,6 @@ public final class PatchJerNullMob {
     }
 }
 """
-
-
-def find_asm_cp(asm_dir_arg: str | None) -> str:
-    candidates: list[Path] = []
-    if asm_dir_arg:
-        candidates.append(Path(asm_dir_arg))
-    env_dir = os.environ.get("OALGO_ASM_DIR")
-    if env_dir:
-        candidates.append(Path(env_dir))
-    local_app = os.environ.get("LOCALAPPDATA")
-    if local_app:
-        candidates.append(Path(local_app) / "OalgoCraft" / "_client" / "libraries" / "org" / "ow2" / "asm")
-    candidates.append(Path.home() / "Documents" / "OalgoCraft Server" / "libraries" / "org" / "ow2" / "asm")
-    for base in candidates:
-        if base.is_dir():
-            jars = sorted(str(j) for j in base.rglob("*.jar"))
-            if any("asm-tree" in j for j in jars) and any("asm-util" in j for j in jars):
-                return os.pathsep.join(jars)
-    raise FileNotFoundError("Could not locate OW2 ASM jars (asm, asm-tree, asm-util); pass --asm-dir")
-
-
-def find_jdk() -> tuple[str, str]:
-    javac = os.environ.get("OALGO_JAVAC_EXE") or shutil.which("javac")
-    java = os.environ.get("OALGO_JAVA_EXE") or shutil.which("java")
-    if javac and java and Path(javac).is_file() and Path(java).is_file():
-        return javac, java
-    java_home = os.environ.get("JAVA_HOME")
-    if java_home:
-        bin_dir = Path(java_home) / "bin"
-        for ext in (".exe", ""):
-            jc = bin_dir / f"javac{ext}"
-            jv = bin_dir / f"java{ext}"
-            if jc.is_file() and jv.is_file():
-                return str(jc), str(jv)
-    for root in (Path(r"C:\Program Files\Eclipse Adoptium"),):
-        if root.is_dir():
-            for jc in sorted(root.rglob("javac.exe"), reverse=True):
-                jv = jc.with_name("java.exe")
-                if jv.is_file():
-                    return str(jc), str(jv)
-    raise FileNotFoundError("JDK javac/java not found; set JAVA_HOME or OALGO_JAVAC_EXE/OALGO_JAVA_EXE")
 
 
 def compile_helper(tmp: Path, asm_cp: str, javac: str) -> str:

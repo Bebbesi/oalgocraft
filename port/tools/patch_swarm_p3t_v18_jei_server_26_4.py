@@ -63,7 +63,7 @@ import sys
 import tempfile
 import zipfile
 
-from jar_tools import sha256_file
+from jar_tools import find_asm_paths as find_asm_jars, find_java_tool, sha256_file
 
 ZIP_DT = (1980, 1, 1, 0, 0, 0)
 
@@ -755,49 +755,6 @@ public final class V18JeiServerPatcher {
     }
 }
 '''
-
-
-def find_java_tool(tool: str) -> str:
-    ext = ".exe" if os.name == "nt" else ""
-    java_home = os.environ.get("JAVA_HOME")
-    if java_home:
-        candidate = pathlib.Path(java_home) / "bin" / f"{tool}{ext}"
-        if candidate.is_file():
-            return str(candidate)
-    found = shutil.which(tool)
-    if found:
-        return found
-    raise FileNotFoundError(f"Could not locate {tool} (set JAVA_HOME or PATH)")
-
-
-def find_asm_jars(asm_dir: str | None) -> list[str]:
-    required = ("asm-", "asm-tree-")
-    search_roots: list[pathlib.Path] = []
-    if asm_dir:
-        search_roots.append(pathlib.Path(asm_dir))
-    gradle_cache = pathlib.Path.home() / ".gradle" / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm"
-    if gradle_cache.is_dir():
-        search_roots.append(gradle_cache)
-
-    found: dict[str, pathlib.Path] = {}
-    for root in search_roots:
-        if not root.exists():
-            continue
-        for p in sorted(root.rglob("*.jar")):
-            name = p.name
-            if name.endswith(("-sources.jar", "-javadoc.jar")):
-                continue
-            if name.startswith("asm-9.") and "asm-" not in found:
-                found["asm-"] = p
-            elif name.startswith("asm-tree-9.") and "asm-tree-" not in found:
-                found["asm-tree-"] = p
-        if len(found) == len(required):
-            break
-
-    missing = [r for r in required if r not in found]
-    if missing:
-        raise FileNotFoundError(f"Missing OW2 ASM 9.x JARs ({missing}); pass --asm-dir")
-    return [str(found[r]) for r in required]
 
 
 def rewrite_jar_deterministic(
