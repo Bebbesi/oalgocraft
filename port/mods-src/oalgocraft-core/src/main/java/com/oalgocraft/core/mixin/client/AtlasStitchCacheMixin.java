@@ -39,7 +39,7 @@ import java.util.concurrent.Executor;
  * {@code SpriteLoader.stitch} run untouched and atomically persists the resulting layout
  * on return.</p>
  */
-@Mixin(SpriteLoader.class)
+@Mixin(value = SpriteLoader.class, priority = 1100)
 public abstract class AtlasStitchCacheMixin {
     @Unique
     private static final Logger OALGO_ATLAS_LOGGER = LogUtils.getLogger();
@@ -174,9 +174,10 @@ public abstract class AtlasStitchCacheMixin {
                 return;
             }
 
+            int effectiveMipLevel = Math.max(0, Math.min(layout.mipLevel(), mipLevel));
             CompletableFuture<Void> readyForUpload = CompletableFuture.runAsync(() -> {
-                if (!ParallelMipmapRunner.generateMipmaps(result, mipLevel)) {
-                    result.values().forEach(s -> s.contents().increaseMipLevel(mipLevel));
+                if (!ParallelMipmapRunner.generateMipmaps(result, effectiveMipLevel)) {
+                    result.values().forEach(s -> s.contents().increaseMipLevel(effectiveMipLevel));
                 }
             }, executor);
 
@@ -187,13 +188,13 @@ public abstract class AtlasStitchCacheMixin {
                     sprites.size(),
                     layout.atlasWidth(),
                     layout.atlasHeight(),
-                    mipLevel,
+                    effectiveMipLevel,
                     elapsedMs
             );
             cir.setReturnValue(new SpriteLoader.Preparations(
                     layout.atlasWidth(),
                     layout.atlasHeight(),
-                    mipLevel,
+                    effectiveMipLevel,
                     missingSprite,
                     result,
                     readyForUpload
@@ -230,20 +231,25 @@ public abstract class AtlasStitchCacheMixin {
                         new AtlasStitchCache.Placement(sprite.getX(), sprite.getY(), sc.width(), sc.height())
                 );
             }
+            int actualMipLevel = prep.mipLevel();
+            int actualPadding = 1 << actualMipLevel << (int) Math.clamp((long) (pending.request().anisotropyBit() - 1), 0L, 4L);
             boolean saved = AtlasStitchCache.save(
                     pending.cacheDir(),
                     pending.request(),
                     prep.width(),
                     prep.height(),
+                    actualMipLevel,
+                    actualPadding,
                     placements
             );
             long elapsedMs = (System.nanoTime() - pending.startNanos()) / 1_000_000L;
             OALGO_ATLAS_LOGGER.info(
-                    "[oalgocraft-cache] AtlasStitchCache: MISS atlas={} sprites={} size={}x{} saved={} in {}ms",
+                    "[oalgocraft-cache] AtlasStitchCache: MISS atlas={} sprites={} size={}x{} mip={} saved={} in {}ms",
                     this.location,
                     prep.regions().size(),
                     prep.width(),
                     prep.height(),
+                    actualMipLevel,
                     saved,
                     elapsedMs
             );

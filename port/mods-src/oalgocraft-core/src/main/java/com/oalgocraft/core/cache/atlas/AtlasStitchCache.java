@@ -41,7 +41,7 @@ public final class AtlasStitchCache {
     public static final String DISABLE_PROPERTY = "oalgocraft.cache.atlas";
     public static final String CACHE_DIR_NAME = ".oalgocraft-cache";
     private static final int MAGIC = 0x4F415343; // "OASC"
-    private static final int FORMAT_VERSION = 1;
+    private static final int FORMAT_VERSION = 2;
 
     private AtlasStitchCache() {
     }
@@ -117,6 +117,36 @@ public final class AtlasStitchCache {
     }
 
     /**
+     * Computes the maximum safe mipmap level supported by every sprite in {@code sprites},
+     * matching vanilla {@code SpriteLoader.stitch} clamping so {@code dim >> mipLevel >= 1}.
+     */
+    public static int computeClampedMipLevel(int maxMipmapLevels, List<SpriteDim> sprites) {
+        if (maxMipmapLevels <= 0 || sprites == null || sprites.isEmpty()) {
+            return 0;
+        }
+        int minTexelSize = Integer.MAX_VALUE;
+        int lowestOneBit = 1 << Math.min(maxMipmapLevels, 30);
+        for (SpriteDim sprite : sprites) {
+            int w = sprite.width();
+            int h = sprite.height();
+            if (w <= 0 || h <= 0) {
+                return 0;
+            }
+            minTexelSize = Math.min(minTexelSize, Math.min(w, h));
+            int lowestTextureBit = Math.min(Integer.lowestOneBit(w), Integer.lowestOneBit(h));
+            if (lowestTextureBit < lowestOneBit) {
+                lowestOneBit = lowestTextureBit;
+            }
+        }
+        int minSize = Math.min(minTexelSize, lowestOneBit);
+        if (minSize <= 1) {
+            return 0;
+        }
+        int minPowerOfTwo = 31 - Integer.numberOfLeadingZeros(minSize);
+        return Math.max(0, Math.min(minPowerOfTwo, maxMipmapLevels));
+    }
+
+    /**
      * Attempts to load and strictly validate a cached stitch layout from {@code cacheDir}.
      * Corrupt, truncated, or mismatched files are automatically deleted and {@code null} is returned.
      */
@@ -174,12 +204,13 @@ public final class AtlasStitchCache {
                 if (atlasWidth <= 0 || atlasHeight <= 0
                         || atlasWidth > request.maxTextureSize()
                         || atlasHeight > request.maxTextureSize()
-                        || mipLevel != request.mipLevel()
+                        || mipLevel < 0
+                        || mipLevel > request.mipLevel()
                         || padding < 0
                         || count != request.sortedSprites().size()) {
                     LOGGER.info(
-                            "[oalgocraft-cache] AtlasStitchCache: REJECT atlas={} reason=meta_mismatch size={}x{} mip={} pad={} count={}",
-                            request.atlasLocation(), atlasWidth, atlasHeight, mipLevel, padding, count
+                            "[oalgocraft-cache] AtlasStitchCache: REJECT atlas={} reason=meta_mismatch size={}x{} mip={} reqMip={} pad={} count={}",
+                            request.atlasLocation(), atlasWidth, atlasHeight, mipLevel, request.mipLevel(), padding, count
                     );
                     deleteQuietly(file);
                     return null;
@@ -221,7 +252,8 @@ public final class AtlasStitchCache {
                     }
                 }
 
-                return new CachedLayout(atlasWidth, atlasHeight, mipLevel, padding, placements);
+                int clampedMip = Math.min(mipLevel, computeClampedMipLevel(mipLevel, request.sortedSprites()));
+                return new CachedLayout(atlasWidth, atlasHeight, clampedMip, padding, placements);
             }
         } catch (Throwable t) {
             LOGGER.info("[oalgocraft-cache] AtlasStitchCache: REJECT atlas={} reason=exception err={}", request.atlasLocation(), t.toString());
@@ -262,6 +294,25 @@ public final class AtlasStitchCache {
             int atlasHeight,
             Map<String, Placement> placements
     ) {
+        if (request == null) {
+            return false;
+        }
+        return save(cacheDir, request, atlasWidth, atlasHeight, request.mipLevel(), request.padding(), placements);
+    }
+
+    /**
+     * Atomically persists a verified stitch layout using the actual post-stitch clamped
+     * {@code actualMipLevel} and {@code actualPadding} produced by {@code SpriteLoader.stitch}.
+     */
+    public static boolean save(
+            Path cacheDir,
+            Request request,
+            int atlasWidth,
+            int atlasHeight,
+            int actualMipLevel,
+            int actualPadding,
+            Map<String, Placement> placements
+    ) {
         if (!isEnabled() || cacheDir == null || request == null || placements == null) {
             return false;
         }
@@ -272,6 +323,8 @@ public final class AtlasStitchCache {
             );
             return false;
         }
+        int clampedMip = Math.max(0, Math.min(actualMipLevel, computeClampedMipLevel(request.mipLevel(), request.sortedSprites())));
+        int safePadding = Math.max(0, actualPadding);
         Path tmp = null;
         try {
             Files.createDirectories(cacheDir);
@@ -282,8 +335,8 @@ public final class AtlasStitchCache {
                 out.write(request.sha256());
                 out.writeInt(atlasWidth);
                 out.writeInt(atlasHeight);
-                out.writeInt(request.mipLevel());
-                out.writeInt(request.padding());
+                out.writeInt(clampedMip);
+                out.writeInt(safePadding);
                 out.writeInt(request.sortedSprites().size());
                 for (SpriteDim dim : request.sortedSprites()) {
                     Placement p = placements.get(dim.id());
