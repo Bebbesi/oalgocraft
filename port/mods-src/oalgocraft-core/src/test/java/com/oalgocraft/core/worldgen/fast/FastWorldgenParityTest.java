@@ -1,0 +1,233 @@
+package com.oalgocraft.core.worldgen.fast;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.mojang.datafixers.util.Pair;
+import com.mojang.serialization.MapCodec;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Stream;
+import net.minecraft.core.Holder;
+import net.minecraft.core.QuartPos;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.Climate;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
+import net.minecraft.world.level.levelgen.densityfunction.DensityBuffer;
+import net.minecraft.world.level.levelgen.densityfunction.DensitySampler;
+import net.minecraft.world.level.levelgen.densityfunction.DensityVolume;
+import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
+import org.junit.jupiter.api.Test;
+
+class FastWorldgenParityTest {
+
+    @Test
+    void flatClimateTreeMatchesVanillaRTreeBitExactAcross5000Points() {
+        Random rng = new Random(0xC0FFEE1234L);
+        List<Pair<Climate.ParameterPoint, String>> entries = new ArrayList<>();
+        for (int i = 0; i < 60; i++) {
+            Climate.ParameterPoint pp = Climate.parameters(
+                    randomSpan(rng),
+                    randomSpan(rng),
+                    randomSpan(rng),
+                    randomSpan(rng),
+                    randomSpan(rng),
+                    randomSpan(rng),
+                    (rng.nextFloat() - 0.5f) * 0.4f
+            );
+            entries.add(Pair.of(pp, "biome_" + i));
+        }
+
+        Climate.ParameterList<String> list = new Climate.ParameterList<>(entries);
+        FlatClimateTree<String> flat = FlatClimateTree.copyOf(list);
+
+        // Test 5,000 deterministic points (clustered + random) to verify tie-breaking parity
+        for (int i = 0; i < 5000; i++) {
+            long t = (long) ((rng.nextDouble() * 2.4 - 1.2) * 10000.0);
+            long h = (long) ((rng.nextDouble() * 2.4 - 1.2) * 10000.0);
+            long c = (long) ((rng.nextDouble() * 2.4 - 1.2) * 10000.0);
+            long e = (long) ((rng.nextDouble() * 2.4 - 1.2) * 10000.0);
+            long d = (long) ((rng.nextDouble() * 2.4 - 1.2) * 10000.0);
+            long w = (long) ((rng.nextDouble() * 2.4 - 1.2) * 10000.0);
+            Climate.TargetPoint tp = new Climate.TargetPoint(t, h, c, e, d, w);
+
+            String expected = list.findValue(tp);
+            String actual = flat.search(tp);
+            assertEquals(expected, actual, "Mismatch at sample #" + i + " for " + tp);
+        }
+    }
+
+    @Test
+    void flatClimateTreeHandlesSingleLeaf() {
+        Climate.ParameterPoint pp = Climate.parameters(0f, 0f, 0f, 0f, 0f, 0f, 0f);
+        Climate.ParameterList<String> list = new Climate.ParameterList<>(List.of(Pair.of(pp, "only_biome")));
+        FlatClimateTree<String> flat = FlatClimateTree.copyOf(list);
+        Climate.TargetPoint tp = new Climate.TargetPoint(100, -200, 300, -400, 500, -600);
+        assertEquals("only_biome", flat.search(tp));
+    }
+
+    @Test
+    void batchedClimateMatchesUnbatchedBitExactAndSamplesVolumeOncePerChannel() {
+        AtomicInteger volumeCalls = new AtomicInteger();
+        AtomicInteger pointCalls = new AtomicInteger();
+
+        Climate.Sampler base = new Climate.Sampler(
+                makeBound(1, volumeCalls, pointCalls),
+                makeBound(2, volumeCalls, pointCalls),
+                makeBound(3, volumeCalls, pointCalls),
+                makeBound(4, volumeCalls, pointCalls),
+                makeBound(5, volumeCalls, pointCalls),
+                makeBound(6, volumeCalls, pointCalls)
+        );
+
+        int qx = 4;
+        int qy = -16;
+        int qz = 8;
+        int sx = 4;
+        int sy = 6;
+        int sz = 4;
+        Climate.Sampler batched = BatchedClimate.forChunk(base, qx, qy, qz, sx, sy, sz);
+
+        // Query every single point inside the 4x6x4 quart grid twice
+        for (int pass = 0; pass < 2; pass++) {
+            for (int dx = 0; dx < sx; dx++) {
+                for (int dy = 0; dy < sy; dy++) {
+                    for (int dz = 0; dz < sz; dz++) {
+                        int bx = QuartPos.toBlock(qx + dx);
+                        int by = QuartPos.toBlock(qy + dy);
+                        int bz = QuartPos.toBlock(qz + dz);
+                        assertEquals(base.temperature().sampleValue(bx, by, bz), batched.temperature().sampleValue(bx, by, bz));
+                        assertEquals(base.humidity().sampleValue(bx, by, bz), batched.humidity().sampleValue(bx, by, bz));
+                        assertEquals(base.continentalness().sampleValue(bx, by, bz), batched.continentalness().sampleValue(bx, by, bz));
+                        assertEquals(base.erosion().sampleValue(bx, by, bz), batched.erosion().sampleValue(bx, by, bz));
+                        assertEquals(base.depth().sampleValue(bx, by, bz), batched.depth().sampleValue(bx, by, bz));
+                        assertEquals(base.weirdness().sampleValue(bx, by, bz), batched.weirdness().sampleValue(bx, by, bz));
+                    }
+                }
+            }
+        }
+        // Exactly 6 batch volume calls (1 per channel), 0 point calls for in-grid lookups!
+        assertEquals(6, volumeCalls.get(), "Each of the 6 climate channels must evaluate sampleVolume exactly once");
+
+        // Query a point outside the chunk volume -> must fall back cleanly with bit-exact value
+        int outX = QuartPos.toBlock(qx + sx + 2);
+        int outY = QuartPos.toBlock(qy);
+        int outZ = QuartPos.toBlock(qz);
+        int beforeFallback = pointCalls.get();
+        assertEquals(base.temperature().sampleValue(outX, outY, outZ), batched.temperature().sampleValue(outX, outY, outZ));
+        assertTrue(pointCalls.get() > beforeFallback, "Out-of-volume sample must fall back to point sampling");
+    }
+
+    @Test
+    void batchedClimateAppliesToModdedSourceAndRespectsKillSwitch() {
+        BiomeSource modded = new BiomeSource() {
+            @Override
+            protected MapCodec<? extends BiomeSource> codec() {
+                return null;
+            }
+
+            @Override
+            protected Stream<Holder<Biome>> collectPossibleBiomes() {
+                return Stream.empty();
+            }
+
+            @Override
+            public NoiseBiomeResolver createResolver(Climate.Sampler sampler) {
+                return (x, y, z) -> null;
+            }
+        };
+
+        String prev = System.getProperty(FastWorldgenConfig.PROP_BATCHED_CLIMATE);
+        try {
+            System.clearProperty(FastWorldgenConfig.PROP_BATCHED_CLIMATE);
+            assertTrue(BatchedClimate.appliesTo(modded));
+            assertFalse(BatchedClimate.appliesTo(null));
+
+            System.setProperty(FastWorldgenConfig.PROP_BATCHED_CLIMATE, "false");
+            assertFalse(BatchedClimate.appliesTo(modded));
+        } finally {
+            restoreProp(FastWorldgenConfig.PROP_BATCHED_CLIMATE, prev);
+        }
+    }
+
+    @Test
+    void killSwitchesDefaultOnAndDisableCleanly() {
+        for (String key : List.of(
+                FastWorldgenConfig.PROP_FLAT_CLIMATE,
+                FastWorldgenConfig.PROP_BATCHED_CLIMATE,
+                FastWorldgenConfig.PROP_FAST_CHUNK_CACHE
+        )) {
+            String prev = System.getProperty(key);
+            try {
+                System.clearProperty(key);
+                assertTrue(readFlag(key));
+                System.setProperty(key, "false");
+                assertFalse(readFlag(key));
+                System.setProperty(key, "0");
+                assertFalse(readFlag(key));
+                System.setProperty(key, "true");
+                assertTrue(readFlag(key));
+            } finally {
+                restoreProp(key, prev);
+            }
+        }
+    }
+
+    private static boolean readFlag(String key) {
+        return switch (key) {
+            case FastWorldgenConfig.PROP_FLAT_CLIMATE -> FastWorldgenConfig.isFlatClimateEnabled();
+            case FastWorldgenConfig.PROP_BATCHED_CLIMATE -> FastWorldgenConfig.isBatchedClimateEnabled();
+            case FastWorldgenConfig.PROP_FAST_CHUNK_CACHE -> FastWorldgenConfig.isFastChunkCacheEnabled();
+            default -> throw new IllegalArgumentException(key);
+        };
+    }
+
+    private static void restoreProp(String key, String prev) {
+        if (prev == null) {
+            System.clearProperty(key);
+        } else {
+            System.setProperty(key, prev);
+        }
+    }
+
+    private static Climate.Parameter randomSpan(Random rng) {
+        float a = (rng.nextFloat() * 2.0f) - 1.0f;
+        float b = (rng.nextFloat() * 2.0f) - 1.0f;
+        return Climate.Parameter.span(Math.min(a, b), Math.max(a, b));
+    }
+
+    private static DensitySampler.Bound makeBound(int seed, AtomicInteger volumeCalls, AtomicInteger pointCalls) {
+        DensitySampler sampler = new DensitySampler() {
+            private float formula(int x, int y, int z) {
+                return (float) Math.sin(x * 0.031 * seed + y * 0.017 - z * 0.023 * seed);
+            }
+
+            @Override
+            public float sampleValue(SamplerContext context, int x, int y, int z) {
+                pointCalls.incrementAndGet();
+                return formula(x, y, z);
+            }
+
+            @Override
+            public void sampleVolume(SamplerContext context, DensityBuffer out, DensityVolume v) {
+                volumeCalls.incrementAndGet();
+                for (int ix = 0; ix < v.sizeX(); ix++) {
+                    for (int iy = 0; iy < v.sizeY(); iy++) {
+                        for (int iz = 0; iz < v.sizeZ(); iz++) {
+                            int bx = v.blockX(ix);
+                            int by = v.blockY(iy);
+                            int bz = v.blockZ(iz);
+                            int idx = v.indexOfBlock(bx, by, bz);
+                            out.set(idx, formula(bx, by, bz));
+                        }
+                    }
+                }
+            }
+        };
+        return new DensitySampler.Bound(sampler, SamplerContext.EMPTY_UNCACHED);
+    }
+}

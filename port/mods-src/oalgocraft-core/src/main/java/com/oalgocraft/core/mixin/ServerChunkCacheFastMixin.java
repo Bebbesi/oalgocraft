@@ -1,0 +1,95 @@
+package com.oalgocraft.core.mixin;
+
+import com.oalgocraft.core.worldgen.fast.FastWorldgenConfig;
+import java.util.Arrays;
+import net.minecraft.server.level.ServerChunkCache;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+/**
+ * 64-slot direct-mapped main-thread cache for {@link ChunkStatus#FULL} lookups in
+ * {@link ServerChunkCache}, sitting ahead of vanilla/Lithium's 4-slot cache and cleared atomically
+ * on {@code clearCache()} (adapted from TurboChunk, MIT; priority 1100 for Lithium compatibility).
+ */
+@Mixin(value = ServerChunkCache.class, priority = 1100)
+public abstract class ServerChunkCacheFastMixin {
+    @Unique
+    private static final int OALGO$SLOTS = 64;
+    @Unique
+    private static final long OALGO$EMPTY = Long.MIN_VALUE;
+
+    @Shadow
+    @Final
+    Thread mainThread;
+
+    @Unique
+    private final long[] oalgo$keys = oalgo$emptyKeys();
+    @Unique
+    private final ChunkAccess[] oalgo$chunks = new ChunkAccess[OALGO$SLOTS];
+
+    @Unique
+    private static long[] oalgo$emptyKeys() {
+        long[] keys = new long[OALGO$SLOTS];
+        Arrays.fill(keys, OALGO$EMPTY);
+        return keys;
+    }
+
+    @Unique
+    private static int oalgo$slot(int x, int z) {
+        return (x & 7) | ((z & 7) << 3);
+    }
+
+    @Inject(
+            method = "getChunk(IILnet/minecraft/world/level/chunk/status/ChunkStatus;Z)Lnet/minecraft/world/level/chunk/ChunkAccess;",
+            at = @At("HEAD"),
+            cancellable = true
+    )
+    private void oalgo$fastChunkLookup(
+            int x,
+            int z,
+            ChunkStatus status,
+            boolean create,
+            CallbackInfoReturnable<ChunkAccess> cir
+    ) {
+        if (status == ChunkStatus.FULL && Thread.currentThread() == this.mainThread && FastWorldgenConfig.isFastChunkCacheEnabled()) {
+            int slot = oalgo$slot(x, z);
+            if (this.oalgo$keys[slot] == ChunkPos.pack(x, z)) {
+                cir.setReturnValue(this.oalgo$chunks[slot]);
+            }
+        }
+    }
+
+    @Inject(
+            method = "getChunk(IILnet/minecraft/world/level/chunk/status/ChunkStatus;Z)Lnet/minecraft/world/level/chunk/ChunkAccess;",
+            at = @At("RETURN")
+    )
+    private void oalgo$fastChunkStore(
+            int x,
+            int z,
+            ChunkStatus status,
+            boolean create,
+            CallbackInfoReturnable<ChunkAccess> cir
+    ) {
+        ChunkAccess chunk = cir.getReturnValue();
+        if (chunk != null && status == ChunkStatus.FULL && Thread.currentThread() == this.mainThread && FastWorldgenConfig.isFastChunkCacheEnabled()) {
+            int slot = oalgo$slot(x, z);
+            this.oalgo$keys[slot] = ChunkPos.pack(x, z);
+            this.oalgo$chunks[slot] = chunk;
+        }
+    }
+
+    @Inject(method = "clearCache", at = @At("HEAD"))
+    private void oalgo$fastChunkClear(CallbackInfo ci) {
+        Arrays.fill(this.oalgo$keys, OALGO$EMPTY);
+        Arrays.fill(this.oalgo$chunks, null);
+    }
+}
