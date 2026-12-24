@@ -76,6 +76,15 @@ public class PatchPhase2ModelBaking {
         return false;
     }
 
+    private static boolean hasChopFrame(MethodNode mn) {
+        for (AbstractInsnNode insn = mn.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+            if (insn instanceof FrameNode fn && fn.type == Opcodes.F_CHOP) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // =========================================================================
     // 1. Mantle ModelHelper.modifyBakingResult
     // =========================================================================
@@ -85,9 +94,6 @@ public class PatchPhase2ModelBaking {
         cr.accept(cn, 0);
         if (!MANTLE_OWNER.equals(cn.name)) {
             throw new IllegalStateException("Unexpected Mantle class: " + cn.name);
-        }
-        if (hasMethod(cn, MANTLE_HELPER)) {
-            return null;
         }
         MethodNode target = null;
         for (MethodNode mn : cn.methods) {
@@ -100,80 +106,139 @@ public class PatchPhase2ModelBaking {
         if (target == null) {
             throw new IllegalStateException("Missing ModelHelper.modifyBakingResult");
         }
+        boolean helperPresent = hasMethod(cn, MANTLE_HELPER);
+        boolean cleanFrames = !hasChopFrame(target);
+        if (helperPresent && cleanFrames) {
+            return null;
+        }
         if (checkOnly) {
             return new byte[0];
         }
 
-        // Find GETSTATIC DYNAMIC_BLOCK_MODELS and GETSTATIC DYNAMIC_ITEM_MODELS
-        AbstractInsnNode startNode = null;
-        AbstractInsnNode itemModelsNode = null;
-        for (AbstractInsnNode insn = target.instructions.getFirst(); insn != null; insn = insn.getNext()) {
-            if (insn instanceof FieldInsnNode fi && fi.getOpcode() == Opcodes.GETSTATIC) {
-                if ("DYNAMIC_BLOCK_MODELS".equals(fi.name) && startNode == null) {
-                    startNode = fi;
-                } else if ("DYNAMIC_ITEM_MODELS".equals(fi.name) && itemModelsNode == null) {
-                    itemModelsNode = fi;
-                }
-            }
-        }
-        if (startNode == null || itemModelsNode == null) {
-            throw new IllegalStateException("Could not find DYNAMIC_BLOCK_MODELS / DYNAMIC_ITEM_MODELS anchors");
-        }
+        // Cleanly rewrite modifyBakingResult with exact explicit F_FULL/F_SAME StackMapTable frames:
+        //   ModelBakery.BakingResult result = event.getBakingResult();
+        //   oalgo$processBlockModels(result.blockStateModels());
+        //   if (!DYNAMIC_ITEM_MODELS.isEmpty()) {
+        //       for (Map.Entry<?, ItemModel> entry : result.itemStackModels().entrySet()) {
+        //           ItemModel orig = entry.getValue();
+        //           ItemModel wrapped = wrapItemModel(orig);
+        //           if (wrapped != orig) entry.setValue(wrapped);
+        //       }
+        //   }
+        InsnList il = new InsnList();
+        LabelNode lLoop = new LabelNode();
+        LabelNode lNext = new LabelNode();
+        LabelNode lEnd = new LabelNode();
 
-        // Insert call to oalgo$processBlockModels(result.blockStateModels()) right before startNode,
-        // and jump straight to itemModelsNode (preserving the label/frame right before itemModelsNode!).
-        LabelNode lItemModels = null;
-        AbstractInsnNode scan = itemModelsNode.getPrevious();
-        while (scan != null && (scan instanceof LineNumberNode || scan instanceof FrameNode || scan instanceof LabelNode)) {
-            if (scan instanceof LabelNode ln) {
-                lItemModels = ln;
-                break;
-            }
-            scan = scan.getPrevious();
-        }
-        if (lItemModels == null) {
-            lItemModels = new LabelNode();
-            target.instructions.insertBefore(itemModelsNode, lItemModels);
-        }
+        il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        il.add(new MethodInsnNode(
+            Opcodes.INVOKEVIRTUAL,
+            "net/neoforged/neoforge/client/event/ModelEvent$ModifyBakingResult",
+            "getBakingResult",
+            "()Lnet/minecraft/client/resources/model/ModelBakery$BakingResult;",
+            false
+        ));
+        il.add(new VarInsnNode(Opcodes.ASTORE, 1));
 
-        // Remove all instructions and tryCatchBlocks between startNode (inclusive) and lItemModels (exclusive)
-        // so dead code & stale try/catch handlers don't pollute verification.
-        java.util.Set<AbstractInsnNode> removed = new java.util.HashSet<>();
-        AbstractInsnNode cur = startNode;
-        while (cur != null && cur != lItemModels) {
-            AbstractInsnNode nxt = cur.getNext();
-            removed.add(cur);
-            target.instructions.remove(cur);
-            cur = nxt;
-        }
-        target.tryCatchBlocks.removeIf(tcb ->
-            removed.contains(tcb.start) || removed.contains(tcb.end) || removed.contains(tcb.handler)
-        );
-        if (target.localVariables != null) {
-            target.localVariables.clear();
-        }
-
-        // Insert: oalgo$processBlockModels(result.blockStateModels());
-        InsnList call = new InsnList();
-        call.add(new VarInsnNode(Opcodes.ALOAD, 1));
-        call.add(new MethodInsnNode(
+        il.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        il.add(new MethodInsnNode(
             Opcodes.INVOKEVIRTUAL,
             "net/minecraft/client/resources/model/ModelBakery$BakingResult",
             "blockStateModels",
             "()Ljava/util/Map;",
             false
         ));
-        call.add(new MethodInsnNode(
+        il.add(new MethodInsnNode(
             Opcodes.INVOKESTATIC,
             MANTLE_OWNER,
             MANTLE_HELPER,
             "(Ljava/util/Map;)V",
             false
         ));
-        target.instructions.insertBefore(lItemModels, call);
 
-        // Add private static void oalgo$processBlockModels(Map<BlockState, BlockStateModel> models)
-        cn.methods.add(buildMantleHelper());
+        il.add(new FieldInsnNode(Opcodes.GETSTATIC, MANTLE_OWNER, "DYNAMIC_ITEM_MODELS", "Ljava/util/Map;"));
+        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Map", "isEmpty", "()Z", true));
+        il.add(new JumpInsnNode(Opcodes.IFNE, lEnd));
+
+        il.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        il.add(new MethodInsnNode(
+            Opcodes.INVOKEVIRTUAL,
+            "net/minecraft/client/resources/model/ModelBakery$BakingResult",
+            "itemStackModels",
+            "()Ljava/util/Map;",
+            false
+        ));
+        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Map", "entrySet", "()Ljava/util/Set;", true));
+        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Set", "iterator", "()Ljava/util/Iterator;", true));
+        il.add(new VarInsnNode(Opcodes.ASTORE, 2));
+
+        Object[] loopLocals = new Object[] {
+            "net/neoforged/neoforge/client/event/ModelEvent$ModifyBakingResult",
+            "net/minecraft/client/resources/model/ModelBakery$BakingResult",
+            "java/util/Iterator"
+        };
+        il.add(lLoop);
+        il.add(new FrameNode(Opcodes.F_FULL, loopLocals.length, loopLocals, 0, new Object[0]));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Iterator", "hasNext", "()Z", true));
+        il.add(new JumpInsnNode(Opcodes.IFEQ, lEnd));
+
+        il.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Iterator", "next", "()Ljava/lang/Object;", true));
+        il.add(new TypeInsnNode(Opcodes.CHECKCAST, "java/util/Map$Entry"));
+        il.add(new VarInsnNode(Opcodes.ASTORE, 3));
+
+        il.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Map$Entry", "getValue", "()Ljava/lang/Object;", true));
+        il.add(new TypeInsnNode(Opcodes.CHECKCAST, "net/minecraft/client/renderer/item/ItemModel"));
+        il.add(new VarInsnNode(Opcodes.ASTORE, 4));
+
+        il.add(new VarInsnNode(Opcodes.ALOAD, 4));
+        il.add(new MethodInsnNode(
+            Opcodes.INVOKESTATIC,
+            MANTLE_OWNER,
+            "wrapItemModel",
+            "(Lnet/minecraft/client/renderer/item/ItemModel;)Lnet/minecraft/client/renderer/item/ItemModel;",
+            false
+        ));
+        il.add(new VarInsnNode(Opcodes.ASTORE, 5));
+
+        il.add(new VarInsnNode(Opcodes.ALOAD, 5));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 4));
+        il.add(new JumpInsnNode(Opcodes.IF_ACMPEQ, lNext));
+
+        il.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 5));
+        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Map$Entry", "setValue", "(Ljava/lang/Object;)Ljava/lang/Object;", true));
+        il.add(new InsnNode(Opcodes.POP));
+
+        il.add(lNext);
+        il.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+        il.add(new JumpInsnNode(Opcodes.GOTO, lLoop));
+
+        il.add(lEnd);
+        il.add(new FrameNode(
+            Opcodes.F_FULL,
+            2,
+            new Object[] {
+                "net/neoforged/neoforge/client/event/ModelEvent$ModifyBakingResult",
+                "net/minecraft/client/resources/model/ModelBakery$BakingResult"
+            },
+            0,
+            new Object[0]
+        ));
+        il.add(new InsnNode(Opcodes.RETURN));
+
+        target.instructions.clear();
+        target.tryCatchBlocks.clear();
+        if (target.localVariables != null) {
+            target.localVariables.clear();
+        }
+        target.instructions.add(il);
+
+        if (!helperPresent) {
+            cn.methods.add(buildMantleHelper());
+        }
 
         ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         cn.accept(cw);
