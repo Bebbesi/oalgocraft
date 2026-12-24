@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.ForkJoinTask;
@@ -152,18 +153,30 @@ public final class BlockCallbacksParallelInit {
         buckets.sort(Comparator.comparingInt((Bucket b) -> b.totalStates).reversed());
 
         int workers = Math.max(1, Math.min(Runtime.getRuntime().availableProcessors(), buckets.size()));
+        ConcurrentLinkedQueue<BlockState> serialRetries = new ConcurrentLinkedQueue<>();
         runWorkStealing(buckets, workers, bucket -> {
             List<Block> blocks = bucket.blocks;
             for (int bi = 0, bn = blocks.size(); bi < bn; bi++) {
                 List<BlockState> states = blocks.get(bi).getStateDefinition().getPossibleStates();
                 for (int si = 0, sn = states.size(); si < sn; si++) {
-                    states.get(si).initCache();
+                    BlockState state = states.get(si);
+                    try {
+                        state.initCache();
+                    } catch (Throwable t) {
+                        serialRetries.add(state);
+                    }
                 }
             }
         });
+        int retried = drainSerialRetries(serialRetries, BlockState::initCache);
         addedBlocks.clear();
 
         long elapsedMs = (System.nanoTime() - t0) / 1_000_000L;
+        if (retried > 0) {
+            OalgoCraft.LOG.warn(
+                    "[oalgocraft-perf] Parallel BlockState.initCache recovered {} state(s) via serial main-thread retry",
+                    retried);
+        }
         OalgoCraft.LOG.info(
                 "[oalgocraft-perf] Parallel BlockState.initCache completed: {} states across {} blocks ({} buckets) in {} ms ({} workers)",
                 totalStates,
@@ -172,6 +185,23 @@ public final class BlockCallbacksParallelInit {
                 elapsedMs,
                 workers);
         return true;
+    }
+
+    static <T> int drainSerialRetries(ConcurrentLinkedQueue<T> retries, Consumer<T> action) {
+        int count = 0;
+        T item;
+        while ((item = retries.poll()) != null) {
+            count++;
+            try {
+                action.accept(item);
+            } catch (Throwable t) {
+                OalgoCraft.LOG.warn(
+                        "[oalgocraft-perf] BlockState.initCache failed on serial retry for {}: {}",
+                        item,
+                        t.toString());
+            }
+        }
+        return count;
     }
 
     private static final class Bucket {
