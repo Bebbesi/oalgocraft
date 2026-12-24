@@ -8,7 +8,9 @@ import net.minecraft.world.item.Items;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import java.lang.reflect.Method;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -59,7 +61,7 @@ final class CuriosCompatTest {
     }
 
     @Test
-    void ejectsLockedStacksViaExtractAndKeepsUnlocked() throws Exception {
+    void ejectsLockedStacksViaExtractAndKeepsUnlocked() throws Throwable {
         FakeDynamicStackHandler handler = new FakeDynamicStackHandler(
                 false,
                 new ItemStack(Items.FLINT, 2),
@@ -82,7 +84,7 @@ final class CuriosCompatTest {
     }
 
     @Test
-    void fallsBackToSetStackInSlotWhenExtractIsRefused() throws Exception {
+    void fallsBackToSetStackInSlotWhenExtractIsRefused() throws Throwable {
         FakeDynamicStackHandler handler = new FakeDynamicStackHandler(
                 true,
                 new ItemStack(Items.DIAMOND, 1)
@@ -97,7 +99,7 @@ final class CuriosCompatTest {
     }
 
     @Test
-    void returnsFalseWhenNoLockedItemsPresent() throws Exception {
+    void returnsFalseWhenNoLockedItemsPresent() throws Throwable {
         FakeDynamicStackHandler handler = new FakeDynamicStackHandler(false, new ItemStack(Items.FLINT, 1), ItemStack.EMPTY);
         List<ItemStack> dropped = new ArrayList<>();
         assertFalse(invokeEject(handler, stack -> false, dropped));
@@ -106,12 +108,17 @@ final class CuriosCompatTest {
     }
 
     private static boolean invokeEject(FakeDynamicStackHandler handler, java.util.function.Predicate<ItemStack> locked, List<ItemStack> dropped)
-            throws Exception {
+            throws Throwable {
+        MethodHandles.Lookup lookup = MethodHandles.publicLookup();
         Class<?> cls = FakeDynamicStackHandler.class;
-        Method getSlots = cls.getMethod("getSlots");
-        Method getStackInSlot = cls.getMethod("getStackInSlot", int.class);
-        Method extractItem = cls.getMethod("extractItem", int.class, int.class, boolean.class);
-        Method setStackInSlot = cls.getMethod("setStackInSlot", int.class, ItemStack.class);
+        MethodHandle getSlots = lookup.unreflect(cls.getMethod("getSlots"))
+                .asType(MethodType.methodType(int.class, Object.class));
+        MethodHandle getStackInSlot = lookup.unreflect(cls.getMethod("getStackInSlot", int.class))
+                .asType(MethodType.methodType(Object.class, Object.class, int.class));
+        MethodHandle extractItem = lookup.unreflect(cls.getMethod("extractItem", int.class, int.class, boolean.class))
+                .asType(MethodType.methodType(Object.class, Object.class, int.class, int.class, boolean.class));
+        MethodHandle setStackInSlot = lookup.unreflect(cls.getMethod("setStackInSlot", int.class, ItemStack.class))
+                .asType(MethodType.methodType(void.class, Object.class, int.class, ItemStack.class));
         return CuriosCompat.ejectDynamicHandler(handler, getSlots, getStackInSlot, extractItem, setStackInSlot, locked, dropped::add);
     }
 }

@@ -3,7 +3,10 @@ package com.oalgocraft.client.mixin;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import com.oalgocraft.client.creative.CreateUnifiedTabRegistry;
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
@@ -91,6 +94,22 @@ public abstract class CreativeModeInventoryScreenMixin
     @Unique
     private static final int OALGOCRAFT$MAX_HEADER_TITLE_WIDTH = 162;
 
+    @Unique
+    private static final String OALGOCRAFT$ELLIPSIS = "...";
+
+    @Unique
+    private final Map<String, Component> oalgocraft$navTitleCache = new HashMap<>();
+
+    @Unique
+    private final Map<CreateUnifiedTabRegistry.SideTab, List<Component>> oalgocraft$sideTabTooltipCache =
+            new IdentityHashMap<>();
+
+    @Unique
+    private Component oalgocraft$lastHeaderSource;
+
+    @Unique
+    private Component oalgocraft$lastHeaderClipped;
+
     @Shadow
     private static CreativeModeTab selectedTab;
 
@@ -153,11 +172,19 @@ public abstract class CreativeModeInventoryScreenMixin
                 title = activeSubTab.title();
             }
         }
-        if (title != null && font.width(title) > OALGOCRAFT$MAX_HEADER_TITLE_WIDTH) {
-            String ellipsis = "...";
-            int budget = Math.max(0, OALGOCRAFT$MAX_HEADER_TITLE_WIDTH - font.width(ellipsis));
-            String trimmed = font.plainSubstrByWidth(title.getString(), budget);
-            title = Component.literal(trimmed + ellipsis).withStyle(title.getStyle());
+        if (title != null) {
+            if (title == this.oalgocraft$lastHeaderSource && this.oalgocraft$lastHeaderClipped != null) {
+                title = this.oalgocraft$lastHeaderClipped;
+            } else {
+                Component source = title;
+                if (font.width(title) > OALGOCRAFT$MAX_HEADER_TITLE_WIDTH) {
+                    int budget = Math.max(0, OALGOCRAFT$MAX_HEADER_TITLE_WIDTH - font.width(OALGOCRAFT$ELLIPSIS));
+                    String trimmed = font.plainSubstrByWidth(title.getString(), budget);
+                    title = Component.literal(trimmed + OALGOCRAFT$ELLIPSIS).withStyle(title.getStyle());
+                }
+                this.oalgocraft$lastHeaderSource = source;
+                this.oalgocraft$lastHeaderClipped = title;
+            }
         }
         graphics.text(font, title, x, y, color, dropShadow);
     }
@@ -281,10 +308,12 @@ public abstract class CreativeModeInventoryScreenMixin
             if (this.oalgocraft$isOverNavUp(mouseX, mouseY)) {
                 boolean canUp = offset > 0;
                 graphics.requestCursor(canUp ? CursorTypes.POINTING_HAND : CursorTypes.NOT_ALLOWED);
+                Component prevTitle = this.oalgocraft$navTitleCache.computeIfAbsent(
+                        group.prevTitleKey(), Component::translatable);
                 graphics.setTooltipForNextFrame(
                         this.font,
                         List.of(
-                                Component.translatable(group.prevTitleKey()),
+                                prevTitle,
                                 Component.literal(firstShown + "-" + lastShown + " / " + tabs.size())
                                         .withStyle(ChatFormatting.GRAY)),
                         Optional.empty(),
@@ -295,10 +324,12 @@ public abstract class CreativeModeInventoryScreenMixin
             if (this.oalgocraft$isOverNavDown(mouseX, mouseY)) {
                 boolean canDown = offset + OALGOCRAFT$MAX_VISIBLE_TABS < tabs.size();
                 graphics.requestCursor(canDown ? CursorTypes.POINTING_HAND : CursorTypes.NOT_ALLOWED);
+                Component nextTitle = this.oalgocraft$navTitleCache.computeIfAbsent(
+                        group.nextTitleKey(), Component::translatable);
                 graphics.setTooltipForNextFrame(
                         this.font,
                         List.of(
-                                Component.translatable(group.nextTitleKey()),
+                                nextTitle,
                                 Component.literal(firstShown + "-" + lastShown + " / " + tabs.size())
                                         .withStyle(ChatFormatting.GRAY)),
                         Optional.empty(),
@@ -316,14 +347,17 @@ public abstract class CreativeModeInventoryScreenMixin
             if (this.oalgocraft$isOverTab(slot, paginated, mouseX, mouseY)) {
                 CreateUnifiedTabRegistry.SideTab sideTab = tabs.get(idx);
                 graphics.requestCursor(CursorTypes.POINTING_HAND);
-                graphics.setTooltipForNextFrame(
-                        this.font,
-                        List.of(
-                                sideTab.title(),
+                List<Component> tooltip = this.oalgocraft$sideTabTooltipCache.computeIfAbsent(
+                        sideTab,
+                        st -> List.of(
+                                st.title(),
                                 Component.translatable(
                                                 "oalgocraft_client.create_tab.item_count",
-                                                sideTab.items().size())
-                                        .withStyle(ChatFormatting.GRAY)),
+                                                st.items().size())
+                                        .withStyle(ChatFormatting.GRAY)));
+                graphics.setTooltipForNextFrame(
+                        this.font,
+                        tooltip,
                         Optional.empty(),
                         mouseX,
                         mouseY);

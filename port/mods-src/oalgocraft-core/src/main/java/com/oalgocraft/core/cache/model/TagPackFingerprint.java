@@ -1,6 +1,9 @@
 package com.oalgocraft.core.cache.model;
 
 import java.io.IOException;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
@@ -15,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
+import java.util.function.Function;
 import java.util.stream.Stream;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.packs.PackResources;
@@ -31,6 +35,20 @@ import net.minecraft.server.packs.resources.ResourceManager;
  */
 public final class TagPackFingerprint {
     private static final Map<ResourceManager, String> CACHE = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final String[] NESTED_PATH_FIELDS = {"zipFileAccess", "content", "jarContents"};
+    private static final MethodType OBJECT_GETTER_TYPE = MethodType.methodType(Object.class, Object.class);
+    private static final ClassValue<Function<Object, Path>> NESTED_PATH_EXTRACTOR = new ClassValue<>() {
+        @Override
+        protected Function<Object, Path> computeValue(Class<?> type) {
+            return buildObjectPathExtractor(type);
+        }
+    };
+    private static final ClassValue<Function<Object, Path>> PACK_PATH_EXTRACTOR = new ClassValue<>() {
+        @Override
+        protected Function<Object, Path> computeValue(Class<?> type) {
+            return buildPackPathExtractor(type);
+        }
+    };
 
     private TagPackFingerprint() {
     }
@@ -95,76 +113,117 @@ public final class TagPackFingerprint {
     }
 
     private static Path tryExtractBackingPath(PackResources pack) {
-        // Check common Path / File fields on PathPackResources, FilePackResources, JarContentsPackResources, etc.
-        Class<?> cls = pack.getClass();
+        return PACK_PATH_EXTRACTOR.get(pack.getClass()).apply(pack);
+    }
+
+    private static Function<Object, Path> buildPackPathExtractor(Class<?> packClass) {
+        MethodHandles.Lookup lookup = MethodHandles.lookup();
+        List<MethodHandle> directGetters = new ArrayList<>();
+        List<MethodHandle> nestedGetters = new ArrayList<>();
+        Class<?> cls = packClass;
         while (cls != null && cls != Object.class) {
             for (Field f : cls.getDeclaredFields()) {
                 Class<?> ft = f.getType();
                 if (ft == Path.class || ft == java.io.File.class) {
                     try {
                         f.setAccessible(true);
-                        Object val = f.get(pack);
-                        if (val instanceof Path p) {
-                            return p;
-                        }
-                        if (val instanceof java.io.File file) {
-                            return file.toPath();
-                        }
+                        directGetters.add(lookup.unreflectGetter(f).asType(OBJECT_GETTER_TYPE));
                     } catch (Throwable ignored) {
                         // Ignore inaccessible fields
                     }
                 }
             }
-            // Check SharedZipFileAccess / JarContents nested backing file
-            for (String fieldName : new String[]{"zipFileAccess", "content", "jarContents"}) {
+            for (String fieldName : NESTED_PATH_FIELDS) {
                 try {
                     Field f = cls.getDeclaredField(fieldName);
                     f.setAccessible(true);
-                    Object nested = f.get(pack);
-                    if (nested != null) {
-                        Path p = tryExtractPathFromObject(nested);
-                        if (p != null) {
-                            return p;
-                        }
-                    }
+                    nestedGetters.add(lookup.unreflectGetter(f).asType(OBJECT_GETTER_TYPE));
                 } catch (Throwable ignored) {
                     // Field not present on this pack type
                 }
             }
             cls = cls.getSuperclass();
         }
-        return null;
+        if (directGetters.isEmpty() && nestedGetters.isEmpty()) {
+            return ignored -> null;
+        }
+        MethodHandle[] directs = directGetters.toArray(MethodHandle[]::new);
+        MethodHandle[] nesteds = nestedGetters.toArray(MethodHandle[]::new);
+        return target -> {
+            for (MethodHandle mh : directs) {
+                try {
+                    Path p = toPath(mh.invokeExact(target));
+                    if (p != null) return p;
+                } catch (Throwable ignored) {
+                }
+            }
+            for (MethodHandle mh : nesteds) {
+                try {
+                    Object nested = mh.invokeExact(target);
+                    if (nested != null) {
+                        Path p = NESTED_PATH_EXTRACTOR.get(nested.getClass()).apply(nested);
+                        if (p != null) return p;
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+            return null;
+        };
     }
 
-    private static Path tryExtractPathFromObject(Object obj) {
+    private static Function<Object, Path> buildObjectPathExtractor(Class<?> objClass) {
+        MethodHandles.Lookup lookup = MethodHandles.lookup();
+        MethodHandle primaryPathGetter = null;
         try {
-            Method m = obj.getClass().getMethod("getPrimaryPath");
-            Object res = m.invoke(obj);
-            if (res instanceof Path p) {
-                return p;
-            }
+            Method m = objClass.getMethod("getPrimaryPath");
+            primaryPathGetter = lookup.unreflect(m).asType(OBJECT_GETTER_TYPE);
         } catch (Throwable ignored) {
             // Try fields
         }
-        Class<?> cls = obj.getClass();
+        List<MethodHandle> fieldGetters = new ArrayList<>();
+        Class<?> cls = objClass;
         while (cls != null && cls != Object.class) {
             for (Field f : cls.getDeclaredFields()) {
                 if (f.getType() == Path.class || f.getType() == java.io.File.class) {
                     try {
                         f.setAccessible(true);
-                        Object val = f.get(obj);
-                        if (val instanceof Path p) {
-                            return p;
-                        }
-                        if (val instanceof java.io.File file) {
-                            return file.toPath();
-                        }
+                        fieldGetters.add(lookup.unreflectGetter(f).asType(OBJECT_GETTER_TYPE));
                     } catch (Throwable ignored) {
-                        // Ignore
                     }
                 }
             }
             cls = cls.getSuperclass();
+        }
+        MethodHandle primary = primaryPathGetter;
+        MethodHandle[] fields = fieldGetters.toArray(MethodHandle[]::new);
+        if (primary == null && fields.length == 0) {
+            return ignored -> null;
+        }
+        return target -> {
+            if (primary != null) {
+                try {
+                    Path p = toPath(primary.invokeExact(target));
+                    if (p != null) return p;
+                } catch (Throwable ignored) {
+                }
+            }
+            for (MethodHandle mh : fields) {
+                try {
+                    Path p = toPath(mh.invokeExact(target));
+                    if (p != null) return p;
+                } catch (Throwable ignored) {
+                }
+            }
+            return null;
+        };
+    }
+
+    private static Path toPath(Object val) {
+        if (val instanceof Path p) {
+            return p;
+        }
+        if (val instanceof java.io.File file) {
+            return file.toPath();
         }
         return null;
     }

@@ -222,6 +222,9 @@ public final class ArchivePackIndex {
         Set<String> warnedInvalidNamespaces = null;
         Map<String, List<String>> grouped = null;
 
+        String lastNs = null;
+        List<String> lastGroup = null;
+
         Enumeration<? extends ZipEntry> entries = zipFile.entries();
         while (entries.hasMoreElements()) {
             ZipEntry entry = entries.nextElement();
@@ -229,40 +232,56 @@ public final class ArchivePackIndex {
             if (!name.startsWith(rootPrefix)) {
                 continue;
             }
-            String namespace = FilePackResources.extractNamespace(rootPrefix, name);
-            if (namespace.isEmpty()) {
+            int nsSlash = name.indexOf('/', rootLen);
+            int nsEnd = nsSlash == -1 ? name.length() : nsSlash;
+            if (nsEnd <= rootLen) {
                 continue;
             }
-            if (!Identifier.isValidNamespace(namespace)) {
-                if (logger != null) {
-                    if (warnedInvalidNamespaces == null) {
-                        warnedInvalidNamespaces = new HashSet<>();
+            int nsLen = nsEnd - rootLen;
+            String namespace;
+            List<String> groupList;
+            if (lastNs != null && lastNs.length() == nsLen && name.regionMatches(rootLen, lastNs, 0, nsLen)) {
+                namespace = lastNs;
+                groupList = lastGroup;
+            } else {
+                namespace = name.substring(rootLen, nsEnd);
+                if (validNamespaces == null || !validNamespaces.contains(namespace)) {
+                    if (!Identifier.isValidNamespace(namespace)) {
+                        if (logger != null) {
+                            if (warnedInvalidNamespaces == null) {
+                                warnedInvalidNamespaces = new HashSet<>();
+                            }
+                            if (warnedInvalidNamespaces.add(namespace)) {
+                                logger.warn(
+                                        "Non {} character in namespace {} in pack {}, ignoring",
+                                        VALID_NAMESPACE_PATTERN,
+                                        namespace,
+                                        packFile
+                                );
+                            }
+                        }
+                        continue;
                     }
-                    if (warnedInvalidNamespaces.add(namespace)) {
-                        logger.warn(
-                                "Non {} character in namespace {} in pack {}, ignoring",
-                                VALID_NAMESPACE_PATTERN,
-                                namespace,
-                                packFile
-                        );
+                    if (validNamespaces == null) {
+                        validNamespaces = new HashSet<>();
                     }
+                    validNamespaces.add(namespace);
                 }
-                continue;
+                lastNs = namespace;
+                groupList = grouped != null ? grouped.get(namespace) : null;
+                lastGroup = groupList;
             }
-            if (validNamespaces == null) {
-                validNamespaces = new HashSet<>();
-            }
-            validNamespaces.add(namespace);
 
-            if (!entry.isDirectory()) {
-                int nsSlash = name.indexOf('/', rootLen);
-                if (nsSlash != -1 && nsSlash + 1 < name.length()) {
+            if (!entry.isDirectory() && nsSlash != -1 && nsSlash + 1 < name.length()) {
+                if (groupList == null) {
                     if (grouped == null) {
                         grouped = new HashMap<>();
                     }
-                    grouped.computeIfAbsent(namespace, k -> new ArrayList<>())
-                            .add(name.substring(nsSlash + 1));
+                    groupList = new ArrayList<>();
+                    grouped.put(namespace, groupList);
+                    lastGroup = groupList;
                 }
+                groupList.add(name.substring(nsSlash + 1));
             }
         }
 
