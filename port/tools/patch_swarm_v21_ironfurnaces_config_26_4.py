@@ -43,7 +43,7 @@ import sys
 import tempfile
 import zipfile
 
-from jar_tools import find_java_tool, sha256_file
+from jar_tools import find_asm_classpath, find_java_tool, sha256_file
 
 ZIP_DT = (1980, 1, 1, 0, 0, 0)
 
@@ -423,34 +423,6 @@ public final class V21IronFurnacesConfigPatcher {
     }
 }
 '''
-
-
-def find_asm_classpath(explicit_dir: str | None) -> str:
-    candidates: list[pathlib.Path] = []
-    if explicit_dir:
-        candidates.append(pathlib.Path(explicit_dir))
-    env_dir = os.environ.get("ASM_DIR")
-    if env_dir:
-        candidates.append(pathlib.Path(env_dir))
-    if os.name == "nt":
-        candidates.append(pathlib.Path.home() / "Documents" / "OalgoCraft Server" / "libraries" / "org" / "ow2" / "asm")
-    else:
-        candidates.append(pathlib.Path("/usr/share/java"))
-
-    for base in candidates:
-        if not base.exists():
-            continue
-        asm_jar = None
-        tree_jar = None
-        for p in sorted(base.rglob("*.jar")):
-            n = p.name.lower()
-            if n.startswith("asm-9") and "tree" not in n and "util" not in n and "commons" not in n and "analysis" not in n:
-                asm_jar = p
-            elif n.startswith("asm-tree-9"):
-                tree_jar = p
-        if asm_jar and tree_jar:
-            return os.pathsep.join([str(asm_jar), str(tree_jar)])
-    raise FileNotFoundError("Could not locate OW2 ASM 9.x (asm-9*.jar and asm-tree-9*.jar); pass --asm-dir")
 
 
 def rewrite_jar_deterministic(src_jar: pathlib.Path, out_jar: pathlib.Path, replacements: dict[str, bytes]) -> None:

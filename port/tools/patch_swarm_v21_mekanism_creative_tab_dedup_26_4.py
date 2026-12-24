@@ -45,6 +45,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from jar_tools import find_asm_jars
+
 TARGET_CLASS = "mekanism/common/registration/impl/CreativeTabDeferredRegister.class"
 FIXED_DT = (1980, 1, 1, 0, 0, 0)
 SIG_SUFFIXES = (".SF", ".RSA", ".DSA", ".EC")
@@ -232,40 +234,6 @@ public final class MekanismTabDedupPatch {
     }
 }
 """
-
-
-def find_asm_jars() -> list[Path]:
-    env_cp = os.environ.get("OALGO_ASM_CP", "")
-    if env_cp:
-        jars = [Path(p) for p in env_cp.split(os.pathsep) if p and Path(p).is_file()]
-        if jars:
-            return jars
-
-    candidates: list[Path] = []
-    home = Path.home()
-    roots = [
-        home / ".gradle" / "caches",
-        home / "Documents" / "OalgoCraft Server" / "libraries" / "org" / "ow2" / "asm",
-        Path("C:/oalgocraft/_tools"),
-        Path("C:/gradle"),
-    ]
-    needed = ("asm-9", "asm-tree-9")
-    found: dict[str, Path] = {}
-    for root in roots:
-        if not root.exists():
-            continue
-        for jar in sorted(root.rglob("asm*.jar")):
-            name = jar.name
-            if name.endswith(("-sources.jar", "-javadoc.jar")):
-                continue
-            for prefix in needed:
-                if name.startswith(prefix) and prefix not in found:
-                    found[prefix] = jar
-        if len(found) == len(needed):
-            break
-    if len(found) == len(needed):
-        candidates = [found[k] for k in needed]
-    return candidates
 
 
 def compile_helper(work_dir: Path, asm_jars: list[Path]) -> str:

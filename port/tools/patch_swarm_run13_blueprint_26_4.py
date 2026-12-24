@@ -67,6 +67,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from jar_tools import find_asm_jars as _find_asm_jars
+
 BLUEPRINT_JAR = "blueprint-26.4-8.2.6.jar"
 
 
@@ -116,23 +118,6 @@ def _find_javac() -> str:
         if cand.is_file():
             return str(cand)
     return shutil.which("javac") or "javac"
-
-
-def _find_asm_jars(asm_dir: str | None) -> list[Path]:
-    roots: list[Path] = []
-    if asm_dir:
-        roots.append(Path(asm_dir))
-    else:
-        roots.append(_default_client_root() / "libraries" / "org" / "ow2" / "asm")
-    for root in roots:
-        if not root.exists():
-            continue
-        jars = sorted(
-            p for p in root.rglob("*.jar") if "-sources" not in p.name and "-javadoc" not in p.name
-        )
-        if jars:
-            return jars
-    raise FileNotFoundError(f"No OW2 ASM jars found under: {roots}")
 
 
 JAVA_PATCHER_SOURCE = r"""

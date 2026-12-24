@@ -41,7 +41,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from jar_tools import find_java_tools as find_jdk
+from jar_tools import find_asm_paths as find_asm_jars, find_java_tools as find_jdk
 
 DEFAULT_ASM_DIRS = [
     os.path.join(os.environ.get("LOCALAPPDATA", ""), "OalgoCraft", "_client", "libraries", "org", "ow2", "asm"),
@@ -51,17 +51,6 @@ MARKER_ENTRY = "META-INF/oalgo-p3c-vs2-eureka-26.4.marker"
 MARKER_MMP = "META-INF/oalgo-p3c-mmp-26.4.marker"
 
 JAVA_SRC_PLACEHOLDER = "__PATCH_VS2_JAVA__"
-
-
-def find_asm_jars() -> list[str]:
-    jars: list[str] = []
-    for d in DEFAULT_ASM_DIRS:
-        p = Path(d)
-        if p.is_dir():
-            jars.extend(str(j) for j in sorted(p.rglob("*.jar")))
-    if not jars:
-        raise FileNotFoundError("Could not locate OW2 ASM jars under %LOCALAPPDATA%/OalgoCraft/_client/libraries/org/ow2/asm")
-    return jars
 
 
 def is_patched(jar: Path, marker: str) -> bool:

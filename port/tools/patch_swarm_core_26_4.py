@@ -35,7 +35,7 @@ import tempfile
 import zipfile
 import zlib
 
-from jar_tools import find_java_tools as find_jdk_pair
+from jar_tools import find_asm_paths as find_asm_jars, find_java_tools as find_jdk_pair
 
 COMFORTS_JAR = "comforts-neoforge-16.0.0+26.4.jar"
 SPECTRELIB_JIJ = "META-INF/jarjar/spectrelib-neoforge-0.22.0+26.2.jar"
@@ -690,25 +690,6 @@ public final class SwarmCoreAsmPatcher {
     }
 }
 """
-
-
-def find_asm_jars(asm_dir: str | None) -> list[str]:
-    candidates: list[Path] = []
-    if asm_dir:
-        candidates.append(Path(asm_dir))
-    local_app_data = os.environ.get("LOCALAPPDATA")
-    if local_app_data:
-        candidates.append(Path(local_app_data) / "OalgoCraft" / "_client" / "libraries" / "org" / "ow2" / "asm")
-    candidates.extend([
-        Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local")) / "OalgoCraft" / "_client" / "libraries" / "org" / "ow2" / "asm",
-        Path.home() / "AppData/Local/OalgoCraft/_client/libraries/org/ow2/asm",
-    ])
-    for cand in candidates:
-        if cand.is_dir():
-            jars = sorted(str(p) for p in cand.rglob("*.jar"))
-            if jars:
-                return jars
-    return []
 
 
 def run_asm_tool(mode: str, mods_dir: Path, asm_dir: str | None) -> int:

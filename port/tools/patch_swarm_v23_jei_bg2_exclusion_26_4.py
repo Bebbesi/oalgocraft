@@ -19,7 +19,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from jar_tools import find_java_tools as _find_jdk
+from jar_tools import find_asm_classpath as _find_asm_cp, find_java_tools as _find_jdk
 
 TARGET_CLASS = "mezz/jei/library/gui/helpers/ScreenHelper.class"
 HELPER_NAME = "oalgo$appendCompatExclusionAreas"
@@ -166,32 +166,6 @@ public final class JeiBg2ExclusionAsm {
     }
 }
 '''
-
-
-def _find_asm_cp() -> str:
-    env_cp = os.environ.get("OALGO_ASM_CP")
-    if env_cp:
-        return env_cp
-    roots = [
-        Path(r"C:\oalgocraft\_build\asm-libs"),
-        Path(r"C:\oalgocraft\_build\asm"),
-        Path(r"C:\oalgocraft\_tools\asm"),
-    ]
-    for root in roots:
-        if root.exists():
-            jars = sorted(str(p) for p in root.glob("asm*.jar"))
-            if len(jars) >= 2:
-                return os.pathsep.join(jars)
-    gradle_cache = Path.home() / ".gradle" / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm"
-    if gradle_cache.exists():
-        needed = []
-        for art in ("asm", "asm-tree", "asm-commons", "asm-util"):
-            matches = sorted((gradle_cache / art).rglob(f"{art}-9.*.jar"))
-            if matches:
-                needed.append(str(matches[-1]))
-        if len(needed) >= 2:
-            return os.pathsep.join(needed)
-    raise RuntimeError("OW2 ASM 9.x JARs not found")
 
 
 def _compile_helper(tmp: Path, javac: str, asm_cp: str) -> Path:

@@ -179,3 +179,70 @@ def find_java_tool(name: str) -> str:
 def find_java_tools() -> tuple[str, str]:
     """Return the paths of javac and java."""
     return find_java_tool("javac"), find_java_tool("java")
+
+
+ASM_PARTS = ("asm", "asm-tree", "asm-analysis", "asm-commons", "asm-util")
+# Folders under C:/oalgocraft where the scripts looked before they shared this function.
+OLD_ASM_FOLDERS = ("_build/asm", "_build/asm-libs", "_build/gradle-9.4.1/lib", "_tools/asm", "tools/asm") + tuple(
+    f"{server}/libraries/org/ow2/asm" for server in (
+        "_tech_lab_server", "_build/porter-test-server", "_build/gpucraft-test-server", "_build/_worldgen_bench",
+        "_qa_museum/srv_after_v5_test", "servers/oalgocraft-26.4", "prism"))
+
+
+class AsmNotFoundError(FileNotFoundError, RuntimeError):
+    """No OW2 ASM on this machine. Scripts catch one or the other base class."""
+
+
+def _asm_folders() -> list[Path]:
+    """Return the folders to look in, the most specific ones first."""
+    folders = [os.environ.get(name) for name in ("ASM_DIR", "OALGO_ASM_DIR", "OALGOCRAFT_ASM_DIR", "ASM_LIB_DIR")]
+    libraries = Path("libraries/org/ow2/asm")
+    if os.environ.get("LOCALAPPDATA"):
+        folders.append(Path(os.environ["LOCALAPPDATA"]) / "OalgoCraft" / "_client" / libraries)
+    gradle = Path(os.environ.get("GRADLE_USER_HOME") or Path.home() / ".gradle")
+    folders += [gradle / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm",
+                Path.home() / ".m2" / "repository" / "org" / "ow2" / "asm",
+                Path.home() / "Documents" / "OalgoCraft Server" / libraries]
+    return [Path(folder) for folder in folders if folder] + [Path("C:/oalgocraft") / old for old in OLD_ASM_FOLDERS]
+
+
+def _newest_asm(folder: Path) -> list[Path]:
+    """Return the jars of the newest ASM 9 in a folder that has asm and asm-tree, in the order of ASM_PARTS."""
+    versions: dict[tuple[int, ...], dict[str, Path]] = {}
+    for jar in sorted(folder.rglob("asm*-9.*.jar")):
+        found = re.fullmatch(r"(asm(?:-[a-z]+)?)-(9(?:\.\d+)+)\.jar", jar.name)
+        if found and found.group(1) in ASM_PARTS:
+            number = tuple(int(part) for part in found.group(2).split("."))
+            versions.setdefault(number, {}).setdefault(found.group(1), jar)
+    for _, jars in sorted(versions.items(), reverse=True):
+        if "asm" in jars and "asm-tree" in jars:
+            return [jars[part] for part in ASM_PARTS if part in jars]
+    return []
+
+
+def find_asm_jars(folder: str | Path | None = None) -> list[Path]:
+    """Return the jars of one version of OW2 ASM 9, asm and asm-tree first.
+
+    Looks in the given folder, then in the usual ones. A folder with all of ASM_PARTS wins over one with only some.
+    """
+    given = [Path(folder)] if folder else []
+    best: list[Path] = []
+    for place in given + _asm_folders():
+        jars = _newest_asm(place) if place.is_dir() else []
+        if len(jars) == len(ASM_PARTS) or (jars and place in given):
+            return jars
+        best = max(best, jars, key=len)
+    if not best:
+        raise AsmNotFoundError("Could not locate the OW2 ASM 9 jars. Give their folder with --asm-dir or ASM_LIB_DIR.")
+    return best
+
+
+def find_asm_paths(folder: str | Path | None = None) -> list[str]:
+    """Return find_asm_jars as text."""
+    return [str(jar) for jar in find_asm_jars(folder)]
+
+
+def find_asm_classpath(folder: str | Path | None = None) -> str:
+    """Return find_asm_jars as a Java class path. Without a folder, OALGO_ASM_CP can hold a finished one."""
+    ready = os.environ.get("OALGO_ASM_CP") or os.environ.get("ASM_CP")
+    return ready if ready and not folder else os.pathsep.join(find_asm_paths(folder))

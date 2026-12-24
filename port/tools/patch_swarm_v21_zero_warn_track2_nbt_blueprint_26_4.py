@@ -40,7 +40,7 @@ import sys
 import tempfile
 import zipfile
 
-from jar_tools import find_java_tool as find_jdk_bin
+from jar_tools import find_asm_jars, find_java_tool as find_jdk_bin
 
 ZIP_FIXED_DATE = (2026, 1, 1, 0, 0, 0)
 SIG_EXTS = (".SF", ".RSA", ".DSA", ".EC")
@@ -402,42 +402,6 @@ def patch_nbt_bytes(raw_entry: bytes) -> tuple[bytes, int]:
 
 def _ver_key(p: pathlib.Path) -> tuple[int, ...]:
     return tuple(int(x) for x in re.findall(r"\d+", p.stem))
-
-
-def find_asm_jars(asm_dir: pathlib.Path | None) -> list[pathlib.Path]:
-    roots: list[pathlib.Path] = []
-    if asm_dir:
-        roots.append(asm_dir)
-    env_dir = os.environ.get("ASM_DIR")
-    if env_dir:
-        roots.append(pathlib.Path(env_dir))
-    home = pathlib.Path.home()
-    roots.extend(
-        [
-            home / ".gradle" / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm",
-            pathlib.Path(r"C:\oalgocraft\_build\asm"),
-            pathlib.Path(r"C:\oalgocraft\port\tools\asm"),
-        ]
-    )
-    needed = ("asm-", "asm-tree-", "asm-util-")
-    found: dict[str, list[pathlib.Path]] = {k: [] for k in needed}
-    for root in roots:
-        if not root.exists():
-            continue
-        for jar in root.rglob("*.jar"):
-            name = jar.name
-            if name.endswith(("-sources.jar", "-javadoc.jar")):
-                continue
-            for prefix in needed:
-                if name.startswith(prefix) and re.fullmatch(re.escape(prefix) + r"\d+(?:\.\d+)*\.jar", name):
-                    found[prefix].append(jar)
-    result: list[pathlib.Path] = []
-    for prefix in needed:
-        cands = sorted(set(found[prefix]), key=_ver_key, reverse=True)
-        if not cands:
-            raise FileNotFoundError(f"Could not locate OW2 ASM JAR matching {prefix}*.jar")
-        result.append(cands[0])
-    return result
 
 
 def is_signature_entry(name: str) -> bool:

@@ -58,7 +58,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from jar_tools import write_zip_entry
+from jar_tools import find_asm_classpath, write_zip_entry
 
 CLIENT_DIR = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local")) / "OalgoCraft" / "_client"
 DEFAULT_MODS_DIR = Path(os.environ.get("OALGO_MODS_DIR", str(CLIENT_DIR / "game" / "mods")))
@@ -709,15 +709,6 @@ def rewrite_jar_atomic(jar_path: Path, replacements: dict[str, bytes]) -> None:
     finally:
         if tmp_path.exists():
             tmp_path.unlink()
-
-
-def find_asm_classpath(asm_dir: Path) -> str:
-    jars = sorted(str(p) for p in asm_dir.rglob("*.jar"))
-    names = {Path(j).name for j in jars}
-    for pref in ("asm-", "asm-tree-", "asm-util-"):
-        if not any(n.startswith(pref) for n in names):
-            raise FileNotFoundError(f"Missing {pref}*.jar under {asm_dir}")
-    return os.pathsep.join(jars)
 
 
 def run_asm(

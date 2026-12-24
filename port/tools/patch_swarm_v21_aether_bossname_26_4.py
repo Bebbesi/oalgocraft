@@ -35,7 +35,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from jar_tools import find_java_tool as find_java_bin
+from jar_tools import find_asm_jars, find_java_tool as find_java_bin
 
 TARGET_ENTRIES = (
     "com/aetherteam/aether/entity/monster/dungeon/boss/Slider.class",
@@ -265,37 +265,6 @@ public final class PatchAetherBossName {
     }
 }
 """
-
-
-def find_asm_jars(explicit_dir: str | None = None) -> list[Path]:
-    search_roots: list[Path] = []
-    if explicit_dir:
-        search_roots.append(Path(explicit_dir))
-    env_asm = os.environ.get("ASM_LIB_DIR")
-    if env_asm:
-        search_roots.append(Path(env_asm))
-    gradle_home = Path(os.environ.get("GRADLE_USER_HOME", str(Path.home() / ".gradle")))
-    search_roots.append(gradle_home / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm")
-    search_roots.append(Path.home() / ".m2" / "repository" / "org" / "ow2" / "asm")
-
-    asm_core: Path | None = None
-    asm_tree: Path | None = None
-    for root in search_roots:
-        if not root.is_dir():
-            continue
-        for p in sorted(root.rglob("*.jar"), reverse=True):
-            name = p.name
-            if not name.endswith(".jar") or "sources" in name or "javadoc" in name:
-                continue
-            if name.startswith("asm-") and len(name) > 4 and name[4].isdigit():
-                if asm_core is None:
-                    asm_core = p
-            elif name.startswith("asm-tree-") and len(name) > 9 and name[9].isdigit():
-                if asm_tree is None:
-                    asm_tree = p
-        if asm_core and asm_tree:
-            return [asm_core, asm_tree]
-    raise RuntimeError("Could not locate OW2 ASM 9.x (asm-9.*.jar and asm-tree-9.*.jar); set --asm-dir or ASM_LIB_DIR")
 
 
 def rewrite_jar_deterministically(jar_path: Path, replacements: dict[str, bytes]) -> None:

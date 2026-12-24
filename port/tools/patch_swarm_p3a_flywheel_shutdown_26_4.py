@@ -42,6 +42,8 @@ import time
 import zipfile
 from pathlib import Path
 
+from jar_tools import find_asm_paths as find_asm_jars
+
 TARGET_JAR = "flywheel-neoforge-1.0.7-mc26.4.jar"
 TARGET_CLASS = "dev/engine_room/flywheel/impl/task/ThreadGroupNotifier.class"
 
@@ -219,22 +221,6 @@ def find_executable(name: str, candidates: tuple[str, ...]) -> str:
     if found:
         return found
     raise FileNotFoundError(f"Could not locate {name}. Checked: {candidates}")
-
-
-def find_asm_jars(asm_dir: str | None) -> list[str]:
-    roots = ([Path(asm_dir)] if asm_dir else []) + [Path(c) for c in DEFAULT_ASM_ROOTS]
-    required = ("asm-9.", "asm-tree-9.", "asm-util-9.", "asm-analysis-9.")
-    for root in roots:
-        if not root.is_dir():
-            continue
-        jars: dict[str, str] = {}
-        for jar in sorted(root.rglob("asm*.jar")):
-            for req in required:
-                if jar.name.startswith(req) and req not in jars:
-                    jars[req] = str(jar)
-        if len(jars) == len(required):
-            return [jars[r] for r in required]
-    raise FileNotFoundError("Could not locate OW2 ASM 9.x jars (asm, asm-tree, asm-util, asm-analysis). Pass --asm-dir.")
 
 
 def verify_zip_integrity(jar_path: Path) -> None:

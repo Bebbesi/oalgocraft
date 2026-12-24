@@ -47,7 +47,7 @@ import sys
 import tempfile
 import zipfile
 
-from jar_tools import sha256_file
+from jar_tools import find_asm_jars, sha256_file
 
 ZIP_DT = (1980, 1, 1, 0, 0, 0)
 
@@ -489,41 +489,6 @@ public final class V21CreateBlocksPonderPatcher {
     }
 }
 '''
-
-
-def find_asm_jars() -> list[pathlib.Path]:
-    env_cp = os.environ.get("OALGO_ASM_CP")
-    if env_cp:
-        jars = [pathlib.Path(p) for p in env_cp.split(os.pathsep) if p]
-        if jars and all(p.exists() for p in jars):
-            return jars
-    search_roots = [
-        pathlib.Path(r"C:\oalgocraft\tools\asm"),
-        pathlib.Path(r"C:\oalgocraft\_tools\asm"),
-        pathlib.Path.home() / ".gradle" / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm",
-        pathlib.Path.home() / ".m2" / "repository" / "org" / "ow2" / "asm",
-        pathlib.Path(r"C:\oalgocraft\servers\oalgocraft-26.4\libraries\org\ow2\asm"),
-        pathlib.Path(r"C:\oalgocraft\prism\libraries\org\ow2\asm"),
-    ]
-    needed = ("asm-9.", "asm-tree-9.")
-    found: dict[str, pathlib.Path] = {}
-    for root in search_roots:
-        if not root.exists():
-            continue
-        for p in sorted(root.rglob("*.jar"), reverse=True):
-            name = p.name
-            if "sources" in name or "javadoc" in name:
-                continue
-            for prefix in needed:
-                if name.startswith(prefix) and prefix not in found:
-                    found[prefix] = p
-        if len(found) == len(needed):
-            break
-    if len(found) != len(needed):
-        raise RuntimeError(
-            "OW2 ASM 9.x jars (asm, asm-tree) not found. Set OALGO_ASM_CP."
-        )
-    return [found[k] for k in needed]
 
 
 def rewrite_jar_deterministic(

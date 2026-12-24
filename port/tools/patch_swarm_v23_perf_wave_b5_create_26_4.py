@@ -20,7 +20,6 @@ preserves ZIP_STORED on META-INF/jarjar/*.jar entries; atomic rewrite.
 from __future__ import annotations
 
 import argparse
-import glob
 import os
 import subprocess
 import sys
@@ -28,7 +27,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from jar_tools import find_java_tool as _find_jdk_bin
+from jar_tools import find_asm_paths as _find_asm_jars, find_java_tool as _find_jdk_bin
 
 TARGET_FPS = "com/simibubi/create/content/logistics/factoryBoard/FactoryPanelScreen.class"
 TARGET_FPS_MIXIN = "net/liukrast/eg/mixin/FactoryPanelScreenMixin.class"
@@ -36,23 +35,6 @@ TARGET_CLOCK = "net/pinkcats/createlazytick/Channel/ClockSyncPacket.class"
 TARGET_SYNC = "net/pinkcats/createlazytick/helper/NetworkSyncHelper.class"
 
 MARKER_BYTES = b"PENDING_REQUESTS"
-
-
-def _find_asm_jars() -> list[str]:
-    roots = [
-        r"C:\oalgocraft\_build\porter-test-server\libraries\org\ow2\asm",
-        r"C:\oalgocraft\_build\gpucraft-test-server\libraries\org\ow2\asm",
-        r"C:\oalgocraft\_build\_worldgen_bench\libraries\org\ow2\asm",
-        r"C:\oalgocraft\_build\gradle-9.4.1\lib",
-    ]
-    for r in roots:
-        if not os.path.isdir(r):
-            continue
-        asm = sorted(glob.glob(os.path.join(r, "**", "asm-9.*.jar"), recursive=True))
-        tree = sorted(glob.glob(os.path.join(r, "**", "asm-tree-9.*.jar"), recursive=True))
-        if asm and tree:
-            return [asm[-1], tree[-1]]
-    raise RuntimeError("Could not locate OW2 ASM 9.x (asm + asm-tree) JARs")
 
 
 PATCHER_JAVA = r"""

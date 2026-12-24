@@ -34,7 +34,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from jar_tools import find_java_tool as find_jdk_tool
+from jar_tools import find_asm_classpath as find_asm_cp, find_java_tool as find_jdk_tool
 
 TARGET_CLASS = "dev/ftb/mods/ftblibrary/sidebar/SidebarGroupGuiButton.class"
 TARGET_JAR_RE = re.compile(r"^FTB-Suite.*\.jar$", re.IGNORECASE)
@@ -125,17 +125,6 @@ public final class PatchFtbSidebarButton {
     }
 }
 """
-
-
-def find_asm_cp(explicit: str | None) -> str:
-    dirs = [explicit] if explicit else DEFAULT_ASM_DIRS
-    for d in dirs:
-        if not d or not os.path.isdir(d):
-            continue
-        jars = sorted(str(p) for p in Path(d).rglob("*.jar"))
-        if jars:
-            return os.pathsep.join(jars)
-    raise RuntimeError("Could not locate OW2 ASM 9.x jars; pass --asm-dir or set ASM_DIR")
 
 
 def discover_targets(paths: list[str]) -> list[Path]:

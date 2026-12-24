@@ -22,7 +22,6 @@ META-INF/jarjar/*.jar entries; deterministic timestamps; atomic rewrite.
 from __future__ import annotations
 
 import argparse
-import glob
 import os
 import subprocess
 import sys
@@ -30,7 +29,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from jar_tools import find_java_tool as _find_jdk_bin
+from jar_tools import find_asm_paths as _find_asm_jars, find_java_tool as _find_jdk_bin
 
 MARKER_CACHE = "com/tom/storagemod/OalgoStorageRegexCache.class"
 TARGET_TRACKER = "com/tom/storagemod/inventory/MultiInventoryAccess$MultiChangeTracker.class"
@@ -38,23 +37,6 @@ TARGET_SCREEN = "com/tom/storagemod/screen/AbstractStorageTerminalScreen.class"
 TARGET_MODEL = "com/jaquadro/minecraft/storagedrawers/client/model/PlatformDecoratedModel$PlatformDecoratedItemModel.class"
 
 FIXED_DT = (2026, 1, 1, 0, 0, 0)
-
-
-def _find_asm_jars() -> list[str]:
-    roots = [
-        r"C:\oalgocraft\_build\porter-test-server\libraries\org\ow2\asm",
-        r"C:\oalgocraft\_build\gpucraft-test-server\libraries\org\ow2\asm",
-        r"C:\oalgocraft\_build\_worldgen_bench\libraries\org\ow2\asm",
-        r"C:\oalgocraft\_build\gradle-9.4.1\lib",
-    ]
-    for r in roots:
-        if not os.path.isdir(r):
-            continue
-        asm = sorted(glob.glob(os.path.join(r, "**", "asm-9.*.jar"), recursive=True))
-        tree = sorted(glob.glob(os.path.join(r, "**", "asm-tree-9.*.jar"), recursive=True))
-        if asm and tree:
-            return [asm[-1], tree[-1]]
-    raise RuntimeError("Could not locate OW2 ASM 9.x (asm + asm-tree) JARs")
 
 
 HELPER_JAVA = r"""
