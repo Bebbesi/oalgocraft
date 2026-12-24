@@ -3,9 +3,9 @@
   "block": "port-26",
   "priority": 1,
   "status": "done",
-  "title": "Fix comparisons of different types in twelve ported mods",
+  "title": "Fix comparisons of different types in thirteen ported mods",
   "description": "Minecraft changed the type of many values, for example BuiltInLootTables now holds ResourceKeys. Ported code that calls equals on two different types compiles but is always false. Ice and Fire adds no loot to vanilla chests this way, and some Malum codex pages do not find their recipe. port/tools/patch_swarm_v23_mismatched_equals_26_4.py converts one side, so that both have the same type.",
   "depends_on": [],
   "touches": [],
-  "notes": "Found by scanning every class of the pack for equals calls between types that can never be equal. The jars still have to be patched and distributed: Abnormals, AntiqueAtlas, ClientQoL, Create, IceAndFire, Malum, Occultism, Supplementaries and Titanium suites, QoL-Bundle, cluttered."
+  "notes": "Found by scanning every class of the pack for equals calls between types that can never be equal. The jars still have to be patched and distributed: Abnormals, AntiqueAtlas, BOMD, ClientQoL, Create, IceAndFire, Malum, Occultism, Supplementaries and Titanium suites, QoL-Bundle, cluttered."
 }

@@ -3,13 +3,14 @@
 
 Bug: newer versions of Minecraft changed the type of many values, for example BuiltInLootTables now holds ResourceKeys
 and RecipeHolder.id() returns one. Object.equals takes anything, so identifier.equals(resourceKey) still compiles, but
-it is always false. What players lose:
+it is always false. The same goes for List.contains. What players lose:
 
 - Ice and Fire: manuscripts and silver never show up in chests of vanilla structures. The method that adds them is also
   missing in the event list of the port (EventIndex), so this script adds it there.
 - Malum: codex pages for spirit infusion and spirit repair do not find their recipe.
 - Create Ore Excavation: the vein finder never finds the vein of a recipe.
 - Antique Atlas: a new marker for the same nether portal on every trip.
+- Bosses of Mass Destruction: the obsidilith and the gauntlet are not immune to poison, wither and the like.
 - Occultism: advancements for one certain ritual are never granted.
 - Industrial Foregoing: plastic does not turn conveyors sticky, the infinity trident refuses its enchantments.
 - Construction wands: water and lava buckets are not recognized.
@@ -49,6 +50,7 @@ FIXED_ZIP_TIME = (2026, 1, 1, 0, 0, 0)
 SITES = {
     "com/github/alexthe666/iceandfire/event/ServerEvents": ("onChestGenerated", "ID_KEY", 17),
     "dev/vladeezyy/iceandfire/bus/EventIndex": ("register", "REGISTER_LOOT", 1),
+    "com/cerbon/bosses_of_mass_destruction/entity/util/EffectsImmunity": ("canBeAffected", "CONTAINS_HOLDER", 1),
     "com/klikli_dev/occultism/common/advancement/RitualTrigger$TriggerInstance": ("matches", "ID_KEY", 1),
     "com/sammy/malum/client/screen/codex/pages/recipe/SpiritInfusionPage": ("lambda$fromId$0", "KEY_ID", 1),
     "com/sammy/malum/client/screen/codex/pages/recipe/SpiritRepairPage": ("lambda$fromId$0", "KEY_ID", 1),
@@ -107,6 +109,7 @@ public final class PatchMismatchedEquals {
             case "OPTIONAL_TEXT" -> equals.owner.equals(OPTIONAL) && argument.equals(TEXT);
             case "COMPONENT_TEXT" -> equals.owner.equals(COMPONENT) && argument.equals(TEXT);
             case "STATE_BLOCK" -> equals.owner.equals(STATE);
+            case "CONTAINS_HOLDER" -> false;
             case "KEY_ID" -> equals.owner.equals(OBJECT); // the only comparison in these methods
             default -> throw new IllegalArgumentException(rule);
         };
@@ -208,8 +211,14 @@ public final class PatchMismatchedEquals {
         for (MethodNode method : node.methods) {
             if (!method.name.equals(methodName)) continue;
             for (AbstractInsnNode insn : method.instructions.toArray()) {
-                if (!(insn instanceof MethodInsnNode equals) || !equals.name.equals("equals")
-                        || !equals.desc.equals("(Ljava/lang/Object;)Z")) continue;
+                if (!(insn instanceof MethodInsnNode equals) || !equals.desc.equals("(Ljava/lang/Object;)Z")) continue;
+                if (rule.equals("CONTAINS_HOLDER") && equals.name.equals("contains")
+                        && produced(previousCode(equals)).equals(HOLDER)) { // list.contains(holder.value())
+                    method.instructions.insertBefore(equals,
+                            call(INVOKEINTERFACE, HOLDER, "value", "()Ljava/lang/Object;"));
+                    count++;
+                }
+                if (!equals.name.equals("equals")) continue;
                 if (!matches(rule, equals) || isPatched(rule, equals)) continue;
                 method.instructions.insert(equals, comparison(rule));
                 method.instructions.remove(equals);
