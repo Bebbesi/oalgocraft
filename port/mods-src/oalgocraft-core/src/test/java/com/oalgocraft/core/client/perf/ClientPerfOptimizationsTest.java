@@ -7,9 +7,13 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.ByteArrayInputStream;
 import java.io.InputStreamReader;
+import java.lang.reflect.Proxy;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -25,6 +29,10 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import net.minecraft.util.valueproviders.ConstantFloat;
+import net.minecraft.world.level.block.AirBlock;
+import net.minecraft.world.level.block.BarrierBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.StairBlock;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -106,13 +114,44 @@ class ClientPerfOptimizationsTest {
         assertNotSame(q1, qDiff);
         assertNotSame(c1, cDiff);
 
-        // MultiPart list dedup
+        // MultiPart list dedup (empty + non-empty with zero-alloc probe reuse)
         List<BlockStateModel> listA = ModelDedupPools.internMultiPartModels(List.of());
         assertTrue(listA.isEmpty());
+        BlockStateModel dummy1 = dummyModel("m1");
+        BlockStateModel dummy2 = dummyModel("m2");
+        List<BlockStateModel> mp1 = ModelDedupPools.internMultiPartModels(new ArrayList<>(List.of(dummy1, dummy2)));
+        List<BlockStateModel> mp2 = ModelDedupPools.internMultiPartModels(new ArrayList<>(List.of(dummy1, dummy2)));
+        List<BlockStateModel> mpDiff = ModelDedupPools.internMultiPartModels(new ArrayList<>(List.of(dummy2, dummy1)));
+        assertSame(mp1, mp2, "Identical MultiPart model lists must be canonicalized to the same instance");
+        assertNotSame(mp1, mpDiff, "Differently ordered MultiPart model lists must remain distinct");
         assertTrue(ModelDedupPools.totalPoolEntries() > 0);
 
         ModelDedupPools.clearAfterModelReload();
         assertEquals(0, ModelDedupPools.totalPoolEntries());
+    }
+
+    @Test
+    void modelGroupCollectorFastDetectsRenderShapeOverrides() {
+        Map<Class<?>, Boolean> cache = new IdentityHashMap<>();
+        assertTrue(ModelGroupCollectorFast.isUnmodifiedModelRenderShape(Block.class, cache));
+        assertTrue(ModelGroupCollectorFast.isUnmodifiedModelRenderShape(StairBlock.class, cache));
+        assertFalse(ModelGroupCollectorFast.isUnmodifiedModelRenderShape(AirBlock.class, cache));
+        assertFalse(ModelGroupCollectorFast.isUnmodifiedModelRenderShape(BarrierBlock.class, cache));
+        // Second lookup hits class cache.
+        assertTrue(ModelGroupCollectorFast.isUnmodifiedModelRenderShape(Block.class, cache));
+        assertFalse(ModelGroupCollectorFast.isUnmodifiedModelRenderShape(AirBlock.class, cache));
+    }
+
+    private static BlockStateModel dummyModel(String tag) {
+        return (BlockStateModel) Proxy.newProxyInstance(
+                BlockStateModel.class.getClassLoader(),
+                new Class<?>[] {BlockStateModel.class},
+                (proxy, method, args) -> switch (method.getName()) {
+                    case "hashCode" -> System.identityHashCode(proxy);
+                    case "equals" -> proxy == args[0];
+                    case "toString" -> "DummyBlockStateModel[" + tag + "]";
+                    default -> null;
+                });
     }
 
     @Test
