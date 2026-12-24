@@ -164,10 +164,18 @@ public final class SeedGenBiomeInitHelper {
             ResourceKey slicesKey = (ResourceKey) bpRegsCls.getField("MODDED_BIOME_SLICES").get(null);
             Optional<Registry<Object>> slicesRegOpt = registries.lookup(slicesKey);
             if (slicesRegOpt.isEmpty()) {
+                LOGGER.warn("[OalgoCraft] Blueprint MODDED_BIOME_SLICES registry missing in SeedGen RegistryAccess for {}", dimension.identifier());
                 return generator;
             }
             Set<Map.Entry<ResourceKey<Object>, Object>> entries = slicesRegOpt.get().entrySet();
             if (entries.isEmpty()) {
+                LOGGER.warn("[OalgoCraft] Blueprint MODDED_BIOME_SLICES registry is empty for {}", dimension.identifier());
+                return generator;
+            }
+
+            BiomeSource currentBs = generator.getBiomeSource();
+            String currentBsName = currentBs.getClass().getSimpleName();
+            if ("FixedBiomeSource".equals(currentBsName) || "CheckerboardColumnBiomeSource".equals(currentBsName)) {
                 return generator;
             }
 
@@ -197,7 +205,7 @@ public final class SeedGenBiomeInitHelper {
                     continue;
                 }
                 HashSet<?> levels = (HashSet<?>) levelsMethod.invoke(slice);
-                if (levels == null || !levels.contains(dimId)) {
+                if (!matchesDimension(levels, dimension, dimId)) {
                     continue;
                 }
                 Object provider = providerMethod.invoke(slice);
@@ -217,6 +225,9 @@ public final class SeedGenBiomeInitHelper {
             if (sliceList.isEmpty()) {
                 return generator;
             }
+            if (sliceList.size() == 1 && providerMethod.invoke(sliceList.getFirst().getSecond()) == origProvInstance) {
+                return generator;
+            }
             sliceList.sort(Comparator.comparing(Pair::getFirst, Identifier::compareTo));
 
             int sliceSize = 9;
@@ -230,6 +241,7 @@ public final class SeedGenBiomeInitHelper {
                 }
             } catch (Throwable ignored) {
             }
+            sliceSize = resolveDimensionSliceSize(registries, dimId, sliceSize);
 
             Class<?> mbsCls = Class.forName("com.teamabnormals.blueprint.common.world.modification.ModdedBiomeSource");
             Constructor<?> ctor = mbsCls.getConstructor(
@@ -256,6 +268,68 @@ public final class SeedGenBiomeInitHelper {
             LOGGER.warn("[OalgoCraft] Blueprint ModdedBiomeSource client init failed for {}: {}", dimension.identifier(), t.toString());
             return generator;
         }
+    }
+
+    /**
+     * Blueprint's {@code ModdedBiomeSlice#levels()} is a {@code HashSet<ResourceKey<Level>>}.
+     * Match by exact {@code ResourceKey}, by {@code Identifier}, or by any {@code ResourceKey}
+     * carrying the same dimension {@code Identifier} (e.g. {@code LEVEL_STEM} vs {@code DIMENSION}).
+     */
+    static boolean matchesDimension(Set<?> levels, ResourceKey<Level> dimension, Identifier dimId) {
+        return matchesDimension(levels, dimension, dimId, entry -> entry instanceof ResourceKey<?> rk ? rk.identifier() : null);
+    }
+
+    static boolean matchesDimension(
+            Set<?> levels,
+            Object dimension,
+            Object dimId,
+            java.util.function.Function<Object, Object> keyToId) {
+        if (levels == null || levels.isEmpty()) {
+            return false;
+        }
+        if ((dimension != null && levels.contains(dimension)) || (dimId != null && levels.contains(dimId))) {
+            return true;
+        }
+        if (dimId != null && keyToId != null) {
+            for (Object entry : levels) {
+                if (dimId.equals(keyToId.apply(entry))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static int resolveDimensionSliceSize(RegistryAccess registries, Identifier dimId, int defaultSize) {
+        try {
+            Class<?> dmCls = Class.forName("com.teamabnormals.blueprint.core.other.BlueprintDataMaps");
+            Object dmType = dmCls.getField("MODDED_BIOME_SLICE_SIZES").get(null);
+            Registry<?> stems = registries.lookup(Registries.LEVEL_STEM).orElse(null);
+            if (stems == null) {
+                Class<?> cwCls = Class.forName("mobius.seedrenderer.dh.ClientWorldgen");
+                Object cwStems = cwCls.getMethod("dimensions").invoke(null);
+                if (cwStems instanceof Registry<?> r) {
+                    stems = r;
+                }
+            }
+            if (stems != null) {
+                Method getDataMap = Registry.class.getMethod("getDataMap", Class.forName("net.neoforged.neoforge.registries.datamaps.DataMapType"));
+                Map<?, ?> map = (Map<?, ?>) getDataMap.invoke(stems, dmType);
+                if (map != null) {
+                    ResourceKey<LevelStem> stemKey = ResourceKey.create(Registries.LEVEL_STEM, dimId);
+                    Object entry = map.get(stemKey);
+                    if (entry != null) {
+                        int sz = (Integer) entry.getClass().getMethod("size").invoke(entry);
+                        if (sz > 0) {
+                            return sz;
+                        }
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return defaultSize;
     }
 
     private static void applyBiolith(RegistryAccess registries) {
