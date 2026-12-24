@@ -70,6 +70,7 @@ sourceSets {
 }
 
 neoForge.addModdingDependenciesTo(sourceSets.dhStubs)
+neoForge.addModdingDependenciesTo(sourceSets.test)
 
 dependencies {
     compileOnly sourceSets.dhStubs.output

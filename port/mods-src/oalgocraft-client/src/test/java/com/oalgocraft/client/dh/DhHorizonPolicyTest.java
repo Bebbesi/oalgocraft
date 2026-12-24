@@ -44,6 +44,37 @@ final class DhHorizonPolicyTest {
         assertEquals(nativeClip, prev);
     }
 
+    @Test
+    void secondSmallestRayIgnoresSingleCheckerboardGap() {
+        // Single missing chunk on 1 of 8 rays must NOT collapse near clip to 0
+        assertEquals(12, DhHorizonPolicy.secondSmallestRay(new int[]{12, 12, 12, 12, 12, 12, 12, 0}));
+        assertEquals(8, DhHorizonPolicy.secondSmallestRay(new int[]{12, 8, 10, 12, 12, 0, 12, 9}));
+        // Two rays at 0 -> legitimately returns 0
+        assertEquals(0, DhHorizonPolicy.secondSmallestRay(new int[]{12, 0, 12, 12, 12, 0, 12, 12}));
+        // All rays at 0 -> returns 0
+        assertEquals(0, DhHorizonPolicy.secondSmallestRay(new int[]{0, 0, 0, 0, 0, 0, 0, 0}));
+        // Edge cases
+        assertEquals(0, DhHorizonPolicy.secondSmallestRay(new int[]{}));
+        assertEquals(5, DhHorizonPolicy.secondSmallestRay(new int[]{5}));
+        assertEquals(3, DhHorizonPolicy.secondSmallestRay(new int[]{-2, 3, 7}));
+    }
+
+    @Test
+    void dynamicNearClipClampsTo32BlocksWhenPlayerChunkLoaded() {
+        float nativeClip = 172.8f; // RD=12 * 16 * 0.90f
+        // When player's own chunk is loaded, nearClip NEVER drops below 32.0f (2 chunks)
+        assertEquals(32.0f, DhHorizonPolicy.computeDynamicNearClip(nativeClip, 12, 0, true), 0.001f);
+        assertEquals(32.0f, DhHorizonPolicy.computeDynamicNearClip(nativeClip, 12, 1, true), 0.001f);
+        assertEquals(32.0f, DhHorizonPolicy.computeDynamicNearClip(nativeClip, 12, 2, true), 0.001f);
+        assertEquals(32.0f, DhHorizonPolicy.computeDynamicNearClip(nativeClip, 12, 3, true), 0.001f);
+        // Above 32.0f scales normally up to nativeClip
+        assertEquals(43.2f, DhHorizonPolicy.computeDynamicNearClip(nativeClip, 12, 4, true), 0.01f);
+        assertEquals(nativeClip, DhHorizonPolicy.computeDynamicNearClip(nativeClip, 12, 12, true), 0.001f);
+
+        // If nativeClip itself is smaller than 32.0f (e.g. tiny RD=2 with shaders), never exceed nativeClip
+        assertEquals(20.0f, DhHorizonPolicy.computeDynamicNearClip(20.0f, 4, 0, true), 0.001f);
+    }
+
     private record FakeSection(boolean canRender, long pos, byte detail, int cx, int cz) {}
 
     private static Comparator<FakeSection> combinedComparator(int playerX, int playerZ, int rd, byte rootDetail) {
