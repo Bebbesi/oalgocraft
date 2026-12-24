@@ -1,0 +1,11 @@
+{
+  "id": "port-26-disk-cache-content",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Refresh the disk caches when only kubejs/ or a generated pack changes",
+  "description": "The language, sound and tag caches of #500 and #501 are keyed by the files in mods/ and resourcepacks/ and by the names of the packs. A change in kubejs/assets, or in a pack that a mod generates from its config, kept the old texts, sounds and tags. The fingerprints now include the content of those packs.",
+  "depends_on": [],
+  "touches": [],
+  "notes": ""
+}

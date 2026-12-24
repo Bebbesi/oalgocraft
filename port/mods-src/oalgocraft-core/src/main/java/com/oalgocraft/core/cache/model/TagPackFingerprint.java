@@ -1,6 +1,7 @@
 package com.oalgocraft.core.cache.model;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -17,12 +18,16 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.WeakHashMap;
 import java.util.function.Function;
 import java.util.stream.Stream;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.VanillaPackResources;
+import net.minecraft.server.packs.resources.IoSupplier;
 import net.minecraft.server.packs.resources.ResourceManager;
 
 /**
@@ -98,17 +103,37 @@ public final class TagPackFingerprint {
             return;
         }
 
-        // Virtual/in-memory pack (e.g. vanilla or mod-generated): include sorted server namespaces
+        hashVirtualPack(md, pack);
+    }
+
+    /**
+     * The vanilla pack only changes with the version of the game. The other packs without a file come from a mod or a
+     * script, so their tags can change with a config while every file on disk stays the same.
+     */
+    static void hashVirtualPack(MessageDigest md, PackResources pack) {
+        boolean vanilla = pack instanceof VanillaPackResources;
         try {
-            Set<String> namespaces = pack.getNamespaces(PackType.SERVER_DATA);
-            List<String> sorted = new ArrayList<>(namespaces);
-            Collections.sort(sorted);
-            updateUtf(md, "NS:" + sorted.size());
-            for (String ns : sorted) {
+            Set<String> namespaces = new TreeSet<>(pack.getNamespaces(PackType.SERVER_DATA));
+            updateUtf(md, "NS:" + namespaces.size());
+            for (String ns : namespaces) {
                 updateUtf(md, ns);
+                if (!vanilla) {
+                    Map<String, IoSupplier<InputStream>> tags = new TreeMap<>();
+                    pack.listResources(PackType.SERVER_DATA, ns, "tags", (id, file) -> tags.put(id.toString(), file));
+                    updateLong(md, tags.size());
+                    for (Map.Entry<String, IoSupplier<InputStream>> tag : tags.entrySet()) {
+                        updateUtf(md, tag.getKey());
+                        try (InputStream in = tag.getValue().get()) {
+                            byte[] content = in.readAllBytes();
+                            updateLong(md, content.length);
+                            md.update(content);
+                        }
+                    }
+                }
             }
-        } catch (Throwable ignored) {
-            updateUtf(md, "NS:ERR");
+        } catch (Throwable ex) {
+            // Unknown content: never reuse a cache for it
+            updateUtf(md, "NS:ERR:" + System.nanoTime());
         }
     }
 
