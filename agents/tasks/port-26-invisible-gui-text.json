@@ -1,0 +1,13 @@
+{
+  "id": "port-26-invisible-gui-text",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Show 103 GUI texts that MC 26.4 does not draw",
+  "description": "MC 26.4 skips text whose color has no alpha. The fix looked only at the jars on two lists, so mods that came later were left out: 50 texts in the Create suite (mostly Numismatics and Extra Gauges) and 53 in 22 other jars. patch_swarm_p3p_gui_text_alpha now looks at every jar and replaces patch_swarm_p3o_create_gui.",
+  "depends_on": [
+    "port-26-lost-jar-patches"
+  ],
+  "touches": [],
+  "notes": "The task port-26-apply-lost-jar-patches brings it to players: run jar_patches.py apply for these jars too. Colors that a mod works out at run time are not covered."
+}
