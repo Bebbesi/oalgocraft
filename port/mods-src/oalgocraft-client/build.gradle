@@ -69,6 +69,8 @@ sourceSets {
     }
 }
 
+neoForge.addModdingDependenciesTo(sourceSets.dhStubs)
+
 dependencies {
     compileOnly sourceSets.dhStubs.output
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'

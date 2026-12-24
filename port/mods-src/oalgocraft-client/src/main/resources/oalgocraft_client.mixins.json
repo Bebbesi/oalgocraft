@@ -33,8 +33,9 @@
     "VulkanGpuSurfaceMixin",
     "OalgoLoadingOverlayMixin",
     "LanguageSelectScreenMixin",
-    "DhOverdrawAutoClampMixin",
-    "DhNearRingPriorityMixin"
+    "DhNearRingPriorityMixin",
+    "DhDynamicLoadedRadiusMixin",
+    "SeedGenBiomeInitMixin"
   ],
   "injectors": {
     "defaultRequire": 1

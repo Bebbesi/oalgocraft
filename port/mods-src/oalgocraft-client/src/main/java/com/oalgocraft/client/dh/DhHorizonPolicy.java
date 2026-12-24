@@ -6,23 +6,40 @@ package com.oalgocraft.client.dh;
  * overdraw clamping and TimSort strict weak ordering invariants.
  */
 public final class DhHorizonPolicy {
-    public static final float AUTO_OVERDRAW_MAX = 0.30f;
     public static final int NEAR_RING_EXTRA_BLOCKS = 384; // +24 chunks beyond vanilla render distance
     public static final int NEAR_RING_MIN_BLOCKS = 640;   // minimum 40-chunk near ring
+    public static final float MIN_DYNAMIC_NEAR_CLIP_BLOCKS = 1.0f;
+
+    /** 8-ray unit step directions (4 cardinal + 4 diagonal) for loaded-chunk radius probing. */
+    public static final int[] PROBE_RAY_DX = { 1, -1,  0,  0,  1,  1, -1, -1 };
+    public static final int[] PROBE_RAY_DZ = { 0,  0,  1, -1,  1, -1,  1, -1 };
 
     private DhHorizonPolicy() {}
 
     /**
-     * In DH AUTO overdraw mode ({@code configuredOverdraw < 0}), caps {@code overdrawFactor}
-     * at {@link #AUTO_OVERDRAW_MAX} (0.30f) so non-shader mode doesn't clip near LODs at 0.90f
-     * and open a void gap behind vanilla chunks. Preserves manual positive values, Iris shader
-     * mode (0.20f), and fast-movement dynamic reduction (&lt; 0.30f).
+     * Dynamically scales Distant Horizons' near clip plane distance when fewer than
+     * {@code optionsRd} chunks are actually loaded around the player (e.g. immediately after
+     * {@code /tp} or fast flight).
+     *
+     * <p>When {@code minLoadedRadius >= optionsRd}, returns {@code nativeNearClip} completely
+     * unchanged so DH's native shaders-OFF overdraw protection ({@code 0.90f}) keeps LODs out
+     * of translucent vanilla ocean water. When fewer chunks are loaded, scales proportionally
+     * to {@code max(0, minLoadedRadius - 1) / optionsRd}, clamped to {@code [1.0f, nativeNearClip]},
+     * sealing the void moat right up to the loaded chunk frontier.
      */
-    public static float clampAutoOverdrawFactor(float overdrawFactor, float configuredOverdraw) {
-        if (configuredOverdraw < 0.0f && overdrawFactor > AUTO_OVERDRAW_MAX) {
-            return AUTO_OVERDRAW_MAX;
+    public static float computeDynamicNearClip(float nativeNearClip, int optionsRd, int minLoadedRadius) {
+        if (nativeNearClip <= MIN_DYNAMIC_NEAR_CLIP_BLOCKS || optionsRd <= 1) {
+            return nativeNearClip;
         }
-        return overdrawFactor;
+        if (minLoadedRadius >= optionsRd) {
+            return nativeNearClip;
+        }
+        int safeLoaded = Math.max(0, minLoadedRadius - 1);
+        float scaled = nativeNearClip * ((float) safeLoaded / (float) optionsRd);
+        if (scaled < MIN_DYNAMIC_NEAR_CLIP_BLOCKS) {
+            return MIN_DYNAMIC_NEAR_CLIP_BLOCKS;
+        }
+        return Math.min(nativeNearClip, scaled);
     }
 
     /**

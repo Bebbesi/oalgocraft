@@ -64,7 +64,14 @@ neoForge {
     }
 }
 
+sourceSets {
+    dhStubs {
+        java.srcDir 'src/dhStubs/java'
+    }
+}
+
 dependencies {
+    compileOnly sourceSets.dhStubs.output
     // JEI 26.4: API only at compile time, full mod only in the dev client run (optional at runtime).
     compileOnly "mezz.jei:jei-26.4-common-api:${jei_version}"
     compileOnly "mezz.jei:jei-26.4-neoforge-api:${jei_version}"
