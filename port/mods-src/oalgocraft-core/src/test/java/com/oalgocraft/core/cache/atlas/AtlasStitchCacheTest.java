@@ -177,4 +177,33 @@ class AtlasStitchCacheTest {
         assertEquals(placements.get("mod0:block/sprite_0"), loaded.placements().get("mod0:block/sprite_0"));
         assertEquals(placements.get("mod49:block/sprite_49999"), loaded.placements().get("mod49:block/sprite_49999"));
     }
+
+    @Test
+    void clampedMipLevelForSmall4x4SpriteRoundTripsCleanly() {
+        List<AtlasStitchCache.SpriteDim> spritesWith4x4 = List.of(
+                new AtlasStitchCache.SpriteDim("minecraft:block/stone", 16, 16),
+                new AtlasStitchCache.SpriteDim("mod:block/tiny_4x4", 4, 4),
+                new AtlasStitchCache.SpriteDim("minecraft:missingno", 16, 16)
+        );
+        assertEquals(2, AtlasStitchCache.computeClampedMipLevel(4, spritesWith4x4));
+
+        Map<String, AtlasStitchCache.Placement> placements = new HashMap<>();
+        placements.put("minecraft:block/stone", new AtlasStitchCache.Placement(0, 0, 16, 16));
+        placements.put("mod:block/tiny_4x4", new AtlasStitchCache.Placement(32, 0, 4, 4));
+        placements.put("minecraft:missingno", new AtlasStitchCache.Placement(48, 0, 16, 16));
+
+        // Even if the request was built with unclamped maxMipLevel=4, save() + tryLoad() must
+        // store and restore the clamped post-stitch mipLevel=2 and padding=4 so 4 >> mip >= 1.
+        AtlasStitchCache.Request req = AtlasStitchCache.buildRequest(
+                "minecraft:textures/atlas/blocks.png", 16384, 4, 0, 16, spritesWith4x4
+        );
+        assertNotNull(req);
+        assertTrue(AtlasStitchCache.save(tempDir, req, 128, 64, 2, 4, placements));
+
+        AtlasStitchCache.CachedLayout loaded = AtlasStitchCache.tryLoad(tempDir, req);
+        assertNotNull(loaded);
+        assertEquals(2, loaded.mipLevel());
+        assertEquals(4, loaded.padding());
+        assertTrue((4 >> loaded.mipLevel()) >= 1);
+    }
 }
