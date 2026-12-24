@@ -1,6 +1,7 @@
 # Classes with a method that Minecraft 26.4 no longer calls, read by patch_swarm_v24_dead_overrides_26_4.py.
 # One line: class, then the names of the methods.
 blusunrize/immersiveengineering/common/blocks/IEEntityBlock canConnectRedstone
+cn/leolezury/eternalstarlight/neoforge/block/NeoTearBombBlock onCaughtFire
 com/Polarice3/Goety/client/render/block/BarracksBlockRenderer shouldRenderOffScreen
 com/Polarice3/Goety/client/render/block/DarkAltarRenderer shouldRenderOffScreen
 com/Polarice3/Goety/client/render/block/NightBeaconRenderer shouldRenderOffScreen
@@ -8,32 +9,109 @@ com/Polarice3/Goety/client/render/block/OminousBrazierStatueRenderer shouldRende
 com/Polarice3/Goety/client/render/block/OminousStatueRenderer shouldRenderOffScreen
 com/Polarice3/Goety/client/render/block/SculpturedStatueRenderer shouldRenderOffScreen
 com/Polarice3/Goety/client/render/block/TrainingBlockRenderer shouldRenderOffScreen
+com/Polarice3/Goety/client/render/model/BoundIllagerModel translateToHand
+com/Polarice3/Goety/client/render/model/ConquillagerModel translateToHand
+com/Polarice3/Goety/client/render/model/CultistModel translateToHand
+com/Polarice3/Goety/client/render/model/CultistServantModel translateToHand
+com/Polarice3/Goety/client/render/model/HauntedArmorModel translateToHand
+com/Polarice3/Goety/client/render/model/HauntedArmorStandModel translateToHand
+com/Polarice3/Goety/client/render/model/InquillagerModel translateToHand
+com/Polarice3/Goety/client/render/model/LichModeModel translateToHand
+com/Polarice3/Goety/client/render/model/PlayerZombieModel translateToHand
+com/Polarice3/Goety/client/render/model/SkeletonVillagerModel translateToHand
+com/Polarice3/Goety/client/render/model/SorcererModel translateToHand
+com/Polarice3/Goety/client/render/model/SunkenSkeletonModel translateToHand
+com/Polarice3/Goety/common/blocks/AnimatorBlock isPathfindable
+com/Polarice3/Goety/common/blocks/ArcaBlock isPathfindable
+com/Polarice3/Goety/common/blocks/BlazingCageBlock isPathfindable
+com/Polarice3/Goety/common/blocks/BlockPathBlock isPathfindable
 com/Polarice3/Goety/common/blocks/BookshelfBlock getEnchantPowerBonus
-com/Polarice3/Goety/common/blocks/GraveMonstrosityHeadBlock getCloneItemStack
-com/Polarice3/Goety/common/blocks/OminousIdolBlock getCloneItemStack
-com/Polarice3/Goety/common/blocks/RedstoneMonstrosityHeadBlock getCloneItemStack
+com/Polarice3/Goety/common/blocks/BrazierBlock isPathfindable
+com/Polarice3/Goety/common/blocks/BrewCauldronBlock isPathfindable
+com/Polarice3/Goety/common/blocks/CandelabraBlock isPathfindable
+com/Polarice3/Goety/common/blocks/CandlestickBlock isPathfindable
+com/Polarice3/Goety/common/blocks/ChandelierBlock isPathfindable
+com/Polarice3/Goety/common/blocks/CrystalBallBlock isPathfindable
+com/Polarice3/Goety/common/blocks/CursedCageBlock isPathfindable
+com/Polarice3/Goety/common/blocks/CursedInfuserBlock isPathfindable
+com/Polarice3/Goety/common/blocks/DarkAltarBlock isPathfindable
+com/Polarice3/Goety/common/blocks/DarkAnvilBlock isPathfindable
+com/Polarice3/Goety/common/blocks/EndMineralCauldronBlock getAnalogOutputSignal
+com/Polarice3/Goety/common/blocks/EndMudCauldronBlock getAnalogOutputSignal
+com/Polarice3/Goety/common/blocks/FirewoodBlock isPathfindable
+com/Polarice3/Goety/common/blocks/GraveGolemSkullBlock isPathfindable
+com/Polarice3/Goety/common/blocks/GraveMonstrosityHeadBlock getCloneItemStack isPathfindable
+com/Polarice3/Goety/common/blocks/GravestoneBlock isPathfindable
+com/Polarice3/Goety/common/blocks/GrimInfuserBlock isPathfindable
+com/Polarice3/Goety/common/blocks/HalfJadeCrystalLamp isPathfindable
+com/Polarice3/Goety/common/blocks/HauntedJugBlock isPathfindable
+com/Polarice3/Goety/common/blocks/HauntedMirrorBlock isPathfindable
+com/Polarice3/Goety/common/blocks/HookBellBlock isPathfindable
+com/Polarice3/Goety/common/blocks/JadeCrystalLamp isPathfindable
+com/Polarice3/Goety/common/blocks/LampBlock isPathfindable
+com/Polarice3/Goety/common/blocks/LayerBlock isPathfindable
+com/Polarice3/Goety/common/blocks/MagicThornBlock isPathfindable
+com/Polarice3/Goety/common/blocks/NecroBrazierBlock isPathfindable
+com/Polarice3/Goety/common/blocks/OminousIdolBlock getCloneItemStack isPathfindable
+com/Polarice3/Goety/common/blocks/OminousPyreBlock isPathfindable
+com/Polarice3/Goety/common/blocks/OssuaryBlock isPathfindable
+com/Polarice3/Goety/common/blocks/PaleCrystalBallBlock isPathfindable
+com/Polarice3/Goety/common/blocks/PedestalBlock isPathfindable
+com/Polarice3/Goety/common/blocks/PithosBlock getAnalogOutputSignal
+com/Polarice3/Goety/common/blocks/PlushieBlock isPathfindable
+com/Polarice3/Goety/common/blocks/PurpurLampBlock isPathfindable
+com/Polarice3/Goety/common/blocks/RedstoneGolemSkullBlock isPathfindable
+com/Polarice3/Goety/common/blocks/RedstoneMonstrosityHeadBlock getCloneItemStack isPathfindable
 com/Polarice3/Goety/common/blocks/ResonanceCrystalBlock getCloneItemStack
+com/Polarice3/Goety/common/blocks/ShriekObeliskBlock isPathfindable
+com/Polarice3/Goety/common/blocks/SnapWartsBlock isPathfindable
+com/Polarice3/Goety/common/blocks/SoulAbsorberBlock isPathfindable
+com/Polarice3/Goety/common/blocks/SoulCandlestickBlock isPathfindable
+com/Polarice3/Goety/common/blocks/SoulMenderBlock isPathfindable
+com/Polarice3/Goety/common/blocks/SpiderSacBlock getAnalogOutputSignal
+com/Polarice3/Goety/common/blocks/StashUrnBlock getAnalogOutputSignal isPathfindable
+com/Polarice3/Goety/common/blocks/StatueBlock isPathfindable
+com/Polarice3/Goety/common/blocks/TallSkullBlock isPathfindable
+com/Polarice3/Goety/common/blocks/ThinPillarBlock isPathfindable
+com/Polarice3/Goety/common/blocks/ThroneBlock isPathfindable
+com/Polarice3/Goety/common/blocks/UrnBlock getAnalogOutputSignal isPathfindable
+com/Polarice3/Goety/common/blocks/VoidBarrelBlock isPathfindable
+com/Polarice3/Goety/common/blocks/VoidCauldronBlock getAnalogOutputSignal
+com/Polarice3/Goety/common/blocks/VoidFrameBlock getAnalogOutputSignal isPathfindable
+com/Polarice3/Goety/common/blocks/VoidShrineBlock getAnalogOutputSignal isPathfindable
 com/Polarice3/Goety/common/blocks/WallGraveGolemSkullBlock getCloneItemStack
 com/Polarice3/Goety/common/blocks/WallGraveMonstrosityHeadBlock getCloneItemStack
 com/Polarice3/Goety/common/blocks/WallRedstoneGolemSkullBlock getCloneItemStack
 com/Polarice3/Goety/common/blocks/WallRedstoneMonstrosityHeadBlock getCloneItemStack
+com/Polarice3/Goety/common/blocks/WitchPoleBlock isPathfindable
 com/Polarice3/Goety/common/effects/GoetyBaseEffect applyEffectTick
-com/Polarice3/Goety/common/entities/ally/BlackBeast causeFallDamage
+com/Polarice3/Goety/common/entities/ally/AnimalSummon getExperienceReward
+com/Polarice3/Goety/common/entities/ally/BearServant$BearMeleeAttackGoal checkAndPerformAttack
+com/Polarice3/Goety/common/entities/ally/BlackBeast causeFallDamage swing
 com/Polarice3/Goety/common/entities/ally/CryptSlimeServant causeFallDamage
 com/Polarice3/Goety/common/entities/ally/HoglinServant blockedByShield
+com/Polarice3/Goety/common/entities/ally/Leapleaf shouldDropLoot
 com/Polarice3/Goety/common/entities/ally/MagmaCubeServant causeFallDamage
 com/Polarice3/Goety/common/entities/ally/TwilightGoat calculateFallDamage
+com/Polarice3/Goety/common/entities/ally/Whisperer shouldDropLoot
 com/Polarice3/Goety/common/entities/ally/golem/AbstractGolemServant causeFallDamage
 com/Polarice3/Goety/common/entities/ally/golem/RaiderGolemServant causeFallDamage
+com/Polarice3/Goety/common/entities/ally/golem/SquallGolem$AttackGoal checkAndPerformAttack
+com/Polarice3/Goety/common/entities/ally/golem/StoneMinistrosity swing
+com/Polarice3/Goety/common/entities/ally/illager/AbstractIllagerServant wantsToPickUp
 com/Polarice3/Goety/common/entities/ally/illager/StormCasterServant checkFallDamage
 com/Polarice3/Goety/common/entities/ally/illager/WindCallerServant checkFallDamage
 com/Polarice3/Goety/common/entities/ally/illager/raider/AllyTrampler blockedByShield
+com/Polarice3/Goety/common/entities/ally/illager/raider/AllyTrampler$TramplerMeleeAttackGoal checkAndPerformAttack
+com/Polarice3/Goety/common/entities/ally/illager/raider/AnimalRaiderServant getExperienceReward
 com/Polarice3/Goety/common/entities/ally/illager/raider/ModRavager blockedByShield
+com/Polarice3/Goety/common/entities/ally/illager/raider/Prisoner wantsToPickUp
 com/Polarice3/Goety/common/entities/ally/undead/Haunt causeFallDamage
 com/Polarice3/Goety/common/entities/ally/undead/bound/AbstractBoundIllager causeFallDamage
 com/Polarice3/Goety/common/entities/ally/undead/bound/BoundStormCaster checkFallDamage
 com/Polarice3/Goety/common/entities/ally/undead/bound/BoundWindCaller checkFallDamage
-com/Polarice3/Goety/common/entities/boss/Apostle canChangeDimensions causeFallDamage
+com/Polarice3/Goety/common/entities/ally/undead/zombie/ZombieVillagerServant wantsToPickUp
+com/Polarice3/Goety/common/entities/boss/Apostle canChangeDimensions causeFallDamage getExperienceReward
 com/Polarice3/Goety/common/entities/boss/EnderKeeper canChangeDimensions causeFallDamage
 com/Polarice3/Goety/common/entities/boss/Vizier canChangeDimensions
 com/Polarice3/Goety/common/entities/deco/HauntedPainting dropItem
@@ -41,13 +119,16 @@ com/Polarice3/Goety/common/entities/hostile/BoneLord causeFallDamage ignoreExplo
 com/Polarice3/Goety/common/entities/hostile/CryptSlime causeFallDamage
 com/Polarice3/Goety/common/entities/hostile/SkullLord causeFallDamage
 com/Polarice3/Goety/common/entities/hostile/Wight canChangeDimensions causeFallDamage
+com/Polarice3/Goety/common/entities/hostile/Wight$AttackGoal checkAndPerformAttack
 com/Polarice3/Goety/common/entities/hostile/ender/Endersent canChangeDimensions causeFallDamage checkFallDamage
 com/Polarice3/Goety/common/entities/hostile/illagers/HostileGolem causeFallDamage
+com/Polarice3/Goety/common/entities/hostile/illagers/HostileRedstoneGolem$AttackGoal checkAndPerformAttack
 com/Polarice3/Goety/common/entities/hostile/illagers/Minister canChangeDimensions
 com/Polarice3/Goety/common/entities/hostile/illagers/StormCaster checkFallDamage
 com/Polarice3/Goety/common/entities/hostile/illagers/Trampler blockedByShield
+com/Polarice3/Goety/common/entities/hostile/illagers/Trampler$TramplerMeleeAttackGoal checkAndPerformAttack
 com/Polarice3/Goety/common/entities/hostile/servants/VizierClone canChangeDimensions
-com/Polarice3/Goety/common/entities/neutral/AbstractBroodMother causeFallDamage
+com/Polarice3/Goety/common/entities/neutral/AbstractBroodMother causeFallDamage swing
 com/Polarice3/Goety/common/entities/neutral/AbstractReaper causeFallDamage checkFallDamage
 com/Polarice3/Goety/common/entities/neutral/AbstractWraith causeFallDamage
 com/Polarice3/Goety/common/entities/neutral/ApostleShade causeFallDamage
@@ -57,9 +138,15 @@ com/Polarice3/Goety/common/entities/neutral/CarrionFly causeFallDamage
 com/Polarice3/Goety/common/entities/neutral/Specter causeFallDamage checkFallDamage
 com/Polarice3/Goety/common/entities/neutral/SummonedFlying causeFallDamage checkFallDamage
 com/Polarice3/Goety/common/entities/neutral/Wildfire causeFallDamage
+com/Polarice3/Goety/common/entities/projectiles/EyeItemEntity lerpMotion
+com/Polarice3/Goety/common/entities/projectiles/FlyingItem lerpMotion
 com/Polarice3/Goety/common/entities/projectiles/Lavaball ignoreExplosion
 com/Polarice3/Goety/common/entities/projectiles/NetherMeteor ignoreExplosion
+com/Polarice3/Goety/common/entities/projectiles/SoulStar lerpMotion
+com/Polarice3/Goety/common/entities/projectiles/VoidShock lerpMotion
 com/Polarice3/Goety/common/entities/util/MirrorSpirit causeFallDamage
+com/Polarice3/Goety/common/entities/vehicle/PioneerRock interact
+com/Polarice3/Goety/common/items/UnholyBloodItem getDescriptionId
 com/Polarice3/Goety/common/items/curios/OminousCharmItem onCraftedBy
 com/Polarice3/Goety/common/items/curios/PendantOfHungerItem onCraftedBy
 com/Polarice3/Goety/common/items/curios/SeaAmuletItem onCraftedBy
@@ -75,6 +162,11 @@ com/Polarice3/Goety/common/world/processors/RotPotProcessor processBlock
 com/Polarice3/Goety/common/world/processors/WeatheredProcessor processBlock
 com/Polarice3/Goety/common/world/processors/WreckProcessor processBlock
 com/Vivideru/Goety/common/blocks/WhirlingCageBlock playerDestroy
+com/Vivideru/Goety/common/blocks/WolfTotemBlock isPathfindable
+com/aetherteam/aether/block/natural/BerryBushBlock entityInside
+com/aetherteam/aether/block/natural/BerryBushStemBlock entityInside
+com/aetherteam/aether/client/gui/component/inventory/LorePageButton onPress
+com/aetherteam/aether/client/gui/component/skins/ChangeSkinButton onPress
 com/bobmowzie/mowziesmobs/server/block/GongBlock neighborChanged
 com/bobmowzie/mowziesmobs/server/block/RakedSandBlock neighborChanged tick
 com/bobmowzie/mowziesmobs/server/entity/elokosa/EntityElokosa checkFallDamage
@@ -106,11 +198,13 @@ com/curseforge/macabre/entity/WitnessEntity checkFallDamage
 com/curseforge/macabre/entity/WitnessMawEntity checkFallDamage
 com/curseforge/macabre/entity/WitnessMawNightEntity checkFallDamage
 com/curseforge/macabre/entity/WitnessNightEntity checkFallDamage
+com/extendedae_plus/items/BasicCoreItem appendHoverText
+com/extendedae_plus/items/InfinityBigIntegerCellItem appendHoverText
 com/faboslav/friendsandfoes/common/block/CrabEggBlock fallOn
 com/faboslav/friendsandfoes/common/entity/WildfireEntity causeFallDamage
 com/github/L_Ender/cataclysm/blocks/Door_of_Seal_Block getOcclusionShape
 com/github/L_Ender/cataclysm/blocks/EMP_Block neighborChanged
-com/github/L_Ender/cataclysm/blocks/PointedIcicleBlock fallOn getOcclusionShape updateShape
+com/github/L_Ender/cataclysm/blocks/PointedIcicleBlock fallOn getOcclusionShape updateShape isPathfindable
 com/github/L_Ender/cataclysm/blocks/Sandstone_Poison_Dart_Trap neighborChanged
 com/github/L_Ender/cataclysm/effects/EffectAbyssal_Curse applyEffectTick
 com/github/L_Ender/cataclysm/effects/EffectAbyssal_Fear applyEffectTick
@@ -122,43 +216,61 @@ com/github/L_Ender/cataclysm/effects/EffectMonstrous applyEffectTick
 com/github/L_Ender/cataclysm/effects/EffectStun applyEffectTick
 com/github/L_Ender/cataclysm/effects/EffectWetness applyEffectTick
 com/github/L_Ender/cataclysm/entity/AnimationMonster/BossMonsters/The_Harbinger_Entity canChangeDimensions
-com/github/L_Ender/cataclysm/entity/AnimationMonster/Endermaptera_Entity causeFallDamage checkFallDamage
+com/github/L_Ender/cataclysm/entity/AnimationMonster/Endermaptera_Entity causeFallDamage checkFallDamage onInsideBlock
 com/github/L_Ender/cataclysm/entity/InternalAnimationMonster/AcropolisMonsters/Clawdian_Entity blockedByShield
 com/github/L_Ender/cataclysm/entity/InternalAnimationMonster/IABossMonsters/Maledictus/Maledictus_Entity causeFallDamage
+com/github/L_Ender/cataclysm/entity/effect/Wave_Entity lerpMotion
+com/github/L_Ender/cataclysm/entity/projectile/AbstractElemental_Spear lerpMotion
+com/github/L_Ender/cataclysm/entity/projectile/Eye_Of_Dungeon_Entity lerpMotion
+com/github/alexmodguy/alexscaves/server/block/AcidBlock entityInside
 com/github/alexmodguy/alexscaves/server/block/AmbersolLightBlock propagatesSkylightDown
 com/github/alexmodguy/alexscaves/server/block/BoneRibsBlock propagatesSkylightDown
 com/github/alexmodguy/alexscaves/server/block/ConfectionOvenBlock neighborChanged
 com/github/alexmodguy/alexscaves/server/block/CycadBlock isBonemealSuccess isValidBonemealTarget performBonemeal propagatesSkylightDown
-com/github/alexmodguy/alexscaves/server/block/DinosaurChopBlock pickupBlock
+com/github/alexmodguy/alexscaves/server/block/DinosaurChopBlock pickupBlock getAnalogOutputSignal
 com/github/alexmodguy/alexscaves/server/block/DrainBlock neighborChanged
-com/github/alexmodguy/alexscaves/server/block/FissurePrimalMagmaBlock getCloneItemStack
+com/github/alexmodguy/alexscaves/server/block/FissurePrimalMagmaBlock getCloneItemStack entityInside
 com/github/alexmodguy/alexscaves/server/block/GingerbreadDoorBlock neighborChanged
+com/github/alexmodguy/alexscaves/server/block/GuanoBlock entityInside
+com/github/alexmodguy/alexscaves/server/block/GuanoLayerBlock entityInside
 com/github/alexmodguy/alexscaves/server/block/MagnetBlock neighborChanged
-com/github/alexmodguy/alexscaves/server/block/NuclearSirenBlock neighborChanged
+com/github/alexmodguy/alexscaves/server/block/MuckBlock entityInside
+com/github/alexmodguy/alexscaves/server/block/NuclearBombBlock onCaughtFire
+com/github/alexmodguy/alexscaves/server/block/NuclearFurnaceComponentBlock entityInside
+com/github/alexmodguy/alexscaves/server/block/NuclearSirenBlock neighborChanged getAnalogOutputSignal
+com/github/alexmodguy/alexscaves/server/block/PrimalMagmaBlock entityInside
 com/github/alexmodguy/alexscaves/server/block/SirenLightBlock neighborChanged
 com/github/alexmodguy/alexscaves/server/block/SmallCandyCaneBlock propagatesSkylightDown
 com/github/alexmodguy/alexscaves/server/block/SprinklesBlock propagatesSkylightDown
 com/github/alexmodguy/alexscaves/server/block/SugarGlassBlock fallOn
+com/github/alexmodguy/alexscaves/server/block/TremorzillaEggBlock fallOn
+com/github/alexmodguy/alexscaves/server/block/UnrefinedWasteBlock entityInside
 com/github/alexmodguy/alexscaves/server/block/UraniumRodBlock pickupBlock
 com/github/alexmodguy/alexscaves/server/entity/item/FloaterEntity causeFallDamage
 com/github/alexmodguy/alexscaves/server/entity/item/NuclearBombEntity causeFallDamage
+com/github/alexmodguy/alexscaves/server/entity/living/AtlatitanEntity getExperienceReward
 com/github/alexmodguy/alexscaves/server/entity/living/BoundroidEntity checkFallDamage
 com/github/alexmodguy/alexscaves/server/entity/living/BoundroidWinchEntity checkFallDamage
 com/github/alexmodguy/alexscaves/server/entity/living/CandicornEntity calculateFallDamage
-com/github/alexmodguy/alexscaves/server/entity/living/CaramelCubeEntity calculateFallDamage
+com/github/alexmodguy/alexscaves/server/entity/living/CaramelCubeEntity calculateFallDamage getExperienceReward
 com/github/alexmodguy/alexscaves/server/entity/living/CorrodentEntity calculateFallDamage
 com/github/alexmodguy/alexscaves/server/entity/living/DeepOneMageEntity causeFallDamage checkFallDamage
-com/github/alexmodguy/alexscaves/server/entity/living/FerrouslimeEntity checkFallDamage
+com/github/alexmodguy/alexscaves/server/entity/living/FerrouslimeEntity checkFallDamage getExperienceReward
 com/github/alexmodguy/alexscaves/server/entity/living/ForsakenEntity checkFallDamage
 com/github/alexmodguy/alexscaves/server/entity/living/GloomothEntity causeFallDamage checkFallDamage
 com/github/alexmodguy/alexscaves/server/entity/living/GumWormEntity checkFallDamage
+com/github/alexmodguy/alexscaves/server/entity/living/LanternfishEntity handleAirSupply
 com/github/alexmodguy/alexscaves/server/entity/living/LicowitchEntity calculateFallDamage
-com/github/alexmodguy/alexscaves/server/entity/living/LuxtructosaurusEntity checkFallDamage
+com/github/alexmodguy/alexscaves/server/entity/living/LuxtructosaurusEntity checkFallDamage getExperienceReward
 com/github/alexmodguy/alexscaves/server/entity/living/MagnetronEntity causeFallDamage checkFallDamage
 com/github/alexmodguy/alexscaves/server/entity/living/NotorEntity checkFallDamage
-com/github/alexmodguy/alexscaves/server/entity/living/RadgillEntity calculateFallDamage
+com/github/alexmodguy/alexscaves/server/entity/living/RadgillEntity calculateFallDamage handleAirSupply
+com/github/alexmodguy/alexscaves/server/entity/living/SeaPigEntity handleAirSupply
 com/github/alexmodguy/alexscaves/server/entity/living/SubterranodonEntity checkFallDamage
+com/github/alexmodguy/alexscaves/server/entity/living/SweetishFishEntity handleAirSupply
 com/github/alexmodguy/alexscaves/server/entity/living/TeletorEntity causeFallDamage checkFallDamage
+com/github/alexmodguy/alexscaves/server/entity/living/TremorzillaEntity getExperienceReward
+com/github/alexmodguy/alexscaves/server/entity/living/TrilocarisEntity handleAirSupply
 com/github/alexmodguy/alexscaves/server/entity/living/VesperEntity checkFallDamage
 com/github/alexmodguy/alexscaves/server/entity/living/WatcherEntity causeFallDamage checkFallDamage
 com/github/alexmodguy/alexscaves/server/level/structure/processor/LollipopProcessor processBlock
@@ -166,6 +278,7 @@ com/github/alexmodguy/alexscaves/server/level/structure/processor/SodaBottleProc
 com/github/alexmodguy/alexscaves/server/level/structure/processor/UndergroundCabinProcessor processBlock
 com/github/alexmodguy/alexscaves/server/level/structure/processor/WhalefallProcessor processBlock
 com/github/alexmodguy/alexscaves/server/potion/RageEffect onMobRemoved
+com/github/alexthe666/alexsmobs/block/BlockBananaPeel entityInside
 com/github/alexthe666/alexsmobs/block/BlockBananaSlugSlime propagatesSkylightDown
 com/github/alexthe666/alexsmobs/block/BlockCrystalizedMucus getLightBlock updateShape
 com/github/alexthe666/alexsmobs/block/BlockEndPirateAnchor neighborChanged
@@ -179,7 +292,8 @@ com/github/alexthe666/alexsmobs/block/BlockSculkBoomer neighborChanged
 com/github/alexthe666/alexsmobs/block/BlockSkunkSpray propagatesSkylightDown
 com/github/alexthe666/alexsmobs/block/BlockVoidWormBeak neighborChanged
 com/github/alexthe666/alexsmobs/entity/EntityBaldEagle causeFallDamage checkFallDamage
-com/github/alexthe666/alexsmobs/entity/EntityBananaSlug canTrample causeFallDamage checkFallDamage
+com/github/alexthe666/alexsmobs/entity/EntityBananaSlug canTrample causeFallDamage checkFallDamage onInsideBlock
+com/github/alexthe666/alexsmobs/entity/EntityBlobfish handleAirSupply
 com/github/alexthe666/alexsmobs/entity/EntityBlueJay causeFallDamage checkFallDamage
 com/github/alexthe666/alexsmobs/entity/EntityBoneSerpent canBeLeashed
 com/github/alexthe666/alexsmobs/entity/EntityBunfungus causeFallDamage checkFallDamage
@@ -189,21 +303,23 @@ com/github/alexthe666/alexsmobs/entity/EntityCosmaw causeFallDamage checkFallDam
 com/github/alexthe666/alexsmobs/entity/EntityCosmicCod causeFallDamage checkFallDamage
 com/github/alexthe666/alexsmobs/entity/EntityCrimsonMosquito causeFallDamage checkFallDamage
 com/github/alexthe666/alexsmobs/entity/EntityCrow canTrample causeFallDamage checkFallDamage
+com/github/alexthe666/alexsmobs/entity/EntityDevilsHolePupfish handleAirSupply
 com/github/alexthe666/alexsmobs/entity/EntityDropBear checkFallDamage
 com/github/alexthe666/alexsmobs/entity/EntityEndergrade causeFallDamage checkFallDamage
 com/github/alexthe666/alexsmobs/entity/EntityEnderiophage causeFallDamage checkFallDamage
 com/github/alexthe666/alexsmobs/entity/EntityFarseer causeFallDamage checkFallDamage
 com/github/alexthe666/alexsmobs/entity/EntityFlutter causeFallDamage checkFallDamage
 com/github/alexthe666/alexsmobs/entity/EntityFly causeFallDamage checkFallDamage
-com/github/alexthe666/alexsmobs/entity/EntityFlyingFish causeFallDamage checkFallDamage
+com/github/alexthe666/alexsmobs/entity/EntityFlyingFish causeFallDamage checkFallDamage handleAirSupply
 com/github/alexthe666/alexsmobs/entity/EntityFroststalker causeFallDamage checkFallDamage
 com/github/alexthe666/alexsmobs/entity/EntityGuster causeFallDamage checkFallDamage
 com/github/alexthe666/alexsmobs/entity/EntityHummingbird causeFallDamage checkFallDamage
 com/github/alexthe666/alexsmobs/entity/EntityJerboa causeFallDamage checkFallDamage
 com/github/alexthe666/alexsmobs/entity/EntityKangaroo causeFallDamage checkFallDamage
 com/github/alexthe666/alexsmobs/entity/EntityLaviathan causeFallDamage checkFallDamage
-com/github/alexthe666/alexsmobs/entity/EntityLeafcutterAnt canTrample causeFallDamage checkFallDamage
-com/github/alexthe666/alexsmobs/entity/EntityMurmurHead causeFallDamage checkFallDamage
+com/github/alexthe666/alexsmobs/entity/EntityLeafcutterAnt canTrample causeFallDamage checkFallDamage onInsideBlock
+com/github/alexthe666/alexsmobs/entity/EntityLobster handleAirSupply
+com/github/alexthe666/alexsmobs/entity/EntityMurmurHead causeFallDamage checkFallDamage getExperienceReward
 com/github/alexthe666/alexsmobs/entity/EntityPotoo causeFallDamage checkFallDamage
 com/github/alexthe666/alexsmobs/entity/EntityRoadrunner causeFallDamage checkFallDamage
 com/github/alexthe666/alexsmobs/entity/EntityRockyRoller causeFallDamage checkFallDamage
@@ -214,14 +330,15 @@ com/github/alexthe666/alexsmobs/entity/EntitySnowLeopard causeFallDamage checkFa
 com/github/alexthe666/alexsmobs/entity/EntitySoulVulture causeFallDamage checkFallDamage
 com/github/alexthe666/alexsmobs/entity/EntitySpectre causeFallDamage checkFallDamage
 com/github/alexthe666/alexsmobs/entity/EntityStraddler canStandOnFluid checkFallDamage
-com/github/alexthe666/alexsmobs/entity/EntityStradpole canStandOnFluid
-com/github/alexthe666/alexsmobs/entity/EntitySugarGlider canTrample causeFallDamage checkFallDamage
+com/github/alexthe666/alexsmobs/entity/EntityStradpole canStandOnFluid handleAirSupply
+com/github/alexthe666/alexsmobs/entity/EntitySugarGlider canTrample causeFallDamage checkFallDamage onInsideBlock
 com/github/alexthe666/alexsmobs/entity/EntitySunbird causeFallDamage checkFallDamage
 com/github/alexthe666/alexsmobs/entity/EntityTarantulaHawk causeFallDamage checkFallDamage
 com/github/alexthe666/alexsmobs/entity/EntityTiger causeFallDamage checkFallDamage
 com/github/alexthe666/alexsmobs/entity/EntityToucan causeFallDamage checkFallDamage
-com/github/alexthe666/alexsmobs/entity/EntityUnderminer causeFallDamage checkFallDamage
-com/github/alexthe666/alexsmobs/entity/EntityVoidWorm canBeLeashed
+com/github/alexthe666/alexsmobs/entity/EntityTriops handleAirSupply
+com/github/alexthe666/alexsmobs/entity/EntityUnderminer causeFallDamage checkFallDamage wantsToPickUp
+com/github/alexthe666/alexsmobs/entity/EntityVoidWorm canBeLeashed getExperienceReward
 com/github/alexthe666/alexsmobs/entity/EntityWarpedMosco causeFallDamage checkFallDamage
 com/github/alexthe666/alexsmobs/entity/EntityWarpedToad causeFallDamage checkFallDamage
 com/github/alexthe666/iceandfire/block/BlockDreadPortal neighborChanged
@@ -238,10 +355,10 @@ com/hollingsworth/arsnouveau/common/block/SummonBed neighborChanged
 com/hollingsworth/arsnouveau/common/entity/AbstractFlyingCreature causeFallDamage checkFallDamage
 com/hollingsworth/arsnouveau/common/entity/EnchantedFallingBlock causeFallDamage
 com/hollingsworth/arsnouveau/common/entity/WildenChimera canChangeDimensions
-com/mcwfurnitures/kikoz/objects/TallFurniture tick
-com/mcwfurnitures/kikoz/objects/WideFurniture tick
-com/mcwfurnitures/kikoz/objects/counters/CupboardCounter tick
-com/mcwfurnitures/kikoz/objects/counters/StorageCounter tick
+com/mcwfurnitures/kikoz/objects/TallFurniture tick getAnalogOutputSignal
+com/mcwfurnitures/kikoz/objects/WideFurniture tick getAnalogOutputSignal
+com/mcwfurnitures/kikoz/objects/counters/CupboardCounter tick getAnalogOutputSignal
+com/mcwfurnitures/kikoz/objects/counters/StorageCounter tick getAnalogOutputSignal
 com/mcwroofs/kikoz/objects/roofs/RoofBlock getOcclusionShape
 com/mcwwindows/kikoz/objects/Blinds getLightBlock
 com/mcwwindows/kikoz/objects/Shutter getOcclusionShape
@@ -250,33 +367,73 @@ com/mrh0/createaddition/blocks/electric_motor/ElectricMotorBlock neighborChanged
 com/mrh0/createaddition/blocks/liquid_blaze_burner/LiquidBlazeBurnerBlock animateTick
 com/oierbravo/create_mechanical_extruder/components/extruder/AbstractExtruderRenderer shouldRenderOffScreen
 com/oierbravo/createsifter/content/contraptions/components/sifter/AbstractSifterRenderer shouldRenderOffScreen
-com/ordana/spelunkery/blocks/ChannelSluiceBlock getCloneItemStack
+com/ordana/spelunkery/blocks/ChannelSluiceBlock getCloneItemStack getAnalogOutputSignal
+com/ordana/spelunkery/blocks/DiamondGrindstoneBlock getAnalogOutputSignal
 com/ordana/spelunkery/blocks/MineomiteBlock wasExploded
-com/ordana/spelunkery/blocks/rock_salt/RockSaltBlock updateShape
+com/ordana/spelunkery/blocks/nephrite/CarvedNephriteBlock getAnalogOutputSignal
+com/ordana/spelunkery/blocks/nephrite/NephriteSiphonBlock entityInside
+com/ordana/spelunkery/blocks/rock_salt/RockSaltBlock updateShape getAnalogOutputSignal
+com/ordana/spelunkery/blocks/rock_salt/RockSaltCrystalBlock getAnalogOutputSignal
+com/ordana/spelunkery/blocks/rock_salt/RockSaltSlab getAnalogOutputSignal
+com/ordana/spelunkery/blocks/rock_salt/RockSaltStairs getAnalogOutputSignal
+com/ordana/spelunkery/blocks/rock_salt/RockSaltWall getAnalogOutputSignal
+com/ordana/spelunkery/blocks/rock_salt/SaltBlock isPathfindable
 com/sammy/malum/common/entity/AscendingBlockEntity causeFallDamage
 com/sammy/minersdelight/content/block/sticky_basket/StickyBasketBlock getOcclusionShape
 com/simibubi/create/content/decoration/steamWhistle/WhistleBlock updateShape
 com/simibubi/create/content/decoration/steamWhistle/WhistleExtenderBlock updateShape
 com/simibubi/create/content/trains/track/TrackBlock animateTick
+com/soytutta/mynethersdelight/common/block/LetiosCompostBlock getAnalogOutputSignal
+com/soytutta/mynethersdelight/common/block/feasts/BreadLoafBlock getAnalogOutputSignal
+com/soytutta/mynethersdelight/common/block/feasts/MagmaCakeBlock getAnalogOutputSignal
+com/soytutta/mynethersdelight/common/block/feasts/StriderloafBlock getAnalogOutputSignal
+com/soytutta/mynethersdelight/common/block/feasts/StuffedHoglinBlock getAnalogOutputSignal
 com/soytutta/mynethersdelight/common/effect/GoodPungentEffect applyEffectTick
 com/soytutta/mynethersdelight/common/effect/PungentEffect applyEffectTick
+com/tacz/guns/item/AmmoItem appendHoverText
+com/teamabnormals/upgrade_aquatic/common/block/JellyWallTorchBlock updateShape
 com/teammetallurgy/aquaculture/block/TackleBoxBlock playerDestroy
 com/telepathicgrunt/repurposedstructures/world/processors/SuperGravityProcessor processBlock
+com/vicmatskiv/pointblank/client/gui/CraftingScreen hasClickedOutside
 cy/jdkdigital/productivebees/common/block/Jar propagatesSkylightDown
+dev/xkmc/fruitsdelight/content/block/BaseCakeBlock getAnalogOutputSignal
+earth/terrarium/adastra/client/components/machines/ConfigurationButton onPress
 earth/terrarium/adastra/common/blocks/FlagBlock updateShape
 earth/terrarium/adastra/common/blocks/GlobeBlock neighborChanged updateShape
 earth/terrarium/adastra/common/blocks/LaunchPadBlock neighborChanged wasExploded
 earth/terrarium/adastra/common/blocks/SlidingDoorBlock neighborChanged wasExploded
-earth/terrarium/adastra/common/blocks/base/MachineBlock neighborChanged
-earth/terrarium/adastra/common/blocks/fluids/CryoFuelLiquidBlock neighborChanged
+earth/terrarium/adastra/common/blocks/base/MachineBlock neighborChanged getAnalogOutputSignal
+earth/terrarium/adastra/common/blocks/fluids/CryoFuelLiquidBlock neighborChanged entityInside
 earth/terrarium/adastra/common/blocks/pipes/PipeBlock updateShape
 earth/terrarium/adastra/common/entities/vehicles/Lander causeFallDamage
-earth/terrarium/adastra/common/entities/vehicles/Vehicle canBeCollidedWith
+earth/terrarium/adastra/common/entities/vehicles/Vehicle canBeCollidedWith interact
+earth/terrarium/adastra/common/entities/vehicles/VehiclePart interact
+earth/terrarium/adastra/common/items/EtrionicCapacitorItem appendHoverText inventoryTick
+earth/terrarium/adastra/common/items/GasTankItem appendHoverText
+earth/terrarium/adastra/common/items/Ti69Item appendHoverText
+earth/terrarium/adastra/common/items/TooltipBlockItem appendHoverText
+earth/terrarium/adastra/common/items/WrenchItem appendHoverText
+earth/terrarium/adastra/common/items/ZipGunItem appendHoverText
+earth/terrarium/adastra/common/items/armor/SpaceSuitItem appendHoverText
+earth/terrarium/adastra/common/items/machines/EnergizerBlockItem appendHoverText
+earth/terrarium/adastra/common/items/vehicles/VehicleItem appendHoverText
+earth/terrarium/adastra/compat264/ArmorItemCompat inventoryTick
+ianm1647/expandeddelight/common/block/MilkCaskBlock getAnalogOutputSignal
 immersive_aircraft/entity/VehicleEntity checkFallDamage
 mctmods/immersivetechnology/common/blocks/metal/FluidValveBlock canConnectRedstone
 mctmods/immersivetechnology/common/blocks/metal/LoadControllerBlock canConnectRedstone
 mctmods/immersivetechnology/common/blocks/metal/StackLimiterBlock canConnectRedstone
 net/acetheeldritchking/cataclysm_spellbooks/effects/potion/VoidRunePotionEffect applyEffectTick
+net/acetheeldritchking/cataclysm_spellbooks/entity/mobs/SummonedAmethystCrab shouldDropLoot
+net/acetheeldritchking/cataclysm_spellbooks/entity/mobs/SummonedAptrgangr shouldDropLoot
+net/acetheeldritchking/cataclysm_spellbooks/entity/mobs/SummonedDraugur shouldDropLoot
+net/acetheeldritchking/cataclysm_spellbooks/entity/mobs/SummonedEliteDraugur shouldDropLoot
+net/acetheeldritchking/cataclysm_spellbooks/entity/mobs/SummonedIgnitedBerserker shouldDropLoot
+net/acetheeldritchking/cataclysm_spellbooks/entity/mobs/SummonedIgnitedRevenant shouldDropLoot
+net/acetheeldritchking/cataclysm_spellbooks/entity/mobs/SummonedKoboldiator shouldDropLoot
+net/acetheeldritchking/cataclysm_spellbooks/entity/mobs/SummonedKoboleton shouldDropLoot
+net/acetheeldritchking/cataclysm_spellbooks/entity/mobs/SummonedPhantomRemnant shouldDropLoot
+net/acetheeldritchking/cataclysm_spellbooks/entity/mobs/SummonedRoyalDraugur shouldDropLoot
 net/arphex/entity/AntArsonistDroneEntity checkFallDamage
 net/arphex/entity/ArachnoidShadowCloneEntity checkFallDamage
 net/arphex/entity/AscendSphereAnimEntity checkFallDamage
@@ -340,12 +497,70 @@ net/brnbrd/delightful/common/block/MiniBlock getOcclusionShape
 net/brnbrd/delightful/common/block/SlicedGourdBlock getOcclusionShape
 net/brnbrd/delightful/common/block/SlicedMelonBlock getOcclusionShape
 net/brnbrd/delightful/common/block/SlicedMiniMelonBlock getOcclusionShape
+net/dakotapride/garnished/block/DragonBreathFluidBlock entityInside
 net/dakotapride/garnished/block/NetherLichenBlock propagatesSkylightDown
-net/dakotapride/garnished/block/VoltaicSeagrassBlock isBonemealSuccess isValidBonemealTarget performBonemeal
+net/dakotapride/garnished/block/NumbingParchmentBlock$Carpet entityInside
+net/dakotapride/garnished/block/VoltaicSeagrassBlock isBonemealSuccess isValidBonemealTarget performBonemeal entityInside
+net/dakotapride/garnished/block/cake/AnniversaryCakeBlock getAnalogOutputSignal isPathfindable
 net/dakotapride/garnished/block/nut/NutLeavesBlock getLightBlock updateShape
 net/dakotapride/garnished/block/sepia/SoulFungusColonyBlock getCloneItemStack isBonemealSuccess isValidBonemealTarget performBonemeal
 net/dakotapride/garnished/fluid/GarnishedFlowingFluid canConvertToSource
+net/dakotapride/garnished/item/AppleCiderFoodItem appendHoverText
+net/dakotapride/garnished/item/BewilderedPastryFoodItem appendHoverText
+net/dakotapride/garnished/item/BitterAlmondFoodItem appendHoverText
+net/dakotapride/garnished/item/BitterAppleCiderFoodItem appendHoverText
+net/dakotapride/garnished/item/BottledEnderJellyFoodItem appendHoverText
+net/dakotapride/garnished/item/BottledPeanutOilItem appendHoverText
+net/dakotapride/garnished/item/CashewFruitItem appendHoverText
+net/dakotapride/garnished/item/ChocolateGlazedNutFoodItem appendHoverText
+net/dakotapride/garnished/item/ChocolateGlazedNutMixFoodItem appendHoverText
+net/dakotapride/garnished/item/ChorusCookieFoodItem appendHoverText
+net/dakotapride/garnished/item/CinderFlourNutFoodItem appendHoverText
+net/dakotapride/garnished/item/ConditionalEffectItem appendHoverText
+net/dakotapride/garnished/item/CookedTenebrousMeatFoodItem appendHoverText
+net/dakotapride/garnished/item/CosmicBrewFoodItem appendHoverText
+net/dakotapride/garnished/item/DesolateStewFoodItem appendHoverText
+net/dakotapride/garnished/item/EtherealConcoctionFoodItem appendHoverText
+net/dakotapride/garnished/item/FermentedCashewMixtureItem appendHoverText
+net/dakotapride/garnished/item/FishySurpriseFoodItem appendHoverText
+net/dakotapride/garnished/item/GalvanicHauntingFoodItem appendHoverText
+net/dakotapride/garnished/item/GarnishedNutFoodItem appendHoverText
+net/dakotapride/garnished/item/GarnishedSweetBerriesFoodItem appendHoverText
+net/dakotapride/garnished/item/GloomyGatheringFoodItem appendHoverText
+net/dakotapride/garnished/item/HoneyedNutFoodItem appendHoverText
+net/dakotapride/garnished/item/HoneyedNutMixFoodItem appendHoverText
+net/dakotapride/garnished/item/HoneyedSweetBerriesFoodItem appendHoverText
+net/dakotapride/garnished/item/IcyMasticChunkFoodItem appendHoverText
+net/dakotapride/garnished/item/IlluminatingCocktailItem appendHoverText
+net/dakotapride/garnished/item/IncendiaryStewFoodItem appendHoverText
+net/dakotapride/garnished/item/IniquitousBrewFoodItem appendHoverText
+net/dakotapride/garnished/item/MeltedCinderFlourNutFoodItem appendHoverText
+net/dakotapride/garnished/item/MeltedCinderFlourNutWithEffectFoodItem appendHoverText
+net/dakotapride/garnished/item/MerryTreatFoodItem appendHoverText
+net/dakotapride/garnished/item/MoltenStewFoodItem appendHoverText
+net/dakotapride/garnished/item/NutMixFoodItem appendHoverText
+net/dakotapride/garnished/item/OmniscientStewFoodItem appendHoverText
+net/dakotapride/garnished/item/PhantomSteakFoodItem appendHoverText
+net/dakotapride/garnished/item/PutridStewFoodItem appendHoverText
+net/dakotapride/garnished/item/RawTenebrousMeatFoodItem appendHoverText
+net/dakotapride/garnished/item/SaladFoodItem appendHoverText
+net/dakotapride/garnished/item/ShiningDishFoodItem appendHoverText
+net/dakotapride/garnished/item/SoulKhanaFoodItem appendHoverText
+net/dakotapride/garnished/item/SpiritedConcoctionFoodItem appendHoverText
+net/dakotapride/garnished/item/StewOfTheDamnedFoodItem appendHoverText
+net/dakotapride/garnished/item/SturdyWaffleFoodItem appendHoverText
+net/dakotapride/garnished/item/SweetenedNutFoodItem appendHoverText
+net/dakotapride/garnished/item/SweetenedNutMixFoodItem appendHoverText
+net/dakotapride/garnished/item/UngarnishedNutFoodItem appendHoverText
+net/dakotapride/garnished/item/VastBrewFoodItem appendHoverText
+net/dakotapride/garnished/item/VermilionStewFoodItem appendHoverText
+net/dakotapride/garnished/item/WrappedCrimsonTangleFoodItem appendHoverText
+net/dakotapride/garnished/item/WrappedSepiaTangleFoodItem appendHoverText
+net/dakotapride/garnished/item/WrappedWarpedTangleFoodItem appendHoverText
 net/dakotapride/garnished/item/hatchet/HatchetToolItem canPerformAction
+net/dakotapride/garnished/item/hatchet/IntegratedHatchetToolItem appendHoverText
+net/joefoxe/hexerei/block/custom/ModChest isPathfindable
+net/joefoxe/hexerei/block/custom/Woodcutter isPathfindable
 net/mcreator/aquaculturedelight/block/FishRollMedley1Block getLightBlock propagatesSkylightDown
 net/mcreator/aquaculturedelight/block/FishRollMedley2Block getLightBlock propagatesSkylightDown
 net/mcreator/aquaculturedelight/block/FishRollMedley3Block getLightBlock propagatesSkylightDown
@@ -359,24 +574,35 @@ net/mcreator/bloxysstructures/entity/WhalkyrEntity checkFallDamage
 net/mehvahdjukaar/jeed/plugin/jei/ingredient/EffectInstanceRenderer getTooltip
 net/mehvahdjukaar/supplementaries/common/block/blocks/GrouperBlock canConnectRedstone
 net/mehvahdjukaar/supplementaries/common/block/blocks/RelayerBlock canConnectRedstone
+net/p3pp3rf1y/sophisticatedcore/client/gui/SettingsScreen hasClickedOutside
+net/p3pp3rf1y/sophisticatedcore/client/gui/StorageScreenBase hasClickedOutside
+net/redchujelly/cluttered/block/custom/PicketFenceGateBlock isPathfindable
 net/redchujelly/cluttered/block/custom/furniture/BeeLampBlock canConnectRedstone
+net/satisfy/beachparty/core/block/BeachParasolBlock isPathfindable
 net/satisfy/foundation/block/LineConnectingBlock neighborChanged
 net/satisfy/vinery/core/block/GrapeBushBlock getCloneItemStack
 net/satisfy/vinery/core/block/GrapevinePotBlock fallOn
 net/satisfy/vinery/core/block/WineBoxBlock propagatesSkylightDown
 net/satisfy/wildernature/core/block/WallDecorationBlock updateShape
+net/yirmiri/dungeonsdelight/common/block/EmbeddedEggsBlock getAnalogOutputSignal
 net/yirmiri/dungeonsdelight/common/block/GunkBlock propagatesSkylightDown
 net/yirmiri/dungeonsdelight/common/block/RotbulbCropBlock isValidBonemealTarget performBonemeal
 net/yirmiri/dungeonsdelight/common/block/RottenPotatoCropBlock getCloneItemStack
 net/yirmiri/dungeonsdelight/common/block/RottenTomatoesBlock getCloneItemStack
-net/yirmiri/dungeonsdelight/common/block/food/CandleMonsterCakeBlock getCloneItemStack
+net/yirmiri/dungeonsdelight/common/block/food/CandleMonsterCakeBlock getCloneItemStack getAnalogOutputSignal isPathfindable
+net/yirmiri/dungeonsdelight/common/block/food/SpiderDonutBlock getAnalogOutputSignal isPathfindable
 net/yirmiri/dungeonsdelight/common/effect/MonsterHungerDrainEffect applyEffectTick
 net/yirmiri/dungeonsdelight/common/entity/monster_yam/MonsterYamEntity canTrample
 net/yirmiri/dungeonsdelight/common/item/RotAndSteelItem canPerformAction
 org/antarcticgardens/cna/content/nuclear/reactor/ReactorTransparentBlock propagatesSkylightDown
 org/antarcticgardens/cna/content/nuclear/reactor/rod/ReactorRodBlock propagatesSkylightDown
+org/violetmoon/quark/content/tools/entity/rang/AbstractPickarang lerpMotion
 owmii/powah/lib/block/PowahBaseBlock getCloneItemStack
+quek/undergarden/block/BoomgourdBlock onCaughtFire
+quek/undergarden/block/GrongletBlock onCaughtFire
 quek/undergarden/entity/monster/boss/ForgottenGuardian blockedByItem
+slimeknights/tconstruct/fluids/item/PotionBucketItem getDescriptionId
+slimeknights/tconstruct/tools/item/CreativeSlotItem getDescriptionId
 systems/alexander/bellsandwhistles/block/custom/HeadlightBlock propagatesSkylightDown
 systems/alexander/bellsandwhistles/block/custom/MetalBogieStepsBlock propagatesSkylightDown
 systems/alexander/bellsandwhistles/block/custom/MetalGrabRailsBlock propagatesSkylightDown
