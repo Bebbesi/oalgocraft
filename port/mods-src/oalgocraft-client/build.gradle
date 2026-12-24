@@ -63,7 +63,14 @@ neoForge {
     }
 }
 
+sourceSets {
+    dhStubs {
+        java.srcDir 'src/dhStubs/java'
+    }
+}
+
 dependencies {
+    compileOnly sourceSets.dhStubs.output
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testImplementation 'com.google.code.gson:gson:2.11.0'
