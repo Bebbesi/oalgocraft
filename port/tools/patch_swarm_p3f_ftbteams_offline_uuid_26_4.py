@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""p3f fix for FTB-Core-Suite-26.4.jar (FTB Teams: "Local player id ... was not found in the known players list").
+"""p3f fix for FTB-Suite-26.4.jar (FTB Teams: "Local player id ... was not found in the known players list").
 
 Root cause (found in client log 2026-12-20-1, 03:40:29):
   The OalgoCraft server runs `online-mode=false` (offline accounts are
@@ -36,7 +36,7 @@ import zipfile
 import zlib
 from pathlib import Path
 
-TARGET_JAR = "FTB-Core-Suite-26.4.jar"
+TARGET_JAR = "FTB-Suite-26.4.jar"
 TARGET_CLASS = "dev/ftb/mods/ftbteams/data/ClientTeamManagerImpl.class"
 DEFLATE_LEVEL = 6
 ENTRY_TIME = (2026, 4, 1, 0, 0, 0)

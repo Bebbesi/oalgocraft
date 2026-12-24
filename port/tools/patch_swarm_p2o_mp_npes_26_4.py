@@ -23,7 +23,7 @@ client NPEs found during 4-client multiplayer verification (plus 324-jar + 136-J
      with a synthetic helper `oalgo$getRecipeMap()` that uses `srv.getRecipeManager().recipeMap()`
      when an integrated/local server is present and falls back to
      `mezz.jei.common.Internal.getClientSyncedRecipes()` (or `RecipeMap.EMPTY` if null).
-3. `curios-neoforge-18.0.0-beta.2+26.4.jar`
+3. `Curios-Suite-26.4.jar`
    - `top/theillusivec4/curios/impl/CuriosSlots.getSidedSlots(boolean)`:
      returned `CuriosSlotResources.SERVER` whenever `isClient == false`. On remote
      dedicated-server clients, `CuriosSlotResources.SERVER` is `null` while
@@ -67,7 +67,7 @@ from pathlib import Path
 
 CM_JAR = "compactmachines-neoforge-7.0.89.jar"
 SFM_JAR = "Super Factory Manager (SFM)-MC26.4-4.34.0.jar"
-CURIOS_JAR = "curios-neoforge-18.0.0-beta.2+26.4.jar"
+CURIOS_JAR = "Curios-Suite-26.4.jar"
 NTGL_JAR = "ntgl-26.4-3.1.8.jar"
 
 ALL_JARS: tuple[str, ...] = (
@@ -148,7 +148,7 @@ public final class SwarmP2oMpNpesAsmPatcher {
     private static final String SFM_SYNTH_DESC = "()L" + RECIPE_MAP + ";";
 
     // 3. Curios
-    private static final String CURIOS_JAR = "curios-neoforge-18.0.0-beta.2+26.4.jar";
+    private static final String CURIOS_JAR = "Curios-Suite-26.4.jar";
     private static final String CURIOS_SLOTS = "top/theillusivec4/curios/impl/CuriosSlots";
     private static final String CURIOS_RES = "top/theillusivec4/curios/common/data/CuriosSlotResources";
     private static final String CURIOS_RES_DESC = "L" + CURIOS_RES + ";";

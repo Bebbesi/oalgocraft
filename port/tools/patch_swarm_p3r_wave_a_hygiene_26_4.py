@@ -4,7 +4,7 @@ r"""Swarm Phase 3r Wave A log-hygiene ASM patcher (MC 26.4 / NeoForge 26.4.0.32-
 Deterministic, idempotent --apply / --check patcher targeting two runtime boot-warning
 sources in `mods/`:
 
-1. `nourished-0.2.7-beta.5.jar` -> `dev/maire/nourished/config/NourishedConfigLayoutMigration.class`
+1. `Nourished-Suite-26.4.jar` -> `dev/maire/nourished/config/NourishedConfigLayoutMigration.class`
    - Problem: Existing servers and clients retain legacy `config/nourished/locks.json`
      alongside migrated `config/nourished/gameplay/locks.json` (identical JSON content,
      differing only in LF vs CRLF line endings). On every boot, `move(Path, Path)` logs:
@@ -18,7 +18,7 @@ sources in `mods/`:
    - Disjoint from `patch_swarm_p2y_nourished_modonomicon_26_4.py`,
      `patch_swarm_p3d_nourished_colors_26_4.py`, and `patch_swarm_p3p_gui_text_alpha_26_4.py`.
 
-2. `flywheel-neoforge-1.0.7-mc26.4.jar` -> `dev/engine_room/flywheel/impl/NeoForgeFlwConfig$ClientConfig.class`
+2. `Create-Suite-26.4.jar` -> `dev/engine_room/flywheel/impl/NeoForgeFlwConfig$ClientConfig.class`
    - Problem: `<init>(ModConfigSpec$Builder)` defines `workerThreads` via
      `defineInRange("workerThreads", -1, -1, Runtime.getRuntime().availableProcessors())`.
      Because NeoForge `ModConfigSpec.isCorrect(...)` compares the generated
@@ -53,8 +53,8 @@ import time
 import zipfile
 from pathlib import Path
 
-NOURISHED_JAR = "nourished-0.2.7-beta.5.jar"
-FLYWHEEL_JAR = "flywheel-neoforge-1.0.7-mc26.4.jar"
+NOURISHED_JAR = "Nourished-Suite-26.4.jar"
+FLYWHEEL_JAR = "Create-Suite-26.4.jar"
 MARKER_ENTRY = "META-INF/oalgo-p3r-wave-a-hygiene-26.4.marker"
 
 _LOCAL = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local"))
@@ -93,13 +93,13 @@ import org.objectweb.asm.tree.*;
 import org.objectweb.asm.util.CheckClassAdapter;
 
 public final class SwarmP3rWaveAHygienePatcher {
-    private static final String NOURISHED_JAR = "nourished-0.2.7-beta.5.jar";
+    private static final String NOURISHED_JAR = "Nourished-Suite-26.4.jar";
     private static final String NOURISHED_CLASS = "dev/maire/nourished/config/NourishedConfigLayoutMigration.class";
     private static final String NOURISHED_OWNER = "dev/maire/nourished/config/NourishedConfigLayoutMigration";
     private static final String NOURISHED_HELPER = "oalgo$deleteIdenticalLegacyFile";
     private static final String NOURISHED_HELPER_DESC = "(Ljava/nio/file/Path;Ljava/nio/file/Path;)Z";
 
-    private static final String FLYWHEEL_JAR = "flywheel-neoforge-1.0.7-mc26.4.jar";
+    private static final String FLYWHEEL_JAR = "Create-Suite-26.4.jar";
     private static final String FLYWHEEL_CLASS = "dev/engine_room/flywheel/impl/NeoForgeFlwConfig$ClientConfig.class";
     private static final int FLYWHEEL_MAX_THREADS_SPEC = 32;
 

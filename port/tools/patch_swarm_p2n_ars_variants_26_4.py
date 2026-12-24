@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Swarm Phase 2n (Goal Wave G2F) Ars Nouveau dyed mob variant patcher for MC 26.4.
 
-Target: MC 26.4 / NeoForge 26.4.0.32-beta (ars_nouveau-26.4-5.14.0.jar).
+Target: MC 26.4 / NeoForge 26.4.0.32-beta (ArsNouveau-Suite-26.4.jar).
 Deterministic, idempotent --apply / --check patcher using Python stdlib plus
 OW2 ASM 9.x (ClassReader.EXPAND_FRAMES + ClassWriter(COMPUTE_MAXS) + explicit
 FrameNode + CheckClassAdapter(..., true)) to mirror StarbuncleModel's GeckoLib
@@ -10,7 +10,7 @@ DataTicket + addAdditionalStateData + getTextureResource pattern in:
   - WixieModel        (an_wixie_texture;        black, green, red, white; default wixie_blue.png)
   - WhirlisprigModel  (an_whirlisprig_texture;  autumn, spring, winter; default whirlisprig_summer.png)
 
-All 12 variant PNGs are already shipped in ars_nouveau-26.4-5.14.0.jar. Both wild
+All 12 variant PNGs are already shipped in ArsNouveau-Suite-26.4.jar. Both wild
 entities (EntityDrygmy, EntityWixie, Whirlisprig) and FamiliarEntity subclasses
 are handled via getColor(), lowercased with Locale.ROOT, looked up in a cached
 Map.of(...) of whitelisted textures (zero per-frame Identifier allocation, zero
@@ -44,7 +44,7 @@ import zipfile
 import zlib
 from pathlib import Path
 
-ARS_JAR = "ars_nouveau-26.4-5.14.0.jar"
+ARS_JAR = "ArsNouveau-Suite-26.4.jar"
 TARGET_JARS = (ARS_JAR,)
 
 DEFLATE_LEVEL = 6

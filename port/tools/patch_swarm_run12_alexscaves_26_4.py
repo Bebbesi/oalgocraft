@@ -22,12 +22,12 @@ Root cause fixed (live-tick NPE sibling of N23, used by GingerbreadManEntity):
      `errorCooldown > 0` and returned `null`, `getPosition()` threw an uncaught
      `NullPointerException` on the server tick thread!
 
-  (Verified across the entire `alexscaves-2.0.4.jar` — 0 nested jars — the other 3
+  (Verified across the entire `AlexsCaves-Suite-26.4.jar` — 0 nested jars — the other 3
   `StructureManager` sites [`GeodeFeatureMixin:61`, `OreFeatureMixin:61`,
   `LicowitchEntity:53`] already check `ifnull`.)
 
 Fix:
-  - `alexscaves-2.0.4.jar` (ONLY):
+  - `AlexsCaves-Suite-26.4.jar` (ONLY):
     * `com/github/alexmodguy/alexscaves/server/entity/ai/MobWanderThroughStructureGoal`:
       Replace all 3 `INVOKEVIRTUAL StructureStart.getPieces:()Ljava/util/List;` calls
       (`getNearestStructure:25`, `getPosition:17`, `getPosition:44`) with
@@ -56,7 +56,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-ALEXSCAVES_JAR = "alexscaves-2.0.4.jar"
+ALEXSCAVES_JAR = "AlexsCaves-Suite-26.4.jar"
 
 
 def _default_client_root() -> Path:

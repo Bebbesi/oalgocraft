@@ -14,7 +14,7 @@ live Minecraft 26.4 / NeoForge playtest logs:
    - Adds synthetic helper `oalgo$ensureEntityId(Entity)` (`try { e.getId(); }
      catch (IllegalStateException ignored) { e.setId(-1); }`) and invokes it on
      the cached entity immediately before `EntityRenderDispatcher.extractEntity`.
-2. `skinlayers3d-neoforge-1.12.0-mc26.4.jar`
+2. `TR7ZW-Suite-26.4.jar`
    - `dev/tr7zw/skinlayers/SkinTextureLoader.loadSkin(GameProfile)`:
      Passed `sessionService.getPackedTextures(profile)` directly into
      `sessionService.unpackTextures(...)` without checking for `null` on
@@ -56,7 +56,7 @@ import zipfile
 from pathlib import Path
 
 PB_JAR = "productivebees-26.4-13.13.0.jar"
-SL_JAR = "skinlayers3d-neoforge-1.12.0-mc26.4.jar"
+SL_JAR = "TR7ZW-Suite-26.4.jar"
 DH_JAR = "DistantHorizons-3.4.1-26.4-fabric-neoforge.jar"
 
 TARGETS: tuple[tuple[str, str, str], ...] = (

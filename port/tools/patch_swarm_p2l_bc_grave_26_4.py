@@ -9,7 +9,7 @@ ZIP_STORED entries (exact file_size, CRC32, compress_type), full testzip()
 plus nested-jar testzip(), entry metadata checks, and 8x retry atomic replace.
 
 Fixes applied (2 jars, 2 classes, 4 sites):
-  1. bettercombat-neoforge-3.2.2+26.4.jar (1 class, 3 sites):
+  1. BetterCombat-Suite-26.4.jar (1 class, 3 sites):
      - net/bettercombat/neoforge/attachment/NeoForgePlayerAttachments:
        PlayerEntityMixin.post_Tick unconditionally writes both synced idle
        animation attachments every server tick. Because NeoForge
@@ -27,7 +27,7 @@ Fixes applied (2 jars, 2 classes, 4 sites):
        * setCombatFlags(Player, byte)V: skip setData when
          (hasData ? getCombatFlags(player) == flags : flags == 0).
 
-  2. gravestone-neoforge-1.0.42+26.4.jar (1 class, 1 site):
+  2. QoL-Bundle-26.4.jar (1 class, 1 site):
      - de/maxhenkel/gravestone/tileentity/render/GravestoneRenderer:
        renderSkull executed new SkullModel(this.renderer.bakeLayer(
        ModelLayers.PLAYER_HEAD)) on every rendered frame, baking a fresh model
@@ -65,8 +65,8 @@ CLIENT_DIR = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "
 DEFAULT_MODS_DIR = Path(os.environ.get("OALGO_MODS_DIR", str(CLIENT_DIR / "game" / "mods")))
 DEFAULT_ASM_DIR = Path(os.environ.get("OALGO_ASM_DIR", str(CLIENT_DIR / "libraries" / "org" / "ow2" / "asm")))
 
-BC_JAR = "bettercombat-neoforge-3.2.2+26.4.jar"
-GS_JAR = "gravestone-neoforge-1.0.42+26.4.jar"
+BC_JAR = "BetterCombat-Suite-26.4.jar"
+GS_JAR = "QoL-Bundle-26.4.jar"
 
 TARGETS: tuple[tuple[str, str, str], ...] = (
     ("bc_attach", BC_JAR, "net/bettercombat/neoforge/attachment/NeoForgePlayerAttachments.class"),

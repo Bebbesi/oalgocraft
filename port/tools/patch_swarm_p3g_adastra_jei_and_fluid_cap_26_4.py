@@ -2,7 +2,7 @@
 """p3g MC 26.4 patcher: fix Ad Astra fluid bucket capability + JEI plugin ABI.
 
 Fixes THREE JEI plugin startup failures from ONE root-cause jar
-(`adastra-26.4-1.16.26-neoforge.jar`, Terrarium License — bytecode patcher only,
+(`AdAstra-Suite-26.4.jar`, Terrarium License — bytecode patcher only,
 no upstream source committed):
 
 1. AE2 & Create JEI plugins crashing on startup with
@@ -66,7 +66,7 @@ import zipfile
 import zlib
 from pathlib import Path
 
-TARGET_JAR = "adastra-26.4-1.16.26-neoforge.jar"
+TARGET_JAR = "AdAstra-Suite-26.4.jar"
 NEOFORGE_CLASS = "earth/terrarium/adastra/neoforge/AdAstraNeoForge.class"
 PLUGIN_CLASS = "earth/terrarium/adastra/common/compat/jei/AdAstraJeiPlugin.class"
 CATEGORY_CLASSES = (

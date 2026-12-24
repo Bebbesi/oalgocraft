@@ -2,7 +2,7 @@
 """Swarm Run 9 (MC 26.4 / NeoForge 26.4.0.32-beta) dedicated-server guard patcher.
 
 Deterministic, idempotent --apply / --check script covering ONLY:
-  mods/ImmediatelyFast-NeoForge-1.18.0+26.4.jar
+  mods/ClientQoL-Suite-26.4.jar
 
 Root cause (#112 / #115):
   On a dedicated server with all 324 client jars dropped in verbatim, NeoForge
@@ -39,7 +39,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-IF_JAR = "ImmediatelyFast-NeoForge-1.18.0+26.4.jar"
+IF_JAR = "ClientQoL-Suite-26.4.jar"
 TARGET_JARS = (IF_JAR,)
 TARGET_SET = set(TARGET_JARS)
 
@@ -79,7 +79,7 @@ import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.util.CheckClassAdapter;
 
 public final class SwarmRun9ServerPatcher {
-    private static final String IF_JAR = "ImmediatelyFast-NeoForge-1.18.0+26.4.jar";
+    private static final String IF_JAR = "ClientQoL-Suite-26.4.jar";
     private static final String PLUGIN_OWNER = "net/raphimc/immediatelyfast/injection/ImmediatelyFastMixinPlugin";
     private static final String PLUGIN_ENTRY = PLUGIN_OWNER + ".class";
 

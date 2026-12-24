@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""p3d fix for marieslib-0.1.2-beta.3.jar (Nourished magenta #FF00FF UI).
+"""p3d fix for Nourished-Suite-26.4.jar (Nourished magenta #FF00FF UI).
 
 Root cause:
   `dev.marie.framework.registry.MarieApiRegistries.onDatapackApplyBegin()`
@@ -48,7 +48,7 @@ import zipfile
 import zlib
 from pathlib import Path
 
-TARGET_JAR = "marieslib-0.1.2-beta.3.jar"
+TARGET_JAR = "Nourished-Suite-26.4.jar"
 TARGET_CLASS = "dev/marie/framework/registry/MarieApiRegistries.class"
 DEFLATE_LEVEL = 6
 ENTRY_TIME = (2026, 4, 1, 0, 0, 0)

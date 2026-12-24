@@ -2,7 +2,7 @@
 """Swarm Phase 3b Farmer's Delight early tooltip config guard (MC 26.4).
 
 Deterministic, idempotent --apply / --check ASM patcher for
-`FarmersDelight-26.4-1.3.0.jar`:
+`FarmersDelight-Suite-26.4.jar`:
 
 - `vectorwing/farmersdelight/client/event/TooltipEvents.addTooltipToVanillaSoups`
   reads `Configuration.ENABLE_PUMPKIN_PIE_SNEAK_TO_PLACE`,
@@ -40,7 +40,7 @@ import time
 import zipfile
 from pathlib import Path
 
-TARGET_JAR = "FarmersDelight-26.4-1.3.0.jar"
+TARGET_JAR = "FarmersDelight-Suite-26.4.jar"
 TARGET_CLASS = "vectorwing/farmersdelight/client/event/TooltipEvents.class"
 
 DEFAULT_JAVA_CANDIDATES: tuple[str, ...] = (

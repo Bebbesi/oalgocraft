@@ -2,7 +2,7 @@
 """Swarm Phase 3a Copycats+ dedicated-server crash fix (MC 26.4).
 
 Deterministic, idempotent --apply / --check ASM patcher for
-`copycats-3.0.11+mc.26.4-neoforge.jar`:
+`Create-Suite-26.4.jar`:
 
 - `com/copycatsplus/copycats/mixin/copycat/SyncedBlockEntityMixin.doNotSyncVirtual`
   is injected at HEAD of Create's `SyncedBlockEntity.notifyUpdate()` and executes
@@ -39,7 +39,7 @@ import time
 import zipfile
 from pathlib import Path
 
-TARGET_JAR = "copycats-3.0.11+mc.26.4-neoforge.jar"
+TARGET_JAR = "Create-Suite-26.4.jar"
 TARGET_CLASS = "com/copycatsplus/copycats/mixin/copycat/SyncedBlockEntityMixin.class"
 
 DEFAULT_JAVA_CANDIDATES: tuple[str, ...] = (

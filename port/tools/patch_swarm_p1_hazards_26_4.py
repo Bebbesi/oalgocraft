@@ -7,7 +7,7 @@ directory, and nested `.jar` entries), uses `COMPUTE_MAXS` with explicit `FrameN
 and atomically replaces jars with temporary-file cleanup.
 
 Defects fixed (from `#267` / `deep_mc264_hazards.md`):
-  1. `TinkersConstruct-26.4-3.12.1-port.11.jar`:
+  1. `Tinkers-Suite-26.4.jar`:
      - `ToolEvents.livingHurt(LivingIncomingDamageEvent):311` (`pc 249`):
        When an empty-handed non-player mob wearing a Tinkers' chestplate
        (`#tconstruct:modifiable/melee/unarmed`) attacks, bytecode loaded `aload_1`
@@ -22,7 +22,7 @@ Defects fixed (from `#267` / `deep_mc264_hazards.md`):
        through `oalgo$safeGetAttributeValue`, returning `0.0d` when the attacker
        (or its `AttributeMap`) is `null` or does not define `ATTACK_DAMAGE`.
 
-  2. `Applied-Mekanistics-1.6.0+26.4.jar`:
+  2. `AE2-Suite-26.4.jar`:
      - `AppliedMekanisticsClient.initialize(IEventBus)`:
        `AMMenus.PORTABLE_CHEMICAL_CELL_TYPE` (`appmek:portable_chemical_cell`) is
        registered to `Registries.MENU` for all 5 Portable Chemical Cells (`1k-256k`),
@@ -128,7 +128,7 @@ import java.util.zip.*;
 public final class SwarmP1HazardsPatcher {
     private static final long FIXED_ENTRY_TIME_MS = 1735689600000L; // 2025-01-01T00:00:00Z
 
-    private static final String TCON_JAR = "TinkersConstruct-26.4-3.12.1-port.11.jar";
+    private static final String TCON_JAR = "Tinkers-Suite-26.4.jar";
     private static final String TOOL_EVENTS = "slimeknights/tconstruct/tools/logic/ToolEvents";
     private static final String TOOL_EVENTS_ENTRY = TOOL_EVENTS + ".class";
     private static final String LIVING_HURT_DESC =
@@ -158,7 +158,7 @@ public final class SwarmP1HazardsPatcher {
     private static final String SAFE_ATTR = "oalgo$safeGetAttributeValue";
     private static final String SAFE_ATTR_DESC = "(L" + LIVING_ENTITY + ";" + HOLDER_DESC + ")D";
 
-    private static final String APPMEK_JAR = "Applied-Mekanistics-1.6.0+26.4.jar";
+    private static final String APPMEK_JAR = "AE2-Suite-26.4.jar";
     private static final String AM_CLIENT = "me/ramidzkh/mekae2/AppliedMekanisticsClient";
     private static final String AM_CLIENT_ENTRY = AM_CLIENT + ".class";
     private static final String AM_MENUS = "me/ramidzkh/mekae2/AMMenus";

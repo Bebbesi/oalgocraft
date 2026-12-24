@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Swarm Phase 3a Flywheel client-shutdown hang ASM patcher (MC 26.4).
 
-Deterministic, idempotent --apply / --check patcher for `flywheel-neoforge-1.0.7-mc26.4.jar`.
+Deterministic, idempotent --apply / --check patcher for `Create-Suite-26.4.jar`.
 
 Problem: every client close (WM_CLOSE / quit) hit the 22-28 s `Client shutdown watchdog`
 FATAL and wrote a crash report. Thread dump: the render thread sits in
@@ -42,7 +42,7 @@ import time
 import zipfile
 from pathlib import Path
 
-TARGET_JAR = "flywheel-neoforge-1.0.7-mc26.4.jar"
+TARGET_JAR = "Create-Suite-26.4.jar"
 TARGET_CLASS = "dev/engine_room/flywheel/impl/task/ThreadGroupNotifier.class"
 
 _LOCAL = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local"))
@@ -67,7 +67,7 @@ import org.objectweb.asm.tree.*;
 import org.objectweb.asm.util.CheckClassAdapter;
 
 public final class SwarmP3aFlywheelShutdownPatcher {
-    private static final String TARGET_JAR = "flywheel-neoforge-1.0.7-mc26.4.jar";
+    private static final String TARGET_JAR = "Create-Suite-26.4.jar";
     private static final String TARGET_CLASS = "dev/engine_room/flywheel/impl/task/ThreadGroupNotifier.class";
     private static final int IO_BUF = 65536;
 

@@ -2,7 +2,7 @@
 """p3k MC 26.4 patcher: fix all 46 AbstractMethodError defects + unregistered LevelRendererAccessor in Ad Astra.
 
 Root cause (board #462 / #463 / #465 / #473):
-  `adastra-26.4-1.16.26-neoforge.jar` had 4 `INVOKESPECIAL` calls targeting abstract
+  `AdAstra-Suite-26.4.jar` had 4 `INVOKESPECIAL` calls targeting abstract
   `Entity` save/load methods, 42 missing MC 26.4 abstract superclass implementations,
   and 1 unregistered referenced accessor mixin (`LevelRendererAccessor`):
     1. `Vehicle` and `AirVortex`: `Pass36Compat` already bridges `ValueInput`/`ValueOutput`
@@ -27,7 +27,7 @@ Root cause (board #462 / #463 / #465 / #473):
        referenced by `ModSkyRenderer` and `DimensionRenderingUtils`, causing
        `IllegalClassLoadError` on Ad Astra planet sky rendering.
 
-Fix (`adastra-26.4-1.16.26-neoforge.jar`, deterministic & idempotent OW2 ASM 9.x):
+Fix (`AdAstra-Suite-26.4.jar`, deterministic & idempotent OW2 ASM 9.x):
   - Strips abstract `invokespecial Entity.<add|read>AdditionalSaveData` in `Vehicle` and
     `AirVortex` (preserving full `Pass36Compat` `CompoundTag` persistence for fuel, inventory,
     launch state, speed, and angle).
@@ -66,7 +66,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-ADASTRA_JAR = "adastra-26.4-1.16.26-neoforge.jar"
+ADASTRA_JAR = "AdAstra-Suite-26.4.jar"
 TARGET_JARS = (ADASTRA_JAR,)
 TARGET_SET = set(TARGET_JARS)
 
@@ -113,7 +113,7 @@ import org.objectweb.asm.tree.VarInsnNode;
 import org.objectweb.asm.util.CheckClassAdapter;
 
 public final class SwarmP3kAdAstraPatcher {
-    private static final String ADASTRA_JAR = "adastra-26.4-1.16.26-neoforge.jar";
+    private static final String ADASTRA_JAR = "AdAstra-Suite-26.4.jar";
 
     private static final String ENTITY = "net/minecraft/world/entity/Entity";
     private static final String VALUE_INPUT = "net/minecraft/world/level/storage/ValueInput";

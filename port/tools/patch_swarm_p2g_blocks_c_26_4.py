@@ -45,7 +45,7 @@ race failures fixed in playtest-mod #387):
        public void writeClientSideData(AbstractContainerMenu, RegistryFriendlyByteBuf)
        writing buf.writeBlockPos(this.getBlockPos()).
 
-  3. refinedstorage-neoforge-3.2.1-26.4.jar (1 class, 1 site)
+  3. RefinedStorage-Suite-26.4.jar (1 class, 1 site)
      - com/refinedmods/refinedstorage/common/support/containermenu/ExtendedMenuProvider:
        MenuOpenerImpl.openExtendedMenu calls player.openMenu(provider) without
        encoding getMenuData() via getMenuCodec() after NeoForge 26.4 removed the
@@ -85,7 +85,7 @@ DEFAULT_ASM_DIR = Path(os.environ.get("OALGO_ASM_DIR", str(CLIENT_DIR / "librari
 
 TIT_JAR = "Titanium-Suite-26.4.jar"
 ORI_JAR = "oritech-2.0.0-exp18.jar"
-RS_JAR = "refinedstorage-neoforge-3.2.1-26.4.jar"
+RS_JAR = "RefinedStorage-Suite-26.4.jar"
 
 ORI_WCSD_EXISTING: tuple[tuple[str, str], ...] = (
     ("ori_wcsd_exp_energy", "rearth/oritech/block/base/entity/ExpandableEnergyStorageBlockEntity.class"),

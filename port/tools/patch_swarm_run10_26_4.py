@@ -3,7 +3,7 @@
 
 Deterministic, idempotent --apply / --check script covering ONLY these 2 jars:
 
-1. aether-26.4-1.5.10-neoforge.jar [N17, 1x ERROR in create:jei_plugin]:
+1. Aether-Suite-26.4.jar [N17, 1x ERROR in create:jei_plugin]:
    - com/aetherteam/aether/item/miscellaneous/bucket/SkyrootBucketWrapper.update:
      Replace `SkyrootBucketItem.swapBucketType(new ItemStack(
        BuiltInRegistries.ITEM.getValue(fluidStack.getFluid().getBucket())))` with
@@ -14,7 +14,7 @@ Deterministic, idempotent --apply / --check script covering ONLY these 2 jars:
      Preserves both nested jars (cumulus_menus, nitrogen_internals) with original
      method/size/CRC32 and leaves all prior aether patches untouched.
 
-2. marieslib-0.1.2-beta.3.jar [N18, 1x ERROR ConcurrentModificationException]:
+2. Nourished-Suite-26.4.jar [N18, 1x ERROR ConcurrentModificationException]:
    - dev/marie/framework/tooltips/TooltipMessageRegistry.<clinit>:
      Swap CONFIG_CACHE and DATAPACK_CACHE (both typed java/util/Map;
      EXTERNALLY_REGISTERED is already ConcurrentHashMap) from HashMap to
@@ -43,8 +43,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-AETHER_JAR = "aether-26.4-1.5.10-neoforge.jar"
-MARIESLIB_JAR = "marieslib-0.1.2-beta.3.jar"
+AETHER_JAR = "Aether-Suite-26.4.jar"
+MARIESLIB_JAR = "Nourished-Suite-26.4.jar"
 
 TARGET_JARS = (AETHER_JAR, MARIESLIB_JAR)
 TARGET_SET = set(TARGET_JARS)
@@ -89,8 +89,8 @@ import org.objectweb.asm.tree.VarInsnNode;
 import org.objectweb.asm.util.CheckClassAdapter;
 
 public final class SwarmRun10Patcher {
-    private static final String AETHER_JAR = "aether-26.4-1.5.10-neoforge.jar";
-    private static final String MARIESLIB_JAR = "marieslib-0.1.2-beta.3.jar";
+    private static final String AETHER_JAR = "Aether-Suite-26.4.jar";
+    private static final String MARIESLIB_JAR = "Nourished-Suite-26.4.jar";
 
     private static final String HASH_MAP = "java/util/HashMap";
     private static final String CONCURRENT_HASH_MAP = "java/util/concurrent/ConcurrentHashMap";

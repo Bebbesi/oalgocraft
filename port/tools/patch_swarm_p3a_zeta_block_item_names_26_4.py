@@ -4,7 +4,7 @@
 Deterministic, idempotent --apply / --check script for MC 26.4 / NeoForge 26.4.0.32-beta.
 
 Target jar:
-  Zeta-26.4-1.1-41.jar (1 class, 1 instruction added)
+  Quark-Suite-26.4.jar (1 class, 1 instruction added)
 
 Symptom (client): every Quark block item shows its raw translation key instead of its name, for example
 `item.quark.stripped_cherry_post` instead of "Stripped Cherry Post" (767 of Quark's 825 items).
@@ -44,7 +44,7 @@ import time
 import zipfile
 from pathlib import Path
 
-TARGET_JAR = "Zeta-26.4-1.1-41.jar"
+TARGET_JAR = "Quark-Suite-26.4.jar"
 
 _CLIENT_DIR = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local")) / "OalgoCraft" / "_client"
 

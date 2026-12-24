@@ -2,7 +2,7 @@
 """Swarm Phase 2z Create kinetic rotation-axis ASM patcher (MC 26.4).
 
 Deterministic, idempotent --apply / --check patcher fixing the Create 26.4
-kinetic wrong-rotation-axis matrix-order bug in `create-26.4-6.0.11.jar`:
+kinetic wrong-rotation-axis matrix-order bug in `Create-Suite-26.4.jar`:
 
 - `com/simibubi/create/foundation/render/CachedBuffers`:
   In the 26.4 port, `partialFacing(PartialModel, BlockState, Direction)`,
@@ -46,7 +46,7 @@ import time
 import zipfile
 from pathlib import Path
 
-CREATE_JAR = "create-26.4-6.0.11.jar"
+CREATE_JAR = "Create-Suite-26.4.jar"
 TARGET_CLASS = "com/simibubi/create/foundation/render/CachedBuffers.class"
 
 DEFAULT_JAVA_CANDIDATES: tuple[str, ...] = (

@@ -3,7 +3,7 @@
 
 Fixes the 2 verified runtime bugs caught in Playtest B3 across 2 owned jars:
 
-  1. ars_nouveau-26.4-5.14.0.jar
+  1. ArsNouveau-Suite-26.4.jar
      - com/hollingsworth/arsnouveau/api/recipe/CraftingManager::read
        (HolderLookup$Provider, CompoundTag):
        CraftingManager.write omits "output_stack" whenever outputStack.isEmpty()
@@ -63,7 +63,7 @@ CLIENT_DIR = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "
 DEFAULT_MODS_DIR = Path(os.environ.get("OALGO_MODS_DIR", str(CLIENT_DIR / "game" / "mods")))
 DEFAULT_ASM_DIR = Path(os.environ.get("OALGO_ASM_DIR", str(CLIENT_DIR / "libraries" / "org" / "ow2" / "asm")))
 
-ARS_JAR = "ars_nouveau-26.4-5.14.0.jar"
+ARS_JAR = "ArsNouveau-Suite-26.4.jar"
 IMM_JAR = "Immersive-Suite-26.4.jar"
 
 # (key, outer_jar, class_entry)

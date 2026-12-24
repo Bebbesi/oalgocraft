@@ -2,7 +2,7 @@
 """Swarm Wave 2b (#226) Quark ServerAdvancementManagerMixin & filter patcher (MC 26.4).
 
 Deterministic, idempotent, Python 3.12-compatible --apply / --check script covering
-ONLY Quark-26.4-4.1-490.jar (uses OW2 ASM 9.x, COMPUTE_MAXS + explicit FrameNodes,
+ONLY Quark-Suite-26.4.jar (uses OW2 ASM 9.x, COMPUTE_MAXS + explicit FrameNodes,
 CheckClassAdapter).
 
 Root cause (two bugs in Quark 26.4's AutomaticRecipeUnlockModule recipe-advancement
@@ -59,7 +59,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-QUARK_JAR = "Quark-26.4-4.1-490.jar"
+QUARK_JAR = "Quark-Suite-26.4.jar"
 
 JAVA_SOURCE = r"""
 import java.io.*;

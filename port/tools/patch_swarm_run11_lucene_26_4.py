@@ -2,7 +2,7 @@
 """Swarm Run 11 (#130, N21) Lucene SPI patcher for ars_nouveau on MC 26.4.
 
 Deterministic, idempotent, stdlib-only, Python 3.12-compatible --apply / --check
-script covering ONLY ars_nouveau-26.4-5.14.0.jar.
+script covering ONLY ArsNouveau-Suite-26.4.jar.
 
 Root cause:
   When ars_nouveau shaded Apache Lucene 10.1 under org.apache.lucene.ars_nouveau.*,
@@ -54,7 +54,7 @@ import zlib
 from collections import Counter
 from pathlib import Path
 
-ARS_JAR = "ars_nouveau-26.4-5.14.0.jar"
+ARS_JAR = "ArsNouveau-Suite-26.4.jar"
 TARGET_JARS = (ARS_JAR,)
 TARGET_SET = set(TARGET_JARS)
 

@@ -9,5 +9,5 @@
     "port-26-jar-patch-list"
   ],
   "touches": [],
-  "notes": "A pull request can cover any part of the list. The task is done when old is empty."
+  "notes": "92 sorted so far, 184 left. Eight scripts wait because two of their old jars are now in the same suite, so a plain rename would hide one of them: p2g_tcon, p2k_textures_and_fixes, p3d_tcon_icon_atlas, p3r_draconic_core_destroy, run13_blueprint, run6, run3_dynpack and run8_create. patch_swarm_p3t_arphex_config_guard reports ArpheX as unpatched, but the guard is there: patch_swarm_v23_arphex_render_gate put its own check in front. Do not apply it again. A pull request can cover any part of the list. The task is done when old is empty."
 }
