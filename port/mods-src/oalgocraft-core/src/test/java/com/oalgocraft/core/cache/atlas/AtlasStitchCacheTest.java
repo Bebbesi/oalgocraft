@@ -206,4 +206,15 @@ class AtlasStitchCacheTest {
         assertEquals(4, loaded.padding());
         assertTrue((4 >> loaded.mipLevel()) >= 1);
     }
+
+    @Test
+    void safeMipLevelPreventsZeroDimensionNativeImageForTinySprites() {
+        assertEquals(0, com.oalgocraft.core.client.ParallelMipmapRunner.safeMipLevelForDimensions(1, 1, 2));
+        assertEquals(0, com.oalgocraft.core.client.ParallelMipmapRunner.safeMipLevelForDimensions(1, 16, 2));
+        assertEquals(1, com.oalgocraft.core.client.ParallelMipmapRunner.safeMipLevelForDimensions(2, 2, 2));
+        assertEquals(1, com.oalgocraft.core.client.ParallelMipmapRunner.safeMipLevelForDimensions(2, 16, 2));
+        assertEquals(2, com.oalgocraft.core.client.ParallelMipmapRunner.safeMipLevelForDimensions(4, 4, 2));
+        assertEquals(2, com.oalgocraft.core.client.ParallelMipmapRunner.safeMipLevelForDimensions(16, 16, 2));
+        assertEquals(4, com.oalgocraft.core.client.ParallelMipmapRunner.safeMipLevelForDimensions(16, 16, 4));
+    }
 }
