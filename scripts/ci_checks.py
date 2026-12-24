@@ -50,6 +50,17 @@ shader_settings = open(os.path.join(ROOT, "shaders", "lib", "settings.glsl"), en
 if "\n\t#define TRANSLUCENT_ENTITIES\n" not in shader_settings:
     errors.append("shaders: lib/settings.glsl must define TRANSLUCENT_ENTITIES")
 
+# Every patch for the mod jars belongs in port/jar-patches.json. New scripts that are missing there only give a warning
+# until the task tooling-require-listed-jar-patches is done.
+sys.path.insert(0, os.path.join(ROOT, "port", "tools"))
+import jar_patches  # noqa: E402
+patch_errors, unlisted = jar_patches.problems(jar_patches.load(), jar_patches.patch_scripts())
+errors += [f"port/jar-patches.json: {e}" for e in patch_errors]
+for name in unlisted:
+    text = f"{name} is not in port/jar-patches.json, so its fix is lost when the jar is built again. " \
+           "See documentation/JAR_PATCHES.md."
+    print(f"::warning file=port/tools/{name}::{text}" if os.environ.get("GITHUB_ACTIONS") else f"WARNING: {text}")
+
 for e in errors:
     print(e)
 print(f"{len(errors)} problem(s)")

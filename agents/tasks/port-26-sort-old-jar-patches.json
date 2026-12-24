@@ -1,0 +1,13 @@
+{
+  "id": "port-26-sort-old-jar-patches",
+  "block": "port-26",
+  "priority": 1,
+  "status": "todo",
+  "title": "Sort the old patch scripts into port/jar-patches.json",
+  "description": "Move the scripts under 'old' in port/jar-patches.json to 'patches', about 20 per pull request, starting with the jars that change most often. For each one find the jars it changes and how to start it, run jar_patches.py verify on the current jars, and make sure --check fails on an unpatched jar. Delete a script only if its fix is no longer needed, and say why. See documentation/JAR_PATCHES.md.",
+  "depends_on": [
+    "port-26-jar-patch-list"
+  ],
+  "touches": [],
+  "notes": "A pull request can cover any part of the list. The task is done when old is empty."
+}
