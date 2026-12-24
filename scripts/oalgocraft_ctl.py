@@ -8,6 +8,7 @@ Start the client with `-Doalgocraft.ctl=1` (or `-Doalgocraft.ctl.port=<port>`), 
   python scripts/oalgocraft_ctl.py --game-dir <game_dir> screen
   python scripts/oalgocraft_ctl.py --game-dir <game_dir> screenshot out.png
   python scripts/oalgocraft_ctl.py --game-dir <game_dir> cmd "tp @s 0 100 0"
+  python scripts/oalgocraft_ctl.py --game-dir <game_dir> audit-items --path audit.json
   python scripts/oalgocraft_ctl.py --game-dir <game_dir> wait-ready --timeout 180
 """
 from __future__ import annotations
@@ -163,6 +164,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_wait = sub.add_parser("wait-ready", help="Poll until client control socket and screen/world are ready")
     p_wait.add_argument("--in-world", action="store_true", help="Wait until player is loaded in a world")
+
+    p_audit = sub.add_parser("audit-items", help="Live-audit 100%% of registered items and Creative Tab stacks")
+    p_audit.add_argument("--path", default=None, help="Output JSON report path (default: <gameDir>/logs/oalgocraft_item_audit.json)")
+    p_audit.add_argument("--no-creative-tabs", action="store_true", help="Skip Creative Mode Tab stack variants")
+    p_audit.add_argument("--top-limit", type=int, default=50, help="Max entries per failure bucket in socket summary")
+    p_audit.add_argument("--namespace", default=None, help="Optional mod namespace filter")
     return p
 
 
@@ -195,6 +202,19 @@ def main(argv: list[str] | None = None) -> int:
             act_args = parse_kv(ns.arg)
             act_args["type"] = ns.type
             resp = send_request(host, port, token, "action", act_args, timeout=ns.timeout)
+        elif ns.subcmd == "audit-items":
+            audit_args: dict[str, Any] = {
+                "includeCreativeTabs": not ns.no_creative_tabs,
+                "topLimit": ns.top_limit,
+            }
+            if ns.path:
+                audit_args["path"] = str(Path(ns.path).resolve())
+            if ns.namespace:
+                audit_args["namespace"] = ns.namespace
+            resp = send_request(
+                host, port, token, "audit_items", audit_args,
+                timeout=max(ns.timeout, 120.0),
+            )
         else:
             parser.error(f"Unhandled subcommand: {ns.subcmd}")
             return 2
