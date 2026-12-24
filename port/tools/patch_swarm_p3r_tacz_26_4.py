@@ -28,14 +28,13 @@ from __future__ import annotations
 
 import argparse
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
 from pathlib import Path
 
-from jar_tools import sha256_file
+from jar_tools import find_java_tool as find_jdk_tool, sha256_file
 
 PATCHER_VERSION = "p3r-tacz-26.4-v2"
 SBM_ENTRY = "META-INF/jarjar/com.github.mcmodderanchor.simplebedrockmodel-2.6.4-neoforge-mc26.4.jar"
@@ -425,18 +424,6 @@ def find_asm_cp() -> str:
     if len(jars) == 2:
         return os.pathsep.join([jars["asm"], jars["asm-tree"]])
     raise RuntimeError("Could not locate org.ow2.asm:asm and asm-tree JARs; set ASM_CP")
-
-
-def find_jdk_tool(name: str) -> str:
-    java_home = os.environ.get("JAVA_HOME")
-    if java_home:
-        cand = Path(java_home) / "bin" / (name + (".exe" if os.name == "nt" else ""))
-        if cand.exists():
-            return str(cand)
-    found = shutil.which(name)
-    if found:
-        return found
-    raise RuntimeError(f"Could not locate JDK tool '{name}'; set JAVA_HOME or PATH")
 
 
 def run_helper(java_bin: str, cp: str, work: Path, mode: str, raw: bytes) -> tuple[bool, bytes]:

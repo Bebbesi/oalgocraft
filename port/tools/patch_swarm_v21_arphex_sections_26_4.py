@@ -34,7 +34,7 @@ import sys
 import tempfile
 import zipfile
 
-from jar_tools import sha256_file
+from jar_tools import find_java_tool, sha256_file
 
 ZIP_DT = (1980, 1, 1, 0, 0, 0)
 
@@ -151,19 +151,6 @@ public final class V21ArphexSectionsPatcher {
     }
 }
 '''
-
-
-def find_java_tool(tool: str) -> str:
-    ext = ".exe" if os.name == "nt" else ""
-    jh = os.environ.get("JAVA_HOME")
-    if jh:
-        cand = pathlib.Path(jh) / "bin" / f"{tool}{ext}"
-        if cand.is_file():
-            return str(cand)
-    found = shutil.which(tool)
-    if found:
-        return found
-    raise FileNotFoundError(f"Could not locate {tool} (set JAVA_HOME or PATH)")
 
 
 def find_asm_classpath(asm_dir: str | None) -> str:

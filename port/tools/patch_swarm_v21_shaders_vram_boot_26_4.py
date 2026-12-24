@@ -50,6 +50,8 @@ import sys
 import tempfile
 import zipfile
 
+from jar_tools import find_java_tool
+
 ZIP_DT = (1980, 1, 1, 0, 0, 0)
 
 FALLINGLEAVES_ATLAS = "assets/fallingleaves/atlases/leaves.json"
@@ -563,18 +565,6 @@ public final class V21ShadersVramBootPatcher {
     }
 }
 '''
-
-
-def find_java_tool(name: str) -> str:
-    java_home = os.environ.get("JAVA_HOME")
-    if java_home:
-        cand = pathlib.Path(java_home) / "bin" / (name + (".exe" if os.name == "nt" else ""))
-        if cand.is_file():
-            return str(cand)
-    found = shutil.which(name)
-    if found:
-        return found
-    raise RuntimeError(f"Could not locate {name}; set JAVA_HOME to JDK 25.")
 
 
 def find_asm_jars(explicit_dir: str | None) -> list[pathlib.Path]:

@@ -59,13 +59,12 @@ from __future__ import annotations
 import argparse
 import os
 import pathlib
-import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
 
-from jar_tools import sha256_file
+from jar_tools import find_java_tools, sha256_file
 
 ZIP_DT = (1980, 1, 1, 0, 0, 0)
 
@@ -1089,22 +1088,6 @@ public final class V21EntityBlockFixesPatcher {
     }
 }
 '''
-
-
-def find_java_tools() -> tuple[str, str]:
-    java_home = os.environ.get("JAVA_HOME")
-    if java_home:
-        jh = pathlib.Path(java_home) / "bin"
-        exe = ".exe" if os.name == "nt" else ""
-        javac = jh / f"javac{exe}"
-        java = jh / f"java{exe}"
-        if javac.is_file() and java.is_file():
-            return str(javac), str(java)
-    javac = shutil.which("javac")
-    java = shutil.which("java")
-    if not javac or not java:
-        raise RuntimeError("javac/java not found; set JAVA_HOME or PATH")
-    return javac, java
 
 
 def collect_asm_cp(asm_dir: pathlib.Path) -> str:

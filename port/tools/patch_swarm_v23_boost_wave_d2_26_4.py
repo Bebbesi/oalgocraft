@@ -43,6 +43,8 @@ import sys
 import tempfile
 import zipfile
 
+from jar_tools import find_java_tool as find_java_bin
+
 JAVA_ASM_TOOL = r"""
 import java.io.*;
 import java.nio.file.*;
@@ -389,22 +391,6 @@ _ASM_CP_CACHE: str | None = None
 
 def is_jij_jar(name: str) -> bool:
     return name.startswith("META-INF/jarjar/") and name.endswith(".jar")
-
-
-def find_java_bin(tool: str) -> str:
-    exe = f"{tool}.exe" if os.name == "nt" else tool
-    candidates = []
-    java_home = os.environ.get("JAVA_HOME")
-    if java_home:
-        candidates.append(os.path.join(java_home, "bin", exe))
-    candidates.append(os.path.join("C:\\oalgocraft\\_build\\jdk25\\bin", exe))
-    for c in candidates:
-        if os.path.isfile(c):
-            return c
-    found = shutil.which(tool)
-    if found:
-        return found
-    raise FileNotFoundError(f"Unable to locate {tool}")
 
 
 def find_asm_classpath() -> str:

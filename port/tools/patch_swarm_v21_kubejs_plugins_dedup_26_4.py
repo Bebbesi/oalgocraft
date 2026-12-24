@@ -40,6 +40,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from jar_tools import find_java_tool as find_jdk_tool
+
 TARGET_CLASS = "dev/latvian/mods/kubejs/plugin/KubeJSPlugins.class"
 ENTRY_TIME = (2026, 4, 1, 0, 0, 0)
 DEFLATE_LEVEL = 6
@@ -278,17 +280,6 @@ public final class PatchKubeJSPluginsDedup {
     }
 }
 """
-
-
-def find_jdk_tool(name: str) -> str:
-    candidates = [
-        Path(r"C:\oalgocraft\_build\jdk25\bin") / f"{name}.exe",
-        Path(os.environ.get("JAVA_HOME", "")) / "bin" / f"{name}.exe",
-    ]
-    for p in candidates:
-        if p.is_file():
-            return str(p)
-    return name
 
 
 def find_asm_classpath() -> str:

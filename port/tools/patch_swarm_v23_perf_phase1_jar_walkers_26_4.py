@@ -30,7 +30,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from jar_tools import sha256_file
+from jar_tools import find_java_tools as find_jdk, sha256_file
 
 WORLDGEN_DEFAULT = r"C:\oalgocraft\_build\merged-suites-v5\Worldgen-Suite-26.4.jar"
 MOOGS_DEFAULT = r"C:\oalgocraft\_build\merged-suites-v4\Moogs-Suite-26.4.jar"
@@ -1092,13 +1092,6 @@ public final class VerifyTargetClasses {
     }
 }
 """
-
-
-def find_jdk() -> tuple[str, str]:
-    for cand in [Path(r"C:\oalgocraft\_build\jdk25"), Path(os.environ.get("JAVA_HOME", ""))]:
-        if (cand / "bin" / "javac.exe").is_file():
-            return str(cand / "bin" / "javac.exe"), str(cand / "bin" / "java.exe")
-    return "javac", "java"
 
 
 def find_asm_cp() -> str:

@@ -32,6 +32,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from jar_tools import find_java_tool as find_jdk_bin
+
 JAVA_HELPER = r"""
 import java.io.*;
 import java.nio.file.*;
@@ -237,19 +239,6 @@ TARGETS = {
         ("ntgl_snd", "com/nukateam/ntgl/client/util/handler/SoundHandler.class"),
     ],
 }
-
-
-def find_jdk_bin(tool: str) -> str:
-    for base in [
-        os.environ.get("JAVA_HOME", ""),
-        r"C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot",
-        r"C:\oalgocraft\_build\jdk25",
-    ]:
-        if base:
-            cand = Path(base) / "bin" / f"{tool}.exe"
-            if cand.exists():
-                return str(cand)
-    return tool
 
 
 def find_asm_classpath() -> list[str]:

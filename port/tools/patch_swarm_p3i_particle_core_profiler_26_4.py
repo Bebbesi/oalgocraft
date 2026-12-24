@@ -35,7 +35,6 @@ from __future__ import annotations
 import argparse
 import os
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -43,7 +42,7 @@ import zipfile
 import zlib
 from pathlib import Path
 
-from jar_tools import atomic_replace
+from jar_tools import atomic_replace, find_java_tools as find_jdk
 
 TARGET_JAR = "particle_core-0.3.3+26.4+neoforge.jar"
 MIXIN_CLASS = "me/fzzyhmstrs/particle_core/mixins/ParticleEngineAsyncMixin.class"
@@ -487,20 +486,6 @@ def find_asm_cp(asm_dir_arg: str | None) -> str:
             if any("asm-tree" in j for j in jars) and any("asm-util" in j for j in jars):
                 return os.pathsep.join(jars)
     raise FileNotFoundError("Could not locate OW2 ASM jars (asm, asm-tree, asm-util); pass --asm-dir")
-
-
-def find_jdk() -> tuple[str, str]:
-    javac = os.environ.get("OALGO_JAVAC_EXE") or shutil.which("javac")
-    java = os.environ.get("OALGO_JAVA_EXE") or shutil.which("java")
-    if javac and java and Path(javac).is_file() and Path(java).is_file():
-        return javac, java
-    for root in (Path(r"C:\Program Files\Eclipse Adoptium"), Path(r"C:\oalgocraft\_build")):
-        if root.is_dir():
-            for jc in sorted(root.rglob("javac.exe"), reverse=True):
-                jv = jc.with_name("java.exe")
-                if jv.is_file():
-                    return str(jc), str(jv)
-    raise FileNotFoundError("JDK javac/java not found")
 
 
 def compile_helper(tmp: Path, asm_cp: str, javac: str) -> str:

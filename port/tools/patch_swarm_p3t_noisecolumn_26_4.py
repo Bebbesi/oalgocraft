@@ -35,13 +35,12 @@ from __future__ import annotations
 import argparse
 import os
 import pathlib
-import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
 
-from jar_tools import sha256_file
+from jar_tools import find_jdk_bin, sha256_file
 
 ZIP_DT = (1980, 1, 1, 0, 0, 0)
 
@@ -317,27 +316,6 @@ public final class NoiseColumnPatcher {
     }
 }
 '''
-
-
-def find_jdk_bin() -> pathlib.Path:
-    java_home = os.environ.get("JAVA_HOME")
-    if java_home:
-        p = pathlib.Path(java_home) / "bin"
-        if (p / "javac.exe").exists() or (p / "javac").exists():
-            return p
-    for root in [
-        pathlib.Path(r"C:\Program Files\Eclipse Adoptium"),
-        pathlib.Path(r"C:\Program Files\Java"),
-    ]:
-        if root.is_dir():
-            for d in sorted(root.iterdir(), reverse=True):
-                b = d / "bin"
-                if (b / "javac.exe").exists():
-                    return b
-    javac = shutil.which("javac")
-    if javac:
-        return pathlib.Path(javac).parent
-    raise RuntimeError("No JDK found (set JAVA_HOME)")
 
 
 def find_asm_cp(asm_dir: str | None) -> str:

@@ -30,12 +30,13 @@ from __future__ import annotations
 
 import argparse
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
 from pathlib import Path
+
+from jar_tools import find_java_tool as find_java_bin
 
 MALUM_BLOCK_ENTRY = "com/sammy/malum/common/entity/activator/BlockRiteEffectActivatorEntity.class"
 MALUM_ENTITY_ENTRY = "com/sammy/malum/common/entity/activator/EntityRiteEffectActivatorEntity.class"
@@ -314,30 +315,6 @@ public final class PatchMalumAndIe {
     }
 }
 """
-
-
-def find_java_bin(tool: str) -> str:
-    exe = f"{tool}.exe" if os.name == "nt" else tool
-    java_home = os.environ.get("JAVA_HOME")
-    if java_home:
-        cand = Path(java_home) / "bin" / exe
-        if cand.is_file():
-            return str(cand)
-    if os.name == "nt":
-        for base in (
-            Path(r"C:\Program Files\Eclipse Adoptium"),
-            Path(r"C:\Program Files\Java"),
-            Path(r"C:\Program Files\Microsoft"),
-        ):
-            if base.is_dir():
-                for jdk in sorted(base.iterdir(), reverse=True):
-                    cand = jdk / "bin" / exe
-                    if cand.is_file():
-                        return str(cand)
-    found = shutil.which(tool)
-    if found:
-        return found
-    raise RuntimeError(f"Could not locate {tool} (set JAVA_HOME)")
 
 
 def find_asm_jars(explicit_dir: str | None = None) -> list[Path]:

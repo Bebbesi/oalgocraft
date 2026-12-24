@@ -27,22 +27,13 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from jar_tools import find_java_tool as _find_jdk_bin
+
 MARKER_TICK = "com/enderio/enderio/content/conduits/network/OalgoConduitTickOpt.class"
 TARGET_SAVED_DATA = "com/enderio/enderio/content/conduits/network/ConduitNetworkSavedData.class"
 TARGET_SHAPE = "com/enderio/enderio/content/conduits/bundle/ConduitShape.class"
 
 FIXED_DT = (2026, 1, 1, 0, 0, 0)
-
-
-def _find_jdk_bin(tool: str) -> str:
-    candidates = [
-        Path(r"C:\oalgocraft\_build\jdk25\bin") / f"{tool}.exe",
-        Path(os.environ.get("JAVA_HOME", "")) / "bin" / (f"{tool}.exe" if os.name == "nt" else tool),
-    ]
-    for c in candidates:
-        if c.is_file():
-            return str(c)
-    return tool
 
 
 def _find_asm_jars() -> list[str]:

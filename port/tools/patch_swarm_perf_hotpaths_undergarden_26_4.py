@@ -31,13 +31,14 @@ from __future__ import annotations
 import argparse
 import os
 import pathlib
-import shutil
 import struct
 import subprocess
 import sys
 import tempfile
 import zipfile
 import zlib
+
+from jar_tools import find_java_tool
 
 MARKER = "META-INF/oalgo-perf-hotpaths-undergarden-26.4.marker"
 MARKER_BYTES = b"oalgo-perf-hotpaths-undergarden-26.4=v1\n"
@@ -302,19 +303,6 @@ public final class PerfHotpathsPatcher {
     }
 }
 """
-
-
-def find_java_tool(name: str) -> str:
-    exe = f"{name}.exe" if os.name == "nt" else name
-    home = os.environ.get("JAVA_HOME")
-    if home:
-        cand = os.path.join(home, "bin", exe)
-        if os.path.isfile(cand):
-            return cand
-    found = shutil.which(name)
-    if found:
-        return found
-    raise RuntimeError(f"Could not locate JDK tool '{name}'; set JAVA_HOME or PATH.")
 
 
 def find_asm_jars(explicit_dir: str | None) -> list[str]:

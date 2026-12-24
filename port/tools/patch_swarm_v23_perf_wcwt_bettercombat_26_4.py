@@ -23,12 +23,13 @@ from __future__ import annotations
 
 import argparse
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
 from pathlib import Path
+
+from jar_tools import find_java_tool as find_jdk_tool
 
 DEFAULT_AE2_JAR = Path(r"C:\oalgocraft\_build\merged-suites-v5\AE2-Suite-26.4.jar")
 DEFAULT_BC_JAR = Path(r"C:\oalgocraft\_build\merged-suites-v5\BetterCombat-Suite-26.4.jar")
@@ -325,18 +326,6 @@ public class PatchWcwtBetterCombat {
     }
 }
 """
-
-
-def find_jdk_tool(name: str) -> str:
-    for base in (os.environ.get("JAVA_HOME"), r"C:\oalgocraft\_build\jdk25"):
-        if base:
-            cand = Path(base) / "bin" / f"{name}.exe"
-            if cand.is_file():
-                return str(cand)
-    found = shutil.which(name)
-    if found:
-        return found
-    raise FileNotFoundError(f"Could not locate {name}")
 
 
 def find_asm_jars() -> list[str]:

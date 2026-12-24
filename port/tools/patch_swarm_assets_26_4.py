@@ -104,7 +104,6 @@ import io
 import json
 import os
 import re
-import shutil
 import struct
 import subprocess
 import sys
@@ -113,7 +112,7 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
-from jar_tools import is_signature_entry
+from jar_tools import find_java_tools as find_javac_and_java, is_signature_entry
 
 TARGET_JARS = (
     "mekanisticrouters-1.2.0.jar",
@@ -958,30 +957,6 @@ def find_asm_jars(explicit_dir: str | None) -> list[str]:
             if jars:
                 return jars
     return []
-
-
-def find_javac_and_java() -> tuple[str, str]:
-    javac = shutil.which("javac")
-    if not javac:
-        for cand in (
-            r"C:\Program Files\Eclipse Adoptium\jdk-21.0.12.8-hotspot\bin\javac.exe",
-        ):
-            if os.path.isfile(cand):
-                javac = cand
-                break
-    java = shutil.which("java")
-    if not java:
-        local_app_data = os.environ.get("LOCALAPPDATA", "")
-        for cand in (
-            os.path.join(local_app_data, r"OalgoCraft\_client\runtime\java-25\bin\java.exe"),
-            r"C:\Program Files\Eclipse Adoptium\jdk-21.0.12.8-hotspot\bin\java.exe",
-        ):
-            if cand and os.path.isfile(cand):
-                java = cand
-                break
-    if not javac or not java:
-        raise FileNotFoundError(f"javac/java not found (javac={javac}, java={java})")
-    return javac, java
 
 
 def run_asm_tool(mode: str, jars: list[Path], asm_dir: str | None) -> int:

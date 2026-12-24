@@ -63,7 +63,7 @@ import sys
 import tempfile
 import zipfile
 
-from jar_tools import sha256_file
+from jar_tools import find_java_tool, sha256_file
 
 ZIP_DT = (1980, 1, 1, 0, 0, 0)
 
@@ -755,19 +755,6 @@ public final class V18JeiServerPatcher {
     }
 }
 '''
-
-
-def find_java_tool(tool: str) -> str:
-    ext = ".exe" if os.name == "nt" else ""
-    java_home = os.environ.get("JAVA_HOME")
-    if java_home:
-        candidate = pathlib.Path(java_home) / "bin" / f"{tool}{ext}"
-        if candidate.is_file():
-            return str(candidate)
-    found = shutil.which(tool)
-    if found:
-        return found
-    raise FileNotFoundError(f"Could not locate {tool} (set JAVA_HOME or PATH)")
 
 
 def find_asm_jars(asm_dir: str | None) -> list[str]:

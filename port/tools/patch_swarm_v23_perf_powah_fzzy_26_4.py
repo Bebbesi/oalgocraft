@@ -33,6 +33,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from jar_tools import find_jdk_bin
+
 POWAH_OWNER = "owmii/powah/lib/block/PowahBaseEnergyStorageBlockEntity"
 POWAH_CLASS = POWAH_OWNER + ".class"
 FZZY_OWNER = "einstein/subtle_effects/mixin/client/particle/QuadParticleGroupMixin"
@@ -413,18 +415,6 @@ public final class PatchPowahFzzy {
     }
 }
 """
-
-
-def find_jdk_bin() -> Path:
-    candidates = [
-        Path(os.environ.get("JAVA_HOME", "")) / "bin",
-        Path(r"C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot\bin"),
-        Path(r"C:\oalgocraft\_build\jdk25\bin"),
-    ]
-    for c in candidates:
-        if (c / "javac.exe").is_file() and (c / "java.exe").is_file():
-            return c
-    raise FileNotFoundError("JDK 25 javac/java not found")
 
 
 def find_asm_cp() -> str:

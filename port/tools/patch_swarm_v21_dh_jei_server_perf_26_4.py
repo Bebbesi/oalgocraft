@@ -64,11 +64,12 @@ from __future__ import annotations
 import argparse
 import os
 import pathlib
-import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
+
+from jar_tools import find_java_tool as find_jdk_tool
 
 ZIP_DT = (1980, 1, 1, 0, 0, 0)
 
@@ -1462,20 +1463,6 @@ def find_asm_jars() -> list[pathlib.Path]:
     if len(found) != len(needed):
         raise RuntimeError("OW2 ASM 9.x jars (asm, asm-tree) not found. Set OALGO_ASM_CP.")
     return [found[k] for k in needed]
-
-
-def find_jdk_tool(name: str) -> str:
-    ext = ".exe" if os.name == "nt" else ""
-    for env_key in ("OALGO_JDK25", "JAVA_HOME"):
-        val = os.environ.get(env_key, "").strip()
-        if val:
-            cand = pathlib.Path(val) / "bin" / f"{name}{ext}"
-            if cand.is_file():
-                return str(cand)
-    found = shutil.which(name)
-    if found:
-        return found
-    raise RuntimeError(f"JDK tool '{name}' not found on PATH / JAVA_HOME / OALGO_JDK25.")
 
 
 def rewrite_jar_deterministic(

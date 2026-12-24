@@ -26,6 +26,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from jar_tools import find_java_tool as resolve_tool
+
 DEFAULT_ASM_DIR = Path(r"C:\oalgocraft\_tech_lab_server\libraries\org\ow2\asm")
 DEFAULT_MC_JAR = Path(r"C:\oalgocraft\_tech_lab_server\libraries\net\neoforged\minecraft-server-patched\26.4.0.32-beta\minecraft-server-patched-26.4.0.32-beta.jar")
 DEFAULT_JDK_BIN = Path(r"C:\oalgocraft\_build\jdk25\bin")
@@ -172,22 +174,6 @@ JAR_CACHE_OWNERS = [
     ("cn/leolezury/eternalstarlight/", "cn.leolezury.eternalstarlight.common.util", "cn/leolezury/eternalstarlight/common/util/OalgoDirCache"),
     ("com/telepathicgrunt/the_bumblezone/", "com.telepathicgrunt.the_bumblezone.utils", "com/telepathicgrunt/the_bumblezone/utils/OalgoDirCache"),
 ]
-
-
-def resolve_tool(name: str) -> str:
-    exe = f"{name}.exe" if os.name == "nt" else name
-    cand = DEFAULT_JDK_BIN / exe
-    if cand.is_file():
-        return str(cand)
-    java_home = os.environ.get("JAVA_HOME")
-    if java_home:
-        cand2 = Path(java_home) / "bin" / exe
-        if cand2.is_file():
-            return str(cand2)
-    found = shutil.which(name)
-    if found:
-        return found
-    raise FileNotFoundError(f"Could not find {name}")
 
 
 def asm_classpath(asm_dir: Path) -> str:

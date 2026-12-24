@@ -35,6 +35,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from jar_tools import find_java_tool as _find_jdk_bin
+
 MARKER_INSCRIBER = "com/moakiee/ae2lt/machine/overloadfactory/recipe/OalgoInscriberLoaderOpt.class"
 MARKER_CRAFTING = "appeng/util/OalgoCraftingResultCache.class"
 TARGET_INSCRIBER = "com/moakiee/ae2lt/machine/overloadfactory/recipe/InscriberProcessorRecipeLoader.class"
@@ -42,17 +44,6 @@ TARGET_CRAFTING = "appeng/util/CraftingRecipeUtil.class"
 TARGET_TICK = "appeng/hooks/ticking/TickHandler.class"
 
 FIXED_DT = (2026, 1, 1, 0, 0, 0)
-
-
-def _find_jdk_bin(tool: str) -> str:
-    candidates = [
-        Path(r"C:\oalgocraft\_build\jdk25\bin") / f"{tool}.exe",
-        Path(os.environ.get("JAVA_HOME", "")) / "bin" / (f"{tool}.exe" if os.name == "nt" else tool),
-    ]
-    for c in candidates:
-        if c.is_file():
-            return str(c)
-    return tool
 
 
 def _find_asm_jars() -> list[str]:

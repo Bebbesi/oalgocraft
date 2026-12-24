@@ -25,6 +25,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from jar_tools import find_java_tools as find_jdk
+
 DEFAULT_ASM_DIRS = [
     os.path.join(os.environ.get("LOCALAPPDATA", ""), "OalgoCraft", "_client", "libraries", "org", "ow2", "asm"),
 ]
@@ -41,21 +43,6 @@ def find_asm_jars() -> list[str]:
     if not jars:
         raise FileNotFoundError("Could not locate OW2 ASM jars under %LOCALAPPDATA%/OalgoCraft/_client/libraries/org/ow2/asm")
     return jars
-
-
-def find_jdk() -> tuple[str, str]:
-    javac = shutil.which("javac")
-    java = shutil.which("java")
-    if javac and java:
-        return javac, java
-    for root in (Path(r"C:\Program Files\Eclipse Adoptium"), Path(r"C:\Program Files\Java")):
-        if root.is_dir():
-            for bin_dir in sorted(root.glob("jdk-25*/bin"), reverse=True):
-                jc = bin_dir / "javac.exe"
-                jv = bin_dir / "java.exe"
-                if jc.is_file() and jv.is_file():
-                    return str(jc), str(jv)
-    raise FileNotFoundError("JDK 25 javac/java not found")
 
 
 def is_patched(jar: Path) -> bool:

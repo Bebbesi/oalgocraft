@@ -48,7 +48,7 @@ import sys
 import tempfile
 import zipfile
 
-from jar_tools import sha256_file
+from jar_tools import find_java_tool, sha256_file
 
 ZIP_DT = (1980, 1, 1, 0, 0, 0)
 
@@ -609,21 +609,6 @@ public final class V21SmallJarsBatchPatcher {
     }
 }
 '''
-
-
-def find_java_tool(name: str) -> str:
-    ext = ".exe" if os.name == "nt" else ""
-    candidates = [
-        pathlib.Path(r"C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot\bin") / (name + ext),
-        pathlib.Path(os.environ.get("JAVA_HOME", "")) / "bin" / (name + ext),
-    ]
-    for c in candidates:
-        if c.is_file():
-            return str(c)
-    found = shutil.which(name)
-    if found:
-        return found
-    raise RuntimeError(f"Could not locate {name} binary")
 
 
 def find_asm_classpath(asm_dir: str | None) -> str:

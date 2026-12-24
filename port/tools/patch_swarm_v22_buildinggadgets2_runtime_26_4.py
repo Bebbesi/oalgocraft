@@ -61,11 +61,12 @@ import argparse
 import hashlib
 import os
 import pathlib
-import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
+
+from jar_tools import find_java_tools as find_jdk_bin
 
 ZIP_DT = (2026, 4, 1, 0, 0, 0)
 
@@ -1091,20 +1092,6 @@ public final class Bg2RuntimeAsmPatcher implements Opcodes {
     }
 }
 """
-
-
-def find_jdk_bin() -> tuple[str, str]:
-    java_home = os.environ.get("JAVA_HOME", "").strip()
-    if java_home:
-        javac = pathlib.Path(java_home) / "bin" / ("javac.exe" if os.name == "nt" else "javac")
-        java = pathlib.Path(java_home) / "bin" / ("java.exe" if os.name == "nt" else "java")
-        if javac.is_file() and java.is_file():
-            return str(javac), str(java)
-    javac_path = shutil.which("javac")
-    java_path = shutil.which("java")
-    if javac_path and java_path:
-        return javac_path, java_path
-    raise RuntimeError("Could not locate javac/java on JAVA_HOME or PATH")
 
 
 def find_asm_jars(asm_dir: pathlib.Path | None = None) -> list[pathlib.Path]:

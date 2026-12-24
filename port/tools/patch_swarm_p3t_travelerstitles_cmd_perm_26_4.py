@@ -38,7 +38,7 @@ import zipfile
 import zlib
 from pathlib import Path
 
-from jar_tools import atomic_replace
+from jar_tools import atomic_replace, find_java_tool as java_tool
 
 HELPER = "PatchTravelersTitlesCmdPerm"
 TARGET = "com/yungnickyoung/minecraft/travelerstitles/command/ReloadConfigCommand"
@@ -207,15 +207,6 @@ public final class PatchTravelersTitlesCmdPerm {
     }
 }
 """
-
-
-def java_tool(name: str) -> str:
-    home = os.environ.get("JAVA_HOME")
-    if home:
-        cand = Path(home) / "bin" / (f"{name}.exe" if os.name == "nt" else name)
-        if cand.is_file():
-            return str(cand)
-    return name
 
 
 def find_asm_cp(explicit: str | None) -> str:

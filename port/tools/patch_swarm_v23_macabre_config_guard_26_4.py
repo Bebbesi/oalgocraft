@@ -23,7 +23,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from jar_tools import sha256_file
+from jar_tools import find_java_tool as find_jdk_tool, sha256_file
 
 DEFAULT_JAR = Path(r"C:\oalgocraft\_build\missing-mods-staged\macabre-26.4.jar")
 TARGET_CLASS = "com/curseforge/macabrefix/MacabreFixConfig.class"
@@ -240,23 +240,6 @@ public class PatchMacabreConfigGuard {
     }
 }
 """
-
-
-def find_jdk_tool(name: str) -> str:
-    ext = ".exe" if os.name == "nt" else ""
-    candidates = [
-        Path(r"C:\oalgocraft\_build\jdk25\bin") / f"{name}{ext}",
-    ]
-    java_home = os.environ.get("JAVA_HOME")
-    if java_home:
-        candidates.insert(0, Path(java_home) / "bin" / f"{name}{ext}")
-    for c in candidates:
-        if c.is_file():
-            return str(c)
-    found = shutil.which(name)
-    if found:
-        return found
-    raise FileNotFoundError(f"Could not locate JDK tool: {name}")
 
 
 def find_asm_jars() -> list[str]:

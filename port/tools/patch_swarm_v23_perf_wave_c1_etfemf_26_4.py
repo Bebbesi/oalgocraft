@@ -19,12 +19,13 @@ from __future__ import annotations
 
 import argparse
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
 from pathlib import Path
+
+from jar_tools import find_java_tool as find_jdk_tool
 
 HELPER_ENTRY = "traben/entity_texture_features/OalgoEtfFast.class"
 
@@ -314,18 +315,6 @@ public class EtfEmfWaveC1Patcher {
     }
 }
 """
-
-
-def find_jdk_tool(name: str) -> str:
-    java_home = os.environ.get("JAVA_HOME")
-    if java_home:
-        for cand in (Path(java_home) / "bin" / name, Path(java_home) / "bin" / f"{name}.exe"):
-            if cand.is_file():
-                return str(cand)
-    found = shutil.which(name)
-    if found:
-        return found
-    raise FileNotFoundError(f"Could not locate JDK tool: {name}")
 
 
 def find_asm_classpath() -> str:

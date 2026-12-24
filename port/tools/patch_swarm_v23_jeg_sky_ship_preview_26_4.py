@@ -25,12 +25,13 @@ from __future__ import annotations
 
 import argparse
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
 from pathlib import Path
+
+from jar_tools import find_java_tool as find_java_bin
 
 STRUCTURE = "ttv/migami/jeg/worldgen/structure/SkyShipArmadaStructure"
 ENTRIES = (f"{STRUCTURE}$SkyShipPiece.class", f"{STRUCTURE}$GuardianSpawnPiece.class")
@@ -200,18 +201,6 @@ public final class PatchJegSkyShipPreview implements Opcodes {
     }
 }
 """
-
-
-def find_java_bin(tool: str) -> str:
-    java_home = os.environ.get("JAVA_HOME")
-    if java_home:
-        candidate = Path(java_home) / "bin" / (f"{tool}.exe" if os.name == "nt" else tool)
-        if candidate.is_file():
-            return str(candidate)
-    found = shutil.which(tool)
-    if not found:
-        raise RuntimeError(f"Could not locate {tool} (set JAVA_HOME to a JDK 21 or newer)")
-    return found
 
 
 def find_asm_jars(explicit_dir: str | None) -> list[Path]:

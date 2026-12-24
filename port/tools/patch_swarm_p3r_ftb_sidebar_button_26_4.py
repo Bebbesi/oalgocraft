@@ -28,12 +28,13 @@ from __future__ import annotations
 import argparse
 import os
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
 from pathlib import Path
+
+from jar_tools import find_java_tool as find_jdk_tool
 
 TARGET_CLASS = "dev/ftb/mods/ftblibrary/sidebar/SidebarGroupGuiButton.class"
 TARGET_JAR_RE = re.compile(r"^FTB-Suite.*\.jar$", re.IGNORECASE)
@@ -135,22 +136,6 @@ def find_asm_cp(explicit: str | None) -> str:
         if jars:
             return os.pathsep.join(jars)
     raise RuntimeError("Could not locate OW2 ASM 9.x jars; pass --asm-dir or set ASM_DIR")
-
-
-def find_jdk_tool(name: str) -> str:
-    java_home = os.environ.get("JAVA_HOME", "")
-    candidates = []
-    if java_home:
-        candidates.append(Path(java_home) / "bin" / f"{name}.exe")
-        candidates.append(Path(java_home) / "bin" / name)
-    candidates.append(Path(r"C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot\bin") / f"{name}.exe")
-    for c in candidates:
-        if c.exists():
-            return str(c)
-    found = shutil.which(name)
-    if found:
-        return found
-    raise RuntimeError(f"Could not find JDK tool: {name}")
 
 
 def discover_targets(paths: list[str]) -> list[Path]:

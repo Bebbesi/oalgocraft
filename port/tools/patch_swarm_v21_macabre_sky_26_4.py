@@ -48,7 +48,7 @@ import sys
 import tempfile
 import zipfile
 
-from jar_tools import sha256_file
+from jar_tools import find_java_tool, sha256_file
 
 ZIP_DT = (1980, 1, 1, 0, 0, 0)
 
@@ -418,19 +418,6 @@ public final class V21MacabreSkyPatcher {
     }
 }
 '''
-
-
-def find_java_tool(name: str) -> str:
-    exe = f"{name}.exe" if os.name == "nt" else name
-    java_home = os.environ.get("JAVA_HOME")
-    if java_home:
-        cand = pathlib.Path(java_home) / "bin" / exe
-        if cand.is_file():
-            return str(cand)
-    found = shutil.which(name)
-    if found:
-        return found
-    raise FileNotFoundError(f"Could not find {name} via JAVA_HOME or PATH")
 
 
 def find_asm_classpath(explicit_dir: str | None) -> str:

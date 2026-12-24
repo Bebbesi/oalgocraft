@@ -29,12 +29,13 @@ import io
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
 import zlib
+
+from jar_tools import find_java_tools as find_jdk_pair
 
 COMFORTS_JAR = "comforts-neoforge-16.0.0+26.4.jar"
 SPECTRELIB_JIJ = "META-INF/jarjar/spectrelib-neoforge-0.22.0+26.2.jar"
@@ -708,24 +709,6 @@ def find_asm_jars(asm_dir: str | None) -> list[str]:
             if jars:
                 return jars
     return []
-
-
-def find_jdk_pair() -> tuple[str, str]:
-    javac_env = shutil.which("javac")
-    if javac_env:
-        javac_path = Path(javac_env).resolve()
-        sibling_java = javac_path.with_name("java.exe" if os.name == "nt" else "java")
-        if sibling_java.is_file():
-            return str(javac_path), str(sibling_java)
-    for base in [
-        Path(r"C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot\bin"),
-        Path(r"C:\Program Files\Eclipse Adoptium\jdk-21.0.12.8-hotspot\bin"),
-    ]:
-        javac_exe = base / "javac.exe"
-        java_exe = base / "java.exe"
-        if javac_exe.is_file() and java_exe.is_file():
-            return str(javac_exe), str(java_exe)
-    return shutil.which("javac") or "javac", shutil.which("java") or "java"
 
 
 def run_asm_tool(mode: str, mods_dir: Path, asm_dir: str | None) -> int:

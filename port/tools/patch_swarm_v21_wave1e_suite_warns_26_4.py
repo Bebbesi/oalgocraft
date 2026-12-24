@@ -39,11 +39,12 @@ import gzip
 import os
 import pathlib
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
+
+from jar_tools import find_java_tool as find_jdk_bin
 
 ZIP_FIXED_DATE = (2026, 1, 1, 0, 0, 0)
 SIG_EXTS = (".SF", ".RSA", ".DSA", ".EC")
@@ -509,19 +510,6 @@ def find_asm_jars(asm_dir: pathlib.Path | None) -> list[pathlib.Path]:
             raise FileNotFoundError(f"Could not locate OW2 ASM JAR matching {prefix}*.jar")
         result.append(cands[0])
     return result
-
-
-def find_jdk_bin(tool: str) -> str:
-    ext = ".exe" if os.name == "nt" else ""
-    adoptium = pathlib.Path(r"C:\Program Files\Eclipse Adoptium")
-    if adoptium.exists():
-        cands = sorted(adoptium.rglob(f"{tool}{ext}"), reverse=True)
-        if cands:
-            return str(cands[0])
-    w = shutil.which(tool)
-    if w:
-        return w
-    raise FileNotFoundError(f"Could not locate {tool}")
 
 
 def is_signature_entry(name: str) -> bool:

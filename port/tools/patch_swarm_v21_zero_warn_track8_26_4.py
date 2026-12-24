@@ -34,11 +34,12 @@ from __future__ import annotations
 import argparse
 import os
 import pathlib
-import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
+
+from jar_tools import find_java_tools as find_jdk_bin
 
 DETERMINISTIC_DT = (2026, 4, 1, 0, 0, 0)
 
@@ -361,20 +362,6 @@ def find_asm_jars() -> list[pathlib.Path]:
         if asm_core and asm_tree:
             return [asm_core, asm_tree]
     raise RuntimeError("Could not locate asm.jar and asm-tree.jar (set OALGO_ASM_CP)")
-
-
-def find_jdk_bin() -> tuple[str, str]:
-    java_home = os.environ.get("JAVA_HOME", "").strip()
-    if java_home:
-        javac = pathlib.Path(java_home) / "bin" / ("javac.exe" if os.name == "nt" else "javac")
-        java = pathlib.Path(java_home) / "bin" / ("java.exe" if os.name == "nt" else "java")
-        if javac.is_file() and java.is_file():
-            return str(javac), str(java)
-    javac_path = shutil.which("javac")
-    java_path = shutil.which("java")
-    if javac_path and java_path:
-        return javac_path, java_path
-    raise RuntimeError("Could not locate javac/java on PATH or JAVA_HOME")
 
 
 def run_asm(target: str, mode: str, work_dir: pathlib.Path) -> int:

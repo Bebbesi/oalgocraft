@@ -38,7 +38,6 @@ from __future__ import annotations
 import argparse
 import os
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -46,7 +45,7 @@ import zipfile
 import zlib
 from pathlib import Path
 
-from jar_tools import atomic_replace
+from jar_tools import atomic_replace, find_java_tools as find_jdk
 
 VS_COMMANDS_KT = "org/valkyrienskies/mod/common/command/VSCommandsKt.class"
 DEAD_ACCESSOR_CLASS = "org/valkyrienskies/mod/mixin/feature/commands/ClientSuggestionProviderAccessor.class"
@@ -249,29 +248,6 @@ def find_asm_cp(explicit: str | None) -> str:
         if all(k in jars for k in needed):
             return os.pathsep.join(str(jars[k]) for k in needed)
     raise FileNotFoundError(f"Missing OW2 ASM 9.x jars (core/tree/util/analysis) in {dirs}")
-
-
-def find_jdk() -> tuple[str, str]:
-    javac = os.environ.get("JAVAC") or shutil.which("javac")
-    java = os.environ.get("JAVA") or shutil.which("java")
-    if javac and java and Path(javac).is_file() and Path(java).is_file():
-        return javac, java
-    roots = [Path(r"C:\Program Files\Eclipse Adoptium"), Path(r"C:\Program Files\Java")]
-    if os.environ.get("JAVA_HOME"):
-        roots.insert(0, Path(os.environ["JAVA_HOME"]))
-    for root in roots:
-        if not root.is_dir():
-            continue
-        for bin_dir in [
-            root / "bin",
-            *sorted(root.glob("jdk-25*/bin"), reverse=True),
-            *sorted(root.glob("jdk-21*/bin"), reverse=True),
-        ]:
-            jc = bin_dir / ("javac.exe" if os.name == "nt" else "javac")
-            jv = bin_dir / ("java.exe" if os.name == "nt" else "java")
-            if jc.is_file() and jv.is_file():
-                return str(jc), str(jv)
-    raise FileNotFoundError("Could not locate javac/java (set JAVAC/JAVA)")
 
 
 def compile_helper(tmp: Path, asm_cp: str) -> tuple[str, str]:

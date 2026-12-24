@@ -34,7 +34,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from jar_tools import sha256_file
+from jar_tools import find_java_tool as find_jdk_tool, sha256_file
 
 DEFAULT_JAR = Path(r"C:\oalgocraft\_release_staging\v1.0.15\mods\Sodium-Suite-26.4.jar")
 INNER_JAR_ENTRY = "META-INF/jarjar/net.caffeinemc.sodium-neoforge-0.9.4+mc26.4-mod.jar"
@@ -201,18 +201,6 @@ public class PatchSodiumExtraLightEngine {
     }
 }
 """
-
-
-def find_jdk_tool(name: str) -> str:
-    for base in (os.environ.get("JAVA_HOME"), r"C:\oalgocraft\_build\jdk25"):
-        if base:
-            cand = Path(base) / "bin" / f"{name}.exe"
-            if cand.is_file():
-                return str(cand)
-    found = shutil.which(name)
-    if found:
-        return found
-    raise FileNotFoundError(f"Could not locate {name}")
 
 
 def find_asm_jars() -> list[str]:

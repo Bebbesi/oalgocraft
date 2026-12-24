@@ -69,13 +69,14 @@ import argparse
 import io
 import json
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
 from pathlib import Path
 from typing import Any
+
+from jar_tools import find_java_tools as find_javac_and_java
 
 TARGET_JARS = (
     "catnip-neoforge-1.0.99999+mc26.4.jar",
@@ -632,18 +633,6 @@ def find_asm_jars(explicit_dir: str | None) -> list[str]:
             if jars:
                 return jars
     return []
-
-
-def find_javac_and_java() -> tuple[str, str]:
-    javac = shutil.which("javac") or r"C:\Program Files\Eclipse Adoptium\jdk-21.0.12.8-hotspot\bin\javac.exe"
-    java = shutil.which("java")
-    if not java:
-        lad = os.environ.get("LOCALAPPDATA", "")
-        cand = os.path.join(lad, r"OalgoCraft\_client\runtime\java-25\bin\java.exe")
-        java = cand if os.path.isfile(cand) else r"C:\Program Files\Eclipse Adoptium\jdk-21.0.12.8-hotspot\bin\java.exe"
-    if not os.path.isfile(javac) or not os.path.isfile(java):
-        raise FileNotFoundError(f"javac/java not found (javac={javac}, java={java})")
-    return javac, java
 
 
 def run_asm_tool(mode: str, jars: list[Path], asm_dir: str | None) -> int:

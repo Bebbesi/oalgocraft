@@ -55,7 +55,7 @@ import sys
 import tempfile
 import zipfile
 
-from jar_tools import sha256_file
+from jar_tools import find_java_tool as find_jdk_tool, sha256_file
 
 ZIP_DT = (1980, 1, 1, 0, 0, 0)
 
@@ -841,21 +841,6 @@ public final class V21CmScreenAndExitPatcher {
     }
 }
 '''
-
-
-def find_jdk_tool(tool_name: str) -> str:
-    exe = f"{tool_name}.exe" if os.name == "nt" else tool_name
-    java_home = os.environ.get("JAVA_HOME")
-    if java_home:
-        cand = pathlib.Path(java_home) / "bin" / exe
-        if cand.is_file():
-            return str(cand)
-    found = shutil.which(tool_name)
-    if found:
-        return found
-    raise FileNotFoundError(
-        f"Could not locate {tool_name}. Set JAVA_HOME or ensure {tool_name} is on PATH."
-    )
 
 
 def find_asm_jars(asm_dir: pathlib.Path | None) -> list[pathlib.Path]:

@@ -25,7 +25,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from jar_tools import sha256_file
+from jar_tools import find_java_tool as find_jdk_tool, sha256_file
 
 DEFAULT_JAR = Path(r"C:\oalgocraft\_build\missing-mods-staged\journeymap-neoforge-26.4-6.0.12.jar")
 CORE_PROPS_CLASS = "journeymap/client/properties/CoreProperties.class"
@@ -196,19 +196,6 @@ public class PatchJourneyMapHideBehindScreens {
     }
 }
 """
-
-
-def find_jdk_tool(name: str) -> str:
-    ext = ".exe" if os.name == "nt" else ""
-    for base in (os.environ.get("JAVA_HOME"), r"C:\oalgocraft\_build\jdk25"):
-        if base:
-            cand = Path(base) / "bin" / f"{name}{ext}"
-            if cand.is_file():
-                return str(cand)
-    found = shutil.which(name)
-    if found:
-        return found
-    raise FileNotFoundError(f"Could not locate {name}")
 
 
 def find_asm_jars() -> list[str]:

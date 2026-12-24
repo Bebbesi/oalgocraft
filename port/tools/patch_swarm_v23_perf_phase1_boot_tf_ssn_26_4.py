@@ -24,12 +24,13 @@ from __future__ import annotations
 import argparse
 import io
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
 from pathlib import Path
+
+from jar_tools import find_java_tools as _find_jdk
 
 TF_JIJ_ENTRY = "META-INF/jarjar/twilightforest.asm-4.12.jar"
 TF_ASM_UTIL = "twilightforest/asm/ASMUtil.class"
@@ -429,23 +430,6 @@ public final class Phase1BootTfSsnAsm {
     }
 }
 '''
-
-
-def _find_jdk() -> tuple[str, str]:
-    candidates = [
-        Path(os.environ.get("JAVA_HOME", "")) if os.environ.get("JAVA_HOME") else None,
-        Path(r"C:\oalgocraft\_build\jdk25"),
-    ]
-    for base in candidates:
-        if base and (base / "bin" / "javac.exe").exists():
-            return str(base / "bin" / "javac.exe"), str(base / "bin" / "java.exe")
-        if base and (base / "bin" / "javac").exists():
-            return str(base / "bin" / "javac"), str(base / "bin" / "java")
-    javac = shutil.which("javac")
-    java = shutil.which("java")
-    if javac and java:
-        return javac, java
-    raise RuntimeError("JDK not found")
 
 
 def _find_asm_cp() -> str:

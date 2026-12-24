@@ -23,12 +23,13 @@ from __future__ import annotations
 
 import argparse
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
 from pathlib import Path
+
+from jar_tools import find_java_tool as find_jdk_tool
 
 DEFAULT_JAR = Path(r"C:\oalgocraft\_build\merged-suites-v5\PerfUtils-Suite-26.4.jar")
 TARGET_CLASS = "dev/tonimatas/packetfixer/mixins/Varint21FrameDecoderMixin.class"
@@ -208,18 +209,6 @@ public class PatchPacketFixerVarint21 {
     }
 }
 """
-
-
-def find_jdk_tool(name: str) -> str:
-    for base in (os.environ.get("JAVA_HOME"), r"C:\oalgocraft\_build\jdk25"):
-        if base:
-            cand = Path(base) / "bin" / f"{name}.exe"
-            if cand.is_file():
-                return str(cand)
-    found = shutil.which(name)
-    if found:
-        return found
-    raise FileNotFoundError(f"Could not locate {name}")
 
 
 def find_asm_jars() -> list[str]:

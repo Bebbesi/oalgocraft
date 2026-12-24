@@ -41,12 +41,13 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
 from pathlib import Path
+
+from jar_tools import find_java_tool as find_java_bin
 
 FIXED_ZIP_TIME = (2026, 1, 1, 0, 0, 0)
 
@@ -661,18 +662,6 @@ public final class PatchIeTintsAndLines implements Opcodes {
     }
 }
 """
-
-
-def find_java_bin(tool: str) -> str:
-    java_home = os.environ.get("JAVA_HOME")
-    if java_home:
-        candidate = Path(java_home) / "bin" / (f"{tool}.exe" if os.name == "nt" else tool)
-        if candidate.is_file():
-            return str(candidate)
-    found = shutil.which(tool)
-    if not found:
-        raise RuntimeError(f"Could not locate {tool} (set JAVA_HOME to a JDK 21 or newer)")
-    return found
 
 
 def find_asm_jars(explicit_dir: str | None) -> list[Path]:

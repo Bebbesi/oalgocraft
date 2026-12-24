@@ -21,11 +21,12 @@ from __future__ import annotations
 
 import argparse
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+from jar_tools import find_java_tools
 
 TARGET_JAR = "productivebees-26.4-13.13.0.jar"
 
@@ -249,20 +250,6 @@ def find_asm_jars(asm_dir: str | None) -> list[Path]:
             if needed:
                 return needed
     raise FileNotFoundError("OW2 ASM 9.x jars not found; pass --asm-dir")
-
-
-def find_java_tools() -> tuple[str, str]:
-    javac = shutil.which("javac")
-    java = shutil.which("java")
-    if javac and java:
-        return javac, java
-    for base in (
-        Path(r"C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot\bin"),
-        Path(r"C:\Program Files\Eclipse Adoptium\jdk-21.0.12.8-hotspot\bin"),
-    ):
-        if (base / "javac.exe").is_file() and (base / "java.exe").is_file():
-            return str(base / "javac.exe"), str(base / "java.exe")
-    raise FileNotFoundError("JDK javac/java not found")
 
 
 def resolve_jar(path_arg: str) -> Path:

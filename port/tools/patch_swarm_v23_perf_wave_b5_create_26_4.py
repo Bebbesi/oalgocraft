@@ -28,23 +28,14 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from jar_tools import find_java_tool as _find_jdk_bin
+
 TARGET_FPS = "com/simibubi/create/content/logistics/factoryBoard/FactoryPanelScreen.class"
 TARGET_FPS_MIXIN = "net/liukrast/eg/mixin/FactoryPanelScreenMixin.class"
 TARGET_CLOCK = "net/pinkcats/createlazytick/Channel/ClockSyncPacket.class"
 TARGET_SYNC = "net/pinkcats/createlazytick/helper/NetworkSyncHelper.class"
 
 MARKER_BYTES = b"PENDING_REQUESTS"
-
-
-def _find_jdk_bin(tool: str) -> str:
-    candidates = [
-        Path(r"C:\oalgocraft\_build\jdk25\bin") / f"{tool}.exe",
-        Path(os.environ.get("JAVA_HOME", "")) / "bin" / (f"{tool}.exe" if os.name == "nt" else tool),
-    ]
-    for c in candidates:
-        if c.is_file():
-            return str(c)
-    return tool
 
 
 def _find_asm_jars() -> list[str]:

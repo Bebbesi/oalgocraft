@@ -38,7 +38,7 @@ import zipfile
 import zlib
 from pathlib import Path
 
-from jar_tools import atomic_replace
+from jar_tools import atomic_replace, find_java_tool as java_tool
 
 HELPER = "PatchV3BootMixins"
 MARKERS = {
@@ -248,15 +248,6 @@ def find_asm_cp(explicit: str | None) -> str:
     if missing:
         raise FileNotFoundError(f"Missing OW2 ASM jars ({missing}) in {dirs}")
     return os.pathsep.join(str(jars[k]) for k in ("core", "tree", "util", "analysis", "commons"))
-
-
-def java_tool(name: str) -> str:
-    home = os.environ.get("JAVA_HOME")
-    if home:
-        cand = Path(home) / "bin" / (f"{name}.exe" if os.name == "nt" else name)
-        if cand.is_file():
-            return str(cand)
-    return name
 
 
 def compile_helper(tmp: Path, asm_cp: str) -> str:

@@ -25,6 +25,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from jar_tools import find_jdk_bin
+
 ADASTRA_DEFAULT = r"C:\oalgocraft\_build\merged-suites-v5\AdAstra-Suite-26.4.jar"
 
 JAVA_TOOL_SRC = r"""
@@ -290,18 +292,6 @@ public final class PatchAdAstraPlanetCache {
     }
 }
 """
-
-
-def find_jdk_bin() -> Path:
-    candidates = [
-        Path(os.environ.get("JAVA_HOME", "")) / "bin",
-        Path(r"C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot\bin"),
-        Path(r"C:\oalgocraft\_build\jdk25\bin"),
-    ]
-    for c in candidates:
-        if (c / "javac.exe").is_file() and (c / "java.exe").is_file():
-            return c
-    raise FileNotFoundError("JDK 25 javac/java not found")
 
 
 def find_asm_cp() -> str:

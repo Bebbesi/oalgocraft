@@ -13,12 +13,13 @@ from __future__ import annotations
 
 import argparse
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
 from pathlib import Path
+
+from jar_tools import find_java_tools as _find_jdk
 
 TARGET_CLASS = "mezz/jei/library/gui/helpers/ScreenHelper.class"
 HELPER_NAME = "oalgo$appendCompatExclusionAreas"
@@ -165,23 +166,6 @@ public final class JeiBg2ExclusionAsm {
     }
 }
 '''
-
-
-def _find_jdk() -> tuple[str, str]:
-    candidates = [
-        Path(os.environ.get("JAVA_HOME", "")) if os.environ.get("JAVA_HOME") else None,
-        Path(r"C:\oalgocraft\_build\jdk25"),
-    ]
-    for base in candidates:
-        if base and (base / "bin" / "javac.exe").exists():
-            return str(base / "bin" / "javac.exe"), str(base / "bin" / "java.exe")
-        if base and (base / "bin" / "javac").exists():
-            return str(base / "bin" / "javac"), str(base / "bin" / "java")
-    javac = shutil.which("javac")
-    java = shutil.which("java")
-    if javac and java:
-        return javac, java
-    raise RuntimeError("JDK not found (set JAVA_HOME or install JDK 25)")
 
 
 def _find_asm_cp() -> str:
