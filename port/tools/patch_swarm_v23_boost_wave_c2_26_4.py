@@ -34,7 +34,7 @@ FIXED_ZIP_TIME = (2026, 1, 1, 0, 0, 0)
 
 TARGETS: dict[str, Path] = {
     "mekanism": Path(r"C:\oalgocraft\_build\merged-suites-v4\Mekanism-Suite-26.4.jar"),
-    "pnc": Path(r"C:\oalgocraft\_build\port-26-jars\pneumaticcraft-repressurized-8.2.25+mc26.4.jar"),
+    "pnc": Path(r"C:\oalgocraft\_release_staging\v1.0.15\mods\pneumaticcraft-repressurized-8.2.25+mc26.4.jar"),
     "goety": Path(r"C:\oalgocraft\_build\missing-mods-staged\goety-3.2.3.jar"),
 }
 
