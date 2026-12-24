@@ -175,17 +175,9 @@ public class PatchPatchouliBoot {
             mv.visitInsn(Opcodes.POP);
             mv.visitLabel(haveList);
             mv.visitFrame(Opcodes.F_APPEND, 3, new Object[]{Opcodes.INTEGER, "java/lang/String", "java/util/ArrayList"}, 0, null);
+            // Store ONLY relPath (String) — never cache mutable/flyweight JarResource across visitContent!
             mv.visitVarInsn(Opcodes.ALOAD, 5);
-            mv.visitInsn(Opcodes.ICONST_2);
-            mv.visitTypeInsn(Opcodes.ANEWARRAY, "java/lang/Object");
-            mv.visitInsn(Opcodes.DUP);
-            mv.visitInsn(Opcodes.ICONST_0);
             mv.visitVarInsn(Opcodes.ALOAD, 1);
-            mv.visitInsn(Opcodes.AASTORE);
-            mv.visitInsn(Opcodes.DUP);
-            mv.visitInsn(Opcodes.ICONST_1);
-            mv.visitVarInsn(Opcodes.ALOAD, 2);
-            mv.visitInsn(Opcodes.AASTORE);
             mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "java/util/ArrayList", "add", "(Ljava/lang/Object;)Z", false);
             mv.visitInsn(Opcodes.POP);
             mv.visitLabel(ret);
@@ -205,6 +197,7 @@ public class PatchPatchouliBoot {
             Label storeMap = new Label();
             Label doneTrue = new Label();
             Label loop = new Label();
+            Label loopNext = new Label();
 
             mv.visitVarInsn(Opcodes.ALOAD, 1);
             mv.visitJumpInsn(Opcodes.IFNULL, notBook);
@@ -278,21 +271,25 @@ public class PatchPatchouliBoot {
             mv.visitVarInsn(Opcodes.ILOAD, 5);
             mv.visitVarInsn(Opcodes.ILOAD, 6);
             mv.visitJumpInsn(Opcodes.IF_ICMPGE, doneTrue);
+            // String relPath = (String) entries.get(i);
             mv.visitVarInsn(Opcodes.ALOAD, 4);
             mv.visitVarInsn(Opcodes.ILOAD, 5);
             mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "java/util/ArrayList", "get", "(I)Ljava/lang/Object;", false);
-            mv.visitTypeInsn(Opcodes.CHECKCAST, "[Ljava/lang/Object;");
+            mv.visitTypeInsn(Opcodes.CHECKCAST, "java/lang/String");
             mv.visitVarInsn(Opcodes.ASTORE, 7);
+            // JarResource fresh = contents.get(relPath);
+            mv.visitVarInsn(Opcodes.ALOAD, 0);
+            mv.visitVarInsn(Opcodes.ALOAD, 7);
+            mv.visitMethodInsn(Opcodes.INVOKEINTERFACE, JAR_CONTENTS, "get", "(Ljava/lang/String;)L" + JAR_RES + ";", true);
+            mv.visitVarInsn(Opcodes.ASTORE, 8);
+            mv.visitVarInsn(Opcodes.ALOAD, 8);
+            mv.visitJumpInsn(Opcodes.IFNULL, loopNext);
             mv.visitVarInsn(Opcodes.ALOAD, 2);
             mv.visitVarInsn(Opcodes.ALOAD, 7);
-            mv.visitInsn(Opcodes.ICONST_0);
-            mv.visitInsn(Opcodes.AALOAD);
-            mv.visitTypeInsn(Opcodes.CHECKCAST, "java/lang/String");
-            mv.visitVarInsn(Opcodes.ALOAD, 7);
-            mv.visitInsn(Opcodes.ICONST_1);
-            mv.visitInsn(Opcodes.AALOAD);
-            mv.visitTypeInsn(Opcodes.CHECKCAST, JAR_RES);
+            mv.visitVarInsn(Opcodes.ALOAD, 8);
             mv.visitMethodInsn(Opcodes.INVOKESTATIC, MODCON_OWNER, BRIDGE_NAME, BRIDGE_DESC, false);
+            mv.visitLabel(loopNext);
+            mv.visitFrame(Opcodes.F_SAME, 0, null, 0, null);
             mv.visitIincInsn(5, 1);
             mv.visitJumpInsn(Opcodes.GOTO, loop);
 
@@ -544,7 +541,7 @@ def main() -> int:
                 return 2
         orig_mixin = z.read(MIXIN_CLASS)
         orig_modcon = z.read(MODCON_CLASS)
-        has_helper = HELPER_CLASS in names
+        orig_helper = z.read(HELPER_CLASS) if HELPER_CLASS in names else None
 
     javac = find_jdk_tool("javac")
     java = find_jdk_tool("java")
@@ -585,8 +582,19 @@ def main() -> int:
         )
         print((r_c.stdout or r_c.stderr).strip())
 
+        r_h = subprocess.run(
+            [java, "-cp", f"{td_path}{os.pathsep}{cp}", "PatchPatchouliBoot", "apply", "helper", str(out_h)],
+            capture_output=True,
+            text=True,
+        )
+        if r_h.returncode != 0:
+            print(r_h.stderr, file=sys.stderr)
+            return 2
+        expected_h = out_h.read_bytes()
+        helper_ok = (orig_helper == expected_h)
+
         if mode == "check":
-            if r_m.returncode == 0 and r_c.returncode == 0 and has_helper:
+            if r_m.returncode == 0 and r_c.returncode == 0 and helper_ok:
                 return 0
             if r_m.returncode in (0, 1) and r_c.returncode in (0, 1):
                 return 1
@@ -602,18 +610,8 @@ def main() -> int:
             updates[MIXIN_CLASS] = new_m
         if new_c != orig_modcon:
             updates[MODCON_CLASS] = new_c
-        if not has_helper or updates:
-            r_h = subprocess.run(
-                [java, "-cp", f"{td_path}{os.pathsep}{cp}", "PatchPatchouliBoot", "apply", "helper", str(out_h)],
-                capture_output=True,
-                text=True,
-            )
-            if r_h.returncode != 0:
-                print(r_h.stderr, file=sys.stderr)
-                return 2
-            new_h = out_h.read_bytes()
-            if not has_helper:
-                updates[HELPER_CLASS] = new_h
+        if not helper_ok:
+            updates[HELPER_CLASS] = expected_h
 
         if updates:
             rewrite_jar(args.jar, updates)
