@@ -143,4 +143,38 @@ class AtlasStitchCacheTest {
         );
         assertNull(AtlasStitchCache.buildRequest("minecraft:textures/atlas/blocks.png", 16384, 4, 0, 16, dupes));
     }
+
+    @Test
+    void largeAtlas50kSpritesShuffledOrderRoundTripsAndHits() {
+        int count = 50_000;
+        java.util.List<AtlasStitchCache.SpriteDim> dims = new java.util.ArrayList<>(count);
+        Map<String, AtlasStitchCache.Placement> placements = new HashMap<>(count * 2);
+        for (int i = 0; i < count; i++) {
+            String id = "mod" + (i % 50) + ":block/sprite_" + i;
+            dims.add(new AtlasStitchCache.SpriteDim(id, 16, 16));
+            int x = (i % 512) * 16;
+            int y = (i / 512) * 16;
+            placements.put(id, new AtlasStitchCache.Placement(x, y, 16, 16));
+        }
+        AtlasStitchCache.Request req1 = AtlasStitchCache.buildRequest(
+                "minecraft:textures/atlas/blocks.png", 16384, 4, 0, 16, dims
+        );
+        assertNotNull(req1);
+        assertTrue(AtlasStitchCache.save(tempDir, req1, 8192, 8192, placements));
+
+        // Shuffle sprite order to simulate parallel Worker-Main nondeterminism
+        java.util.List<AtlasStitchCache.SpriteDim> shuffled = new java.util.ArrayList<>(dims);
+        java.util.Collections.shuffle(shuffled, new java.util.Random(42L));
+        AtlasStitchCache.Request req2 = AtlasStitchCache.buildRequest(
+                "minecraft:textures/atlas/blocks.png", 16384, 4, 0, 16, shuffled
+        );
+        assertNotNull(req2);
+        assertEquals(req1.fileName(), req2.fileName());
+
+        AtlasStitchCache.CachedLayout loaded = AtlasStitchCache.tryLoad(tempDir, req2);
+        assertNotNull(loaded);
+        assertEquals(count, loaded.placements().size());
+        assertEquals(placements.get("mod0:block/sprite_0"), loaded.placements().get("mod0:block/sprite_0"));
+        assertEquals(placements.get("mod49:block/sprite_49999"), loaded.placements().get("mod49:block/sprite_49999"));
+    }
 }
