@@ -44,6 +44,7 @@ TARGET_CLASSES = (
     "com/g2806/radiante/client/render/EmissionTiles.class",
     "com/g2806/radiante/client/compat/distanthorizons/BlockLooks.class",
     "com/g2806/radiante/client/render/EntityManager.class",
+    "com/g2806/radiante/client/render/TextureTracker.class",
 )
 
 OLD_NEOFORGE_RANGE = 'versionRange = "[26.4.1.3-beta,)"'
@@ -69,8 +70,16 @@ public final class RadianteSafeModelPatch {
     private static final String SAFE_NAME = "safeCollectParts";
     private static final String SAFE_DESC =
             "(Lnet/minecraft/client/renderer/block/dispatch/BlockStateModel;Lnet/minecraft/util/RandomSource;Ljava/util/List;)V";
+    private static final String BOUNDS_NAME = "isUploadInBounds";
+    private static final String BOUNDS_DESC =
+            "(Lcom/mojang/renderpearl/api/textures/GpuTexture;IIIII)Z";
+    private static final String GPU_TEX_INTERNAL = "com/mojang/renderpearl/api/textures/GpuTexture";
+    private static final String TEX_TRACKER_ENTRY = "com/g2806/radiante/client/render/TextureTracker.class";
+    private static final String UPLOAD_REGION_NAME = "uploadRegion";
+    private static final String UPLOAD_REGION_DESC =
+            "(Lcom/mojang/renderpearl/api/textures/GpuTexture;Ljava/nio/ByteBuffer;IIIIIIII)V";
 
-    private static final Set<String> TARGETS = Set.of(
+    private static final Set<String> COLLECT_TARGETS = Set.of(
             "com/g2806/radiante/client/render/EmissionTiles.class",
             "com/g2806/radiante/client/compat/distanthorizons/BlockLooks.class",
             "com/g2806/radiante/client/render/EntityManager.class"
@@ -118,6 +127,59 @@ public final class RadianteSafeModelPatch {
         mv.visitInsn(Opcodes.RETURN);
         mv.visitMaxs(0, 0);
         mv.visitEnd();
+
+        // public static boolean isUploadInBounds(GpuTexture tex, int destX, int destY, int width, int height, int mip)
+        MethodVisitor bm = cw.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC,
+                BOUNDS_NAME, BOUNDS_DESC, null, null);
+        bm.visitCode();
+        Label lFalse = new Label();
+        // if (tex == null || destX < 0 || destY < 0 || width <= 0 || height <= 0 || mip < 0) return false;
+        bm.visitVarInsn(Opcodes.ALOAD, 0);
+        bm.visitJumpInsn(Opcodes.IFNULL, lFalse);
+        bm.visitVarInsn(Opcodes.ILOAD, 1);
+        bm.visitJumpInsn(Opcodes.IFLT, lFalse);
+        bm.visitVarInsn(Opcodes.ILOAD, 2);
+        bm.visitJumpInsn(Opcodes.IFLT, lFalse);
+        bm.visitVarInsn(Opcodes.ILOAD, 3);
+        bm.visitJumpInsn(Opcodes.IFLE, lFalse);
+        bm.visitVarInsn(Opcodes.ILOAD, 4);
+        bm.visitJumpInsn(Opcodes.IFLE, lFalse);
+        bm.visitVarInsn(Opcodes.ILOAD, 5);
+        bm.visitJumpInsn(Opcodes.IFLT, lFalse);
+        // if ((long) destX + (long) width > (long) tex.getWidth(mip)) return false;
+        bm.visitVarInsn(Opcodes.ILOAD, 1);
+        bm.visitInsn(Opcodes.I2L);
+        bm.visitVarInsn(Opcodes.ILOAD, 3);
+        bm.visitInsn(Opcodes.I2L);
+        bm.visitInsn(Opcodes.LADD);
+        bm.visitVarInsn(Opcodes.ALOAD, 0);
+        bm.visitVarInsn(Opcodes.ILOAD, 5);
+        bm.visitMethodInsn(Opcodes.INVOKEINTERFACE, GPU_TEX_INTERNAL, "getWidth", "(I)I", true);
+        bm.visitInsn(Opcodes.I2L);
+        bm.visitInsn(Opcodes.LCMP);
+        bm.visitJumpInsn(Opcodes.IFGT, lFalse);
+        // if ((long) destY + (long) height > (long) tex.getHeight(mip)) return false;
+        bm.visitVarInsn(Opcodes.ILOAD, 2);
+        bm.visitInsn(Opcodes.I2L);
+        bm.visitVarInsn(Opcodes.ILOAD, 4);
+        bm.visitInsn(Opcodes.I2L);
+        bm.visitInsn(Opcodes.LADD);
+        bm.visitVarInsn(Opcodes.ALOAD, 0);
+        bm.visitVarInsn(Opcodes.ILOAD, 5);
+        bm.visitMethodInsn(Opcodes.INVOKEINTERFACE, GPU_TEX_INTERNAL, "getHeight", "(I)I", true);
+        bm.visitInsn(Opcodes.I2L);
+        bm.visitInsn(Opcodes.LCMP);
+        bm.visitJumpInsn(Opcodes.IFGT, lFalse);
+        // return true;
+        bm.visitInsn(Opcodes.ICONST_1);
+        bm.visitInsn(Opcodes.IRETURN);
+        // lFalse: return false;
+        bm.visitLabel(lFalse);
+        bm.visitFrame(Opcodes.F_SAME, 0, null, 0, null);
+        bm.visitInsn(Opcodes.ICONST_0);
+        bm.visitInsn(Opcodes.IRETURN);
+        bm.visitMaxs(0, 0);
+        bm.visitEnd();
 
         cw.visitEnd();
         return cw.toByteArray();
@@ -184,6 +246,59 @@ public final class RadianteSafeModelPatch {
         return cw.toByteArray();
     }
 
+    private static boolean hasUploadGuard(byte[] classBytes) {
+        ClassNode cn = new ClassNode();
+        new ClassReader(classBytes).accept(cn, 0);
+        for (MethodNode mn : cn.methods) {
+            if (UPLOAD_REGION_NAME.equals(mn.name) && UPLOAD_REGION_DESC.equals(mn.desc)) {
+                for (AbstractInsnNode insn : mn.instructions) {
+                    if (insn instanceof MethodInsnNode mi
+                            && HELPER_INTERNAL.equals(mi.owner)
+                            && BOUNDS_NAME.equals(mi.name)
+                            && BOUNDS_DESC.equals(mi.desc)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    private static byte[] patchTextureTracker(byte[] classBytes) {
+        if (hasUploadGuard(classBytes)) {
+            return classBytes;
+        }
+        ClassNode cn = new ClassNode();
+        new ClassReader(classBytes).accept(cn, 0);
+        boolean found = false;
+        for (MethodNode mn : cn.methods) {
+            if (UPLOAD_REGION_NAME.equals(mn.name) && UPLOAD_REGION_DESC.equals(mn.desc)) {
+                InsnList guard = new InsnList();
+                LabelNode lProceed = new LabelNode();
+                guard.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                guard.add(new VarInsnNode(Opcodes.ILOAD, 5));
+                guard.add(new VarInsnNode(Opcodes.ILOAD, 6));
+                guard.add(new VarInsnNode(Opcodes.ILOAD, 7));
+                guard.add(new VarInsnNode(Opcodes.ILOAD, 8));
+                guard.add(new VarInsnNode(Opcodes.ILOAD, 9));
+                guard.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HELPER_INTERNAL, BOUNDS_NAME, BOUNDS_DESC, false));
+                guard.add(new JumpInsnNode(Opcodes.IFNE, lProceed));
+                guard.add(new InsnNode(Opcodes.RETURN));
+                guard.add(lProceed);
+                guard.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+                mn.instructions.insert(guard);
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            throw new IllegalStateException("TextureTracker.uploadRegion not found");
+        }
+        ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        cn.accept(cw);
+        return cw.toByteArray();
+    }
+
     public static void main(String[] args) throws Exception {
         String mode = args[0];
         String jarPath = args[1];
@@ -203,7 +318,7 @@ public final class RadianteSafeModelPatch {
                 }
                 int rawTotal = 0;
                 int safeTotal = 0;
-                for (String t : TARGETS) {
+                for (String t : COLLECT_TARGETS) {
                     ZipEntry te = zf.getEntry(t);
                     if (te == null) {
                         System.out.println("ASM_ERROR: missing target " + t);
@@ -213,11 +328,17 @@ public final class RadianteSafeModelPatch {
                     rawTotal += countRawCalls(data);
                     safeTotal += countSafeCalls(data);
                 }
-                if (rawTotal != 0 || safeTotal != TARGETS.size()) {
-                    System.out.println("ASM_UNPATCHED: raw=" + rawTotal + " safe=" + safeTotal);
+                ZipEntry tte = zf.getEntry(TEX_TRACKER_ENTRY);
+                if (tte == null) {
+                    System.out.println("ASM_ERROR: missing target " + TEX_TRACKER_ENTRY);
+                    System.exit(2);
+                }
+                boolean ttOk = hasUploadGuard(zf.getInputStream(tte).readAllBytes());
+                if (rawTotal != 0 || safeTotal != COLLECT_TARGETS.size() || !ttOk) {
+                    System.out.println("ASM_UNPATCHED: raw=" + rawTotal + " safe=" + safeTotal + " ttGuard=" + ttOk);
                     System.exit(1);
                 }
-                System.out.println("ASM_PATCHED: safe=" + safeTotal + " raw=0");
+                System.out.println("ASM_PATCHED: safe=" + safeTotal + " raw=0 ttGuard=true");
                 System.exit(0);
             }
         } else if ("emit".equals(mode)) {
@@ -228,7 +349,7 @@ public final class RadianteSafeModelPatch {
             Files.write(helperOut, expectedHelper);
 
             try (ZipFile zf = new ZipFile(jarPath)) {
-                for (String t : TARGETS) {
+                for (String t : COLLECT_TARGETS) {
                     ZipEntry te = zf.getEntry(t);
                     if (te == null) {
                         System.err.println("ASM_ERROR: missing target " + t);
@@ -240,6 +361,15 @@ public final class RadianteSafeModelPatch {
                     Files.createDirectories(outFile.getParent());
                     Files.write(outFile, patched);
                 }
+                ZipEntry tte = zf.getEntry(TEX_TRACKER_ENTRY);
+                if (tte == null) {
+                    System.err.println("ASM_ERROR: missing target " + TEX_TRACKER_ENTRY);
+                    System.exit(2);
+                }
+                byte[] ttPatched = patchTextureTracker(zf.getInputStream(tte).readAllBytes());
+                Path ttOut = outDir.resolve(TEX_TRACKER_ENTRY);
+                Files.createDirectories(ttOut.getParent());
+                Files.write(ttOut, ttPatched);
             }
             System.out.println("ASM_EMITTED_OK");
             System.exit(0);
@@ -302,7 +432,7 @@ def run_asm_tool(mode: str, jar_path: str, out_dir: str | None = None) -> subpro
     java = find_java_bin("java")
     asm_cp = find_asm_classpath()
 
-    tool_dir = os.path.join(tempfile.gettempdir(), "oalgo_radiante_asm_tool_v2")
+    tool_dir = os.path.join(tempfile.gettempdir(), "oalgo_radiante_asm_tool_v3")
     os.makedirs(tool_dir, exist_ok=True)
     src_file = os.path.join(tool_dir, "RadianteSafeModelPatch.java")
     cls_file = os.path.join(tool_dir, "RadianteSafeModelPatch.class")
