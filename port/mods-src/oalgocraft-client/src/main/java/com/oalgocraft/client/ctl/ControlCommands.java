@@ -50,12 +50,26 @@ public final class ControlCommands {
     public static JsonObject dispatch(String cmd, JsonObject args) throws Exception {
         return switch (cmd) {
             case "ping" -> handlePing();
-            case "status" -> onRenderThread(() -> handleStatus(Minecraft.getInstance()));
+            case "status" -> dispatchStatus();
             case "memory" -> onRenderThread(() -> MemoryCensus.collectFullCensus(Minecraft.getInstance()));
             case "screen" -> onRenderThread(() -> handleScreen(Minecraft.getInstance()));
             case "action" -> handleAction(args);
             default -> throw new IllegalArgumentException("Unknown command: " + cmd);
         };
+    }
+
+    private static JsonObject dispatchStatus() throws Exception {
+        if (Minecraft.getInstance() == null) {
+            JsonObject o = new JsonObject();
+            o.addProperty("initialized", false);
+            o.addProperty("uptimeMs", ManagementFactory.getRuntimeMXBean().getUptime());
+            o.addProperty("fps", 0);
+            o.addProperty("inWorld", false);
+            o.addProperty("screenClass", "");
+            o.addProperty("screenTitle", "");
+            return o;
+        }
+        return onRenderThread(() -> handleStatus(Minecraft.getInstance()));
     }
 
     private static JsonObject handlePing() {
@@ -67,6 +81,7 @@ public final class ControlCommands {
 
     private static JsonObject handleStatus(Minecraft mc) {
         JsonObject o = new JsonObject();
+        o.addProperty("initialized", true);
         o.addProperty("uptimeMs", ManagementFactory.getRuntimeMXBean().getUptime());
         o.addProperty("fps", mc.getFps());
         o.addProperty("inWorld", mc.level != null && mc.player != null);
