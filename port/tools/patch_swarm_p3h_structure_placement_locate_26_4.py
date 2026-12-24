@@ -46,10 +46,11 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import time
 import zipfile
 import zlib
 from pathlib import Path
+
+from jar_tools import atomic_replace
 
 DEFLATE_LEVEL = 6
 ENTRY_TIME = (2026, 4, 1, 0, 0, 0)
@@ -218,17 +219,6 @@ public final class PatchPlacementSuperclass {
     }
 }
 """
-
-
-def atomic_replace(src: Path, dst: Path) -> None:
-    for attempt in range(8):
-        try:
-            os.replace(src, dst)
-            return
-        except PermissionError:
-            if attempt == 7:
-                raise
-            time.sleep(0.5)
 
 
 def find_asm_cp(explicit: str | None) -> str:

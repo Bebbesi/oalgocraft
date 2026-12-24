@@ -20,11 +20,12 @@ import os
 import re
 import sys
 import tempfile
-import time
 import tomllib
 import zipfile
 import zlib
 from pathlib import Path
+
+from jar_tools import atomic_replace
 
 ENTRY_TIME = (2026, 4, 1, 0, 0, 0)
 DEFLATE_LEVEL = 6
@@ -53,17 +54,6 @@ TAN_MIXINS: frozenset[str] = frozenset({
 
 def dump_json(obj: object) -> bytes:
     return (json.dumps(obj, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
-
-
-def atomic_replace(src: Path, dst: Path) -> None:
-    for attempt in range(8):
-        try:
-            os.replace(src, dst)
-            return
-        except PermissionError:
-            if attempt == 7:
-                raise
-            time.sleep(0.5)
 
 
 def strip_toml_toughasnails(raw_text: str) -> str:

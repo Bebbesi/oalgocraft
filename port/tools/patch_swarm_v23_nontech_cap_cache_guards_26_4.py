@@ -31,6 +31,8 @@ import sys
 import tempfile
 import zipfile
 
+from jar_tools import is_signature_entry as is_sig_entry
+
 TARGETS: dict[str, tuple[str, list[str]]] = {
     "arsnouveau": (
         "com/hollingsworth/arsnouveau/common/block/tile/OalgoSafeCapCache",
@@ -342,13 +344,6 @@ def run_asm(
     if res.stderr:
         sys.stderr.write(res.stderr)
     return res.returncode
-
-
-def is_sig_entry(name: str) -> bool:
-    if not name.startswith("META-INF/"):
-        return False
-    up = name.upper()
-    return up.endswith(".SF") or up.endswith(".RSA") or up.endswith(".DSA") or up.endswith(".EC")
 
 
 def rewrite_jar_deterministic(

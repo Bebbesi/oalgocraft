@@ -26,7 +26,6 @@ and strict bytecode precondition guards returning exit code 2 on mismatch.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import os
 import pathlib
 import shutil
@@ -34,6 +33,8 @@ import subprocess
 import sys
 import tempfile
 import zipfile
+
+from jar_tools import sha256_file
 
 ZIP_DT = (1980, 1, 1, 0, 0, 0)
 
@@ -804,14 +805,6 @@ def find_asm_classpath(asm_dir: str | None) -> str:
         if len(jars) >= 2:
             return os.pathsep.join(jars)
     raise FileNotFoundError("Could not locate OW2 ASM 9.x JARs (pass --asm-dir or set ASM_LIB_DIR)")
-
-
-def sha256_file(path: pathlib.Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as fh:
-        for chunk in iter(lambda: fh.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def rewrite_jar_deterministic(src_jar: pathlib.Path, out_jar: pathlib.Path, replacements: dict[str, bytes]) -> None:

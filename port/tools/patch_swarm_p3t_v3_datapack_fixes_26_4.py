@@ -50,7 +50,6 @@ Exit codes:
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 import shutil
@@ -58,6 +57,8 @@ import sys
 import zipfile
 from pathlib import Path
 from typing import Any
+
+from jar_tools import sha256_file
 
 DEAD_JEED_TYPES = frozenset({"jeed:effect_provider", "jeed:potion_provider"})
 
@@ -285,14 +286,6 @@ def process_jar(jar_path: Path, apply: bool) -> tuple[bool, int, int]:
             tmp_path.unlink(missing_ok=True)
 
     return True, changed, removed
-
-
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def main(argv: list[str] | None = None) -> int:

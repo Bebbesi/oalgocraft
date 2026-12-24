@@ -48,10 +48,11 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import time
 import zipfile
 import zlib
 from pathlib import Path
+
+from jar_tools import atomic_replace
 
 MIXIN_SERVER_CLASS = "org/valkyrienskies/mod/mixin/server/MixinMinecraftServer.class"
 PIPELINE_CLASS = "org/valkyrienskies/core/impl/shadow/FQ.class"
@@ -645,17 +646,6 @@ def collect_targets(paths: list[str]) -> list[Path]:
                 seen.add(rc)
                 out.append(c)
     return out
-
-
-def atomic_replace(src: Path, dst: Path) -> None:
-    for attempt in range(8):
-        try:
-            os.replace(src, dst)
-            return
-        except PermissionError:
-            if attempt == 7:
-                raise
-            time.sleep(0.5)
 
 
 def process_jar(jar_path: Path, java: str, cp: str, apply: bool, tmp: Path) -> int:

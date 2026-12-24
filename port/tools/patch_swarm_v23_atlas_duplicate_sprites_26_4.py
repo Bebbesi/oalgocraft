@@ -19,13 +19,14 @@ Preserves `ZIP_STORED` on nested `META-INF/jarjar/*.jar` entries.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import os
 import shutil
 import sys
 import tempfile
 import zipfile
 from pathlib import Path
+
+from jar_tools import sha256_file
 
 TARGETS: dict[str, tuple[Path, list[tuple[str, str]]]] = {
     "darkhax": (
@@ -55,14 +56,6 @@ TARGETS: dict[str, tuple[Path, list[tuple[str, str]]]] = {
         ],
     ),
 }
-
-
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def inspect_jar(jar_path: Path, pairs: list[tuple[str, str]]) -> tuple[int, str, set[str]]:

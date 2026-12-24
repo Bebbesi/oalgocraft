@@ -69,11 +69,12 @@ import os
 import re
 import sys
 import tempfile
-import time
 import zipfile
 import zlib
 from pathlib import Path
 from typing import Any
+
+from jar_tools import atomic_replace
 
 DEFLATE_LEVEL = 6
 SIG_RE = re.compile(r"^META-INF/[^/]+\.(?:SF|RSA|DSA|EC)$", re.IGNORECASE)
@@ -306,17 +307,6 @@ def strip_manifest_digests(raw: bytes) -> bytes:
             continue
         out_sections.append("\r\n".join(line for e in kept for line in e))
     return ("\r\n\r\n".join(out_sections) + "\r\n\r\n").encode("utf-8")
-
-
-def atomic_replace(src: Path, dst: Path) -> None:
-    for attempt in range(8):
-        try:
-            os.replace(src, dst)
-            return
-        except PermissionError:
-            if attempt == 7:
-                raise
-            time.sleep(0.5)
 
 
 # ---------------------------------------------------------------- planning & rewrite

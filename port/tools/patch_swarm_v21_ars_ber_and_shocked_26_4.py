@@ -44,7 +44,6 @@ preserved on all nested `META-INF/jarjar/*.jar` entries.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import os
 import pathlib
 import shutil
@@ -52,6 +51,8 @@ import subprocess
 import sys
 import tempfile
 import zipfile
+
+from jar_tools import sha256_file
 
 ZIP_DT = (1980, 1, 1, 0, 0, 0)
 
@@ -749,14 +750,6 @@ def compile_java_patcher(work_dir: pathlib.Path, asm_jars: list[pathlib.Path], j
         sys.stderr.write(res.stdout + res.stderr)
         raise RuntimeError(f"javac failed with exit code {res.returncode}")
     return work_dir
-
-
-def sha256_file(path: pathlib.Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def process_jar(

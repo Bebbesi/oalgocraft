@@ -46,10 +46,11 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import time
 import zipfile
 import zlib
 from pathlib import Path
+
+from jar_tools import atomic_replace
 
 VS_COMMON_MIXINS = "valkyrienskies-common.mixins.json"
 DEAD_CLIENT_MIXIN = "feature.commands.ClientSuggestionProviderAccessor"
@@ -231,17 +232,6 @@ def collect_targets(paths: list[str]) -> list[Path]:
                 seen.add(rc)
                 out.append(c)
     return out
-
-
-def atomic_replace(src: Path, dst: Path) -> None:
-    for attempt in range(8):
-        try:
-            os.replace(src, dst)
-            return
-        except PermissionError:
-            if attempt == 7:
-                raise
-            time.sleep(0.5)
 
 
 def process_jar(jar_path: Path, java: str, cp: str, apply: bool, tmp: Path) -> int:

@@ -40,7 +40,6 @@ Deterministic ZIP timestamps (1980-01-01 00:00:00) and sorted entries.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import os
 import pathlib
 import shutil
@@ -48,6 +47,8 @@ import subprocess
 import sys
 import tempfile
 import zipfile
+
+from jar_tools import sha256_file
 
 ZIP_DT = (1980, 1, 1, 0, 0, 0)
 
@@ -458,14 +459,6 @@ def find_asm_classpath(explicit_dir: str | None) -> str:
         if asm_jar and tree_jar:
             return os.pathsep.join([str(asm_jar), str(tree_jar)])
     raise FileNotFoundError("Could not locate OW2 ASM 9.x (asm-9*.jar and asm-tree-9*.jar); pass --asm-dir")
-
-
-def sha256_file(path: pathlib.Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def rewrite_jar_deterministic(src_jar: pathlib.Path, out_jar: pathlib.Path, replacements: dict[str, bytes]) -> None:

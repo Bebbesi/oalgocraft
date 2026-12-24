@@ -10,7 +10,6 @@ OW2 ASM 9.x (`ClassReader.accept(cn, 0)` + `ClassWriter.COMPUTE_MAXS`, zero Stac
 from __future__ import annotations
 
 import argparse
-import hashlib
 import os
 import shutil
 import subprocess
@@ -18,6 +17,8 @@ import sys
 import tempfile
 import zipfile
 from pathlib import Path
+
+from jar_tools import sha256_file
 
 DEFAULT_JAR = Path(r"C:\oalgocraft\_build\missing-mods-staged\jegn-1.8.5+neoforge26.4.jar")
 ACCESS_CLASS = "ttv/migami/jeg/client/render/gun/AnimatedGunRenderer$VanillaStateAccess.class"
@@ -402,14 +403,6 @@ def run_mode(jar_path: Path, mode: str, td_path: Path, java: str, cp: str) -> tu
         rewrite_jar_entries(jar_path, replacements)
         msgs.append(f"WROTE {len(replacements)} classes -> {jar_path}")
     return worst, "\n".join(msgs)
-
-
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def run_self_test(jar_path: Path, td_path: Path, java: str, cp: str) -> int:

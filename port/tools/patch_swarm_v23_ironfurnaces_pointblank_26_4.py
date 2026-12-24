@@ -31,6 +31,8 @@ import sys
 import tempfile
 import zipfile
 
+from jar_tools import is_signature_entry as is_sig_entry
+
 TARGETS: dict[str, list[str]] = {
     "ironfurnaces": [
         "ironfurnaces/gui/furnaces/BlockIronFurnaceScreenBase.class",
@@ -368,13 +370,6 @@ def run_asm(target: str, mode: str, work_dir: pathlib.Path, class_path: pathlib.
     if res.stderr:
         sys.stderr.write(res.stderr)
     return res.returncode
-
-
-def is_sig_entry(name: str) -> bool:
-    if not name.startswith("META-INF/"):
-        return False
-    up = name.upper()
-    return up.endswith(".SF") or up.endswith(".RSA") or up.endswith(".DSA") or up.endswith(".EC")
 
 
 def rewrite_jar_deterministic(jar_path: pathlib.Path, replacements: dict[str, bytes]) -> None:

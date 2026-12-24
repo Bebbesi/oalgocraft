@@ -41,10 +41,11 @@ import re
 import subprocess
 import sys
 import tempfile
-import time
 import zipfile
 import zlib
 from pathlib import Path
+
+from jar_tools import atomic_replace
 
 HELPER = "PatchVs2ClientRejoin"
 TARGET_CLASS = "org/valkyrienskies/mod/mixin/client/MixinMinecraft.class"
@@ -343,17 +344,6 @@ def collect_targets(paths: list[str]) -> list[Path]:
         cands = [p] if p.is_file() else sorted(p.glob("*.jar")) if p.is_dir() else []
         out += [c for c in cands if is_target_jar(c)]
     return out
-
-
-def atomic_replace(src: Path, dst: Path) -> None:
-    for attempt in range(8):
-        try:
-            os.replace(src, dst)
-            return
-        except PermissionError:
-            if attempt == 7:
-                raise
-            time.sleep(0.5)
 
 
 def rewrite_jar(jar_path: Path, replace: dict[str, bytes]) -> None:

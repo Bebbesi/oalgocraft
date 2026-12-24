@@ -38,10 +38,11 @@ import re
 import subprocess
 import sys
 import tempfile
-import time
 import zipfile
 import zlib
 from pathlib import Path
+
+from jar_tools import atomic_replace
 
 TARGET_JAR = "AE2-Suite-26.4.jar"
 TARGET_CLASS = "appeng/api/client/StorageCellModels.class"
@@ -175,17 +176,6 @@ def collect_targets(paths: list[str]) -> list[Path]:
             if cand.is_file():
                 out.append(cand)
     return out
-
-
-def atomic_replace(src: Path, dst: Path) -> None:
-    for attempt in range(8):
-        try:
-            os.replace(src, dst)
-            return
-        except PermissionError:
-            if attempt == 7:
-                raise
-            time.sleep(0.5)
 
 
 def process_jar(jar_path: Path, cp: str, apply: bool, tmp: Path) -> int:

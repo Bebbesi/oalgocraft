@@ -59,10 +59,11 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import time
 import zipfile
 import zlib
 from pathlib import Path
+
+from jar_tools import atomic_replace
 
 MARKER_CLASS = "earth/terrarium/adastra/compat264/CodecRecipeCompat.class"
 BIOME_PREFIX = "data/ad_astra/worldgen/biome/"
@@ -241,17 +242,6 @@ def collect_targets(paths: list[str]) -> list[Path]:
                 seen.add(rc)
                 out.append(c)
     return out
-
-
-def atomic_replace(src: Path, dst: Path) -> None:
-    for attempt in range(8):
-        try:
-            os.replace(src, dst)
-            return
-        except PermissionError:
-            if attempt == 7:
-                raise
-            time.sleep(0.5)
 
 
 def patch_biome_json(raw: bytes) -> bytes | None:

@@ -43,8 +43,9 @@ import subprocess
 import sys
 import tempfile
 import time
-import zipfile
 from pathlib import Path
+
+from jar_tools import verify_zip_integrity
 
 TARGET_JAR = "irons_spellbooks-26.4-3.16.4.jar"
 
@@ -465,13 +466,6 @@ def find_asm_jars(asm_dir: str | None) -> list[str]:
     raise FileNotFoundError(
         "Could not locate OW2 ASM 9.x jars (asm, asm-tree, asm-util, asm-analysis 9.x). Pass --asm-dir."
     )
-
-
-def verify_zip_integrity(jar_path: Path) -> None:
-    with zipfile.ZipFile(jar_path, "r") as zf:
-        bad = zf.testzip()
-        if bad is not None:
-            raise RuntimeError(f"CORRUPT_ZIP: {jar_path.name} -> {bad}")
 
 
 def run_asm_tool(mode: str, jar_path: Path, asm_dir: str | None) -> int:

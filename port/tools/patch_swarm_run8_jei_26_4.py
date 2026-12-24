@@ -72,6 +72,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from jar_tools import is_signature_entry
+
 MARIESLIB_JAR = "marieslib-0.1.2-beta.3.jar"
 SUPPLEMENTARIES_JAR = "supplementaries-26.1.2-4.0.3-neoforge.jar"
 TACZ_JAR = "tacz-neoforge-26.4-1.2.0-hotfix2.jar"
@@ -1025,13 +1027,6 @@ def run_asm_tool(mode: str, jars: list[Path], asm_dir: str | None) -> int:
         run_cp = cp + os.pathsep + tmp
         cmd = [java_bin, "-cp", run_cp, "SwarmRun8JeiPatcher", mode] + [str(j) for j in jars]
         return subprocess.run(cmd).returncode
-
-
-def is_signature_entry(name: str) -> bool:
-    if not name.startswith("META-INF/"):
-        return False
-    upper = name.upper()
-    return upper.endswith(".SF") or upper.endswith(".RSA") or upper.endswith(".DSA") or upper.endswith(".EC")
 
 
 def check_nested_jar_bytes(label: str, raw: bytes) -> int:

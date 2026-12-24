@@ -21,7 +21,6 @@ Preserves `ZIP_STORED` on nested `META-INF/jarjar/*.jar` entries.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import os
 import shutil
 import subprocess
@@ -29,6 +28,8 @@ import sys
 import tempfile
 import zipfile
 from pathlib import Path
+
+from jar_tools import sha256_file
 
 FIXED_ZIP_TIME = (2026, 1, 1, 0, 0, 0)
 
@@ -620,14 +621,6 @@ def run_driver(target: str, mode: str, jar_path: Path, td_path: Path, rt_out: Pa
         capture_output=True, text=True,
     )
     return res.returncode, (res.stdout or res.stderr).strip()
-
-
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def run_self_test(target: str, jar_path: Path, td_path: Path, rt_out: Path, java: str, cp: str) -> int:
