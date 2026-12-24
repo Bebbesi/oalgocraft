@@ -52,7 +52,7 @@ public class PatchVs2IdlePhysics {
 
         byte[] raw = Files.readAllBytes(inPath);
         ClassNode cn = new ClassNode();
-        new ClassReader(raw).accept(cn, 0);
+        new ClassReader(raw).accept(cn, ClassReader.EXPAND_FRAMES);
 
         MethodNode target = null;
         for (MethodNode mn : cn.methods) {
@@ -68,14 +68,24 @@ public class PatchVs2IdlePhysics {
 
         // Find the first GETFIELD FN.d (first ship loop right after queue drain)
         AbstractInsnNode anchorAload = null;
-        boolean alreadyPatched = false;
+        FrameNode insertedFrame = null;
+        boolean hasIdleGuard = false;
         for (AbstractInsnNode insn = target.instructions.getFirst(); insn != null; insn = insn.getNext()) {
             if (insn instanceof FieldInsnNode fi && fi.getOpcode() == Opcodes.GETFIELD
                     && OWNER.equals(fi.owner) && "e".equals(fi.name)
                     && ("L" + L2O_MAP + ";").equals(fi.desc)) {
                 AbstractInsnNode nxt = nextReal(fi);
                 if (nxt instanceof MethodInsnNode mi && "isEmpty".equals(mi.name)) {
-                    alreadyPatched = true;
+                    hasIdleGuard = true;
+                    AbstractInsnNode j = nextReal(mi);
+                    if (j instanceof JumpInsnNode ji && ji.getOpcode() == Opcodes.IFEQ) {
+                        for (AbstractInsnNode cur = ji.label.getNext(); cur != null && cur.getOpcode() < 0; cur = cur.getNext()) {
+                            if (cur instanceof FrameNode fn) {
+                                insertedFrame = fn;
+                                break;
+                            }
+                        }
+                    }
                     break;
                 }
             }
@@ -88,16 +98,34 @@ public class PatchVs2IdlePhysics {
             }
         }
 
+        boolean frameValid = insertedFrame != null
+                && insertedFrame.local != null
+                && insertedFrame.local.size() == 2
+                && OWNER.equals(insertedFrame.local.get(0))
+                && Opcodes.DOUBLE.equals(insertedFrame.local.get(1));
+        boolean downstreamClean = true;
+        if (hasIdleGuard && insertedFrame != null) {
+            for (AbstractInsnNode cur = insertedFrame.getNext(); cur != null; cur = cur.getNext()) {
+                if (cur instanceof FrameNode fn && fn.local != null && fn.local.size() >= 3
+                        && OWNER.equals(fn.local.get(0)) && Opcodes.DOUBLE.equals(fn.local.get(1))
+                        && Opcodes.INTEGER.equals(fn.local.get(2))) {
+                    downstreamClean = false;
+                    break;
+                }
+            }
+        }
+        boolean alreadyPatched = hasIdleGuard && frameValid && downstreamClean;
+
         if ("check".equals(mode)) {
             if (alreadyPatched) {
-                System.out.println("ALREADY_PATCHED " + OWNER + "." + METHOD_NAME + METHOD_DESC);
+                System.out.println("ALREADY_PATCHED " + OWNER + "." + METHOD_NAME + METHOD_DESC + " (frame=v2)");
                 System.exit(0);
             }
-            if (anchorAload == null) {
+            if (!hasIdleGuard && anchorAload == null) {
                 System.err.println("ANCHOR_NOT_FOUND FN.d");
                 System.exit(2);
             }
-            System.out.println("NEEDS_PATCH " + OWNER + "." + METHOD_NAME + METHOD_DESC);
+            System.out.println("NEEDS_PATCH " + OWNER + "." + METHOD_NAME + METHOD_DESC + " (hasGuard=" + hasIdleGuard + ", frameValid=" + frameValid + ", downstreamClean=" + downstreamClean + ")");
             System.exit(1);
         }
 
@@ -107,63 +135,67 @@ public class PatchVs2IdlePhysics {
                 System.out.println("NOOP_ALREADY_PATCHED " + OWNER);
                 System.exit(0);
             }
-            if (anchorAload == null) {
-                System.err.println("ANCHOR_NOT_FOUND FN.d");
-                System.exit(2);
+            if (hasIdleGuard) {
+                // Upgrade v1 frame [FN, DOUBLE, INTEGER] -> [FN, DOUBLE] and repair any downstream
+                // frames that inherited v1's stray INTEGER at locals[3]
+                if (insertedFrame == null) {
+                    System.err.println("MISSING_V1_FRAME");
+                    System.exit(2);
+                }
+                insertedFrame.type = Opcodes.F_NEW;
+                insertedFrame.local = new java.util.ArrayList<>(java.util.Arrays.asList(OWNER, Opcodes.DOUBLE));
+                insertedFrame.stack = new java.util.ArrayList<>();
+                for (AbstractInsnNode cur = insertedFrame.getNext(); cur != null; cur = cur.getNext()) {
+                    if (cur instanceof FrameNode fn && fn.local != null && fn.local.size() >= 3
+                            && OWNER.equals(fn.local.get(0)) && Opcodes.DOUBLE.equals(fn.local.get(1))
+                            && Opcodes.INTEGER.equals(fn.local.get(2))) {
+                        java.util.List<Object> fixed = new java.util.ArrayList<>(fn.local.size() - 1);
+                        fixed.add(fn.local.get(0));
+                        fixed.add(fn.local.get(1));
+                        for (int i = 3; i < fn.local.size(); i++) fixed.add(fn.local.get(i));
+                        fn.local = fixed;
+                    }
+                }
+            } else {
+                if (anchorAload == null) {
+                    System.err.println("ANCHOR_NOT_FOUND FN.d");
+                    System.exit(2);
+                }
+
+                // Insert idle fast-return right before `aload_0; getfield FN.d`
+                LabelNode hasShips = new LabelNode();
+                InsnList inject = new InsnList();
+                inject.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                inject.add(new FieldInsnNode(Opcodes.GETFIELD, OWNER, "e", "L" + L2O_MAP + ";"));
+                inject.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, L2O_MAP, "isEmpty", "()Z", true));
+                inject.add(new JumpInsnNode(Opcodes.IFEQ, hasShips));
+                inject.add(new TypeInsnNode(Opcodes.NEW, FL_OWNER));
+                inject.add(new InsnNode(Opcodes.DUP));
+                inject.add(new MethodInsnNode(Opcodes.INVOKESTATIC, L2O_MAPS, "emptyMap", "()L" + L2O_MAP + ";", false));
+                inject.add(new InsnNode(Opcodes.DUP));
+                inject.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                inject.add(new InsnNode(Opcodes.DUP));
+                inject.add(new FieldInsnNode(Opcodes.GETFIELD, OWNER, "A", "I"));
+                inject.add(new InsnNode(Opcodes.DUP_X1));
+                inject.add(new InsnNode(Opcodes.ICONST_1));
+                inject.add(new InsnNode(Opcodes.IADD));
+                inject.add(new FieldInsnNode(Opcodes.PUTFIELD, OWNER, "A", "I"));
+                inject.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, FL_OWNER, "<init>", FL_INIT_DESC, false));
+                inject.add(new InsnNode(Opcodes.ARETURN));
+                inject.add(hasShips);
+                inject.add(new FrameNode(
+                        Opcodes.F_NEW,
+                        2, new Object[]{OWNER, Opcodes.DOUBLE},
+                        0, new Object[]{}
+                ));
+
+                target.instructions.insertBefore(anchorAload, inject);
             }
-
-            // Insert idle fast-return right before `aload_0; getfield FN.d` (preserving any existing label/frame before aload_0):
-            //   aload_0
-            //   getfield FN.e : LLong2ObjectMap;
-            //   invokeinterface Long2ObjectMap.isEmpty()Z
-            //   ifeq L_has_ships
-            //   new FL
-            //   dup
-            //   invokestatic Long2ObjectMaps.emptyMap()LLong2ObjectMap;
-            //   dup
-            //   aload_0
-            //   dup
-            //   getfield FN.A : I
-            //   dup_x1
-            //   iconst_1
-            //   iadd
-            //   putfield FN.A : I
-            //   invokespecial FL.<init>(LLong2ObjectMap;LLong2ObjectMap;I)V
-            //   areturn
-            // L_has_ships:
-            //   FrameNode(F_FULL, [FN, DOUBLE, INTEGER], [])
-            LabelNode hasShips = new LabelNode();
-            InsnList inject = new InsnList();
-            inject.add(new VarInsnNode(Opcodes.ALOAD, 0));
-            inject.add(new FieldInsnNode(Opcodes.GETFIELD, OWNER, "e", "L" + L2O_MAP + ";"));
-            inject.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, L2O_MAP, "isEmpty", "()Z", true));
-            inject.add(new JumpInsnNode(Opcodes.IFEQ, hasShips));
-            inject.add(new TypeInsnNode(Opcodes.NEW, FL_OWNER));
-            inject.add(new InsnNode(Opcodes.DUP));
-            inject.add(new MethodInsnNode(Opcodes.INVOKESTATIC, L2O_MAPS, "emptyMap", "()L" + L2O_MAP + ";", false));
-            inject.add(new InsnNode(Opcodes.DUP));
-            inject.add(new VarInsnNode(Opcodes.ALOAD, 0));
-            inject.add(new InsnNode(Opcodes.DUP));
-            inject.add(new FieldInsnNode(Opcodes.GETFIELD, OWNER, "A", "I"));
-            inject.add(new InsnNode(Opcodes.DUP_X1));
-            inject.add(new InsnNode(Opcodes.ICONST_1));
-            inject.add(new InsnNode(Opcodes.IADD));
-            inject.add(new FieldInsnNode(Opcodes.PUTFIELD, OWNER, "A", "I"));
-            inject.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, FL_OWNER, "<init>", FL_INIT_DESC, false));
-            inject.add(new InsnNode(Opcodes.ARETURN));
-            inject.add(hasShips);
-            inject.add(new FrameNode(
-                    Opcodes.F_FULL,
-                    3, new Object[]{OWNER, Opcodes.DOUBLE, Opcodes.INTEGER},
-                    0, new Object[]{}
-            ));
-
-            target.instructions.insertBefore(anchorAload, inject);
 
             ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
             cn.accept(cw);
             Files.write(outPath, cw.toByteArray());
-            System.out.println("PATCHED " + OWNER + "." + METHOD_NAME + " (0-ship idle fast-return)");
+            System.out.println("PATCHED " + OWNER + "." + METHOD_NAME + " (0-ship idle fast-return, frame=v2)");
             System.exit(0);
         }
         System.exit(2);
