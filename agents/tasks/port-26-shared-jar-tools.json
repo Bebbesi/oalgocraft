@@ -1,0 +1,13 @@
+{
+  "id": "port-26-shared-jar-tools",
+  "block": "port-26",
+  "priority": 3,
+  "status": "done",
+  "title": "Share helper functions between the scripts for mod jars",
+  "description": "Hundreds of functions in port/tools are copies of each other. port/tools/jar_tools.py now holds six of them, and 202 scripts import them. New scripts should import from it instead of copying.",
+  "depends_on": [],
+  "touches": [
+    "scripts/test_ci.py"
+  ],
+  "notes": "Only identical copies moved. Next: the functions that look for Java and ASM. Many copies only look in folders of one PC."
+}

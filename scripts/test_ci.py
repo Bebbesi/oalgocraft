@@ -9,6 +9,44 @@ import ci_registry as reg  # noqa: E402
 import check_deps as deps  # noqa: E402
 
 
+class JarToolsTests(unittest.TestCase):
+    """port/tools/jar_tools.py, which most scripts for mod jars use."""
+
+    def setUp(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "port" / "tools"))
+        self.addCleanup(sys.path.pop, 0)
+        import jar_tools
+        self.tools = jar_tools
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.jar = Path(folder.name) / "mod.jar"
+        with zipfile.ZipFile(self.jar, "w") as jar:
+            for name in ("META-INF/MANIFEST.MF", "a.class", "b.class"):
+                jar.writestr(zipfile.ZipInfo(name, (2026, 1, 1, 0, 0, 0)), name)
+
+    def test_rewrite_replaces_only_the_given_entry(self):
+        self.tools.rewrite_jar_atomic(self.jar, {"a.class": b"new"})
+        with zipfile.ZipFile(self.jar) as jar:
+            self.assertEqual(["META-INF/MANIFEST.MF", "a.class", "b.class"], jar.namelist())
+            self.assertEqual([b"new", b"b.class"], [jar.read("a.class"), jar.read("b.class")])
+            self.assertEqual((2026, 1, 1, 0, 0, 0), jar.getinfo("a.class").date_time)
+        self.tools.verify_zip_integrity(self.jar)
+        self.assertEqual([self.jar], list(self.jar.parent.iterdir()))
+
+    def test_atomic_replace_and_hash(self):
+        copy = self.jar.with_name("copy.jar")
+        copy.write_bytes(b"abc")
+        self.tools.atomic_replace(copy, self.jar)
+        self.assertFalse(copy.exists())
+        self.assertEqual("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+                         self.tools.sha256_file(self.jar))
+
+    def test_signature_entries(self):
+        self.assertTrue(self.tools.is_signature_entry("META-INF/mod.rsa"))
+        self.assertFalse(self.tools.is_signature_entry("META-INF/MANIFEST.MF"))
+        self.assertFalse(self.tools.is_signature_entry("data/key.rsa"))
+
+
 class Files(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.mkdtemp()
