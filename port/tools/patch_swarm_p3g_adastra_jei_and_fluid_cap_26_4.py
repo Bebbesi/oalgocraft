@@ -57,14 +57,14 @@ from __future__ import annotations
 import argparse
 import os
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
-import time
 import zipfile
 import zlib
 from pathlib import Path
+
+from jar_tools import atomic_replace, find_asm_classpath as find_asm_cp, find_java_tools as find_jdk
 
 TARGET_JAR = "AdAstra-Suite-26.4.jar"
 NEOFORGE_CLASS = "earth/terrarium/adastra/neoforge/AdAstraNeoForge.class"
@@ -640,39 +640,6 @@ public final class PatchAdAstraJeiAndFluidCap {
 """
 
 
-def find_asm_cp(asm_dir_arg: str | None) -> str:
-    candidates: list[Path] = []
-    if asm_dir_arg:
-        candidates.append(Path(asm_dir_arg))
-    env_dir = os.environ.get("OALGO_ASM_DIR")
-    if env_dir:
-        candidates.append(Path(env_dir))
-    local_app = os.environ.get("LOCALAPPDATA")
-    if local_app:
-        candidates.append(Path(local_app) / "OalgoCraft" / "_client" / "libraries" / "org" / "ow2" / "asm")
-    candidates.append(Path.home() / "Documents" / "OalgoCraft Server" / "libraries" / "org" / "ow2" / "asm")
-    for base in candidates:
-        if base.is_dir():
-            jars = sorted(str(j) for j in base.rglob("*.jar"))
-            if any("asm-tree" in j for j in jars) and any("asm-util" in j for j in jars):
-                return os.pathsep.join(jars)
-    raise FileNotFoundError("Could not locate OW2 ASM jars (asm, asm-tree, asm-util); pass --asm-dir")
-
-
-def find_jdk() -> tuple[str, str]:
-    javac = os.environ.get("OALGO_JAVAC_EXE") or shutil.which("javac")
-    java = os.environ.get("OALGO_JAVA_EXE") or shutil.which("java")
-    if javac and java and Path(javac).is_file() and Path(java).is_file():
-        return javac, java
-    for root in (Path(r"C:\Program Files\Eclipse Adoptium"), Path(r"C:\oalgocraft\_build")):
-        if root.is_dir():
-            for jc in sorted(root.rglob("javac.exe"), reverse=True):
-                jv = jc.with_name("java.exe")
-                if jv.is_file():
-                    return str(jc), str(jv)
-    raise FileNotFoundError("JDK javac/java not found")
-
-
 def compile_helper(tmp: Path, asm_cp: str, javac: str) -> str:
     src = tmp / "PatchAdAstraJeiAndFluidCap.java"
     src.write_text(JAVA_SRC, encoding="utf-8")
@@ -705,17 +672,6 @@ def collect_targets(paths: list[str]) -> list[Path]:
                     seen.add(rp)
                     out.append(rp)
     return out
-
-
-def atomic_replace(src: Path, dst: Path) -> None:
-    for attempt in range(8):
-        try:
-            os.replace(src, dst)
-            return
-        except PermissionError:
-            if attempt == 7:
-                raise
-            time.sleep(0.5)
 
 
 def process_jar(jar_path: Path, cp: str, java: str, apply: bool, tmp: Path) -> int:

@@ -41,6 +41,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from jar_tools import find_asm_paths as find_asm
+
 POINTBLANK_JAR = "pointblank-neoforge-26.4-2.2.0.jar"
 RENDER = "com/vicmatskiv/pointblank/client/render/"
 CLASSES = (RENDER + "PointBlankRenderPipelines.class", RENDER + "DefaultRenderTypeProvider.class")
@@ -145,21 +147,6 @@ def find_java() -> str:
     if not found:
         raise FileNotFoundError("no JDK found: set JAVA_HOME")
     return found
-
-
-def find_asm(asm_dir: Path | None) -> list[str]:
-    roots = [asm_dir] if asm_dir else []
-    roots += [Path(os.environ[k]) for k in ("OALGO_ASM_DIR", "ASM_DIR") if os.environ.get(k)]
-    roots.append(Path.home() / ".gradle" / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm")
-    if os.environ.get("LOCALAPPDATA"):
-        roots.append(Path(os.environ["LOCALAPPDATA"]) / "OalgoCraft" / "_client" / "libraries" / "org" / "ow2" / "asm")
-    jars = []
-    for name in ("asm", "asm-tree", "asm-util", "asm-analysis"):
-        found = [p for root in roots for p in root.rglob(f"{name}-9*.jar") if "sources" not in p.name]
-        if not found:
-            raise FileNotFoundError(f"no {name} 9.x jar under {', '.join(map(str, roots))}")
-        jars.append(str(max(found, key=lambda p: [int(x) for x in p.stem.rsplit("-", 1)[1].split(".")])))
-    return jars
 
 
 def patched_classes(jar: Path, java: str, asm: list[str]) -> dict[str, bytes]:

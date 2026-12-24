@@ -41,10 +41,11 @@ import re
 import subprocess
 import sys
 import tempfile
-import time
 import zipfile
 import zlib
 from pathlib import Path
+
+from jar_tools import atomic_replace, find_asm_classpath as find_asm_cp
 
 HELPER = "PatchVs2ClientRejoin"
 TARGET_CLASS = "org/valkyrienskies/mod/mixin/client/MixinMinecraft.class"
@@ -300,27 +301,6 @@ public final class PatchVs2ClientRejoin {
 """
 
 
-def find_asm_cp(explicit: str | None) -> str:
-    dirs = [explicit] if explicit else DEFAULT_ASM_DIRS
-    jars: dict[str, Path] = {}
-    for d in dirs:
-        if not d or not os.path.isdir(d):
-            continue
-        for p in sorted(Path(d).rglob("*.jar")):
-            name = p.name
-            if name.startswith("asm-") and not name.endswith(("-sources.jar", "-javadoc.jar")):
-                parts = name.split("-", 2)
-                if len(parts) >= 2:
-                    key = parts[1] if parts[1] in ("commons", "tree", "util", "analysis") else "core"
-                    jars[key] = p
-        if all(k in jars for k in ("core", "tree", "util", "analysis")):
-            break
-    missing = [k for k in ("core", "tree", "util", "analysis") if k not in jars]
-    if missing:
-        raise FileNotFoundError(f"Missing OW2 ASM jars ({missing}) in {dirs}")
-    return os.pathsep.join(str(jars[k]) for k in ("core", "tree", "util", "analysis"))
-
-
 def compile_helper(tmp: Path, asm_cp: str) -> str:
     src = tmp / f"{HELPER}.java"
     src.write_text(JAVA_SRC, encoding="utf-8")
@@ -343,17 +323,6 @@ def collect_targets(paths: list[str]) -> list[Path]:
         cands = [p] if p.is_file() else sorted(p.glob("*.jar")) if p.is_dir() else []
         out += [c for c in cands if is_target_jar(c)]
     return out
-
-
-def atomic_replace(src: Path, dst: Path) -> None:
-    for attempt in range(8):
-        try:
-            os.replace(src, dst)
-            return
-        except PermissionError:
-            if attempt == 7:
-                raise
-            time.sleep(0.5)
 
 
 def rewrite_jar(jar_path: Path, replace: dict[str, bytes]) -> None:

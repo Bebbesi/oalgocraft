@@ -1,0 +1,15 @@
+{
+  "id": "port-26-find-asm",
+  "block": "port-26",
+  "priority": 2,
+  "status": "done",
+  "title": "Let the scripts for mod jars find the ASM library on every PC",
+  "description": "369 functions in port/tools looked for the OW2 ASM jars in their own way and honored different environment variables. They now use find_asm_jars, find_asm_paths and find_asm_classpath from port/tools/jar_tools.py, which always return one version, never a mix.",
+  "depends_on": [
+    "port-26-find-java"
+  ],
+  "touches": [
+    "scripts/test_ci.py"
+  ],
+  "notes": "28 functions with another form still have their own search."
+}

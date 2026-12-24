@@ -47,11 +47,12 @@ import argparse
 import json
 import os
 import pathlib
-import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
+
+from jar_tools import find_asm_jars, find_java_tool as find_jdk_tool
 
 ZIP_DT = (1980, 1, 1, 0, 0, 0)
 
@@ -875,52 +876,6 @@ public final class PbAsmPatcher implements Opcodes {
     }
 }
 """
-
-
-def find_asm_jars() -> list[pathlib.Path]:
-    env_cp = os.environ.get("OALGO_ASM_CP", "").strip()
-    if env_cp:
-        parts = [pathlib.Path(p) for p in env_cp.split(os.pathsep) if p.strip()]
-        if all(p.is_file() for p in parts) and len(parts) >= 2:
-            return parts
-
-    repo_root = pathlib.Path(__file__).resolve().parents[2]
-    search_roots = [
-        repo_root.parent / "_build" / "gradle-9.4.1" / "lib",
-        repo_root.parent / "_build",
-        pathlib.Path.home() / ".gradle" / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm",
-    ]
-    needed = ("asm-9.", "asm-tree-9.")
-    found: dict[str, pathlib.Path] = {}
-    for root in search_roots:
-        if not root.exists():
-            continue
-        for p in sorted(root.rglob("*.jar"), reverse=True):
-            name = p.name
-            if "sources" in name or "javadoc" in name:
-                continue
-            for prefix in needed:
-                if name.startswith(prefix) and prefix not in found:
-                    found[prefix] = p
-        if len(found) == len(needed):
-            break
-    if len(found) != len(needed):
-        raise RuntimeError("OW2 ASM 9.x jars (asm, asm-tree) not found. Set OALGO_ASM_CP.")
-    return [found[k] for k in needed]
-
-
-def find_jdk_tool(name: str) -> str:
-    ext = ".exe" if os.name == "nt" else ""
-    for env_key in ("OALGO_JDK25", "JAVA_HOME"):
-        val = os.environ.get(env_key, "").strip()
-        if val:
-            cand = pathlib.Path(val) / "bin" / f"{name}{ext}"
-            if cand.is_file():
-                return str(cand)
-    found = shutil.which(name)
-    if found:
-        return found
-    raise RuntimeError(f"JDK tool '{name}' not found on PATH / JAVA_HOME / OALGO_JDK25.")
 
 
 def compute_recipe_changes(zf: zipfile.ZipFile) -> dict[str, bytes | None]:

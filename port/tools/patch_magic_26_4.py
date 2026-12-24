@@ -94,6 +94,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from jar_tools import find_java_tool as find_jdk_tool
+
 BATCH6_JARS = (
     "aces_spell_utils-26.4-1.2.7.5.jar",
     "advancednetherite-neoforge-2.4.5-26.4.jar",
@@ -1341,21 +1343,6 @@ def find_asm_jars(asm_dir: str | None, hint_path: Path | None = None) -> list[st
             if jars:
                 return jars
     return []
-
-
-def find_jdk_tool(name: str) -> str:
-    java_home = os.environ.get("JAVA_HOME")
-    if java_home:
-        p = Path(java_home) / "bin" / f"{name}.exe"
-        if p.is_file():
-            return str(p)
-    adopt = Path(r"C:\Program Files\Eclipse Adoptium")
-    if adopt.is_dir():
-        for d in sorted(adopt.iterdir(), reverse=True):
-            p = d / "bin" / f"{name}.exe"
-            if p.is_file():
-                return str(p)
-    return name
 
 
 def run_asm_tool(mode: str, jars: list[Path], asm_dir: str | None) -> int:

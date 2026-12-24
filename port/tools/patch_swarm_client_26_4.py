@@ -82,6 +82,8 @@ import zlib
 from pathlib import Path
 from typing import Any
 
+from jar_tools import find_asm_paths as find_asm_jars, is_signature_entry
+
 SUPP_JAR = "supplementaries-26.1.2-4.0.3-neoforge.jar"
 MTS_JAR = "Immersive-Vehicles-26.4-24.0.0.jar"
 JEGN_JAR = "jegn-1.8.5+neoforge26.4.jar"
@@ -828,23 +830,6 @@ public final class SwarmClientPatcher {
 """
 
 
-def find_asm_jars(explicit_dir: str | None) -> list[str]:
-    candidates: list[Path] = []
-    if explicit_dir:
-        candidates.append(Path(explicit_dir))
-    repo_root = Path(__file__).resolve().parents[2]
-    candidates.append(repo_root / "_client" / "libraries" / "org" / "ow2" / "asm")
-    local_app_data = os.environ.get("LOCALAPPDATA")
-    if local_app_data:
-        candidates.append(Path(local_app_data) / "OalgoCraft" / "_client" / "libraries" / "org" / "ow2" / "asm")
-    for base in candidates:
-        if base.is_dir():
-            jars = sorted(str(p) for p in base.rglob("*.jar"))
-            if jars:
-                return jars
-    return []
-
-
 def find_executable(name: str, fallbacks: list[Path]) -> str:
     found = shutil.which(name)
     if found:
@@ -889,13 +874,6 @@ def run_asm_tool(mode: str, jars: list[Path], asm_dir: str | None) -> int:
         run_cp = cp + os.pathsep + tmp
         cmd = [java_bin, "-cp", run_cp, "SwarmClientPatcher", mode] + [str(j) for j in asm_jars]
         return subprocess.run(cmd).returncode
-
-
-def is_signature_entry(name: str) -> bool:
-    if not name.startswith("META-INF/"):
-        return False
-    upper = name.upper()
-    return upper.endswith(".SF") or upper.endswith(".RSA") or upper.endswith(".DSA") or upper.endswith(".EC")
 
 
 def strip_manifest_digests(raw: bytes) -> bytes:

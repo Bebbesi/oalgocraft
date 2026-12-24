@@ -59,6 +59,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from jar_tools import find_asm_paths as _collect_asm_jars
+
 QUARK_JAR = "Quark-Suite-26.4.jar"
 
 JAVA_SOURCE = r"""
@@ -549,15 +551,6 @@ def _find_java() -> str:
     if found:
         return found
     raise FileNotFoundError("java not found; set JAVA or install Java 25")
-
-
-def _collect_asm_jars(asm_dir: Path) -> list[str]:
-    if not asm_dir.is_dir():
-        raise FileNotFoundError(f"ASM directory not found: {asm_dir}")
-    jars = sorted(str(p) for p in asm_dir.rglob("*.jar"))
-    if not jars:
-        raise FileNotFoundError(f"No .jar files under ASM directory: {asm_dir}")
-    return jars
 
 
 def _resolve_quark_jar(raw_targets: list[str]) -> Path:

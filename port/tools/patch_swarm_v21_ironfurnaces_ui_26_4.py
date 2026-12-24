@@ -38,7 +38,6 @@ Deterministic ZIP timestamps (1980-01-01 00:00:00) and sorted entries.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import os
 import pathlib
 import shutil
@@ -46,6 +45,8 @@ import subprocess
 import sys
 import tempfile
 import zipfile
+
+from jar_tools import find_asm_classpath, find_java_tool, sha256_file
 
 ZIP_DT = (1980, 1, 1, 0, 0, 0)
 
@@ -362,56 +363,6 @@ public final class V21IronFurnacesUiPatcher {
     }
 }
 '''
-
-
-def find_java_tool(name: str) -> str:
-    exe = f"{name}.exe" if os.name == "nt" else name
-    java_home = os.environ.get("JAVA_HOME")
-    if java_home:
-        cand = pathlib.Path(java_home) / "bin" / exe
-        if cand.is_file():
-            return str(cand)
-    found = shutil.which(name)
-    if found:
-        return found
-    raise FileNotFoundError(f"Could not find {name} via JAVA_HOME or PATH")
-
-
-def find_asm_classpath(explicit_dir: str | None) -> str:
-    candidates: list[pathlib.Path] = []
-    if explicit_dir:
-        candidates.append(pathlib.Path(explicit_dir))
-    env_dir = os.environ.get("ASM_DIR")
-    if env_dir:
-        candidates.append(pathlib.Path(env_dir))
-    if os.name == "nt":
-        candidates.append(pathlib.Path.home() / "Documents" / "OalgoCraft Server" / "libraries" / "org" / "ow2" / "asm")
-        candidates.append(pathlib.Path.home() / ".gradle" / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm")
-    else:
-        candidates.append(pathlib.Path("/usr/share/java"))
-
-    for base in candidates:
-        if not base.exists():
-            continue
-        asm_jar = None
-        tree_jar = None
-        for p in sorted(base.rglob("*.jar")):
-            n = p.name.lower()
-            if n.startswith("asm-9") and "tree" not in n and "util" not in n and "commons" not in n and "analysis" not in n and "sources" not in n and "javadoc" not in n:
-                asm_jar = p
-            elif n.startswith("asm-tree-9") and "sources" not in n and "javadoc" not in n:
-                tree_jar = p
-        if asm_jar and tree_jar:
-            return os.pathsep.join([str(asm_jar), str(tree_jar)])
-    raise FileNotFoundError("Could not locate OW2 ASM 9.x (asm-9*.jar and asm-tree-9*.jar); pass --asm-dir")
-
-
-def sha256_file(path: pathlib.Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def rewrite_jar_deterministic(src_jar: pathlib.Path, out_jar: pathlib.Path, replacements: dict[str, bytes]) -> None:

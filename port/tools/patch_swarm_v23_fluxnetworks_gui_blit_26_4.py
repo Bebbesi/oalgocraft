@@ -30,6 +30,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from jar_tools import find_asm_jars
+
 TARGET_JAR = "FluxNetworks-26.4-8.1.0-SNAPSHOT.jar"
 TARGET_ENTRY = "sonar/fluxnetworks/client/gui/basic/GuiFocusable.class"
 FIXED_ZIP_TIME = (2026, 12, 23, 0, 0, 0)
@@ -227,33 +229,6 @@ public class PatchFluxGuiBlit {
     }
 }
 """
-
-
-def find_asm_jars(asm_dir: str | None) -> list[Path]:
-    search_dirs: list[Path] = []
-    if asm_dir:
-        search_dirs.append(Path(asm_dir))
-    for d in DEFAULT_ASM_DIRS:
-        if d:
-            search_dirs.append(Path(d))
-
-    needed = ("asm", "asm-tree", "asm-analysis")
-    for base in search_dirs:
-        if not base.is_dir():
-            continue
-        found: dict[str, Path] = {}
-        for jar in sorted(base.rglob("*.jar"), reverse=True):
-            name = jar.name
-            if name.endswith("-sources.jar") or name.endswith("-javadoc.jar"):
-                continue
-            for prefix in needed:
-                if prefix not in found and name.startswith(prefix + "-9."):
-                    found[prefix] = jar
-        if len(found) == len(needed):
-            return [found[k] for k in needed]
-    raise FileNotFoundError(
-        "Could not locate OW2 ASM 9.x jars (asm, asm-tree, asm-analysis). Pass --asm-dir."
-    )
 
 
 def rewrite_jar_deterministic(jar_path: Path, updates: dict[str, bytes]) -> None:

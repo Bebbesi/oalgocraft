@@ -1,0 +1,15 @@
+{
+  "id": "port-26-find-java",
+  "block": "port-26",
+  "priority": 2,
+  "status": "done",
+  "title": "Let the scripts for mod jars find Java on every PC",
+  "description": "231 functions in port/tools looked for Java in their own way, some only in folders of one PC. They now use find_java_tool, find_java_tools and find_jdk_bin from port/tools/jar_tools.py, which prefer Java 25.",
+  "depends_on": [
+    "port-26-shared-jar-tools"
+  ],
+  "touches": [
+    "scripts/test_ci.py"
+  ],
+  "notes": "60 functions with another form still have their own search. Next: the functions that look for the ASM jars."
+}

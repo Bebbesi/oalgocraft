@@ -10,6 +10,99 @@ import ci_registry as reg  # noqa: E402
 import check_deps as deps  # noqa: E402
 
 
+class JarToolsTests(unittest.TestCase):
+    """port/tools/jar_tools.py, which most scripts for mod jars use."""
+
+    def setUp(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "port" / "tools"))
+        self.addCleanup(sys.path.pop, 0)
+        import jar_tools
+        self.tools = jar_tools
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.jar = Path(folder.name) / "mod.jar"
+        with zipfile.ZipFile(self.jar, "w") as jar:
+            for name in ("META-INF/MANIFEST.MF", "a.class", "b.class"):
+                jar.writestr(zipfile.ZipInfo(name, (2026, 1, 1, 0, 0, 0)), name)
+
+    def test_rewrite_replaces_only_the_given_entry(self):
+        self.tools.rewrite_jar_atomic(self.jar, {"a.class": b"new"})
+        with zipfile.ZipFile(self.jar) as jar:
+            self.assertEqual(["META-INF/MANIFEST.MF", "a.class", "b.class"], jar.namelist())
+            self.assertEqual([b"new", b"b.class"], [jar.read("a.class"), jar.read("b.class")])
+            self.assertEqual((2026, 1, 1, 0, 0, 0), jar.getinfo("a.class").date_time)
+        self.tools.verify_zip_integrity(self.jar)
+        self.assertEqual([self.jar], list(self.jar.parent.iterdir()))
+
+    def test_atomic_replace_and_hash(self):
+        copy = self.jar.with_name("copy.jar")
+        copy.write_bytes(b"abc")
+        self.tools.atomic_replace(copy, self.jar)
+        self.assertFalse(copy.exists())
+        self.assertEqual("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+                         self.tools.sha256_file(self.jar))
+
+    def jdk(self, name, version):
+        folder = self.jar.parent / name / "bin"
+        folder.mkdir(parents=True)
+        for tool in ("javac", "java"):
+            (folder / (f"{tool}.exe" if os.name == "nt" else tool)).touch(mode=0o755)
+        (folder.parent / "release").write_text(f'JAVA_VERSION="{version}"\n', encoding="utf-8")
+        return folder
+
+    def test_finds_a_jdk_with_java_25(self):
+        old, new = self.jdk("jdk-21", "21.0.10"), self.jdk("jdk-25", "25.0.5")
+        with mock.patch.object(self.tools, "_jdk_folders", return_value=[self.jar.parent / "none", old, new]), \
+                mock.patch.dict(os.environ, clear=True):
+            self.assertEqual(new, self.tools.find_jdk_bin())
+            os.environ["JAVAC"] = str(next(old.glob("javac*")))
+            self.assertEqual(old, self.tools.find_jdk_bin())
+            self.assertEqual(["javac", "java"], [Path(tool).stem for tool in self.tools.find_java_tools()])
+
+    def test_an_old_jdk_is_better_than_none(self):
+        old = self.jdk("jdk-21", "21.0.10")
+        with mock.patch.dict(os.environ, clear=True):
+            with mock.patch.object(self.tools, "_jdk_folders", return_value=[old]):
+                self.assertEqual(old, self.tools.find_jdk_bin())
+            with mock.patch.object(self.tools, "_jdk_folders", return_value=[]):
+                for error in (FileNotFoundError, RuntimeError):
+                    self.assertRaises(error, self.tools.find_java_tool, "javac")
+
+    def test_signature_entries(self):
+        self.assertTrue(self.tools.is_signature_entry("META-INF/mod.rsa"))
+        self.assertFalse(self.tools.is_signature_entry("META-INF/MANIFEST.MF"))
+        self.assertFalse(self.tools.is_signature_entry("data/key.rsa"))
+
+    def _asm_folder(self, versions):
+        """Make a folder with empty ASM jars, for example {"9.8": ["asm", "asm-tree"]}."""
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        for version, parts in versions.items():
+            for part in parts:
+                (Path(folder.name) / f"{part}-{version}.jar").touch()
+        return Path(folder.name)
+
+    def test_asm_jars_are_all_of_the_newest_version(self):
+        folder = self._asm_folder({"9.8": self.tools.ASM_PARTS, "9.11": self.tools.ASM_PARTS, "9.12": ["asm"]})
+        (folder / "asm-9.13-sources.jar").touch()
+        self.assertEqual([f"{part}-9.11.jar" for part in self.tools.ASM_PARTS],
+                         [jar.name for jar in self.tools.find_asm_jars(folder)])
+
+    def test_the_given_asm_folder_wins(self):
+        given = self._asm_folder({"9.8": ["asm", "asm-tree"]})
+        usual = self._asm_folder({"9.11": self.tools.ASM_PARTS})
+        with mock.patch.dict(os.environ, {"ASM_LIB_DIR": str(usual), "OALGO_ASM_CP": "ready.jar"}):
+            self.assertEqual({given}, {jar.parent for jar in self.tools.find_asm_jars(given)})
+            self.assertNotEqual("ready.jar", self.tools.find_asm_classpath(given))
+            self.assertEqual("ready.jar", self.tools.find_asm_classpath())
+
+    def test_no_asm_fails_in_both_ways_scripts_expect(self):
+        with mock.patch.object(self.tools, "_asm_folders", return_value=[]):
+            for error in (FileNotFoundError, RuntimeError):
+                with self.assertRaises(error):
+                    self.tools.find_asm_jars()
+
+
 class Files(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.mkdtemp()

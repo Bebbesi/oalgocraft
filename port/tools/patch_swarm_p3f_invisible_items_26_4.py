@@ -46,10 +46,11 @@ import re
 import subprocess
 import sys
 import tempfile
-import time
 import zipfile
 import zlib
 from pathlib import Path
+
+from jar_tools import atomic_replace, find_asm_classpath as find_asm_cp
 
 DEFLATE_LEVEL = 6
 ENTRY_TIME = (2026, 4, 1, 0, 0, 0)
@@ -273,25 +274,6 @@ public final class PatchInvisibleItems {
 """
 
 
-def find_asm_cp(explicit: str | None) -> str:
-    dirs = [explicit] if explicit else DEFAULT_ASM_DIRS
-    jars: dict[str, Path] = {}
-    for d in dirs:
-        if not d or not os.path.isdir(d):
-            continue
-        for p in sorted(Path(d).rglob("*.jar")):
-            name = p.name
-            if name.startswith("asm-") and not name.endswith(("-sources.jar", "-javadoc.jar")):
-                part = name.split("-", 2)
-                if len(part) >= 2:
-                    key = part[1] if part[1] in ("commons", "tree", "util", "analysis") else "core"
-                    jars[key] = p
-    missing = [k for k in ("core", "tree", "util", "analysis") if k not in jars]
-    if missing:
-        raise FileNotFoundError(f"Missing OW2 ASM jars ({missing}) in {dirs}")
-    return os.pathsep.join(str(jars[k]) for k in ("core", "tree", "util", "analysis"))
-
-
 def compile_helper(tmp: Path, asm_cp: str) -> str:
     src = tmp / "PatchInvisibleItems.java"
     src.write_text(JAVA_SRC, encoding="utf-8")
@@ -312,17 +294,6 @@ def collect_targets(paths: list[str]) -> list[Path]:
 
 def json_bytes(obj: object) -> bytes:
     return (json.dumps(obj, indent=2) + "\n").encode("utf-8")
-
-
-def atomic_replace(src: Path, dst: Path) -> None:
-    for attempt in range(8):
-        try:
-            os.replace(src, dst)
-            return
-        except PermissionError:
-            if attempt == 7:
-                raise
-            time.sleep(0.5)
 
 
 def process_jar(jar: Path, cp: str, apply: bool, tmp: Path) -> int:

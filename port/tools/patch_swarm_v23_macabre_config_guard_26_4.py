@@ -15,7 +15,6 @@ Fix (OW2 ASM 9.x, ClassReader.accept(cn, 0) + ClassWriter.COMPUTE_MAXS + explici
 from __future__ import annotations
 
 import argparse
-import hashlib
 import os
 import shutil
 import subprocess
@@ -23,6 +22,8 @@ import sys
 import tempfile
 import zipfile
 from pathlib import Path
+
+from jar_tools import find_asm_paths as find_asm_jars, find_java_tool as find_jdk_tool, sha256_file
 
 DEFAULT_JAR = Path(r"C:\oalgocraft\_build\missing-mods-staged\macabre-26.4.jar")
 TARGET_CLASS = "com/curseforge/macabrefix/MacabreFixConfig.class"
@@ -241,38 +242,6 @@ public class PatchMacabreConfigGuard {
 """
 
 
-def find_jdk_tool(name: str) -> str:
-    ext = ".exe" if os.name == "nt" else ""
-    candidates = [
-        Path(r"C:\oalgocraft\_build\jdk25\bin") / f"{name}{ext}",
-    ]
-    java_home = os.environ.get("JAVA_HOME")
-    if java_home:
-        candidates.insert(0, Path(java_home) / "bin" / f"{name}{ext}")
-    for c in candidates:
-        if c.is_file():
-            return str(c)
-    found = shutil.which(name)
-    if found:
-        return found
-    raise FileNotFoundError(f"Could not locate JDK tool: {name}")
-
-
-def find_asm_jars() -> list[str]:
-    root = Path.home() / ".gradle" / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm"
-    jars: list[str] = []
-    for artifact in ("asm", "asm-tree", "asm-analysis"):
-        adir = root / artifact
-        cands = sorted(
-            p for p in adir.rglob(f"{artifact}-9.*.jar")
-            if not p.name.endswith(("-sources.jar", "-javadoc.jar"))
-        )
-        if not cands:
-            raise FileNotFoundError(f"Missing OW2 ASM 9.x jar for {artifact}")
-        jars.append(str(cands[-1]))
-    return jars
-
-
 def rewrite_jar_entry(jar_path: Path, entry_name: str, new_bytes: bytes) -> None:
     tmp_path = jar_path.with_suffix(jar_path.suffix + ".tmp")
     try:
@@ -331,14 +300,6 @@ def run_mode(jar_path: Path, mode: str, td_path: Path, java: str, cp: str) -> tu
             rewrite_jar_entry(jar_path, TARGET_CLASS, new_bytes)
             msg = f"{msg}\nWROTE {TARGET_CLASS} -> {jar_path}"
     return 0, msg
-
-
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def run_self_test(jar_path: Path, td_path: Path, java: str, cp: str) -> int:

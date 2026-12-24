@@ -1,0 +1,1 @@
+- **port-26:** the scripts that change mod jars find the ASM library on every PC, and never mix two versions of it.

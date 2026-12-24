@@ -55,6 +55,8 @@ import time
 import zipfile
 from pathlib import Path
 
+from jar_tools import find_asm_paths as find_asm_jars, rewrite_jar_atomic
+
 PB_JAR = "productivebees-26.4-13.13.0.jar"
 SL_JAR = "TR7ZW-Suite-26.4.jar"
 DH_JAR = "DistantHorizons-3.4.1-26.4-fabric-neoforge.jar"
@@ -477,34 +479,6 @@ def find_executable(env_var: str, candidates: tuple[str, ...], fallback_name: st
     raise FileNotFoundError(f"Could not find {fallback_name} (set {env_var})")
 
 
-def find_asm_jars(asm_dir_arg: str | None) -> list[str]:
-    roots: list[str] = []
-    if asm_dir_arg:
-        roots.append(asm_dir_arg)
-    if os.environ.get("ASM_DIR"):
-        roots.append(os.environ["ASM_DIR"])
-    roots.extend(DEFAULT_ASM_ROOTS)
-
-    wanted = ("asm", "asm-tree", "asm-util", "asm-analysis")
-    for root_s in roots:
-        root = Path(root_s)
-        if not root.is_dir():
-            continue
-        found: list[str] = []
-        for name in wanted:
-            matches = sorted(root.glob(f"{name}/*/{name}-*.jar"))
-            if not matches:
-                matches = sorted(root.glob(f"{name}-*.jar"))
-            if matches:
-                found.append(str(matches[-1]))
-        if len(found) == len(wanted):
-            return found
-    raise FileNotFoundError(
-        "Could not locate OW2 ASM jars (asm, asm-tree, asm-util, asm-analysis). "
-        "Pass --asm-dir <path>."
-    )
-
-
 def compile_helper(tmp_dir: Path, asm_jars: list[str]) -> tuple[str, str]:
     javac = find_executable("JAVAC", DEFAULT_JAVAC_CANDIDATES, "javac")
     java = find_executable("JAVA", DEFAULT_JAVA_CANDIDATES, "java")
@@ -523,58 +497,6 @@ def compile_helper(tmp_dir: Path, asm_jars: list[str]) -> tuple[str, str]:
             + res.stderr.decode("utf-8", errors="replace")
         )
     return java, os.pathsep.join([str(cls_dir), *asm_jars])
-
-
-def rewrite_jar_atomic(jar_path: Path, replacements: dict[str, bytes]) -> None:
-    tmp_path = jar_path.with_name(jar_path.name + ".tmp")
-    if tmp_path.exists():
-        tmp_path.unlink()
-    try:
-        with zipfile.ZipFile(jar_path, "r") as zin:
-            seen: set[str] = set()
-            with zipfile.ZipFile(tmp_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zout:
-                for info in zin.infolist():
-                    if info.filename in seen:
-                        raise ValueError(f"Duplicate entry in source jar {jar_path.name}: {info.filename}")
-                    seen.add(info.filename)
-                    data = replacements.get(info.filename)
-                    if data is None:
-                        data = zin.read(info.filename)
-                    out_info = zipfile.ZipInfo(info.filename, date_time=info.date_time)
-                    out_info.external_attr = info.external_attr
-                    out_info.internal_attr = info.internal_attr
-                    out_info.create_system = info.create_system
-                    out_info.comment = info.comment
-                    out_info.extra = info.extra
-                    if info.is_dir() or info.compress_type == zipfile.ZIP_STORED:
-                        out_info.compress_type = zipfile.ZIP_STORED
-                    else:
-                        out_info.compress_type = zipfile.ZIP_DEFLATED
-                    zout.writestr(out_info, data)
-        with zipfile.ZipFile(tmp_path, "r") as zchk:
-            names = zchk.namelist()
-            if len(names) != len(set(names)):
-                raise ValueError(f"Duplicate entries in output jar {jar_path.name}")
-            bad = zchk.testzip()
-            if bad is not None:
-                raise ValueError(f"Corrupt ZIP entry in {jar_path.name}: {bad}")
-        last_err: Exception | None = None
-        for _ in range(8):
-            try:
-                os.replace(tmp_path, jar_path)
-                return
-            except PermissionError as exc:
-                last_err = exc
-                time.sleep(0.5)
-        assert last_err is not None
-        raise last_err
-    except BaseException:
-        if tmp_path.exists():
-            try:
-                tmp_path.unlink()
-            except OSError:
-                pass
-        raise
 
 
 def run(mode: str, mods_dir: Path, asm_dir: str | None) -> int:

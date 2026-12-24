@@ -32,7 +32,6 @@ from __future__ import annotations
 
 import argparse
 import gzip
-import hashlib
 import json
 import pathlib
 import shutil
@@ -41,6 +40,8 @@ import sys
 import tempfile
 import zipfile
 from typing import Any
+
+from jar_tools import sha256_file
 
 ZIP_DT = (1980, 1, 1, 0, 0, 0)
 
@@ -270,14 +271,6 @@ def upgrade_structure_nbt(root: NbtTag) -> bool:
 
     walk(root)
     return changed
-
-
-def sha256_file(path: pathlib.Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def detect_target_key(jar_path: pathlib.Path) -> str | None:

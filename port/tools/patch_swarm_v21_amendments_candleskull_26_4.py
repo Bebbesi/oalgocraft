@@ -27,12 +27,13 @@ from __future__ import annotations
 
 import argparse
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
 from pathlib import Path
+
+from jar_tools import find_asm_jars, find_java_tool as find_java_bin
 
 TARGET_ENTRY = "net/mehvahdjukaar/amendments/common/tile/CandleSkullBlockTile.class"
 FIXED_ZIP_TIME = (2026, 1, 1, 0, 0, 0)
@@ -273,61 +274,6 @@ public final class PatchCandleSkull {
     }
 }
 """
-
-
-def find_java_bin(tool: str) -> str:
-    exe = f"{tool}.exe" if os.name == "nt" else tool
-    java_home = os.environ.get("JAVA_HOME")
-    if java_home:
-        cand = Path(java_home) / "bin" / exe
-        if cand.is_file():
-            return str(cand)
-    if os.name == "nt":
-        for base in (
-            Path(r"C:\Program Files\Eclipse Adoptium"),
-            Path(r"C:\Program Files\Java"),
-            Path(r"C:\Program Files\Microsoft"),
-        ):
-            if base.is_dir():
-                for jdk in sorted(base.iterdir(), reverse=True):
-                    cand = jdk / "bin" / exe
-                    if cand.is_file():
-                        return str(cand)
-    found = shutil.which(tool)
-    if found:
-        return found
-    raise RuntimeError(f"Could not locate {tool} (set JAVA_HOME)")
-
-
-def find_asm_jars(explicit_dir: str | None = None) -> list[Path]:
-    search_roots: list[Path] = []
-    if explicit_dir:
-        search_roots.append(Path(explicit_dir))
-    env_asm = os.environ.get("ASM_LIB_DIR")
-    if env_asm:
-        search_roots.append(Path(env_asm))
-    gradle_home = Path(os.environ.get("GRADLE_USER_HOME", str(Path.home() / ".gradle")))
-    search_roots.append(gradle_home / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm")
-    search_roots.append(Path.home() / ".m2" / "repository" / "org" / "ow2" / "asm")
-
-    asm_core: Path | None = None
-    asm_tree: Path | None = None
-    for root in search_roots:
-        if not root.is_dir():
-            continue
-        for p in sorted(root.rglob("*.jar"), reverse=True):
-            name = p.name
-            if not name.endswith(".jar") or "sources" in name or "javadoc" in name:
-                continue
-            if name.startswith("asm-") and len(name) > 4 and name[4].isdigit():
-                if asm_core is None:
-                    asm_core = p
-            elif name.startswith("asm-tree-") and len(name) > 9 and name[9].isdigit():
-                if asm_tree is None:
-                    asm_tree = p
-        if asm_core and asm_tree:
-            return [asm_core, asm_tree]
-    raise RuntimeError("Could not locate OW2 ASM 9.x (asm-9.*.jar and asm-tree-9.*.jar); set --asm-dir or ASM_LIB_DIR")
 
 
 def rewrite_jar_deterministically(jar_path: Path, entry_name: str, new_bytes: bytes) -> None:

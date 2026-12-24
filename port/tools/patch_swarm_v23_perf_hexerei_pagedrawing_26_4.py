@@ -14,7 +14,6 @@ OW2 ASM 9.x (`ClassReader.accept(cn, 0)` + `ClassWriter.COMPUTE_MAXS`, zero Stac
 from __future__ import annotations
 
 import argparse
-import hashlib
 import os
 import shutil
 import subprocess
@@ -22,6 +21,8 @@ import sys
 import tempfile
 import zipfile
 from pathlib import Path
+
+from jar_tools import find_asm_paths as find_asm_jars, find_java_tool as find_jdk_tool, sha256_file
 
 DEFAULT_JAR = Path(r"C:\oalgocraft\_build\missing-mods-staged\hexerei-26.4.jar")
 TARGET_CLASS = "net/joefoxe/hexerei/data/books/PageDrawing.class"
@@ -251,33 +252,6 @@ public class PatchHexereiPageDrawing {
 """
 
 
-def find_jdk_tool(name: str) -> str:
-    ext = ".exe" if os.name == "nt" else ""
-    for base in (os.environ.get("JAVA_HOME"), r"C:\oalgocraft\_build\jdk25"):
-        if base:
-            cand = Path(base) / "bin" / f"{name}{ext}"
-            if cand.is_file():
-                return str(cand)
-    found = shutil.which(name)
-    if found:
-        return found
-    raise FileNotFoundError(f"Could not locate {name}")
-
-
-def find_asm_jars() -> list[str]:
-    root = Path.home() / ".gradle" / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm"
-    jars: list[str] = []
-    for artifact in ("asm", "asm-tree", "asm-analysis"):
-        cands = sorted(
-            p for p in (root / artifact).rglob(f"{artifact}-9.*.jar")
-            if not p.name.endswith(("-sources.jar", "-javadoc.jar"))
-        )
-        if not cands:
-            raise FileNotFoundError(f"Missing OW2 ASM 9.x jar for {artifact}")
-        jars.append(str(cands[-1]))
-    return jars
-
-
 def compile_tools(td_path: Path, javac: str, cp: str) -> bytes:
     # 1. Compile runtime helper class (--release 21, zero external deps in output)
     rt_src = td_path / "rt_src"
@@ -371,14 +345,6 @@ def run_mode(jar_path: Path, mode: str, td_path: Path, java: str, cp: str, helpe
         rewrite_jar(jar_path, new_b, helper_bytes)
         msg = f"{msg}\nWROTE {TARGET_CLASS} + {HELPER_CLASS} -> {jar_path}"
     return 0, msg
-
-
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def run_self_test(jar_path: Path, td_path: Path, java: str, cp: str, helper_bytes: bytes) -> int:
