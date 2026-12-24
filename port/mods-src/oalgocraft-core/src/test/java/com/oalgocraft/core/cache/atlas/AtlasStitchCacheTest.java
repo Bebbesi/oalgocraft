@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -65,6 +66,29 @@ class AtlasStitchCacheTest {
         assertEquals(4, loaded.mipLevel());
         assertEquals(16, loaded.padding());
         assertEquals(samplePlacements(), loaded.placements());
+    }
+
+    @Test
+    void layoutKeepsThePaddingOfTheAtlasInsteadOfTheRequestedOne() {
+        AtlasStitchCache.Request req = AtlasStitchCache.buildRequest(
+                "minecraft:textures/atlas/gui.png", 16384, 0, 0, 1, sampleSprites()
+        );
+        assertNotNull(req);
+
+        // oalgocraft-client stitches atlases without mipmaps with no padding
+        assertTrue(AtlasStitchCache.save(tempDir, req, 256, 128, 0,
+                AtlasStitchCache.commonPadding(IntStream.of(0, 0, 0)), samplePlacements()));
+        assertEquals(0, AtlasStitchCache.tryLoad(tempDir, req).padding());
+    }
+
+    @Test
+    void layoutWithDifferentPaddingsIsNotSaved() {
+        AtlasStitchCache.Request req = AtlasStitchCache.buildRequest(
+                "minecraft:textures/atlas/gui.png", 16384, 0, 0, 1, sampleSprites()
+        );
+        assertFalse(AtlasStitchCache.save(tempDir, req, 256, 128, 0,
+                AtlasStitchCache.commonPadding(IntStream.of(0, 1, 0)), samplePlacements()));
+        assertNull(AtlasStitchCache.tryLoad(tempDir, req));
     }
 
     @Test

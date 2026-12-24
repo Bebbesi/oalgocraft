@@ -1,0 +1,11 @@
+{
+  "id": "port-26-atlas-cache-padding",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Stop the atlas cache from moving every GUI sprite by a pixel",
+  "description": "From the second start on, AtlasStitchCache restores atlases without mipmaps with a padding of 1, but StitcherMixin in oalgocraft-client stitches them with 0. Every sprite of the GUI, chest, banner, painting and particle atlases shows a row and a column of its neighbour. The cache now saves the padding of the stitched sprites.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "FORMAT_VERSION is 3, so the wrong files that players already have are thrown away on the first start."
+}

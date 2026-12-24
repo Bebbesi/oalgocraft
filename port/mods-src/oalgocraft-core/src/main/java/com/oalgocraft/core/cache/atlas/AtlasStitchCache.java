@@ -23,6 +23,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.IntStream;
 import java.util.zip.CRC32;
 
 /**
@@ -41,7 +42,7 @@ public final class AtlasStitchCache {
     public static final String DISABLE_PROPERTY = "oalgocraft.cache.atlas";
     public static final String CACHE_DIR_NAME = ".oalgocraft-cache";
     private static final int MAGIC = 0x4F415343; // "OASC"
-    private static final int FORMAT_VERSION = 2;
+    private static final int FORMAT_VERSION = 3; // 3: the padding the atlas really has
 
     private AtlasStitchCache() {
     }
@@ -301,8 +302,18 @@ public final class AtlasStitchCache {
     }
 
     /**
+     * The padding all sprites share, or -1 if they differ. It has to be read from the stitched sprites: a mixin can
+     * change it (oalgocraft-client drops it for atlases without mipmaps), and a wrong value moves every sprite.
+     */
+    public static int commonPadding(IntStream paddings) {
+        int[] distinct = paddings.distinct().limit(2).toArray();
+        return distinct.length == 1 ? distinct[0] : -1;
+    }
+
+    /**
      * Atomically persists a verified stitch layout using the actual post-stitch clamped
      * {@code actualMipLevel} and {@code actualPadding} produced by {@code SpriteLoader.stitch}.
+     * A negative padding (see {@link #commonPadding}) is not saved.
      */
     public static boolean save(
             Path cacheDir,
@@ -313,7 +324,7 @@ public final class AtlasStitchCache {
             int actualPadding,
             Map<String, Placement> placements
     ) {
-        if (!isEnabled() || cacheDir == null || request == null || placements == null) {
+        if (!isEnabled() || cacheDir == null || request == null || placements == null || actualPadding < 0) {
             return false;
         }
         if (atlasWidth <= 0 || atlasHeight <= 0 || placements.size() != request.sortedSprites().size()) {
@@ -324,7 +335,6 @@ public final class AtlasStitchCache {
             return false;
         }
         int clampedMip = Math.max(0, Math.min(actualMipLevel, computeClampedMipLevel(request.mipLevel(), request.sortedSprites())));
-        int safePadding = Math.max(0, actualPadding);
         Path tmp = null;
         try {
             Files.createDirectories(cacheDir);
@@ -336,7 +346,7 @@ public final class AtlasStitchCache {
                 out.writeInt(atlasWidth);
                 out.writeInt(atlasHeight);
                 out.writeInt(clampedMip);
-                out.writeInt(safePadding);
+                out.writeInt(actualPadding);
                 out.writeInt(request.sortedSprites().size());
                 for (SpriteDim dim : request.sortedSprites()) {
                     Placement p = placements.get(dim.id());

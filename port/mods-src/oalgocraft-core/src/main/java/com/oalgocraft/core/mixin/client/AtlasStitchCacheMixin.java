@@ -233,7 +233,8 @@ public abstract class AtlasStitchCacheMixin {
                 );
             }
             int actualMipLevel = prep.mipLevel();
-            int actualPadding = 1 << actualMipLevel << (int) Math.clamp((long) (pending.request().anisotropyBit() - 1), 0L, 4L);
+            int actualPadding = AtlasStitchCache.commonPadding(prep.regions().values().stream()
+                    .mapToInt(sprite -> ((TextureAtlasSpriteAccessor) (Object) sprite).oalgocraft$padding()));
             boolean saved = AtlasStitchCache.save(
                     pending.cacheDir(),
                     pending.request(),

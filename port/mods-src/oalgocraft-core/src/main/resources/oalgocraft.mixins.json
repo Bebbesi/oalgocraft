@@ -95,6 +95,7 @@
     "client.SpriteLoaderMixin",
     "client.StitcherHolderAccessor",
     "client.StitcherRegionMixin",
+    "client.TextureAtlasSpriteAccessor",
     "client.UndergardenInfusingRecipeTypeMixin",
     "client.VoiceSpellsClientEventsMixin",
     "client.VoiceSpellsControllerMixin"
