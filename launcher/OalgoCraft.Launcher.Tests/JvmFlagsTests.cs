@@ -31,22 +31,52 @@ public sealed class JvmFlagsTests
         Assert.DoesNotContain("-XX:+UseCompactObjectHeaders", flags);
     }
 
+    private const long GiB = 1024L * 1024 * 1024;
+
     [Fact]
-    public void CommonGcFlags_BoundMetaspaceDirectMemoryAndNettyArenas()
+    public void CommonGcFlags_BoundMetaspaceDirectMemoryAndNettyArenas_HighSpecHost()
     {
         foreach (var collector in new[] { GarbageCollector.G1, GarbageCollector.Zgc, GarbageCollector.Shenandoah })
         {
-            var flags = MinecraftLaunchService.GcFlags(collector);
+            var flags = MinecraftLaunchService.GcFlags(collector, 32 * GiB, processorCount: 16);
             Assert.Contains("-XX:ReservedCodeCacheSize=512m", flags);
             Assert.Contains("-XX:MetaspaceSize=512m", flags);
             Assert.Contains("-XX:SoftRefLRUPolicyMSPerMB=10", flags);
             Assert.Contains("-XX:MaxDirectMemorySize=4G", flags);
+            Assert.DoesNotContain("-XX:MaxDirectMemorySize=2G", flags);
+            Assert.DoesNotContain("-XX:ParallelGCThreads=4", flags);
+            Assert.DoesNotContain("-XX:ConcGCThreads=1", flags);
+            Assert.DoesNotContain("-XX:CICompilerCount=2", flags);
             Assert.Contains("-Dio.netty.allocator.maxOrder=9", flags);
             Assert.Contains("-Dio.netty.allocator.numHeapArenas=2", flags);
             Assert.Contains("-Dio.netty.allocator.numDirectArenas=2", flags);
             Assert.Contains("-Dio.netty.recycler.maxCapacityPerThread=1024", flags);
             Assert.Contains("-Dio.netty.allocator.useCacheForAllThreads=false", flags);
         }
+    }
+
+    [Theory]
+    [InlineData(8, 4)]
+    [InlineData(16, 8)]
+    public void GcFlags_FourCore16GbHost_CapsDirectMemoryAndWorkerThreads(int hostRamGb, int logicalCpus)
+    {
+        foreach (var collector in new[] { GarbageCollector.G1, GarbageCollector.Zgc, GarbageCollector.Shenandoah })
+        {
+            var flags = MinecraftLaunchService.GcFlags(collector, hostRamGb * GiB, logicalCpus);
+            Assert.Contains("-XX:MaxDirectMemorySize=2G", flags);
+            Assert.DoesNotContain("-XX:MaxDirectMemorySize=4G", flags);
+            Assert.Contains("-XX:ParallelGCThreads=4", flags);
+            Assert.Contains("-XX:ConcGCThreads=1", flags);
+            Assert.Contains("-XX:CICompilerCount=2", flags);
+        }
+    }
+
+    [Fact]
+    public void GcFlags_24GbHost_Gets4GDirectMemory()
+    {
+        var flags = MinecraftLaunchService.GcFlags(GarbageCollector.G1, 24 * GiB, processorCount: 12);
+        Assert.Contains("-XX:MaxDirectMemorySize=4G", flags);
+        Assert.DoesNotContain("-XX:ParallelGCThreads=4", flags);
     }
 
     [Fact]
