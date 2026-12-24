@@ -9,17 +9,16 @@ Root cause (discovered during p3o Schematicannon audit):
   12 highest-impact tech/GUI JARs (125 sites) without touching Create-Suite, Mantle,
   LetsDo-Suite, ArsNouveau-Suite, or Ad Astra:
     - FluxNetworks-26.4-8.1.0-SNAPSHOT.jar (30)
-    - nourished-0.2.7-beta.5.jar (24)
-    - Quark-26.4-4.1-490.jar (18)
-    - entity_texture_features-7.2.9-26.4-neoforge.jar (11)
-    - Patchouli-26.4-94-NEOFORGE.jar (11)
+    - Nourished-Suite-26.4.jar (32)
+    - Quark-Suite-26.4.jar (18)
+    - ETF-EMF-Suite-26.4.jar (11)
+    - NaturesAura-Suite-26.4.jar (11)
     - Titanium-Suite-26.4.jar (10)
-    - marieslib-0.1.2-beta.3.jar (8)
     - pneumaticcraft-repressurized-8.2.25+mc26.4.jar (5)
     - AE2-Suite-26.4.jar (3)
     - EnderIO-Suite-26.4.jar (2)
-    - modular-routers-26.4.0.1.jar (2)
-    - TinkersConstruct-26.4-3.12.1-port.11.jar (1)
+    - Storage-Addons-Suite-26.4.jar (2)
+    - Tinkers-Suite-26.4.jar (1)
 
 Fix (idempotent, deterministic, content-matched, OW2 ASM 9.x + CheckClassAdapter +
 BasicVerifier, strictly preserving ZIP_STORED on all *.jar entries and dirs):
@@ -49,17 +48,16 @@ from jar_tools import find_asm_classpath as find_asm_cp, find_java_tool as find_
 
 TARGET_JARS = {
     "FluxNetworks-26.4-8.1.0-SNAPSHOT.jar",
-    "nourished-0.2.7-beta.5.jar",
-    "Quark-26.4-4.1-490.jar",
-    "entity_texture_features-7.2.9-26.4-neoforge.jar",
-    "Patchouli-26.4-94-NEOFORGE.jar",
+    "Nourished-Suite-26.4.jar",
+    "Quark-Suite-26.4.jar",
+    "ETF-EMF-Suite-26.4.jar",
+    "NaturesAura-Suite-26.4.jar",
     "Titanium-Suite-26.4.jar",
-    "marieslib-0.1.2-beta.3.jar",
     "pneumaticcraft-repressurized-8.2.25+mc26.4.jar",
     "AE2-Suite-26.4.jar",
     "EnderIO-Suite-26.4.jar",
-    "modular-routers-26.4.0.1.jar",
-    "TinkersConstruct-26.4-3.12.1-port.11.jar",
+    "Storage-Addons-Suite-26.4.jar",
+    "Tinkers-Suite-26.4.jar",
 }
 
 DEFLATE_LEVEL = 6
