@@ -41,7 +41,7 @@ public final class AtlasStitchCache {
     public static final String DISABLE_PROPERTY = "oalgocraft.cache.atlas";
     public static final String CACHE_DIR_NAME = ".oalgocraft-cache";
     private static final int MAGIC = 0x4F415343; // "OASC"
-    private static final int FORMAT_VERSION = 2;
+    private static final int FORMAT_VERSION = 3;
 
     private AtlasStitchCache() {
     }
@@ -224,11 +224,11 @@ public final class AtlasStitchCache {
                     int w = in.readInt();
                     int h = in.readInt();
                     if (x < 0 || y < 0 || w <= 0 || h <= 0
-                            || (long) x + w > atlasWidth
-                            || (long) y + h > atlasHeight) {
+                            || (long) x + w + (long) padding * 2 > atlasWidth
+                            || (long) y + h + (long) padding * 2 > atlasHeight) {
                         LOGGER.info(
-                                "[oalgocraft-cache] AtlasStitchCache: REJECT atlas={} reason=bounds id={} x={} y={} w={} h={} atlas={}x{}",
-                                request.atlasLocation(), id, x, y, w, h, atlasWidth, atlasHeight
+                                "[oalgocraft-cache] AtlasStitchCache: REJECT atlas={} reason=bounds id={} x={} y={} w={} h={} pad={} atlas={}x{}",
+                                request.atlasLocation(), id, x, y, w, h, padding, atlasWidth, atlasHeight
                         );
                         deleteQuietly(file);
                         return null;
