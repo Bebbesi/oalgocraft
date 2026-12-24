@@ -1,0 +1,89 @@
+{
+  "attributes": {
+    "minecraft:audio/ambient_sounds": {
+      "additions": {
+        "sound": "undergarden:ambient.abyss_addition",
+        "tick_chance": 0.00555
+      },
+      "loop": "undergarden:ambient.abyss",
+      "mood": {
+        "block_search_extent": 8,
+        "offset": 2.0,
+        "sound": "undergarden:ambient.mood",
+        "tick_delay": 6000
+      }
+    },
+    "minecraft:gameplay/natural_mob_spawns": {
+      "argument": {
+        "spawn_costs": {},
+        "spawns_by_category": {
+          "monster": [
+            {
+              "type": "undergarden:rotling",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 4
+              },
+              "weight": 100
+            },
+            {
+              "type": "undergarden:rotwalker",
+              "count": 4,
+              "weight": 100
+            },
+            {
+              "type": "undergarden:rotbelcher",
+              "count": 4,
+              "weight": 100
+            },
+            {
+              "type": "undergarden:rotbeast",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              },
+              "weight": 100
+            }
+          ]
+        }
+      },
+      "modifier": "overlay"
+    },
+    "minecraft:visual/ambient_particles": [
+      {
+        "particle": {
+          "type": "minecraft:mycelium"
+        },
+        "probability": 0.025
+      }
+    ],
+    "minecraft:visual/fog_color": "#320000",
+    "minecraft:visual/fog_end_distance": 100.0
+  },
+  "carvers": "undergarden:undergarden_cave",
+  "downfall": 0.0,
+  "effects": {
+    "foliage_color": "#737c77",
+    "grass_color": "#737c77",
+    "water_color": "#053922"
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "undergarden:utherium_growth_extra",
+      "undergarden:ceiling_utherium_growth"
+    ],
+    [],
+    [
+      "undergarden:rogdorium_ore",
+      "undergarden:utherium_ore"
+    ]
+  ],
+  "has_precipitation": false,
+  "temperature": 0.8
+}

@@ -1,0 +1,168 @@
+{
+  "attributes": {
+    "minecraft:audio/ambient_sounds": {
+      "additions": {
+        "sound": "undergarden:ambient.gronglegrowth_addition",
+        "tick_chance": 0.002775
+      },
+      "loop": "undergarden:ambient.undergarden",
+      "mood": {
+        "block_search_extent": 8,
+        "offset": 2.0,
+        "sound": "undergarden:ambient.frost_mood",
+        "tick_delay": 6000
+      }
+    },
+    "minecraft:gameplay/creature_world_gen_spawn_probability": 0.5,
+    "minecraft:gameplay/natural_mob_spawns": {
+      "argument": {
+        "spawn_costs": {},
+        "spawns_by_category": {
+          "ambient": [
+            {
+              "type": "undergarden:scintling",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 4,
+                "max_inclusive": 8
+              },
+              "weight": 5
+            }
+          ],
+          "creature": [
+            {
+              "type": "undergarden:gloomper",
+              "count": 4,
+              "weight": 100
+            },
+            {
+              "type": "undergarden:brute",
+              "count": 4,
+              "weight": 100
+            },
+            {
+              "type": "undergarden:mog",
+              "count": 4,
+              "weight": 100
+            },
+            {
+              "type": "undergarden:dweller",
+              "count": 4,
+              "weight": 100
+            }
+          ],
+          "monster": [
+            {
+              "type": "undergarden:nargoyle",
+              "count": 1,
+              "weight": 50
+            },
+            {
+              "type": "undergarden:muncher",
+              "count": 1,
+              "weight": 50
+            },
+            {
+              "type": "undergarden:sploogie",
+              "count": 1,
+              "weight": 50
+            },
+            {
+              "type": "undergarden:rotling",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 4
+              },
+              "weight": 100
+            },
+            {
+              "type": "undergarden:rotwalker",
+              "count": 4,
+              "weight": 100
+            },
+            {
+              "type": "undergarden:rotbelcher",
+              "count": 4,
+              "weight": 100
+            },
+            {
+              "type": "undergarden:stoneborn",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
+              },
+              "weight": 100
+            }
+          ]
+        }
+      },
+      "modifier": "overlay"
+    },
+    "minecraft:visual/ambient_particles": [
+      {
+        "particle": {
+          "type": "undergarden:grongle_spore"
+        },
+        "probability": 0.05
+      }
+    ],
+    "minecraft:visual/fog_color": "#121909"
+  },
+  "carvers": "undergarden:undergarden_cave",
+  "downfall": 0.0,
+  "effects": {
+    "foliage_color": "#3e9f1a",
+    "grass_color": "#3e9f1a",
+    "water_color": "#053922"
+  },
+  "features": [
+    [],
+    [],
+    [
+      "undergarden:depthrock_rock",
+      "undergarden:shiverstone_rock"
+    ],
+    [],
+    [
+      "undergarden:gronglegrowth_delta"
+    ],
+    [],
+    [
+      "undergarden:deepsoil_ore",
+      "undergarden:sediment_ore",
+      "undergarden:shiverstone_ore",
+      "undergarden:coal_ore",
+      "undergarden:iron_ore",
+      "undergarden:gold_ore",
+      "undergarden:diamond_ore",
+      "undergarden:cloggrum_ore",
+      "undergarden:utherium_ore",
+      "undergarden:regalium_ore"
+    ],
+    [],
+    [],
+    [
+      "undergarden:blood_mushroom_patch",
+      "undergarden:indigo_mushroom_patch",
+      "undergarden:ink_mushroom_patch",
+      "undergarden:veil_mushroom_patch",
+      "undergarden:deepturf_patch",
+      "undergarden:shimmerweed_patch",
+      "undergarden:depthrock_pebble_patch",
+      "undergarden:underbean_bush_patch",
+      "undergarden:ditchbulb_patch",
+      "undergarden:droopvine_patch",
+      "undergarden:gloomgourd_patch",
+      "undergarden:grongle_tree",
+      "undergarden:small_grongle_tree",
+      "undergarden:grongle_bush",
+      "undergarden:amorous_bristle_patch",
+      "undergarden:butterbunch_patch",
+      "undergarden:thornreed_patch"
+    ]
+  ],
+  "has_precipitation": false,
+  "temperature": 0.8
+}
