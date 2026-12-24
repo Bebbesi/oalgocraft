@@ -1,0 +1,77 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "alexsmobs:wandering_trader/animal_dictionary",
+      "required": false
+    },
+    {
+      "id": "alexsmobs:wandering_trader/acacia_blossom",
+      "required": false
+    },
+    {
+      "id": "alexsmobs:wandering_trader/cockroach_ootheca",
+      "required": false
+    },
+    {
+      "id": "alexsmobs:wandering_trader/blobfish_bucket",
+      "required": false
+    },
+    {
+      "id": "alexsmobs:wandering_trader/crocodile_egg",
+      "required": false
+    },
+    {
+      "id": "alexsmobs:wandering_trader/bear_fur",
+      "required": false
+    },
+    {
+      "id": "alexsmobs:wandering_trader/crocodile_scute",
+      "required": false
+    },
+    {
+      "id": "alexsmobs:wandering_trader/roadrunner_feather",
+      "required": false
+    },
+    {
+      "id": "alexsmobs:wandering_trader/mosquito_larva",
+      "required": false
+    },
+    {
+      "id": "forbidden_arcanus:wandering_trader/fungyss",
+      "required": false
+    },
+    {
+      "id": "forbidden_arcanus:wandering_trader/aurum_sapling",
+      "required": false
+    },
+    {
+      "id": "forbidden_arcanus:wandering_trader/growing_edelwood",
+      "required": false
+    },
+    {
+      "id": "forbidden_arcanus:wandering_trader/yellow_orchid",
+      "required": false
+    },
+    {
+      "id": "forbidden_arcanus:wandering_trader/artisan_relic",
+      "required": false
+    },
+    {
+      "id": "advancedperipherals:wandering_trader/peripheral_casing",
+      "required": false
+    },
+    {
+      "id": "goety:wandering_trader/jade",
+      "required": false
+    },
+    {
+      "id": "goety:wandering_trader/windswept_sapling",
+      "required": false
+    },
+    {
+      "id": "goety:wandering_trader/pine_sapling",
+      "required": false
+    }
+  ]
+}

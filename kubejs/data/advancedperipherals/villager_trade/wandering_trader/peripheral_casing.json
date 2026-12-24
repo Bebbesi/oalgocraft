@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "advancedperipherals"
+    }
+  ],
+  "wants": {
+    "id": "minecraft:emerald"
+  },
+  "gives": {
+    "id": "advancedperipherals:peripheral_casing"
+  },
+  "max_uses": 8,
+  "xp": 2,
+  "reputation_discount": 0.05
+}

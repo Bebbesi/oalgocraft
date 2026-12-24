@@ -1,0 +1,18 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "alexsmobs"
+    }
+  ],
+  "wants": {
+    "id": "minecraft:emerald"
+  },
+  "gives": {
+    "id": "alexsmobs:mosquito_larva",
+    "count": 3
+  },
+  "max_uses": 5,
+  "xp": 1,
+  "reputation_discount": 0.05
+}

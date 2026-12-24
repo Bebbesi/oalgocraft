@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "goety"
+    }
+  ],
+  "wants": {
+    "id": "minecraft:emerald"
+  },
+  "gives": {
+    "id": "goety:jade"
+  },
+  "max_uses": 64,
+  "xp": 16,
+  "reputation_discount": 0.05
+}

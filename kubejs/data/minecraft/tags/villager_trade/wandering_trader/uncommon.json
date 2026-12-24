@@ -1,0 +1,37 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "alexsmobs:wandering_trader/sombrero",
+      "required": false
+    },
+    {
+      "id": "alexsmobs:wandering_trader/banana_peel",
+      "required": false
+    },
+    {
+      "id": "alexsmobs:wandering_trader/blood_sac",
+      "required": false
+    },
+    {
+      "id": "advancedperipherals:wandering_trader/turtle_advanced",
+      "required": false
+    },
+    {
+      "id": "goety:wandering_trader/ominous_blacksmith_map",
+      "required": false
+    },
+    {
+      "id": "goety:wandering_trader/wind_shrine_map",
+      "required": false
+    },
+    {
+      "id": "goety:wandering_trader/blighted_shack_map",
+      "required": false
+    },
+    {
+      "id": "goety:wandering_trader/ruined_monastery_map",
+      "required": false
+    }
+  ]
+}

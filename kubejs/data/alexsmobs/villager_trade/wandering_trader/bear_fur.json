@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "alexsmobs"
+    }
+  ],
+  "wants": {
+    "id": "minecraft:emerald"
+  },
+  "gives": {
+    "id": "alexsmobs:bear_fur"
+  },
+  "max_uses": 2,
+  "xp": 1,
+  "reputation_discount": 0.05
+}
