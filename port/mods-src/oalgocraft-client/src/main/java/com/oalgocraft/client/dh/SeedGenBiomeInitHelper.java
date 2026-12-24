@@ -48,6 +48,9 @@ public final class SeedGenBiomeInitHelper {
         if (basis == null) {
             return null;
         }
+        if (!isSeedGenEnabled()) {
+            return basis;
+        }
         NoiseBasedChunkGenerator generator = basis.generator();
         RegistryAccess registries = basis.registries();
         ResourceKey<Level> dimension = basis.dimension();
@@ -92,6 +95,21 @@ public final class SeedGenBiomeInitHelper {
                 basis.level(),
                 basis.renderBiomes()
         );
+    }
+
+    static boolean isSeedGenEnabled() {
+        try {
+            Class<?> cfgCls = Class.forName("mobius.seedrenderer.config.SeedGenConfig");
+            Object cfg = cfgCls.getMethod("get").invoke(null);
+            if (cfg == null) {
+                return true;
+            }
+            return cfgCls.getField("enabled").getBoolean(cfg);
+        } catch (ClassNotFoundException ignored) {
+            return false;
+        } catch (Throwable ignored) {
+            return true;
+        }
     }
 
     private static int safeBiomeCount(BiomeSource bs) {
@@ -432,7 +450,11 @@ public final class SeedGenBiomeInitHelper {
         } catch (ClassNotFoundException ignored) {
             // Biolith not installed
         } catch (Throwable t) {
-            LOGGER.warn("[OalgoCraft] Biolith client biome init failed for {}: {}", dimension.identifier(), t.toString());
+            if (isSeedGenEnabled()) {
+                LOGGER.warn("[OalgoCraft] Biolith client biome init failed for {}: {}", dimension.identifier(), t.toString());
+            } else {
+                LOGGER.debug("[OalgoCraft] Biolith client biome init skipped (SeedGen disabled) for {}: {}", dimension.identifier(), t.toString());
+            }
         }
     }
 }

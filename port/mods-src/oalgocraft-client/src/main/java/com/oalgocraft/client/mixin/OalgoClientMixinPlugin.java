@@ -14,6 +14,9 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
     private static final String DH_NEAR_RING_MIXIN = "com.oalgocraft.client.mixin.DhNearRingPriorityMixin";
     private static final String DH_DYNAMIC_NEAR_CLIP_MIXIN = "com.oalgocraft.client.mixin.DhDynamicLoadedRadiusMixin";
     private static final String SEEDGEN_BIOME_MIXIN = "com.oalgocraft.client.mixin.SeedGenBiomeInitMixin";
+    private static final String SEEDGEN_GPU_FALLBACK_MIXIN = "com.oalgocraft.client.mixin.SeedGenGpuFallbackGuardMixin";
+    private static final String JEI_ASYNC_THROTTLE_MIXIN = "com.oalgocraft.client.mixin.JeiAsyncStartThrottleMixin";
+    private static final String JEI_PLUGIN_PACE_MIXIN = "com.oalgocraft.client.mixin.JeiPluginCallerPaceMixin";
 
     @Override
     public void onLoad(String mixinPackage) {}
@@ -27,7 +30,10 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         if (DH_NEAR_RING_MIXIN.equals(mixinClassName)
                 || DH_DYNAMIC_NEAR_CLIP_MIXIN.equals(mixinClassName)
-                || SEEDGEN_BIOME_MIXIN.equals(mixinClassName)) {
+                || SEEDGEN_BIOME_MIXIN.equals(mixinClassName)
+                || SEEDGEN_GPU_FALLBACK_MIXIN.equals(mixinClassName)
+                || JEI_ASYNC_THROTTLE_MIXIN.equals(mixinClassName)
+                || JEI_PLUGIN_PACE_MIXIN.equals(mixinClassName)) {
             return classExists(targetClassName);
         }
         return true;
