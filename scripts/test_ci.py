@@ -1,6 +1,7 @@
 """Tests of the CI checkers (scripts/ci_coverage.py) and the Age resolver of the registry snapshot (scripts/ci_registry.py).
 Each checker must reject a broken file, or CI would pass on it."""
-import contextlib, io, os, shutil, struct, sys, tempfile, unittest, zipfile, zlib
+import contextlib, gzip, io, os, shutil, struct, sys, tempfile, unittest, zipfile, zlib
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ci_coverage as cov  # noqa: E402
@@ -139,6 +140,38 @@ class Dependencies(Files):
             jar.writestr("META-INF/jarjar/metadata.json", '{"jars": [{"path": "META-INF/jars/lib.jar"}]}')
             jar.writestr("META-INF/jars/lib.jar", inner.getvalue())
         self.assertEqual(self.missing(), ({}, 0))
+
+
+class StructureTemplates(unittest.TestCase):
+    """port/tools/upgrade_structure_templates_26_4.py: which templates it converts, and what it leaves alone."""
+
+    def test_only_old_templates_without_mod_fixes_are_converted(self):
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "port", "tools"))
+        import upgrade_structure_templates_26_4 as tool
+        old = b"\x03\x00\x0bDataVersion" + struct.pack(">i", 3465)
+        new = b"\x03\x00\x0bDataVersion" + struct.pack(">i", tool.TARGET_VERSION)
+        with tempfile.TemporaryDirectory() as d:
+            jar, converted = Path(d) / "mod.jar", Path(d) / "out"
+            with zipfile.ZipFile(jar, "w") as z:
+                z.writestr("data/a/structure/old.nbt", gzip.compress(old + b"minecraft:stone"))
+                z.writestr("data/a/structures/unversioned.nbt", gzip.compress(b"minecraft:stone"))
+                z.writestr("data/a/structure/new.nbt", gzip.compress(new))
+                z.writestr("data/a/structure/create.nbt", gzip.compress(old + b"create:shaft"))
+                z.writestr("data/a/structure/curios_empty.nbt", gzip.compress(old + tool.EMPTY_CURIOS))
+                z.writestr("data/a/structure/curios_item.nbt", gzip.compress(old + b"curios:inventory" + b"minecraft:a"))
+                z.writestr("assets/a/structure/old.nbt", gzip.compress(old))
+            names, left = tool.find_old_templates(jar)
+            self.assertEqual(names, ["data/a/structure/old.nbt", "data/a/structures/unversioned.nbt",
+                                     "data/a/structure/curios_empty.nbt"])
+            self.assertEqual(left, 2)
+            for name in names:
+                (converted / name).parent.mkdir(parents=True, exist_ok=True)
+                (converted / name).write_bytes(gzip.compress(new))
+            tool.rewrite_jar(jar, set(names), converted)
+            self.assertEqual(tool.find_old_templates(jar), ([], 2))
+            with zipfile.ZipFile(jar) as z:
+                self.assertEqual(len(z.namelist()), 7)
+                self.assertEqual(gzip.decompress(z.read("data/a/structure/create.nbt")), old + b"create:shaft")
 
 
 class Resolver(unittest.TestCase):
