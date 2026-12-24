@@ -5,7 +5,8 @@ Bug: newer versions of Minecraft changed the type of many values, for example Bu
 and RecipeHolder.id() returns one. Object.equals takes anything, so identifier.equals(resourceKey) still compiles, but
 it is always false. What players lose:
 
-- Ice and Fire: manuscripts, silver and dragon items never show up in chests of vanilla structures.
+- Ice and Fire: manuscripts and silver never show up in chests of vanilla structures. The method that adds them is also
+  missing in the event list of the port (EventIndex), so this script adds it there.
 - Malum: codex pages for spirit infusion and spirit repair do not find their recipe.
 - Create Ore Excavation: the vein finder never finds the vein of a recipe.
 - Antique Atlas: a new marker for the same nether portal on every trip.
@@ -47,6 +48,7 @@ FIXED_ZIP_TIME = (2026, 1, 1, 0, 0, 0)
 # Class -> method, rule (see the Java source), how many comparisons.
 SITES = {
     "com/github/alexthe666/iceandfire/event/ServerEvents": ("onChestGenerated", "ID_KEY", 17),
+    "dev/vladeezyy/iceandfire/bus/EventIndex": ("register", "REGISTER_LOOT", 1),
     "com/klikli_dev/occultism/common/advancement/RitualTrigger$TriggerInstance": ("matches", "ID_KEY", 1),
     "com/sammy/malum/client/screen/codex/pages/recipe/SpiritInfusionPage": ("lambda$fromId$0", "KEY_ID", 1),
     "com/sammy/malum/client/screen/codex/pages/recipe/SpiritRepairPage": ("lambda$fromId$0", "KEY_ID", 1),
@@ -171,7 +173,37 @@ public final class PatchMismatchedEquals {
                 && previousCode(m).getOpcode() == SWAP;
     }
 
+    /** Adds IafBus.add(LootTableLoadEvent.class, EventPriority.NORMAL, serverEvents::onChestGenerated). */
+    private static int registerLoot(ClassNode node, String methodName) {
+        String bus = "dev/vladeezyy/iceandfire/bus/", event = bus + "LootTableLoadEvent";
+        for (MethodNode method : node.methods) {
+            if (!method.name.equals(methodName)) continue;
+            InvokeDynamicInsnNode last = null;
+            AbstractInsnNode end = null;
+            for (AbstractInsnNode insn : method.instructions) {
+                if (insn instanceof LdcInsnNode l && l.cst.equals(Type.getObjectType(event))) return 0;
+                if (insn instanceof InvokeDynamicInsnNode dynamic) last = dynamic;
+                if (insn.getOpcode() == RETURN) end = insn;
+            }
+            if (last == null || end == null) return -1;
+            Type handler = Type.getMethodType("(L" + event + ";)V");
+            Handle target = new Handle(H_INVOKEVIRTUAL, "com/github/alexthe666/iceandfire/event/ServerEvents",
+                    "onChestGenerated", handler.getDescriptor(), false);
+            InsnList code = new InsnList();
+            code.add(new LdcInsnNode(Type.getObjectType(event)));
+            code.add(new FieldInsnNode(GETSTATIC, bus + "EventPriority", "NORMAL", "L" + bus + "EventPriority;"));
+            code.add(new VarInsnNode(ALOAD, 0));
+            code.add(new InvokeDynamicInsnNode(last.name, last.desc, last.bsm, last.bsmArgs[0], target, handler));
+            code.add(call(INVOKESTATIC, bus + "IafBus", "add",
+                    "(Ljava/lang/Class;L" + bus + "EventPriority;Ljava/util/function/Consumer;)V"));
+            method.instructions.insertBefore(end, code);
+            return 1;
+        }
+        return -1;
+    }
+
     private static int patch(ClassNode node, String methodName, String rule) {
+        if (rule.equals("REGISTER_LOOT")) return registerLoot(node, methodName);
         int count = 0;
         for (MethodNode method : node.methods) {
             if (!method.name.equals(methodName)) continue;
