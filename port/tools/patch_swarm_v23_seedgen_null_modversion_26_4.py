@@ -1,29 +1,29 @@
 #!/usr/bin/env python3
-"""Deterministic OW2 ASM 9.x patcher for DistantHorizonsSeedGen SeedSharing.onClientMods (#2719).
+"""Deterministic OW2 ASM 9.x patcher for DistantHorizonsSeedGen SeedSharing.onClientMods (#2719, #2772 v2).
 
 Fixes P1 live multiplayer bug:
-  "SeedGen is off for this server: Install crimson_curse, kaisyn, nova_structures, trek"
+  "Seed Renderer is not sharing this world with <player>: they should install [crimson_curse, kaisyn, nova_structures, trek] and remove []"
 
 Root cause in mobius.seedrenderer.net.SeedSharing.onClientMods:
 - Modrinth datapack-mods whose worldgen namespace differs from their NeoForge modId
   (e.g. crimson_curse, kaisyn, nova_structures, trek) produce `version == null` from
   NeoForgePlatform.modVersion(ns) on both server and client.
-- `clientModsMap.put(id, null)` stores the key with a null value, then the `missing`
-  loop checks:
-      String clientVer = clientModsMap.get(serverMod.id());
-      if (clientVer == null || !clientVer.equals(serverMod.version())) {
-          missing.add(serverMod);
-      }
-  which falsely treats `clientVer == null` as "mod missing" even when BOTH server and
-  client have `id -> null`.
+- `SeedShare.writeMods` serializes `mod.version() == null ? "" : mod.version()` via
+  `writeUtf`, so `SeedShare.readMods` decodes `""` (empty string) on the server while
+  `serverMod.version()` is `null`.
+- Both the original `clientVer == null || !clientVer.equals(serverMod.version())` AND
+  v1's `Objects.equals("", null)` return `false` and falsely mark the mods as missing.
 
-Fix (OW2 ASM 9.x, ClassReader.accept(cn, 0) + ClassWriter.COMPUTE_MAXS):
-Replaces the `clientVer == null || !clientVer.equals(serverMod.version())` check with:
+Fix (OW2 ASM 9.x, ClassReader.accept(cn, 0) + ClassWriter.COMPUTE_MAXS + explicit FrameNodes):
+- Adds private static helper `SeedSharing.oalgo$verEq(String a, String b)` returning
+  `Objects.equals(a == null ? "" : a, b == null ? "" : b)`.
+- Replaces the version check in `SeedSharing.onClientMods` (handling BOTH original
+  unpatched and v1 `Objects.equals`-patched bytecode) with:
       if (!clientModsMap.containsKey(serverMod.id())
-              || !Objects.equals(clientVer, serverMod.version())) {
+              || !oalgo$verEq(clientVer, serverMod.version())) {
           missing.add(serverMod);
       }
-Reuses the existing branch target labels so no new stackmap frames are needed.
+Reuses the existing branch target labels in `onClientMods` so no new stackmap frames are needed there.
 """
 from __future__ import annotations
 
@@ -47,14 +47,56 @@ import org.objectweb.asm.*;
 import org.objectweb.asm.tree.*;
 
 public class PatchSeedGenNullModVersion {
+    private static final String OWNER = "mobius/seedrenderer/net/SeedSharing";
     private static final String TARGET_NAME = "onClientMods";
     private static final String TARGET_DESC =
         "(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/server/MinecraftServer;Lmobius/seedrenderer/net/SeedShare$ClientMods;)V";
     private static final String MOD_OWNER = "mobius/seedrenderer/net/SeedShare$Mod";
+    private static final String HELPER_NAME = "oalgo$verEq";
+    private static final String HELPER_DESC = "(Ljava/lang/String;Ljava/lang/String;)Z";
 
     private static AbstractInsnNode nextReal(AbstractInsnNode n) {
         while (n != null && n.getOpcode() < 0) n = n.getNext();
         return n;
+    }
+
+    private static MethodNode buildVerEqHelper() {
+        MethodNode mn = new MethodNode(
+            Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC,
+            HELPER_NAME,
+            HELPER_DESC,
+            null,
+            null
+        );
+        LabelNode aOk = new LabelNode();
+        LabelNode bOk = new LabelNode();
+        InsnList insns = mn.instructions;
+        // if (a == null) a = "";
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        insns.add(new JumpInsnNode(Opcodes.IFNONNULL, aOk));
+        insns.add(new LdcInsnNode(""));
+        insns.add(new VarInsnNode(Opcodes.ASTORE, 0));
+        insns.add(aOk);
+        insns.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+        // if (b == null) b = "";
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        insns.add(new JumpInsnNode(Opcodes.IFNONNULL, bOk));
+        insns.add(new LdcInsnNode(""));
+        insns.add(new VarInsnNode(Opcodes.ASTORE, 1));
+        insns.add(bOk);
+        insns.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+        // return Objects.equals(a, b);
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        insns.add(new MethodInsnNode(
+            Opcodes.INVOKESTATIC,
+            "java/util/Objects",
+            "equals",
+            "(Ljava/lang/Object;Ljava/lang/Object;)Z",
+            false
+        ));
+        insns.add(new InsnNode(Opcodes.IRETURN));
+        return mn;
     }
 
     public static void main(String[] args) throws Exception {
@@ -68,10 +110,12 @@ public class PatchSeedGenNullModVersion {
         cr.accept(cn, 0);
 
         MethodNode target = null;
+        boolean hasHelper = false;
         for (MethodNode mn : cn.methods) {
             if (TARGET_NAME.equals(mn.name) && TARGET_DESC.equals(mn.desc)) {
                 target = mn;
-                break;
+            } else if (HELPER_NAME.equals(mn.name) && HELPER_DESC.equals(mn.desc)) {
+                hasHelper = true;
             }
         }
         if (target == null) {
@@ -79,24 +123,26 @@ public class PatchSeedGenNullModVersion {
             System.exit(2);
         }
 
-        // Check if already patched: Objects.equals(Object, Object)Z inside onClientMods
-        boolean alreadyPatched = false;
+        // Check if already v2-patched: calls SeedSharing.oalgo$verEq(String, String)Z
+        boolean callsV2Helper = false;
+        MethodInsnNode v1ObjectsEquals = null;
         for (AbstractInsnNode insn = target.instructions.getFirst(); insn != null; insn = insn.getNext()) {
-            if (insn instanceof MethodInsnNode mi
-                    && mi.getOpcode() == Opcodes.INVOKESTATIC
-                    && "java/util/Objects".equals(mi.owner)
-                    && "equals".equals(mi.name)
-                    && "(Ljava/lang/Object;Ljava/lang/Object;)Z".equals(mi.desc)) {
-                alreadyPatched = true;
-                break;
+            if (insn instanceof MethodInsnNode mi && mi.getOpcode() == Opcodes.INVOKESTATIC) {
+                if (OWNER.equals(mi.owner) && HELPER_NAME.equals(mi.name) && HELPER_DESC.equals(mi.desc)) {
+                    callsV2Helper = true;
+                } else if ("java/util/Objects".equals(mi.owner)
+                        && "equals".equals(mi.name)
+                        && "(Ljava/lang/Object;Ljava/lang/Object;)Z".equals(mi.desc)) {
+                    v1ObjectsEquals = mi;
+                }
             }
         }
 
-        // Locate original sequence:
-        //   aload 9
+        // Locate original unpatched sequence:
+        //   aload verVar
         //   ifnull L_add
-        //   aload 9
-        //   aload 8
+        //   aload verVar
+        //   aload modVar
         //   invokevirtual SeedShare$Mod.version()Ljava/lang/String;
         //   invokevirtual java/lang/String.equals(Ljava/lang/Object;)Z
         //   ifne L_cont
@@ -141,56 +187,69 @@ public class PatchSeedGenNullModVersion {
             }
         }
 
-        if (!alreadyPatched && seqStart == null) {
+        boolean alreadyPatchedV2 = hasHelper && callsV2Helper && seqStart == null && v1ObjectsEquals == null;
+
+        if (!alreadyPatchedV2 && seqStart == null && v1ObjectsEquals == null) {
             System.err.println("PATTERN_NOT_FOUND");
             System.exit(2);
         }
 
         if ("check".equals(mode)) {
-            if (alreadyPatched && seqStart == null) {
-                System.out.println("ALREADY_PATCHED SeedSharing.onClientMods");
+            if (alreadyPatchedV2) {
+                System.out.println("ALREADY_PATCHED SeedSharing.onClientMods (v2 oalgo$verEq)");
                 System.exit(0);
             }
-            System.out.println("NEEDS_PATCH SeedSharing.onClientMods");
+            System.out.println("NEEDS_PATCH SeedSharing.onClientMods (v2 oalgo$verEq)");
             System.exit(1);
         }
 
         if ("apply".equals(mode)) {
-            if (alreadyPatched && seqStart == null) {
+            if (alreadyPatchedV2) {
                 Files.write(outPath, raw);
-                System.out.println("NOOP_ALREADY_PATCHED SeedSharing.onClientMods");
+                System.out.println("NOOP_ALREADY_PATCHED SeedSharing.onClientMods (v2 oalgo$verEq)");
                 System.exit(0);
             }
 
-            InsnList repl = new InsnList();
-            // if (!clientModsMap.containsKey(serverMod.id())) goto lblAdd;
-            repl.add(new VarInsnNode(Opcodes.ALOAD, mapVar));
-            repl.add(new VarInsnNode(Opcodes.ALOAD, modVar));
-            repl.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, MOD_OWNER, "id", "()Ljava/lang/String;", false));
-            repl.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Map", "containsKey", "(Ljava/lang/Object;)Z", true));
-            repl.add(new JumpInsnNode(Opcodes.IFEQ, lblAdd));
-            // if (Objects.equals(clientVer, serverMod.version())) goto lblCont;
-            repl.add(new VarInsnNode(Opcodes.ALOAD, verVar));
-            repl.add(new VarInsnNode(Opcodes.ALOAD, modVar));
-            repl.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, MOD_OWNER, "version", "()Ljava/lang/String;", false));
-            repl.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/util/Objects", "equals", "(Ljava/lang/Object;Ljava/lang/Object;)Z", false));
-            repl.add(new JumpInsnNode(Opcodes.IFNE, lblCont));
+            if (!hasHelper) {
+                cn.methods.add(buildVerEqHelper());
+            }
 
-            target.instructions.insertBefore(seqStart, repl);
-            AbstractInsnNode cur = seqStart;
-            while (cur != null) {
-                AbstractInsnNode nxt = cur.getNext();
-                if (cur.getOpcode() >= 0) {
-                    target.instructions.remove(cur);
+            if (v1ObjectsEquals != null) {
+                // Upgrade v1 Objects.equals(Object, Object)Z -> SeedSharing.oalgo$verEq(String, String)Z
+                v1ObjectsEquals.owner = OWNER;
+                v1ObjectsEquals.name = HELPER_NAME;
+                v1ObjectsEquals.desc = HELPER_DESC;
+            } else if (seqStart != null) {
+                InsnList repl = new InsnList();
+                // if (!clientModsMap.containsKey(serverMod.id())) goto lblAdd;
+                repl.add(new VarInsnNode(Opcodes.ALOAD, mapVar));
+                repl.add(new VarInsnNode(Opcodes.ALOAD, modVar));
+                repl.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, MOD_OWNER, "id", "()Ljava/lang/String;", false));
+                repl.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Map", "containsKey", "(Ljava/lang/Object;)Z", true));
+                repl.add(new JumpInsnNode(Opcodes.IFEQ, lblAdd));
+                // if (oalgo$verEq(clientVer, serverMod.version())) goto lblCont;
+                repl.add(new VarInsnNode(Opcodes.ALOAD, verVar));
+                repl.add(new VarInsnNode(Opcodes.ALOAD, modVar));
+                repl.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, MOD_OWNER, "version", "()Ljava/lang/String;", false));
+                repl.add(new MethodInsnNode(Opcodes.INVOKESTATIC, OWNER, HELPER_NAME, HELPER_DESC, false));
+                repl.add(new JumpInsnNode(Opcodes.IFNE, lblCont));
+
+                target.instructions.insertBefore(seqStart, repl);
+                AbstractInsnNode cur = seqStart;
+                while (cur != null) {
+                    AbstractInsnNode nxt = cur.getNext();
+                    if (cur.getOpcode() >= 0) {
+                        target.instructions.remove(cur);
+                    }
+                    if (cur == seqEnd) break;
+                    cur = nxt;
                 }
-                if (cur == seqEnd) break;
-                cur = nxt;
             }
 
             ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
             cn.accept(cw);
             Files.write(outPath, cw.toByteArray());
-            System.out.println("PATCHED SeedSharing.onClientMods");
+            System.out.println("PATCHED SeedSharing.onClientMods (v2 oalgo$verEq)");
             System.exit(0);
         }
         System.exit(2);
