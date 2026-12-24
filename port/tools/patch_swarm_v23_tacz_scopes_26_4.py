@@ -102,14 +102,15 @@ public class PatchTaczScopes {
         for (String mname : new String[]{"renderScope", "renderBoth"}) {
             MethodNode mn = findMethod(cn, mname, RENDER_DESC);
             if (mn == null) return false;
-            boolean found = false;
+            boolean hasAds = false;
+            boolean hasDivOnly = false;
             for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
-                if (n instanceof MethodInsnNode m && MODEL_OWNER.equals(m.owner) && ADS_HELPER_NAME.equals(m.name)) {
-                    found = true;
-                    break;
+                if (n instanceof MethodInsnNode m && MODEL_OWNER.equals(m.owner)) {
+                    if (ADS_HELPER_NAME.equals(m.name)) hasAds = true;
+                    if ("renderDivisionOnly".equals(m.name) && RENDER_DESC.equals(m.desc)) hasDivOnly = true;
                 }
             }
-            if (!found) return false;
+            if (!hasAds || !hasDivOnly) return false;
         }
         MethodNode divOnly = findMethod(cn, "renderDivisionOnly", RENDER_DESC);
         if (divOnly == null) return false;
@@ -191,8 +192,9 @@ public class PatchTaczScopes {
         return mn;
     }
 
-    private static void patchScopeMethod(MethodNode mn, boolean isBoth) {
+    private static void patchScopeMethod(MethodNode mn) {
         AbstractInsnNode anchor = null;
+        MethodInsnNode v1Call = null;
         for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
             if (n instanceof MethodInsnNode m
                     && HELPER_OWNER.equals(m.owner)
@@ -201,9 +203,31 @@ public class PatchTaczScopes {
                 anchor = n;
                 break;
             }
+            if (n instanceof MethodInsnNode m
+                    && MODEL_OWNER.equals(m.owner)
+                    && "renderOcularAndDivision".equals(m.name)
+                    && OCULAR_DIV_DESC.equals(m.desc)) {
+                v1Call = m;
+            }
         }
         if (anchor == null) {
             throw new IllegalStateException("Missing enableItemEntityStencilTest anchor in " + mn.name);
+        }
+
+        // Upgrade path from v1 (which called renderOcularAndDivision before enableItemEntityStencilTest):
+        // remove the extra boolean arg (ICONST_0 / ICONST_1) before ALOAD 6 and switch to renderDivisionOnly.
+        if (v1Call != null) {
+            AbstractInsnNode prev1 = v1Call.getPrevious(); // ALOAD 6
+            AbstractInsnNode prev2 = prev1 != null ? prev1.getPrevious() : null; // ICONST_0 / ICONST_1
+            if (!(prev1 instanceof VarInsnNode v && v.getOpcode() == Opcodes.ALOAD && v.var == 6)
+                    || prev2 == null
+                    || (prev2.getOpcode() != Opcodes.ICONST_0 && prev2.getOpcode() != Opcodes.ICONST_1)) {
+                throw new IllegalStateException("Unexpected v1 pattern in " + mn.name);
+            }
+            mn.instructions.remove(prev2);
+            v1Call.name = "renderDivisionOnly";
+            v1Call.desc = RENDER_DESC;
+            return;
         }
 
         Object[] baseLocals = new Object[]{
@@ -225,16 +249,15 @@ public class PatchTaczScopes {
         ins.add(new MethodInsnNode(Opcodes.INVOKESTATIC, MODEL_OWNER, ADS_HELPER_NAME, ADS_HELPER_DESC, false));
         ins.add(new JumpInsnNode(Opcodes.IFEQ, hipFire));
 
-        // Full ADS non-stencil: render ONLY division/reticle mask (no opaque 3D lens or housing)
+        // Full ADS non-stencil: render ONLY divisionNodePaths (skips opaque ocularNode, lens & housing)
         ins.add(new VarInsnNode(Opcodes.ALOAD, 0));
         ins.add(new VarInsnNode(Opcodes.ALOAD, 1));
         ins.add(new VarInsnNode(Opcodes.ALOAD, 2));
         ins.add(new VarInsnNode(Opcodes.ALOAD, 3));
         ins.add(new VarInsnNode(Opcodes.ILOAD, 4));
         ins.add(new VarInsnNode(Opcodes.ILOAD, 5));
-        ins.add(new InsnNode(isBoth ? Opcodes.ICONST_1 : Opcodes.ICONST_0));
         ins.add(new VarInsnNode(Opcodes.ALOAD, 6));
-        ins.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, MODEL_OWNER, "renderOcularAndDivision", OCULAR_DIV_DESC, false));
+        ins.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, MODEL_OWNER, "renderDivisionOnly", RENDER_DESC, false));
         ins.add(new InsnNode(Opcodes.RETURN));
 
         // Hip-fire / transition / third-person / GUI non-stencil: render 3D housing + body, skip division
@@ -346,16 +369,27 @@ public class PatchTaczScopes {
             st.access = (st.access & ~Opcodes.ACC_PRIVATE) | Opcodes.ACC_PUBLIC;
         }
         if (!modelDone) {
-            modelCn.methods.add(buildAdsHelper());
+            if (findMethod(modelCn, ADS_HELPER_NAME, ADS_HELPER_DESC) == null) {
+                modelCn.methods.add(buildAdsHelper());
+            }
             MethodNode rScope = findMethod(modelCn, "renderScope", RENDER_DESC);
             MethodNode rBoth = findMethod(modelCn, "renderBoth", RENDER_DESC);
             MethodNode rDiv = findMethod(modelCn, "renderDivisionOnly", RENDER_DESC);
             if (rScope == null || rBoth == null || rDiv == null) {
                 throw new IllegalStateException("Missing scope render methods in BedrockAttachmentModel");
             }
-            patchScopeMethod(rScope, false);
-            patchScopeMethod(rBoth, true);
-            patchDivisionOnly(rDiv);
+            patchScopeMethod(rScope);
+            patchScopeMethod(rBoth);
+            boolean divAlreadyPatched = false;
+            for (AbstractInsnNode n = rDiv.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode m && RT_OWNER.equals(m.owner) && "oalgo$isStencilEnabled".equals(m.name)) {
+                    divAlreadyPatched = true;
+                    break;
+                }
+            }
+            if (!divAlreadyPatched) {
+                patchDivisionOnly(rDiv);
+            }
         }
 
         ClassWriter rtCw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
