@@ -41,9 +41,10 @@ powershell -ExecutionPolicy Bypass -File .\scripts\toggle_radiante_rtx.ps1 -Mode
    - **4 / 4** Distant Horizons compat `@Mixin` targets (`MinecraftClientWrapper`, `LodRenderSection`, `ClientApi`, `PriorityTaskPicker`) exist in our staged `DistantHorizons-3.4.1-26.4-fabric-neoforge.jar`.
    - **1 / 1** optional Vivecraft mixin (`VRArmHelper`) is safely gated.
    - **Bytecode verification:** `425` classes / `4,311` methods verified (`FAIL=0`), `testzip=None`.
-2. **Metadata Adaptation (`patch_optional_radiante_mc26_4_compat.py`):**
+2. **Metadata & Safe-Model Adaptation (`patch_optional_radiante_mc26_4_compat.py`):**
    - Upstream `META-INF/neoforge.mods.toml` pins `minecraft = "[26.4.1]"` and `neoforge = "[26.4.1.3-beta,)"`.
-   - Run the idempotent helper to widen the metadata ranges to `minecraft = "[26.4,26.5)"` and `neoforge = "[26.4.0.32-beta,)"` and store Jar-in-Jar entries (`META-INF/jarjar/*.jar`) as `ZIP_STORED`:
+   - On large NeoForge modpacks, modded `DynamicBlockStateModel`s (such as RFToolsBuilder `ShieldBakedModel`) throw `IllegalArgumentException` when probed via 2-arg `BlockStateModel.collectParts(RandomSource, List)` (which NeoForge defaults to `Blocks.AIR.defaultBlockState()`).
+   - Run the idempotent OW2 ASM 9.x patcher to widen metadata ranges (`minecraft = "[26.4,26.5)"`, `neoforge = "[26.4.0.32-beta,)"`), store Jar-in-Jar entries (`META-INF/jarjar/*.jar`) as `ZIP_STORED`, and guard all 3 `collectParts` callsites (`EmissionTiles`, `BlockLooks`, `EntityManager`) via `OalgoSafeModelHelper.safeCollectParts`:
 
 ```powershell
 # Download official upstream release JAR
