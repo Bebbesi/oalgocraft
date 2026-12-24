@@ -253,6 +253,7 @@ public sealed class PackSyncService : IDisposable
 
         var installed = new List<string>();
         var gameRoot = Path.GetFullPath(GameDirectory);
+        var radianteInstalled = ShaderConflictGuard.HasRadianteInstalled(ModsDirectory);
         foreach (var entry in zip.Entries)
         {
             ct.ThrowIfCancellationRequested();
@@ -265,6 +266,9 @@ public sealed class PackSyncService : IDisposable
             }
             if (name.Length == 0 || name.EndsWith('/') ||
                 string.Equals(name, ManifestName, StringComparison.OrdinalIgnoreCase))
+                continue;
+            if (radianteInstalled && name.StartsWith("mods/", StringComparison.OrdinalIgnoreCase) &&
+                ShaderConflictGuard.IsIrisJar(Path.GetFileName(name)))
                 continue;
 
             var destination = SafePath(gameRoot, name)
@@ -285,7 +289,15 @@ public sealed class PackSyncService : IDisposable
         IProgress<string> progress, CancellationToken ct)
     {
         Directory.CreateDirectory(ModsDirectory);
-        var wanted = mods.Where(m => IsPlainJarName(m.Name)).ToList();
+        var movedIris = ShaderConflictGuard.MoveConflictingIrisToBackup(ModsDirectory);
+        foreach (var movedName in movedIris)
+        {
+            manifest.Mods.Remove(movedName);
+            sessionDownloaded.Remove(movedName);
+        }
+        var radianteInstalled = ShaderConflictGuard.HasRadianteInstalled(ModsDirectory);
+        var wanted = mods.Where(m =>
+            IsPlainJarName(m.Name) && !ShaderConflictGuard.ShouldExcludeRemoteMod(m.Name, radianteInstalled)).ToList();
         var toFetch = wanted.Where(m =>
         {
             var path = Path.Combine(ModsDirectory, m.Name);
@@ -339,6 +351,12 @@ public sealed class PackSyncService : IDisposable
         var removed = 0;
         foreach (var gone in manifest.Mods.Keys.Where(n => !names.Contains(n)).ToList())
         {
+            if (ShaderConflictGuard.ShouldExcludeRemoteMod(gone, radianteInstalled))
+            {
+                manifest.Mods.Remove(gone);
+                sessionDownloaded.Remove(gone);
+                continue;
+            }
             if (IsPlainJarName(gone) && TryDeleteFile(Path.Combine(ModsDirectory, gone)))
                 removed++;
             manifest.Mods.Remove(gone);

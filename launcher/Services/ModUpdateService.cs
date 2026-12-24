@@ -380,10 +380,12 @@ public sealed class ModUpdateService : IDisposable
         IReadOnlyDictionary<string, string> manifestMods,
         IReadOnlyList<RemoteMod> remoteMods)
     {
+        var radianteInstalled = ShaderConflictGuard.HasRadianteInstalled(modsDirectory);
         var wantedByName = new Dictionary<string, RemoteMod>(StringComparer.OrdinalIgnoreCase);
         foreach (var mod in remoteMods)
         {
-            if (PackSyncService.IsPlainJarName(mod.Name))
+            if (PackSyncService.IsPlainJarName(mod.Name) &&
+                !ShaderConflictGuard.ShouldExcludeRemoteMod(mod.Name, radianteInstalled))
                 wantedByName[mod.Name] = mod;
         }
 
@@ -421,7 +423,9 @@ public sealed class ModUpdateService : IDisposable
         var removed = new List<string>();
         foreach (var trackedName in manifestMods.Keys.OrderBy(n => n, StringComparer.OrdinalIgnoreCase))
         {
-            if (!PackSyncService.IsPlainJarName(trackedName) || wantedByName.ContainsKey(trackedName))
+            if (!PackSyncService.IsPlainJarName(trackedName) ||
+                wantedByName.ContainsKey(trackedName) ||
+                ShaderConflictGuard.ShouldExcludeRemoteMod(trackedName, radianteInstalled))
                 continue;
             if (File.Exists(Path.Combine(modsDirectory, trackedName)))
                 removed.Add(trackedName);
