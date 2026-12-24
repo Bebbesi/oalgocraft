@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import hashlib
 import os
+import re
+import shutil
 import time
 import zipfile
 import zlib
@@ -118,3 +120,62 @@ def rewrite_jar_atomic(jar_path: Path, replacements: dict[str, bytes]) -> None:
             except OSError:
                 pass
         raise
+
+
+class JavaNotFoundError(FileNotFoundError, RuntimeError):
+    """No JDK on this machine. Scripts catch one or the other base class."""
+
+
+def _jdk_folders() -> list[Path]:
+    """Return the bin folders to look in, the most specific ones first."""
+    folders = [Path(home) / "bin" for home in (os.environ.get("JAVA_HOME"), os.environ.get("JDK_HOME")) if home]
+    on_path = shutil.which("javac")
+    if on_path:
+        folders += [Path(on_path).parent, Path(on_path).resolve().parent]
+    roots = [Path(os.environ[name]) / vendor for name in ("ProgramFiles", "ProgramW6432") if os.environ.get(name)
+             for vendor in ("Eclipse Adoptium", "Java", "Microsoft", "Zulu")]
+    roots += [Path("/usr/lib/jvm"), Path("/Library/Java/JavaVirtualMachines")]
+    for root in roots:
+        if root.is_dir():
+            homes = sorted(root.iterdir(), reverse=True)
+            folders += [folder for home in homes for folder in (home / "bin", home / "Contents" / "Home" / "bin")]
+    return [*folders, Path("C:/oalgocraft/_build/jdk25/bin")]
+
+
+def _java_version(bin_folder: Path) -> int:
+    """Return the major version from the file "release" of a JDK, or 0."""
+    for home in (bin_folder.parent, bin_folder.resolve().parent):
+        try:
+            found = re.search(r'JAVA_VERSION="(\d+)', (home / "release").read_text(encoding="utf-8"))
+        except OSError:
+            continue
+        if found:
+            return int(found.group(1))
+    return 0
+
+
+def find_jdk_bin() -> Path:
+    """Return the bin folder of a JDK: the first one with Java 25 or newer, or else the first one.
+
+    OALGO_JAVAC_EXE or JAVAC (the path of a javac) choose a JDK, whatever its version is.
+    """
+    for variable in ("OALGO_JAVAC_EXE", "JAVAC"):
+        chosen = os.environ.get(variable)
+        if chosen and Path(chosen).is_file():
+            return Path(chosen).parent
+    suffix = ".exe" if os.name == "nt" else ""
+    jdks = [folder for folder in _jdk_folders()
+            if (folder / f"javac{suffix}").is_file() and (folder / f"java{suffix}").is_file()]
+    if not jdks:
+        raise JavaNotFoundError("Could not locate a JDK. Install JDK 25 and set JAVA_HOME.")
+    return next((folder for folder in jdks if _java_version(folder) >= 25), jdks[0])
+
+
+def find_java_tool(name: str) -> str:
+    """Return the path of a JDK program such as javac."""
+    return str(find_jdk_bin() / (f"{name}.exe" if os.name == "nt" else name))
+
+
+def find_java_tools() -> tuple[str, str]:
+    """Return the paths of javac and java."""
+    return find_java_tool("javac"), find_java_tool("java")

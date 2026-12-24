@@ -2,6 +2,7 @@
 Each checker must reject a broken file, or CI would pass on it."""
 import contextlib, gzip, io, os, shutil, struct, sys, tempfile, unittest, zipfile, zlib
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ci_coverage as cov  # noqa: E402
@@ -40,6 +41,32 @@ class JarToolsTests(unittest.TestCase):
         self.assertFalse(copy.exists())
         self.assertEqual("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
                          self.tools.sha256_file(self.jar))
+
+    def jdk(self, name, version):
+        folder = self.jar.parent / name / "bin"
+        folder.mkdir(parents=True)
+        for tool in ("javac", "java"):
+            (folder / (f"{tool}.exe" if os.name == "nt" else tool)).touch(mode=0o755)
+        (folder.parent / "release").write_text(f'JAVA_VERSION="{version}"\n', encoding="utf-8")
+        return folder
+
+    def test_finds_a_jdk_with_java_25(self):
+        old, new = self.jdk("jdk-21", "21.0.10"), self.jdk("jdk-25", "25.0.5")
+        with mock.patch.object(self.tools, "_jdk_folders", return_value=[self.jar.parent / "none", old, new]), \
+                mock.patch.dict(os.environ, clear=True):
+            self.assertEqual(new, self.tools.find_jdk_bin())
+            os.environ["JAVAC"] = str(next(old.glob("javac*")))
+            self.assertEqual(old, self.tools.find_jdk_bin())
+            self.assertEqual(["javac", "java"], [Path(tool).stem for tool in self.tools.find_java_tools()])
+
+    def test_an_old_jdk_is_better_than_none(self):
+        old = self.jdk("jdk-21", "21.0.10")
+        with mock.patch.dict(os.environ, clear=True):
+            with mock.patch.object(self.tools, "_jdk_folders", return_value=[old]):
+                self.assertEqual(old, self.tools.find_jdk_bin())
+            with mock.patch.object(self.tools, "_jdk_folders", return_value=[]):
+                for error in (FileNotFoundError, RuntimeError):
+                    self.assertRaises(error, self.tools.find_java_tool, "javac")
 
     def test_signature_entries(self):
         self.assertTrue(self.tools.is_signature_entry("META-INF/mod.rsa"))
