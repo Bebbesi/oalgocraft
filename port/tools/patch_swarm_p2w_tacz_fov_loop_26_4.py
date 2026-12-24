@@ -48,6 +48,8 @@ import time
 import zipfile
 from pathlib import Path
 
+from jar_tools import rewrite_jar_atomic
+
 TACZ_JAR = "tacz-neoforge-26.4-1.2.0-hotfix2.jar"
 TARGET_CLASS = "com/tacz/guns/client/event/CameraSetupEvent.class"
 
@@ -393,58 +395,6 @@ def compile_helper(tmp_dir: Path, asm_jars: list[str]) -> tuple[str, str]:
             + res.stderr.decode("utf-8", errors="replace")
         )
     return java, os.pathsep.join([str(cls_dir), *asm_jars])
-
-
-def rewrite_jar_atomic(jar_path: Path, replacements: dict[str, bytes]) -> None:
-    tmp_path = jar_path.with_name(jar_path.name + ".tmp")
-    if tmp_path.exists():
-        tmp_path.unlink()
-    try:
-        with zipfile.ZipFile(jar_path, "r") as zin:
-            seen: set[str] = set()
-            with zipfile.ZipFile(tmp_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zout:
-                for info in zin.infolist():
-                    if info.filename in seen:
-                        raise ValueError(f"Duplicate entry in source jar {jar_path.name}: {info.filename}")
-                    seen.add(info.filename)
-                    data = replacements.get(info.filename)
-                    if data is None:
-                        data = zin.read(info.filename)
-                    out_info = zipfile.ZipInfo(info.filename, date_time=info.date_time)
-                    out_info.external_attr = info.external_attr
-                    out_info.internal_attr = info.internal_attr
-                    out_info.create_system = info.create_system
-                    out_info.comment = info.comment
-                    out_info.extra = info.extra
-                    if info.is_dir() or info.compress_type == zipfile.ZIP_STORED:
-                        out_info.compress_type = zipfile.ZIP_STORED
-                    else:
-                        out_info.compress_type = zipfile.ZIP_DEFLATED
-                    zout.writestr(out_info, data)
-        with zipfile.ZipFile(tmp_path, "r") as zchk:
-            names = zchk.namelist()
-            if len(names) != len(set(names)):
-                raise ValueError(f"Duplicate entries in output jar {jar_path.name}")
-            bad = zchk.testzip()
-            if bad is not None:
-                raise ValueError(f"Corrupt ZIP entry in {jar_path.name}: {bad}")
-        last_err: Exception | None = None
-        for _ in range(8):
-            try:
-                os.replace(tmp_path, jar_path)
-                return
-            except PermissionError as exc:
-                last_err = exc
-                time.sleep(0.5)
-        assert last_err is not None
-        raise last_err
-    except BaseException:
-        if tmp_path.exists():
-            try:
-                tmp_path.unlink()
-            except OSError:
-                pass
-        raise
 
 
 def run(mode: str, mods_dir: Path, asm_dir: str | None) -> int:

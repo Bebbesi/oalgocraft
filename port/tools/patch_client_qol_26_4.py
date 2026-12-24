@@ -61,6 +61,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from jar_tools import is_signature_entry
+
 BATCH8_JARS = (
     "almanac-neoforge-26.4-1.26.11.1.jar",
     "AmbientSounds_NEOFORGE_v6.3.12_mc26.4.jar",
@@ -842,13 +844,6 @@ def run_asm_tool(mode: str, jars: list[Path], asm_dir: str | None) -> int:
         run_cp = cp + os.pathsep + tmp
         cmd = ["java", "-cp", run_cp, "Batch8ClientQoLPatcher", mode] + [str(j) for j in jars]
         return subprocess.run(cmd).returncode
-
-
-def is_signature_entry(name: str) -> bool:
-    if not name.startswith("META-INF/"):
-        return False
-    upper = name.upper()
-    return upper.endswith(".SF") or upper.endswith(".RSA") or upper.endswith(".DSA") or upper.endswith(".EC")
 
 
 def strip_manifest_digests(raw: bytes) -> bytes:

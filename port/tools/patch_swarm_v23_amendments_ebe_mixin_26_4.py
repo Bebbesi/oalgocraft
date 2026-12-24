@@ -8,7 +8,6 @@ Preserves `ZIP_STORED` on nested `META-INF/jarjar/*.jar` entries.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 import shutil
@@ -17,18 +16,12 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from jar_tools import sha256_file
+
 DEFAULT_JAR = Path(r"C:\oalgocraft\_build\merged-suites-v4\Supplementaries-Suite-26.4.jar")
 TARGET_ENTRY = "amendments.mixins.json"
 REMOVE_MIXIN = "CompatEBEMixin"
 FIXED_ZIP_TIME = (2026, 1, 1, 0, 0, 0)
-
-
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def inspect_jar(jar_path: Path) -> tuple[int, str, bytes | None]:

@@ -55,11 +55,12 @@ import os
 import re
 import sys
 import tempfile
-import time
 import zipfile
 import zlib
 from pathlib import Path
 from typing import Callable
+
+from jar_tools import atomic_replace
 
 ENTRY_TIME = (2026, 4, 1, 0, 0, 0)
 DEFLATE_LEVEL = 6
@@ -117,17 +118,6 @@ def dump_json(obj: object) -> bytes:
 
 def parse_json_bytes(raw: bytes) -> object:
     return json.loads(raw.decode("utf-8-sig"))
-
-
-def atomic_replace(src: Path, dst: Path) -> None:
-    for attempt in range(8):
-        try:
-            os.replace(src, dst)
-            return
-        except PermissionError:
-            if attempt == 7:
-                raise
-            time.sleep(0.5)
 
 
 def rewrite_jar(

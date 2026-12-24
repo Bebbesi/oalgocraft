@@ -104,11 +104,12 @@ import subprocess
 import sys
 import tempfile
 import zipfile
-import zlib
 from pathlib import Path
 from typing import Any
 
 from PIL import Image
+
+from jar_tools import write_zip_entry
 
 CLIENT_DIR = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local")) / "OalgoCraft" / "_client"
 DEFAULT_MODS_DIR = Path(os.environ.get("OALGO_MODS_DIR", str(CLIENT_DIR / "game" / "mods")))
@@ -855,23 +856,6 @@ public class SwarmPolishAsmPatcher {
     }
 }
 """
-
-
-def write_zip_entry(zout: zipfile.ZipFile, zi: zipfile.ZipInfo, data: bytes) -> None:
-    """Write a ZipInfo preserving STORED size/CRC32 exactly when compress_type is ZIP_STORED."""
-    out_zi = zipfile.ZipInfo(zi.filename, date_time=zi.date_time)
-    out_zi.compress_type = zi.compress_type
-    out_zi.external_attr = zi.external_attr
-    out_zi.create_system = zi.create_system
-    out_zi.comment = zi.comment
-    out_zi.extra = b""
-    if out_zi.compress_type == zipfile.ZIP_STORED:
-        out_zi.file_size = len(data)
-        out_zi.compress_size = len(data)
-        out_zi.CRC = zlib.crc32(data) & 0xFFFFFFFF
-        zout.writestr(out_zi, data, compress_type=zipfile.ZIP_STORED)
-    else:
-        zout.writestr(out_zi, data, compress_type=out_zi.compress_type)
 
 
 def rewrite_zip_in_memory(

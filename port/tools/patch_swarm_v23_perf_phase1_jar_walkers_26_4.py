@@ -22,7 +22,6 @@ Uses OW2 ASM 9.x ClassWriter.COMPUTE_MAXS + explicit FrameNodes ONLY (never COMP
 from __future__ import annotations
 
 import argparse
-import hashlib
 import os
 import shutil
 import subprocess
@@ -30,6 +29,8 @@ import sys
 import tempfile
 import zipfile
 from pathlib import Path
+
+from jar_tools import sha256_file
 
 WORLDGEN_DEFAULT = r"C:\oalgocraft\_build\merged-suites-v5\Worldgen-Suite-26.4.jar"
 MOOGS_DEFAULT = r"C:\oalgocraft\_build\merged-suites-v4\Moogs-Suite-26.4.jar"
@@ -1138,14 +1139,6 @@ def run_tool(cp: str, target: str, mode: str, jar_path: str) -> subprocess.Compl
         capture_output=True,
         text=True,
     )
-
-
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def check_zip_and_jij(path: Path) -> None:

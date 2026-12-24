@@ -22,12 +22,13 @@ Deterministic ZIP timestamps (1980-01-01 00:00:00) and sorted entries.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 import pathlib
 import sys
 import zipfile
+
+from jar_tools import sha256_file
 
 ZIP_DT = (1980, 1, 1, 0, 0, 0)
 
@@ -35,14 +36,6 @@ TARGET_ENTRY = "data/hexerei/worldgen/biome/willow_swamp.json"
 FEATURE_STAGE = 9
 FEAT_SEAGRASS = "minecraft:seagrass_swamp"
 FEAT_VINES = "minecraft:vines"
-
-
-def sha256_file(path: pathlib.Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def rewrite_jar_deterministic(

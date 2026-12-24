@@ -27,7 +27,6 @@ Nested META-INF/jarjar/*.jar entries are always repacked strictly with ZIP_STORE
 from __future__ import annotations
 
 import argparse
-import hashlib
 import os
 import shutil
 import subprocess
@@ -35,6 +34,8 @@ import sys
 import tempfile
 import zipfile
 from pathlib import Path
+
+from jar_tools import sha256_file
 
 PATCHER_VERSION = "p3r-tacz-26.4-v2"
 SBM_ENTRY = "META-INF/jarjar/com.github.mcmodderanchor.simplebedrockmodel-2.6.4-neoforge-mc26.4.jar"
@@ -436,14 +437,6 @@ def find_jdk_tool(name: str) -> str:
     if found:
         return found
     raise RuntimeError(f"Could not locate JDK tool '{name}'; set JAVA_HOME or PATH")
-
-
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def run_helper(java_bin: str, cp: str, work: Path, mode: str, raw: bytes) -> tuple[bool, bytes]:

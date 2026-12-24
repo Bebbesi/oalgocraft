@@ -113,6 +113,8 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
+from jar_tools import is_signature_entry
+
 TARGET_JARS = (
     "mekanisticrouters-1.2.0.jar",
     "AE2-Suite-26.4.jar",
@@ -1021,13 +1023,6 @@ def collect_target_jars(paths: list[str]) -> list[Path]:
                 seen.add(cand)
                 jars.append(cand)
     return jars
-
-
-def is_signature_entry(name: str) -> bool:
-    if not name.startswith("META-INF/"):
-        return False
-    upper = name.upper()
-    return upper.endswith(".SF") or upper.endswith(".RSA") or upper.endswith(".DSA") or upper.endswith(".EC")
 
 
 def strip_manifest_digests(raw: bytes) -> bytes:

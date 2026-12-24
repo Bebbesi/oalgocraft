@@ -49,10 +49,11 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import time
 import zipfile
 import zlib
 from pathlib import Path
+
+from jar_tools import atomic_replace
 
 MANTLE_CLASS = "slimeknights/mantle/client/model/util/ColoredBlockModel.class"
 LETSDO_CLASS = "net/satisfy/foundation/client/armor/ArmorSetTooltips.class"
@@ -493,17 +494,6 @@ def collect_targets(paths: list[str]) -> list[tuple[Path, list[tuple[str, str]]]
                 seen.add(rc)
                 out.append((c, hits))
     return out
-
-
-def atomic_replace(src: Path, dst: Path) -> None:
-    for attempt in range(8):
-        try:
-            os.replace(src, dst)
-            return
-        except PermissionError:
-            if attempt == 7:
-                raise
-            time.sleep(0.5)
 
 
 def process_jar(jar_path: Path, hits: list[tuple[str, str]], java: str, cp: str, apply: bool, tmp: Path) -> int:

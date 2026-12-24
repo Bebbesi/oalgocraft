@@ -38,7 +38,6 @@ Exit codes:
 from __future__ import annotations
 
 import argparse
-import hashlib
 import os
 import pathlib
 import shutil
@@ -46,6 +45,8 @@ import subprocess
 import sys
 import tempfile
 import zipfile
+
+from jar_tools import sha256_file
 
 ZIP_DT = (1980, 1, 1, 0, 0, 0)
 TARGET_REL = pathlib.Path("merged-suites-v4") / "Supplementaries-Suite-26.4.jar"
@@ -496,14 +497,6 @@ def find_asm_jars(asm_dir: pathlib.Path | None) -> list[pathlib.Path]:
         if "asm" in found and "asm-tree" in found:
             return list(found.values())
     raise RuntimeError("Could not locate OW2 ASM 9.x jars (pass --asm-dir or set OALGOCRAFT_ASM_DIR)")
-
-
-def sha256_file(path: pathlib.Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def resolve_jar(path_arg: pathlib.Path) -> pathlib.Path:

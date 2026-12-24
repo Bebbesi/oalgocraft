@@ -39,10 +39,11 @@ import os
 import re
 import sys
 import tempfile
-import time
 import zipfile
 import zlib
 from pathlib import Path
+
+from jar_tools import atomic_replace
 
 MARKER_TEXTURE = "assets/deeperdarker/textures/trims/items/warden_helmet_trim.png"
 OLD_ATLAS = "assets/minecraft/atlases/blocks.json"
@@ -53,17 +54,6 @@ OLD_PALETTE_NS_PREFIX = "minecraft:trims/color_palettes/"
 DEFLATE_LEVEL = 6
 ENTRY_TIME = (2026, 4, 1, 0, 0, 0)
 SIG_RE = re.compile(r"^META-INF/[^/]+\.(?:SF|RSA|DSA|EC)$", re.IGNORECASE)
-
-
-def atomic_replace(src: Path, dst: Path) -> None:
-    for attempt in range(8):
-        try:
-            os.replace(src, dst)
-            return
-        except PermissionError:
-            if attempt == 7:
-                raise
-            time.sleep(0.5)
 
 
 def is_deeperdarker_jar(jar_path: Path) -> bool:

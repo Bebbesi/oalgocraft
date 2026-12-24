@@ -14,7 +14,6 @@ OW2 ASM 9.x (`ClassReader.accept(cn, 0)` + `ClassWriter.COMPUTE_MAXS`, zero Stac
 from __future__ import annotations
 
 import argparse
-import hashlib
 import os
 import shutil
 import subprocess
@@ -22,6 +21,8 @@ import sys
 import tempfile
 import zipfile
 from pathlib import Path
+
+from jar_tools import sha256_file
 
 DEFAULT_JAR = Path(r"C:\oalgocraft\_build\missing-mods-staged\hexerei-26.4.jar")
 TARGET_CLASS = "net/joefoxe/hexerei/data/books/PageDrawing.class"
@@ -371,14 +372,6 @@ def run_mode(jar_path: Path, mode: str, td_path: Path, java: str, cp: str, helpe
         rewrite_jar(jar_path, new_b, helper_bytes)
         msg = f"{msg}\nWROTE {TARGET_CLASS} + {HELPER_CLASS} -> {jar_path}"
     return 0, msg
-
-
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def run_self_test(jar_path: Path, td_path: Path, java: str, cp: str, helper_bytes: bytes) -> int:

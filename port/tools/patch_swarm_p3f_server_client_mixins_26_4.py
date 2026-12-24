@@ -32,10 +32,11 @@ import os
 import re
 import sys
 import tempfile
-import time
 import zipfile
 import zlib
 from pathlib import Path
+
+from jar_tools import atomic_replace
 
 DEFLATE_LEVEL = 6
 ENTRY_TIME = (2026, 4, 1, 0, 0, 0)
@@ -52,17 +53,6 @@ RULES: dict[str, tuple[str, ...]] = {
         "GuiGraphicsExtractorAccessor",
     ),
 }
-
-
-def atomic_replace(src: Path, dst: Path) -> None:
-    for attempt in range(8):
-        try:
-            os.replace(src, dst)
-            return
-        except PermissionError:
-            if attempt == 7:
-                raise
-            time.sleep(0.5)
 
 
 def collect_targets(paths: list[str]) -> list[tuple[Path, list[str]]]:

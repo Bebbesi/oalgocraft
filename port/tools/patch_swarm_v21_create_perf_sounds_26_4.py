@@ -41,7 +41,6 @@ Deterministic ZIP timestamps (1980-01-01 00:00:00), sorted entries, META-INF/jar
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 import pathlib
@@ -50,6 +49,8 @@ import subprocess
 import sys
 import tempfile
 import zipfile
+
+from jar_tools import sha256_file
 
 ZIP_DT = (1980, 1, 1, 0, 0, 0)
 
@@ -1691,14 +1692,6 @@ def find_asm_classpath(asm_dir: str | None) -> str:
         if len(jars) >= 2:
             return os.pathsep.join(jars)
     raise FileNotFoundError("Could not locate OW2 ASM 9.x JARs (pass --asm-dir or set ASM_LIB_DIR)")
-
-
-def sha256_file(path: pathlib.Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as fh:
-        for chunk in iter(lambda: fh.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def check_or_patch_sounds(zf: zipfile.ZipFile) -> tuple[int, dict[str, bytes]]:

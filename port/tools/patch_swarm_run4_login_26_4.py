@@ -67,6 +67,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from jar_tools import is_signature_entry
+
 TACZ_JAR = "tacz-neoforge-26.4-1.2.0-hotfix2.jar"
 QUARK_JAR = "Quark-26.4-4.1-490.jar"
 SBM_NESTED = "META-INF/jarjar/com.github.mcmodderanchor.simplebedrockmodel-2.6.4-neoforge-mc26.4.jar"
@@ -681,13 +683,6 @@ def run_asm_tool(mode: str, jars: list[Path], asm_dir: str | None) -> int:
         run_cp = cp + os.pathsep + tmp
         cmd = [java_bin, "-cp", run_cp, "SwarmRun4LoginPatcher", mode] + [str(j) for j in jars]
         return subprocess.run(cmd).returncode
-
-
-def is_signature_entry(name: str) -> bool:
-    if not name.startswith("META-INF/"):
-        return False
-    upper = name.upper()
-    return upper.endswith(".SF") or upper.endswith(".RSA") or upper.endswith(".DSA") or upper.endswith(".EC")
 
 
 def check_nested_jar_bytes(label: str, raw: bytes) -> int:

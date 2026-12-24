@@ -39,6 +39,8 @@ import sys
 import tempfile
 import zipfile
 
+from jar_tools import is_signature_entry as is_sig_entry
+
 TARGET_ENTRY = "mobius/seedrenderer/dh/TreeGrower.class"
 
 JAVA_PATCHER = r"""
@@ -277,13 +279,6 @@ def run_asm(mode: str, work_dir: pathlib.Path, class_path: pathlib.Path, asm_dir
     if res.stderr:
         sys.stderr.write(res.stderr)
     return res.returncode
-
-
-def is_sig_entry(name: str) -> bool:
-    if not name.startswith("META-INF/"):
-        return False
-    up = name.upper()
-    return up.endswith(".SF") or up.endswith(".RSA") or up.endswith(".DSA") or up.endswith(".EC")
 
 
 def rewrite_jar_deterministic(jar_path: pathlib.Path, replacements: dict[str, bytes]) -> None:

@@ -24,7 +24,6 @@ Preserves prior PR #484 (`RenderText$FontData`) and `v19` patches untouched.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import os
 import shutil
 import subprocess
@@ -32,6 +31,8 @@ import sys
 import tempfile
 import zipfile
 from pathlib import Path
+
+from jar_tools import sha256_file
 
 DEFAULT_JAR = Path(r"C:\oalgocraft\_build\missing-mods-staged\Immersive-Vehicles-26.4-24.0.0.jar")
 CLS_CLIENT = "mcinterface261/InterfaceClient.class"
@@ -355,14 +356,6 @@ def run_mode(jar_path: Path, mode: str, td_path: Path, java: str, cp: str) -> tu
             rewrite_jar(jar_path, updates)
             msg = f"{msg}\nWROTE {len(updates)} classes -> {jar_path}"
     return 0, msg
-
-
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def run_self_test(jar_path: Path, td_path: Path, java: str, cp: str) -> int:

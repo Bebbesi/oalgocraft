@@ -35,11 +35,12 @@ import os
 import re
 import sys
 import tempfile
-import time
 import tomllib
 import zipfile
 import zlib
 from pathlib import Path
+
+from jar_tools import atomic_replace
 
 MODS_TOML = "META-INF/neoforge.mods.toml"
 PONDER_MIXIN = "ponder-common-client.mixins.json"
@@ -52,17 +53,6 @@ EMPTY_AT_RE = re.compile(r"^[ \t]*accessTransformers[ \t]*=[ \t]*\[[ \t]*\][ \t]
 DEFLATE_LEVEL = 6
 ENTRY_TIME = (2026, 4, 1, 0, 0, 0)
 SIG_RE = re.compile(r"^META-INF/[^/]+\.(?:SF|RSA|DSA|EC)$", re.IGNORECASE)
-
-
-def atomic_replace(src: Path, dst: Path) -> None:
-    for attempt in range(8):
-        try:
-            os.replace(src, dst)
-            return
-        except PermissionError:
-            if attempt == 7:
-                raise
-            time.sleep(0.5)
 
 
 def patch_adastra_toml(raw: bytes) -> bytes | None:

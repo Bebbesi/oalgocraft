@@ -24,7 +24,6 @@ Fix (OW2 ASM 9.x, ClassReader.accept(cn, 0) + ClassWriter.COMPUTE_MAXS + explici
 from __future__ import annotations
 
 import argparse
-import hashlib
 import io
 import os
 import shutil
@@ -33,6 +32,8 @@ import sys
 import tempfile
 import zipfile
 from pathlib import Path
+
+from jar_tools import sha256_file
 
 DEFAULT_JAR = Path(r"C:\oalgocraft\_release_staging\v1.0.15\mods\Sodium-Suite-26.4.jar")
 INNER_JAR_ENTRY = "META-INF/jarjar/net.caffeinemc.sodium-neoforge-0.9.4+mc26.4-mod.jar"
@@ -471,14 +472,6 @@ def run_mode(jar_path: Path, mode: str, td_path: Path, java: str, cp: str) -> tu
             rewrite_inner_and_outer_jar(jar_path, inner_bytes, new_bytes)
             msg = f"{msg}\nWROTE {TARGET_CLASS} -> {jar_path}!{INNER_JAR_ENTRY}"
     return 0, msg
-
-
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def run_self_test(jar_path: Path, td_path: Path, java: str, cp: str) -> int:

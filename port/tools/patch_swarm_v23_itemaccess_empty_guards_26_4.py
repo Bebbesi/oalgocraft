@@ -35,6 +35,8 @@ import sys
 import tempfile
 import zipfile
 
+from jar_tools import is_signature_entry as is_sig_entry
+
 TARGETS: dict[str, list[str]] = {
     "storagenetwork": [
         "com/lothrazar/storagenetwork/compat/CradleAdapterDefault.class",
@@ -348,13 +350,6 @@ def run_asm(target: str, mode: str, work_dir: pathlib.Path, asm_dir: str | None)
     if res.stderr:
         sys.stderr.write(res.stderr)
     return res.returncode
-
-
-def is_sig_entry(name: str) -> bool:
-    if not name.startswith("META-INF/"):
-        return False
-    up = name.upper()
-    return up.endswith(".SF") or up.endswith(".RSA") or up.endswith(".DSA") or up.endswith(".EC")
 
 
 def rewrite_jar_deterministic(jar_path: pathlib.Path, replacements: dict[str, bytes]) -> None:
