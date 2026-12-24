@@ -1,19 +1,23 @@
 #!/usr/bin/env python3
-"""Deterministic OW2 ASM 9.x patcher for DistantHorizonsSeedGen ClientWorldgen (#2964/#2965/#2987).
+"""Deterministic OW2 ASM 9.x patcher for DistantHorizonsSeedGen ClientWorldgen (#2964/#2965/#2987/#3013).
 
 Fixes live multiplayer SeedGen worldgen data fingerprint mismatch (server 6241255f2081b8c9
-vs client 98738a539fbfb4b0 / 1590ed3061333867):
+vs client 98738a539fbfb4b0 -> 1590ed3061333867 -> f0b8607c3871ff19):
 
 Root cause:
 - `SeedSharing.computePrint` hashes `Registries.NOISE_SETTINGS` via `NoiseGeneratorSettings.DIRECT_CODEC`,
   which serializes `NoiseGeneratorSettings.materialRule()`.
-- On the dedicated server, server-start hooks mutate/wrap `NoiseGeneratorSettings.materialRule()`:
-  1. `TerraBlender` (`GlitchCore-Suite-26.4.jar`) + `AeroBlender` (`Aether-Suite-26.4.jar` JiJ):
+- On the dedicated server, three server-start hooks mutate/wrap `NoiseGeneratorSettings.materialRule()` in order:
+  1. `Blueprint` (`Abnormals-Suite-26.4.jar`): `ChunkGeneratorModificationManager` loads
+     `data/*/modifiers/dimension/chunk_generator/*.json` (`atmospheric_surface_rule.json`,
+     `environmental_surface_rule.json`) and runs `SurfaceRuleModifier.modify(ChunkGenerator)`, wrapping
+     `NoiseGeneratorSettings.materialRule` in `blueprint:transient_merged` (`TransientMergedRuleSource`).
+  2. `TerraBlender` (`GlitchCore-Suite-26.4.jar`) + `AeroBlender` (`Aether-Suite-26.4.jar` JiJ):
      `LevelUtils.initializeOnServerStart` calls `MaterialRuleManager.repopulateRules(registryAccess)` and sets
      `IExtendedNoiseGeneratorSettings.setRuleCategory(OVERWORLD/NETHER/END/THE_AETHER)` on each
-     `NoiseBasedChunkGenerator` stem, causing `MixinNoiseGeneratorSettings.materialRule()` /
-     `AeroBlender NoiseGeneratorSettingsMixin.materialRule()` to return `NamespacedSurfaceRuleSource`.
-  2. `Biolith` (`Quark-Suite-26.4.jar`): `MixinMinecraftServer.biolith$prependMaterialRules` prepends any
+     `NoiseBasedChunkGenerator` stem, wrapping `materialRule` (including Blueprint's `transient_merged`) in
+     `NamespacedSurfaceRuleSource`.
+  3. `Biolith` (`Quark-Suite-26.4.jar`): `MixinMinecraftServer.biolith$prependMaterialRules` prepends any
      registered `SurfaceRuleCollector` rules via `MixinNoiseGeneratorSettings.biolith$setMaterialRule(...)`.
 - On a client joining a multiplayer server, `ClientWorldgen.attempt` loads registries standalone without a
   `MinecraftServer`, so none of these hooks ran. Moreover, `data/minecraft/dimension/overworld.json` is skipped
@@ -22,14 +26,17 @@ Root cause:
 
 Fix (OW2 ASM 9.x, ClassReader.accept(cn, 0) + ClassWriter.COMPUTE_MAXS + explicit FrameNodes):
 - Emits `mobius/seedrenderer/dh/OalgoClientSurfaceRuleHooks.class` which:
-  - Collects `WorldPresets.getNormalOverworld(loaded)` plus all `ClientWorldgen.stems`.
-  - Reflectively applies TerraBlender + AeroBlender (`repopulateRules` + `setRuleCategory` for `END` and every
-    `RegionType` enum including `OVERWORLD`, `NETHER`, `THE_AETHER` via `Enum.valueOf`), without touching `BiomeSource`.
-  - Reflectively applies Biolith (`biolith$setMaterialRule`) in exact server-start order.
-  - Gracefully ignores `ClassNotFoundException` if any mod is absent and logs unique applied counts.
-- Invokes `OalgoClientSurfaceRuleHooks.apply(loaded, ClientWorldgen.stems)` right before the non-null
-  `ARETURN` in `ClientWorldgen.attempt(boolean, boolean)` (zero stackmap changes in `attempt`).
-- Compares `OalgoClientSurfaceRuleHooks.class` byte-for-byte so v1-patched JARs upgrade cleanly in place.
+  - Builds a `LinkedHashMap<Identifier, LevelStem>` containing `minecraft:overworld` from
+    `WorldPresets.getNormalOverworld(loaded)` plus all `ClientWorldgen.stems`.
+  - Runs Blueprint `ChunkGeneratorModificationManager` (prepare + apply + prioritized modifier groups) while
+    `ResourceManager` is still open.
+  - Runs TerraBlender + AeroBlender (`repopulateRules` + `setRuleCategory` for `END` and every `RegionType`
+    enum including `OVERWORLD`, `NETHER`, `THE_AETHER` via `Enum.valueOf`), without touching `BiomeSource`.
+  - Runs Biolith (`biolith$setMaterialRule`) in exact server-start order.
+  - Gracefully ignores `ClassNotFoundException` if any mod is absent and logs applied counts.
+- Invokes `OalgoClientSurfaceRuleHooks.apply(loaded, ClientWorldgen.stems, rm)` right before
+  `CloseableResourceManager.close()` in `ClientWorldgen.attempt` (zero stackmap changes in `attempt`).
+- Automatically upgrades v1/v2-patched JARs cleanly in place.
 """
 from __future__ import annotations
 
@@ -59,13 +66,25 @@ public class PatchSeedGenSurfaceRuleHooks {
     private static final String TARGET_NAME = "attempt";
     private static final String TARGET_DESC = "(ZZ)Lnet/minecraft/core/RegistryAccess$Frozen;";
     private static final String APPLY_NAME = "apply";
-    private static final String APPLY_DESC = "(Lnet/minecraft/core/RegistryAccess;Lnet/minecraft/core/Registry;)V";
-    private static final String COLLECT_DESC = "(Lnet/minecraft/core/RegistryAccess;Lnet/minecraft/core/Registry;)Ljava/util/List;";
-    private static final String SUB_DESC = "(Lnet/minecraft/core/RegistryAccess;Ljava/util/List;)I";
+    private static final String OLD_APPLY_DESC = "(Lnet/minecraft/core/RegistryAccess;Lnet/minecraft/core/Registry;)V";
+    private static final String APPLY_DESC = "(Lnet/minecraft/core/RegistryAccess;Lnet/minecraft/core/Registry;Lnet/minecraft/server/packs/resources/ResourceManager;)V";
+    private static final String COLLECT_DESC = "(Lnet/minecraft/core/RegistryAccess;Lnet/minecraft/core/Registry;)Ljava/util/Map;";
+    private static final String BP_DESC = "(Lnet/minecraft/core/RegistryAccess;Ljava/util/Map;Lnet/minecraft/server/packs/resources/ResourceManager;)I";
+    private static final String SUB_DESC = "(Lnet/minecraft/core/RegistryAccess;Ljava/util/Collection;)I";
 
     private static final String REG_ACCESS = "net/minecraft/core/RegistryAccess";
     private static final String HOLDER_PROVIDER = "net/minecraft/core/HolderLookup$Provider";
     private static final String REGISTRY = "net/minecraft/core/Registry";
+    private static final String RES_KEY = "net/minecraft/resources/ResourceKey";
+    private static final String IDENTIFIER = "net/minecraft/resources/Identifier";
+    private static final String RES_MGR = "net/minecraft/server/packs/resources/ResourceManager";
+    private static final String CLOSEABLE_RM = "net/minecraft/server/packs/resources/CloseableResourceManager";
+    private static final String PROFILER = "net/minecraft/util/profiling/ProfilerFiller";
+    private static final String INACTIVE_PROF = "net/minecraft/util/profiling/InactiveProfiler";
+    private static final String DYN_OPS = "com/mojang/serialization/DynamicOps";
+    private static final String JSON_OPS = "com/mojang/serialization/JsonOps";
+    private static final String REG_OPS = "net/minecraft/resources/RegistryOps";
+    private static final String EITHER = "com/mojang/datafixers/util/Either";
     private static final String HOLDER = "net/minecraft/core/Holder";
     private static final String TAG_KEY = "net/minecraft/tags/TagKey";
     private static final String LEVEL_STEM = "net/minecraft/world/level/dimension/LevelStem";
@@ -79,7 +98,7 @@ public class PatchSeedGenSurfaceRuleHooks {
     private static final String MAT_RULES = "net/minecraft/world/level/levelgen/material/MaterialRules";
     private static final String LOGGER_OWNER = "mobius/seedrenderer/SeedRenderer";
 
-    private static void emitGetMethod(InsnList insns, String name, String... paramInternalTypes) {
+    private static void emitGetMethod(InsnList insns, String methodLookup, String name, String... paramInternalTypes) {
         insns.add(new LdcInsnNode(name));
         pushInt(insns, paramInternalTypes.length);
         insns.add(new TypeInsnNode(Opcodes.ANEWARRAY, "java/lang/Class"));
@@ -89,7 +108,7 @@ public class PatchSeedGenSurfaceRuleHooks {
             insns.add(new LdcInsnNode(Type.getObjectType(paramInternalTypes[i])));
             insns.add(new InsnNode(Opcodes.AASTORE));
         }
-        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/Class", "getMethod",
+        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/Class", methodLookup,
                 "(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;", false));
     }
 
@@ -109,8 +128,8 @@ public class PatchSeedGenSurfaceRuleHooks {
         return mn;
     }
 
-    private static MethodNode buildCollectAllStems() {
-        MethodNode mn = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "collectAllStems", COLLECT_DESC, null, null);
+    private static MethodNode buildCollectStemMap() {
+        MethodNode mn = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "collectStemMap", COLLECT_DESC, null, null);
         LabelNode tryStart = new LabelNode();
         LabelNode tryEnd = new LabelNode();
         LabelNode catchOw = new LabelNode();
@@ -120,17 +139,17 @@ public class PatchSeedGenSurfaceRuleHooks {
 
         mn.tryCatchBlocks.add(new TryCatchBlockNode(tryStart, tryEnd, catchOw, "java/lang/Throwable"));
 
-        Object[] baseLocals = new Object[]{REG_ACCESS, REGISTRY, "java/util/ArrayList"};
-        Object[] loopLocals = new Object[]{REG_ACCESS, REGISTRY, "java/util/ArrayList", "java/util/Iterator"};
+        Object[] baseLocals = new Object[]{REG_ACCESS, REGISTRY, "java/util/LinkedHashMap"};
+        Object[] loopLocals = new Object[]{REG_ACCESS, REGISTRY, "java/util/LinkedHashMap", "java/util/Iterator"};
 
         InsnList insns = mn.instructions;
-        // slot 2: ArrayList list = new ArrayList();
-        insns.add(new TypeInsnNode(Opcodes.NEW, "java/util/ArrayList"));
+        // slot 2: LinkedHashMap map = new LinkedHashMap();
+        insns.add(new TypeInsnNode(Opcodes.NEW, "java/util/LinkedHashMap"));
         insns.add(new InsnNode(Opcodes.DUP));
-        insns.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "java/util/ArrayList", "<init>", "()V", false));
+        insns.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "java/util/LinkedHashMap", "<init>", "()V", false));
         insns.add(new VarInsnNode(Opcodes.ASTORE, 2));
 
-        // try { LevelStem ow = WorldPresets.getNormalOverworld(loaded); if (ow != null) list.add(ow); } catch (Throwable ignored) {}
+        // try { LevelStem ow = WorldPresets.getNormalOverworld(loaded); if (ow != null) map.put(LevelStem.OVERWORLD.identifier(), ow); } catch (Throwable ignored) {}
         insns.add(tryStart);
         insns.add(new VarInsnNode(Opcodes.ALOAD, 0));
         insns.add(new MethodInsnNode(Opcodes.INVOKESTATIC, WORLD_PRESETS, "getNormalOverworld",
@@ -139,8 +158,11 @@ public class PatchSeedGenSurfaceRuleHooks {
         insns.add(new VarInsnNode(Opcodes.ALOAD, 3));
         insns.add(new JumpInsnNode(Opcodes.IFNULL, tryEnd));
         insns.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        insns.add(new FieldInsnNode(Opcodes.GETSTATIC, LEVEL_STEM, "OVERWORLD", "L" + RES_KEY + ";"));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, RES_KEY, "identifier", "()L" + IDENTIFIER + ";", false));
         insns.add(new VarInsnNode(Opcodes.ALOAD, 3));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/util/ArrayList", "add", "(Ljava/lang/Object;)Z", false));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/util/LinkedHashMap", "put",
+                "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;", false));
         insns.add(new InsnNode(Opcodes.POP));
         insns.add(tryEnd);
         insns.add(new FrameNode(Opcodes.F_FULL, baseLocals.length, baseLocals, 0, new Object[]{}));
@@ -156,7 +178,8 @@ public class PatchSeedGenSurfaceRuleHooks {
         insns.add(new JumpInsnNode(Opcodes.IFNULL, doneLbl));
 
         insns.add(new VarInsnNode(Opcodes.ALOAD, 1));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, REGISTRY, "iterator", "()Ljava/util/Iterator;", true));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, REGISTRY, "entrySet", "()Ljava/util/Set;", true));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Set", "iterator", "()Ljava/util/Iterator;", true));
         insns.add(new VarInsnNode(Opcodes.ASTORE, 3));
 
         insns.add(loopStart);
@@ -164,10 +187,19 @@ public class PatchSeedGenSurfaceRuleHooks {
         insns.add(new VarInsnNode(Opcodes.ALOAD, 3));
         insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Iterator", "hasNext", "()Z", true));
         insns.add(new JumpInsnNode(Opcodes.IFEQ, doneLbl));
-        insns.add(new VarInsnNode(Opcodes.ALOAD, 2));
         insns.add(new VarInsnNode(Opcodes.ALOAD, 3));
         insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Iterator", "next", "()Ljava/lang/Object;", true));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/util/ArrayList", "add", "(Ljava/lang/Object;)Z", false));
+        insns.add(new TypeInsnNode(Opcodes.CHECKCAST, "java/util/Map$Entry"));
+        insns.add(new VarInsnNode(Opcodes.ASTORE, 4));
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 4));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Map$Entry", "getKey", "()Ljava/lang/Object;", true));
+        insns.add(new TypeInsnNode(Opcodes.CHECKCAST, RES_KEY));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, RES_KEY, "identifier", "()L" + IDENTIFIER + ";", false));
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 4));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Map$Entry", "getValue", "()Ljava/lang/Object;", true));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/util/LinkedHashMap", "put",
+                "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;", false));
         insns.add(new InsnNode(Opcodes.POP));
         insns.add(new JumpInsnNode(Opcodes.GOTO, loopStart));
 
@@ -186,33 +218,419 @@ public class PatchSeedGenSurfaceRuleHooks {
         insns.add(new VarInsnNode(Opcodes.ALOAD, 0));
         insns.add(new JumpInsnNode(Opcodes.IFNULL, retLbl));
 
+        // slot 3: Map stemMap = collectStemMap(loaded, stems);
         insns.add(new VarInsnNode(Opcodes.ALOAD, 0));
         insns.add(new VarInsnNode(Opcodes.ALOAD, 1));
-        insns.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HELPER_OWNER, "collectAllStems", COLLECT_DESC, false));
-        insns.add(new VarInsnNode(Opcodes.ASTORE, 2));
+        insns.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HELPER_OWNER, "collectStemMap", COLLECT_DESC, false));
+        insns.add(new VarInsnNode(Opcodes.ASTORE, 3));
 
+        // 1. Blueprint BEFORE TerraBlender (exact server order: blueprint:transient_merged wraps base before TerraBlender wraps in NamespacedSurfaceRuleSource)
         insns.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 3));
         insns.add(new VarInsnNode(Opcodes.ALOAD, 2));
-        insns.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HELPER_OWNER, "applyTerraBlender", SUB_DESC, false));
-        insns.add(new VarInsnNode(Opcodes.ISTORE, 3));
-
-        insns.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        insns.add(new VarInsnNode(Opcodes.ALOAD, 2));
-        insns.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HELPER_OWNER, "applyBiolith", SUB_DESC, false));
+        insns.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HELPER_OWNER, "applyBlueprint", BP_DESC, false));
         insns.add(new VarInsnNode(Opcodes.ISTORE, 4));
 
+        // 2. TerraBlender + AeroBlender
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Map", "values", "()Ljava/util/Collection;", true));
+        insns.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HELPER_OWNER, "applyTerraBlender", SUB_DESC, false));
+        insns.add(new VarInsnNode(Opcodes.ISTORE, 5));
+
+        // 3. Biolith
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Map", "values", "()Ljava/util/Collection;", true));
+        insns.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HELPER_OWNER, "applyBiolith", SUB_DESC, false));
+        insns.add(new VarInsnNode(Opcodes.ISTORE, 6));
+
         insns.add(new FieldInsnNode(Opcodes.GETSTATIC, LOGGER_OWNER, "LOGGER", "Lorg/slf4j/Logger;"));
-        insns.add(new LdcInsnNode("Seed Renderer applied client surface rule hooks: terrablender={}, biolith={}"));
-        insns.add(new VarInsnNode(Opcodes.ILOAD, 3));
-        insns.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Integer", "valueOf", "(I)Ljava/lang/Integer;", false));
+        insns.add(new LdcInsnNode("Seed Renderer applied client surface rule hooks: blueprint={}, terrablender={}, biolith={}"));
+        insns.add(new InsnNode(Opcodes.ICONST_3));
+        insns.add(new TypeInsnNode(Opcodes.ANEWARRAY, "java/lang/Object"));
+        insns.add(new InsnNode(Opcodes.DUP));
+        insns.add(new InsnNode(Opcodes.ICONST_0));
         insns.add(new VarInsnNode(Opcodes.ILOAD, 4));
         insns.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Integer", "valueOf", "(I)Ljava/lang/Integer;", false));
+        insns.add(new InsnNode(Opcodes.AASTORE));
+        insns.add(new InsnNode(Opcodes.DUP));
+        insns.add(new InsnNode(Opcodes.ICONST_1));
+        insns.add(new VarInsnNode(Opcodes.ILOAD, 5));
+        insns.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Integer", "valueOf", "(I)Ljava/lang/Integer;", false));
+        insns.add(new InsnNode(Opcodes.AASTORE));
+        insns.add(new InsnNode(Opcodes.DUP));
+        insns.add(new InsnNode(Opcodes.ICONST_2));
+        insns.add(new VarInsnNode(Opcodes.ILOAD, 6));
+        insns.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Integer", "valueOf", "(I)Ljava/lang/Integer;", false));
+        insns.add(new InsnNode(Opcodes.AASTORE));
         insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "org/slf4j/Logger", "info",
-                "(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V", true));
+                "(Ljava/lang/String;[Ljava/lang/Object;)V", true));
 
         insns.add(retLbl);
         insns.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
         insns.add(new InsnNode(Opcodes.RETURN));
+        return mn;
+    }
+
+    private static MethodNode buildApplyBlueprint() {
+        MethodNode mn = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "applyBlueprint", BP_DESC, null, null);
+        LabelNode tryStart = new LabelNode();
+        LabelNode tryEnd = new LabelNode();
+        LabelNode prioLoop = new LabelNode();
+        LabelNode prioNext = new LabelNode();
+        LabelNode grpLoop = new LabelNode();
+        LabelNode stemLoop = new LabelNode();
+        LabelNode checkRight = new LabelNode();
+        LabelNode matchedLbl = new LabelNode();
+        LabelNode modLoop = new LabelNode();
+        LabelNode catchCnf = new LabelNode();
+        LabelNode catchAny = new LabelNode();
+        LabelNode retLbl = new LabelNode();
+
+        mn.tryCatchBlocks.add(new TryCatchBlockNode(tryStart, tryEnd, catchCnf, "java/lang/ClassNotFoundException"));
+        mn.tryCatchBlocks.add(new TryCatchBlockNode(tryStart, tryEnd, catchAny, "java/lang/Throwable"));
+
+        Object[] baseLocals = new Object[]{REG_ACCESS, "java/util/Map", RES_MGR, Opcodes.INTEGER};
+        Object[] prioLocals = new Object[]{
+            REG_ACCESS, "java/util/Map", RES_MGR, Opcodes.INTEGER,
+            "java/util/EnumMap", "java/lang/reflect/Method", "java/lang/reflect/Method",
+            "java/lang/reflect/Method", "java/lang/reflect/Method",
+            "[Ljava/lang/Object;", Opcodes.INTEGER
+        };
+        Object[] grpLocals = new Object[]{
+            REG_ACCESS, "java/util/Map", RES_MGR, Opcodes.INTEGER,
+            "java/util/EnumMap", "java/lang/reflect/Method", "java/lang/reflect/Method",
+            "java/lang/reflect/Method", "java/lang/reflect/Method",
+            "[Ljava/lang/Object;", Opcodes.INTEGER, "java/util/Iterator"
+        };
+        Object[] stemLocals = new Object[]{
+            REG_ACCESS, "java/util/Map", RES_MGR, Opcodes.INTEGER,
+            "java/util/EnumMap", "java/lang/reflect/Method", "java/lang/reflect/Method",
+            "java/lang/reflect/Method", "java/lang/reflect/Method",
+            "[Ljava/lang/Object;", Opcodes.INTEGER, "java/util/Iterator",
+            "java/util/List", EITHER, "java/util/Iterator"
+        };
+        Object[] stemEntryLocals = new Object[]{
+            REG_ACCESS, "java/util/Map", RES_MGR, Opcodes.INTEGER,
+            "java/util/EnumMap", "java/lang/reflect/Method", "java/lang/reflect/Method",
+            "java/lang/reflect/Method", "java/lang/reflect/Method",
+            "[Ljava/lang/Object;", Opcodes.INTEGER, "java/util/Iterator",
+            "java/util/List", EITHER, "java/util/Iterator",
+            "java/util/Map$Entry", IDENTIFIER, LEVEL_STEM
+        };
+        Object[] modLocals = new Object[]{
+            REG_ACCESS, "java/util/Map", RES_MGR, Opcodes.INTEGER,
+            "java/util/EnumMap", "java/lang/reflect/Method", "java/lang/reflect/Method",
+            "java/lang/reflect/Method", "java/lang/reflect/Method",
+            "[Ljava/lang/Object;", Opcodes.INTEGER, "java/util/Iterator",
+            "java/util/List", EITHER, "java/util/Iterator",
+            "java/util/Map$Entry", IDENTIFIER, LEVEL_STEM,
+            "java/util/Iterator"
+        };
+
+        InsnList insns = mn.instructions;
+        // slot 3: int count = 0
+        insns.add(new InsnNode(Opcodes.ICONST_0));
+        insns.add(new VarInsnNode(Opcodes.ISTORE, 3));
+
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        insns.add(new JumpInsnNode(Opcodes.IFNULL, retLbl));
+
+        insns.add(tryStart);
+        // Class<?> mgrCls = Class.forName("com.teamabnormals.blueprint.common.world.modification.chunk.ChunkGeneratorModificationManager");
+        insns.add(new LdcInsnNode("com.teamabnormals.blueprint.common.world.modification.chunk.ChunkGeneratorModificationManager"));
+        insns.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Class", "forName", "(Ljava/lang/String;)Ljava/lang/Class;", false));
+        insns.add(new VarInsnNode(Opcodes.ASTORE, 4)); // temp mgrCls
+
+        // Object mgr = mgrCls.getConstructor(RegistryOps.class).newInstance(loaded.createSerializationContext(JsonOps.INSTANCE));
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 4));
+        insns.add(new InsnNode(Opcodes.ICONST_1));
+        insns.add(new TypeInsnNode(Opcodes.ANEWARRAY, "java/lang/Class"));
+        insns.add(new InsnNode(Opcodes.DUP));
+        insns.add(new InsnNode(Opcodes.ICONST_0));
+        insns.add(new LdcInsnNode(Type.getObjectType(REG_OPS)));
+        insns.add(new InsnNode(Opcodes.AASTORE));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/Class", "getConstructor",
+                "([Ljava/lang/Class;)Ljava/lang/reflect/Constructor;", false));
+        insns.add(new InsnNode(Opcodes.ICONST_1));
+        insns.add(new TypeInsnNode(Opcodes.ANEWARRAY, "java/lang/Object"));
+        insns.add(new InsnNode(Opcodes.DUP));
+        insns.add(new InsnNode(Opcodes.ICONST_0));
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        insns.add(new FieldInsnNode(Opcodes.GETSTATIC, JSON_OPS, "INSTANCE", "L" + JSON_OPS + ";"));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, HOLDER_PROVIDER, "createSerializationContext",
+                "(L" + DYN_OPS + ";)L" + REG_OPS + ";", true));
+        insns.add(new InsnNode(Opcodes.AASTORE));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/reflect/Constructor", "newInstance",
+                "([Ljava/lang/Object;)Ljava/lang/Object;", false));
+        insns.add(new VarInsnNode(Opcodes.ASTORE, 5)); // temp mgr
+
+        // Method prepM = SimpleJsonResourceReloadListener.class.getDeclaredMethod("prepare", ResourceManager.class, ProfilerFiller.class);
+        insns.add(new LdcInsnNode(Type.getObjectType("net/minecraft/server/packs/resources/SimpleJsonResourceReloadListener")));
+        emitGetMethod(insns, "getDeclaredMethod", "prepare", RES_MGR, PROFILER);
+        insns.add(new InsnNode(Opcodes.DUP));
+        insns.add(new InsnNode(Opcodes.ICONST_1));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/reflect/Method", "setAccessible", "(Z)V", false));
+        // Object prepared = prepM.invoke(mgr, rm, InactiveProfiler.INSTANCE);
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 5));
+        insns.add(new InsnNode(Opcodes.ICONST_2));
+        insns.add(new TypeInsnNode(Opcodes.ANEWARRAY, "java/lang/Object"));
+        insns.add(new InsnNode(Opcodes.DUP));
+        insns.add(new InsnNode(Opcodes.ICONST_0));
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        insns.add(new InsnNode(Opcodes.AASTORE));
+        insns.add(new InsnNode(Opcodes.DUP));
+        insns.add(new InsnNode(Opcodes.ICONST_1));
+        insns.add(new FieldInsnNode(Opcodes.GETSTATIC, INACTIVE_PROF, "INSTANCE", "L" + INACTIVE_PROF + ";"));
+        insns.add(new InsnNode(Opcodes.AASTORE));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/reflect/Method", "invoke",
+                "(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;", false));
+        insns.add(new VarInsnNode(Opcodes.ASTORE, 6)); // temp prepared
+
+        // Method applyM = mgrCls.getDeclaredMethod("apply", Map.class, ResourceManager.class, ProfilerFiller.class);
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 4));
+        emitGetMethod(insns, "getDeclaredMethod", "apply", "java/util/Map", RES_MGR, PROFILER);
+        insns.add(new InsnNode(Opcodes.DUP));
+        insns.add(new InsnNode(Opcodes.ICONST_1));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/reflect/Method", "setAccessible", "(Z)V", false));
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 5));
+        insns.add(new InsnNode(Opcodes.ICONST_3));
+        insns.add(new TypeInsnNode(Opcodes.ANEWARRAY, "java/lang/Object"));
+        insns.add(new InsnNode(Opcodes.DUP));
+        insns.add(new InsnNode(Opcodes.ICONST_0));
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 6));
+        insns.add(new InsnNode(Opcodes.AASTORE));
+        insns.add(new InsnNode(Opcodes.DUP));
+        insns.add(new InsnNode(Opcodes.ICONST_1));
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        insns.add(new InsnNode(Opcodes.AASTORE));
+        insns.add(new InsnNode(Opcodes.DUP));
+        insns.add(new InsnNode(Opcodes.ICONST_2));
+        insns.add(new FieldInsnNode(Opcodes.GETSTATIC, INACTIVE_PROF, "INSTANCE", "L" + INACTIVE_PROF + ";"));
+        insns.add(new InsnNode(Opcodes.AASTORE));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/reflect/Method", "invoke",
+                "(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;", false));
+        insns.add(new InsnNode(Opcodes.POP));
+
+        // Field f = mgrCls.getDeclaredField("prioritizedModifiers"); f.setAccessible(true); EnumMap pm = (EnumMap) f.get(mgr);
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 4));
+        insns.add(new LdcInsnNode("prioritizedModifiers"));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/Class", "getDeclaredField",
+                "(Ljava/lang/String;)Ljava/lang/reflect/Field;", false));
+        insns.add(new InsnNode(Opcodes.DUP));
+        insns.add(new InsnNode(Opcodes.ICONST_1));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/reflect/Field", "setAccessible", "(Z)V", false));
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 5));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/reflect/Field", "get",
+                "(Ljava/lang/Object;)Ljava/lang/Object;", false));
+        insns.add(new TypeInsnNode(Opcodes.CHECKCAST, "java/util/EnumMap"));
+        insns.add(new VarInsnNode(Opcodes.ASTORE, 4)); // slot 4: EnumMap pm
+
+        // slot 5: Method groupSelector = ObjectModifierGroup.selector()
+        insns.add(new LdcInsnNode("com.teamabnormals.blueprint.core.util.modification.ObjectModifierGroup"));
+        insns.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Class", "forName", "(Ljava/lang/String;)Ljava/lang/Class;", false));
+        insns.add(new InsnNode(Opcodes.DUP));
+        emitGetMethod(insns, "getMethod", "selector");
+        insns.add(new VarInsnNode(Opcodes.ASTORE, 5));
+        // slot 6: Method groupModifiers = ObjectModifierGroup.modifiers()
+        emitGetMethod(insns, "getMethod", "modifiers");
+        insns.add(new VarInsnNode(Opcodes.ASTORE, 6));
+
+        // slot 7: Method selSelect = ConditionedResourceSelector.select()
+        insns.add(new LdcInsnNode("com.teamabnormals.blueprint.core.util.modification.selection.ConditionedResourceSelector"));
+        insns.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Class", "forName", "(Ljava/lang/String;)Ljava/lang/Class;", false));
+        emitGetMethod(insns, "getMethod", "select");
+        insns.add(new VarInsnNode(Opcodes.ASTORE, 7));
+
+        // slot 8: Method modModify = ObjectModifier.modify(Object)
+        insns.add(new LdcInsnNode("com.teamabnormals.blueprint.core.util.modification.ObjectModifier"));
+        insns.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Class", "forName", "(Ljava/lang/String;)Ljava/lang/Class;", false));
+        emitGetMethod(insns, "getMethod", "modify", "java/lang/Object");
+        insns.add(new VarInsnNode(Opcodes.ASTORE, 8));
+
+        // slot 9: Object[] prios = EventPriority.values()
+        insns.add(new LdcInsnNode("net.neoforged.bus.api.EventPriority"));
+        insns.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Class", "forName", "(Ljava/lang/String;)Ljava/lang/Class;", false));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/Class", "getEnumConstants", "()[Ljava/lang/Object;", false));
+        insns.add(new VarInsnNode(Opcodes.ASTORE, 9));
+
+        // slot 10: int pi = 0
+        insns.add(new InsnNode(Opcodes.ICONST_0));
+        insns.add(new VarInsnNode(Opcodes.ISTORE, 10));
+
+        insns.add(prioLoop);
+        insns.add(new FrameNode(Opcodes.F_FULL, prioLocals.length, prioLocals, 0, new Object[]{}));
+        insns.add(new VarInsnNode(Opcodes.ILOAD, 10));
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 9));
+        insns.add(new InsnNode(Opcodes.ARRAYLENGTH));
+        insns.add(new JumpInsnNode(Opcodes.IF_ICMPGE, tryEnd));
+
+        // List groups = (List) pm.get(prios[pi]);
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 4));
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 9));
+        insns.add(new VarInsnNode(Opcodes.ILOAD, 10));
+        insns.add(new InsnNode(Opcodes.AALOAD));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/util/EnumMap", "get",
+                "(Ljava/lang/Object;)Ljava/lang/Object;", false));
+        insns.add(new TypeInsnNode(Opcodes.CHECKCAST, "java/util/List"));
+        insns.add(new InsnNode(Opcodes.DUP));
+        insns.add(new JumpInsnNode(Opcodes.IFNONNULL, new LabelNode())); // handled cleanly below
+        // Actually avoid extra frame by storing into slot 11!
+        insns.remove(insns.getLast()); // remove dummy JumpInsn
+        insns.remove(insns.getLast()); // remove DUP
+        insns.add(new VarInsnNode(Opcodes.ASTORE, 11));
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 11));
+        insns.add(new JumpInsnNode(Opcodes.IFNULL, prioNext));
+
+        // slot 11: Iterator gIt = groups.iterator();
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 11));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/List", "iterator", "()Ljava/util/Iterator;", true));
+        insns.add(new VarInsnNode(Opcodes.ASTORE, 11));
+
+        insns.add(grpLoop);
+        insns.add(new FrameNode(Opcodes.F_FULL, grpLocals.length, grpLocals, 0, new Object[]{}));
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 11));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Iterator", "hasNext", "()Z", true));
+        insns.add(new JumpInsnNode(Opcodes.IFEQ, prioNext));
+
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 11));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Iterator", "next", "()Ljava/lang/Object;", true));
+        insns.add(new VarInsnNode(Opcodes.ASTORE, 12)); // temp grp
+
+        // slot 13: Either either = (Either) selSelect.invoke(groupSelector.invoke(grp));
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 7));
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 5));
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 12));
+        insns.add(new InsnNode(Opcodes.ICONST_0));
+        insns.add(new TypeInsnNode(Opcodes.ANEWARRAY, "java/lang/Object"));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/reflect/Method", "invoke",
+                "(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;", false));
+        insns.add(new InsnNode(Opcodes.ICONST_0));
+        insns.add(new TypeInsnNode(Opcodes.ANEWARRAY, "java/lang/Object"));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/reflect/Method", "invoke",
+                "(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;", false));
+        insns.add(new TypeInsnNode(Opcodes.CHECKCAST, EITHER));
+        insns.add(new VarInsnNode(Opcodes.ASTORE, 13));
+
+        // slot 12: List mods = (List) groupModifiers.invoke(grp);
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 6));
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 12));
+        insns.add(new InsnNode(Opcodes.ICONST_0));
+        insns.add(new TypeInsnNode(Opcodes.ANEWARRAY, "java/lang/Object"));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/reflect/Method", "invoke",
+                "(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;", false));
+        insns.add(new TypeInsnNode(Opcodes.CHECKCAST, "java/util/List"));
+        insns.add(new VarInsnNode(Opcodes.ASTORE, 12));
+
+        // slot 14: Iterator sIt = stemMap.entrySet().iterator();
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Map", "entrySet", "()Ljava/util/Set;", true));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Set", "iterator", "()Ljava/util/Iterator;", true));
+        insns.add(new VarInsnNode(Opcodes.ASTORE, 14));
+
+        insns.add(stemLoop);
+        insns.add(new FrameNode(Opcodes.F_FULL, stemLocals.length, stemLocals, 0, new Object[]{}));
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 14));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Iterator", "hasNext", "()Z", true));
+        insns.add(new JumpInsnNode(Opcodes.IFEQ, grpLoop));
+
+        // slot 15: Map.Entry e, slot 16: Identifier id, slot 17: LevelStem stem
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 14));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Iterator", "next", "()Ljava/lang/Object;", true));
+        insns.add(new TypeInsnNode(Opcodes.CHECKCAST, "java/util/Map$Entry"));
+        insns.add(new VarInsnNode(Opcodes.ASTORE, 15));
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 15));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Map$Entry", "getKey", "()Ljava/lang/Object;", true));
+        insns.add(new TypeInsnNode(Opcodes.CHECKCAST, IDENTIFIER));
+        insns.add(new VarInsnNode(Opcodes.ASTORE, 16));
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 15));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Map$Entry", "getValue", "()Ljava/lang/Object;", true));
+        insns.add(new TypeInsnNode(Opcodes.CHECKCAST, LEVEL_STEM));
+        insns.add(new VarInsnNode(Opcodes.ASTORE, 17));
+
+        // if (either.left().isPresent()) { if (((Set) either.left().get()).contains(id)) goto matchedLbl; else goto stemLoop; }
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 13));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, EITHER, "left", "()Ljava/util/Optional;", false));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/util/Optional", "isPresent", "()Z", false));
+        insns.add(new JumpInsnNode(Opcodes.IFEQ, checkRight));
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 13));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, EITHER, "left", "()Ljava/util/Optional;", false));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/util/Optional", "get", "()Ljava/lang/Object;", false));
+        insns.add(new TypeInsnNode(Opcodes.CHECKCAST, "java/util/Set"));
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 16));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Set", "contains", "(Ljava/lang/Object;)Z", true));
+        insns.add(new JumpInsnNode(Opcodes.IFNE, matchedLbl));
+        insns.add(new JumpInsnNode(Opcodes.GOTO, stemLoop));
+
+        insns.add(checkRight);
+        insns.add(new FrameNode(Opcodes.F_FULL, stemEntryLocals.length, stemEntryLocals, 0, new Object[]{}));
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 13));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, EITHER, "right", "()Ljava/util/Optional;", false));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/util/Optional", "isPresent", "()Z", false));
+        insns.add(new JumpInsnNode(Opcodes.IFEQ, stemLoop));
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 13));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, EITHER, "right", "()Ljava/util/Optional;", false));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/util/Optional", "get", "()Ljava/lang/Object;", false));
+        insns.add(new TypeInsnNode(Opcodes.CHECKCAST, "java/util/function/Predicate"));
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 16));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/function/Predicate", "test", "(Ljava/lang/Object;)Z", true));
+        insns.add(new JumpInsnNode(Opcodes.IFEQ, stemLoop));
+
+        insns.add(matchedLbl);
+        insns.add(new FrameNode(Opcodes.F_FULL, stemEntryLocals.length, stemEntryLocals, 0, new Object[]{}));
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 12));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/List", "iterator", "()Ljava/util/Iterator;", true));
+        insns.add(new VarInsnNode(Opcodes.ASTORE, 18));
+
+        insns.add(modLoop);
+        insns.add(new FrameNode(Opcodes.F_FULL, modLocals.length, modLocals, 0, new Object[]{}));
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 18));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Iterator", "hasNext", "()Z", true));
+        insns.add(new JumpInsnNode(Opcodes.IFEQ, stemLoop));
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 8));
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 18));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Iterator", "next", "()Ljava/lang/Object;", true));
+        insns.add(new InsnNode(Opcodes.ICONST_1));
+        insns.add(new TypeInsnNode(Opcodes.ANEWARRAY, "java/lang/Object"));
+        insns.add(new InsnNode(Opcodes.DUP));
+        insns.add(new InsnNode(Opcodes.ICONST_0));
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 17));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, LEVEL_STEM, "generator", "()L" + CHUNK_GEN + ";", false));
+        insns.add(new InsnNode(Opcodes.AASTORE));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/reflect/Method", "invoke",
+                "(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;", false));
+        insns.add(new InsnNode(Opcodes.POP));
+        insns.add(new IincInsnNode(3, 1));
+        insns.add(new JumpInsnNode(Opcodes.GOTO, modLoop));
+
+        insns.add(prioNext);
+        insns.add(new FrameNode(Opcodes.F_FULL, prioLocals.length, prioLocals, 0, new Object[]{}));
+        insns.add(new IincInsnNode(10, 1));
+        insns.add(new JumpInsnNode(Opcodes.GOTO, prioLoop));
+
+        insns.add(tryEnd);
+        insns.add(new FrameNode(Opcodes.F_FULL, baseLocals.length, baseLocals, 0, new Object[]{}));
+        insns.add(new JumpInsnNode(Opcodes.GOTO, retLbl));
+
+        insns.add(catchCnf);
+        insns.add(new FrameNode(Opcodes.F_FULL, baseLocals.length, baseLocals, 1, new Object[]{"java/lang/ClassNotFoundException"}));
+        insns.add(new InsnNode(Opcodes.POP));
+        insns.add(new JumpInsnNode(Opcodes.GOTO, retLbl));
+
+        insns.add(catchAny);
+        insns.add(new FrameNode(Opcodes.F_FULL, baseLocals.length, baseLocals, 1, new Object[]{"java/lang/Throwable"}));
+        insns.add(new VarInsnNode(Opcodes.ASTORE, 4));
+        insns.add(new FieldInsnNode(Opcodes.GETSTATIC, LOGGER_OWNER, "LOGGER", "Lorg/slf4j/Logger;"));
+        insns.add(new LdcInsnNode("Seed Renderer could not apply Blueprint surface rule hooks: {}"));
+        insns.add(new VarInsnNode(Opcodes.ALOAD, 4));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/Throwable", "toString", "()Ljava/lang/String;", false));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "org/slf4j/Logger", "warn", "(Ljava/lang/String;Ljava/lang/Object;)V", true));
+
+        insns.add(retLbl);
+        insns.add(new FrameNode(Opcodes.F_FULL, baseLocals.length, baseLocals, 0, new Object[]{}));
+        insns.add(new VarInsnNode(Opcodes.ILOAD, 3));
+        insns.add(new InsnNode(Opcodes.IRETURN));
         return mn;
     }
 
@@ -234,15 +652,15 @@ public class PatchSeedGenSurfaceRuleHooks {
         mn.tryCatchBlocks.add(new TryCatchBlockNode(tryStart, tryEnd, catchCnf, "java/lang/ClassNotFoundException"));
         mn.tryCatchBlocks.add(new TryCatchBlockNode(tryStart, tryEnd, catchAny, "java/lang/Throwable"));
 
-        Object[] baseLocals = new Object[]{REG_ACCESS, "java/util/List", Opcodes.INTEGER};
+        Object[] baseLocals = new Object[]{REG_ACCESS, "java/util/Collection", Opcodes.INTEGER};
         Object[] loopLocals = new Object[]{
-            REG_ACCESS, "java/util/List", Opcodes.INTEGER,
+            REG_ACCESS, "java/util/Collection", Opcodes.INTEGER,
             "java/lang/Class", "java/lang/Class", "java/lang/reflect/Method",
             "java/lang/Object", TAG_KEY, "java/lang/reflect/Method",
             "java/util/IdentityHashMap", "java/util/Iterator"
         };
         Object[] stemLocals = new Object[]{
-            REG_ACCESS, "java/util/List", Opcodes.INTEGER,
+            REG_ACCESS, "java/util/Collection", Opcodes.INTEGER,
             "java/lang/Class", "java/lang/Class", "java/lang/reflect/Method",
             "java/lang/Object", TAG_KEY, "java/lang/reflect/Method",
             "java/util/IdentityHashMap", "java/util/Iterator",
@@ -250,15 +668,13 @@ public class PatchSeedGenSurfaceRuleHooks {
         };
 
         InsnList insns = mn.instructions;
-        // int count = 0; (slot 2)
         insns.add(new InsnNode(Opcodes.ICONST_0));
         insns.add(new VarInsnNode(Opcodes.ISTORE, 2));
 
         insns.add(tryStart);
-        // MaterialRuleManager.repopulateRules(loaded);
         insns.add(new LdcInsnNode("terrablender.api.MaterialRuleManager"));
         insns.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Class", "forName", "(Ljava/lang/String;)Ljava/lang/Class;", false));
-        emitGetMethod(insns, "repopulateRules", REG_ACCESS);
+        emitGetMethod(insns, "getMethod", "repopulateRules", REG_ACCESS);
         insns.add(new InsnNode(Opcodes.ACONST_NULL));
         insns.add(new InsnNode(Opcodes.ICONST_1));
         insns.add(new TypeInsnNode(Opcodes.ANEWARRAY, "java/lang/Object"));
@@ -270,17 +686,14 @@ public class PatchSeedGenSurfaceRuleHooks {
                 "(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;", false));
         insns.add(new InsnNode(Opcodes.POP));
 
-        // slot 3: Class extIface
         insns.add(new LdcInsnNode("terrablender.worldgen.IExtendedNoiseGeneratorSettings"));
         insns.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Class", "forName", "(Ljava/lang/String;)Ljava/lang/Class;", false));
         insns.add(new VarInsnNode(Opcodes.ASTORE, 3));
 
-        // slot 4: Class ruleCatCls
         insns.add(new LdcInsnNode("terrablender.api.MaterialRuleManager$RuleCategory"));
         insns.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Class", "forName", "(Ljava/lang/String;)Ljava/lang/Class;", false));
         insns.add(new VarInsnNode(Opcodes.ASTORE, 4));
 
-        // slot 5: Method setRuleCat = extIface.getMethod("setRuleCategory", ruleCatCls)
         insns.add(new VarInsnNode(Opcodes.ALOAD, 3));
         insns.add(new LdcInsnNode("setRuleCategory"));
         insns.add(new InsnNode(Opcodes.ICONST_1));
@@ -293,14 +706,12 @@ public class PatchSeedGenSurfaceRuleHooks {
                 "(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;", false));
         insns.add(new VarInsnNode(Opcodes.ASTORE, 5));
 
-        // slot 6: Object catEnd = Enum.valueOf(ruleCatCls, "END")
         insns.add(new VarInsnNode(Opcodes.ALOAD, 4));
         insns.add(new LdcInsnNode("END"));
         insns.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Enum", "valueOf",
                 "(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Enum;", false));
         insns.add(new VarInsnNode(Opcodes.ASTORE, 6));
 
-        // slot 7: TagKey endTag
         insns.add(new LdcInsnNode("terrablender.DimensionTypeTags"));
         insns.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Class", "forName", "(Ljava/lang/String;)Ljava/lang/Class;", false));
         insns.add(new LdcInsnNode("END_REGIONS"));
@@ -310,21 +721,18 @@ public class PatchSeedGenSurfaceRuleHooks {
         insns.add(new TypeInsnNode(Opcodes.CHECKCAST, TAG_KEY));
         insns.add(new VarInsnNode(Opcodes.ASTORE, 7));
 
-        // slot 8: Method getRegionType = LevelUtils.getRegionTypeForDimension(Holder)
         insns.add(new LdcInsnNode("terrablender.util.LevelUtils"));
         insns.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Class", "forName", "(Ljava/lang/String;)Ljava/lang/Class;", false));
-        emitGetMethod(insns, "getRegionTypeForDimension", HOLDER);
+        emitGetMethod(insns, "getMethod", "getRegionTypeForDimension", HOLDER);
         insns.add(new VarInsnNode(Opcodes.ASTORE, 8));
 
-        // slot 9: IdentityHashMap seen = new IdentityHashMap();
         insns.add(new TypeInsnNode(Opcodes.NEW, "java/util/IdentityHashMap"));
         insns.add(new InsnNode(Opcodes.DUP));
         insns.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "java/util/IdentityHashMap", "<init>", "()V", false));
         insns.add(new VarInsnNode(Opcodes.ASTORE, 9));
 
-        // slot 10: Iterator it = stems.iterator();
         insns.add(new VarInsnNode(Opcodes.ALOAD, 1));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/List", "iterator", "()Ljava/util/Iterator;", true));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Collection", "iterator", "()Ljava/util/Iterator;", true));
         insns.add(new VarInsnNode(Opcodes.ASTORE, 10));
 
         insns.add(loopStart);
@@ -333,13 +741,11 @@ public class PatchSeedGenSurfaceRuleHooks {
         insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Iterator", "hasNext", "()Z", true));
         insns.add(new JumpInsnNode(Opcodes.IFEQ, tryEnd));
 
-        // slot 11: LevelStem stem
         insns.add(new VarInsnNode(Opcodes.ALOAD, 10));
         insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Iterator", "next", "()Ljava/lang/Object;", true));
         insns.add(new TypeInsnNode(Opcodes.CHECKCAST, LEVEL_STEM));
         insns.add(new VarInsnNode(Opcodes.ASTORE, 11));
 
-        // slot 12: ChunkGenerator gen
         insns.add(new VarInsnNode(Opcodes.ALOAD, 11));
         insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, LEVEL_STEM, "generator", "()L" + CHUNK_GEN + ";", false));
         insns.add(new VarInsnNode(Opcodes.ASTORE, 12));
@@ -347,12 +753,10 @@ public class PatchSeedGenSurfaceRuleHooks {
         insns.add(new TypeInsnNode(Opcodes.INSTANCEOF, NBCG));
         insns.add(new JumpInsnNode(Opcodes.IFEQ, loopStart));
 
-        // slot 13: NoiseBasedChunkGenerator nbcg
         insns.add(new VarInsnNode(Opcodes.ALOAD, 12));
         insns.add(new TypeInsnNode(Opcodes.CHECKCAST, NBCG));
         insns.add(new VarInsnNode(Opcodes.ASTORE, 13));
 
-        // slot 14: NoiseGeneratorSettings ngs
         insns.add(new VarInsnNode(Opcodes.ALOAD, 13));
         insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, NBCG, "generatorSettings", "()L" + HOLDER + ";", false));
         insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, HOLDER, "value", "()Ljava/lang/Object;", true));
@@ -364,11 +768,9 @@ public class PatchSeedGenSurfaceRuleHooks {
         insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/Class", "isInstance", "(Ljava/lang/Object;)Z", false));
         insns.add(new JumpInsnNode(Opcodes.IFEQ, loopStart));
 
-        // slot 15: Object cat = null;
         insns.add(new InsnNode(Opcodes.ACONST_NULL));
         insns.add(new VarInsnNode(Opcodes.ASTORE, 15));
 
-        // if (stem.type().is(endTag) || nbcg.getBiomeSource() instanceof TheEndBiomeSource) goto useEnd;
         insns.add(new VarInsnNode(Opcodes.ALOAD, 11));
         insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, LEVEL_STEM, "type", "()L" + HOLDER + ";", false));
         insns.add(new VarInsnNode(Opcodes.ALOAD, 7));
@@ -380,7 +782,6 @@ public class PatchSeedGenSurfaceRuleHooks {
         insns.add(new TypeInsnNode(Opcodes.INSTANCEOF, END_BIOME_SRC));
         insns.add(new JumpInsnNode(Opcodes.IFNE, useEnd));
 
-        // Object rt = getRegionType.invoke(null, stem.type()); (slot 16)
         insns.add(new VarInsnNode(Opcodes.ALOAD, 8));
         insns.add(new InsnNode(Opcodes.ACONST_NULL));
         insns.add(new InsnNode(Opcodes.ICONST_1));
@@ -396,7 +797,6 @@ public class PatchSeedGenSurfaceRuleHooks {
         insns.add(new VarInsnNode(Opcodes.ALOAD, 16));
         insns.add(new JumpInsnNode(Opcodes.IFNULL, loopStart));
 
-        // try { cat = Enum.valueOf(ruleCatCls, ((Enum) rt).name()); } catch (IllegalArgumentException e) { continue; }
         insns.add(enumTryStart);
         insns.add(new VarInsnNode(Opcodes.ALOAD, 4));
         insns.add(new VarInsnNode(Opcodes.ALOAD, 16));
@@ -420,7 +820,6 @@ public class PatchSeedGenSurfaceRuleHooks {
 
         insns.add(applyCat);
         insns.add(new FrameNode(Opcodes.F_FULL, stemLocals.length, stemLocals, 0, new Object[]{}));
-        // if (seen.put(ngs, cat) != null) continue;
         insns.add(new VarInsnNode(Opcodes.ALOAD, 9));
         insns.add(new VarInsnNode(Opcodes.ALOAD, 14));
         insns.add(new VarInsnNode(Opcodes.ALOAD, 15));
@@ -482,16 +881,16 @@ public class PatchSeedGenSurfaceRuleHooks {
         mn.tryCatchBlocks.add(new TryCatchBlockNode(tryStart, tryEnd, catchCnf, "java/lang/ClassNotFoundException"));
         mn.tryCatchBlocks.add(new TryCatchBlockNode(tryStart, tryEnd, catchAny, "java/lang/Throwable"));
 
-        Object[] baseLocals = new Object[]{REG_ACCESS, "java/util/List", Opcodes.INTEGER};
+        Object[] baseLocals = new Object[]{REG_ACCESS, "java/util/Collection", Opcodes.INTEGER};
         Object[] loopLocals = new Object[]{
-            REG_ACCESS, "java/util/List", Opcodes.INTEGER,
+            REG_ACCESS, "java/util/Collection", Opcodes.INTEGER,
             "java/lang/Class", "java/lang/Class",
             "java/lang/reflect/Method", "java/lang/reflect/Method", "java/lang/reflect/Method",
             "java/lang/Object", "java/lang/Object", "java/lang/Object",
             "java/util/IdentityHashMap", "java/util/Iterator"
         };
         Object[] colLocals = new Object[]{
-            REG_ACCESS, "java/util/List", Opcodes.INTEGER,
+            REG_ACCESS, "java/util/Collection", Opcodes.INTEGER,
             "java/lang/Class", "java/lang/Class",
             "java/lang/reflect/Method", "java/lang/reflect/Method", "java/lang/reflect/Method",
             "java/lang/Object", "java/lang/Object", "java/lang/Object",
@@ -507,32 +906,26 @@ public class PatchSeedGenSurfaceRuleHooks {
         insns.add(new JumpInsnNode(Opcodes.IFNULL, retLbl));
 
         insns.add(tryStart);
-        // slot 3: SurfaceRuleCollector
         insns.add(new LdcInsnNode("com.terraformersmc.biolith.impl.surface.SurfaceRuleCollector"));
         insns.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Class", "forName", "(Ljava/lang/String;)Ljava/lang/Class;", false));
         insns.add(new VarInsnNode(Opcodes.ASTORE, 3));
 
-        // slot 4: MixinNoiseGeneratorSettings
         insns.add(new LdcInsnNode("com.terraformersmc.biolith.impl.mixin.MixinNoiseGeneratorSettings"));
         insns.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Class", "forName", "(Ljava/lang/String;)Ljava/lang/Class;", false));
         insns.add(new VarInsnNode(Opcodes.ASTORE, 4));
 
-        // slot 5: getRuleCount()
         insns.add(new VarInsnNode(Opcodes.ALOAD, 3));
-        emitGetMethod(insns, "getRuleCount");
+        emitGetMethod(insns, "getMethod", "getRuleCount");
         insns.add(new VarInsnNode(Opcodes.ASTORE, 5));
 
-        // slot 6: getAllBootstrapped(RegistryAccess)
         insns.add(new VarInsnNode(Opcodes.ALOAD, 3));
-        emitGetMethod(insns, "getAllBootstrapped", REG_ACCESS);
+        emitGetMethod(insns, "getMethod", "getAllBootstrapped", REG_ACCESS);
         insns.add(new VarInsnNode(Opcodes.ASTORE, 6));
 
-        // slot 7: biolith$setMaterialRule(Holder)
         insns.add(new VarInsnNode(Opcodes.ALOAD, 4));
-        emitGetMethod(insns, "biolith$setMaterialRule", HOLDER);
+        emitGetMethod(insns, "getMethod", "biolith$setMaterialRule", HOLDER);
         insns.add(new VarInsnNode(Opcodes.ASTORE, 7));
 
-        // slot 8, 9, 10: OVERWORLD, NETHER, END collectors
         String[] fields = new String[]{"OVERWORLD", "NETHER", "END"};
         for (int i = 0; i < 3; i++) {
             insns.add(new VarInsnNode(Opcodes.ALOAD, 3));
@@ -543,15 +936,13 @@ public class PatchSeedGenSurfaceRuleHooks {
             insns.add(new VarInsnNode(Opcodes.ASTORE, 8 + i));
         }
 
-        // slot 11: IdentityHashMap seen
         insns.add(new TypeInsnNode(Opcodes.NEW, "java/util/IdentityHashMap"));
         insns.add(new InsnNode(Opcodes.DUP));
         insns.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "java/util/IdentityHashMap", "<init>", "()V", false));
         insns.add(new VarInsnNode(Opcodes.ASTORE, 11));
 
-        // slot 12: Iterator it = stems.iterator();
         insns.add(new VarInsnNode(Opcodes.ALOAD, 1));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/List", "iterator", "()Ljava/util/Iterator;", true));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Collection", "iterator", "()Ljava/util/Iterator;", true));
         insns.add(new VarInsnNode(Opcodes.ASTORE, 12));
 
         insns.add(loopStart);
@@ -560,13 +951,11 @@ public class PatchSeedGenSurfaceRuleHooks {
         insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Iterator", "hasNext", "()Z", true));
         insns.add(new JumpInsnNode(Opcodes.IFEQ, tryEnd));
 
-        // slot 13: stem
         insns.add(new VarInsnNode(Opcodes.ALOAD, 12));
         insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Iterator", "next", "()Ljava/lang/Object;", true));
         insns.add(new TypeInsnNode(Opcodes.CHECKCAST, LEVEL_STEM));
         insns.add(new VarInsnNode(Opcodes.ASTORE, 13));
 
-        // slot 14: gen
         insns.add(new VarInsnNode(Opcodes.ALOAD, 13));
         insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, LEVEL_STEM, "generator", "()L" + CHUNK_GEN + ";", false));
         insns.add(new VarInsnNode(Opcodes.ASTORE, 14));
@@ -574,7 +963,6 @@ public class PatchSeedGenSurfaceRuleHooks {
         insns.add(new TypeInsnNode(Opcodes.INSTANCEOF, NBCG));
         insns.add(new JumpInsnNode(Opcodes.IFEQ, loopStart));
 
-        // slot 15: ngs
         insns.add(new VarInsnNode(Opcodes.ALOAD, 14));
         insns.add(new TypeInsnNode(Opcodes.CHECKCAST, NBCG));
         insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, NBCG, "generatorSettings", "()L" + HOLDER + ";", false));
@@ -587,7 +975,6 @@ public class PatchSeedGenSurfaceRuleHooks {
         insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/Class", "isInstance", "(Ljava/lang/Object;)Z", false));
         insns.add(new JumpInsnNode(Opcodes.IFEQ, loopStart));
 
-        // slot 16: Optional keyOpt
         insns.add(new VarInsnNode(Opcodes.ALOAD, 13));
         insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, LEVEL_STEM, "type", "()L" + HOLDER + ";", false));
         insns.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, HOLDER, "unwrapKey", "()Ljava/util/Optional;", true));
@@ -596,16 +983,14 @@ public class PatchSeedGenSurfaceRuleHooks {
         insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/util/Optional", "isPresent", "()Z", false));
         insns.add(new JumpInsnNode(Opcodes.IFEQ, loopStart));
 
-        // slot 17: Object key
         insns.add(new VarInsnNode(Opcodes.ALOAD, 16));
         insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/util/Optional", "get", "()Ljava/lang/Object;", false));
         insns.add(new VarInsnNode(Opcodes.ASTORE, 17));
 
-        // slot 18: Object col = null
         insns.add(new InsnNode(Opcodes.ACONST_NULL));
         insns.add(new VarInsnNode(Opcodes.ASTORE, 18));
 
-        insns.add(new FieldInsnNode(Opcodes.GETSTATIC, BUILTIN_DIMS, "OVERWORLD", "Lnet/minecraft/resources/ResourceKey;"));
+        insns.add(new FieldInsnNode(Opcodes.GETSTATIC, BUILTIN_DIMS, "OVERWORLD", "L" + RES_KEY + ";"));
         insns.add(new VarInsnNode(Opcodes.ALOAD, 17));
         insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/Object", "equals", "(Ljava/lang/Object;)Z", false));
         insns.add(new JumpInsnNode(Opcodes.IFEQ, checkNether));
@@ -615,7 +1000,7 @@ public class PatchSeedGenSurfaceRuleHooks {
 
         insns.add(checkNether);
         insns.add(new FrameNode(Opcodes.F_FULL, colLocals.length, colLocals, 0, new Object[]{}));
-        insns.add(new FieldInsnNode(Opcodes.GETSTATIC, BUILTIN_DIMS, "NETHER", "Lnet/minecraft/resources/ResourceKey;"));
+        insns.add(new FieldInsnNode(Opcodes.GETSTATIC, BUILTIN_DIMS, "NETHER", "L" + RES_KEY + ";"));
         insns.add(new VarInsnNode(Opcodes.ALOAD, 17));
         insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/Object", "equals", "(Ljava/lang/Object;)Z", false));
         insns.add(new JumpInsnNode(Opcodes.IFEQ, checkEnd));
@@ -625,7 +1010,7 @@ public class PatchSeedGenSurfaceRuleHooks {
 
         insns.add(checkEnd);
         insns.add(new FrameNode(Opcodes.F_FULL, colLocals.length, colLocals, 0, new Object[]{}));
-        insns.add(new FieldInsnNode(Opcodes.GETSTATIC, BUILTIN_DIMS, "END", "Lnet/minecraft/resources/ResourceKey;"));
+        insns.add(new FieldInsnNode(Opcodes.GETSTATIC, BUILTIN_DIMS, "END", "L" + RES_KEY + ";"));
         insns.add(new VarInsnNode(Opcodes.ALOAD, 17));
         insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/Object", "equals", "(Ljava/lang/Object;)Z", false));
         insns.add(new JumpInsnNode(Opcodes.IFEQ, loopStart));
@@ -647,7 +1032,6 @@ public class PatchSeedGenSurfaceRuleHooks {
         insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/Integer", "intValue", "()I", false));
         insns.add(new JumpInsnNode(Opcodes.IFLE, loopStart));
 
-        // if (seen.put(ngs, col) != null) continue;
         insns.add(new VarInsnNode(Opcodes.ALOAD, 11));
         insns.add(new VarInsnNode(Opcodes.ALOAD, 15));
         insns.add(new VarInsnNode(Opcodes.ALOAD, 18));
@@ -655,7 +1039,6 @@ public class PatchSeedGenSurfaceRuleHooks {
                 "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;", false));
         insns.add(new JumpInsnNode(Opcodes.IFNONNULL, loopStart));
 
-        // slot 19: MaterialRule[] rules
         insns.add(new VarInsnNode(Opcodes.ALOAD, 6));
         insns.add(new VarInsnNode(Opcodes.ALOAD, 18));
         insns.add(new InsnNode(Opcodes.ICONST_1));
@@ -669,7 +1052,6 @@ public class PatchSeedGenSurfaceRuleHooks {
         insns.add(new TypeInsnNode(Opcodes.CHECKCAST, "[L" + MAT_RULE + ";"));
         insns.add(new VarInsnNode(Opcodes.ASTORE, 19));
 
-        // slot 20: MaterialRule[] combined
         insns.add(new VarInsnNode(Opcodes.ALOAD, 19));
         insns.add(new InsnNode(Opcodes.ARRAYLENGTH));
         insns.add(new InsnNode(Opcodes.ICONST_1));
@@ -745,8 +1127,9 @@ public class PatchSeedGenSurfaceRuleHooks {
         cn.name = HELPER_OWNER;
         cn.superName = "java/lang/Object";
         cn.methods.add(buildInit());
-        cn.methods.add(buildCollectAllStems());
+        cn.methods.add(buildCollectStemMap());
         cn.methods.add(buildApply());
+        cn.methods.add(buildApplyBlueprint());
         cn.methods.add(buildApplyTerraBlender());
         cn.methods.add(buildApplyBiolith());
         ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
@@ -781,57 +1164,95 @@ public class PatchSeedGenSurfaceRuleHooks {
             System.exit(2);
         }
 
-        boolean callsHelper = false;
+        boolean callsNewHelper = false;
+        MethodInsnNode oldCall = null;
+        AbstractInsnNode rmCloseLoad = null;
+        int rmSlot = -1;
+        int loadedSlot = -1;
+
         for (AbstractInsnNode insn = target.instructions.getFirst(); insn != null; insn = insn.getNext()) {
-            if (insn instanceof MethodInsnNode mi
-                    && mi.getOpcode() == Opcodes.INVOKESTATIC
-                    && HELPER_OWNER.equals(mi.owner)
-                    && APPLY_NAME.equals(mi.name)
-                    && APPLY_DESC.equals(mi.desc)) {
-                callsHelper = true;
-                break;
+            if (insn instanceof MethodInsnNode mi && mi.getOpcode() == Opcodes.INVOKESTATIC && HELPER_OWNER.equals(mi.owner) && APPLY_NAME.equals(mi.name)) {
+                if (APPLY_DESC.equals(mi.desc)) {
+                    callsNewHelper = true;
+                } else if (OLD_APPLY_DESC.equals(mi.desc)) {
+                    oldCall = mi;
+                }
             }
-        }
-
-        boolean alreadyPatched = helperMatches && callsHelper;
-
-        AbstractInsnNode returnNode = null;
-        for (AbstractInsnNode insn = target.instructions.getFirst(); insn != null; insn = insn.getNext()) {
-            if (insn.getOpcode() == Opcodes.ARETURN) {
-                AbstractInsnNode prev = insn.getPrevious();
-                while (prev != null && prev.getOpcode() < 0) prev = prev.getPrevious();
-                if (prev != null && prev.getOpcode() != Opcodes.ACONST_NULL) {
-                    returnNode = insn;
-                    break;
+            // Locate the first CloseableResourceManager.close()V (end of happy path):
+            //   aload 14 (loaded)
+            //   astore 17
+            //   aload 9  (rm)
+            //   invokeinterface CloseableResourceManager.close()V
+            if (rmCloseLoad == null && insn instanceof MethodInsnNode mi
+                    && mi.getOpcode() == Opcodes.INVOKEINTERFACE
+                    && CLOSEABLE_RM.equals(mi.owner)
+                    && "close".equals(mi.name)
+                    && "()V".equals(mi.desc)) {
+                AbstractInsnNode p1 = mi.getPrevious();
+                while (p1 != null && p1.getOpcode() < 0) p1 = p1.getPrevious();
+                if (p1 instanceof VarInsnNode vRm && vRm.getOpcode() == Opcodes.ALOAD) {
+                    AbstractInsnNode p2 = p1.getPrevious();
+                    while (p2 != null && p2.getOpcode() < 0) p2 = p2.getPrevious();
+                    AbstractInsnNode p3 = p2 != null ? p2.getPrevious() : null;
+                    while (p3 != null && p3.getOpcode() < 0) p3 = p3.getPrevious();
+                    if (p2 instanceof VarInsnNode vStore && vStore.getOpcode() == Opcodes.ASTORE
+                            && p3 instanceof VarInsnNode vLoaded && vLoaded.getOpcode() == Opcodes.ALOAD) {
+                        rmCloseLoad = p3;
+                        rmSlot = vRm.var;
+                        loadedSlot = vLoaded.var;
+                    }
                 }
             }
         }
-        if (!alreadyPatched && !callsHelper && returnNode == null) {
-            System.err.println("PATTERN_NOT_FOUND non-null ARETURN");
+
+        boolean alreadyPatched = helperMatches && callsNewHelper && oldCall == null;
+
+        if (!alreadyPatched && !callsNewHelper && rmCloseLoad == null) {
+            System.err.println("PATTERN_NOT_FOUND CloseableResourceManager.close()");
             System.exit(2);
         }
 
         if ("check".equals(mode)) {
             if (alreadyPatched) {
-                System.out.println("ALREADY_PATCHED ClientWorldgen.attempt (TerraBlender+AeroBlender+Biolith v2)");
+                System.out.println("ALREADY_PATCHED ClientWorldgen.attempt (Blueprint+TerraBlender+AeroBlender+Biolith v3)");
                 System.exit(0);
             }
-            System.out.println("NEEDS_PATCH ClientWorldgen.attempt (TerraBlender+AeroBlender+Biolith v2)");
+            System.out.println("NEEDS_PATCH ClientWorldgen.attempt (Blueprint+TerraBlender+AeroBlender+Biolith v3)");
             System.exit(1);
         }
 
         if ("apply".equals(mode)) {
             if (alreadyPatched) {
                 Files.write(outTarget, raw);
-                System.out.println("NOOP_ALREADY_PATCHED ClientWorldgen.attempt (TerraBlender+AeroBlender+Biolith v2)");
+                System.out.println("NOOP_ALREADY_PATCHED ClientWorldgen.attempt (Blueprint+TerraBlender+AeroBlender+Biolith v3)");
                 System.exit(0);
             }
-            if (!callsHelper) {
+            boolean modifiedTarget = false;
+            if (oldCall != null) {
+                // Remove old v1/v2 3-insn sequence: DUP; GETSTATIC stems; INVOKESTATIC apply(RegistryAccess, Registry)V
+                AbstractInsnNode gs = oldCall.getPrevious();
+                AbstractInsnNode dup = gs != null ? gs.getPrevious() : null;
+                if (gs instanceof FieldInsnNode fi && fi.getOpcode() == Opcodes.GETSTATIC && "stems".equals(fi.name)
+                        && dup != null && dup.getOpcode() == Opcodes.DUP) {
+                    target.instructions.remove(dup);
+                    target.instructions.remove(gs);
+                    target.instructions.remove(oldCall);
+                    modifiedTarget = true;
+                } else {
+                    System.err.println("UNEXPECTED_OLD_HOOK_PATTERN");
+                    System.exit(2);
+                }
+            }
+            if (!callsNewHelper) {
                 InsnList hook = new InsnList();
-                hook.add(new InsnNode(Opcodes.DUP));
+                hook.add(new VarInsnNode(Opcodes.ALOAD, loadedSlot));
                 hook.add(new FieldInsnNode(Opcodes.GETSTATIC, OWNER, "stems", "L" + REGISTRY + ";"));
+                hook.add(new VarInsnNode(Opcodes.ALOAD, rmSlot));
                 hook.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HELPER_OWNER, APPLY_NAME, APPLY_DESC, false));
-                target.instructions.insertBefore(returnNode, hook);
+                target.instructions.insertBefore(rmCloseLoad, hook);
+                modifiedTarget = true;
+            }
+            if (modifiedTarget) {
                 ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
                 cn.accept(cw);
                 Files.write(outTarget, cw.toByteArray());
@@ -839,7 +1260,7 @@ public class PatchSeedGenSurfaceRuleHooks {
                 Files.write(outTarget, raw);
             }
             Files.write(outHelper, expectedHelper);
-            System.out.println("PATCHED ClientWorldgen.attempt (TerraBlender+AeroBlender+Biolith v2)");
+            System.out.println("PATCHED ClientWorldgen.attempt (Blueprint+TerraBlender+AeroBlender+Biolith v3)");
             System.exit(0);
         }
         System.exit(2);
@@ -923,7 +1344,7 @@ def main() -> int:
     java = find_jdk_tool("java")
     cp = os.pathsep.join(find_asm_jars())
 
-    with tempfile.TemporaryDirectory(prefix="sg_surf_v2_") as td:
+    with tempfile.TemporaryDirectory(prefix="sg_surf_v3_") as td:
         td_path = Path(td)
         src_file = td_path / "PatchSeedGenSurfaceRuleHooks.java"
         in_file = td_path / "in.class"
