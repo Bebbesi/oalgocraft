@@ -2,6 +2,7 @@ package com.oalgocraft.core.mixin.client;
 
 import com.mojang.logging.LogUtils;
 import com.oalgocraft.core.cache.atlas.AtlasStitchCache;
+import com.oalgocraft.core.client.CachedLayoutStitcher;
 import com.oalgocraft.core.client.ParallelMipmapRunner;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -23,7 +24,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.lang.reflect.Constructor;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -48,29 +48,10 @@ public abstract class AtlasStitchCacheMixin {
     @Unique
     private static final ThreadLocal<OalgoPendingStitchSave> OALGO_PENDING_SAVE = new ThreadLocal<>();
 
-    @Unique
-    private static final ThreadLocal<Map<Identifier, TextureAtlasSprite>> OALGO_CACHED_STITCH_RESULT = new ThreadLocal<>();
-
     @Shadow
     protected abstract Map<Identifier, TextureAtlasSprite> getStitchedSprites(
             Stitcher<SpriteContents> stitcher, int atlasWidth, int atlasHeight
     );
-
-    @Inject(method = "getStitchedSprites", at = @At("HEAD"), cancellable = true)
-    private void oalgo$returnCachedStitchedSprites(
-            Stitcher<SpriteContents> stitcher,
-            int atlasWidth,
-            int atlasHeight,
-            CallbackInfoReturnable<Map<Identifier, TextureAtlasSprite>> cir
-    ) {
-        Map<Identifier, TextureAtlasSprite> cached = OALGO_CACHED_STITCH_RESULT.get();
-        if (cached != null) {
-            cir.setReturnValue(cached);
-        }
-    }
-
-    @Unique
-    private static final Constructor<TextureAtlasSprite> OALGO_SPRITE_CTOR = oalgo$resolveSpriteCtor();
 
     @Shadow
     @Final
@@ -79,26 +60,6 @@ public abstract class AtlasStitchCacheMixin {
     @Shadow
     @Final
     private int maxSupportedTextureSize;
-
-    @Unique
-    private static Constructor<TextureAtlasSprite> oalgo$resolveSpriteCtor() {
-        try {
-            Constructor<TextureAtlasSprite> ctor = TextureAtlasSprite.class.getDeclaredConstructor(
-                    Identifier.class,
-                    SpriteContents.class,
-                    int.class,
-                    int.class,
-                    int.class,
-                    int.class,
-                    int.class
-            );
-            ctor.setAccessible(true);
-            return ctor;
-        } catch (Throwable t) {
-            OALGO_ATLAS_LOGGER.warn("[oalgocraft-cache] AtlasStitchCache: unable to access TextureAtlasSprite ctor: {}", t.toString());
-            return null;
-        }
-    }
 
     @Unique
     private static Path oalgo$resolveCacheDir() {
@@ -136,7 +97,7 @@ public abstract class AtlasStitchCacheMixin {
             CallbackInfoReturnable<SpriteLoader.Preparations> cir
     ) {
         OALGO_PENDING_SAVE.remove();
-        if (!AtlasStitchCache.isEnabled() || OALGO_SPRITE_CTOR == null || sprites == null || sprites.isEmpty()) {
+        if (!AtlasStitchCache.isEnabled() || sprites == null || sprites.isEmpty()) {
             return;
         }
         long startNanos = System.nanoTime();
@@ -171,24 +132,39 @@ public abstract class AtlasStitchCacheMixin {
                 return;
             }
 
-            Map<Identifier, TextureAtlasSprite> result = new HashMap<>(sprites.size() * 2);
-            for (SpriteContents sc : sprites) {
+            int count = sprites.size();
+            SpriteContents[] matchedSprites = new SpriteContents[count];
+            int[] xs = new int[count];
+            int[] ys = new int[count];
+            for (int i = 0; i < count; i++) {
+                SpriteContents sc = sprites.get(i);
                 AtlasStitchCache.Placement p = layout.placements().get(sc.name().toString());
                 if (p == null) {
                     OALGO_PENDING_SAVE.set(new OalgoPendingStitchSave(cacheDir, request, startNanos));
                     return;
                 }
-                TextureAtlasSprite sprite = OALGO_SPRITE_CTOR.newInstance(
-                        this.location,
-                        sc,
-                        layout.atlasWidth(),
-                        layout.atlasHeight(),
-                        p.x(),
-                        p.y(),
-                        layout.padding()
-                );
-                result.put(sc.name(), sprite);
+                matchedSprites[i] = sc;
+                xs[i] = p.x();
+                ys[i] = p.y();
             }
+
+            int effectiveMipLevel = Math.max(0, Math.min(layout.mipLevel(), mipLevel));
+            // Pass a CachedLayoutStitcher into vanilla getStitchedSprites so the method runs
+            // cleanly to its real RETURN and fires all mod @Inject(RETURN) hooks (e.g. Fusion's
+            // TextureCreationHandler.afterLoadSprites replacing 1x1 DummyTextureSpriteContents).
+            Stitcher<SpriteContents> cachedStitcher = new CachedLayoutStitcher(
+                    layout.atlasWidth(),
+                    layout.atlasHeight(),
+                    effectiveMipLevel,
+                    anisotropyBit,
+                    layout.padding(),
+                    matchedSprites,
+                    xs,
+                    ys
+            );
+            Map<Identifier, TextureAtlasSprite> result = this.getStitchedSprites(
+                    cachedStitcher, layout.atlasWidth(), layout.atlasHeight()
+            );
 
             TextureAtlasSprite missingSprite = result.get(MissingTextureAtlasSprite.getLocation());
             if (missingSprite == null) {
@@ -196,25 +172,11 @@ public abstract class AtlasStitchCacheMixin {
                 return;
             }
 
-            int effectiveMipLevel = Math.max(0, Math.min(layout.mipLevel(), mipLevel));
-            // Route through getStitchedSprites so mod @Inject(RETURN) hooks (e.g. Fusion's
-            // TextureCreationHandler.afterLoadSprites replacing 1x1 DummyTextureSpriteContents)
-            // run identically to a vanilla stitch before mipmap generation.
-            Stitcher<SpriteContents> stubStitcher = new Stitcher<>(
-                    layout.atlasWidth(), layout.atlasHeight(), effectiveMipLevel, anisotropyBit);
-            OALGO_CACHED_STITCH_RESULT.set(result);
-            try {
-                result = this.getStitchedSprites(stubStitcher, layout.atlasWidth(), layout.atlasHeight());
-            } finally {
-                OALGO_CACHED_STITCH_RESULT.remove();
-            }
-
             final Map<Identifier, TextureAtlasSprite> finalResult = result;
             CompletableFuture<Void> readyForUpload = CompletableFuture.runAsync(() -> {
                 if (!ParallelMipmapRunner.generateMipmaps(finalResult, effectiveMipLevel)) {
                     finalResult.values().forEach(s -> {
-                        int safeMip = ParallelMipmapRunner.safeMipLevelForDimensions(
-                                s.contents().width(), s.contents().height(), effectiveMipLevel);
+                        int safeMip = ParallelMipmapRunner.safeMipLevelForSprite(s.contents(), effectiveMipLevel);
                         s.contents().increaseMipLevel(safeMip);
                     });
                 }

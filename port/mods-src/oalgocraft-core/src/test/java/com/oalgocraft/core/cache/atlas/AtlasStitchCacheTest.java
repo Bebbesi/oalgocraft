@@ -217,4 +217,14 @@ class AtlasStitchCacheTest {
         assertEquals(2, com.oalgocraft.core.client.ParallelMipmapRunner.safeMipLevelForDimensions(16, 16, 2));
         assertEquals(4, com.oalgocraft.core.client.ParallelMipmapRunner.safeMipLevelForDimensions(16, 16, 4));
     }
+
+    @Test
+    void safeMipLevelClampsAgainstBackingOriginalImageDimensions() {
+        // Simulates Fusion DummyTextureSpriteContents$Child: FrameSize(16, 16) backed by 1x1 EMPTY_IMAGE
+        assertEquals(0, com.oalgocraft.core.client.ParallelMipmapRunner.safeMipLevelForSpriteDimensions(16, 16, 1, 1, 2));
+        assertEquals(0, com.oalgocraft.core.client.ParallelMipmapRunner.safeMipLevelForSpriteDimensions(16, 16, 1, 16, 2));
+        assertEquals(1, com.oalgocraft.core.client.ParallelMipmapRunner.safeMipLevelForSpriteDimensions(16, 16, 2, 2, 2));
+        assertEquals(2, com.oalgocraft.core.client.ParallelMipmapRunner.safeMipLevelForSpriteDimensions(16, 16, 16, 16, 2));
+        assertEquals(2, com.oalgocraft.core.client.ParallelMipmapRunner.safeMipLevelForSpriteDimensions(4, 4, 16, 16, 4));
+    }
 }
