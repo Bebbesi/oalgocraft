@@ -40,6 +40,18 @@ final class SupportTypeShapeCacheTest {
                         Shapes.block(),
                         Block.box(4, 0, 4, 12, 16, 12),
                         BooleanOp.ONLY_FIRST
+                ),
+                Block.box(6, 0, 6, 10, 24, 10),         // overhanging fence post (maxY = 1.5)
+                Block.box(0, 18, 0, 16, 24, 16),        // floating box above y=1.0 (minY > 1.0)
+                Block.box(0, 0, 0, 16, 10, 16),         // exact y=10/16 height (CENTER side boundary)
+                Block.box(0, 0, 0, 16, 9, 16),          // y=9/16 height (just below CENTER side)
+                Block.box(2, 0, 2, 14, 16, 14),         // inset pillar (misses RIGID border)
+                Block.box(0, 0, 0, 16, 16, 2),          // north wall plate
+                Block.box(14, 0, 0, 16, 16, 16),        // east wall plate
+                Shapes.or(                              // cable hub + 2 arms
+                        Block.box(6, 6, 6, 10, 10, 10),
+                        Block.box(6, 10, 6, 10, 16, 10),
+                        Block.box(10, 6, 6, 16, 10, 10)
                 )
         );
     }
