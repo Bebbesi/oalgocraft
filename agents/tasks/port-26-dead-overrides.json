@@ -1,0 +1,11 @@
+{
+  "id": "port-26-dead-overrides",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Connect mod methods that Minecraft no longer calls",
+  "description": "Minecraft changed the parameters of many methods that mods override, for example checkFallDamage and neighborChanged. The port kept the old parameters, so nothing calls these methods. Flying mobs take fall damage, Goety and Cataclysm effects do nothing, and blocks ignore redstone. port/tools/patch_swarm_v24_dead_overrides_26_4.py adds the new method to 384 classes in 31 jars. It calls the old one.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Found by comparing the methods of every mod class with the methods of its Minecraft superclasses. The jars still have to be patched and distributed; the script prints which jar has classes to patch. Not covered: methods whose name is gone from Minecraft too, and which now use data components, for example isValidRepairItem, and updateTrades in Ad Astra, because its body adds no trades yet."
+}
