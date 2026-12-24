@@ -107,7 +107,10 @@ public abstract class AtlasStitchCacheMixin {
             int anisotropyBit = options.textureFiltering().get() != TextureFilteringMethod.ANISOTROPIC
                     ? 0
                     : options.maxAnisotropyBit().get();
-            int padding = 1 << mipLevel << (int) Math.clamp((long) (anisotropyBit - 1), 0L, 4L);
+            boolean atlasPaddingOpt = Boolean.parseBoolean(System.getProperty("oalgocraft.perf.atlas_padding", "true"));
+            int padding = (atlasPaddingOpt && mipLevel <= 0)
+                    ? 0
+                    : (1 << mipLevel << (int) Math.clamp((long) (anisotropyBit - 1), 0L, 4L));
 
             List<AtlasStitchCache.SpriteDim> dims = new ArrayList<>(sprites.size());
             for (SpriteContents sc : sprites) {
@@ -184,12 +187,13 @@ public abstract class AtlasStitchCacheMixin {
 
             long elapsedMs = (System.nanoTime() - startNanos) / 1_000_000L;
             OALGO_ATLAS_LOGGER.info(
-                    "[oalgocraft-cache] AtlasStitchCache: HIT atlas={} sprites={} size={}x{} mip={} in {}ms",
+                    "[oalgocraft-cache] AtlasStitchCache: HIT atlas={} sprites={} size={}x{} mip={} pad={} in {}ms",
                     this.location,
                     sprites.size(),
                     layout.atlasWidth(),
                     layout.atlasHeight(),
                     effectiveMipLevel,
+                    layout.padding(),
                     elapsedMs
             );
             cir.setReturnValue(new SpriteLoader.Preparations(
@@ -224,16 +228,29 @@ public abstract class AtlasStitchCacheMixin {
         }
         try {
             Map<String, AtlasStitchCache.Placement> placements = new HashMap<>(prep.regions().size() * 2);
+            int actualPadding = -1;
             for (Map.Entry<Identifier, TextureAtlasSprite> entry : prep.regions().entrySet()) {
                 TextureAtlasSprite sprite = entry.getValue();
                 SpriteContents sc = sprite.contents();
+                int spritePadding = ((TextureAtlasSpritePaddingAccessor) sprite).oalgo$getPadding();
+                if (actualPadding < 0) {
+                    actualPadding = spritePadding;
+                } else if (actualPadding != spritePadding) {
+                    OALGO_ATLAS_LOGGER.info(
+                            "[oalgocraft-cache] AtlasStitchCache: SAVE_SKIP atlas={} reason=mixed_padding first={} sprite={} pad={}",
+                            this.location, actualPadding, entry.getKey(), spritePadding
+                    );
+                    return;
+                }
                 placements.put(
                         entry.getKey().toString(),
                         new AtlasStitchCache.Placement(sprite.getX(), sprite.getY(), sc.width(), sc.height())
                 );
             }
+            if (actualPadding < 0) {
+                return;
+            }
             int actualMipLevel = prep.mipLevel();
-            int actualPadding = 1 << actualMipLevel << (int) Math.clamp((long) (pending.request().anisotropyBit() - 1), 0L, 4L);
             boolean saved = AtlasStitchCache.save(
                     pending.cacheDir(),
                     pending.request(),
@@ -245,12 +262,13 @@ public abstract class AtlasStitchCacheMixin {
             );
             long elapsedMs = (System.nanoTime() - pending.startNanos()) / 1_000_000L;
             OALGO_ATLAS_LOGGER.info(
-                    "[oalgocraft-cache] AtlasStitchCache: MISS atlas={} sprites={} size={}x{} mip={} saved={} in {}ms",
+                    "[oalgocraft-cache] AtlasStitchCache: MISS atlas={} sprites={} size={}x{} mip={} pad={} saved={} in {}ms",
                     this.location,
                     prep.regions().size(),
                     prep.width(),
                     prep.height(),
                     actualMipLevel,
+                    actualPadding,
                     saved,
                     elapsedMs
             );
