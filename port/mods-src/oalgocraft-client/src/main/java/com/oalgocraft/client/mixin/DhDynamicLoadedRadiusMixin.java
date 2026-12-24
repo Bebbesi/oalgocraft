@@ -44,7 +44,10 @@ public abstract class DhDynamicLoadedRadiusMixin {
     private static long oalgo$lastProbeTick = Long.MIN_VALUE;
 
     @Unique
-    private static int oalgo$cachedMinLoadedRadius = Integer.MAX_VALUE;
+    private static int oalgo$cachedLoadedRadius = Integer.MAX_VALUE;
+
+    @Unique
+    private static boolean oalgo$cachedPlayerChunkLoaded = false;
 
     @Inject(
             method = "getNearClipPlaneDistanceInBlocks(F)F",
@@ -88,7 +91,9 @@ public abstract class DhDynamicLoadedRadiusMixin {
                 || pcz != oalgo$lastPcz
                 || optionsRd != oalgo$lastOptionsRd
                 || Math.abs(gameTime - oalgo$lastProbeTick) >= OALGO$PROBE_INTERVAL_TICKS) {
-            oalgo$cachedMinLoadedRadius = oalgo$probeMinLoadedRadius(level.getChunkSource(), pcx, pcz, optionsRd);
+            ClientChunkCache chunkSource = level.getChunkSource();
+            oalgo$cachedPlayerChunkLoaded = chunkSource != null && chunkSource.hasChunk(pcx, pcz);
+            oalgo$cachedLoadedRadius = oalgo$probeSecondSmallestLoadedRadius(chunkSource, pcx, pcz, optionsRd);
             oalgo$lastLevel = level;
             oalgo$lastPcx = pcx;
             oalgo$lastPcz = pcz;
@@ -96,38 +101,35 @@ public abstract class DhDynamicLoadedRadiusMixin {
             oalgo$lastProbeTick = gameTime;
         }
 
-        float adjusted = DhHorizonPolicy.computeDynamicNearClip(nativeClip, optionsRd, oalgo$cachedMinLoadedRadius);
+        float adjusted = DhHorizonPolicy.computeDynamicNearClip(
+                nativeClip, optionsRd, oalgo$cachedLoadedRadius, oalgo$cachedPlayerChunkLoaded);
         if (adjusted != nativeClip) {
             cir.setReturnValue(adjusted);
         }
     }
 
     @Unique
-    private static int oalgo$probeMinLoadedRadius(ClientChunkCache chunkSource, int pcx, int pcz, int maxRd) {
+    private static int oalgo$probeSecondSmallestLoadedRadius(
+            ClientChunkCache chunkSource, int pcx, int pcz, int maxRd) {
         if (chunkSource == null) {
             return maxRd;
         }
-        int minRadius = maxRd;
         int[] dxs = DhHorizonPolicy.PROBE_RAY_DX;
         int[] dzs = DhHorizonPolicy.PROBE_RAY_DZ;
+        int[] rayRadii = new int[dxs.length];
         for (int i = 0; i < dxs.length; i++) {
             int dx = dxs[i];
             int dz = dzs[i];
             int rayLoaded = 0;
-            for (int r = 1; r <= minRadius; r++) {
+            for (int r = 1; r <= maxRd; r++) {
                 if (chunkSource.hasChunk(pcx + dx * r, pcz + dz * r)) {
                     rayLoaded = r;
                 } else {
                     break;
                 }
             }
-            if (rayLoaded < minRadius) {
-                minRadius = rayLoaded;
-                if (minRadius == 0) {
-                    return 0;
-                }
-            }
+            rayRadii[i] = rayLoaded;
         }
-        return minRadius;
+        return DhHorizonPolicy.secondSmallestRay(rayRadii);
     }
 }
