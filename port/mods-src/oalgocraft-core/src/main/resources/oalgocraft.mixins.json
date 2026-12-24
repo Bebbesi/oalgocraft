@@ -65,6 +65,7 @@
     "TagModelCacheMixin",
     "TransactionManagerLeakGuardMixin",
     "VoxelShapeAccessor",
+    "VoxelShapeFaceCacheMixin",
     "WallBlockShapeDedupMixin"
   ],
   "client": [
