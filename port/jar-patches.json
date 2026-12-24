@@ -25,6 +25,12 @@
       "apply": ["--apply", "{mods}/goety-3.2.3.jar", "{mods}/tacz-neoforge-26.4-1.2.0-hotfix2.jar"]
     },
     {
+      "script": "patch_swarm_loot_26_4.py",
+      "jars": ["AE2-Suite-26.4.jar", "AdAstra-Suite-26.4.jar", "AlmostReliable-Suite-26.4.jar", "Create-Suite-26.4.jar", "ImmersiveEngineering-Suite-26.4.jar", "QoL-Bundle-26.4.jar", "RefinedStorage-Suite-26.4.jar"],
+      "check": ["--check", "{mods}"],
+      "apply": ["--apply", "{mods}"]
+    },
+    {
       "script": "patch_swarm_misc_26_4.py",
       "jars": ["McJty-Suite-26.4.jar", "ntgl-26.4-3.1.8.jar"],
       "check": ["--check", "{mods}/McJty-Suite-26.4.jar", "{mods}/ntgl-26.4-3.1.8.jar"],
@@ -235,6 +241,12 @@
       "apply": ["--apply", "{mods}"]
     },
     {
+      "script": "patch_swarm_p2z_quark_dev_cape_26_4.py",
+      "jars": ["Quark-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/Quark-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/Quark-Suite-26.4.jar"]
+    },
+    {
       "script": "patch_swarm_p3f_sophisticated_xp_fluid_26_4.py",
       "jars": ["Sophisticated-Suite-26.4.jar"],
       "check": ["--check", "{mods}"],
@@ -363,6 +375,12 @@
     {
       "script": "patch_swarm_p3o_create_custom_items_26_4.py",
       "jars": ["Create-Suite-26.4.jar"],
+      "check": ["--check", "{mods}"],
+      "apply": ["--apply", "{mods}"]
+    },
+    {
+      "script": "patch_swarm_p3p_gui_text_alpha_26_4.py",
+      "jars": ["AE2-Suite-26.4.jar", "Quark-Suite-26.4.jar"],
       "check": ["--check", "{mods}"],
       "apply": ["--apply", "{mods}"]
     },
@@ -1128,7 +1146,6 @@
     "patch_swarm_c4_26_4.py",
     "patch_swarm_core_26_4.py",
     "patch_swarm_create_tcon_26_4.py",
-    "patch_swarm_loot_26_4.py",
     "patch_swarm_mc_instance_26_4.py",
     "patch_swarm_p1_hazards_26_4.py",
     "patch_swarm_p2_create_menus_26_4.py",
@@ -1162,7 +1179,6 @@
     "patch_swarm_p2y_pb_entity_ids_26_4.py",
     "patch_swarm_p2y_worldgen_conflicts_26_4.py",
     "patch_swarm_p2z_create_rotation_axis_26_4.py",
-    "patch_swarm_p2z_quark_dev_cape_26_4.py",
     "patch_swarm_p3a_copycats_server_virtualworld_26_4.py",
     "patch_swarm_p3a_flywheel_shutdown_26_4.py",
     "patch_swarm_p3a_zeta_block_item_names_26_4.py",
@@ -1211,7 +1227,6 @@
     "patch_swarm_p3l_adastra_skies_worldgen_26_4.py",
     "patch_swarm_p3o_create_gui_26_4.py",
     "patch_swarm_p3p_clipboard_esc_26_4.py",
-    "patch_swarm_p3p_gui_text_alpha_26_4.py",
     "patch_swarm_p3p_registrate_fluid_reload_26_4.py",
     "patch_swarm_p3p_tf_portal_fluid_tick_26_4.py",
     "patch_swarm_p3q_create_esc_and_filter_title_26_4.py",

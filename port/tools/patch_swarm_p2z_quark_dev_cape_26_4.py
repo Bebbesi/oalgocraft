@@ -4,7 +4,7 @@
 Deterministic, idempotent --apply / --check script for MC 26.4 / NeoForge 26.4.0.32-beta.
 
 Target jar:
-  Quark-26.4-4.1-490.jar (1 class: the mixin annotation only, no bytecode)
+  Quark-Suite-26.4.jar (1 class: the mixin annotation only, no bytecode)
 
 Crash (client, drawing a player, e.g. the survival inventory):
   java.lang.NullPointerException: Cannot invoke "net.minecraft.core.ClientAsset$Texture.texturePath()"
@@ -48,7 +48,7 @@ import time
 import zipfile
 from pathlib import Path
 
-TARGET_JAR = "Quark-26.4-4.1-490.jar"
+TARGET_JAR = "Quark-Suite-26.4.jar"
 
 _CLIENT_DIR = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local")) / "OalgoCraft" / "_client"
 
