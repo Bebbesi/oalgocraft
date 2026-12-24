@@ -30,11 +30,12 @@ from __future__ import annotations
 import argparse
 import os
 import pathlib
-import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
+
+from jar_tools import find_asm_jars, find_java_tools as find_jdk_bin
 
 TARGETS: dict[str, list[str]] = {
     "alexsmobs": [
@@ -203,62 +204,6 @@ public final class UpdateTagBatch2Patcher implements Opcodes {
     }
 }
 """
-
-
-def find_asm_jars() -> list[pathlib.Path]:
-    env_cp = os.environ.get("OALGO_ASM_CP", "").strip()
-    if env_cp:
-        parts = [pathlib.Path(p) for p in env_cp.split(os.pathsep) if p.strip()]
-        if all(p.is_file() for p in parts) and len(parts) >= 2:
-            return parts
-
-    repo_root = pathlib.Path(__file__).resolve().parents[2]
-    search_roots = [
-        pathlib.Path.home() / ".gradle" / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm",
-        repo_root.parent / "_build",
-    ]
-    asm_core: pathlib.Path | None = None
-    asm_tree: pathlib.Path | None = None
-    for root in search_roots:
-        if not root.is_dir():
-            continue
-        candidates = sorted(
-            root.rglob("asm-*.jar"),
-            key=lambda p: tuple(int(x) for x in p.stem.rsplit("-", 1)[-1].split(".") if x.isdigit()),
-            reverse=True,
-        )
-        for candidate in candidates:
-            name = candidate.name
-            if name.endswith("-sources.jar") or name.endswith("-javadoc.jar"):
-                continue
-            if name.startswith("asm-tree-") and asm_tree is None:
-                asm_tree = candidate
-            elif (
-                name.startswith("asm-")
-                and not any(
-                    name.startswith(p)
-                    for p in ("asm-tree-", "asm-util-", "asm-analysis-", "asm-commons-")
-                )
-                and asm_core is None
-            ):
-                asm_core = candidate
-        if asm_core and asm_tree:
-            return [asm_core, asm_tree]
-    raise RuntimeError("Could not locate asm.jar and asm-tree.jar (set OALGO_ASM_CP)")
-
-
-def find_jdk_bin() -> tuple[str, str]:
-    java_home = os.environ.get("JAVA_HOME", "").strip()
-    if java_home:
-        javac = pathlib.Path(java_home) / "bin" / ("javac.exe" if os.name == "nt" else "javac")
-        java = pathlib.Path(java_home) / "bin" / ("java.exe" if os.name == "nt" else "java")
-        if javac.is_file() and java.is_file():
-            return str(javac), str(java)
-    javac_path = shutil.which("javac")
-    java_path = shutil.which("java")
-    if javac_path and java_path:
-        return javac_path, java_path
-    raise RuntimeError("Could not locate javac/java on PATH or JAVA_HOME")
 
 
 def run_asm(target: str, mode: str, work_dir: pathlib.Path) -> int:

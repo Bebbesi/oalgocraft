@@ -23,12 +23,13 @@ from __future__ import annotations
 
 import argparse
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
 from pathlib import Path
+
+from jar_tools import find_asm_classpath, find_java_tool as find_jdk_tool
 
 HELPER_ENTRY = "com/oalgocraft/sharedlibs/OalgoFastMethodDispatch.class"
 TARGET_ARCHITECTURY = "dev/architectury/event/EventFactory.class"
@@ -289,43 +290,6 @@ public class SharedLibsDispatchPatcher {
     }
 }
 """
-
-
-def find_jdk_tool(name: str) -> str:
-    java_home = os.environ.get("JAVA_HOME")
-    candidates: list[Path] = []
-    if java_home:
-        candidates.append(Path(java_home) / "bin" / name)
-        candidates.append(Path(java_home) / "bin" / f"{name}.exe")
-    for p in candidates:
-        if p.is_file():
-            return str(p)
-    found = shutil.which(name)
-    if found:
-        return found
-    raise FileNotFoundError(f"Could not locate JDK tool: {name}")
-
-
-def find_asm_classpath() -> str:
-    roots = [
-        Path(os.environ.get("GRADLE_USER_HOME", Path.home() / ".gradle")) / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm",
-    ]
-    asm_jar = None
-    tree_jar = None
-    for root in roots:
-        if not root.is_dir():
-            continue
-        for p in sorted(root.rglob("asm-9.*.jar"), reverse=True):
-            if "-sources" not in p.name and "-javadoc" not in p.name and "tree" not in p.name and "commons" not in p.name and "util" not in p.name and "analysis" not in p.name:
-                asm_jar = p
-                break
-        for p in sorted(root.rglob("asm-tree-9.*.jar"), reverse=True):
-            if "-sources" not in p.name and "-javadoc" not in p.name:
-                tree_jar = p
-                break
-    if not asm_jar or not tree_jar:
-        raise FileNotFoundError("Could not locate OW2 ASM 9.x jars (asm + asm-tree) in Gradle cache")
-    return f"{asm_jar}{os.pathsep}{tree_jar}"
 
 
 def compile_helpers(work: Path, asm_cp: str) -> tuple[Path, bytes]:

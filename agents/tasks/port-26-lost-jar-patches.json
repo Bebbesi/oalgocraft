@@ -1,0 +1,13 @@
+{
+  "id": "port-26-lost-jar-patches",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Find finished fixes that are missing from the mod jars",
+  "description": "Checking the old patch scripts on the jars of 24 December found three fixes that players do not have: the loot table migration (483 tables in 7 jars), the Quark dev cape crash and invisible text on the Quark/Zeta settings screens and one AE2 overlay. The scripts are now in port/jar-patches.json with the current jar names, so jar_patches.py verify reports them.",
+  "depends_on": [
+    "port-26-jar-patch-list"
+  ],
+  "touches": [],
+  "notes": "The jars are not in git. The task port-26-apply-lost-jar-patches brings the fixes to players."
+}

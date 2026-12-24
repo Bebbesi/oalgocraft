@@ -23,7 +23,7 @@ client NPEs found during 4-client multiplayer verification (plus 324-jar + 136-J
      with a synthetic helper `oalgo$getRecipeMap()` that uses `srv.getRecipeManager().recipeMap()`
      when an integrated/local server is present and falls back to
      `mezz.jei.common.Internal.getClientSyncedRecipes()` (or `RecipeMap.EMPTY` if null).
-3. `curios-neoforge-18.0.0-beta.2+26.4.jar`
+3. `Curios-Suite-26.4.jar`
    - `top/theillusivec4/curios/impl/CuriosSlots.getSidedSlots(boolean)`:
      returned `CuriosSlotResources.SERVER` whenever `isClient == false`. On remote
      dedicated-server clients, `CuriosSlotResources.SERVER` is `null` while
@@ -65,9 +65,11 @@ import time
 import zipfile
 from pathlib import Path
 
+from jar_tools import find_asm_paths as find_asm_jars
+
 CM_JAR = "compactmachines-neoforge-7.0.89.jar"
 SFM_JAR = "Super Factory Manager (SFM)-MC26.4-4.34.0.jar"
-CURIOS_JAR = "curios-neoforge-18.0.0-beta.2+26.4.jar"
+CURIOS_JAR = "Curios-Suite-26.4.jar"
 NTGL_JAR = "ntgl-26.4-3.1.8.jar"
 
 ALL_JARS: tuple[str, ...] = (
@@ -148,7 +150,7 @@ public final class SwarmP2oMpNpesAsmPatcher {
     private static final String SFM_SYNTH_DESC = "()L" + RECIPE_MAP + ";";
 
     // 3. Curios
-    private static final String CURIOS_JAR = "curios-neoforge-18.0.0-beta.2+26.4.jar";
+    private static final String CURIOS_JAR = "Curios-Suite-26.4.jar";
     private static final String CURIOS_SLOTS = "top/theillusivec4/curios/impl/CuriosSlots";
     private static final String CURIOS_RES = "top/theillusivec4/curios/common/data/CuriosSlotResources";
     private static final String CURIOS_RES_DESC = "L" + CURIOS_RES + ";";
@@ -826,31 +828,6 @@ def find_executable(name: str, candidates: tuple[str, ...]) -> str:
     if found:
         return found
     raise FileNotFoundError(f"Could not locate {name} executable.")
-
-
-def find_asm_jars(asm_dir: str | None) -> list[str]:
-    roots: list[Path] = []
-    if asm_dir:
-        roots.append(Path(asm_dir))
-    for cand in DEFAULT_ASM_ROOTS:
-        p = Path(cand)
-        if p.exists():
-            roots.append(p)
-    required = ("asm-9.", "asm-tree-9.", "asm-util-9.", "asm-analysis-9.")
-    for root in roots:
-        if not root.is_dir():
-            continue
-        found: dict[str, Path] = {}
-        for jar in sorted(root.rglob("asm*.jar")):
-            base = jar.name.lower()
-            for prefix in required:
-                if base.startswith(prefix) and not base.endswith(("-sources.jar", "-javadoc.jar")):
-                    found[prefix] = jar
-        if all(k in found for k in required):
-            return [str(p) for p in sorted(found.values())]
-    raise FileNotFoundError(
-        "Could not locate OW2 ASM 9.x jars (asm, asm-tree, asm-util, asm-analysis 9.x). Pass --asm-dir."
-    )
 
 
 def verify_zip_integrity(jar_path: Path) -> None:

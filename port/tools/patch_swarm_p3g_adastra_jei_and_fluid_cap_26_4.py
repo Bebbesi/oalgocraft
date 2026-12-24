@@ -2,7 +2,7 @@
 """p3g MC 26.4 patcher: fix Ad Astra fluid bucket capability + JEI plugin ABI.
 
 Fixes THREE JEI plugin startup failures from ONE root-cause jar
-(`adastra-26.4-1.16.26-neoforge.jar`, Terrarium License — bytecode patcher only,
+(`AdAstra-Suite-26.4.jar`, Terrarium License — bytecode patcher only,
 no upstream source committed):
 
 1. AE2 & Create JEI plugins crashing on startup with
@@ -57,7 +57,6 @@ from __future__ import annotations
 import argparse
 import os
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -65,9 +64,9 @@ import zipfile
 import zlib
 from pathlib import Path
 
-from jar_tools import atomic_replace
+from jar_tools import atomic_replace, find_asm_classpath as find_asm_cp, find_java_tools as find_jdk
 
-TARGET_JAR = "adastra-26.4-1.16.26-neoforge.jar"
+TARGET_JAR = "AdAstra-Suite-26.4.jar"
 NEOFORGE_CLASS = "earth/terrarium/adastra/neoforge/AdAstraNeoForge.class"
 PLUGIN_CLASS = "earth/terrarium/adastra/common/compat/jei/AdAstraJeiPlugin.class"
 CATEGORY_CLASSES = (
@@ -639,39 +638,6 @@ public final class PatchAdAstraJeiAndFluidCap {
     }
 }
 """
-
-
-def find_asm_cp(asm_dir_arg: str | None) -> str:
-    candidates: list[Path] = []
-    if asm_dir_arg:
-        candidates.append(Path(asm_dir_arg))
-    env_dir = os.environ.get("OALGO_ASM_DIR")
-    if env_dir:
-        candidates.append(Path(env_dir))
-    local_app = os.environ.get("LOCALAPPDATA")
-    if local_app:
-        candidates.append(Path(local_app) / "OalgoCraft" / "_client" / "libraries" / "org" / "ow2" / "asm")
-    candidates.append(Path.home() / "Documents" / "OalgoCraft Server" / "libraries" / "org" / "ow2" / "asm")
-    for base in candidates:
-        if base.is_dir():
-            jars = sorted(str(j) for j in base.rglob("*.jar"))
-            if any("asm-tree" in j for j in jars) and any("asm-util" in j for j in jars):
-                return os.pathsep.join(jars)
-    raise FileNotFoundError("Could not locate OW2 ASM jars (asm, asm-tree, asm-util); pass --asm-dir")
-
-
-def find_jdk() -> tuple[str, str]:
-    javac = os.environ.get("OALGO_JAVAC_EXE") or shutil.which("javac")
-    java = os.environ.get("OALGO_JAVA_EXE") or shutil.which("java")
-    if javac and java and Path(javac).is_file() and Path(java).is_file():
-        return javac, java
-    for root in (Path(r"C:\Program Files\Eclipse Adoptium"), Path(r"C:\oalgocraft\_build")):
-        if root.is_dir():
-            for jc in sorted(root.rglob("javac.exe"), reverse=True):
-                jv = jc.with_name("java.exe")
-                if jv.is_file():
-                    return str(jc), str(jv)
-    raise FileNotFoundError("JDK javac/java not found")
 
 
 def compile_helper(tmp: Path, asm_cp: str, javac: str) -> str:

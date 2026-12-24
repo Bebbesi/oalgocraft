@@ -37,7 +37,7 @@ import zipfile
 import zlib
 from pathlib import Path
 
-from jar_tools import atomic_replace
+from jar_tools import atomic_replace, find_asm_classpath as find_asm_cp
 
 HELPER = "PatchSoundPhysicsNullProxy"
 TARGET_CLASS = "com/sonicether/soundphysics/SoundPhysics.class"
@@ -224,27 +224,6 @@ public final class PatchSoundPhysicsNullProxy {
     }
 }
 """
-
-
-def find_asm_cp(explicit: str | None) -> str:
-    dirs = [explicit] if explicit else DEFAULT_ASM_DIRS
-    jars: dict[str, Path] = {}
-    for d in dirs:
-        if not d or not os.path.isdir(d):
-            continue
-        for p in sorted(Path(d).rglob("*.jar")):
-            name = p.name
-            if name.startswith("asm-") and not name.endswith(("-sources.jar", "-javadoc.jar")):
-                parts = name.split("-", 2)
-                if len(parts) >= 2:
-                    key = parts[1] if parts[1] in ("commons", "tree", "util", "analysis") else "core"
-                    jars[key] = p
-        if all(k in jars for k in ("core", "tree", "util", "analysis")):
-            break
-    missing = [k for k in ("core", "tree", "util", "analysis") if k not in jars]
-    if missing:
-        raise FileNotFoundError(f"Missing OW2 ASM jars ({missing}) in {dirs}")
-    return os.pathsep.join(str(jars[k]) for k in ("core", "tree", "util", "analysis"))
 
 
 def compile_helper(tmp: Path, asm_cp: str) -> str:

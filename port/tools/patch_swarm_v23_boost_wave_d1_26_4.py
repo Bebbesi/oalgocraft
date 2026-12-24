@@ -22,7 +22,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from jar_tools import sha256_file
+from jar_tools import find_asm_paths as find_asm_jars, find_java_tool as find_jdk_tool, sha256_file
 
 TARGETS: dict[str, Path] = {
     "mcjty": Path(r"C:\oalgocraft\_build\merged-suites-v4\McJty-Suite-26.4.jar"),
@@ -342,33 +342,6 @@ public class PatchWaveD1 {
     }
 }
 """
-
-
-def find_jdk_tool(name: str) -> str:
-    ext = ".exe" if os.name == "nt" else ""
-    for base in (os.environ.get("JAVA_HOME"), r"C:\oalgocraft\_build\jdk25"):
-        if base:
-            cand = Path(base) / "bin" / f"{name}{ext}"
-            if cand.is_file():
-                return str(cand)
-    found = shutil.which(name)
-    if found:
-        return found
-    raise FileNotFoundError(f"Could not locate {name}")
-
-
-def find_asm_jars() -> list[str]:
-    root = Path.home() / ".gradle" / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm"
-    jars: list[str] = []
-    for artifact in ("asm", "asm-tree", "asm-analysis"):
-        cands = sorted(
-            p for p in (root / artifact).rglob(f"{artifact}-9.*.jar")
-            if not p.name.endswith(("-sources.jar", "-javadoc.jar"))
-        )
-        if not cands:
-            raise FileNotFoundError(f"Missing OW2 ASM 9.x jar for {artifact}")
-        jars.append(str(cands[-1]))
-    return jars
 
 
 def compile_all(td_path: Path, javac: str, cp: str) -> Path:

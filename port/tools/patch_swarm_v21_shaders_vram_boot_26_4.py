@@ -50,6 +50,8 @@ import sys
 import tempfile
 import zipfile
 
+from jar_tools import find_asm_jars, find_java_tool
+
 ZIP_DT = (1980, 1, 1, 0, 0, 0)
 
 FALLINGLEAVES_ATLAS = "assets/fallingleaves/atlases/leaves.json"
@@ -563,59 +565,6 @@ public final class V21ShadersVramBootPatcher {
     }
 }
 '''
-
-
-def find_java_tool(name: str) -> str:
-    java_home = os.environ.get("JAVA_HOME")
-    if java_home:
-        cand = pathlib.Path(java_home) / "bin" / (name + (".exe" if os.name == "nt" else ""))
-        if cand.is_file():
-            return str(cand)
-    found = shutil.which(name)
-    if found:
-        return found
-    raise RuntimeError(f"Could not locate {name}; set JAVA_HOME to JDK 25.")
-
-
-def find_asm_jars(explicit_dir: str | None) -> list[pathlib.Path]:
-    needed = ("asm-", "asm-tree-", "asm-commons-", "asm-util-")
-    search_roots: list[pathlib.Path] = []
-    if explicit_dir:
-        search_roots.append(pathlib.Path(explicit_dir))
-    env_asm = os.environ.get("OALGO_ASM_DIR")
-    if env_asm:
-        search_roots.append(pathlib.Path(env_asm))
-    gradle_cache = pathlib.Path.home() / ".gradle" / "caches"
-    if gradle_cache.is_dir():
-        search_roots.append(gradle_cache)
-    m2 = pathlib.Path.home() / ".m2" / "repository" / "org" / "ow2" / "asm"
-    if m2.is_dir():
-        search_roots.append(m2)
-
-    found: dict[str, pathlib.Path] = {}
-    for root in search_roots:
-        if not root.exists():
-            continue
-        for p in root.rglob("asm*.jar"):
-            name = p.name
-            if not name.endswith(".jar") or "-sources" in name or "-javadoc" in name:
-                continue
-            for pref in needed:
-                if pref == "asm-":
-                    if not (name.startswith("asm-") and len(name) > 4 and name[4].isdigit()):
-                        continue
-                elif not name.startswith(pref):
-                    continue
-                if "9." in name:
-                    cur = found.get(pref)
-                    if cur is None or name > cur.name:
-                        found[pref] = p
-        if "asm-" in found and "asm-tree-" in found:
-            break
-
-    if "asm-" not in found or "asm-tree-" not in found:
-        raise RuntimeError("Could not find OW2 ASM 9.x jars (pass --asm-dir or set OALGO_ASM_DIR).")
-    return [found[k] for k in needed if k in found]
 
 
 def detect_target(jar_path: pathlib.Path, explicit: str | None) -> str | None:

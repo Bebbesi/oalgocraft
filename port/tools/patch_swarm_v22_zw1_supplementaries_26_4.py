@@ -40,13 +40,12 @@ from __future__ import annotations
 import argparse
 import os
 import pathlib
-import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
 
-from jar_tools import sha256_file
+from jar_tools import find_asm_jars, find_java_tool as find_java_bin, sha256_file
 
 ZIP_DT = (1980, 1, 1, 0, 0, 0)
 TARGET_REL = pathlib.Path("merged-suites-v4") / "Supplementaries-Suite-26.4.jar"
@@ -458,45 +457,6 @@ public final class SuppWave2Zw1Asm {
     }
 }
 """
-
-
-def find_java_bin(tool: str) -> str:
-    ext = ".exe" if os.name == "nt" else ""
-    java_home = os.environ.get("JAVA_HOME")
-    if java_home:
-        cand = pathlib.Path(java_home) / "bin" / f"{tool}{ext}"
-        if cand.is_file():
-            return str(cand)
-    found = shutil.which(tool)
-    if found:
-        return found
-    raise RuntimeError(f"Could not find {tool} (set JAVA_HOME or PATH)")
-
-
-def find_asm_jars(asm_dir: pathlib.Path | None) -> list[pathlib.Path]:
-    candidates: list[pathlib.Path] = []
-    if asm_dir is not None:
-        candidates.append(asm_dir)
-    env_dir = os.environ.get("OALGOCRAFT_ASM_DIR")
-    if env_dir:
-        candidates.append(pathlib.Path(env_dir))
-    home = pathlib.Path.home()
-    candidates.extend([
-        home / "Documents" / "OalgoCraft Server" / "libraries" / "org" / "ow2" / "asm",
-        home / ".gradle" / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm",
-    ])
-    for root in candidates:
-        if not root.exists():
-            continue
-        found = {}
-        for mod in ("asm", "asm-tree", "asm-commons", "asm-util"):
-            matches = sorted(root.rglob(f"{mod}-9.*.jar"), reverse=True)
-            matches = [m for m in matches if "-sources" not in m.name and "-javadoc" not in m.name]
-            if matches:
-                found[mod] = matches[0]
-        if "asm" in found and "asm-tree" in found:
-            return list(found.values())
-    raise RuntimeError("Could not locate OW2 ASM 9.x jars (pass --asm-dir or set OALGOCRAFT_ASM_DIR)")
 
 
 def resolve_jar(path_arg: pathlib.Path) -> pathlib.Path:

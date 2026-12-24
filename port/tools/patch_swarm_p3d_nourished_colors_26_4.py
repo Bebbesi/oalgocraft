@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""p3d fix for marieslib-0.1.2-beta.3.jar (Nourished magenta #FF00FF UI).
+"""p3d fix for Nourished-Suite-26.4.jar (Nourished magenta #FF00FF UI).
 
 Root cause:
   `dev.marie.framework.registry.MarieApiRegistries.onDatapackApplyBegin()`
@@ -47,9 +47,9 @@ import zipfile
 import zlib
 from pathlib import Path
 
-from jar_tools import atomic_replace
+from jar_tools import atomic_replace, find_asm_classpath as find_asm_cp
 
-TARGET_JAR = "marieslib-0.1.2-beta.3.jar"
+TARGET_JAR = "Nourished-Suite-26.4.jar"
 TARGET_CLASS = "dev/marie/framework/registry/MarieApiRegistries.class"
 DEFLATE_LEVEL = 6
 ENTRY_TIME = (2026, 4, 1, 0, 0, 0)
@@ -265,26 +265,6 @@ public final class PatchMarieApiRegistries {
     }
 }
 """
-
-
-def find_asm_cp(explicit: str | None) -> str:
-    dirs = [explicit] if explicit else DEFAULT_ASM_DIRS
-    jars: dict[str, Path] = {}
-    for d in dirs:
-        if not d or not os.path.isdir(d):
-            continue
-        for p in sorted(Path(d).rglob("*.jar")):
-            name = p.name
-            if name.startswith("asm-") and not name.endswith(("-sources.jar", "-javadoc.jar")):
-                prefix = name.split("-", 2)
-                if len(prefix) >= 2:
-                    key = prefix[1] if prefix[1] in ("commons", "tree", "util", "analysis") else "core"
-                    jars[key] = p
-    needed = ("core", "tree", "util", "analysis")
-    missing = [k for k in needed if k not in jars]
-    if missing:
-        raise FileNotFoundError(f"Missing OW2 ASM jars ({missing}) in {dirs}")
-    return os.pathsep.join(str(jars[k]) for k in needed)
 
 
 def compile_helper(tmp: Path, asm_cp: str) -> str:

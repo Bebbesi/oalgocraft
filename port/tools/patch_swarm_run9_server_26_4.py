@@ -2,7 +2,7 @@
 """Swarm Run 9 (MC 26.4 / NeoForge 26.4.0.32-beta) dedicated-server guard patcher.
 
 Deterministic, idempotent --apply / --check script covering ONLY:
-  mods/ImmediatelyFast-NeoForge-1.18.0+26.4.jar
+  mods/ClientQoL-Suite-26.4.jar
 
 Root cause (#112 / #115):
   On a dedicated server with all 324 client jars dropped in verbatim, NeoForge
@@ -39,9 +39,9 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from jar_tools import is_signature_entry
+from jar_tools import find_asm_paths as find_asm_jars, is_signature_entry
 
-IF_JAR = "ImmediatelyFast-NeoForge-1.18.0+26.4.jar"
+IF_JAR = "ClientQoL-Suite-26.4.jar"
 TARGET_JARS = (IF_JAR,)
 TARGET_SET = set(TARGET_JARS)
 
@@ -81,7 +81,7 @@ import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.util.CheckClassAdapter;
 
 public final class SwarmRun9ServerPatcher {
-    private static final String IF_JAR = "ImmediatelyFast-NeoForge-1.18.0+26.4.jar";
+    private static final String IF_JAR = "ClientQoL-Suite-26.4.jar";
     private static final String PLUGIN_OWNER = "net/raphimc/immediatelyfast/injection/ImmediatelyFastMixinPlugin";
     private static final String PLUGIN_ENTRY = PLUGIN_OWNER + ".class";
 
@@ -374,23 +374,6 @@ public final class SwarmRun9ServerPatcher {
     }
 }
 """
-
-
-def find_asm_jars(explicit_dir: str | None) -> list[str]:
-    candidates: list[Path] = []
-    if explicit_dir:
-        candidates.append(Path(explicit_dir))
-    repo_root = Path(__file__).resolve().parents[2]
-    candidates.append(repo_root / "_client" / "libraries" / "org" / "ow2" / "asm")
-    local_app_data = os.environ.get("LOCALAPPDATA")
-    if local_app_data:
-        candidates.append(Path(local_app_data) / "OalgoCraft" / "_client" / "libraries" / "org" / "ow2" / "asm")
-    for base in candidates:
-        if base.is_dir():
-            jars = sorted(str(p) for p in base.rglob("*.jar"))
-            if jars:
-                return jars
-    return []
 
 
 def find_executable(name: str, fallbacks: list[Path]) -> str:

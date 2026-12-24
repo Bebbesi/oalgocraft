@@ -39,7 +39,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from jar_tools import sha256_file
+from jar_tools import find_asm_paths as find_asm_jars, find_java_tool as find_jdk_tool, sha256_file
 
 DEFAULT_JAR = Path(r"C:\oalgocraft\_build\missing-mods-staged\arphex-26.4.jar")
 CLS_EXTRA = "net/arphex/extras/ExtraProceduresSupport.class"
@@ -545,33 +545,6 @@ public class PatchArphexRenderGate {
     }
 }
 """
-
-
-def find_jdk_tool(name: str) -> str:
-    for base in (os.environ.get("JAVA_HOME"), r"C:\oalgocraft\_build\jdk25"):
-        if base:
-            cand = Path(base) / "bin" / f"{name}.exe"
-            if cand.is_file():
-                return str(cand)
-    found = shutil.which(name)
-    if found:
-        return found
-    raise FileNotFoundError(f"Could not locate {name}")
-
-
-def find_asm_jars() -> list[str]:
-    root = Path.home() / ".gradle" / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm"
-    jars: list[str] = []
-    for artifact in ("asm", "asm-tree", "asm-analysis"):
-        adir = root / artifact
-        cands = sorted(
-            p for p in adir.rglob(f"{artifact}-9.*.jar")
-            if not p.name.endswith(("-sources.jar", "-javadoc.jar"))
-        )
-        if not cands:
-            raise FileNotFoundError(f"Missing OW2 ASM 9.x jar for {artifact}")
-        jars.append(str(cands[-1]))
-    return jars
 
 
 def rewrite_jar(jar_path: Path, updates: dict[str, bytes]) -> None:

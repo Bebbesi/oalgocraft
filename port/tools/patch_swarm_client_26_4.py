@@ -82,7 +82,7 @@ import zlib
 from pathlib import Path
 from typing import Any
 
-from jar_tools import is_signature_entry
+from jar_tools import find_asm_paths as find_asm_jars, is_signature_entry
 
 SUPP_JAR = "supplementaries-26.1.2-4.0.3-neoforge.jar"
 MTS_JAR = "Immersive-Vehicles-26.4-24.0.0.jar"
@@ -828,23 +828,6 @@ public final class SwarmClientPatcher {
     }
 }
 """
-
-
-def find_asm_jars(explicit_dir: str | None) -> list[str]:
-    candidates: list[Path] = []
-    if explicit_dir:
-        candidates.append(Path(explicit_dir))
-    repo_root = Path(__file__).resolve().parents[2]
-    candidates.append(repo_root / "_client" / "libraries" / "org" / "ow2" / "asm")
-    local_app_data = os.environ.get("LOCALAPPDATA")
-    if local_app_data:
-        candidates.append(Path(local_app_data) / "OalgoCraft" / "_client" / "libraries" / "org" / "ow2" / "asm")
-    for base in candidates:
-        if base.is_dir():
-            jars = sorted(str(p) for p in base.rglob("*.jar"))
-            if jars:
-                return jars
-    return []
 
 
 def find_executable(name: str, fallbacks: list[Path]) -> str:

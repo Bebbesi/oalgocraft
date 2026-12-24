@@ -25,13 +25,12 @@ from __future__ import annotations
 import argparse
 import os
 import pathlib
-import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
 
-from jar_tools import is_signature_entry as is_sig_entry
+from jar_tools import find_asm_jars, find_java_tools as find_jdk_bin, is_signature_entry as is_sig_entry
 
 TARGETS: dict[str, list[str]] = {
     "ironfurnaces": [
@@ -281,72 +280,6 @@ public final class V23IronFurnacesPointBlankPatcher implements Opcodes {
     }
 }
 """
-
-
-def find_asm_jars(asm_dir: str | None = None) -> list[pathlib.Path]:
-    required_prefixes = ("asm-9.", "asm-tree-9.", "asm-util-9.", "asm-analysis-9.")
-    if not asm_dir:
-        env_cp = os.environ.get("OALGO_ASM_CP", "").strip()
-        if env_cp:
-            parts = [pathlib.Path(p) for p in env_cp.split(os.pathsep) if p.strip()]
-            if all(p.is_file() for p in parts) and len(parts) >= 4:
-                return parts
-
-    repo_root = pathlib.Path(__file__).resolve().parents[2]
-    search_roots: list[pathlib.Path] = []
-    if asm_dir:
-        search_roots.append(pathlib.Path(asm_dir))
-    else:
-        local_app = os.environ.get("LOCALAPPDATA", "").strip()
-        if local_app:
-            search_roots.append(
-                pathlib.Path(local_app) / "OalgoCraft" / "_client" / "libraries" / "org" / "ow2" / "asm"
-            )
-        search_roots.extend(
-            [
-                pathlib.Path.home() / ".gradle" / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm",
-                repo_root.parent / "_build",
-            ]
-        )
-
-    for root in search_roots:
-        if not root.is_dir():
-            continue
-        by_prefix: dict[str, pathlib.Path] = {}
-        for candidate in sorted(root.rglob("asm*.jar")):
-            name = candidate.name
-            if "-sources" in name or "-javadoc" in name:
-                continue
-            for pfx in required_prefixes:
-                if name.startswith(pfx):
-                    by_prefix[pfx] = candidate
-        if all(pfx in by_prefix for pfx in required_prefixes):
-            return [by_prefix[pfx] for pfx in required_prefixes]
-
-    raise RuntimeError("Could not locate OW2 ASM 9.x jars (asm, asm-tree, asm-util, asm-analysis)")
-
-
-def find_jdk_bin() -> tuple[str, str]:
-    java_home = os.environ.get("JAVA_HOME", "").strip()
-    if java_home:
-        javac = pathlib.Path(java_home) / "bin" / ("javac.exe" if os.name == "nt" else "javac")
-        java = pathlib.Path(java_home) / "bin" / ("java.exe" if os.name == "nt" else "java")
-        if javac.is_file() and java.is_file():
-            return str(javac), str(java)
-    javac_path = shutil.which("javac")
-    java_path = shutil.which("java")
-    if javac_path and java_path:
-        return javac_path, java_path
-    repo_root = pathlib.Path(__file__).resolve().parents[2]
-    for base in (
-        repo_root.parent / "_build" / "jdk25" / "bin",
-        pathlib.Path(r"C:\oalgocraft\_build\jdk25\bin"),
-    ):
-        javac = base / ("javac.exe" if os.name == "nt" else "javac")
-        java = base / ("java.exe" if os.name == "nt" else "java")
-        if javac.is_file() and java.is_file():
-            return str(javac), str(java)
-    raise RuntimeError("Could not locate javac/java on PATH, JAVA_HOME, or _build/jdk25")
 
 
 def run_asm(target: str, mode: str, work_dir: pathlib.Path, class_path: pathlib.Path, asm_dir: str | None) -> int:

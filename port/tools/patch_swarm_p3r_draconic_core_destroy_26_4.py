@@ -44,7 +44,7 @@ Draconic Evolution core is destroyed in Creative mode:
         reverts cleanly and all stabilizers unlink.
      c) In `TileEnergyCore.preRemoveSideEffects(BlockPos, BlockState)`: invoke `this.onRemoved()`
         whenever `this.level != null`, then delegate to `super.preRemoveSideEffects(pos, state)`.
-   - Disjoint from `patch_swarm_run3_assets_26_4.py`, `patch_swarm_p3p_gui_text_alpha_26_4.py` (#167),
+   - Disjoint from `patch_swarm_run3_assets_26_4.py`, `patch_swarm_v24_gui_text_alpha_26_4.py`,
      `patch_swarm_p3q_de_custom_items_26_4.py` (#172), and `patch_swarm_p3r_de_chest_mobsoul_26_4.py` (#178).
 
 Usage:
@@ -63,6 +63,8 @@ import sys
 import tempfile
 import zipfile
 from pathlib import Path
+
+from jar_tools import find_asm_paths as find_asm_jars
 
 BC_JAR = "BrandonsCore-26.4-3.2.1.9999.jar"
 DE_JAR = "Draconic-Evolution-26.4-3.1.4.9999.jar"
@@ -714,28 +716,6 @@ def find_exe(candidates: tuple[str, ...], fallback_name: str) -> str:
     if found:
         return found
     raise FileNotFoundError(f"Could not find {fallback_name}")
-
-
-def find_asm_jars(explicit_dir: str | None) -> list[str]:
-    roots = [Path(explicit_dir)] if explicit_dir else [Path(r) for r in DEFAULT_ASM_ROOTS]
-    needed = ("asm", "asm-tree", "asm-util", "asm-analysis")
-    best: dict[str, Path] = {}
-    for root in roots:
-        if not root.exists():
-            continue
-        for p in root.rglob("*.jar"):
-            name = p.name
-            if "sources" in name or "javadoc" in name:
-                continue
-            for art in needed:
-                if name.startswith(f"{art}-9.") and name.endswith(".jar"):
-                    prev = best.get(art)
-                    if prev is None or name > prev.name:
-                        best[art] = p
-    missing = [a for a in needed if a not in best]
-    if missing:
-        raise FileNotFoundError(f"Missing OW2 ASM 9.x jars {missing} under {[str(r) for r in roots]}")
-    return [str(best[a]) for a in needed]
 
 
 def verify_zip_integrity(jar_path: Path) -> None:

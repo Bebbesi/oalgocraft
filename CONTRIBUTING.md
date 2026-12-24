@@ -56,6 +56,14 @@ One file per task, `agents/tasks/<id>.json`:
 `status` is `todo`, `blocked` or `done`; "in progress" is the lock plus its claim commit. Priority 1 is highest.
 Push early: `status` reads your task notes from your branch, so others see problems before the PR.
 
+## Patches for mod jars
+
+The mod jars are not in git, so a patch that nobody applies again after a mod update is lost, and its bug comes back
+without an error. `port/jar-patches.json` is the one list of all patches. If you add or change a
+`port/tools/patch_*.py`, add it to the list in the same pull request:
+[documentation/JAR_PATCHES.md](documentation/JAR_PATCHES.md) shows how. For now a missing script only gives a warning.
+It will become an error once the open work is merged.
+
 ## Needing another block
 
 Do not edit its files. Add a task file for that block that says what you need, list it in your task's `depends_on`,

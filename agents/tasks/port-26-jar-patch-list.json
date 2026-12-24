@@ -1,0 +1,17 @@
+{
+  "id": "port-26-jar-patch-list",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "One list of the patches for the mod jars",
+  "description": "The mod jars are not in git and are changed by more than 460 scripts, but nothing says which script belongs to which jar, how to start it and in which order. After a mod update or a new fusion a forgotten patch brings an old bug back without an error. port/jar-patches.json is now the one list, and port/tools/jar_patches.py checks and applies it.",
+  "depends_on": [],
+  "touches": [
+    "CONTRIBUTING.md",
+    "agents/blocks.json",
+    "scripts/ci_checks.py",
+    "scripts/test_ci.py",
+    "documentation/JAR_PATCHES.md"
+  ],
+  "notes": "Katseisu asked for this and for a gradual change: new scripts that are not listed only give a warning for now."
+}

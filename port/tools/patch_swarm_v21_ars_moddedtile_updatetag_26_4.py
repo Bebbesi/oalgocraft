@@ -44,7 +44,7 @@ import sys
 import tempfile
 import zipfile
 
-from jar_tools import sha256_file
+from jar_tools import find_asm_jars, find_java_tool as find_jdk_tool, sha256_file
 
 ZIP_DT = (1980, 1, 1, 0, 0, 0)
 
@@ -163,60 +163,6 @@ public final class V21ArsModdedTileUpdateTagPatcher {
     }
 }
 '''
-
-
-def find_jdk_tool(tool_name: str) -> str:
-    exe = f"{tool_name}.exe" if os.name == "nt" else tool_name
-    java_home = os.environ.get("JAVA_HOME")
-    if java_home:
-        cand = pathlib.Path(java_home) / "bin" / exe
-        if cand.is_file():
-            return str(cand)
-    found = shutil.which(tool_name)
-    if found:
-        return found
-    raise FileNotFoundError(
-        f"Could not locate {tool_name}. Set JAVA_HOME or ensure {tool_name} is on PATH."
-    )
-
-
-def find_asm_jars(asm_dir: pathlib.Path | None) -> list[pathlib.Path]:
-    search_roots: list[pathlib.Path] = []
-    if asm_dir is not None:
-        search_roots.append(asm_dir)
-    for env_key in ("OALGO_ASM_DIR", "ASM_JAR_DIR"):
-        env_dir = os.environ.get(env_key)
-        if env_dir:
-            search_roots.append(pathlib.Path(env_dir))
-    search_roots.append(pathlib.Path.home() / ".gradle" / "caches")
-    search_roots.append(pathlib.Path.home() / ".m2" / "repository" / "org" / "ow2" / "asm")
-
-    found: dict[str, list[pathlib.Path]] = {"asm": [], "asm-tree": [], "asm-commons": []}
-    for root in search_roots:
-        if not root.exists():
-            continue
-        for p in root.rglob("asm*-9.*.jar"):
-            name = p.name
-            if name.endswith("-sources.jar") or name.endswith("-javadoc.jar"):
-                continue
-            if name.startswith("asm-9."):
-                found["asm"].append(p)
-            elif name.startswith("asm-tree-9."):
-                found["asm-tree"].append(p)
-            elif name.startswith("asm-commons-9."):
-                found["asm-commons"].append(p)
-        if found["asm"] and found["asm-tree"]:
-            break
-
-    if not found["asm"] or not found["asm-tree"]:
-        raise FileNotFoundError(
-            "Could not locate OW2 ASM 9.x jars (asm-9.*.jar and asm-tree-9.*.jar). "
-            "Pass --asm-dir or set OALGO_ASM_DIR."
-        )
-    result = [sorted(found["asm"])[-1], sorted(found["asm-tree"])[-1]]
-    if found["asm-commons"]:
-        result.append(sorted(found["asm-commons"])[-1])
-    return result
 
 
 def compile_java_patcher(work_dir: pathlib.Path, asm_jars: list[pathlib.Path], javac_bin: str) -> pathlib.Path:

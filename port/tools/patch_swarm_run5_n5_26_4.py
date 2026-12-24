@@ -54,7 +54,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from jar_tools import is_signature_entry
+from jar_tools import find_asm_paths as find_asm_jars, is_signature_entry
 
 IMMERSIVE_SUITE_JAR = "Immersive-Suite-26.4.jar"
 BBQ_JAR = "barbequesdelight-1.3.0.jar"
@@ -746,23 +746,6 @@ public final class SwarmRun5N5Patcher {
     }
 }
 """
-
-
-def find_asm_jars(explicit_dir: str | None) -> list[str]:
-    candidates: list[Path] = []
-    if explicit_dir:
-        candidates.append(Path(explicit_dir))
-    repo_root = Path(__file__).resolve().parents[2]
-    candidates.append(repo_root / "_client" / "libraries" / "org" / "ow2" / "asm")
-    local_app_data = os.environ.get("LOCALAPPDATA")
-    if local_app_data:
-        candidates.append(Path(local_app_data) / "OalgoCraft" / "_client" / "libraries" / "org" / "ow2" / "asm")
-    for base in candidates:
-        if base.is_dir():
-            jars = sorted(str(p) for p in base.rglob("*.jar"))
-            if jars:
-                return jars
-    return []
 
 
 def find_executable(name: str, fallbacks: list[Path]) -> str:

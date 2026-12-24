@@ -18,7 +18,7 @@ Root cause:
   state.getValue(UrnBlock.TREASURE) and throws IllegalArgumentException.
 
 Fixes applied (1 jar, 2 classes, 2 methods, 2 ASM sites):
-  supplementaries-26.1.2-4.0.3-neoforge.jar:
+  Supplementaries-Suite-26.4.jar:
     1. net/mehvahdjukaar/supplementaries/common/entities/FallingUrnEntity.<init>(EntityType, Level)V:
        After super(type, level), call
        this.setBlockState(((Block) ModRegistry.URN.get()).defaultBlockState())
@@ -53,7 +53,7 @@ import zipfile
 import zlib
 from pathlib import Path
 
-SUPP_JAR = "supplementaries-26.1.2-4.0.3-neoforge.jar"
+SUPP_JAR = "Supplementaries-Suite-26.4.jar"
 TARGET_JARS = (SUPP_JAR,)
 DEFLATE_LEVEL = 6
 ENTRY_TIME = (2026, 4, 1, 0, 0, 0)
