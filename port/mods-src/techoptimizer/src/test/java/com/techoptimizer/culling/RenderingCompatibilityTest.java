@@ -55,6 +55,18 @@ class RenderingCompatibilityTest {
     }
 
     @Test
+    void detectsRadianteAsShaderModForConservativeFrustum() {
+        RenderingCompatibility compat = new RenderingCompatibility(RenderingCompatibility.MOD_RADIANTE::equals);
+
+        assertTrue(compat.isRadianteLoaded());
+        assertTrue(compat.isShaderModActive());
+        assertTrue(compat.shouldUseConservativeFrustumForShaders());
+        assertTrue(compat.isNativeVulkanPipeline());
+        assertTrue(compat.getDetectedMods().get(RenderingCompatibility.MOD_RADIANTE));
+        assertTrue(compat.getCompatibilitySummary().contains("Radiante"));
+    }
+
+    @Test
     void draconicMultiblockVisualsAreNeverOptimized() {
         RenderingCompatibility compat = new RenderingCompatibility(modId -> false);
         assertTrue(compat.shouldBypassBlockEntityOptimization("draconicevolution", "draconicevolution:reactor_core"));
