@@ -4,7 +4,7 @@
   "priority": 1,
   "status": "todo",
   "title": "Apply three lost fixes to the jars and publish them",
-  "description": "Run jar_patches.py apply on a copy of the current client and server jars, then publish the changed ones: AE2, AdAstra, AlmostReliable, Create, ImmersiveEngineering, Quark and RefinedStorage suites and QoL-Bundle. Until then breaking a chemical storage block of Refined Storage loses its contents, and drawing a player that Quark counts as a developer crashes the client.",
+  "description": "Run jar_patches.py apply on a copy of the current client and server jars, then publish the changed ones: AE2, AdAstra, AlmostReliable, Create, ImmersiveEngineering, Quark and RefinedStorage suites and QoL-Bundle. patch_swarm_p3p_gui_text_alpha changes 23 more jars; the list has their names. Until then breaking a chemical storage block of Refined Storage loses its contents, and drawing a player that Quark counts as a developer crashes the client.",
   "depends_on": [
     "port-26-lost-jar-patches"
   ],

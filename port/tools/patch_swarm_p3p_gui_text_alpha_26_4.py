@@ -1,24 +1,12 @@
 #!/usr/bin/env python3
-"""p3p fix for remaining hardcoded 24-bit RGB (alpha=0) text() colors across tech/GUI mods (MC 26.4).
+"""Fix GUI text that is invisible in MC 26.4 because its color has no alpha, in every mod jar.
 
-Root cause (discovered during p3o Schematicannon audit):
-  In MC 26.4, `GuiGraphicsExtractor.text(Font, FormattedCharSequence, int, int, int, boolean)`
-  silently skips rendering whenever `ARGB.alpha(color) == 0`.
-  After PR #162 fixed Create-Suite's 80 sites, static bytecode scanning identified 178
-  additional hardcoded `0x00RRGGBB` literals across 34 JARs. This patcher targets the
-  12 highest-impact tech/GUI JARs (125 sites) without touching Create-Suite, Mantle,
-  LetsDo-Suite, ArsNouveau-Suite, or Ad Astra:
-    - FluxNetworks-26.4-8.1.0-SNAPSHOT.jar (30)
-    - Nourished-Suite-26.4.jar (32)
-    - Quark-Suite-26.4.jar (18)
-    - ETF-EMF-Suite-26.4.jar (11)
-    - NaturesAura-Suite-26.4.jar (11)
-    - Titanium-Suite-26.4.jar (10)
-    - pneumaticcraft-repressurized-8.2.25+mc26.4.jar (5)
-    - AE2-Suite-26.4.jar (3)
-    - EnderIO-Suite-26.4.jar (2)
-    - Storage-Addons-Suite-26.4.jar (2)
-    - Tinkers-Suite-26.4.jar (1)
+Root cause:
+  Older versions drew a text color without alpha, such as `0x404040`, as opaque. In MC 26.4
+  `GuiGraphicsExtractor.text(Font, FormattedCharSequence, int, int, int, boolean)`
+  skips the text without an error whenever `ARGB.alpha(color) == 0`.
+  Mods that still pass such a constant draw nothing. This script looks at every jar, not at a
+  list of names, so mods that are added or updated later are covered too.
 
 Fix (idempotent, deterministic, content-matched, OW2 ASM 9.x + CheckClassAdapter +
 BasicVerifier, strictly preserving ZIP_STORED on all *.jar entries and dirs):
@@ -45,20 +33,6 @@ import zipfile
 from pathlib import Path
 
 from jar_tools import find_asm_classpath as find_asm_cp, find_java_tool as find_jdk_tool
-
-TARGET_JARS = {
-    "FluxNetworks-26.4-8.1.0-SNAPSHOT.jar",
-    "Nourished-Suite-26.4.jar",
-    "Quark-Suite-26.4.jar",
-    "ETF-EMF-Suite-26.4.jar",
-    "NaturesAura-Suite-26.4.jar",
-    "Titanium-Suite-26.4.jar",
-    "pneumaticcraft-repressurized-8.2.25+mc26.4.jar",
-    "AE2-Suite-26.4.jar",
-    "EnderIO-Suite-26.4.jar",
-    "Storage-Addons-Suite-26.4.jar",
-    "Tinkers-Suite-26.4.jar",
-}
 
 DEFLATE_LEVEL = 6
 ENTRY_TIME = (2026, 4, 1, 0, 0, 0)
@@ -176,7 +150,7 @@ def discover_targets(paths: list[str]) -> list[Path]:
             out.append(p)
         elif p.is_dir():
             for child in sorted(p.iterdir()):
-                if child.is_file() and child.name in TARGET_JARS:
+                if child.is_file() and child.suffix.lower() == ".jar":
                     out.append(child)
     return out
 
