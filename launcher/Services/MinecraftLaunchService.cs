@@ -106,7 +106,10 @@ public sealed class MinecraftLaunchService
     public Process StartGame(GameSession session)
     {
         if (!IsTrackedGameRunning())
+        {
             DiskMaintenanceService.CleanPreLaunch(Paths.ClientRoot, Paths.GameDirectory, Paths.Platform.NeoForge);
+            ShaderConflictGuard.MoveConflictingIrisToBackup(Path.Combine(Paths.GameDirectory, "mods"));
+        }
 
         var (startInfo, aotPlan) = CreateStartInfo(session);
         var logDirectory = Path.Combine(Paths.GameDirectory, "logs");
