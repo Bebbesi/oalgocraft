@@ -8,8 +8,10 @@ coloredCutoutModelCopyLayerRender(parentModel, model, ...). In 1.21 that method 
 layer: copyPropertiesTo, prepareMobModel and setupAnim. The port kept only the draw call, so these layers stay in the
 default pose over a body that moves, and the mob looks like two models on top of each other.
 
-Fix: remember the render state while a layer draws, and run setupAnim(state) on the layer's model before drawing it. The
-body goes through the same call with the same state, so both get the same pose.
+Fix: remember the render state while a layer draws, and draw the layer's model with vanilla's
+RenderLayer.renderColoredCutoutModel(model, ..., state, color, order). It submits the model the same way as the body, so
+both get the same pose from setupAnim(state) and the same depth. Posing the model but recording its vertices in Goety's
+own buffer is not enough: the two surfaces then flicker into each other, for example on the shields of the Wildfire.
 
 Exit codes:
   0: patched (or already patched)
@@ -40,8 +42,18 @@ import org.objectweb.asm.tree.*;
 public final class PatchGoetyLayerPose implements Opcodes {
     private static final String STATE = "com/Polarice3/Goety/client/render/GoetyRenderState";
     private static final String MODEL = "net/minecraft/client/model/EntityModel";
+    private static final String BASE_MODEL = "net/minecraft/client/model/Model";
+    private static final String TEXTURE = "net/minecraft/resources/Identifier";
+    private static final String POSE = "com/mojang/blaze3d/vertex/PoseStack";
+    private static final String ENTITY = "net/minecraft/world/entity/Entity";
+    private static final String LAYER = "net/minecraft/client/renderer/entity/layers/RenderLayer";
+    private static final String LIVING_STATE = "net/minecraft/client/renderer/entity/state/LivingEntityRenderState";
+    private static final String BUFFERS = "com/Polarice3/Goety/client/render/GoetyBufferSource";
+    private static final String COLLECTOR = "net/minecraft/client/renderer/SubmitNodeCollector";
     private static final String FIELD = "oalgo$state";
-    private static final String POSE = "oalgo$pose";
+    private static final String DRAW = "oalgo$drawLikeBody";
+    private static final String FIRST_VERSION_POSE = "oalgo$pose";
+    private static final int ORDER_AFTER_BODY = 1;
 
     private static final class Mismatch extends RuntimeException {
         Mismatch(String message) { super(message); }
@@ -67,8 +79,8 @@ public final class PatchGoetyLayerPose implements Opcodes {
         return new FieldInsnNode(opcode, node.name, FIELD, "L" + STATE + ";");
     }
 
-    private static void patch(ClassNode node) {
-        // submit(): state = state argument, render(...), state = null, so that no entity is kept after drawing
+    /** submit(): state = state argument, render(...), state = null, so that no entity is kept after drawing */
+    private static void rememberState(ClassNode node) {
         MethodNode submit = method(node, "submit", "(Lcom/mojang/blaze3d/vertex/PoseStack;"
                 + "Lnet/minecraft/client/renderer/SubmitNodeCollector;IL" + STATE + ";FF)V");
         MethodInsnNode created = null;
@@ -86,40 +98,64 @@ public final class PatchGoetyLayerPose implements Opcodes {
         forget.add(new InsnNode(ACONST_NULL));
         forget.add(state(node, PUTSTATIC));
         submit.instructions.insert(onlyCall(submit, "render"), forget);
-
-        // coloredCutoutModelCopyLayerRender(parentModel, model, ...): pose(model) before the draw call
-        MethodNode copy = method(node, "coloredCutoutModelCopyLayerRender", "(L" + MODEL + ";L" + MODEL + ";");
-        onlyCall(copy, "renderColoredCutoutModel");
-        MethodInsnNode invisible = onlyCall(copy, "isInvisible");
-        if (!(invisible.getNext() instanceof JumpInsnNode skip) || skip.getOpcode() != IFNE) {
-            throw new Mismatch("unexpected code in " + copy.name);
-        }
-        InsnList pose = new InsnList();
-        pose.add(new VarInsnNode(ALOAD, 1));
-        pose.add(new MethodInsnNode(INVOKESTATIC, node.name, POSE, "(L" + MODEL + ";)V", false));
-        copy.instructions.insert(skip, pose);
-
         node.fields.add(new FieldNode(ACC_PRIVATE | ACC_STATIC | ACC_SYNTHETIC, FIELD, "L" + STATE + ";", null, null));
+    }
 
-        // if (state != null) model.setupAnim(state);
-        MethodNode helper = new MethodNode(ACC_PRIVATE | ACC_STATIC | ACC_SYNTHETIC, POSE, "(L" + MODEL + ";)V",
-                null, null);
-        LabelNode end = new LabelNode();
-        helper.instructions.add(state(node, GETSTATIC));
-        helper.instructions.add(new JumpInsnNode(IFNULL, end));
-        helper.instructions.add(new VarInsnNode(ALOAD, 0));
-        helper.instructions.add(state(node, GETSTATIC));
-        helper.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, MODEL, "setupAnim", "(Ljava/lang/Object;)V", false));
-        helper.instructions.add(end);
-        helper.instructions.add(new FrameNode(F_SAME, 0, null, 0, null));
-        helper.instructions.add(new InsnNode(RETURN));
-        node.methods.add(helper);
+    /** The first version of this script only posed the model. Take its call out; the state it remembers stays. */
+    private static void removeFirstVersion(ClassNode node) {
+        MethodNode copy = method(node, "coloredCutoutModelCopyLayerRender", "(L" + MODEL + ";L" + MODEL + ";");
+        MethodInsnNode pose = onlyCall(copy, FIRST_VERSION_POSE);
+        copy.instructions.remove(pose.getPrevious());
+        copy.instructions.remove(pose);
+        node.methods.removeIf(m -> m.name.equals(FIRST_VERSION_POSE));
+    }
+
+    private static void patch(ClassNode node) {
+        if (node.methods.stream().anyMatch(m -> m.name.equals(FIRST_VERSION_POSE))) removeFirstVersion(node);
+        else rememberState(node);
+
+        // coloredCutoutModelCopyLayerRender(parentModel, model, ...): drawLikeBody(...) instead of the own draw call
+        MethodNode copy = method(node, "coloredCutoutModelCopyLayerRender", "(L" + MODEL + ";L" + MODEL + ";");
+        MethodInsnNode original = onlyCall(copy, "renderColoredCutoutModel");
+        String expected = "(L" + BASE_MODEL + ";L" + TEXTURE + ";L" + POSE + ";L" + BUFFERS + ";IL" + ENTITY + ";I)V";
+        if (!original.desc.equals(expected)) {
+            throw new Mismatch("unexpected call " + original.desc);
+        }
+        copy.instructions.set(original, new MethodInsnNode(INVOKESTATIC, node.name, DRAW, original.desc, false));
+        node.methods.add(drawLikeBody(node, original));
+    }
+
+    /**
+     * if (state == null) original(model, texture, pose, buffers, light, entity, color);
+     * else RenderLayer.renderColoredCutoutModel(model, texture, pose, buffers.getCollector(), light, state, color, 1);
+     */
+    private static MethodNode drawLikeBody(ClassNode node, MethodInsnNode original) {
+        MethodNode m = new MethodNode(ACC_PRIVATE | ACC_STATIC | ACC_SYNTHETIC, DRAW, original.desc, null, null);
+        LabelNode known = new LabelNode();
+        InsnList code = m.instructions;
+        code.add(state(node, GETSTATIC));
+        code.add(new JumpInsnNode(IFNONNULL, known));
+        for (int i = 0; i <= 6; i++) code.add(new VarInsnNode(i == 4 || i == 6 ? ILOAD : ALOAD, i));
+        code.add(new MethodInsnNode(INVOKESTATIC, original.owner, original.name, original.desc, false));
+        code.add(new InsnNode(RETURN));
+        code.add(known);
+        code.add(new FrameNode(F_SAME, 0, null, 0, null));
+        for (int i = 0; i <= 3; i++) code.add(new VarInsnNode(ALOAD, i));
+        code.add(new MethodInsnNode(INVOKEVIRTUAL, BUFFERS, "getCollector", "()L" + COLLECTOR + ";", false));
+        code.add(new VarInsnNode(ILOAD, 4));
+        code.add(state(node, GETSTATIC));
+        code.add(new VarInsnNode(ILOAD, 6));
+        code.add(new LdcInsnNode(ORDER_AFTER_BODY));
+        code.add(new MethodInsnNode(INVOKESTATIC, LAYER, "renderColoredCutoutModel", "(L" + BASE_MODEL + ";L" + TEXTURE
+                + ";L" + POSE + ";L" + COLLECTOR + ";IL" + LIVING_STATE + ";II)V", false));
+        code.add(new InsnNode(RETURN));
+        return m;
     }
 
     public static void main(String[] args) throws Exception {
         ClassNode node = new ClassNode();
         new ClassReader(Files.readAllBytes(Path.of(args[1]))).accept(node, 0);
-        if (node.fields.stream().anyMatch(f -> f.name.equals(FIELD))) {
+        if (node.methods.stream().anyMatch(m -> m.name.equals(DRAW))) {
             System.out.println("ALREADY_PATCHED " + node.name);
             return;
         }

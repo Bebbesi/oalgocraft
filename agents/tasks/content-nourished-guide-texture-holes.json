@@ -1,0 +1,11 @@
+{
+  "id": "content-nourished-guide-texture-holes",
+  "block": "content",
+  "priority": 3,
+  "status": "done",
+  "title": "Close the holes in the Nourished guide",
+  "description": "The texture of the guide book that every player gets on the first join has 241 transparent or half transparent pixels inside the cover, so the ground shows through the item in the hand. kubejs/assets/nourished/textures/item/nourished_book.png replaces it: the holes take the color of the pixels around them and the outline is solid.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Same size as the original (64x64). Generated from the texture of nourished-0.2.7-beta.5.jar: a pixel under alpha 128 that the outside cannot reach takes the median color of its solid neighbors, pixels outside become fully transparent, all others fully opaque with their own color."
+}

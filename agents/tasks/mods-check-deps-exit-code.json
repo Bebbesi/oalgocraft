@@ -2,10 +2,10 @@
   "id": "mods-check-deps-exit-code",
   "block": "mods",
   "priority": 2,
-  "status": "todo",
+  "status": "done",
   "title": "check_deps.py succeeds when dependencies are missing",
   "description": "It prints missing mandatory dependencies and still exits 0, so tests and agents count it as passed. Exit non-zero on a real miss and ignore self-provided entries. Done: a test with a missing dependency fails.",
   "depends_on": [],
   "touches": [],
-  "notes": ""
+  "notes": "The owner of a dependency was read from the dependency itself, so every miss looked like a mod that requires itself and scripts/ci_jar_checks.py dropped it. The one known case, esl, is inside the create_new_age jar under META-INF/jars: the paths of inner jars now come from META-INF/jarjar/metadata.json. Tests in scripts/test_ci.py."
 }

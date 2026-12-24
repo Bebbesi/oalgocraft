@@ -1,12 +1,12 @@
 """Tests of the CI checkers (scripts/ci_coverage.py) and the Age resolver of the registry snapshot (scripts/ci_registry.py).
 Each checker must reject a broken file, or CI would pass on it."""
-import gzip, os, shutil, struct, sys, tempfile, unittest, zipfile, zlib
+import contextlib, gzip, io, os, shutil, struct, sys, tempfile, unittest, zipfile, zlib
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ci_coverage as cov  # noqa: E402
 import ci_registry as reg  # noqa: E402
-import ci_jar_checks as jars  # noqa: E402
+import check_deps as deps  # noqa: E402
 
 
 class Files(unittest.TestCase):
@@ -105,12 +105,41 @@ class Files(unittest.TestCase):
         self.assertIs(cov.rule_for("shaders/lang/en_us.lang")[1], cov.check_lang)
 
 
-class JarChecks(unittest.TestCase):
-    def test_self_dependency_is_not_missing(self):
-        report = ("624 mod ids provided; missing mandatory deps: 2\n"
-                  "  esl                          needed by esl[1.0.3]\n"
-                  "  fabric_api_base              needed by vulkanmod[0,), esl[1.0]\n")
-        self.assertEqual(jars.real_missing(report), [("fabric_api_base", "vulkanmod[0,), esl[1.0]")])
+class Dependencies(Files):
+    def missing(self, *args, **tomls):
+        """What check_deps.py reports for jars with these neoforge.mods.toml files, and its exit code."""
+        for name, toml in tomls.items():
+            with zipfile.ZipFile(os.path.join(self.dir, name + ".jar"), "w") as jar:
+                jar.writestr("META-INF/neoforge.mods.toml", toml)
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = deps.main([self.dir, *args])
+            return deps.find_missing(self.dir, "SERVER" if args else "CLIENT")[1], code
+
+    def test_missing_dependency_fails_and_names_who_needs_it(self):
+        for header in ("[[dependencies.a]]", "[dependencies.a]", "[[dependencies]]"):
+            with self.subTest(header):
+                found = self.missing(a=f'[[mods]]\nmodId="a"\n{header}\nmodId="lib"\nversionRange="[2,)"\n')
+                self.assertEqual(found, ({"lib": ["a [2,)"]}, 1))
+
+    def test_satisfied_dependencies_pass(self):
+        a = '[[mods]]\nmodId="a"\n[[dependencies.a]]\nmodId="lib"\n[[dependencies.a]]\nmodId="minecraft"\n'
+        self.assertEqual(self.missing(a=a, lib='[[mods]]\nmodId="lib"\n'), ({}, 0))
+
+    def test_optional_and_other_side_are_not_missing(self):
+        toml = ('[[mods]]\nmodId="a"\n[[dependencies.a]]\nmodId="x"\ntype="optional"\n'
+                '[[dependencies.a]]\nmodId="y"\nside="SERVER"\n')
+        self.assertEqual(self.missing(a=toml), ({}, 0))
+        self.assertEqual(self.missing("--server", a=toml), ({"y": ["a"]}, 1))
+
+    def test_jar_inside_a_jar_counts_wherever_it_is(self):
+        inner = io.BytesIO()
+        with zipfile.ZipFile(inner, "w") as jar:
+            jar.writestr("META-INF/neoforge.mods.toml", '[[mods]]\nmodId="lib"\n')
+        with zipfile.ZipFile(os.path.join(self.dir, "a.jar"), "w") as jar:
+            jar.writestr("META-INF/neoforge.mods.toml", '[[mods]]\nmodId="a"\n[[dependencies.a]]\nmodId="lib"\n')
+            jar.writestr("META-INF/jarjar/metadata.json", '{"jars": [{"path": "META-INF/jars/lib.jar"}]}')
+            jar.writestr("META-INF/jars/lib.jar", inner.getvalue())
+        self.assertEqual(self.missing(), ({}, 0))
 
 
 class StructureTemplates(unittest.TestCase):

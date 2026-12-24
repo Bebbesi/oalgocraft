@@ -2,6 +2,7 @@ package com.oalgocraft.core.mixin.client;
 
 import com.oalgocraft.core.client.perf.ModelDedupPools;
 import com.oalgocraft.core.perf.ValueInterner;
+import com.oalgocraft.core.resources.StripedZipFilePool;
 import net.minecraft.client.resources.model.ModelManager;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -25,5 +26,6 @@ public abstract class ModelManagerDedupCleanupMixin {
     private void oalgocraft$clearModelDedupPools(CallbackInfo ci) {
         ModelDedupPools.clearAfterModelReload();
         ValueInterner.clearBootTables();
+        StripedZipFilePool.closeAll();
     }
 }

@@ -1,56 +1,82 @@
 #!/usr/bin/env python3
-"""Offline dependency check: read every mod jar's neoforge.mods.toml and report mandatory dependencies that nothing in mods/ provides.
+"""Offline dependency check: read every mod jar's neoforge.mods.toml and report mandatory dependencies that nothing in
+mods/ provides. Exits 1 when one is missing.
    python scripts/check_deps.py [mods_dir] [--server]   (--server: only jars present in _server/mods)"""
-import io, os, sys, tomllib, zipfile
+import io, json, os, sys, tomllib, zipfile
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-d = next((a for a in sys.argv[1:] if not a.startswith("--")), os.path.join(ROOT, "_server", "mods" if "--server" in sys.argv else "..\\mods"))
-d = os.path.normpath(os.path.join(ROOT, d)) if not os.path.isabs(d) else d
-provided, needs = {"neoforge", "minecraft", "forge", "java"}, []
-def scan(z, label):
+BUILT_IN = {"neoforge", "minecraft", "forge", "java"}
+
+
+def dependencies(toml, mod_ids):
+    """(owner, dependency) pairs. NeoForge metadata has them as [[dependencies]], [dependencies.modid] or
+    [[dependencies.modid]]; the first shape does not name the owner, which is then the mod of the file."""
+    raw = toml.get("dependencies") or []
+    by_owner = raw.items() if isinstance(raw, dict) else [(mod_ids[0] if mod_ids else "?", raw)]
+    for owner, entries in by_owner:
+        if isinstance(entries, dict):
+            entries = [entries] if "modId" in entries else entries.values()
+        for dep in entries if not isinstance(entries, str) else ():
+            if isinstance(dep, dict) and "modId" in dep:
+                yield owner, dep
+
+
+def is_required(dep, side):
+    kind = str(dep.get("type", "required" if dep.get("mandatory", True) else "optional")).lower()
+    return kind == "required" and str(dep.get("side", "BOTH")).upper() in ("BOTH", side)
+
+
+def jars_inside(jar):
+    """Paths of the jars that NeoForge loads from inside this one. They can be in any folder, e.g. META-INF/jars."""
+    if "META-INF/jarjar/metadata.json" not in jar.namelist():
+        return []
+    return [entry["path"] for entry in json.loads(jar.read("META-INF/jarjar/metadata.json")).get("jars", [])]
+
+
+def scan(jar, side, provided, needs):
+    """Add the mods of a jar, and of the jars inside it, to provided and what they require to needs."""
+    names = jar.namelist()
     for name in ("META-INF/neoforge.mods.toml", "META-INF/mods.toml"):
-        if name in z.namelist():
-            t = tomllib.loads(z.read(name).decode("utf-8", "replace"))
-            mods = t.get("mods", [])
-            if isinstance(mods, dict): mods = [mods]
-            for m in mods:
-                if isinstance(m, dict) and m.get("modId"): provided.add(m["modId"])
-
-            # NeoForge metadata appears as [[dependencies]], [dependencies.modid],
-            # or [[dependencies.modid]]. Normalize all three TOML shapes.
-            raw_deps = t.get("dependencies") or []
-            if isinstance(raw_deps, dict):
-                deps = []
-                for entries in raw_deps.values():
-                    if isinstance(entries, dict):
-                        if "modId" in entries:
-                            deps.append(entries)
-                        else:
-                            deps.extend(value for value in entries.values()
-                                        if isinstance(value, dict) and "modId" in value)
-                    elif isinstance(entries, list):
-                        deps.extend(value for value in entries if isinstance(value, dict))
-            elif isinstance(raw_deps, list):
-                deps = [value for value in raw_deps if isinstance(value, dict)]
-            else:
-                deps = []
-
-            requested_side = "SERVER" if "--server" in sys.argv else "CLIENT"
-            for dep in deps:
-                owner = dep.get("modId", "?")
-                kind = str(dep.get("type", "required" if dep.get("mandatory", True) else "optional")).lower()
-                side = str(dep.get("side", "BOTH")).upper()
-                if kind == "required" and side in ("BOTH", requested_side):
-                    needs.append((owner, dep["modId"], dep.get("versionRange", ""), label))
+        if name in names:
+            toml = tomllib.loads(jar.read(name).decode("utf-8", "replace"))
+            mods = toml.get("mods", [])
+            mod_ids = [m["modId"] for m in ([mods] if isinstance(mods, dict) else mods)
+                       if isinstance(m, dict) and m.get("modId")]
+            provided.update(mod_ids)
+            needs += [(owner, dep["modId"], dep.get("versionRange", ""))
+                      for owner, dep in dependencies(toml, mod_ids) if is_required(dep, side)]
             break
-    for n in z.namelist():
-        if n.startswith("META-INF/jarjar/") and n.endswith(".jar"):
-            scan(zipfile.ZipFile(io.BytesIO(z.read(n))), label + "!" + n.rsplit("/", 1)[1])
-for f in sorted(os.listdir(d)):
-    if f.endswith(".jar"):
-        try: scan(zipfile.ZipFile(os.path.join(d, f)), f)
-        except Exception as e: print("cannot read", f, e)
-missing = {}
-for mid, dep, rng, src in needs:
-    if dep not in provided: missing.setdefault(dep, []).append(f"{mid}{rng}")
-print(f"{len(provided)} mod ids provided; missing mandatory deps: {len(missing)}")
-for k, v in sorted(missing.items()): print(f"  {k:28s} needed by {', '.join(sorted(set(v)))}")
+    for path in jars_inside(jar):
+        scan(zipfile.ZipFile(io.BytesIO(jar.read(path))), side, provided, needs)
+
+
+def find_missing(mods_dir, side="CLIENT"):
+    """(provided mod ids, {missing dependency: [who needs it]})."""
+    provided, needs = set(BUILT_IN), []
+    for f in sorted(os.listdir(mods_dir)):
+        if f.endswith(".jar"):
+            try:
+                with zipfile.ZipFile(os.path.join(mods_dir, f)) as jar:
+                    scan(jar, side, provided, needs)
+            except Exception as e:
+                print("cannot read", f, e)
+    missing = {}
+    for owner, dep, versions in needs:
+        if dep not in provided:
+            missing.setdefault(dep, set()).add(f"{owner} {versions}".strip())
+    return provided, {dep: sorted(by) for dep, by in sorted(missing.items())}
+
+
+def main(args):
+    server = "--server" in args
+    default = os.path.join("_server", "mods") if server else "mods"
+    mods_dir = os.path.join(ROOT, next((a for a in args if not a.startswith("--")), default))
+    provided, missing = find_missing(mods_dir, "SERVER" if server else "CLIENT")
+    print(f"{len(provided)} mod ids provided; missing mandatory deps: {len(missing)}")
+    for dep, by in missing.items():
+        print(f"  {dep:28s} needed by {', '.join(by)}")
+    return 1 if missing else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

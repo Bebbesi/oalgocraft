@@ -1,6 +1,8 @@
 package com.oalgocraft.core.mixin;
 
 import com.oalgocraft.core.resources.ArchivePackIndex;
+import com.oalgocraft.core.resources.StripedZipFilePool;
+import java.nio.file.Path;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.FilePackResources;
 import net.minecraft.server.packs.PackResources;
@@ -82,7 +84,12 @@ public abstract class FilePackResourcesMixin {
         }
         String fullPath = ArchivePackIndex.rootPrefix(this.prefix, type) + location.getNamespace() + "/" + location.getPath();
         ZipEntry entry = zipFile.getEntry(fullPath);
-        cir.setReturnValue(entry == null ? null : IoSupplier.create(zipFile, entry));
+        if (entry == null) {
+            cir.setReturnValue(null);
+            return;
+        }
+        Path jarPath = ((SharedZipFileAccessAccessor) this.zipFileAccess).oalgocraft$getFile().toPath();
+        cir.setReturnValue(StripedZipFilePool.createSupplier(jarPath, fullPath, IoSupplier.create(zipFile, entry)));
     }
 
     @Unique
@@ -144,13 +151,17 @@ public abstract class FilePackResourcesMixin {
             return;
         }
         String nsPrefix = ArchivePackIndex.rootPrefix(this.prefix, type) + namespace + "/";
+        Path jarPath = ((SharedZipFileAccessAccessor) this.zipFileAccess).oalgocraft$getFile().toPath();
         for (int i = start; i < end; i++) {
             String relPath = entries[i];
             Identifier id = Identifier.tryBuild(namespace, relPath);
             if (id != null) {
-                ZipEntry entry = zipFile.getEntry(nsPrefix + relPath);
+                String fullPath = nsPrefix + relPath;
+                ZipEntry entry = zipFile.getEntry(fullPath);
                 if (entry != null) {
-                    resourceOutput.accept(id, IoSupplier.create(zipFile, entry));
+                    resourceOutput.accept(
+                            id,
+                            StripedZipFilePool.createSupplier(jarPath, fullPath, IoSupplier.create(zipFile, entry)));
                 }
             } else if (!ArchivePackIndex.isIgnorableDocumentationPath(relPath)) {
                 LOGGER.warn("Invalid path in datapack: {}:{}, ignoring", namespace, relPath);
@@ -163,6 +174,7 @@ public abstract class FilePackResourcesMixin {
     private void oalgocraft$clearIndexOnClose(CallbackInfo ci) {
         this.oalgocraft$clientIndex = null;
         this.oalgocraft$dataIndex = null;
+        StripedZipFilePool.closeArchive(((SharedZipFileAccessAccessor) this.zipFileAccess).oalgocraft$getFile().toPath());
     }
 
     @Unique
