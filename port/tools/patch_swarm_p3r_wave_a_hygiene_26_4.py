@@ -16,7 +16,7 @@ sources in `mods/`:
      (user-customized config) or are directories, preserve the original WARN and leave both
      untouched.
    - Disjoint from `patch_swarm_p2y_nourished_modonomicon_26_4.py`,
-     `patch_swarm_p3d_nourished_colors_26_4.py`, and `patch_swarm_p3p_gui_text_alpha_26_4.py`.
+     `patch_swarm_p3d_nourished_colors_26_4.py`, and `patch_swarm_v24_gui_text_alpha_26_4.py`.
 
 2. `Create-Suite-26.4.jar` -> `dev/engine_room/flywheel/impl/NeoForgeFlwConfig$ClientConfig.class`
    - Problem: `<init>(ModConfigSpec$Builder)` defines `workerThreads` via

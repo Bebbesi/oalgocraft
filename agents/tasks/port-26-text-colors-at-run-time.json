@@ -1,0 +1,13 @@
+{
+  "id": "port-26-text-colors-at-run-time",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Show text whose color without alpha comes from a field, a parameter or a method",
+  "description": "The first fix for invisible text only saw colors written directly in the call to draw text. patch_swarm_v24_gui_text_alpha follows the color through all jars, also covers wrapped text and text in the world, and replaces patch_swarm_p3p_gui_text_alpha. It changes 354 calls in 48 jars.",
+  "depends_on": [
+    "port-26-invisible-gui-text"
+  ],
+  "touches": [],
+  "notes": "Only calls that can get a constant color without alpha are changed, and the change does nothing if the color has alpha. The task port-26-apply-lost-jar-patches brings it to players."
+}
