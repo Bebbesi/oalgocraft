@@ -28,7 +28,8 @@
     "ItemModelResolverMixin",
     "ClientLanguageMixin",
     "SoundManagerPreparationsInvoker",
-    "SoundManagerMixin"
+    "SoundManagerMixin",
+    "VulkanGpuSurfaceMixin"
   ],
   "injectors": {
     "defaultRequire": 1
