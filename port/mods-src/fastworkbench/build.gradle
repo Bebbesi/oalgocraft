@@ -1,0 +1,48 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.150'
+}
+
+version = mod_version
+group = 'dev.shadowsoffire.fastbench'
+
+base {
+    archivesName = 'FastWorkbench-NeoForge-26.4'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+neoForge {
+    version = neo_version
+    accessTransformers {
+        file('src/main/resources/META-INF/accesstransformer.cfg')
+    }
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+def placeboJarPath = project.findProperty('placeboJar') ?: System.getenv('OALGO_PLACEBO_JAR') ?: '../../../../_build/merged-suites-v3/Placebo-Suite-26.4.jar'
+
+dependencies {
+    compileOnly files(placeboJarPath)
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+}
+
+tasks.named('jar', Jar) {
+    from('LICENSE.txt') {
+        rename { "${it}_FastWorkbench" }
+    }
+    archiveFileName = 'FastWorkbench-NeoForge-26.4.jar'
+}
