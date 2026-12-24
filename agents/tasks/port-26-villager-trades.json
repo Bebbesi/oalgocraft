@@ -1,0 +1,11 @@
+{
+  "id": "port-26-villager-trades",
+  "block": "port-26",
+  "priority": 2,
+  "status": "done",
+  "title": "Give the villagers of ported mods their trades back",
+  "description": "NeoForge for Minecraft 26.4 has no VillagerTradesEvent. A profession now names a trade set for each level, but the professions of Immersive Engineering (5), Point Blank, Ars Nouveau and Advanced Peripherals name none, so their villagers never offered anything. LegacyVillagerTrades in oalgocraft-core adds their original trades.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "A profession that names trade sets is left alone, so a later port of the mod wins by itself. Left out: turtles and pocket computers with an upgrade (Advanced Peripherals) and the random rare item (Ars Nouveau). The tinkerer of Compact Machines has no trades upstream either. Offers that mods added to vanilla professions or to the wandering trader are not covered."
+}

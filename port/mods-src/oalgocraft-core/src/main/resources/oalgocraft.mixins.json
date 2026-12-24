@@ -66,6 +66,7 @@
     "SupportTypeRigidMixin",
     "TagModelCacheMixin",
     "TransactionManagerLeakGuardMixin",
+    "VillagerLegacyTradesMixin",
     "VoxelShapeAccessor",
     "VoxelShapeFaceCacheMixin",
     "WallBlockShapeDedupMixin"
