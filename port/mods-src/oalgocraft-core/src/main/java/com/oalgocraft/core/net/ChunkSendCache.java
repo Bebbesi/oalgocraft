@@ -1,7 +1,9 @@
 package com.oalgocraft.core.net;
 
+import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongIterator;
 import java.util.Collections;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.concurrent.atomic.LongAdder;
@@ -106,16 +108,29 @@ public final class ChunkSendCache {
                 return hit;
             }
             epochBefore = cache.getEpoch(packedPos);
+            cache.inFlightBuilds++;
         }
         MISSES.increment();
 
         // Build outside the cache lock so concurrent light/block invalidations are never blocked.
-        T built = factory.get();
+        T built;
+        try {
+            built = factory.get();
+        } catch (Throwable t) {
+            synchronized (cache) {
+                cache.inFlightBuilds--;
+            }
+            throw t;
+        }
         if (built == null) {
+            synchronized (cache) {
+                cache.inFlightBuilds--;
+            }
             return null;
         }
 
         synchronized (cache) {
+            cache.inFlightBuilds--;
             if (!cache.closed && cache.getEpoch(packedPos) == epochBefore) {
                 cache.put(packedPos, built);
             } else {
@@ -272,62 +287,62 @@ public final class ChunkSendCache {
 
     private static final class LevelCache<T> {
         private final int maxEntries;
-        private final LinkedHashMap<Long, T> lru;
-        private final LinkedHashMap<Long, Long> epochs;
+        private final Long2ObjectLinkedOpenHashMap<T> lru;
+        private final Long2LongOpenHashMap epochs;
+        private int inFlightBuilds;
         private boolean closed;
 
         LevelCache(int maxEntries) {
             this.maxEntries = maxEntries;
-            this.lru = new LinkedHashMap<>(64, 0.75f, true) {
-                @Override
-                protected boolean removeEldestEntry(Map.Entry<Long, T> eldest) {
-                    if (size() > LevelCache.this.maxEntries) {
-                        EVICTIONS.increment();
-                        return true;
-                    }
-                    return false;
-                }
-            };
-            this.epochs = new LinkedHashMap<>(64, 0.75f, false);
+            this.lru = new Long2ObjectLinkedOpenHashMap<>(64, 0.75f);
+            this.epochs = new Long2LongOpenHashMap(64, 0.75f);
+            this.epochs.defaultReturnValue(0L);
         }
 
         T get(long packedPos) {
-            if (closed) {
+            if (closed || lru.isEmpty()) {
                 return null;
             }
-            return lru.get(packedPos);
+            return lru.getAndMoveToLast(packedPos);
         }
 
         long getEpoch(long packedPos) {
-            Long e = epochs.get(packedPos);
-            return e != null ? e : 0L;
+            return epochs.get(packedPos);
         }
 
         void put(long packedPos, T value) {
             if (closed) {
                 return;
             }
-            lru.put(packedPos, value);
+            lru.putAndMoveToLast(packedPos, value);
+            while (lru.size() > maxEntries) {
+                lru.removeFirst();
+                EVICTIONS.increment();
+            }
         }
 
         void invalidate(long packedPos) {
             if (closed) {
                 return;
             }
-            lru.remove(packedPos);
-            long next = getEpoch(packedPos) + 1L;
-            epochs.put(packedPos, next);
-            pruneEpochsIfOversized();
+            boolean removed = !lru.isEmpty() && lru.remove(packedPos) != null;
+            if (removed || inFlightBuilds > 0) {
+                epochs.addTo(packedPos, 1L);
+                pruneEpochsIfOversized();
+            }
         }
 
         void unload(long packedPos) {
             if (closed) {
                 return;
             }
-            lru.remove(packedPos);
-            long next = getEpoch(packedPos) + 1L;
-            epochs.put(packedPos, next);
-            pruneEpochsIfOversized();
+            boolean removed = !lru.isEmpty() && lru.remove(packedPos) != null;
+            if (removed || inFlightBuilds > 0) {
+                epochs.addTo(packedPos, 1L);
+                pruneEpochsIfOversized();
+            } else {
+                epochs.remove(packedPos);
+            }
         }
 
         int size() {
@@ -343,7 +358,12 @@ public final class ChunkSendCache {
         private void pruneEpochsIfOversized() {
             int limit = Math.max(256, maxEntries * 4);
             if (epochs.size() > limit) {
-                epochs.keySet().removeIf(k -> !lru.containsKey(k));
+                LongIterator it = epochs.keySet().iterator();
+                while (it.hasNext()) {
+                    if (!lru.containsKey(it.nextLong())) {
+                        it.remove();
+                    }
+                }
             }
         }
     }

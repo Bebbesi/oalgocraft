@@ -223,6 +223,25 @@ final class ChunkSendCacheTest {
     }
 
     @Test
+    void diagonalChunkCoordsDoNotTreeifyOrBoxOnMarkDirty() {
+        Object level = new Object();
+        // Diagonal chunk positions (i, i) all had Long.hashCode == 0 (i ^ i == 0),
+        // which treeified LinkedHashMap<Long, Long> and triggered Class.getGenericInterfaces().
+        for (int i = 0; i < 64; i++) {
+            long pos = packPos(i, i);
+            final int idx = i;
+            assertEquals("diag-" + idx, ChunkSendCache.getOrCompute(level, pos, () -> "diag-" + idx));
+        }
+        assertEquals(64, ChunkSendCache.cachedEntryCount(level));
+        for (int round = 0; round < 50; round++) {
+            for (int i = 0; i < 64; i++) {
+                ChunkSendCache.markDirty(level, packPos(i, i));
+            }
+        }
+        assertEquals(0, ChunkSendCache.cachedEntryCount(level));
+    }
+
+    @Test
     void mixinsAppliedToChunkSendAndInvalidationTargets() {
         assertHasMethodContaining(PlayerChunkSender.class, "oalgo$getOrBuildChunkPacket");
         assertHasMethodContaining(ServerChunkCache.class, "oalgo$onBlockChanged");
