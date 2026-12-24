@@ -20,9 +20,9 @@ public sealed class MinecraftLaunchService
         "-XX:+DisableExplicitGC", "-XX:+PerfDisableSharedMem",
         // Avoid CodeCache GC Threshold pauses (default 240M overflows on 349 mods) and early boot Metadata GC churn.
         "-XX:ReservedCodeCacheSize=512m", "-XX:MetaspaceSize=512m",
-        // Bound off-heap direct memory and Netty 4 pooled direct arenas/recyclers so high-core hosts do not reserve
-        // hundreds of MiB of unused direct buffers or leak PoolThreadCache buffers on non-Netty threads.
-        "-XX:MaxDirectMemorySize=4G",
+        // Bound Netty 4 pooled direct arenas/recyclers so high-core hosts do not reserve hundreds of MiB of unused
+        // direct buffers or leak PoolThreadCache buffers on non-Netty threads. MaxDirectMemorySize is scaled per host
+        // RAM in GcFlags() (2G on <=16 GB hosts, 4G on >=24 GB hosts).
         "-Dio.netty.allocator.maxOrder=9", "-Dio.netty.allocator.numHeapArenas=2",
         "-Dio.netty.allocator.numDirectArenas=2", "-Dio.netty.recycler.maxCapacityPerThread=1024",
         "-Dio.netty.allocator.useCacheForAllThreads=false",
@@ -62,13 +62,39 @@ public sealed class MinecraftLaunchService
         "-XX:+UseStringDeduplication"
     };
 
-    /// <summary>The JVM flags for a collector: its own flags, then the ones every collector takes.</summary>
-    internal static IReadOnlyList<string> GcFlags(GarbageCollector collector) => (collector switch
+    /// <summary>The JVM flags for a collector using the current host's RAM and logical processor count.</summary>
+    internal static IReadOnlyList<string> GcFlags(GarbageCollector collector) =>
+        GcFlags(collector, GC.GetGCMemoryInfo().TotalAvailableMemoryBytes, Environment.ProcessorCount);
+
+    /// <summary>
+    /// The JVM flags for a collector, scaled to the given host RAM and logical processor count:
+    /// scales -XX:MaxDirectMemorySize (2G on &lt;=16 GB hosts, 4G on &gt;=24 GB hosts) and caps GC/JIT worker threads
+    /// on 4-core/8-thread (and smaller) CPUs so background GC/C2 compilation does not starve the render thread.
+    /// </summary>
+    internal static IReadOnlyList<string> GcFlags(
+        GarbageCollector collector, long totalAvailableMemoryBytes, int processorCount)
     {
-        GarbageCollector.G1 => G1Flags,
-        GarbageCollector.Shenandoah => ShenandoahFlags,
-        _ => ZgcFlags
-    }).Concat(CommonGcFlags).ToArray();
+        var collectorFlags = collector switch
+        {
+            GarbageCollector.G1 => G1Flags,
+            GarbageCollector.Shenandoah => ShenandoahFlags,
+            _ => ZgcFlags
+        };
+        var totalGb = (int)Math.Round(totalAvailableMemoryBytes / (1024.0 * 1024 * 1024));
+        var directMemoryFlag = totalGb >= 24 ? "-XX:MaxDirectMemorySize=4G" : "-XX:MaxDirectMemorySize=2G";
+
+        var flags = new List<string>(collectorFlags.Length + CommonGcFlags.Length + 4);
+        flags.AddRange(collectorFlags);
+        flags.AddRange(CommonGcFlags);
+        flags.Add(directMemoryFlag);
+        if (processorCount <= ClientSetupService.FourCoreMaxLogicalProcessors)
+        {
+            flags.Add("-XX:ParallelGCThreads=4");
+            flags.Add("-XX:ConcGCThreads=1");
+            flags.Add("-XX:CICompilerCount=2");
+        }
+        return flags;
+    }
 
     /// <summary>Display name of a collector, for the launcher's button.</summary>
     public static string GcName(GarbageCollector collector) => collector switch

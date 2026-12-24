@@ -34,6 +34,9 @@ public sealed class PackSyncService : IDisposable
     /// <summary>How many mod jars download at the same time.</summary>
     public const int ParallelModDownloads = 8;
 
+    /// <summary>Logical processor count used for fresh-install hardware profiling; overridable in tests.</summary>
+    internal int ProcessorCount { get; init; } = Environment.ProcessorCount;
+
     private readonly LauncherPaths _paths;
     private readonly HttpClient _http;
     private readonly GitHubReleaseClient _releaseClient;
@@ -276,15 +279,25 @@ public sealed class PackSyncService : IDisposable
                 ?? throw new InvalidDataException($"{AssetName} contains an unsafe path: {entry.FullName}");
             if (InLinkedFolder(gameRoot, name))
                 continue; // a developer's copy links kubejs/ etc. to the repository: never write through that link
-            if (UserSettingsGuard.IsPreservedUserConfig(name) && File.Exists(destination))
+            var existed = File.Exists(destination);
+            if (UserSettingsGuard.IsPreservedUserConfig(name) && existed)
             {
                 installed.Add(name);
                 continue; // preserve existing user video/DH/shader/keybind preferences across pack updates
             }
             Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
             entry.ExtractToFile(destination, overwrite: true);
+            if (!existed && ProcessorCount <= ClientSetupService.FourCoreMaxLogicalProcessors)
+            {
+                if (string.Equals(name, "config/sodium-options.json", StringComparison.OrdinalIgnoreCase))
+                    ClientSetupService.PatchFreshSodiumOptions(destination);
+                else if (string.Equals(name, "config/DistantHorizons.toml", StringComparison.OrdinalIgnoreCase))
+                    ClientSetupService.PatchFreshDistantHorizonsToml(destination);
+            }
             installed.Add(name);
         }
+        if (ProcessorCount <= ClientSetupService.FourCoreMaxLogicalProcessors)
+            ClientSetupService.SeedFreshOptionsTxt(gameRoot);
         return installed;
     }
 

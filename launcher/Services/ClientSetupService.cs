@@ -3,7 +3,10 @@ using System.IO;
 using System.IO.Compression;
 using System.Net.Http;
 using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 
 namespace OalgoCraft.Launcher.Services;
 
@@ -56,6 +59,171 @@ public sealed class ClientSetupService : IDisposable
     private string Assets => Path.Combine(ClientRoot, "assets");
     private string Downloads => Path.Combine(ClientRoot, ".downloads");
     private string StampPath => Path.Combine(ClientRoot, ".setup-complete");
+
+    /// <summary>
+    /// Logical processor threshold at or below which the launcher applies the 4-core/8-thread fresh-install
+    /// tuning profile (for example 4C/4T and 4C/8T CPUs).
+    /// </summary>
+    public const int FourCoreMaxLogicalProcessors = 8;
+
+    private static readonly Regex DhLodRadiusPattern = new(
+        @"^(\s*lodChunkRenderDistanceRadius\s*=\s*)[^\r\n]*", RegexOptions.Multiline | RegexOptions.Compiled);
+    private static readonly Regex DhHorizontalQualityPattern = new(
+        @"^(\s*horizontalQuality\s*=\s*)[^\r\n]*", RegexOptions.Multiline | RegexOptions.Compiled);
+    private static readonly Regex DhThreadsPattern = new(
+        @"^(\s*numberOfThreads\s*=\s*)[^\r\n]*", RegexOptions.Multiline | RegexOptions.Compiled);
+    private static readonly Regex DhRunTimeRatioPattern = new(
+        @"^(\s*threadRunTimeRatio\s*=\s*)[^\r\n]*", RegexOptions.Multiline | RegexOptions.Compiled);
+
+    private static readonly (string Key, string Value)[] FourCoreOptionsOverrides =
+    [
+        ("renderDistance", "8"),
+        ("simulationDistance", "6"),
+        ("entityDistanceScaling", "0.75"),
+        ("biomeBlendRadius", "1"),
+        ("mipmapLevels", "2"),
+    ];
+
+    /// <summary>
+    /// Seeds a 4-core-friendly default profile on fresh installs when <paramref name="processorCount"/> is
+    /// &lt;= <see cref="FourCoreMaxLogicalProcessors"/>. Strictly honors <see cref="UserSettingsGuard"/>:
+    /// any existing <c>config/sodium-options.json</c>, <c>config/DistantHorizons.toml</c>, or <c>options.txt</c>
+    /// is never overwritten.
+    /// </summary>
+    public static void ApplyFourCoreFreshInstallProfile(string gameDirectory, int processorCount)
+    {
+        if (processorCount > FourCoreMaxLogicalProcessors)
+            return;
+
+        var configDir = Path.Combine(gameDirectory, "config");
+        Directory.CreateDirectory(configDir);
+
+        var sodiumPath = Path.Combine(configDir, "sodium-options.json");
+        if (!File.Exists(sodiumPath))
+        {
+            var root = new JsonObject
+            {
+                ["performance"] = new JsonObject
+                {
+                    ["chunk_builder_threads"] = 2,
+                    ["chunk_build_defer_mode"] = "ALWAYS",
+                }
+            };
+            File.WriteAllText(sodiumPath, root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + "\n",
+                new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        }
+
+        var dhPath = Path.Combine(configDir, "DistantHorizons.toml");
+        if (!File.Exists(dhPath))
+        {
+            const string minimalDhToml =
+                "_version = 6\n\n" +
+                "[client]\n" +
+                "\t[client.advanced.graphics.quality]\n" +
+                "\t\tlodChunkRenderDistanceRadius = 32\n" +
+                "\t\thorizontalQuality = \"LOW\"\n\n" +
+                "[common]\n" +
+                "\t[common.multiThreading]\n" +
+                "\t\tnumberOfThreads = 1\n" +
+                "\t\tthreadRunTimeRatio = \"0.15\"\n";
+            File.WriteAllText(dhPath, minimalDhToml, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        }
+
+        SeedFreshOptionsTxt(gameDirectory);
+    }
+
+    /// <summary>
+    /// Patches a freshly-unpacked <c>config/sodium-options.json</c> in place with 4-core chunk-builder settings.
+    /// Callers must only invoke this on files newly created during fresh pack installation (never on existing
+    /// user-customized files protected by <see cref="UserSettingsGuard"/>).
+    /// </summary>
+    internal static void PatchFreshSodiumOptions(string sodiumPath)
+    {
+        try
+        {
+            var root = JsonNode.Parse(File.ReadAllText(sodiumPath)) as JsonObject ?? new JsonObject();
+            var perf = root["performance"] as JsonObject;
+            if (perf is null)
+            {
+                perf = new JsonObject();
+                root["performance"] = perf;
+            }
+            perf["chunk_builder_threads"] = 2;
+            perf["chunk_build_defer_mode"] = "ALWAYS";
+            File.WriteAllText(sodiumPath, root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + "\n",
+                new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        }
+        catch (Exception exception) when (exception is IOException or JsonException or UnauthorizedAccessException)
+        {
+            // Never fail pack installation over an optional tuning patch.
+        }
+    }
+
+    /// <summary>
+    /// Patches a freshly-unpacked <c>config/DistantHorizons.toml</c> in place with 4-core LOD/threading settings.
+    /// Callers must only invoke this on files newly created during fresh pack installation (never on existing
+    /// user-customized files protected by <see cref="UserSettingsGuard"/>).
+    /// </summary>
+    internal static void PatchFreshDistantHorizonsToml(string dhPath)
+    {
+        try
+        {
+            var text = File.ReadAllText(dhPath);
+            text = DhLodRadiusPattern.Replace(text, "${1}32");
+            text = DhHorizontalQualityPattern.Replace(text, "${1}\"LOW\"");
+            text = DhThreadsPattern.Replace(text, "${1}1");
+            text = DhRunTimeRatioPattern.Replace(text, "${1}\"0.15\"");
+            File.WriteAllText(dhPath, text, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // Never fail pack installation over an optional tuning patch.
+        }
+    }
+
+    /// <summary>
+    /// Seeds <c>options.txt</c> on a fresh 4-core install only when <c>options.txt</c> does not already exist,
+    /// inheriting pack defaults from <c>config/defaultoptions/options.txt</c> when present.
+    /// </summary>
+    internal static void SeedFreshOptionsTxt(string gameDirectory)
+    {
+        var optionsPath = Path.Combine(gameDirectory, "options.txt");
+        if (File.Exists(optionsPath))
+            return;
+
+        var defaultOptionsPath = Path.Combine(gameDirectory, "config", "defaultoptions", "options.txt");
+        var lines = File.Exists(defaultOptionsPath)
+            ? File.ReadAllLines(defaultOptionsPath).ToList()
+            : new List<string>();
+
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        for (var i = 0; i < lines.Count; i++)
+        {
+            var colon = lines[i].IndexOf(':');
+            if (colon <= 0)
+                continue;
+            var key = lines[i][..colon];
+            foreach (var (overrideKey, overrideValue) in FourCoreOptionsOverrides)
+            {
+                if (string.Equals(key, overrideKey, StringComparison.Ordinal))
+                {
+                    lines[i] = $"{overrideKey}:{overrideValue}";
+                    seen.Add(overrideKey);
+                    break;
+                }
+            }
+        }
+
+        foreach (var (overrideKey, overrideValue) in FourCoreOptionsOverrides)
+        {
+            if (!seen.Contains(overrideKey))
+                lines.Add($"{overrideKey}:{overrideValue}");
+        }
+
+        Directory.CreateDirectory(gameDirectory);
+        File.WriteAllText(optionsPath, string.Join("\n", lines) + "\n",
+            new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+    }
 
     /// <summary>The official launcher's asset objects, copied instead of downloaded when they match. Null: download all.</summary>
     public string? SharedAssetObjects { get; init; } = Path.Combine(

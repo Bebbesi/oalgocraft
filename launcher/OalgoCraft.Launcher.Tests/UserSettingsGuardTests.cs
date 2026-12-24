@@ -75,7 +75,7 @@ public sealed class UserSettingsGuardTests : IDisposable
 
         var releaseJsonV1 = BuildReleaseJson("v1.0.22", assetId: 1001, zipV1.Length);
         using (var handler1 = new StubHandler(req => Route(req, releaseJsonV1, zipV1)))
-        using (var sync1 = new PackSyncService(paths, handler1))
+        using (var sync1 = new PackSyncService(paths, handler1) { ProcessorCount = 16 })
         {
             await sync1.SyncAsync(new EmptyListingClient(), reinstall: false, new NullProgress(), CancellationToken.None);
         }
@@ -101,7 +101,7 @@ public sealed class UserSettingsGuardTests : IDisposable
         });
         var releaseJsonV2 = BuildReleaseJson("v1.0.22", assetId: 1002, zipV2.Length);
         using (var handler2 = new StubHandler(req => Route(req, releaseJsonV2, zipV2)))
-        using (var sync2 = new PackSyncService(paths, handler2))
+        using (var sync2 = new PackSyncService(paths, handler2) { ProcessorCount = 16 })
         {
             await sync2.SyncAsync(new EmptyListingClient(), reinstall: false, new NullProgress(), CancellationToken.None);
         }
