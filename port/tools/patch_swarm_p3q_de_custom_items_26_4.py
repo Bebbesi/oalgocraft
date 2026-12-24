@@ -2,7 +2,7 @@
 """p3q MC 26.4 patcher: fix Draconic Evolution Chaos Shard & 23 3D IItemRenderer items.
 
 Root cause (board #691 #3):
-  1. `Draconic-Evolution-26.4-3.1.4.9999.jar` ships full MC 26.4 `IItemRenderer`
+  1. `Draconic-Suite-26.4.jar` ships full MC 26.4 `IItemRenderer`
      implementations (`RenderItemChaosShard`, `RenderItemDraconiumChest`,
      `RenderItemEnergyCrystal`, `RenderItemReactorComponent`, `RenderItemMobSoul`)
      that use `SubmitNodeCollector` + `CCRenderState.submit(...)`, but nothing wired
@@ -58,7 +58,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-TARGET_JAR = "Draconic-Evolution-26.4-3.1.4.9999.jar"
+TARGET_JAR = "Draconic-Suite-26.4.jar"
 ENTRY_TIME = (2026, 4, 1, 0, 0, 0)
 DEFLATE_LEVEL = 6
 
@@ -1317,7 +1317,7 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--check", action="store_true", help="Check whether Draconic-Evolution jar is patched")
     mode.add_argument("--apply", action="store_true", help="Apply patch idempotently to Draconic-Evolution jar")
     parser.add_argument("--asm-dir", action="append", default=[], help="Directory containing OW2 ASM 9.x jars")
-    parser.add_argument("paths", nargs="+", help="Mods directory or Draconic-Evolution-26.4-3.1.4.9999.jar path(s)")
+    parser.add_argument("paths", nargs="+", help="Mods directory or Draconic-Suite-26.4.jar path(s)")
     args = parser.parse_args(argv)
 
     asm_dirs = [Path(d) for d in args.asm_dir]

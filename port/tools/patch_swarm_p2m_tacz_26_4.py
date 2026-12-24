@@ -125,6 +125,8 @@ import time
 import zipfile
 from pathlib import Path
 
+from jar_tools import find_asm_paths as find_asm_jars
+
 TARGET_JAR = "tacz-neoforge-26.4-1.2.0-hotfix2.jar"
 
 _LOCAL_APP_DATA = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local"))
@@ -1432,27 +1434,6 @@ def find_executable(name: str, candidates: tuple[str, ...]) -> str:
     if found:
         return found
     raise FileNotFoundError(f"Could not locate `{name}` executable")
-
-
-def find_asm_jars(asm_dir: str | None) -> list[str]:
-    roots = [asm_dir] if asm_dir else list(DEFAULT_ASM_ROOTS)
-    needed = ("asm", "asm-tree", "asm-util", "asm-analysis", "asm-commons")
-    picked: dict[str, Path] = {}
-    for root_str in roots:
-        root = Path(root_str)
-        if not root.is_dir():
-            continue
-        for jar in sorted(root.rglob("*.jar")):
-            stem = jar.stem
-            if stem.endswith(("-sources", "-javadoc")):
-                continue
-            for prefix in needed:
-                if stem.startswith(prefix + "-") and stem[len(prefix) + 1 :][:1].isdigit():
-                    picked[prefix] = jar
-    missing = [p for p in needed if p not in picked]
-    if missing:
-        raise FileNotFoundError(f"Missing OW2 ASM jars {missing} under {roots}")
-    return [str(picked[p]) for p in needed]
 
 
 def verify_zip_integrity(jar_path: Path) -> None:

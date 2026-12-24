@@ -12,7 +12,7 @@ Root causes fixed (Run 13b `latest.log` `L7930-L8652`, 14 `jeresources:mob` `ERR
   delegates directly to `Entity.getId()`. When `JustEnoughResources` instantiates mobs for
   preview before assigning an entity ID:
 
-  1. `irons_spellbooks-26.4-3.16.4.jar` (`N27`, 13 `ERROR`s across `AbstractSpellCastingMob`
+  1. `IronsSpellbooks-Suite-26.4.jar` (`N27`, 13 `ERROR`s across `AbstractSpellCastingMob`
      subclasses): `SyncedSpellData.<init>(LivingEntity)` (line 81) called `entity.getId()`.
      - Add `private static synthetic int oalgo$safeGetId(LivingEntity)` returning `-1` for
        `null` or when `Entity.getId()` throws `IllegalStateException`.
@@ -26,7 +26,7 @@ Root causes fixed (Run 13b `latest.log` `L7930-L8652`, 14 `jeresources:mob` `ERR
        serverPlayerId` through `INVOKEVIRTUAL getServerPlayerId()` so serialization always
        emits the refreshed ID.
 
-  2. `environmental-26.4-5.1.0.jar` (`N28`, 1 `ERROR` in `Slabfish.<init>:125`):
+  2. `Abnormals-Suite-26.4.jar` (`N28`, 1 `ERROR` in `Slabfish.<init>:125`):
      `DynamicInventory.addListener(Listener)` (line 59) inserted `Slabfish` (`this`) into a
      `HashSet<Listener>`, invoking `Entity.hashCode()` -> `Entity.getId()`.
      - Replace `new HashSet<>()` in `DynamicInventory.addListener` with
@@ -48,6 +48,8 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+from jar_tools import find_asm_jars as _find_asm_jars
 
 
 def _default_client_root() -> Path:
@@ -98,23 +100,6 @@ def _find_javac() -> str:
     return shutil.which("javac") or "javac"
 
 
-def _find_asm_jars(asm_dir: str | None) -> list[Path]:
-    roots: list[Path] = []
-    if asm_dir:
-        roots.append(Path(asm_dir))
-    else:
-        roots.append(_default_client_root() / "libraries" / "org" / "ow2" / "asm")
-    for root in roots:
-        if not root.exists():
-            continue
-        jars = sorted(
-            p for p in root.rglob("*.jar") if "-sources" not in p.name and "-javadoc" not in p.name
-        )
-        if jars:
-            return jars
-    raise FileNotFoundError(f"No OW2 ASM jars found under: {roots}")
-
-
 JAVA_PATCHER_SOURCE = r"""
 import org.objectweb.asm.*;
 import org.objectweb.asm.tree.*;
@@ -128,14 +113,14 @@ import java.util.zip.*;
 public final class SwarmW4JerEntitiesPatcher {
     private static final long FIXED_ENTRY_TIME_MS = 1704067200000L; // 2024-01-01T00:00:00Z
 
-    private static final String ISS_JAR = "irons_spellbooks-26.4-3.16.4.jar";
+    private static final String ISS_JAR = "IronsSpellbooks-Suite-26.4.jar";
     private static final String SSD = "io/redspace/ironsspellbooks/capabilities/magic/SyncedSpellData";
     private static final String SSD_ENTRY = SSD + ".class";
     private static final String LIVING_ENTITY = "net/minecraft/world/entity/LivingEntity";
     private static final String SAFE_ID = "oalgo$safeGetId";
     private static final String SAFE_ID_DESC = "(L" + LIVING_ENTITY + ";)I";
 
-    private static final String ENV_JAR = "environmental-26.4-5.1.0.jar";
+    private static final String ENV_JAR = "Abnormals-Suite-26.4.jar";
     private static final String DI = "com/teamabnormals/environmental/common/slabfish/DynamicInventory";
     private static final String DI_ENTRY = DI + ".class";
     private static final String DI_ADD_DESC = "(L" + DI + "$Listener;)V";

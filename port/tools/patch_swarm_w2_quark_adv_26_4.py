@@ -2,7 +2,7 @@
 """Swarm Wave 2b (#226) Quark ServerAdvancementManagerMixin & filter patcher (MC 26.4).
 
 Deterministic, idempotent, Python 3.12-compatible --apply / --check script covering
-ONLY Quark-26.4-4.1-490.jar (uses OW2 ASM 9.x, COMPUTE_MAXS + explicit FrameNodes,
+ONLY Quark-Suite-26.4.jar (uses OW2 ASM 9.x, COMPUTE_MAXS + explicit FrameNodes,
 CheckClassAdapter).
 
 Root cause (two bugs in Quark 26.4's AutomaticRecipeUnlockModule recipe-advancement
@@ -59,7 +59,9 @@ import sys
 import tempfile
 from pathlib import Path
 
-QUARK_JAR = "Quark-26.4-4.1-490.jar"
+from jar_tools import find_asm_paths as _collect_asm_jars
+
+QUARK_JAR = "Quark-Suite-26.4.jar"
 
 JAVA_SOURCE = r"""
 import java.io.*;
@@ -549,15 +551,6 @@ def _find_java() -> str:
     if found:
         return found
     raise FileNotFoundError("java not found; set JAVA or install Java 25")
-
-
-def _collect_asm_jars(asm_dir: Path) -> list[str]:
-    if not asm_dir.is_dir():
-        raise FileNotFoundError(f"ASM directory not found: {asm_dir}")
-    jars = sorted(str(p) for p in asm_dir.rglob("*.jar"))
-    if not jars:
-        raise FileNotFoundError(f"No .jar files under ASM directory: {asm_dir}")
-    return jars
 
 
 def _resolve_quark_jar(raw_targets: list[str]) -> Path:

@@ -346,7 +346,8 @@
       ],
       "done": [
         "the 1.21.1 pack is unchanged",
-        "what was tried and its result are written in documentation/PORT_26_4.md"
+        "what was tried and its result are written in documentation/PORT_26_4.md",
+        "every new or changed jar patch is in port/jar-patches.json"
       ],
       "tests": {
         "static": [

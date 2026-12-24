@@ -30,13 +30,14 @@ import argparse
 import gzip
 import os
 import re
-import shutil
 import struct
 import subprocess
 import sys
 import tempfile
 import zipfile
 from pathlib import Path
+
+from jar_tools import find_java_tool as find_java_bin
 
 TARGET_VERSION = 5136  # MC 26.4
 FIXED_ZIP_TIME = (2026, 1, 1, 0, 0, 0)
@@ -132,19 +133,6 @@ def find_old_templates(jar_path: Path) -> tuple[list[str], int]:
             else:
                 names.append(name)
     return names, left_to_mods
-
-
-def find_java_bin(tool: str) -> str:
-    home = os.environ.get("JAVA_HOME")
-    if home:
-        for name in (tool, tool + ".exe"):
-            candidate = Path(home) / "bin" / name
-            if candidate.is_file():
-                return str(candidate)
-    found = shutil.which(tool)
-    if not found:
-        raise RuntimeError(f"{tool} not found: set JAVA_HOME to a JDK 25")
-    return found
 
 
 def expand_classpath(entries: list[str]) -> str:

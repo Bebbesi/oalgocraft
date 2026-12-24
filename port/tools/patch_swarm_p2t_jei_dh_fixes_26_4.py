@@ -14,7 +14,7 @@ live Minecraft 26.4 / NeoForge playtest logs:
    - Adds synthetic helper `oalgo$ensureEntityId(Entity)` (`try { e.getId(); }
      catch (IllegalStateException ignored) { e.setId(-1); }`) and invokes it on
      the cached entity immediately before `EntityRenderDispatcher.extractEntity`.
-2. `skinlayers3d-neoforge-1.12.0-mc26.4.jar`
+2. `TR7ZW-Suite-26.4.jar`
    - `dev/tr7zw/skinlayers/SkinTextureLoader.loadSkin(GameProfile)`:
      Passed `sessionService.getPackedTextures(profile)` directly into
      `sessionService.unpackTextures(...)` without checking for `null` on
@@ -55,10 +55,10 @@ import time
 import zipfile
 from pathlib import Path
 
-from jar_tools import rewrite_jar_atomic
+from jar_tools import find_asm_paths as find_asm_jars, rewrite_jar_atomic
 
 PB_JAR = "productivebees-26.4-13.13.0.jar"
-SL_JAR = "skinlayers3d-neoforge-1.12.0-mc26.4.jar"
+SL_JAR = "TR7ZW-Suite-26.4.jar"
 DH_JAR = "DistantHorizons-3.4.1-26.4-fabric-neoforge.jar"
 
 TARGETS: tuple[tuple[str, str, str], ...] = (
@@ -477,34 +477,6 @@ def find_executable(env_var: str, candidates: tuple[str, ...], fallback_name: st
     if which:
         return which
     raise FileNotFoundError(f"Could not find {fallback_name} (set {env_var})")
-
-
-def find_asm_jars(asm_dir_arg: str | None) -> list[str]:
-    roots: list[str] = []
-    if asm_dir_arg:
-        roots.append(asm_dir_arg)
-    if os.environ.get("ASM_DIR"):
-        roots.append(os.environ["ASM_DIR"])
-    roots.extend(DEFAULT_ASM_ROOTS)
-
-    wanted = ("asm", "asm-tree", "asm-util", "asm-analysis")
-    for root_s in roots:
-        root = Path(root_s)
-        if not root.is_dir():
-            continue
-        found: list[str] = []
-        for name in wanted:
-            matches = sorted(root.glob(f"{name}/*/{name}-*.jar"))
-            if not matches:
-                matches = sorted(root.glob(f"{name}-*.jar"))
-            if matches:
-                found.append(str(matches[-1]))
-        if len(found) == len(wanted):
-            return found
-    raise FileNotFoundError(
-        "Could not locate OW2 ASM jars (asm, asm-tree, asm-util, asm-analysis). "
-        "Pass --asm-dir <path>."
-    )
 
 
 def compile_helper(tmp_dir: Path, asm_jars: list[str]) -> tuple[str, str]:

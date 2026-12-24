@@ -33,7 +33,7 @@ import sys
 import tempfile
 import zipfile
 
-from jar_tools import sha256_file
+from jar_tools import find_asm_classpath, find_java_tool, sha256_file
 
 ZIP_DT = (1980, 1, 1, 0, 0, 0)
 
@@ -144,48 +144,6 @@ public final class V21JegnRepairToolAnimPatcher {
     }
 }
 '''
-
-
-def find_java_tool(tool: str) -> str:
-    ext = ".exe" if os.name == "nt" else ""
-    jh = os.environ.get("JAVA_HOME")
-    if jh:
-        cand = pathlib.Path(jh) / "bin" / f"{tool}{ext}"
-        if cand.is_file():
-            return str(cand)
-    found = shutil.which(tool)
-    if found:
-        return found
-    raise FileNotFoundError(f"Could not locate {tool} (set JAVA_HOME or PATH)")
-
-
-def find_asm_classpath(asm_dir: str | None) -> str:
-    candidates: list[pathlib.Path] = []
-    if asm_dir:
-        candidates.append(pathlib.Path(asm_dir))
-    for env_var in ("OALGO_ASM_DIR", "ASM_LIB_DIR"):
-        env_dir = os.environ.get(env_var)
-        if env_dir:
-            candidates.append(pathlib.Path(env_dir))
-    candidates.extend([
-        pathlib.Path.home() / ".gradle" / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm",
-        pathlib.Path.home() / ".m2" / "repository" / "org" / "ow2" / "asm",
-        pathlib.Path.home() / "Documents" / "OalgoCraft Server" / "libraries" / "org" / "ow2" / "asm",
-    ])
-    for root in candidates:
-        if not root.is_dir():
-            continue
-        jars: list[str] = []
-        for art in ("asm", "asm-tree", "asm-commons", "asm-util"):
-            found = sorted(
-                p for p in root.rglob(f"{art}-9.*.jar")
-                if not p.name.endswith(("-sources.jar", "-javadoc.jar"))
-            )
-            if found:
-                jars.append(str(found[-1]))
-        if len(jars) >= 2:
-            return os.pathsep.join(jars)
-    raise FileNotFoundError("Could not locate OW2 ASM 9.x JARs (pass --asm-dir or set OALGO_ASM_DIR / ASM_LIB_DIR)")
 
 
 def rewrite_jar_deterministic(src_jar: pathlib.Path, out_jar: pathlib.Path, replacements: dict[str, bytes]) -> None:

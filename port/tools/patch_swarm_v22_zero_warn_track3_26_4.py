@@ -53,7 +53,6 @@ Exit codes: 0 ok/patched, 1 pending (--check), 2 error/wrong target.
 from __future__ import annotations
 
 import argparse
-import glob
 import json
 import os
 import subprocess
@@ -61,6 +60,8 @@ import sys
 import tempfile
 import zipfile
 from pathlib import Path
+
+from jar_tools import find_asm_paths as find_asm_jars
 
 ASM_TOOL_JAVA = r"""
 import java.io.ByteArrayOutputStream;
@@ -296,41 +297,6 @@ TARGET_SPECS: dict[str, dict] = {
         ],
     },
 }
-
-
-def find_asm_jars() -> list[str]:
-    roots = []
-    gradle_home = os.environ.get("GRADLE_USER_HOME")
-    if gradle_home:
-        roots.append(Path(gradle_home) / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm")
-    roots.append(Path.home() / ".gradle" / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm")
-    roots.append(Path(r"C:\oalgocraft\repo"))
-
-    artifacts = ("asm", "asm-tree", "asm-util", "asm-analysis")
-    found: dict[str, str] = {}
-    for root in roots:
-        if not root.is_dir():
-            continue
-        for art in artifacts:
-            if art in found:
-                continue
-            art_dir = root / art
-            search_root = art_dir if art_dir.is_dir() else root
-            pattern = str(search_root / "**" / f"{art}-9.*.jar")
-            for cand in sorted(glob.glob(pattern, recursive=True), reverse=True):
-                bn = os.path.basename(cand)
-                prefix = f"{art}-"
-                if bn.startswith(prefix) and "-sources" not in bn and "-javadoc" not in bn:
-                    rest = bn[len(prefix) : -4]
-                    if all(ch.isdigit() or ch == "." for ch in rest):
-                        found[art] = cand
-                        break
-        if len(found) == len(artifacts):
-            break
-    if len(found) != len(artifacts):
-        missing = [a for a in artifacts if a not in found]
-        raise RuntimeError(f"Could not locate OW2 ASM 9.x jars: {missing}")
-    return [found[a] for a in artifacts]
 
 
 def compile_asm_tool(work_dir: Path, asm_jars: list[str]) -> str:

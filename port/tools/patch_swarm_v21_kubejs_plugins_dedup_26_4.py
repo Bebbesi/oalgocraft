@@ -40,6 +40,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from jar_tools import find_asm_classpath, find_java_tool as find_jdk_tool
+
 TARGET_CLASS = "dev/latvian/mods/kubejs/plugin/KubeJSPlugins.class"
 ENTRY_TIME = (2026, 4, 1, 0, 0, 0)
 DEFLATE_LEVEL = 6
@@ -278,40 +280,6 @@ public final class PatchKubeJSPluginsDedup {
     }
 }
 """
-
-
-def find_jdk_tool(name: str) -> str:
-    candidates = [
-        Path(r"C:\oalgocraft\_build\jdk25\bin") / f"{name}.exe",
-        Path(os.environ.get("JAVA_HOME", "")) / "bin" / f"{name}.exe",
-    ]
-    for p in candidates:
-        if p.is_file():
-            return str(p)
-    return name
-
-
-def find_asm_classpath() -> str:
-    roots = [
-        Path(r"C:\oalgocraft\_build\gradle-9.4.1\lib"),
-        Path(os.environ.get("GRADLE_USER_HOME", "")) / "caches" if os.environ.get("GRADLE_USER_HOME") else Path(),
-        Path.home() / ".gradle" / "caches",
-    ]
-    needed = ("asm-9.", "asm-tree-9.", "asm-commons-9.", "asm-util-9.", "asm-analysis-9.")
-    found: dict[str, str] = {}
-    for root in roots:
-        if not root or not root.is_dir():
-            continue
-        for p in root.rglob("asm-*.jar"):
-            nm = p.name
-            for pref in needed:
-                if nm.startswith(pref) and pref not in found:
-                    found[pref] = str(p)
-        if len(found) == len(needed):
-            break
-    if "asm-9." not in found or "asm-tree-9." not in found or "asm-util-9." not in found:
-        raise RuntimeError(f"Missing OW2 ASM 9.x jars (found: {sorted(found.keys())})")
-    return os.pathsep.join(found[k] for k in sorted(found))
 
 
 def resolve_jar(target: Path) -> Path:

@@ -3,7 +3,7 @@
 p3r Draconic Evolution MC 26.4 Draconium Chest & Mob Soul Render Fix.
 
 Fixes two remaining visual issues spotted during live RTX 3070 QA of
-`Draconic-Evolution-26.4-3.1.4.9999.jar` after PR #172:
+`Draconic-Suite-26.4.jar` after PR #172:
 
 1. Invisible `draconicevolution:draconium_chest` (both GUI/hand item AND placed
    `TileDraconiumChest` block):
@@ -67,7 +67,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-TARGET_JAR = "Draconic-Evolution-26.4-3.1.4.9999.jar"
+TARGET_JAR = "Draconic-Suite-26.4.jar"
 MARKER_ENTRY = "META-INF/oalgo-p3r-de-chest-mobsoul-26.4.marker"
 MARKER_VALUE = b"p3r-de-chest-mobsoul-v1\n"
 
@@ -1001,7 +1001,7 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--check", action="store_true", help="Check whether Draconic-Evolution jar is patched")
     mode.add_argument("--apply", action="store_true", help="Apply patch idempotently to Draconic-Evolution jar")
     parser.add_argument("--asm-dir", action="append", default=[], help="Directory containing OW2 ASM 9.x jars")
-    parser.add_argument("paths", nargs="+", help="Mods directory or Draconic-Evolution-26.4-3.1.4.9999.jar path(s)")
+    parser.add_argument("paths", nargs="+", help="Mods directory or Draconic-Suite-26.4.jar path(s)")
     args = parser.parse_args(argv)
 
     asm_dirs = [Path(d) for d in args.asm_dir]

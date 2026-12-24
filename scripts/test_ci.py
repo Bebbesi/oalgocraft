@@ -2,6 +2,7 @@
 Each checker must reject a broken file, or CI would pass on it."""
 import contextlib, gzip, io, os, shutil, struct, sys, tempfile, unittest, zipfile, zlib
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ci_coverage as cov  # noqa: E402
@@ -41,10 +42,65 @@ class JarToolsTests(unittest.TestCase):
         self.assertEqual("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
                          self.tools.sha256_file(self.jar))
 
+    def jdk(self, name, version):
+        folder = self.jar.parent / name / "bin"
+        folder.mkdir(parents=True)
+        for tool in ("javac", "java"):
+            (folder / (f"{tool}.exe" if os.name == "nt" else tool)).touch(mode=0o755)
+        (folder.parent / "release").write_text(f'JAVA_VERSION="{version}"\n', encoding="utf-8")
+        return folder
+
+    def test_finds_a_jdk_with_java_25(self):
+        old, new = self.jdk("jdk-21", "21.0.10"), self.jdk("jdk-25", "25.0.5")
+        with mock.patch.object(self.tools, "_jdk_folders", return_value=[self.jar.parent / "none", old, new]), \
+                mock.patch.dict(os.environ, clear=True):
+            self.assertEqual(new, self.tools.find_jdk_bin())
+            os.environ["JAVAC"] = str(next(old.glob("javac*")))
+            self.assertEqual(old, self.tools.find_jdk_bin())
+            self.assertEqual(["javac", "java"], [Path(tool).stem for tool in self.tools.find_java_tools()])
+
+    def test_an_old_jdk_is_better_than_none(self):
+        old = self.jdk("jdk-21", "21.0.10")
+        with mock.patch.dict(os.environ, clear=True):
+            with mock.patch.object(self.tools, "_jdk_folders", return_value=[old]):
+                self.assertEqual(old, self.tools.find_jdk_bin())
+            with mock.patch.object(self.tools, "_jdk_folders", return_value=[]):
+                for error in (FileNotFoundError, RuntimeError):
+                    self.assertRaises(error, self.tools.find_java_tool, "javac")
+
     def test_signature_entries(self):
         self.assertTrue(self.tools.is_signature_entry("META-INF/mod.rsa"))
         self.assertFalse(self.tools.is_signature_entry("META-INF/MANIFEST.MF"))
         self.assertFalse(self.tools.is_signature_entry("data/key.rsa"))
+
+    def _asm_folder(self, versions):
+        """Make a folder with empty ASM jars, for example {"9.8": ["asm", "asm-tree"]}."""
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        for version, parts in versions.items():
+            for part in parts:
+                (Path(folder.name) / f"{part}-{version}.jar").touch()
+        return Path(folder.name)
+
+    def test_asm_jars_are_all_of_the_newest_version(self):
+        folder = self._asm_folder({"9.8": self.tools.ASM_PARTS, "9.11": self.tools.ASM_PARTS, "9.12": ["asm"]})
+        (folder / "asm-9.13-sources.jar").touch()
+        self.assertEqual([f"{part}-9.11.jar" for part in self.tools.ASM_PARTS],
+                         [jar.name for jar in self.tools.find_asm_jars(folder)])
+
+    def test_the_given_asm_folder_wins(self):
+        given = self._asm_folder({"9.8": ["asm", "asm-tree"]})
+        usual = self._asm_folder({"9.11": self.tools.ASM_PARTS})
+        with mock.patch.dict(os.environ, {"ASM_LIB_DIR": str(usual), "OALGO_ASM_CP": "ready.jar"}):
+            self.assertEqual({given}, {jar.parent for jar in self.tools.find_asm_jars(given)})
+            self.assertNotEqual("ready.jar", self.tools.find_asm_classpath(given))
+            self.assertEqual("ready.jar", self.tools.find_asm_classpath())
+
+    def test_no_asm_fails_in_both_ways_scripts_expect(self):
+        with mock.patch.object(self.tools, "_asm_folders", return_value=[]):
+            for error in (FileNotFoundError, RuntimeError):
+                with self.assertRaises(error):
+                    self.tools.find_asm_jars()
 
 
 class Files(unittest.TestCase):
@@ -289,6 +345,74 @@ class Resolver(unittest.TestCase):
         got = {k: v[0] for k, v in reg.resolve_ages(config, items, tags).items()}
         self.assertEqual(got, {"minecraft:air": 0, "a:book": 0, "a:free_x": 0, "a:sword": 3, "a:iron_bar": 5,
                                "a:other": 9, "b:tin": 3, "b:bronze_tin": 3, "b:plain": 2, "z:thing": 16})
+
+
+class JarPatchesTests(unittest.TestCase):
+    """port/tools/jar_patches.py, which keeps the list of patches for the mod jars."""
+
+    # A patch script like the real ones: it adds its own name to the "jar".
+    SCRIPT = """import sys, pathlib
+action, jar = sys.argv[1], pathlib.Path(sys.argv[2])
+name = pathlib.Path(__file__).stem
+print("output of", action)
+if action == "--apply" and name != "patch_broken":
+    jar.write_text(jar.read_text() + name + " ")
+sys.exit(0 if name in jar.read_text() or action == "--apply" else 1)
+"""
+
+    def setUp(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "port" / "tools"))
+        self.addCleanup(sys.path.pop, 0)
+        import jar_patches
+        self.tool = jar_patches
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
+        self.jar = self.folder / "Mod.jar"
+        self.jar.write_text("")
+        patcher = mock.patch.object(jar_patches, "TOOLS", self.folder)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def patch(self, name, jar="Mod.jar"):
+        (self.folder / f"{name}.py").write_text(self.SCRIPT)
+        return {"script": f"{name}.py", "jars": [jar],
+                "check": ["--check", "{mods}/" + jar], "apply": ["--apply", "{mods}/" + jar]}
+
+    def run_quietly(self, patches, apply):
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            return self.tool.verify(patches, self.folder, apply), output.getvalue()
+
+    def test_missing_patches_are_applied_once_and_in_order(self):
+        patches = [self.patch("patch_b"), self.patch("patch_a")]
+        self.assertEqual(2, self.run_quietly(patches, apply=False)[0])
+        self.assertEqual("", self.jar.read_text())
+        for _ in range(2):
+            self.assertEqual(0, self.run_quietly(patches, apply=True)[0])
+            self.assertEqual("patch_b patch_a ", self.jar.read_text())
+
+    def test_a_patch_that_fails_stops_the_later_ones(self):
+        missing, output = self.run_quietly([self.patch("patch_broken"), self.patch("patch_a")], apply=True)
+        self.assertEqual(1, missing)
+        for text in ("NOT OK   patch_broken.py", "output of --apply", "output of --check"):
+            self.assertIn(text, output)
+        self.assertEqual("", self.jar.read_text())
+
+    def test_a_jar_that_is_not_there_counts_as_missing(self):
+        self.assertEqual(1, self.run_quietly([self.patch("patch_a", "Other.jar")], apply=False)[0])
+
+    def test_the_list_finds_new_scripts_and_wrong_entries(self):
+        good = self.patch("patch_a")
+        manifest = {"patches": [good], "old": ["patch_old.py"]}
+        scripts = {"patch_a.py", "patch_old.py", "patch_new.py"}
+        self.assertEqual(([], ["patch_new.py"]), self.tool.problems(manifest, scripts))
+        other_jar = {**good, "check": ["--check", "{mods}/Other.jar"]}
+        self.assertEqual(([], ["patch_new.py"]), self.tool.problems({**manifest, "patches": [good, other_jar]}, scripts))
+        for patches, old in (([good, good], []), ([good], ["patch_a.py"]), ([good], ["patch_gone.py"]),
+                             ([{**good, "jars": []}], []), ([{"script": "patch_a.py"}], []),
+                             ([{**good, "script": "patch_gone.py"}], [])):
+            with self.subTest(patches=patches, old=old):
+                self.assertTrue(self.tool.problems({"patches": patches, "old": old}, scripts)[0])
 
 
 if __name__ == "__main__":

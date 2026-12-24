@@ -45,7 +45,7 @@ race failures fixed in playtest-mod #387):
        public void writeClientSideData(AbstractContainerMenu, RegistryFriendlyByteBuf)
        writing buf.writeBlockPos(this.getBlockPos()).
 
-  3. refinedstorage-neoforge-3.2.1-26.4.jar (1 class, 1 site)
+  3. RefinedStorage-Suite-26.4.jar (1 class, 1 site)
      - com/refinedmods/refinedstorage/common/support/containermenu/ExtendedMenuProvider:
        MenuOpenerImpl.openExtendedMenu calls player.openMenu(provider) without
        encoding getMenuData() via getMenuCodec() after NeoForge 26.4 removed the
@@ -79,13 +79,15 @@ import zipfile
 import zlib
 from pathlib import Path
 
+from jar_tools import find_asm_jars
+
 CLIENT_DIR = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local")) / "OalgoCraft" / "_client"
 DEFAULT_MODS_DIR = Path(os.environ.get("OALGO_MODS_DIR", str(CLIENT_DIR / "game" / "mods")))
 DEFAULT_ASM_DIR = Path(os.environ.get("OALGO_ASM_DIR", str(CLIENT_DIR / "libraries" / "org" / "ow2" / "asm")))
 
 TIT_JAR = "Titanium-Suite-26.4.jar"
 ORI_JAR = "oritech-2.0.0-exp18.jar"
-RS_JAR = "refinedstorage-neoforge-3.2.1-26.4.jar"
+RS_JAR = "RefinedStorage-Suite-26.4.jar"
 
 ORI_WCSD_EXISTING: tuple[tuple[str, str], ...] = (
     ("ori_wcsd_exp_energy", "rearth/oritech/block/base/entity/ExpandableEnergyStorageBlockEntity.class"),
@@ -693,21 +695,6 @@ def _default_javac() -> Path:
             return cand
     found = shutil.which("javac")
     return Path(found) if found else Path(exe)
-
-
-def find_asm_jars(asm_dir: Path) -> list[Path]:
-    needed = ("asm", "asm-tree")
-    found: list[Path] = []
-    for mod in needed:
-        cands = sorted(asm_dir.glob(f"{mod}/*/{mod}-*.jar"))
-        cands = [c for c in cands if not c.name.endswith(("-sources.jar", "-javadoc.jar"))]
-        if not cands:
-            cands = sorted(asm_dir.glob(f"{mod}-*.jar"))
-            cands = [c for c in cands if not c.name.endswith(("-sources.jar", "-javadoc.jar"))]
-        if not cands:
-            raise FileNotFoundError(f"Could not locate OW2 {mod} jar under {asm_dir}")
-        found.append(cands[-1])
-    return found
 
 
 def compile_asm_helper(work_dir: Path, asm_jars: list[Path], javac_exe: Path) -> Path:

@@ -3,7 +3,7 @@
 
 Fixes the 2 verified runtime bugs caught in Playtest B3 across 2 owned jars:
 
-  1. ars_nouveau-26.4-5.14.0.jar
+  1. ArsNouveau-Suite-26.4.jar
      - com/hollingsworth/arsnouveau/api/recipe/CraftingManager::read
        (HolderLookup$Provider, CompoundTag):
        CraftingManager.write omits "output_stack" whenever outputStack.isEmpty()
@@ -59,11 +59,13 @@ import zipfile
 import zlib
 from pathlib import Path
 
+from jar_tools import find_asm_jars
+
 CLIENT_DIR = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local")) / "OalgoCraft" / "_client"
 DEFAULT_MODS_DIR = Path(os.environ.get("OALGO_MODS_DIR", str(CLIENT_DIR / "game" / "mods")))
 DEFAULT_ASM_DIR = Path(os.environ.get("OALGO_ASM_DIR", str(CLIENT_DIR / "libraries" / "org" / "ow2" / "asm")))
 
-ARS_JAR = "ars_nouveau-26.4-5.14.0.jar"
+ARS_JAR = "ArsNouveau-Suite-26.4.jar"
 IMM_JAR = "Immersive-Suite-26.4.jar"
 
 # (key, outer_jar, class_entry)
@@ -638,21 +640,6 @@ def _default_javac() -> Path:
             return cand
     found = shutil.which("javac")
     return Path(found) if found else Path(exe)
-
-
-def find_asm_jars(asm_dir: Path) -> list[Path]:
-    needed = ("asm", "asm-tree")
-    found: list[Path] = []
-    for mod in needed:
-        cands = sorted(asm_dir.glob(f"{mod}/*/{mod}-*.jar"))
-        cands = [c for c in cands if not c.name.endswith(("-sources.jar", "-javadoc.jar"))]
-        if not cands:
-            cands = sorted(asm_dir.glob(f"{mod}-*.jar"))
-            cands = [c for c in cands if not c.name.endswith(("-sources.jar", "-javadoc.jar"))]
-        if not cands:
-            raise FileNotFoundError(f"Could not locate OW2 {mod} jar under {asm_dir}")
-        found.append(cands[-1])
-    return found
 
 
 def compile_asm_helper(work_dir: Path, asm_jars: list[Path], javac_exe: Path) -> Path:

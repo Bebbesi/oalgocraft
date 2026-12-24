@@ -2,7 +2,7 @@
 """Swarm Phase 2z Create kinetic rotation-axis ASM patcher (MC 26.4).
 
 Deterministic, idempotent --apply / --check patcher fixing the Create 26.4
-kinetic wrong-rotation-axis matrix-order bug in `create-26.4-6.0.11.jar`:
+kinetic wrong-rotation-axis matrix-order bug in `Create-Suite-26.4.jar`:
 
 - `com/simibubi/create/foundation/render/CachedBuffers`:
   In the 26.4 port, `partialFacing(PartialModel, BlockState, Direction)`,
@@ -46,9 +46,9 @@ import time
 import zipfile
 from pathlib import Path
 
-from jar_tools import rewrite_jar_atomic
+from jar_tools import find_asm_paths as find_asm_jars, rewrite_jar_atomic
 
-CREATE_JAR = "create-26.4-6.0.11.jar"
+CREATE_JAR = "Create-Suite-26.4.jar"
 TARGET_CLASS = "com/simibubi/create/foundation/render/CachedBuffers.class"
 
 DEFAULT_JAVA_CANDIDATES: tuple[str, ...] = (
@@ -529,34 +529,6 @@ def find_executable(env_var: str, candidates: tuple[str, ...], fallback_name: st
     if which:
         return which
     raise FileNotFoundError(f"Could not find {fallback_name} (set {env_var})")
-
-
-def find_asm_jars(asm_dir_arg: str | None) -> list[str]:
-    roots: list[str] = []
-    if asm_dir_arg:
-        roots.append(asm_dir_arg)
-    if os.environ.get("ASM_DIR"):
-        roots.append(os.environ["ASM_DIR"])
-    roots.extend(DEFAULT_ASM_ROOTS)
-
-    wanted = ("asm", "asm-tree", "asm-util", "asm-analysis")
-    for root_s in roots:
-        root = Path(root_s)
-        if not root.is_dir():
-            continue
-        found: list[str] = []
-        for name in wanted:
-            matches = sorted(root.glob(f"{name}/*/{name}-*.jar"))
-            if not matches:
-                matches = sorted(root.glob(f"{name}-*.jar"))
-            if matches:
-                found.append(str(matches[-1]))
-        if len(found) == len(wanted):
-            return found
-    raise FileNotFoundError(
-        "Could not locate OW2 ASM jars (asm, asm-tree, asm-util, asm-analysis). "
-        "Pass --asm-dir <path>."
-    )
 
 
 def compile_helper(tmp_dir: Path, asm_jars: list[str]) -> tuple[str, str]:

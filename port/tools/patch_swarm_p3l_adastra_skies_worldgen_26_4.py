@@ -8,7 +8,7 @@ Root cause (board #597 / #599 / #602):
        `assets/<ns>/sky_aesthetics/*.json` on MC 26.4 Vulkan.
      - In MC 26.4.0.32-beta `LevelRenderer`, `addSkyPass` renders into `targets.sky`
        (`RenderPassLayouts.COLOR_ONLY`) when `improvedFog == true` (default) and `addMainPass`
-       clears `targets.main` and calls `blitSky()`. `sky_aesthetics-neoforge-26.4-2.1.4.jar`'s
+       clears `targets.main` and calls `blitSky()`. `SkyAesthetics-Suite-26.4.jar`'s
        legacy `LevelRendererMixin` cancelled `addSkyPass` and drew into `targets.main`
        (`COLOR_DEPTH`), leaving `targets.sky` empty so `addMainPass` wiped it blank.
   2. Identical, flattened terrain across all 5 planets (`moon`, `mars`, `venus`, `mercury`,
@@ -19,9 +19,9 @@ Root cause (board #597 / #599 / #602):
      `ad_astra:item/rendered_item` BEWLR stub, and `GlobeBlockEntityRenderer` uses no-op
      model rendering so placed globes missed the planet cube.
 
-Fix (deterministic, idempotent across `adastra-26.4-1.16.26-neoforge.jar` and
-`sky_aesthetics-neoforge-26.4-2.1.4.jar`):
-  1. `adastra-26.4-1.16.26-neoforge.jar` (78 managed entries, pure stdlib):
+Fix (deterministic, idempotent across `AdAstra-Suite-26.4.jar` and
+`SkyAesthetics-Suite-26.4.jar`):
+  1. `AdAstra-Suite-26.4.jar` (78 managed entries, pure stdlib):
      - Task 1A (33 entries):
        * `assets/minecraft/atlases/celestials.json` declaring 12 `ad_astra:environment/*` sprites.
        * 11 `assets/ad_astra/sky_aesthetics/<dim>.json` configs (6 orbits + 5 planets),
@@ -38,7 +38,7 @@ Fix (deterministic, idempotent across `adastra-26.4-1.16.26-neoforge.jar` and
        * 5 distinct, non-flat `data/ad_astra/worldgen/noise_settings/{moon,mars,venus,mercury,glacio}.json`
          using 100% pure MC 26.4 vanilla `DensityFunction` codecs (GPUCraft CUDA safe), preserving
          each planet's `material_rule`, `sea_level`, `default_fluid`, `noise` bounds, and biome selection.
-  2. `sky_aesthetics-neoforge-26.4-2.1.4.jar` (10 managed entries + remove orphaned `LevelRendererMixin.class`):
+  2. `SkyAesthetics-Suite-26.4.jar` (10 managed entries + remove orphaned `LevelRendererMixin.class`):
      - Task 1B (v3):
        * Replaces `client.LevelRendererMixin` with `client.SkyRendererMixin` injecting at `HEAD` of
          `SkyRenderer.render(SkyRenderState, RenderPass, Vector4f)` (fires for both `improvedFog=true`
@@ -74,8 +74,8 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
-ADASTRA_JAR = "adastra-26.4-1.16.26-neoforge.jar"
-SKY_AESTHETICS_JAR = "sky_aesthetics-neoforge-26.4-2.1.4.jar"
+ADASTRA_JAR = "AdAstra-Suite-26.4.jar"
+SKY_AESTHETICS_JAR = "SkyAesthetics-Suite-26.4.jar"
 TARGET_JARS = (ADASTRA_JAR, SKY_AESTHETICS_JAR)
 TARGET_SET = set(TARGET_JARS)
 
@@ -102,7 +102,7 @@ CELESTIAL_SPRITES = (
     "ad_astra:environment/vicinus",
 )
 
-# Task 1B constants (`sky_aesthetics-neoforge-26.4-2.1.4.jar`)
+# Task 1B constants (`SkyAesthetics-Suite-26.4.jar`)
 SKY_MIXIN_JSON = "sky_aesthetics-neoforge.mixins.json"
 SKY_RENDERER_MIXIN_CLS = "fr/tathan/sky_aesthetics/neoforge/mixin/client/SkyRendererMixin.class"
 SKY_LEGACY_MIXIN_CLS = "fr/tathan/sky_aesthetics/neoforge/mixin/client/LevelRendererMixin.class"
@@ -915,7 +915,7 @@ def build_all_sky_aesthetics() -> dict[str, dict[str, Any]]:
 
 
 def build_task1_entries(zf: zipfile.ZipFile) -> dict[str, bytes]:
-    """Return all 19 Task 1A managed zip entries for adastra-26.4-1.16.26-neoforge.jar."""
+    """Return all 19 Task 1A managed zip entries for AdAstra-Suite-26.4.jar."""
     existing = set(zf.namelist())
     entries: dict[str, bytes] = {}
 

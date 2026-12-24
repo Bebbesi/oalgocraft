@@ -27,7 +27,7 @@ Root causes fixed (204x non-fatal DevUtil ERROR: "Detected unsafe terrain read d
        on the write-zone edge cannot probe or mutate an adjacent distance-2 chunk.
      - `ITemplateFeatureProcessor.generatePillarDown`: early-return when `pos` is outside
        `isWithinWriteZone` (the method only descends vertically along the same x/z column).
-  2. `Zeta-26.4-1.1-41.jar` — `org.violetmoon.zeta.world.DeferredFeature` (7x, distance 3,
+  2. `Quark-Suite-26.4.jar` — `org.violetmoon.zeta.world.DeferredFeature` (7x, distance 3,
      write radius 1; also prevents future distance 2..6 reads from Quark Corundum/Permafrost):
      - `MultiChunkFeatureGenerator.generateChunk` calls `getSourcesInChunk` for every chunk
        within `ceil(getFeatureRadius() / 16.0)` (e.g. Corundum radius 44 -> 3, Permafrost
@@ -53,7 +53,7 @@ Root causes fixed (204x non-fatal DevUtil ERROR: "Detected unsafe terrain read d
 
 Target jars (2 ONLY):
   - `Yungs-Suite-26.4.jar` (4 modified classes)
-  - `Zeta-26.4-1.1-41.jar` (1 modified class + 1 added mixin class + `zeta.mixins.json`)
+  - `Quark-Suite-26.4.jar` (1 modified class + 1 added mixin class + `zeta.mixins.json`)
 
 Usage:
     python port/tools/patch_swarm_run11_worldgen_26_4.py --apply <mods_dir> [--asm-dir <path>]
@@ -69,8 +69,10 @@ import sys
 import tempfile
 from pathlib import Path
 
+from jar_tools import find_asm_jars as _find_asm_jars
+
 YUNGS_JAR = "Yungs-Suite-26.4.jar"
-ZETA_JAR = "Zeta-26.4-1.1-41.jar"
+ZETA_JAR = "Quark-Suite-26.4.jar"
 
 DEFAULT_JAVA_CANDIDATES: tuple[str, ...] = (
     str(Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local")) / "OalgoCraft" / "_client" / "runtime" / "java-25" / "bin" / "java.exe"),
@@ -1252,19 +1254,6 @@ def _find_exe(candidates: tuple[str, ...], fallback: str) -> str:
         if os.path.isfile(c):
             return c
     return fallback
-
-
-def _find_asm_jars(asm_dir: str | None) -> list[Path]:
-    roots = [Path(asm_dir)] if asm_dir else [Path(r) for r in DEFAULT_ASM_ROOTS]
-    for root in roots:
-        if not root.exists():
-            continue
-        jars = sorted(
-            p for p in root.rglob("*.jar") if "-sources" not in p.name and "-javadoc" not in p.name
-        )
-        if jars:
-            return jars
-    raise FileNotFoundError(f"No OW2 ASM jars found under: {roots}")
 
 
 def run_asm(mods_dir: Path, apply: bool, asm_dir: str | None) -> int:

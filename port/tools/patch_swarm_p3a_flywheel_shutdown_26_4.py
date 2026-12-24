@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Swarm Phase 3a Flywheel client-shutdown hang ASM patcher (MC 26.4).
 
-Deterministic, idempotent --apply / --check patcher for `flywheel-neoforge-1.0.7-mc26.4.jar`.
+Deterministic, idempotent --apply / --check patcher for `Create-Suite-26.4.jar`.
 
 Problem: every client close (WM_CLOSE / quit) hit the 22-28 s `Client shutdown watchdog`
 FATAL and wrote a crash report. Thread dump: the render thread sits in
@@ -42,7 +42,9 @@ import time
 import zipfile
 from pathlib import Path
 
-TARGET_JAR = "flywheel-neoforge-1.0.7-mc26.4.jar"
+from jar_tools import find_asm_paths as find_asm_jars
+
+TARGET_JAR = "Create-Suite-26.4.jar"
 TARGET_CLASS = "dev/engine_room/flywheel/impl/task/ThreadGroupNotifier.class"
 
 _LOCAL = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local"))
@@ -67,7 +69,7 @@ import org.objectweb.asm.tree.*;
 import org.objectweb.asm.util.CheckClassAdapter;
 
 public final class SwarmP3aFlywheelShutdownPatcher {
-    private static final String TARGET_JAR = "flywheel-neoforge-1.0.7-mc26.4.jar";
+    private static final String TARGET_JAR = "Create-Suite-26.4.jar";
     private static final String TARGET_CLASS = "dev/engine_room/flywheel/impl/task/ThreadGroupNotifier.class";
     private static final int IO_BUF = 65536;
 
@@ -219,22 +221,6 @@ def find_executable(name: str, candidates: tuple[str, ...]) -> str:
     if found:
         return found
     raise FileNotFoundError(f"Could not locate {name}. Checked: {candidates}")
-
-
-def find_asm_jars(asm_dir: str | None) -> list[str]:
-    roots = ([Path(asm_dir)] if asm_dir else []) + [Path(c) for c in DEFAULT_ASM_ROOTS]
-    required = ("asm-9.", "asm-tree-9.", "asm-util-9.", "asm-analysis-9.")
-    for root in roots:
-        if not root.is_dir():
-            continue
-        jars: dict[str, str] = {}
-        for jar in sorted(root.rglob("asm*.jar")):
-            for req in required:
-                if jar.name.startswith(req) and req not in jars:
-                    jars[req] = str(jar)
-        if len(jars) == len(required):
-            return [jars[r] for r in required]
-    raise FileNotFoundError("Could not locate OW2 ASM 9.x jars (asm, asm-tree, asm-util, asm-analysis). Pass --asm-dir.")
 
 
 def verify_zip_integrity(jar_path: Path) -> None:

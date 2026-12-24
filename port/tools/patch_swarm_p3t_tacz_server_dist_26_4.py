@@ -31,13 +31,12 @@ from __future__ import annotations
 import argparse
 import os
 import pathlib
-import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
 
-from jar_tools import sha256_file
+from jar_tools import find_asm_classpath as find_asm_cp, find_jdk_bin, sha256_file
 
 ZIP_DT = (1980, 1, 1, 0, 0, 0)
 TARGET_CLASS = "com/tacz/guns/api/TimelessAPI.class"
@@ -200,52 +199,6 @@ public final class TaczDistPatcher {
     }
 }
 '''
-
-
-def find_jdk_bin() -> pathlib.Path:
-    java_home = os.environ.get("JAVA_HOME")
-    if java_home:
-        p = pathlib.Path(java_home) / "bin"
-        if (p / "javac.exe").exists() or (p / "javac").exists():
-            return p
-    for root in [
-        pathlib.Path(r"C:\Program Files\Eclipse Adoptium"),
-        pathlib.Path(r"C:\Program Files\Java"),
-    ]:
-        if root.is_dir():
-            for d in sorted(root.iterdir(), reverse=True):
-                b = d / "bin"
-                if (b / "javac.exe").exists():
-                    return b
-    javac = shutil.which("javac")
-    if javac:
-        return pathlib.Path(javac).parent
-    raise RuntimeError("No JDK found (set JAVA_HOME)")
-
-
-def find_asm_cp(asm_dir: str | None) -> str:
-    dirs: list[pathlib.Path] = []
-    if asm_dir:
-        dirs.append(pathlib.Path(asm_dir))
-    local_app = os.environ.get("LOCALAPPDATA")
-    if local_app:
-        dirs.append(pathlib.Path(local_app) / "OalgoCraft" / "_client" / "libraries" / "org" / "ow2" / "asm")
-    dirs.append(pathlib.Path.home() / ".gradle" / "caches")
-    for d in dirs:
-        if not d.is_dir():
-            continue
-        jars = sorted(
-            {
-                str(p)
-                for p in d.rglob("asm*-9.*.jar")
-                if not p.name.endswith(("-sources.jar", "-javadoc.jar"))
-            }
-        )
-        if any("asm-tree-9." in j for j in jars) and any(
-            os.path.basename(j).startswith("asm-9.") for j in jars
-        ):
-            return os.pathsep.join(jars)
-    raise RuntimeError(f"No OW2 ASM 9.x jars found; pass --asm-dir (searched {dirs[:2]})")
 
 
 def rewrite_jar_deterministic(jar_path: pathlib.Path, replacements: dict[str, bytes]) -> None:

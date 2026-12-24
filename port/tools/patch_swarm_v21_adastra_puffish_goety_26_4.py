@@ -49,7 +49,7 @@ import sys
 import tempfile
 import zipfile
 
-from jar_tools import sha256_file
+from jar_tools import find_asm_classpath, find_java_tool, sha256_file
 
 ZIP_DT = (1980, 1, 1, 0, 0, 0)
 
@@ -732,49 +732,6 @@ public final class V21Pr303Patcher {
     }
 }
 '''
-
-
-def find_java_tool(name: str) -> str:
-    ext = ".exe" if os.name == "nt" else ""
-    java_home = os.environ.get("JAVA_HOME")
-    if java_home:
-        cand = pathlib.Path(java_home) / "bin" / f"{name}{ext}"
-        if cand.is_file():
-            return str(cand)
-    found = shutil.which(name)
-    if found:
-        return found
-    raise FileNotFoundError(f"Could not locate {name} on PATH or JAVA_HOME")
-
-
-def find_asm_classpath(asm_dir: str | None) -> str:
-    search_roots: list[pathlib.Path] = []
-    if asm_dir:
-        search_roots.append(pathlib.Path(asm_dir))
-    home = pathlib.Path.home()
-    search_roots.extend(
-        [
-            home / ".gradle" / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm",
-            pathlib.Path(r"C:\oalgocraft\_build"),
-        ]
-    )
-    asm_jar = None
-    tree_jar = None
-    for root in search_roots:
-        if not root.is_dir():
-            continue
-        if asm_jar is None:
-            for p in sorted(root.rglob("asm-9.*.jar"), reverse=True):
-                if "tree" not in p.name and "commons" not in p.name and "util" not in p.name and "analysis" not in p.name:
-                    asm_jar = p
-                    break
-        if tree_jar is None:
-            for p in sorted(root.rglob("asm-tree-9.*.jar"), reverse=True):
-                tree_jar = p
-                break
-        if asm_jar is not None and tree_jar is not None:
-            return os.pathsep.join([str(asm_jar), str(tree_jar)])
-    raise FileNotFoundError("Could not locate OW2 ASM 9.x (asm-9*.jar and asm-tree-9*.jar); pass --asm-dir")
 
 
 def rewrite_jar_deterministic(src_jar: pathlib.Path, out_jar: pathlib.Path, replacements: dict[str, bytes]) -> None:
