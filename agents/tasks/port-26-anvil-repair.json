@@ -1,0 +1,11 @@
+{
+  "id": "port-26-anvil-repair",
+  "block": "port-26",
+  "priority": 2,
+  "status": "done",
+  "title": "Let guns and other mod items be repaired in an anvil",
+  "description": "Minecraft replaced Item.isValidRepairItem with the component repairable. Items of ported mods still override the old method, so nothing repairs them. The gun repair kit of Just Enough Guns does nothing this way. LegacyRepairItems in oalgocraft-core sets the component for these items.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Not covered, because the material depends on the item: pickarangs of Quark and drill heads of Immersive Geology."
+}
