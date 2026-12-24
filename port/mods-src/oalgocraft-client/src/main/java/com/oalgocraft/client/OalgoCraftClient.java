@@ -1,9 +1,11 @@
 package com.oalgocraft.client;
 
+import com.oalgocraft.client.adastra.AdAstraModels;
 import com.oalgocraft.client.ctl.OalgoControlServer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 
 @Mod(OalgoCraftClient.MOD_ID)
@@ -19,5 +21,6 @@ public final class OalgoCraftClient {
     public OalgoCraftClient(IEventBus modBus) {
         VoskNatives.prepare();   // before Iron's Spells: Incantation loads its speech engine
         OalgoControlServer.startDefaultIfEnabled();
+        if (ModList.get().isLoaded("ad_astra")) modBus.addListener(AdAstraModels::register);
     }
 }

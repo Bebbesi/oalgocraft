@@ -1,0 +1,11 @@
+{
+  "id": "port-26-invisible-ad-astra",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Show the entities and blocks of Ad Astra",
+  "description": "The 26.4 port of Ad Astra registers an empty renderer for every entity and block entity (Pass38ClientCompat), so rockets, rovers, mobs, sliding doors, flags and the moving parts of machines are invisible. oalgocraft-client has renderers for all of them and puts them in the place of the empty ones.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Still missing in the port of Ad Astra: worn space suits (invisible, no armor points), the use methods of the zip gun, the gas tank and the etrionic capacitor, the trades of lunarians, all particles, and the oxygen display. A flag with an image from a link shows the head of its owner, because the image is not downloaded."
+}

@@ -39,7 +39,9 @@
     "SeedGenGpuFallbackGuardMixin",
     "JeiAsyncStartThrottleMixin",
     "JeiPluginCallerPaceMixin",
-    "SectionOcclusionGraphMixin"
+    "SectionOcclusionGraphMixin",
+    "AdAstraEntityRenderersMixin",
+    "AdAstraBlockRenderersMixin"
   ],
   "injectors": {
     "defaultRequire": 1
