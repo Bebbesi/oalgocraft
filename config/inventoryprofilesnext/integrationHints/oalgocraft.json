@@ -929,5 +929,14 @@
     },
     "net.blay09.mods.cookingforblockheads.menu.RecipeBookContainer": {
         "playerSideOnly": true
+    },
+    "codechicken.lib.gui.modular.ModularGuiContainer": {
+        "playerSideOnly": true
+    },
+    "codechicken.lib.inventory.container.modular.ModularGuiContainerMenu": {
+        "playerSideOnly": true
+    },
+    "com.brandon3055.draconicevolution.client.gui.GeneratorGui": {
+        "playerSideOnly": true
     }
 }
