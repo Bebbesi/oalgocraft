@@ -1,0 +1,11 @@
+{
+  "id": "port-26-datafixer-memory",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Free the data fixer after old structures were converted",
+  "description": "The lazy data fixer (#354) sat behind a soft reference, but DFU keeps every compiled rule in static maps. After the first old structure template nothing could be freed any more. DataFixerCaches in oalgocraft-core empties these maps and drops the fixer when nothing has been converted for 60 seconds.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Measured in a JUnit run with the real fixer of Minecraft: 397 MB after converting structures of six old versions, 397 MB when only the soft reference is dropped, 98 MB with the fix. Not measured in game."
+}

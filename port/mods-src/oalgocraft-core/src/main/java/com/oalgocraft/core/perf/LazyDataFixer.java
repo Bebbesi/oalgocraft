@@ -27,8 +27,8 @@ import net.minecraft.world.level.storage.LevelStorageSource;
  * for current-version worlds is always {@code false}. By deferring {@code DataFixers.addFixers}
  * behind a {@link SoftReference}, normal boot & steady-state play avoid allocating ~380-500 MB of
  * DFU {@code SumType}/{@code ProductType}/{@code TagType} schemas while legacy world/NBT upgrades
- * still build and run the exact vanilla fixer chain on demand (and release it cleanly under GC once
- * idle via {@code -XX:SoftRefLRUPolicyMSPerMB=10}).
+ * still build and run the exact vanilla fixer chain on demand. {@link DataFixerCaches} frees it once
+ * idle: the soft reference alone cannot, because DFU keeps every compiled rule in static maps.
  */
 public final class LazyDataFixer {
     private static final Object BUILD_LOCK = new Object();
@@ -149,7 +149,8 @@ public final class LazyDataFixer {
             if (version >= newVersion) {
                 return input;
             }
-            return getOrBuildReal().dataFixerResult().fixer().update(type, input, version, newVersion);
+            return DataFixerCaches.whileInUse(
+                    () -> getOrBuildReal().dataFixerResult().fixer().update(type, input, version, newVersion));
         }
 
         @Override

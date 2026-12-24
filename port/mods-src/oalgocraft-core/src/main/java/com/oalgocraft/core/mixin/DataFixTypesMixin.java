@@ -17,7 +17,8 @@ import org.spongepowered.asm.mixin.injection.At;
  * {@code ForkJoinPool.helpAsyncBlocker()} and re-entrantly steal unrelated chunk-generation tasks
  * on the same stack (causing self-deadlocks on {@code PENDING_REWRITE_CACHE} or cross-thread lock
  * cycles). Once a {@code (DataFixer, DataFixTypes, fromVersion, toVersion)} rule is compiled into
- * DFU's permanent {@code Type.REWRITE_CACHE}, all subsequent calls execute inline.
+ * DFU's {@code Type.REWRITE_CACHE}, all subsequent calls execute inline until that cache is emptied
+ * ({@link com.oalgocraft.core.perf.DataFixerCaches}).
  */
 @Mixin(DataFixTypes.class)
 public abstract class DataFixTypesMixin {
