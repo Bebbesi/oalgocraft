@@ -46,7 +46,7 @@ _version = 6
 				# 
 				# Fastest: CHUNK
 				# Fanciest: BLOCK
-				maxHorizontalResolution = "TWO_BLOCKS"
+				maxHorizontalResolution = "FOUR_BLOCKS"
 				#
 				# This indicates how well LODs will represent 
 				# overhangs, caves, floating islands, etc. 
@@ -84,7 +84,7 @@ _version = 6
 				# 
 				# COMPLETE: LODs will render transparent. 
 				# DISABLED: LODs will be opaque.
-				transparency = "COMPLETE"
+				transparency = "DISABLED"
 				#
 				# How should LODs be shaded? 
 				# 
@@ -294,7 +294,7 @@ _version = 6
 				# Only applies to high detail LODs where the texture is actually visible, 
 				# distant LODs always use flat colors. 
 				# Some shader packs nay not have an affect.
-				enableTexturedLods = true
+				enableTexturedLods = false
 				#
 				# The highest detail level number that can render with block textures. 
 				# At higher detail levels each LOD covers multiple blocks, 
@@ -862,7 +862,7 @@ _version = 6
 		# 
 		# You probably don't need to change this unless you are also 
 		# running C2ME and are seeing thread starvation in either C2ME or DH.
-		threadPriority = 3
+		threadPriority = 2
 
 	[common.logging]
 		#
@@ -978,7 +978,7 @@ _version = 6
 	generationRequestRateLimit = 8
 	#
 	# Defines the distance allowed to generate around the player.
-	maxGenerationRequestDistance = 1024
+	maxGenerationRequestDistance = 64
 	#
 	# If true, clients will receive real-time LOD updates for chunks outside the client's render distance.
 	enableRealTimeUpdates = true
@@ -995,7 +995,7 @@ _version = 6
 	#
 	# Defines the distance allowed to be synchronized around the player. 
 	# Should be the same or larger than maxGenerationRequestDistance in most cases.
-	maxSyncOnLoadRequestDistance = 1024
+	maxSyncOnLoadRequestDistance = 64
 	#
 	# Maximum per-player speed for uploading LODs to the clients, in KB/s.
 	# Value of 0 disables the limit.
