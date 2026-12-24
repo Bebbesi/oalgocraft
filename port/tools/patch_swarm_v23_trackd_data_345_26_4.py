@@ -7,11 +7,11 @@ Deterministic, idempotent MC 26.4 data patcher for Track D Findings #3, #4, #5 (
   * arphex-26.4.jar: 6 data/arphex/loot_tables/block/*.json -> loot_table/blocks/ + 1 tags/blocks/ -> tags/block/
   * the_bumblezone-26.4.jar: 2 data/create/tags/fluids/*.json -> tags/fluid/
   * QoL-Bundle-26.4.jar: data/ironfurnaces/advancements/coal.json -> advancement/coal.json (with MC 26.4 icon.id & items)
-- Finding #4 (Legacy "conditions" -> "neoforge:conditions" for registered NeoForge IConditions):
-  * Aquaculture-26.4-2.10.2.jar: 13 data/aquaculture/recipe/neptun*.json
-  * NaturesAura-Suite-26.4.jar: data/naturesaura/recipe/{chunk_loader,rf_converter}.json
+- Finding #4 (Legacy "conditions" handling):
+  * Aquaculture-26.4-2.10.2.jar: 13 data/aquaculture/recipe/neptun*.json ("conditions" -> "neoforge:conditions"; ConditionFactory.CONDITION_CODECS is registered)
+  * NaturesAura-Suite-26.4.jar: data/naturesaura/recipe/{chunk_loader,rf_converter}.json (remove unregistered "conditions" / "neoforge:conditions" since naturesaura:enabled is not registered in MC 26.4 neoforge:condition_codecs)
 - Finding #5 (MC 26.4 EntityPredicate fix):
-  * AlexsMobs-Suite-26.4.jar: data/alexsmobs/advancement/alexsmobs/tame_elephant_tusked.json ("entity_type" -> "type")
+  * AlexsMobs-Suite-26.4.jar: data/alexsmobs/advancement/alexsmobs/tame_elephant_tusked.json (replace invalid entity wrapper with valid MC 26.4 EntityPredicate {"type": "alexsmobs:elephant", "nbt": "{Tusked:1b}"})
 
 Preserves ZIP_STORED on all META-INF/jarjar/*.jar entries. Atomic rewrite.
 """
@@ -108,19 +108,11 @@ def _compute_plan(zf: zipfile.ZipFile) -> tuple[str | None, dict[str, tuple[byte
                 adds[new_adv] = (encoded, zf.getinfo(old_adv).date_time)
             rems.add(old_adv)
 
-    # 4. Aquaculture & NaturesAura legacy "conditions" -> "neoforge:conditions"
-    if is_aqua or is_na:
-        if is_aqua:
-            kinds.append("aquaculture")
-        if is_na:
-            kinds.append("naturesaura")
-        prefixes = []
-        if is_aqua:
-            prefixes.append("data/aquaculture/recipe/")
-        if is_na:
-            prefixes.append("data/naturesaura/recipe/")
+    # 4a. Aquaculture legacy "conditions" -> "neoforge:conditions" (registered ConditionFactory.CONDITION_CODECS)
+    if is_aqua:
+        kinds.append("aquaculture")
         for n in sorted(names):
-            if any(n.startswith(p) for p in prefixes) and n.endswith(".json"):
+            if n.startswith("data/aquaculture/recipe/") and n.endswith(".json"):
                 d = json.loads(zf.read(n).decode("utf-8"))
                 if isinstance(d, dict) and "conditions" in d and "neoforge:conditions" not in d:
                     new_d = {}
@@ -129,17 +121,29 @@ def _compute_plan(zf: zipfile.ZipFile) -> tuple[str | None, dict[str, tuple[byte
                     encoded = (json.dumps(new_d, indent=2) + "\n").encode("utf-8")
                     adds[n] = (encoded, zf.getinfo(n).date_time)
 
-    # 5. AlexsMobs tame_elephant_tusked EntityPredicate "entity_type" -> "type"
+    # 4b. NaturesAura chunk_loader & rf_converter: remove unregistered naturesaura:enabled condition
+    if is_na:
+        kinds.append("naturesaura")
+        for n in (
+            "data/naturesaura/recipe/chunk_loader.json",
+            "data/naturesaura/recipe/rf_converter.json",
+        ):
+            if n in names:
+                d = json.loads(zf.read(n).decode("utf-8"))
+                if isinstance(d, dict) and ("conditions" in d or "neoforge:conditions" in d):
+                    new_d = {k: v for k, v in d.items() if k not in ("conditions", "neoforge:conditions")}
+                    encoded = (json.dumps(new_d, indent=2) + "\n").encode("utf-8")
+                    adds[n] = (encoded, zf.getinfo(n).date_time)
+
+    # 5. AlexsMobs tame_elephant_tusked: valid MC 26.4 EntityPredicate
     if is_am:
         kinds.append("alexsmobs")
         am_path = "data/alexsmobs/advancement/alexsmobs/tame_elephant_tusked.json"
         d = json.loads(zf.read(am_path).decode("utf-8"))
-        pred = d.get("criteria", {}).get("tame", {}).get("conditions", {}).get("entity", {}).get("predicate", {})
-        if isinstance(pred, dict) and "entity_type" in pred and "type" not in pred:
-            new_pred = {}
-            for k, v in pred.items():
-                new_pred["type" if k == "entity_type" else k] = v
-            d["criteria"]["tame"]["conditions"]["entity"]["predicate"] = new_pred
+        conds = d.get("criteria", {}).get("tame", {}).get("conditions")
+        target_entity = {"type": "alexsmobs:elephant", "nbt": "{Tusked:1b}"}
+        if isinstance(conds, dict) and conds.get("entity") != target_entity:
+            conds["entity"] = target_entity
             encoded = (json.dumps(d, indent=2) + "\n").encode("utf-8")
             adds[am_path] = (encoded, zf.getinfo(am_path).date_time)
 
