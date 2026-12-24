@@ -227,7 +227,8 @@ public sealed class PackSyncService : IDisposable
         var managedMods = manifest.Mods.Keys.Select(name => "mods/" + name).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var old in manifest.ReleaseFiles.Except(installed, StringComparer.OrdinalIgnoreCase))
         {
-            if (!managedMods.Contains(old) && !InLinkedFolder(GameDirectory, old))
+            if (!managedMods.Contains(old) && !InLinkedFolder(GameDirectory, old) &&
+                !UserSettingsGuard.IsPreservedUserConfig(old))
                 TryDeleteFile(SafePath(GameDirectory, old));
         }
 
@@ -275,6 +276,11 @@ public sealed class PackSyncService : IDisposable
                 ?? throw new InvalidDataException($"{AssetName} contains an unsafe path: {entry.FullName}");
             if (InLinkedFolder(gameRoot, name))
                 continue; // a developer's copy links kubejs/ etc. to the repository: never write through that link
+            if (UserSettingsGuard.IsPreservedUserConfig(name) && File.Exists(destination))
+            {
+                installed.Add(name);
+                continue; // preserve existing user video/DH/shader/keybind preferences across pack updates
+            }
             Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
             entry.ExtractToFile(destination, overwrite: true);
             installed.Add(name);
