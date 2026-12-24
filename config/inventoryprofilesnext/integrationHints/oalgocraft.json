@@ -878,5 +878,29 @@
   },
   "owmii.powah.client.screen.container.ThermoScreen": {
     "playerSideOnly": true
+  },
+  "com.brandon3055.draconicevolution.client.gui.FusionCraftingCoreGui$Screen": {
+    "playerSideOnly": true
+  },
+  "com.brandon3055.draconicevolution.client.gui.GeneratorGui$Screen": {
+    "playerSideOnly": true
+  },
+  "com.direwolf20.buildinggadgets2.client.screen.TemplateManagerGUI": {
+    "playerSideOnly": true
+  },
+  "com.tom.storagemod.screen.CraftingTerminalScreen": {
+    "playerSideOnly": true
+  },
+  "com.tom.storagemod.screen.StorageTerminalScreen": {
+    "playerSideOnly": true
+  },
+  "dan200.computercraft.client.gui.TurtleScreen": {
+    "playerSideOnly": true
+  },
+  "mcjty.rftoolsutility.modules.crafter.client.GuiCrafter": {
+    "playerSideOnly": true
+  },
+  "me.desht.pneumaticcraft.client.gui.PressureChamberScreen": {
+    "playerSideOnly": true
   }
 }
