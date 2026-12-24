@@ -1,5 +1,6 @@
 package com.oalgocraft.core.worldgen.wgaccel;
 
+import net.jpountz.lz4.LZ4BlockInputStream;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
@@ -40,6 +41,59 @@ class WgAccelCpuPassesTest {
             assertArrayEquals(payload, decompressed);
         }
         assertTrue(PooledDeflateStream.pooledCount() >= 1);
+    }
+
+    @Test
+    void pooledLz4BlockOutputStreamRoundTripsVanillaLz4InputBitExact() throws Exception {
+        byte[][] payloads = new byte[][] {
+                new byte[0],
+                "hello minecraft lz4 chunk nbt".getBytes(StandardCharsets.UTF_8),
+                "stone_block_state_repeated_".repeat(4096).getBytes(StandardCharsets.UTF_8),
+                randomBytes(150_000, 99L) // incompressible multi-block (>64 KiB)
+        };
+
+        for (byte[] payload : payloads) {
+            ByteArrayOutputStream compressed = new ByteArrayOutputStream();
+            try (OutputStream out = PooledLz4BlockOutputStream.wrap(compressed)) {
+                out.write(payload);
+            }
+            byte[] decompressed;
+            try (LZ4BlockInputStream in = new LZ4BlockInputStream(new ByteArrayInputStream(compressed.toByteArray()))) {
+                decompressed = in.readAllBytes();
+            }
+            assertArrayEquals(payload, decompressed);
+        }
+        assertTrue(PooledLz4BlockOutputStream.pooledCount() >= 1);
+    }
+
+    @Test
+    void pooledLz4BlockOutputStreamConcurrentMultiThreadBitExact() throws Exception {
+        ExecutorService exec = Executors.newFixedThreadPool(8);
+        try {
+            List<Callable<Boolean>> tasks = new ArrayList<>();
+            for (int t = 0; t < 32; t++) {
+                final int seed = t;
+                tasks.add(() -> {
+                    byte[] payload = randomBytes(70_000 + (seed * 251), seed + 100);
+                    ByteArrayOutputStream compressed = new ByteArrayOutputStream();
+                    try (OutputStream out = PooledLz4BlockOutputStream.wrap(compressed)) {
+                        for (int i = 0; i < payload.length; i += 17) {
+                            out.write(payload, i, Math.min(17, payload.length - i));
+                        }
+                    }
+                    try (LZ4BlockInputStream in = new LZ4BlockInputStream(new ByteArrayInputStream(compressed.toByteArray()))) {
+                        assertArrayEquals(payload, in.readAllBytes());
+                    }
+                    return true;
+                });
+            }
+            for (Future<Boolean> f : exec.invokeAll(tasks)) {
+                assertTrue(f.get());
+            }
+            assertTrue(PooledLz4BlockOutputStream.pooledCount() <= 64);
+        } finally {
+            exec.shutdownNow();
+        }
     }
 
     @Test
