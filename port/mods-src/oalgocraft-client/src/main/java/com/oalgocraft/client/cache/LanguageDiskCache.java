@@ -1,0 +1,220 @@
+package com.oalgocraft.client.cache;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.EOFException;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.stream.Stream;
+import java.util.zip.CRC32;
+import java.util.zip.CheckedInputStream;
+import java.util.zip.CheckedOutputStream;
+
+/**
+ * Persistent binary disk cache for merged {@code ClientLanguage} translation maps.
+ * Keyed by {@code (languageStack, PackFingerprint)} in {@code <gameDir>/.oalgocraft-cache/}.
+ *
+ * <p>Safety invariants:
+ * <ul>
+ *   <li>Kill-switch: {@code -Doalgocraft.cache.lang=false}</li>
+ *   <li>Atomic temp-file write + move</li>
+ *   <li>Full 32-byte SHA-256 fingerprint + CRC32 checksum verification</li>
+ *   <li>Automatic silent delete + fallback on any corrupt/stale/truncated file</li>
+ * </ul>
+ */
+public final class LanguageDiskCache {
+    private static final Logger LOGGER = LoggerFactory.getLogger("oalgocraft-cache");
+    private static final int MAGIC = 0x4F414C47; // "OALG"
+    private static final int FORMAT_VERSION = 1;
+    private static final int MAX_ENTRIES = 2_000_000;
+    private static final int MAX_STRING_BYTES = 4 * 1024 * 1024;
+
+    private LanguageDiskCache() {}
+
+    public static boolean isEnabled() {
+        return !"false".equalsIgnoreCase(System.getProperty("oalgocraft.cache.lang", "true"));
+    }
+
+    public static String langKey(List<String> languageStack) {
+        String raw = String.join("_", languageStack).toLowerCase(Locale.ROOT);
+        StringBuilder sb = new StringBuilder(raw.length());
+        for (int i = 0; i < raw.length(); i++) {
+            char c = raw.charAt(i);
+            if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-') {
+                sb.append(c);
+            } else {
+                sb.append('_');
+            }
+        }
+        return sb.isEmpty() ? "default" : sb.toString();
+    }
+
+    public static Path cacheFile(Path cacheDir, List<String> languageStack, PackFingerprint fp) {
+        return cacheDir.resolve("lang_" + langKey(languageStack) + "_" + fp.shortHex() + ".bin");
+    }
+
+    /**
+     * Attempts to load the cached translation map. Returns {@code null} on miss or corruption
+     * (deleting any corrupt file silently).
+     */
+    public static Map<String, String> load(Path cacheDir, List<String> languageStack, PackFingerprint fp) {
+        Path file = cacheFile(cacheDir, languageStack, fp);
+        if (!Files.isRegularFile(file)) {
+            return null;
+        }
+        long t0 = System.nanoTime();
+        try {
+            CRC32 crc = new CRC32();
+            try (DataInputStream in = new DataInputStream(
+                    new CheckedInputStream(new BufferedInputStream(Files.newInputStream(file), 65536), crc))) {
+                int magic = in.readInt();
+                int version = in.readInt();
+                if (magic != MAGIC || version != FORMAT_VERSION) {
+                    deleteQuietly(file);
+                    return null;
+                }
+                byte[] storedFp = new byte[32];
+                in.readFully(storedFp);
+                if (!Arrays.equals(storedFp, fp.sha256())) {
+                    deleteQuietly(file);
+                    return null;
+                }
+                int count = in.readInt();
+                if (count < 0 || count > MAX_ENTRIES) {
+                    deleteQuietly(file);
+                    return null;
+                }
+                Map<String, String> map = HashMap.newHashMap(count);
+                for (int i = 0; i < count; i++) {
+                    String k = readString(in);
+                    String v = readString(in);
+                    map.put(k, v);
+                }
+                int expectedCrc = (int) crc.getValue();
+                // Read trailing checksum WITHOUT updating crc? Note: CheckedInputStream updates crc on read,
+                // so we capture expectedCrc BEFORE reading the final 4-byte checksum!
+                int storedCrc = in.readInt();
+                if (storedCrc != expectedCrc) {
+                    deleteQuietly(file);
+                    return null;
+                }
+                if (in.read() != -1) {
+                    // Trailing garbage
+                    deleteQuietly(file);
+                    return null;
+                }
+                long ms = (System.nanoTime() - t0) / 1_000_000L;
+                LOGGER.info("[oalgocraft-cache] LanguageDiskCache: HIT lang={} entries={} in {}ms",
+                        langKey(languageStack), map.size(), ms);
+                return map;
+            }
+        } catch (IOException | RuntimeException e) {
+            deleteQuietly(file);
+            return null;
+        }
+    }
+
+    /**
+     * Atomically writes the merged translation map to disk and prunes stale cache files for the same language key.
+     */
+    public static void save(Path cacheDir, List<String> languageStack, PackFingerprint fp, Map<String, String> translations) {
+        if (translations == null || translations.isEmpty()) {
+            return;
+        }
+        long t0 = System.nanoTime();
+        Path target = cacheFile(cacheDir, languageStack, fp);
+        Path tmp = null;
+        try {
+            Files.createDirectories(cacheDir);
+            tmp = cacheDir.resolve(target.getFileName().toString() + ".tmp." + ProcessHandle.current().pid() + "." + Thread.currentThread().threadId());
+            CRC32 crc = new CRC32();
+            try (BufferedOutputStream bos = new BufferedOutputStream(Files.newOutputStream(tmp), 65536)) {
+                CheckedOutputStream cos = new CheckedOutputStream(bos, crc);
+                DataOutputStream out = new DataOutputStream(cos);
+                out.writeInt(MAGIC);
+                out.writeInt(FORMAT_VERSION);
+                out.write(fp.sha256());
+                out.writeInt(translations.size());
+                for (Map.Entry<String, String> e : translations.entrySet()) {
+                    writeString(out, e.getKey());
+                    writeString(out, e.getValue());
+                }
+                out.flush();
+                int checksum = (int) crc.getValue();
+                // Write raw checksum directly to bos (outside CheckedOutputStream)
+                bos.write((checksum >>> 24) & 0xFF);
+                bos.write((checksum >>> 16) & 0xFF);
+                bos.write((checksum >>> 8) & 0xFF);
+                bos.write(checksum & 0xFF);
+                bos.flush();
+            }
+            moveAtomically(tmp, target);
+            tmp = null;
+            pruneStale(cacheDir, "lang_" + langKey(languageStack) + "_", target.getFileName().toString());
+            long ms = (System.nanoTime() - t0) / 1_000_000L;
+            LOGGER.info("[oalgocraft-cache] LanguageDiskCache: MISS -> cached lang={} entries={} in {}ms",
+                    langKey(languageStack), translations.size(), ms);
+        } catch (IOException | RuntimeException e) {
+            if (tmp != null) {
+                deleteQuietly(tmp);
+            }
+        }
+    }
+
+    static String readString(DataInputStream in) throws IOException {
+        int len = in.readInt();
+        if (len < 0 || len > MAX_STRING_BYTES) {
+            throw new EOFException("Invalid string length: " + len);
+        }
+        byte[] b = new byte[len];
+        in.readFully(b);
+        return new String(b, StandardCharsets.UTF_8);
+    }
+
+    static void writeString(DataOutputStream out, String s) throws IOException {
+        byte[] b = s.getBytes(StandardCharsets.UTF_8);
+        out.writeInt(b.length);
+        out.write(b);
+    }
+
+    static void moveAtomically(Path src, Path dst) throws IOException {
+        try {
+            Files.move(src, dst, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } catch (AtomicMoveNotSupportedException e) {
+            Files.move(src, dst, StandardCopyOption.REPLACE_EXISTING);
+        }
+    }
+
+    static void pruneStale(Path cacheDir, String prefix, String keepFileName) {
+        try (Stream<Path> s = Files.list(cacheDir)) {
+            s.filter(Files::isRegularFile).forEach(p -> {
+                String name = p.getFileName().toString();
+                if (name.startsWith(prefix) && name.endsWith(".bin") && !name.equals(keepFileName)) {
+                    deleteQuietly(p);
+                }
+            });
+        } catch (IOException ignored) {
+        }
+    }
+
+    static void deleteQuietly(Path p) {
+        try {
+            Files.deleteIfExists(p);
+        } catch (IOException ignored) {
+        }
+    }
+}
