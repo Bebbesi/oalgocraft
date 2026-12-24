@@ -1,0 +1,11 @@
+{
+  "id": "port-26-optional-as-value",
+  "block": "port-26",
+  "priority": 0,
+  "status": "done",
+  "title": "Stop Create from losing every railway when a world is reopened",
+  "description": "CompoundTag.getInt and getString return an Optional since Minecraft 1.21.5. Ported code that passes the result to a method with an Object parameter compiles but never matches. Create drops the tracks, stations and trains of the whole world this way. port/tools/patch_swarm_v23_optional_as_value_26_4.py fixes it and the same mistake in nine other mods.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Found by scanning every class of the pack for a call that returns an Optional followed by a method that takes an Object. The jars still have to be patched and distributed: Create, Sophisticated, TwilightForest, Yungs, ArsNouveau, IceAndFire suites, QoL-Bundle, productivebees, macabre, the_bumblezone. Railways that are already lost do not come back. Not patched, because they have no effect in the pack: Guard Villagers with the Piglin Proliferation buckler and entity types in Carry On scripts."
+}
