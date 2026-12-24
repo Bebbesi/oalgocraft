@@ -1,0 +1,11 @@
+{
+  "id": "content-missing-mod-texts",
+  "block": "content",
+  "priority": 2,
+  "status": "done",
+  "title": "Add texts that mods use but do not ship",
+  "description": "Some mods ask for a translation that no language file has, so players read a key such as container.hexerei.coffer as the title of a screen. kubejs/assets/oalgocraft_missing_texts has 71 of these texts in English and Italian.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Found by comparing the constant keys in every Component.translatable and I18n.get call of the mod jars with all English language files. Commands, narration and keys with an unclear meaning are left out. Keys that a mod builds at run time are not covered."
+}
