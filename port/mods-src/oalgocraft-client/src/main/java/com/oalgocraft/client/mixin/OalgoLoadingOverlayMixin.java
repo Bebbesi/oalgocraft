@@ -9,6 +9,7 @@ import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.LoadingOverlay;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.ReloadInstance;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import org.spongepowered.asm.mixin.Final;
@@ -44,6 +45,10 @@ public abstract class OalgoLoadingOverlayMixin {
     @Shadow
     @Final
     private Minecraft minecraft;
+
+    @Shadow
+    @Final
+    private ReloadInstance reload;
 
     @Shadow
     @Final
@@ -129,7 +134,8 @@ public abstract class OalgoLoadingOverlayMixin {
         }
 
         Font font = this.minecraft.font;
-        if (font != null) {
+        boolean fontReady = font != null && OalgoLoadingScreenStyle.shouldUseMinecraftFont(this.reload.isDone());
+        if (fontReady) {
             if (!hasLogo) {
                 graphics.centeredText(
                         font,
@@ -156,7 +162,7 @@ public abstract class OalgoLoadingOverlayMixin {
                 int x1 = x0 + barWidth;
                 int y0 = (int) (height * 0.76);
                 int y1 = y0 + barHeight;
-                oalgocraft$drawProgressBar(graphics, font, x0, y0, x1, y1, barAlpha);
+                oalgocraft$drawProgressBar(graphics, x0, y0, x1, y1, barAlpha);
             }
         }
     }
@@ -219,7 +225,7 @@ public abstract class OalgoLoadingOverlayMixin {
 
     @Unique
     private void oalgocraft$drawProgressBar(
-            GuiGraphicsExtractor graphics, Font font, int x0, int y0, int x1, int y1, float alpha) {
+            GuiGraphicsExtractor graphics, int x0, int y0, int x1, int y1, float alpha) {
         int border = OalgoLoadingScreenStyle.withAlpha(OalgoLoadingScreenStyle.BAR_BORDER, alpha);
         int goldEdge = OalgoLoadingScreenStyle.withAlpha(OalgoLoadingScreenStyle.GOLD_MAIN, alpha * 0.85F);
         int track = OalgoLoadingScreenStyle.withAlpha(OalgoLoadingScreenStyle.BAR_TRACK, alpha * 0.90F);
@@ -254,15 +260,16 @@ public abstract class OalgoLoadingOverlayMixin {
                     OalgoLoadingScreenStyle.withAlpha(0xFFFFFFFF, alpha * 0.65F));
         }
 
-        if (font != null) {
-            String status = OalgoLoadingScreenStyle.formatStatusLine(this.fadeIn, this.currentProgress);
-            graphics.centeredText(
-                    font,
-                    status,
-                    (x0 + x1) / 2,
-                    y1 + 8,
-                    OalgoLoadingScreenStyle.withAlpha(OalgoLoadingScreenStyle.TEXT_MUTED, alpha));
-        }
+        // Crisp 5x7 pixel-art percentage directly via fill() — zero FontManager dependency, zero tofu boxes
+        String pctText = OalgoLoadingScreenStyle.formatPercentText(this.currentProgress);
+        OalgoLoadingScreenStyle.drawCenteredPixelText(
+                pctText,
+                (x0 + x1) / 2,
+                y1 + 8,
+                1,
+                OalgoLoadingScreenStyle.withAlpha(OalgoLoadingScreenStyle.GOLD_PERCENT, alpha),
+                OalgoLoadingScreenStyle.withAlpha(OalgoLoadingScreenStyle.PIXEL_SHADOW, alpha * 0.80F),
+                graphics::fill);
     }
 
     @Unique

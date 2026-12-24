@@ -19,10 +19,47 @@ public final class OalgoLoadingScreenStyle {
     /** Signature OalgoCraft warm gold palette (matching TitleScreenEvents). */
     public static final int GOLD_BRIGHT = 0xFFFFE6A3;
     public static final int GOLD_MAIN = 0xFFE9C77A;
+    public static final int GOLD_PERCENT = 0xFFF2C96B;
     public static final int GOLD_DEEP = 0xFFC28E36;
     public static final int BAR_TRACK = 0xFF0B0E17;
     public static final int BAR_BORDER = 0xFF6B562E;
+    public static final int PIXEL_SHADOW = 0xFF06080E;
     public static final int TEXT_MUTED = 0xFFB8C0D4;
+
+    public static final int PIXEL_GLYPH_WIDTH = 5;
+    public static final int PIXEL_GLYPH_HEIGHT = 7;
+    public static final int PIXEL_GLYPH_SPACING = 1;
+
+    /**
+     * Crisp 5x7 bitmap glyphs for '0'..'9' and '%' (bits 4..0 = columns 0..4), rendered directly
+     * via {@code GuiGraphicsExtractor.fill} so live loading percentage is always sharp even before
+     * {@code FontManager} finishes loading the font atlas.
+     */
+    private static final byte[][] PIXEL_DIGITS = {
+            // '0'
+            {0b01110, 0b10001, 0b10011, 0b10101, 0b11001, 0b10001, 0b01110},
+            // '1'
+            {0b00100, 0b01100, 0b00100, 0b00100, 0b00100, 0b00100, 0b01110},
+            // '2'
+            {0b01110, 0b10001, 0b00001, 0b00110, 0b01000, 0b10000, 0b11111},
+            // '3'
+            {0b01110, 0b10001, 0b00001, 0b00110, 0b00001, 0b10001, 0b01110},
+            // '4'
+            {0b00010, 0b00110, 0b01010, 0b10010, 0b11111, 0b00010, 0b00010},
+            // '5'
+            {0b11111, 0b10000, 0b11110, 0b00001, 0b00001, 0b10001, 0b01110},
+            // '6'
+            {0b00110, 0b01000, 0b10000, 0b11110, 0b10001, 0b10001, 0b01110},
+            // '7'
+            {0b11111, 0b00001, 0b00010, 0b00100, 0b01000, 0b01000, 0b01000},
+            // '8'
+            {0b01110, 0b10001, 0b10001, 0b01110, 0b10001, 0b10001, 0b01110},
+            // '9'
+            {0b01110, 0b10001, 0b10001, 0b01111, 0b00001, 0b00010, 0b01100},
+    };
+    private static final byte[] PIXEL_PERCENT = {
+            0b11001, 0b11010, 0b00100, 0b00100, 0b01011, 0b10011, 0b00000
+    };
 
     public static final String TAGLINE = "A JOURNEY THROUGH SIXTEEN AGES";
 
@@ -55,6 +92,77 @@ public final class OalgoLoadingScreenStyle {
         int pct = progressPercent(progress);
         String label = isReload ? "Reloading Resources..." : "Loading OalgoCraft...";
         return label + "  " + pct + "%";
+    }
+
+    public static String formatPercentText(float progress) {
+        return progressPercent(progress) + "%";
+    }
+
+    /**
+     * {@code Minecraft.font} glyphs are only guaranteed to be loaded after {@code reload.isDone()}.
+     * Drawing font strings earlier during Phase 2 produces missing-glyph tofu boxes.
+     */
+    public static boolean shouldUseMinecraftFont(boolean reloadDone) {
+        return reloadDone;
+    }
+
+    /**
+     * Returns the 7-row 5-bit bitmap for {@code '0'..'9'} or {@code '%'}, or {@code null} for
+     * unsupported characters.
+     */
+    public static byte[] pixelGlyphRows(char c) {
+        if (c >= '0' && c <= '9') {
+            return PIXEL_DIGITS[c - '0'];
+        }
+        if (c == '%') {
+            return PIXEL_PERCENT;
+        }
+        return null;
+    }
+
+    public static int measurePixelTextWidth(String text, int scale) {
+        if (text == null || text.isEmpty() || scale <= 0) {
+            return 0;
+        }
+        int len = text.length();
+        return (len * PIXEL_GLYPH_WIDTH + (len - 1) * PIXEL_GLYPH_SPACING) * scale;
+    }
+
+    @FunctionalInterface
+    public interface PixelFillSink {
+        void fill(int x0, int y0, int x1, int y1, int argb);
+    }
+
+    /**
+     * Renders a centered 5x7 pixel-art string ({@code '0'..'9'}, {@code '%'}) with a 1px dark
+     * drop shadow using {@code sink} — zero {@code FontManager} dependency.
+     */
+    public static void drawCenteredPixelText(
+            String text, int centerX, int topY, int scale, int fgColor, int shadowColor, PixelFillSink sink) {
+        if (text == null || text.isEmpty() || scale <= 0 || sink == null) {
+            return;
+        }
+        int totalWidth = measurePixelTextWidth(text, scale);
+        int cursorX = centerX - totalWidth / 2;
+        int stepX = (PIXEL_GLYPH_WIDTH + PIXEL_GLYPH_SPACING) * scale;
+
+        for (int idx = 0; idx < text.length(); idx++) {
+            byte[] rows = pixelGlyphRows(text.charAt(idx));
+            if (rows != null) {
+                for (int row = 0; row < PIXEL_GLYPH_HEIGHT; row++) {
+                    int bits = rows[row];
+                    int py = topY + row * scale;
+                    for (int col = 0; col < PIXEL_GLYPH_WIDTH; col++) {
+                        if ((bits & (1 << (PIXEL_GLYPH_WIDTH - 1 - col))) != 0) {
+                            int px = cursorX + col * scale;
+                            sink.fill(px + scale, py + scale, px + 2 * scale, py + 2 * scale, shadowColor);
+                            sink.fill(px, py, px + scale, py + scale, fgColor);
+                        }
+                    }
+                }
+            }
+            cursorX += stepX;
+        }
     }
 
     public static float computeParallaxU(int textureWidth, double parallax, double elapsedMs) {

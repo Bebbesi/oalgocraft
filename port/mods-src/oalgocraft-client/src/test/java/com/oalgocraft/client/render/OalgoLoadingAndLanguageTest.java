@@ -12,6 +12,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 
 final class OalgoLoadingAndLanguageTest {
@@ -31,6 +32,48 @@ final class OalgoLoadingAndLanguageTest {
         assertEquals("Loading OalgoCraft...  0%", OalgoLoadingScreenStyle.formatStatusLine(false, 0.0F));
         assertEquals("Loading OalgoCraft...  73%", OalgoLoadingScreenStyle.formatStatusLine(false, 0.73F));
         assertEquals("Reloading Resources...  100%", OalgoLoadingScreenStyle.formatStatusLine(true, 1.0F));
+        assertEquals("0%", OalgoLoadingScreenStyle.formatPercentText(0.0F));
+        assertEquals("42%", OalgoLoadingScreenStyle.formatPercentText(0.42F));
+        assertEquals("100%", OalgoLoadingScreenStyle.formatPercentText(1.0F));
+    }
+
+    @Test
+    void pixelArtPercentRendererAndFontReadinessGuard() {
+        // Font must never be used while resource reload is still in progress (prevents tofu boxes)
+        assertFalse(OalgoLoadingScreenStyle.shouldUseMinecraftFont(false));
+        assertTrue(OalgoLoadingScreenStyle.shouldUseMinecraftFont(true));
+
+        // All digits '0'..'9' and '%' have valid 7-row bitmaps
+        for (char c = '0'; c <= '9'; c++) {
+            byte[] rows = OalgoLoadingScreenStyle.pixelGlyphRows(c);
+            assertNotNull(rows, "Missing pixel glyph for digit " + c);
+            assertEquals(7, rows.length);
+        }
+        assertNotNull(OalgoLoadingScreenStyle.pixelGlyphRows('%'));
+        assertEquals(7, OalgoLoadingScreenStyle.pixelGlyphRows('%').length);
+
+        // Width calculation: "100%" = 4 glyphs * 5 + 3 gaps * 1 = 23px at scale 1
+        assertEquals(23, OalgoLoadingScreenStyle.measurePixelTextWidth("100%", 1));
+        assertEquals(46, OalgoLoadingScreenStyle.measurePixelTextWidth("100%", 2));
+
+        // Verify shadow + foreground fills are emitted within centered bounds
+        AtomicInteger fillCalls = new AtomicInteger();
+        int centerX = 200;
+        int topY = 100;
+        OalgoLoadingScreenStyle.drawCenteredPixelText(
+                "100%",
+                centerX,
+                topY,
+                1,
+                OalgoLoadingScreenStyle.GOLD_PERCENT,
+                OalgoLoadingScreenStyle.PIXEL_SHADOW,
+                (x0, y0, x1, y1, argb) -> {
+                    assertTrue(x1 > x0 && y1 > y0);
+                    assertTrue(x0 >= centerX - 15 && x1 <= centerX + 15);
+                    assertTrue(y0 >= topY && y1 <= topY + 8);
+                    fillCalls.incrementAndGet();
+                });
+        assertTrue(fillCalls.get() > 40, "Expected shadow + fg pixels for '100%'");
     }
 
     @Test
