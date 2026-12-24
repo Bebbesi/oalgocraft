@@ -52,7 +52,7 @@ public class PatchAlexsMobsTickOpt {
 
         byte[] raw = Files.readAllBytes(inPath);
         ClassNode cn = new ClassNode();
-        new ClassReader(raw).accept(cn, 0);
+        new ClassReader(raw).accept(cn, ClassReader.EXPAND_FRAMES);
 
         MethodNode preMethod = null;
         MethodNode levelTick = null;
@@ -74,11 +74,15 @@ public class PatchAlexsMobsTickOpt {
             }
         }
 
-        // Check if onLevelTick still has computeIfAbsent
+        // Check if onLevelTick still has computeIfAbsent or broken v1 expanded frames (7 locals)
         AbstractInsnNode getStaticStart = null;
         AbstractInsnNode astoreEnd = null;
         boolean hasComputeIfAbsent = false;
+        java.util.List<FrameNode> frames = new java.util.ArrayList<>();
         for (AbstractInsnNode insn = levelTick.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+            if (insn instanceof FrameNode fn) {
+                frames.add(fn);
+            }
             if (insn instanceof MethodInsnNode mi && "computeIfAbsent".equals(mi.name)) {
                 hasComputeIfAbsent = true;
             }
@@ -91,14 +95,28 @@ public class PatchAlexsMobsTickOpt {
                 astoreEnd = vi;
             }
         }
-        boolean levelTickPatched = !hasComputeIfAbsent;
+        boolean framesClean = true;
+        for (FrameNode fn : frames) {
+            if (fn.local != null && fn.local.size() > 5) {
+                framesClean = false;
+                break;
+            }
+        }
+        // Also verify frame #3 (4th frame, target of isClientSide/instanceof branch) has exactly 2 locals [OWNER, LEVEL]
+        if (!hasComputeIfAbsent && frames.size() == 5) {
+            FrameNode f3 = frames.get(3);
+            if (f3.local == null || f3.local.size() != 2) {
+                framesClean = false;
+            }
+        }
+        boolean levelTickPatched = !hasComputeIfAbsent && framesClean;
 
         if ("check".equals(mode)) {
             if (prePatched && levelTickPatched) {
-                System.out.println("ALREADY_PATCHED " + OWNER);
+                System.out.println("ALREADY_PATCHED " + OWNER + " (frames=v2)");
                 System.exit(0);
             }
-            System.out.println("NEEDS_PATCH " + OWNER + " (prePatched=" + prePatched + ", levelTickPatched=" + levelTickPatched + ")");
+            System.out.println("NEEDS_PATCH " + OWNER + " (prePatched=" + prePatched + ", hasCia=" + hasComputeIfAbsent + ", framesClean=" + framesClean + ")");
             System.exit(1);
         }
 
@@ -116,31 +134,11 @@ public class PatchAlexsMobsTickOpt {
                 preMethod.instructions.add(new InsnNode(Opcodes.RETURN));
             }
 
-            if (!levelTickPatched) {
+            if (hasComputeIfAbsent) {
                 if (getStaticStart == null || astoreEnd == null) {
                     System.err.println("ANCHOR_NOT_FOUND computeIfAbsent block");
                     System.exit(2);
                 }
-                // Remove [getStaticStart .. astoreEnd] inclusive and replace with:
-                //   getstatic BEACHED_CACHALOT_WHALE_SPAWNER_MAP
-                //   aload_2
-                //   invokeinterface Map.get(Object)Object
-                //   checkcast BeachedCachalotWhaleSpawner
-                //   astore_3
-                //   aload_3
-                //   ifnonnull L_have_spawner
-                //   new BeachedCachalotWhaleSpawner
-                //   dup
-                //   aload_2
-                //   invokespecial BeachedCachalotWhaleSpawner.<init>(ServerLevel)V
-                //   astore_3
-                //   getstatic BEACHED_CACHALOT_WHALE_SPAWNER_MAP
-                //   aload_2
-                //   aload_3
-                //   invokeinterface Map.put(Object,Object)Object
-                //   pop
-                // L_have_spawner:
-                //   FrameNode(F_FULL, [OWNER, LEVEL, SERVER_LEVEL, SPAWNER], [])
                 LabelNode haveSpawner = new LabelNode();
                 InsnList repl = new InsnList();
                 repl.add(new FieldInsnNode(Opcodes.GETSTATIC, OWNER, "BEACHED_CACHALOT_WHALE_SPAWNER_MAP", "Ljava/util/Map;"));
@@ -162,7 +160,7 @@ public class PatchAlexsMobsTickOpt {
                 repl.add(new InsnNode(Opcodes.POP));
                 repl.add(haveSpawner);
                 repl.add(new FrameNode(
-                        Opcodes.F_FULL,
+                        Opcodes.F_NEW,
                         4, new Object[]{OWNER, LEVEL, SERVER_LEVEL, SPAWNER},
                         0, new Object[]{}
                 ));
@@ -175,12 +173,28 @@ public class PatchAlexsMobsTickOpt {
                     if (cur == astoreEnd) break;
                     cur = nxt;
                 }
+            } else if (!framesClean) {
+                // Repair v1-patched class where unexpanded F_APPEND duplicated [ServerLevel, Spawner]
+                if (frames.size() != 5) {
+                    System.err.println("UNEXPECTED_FRAME_COUNT " + frames.size());
+                    System.exit(2);
+                }
+                String amWorldData = "com/github/alexthe666/alexsmobs/world/AMWorldData";
+                frames.get(0).local = new java.util.ArrayList<>(java.util.Arrays.asList(OWNER, LEVEL, SERVER_LEVEL, SPAWNER));
+                frames.get(1).local = new java.util.ArrayList<>(java.util.Arrays.asList(OWNER, LEVEL, SERVER_LEVEL, SPAWNER, "java/util/Iterator"));
+                frames.get(2).local = new java.util.ArrayList<>(java.util.Arrays.asList(OWNER, LEVEL, SERVER_LEVEL, SPAWNER));
+                frames.get(3).local = new java.util.ArrayList<>(java.util.Arrays.asList(OWNER, LEVEL));
+                frames.get(4).local = new java.util.ArrayList<>(java.util.Arrays.asList(OWNER, LEVEL, amWorldData));
+                for (FrameNode fn : frames) {
+                    fn.type = Opcodes.F_NEW;
+                    fn.stack = new java.util.ArrayList<>();
+                }
             }
 
             ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
             cn.accept(cw);
             Files.write(outPath, cw.toByteArray());
-            System.out.println("PATCHED " + OWNER + " (removed duplicate Pre tick + zero-alloc spawner get)");
+            System.out.println("PATCHED " + OWNER + " (removed duplicate Pre tick + zero-alloc spawner get, frames=v2)");
             System.exit(0);
         }
         System.exit(2);
