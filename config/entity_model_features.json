@@ -7,7 +7,7 @@
   "modelExportMode": "NONE",
   "automaticModelExporting": false,
   "attemptPhysicsModPatch_2": "CUSTOM",
-  "modelUpdateFrequency": "Average",
+  "modelUpdateFrequency": "Slow",
   "entityRenderModeOverrides": {},
   "entityPhysicsModPatchOverrides": {},
   "entityVanillaHologramOverrides": {},
