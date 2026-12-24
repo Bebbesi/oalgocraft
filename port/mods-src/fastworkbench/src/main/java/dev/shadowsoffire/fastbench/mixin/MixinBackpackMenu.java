@@ -16,7 +16,7 @@ import net.minecraft.world.item.ItemStack;
 // https://github.com/Shadows-of-Fire/FastWorkbench/issues/87 - Quark's backpack overrides quickMoveStack, we need to ensure this variant of handleShiftCraft is
 // called.
 @Pseudo
-@Mixin(targets = { "vazkii.quark.addons.oddities.inventory.BackpackMenu" }, remap = false)
+@Mixin(targets = { "org.violetmoon.quark.addons.oddities.inventory.BackpackMenu" }, remap = false)
 public class MixinBackpackMenu extends InventoryMenu {
 
     public MixinBackpackMenu(Inventory p_39706_, boolean p_39707_, Player p_39708_) {
