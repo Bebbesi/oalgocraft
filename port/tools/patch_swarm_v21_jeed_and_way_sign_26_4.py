@@ -51,6 +51,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from jar_tools import find_asm_jars
+
 ZIP_DT = (1980, 1, 1, 0, 0, 0)
 DEFLATE_LEVEL = 6
 SIG_RE = re.compile(r"^META-INF/[^/]+\.(?:SF|DSA|RSA|EC)$", re.IGNORECASE)
@@ -311,38 +313,6 @@ public final class PatchJeedAndWaySign {
     }
 }
 """
-
-
-def find_asm_jars(explicit_dir: str | None) -> list[Path]:
-    needed = ("asm-9.", "asm-tree-9.", "asm-util-9.", "asm-analysis-9.")
-    roots: list[Path] = []
-    if explicit_dir:
-        roots.append(Path(explicit_dir))
-    env_asm = os.environ.get("OALGO_ASM_DIR")
-    if env_asm:
-        roots.append(Path(env_asm))
-    gradle_home = Path(
-        os.environ.get("GRADLE_USER_HOME", str(Path.home() / ".gradle"))
-    )
-    roots.append(gradle_home / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm")
-
-    found: dict[str, Path] = {}
-    for root in roots:
-        if not root.exists():
-            continue
-        for jar in sorted(root.rglob("*.jar")):
-            name = jar.name
-            if name.endswith(("-sources.jar", "-javadoc.jar")):
-                continue
-            for pref in needed:
-                if name.startswith(pref):
-                    prev = found.get(pref)
-                    if prev is None or name > prev.name:
-                        found[pref] = jar
-    missing = [p for p in needed if p not in found]
-    if missing:
-        raise RuntimeError(f"Missing OW2 ASM 9.x jars: {missing}")
-    return [found[p] for p in needed]
 
 
 def compile_java_patcher(work_dir: Path, asm_jars: list[Path]) -> tuple[Path, str]:

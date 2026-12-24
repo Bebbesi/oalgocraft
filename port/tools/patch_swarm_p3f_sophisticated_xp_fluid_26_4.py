@@ -36,10 +36,11 @@ import re
 import subprocess
 import sys
 import tempfile
-import time
 import zipfile
 import zlib
 from pathlib import Path
+
+from jar_tools import atomic_replace, find_asm_classpath as find_asm_cp
 
 TARGET_JAR = "Sophisticated-Suite-26.4.jar"
 TARGET_CLASS = "net/p3pp3rf1y/sophisticatedcore/init/ModFluids.class"
@@ -105,26 +106,6 @@ public final class PatchSophXpFluid {
 """
 
 
-def find_asm_cp(explicit: str | None) -> str:
-    dirs = [explicit] if explicit else DEFAULT_ASM_DIRS
-    jars: dict[str, Path] = {}
-    for d in dirs:
-        if not d or not os.path.isdir(d):
-            continue
-        for p in sorted(Path(d).rglob("*.jar")):
-            name = p.name
-            if name.startswith("asm-") and not name.endswith(("-sources.jar", "-javadoc.jar")):
-                prefix = name.split("-", 2)
-                if len(prefix) >= 2:
-                    key = prefix[1] if prefix[1] in ("commons", "tree", "util", "analysis") else "core"
-                    jars[key] = p
-    needed = ("core", "tree", "util", "analysis")
-    missing = [k for k in needed if k not in jars]
-    if missing:
-        raise FileNotFoundError(f"Missing OW2 ASM jars ({missing}) in {dirs}")
-    return os.pathsep.join(str(jars[k]) for k in needed)
-
-
 def compile_helper(tmp: Path, asm_cp: str) -> str:
     src = tmp / f"{HELPER}.java"
     src.write_text(JAVA_SRC, encoding="utf-8")
@@ -143,17 +124,6 @@ def collect_targets(paths: list[str]) -> list[Path]:
             if cand.is_file():
                 out.append(cand)
     return out
-
-
-def atomic_replace(src: Path, dst: Path) -> None:
-    for attempt in range(8):
-        try:
-            os.replace(src, dst)
-            return
-        except PermissionError:
-            if attempt == 7:
-                raise
-            time.sleep(0.5)
 
 
 def rewrite_jar(jar_path: Path, target: str, new_bytes: bytes) -> None:

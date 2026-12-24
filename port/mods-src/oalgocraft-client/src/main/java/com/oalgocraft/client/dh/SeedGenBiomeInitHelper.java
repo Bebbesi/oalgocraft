@@ -58,23 +58,27 @@ public final class SeedGenBiomeInitHelper {
         long seed = basis.seed();
         BiomeSource beforeBs = generator.getBiomeSource();
         String beforeName = beforeBs.getClass().getSimpleName();
-        int beforeCount = safeBiomeCount(beforeBs);
 
-        // Step 1: TerraBlender (must run while generator.getBiomeSource() is still MultiNoiseBiomeSource / TheEndBiomeSource)
+        // Step 1: Biolith (must run BEFORE TerraBlender, Blueprint, and any possibleBiomes() memoization
+        // so MultiNoiseBiomeSource.biolith$injectEntries sees biolith$getDimensionType() and injects all Biolith biomes)
+        Holder<DimensionType> dimTypeHolder = resolveDimensionType(registries, dimension);
+        applyBiolith(registries, dimension, dimTypeHolder, beforeBs, seed);
+
+        // Step 2: TerraBlender (must run while generator.getBiomeSource() is still MultiNoiseBiomeSource / TheEndBiomeSource)
         applyTerraBlender(registries, dimension, generator, seed);
 
-        // Step 2: Blueprint ModdedBiomeSource (wraps TerraBlender-initialized BiomeSource identically to ModdedBiomeSlicesManager)
+        // Step 3: Blueprint ModdedBiomeSource (wraps Biolith + TerraBlender BiomeSource identically to ModdedBiomeSlicesManager)
         NoiseBasedChunkGenerator finalGenerator = applyBlueprintSlices(registries, dimension, generator, seed);
-
-        // Step 3: Biolith early biome lookup / registryAccess
-        applyBiolith(registries);
+        if (finalGenerator != generator && dimTypeHolder != null) {
+            setBiolithDimensionType(finalGenerator.getBiomeSource(), dimTypeHolder);
+        }
 
         BiomeSource afterBs = finalGenerator.getBiomeSource();
         String afterName = afterBs.getClass().getSimpleName();
         int afterCount = safeBiomeCount(afterBs);
         LOGGER.info(
-                "[OalgoCraft] SeedGen client biomes initialized for {} (seed={}): {} ({} biomes) -> {} ({} biomes)",
-                dimension.identifier(), seed, beforeName, beforeCount, afterName, afterCount);
+                "[OalgoCraft] SeedGen client biomes initialized for {} (seed={}): {} -> {} ({} biomes)",
+                dimension.identifier(), seed, beforeName, afterName, afterCount);
 
         if (finalGenerator == generator) {
             return basis;
@@ -332,7 +336,24 @@ public final class SeedGenBiomeInitHelper {
         return defaultSize;
     }
 
-    private static void applyBiolith(RegistryAccess registries) {
+    private static void setBiolithDimensionType(BiomeSource biomeSource, Holder<DimensionType> dimTypeHolder) {
+        if (biomeSource == null || dimTypeHolder == null) {
+            return;
+        }
+        try {
+            Method setDimType = biomeSource.getClass().getMethod("biolith$setDimensionType", Holder.class);
+            setDimType.invoke(biomeSource, dimTypeHolder);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void applyBiolith(
+            RegistryAccess registries,
+            ResourceKey<Level> dimension,
+            Holder<DimensionType> dimTypeHolder,
+            BiomeSource biomeSource,
+            long seed) {
         try {
             Class<?> coordCls = Class.forName("com.terraformersmc.biolith.impl.biome.BiomeCoordinator");
             Registry<Biome> biomeRegistry = registries.lookupOrThrow(Registries.BIOME);
@@ -344,10 +365,74 @@ public final class SeedGenBiomeInitHelper {
             if (raField.get(null) == null) {
                 raField.set(null, registries);
             }
+
+            // Initialize DimensionBiomePlacement noise + seedlets + finalized request sets on MP clients
+            // where BiomeCoordinator.handleWorldStarting(ServerLevel) never ran.
+            boolean serverStarted = (Boolean) coordCls.getMethod("isServerStarted").invoke(null);
+            if (!serverStarted) {
+                String fieldName = null;
+                if (Level.OVERWORLD.equals(dimension)) {
+                    fieldName = "OVERWORLD";
+                } else if (Level.NETHER.equals(dimension)) {
+                    fieldName = "NETHER";
+                } else if (Level.END.equals(dimension)) {
+                    fieldName = "END";
+                }
+                if (fieldName != null) {
+                    Object placement = coordCls.getField(fieldName).get(null);
+                    if (placement != null) {
+                        Class<?> dbpCls = Class.forName("com.terraformersmc.biolith.impl.biome.DimensionBiomePlacement");
+                        Class<?> noiseCls = Class.forName("com.terraformersmc.biolith.impl.noise.OpenSimplexNoise2");
+                        Object noise = noiseCls.getConstructor(long.class).newInstance(seed);
+
+                        Field noiseField = dbpCls.getDeclaredField("replacementNoise");
+                        noiseField.setAccessible(true);
+                        noiseField.set(placement, noise);
+
+                        Field randField = dbpCls.getDeclaredField("seedRandom");
+                        randField.setAccessible(true);
+                        randField.set(placement, new java.util.Random(seed));
+
+                        Field seedletsField = dbpCls.getDeclaredField("seedlets");
+                        seedletsField.setAccessible(true);
+                        int[] seedlets = (int[]) seedletsField.get(placement);
+                        if (seedlets != null && seedlets.length >= 8) {
+                            for (int i = 0; i < 8; i++) {
+                                seedlets[i] = (int) ((seed >> (i * 8)) & 255L);
+                            }
+                        }
+
+                        for (String reqFieldName : new String[]{"replacementRequests", "subBiomeRequests"}) {
+                            Field reqField = dbpCls.getDeclaredField(reqFieldName);
+                            reqField.setAccessible(true);
+                            Map<?, ?> reqMap = (Map<?, ?>) reqField.get(placement);
+                            if (reqMap != null) {
+                                for (Object reqSet : reqMap.values()) {
+                                    if (reqSet != null) {
+                                        Method complete = reqSet.getClass().getDeclaredMethod("complete", HolderGetter.class);
+                                        complete.setAccessible(true);
+                                        complete.invoke(reqSet, biomeRegistry);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (dimTypeHolder != null) {
+                setBiolithDimensionType(biomeSource, dimTypeHolder);
+            }
+            try {
+                Method refresh = biomeSource.getClass().getMethod("biolith$refreshBiomeEntries");
+                refresh.invoke(biomeSource);
+            } catch (NoSuchMethodException ignored) {
+                // Not a MultiNoiseBiomeSource
+            }
         } catch (ClassNotFoundException ignored) {
             // Biolith not installed
         } catch (Throwable t) {
-            LOGGER.warn("[OalgoCraft] Biolith client biome lookup init failed: {}", t.toString());
+            LOGGER.warn("[OalgoCraft] Biolith client biome init failed for {}: {}", dimension.identifier(), t.toString());
         }
     }
 }

@@ -27,6 +27,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from jar_tools import find_asm_classpath as asm_classpath, find_java_tool as resolve_tool
+
 DEFAULT_ASM_DIR = Path(r"C:\oalgocraft\_tech_lab_server\libraries\org\ow2\asm")
 DEFAULT_MC_JAR = Path(r"C:\oalgocraft\_tech_lab_server\libraries\net\neoforged\minecraft-server-patched\26.4.0.32-beta\minecraft-server-patched-26.4.0.32-beta.jar")
 DEFAULT_JDK_BIN = Path(r"C:\oalgocraft\_build\jdk25\bin")
@@ -173,29 +175,6 @@ JAR_CACHE_OWNERS = [
     ("com/refinedmods/refinedstorage/", "com.refinedmods.refinedstorage", "com/refinedmods/refinedstorage/OalgoDirCache"),
     ("com/lothrazar/storagenetwork/", "com.lothrazar.storagenetwork", "com/lothrazar/storagenetwork/OalgoDirCache"),
 ]
-
-
-def resolve_tool(name: str) -> str:
-    exe = f"{name}.exe" if os.name == "nt" else name
-    cand = DEFAULT_JDK_BIN / exe
-    if cand.is_file():
-        return str(cand)
-    java_home = os.environ.get("JAVA_HOME")
-    if java_home:
-        cand2 = Path(java_home) / "bin" / exe
-        if cand2.is_file():
-            return str(cand2)
-    found = shutil.which(name)
-    if found:
-        return found
-    raise FileNotFoundError(f"Could not find {name}")
-
-
-def asm_classpath(asm_dir: Path) -> str:
-    jars = sorted(str(p) for p in asm_dir.rglob("*.jar"))
-    if not jars:
-        raise FileNotFoundError(f"No OW2 ASM JARs found in {asm_dir}")
-    return os.pathsep.join(jars)
 
 
 def detect_cache_spec(jar_path: Path) -> tuple[str, str] | None:

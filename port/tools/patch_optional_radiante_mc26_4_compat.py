@@ -29,7 +29,6 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import glob
 import hashlib
 import os
 import shutil
@@ -37,6 +36,8 @@ import subprocess
 import sys
 import tempfile
 import zipfile
+
+from jar_tools import find_asm_classpath, find_java_tool as find_java_bin
 
 MODS_TOML = "META-INF/neoforge.mods.toml"
 HELPER_ENTRY = "com/g2806/radiante/client/render/OalgoSafeModelHelper.class"
@@ -384,47 +385,6 @@ public final class RadianteSafeModelPatch {
 
 def is_jij_jar(name: str) -> bool:
     return name.startswith("META-INF/jarjar/") and name.endswith(".jar")
-
-
-def find_java_bin(tool: str) -> str:
-    exe = f"{tool}.exe" if os.name == "nt" else tool
-    candidates = []
-    java_home = os.environ.get("JAVA_HOME")
-    if java_home:
-        candidates.append(os.path.join(java_home, "bin", exe))
-    candidates.append(os.path.join("C:\\oalgocraft\\_build\\jdk25\\bin", exe))
-    for c in candidates:
-        if os.path.isfile(c):
-            return c
-    found = shutil.which(tool)
-    if found:
-        return found
-    raise FileNotFoundError(f"Unable to locate {tool}; set JAVA_HOME")
-
-
-def find_asm_classpath() -> str:
-    search_roots = []
-    gradle_home = os.environ.get("GRADLE_USER_HOME")
-    if gradle_home:
-        search_roots.append(os.path.join(gradle_home, "caches"))
-    search_roots.append(os.path.join(os.path.expanduser("~"), ".gradle", "caches"))
-    found: dict[str, str] = {}
-    for root in search_roots:
-        if not os.path.isdir(root):
-            continue
-        for prefix in ("asm-9.", "asm-tree-9.", "asm-commons-9.", "asm-util-9."):
-            if prefix in found:
-                continue
-            pattern = os.path.join(root, "**", f"{prefix}*.jar")
-            matches = [
-                p for p in glob.glob(pattern, recursive=True)
-                if not p.endswith("-sources.jar") and not p.endswith("-javadoc.jar")
-            ]
-            if matches:
-                found[prefix] = sorted(matches)[-1]
-    if "asm-9." not in found or "asm-tree-9." not in found:
-        raise FileNotFoundError("Unable to locate OW2 ASM 9.x JARs in Gradle caches")
-    return os.pathsep.join(found.values())
 
 
 def run_asm_tool(mode: str, jar_path: str, out_dir: str | None = None) -> subprocess.CompletedProcess[str]:

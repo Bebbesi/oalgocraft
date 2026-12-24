@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import argparse
 import gzip
-import hashlib
 import io
 import os
 import shutil
@@ -24,6 +23,8 @@ import sys
 import tempfile
 import zipfile
 from pathlib import Path
+
+from jar_tools import find_java_tool as resolve_java_tool, sha256_file
 
 TARGET_DATA_VERSION = 5136
 CORRUPT_ENTRIES = frozenset({
@@ -201,22 +202,6 @@ def build_classpath(libraries_dir: Path) -> str:
     return os.pathsep.join(jars)
 
 
-def resolve_java_tool(tool_name: str) -> str:
-    exe = f"{tool_name}.exe" if os.name == "nt" else tool_name
-    cand = DEFAULT_JDK_BIN / exe
-    if cand.is_file():
-        return str(cand)
-    java_home = os.environ.get("JAVA_HOME")
-    if java_home:
-        cand2 = Path(java_home) / "bin" / exe
-        if cand2.is_file():
-            return str(cand2)
-    found = shutil.which(tool_name)
-    if found:
-        return found
-    raise FileNotFoundError(f"Could not locate {tool_name}")
-
-
 def run_dfu_upgrade(entries_raw: dict[str, bytes], libraries_dir: Path) -> dict[str, bytes]:
     """Run MC 26.4 DataFixers on a batch of raw NBT entries and return deterministic gzipped bytes."""
     if not entries_raw:
@@ -344,14 +329,6 @@ def apply_jar(jar_path: Path, libraries_dir: Path) -> int:
     rewrite_jar(jar_path, upgraded_map, set(corrupt_known))
     print(f"[APPLIED] {jar_path.name}: upgraded={len(upgraded_map)} removed_corrupt={len(corrupt_known)}")
     return check_jar(jar_path)
-
-
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def self_test(jar_path: Path, libraries_dir: Path) -> int:

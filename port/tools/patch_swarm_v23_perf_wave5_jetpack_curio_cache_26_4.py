@@ -30,11 +30,12 @@ from __future__ import annotations
 
 import argparse
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+from jar_tools import find_asm_jars, find_java_tools
 
 TARGET_JAR = "Cucumber-Suite-26.4.jar"
 
@@ -319,39 +320,6 @@ public final class PatchJetpackCurioCache {
     }
 }
 """
-
-
-def find_asm_jars(asm_dir: str | None) -> list[Path]:
-    cands = [Path(asm_dir)] if asm_dir else [Path(d) for d in DEFAULT_ASM_DIRS]
-    prefixes = ("asm-9.", "asm-tree-9.", "asm-commons-9.", "asm-util-9.", "asm-analysis-9.")
-    for d in cands:
-        if d.is_dir():
-            jars = sorted(d.rglob("*.jar"))
-            by_prefix: dict[str, Path] = {}
-            for j in jars:
-                if "-sources" in j.name or "-javadoc" in j.name:
-                    continue
-                for pfx in prefixes:
-                    if j.name.startswith(pfx):
-                        by_prefix[pfx] = j
-            if all(pfx in by_prefix for pfx in ("asm-9.", "asm-tree-9.", "asm-util-9.", "asm-analysis-9.")):
-                return list(by_prefix.values())
-    raise FileNotFoundError("OW2 ASM 9.x jars not found; pass --asm-dir")
-
-
-def find_java_tools() -> tuple[str, str]:
-    javac = shutil.which("javac")
-    java = shutil.which("java")
-    if javac and java:
-        return javac, java
-    for base in (
-        Path(r"C:\oalgocraft\_build\jdk25\bin"),
-        Path(r"C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot\bin"),
-        Path(r"C:\Program Files\Eclipse Adoptium\jdk-21.0.10.7-hotspot\bin"),
-    ):
-        if (base / "javac.exe").is_file() and (base / "java.exe").is_file():
-            return str(base / "javac.exe"), str(base / "java.exe")
-    raise FileNotFoundError("JDK javac/java not found")
 
 
 def resolve_jar(path_arg: str) -> Path:

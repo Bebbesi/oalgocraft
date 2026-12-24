@@ -36,10 +36,11 @@ import os
 import re
 import sys
 import tempfile
-import time
 import zipfile
 import zlib
 from pathlib import Path
+
+from jar_tools import atomic_replace
 
 MIXIN_JSON = "aether.mixins.json"
 ACCESSOR_CLASS = "com/aetherteam/aether/mixin/mixins/client/accessor/ClientClockInstanceAccessor.class"
@@ -48,17 +49,6 @@ ANCHOR_ENTRY = "client.accessor.ButtonAccessor"
 DEFLATE_LEVEL = 6
 ENTRY_TIME = (2026, 4, 1, 0, 0, 0)
 SIG_RE = re.compile(r"^META-INF/[^/]+\.(?:SF|RSA|DSA|EC)$", re.IGNORECASE)
-
-
-def atomic_replace(src: Path, dst: Path) -> None:
-    for attempt in range(8):
-        try:
-            os.replace(src, dst)
-            return
-        except PermissionError:
-            if attempt == 7:
-                raise
-            time.sleep(0.5)
 
 
 def is_aether_jar(jar_path: Path) -> bool:

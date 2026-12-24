@@ -20,6 +20,8 @@ import zipfile
 from pathlib import Path
 from typing import Callable, Dict, Iterable, List, Optional, Set, Tuple
 
+from jar_tools import find_asm_jars as _find_asm_jars
+
 CLIENT_DIR = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local")) / "OalgoCraft" / "_client"
 MODS_DIR = CLIENT_DIR / "game" / "mods"
 MC_JAR = CLIENT_DIR / "versions" / "26.4" / "26.4.jar"
@@ -594,16 +596,6 @@ public class Batch5TechPatcher {
     }
 }
 '''
-
-
-def _find_asm_jars() -> List[Path]:
-    jars = []
-    for p in ASM_DIR.rglob("*.jar"):
-        if "-sources" not in p.name and "-javadoc" not in p.name:
-            jars.append(p)
-    if not jars:
-        raise FileNotFoundError(f"No OW2 ASM jars found under {ASM_DIR}")
-    return sorted(jars)
 
 
 def run_asm_patcher(check_only: bool) -> int:

@@ -41,12 +41,13 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
 from pathlib import Path
+
+from jar_tools import find_asm_jars, find_java_tool as find_java_bin
 
 FIXED_ZIP_TIME = (2026, 1, 1, 0, 0, 0)
 
@@ -661,36 +662,6 @@ public final class PatchIeTintsAndLines implements Opcodes {
     }
 }
 """
-
-
-def find_java_bin(tool: str) -> str:
-    java_home = os.environ.get("JAVA_HOME")
-    if java_home:
-        candidate = Path(java_home) / "bin" / (f"{tool}.exe" if os.name == "nt" else tool)
-        if candidate.is_file():
-            return str(candidate)
-    found = shutil.which(tool)
-    if not found:
-        raise RuntimeError(f"Could not locate {tool} (set JAVA_HOME to a JDK 21 or newer)")
-    return found
-
-
-def find_asm_jars(explicit_dir: str | None) -> list[Path]:
-    gradle_home = Path(os.environ.get("GRADLE_USER_HOME", str(Path.home() / ".gradle")))
-    roots: list[Path] = []
-    for d in (explicit_dir, os.environ.get("ASM_LIB_DIR")):
-        if d:
-            roots.append(Path(d))
-    roots.append(gradle_home / "caches" / "modules-2" / "files-2.1" / "org.ow2.asm")
-    roots.append(Path.home() / ".m2" / "repository" / "org" / "ow2" / "asm")
-    for root in roots:
-        if not root.exists():
-            continue
-        for core in sorted(root.rglob("asm-9.*.jar"), reverse=True):
-            tree = next(iter(root.rglob(core.name.replace("asm-", "asm-tree-", 1))), None)
-            if tree:
-                return [core, tree]
-    raise RuntimeError("Could not locate asm-9.*.jar with its asm-tree jar; set --asm-dir or ASM_LIB_DIR")
 
 
 def expected_tints(layer_count: int) -> list[dict[str, object]]:

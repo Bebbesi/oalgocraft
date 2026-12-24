@@ -77,6 +77,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from jar_tools import find_asm_jars as _find_asm_jars
+
 MANTLE_JAR = "Mantle-26.4-1.11-port.5.jar"
 TCON_JAR = "TinkersConstruct-26.4-3.12.1-port.11.jar"
 
@@ -741,19 +743,6 @@ def _find_exe(candidates: tuple[str, ...], fallback: str) -> str:
         if os.path.isfile(c):
             return c
     return fallback
-
-
-def _find_asm_jars(asm_dir: str | None) -> list[Path]:
-    roots = [Path(asm_dir)] if asm_dir else [Path(r) for r in DEFAULT_ASM_ROOTS]
-    for root in roots:
-        if not root.exists():
-            continue
-        jars = sorted(
-            p for p in root.rglob("*.jar") if "-sources" not in p.name and "-javadoc" not in p.name
-        )
-        if jars:
-            return jars
-    raise FileNotFoundError(f"No OW2 ASM jars found under: {roots}")
 
 
 def run_asm(mantle_jar: Path, tcon_jar: Path, apply: bool, asm_dir: str | None) -> int:

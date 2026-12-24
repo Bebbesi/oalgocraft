@@ -43,11 +43,12 @@ import os
 import re
 import sys
 import tempfile
-import time
 import zipfile
 import zlib
 from collections import Counter, defaultdict, deque
 from pathlib import Path
+
+from jar_tools import atomic_replace
 
 BIOME_PREFIX = "data/twilightforest/worldgen/biome/"
 MARKER_BIOMES = (
@@ -61,17 +62,6 @@ MOVED_FEATURE = "minecraft:patch_sugar_cane"
 DEFLATE_LEVEL = 6
 ENTRY_TIME = (2026, 4, 1, 0, 0, 0)
 SIG_RE = re.compile(r"^META-INF/[^/]+\.(?:SF|RSA|DSA|EC)$", re.IGNORECASE)
-
-
-def atomic_replace(src: Path, dst: Path) -> None:
-    for attempt in range(8):
-        try:
-            os.replace(src, dst)
-            return
-        except PermissionError:
-            if attempt == 7:
-                raise
-            time.sleep(0.5)
 
 
 def is_twilightforest_jar(jar_path: Path) -> bool:

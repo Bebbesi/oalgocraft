@@ -49,6 +49,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from jar_tools import find_asm_classpath
+
 DEFLATE_LEVEL = 6
 ENTRY_TIME = (2026, 4, 1, 0, 0, 0)
 SIG_RE = re.compile(r"^META-INF/[^/]+\.(?:SF|RSA|DSA|EC)$", re.IGNORECASE)
@@ -365,32 +367,6 @@ public final class PatchLootParamsBatch2 implements Opcodes {
     }
 }
 """
-
-
-def find_asm_classpath(explicit_dir: str | None) -> str:
-    dirs: list[Path] = []
-    if explicit_dir:
-        dirs.append(Path(explicit_dir))
-    for d in DEFAULT_ASM_DIRS:
-        if d:
-            dirs.append(Path(d))
-
-    needed = ("asm-", "asm-tree-", "asm-analysis-", "asm-util-", "asm-commons-")
-    for base in dirs:
-        if not base.is_dir():
-            continue
-        jars: list[Path] = []
-        for jar in sorted(base.rglob("*.jar")):
-            name = jar.name.lower()
-            if name.endswith(("-sources.jar", "-javadoc.jar")):
-                continue
-            if any(name.startswith(pref) for pref in needed):
-                jars.append(jar)
-        if len(jars) >= 4:
-            return os.pathsep.join(str(j) for j in jars)
-    raise RuntimeError(
-        "Could not locate OW2 ASM jars (asm, asm-tree, asm-analysis, asm-util). Pass --asm-dir."
-    )
 
 
 def compile_patcher(asm_cp: str, tmp: Path) -> str:
