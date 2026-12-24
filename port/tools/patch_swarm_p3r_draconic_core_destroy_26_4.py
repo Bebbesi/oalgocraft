@@ -44,7 +44,7 @@ Draconic Evolution core is destroyed in Creative mode:
         reverts cleanly and all stabilizers unlink.
      c) In `TileEnergyCore.preRemoveSideEffects(BlockPos, BlockState)`: invoke `this.onRemoved()`
         whenever `this.level != null`, then delegate to `super.preRemoveSideEffects(pos, state)`.
-   - Disjoint from `patch_swarm_run3_assets_26_4.py`, `patch_swarm_p3p_gui_text_alpha_26_4.py` (#167),
+   - Disjoint from `patch_swarm_run3_assets_26_4.py`, `patch_swarm_v24_gui_text_alpha_26_4.py`,
      `patch_swarm_p3q_de_custom_items_26_4.py` (#172), and `patch_swarm_p3r_de_chest_mobsoul_26_4.py` (#178).
 
 Usage:
