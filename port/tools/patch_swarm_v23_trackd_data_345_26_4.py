@@ -11,7 +11,7 @@ Deterministic, idempotent MC 26.4 data patcher for Track D Findings #3, #4, #5 (
   * Aquaculture-26.4-2.10.2.jar: 13 data/aquaculture/recipe/neptun*.json ("conditions" -> "neoforge:conditions"; ConditionFactory.CONDITION_CODECS is registered)
   * NaturesAura-Suite-26.4.jar: data/naturesaura/recipe/{chunk_loader,rf_converter}.json (remove unregistered "conditions" / "neoforge:conditions" since naturesaura:enabled is not registered in MC 26.4 neoforge:condition_codecs)
 - Finding #5 (MC 26.4 EntityPredicate fix):
-  * AlexsMobs-Suite-26.4.jar: data/alexsmobs/advancement/alexsmobs/tame_elephant_tusked.json (replace invalid entity wrapper with valid MC 26.4 EntityPredicate {"type": "alexsmobs:elephant", "nbt": "{Tusked:1b}"})
+  * AlexsMobs-Suite-26.4.jar: data/alexsmobs/advancement/alexsmobs/tame_elephant_tusked.json (ensure valid MC 26.4 entity_properties condition with entity_type sub-predicate)
 
 Preserves ZIP_STORED on all META-INF/jarjar/*.jar entries. Atomic rewrite.
 """
@@ -135,13 +135,20 @@ def _compute_plan(zf: zipfile.ZipFile) -> tuple[str | None, dict[str, tuple[byte
                     encoded = (json.dumps(new_d, indent=2) + "\n").encode("utf-8")
                     adds[n] = (encoded, zf.getinfo(n).date_time)
 
-    # 5. AlexsMobs tame_elephant_tusked: valid MC 26.4 EntityPredicate
+    # 5. AlexsMobs tame_elephant_tusked: valid MC 26.4 LootItemEntityPropertyCondition + entity_type sub-predicate
     if is_am:
         kinds.append("alexsmobs")
         am_path = "data/alexsmobs/advancement/alexsmobs/tame_elephant_tusked.json"
         d = json.loads(zf.read(am_path).decode("utf-8"))
         conds = d.get("criteria", {}).get("tame", {}).get("conditions")
-        target_entity = {"type": "alexsmobs:elephant", "nbt": "{Tusked:1b}"}
+        target_entity = {
+            "type": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+                "entity_type": "alexsmobs:elephant",
+                "nbt": "{Tusked:true}",
+            },
+        }
         if isinstance(conds, dict) and conds.get("entity") != target_entity:
             conds["entity"] = target_entity
             encoded = (json.dumps(d, indent=2) + "\n").encode("utf-8")
