@@ -1,5 +1,9 @@
 {
     "ModSettings": {
         "first_run": false
+    },
+    "GuiSettings": {
+        "settings_top": 52,
+        "editor_top": 52
     }
 }
