@@ -1,0 +1,11 @@
+{
+  "id": "port-26-frame-in-use",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Stop crashes when Goety, Immersive Engineering and Immersive Petroleum draw in the world",
+  "description": "The three mods call FeatureRenderDispatcher.prepareFrame in RenderLevelStageEvent, while the level still uses its own frame. The game crashes with PreparedFrame already in use, for example when a wire of Immersive Engineering cannot be connected. port/tools/patch_swarm_v24_frame_in_use_26_4.py moves the drawing to SubmitCustomGeometryEvent.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The jars still have to be patched and distributed: goety, ImmersiveEngineering suite."
+}
