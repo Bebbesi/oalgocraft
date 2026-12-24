@@ -22,8 +22,11 @@ public final class MemOptConfig {
 
     public static final boolean ENCODER_CACHE_CLEAR =
             ALL_PERF_ENABLED && readBoolean("oalgocraft.mem.encoderCacheClear", true);
+    // Disabled by default: clearing GenerationChunkHolder.futures on border proto-chunks races
+    // with concurrent ChunkGenerationTask steps ("IllegalStateException: Parent chunk missing" at
+    // ChunkMap.applyStep:631 -> Server thread deadlock in getChunkBlocking). Opt-in via property.
     public static final boolean RELEASE_PROTOCHUNKS =
-            ALL_PERF_ENABLED && readBoolean("oalgocraft.mem.releaseProtoChunks", true);
+            ALL_PERF_ENABLED && readBoolean("oalgocraft.mem.releaseProtoChunks", false);
     public static final boolean WALL_SHAPE_DEDUP =
             ALL_PERF_ENABLED && readBoolean("oalgocraft.mem.wallShapeDedup", true);
     public static final boolean MEMOIZE_CREATIVE_TABS =
