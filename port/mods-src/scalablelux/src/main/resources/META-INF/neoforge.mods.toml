@@ -1,0 +1,34 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="LGPL-3.0-only"
+
+[[mods]]
+modId="scalablelux"
+version="0.3.0-alpha.0+neoforge26.4"
+displayName="ScalableLux"
+logoFile="assets/scalablelux/icon.png"
+authors="Spottedleaf, ishland (NeoForge 26.4 port for OalgoCraft)"
+description='''
+A Starlight-based lighting engine rewrite providing fast, scalable chunk lighting.
+Ported from RelativityMC/ScalableLux (LGPL-3.0) to NeoForge 26.4.
+'''
+
+[[mixins]]
+config="scalablelux.mixins.json"
+
+[[accessTransformers]]
+file="META-INF/accesstransformer.cfg"
+
+[[dependencies.scalablelux]]
+modId="neoforge"
+type="required"
+versionRange="[26.4,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.scalablelux]]
+modId="minecraft"
+type="required"
+versionRange="[26.4,26.5)"
+ordering="NONE"
+side="BOTH"

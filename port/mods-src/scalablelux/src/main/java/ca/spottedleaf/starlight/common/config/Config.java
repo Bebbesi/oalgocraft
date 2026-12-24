@@ -1,0 +1,76 @@
+package ca.spottedleaf.starlight.common.config;
+
+import ca.spottedleaf.starlight.common.thread.SchedulingUtil;
+import net.neoforged.fml.loading.FMLPaths;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.Properties;
+
+public class Config {
+    private static final Logger LOGGER = LogManager.getLogger();
+
+    public static final int PARALLELISM;
+
+    static {
+        final Properties properties = new Properties();
+        final Properties newProperties = new Properties();
+        Path configDir;
+        try {
+            configDir = FMLPaths.CONFIGDIR.get();
+        } catch (Throwable t) {
+            configDir = Path.of("config");
+        }
+        final Path path = configDir.resolve("scalablelux.properties");
+        if (Files.isRegularFile(path)) {
+            try (InputStream in = Files.newInputStream(path, StandardOpenOption.CREATE)) {
+                properties.load(in);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        }
+
+        if (!SchedulingUtil.isExternallyManaged()) {
+            int parallelism = getInt(properties, newProperties, "parallelism", -1);
+            if (parallelism < 1) {
+                parallelism = Math.max(1, Runtime.getRuntime().availableProcessors() / 3);
+            }
+            PARALLELISM = parallelism;
+        } else {
+            PARALLELISM = Math.max(1, Runtime.getRuntime().availableProcessors() / 3);
+        }
+
+        if (!newProperties.isEmpty()) {
+            try {
+                if (path.getParent() != null) {
+                    Files.createDirectories(path.getParent());
+                }
+                try (OutputStream out = Files.newOutputStream(path, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING)) {
+                    newProperties.store(out, "Configuration file for ScalableLux");
+                }
+            } catch (IOException e) {
+                LOGGER.warn("Failed to write scalablelux.properties: {}", e.toString());
+            }
+        }
+    }
+
+    public static void init() {
+    }
+
+    private static int getInt(Properties properties, Properties newProperties, String key, int def) {
+        try {
+            final int i = Integer.parseInt(properties.getProperty(key));
+            newProperties.setProperty(key, String.valueOf(i));
+            return i;
+        } catch (NumberFormatException e) {
+            newProperties.setProperty(key, String.valueOf(def));
+            return def;
+        }
+    }
+}
