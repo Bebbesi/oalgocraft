@@ -41,8 +41,25 @@ public final class ParallelMipmapRunner {
         }
 
         TextureAtlasSprite[] array = sprites.values().toArray(TextureAtlasSprite[]::new);
-        runIndexed(array.length, cores, index -> array[index].contents().increaseMipLevel(mipLevel));
+        runIndexed(array.length, cores, index -> {
+            var sc = array[index].contents();
+            int safeMip = safeMipLevelForDimensions(sc.width(), sc.height(), mipLevel);
+            sc.increaseMipLevel(safeMip);
+        });
         return true;
+    }
+
+    /**
+     * Clamps {@code requestedMipLevel} so {@code width >> mip >= 1} and {@code height >> mip >= 1},
+     * preventing {@code NativeImage.<init>: Invalid texture size: 0x0} on sub-4x4 sprites.
+     */
+    public static int safeMipLevelForDimensions(int width, int height, int requestedMipLevel) {
+        if (requestedMipLevel <= 0 || width <= 1 || height <= 1) {
+            return 0;
+        }
+        int minDim = Math.min(width, height);
+        int maxPossible = 31 - Integer.numberOfLeadingZeros(minDim);
+        return Math.min(requestedMipLevel, maxPossible);
     }
 
     static void runIndexed(int count, int parallelism, IntConsumer action) {
