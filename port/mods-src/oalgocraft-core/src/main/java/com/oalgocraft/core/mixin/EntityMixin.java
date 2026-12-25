@@ -1,6 +1,9 @@
 package com.oalgocraft.core.mixin;
 
+import com.oalgocraft.core.compat.LegacyInterpolation;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InterpolationHandler;
+import net.minecraft.world.entity.LinearInterpolationHandler;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -56,6 +59,17 @@ public abstract class EntityMixin {
     private void oalgocraft$skipSyncDataWhenRemoved(AttachmentType<?> type, CallbackInfo ci) {
         if (((Entity) (Object) this).isRemoved()) {
             ci.cancel();
+        }
+    }
+
+    /**
+     * Gives vehicles and projectiles of ported mods the smooth movement they used to do in {@code lerpTo}.
+     * Entities with a handler of their own override this method and are not affected.
+     */
+    @Inject(method = "createInterpolationHandler", at = @At("HEAD"), cancellable = true)
+    private void oalgocraft$smoothLegacyEntities(CallbackInfoReturnable<InterpolationHandler> cir) {
+        if (LegacyInterpolation.overridesLerpTo(this.getClass())) {
+            cir.setReturnValue(LinearInterpolationHandler.create((Entity) (Object) this));
         }
     }
 }

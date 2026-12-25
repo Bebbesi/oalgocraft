@@ -1,0 +1,11 @@
+{
+  "id": "port-26-smooth-vehicles",
+  "block": "port-26",
+  "priority": 2,
+  "status": "done",
+  "title": "Make vehicles and projectiles of ported mods move smoothly again",
+  "description": "Mods smoothed the movement of their vehicles, waves and thrown items in the method lerpTo. Minecraft 26.4 no longer calls it and uses an interpolation handler instead, so these entities jumped to every position the server sent. OalgoCraft Core gives the standard handler to every entity that still has the old method.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Found by scanning the jars: Ad Astra vehicles, Alex's Caves submarine, quarry smasher, waves, tephra, water bolt, candy cane hook and dinosaur spirit, Cataclysm waves and spears, Goety broom, rock, waves and soul star, Hexerei broom. Living mobs have a handler of their own."
+}
