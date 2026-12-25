@@ -53,6 +53,7 @@
     "IFluidExtensionMixin",
     "JarContentsPackResourcesMixin",
     "KeepAliveGraceMixin",
+    "LevelChunkPendingBeGuardMixin",
     "LegacyGlideMixin",
     "LegacyNeighborChangeMixin",
     "LegacyUseMixin",
