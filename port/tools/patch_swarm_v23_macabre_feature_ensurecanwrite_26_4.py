@@ -34,7 +34,6 @@ from jar_tools import find_asm_paths as find_asm_jars, find_java_tool as find_jd
 DEFAULT_JAR = Path(r"C:\oalgocraft\_build\missing-mods-staged\macabre-26.4.jar")
 HELPER_CLASS = "com/curseforge/macabrefix/OalgoSafeWorldGen.class"
 FEATURE_PREFIX = "com/curseforge/macabrefix/"
-FEATURE_SUFFIX = "Feature.class"
 FIXED_ZIP_TIME = (2026, 1, 1, 0, 0, 0)
 
 JAVA_HELPER = r"""
@@ -233,9 +232,15 @@ def main() -> int:
 
     with zipfile.ZipFile(args.jar, "r") as z:
         names = z.namelist()
-        feat_entries = sorted(n for n in names if n.startswith(FEATURE_PREFIX) and n.endswith(FEATURE_SUFFIX))
+        feat_entries = sorted(
+            n for n in names
+            if n.startswith(FEATURE_PREFIX)
+            and n.endswith(".class")
+            and n != HELPER_CLASS
+            and "/" not in n[len(FEATURE_PREFIX):]
+        )
         if not feat_entries:
-            print(f"ERROR: missing {FEATURE_PREFIX}*{FEATURE_SUFFIX}", file=sys.stderr)
+            print(f"ERROR: missing {FEATURE_PREFIX}*.class", file=sys.stderr)
             return 2
         feat_bytes = {n: z.read(n) for n in feat_entries}
         helper_bytes = z.read(HELPER_CLASS) if HELPER_CLASS in names else None
