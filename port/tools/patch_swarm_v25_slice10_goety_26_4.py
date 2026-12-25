@@ -187,6 +187,7 @@ CLASS_TARGETS = (
     "com/Vivideru/Goety/common/world/structures/crypt/CryptExits.class",
     "com/Vivideru/Goety/common/world/structures/crypt/CryptWingStructure.class",
     "com/Vivideru/Goety/common/entities/extra/ExtraServantTemplate.class",
+    "com/Polarice3/Goety/common/entities/neutral/AbstractObsidianMonolith.class",
 )
 
 # ---------------------------------------------------------------------------
@@ -1168,8 +1169,28 @@ public class PatchSlice10Goety implements Opcodes {
     }
 
     // -----------------------------------------------------------------------
-    // 20. BlockFinder: findIllagerWard both overloads: new AABB(obeliskPos) -> new AABB(blockPos)
+    // 20. BlockFinder:
+    //     (a) findIllagerWard both overloads: new AABB(obeliskPos) -> new AABB(blockPos)
+    //     (b) Null-guard entity/level/pos params on all Summon* / canTeleportTo methods
+    //         calling getBoundingBox() (fixes P0 live NPE #5261 from AbstractObsidianMonolith).
     // -----------------------------------------------------------------------
+    static void prependNullGuard(MethodNode m, int[] refSlots, Object[] paramTypes, InsnList retInsns) {
+        InsnList g = new InsnList();
+        LabelNode retLbl = new LabelNode();
+        LabelNode okLbl = new LabelNode();
+        for (int slot : refSlots) {
+            g.add(new VarInsnNode(ALOAD, slot));
+            g.add(new JumpInsnNode(IFNULL, retLbl));
+        }
+        g.add(new JumpInsnNode(GOTO, okLbl));
+        g.add(retLbl);
+        g.add(fNew(paramTypes, new Object[]{}));
+        g.add(retInsns);
+        g.add(okLbl);
+        g.add(fNew(paramTypes, new Object[]{}));
+        m.instructions.insert(g);
+    }
+
     static byte[] patchBlockFinder(byte[] in, boolean checkOnly) {
         ClassNode cn = readClass(in);
         boolean changed = false;
@@ -1193,7 +1214,125 @@ public class PatchSlice10Goety implements Opcodes {
                 }
             }
         }
+        if (!hasMethod(cn, "oalgo$summonNullGuarded", "()V")) {
+            if (checkOnly) throw new Unpatched("BlockFinder Summon*/canTeleportTo entity null guards");
+            int guarded = 0;
+            for (MethodNode m : cn.methods) {
+                if (m.name.equals("SummonPosition") && m.desc.equals("(L" + LEVEL + ";L" + ENTITY + ";DDD)L" + BLOCK_POS + ";")) {
+                    InsnList r = new InsnList();
+                    r.add(new VarInsnNode(DLOAD, 2));
+                    r.add(new VarInsnNode(DLOAD, 4));
+                    r.add(new VarInsnNode(DLOAD, 6));
+                    r.add(new MethodInsnNode(INVOKESTATIC, BLOCK_POS, "containing", "(DDD)L" + BLOCK_POS + ";", false));
+                    r.add(new InsnNode(ARETURN));
+                    prependNullGuard(m, new int[]{0, 1}, new Object[]{LEVEL, ENTITY, DOUBLE, DOUBLE, DOUBLE}, r);
+                    guarded++;
+                } else if (m.name.equals("SummonPosition") && m.desc.equals("(L" + LEVEL + ";L" + ENTITY + ";L" + VEC3 + ";)L" + VEC3 + ";")) {
+                    InsnList r = new InsnList();
+                    r.add(new VarInsnNode(ALOAD, 2));
+                    r.add(new InsnNode(ARETURN));
+                    prependNullGuard(m, new int[]{0, 1, 2}, new Object[]{LEVEL, ENTITY, VEC3}, r);
+                    guarded++;
+                } else if (m.name.equals("SummonRadius") && m.desc.equals("(L" + BLOCK_POS + ";L" + ENTITY + ";L" + LEVEL + ";II)L" + BLOCK_POS + ";")) {
+                    InsnList r = new InsnList();
+                    r.add(new VarInsnNode(ALOAD, 0));
+                    r.add(new InsnNode(ARETURN));
+                    prependNullGuard(m, new int[]{0, 1, 2}, new Object[]{BLOCK_POS, ENTITY, LEVEL, INTEGER, INTEGER}, r);
+                    guarded++;
+                } else if ((m.name.equals("SummonAwayRadius") || m.name.equals("SummonWaterAwayRadius"))
+                        && m.desc.equals("(L" + BLOCK_POS + ";L" + LIVING + ";L" + LEVEL + ";II)L" + BLOCK_POS + ";")) {
+                    InsnList r = new InsnList();
+                    r.add(new VarInsnNode(ALOAD, 0));
+                    r.add(new InsnNode(ARETURN));
+                    prependNullGuard(m, new int[]{0, 1, 2}, new Object[]{BLOCK_POS, LIVING, LEVEL, INTEGER, INTEGER}, r);
+                    guarded++;
+                } else if (m.name.equals("SummonRadiusSight") && m.desc.equals("(L" + BLOCK_POS + ";L" + LIVING + ";L" + LIVING + ";L" + LEVEL + ";I)L" + BLOCK_POS + ";")) {
+                    InsnList r = new InsnList();
+                    r.add(new VarInsnNode(ALOAD, 0));
+                    r.add(new InsnNode(ARETURN));
+                    prependNullGuard(m, new int[]{0, 1, 2, 3}, new Object[]{BLOCK_POS, LIVING, LIVING, LEVEL, INTEGER}, r);
+                    guarded++;
+                } else if (m.name.equals("SummonFurtherRadius") && m.desc.equals("(L" + BLOCK_POS + ";L" + LIVING + ";L" + LEVEL + ";)L" + BLOCK_POS + ";")) {
+                    InsnList r = new InsnList();
+                    r.add(new VarInsnNode(ALOAD, 0));
+                    r.add(new InsnNode(ARETURN));
+                    prependNullGuard(m, new int[]{0, 1, 2}, new Object[]{BLOCK_POS, LIVING, LEVEL}, r);
+                    guarded++;
+                } else if (m.name.equals("SummonFlyingRadius") && m.desc.equals("(L" + BLOCK_POS + ";L" + LIVING + ";L" + LEVEL + ";I)L" + BLOCK_POS + ";")) {
+                    InsnList r = new InsnList();
+                    r.add(new VarInsnNode(ALOAD, 0));
+                    r.add(new InsnNode(ARETURN));
+                    prependNullGuard(m, new int[]{0, 1, 2}, new Object[]{BLOCK_POS, LIVING, LEVEL, INTEGER}, r);
+                    guarded++;
+                } else if (m.name.equals("canTeleportTo") && m.desc.equals("(L" + LIVING + ";DDD)Z")) {
+                    InsnList r = new InsnList();
+                    r.add(new InsnNode(ICONST_0));
+                    r.add(new InsnNode(IRETURN));
+                    prependNullGuard(m, new int[]{0}, new Object[]{LIVING, DOUBLE, DOUBLE, DOUBLE}, r);
+                    guarded++;
+                }
+            }
+            if (guarded != 9) {
+                throw new IllegalStateException("BlockFinder expected 9 guarded methods, got " + guarded);
+            }
+            MethodNode mk = new MethodNode(ACC_PRIVATE | ACC_STATIC | ACC_SYNTHETIC, "oalgo$summonNullGuarded", "()V", null, null);
+            mk.instructions.add(new InsnNode(RETURN));
+            cn.methods.add(mk);
+            changed = true;
+        }
         return changed ? emitVerified(cn) : null;
+    }
+
+    // -----------------------------------------------------------------------
+    // 58. AbstractObsidianMonolith: null-guard EntityType.create(...) in ownerlessBehavior
+    //     before calling BlockFinder.SummonRadius (fixes P0 live NPE #5261).
+    // -----------------------------------------------------------------------
+    static byte[] patchAbstractObsidianMonolith(byte[] in, boolean checkOnly) {
+        ClassNode cn = readClass(in);
+        if (hasMethod(cn, "oalgo$obsCreateGuarded", "()V")) return null;
+        MethodNode m = findMethod(cn, "ownerlessBehavior", "()V");
+        if (m == null) throw new IllegalStateException("AbstractObsidianMonolith.ownerlessBehavior missing");
+        LabelNode skipLabel = null;
+        VarInsnNode storeInsn = null;
+        for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (skipLabel == null && n instanceof MethodInsnNode mi
+                    && mi.owner.equals("com/Polarice3/Goety/utils/MobUtil")
+                    && mi.name.equals("hasEntityTypesConfig")) {
+                AbstractInsnNode jf = nextReal(n);
+                if (jf instanceof JumpInsnNode ji && ji.getOpcode() == IFNE) {
+                    skipLabel = ji.label;
+                }
+            } else if (skipLabel != null && n instanceof MethodInsnNode mi
+                    && mi.owner.equals("net/minecraft/world/entity/EntityType")
+                    && mi.name.equals("create")
+                    && mi.desc.equals("(L" + LEVEL + ";Lnet/minecraft/world/entity/EntitySpawnReason;)L" + ENTITY + ";")) {
+                AbstractInsnNode st = nextReal(n);
+                if (st instanceof VarInsnNode vi && vi.getOpcode() == ASTORE) {
+                    storeInsn = vi;
+                    break;
+                }
+            }
+        }
+        if (skipLabel == null || storeInsn == null) {
+            throw new IllegalStateException("AbstractObsidianMonolith.ownerlessBehavior create/skip anchor missing");
+        }
+        if (checkOnly) throw new Unpatched("AbstractObsidianMonolith.ownerlessBehavior EntityType.create null guard");
+        InsnList guard = new InsnList();
+        guard.add(new VarInsnNode(ALOAD, storeInsn.var));
+        guard.add(new JumpInsnNode(IFNULL, skipLabel));
+        guard.add(fNew(new Object[]{
+                cn.name, INTEGER, SERVER_LEVEL, "net/minecraft/util/RandomSource",
+                INTEGER, INTEGER,
+                "net/minecraft/util/random/WeightedList",
+                "net/minecraft/world/level/biome/MobSpawnSettings$SpawnerData",
+                "net/minecraft/world/entity/EntityType",
+                ENTITY
+        }, new Object[]{}));
+        m.instructions.insert(storeInsn, guard);
+        MethodNode mk = new MethodNode(ACC_PRIVATE | ACC_STATIC | ACC_SYNTHETIC, "oalgo$obsCreateGuarded", "()V", null, null);
+        mk.instructions.add(new InsnNode(RETURN));
+        cn.methods.add(mk);
+        return emitVerified(cn);
     }
 
     // -----------------------------------------------------------------------
@@ -2739,6 +2878,7 @@ public class PatchSlice10Goety implements Opcodes {
             "com/Vivideru/Goety/common/world/structures/crypt/CryptExits.class",
             "com/Vivideru/Goety/common/world/structures/crypt/CryptWingStructure.class",
             "com/Vivideru/Goety/common/entities/extra/ExtraServantTemplate.class",
+            "com/Polarice3/Goety/common/entities/neutral/AbstractObsidianMonolith.class",
         };
         for (String e : entries) {
             Path p = dir.resolve(e);
@@ -2815,6 +2955,7 @@ public class PatchSlice10Goety implements Opcodes {
                          "com/Vivideru/Goety/common/world/structures/crypt/CryptExits.class",
                          "com/Vivideru/Goety/common/world/structures/crypt/CryptWingStructure.class" -> patchIdentifierGetPath(in, checkOnly);
                     case "com/Vivideru/Goety/common/entities/extra/ExtraServantTemplate.class" -> patchExtraServantTemplate(in, checkOnly);
+                    case "com/Polarice3/Goety/common/entities/neutral/AbstractObsidianMonolith.class" -> patchAbstractObsidianMonolith(in, checkOnly);
                     default -> null;
                 };
                 if (!checkOnly && out != null) Files.write(p, out);
