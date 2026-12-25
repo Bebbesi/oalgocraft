@@ -16,7 +16,7 @@
   "type": "create:mixing",
   "ingredients": [
     {
-      "type": "neoforge:single",
+      "type": "fluid_stack",
       "amount": 250,
       "fluid": "mekanism:hydrogen"
     }

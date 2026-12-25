@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "#c:eggs",
+    "minecraft:sugar",
+    "ars_nouveau:magebloom",
+    "ars_nouveau:sourceberry_bush",
+    "ars_nouveau:sourceberry_bush",
+    "ars_nouveau:sourceberry_bush"
+  ],
+  "result": {
+    "id": "ars_nouveau:source_berry_pie"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "ars_nouveau:source_berry_pie"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "ars_nouveau:magebloom"
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "delightful:enabled",
+        "value": "source_berry_pie_slice"
+      }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    "#c:ingots/copper",
+    "#c:ingots/copper",
+    "#c:ingots/copper",
+    "#c:glass_blocks"
+  ],
+  "results": [
+    {
+      "id": "tconstruct:tinkers_bronze_ingot",
+      "count": 3
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "tconstruct"
+    },
+    {
+      "type": "neoforge:registered",
+      "value": "tconstruct:tinkers_bronze_ingot"
+    }
+  ],
+  "heat_requirement": "heated"
+}

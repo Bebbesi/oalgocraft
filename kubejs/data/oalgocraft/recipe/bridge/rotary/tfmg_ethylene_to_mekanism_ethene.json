@@ -12,7 +12,7 @@
   "type": "mekanism:rotary",
   "fluid_input": {
     "amount": 1,
-    "fluid": "tfmg:ethylene"
+    "ingredient": "tfmg:ethylene"
   },
   "chemical_output": {
     "amount": 1,

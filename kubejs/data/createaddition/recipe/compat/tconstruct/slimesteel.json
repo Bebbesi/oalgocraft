@@ -1,0 +1,21 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    "#c:ingots/iron",
+    "tconstruct:sky_slime_ball",
+    "#tconstruct:seared_blocks"
+  ],
+  "results": [
+    {
+      "id": "tconstruct:slimesteel_ingot",
+      "count": 2
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "tconstruct"
+    }
+  ],
+  "heat_requirement": "heated"
+}

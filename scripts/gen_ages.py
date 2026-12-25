@@ -58,7 +58,7 @@ NAMESPACE_AGE = {
     "immersive_armors": 6, "armoroftheages": 6, "undergarden": 6,
     "bloxysstructures": 5, "battletowers": 5,
     "ars_nouveau": 7, "ars_additions": 7, "ars_ocultas": 7,
-    "arseng": 7, "irons_spellbooks": 7, "voicespells": 7, "eidolon_repraised": 7,
+    "arseng": 11, "irons_spellbooks": 7, "voicespells": 7, "eidolon_repraised": 7,
     "hexerei": 7, "forbidden_arcanus": 7, "malum": 7,
     "wands": 7, "occultism": 13, "goety": 15,
     "create": 8, "railways": 8, "createbigcannons": 8,
@@ -76,7 +76,7 @@ NAMESPACE_AGE = {
     "createaddition": 9, "powah": 9, "enderio": 9,
     "powergrid": 9, "chemica": 9,   # Create: Power Grid; Chemica (chemistry on top of TFMG's Age 8 oil and steel)
     "refinedstorage": 9, "oritech": 9,
-    "functionalstorage": 9, "toms_storage": 9, "merequester": 9,
+    "functionalstorage": 9, "toms_storage": 9, "merequester": 11,
     "simplemagnets": 9, "chunkloaders": 9,
     "mekanism": 10, "mekanismgenerators": 10, "mekanismtools": 10,
     "mekanismadditions": 10, "createnuclear": 10,
@@ -162,7 +162,7 @@ NAMESPACE_AGE = {
     # Its porcelain, lava and dragon bricks are later, see VANILLA_PATTERNS
     "ceramics": 2,
     # 2026-12-22: v1.0.16 Wave 1, Wave 2, and user extra mod namespaces
-    "polymorph": 1, "lootjs": 1, "jeed": 1, "jeresources": 1,
+    "polymorph": 1, "lootjs": 1, "jeed": 1, "jeresources": 1, "blueprint": 1,
     "justenoughbreeding": 1, "justenoughprofessions": 1, "travelerstitles": 1,
     "nyfsspiders": 1, "fastfurnace": 1, "fastsuite": 1, "placebo": 1,
     "bookshelf": 1, "prickle": 1, "attributefix": 1, "tipsmod": 1,
@@ -407,6 +407,23 @@ def main() -> None:
         "draconicevolution:awakened_draconium_ingot": 14,
         "avaritia:infinity_ingot": 16,
     })
+    for creative_item in (
+        "storagedrawers:creative_storage_upgrade",
+        "enderio:creative_power",
+        "refinedstorage:creative_controller",
+        "refinedstorage:creative_fluid_storage_disk",
+        "refinedstorage:creative_storage_disk",
+        "refinedstorage:creative_wireless_grid",
+        "mekanism:creative_bin",
+        "mekanism:creative_chemical_tank",
+        "mekanism:creative_energy_cube",
+        "mekanism:creative_fluid_tank",
+        "ae2:creative_energy_cell",
+        "draconicevolution:creative_capacitor",
+        "draconicevolution:creative_op_capacitor",
+    ):
+        if creative_item in registered:
+            config["items"][creative_item] = 16
     for age, names in BACKPACK_AGES.items():
         for name in names:
             if BACKPACK + name in registered:   # ids that do not exist in this version are skipped
@@ -417,7 +434,7 @@ def main() -> None:
     config["patterns"] = VANILLA_PATTERNS
     config["tags"] = {
         "c:ingots/copper": 3, "c:ingots/bronze": 4, "c:ingots/iron": 5,
-        "c:ingots/steel": 6, "c:ingots/tin": 3, "c:ingots/lead": 10,
+        "c:ingots/steel": 6, "c:ingots/tin": 3, "c:ingots/lead": 7,
         "c:ingots/uranium": 10, "c:ingots/titanium": 11,
     }
     all_namespaces = sorted(set(namespaces) | set(NAMESPACE_AGE))

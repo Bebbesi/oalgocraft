@@ -1,0 +1,22 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    "#c:ingots/cobalt",
+    "#c:ingots/cobalt",
+    "#c:ingots/cobalt",
+    "#c:ingots/netherite_scrap"
+  ],
+  "results": [
+    {
+      "id": "tconstruct:manyullyn_ingot",
+      "count": 4
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "tconstruct"
+    }
+  ],
+  "heat_requirement": "superheated"
+}
