@@ -1,0 +1,11 @@
+{
+  "id": "port-26-structure-searches",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Stop structure searches that freeze the server",
+  "description": "A cartographer looks for the structure of a map on the server thread. YUNG's mods turn the vanilla ocean monument, swamp hut, jungle temple, desert temple and mineshafts off, but the maps of Minecraft 26.4 still asked for them, so the search looked at every place in range and froze the server for more than ten minutes. The lists now name the structures that exist, and StructureSearchLimit in oalgocraft-core ends any search after 5 seconds.",
+  "depends_on": [],
+  "touches": ["content"],
+  "notes": "The lists are structure tags in kubejs/data. Minecraft 26.4 renamed on_ocean_explorer_maps to on_ocean_monument_maps and on_woodland_explorer_maps to on_woodland_mansion_maps; mods still use the old names. A place that is already being checked is finished first, so a search can take a little more than 5 seconds. A slow or ended search writes a warning with the name of the structure."
+}

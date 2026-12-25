@@ -1,0 +1,9 @@
+{
+  "replace": true,
+  "values": [
+    {
+      "id": "betterdeserttemples:desert_temple",
+      "required": false
+    }
+  ]
+}

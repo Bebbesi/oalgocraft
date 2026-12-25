@@ -1,0 +1,42 @@
+{
+  "replace": true,
+  "values": [
+    "#minecraft:village",
+    "#minecraft:shipwreck",
+    "#minecraft:mineshaft",
+    "#minecraft:ocean_ruin",
+    "#minecraft:ruined_portal",
+    {
+      "id": "betterwitchhuts:witch_hut",
+      "required": false
+    },
+    {
+      "id": "minecraft:bastion_remnant",
+      "required": false
+    },
+    {
+      "id": "betterjungletemples:jungle_temple",
+      "required": false
+    },
+    {
+      "id": "betterdeserttemples:desert_temple",
+      "required": false
+    },
+    {
+      "id": "minecraft:pillager_outpost",
+      "required": false
+    },
+    {
+      "id": "minecraft:igloo",
+      "required": false
+    },
+    {
+      "id": "minecraft:end_city",
+      "required": false
+    },
+    {
+      "id": "supplementaries:galleon",
+      "required": false
+    }
+  ]
+}
