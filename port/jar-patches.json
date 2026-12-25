@@ -2843,6 +2843,732 @@
       "jars": ["Abnormals-Suite-26.4.jar", "AdAstra-Suite-26.4.jar", "AE2-Suite-26.4.jar", "Aether-Suite-26.4.jar", "AlexsCaves-Suite-26.4.jar", "AlexsMobs-Suite-26.4.jar", "Aquaculture-26.4-2.10.2.jar", "arphex-26.4.jar", "ArsNouveau-Suite-26.4.jar", "Cataclysm-Suite-26.4.jar", "cluttered-26.4.jar", "Create-Suite-26.4.jar", "Draconic-Suite-26.4.jar", "eternalstarlight-26.4.jar", "FarmersDelight-Suite-26.4.jar", "friendsandfoes-neoforge-5.0.7+mc26.4.jar", "goety-3.2.3.jar", "hexerei-26.4.jar", "IceAndFire-Suite-26.4.jar", "Immersive-Suite-26.4.jar", "ImmersiveEngineering-Suite-26.4.jar", "IronsSpellbooks-Suite-26.4.jar", "jegn-1.8.5+neoforge26.4.jar", "JEI-Suite-26.4.jar", "LetsDo-Suite-26.4.jar", "macabre-26.4.jar", "Macaws-Suite-26.4.jar", "Malum-Suite-26.4.jar", "mowziesmobs-26.4-1.8.2.jar", "naturalist-neoforge-26.4-2.0.7.jar", "pointblank-neoforge-26.4-2.2.0.jar", "Powah-26.4.0-alpha.jar", "productivebees-26.4-13.13.0.jar", "Quark-Suite-26.4.jar", "Sophisticated-Suite-26.4.jar", "Supplementaries-Suite-26.4.jar", "tacz-neoforge-26.4-1.2.0-hotfix2.jar", "The_Undergarden-26.4-0.9.9.jar", "Tinkers-Suite-26.4.jar", "Titanium-Suite-26.4.jar", "Worldgen-Suite-26.4.jar"],
       "check": ["--check", "--jar", "{mods}/Abnormals-Suite-26.4.jar", "--jar", "{mods}/AdAstra-Suite-26.4.jar", "--jar", "{mods}/AE2-Suite-26.4.jar", "--jar", "{mods}/Aether-Suite-26.4.jar", "--jar", "{mods}/AlexsCaves-Suite-26.4.jar", "--jar", "{mods}/AlexsMobs-Suite-26.4.jar", "--jar", "{mods}/Aquaculture-26.4-2.10.2.jar", "--jar", "{mods}/arphex-26.4.jar", "--jar", "{mods}/ArsNouveau-Suite-26.4.jar", "--jar", "{mods}/Cataclysm-Suite-26.4.jar", "--jar", "{mods}/cluttered-26.4.jar", "--jar", "{mods}/Create-Suite-26.4.jar", "--jar", "{mods}/Draconic-Suite-26.4.jar", "--jar", "{mods}/eternalstarlight-26.4.jar", "--jar", "{mods}/FarmersDelight-Suite-26.4.jar", "--jar", "{mods}/friendsandfoes-neoforge-5.0.7+mc26.4.jar", "--jar", "{mods}/goety-3.2.3.jar", "--jar", "{mods}/hexerei-26.4.jar", "--jar", "{mods}/IceAndFire-Suite-26.4.jar", "--jar", "{mods}/Immersive-Suite-26.4.jar", "--jar", "{mods}/ImmersiveEngineering-Suite-26.4.jar", "--jar", "{mods}/IronsSpellbooks-Suite-26.4.jar", "--jar", "{mods}/jegn-1.8.5+neoforge26.4.jar", "--jar", "{mods}/JEI-Suite-26.4.jar", "--jar", "{mods}/LetsDo-Suite-26.4.jar", "--jar", "{mods}/macabre-26.4.jar", "--jar", "{mods}/Macaws-Suite-26.4.jar", "--jar", "{mods}/Malum-Suite-26.4.jar", "--jar", "{mods}/mowziesmobs-26.4-1.8.2.jar", "--jar", "{mods}/naturalist-neoforge-26.4-2.0.7.jar", "--jar", "{mods}/pointblank-neoforge-26.4-2.2.0.jar", "--jar", "{mods}/Powah-26.4.0-alpha.jar", "--jar", "{mods}/productivebees-26.4-13.13.0.jar", "--jar", "{mods}/Quark-Suite-26.4.jar", "--jar", "{mods}/Sophisticated-Suite-26.4.jar", "--jar", "{mods}/Supplementaries-Suite-26.4.jar", "--jar", "{mods}/tacz-neoforge-26.4-1.2.0-hotfix2.jar", "--jar", "{mods}/The_Undergarden-26.4-0.9.9.jar", "--jar", "{mods}/Tinkers-Suite-26.4.jar", "--jar", "{mods}/Titanium-Suite-26.4.jar", "--jar", "{mods}/Worldgen-Suite-26.4.jar"],
       "apply": ["--jar", "{mods}/Abnormals-Suite-26.4.jar", "--jar", "{mods}/AdAstra-Suite-26.4.jar", "--jar", "{mods}/AE2-Suite-26.4.jar", "--jar", "{mods}/Aether-Suite-26.4.jar", "--jar", "{mods}/AlexsCaves-Suite-26.4.jar", "--jar", "{mods}/AlexsMobs-Suite-26.4.jar", "--jar", "{mods}/Aquaculture-26.4-2.10.2.jar", "--jar", "{mods}/arphex-26.4.jar", "--jar", "{mods}/ArsNouveau-Suite-26.4.jar", "--jar", "{mods}/Cataclysm-Suite-26.4.jar", "--jar", "{mods}/cluttered-26.4.jar", "--jar", "{mods}/Create-Suite-26.4.jar", "--jar", "{mods}/Draconic-Suite-26.4.jar", "--jar", "{mods}/eternalstarlight-26.4.jar", "--jar", "{mods}/FarmersDelight-Suite-26.4.jar", "--jar", "{mods}/friendsandfoes-neoforge-5.0.7+mc26.4.jar", "--jar", "{mods}/goety-3.2.3.jar", "--jar", "{mods}/hexerei-26.4.jar", "--jar", "{mods}/IceAndFire-Suite-26.4.jar", "--jar", "{mods}/Immersive-Suite-26.4.jar", "--jar", "{mods}/ImmersiveEngineering-Suite-26.4.jar", "--jar", "{mods}/IronsSpellbooks-Suite-26.4.jar", "--jar", "{mods}/jegn-1.8.5+neoforge26.4.jar", "--jar", "{mods}/JEI-Suite-26.4.jar", "--jar", "{mods}/LetsDo-Suite-26.4.jar", "--jar", "{mods}/macabre-26.4.jar", "--jar", "{mods}/Macaws-Suite-26.4.jar", "--jar", "{mods}/Malum-Suite-26.4.jar", "--jar", "{mods}/mowziesmobs-26.4-1.8.2.jar", "--jar", "{mods}/naturalist-neoforge-26.4-2.0.7.jar", "--jar", "{mods}/pointblank-neoforge-26.4-2.2.0.jar", "--jar", "{mods}/Powah-26.4.0-alpha.jar", "--jar", "{mods}/productivebees-26.4-13.13.0.jar", "--jar", "{mods}/Quark-Suite-26.4.jar", "--jar", "{mods}/Sophisticated-Suite-26.4.jar", "--jar", "{mods}/Supplementaries-Suite-26.4.jar", "--jar", "{mods}/tacz-neoforge-26.4-1.2.0-hotfix2.jar", "--jar", "{mods}/The_Undergarden-26.4-0.9.9.jar", "--jar", "{mods}/Tinkers-Suite-26.4.jar", "--jar", "{mods}/Titanium-Suite-26.4.jar", "--jar", "{mods}/Worldgen-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_abnormals_goal_throttle_26_4.py",
+      "jars": ["Abnormals-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/Abnormals-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/Abnormals-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_adastra_gen_extract_only_26_4.py",
+      "jars": ["AdAstra-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/AdAstra-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/AdAstra-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_adastra_mob_vehicle_26_4.py",
+      "jars": ["AdAstra-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/AdAstra-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/AdAstra-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_ae2_suite_audit_26_4.py",
+      "jars": ["AE2-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/AE2-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/AE2-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_aether_mob_ai_26_4.py",
+      "jars": ["Aether-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/Aether-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/Aether-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_alexscaves_mob_ai_26_4.py",
+      "jars": ["AlexsCaves-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/AlexsCaves-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/AlexsCaves-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_alexscaves_worldgen_26_4.py",
+      "jars": ["AlexsCaves-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/AlexsCaves-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/AlexsCaves-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_alexsmobs_ai_fixes_26_4.py",
+      "jars": ["AlexsMobs-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/AlexsMobs-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/AlexsMobs-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_alexsmobs_tick_opt_26_4.py",
+      "jars": ["AlexsMobs-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/AlexsMobs-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/AlexsMobs-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_almostreliable_rework_26_4.py",
+      "jars": ["AlmostReliable-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/AlmostReliable-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/AlmostReliable-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_arphex_mob_ai_26_4.py",
+      "jars": ["arphex-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/arphex-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/arphex-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_arphex_wg_portals_26_4.py",
+      "jars": ["arphex-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/arphex-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/arphex-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_ars_mob_ai_26_4.py",
+      "jars": ["ArsNouveau-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/ArsNouveau-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/ArsNouveau-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_avaritia_sdl3_and_allocs_26_4.py",
+      "jars": ["Re-Avaritia-neoforge-26.4-1.4.4-release.jar"],
+      "check": ["--check", "--jar", "{mods}/Re-Avaritia-neoforge-26.4-1.4.4-release.jar"],
+      "apply": ["--apply", "--jar", "{mods}/Re-Avaritia-neoforge-26.4-1.4.4-release.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_bettercombat_rework_26_4.py",
+      "jars": ["BetterCombat-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/BetterCombat-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/BetterCombat-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_blueprint_gpu_biomes_26_4.py",
+      "jars": ["Abnormals-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/Abnormals-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/Abnormals-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_cataclysm_mob_ai_26_4.py",
+      "jars": ["Cataclysm-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/Cataclysm-Suite-26.4.jar"],
+      "apply": ["--jar", "{mods}/Cataclysm-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_clientqol_rework_26_4.py",
+      "jars": ["ClientQoL-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/ClientQoL-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/ClientQoL-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_create_connected_maxshiftby_26_4.py",
+      "jars": ["Create-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/Create-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/Create-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_create_entity_ai_26_4.py",
+      "jars": ["Create-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/Create-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/Create-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_crimson_curse_balance_26_4.py",
+      "jars": ["Worldgen-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/Worldgen-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/Worldgen-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_cucumber_allocs_26_4.py",
+      "jars": ["Cucumber-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/Cucumber-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/Cucumber-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_deeperdarker_portal_26_4.py",
+      "jars": ["deeperdarker-neoforge-26.4-1.4.1.jar"],
+      "check": ["--check", "--jar", "{mods}/deeperdarker-neoforge-26.4-1.4.1.jar"],
+      "apply": ["--apply", "--jar", "{mods}/deeperdarker-neoforge-26.4-1.4.1.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_deeperdarker_stalker_ai_26_4.py",
+      "jars": ["deeperdarker-neoforge-26.4-1.4.1.jar"],
+      "check": ["--check", "--jar", "{mods}/deeperdarker-neoforge-26.4-1.4.1.jar"],
+      "apply": ["--apply", "--jar", "{mods}/deeperdarker-neoforge-26.4-1.4.1.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_dh_outputstream_cap_26_4.py",
+      "jars": ["DistantHorizons-3.4.1-26.4-fabric-neoforge.jar"],
+      "check": ["--check", "--jar", "{mods}/DistantHorizons-3.4.1-26.4-fabric-neoforge.jar"],
+      "apply": ["--apply", "--jar", "{mods}/DistantHorizons-3.4.1-26.4-fabric-neoforge.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_farmersdelight_alloc_perf_26_4.py",
+      "jars": ["FarmersDelight-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/FarmersDelight-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/FarmersDelight-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_fluxnetworks_fixes_26_4.py",
+      "jars": ["FluxNetworks-26.4-8.1.0-SNAPSHOT.jar"],
+      "check": ["--check", "--jar", "{mods}/FluxNetworks-26.4-8.1.0-SNAPSHOT.jar"],
+      "apply": ["--apply", "--jar", "{mods}/FluxNetworks-26.4-8.1.0-SNAPSHOT.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_forbidden_arcanus_perf_26_4.py",
+      "jars": ["ForbiddenArcanus-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/ForbiddenArcanus-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/ForbiddenArcanus-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_friendsandfoes_ai_perf_26_4.py",
+      "jars": ["friendsandfoes-neoforge-5.0.7+mc26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/friendsandfoes-neoforge-5.0.7+mc26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/friendsandfoes-neoforge-5.0.7+mc26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_geckolib_allocs_26_4.py",
+      "jars": ["GeckoLib-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/GeckoLib-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/GeckoLib-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_glitchcore_rework_26_4.py",
+      "jars": ["GlitchCore-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/GlitchCore-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/GlitchCore-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_goety_mob_ai_26_4.py",
+      "jars": ["goety-3.2.3.jar"],
+      "check": ["--check", "{mods}/goety-3.2.3.jar"],
+      "apply": ["--apply", "{mods}/goety-3.2.3.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_goety_perf_26_4.py",
+      "jars": ["goety-3.2.3.jar"],
+      "check": ["--check", "{mods}/goety-3.2.3.jar"],
+      "apply": ["--apply", "{mods}/goety-3.2.3.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_idle_mcfunctions_26_4.py",
+      "jars": ["DungeonsAndTaverns-Suite-26.4.jar", "Worldgen-Suite-26.4.jar"],
+      "check": ["--check", "--worldgen-jar", "{mods}/Worldgen-Suite-26.4.jar", "--dnt-jar", "{mods}/DungeonsAndTaverns-Suite-26.4.jar"],
+      "apply": ["--apply", "--worldgen-jar", "{mods}/Worldgen-Suite-26.4.jar", "--dnt-jar", "{mods}/DungeonsAndTaverns-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_irons_mob_ai_26_4.py",
+      "jars": ["IronsSpellbooks-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/IronsSpellbooks-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/IronsSpellbooks-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_jegn_sdl3_26_4.py",
+      "jars": ["jegn-1.8.5+neoforge26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/jegn-1.8.5+neoforge26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/jegn-1.8.5+neoforge26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_jei_async_abort_26_4.py",
+      "jars": ["JEI-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/JEI-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/JEI-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_jei_suite_rework_26_4.py",
+      "jars": ["JEI-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/JEI-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/JEI-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_justhammers_render_allocs_26_4.py",
+      "jars": ["JustHammers-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/JustHammers-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/JustHammers-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_kubejs_rework_26_4.py",
+      "jars": ["KubeJS-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/KubeJS-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/KubeJS-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_mcjty_p0_crashes_26_4.py",
+      "jars": ["McJty-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/McJty-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/McJty-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_mekanism_deep_audit_26_4.py",
+      "jars": ["Mekanism-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/Mekanism-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/Mekanism-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_mekanism_robit_ai_26_4.py",
+      "jars": ["Mekanism-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/Mekanism-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/Mekanism-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_mismatched_equals_26_4.py",
+      "jars": ["Abnormals-Suite-26.4.jar", "AntiqueAtlas-Suite-26.4.jar", "BOMD-Suite-26.4.jar", "ClientQoL-Suite-26.4.jar", "Create-Suite-26.4.jar", "IceAndFire-Suite-26.4.jar", "Malum-Suite-26.4.jar", "Occultism-Suite-26.4.jar", "QoL-Bundle-26.4.jar", "Supplementaries-Suite-26.4.jar", "Titanium-Suite-26.4.jar", "cluttered-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/Abnormals-Suite-26.4.jar", "--jar", "{mods}/AntiqueAtlas-Suite-26.4.jar", "--jar", "{mods}/BOMD-Suite-26.4.jar", "--jar", "{mods}/ClientQoL-Suite-26.4.jar", "--jar", "{mods}/Create-Suite-26.4.jar", "--jar", "{mods}/IceAndFire-Suite-26.4.jar", "--jar", "{mods}/Malum-Suite-26.4.jar", "--jar", "{mods}/Occultism-Suite-26.4.jar", "--jar", "{mods}/QoL-Bundle-26.4.jar", "--jar", "{mods}/Supplementaries-Suite-26.4.jar", "--jar", "{mods}/Titanium-Suite-26.4.jar", "--jar", "{mods}/cluttered-26.4.jar"],
+      "apply": ["--jar", "{mods}/Abnormals-Suite-26.4.jar", "--jar", "{mods}/AntiqueAtlas-Suite-26.4.jar", "--jar", "{mods}/BOMD-Suite-26.4.jar", "--jar", "{mods}/ClientQoL-Suite-26.4.jar", "--jar", "{mods}/Create-Suite-26.4.jar", "--jar", "{mods}/IceAndFire-Suite-26.4.jar", "--jar", "{mods}/Malum-Suite-26.4.jar", "--jar", "{mods}/Occultism-Suite-26.4.jar", "--jar", "{mods}/QoL-Bundle-26.4.jar", "--jar", "{mods}/Supplementaries-Suite-26.4.jar", "--jar", "{mods}/Titanium-Suite-26.4.jar", "--jar", "{mods}/cluttered-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_mob_ai_5_bomd_26_4.py",
+      "jars": ["BOMD-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/BOMD-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/BOMD-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_mob_ai_5_mowzies_26_4.py",
+      "jars": ["mowziesmobs-26.4-1.8.2.jar"],
+      "check": ["--check", "{mods}/mowziesmobs-26.4-1.8.2.jar"],
+      "apply": ["--apply", "{mods}/mowziesmobs-26.4-1.8.2.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_mob_ai_bumblezone_26_4.py",
+      "jars": ["the_bumblezone-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/the_bumblezone-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/the_bumblezone-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_mob_ai_productivebees_26_4.py",
+      "jars": ["productivebees-26.4-13.13.0.jar"],
+      "check": ["--check", "--jar", "{mods}/productivebees-26.4-13.13.0.jar"],
+      "apply": ["--apply", "--jar", "{mods}/productivebees-26.4-13.13.0.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_moreculling_null_state_26_4.py",
+      "jars": ["moreculling-neoforge-26.4-1.10.0-beta.1.jar"],
+      "check": ["--check", "--jar", "{mods}/moreculling-neoforge-26.4-1.10.0-beta.1.jar"],
+      "apply": ["--apply", "--jar", "{mods}/moreculling-neoforge-26.4-1.10.0-beta.1.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_mutantmonsters_nan_26_4.py",
+      "jars": ["Fuzs-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/Fuzs-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/Fuzs-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_mystical_allocs_26_4.py",
+      "jars": ["Mystical-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/Mystical-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/Mystical-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_naturalist_ai_perf_26_4.py",
+      "jars": ["naturalist-neoforge-26.4-2.0.7.jar"],
+      "check": ["--check", "--jar", "{mods}/naturalist-neoforge-26.4-2.0.7.jar"],
+      "apply": ["--apply", "--jar", "{mods}/naturalist-neoforge-26.4-2.0.7.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_natures_aura_perf_26_4.py",
+      "jars": ["NaturesAura-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/NaturesAura-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/NaturesAura-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_nourished_sdl3_alloc_26_4.py",
+      "jars": ["Nourished-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/Nourished-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/Nourished-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_ntgl_reverse_z_26_4.py",
+      "jars": ["ntgl-26.4-3.1.8.jar"],
+      "check": ["--check", "--jar", "{mods}/ntgl-26.4-3.1.8.jar"],
+      "apply": ["--apply", "--jar", "{mods}/ntgl-26.4-3.1.8.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_optional_as_value_26_4.py",
+      "jars": ["ArsNouveau-Suite-26.4.jar", "Create-Suite-26.4.jar", "IceAndFire-Suite-26.4.jar", "QoL-Bundle-26.4.jar", "Sophisticated-Suite-26.4.jar", "TwilightForest-Suite-26.4.jar", "Yungs-Suite-26.4.jar", "macabre-26.4.jar", "productivebees-26.4-13.13.0.jar", "the_bumblezone-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/ArsNouveau-Suite-26.4.jar", "--jar", "{mods}/Create-Suite-26.4.jar", "--jar", "{mods}/IceAndFire-Suite-26.4.jar", "--jar", "{mods}/QoL-Bundle-26.4.jar", "--jar", "{mods}/Sophisticated-Suite-26.4.jar", "--jar", "{mods}/TwilightForest-Suite-26.4.jar", "--jar", "{mods}/Yungs-Suite-26.4.jar", "--jar", "{mods}/macabre-26.4.jar", "--jar", "{mods}/productivebees-26.4-13.13.0.jar", "--jar", "{mods}/the_bumblezone-26.4.jar"],
+      "apply": ["--jar", "{mods}/ArsNouveau-Suite-26.4.jar", "--jar", "{mods}/Create-Suite-26.4.jar", "--jar", "{mods}/IceAndFire-Suite-26.4.jar", "--jar", "{mods}/QoL-Bundle-26.4.jar", "--jar", "{mods}/Sophisticated-Suite-26.4.jar", "--jar", "{mods}/TwilightForest-Suite-26.4.jar", "--jar", "{mods}/Yungs-Suite-26.4.jar", "--jar", "{mods}/macabre-26.4.jar", "--jar", "{mods}/productivebees-26.4-13.13.0.jar", "--jar", "{mods}/the_bumblezone-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_perfutils_rework_26_4.py",
+      "jars": ["PerfUtils-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/PerfUtils-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/PerfUtils-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_pipez_mr_slice9_26_4.py",
+      "jars": ["Storage-Addons-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/Storage-Addons-Suite-26.4.jar"],
+      "apply": ["--jar", "{mods}/Storage-Addons-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_pneumaticcraft_nested_tx_26_4.py",
+      "jars": ["pneumaticcraft-repressurized-8.2.25+mc26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/pneumaticcraft-repressurized-8.2.25+mc26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/pneumaticcraft-repressurized-8.2.25+mc26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_pneumaticcraft_sdl3_and_allocs_26_4.py",
+      "jars": ["pneumaticcraft-repressurized-8.2.25+mc26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/pneumaticcraft-repressurized-8.2.25+mc26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/pneumaticcraft-repressurized-8.2.25+mc26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_pointblank_scopes_26_4.py",
+      "jars": ["pointblank-neoforge-26.4-2.2.0.jar"],
+      "check": ["--check", "--jar", "{mods}/pointblank-neoforge-26.4-2.2.0.jar"],
+      "apply": ["--apply", "--jar", "{mods}/pointblank-neoforge-26.4-2.2.0.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_pointblank_sdl3_26_4.py",
+      "jars": ["pointblank-neoforge-26.4-2.2.0.jar"],
+      "check": ["--check", "--jar", "{mods}/pointblank-neoforge-26.4-2.2.0.jar"],
+      "apply": ["--apply", "--jar", "{mods}/pointblank-neoforge-26.4-2.2.0.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_productivebees_cachekey_26_4.py",
+      "jars": ["productivebees-26.4-13.13.0.jar"],
+      "check": ["--check", "--jar", "{mods}/productivebees-26.4-13.13.0.jar"],
+      "apply": ["--apply", "--jar", "{mods}/productivebees-26.4-13.13.0.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_qol_bundle_rework_26_4.py",
+      "jars": ["QoL-Bundle-26.4.jar"],
+      "check": ["--check", "{mods}/QoL-Bundle-26.4.jar"],
+      "apply": ["--apply", "{mods}/QoL-Bundle-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_redirected_cleanup_26_4.py",
+      "jars": ["Redirected-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/Redirected-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/Redirected-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_refinedstorage_sdl3_mouse_26_4.py",
+      "jars": ["RefinedStorage-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/RefinedStorage-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/RefinedStorage-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_rework_arsnouveau_26_4.py",
+      "jars": ["ArsNouveau-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/ArsNouveau-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/ArsNouveau-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_rework_curios_26_4.py",
+      "jars": ["Curios-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/Curios-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/Curios-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_rework_malum_26_4.py",
+      "jars": ["Malum-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/Malum-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/Malum-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_rework_occultism_26_4.py",
+      "jars": ["Occultism-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/Occultism-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/Occultism-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_rework_quark_26_4.py",
+      "jars": ["Quark-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/Quark-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/Quark-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_rework_supplementaries_26_4.py",
+      "jars": ["Supplementaries-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/Supplementaries-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/Supplementaries-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_rpl_chunkmanager_fastret_26_4.py",
+      "jars": ["Create-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/Create-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/Create-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_seedgen_4core_threads_26_4.py",
+      "jars": ["DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_sfm_sdl3_mouse_26_4.py",
+      "jars": ["Super Factory Manager (SFM)-MC26.4-4.34.0.jar"],
+      "check": ["--check", "--jar", "{mods}/Super Factory Manager (SFM)-MC26.4-4.34.0.jar"],
+      "apply": ["--apply", "--jar", "{mods}/Super Factory Manager (SFM)-MC26.4-4.34.0.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_sharedlibs_rework_26_4.py",
+      "jars": ["SharedLibs-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/SharedLibs-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/SharedLibs-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_skyaesthetics_rework_26_4.py",
+      "jars": ["SkyAesthetics-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/SkyAesthetics-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/SkyAesthetics-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_sodium_enumoption_npe_26_4.py",
+      "jars": ["Sodium-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/Sodium-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/Sodium-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_sophisticated_mouse_release_26_4.py",
+      "jars": ["Sophisticated-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/Sophisticated-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/Sophisticated-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_spelunkery_worldgen_bounds_26_4.py",
+      "jars": ["Supplementaries-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/Supplementaries-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/Supplementaries-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_storage_addons_audit_26_4.py",
+      "jars": ["Storage-Addons-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/Storage-Addons-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/Storage-Addons-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_storagenetwork_tick_allocs_26_4.py",
+      "jars": ["StorageNetwork-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/StorageNetwork-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/StorageNetwork-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_structure_items_26_4.py",
+      "jars": ["AE2-Suite-26.4.jar", "Abnormals-Suite-26.4.jar", "AdAstra-Suite-26.4.jar", "Aether-Suite-26.4.jar", "AlexsCaves-Suite-26.4.jar", "ArsNouveau-Suite-26.4.jar", "BOMD-Suite-26.4.jar", "Balm-Suite-26.4.jar", "CC-Suite-26.4.jar", "Cataclysm-Suite-26.4.jar", "Create-Suite-26.4.jar", "Darkhax-Suite-26.4.jar", "DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar", "DungeonsAndTaverns-Suite-26.4.jar", "Ecologics-NeoFab-26.4-2.8.1.jar", "FarmersDelight-Suite-26.4.jar", "IceAndFire-Suite-26.4.jar", "ImmersiveEngineering-Suite-26.4.jar", "IronsSpellbooks-Suite-26.4.jar", "KubeJS-Suite-26.4.jar", "LetsDo-Suite-26.4.jar", "Moogs-Suite-26.4.jar", "Occultism-Suite-26.4.jar", "Supplementaries-Suite-26.4.jar", "The_Undergarden-26.4-0.9.9.jar", "Tinkers-Suite-26.4.jar", "TwilightForest-Suite-26.4.jar", "Worldgen-Suite-26.4.jar", "Yungs-Suite-26.4.jar", "arphex-26.4.jar", "deeperdarker-neoforge-26.4-1.4.1.jar", "eidolon_repraised-26.4.jar", "eternalstarlight-26.4.jar", "friendsandfoes-neoforge-5.0.7+mc26.4.jar", "goety-3.2.3.jar", "hexerei-26.4.jar", "jegn-1.8.5+neoforge26.4.jar", "macabre-26.4.jar", "mowziesmobs-26.4-1.8.2.jar", "pneumaticcraft-repressurized-8.2.25+mc26.4.jar", "pointblank-neoforge-26.4-2.2.0.jar", "the_bumblezone-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/AE2-Suite-26.4.jar", "--jar", "{mods}/Abnormals-Suite-26.4.jar", "--jar", "{mods}/AdAstra-Suite-26.4.jar", "--jar", "{mods}/Aether-Suite-26.4.jar", "--jar", "{mods}/AlexsCaves-Suite-26.4.jar", "--jar", "{mods}/ArsNouveau-Suite-26.4.jar", "--jar", "{mods}/BOMD-Suite-26.4.jar", "--jar", "{mods}/Balm-Suite-26.4.jar", "--jar", "{mods}/CC-Suite-26.4.jar", "--jar", "{mods}/Cataclysm-Suite-26.4.jar", "--jar", "{mods}/Create-Suite-26.4.jar", "--jar", "{mods}/Darkhax-Suite-26.4.jar", "--jar", "{mods}/DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar", "--jar", "{mods}/DungeonsAndTaverns-Suite-26.4.jar", "--jar", "{mods}/Ecologics-NeoFab-26.4-2.8.1.jar", "--jar", "{mods}/FarmersDelight-Suite-26.4.jar", "--jar", "{mods}/IceAndFire-Suite-26.4.jar", "--jar", "{mods}/ImmersiveEngineering-Suite-26.4.jar", "--jar", "{mods}/IronsSpellbooks-Suite-26.4.jar", "--jar", "{mods}/KubeJS-Suite-26.4.jar", "--jar", "{mods}/LetsDo-Suite-26.4.jar", "--jar", "{mods}/Moogs-Suite-26.4.jar", "--jar", "{mods}/Occultism-Suite-26.4.jar", "--jar", "{mods}/Supplementaries-Suite-26.4.jar", "--jar", "{mods}/The_Undergarden-26.4-0.9.9.jar", "--jar", "{mods}/Tinkers-Suite-26.4.jar", "--jar", "{mods}/TwilightForest-Suite-26.4.jar", "--jar", "{mods}/Worldgen-Suite-26.4.jar", "--jar", "{mods}/Yungs-Suite-26.4.jar", "--jar", "{mods}/arphex-26.4.jar", "--jar", "{mods}/deeperdarker-neoforge-26.4-1.4.1.jar", "--jar", "{mods}/eidolon_repraised-26.4.jar", "--jar", "{mods}/eternalstarlight-26.4.jar", "--jar", "{mods}/friendsandfoes-neoforge-5.0.7+mc26.4.jar", "--jar", "{mods}/goety-3.2.3.jar", "--jar", "{mods}/hexerei-26.4.jar", "--jar", "{mods}/jegn-1.8.5+neoforge26.4.jar", "--jar", "{mods}/macabre-26.4.jar", "--jar", "{mods}/mowziesmobs-26.4-1.8.2.jar", "--jar", "{mods}/pneumaticcraft-repressurized-8.2.25+mc26.4.jar", "--jar", "{mods}/pointblank-neoforge-26.4-2.2.0.jar", "--jar", "{mods}/the_bumblezone-26.4.jar"],
+      "apply": ["--jar", "{mods}/AE2-Suite-26.4.jar", "--jar", "{mods}/Abnormals-Suite-26.4.jar", "--jar", "{mods}/AdAstra-Suite-26.4.jar", "--jar", "{mods}/Aether-Suite-26.4.jar", "--jar", "{mods}/AlexsCaves-Suite-26.4.jar", "--jar", "{mods}/ArsNouveau-Suite-26.4.jar", "--jar", "{mods}/BOMD-Suite-26.4.jar", "--jar", "{mods}/Balm-Suite-26.4.jar", "--jar", "{mods}/CC-Suite-26.4.jar", "--jar", "{mods}/Cataclysm-Suite-26.4.jar", "--jar", "{mods}/Create-Suite-26.4.jar", "--jar", "{mods}/Darkhax-Suite-26.4.jar", "--jar", "{mods}/DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar", "--jar", "{mods}/DungeonsAndTaverns-Suite-26.4.jar", "--jar", "{mods}/Ecologics-NeoFab-26.4-2.8.1.jar", "--jar", "{mods}/FarmersDelight-Suite-26.4.jar", "--jar", "{mods}/IceAndFire-Suite-26.4.jar", "--jar", "{mods}/ImmersiveEngineering-Suite-26.4.jar", "--jar", "{mods}/IronsSpellbooks-Suite-26.4.jar", "--jar", "{mods}/KubeJS-Suite-26.4.jar", "--jar", "{mods}/LetsDo-Suite-26.4.jar", "--jar", "{mods}/Moogs-Suite-26.4.jar", "--jar", "{mods}/Occultism-Suite-26.4.jar", "--jar", "{mods}/Supplementaries-Suite-26.4.jar", "--jar", "{mods}/The_Undergarden-26.4-0.9.9.jar", "--jar", "{mods}/Tinkers-Suite-26.4.jar", "--jar", "{mods}/TwilightForest-Suite-26.4.jar", "--jar", "{mods}/Worldgen-Suite-26.4.jar", "--jar", "{mods}/Yungs-Suite-26.4.jar", "--jar", "{mods}/arphex-26.4.jar", "--jar", "{mods}/deeperdarker-neoforge-26.4-1.4.1.jar", "--jar", "{mods}/eidolon_repraised-26.4.jar", "--jar", "{mods}/eternalstarlight-26.4.jar", "--jar", "{mods}/friendsandfoes-neoforge-5.0.7+mc26.4.jar", "--jar", "{mods}/goety-3.2.3.jar", "--jar", "{mods}/hexerei-26.4.jar", "--jar", "{mods}/jegn-1.8.5+neoforge26.4.jar", "--jar", "{mods}/macabre-26.4.jar", "--jar", "{mods}/mowziesmobs-26.4-1.8.2.jar", "--jar", "{mods}/pneumaticcraft-repressurized-8.2.25+mc26.4.jar", "--jar", "{mods}/pointblank-neoforge-26.4-2.2.0.jar", "--jar", "{mods}/the_bumblezone-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_supp_legacy_codecs_26_4.py",
+      "jars": ["Supplementaries-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/Supplementaries-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/Supplementaries-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_supplementaries_slot_sprites_26_4.py",
+      "jars": ["Supplementaries-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/Supplementaries-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/Supplementaries-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_tacz_scopes_26_4.py",
+      "jars": ["tacz-neoforge-26.4-1.2.0-hotfix2.jar"],
+      "check": ["--check", "--jar", "{mods}/tacz-neoforge-26.4-1.2.0-hotfix2.jar"],
+      "apply": ["--apply", "--jar", "{mods}/tacz-neoforge-26.4-1.2.0-hotfix2.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_tacz_unified_26_4.py",
+      "jars": ["tacz-neoforge-26.4-1.2.0-hotfix2.jar"],
+      "check": ["--check", "{mods}/tacz-neoforge-26.4-1.2.0-hotfix2.jar"],
+      "apply": ["--apply", "{mods}/tacz-neoforge-26.4-1.2.0-hotfix2.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_tech_audit_1_create_26_4.py",
+      "jars": ["Create-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/Create-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/Create-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_tech_audit_create_s2_26_4.py",
+      "jars": ["Create-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/Create-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/Create-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_tech_audit_draconic_26_4.py",
+      "jars": ["Draconic-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/Draconic-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/Draconic-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_tech_audit_ie_suite_26_4.py",
+      "jars": ["ImmersiveEngineering-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/ImmersiveEngineering-Suite-26.4.jar"],
+      "apply": ["--jar", "{mods}/ImmersiveEngineering-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_tech_audit_oritech_26_4.py",
+      "jars": ["oritech-2.0.0-exp18.jar"],
+      "check": ["--check", "--jar", "{mods}/oritech-2.0.0-exp18.jar"],
+      "apply": ["--apply", "--jar", "{mods}/oritech-2.0.0-exp18.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_tech_audit_powah_26_4.py",
+      "jars": ["Powah-26.4.0-alpha.jar"],
+      "check": ["--check", "--jar", "{mods}/Powah-26.4.0-alpha.jar"],
+      "apply": ["--apply", "--jar", "{mods}/Powah-26.4.0-alpha.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_tf_mob_ai_26_4.py",
+      "jars": ["TwilightForest-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/TwilightForest-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/TwilightForest-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_tinkers_slice9_26_4.py",
+      "jars": ["Tinkers-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/Tinkers-Suite-26.4.jar"],
+      "apply": ["--jar", "{mods}/Tinkers-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_titanium_audit_26_4.py",
+      "jars": ["Titanium-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/Titanium-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/Titanium-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_tr7zw_rework_26_4.py",
+      "jars": ["TR7ZW-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/TR7ZW-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/TR7ZW-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_undergarden_mob_ai_26_4.py",
+      "jars": ["The_Undergarden-26.4-0.9.9.jar"],
+      "check": ["--check", "--jar", "{mods}/The_Undergarden-26.4-0.9.9.jar"],
+      "apply": ["--apply", "--jar", "{mods}/The_Undergarden-26.4-0.9.9.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_undergarden_portal_26_4.py",
+      "jars": ["The_Undergarden-26.4-0.9.9.jar"],
+      "check": ["--check", "--jar", "{mods}/The_Undergarden-26.4-0.9.9.jar"],
+      "apply": ["--apply", "--jar", "{mods}/The_Undergarden-26.4-0.9.9.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_visualsqol_rework_26_4.py",
+      "jars": ["VisualsQoL-Shared-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/VisualsQoL-Shared-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/VisualsQoL-Shared-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_voicechat_rework_26_4.py",
+      "jars": ["VoiceChat-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/VoiceChat-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/VoiceChat-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_vs2_idle_physics_26_4.py",
+      "jars": ["VS2-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/VS2-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/VS2-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_wave2c_tech_saveddata_26_4.py",
+      "jars": ["AdAstra-Suite-26.4.jar", "AE2-Suite-26.4.jar", "CC-Suite-26.4.jar", "McJty-Suite-26.4.jar", "oritech-2.0.0-exp18.jar", "Titanium-Suite-26.4.jar"],
+      "check": ["--suite", "all", "--check"],
+      "apply": ["--suite", "all", "--apply"]
+    },
+    {
+      "script": "patch_swarm_v23_xnet_slice9_26_4.py",
+      "jars": ["McJty-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/McJty-Suite-26.4.jar"],
+      "apply": ["--jar", "{mods}/McJty-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v24_adastra_assets_data_26_4.py",
+      "jars": ["AdAstra-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/AdAstra-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/AdAstra-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v24_adastra_client_render_ui_26_4.py",
+      "jars": ["AdAstra-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/AdAstra-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/AdAstra-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v24_adastra_core_logic_26_4.py",
+      "jars": ["AdAstra-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/AdAstra-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/AdAstra-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v24_ae2_jei_empty_facades_26_4.py",
+      "jars": ["AE2-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/AE2-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/AE2-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v24_alexsmobs_pathjob_npe_26_4.py",
+      "jars": ["AlexsMobs-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/AlexsMobs-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/AlexsMobs-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v24_ambientsounds_sdl3_26_4.py",
+      "jars": ["AmbientSounds-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/AmbientSounds-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/AmbientSounds-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v24_avaritia_sdl3_and_streams_26_4.py",
+      "jars": ["Re-Avaritia-neoforge-26.4-1.4.4-release.jar"],
+      "check": ["--check", "{mods}/Re-Avaritia-neoforge-26.4-1.4.4-release.jar"],
+      "apply": ["--apply", "{mods}/Re-Avaritia-neoforge-26.4-1.4.4-release.jar"]
+    },
+    {
+      "script": "patch_swarm_v24_blueprint_flat_surface_rule_26_4.py",
+      "jars": ["Abnormals-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/Abnormals-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/Abnormals-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v24_crashassistant_delete_race_26_4.py",
+      "jars": ["CrashAssistant-neoforge-26.4-1.11.15.jar"],
+      "check": ["--check", "{mods}/CrashAssistant-neoforge-26.4-1.11.15.jar"],
+      "apply": ["--apply", "{mods}/CrashAssistant-neoforge-26.4-1.11.15.jar"]
+    },
+    {
+      "script": "patch_swarm_v24_frame_in_use_26_4.py",
+      "jars": ["goety-3.2.3.jar", "ImmersiveEngineering-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/goety-3.2.3.jar", "--jar", "{mods}/ImmersiveEngineering-Suite-26.4.jar"],
+      "apply": ["--jar", "{mods}/goety-3.2.3.jar", "--jar", "{mods}/ImmersiveEngineering-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v24_fuzs_alloc_perf_26_4.py",
+      "jars": ["Fuzs-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/Fuzs-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/Fuzs-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v24_hexerei_sdl3_and_candle_26_4.py",
+      "jars": ["hexerei-26.4.jar"],
+      "check": ["--check", "{mods}/hexerei-26.4.jar"],
+      "apply": ["--apply", "{mods}/hexerei-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v24_journeymap_null_props_26_4.py",
+      "jars": ["journeymap-neoforge-26.4-6.0.12.jar"],
+      "check": ["--check", "{mods}/journeymap-neoforge-26.4-6.0.12.jar"],
+      "apply": ["--apply", "{mods}/journeymap-neoforge-26.4-6.0.12.jar"]
+    },
+    {
+      "script": "patch_swarm_v24_kotlinaddons_alloc_perf_26_4.py",
+      "jars": ["KotlinAddons-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/KotlinAddons-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/KotlinAddons-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v24_letsdo_perf_26_4.py",
+      "jars": ["LetsDo-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/LetsDo-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/LetsDo-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v24_lootr_client_log_26_4.py",
+      "jars": ["lootr-neoforge-26.4-1.26.43.126.jar"],
+      "check": ["--check", "{mods}/lootr-neoforge-26.4-1.26.43.126.jar"],
+      "apply": ["--apply", "{mods}/lootr-neoforge-26.4-1.26.43.126.jar"]
+    },
+    {
+      "script": "patch_swarm_v24_supermartijn_widget_streams_26_4.py",
+      "jars": ["SuperMartijn642-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/SuperMartijn642-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/SuperMartijn642-Suite-26.4.jar"]
     }
   ],
   "old": [
