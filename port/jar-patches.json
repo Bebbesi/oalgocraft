@@ -2801,6 +2801,18 @@
       "jars": ["IceAndFire-Suite-26.4.jar"],
       "check": ["--check", "{mods}/IceAndFire-Suite-26.4.jar"],
       "apply": ["--apply", "{mods}/IceAndFire-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_aether_worldgen_26_4.py",
+      "jars": ["Aether-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/Aether-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/Aether-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_v23_tf_worldgen_26_4.py",
+      "jars": ["TwilightForest-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/TwilightForest-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/TwilightForest-Suite-26.4.jar"]
     }
   ],
   "old": [
