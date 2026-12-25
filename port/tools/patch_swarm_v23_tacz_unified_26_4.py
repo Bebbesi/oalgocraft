@@ -267,7 +267,9 @@ public class PatchTaczUnified {
             case "att_model" -> hasMethod(cn, "oalgo$renderBothDepthPortal") && checkAttBothOrder(cn)
                     && hasMethod(cn, "oalgo$isScopeAds")
                     && methodCalls(cn, "oalgo$renderScopeDepthPortal", cn.name, "oalgo$isScopeAds")
-                    && methodCalls(cn, "oalgo$renderBothDepthPortal", cn.name, "oalgo$isScopeAds");
+                    && methodCalls(cn, "oalgo$renderBothDepthPortal", cn.name, "oalgo$isScopeAds")
+                    && isScopeAdsFrameClean(cn, "oalgo$renderScopeDepthPortal")
+                    && isScopeAdsFrameClean(cn, "oalgo$renderBothDepthPortal");
             case "fp_event" -> hasField(cn, "oalgo$lastGunId") && hasField(cn, "oalgo$lastScopeId");
             case "sod" -> {
                 MethodNode mn = findMethod(cn, "update", "(F)F");
@@ -974,33 +976,37 @@ public class PatchTaczUnified {
         return changed;
     }
 
-    private static boolean insertScopeAdsGuard(ClassNode cn, String methodName) {
-        if (methodCalls(cn, methodName, cn.name, "oalgo$isScopeAds")) return false;
-        MethodNode mn = findMethod(cn, methodName, null);
-        if (mn == null) throw new IllegalStateException("missing " + methodName + " in " + cn.name);
-        AbstractInsnNode ringLoad = null;
+    private static AbstractInsnNode findOcularRingLoad(ClassNode cn, MethodNode mn) {
         for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
             if (isFieldInsn(n, Opcodes.GETFIELD, cn.name, "ocularRingPath", "Ljava/util/List;")) {
                 AbstractInsnNode pv = prevReal(n);
                 if (pv instanceof VarInsnNode v && v.getOpcode() == Opcodes.ALOAD && v.var == 0) {
-                    ringLoad = pv;
-                    break;
+                    return pv;
                 }
             }
         }
-        if (ringLoad == null) throw new IllegalStateException("could not locate ocularRingPath load in " + methodName);
-        AbstractInsnNode scan = ringLoad.getPrevious();
-        while (scan != null && (scan.getType() == AbstractInsnNode.FRAME || scan.getType() == AbstractInsnNode.LINE || scan.getType() == AbstractInsnNode.LABEL)) {
-            AbstractInsnNode pv = scan.getPrevious();
-            if (scan.getType() == AbstractInsnNode.FRAME) {
-                mn.instructions.remove(scan);
+        return null;
+    }
+
+    private static boolean isScopeAdsFrameClean(ClassNode cn, String methodName) {
+        MethodNode mn = findMethod(cn, methodName, null);
+        if (mn == null) return false;
+        AbstractInsnNode ringLoad = findOcularRingLoad(cn, mn);
+        if (ringLoad == null) return false;
+        for (AbstractInsnNode n = ringLoad; n != null; n = n.getNext()) {
+            if (n instanceof FrameNode fn && fn.local != null && fn.local.size() > 7) {
+                return false;
             }
-            scan = pv;
         }
-        LabelNode lSkip = new LabelNode();
-        InsnList target = new InsnList();
-        target.add(lSkip);
-        target.add(copyFrame(new Object[]{
+        return true;
+    }
+
+    private static boolean insertScopeAdsGuard(ClassNode cn, String methodName) {
+        MethodNode mn = findMethod(cn, methodName, null);
+        if (mn == null) throw new IllegalStateException("missing " + methodName + " in " + cn.name);
+        AbstractInsnNode ringLoad = findOcularRingLoad(cn, mn);
+        if (ringLoad == null) throw new IllegalStateException("could not locate ocularRingPath load in " + methodName);
+        Object[] baseLocals = new Object[]{
                 cn.name,
                 "com/mojang/blaze3d/vertex/PoseStack",
                 "net/minecraft/world/item/ItemDisplayContext",
@@ -1008,17 +1014,44 @@ public class PatchTaczUnified {
                 Opcodes.INTEGER,
                 Opcodes.INTEGER,
                 "com/github/mcmodderanchor/simplebedrockmodel/v1/client/renderer/MultiBufferSource"
-        }, new Object[]{}));
-        mn.instructions.insertBefore(ringLoad, target);
+        };
+        boolean changed = false;
+        if (!methodCalls(cn, methodName, cn.name, "oalgo$isScopeAds")) {
+            AbstractInsnNode scan = ringLoad.getPrevious();
+            while (scan != null && (scan.getType() == AbstractInsnNode.FRAME || scan.getType() == AbstractInsnNode.LINE || scan.getType() == AbstractInsnNode.LABEL)) {
+                AbstractInsnNode pv = scan.getPrevious();
+                if (scan.getType() == AbstractInsnNode.FRAME) {
+                    mn.instructions.remove(scan);
+                }
+                scan = pv;
+            }
+            LabelNode lSkip = new LabelNode();
+            InsnList target = new InsnList();
+            target.add(lSkip);
+            target.add(copyFrame(baseLocals, new Object[]{}));
+            mn.instructions.insertBefore(ringLoad, target);
 
-        InsnList gate = new InsnList();
-        gate.add(new VarInsnNode(Opcodes.ALOAD, 2));
-        gate.add(new MethodInsnNode(Opcodes.INVOKESTATIC, cn.name, "oalgo$isScopeAds",
-                "(Lnet/minecraft/world/item/ItemDisplayContext;)Z", false));
-        gate.add(new JumpInsnNode(Opcodes.IFEQ, lSkip));
-        mn.instructions.insert(gate);
-        if (mn.localVariables != null) mn.localVariables.clear();
-        return true;
+            InsnList gate = new InsnList();
+            gate.add(new VarInsnNode(Opcodes.ALOAD, 2));
+            gate.add(new MethodInsnNode(Opcodes.INVOKESTATIC, cn.name, "oalgo$isScopeAds",
+                    "(Lnet/minecraft/world/item/ItemDisplayContext;)Z", false));
+            gate.add(new JumpInsnNode(Opcodes.IFEQ, lSkip));
+            mn.instructions.insert(gate);
+            changed = true;
+        }
+        // Trim ALL trailing branch-target frames at/after ocularRingPath to the 7 base locals
+        // so forward ifnull jumps from the 7-local ADS-skip path never collide with 11/12-local frames.
+        for (AbstractInsnNode n = ringLoad; n != null; ) {
+            AbstractInsnNode nx = n.getNext();
+            if (n instanceof FrameNode fn && fn.local != null && fn.local.size() > 7) {
+                Object[] stack = (fn.stack != null) ? fn.stack.toArray() : new Object[]{};
+                mn.instructions.set(n, copyFrame(baseLocals, stack));
+                changed = true;
+            }
+            n = nx;
+        }
+        if (changed && mn.localVariables != null) mn.localVariables.clear();
+        return changed;
     }
 
     // 4. FirstPersonRenderGunEvent: NaN partialTicks guard + reset view index on gun/scope change
