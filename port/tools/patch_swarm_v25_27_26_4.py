@@ -1524,10 +1524,15 @@ public final class PatchSlice27 {
                 }
             }
             boolean lightHelperDone = hasMethod(cn, "oalgo$applySectionLight",
-                "(Lnet/minecraft/nbt/CompoundTag;Lcom/seibel/distanthorizons/core/dataObjects/ChunkLightStorage;Lcom/seibel/distanthorizons/core/dataObjects/ChunkLightStorage;IZ)Z");
+                "(Lnet/minecraft/nbt/CompoundTag;Lcom/seibel/distanthorizons/core/wrapperInterfaces/chunk/ChunkLightStorage;Lcom/seibel/distanthorizons/core/wrapperInterfaces/chunk/ChunkLightStorage;IZ)Z");
             if (!lightHelperDone) {
+                // Remove any legacy broken helper using core/dataObjects/ChunkLightStorage
+                cn.methods.removeIf(mm -> mm.name.equals("oalgo$applySectionLight")
+                    && mm.desc.contains("core/dataObjects/ChunkLightStorage"));
+                String lightCls = "com/seibel/distanthorizons/core/wrapperInterfaces/chunk/ChunkLightStorage";
+                String lightDesc = "L" + lightCls + ";";
                 MethodNode ap = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "oalgo$applySectionLight",
-                    "(Lnet/minecraft/nbt/CompoundTag;Lcom/seibel/distanthorizons/core/dataObjects/ChunkLightStorage;Lcom/seibel/distanthorizons/core/dataObjects/ChunkLightStorage;IZ)Z",
+                    "(Lnet/minecraft/nbt/CompoundTag;" + lightDesc + lightDesc + "IZ)Z",
                     null, null);
                 // Locals: 0=tag, 1=blockStorage, 2=skyStorage, 3=minY, 4=foundSkyLight
                 // 5=blockArr, 6=skyArr, 7=secY, 8=hasBlock, 9=hasSky, 10=rx, 11=rz, 12=ry, 13=idx, 14=y
@@ -1557,8 +1562,8 @@ public final class PatchSlice27 {
                 il.add(lHB0);
                 il.add(new FrameNode(Opcodes.F_FULL, 8, new Object[]{
                     "net/minecraft/nbt/CompoundTag",
-                    "com/seibel/distanthorizons/core/dataObjects/ChunkLightStorage",
-                    "com/seibel/distanthorizons/core/dataObjects/ChunkLightStorage",
+                    lightCls,
+                    lightCls,
                     Opcodes.INTEGER, Opcodes.INTEGER, "[B", "[B", Opcodes.INTEGER}, 0, new Object[0]));
                 il.add(new InsnNode(Opcodes.ICONST_0));
                 il.add(lHB1);
@@ -1651,7 +1656,7 @@ public final class PatchSlice27 {
                 il.add(new VarInsnNode(Opcodes.ALOAD, 5));
                 il.add(new VarInsnNode(Opcodes.ILOAD, 13));
                 il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, cn.name, "getNibbleAtIndex", "([BI)B", false));
-                il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "com/seibel/distanthorizons/core/dataObjects/ChunkLightStorage", "set", "(IIII)V", false));
+                il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, lightCls, "set", "(IIII)V", false));
                 il.add(lSkipB);
                 il.add(new FrameNode(Opcodes.F_APPEND, 2, new Object[]{Opcodes.INTEGER, Opcodes.INTEGER}, 0, null));
                 // if (hasSky) skyStorage.set(rx, y, rz, getNibbleAtIndex(skyArr, idx)) else if (foundSkyLight && (skyArr == null || skyArr.length == 0)) skyStorage.set(rx, y, rz, 15)
@@ -1665,7 +1670,7 @@ public final class PatchSlice27 {
                 il.add(new VarInsnNode(Opcodes.ALOAD, 6));
                 il.add(new VarInsnNode(Opcodes.ILOAD, 13));
                 il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, cn.name, "getNibbleAtIndex", "([BI)B", false));
-                il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "com/seibel/distanthorizons/core/dataObjects/ChunkLightStorage", "set", "(IIII)V", false));
+                il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, lightCls, "set", "(IIII)V", false));
                 il.add(new JumpInsnNode(Opcodes.GOTO, lEndS));
                 il.add(lElseS);
                 il.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
@@ -1684,7 +1689,7 @@ public final class PatchSlice27 {
                 il.add(new VarInsnNode(Opcodes.ILOAD, 14));
                 il.add(new VarInsnNode(Opcodes.ILOAD, 11));
                 il.add(new IntInsnNode(Opcodes.BIPUSH, 15));
-                il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "com/seibel/distanthorizons/core/dataObjects/ChunkLightStorage", "set", "(IIII)V", false));
+                il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, lightCls, "set", "(IIII)V", false));
                 il.add(lEndS);
                 il.add(new FrameNode(Opcodes.F_CHOP, 2, null, 0, null));
                 il.add(new IincInsnNode(12, 1));
@@ -1720,10 +1725,10 @@ public final class PatchSlice27 {
                 r.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, cn.name + "$CombinedChunkLightStorage", "<init>", "(II)V", false));
                 r.add(new VarInsnNode(Opcodes.ASTORE, 2));
                 r.add(new VarInsnNode(Opcodes.ALOAD, 2));
-                r.add(new FieldInsnNode(Opcodes.GETFIELD, cn.name + "$CombinedChunkLightStorage", "blockLightStorage", "Lcom/seibel/distanthorizons/core/dataObjects/ChunkLightStorage;"));
+                r.add(new FieldInsnNode(Opcodes.GETFIELD, cn.name + "$CombinedChunkLightStorage", "blockLightStorage", lightDesc));
                 r.add(new VarInsnNode(Opcodes.ASTORE, 3));
                 r.add(new VarInsnNode(Opcodes.ALOAD, 2));
-                r.add(new FieldInsnNode(Opcodes.GETFIELD, cn.name + "$CombinedChunkLightStorage", "skyLightStorage", "Lcom/seibel/distanthorizons/core/dataObjects/ChunkLightStorage;"));
+                r.add(new FieldInsnNode(Opcodes.GETFIELD, cn.name + "$CombinedChunkLightStorage", "skyLightStorage", lightDesc));
                 r.add(new VarInsnNode(Opcodes.ASTORE, 4));
                 r.add(new InsnNode(Opcodes.ICONST_0));
                 r.add(new VarInsnNode(Opcodes.ISTORE, 5));
@@ -1746,8 +1751,8 @@ public final class PatchSlice27 {
                 r.add(new FrameNode(Opcodes.F_FULL, 7, new Object[]{
                     "net/minecraft/world/level/chunk/ChunkAccess", "net/minecraft/nbt/CompoundTag",
                     cn.name + "$CombinedChunkLightStorage",
-                    "com/seibel/distanthorizons/core/dataObjects/ChunkLightStorage",
-                    "com/seibel/distanthorizons/core/dataObjects/ChunkLightStorage",
+                    lightCls,
+                    lightCls,
                     Opcodes.INTEGER, "net/minecraft/nbt/Tag"}, 0, new Object[0]));
                 r.add(new InsnNode(Opcodes.ACONST_NULL));
                 r.add(new InsnNode(Opcodes.ARETURN));
@@ -1815,7 +1820,7 @@ public final class PatchSlice27 {
                 r.add(new VarInsnNode(Opcodes.ILOAD, 8));
                 r.add(new VarInsnNode(Opcodes.ILOAD, 5));
                 r.add(new MethodInsnNode(Opcodes.INVOKESTATIC, cn.name, "oalgo$applySectionLight",
-                    "(Lnet/minecraft/nbt/CompoundTag;Lcom/seibel/distanthorizons/core/dataObjects/ChunkLightStorage;Lcom/seibel/distanthorizons/core/dataObjects/ChunkLightStorage;IZ)Z", false));
+                    "(Lnet/minecraft/nbt/CompoundTag;" + lightDesc + lightDesc + "IZ)Z", false));
                 r.add(new VarInsnNode(Opcodes.ISTORE, 5));
                 r.add(new IincInsnNode(9, 1));
                 r.add(new JumpInsnNode(Opcodes.GOTO, lSecLoop));
@@ -2605,6 +2610,19 @@ public final class PatchSlice27 {
         {
             ClassNode cn = readClass(m.get(cSps));
             boolean closeHelper = hasMethod(cn, "oalgo$closePackList", "()V");
+            boolean openCompFixed = false;
+            if (closeHelper) {
+                openCompFixed = true;
+                MethodNode openH = findMethod(cn, "oalgo$tryOpenUpdate", "(Lnet/minecraft/client/input/MouseButtonEvent;)Z");
+                for (AbstractInsnNode n : openH.instructions) {
+                    if (n instanceof FieldInsnNode fi && fi.owner.equals(cn.name)
+                            && (fi.name.equals("updateComponent") || fi.name.equals("developmentComponent"))
+                            && !"Lnet/minecraft/network/chat/MutableComponent;".equals(fi.desc)) {
+                        fi.desc = "Lnet/minecraft/network/chat/MutableComponent;";
+                        openCompFixed = false;
+                    }
+                }
+            }
             if (!closeHelper) {
                 MethodNode ch = new MethodNode(Opcodes.ACC_PRIVATE, "oalgo$closePackList", "()V", null, null);
                 LabelNode lT = new LabelNode(), lE = new LabelNode(), lC = new LabelNode(), lD = new LabelNode();
@@ -2652,10 +2670,10 @@ public final class PatchSlice27 {
                 LabelNode lNo = new LabelNode();
                 InsnList ol = openH.instructions;
                 ol.add(new VarInsnNode(Opcodes.ALOAD, 0));
-                ol.add(new FieldInsnNode(Opcodes.GETFIELD, cn.name, "updateComponent", "Lnet/minecraft/network/chat/Component;"));
+                ol.add(new FieldInsnNode(Opcodes.GETFIELD, cn.name, "updateComponent", "Lnet/minecraft/network/chat/MutableComponent;"));
                 ol.add(new JumpInsnNode(Opcodes.IFNULL, lNo));
                 ol.add(new VarInsnNode(Opcodes.ALOAD, 0));
-                ol.add(new FieldInsnNode(Opcodes.GETFIELD, cn.name, "developmentComponent", "Lnet/minecraft/network/chat/Component;"));
+                ol.add(new FieldInsnNode(Opcodes.GETFIELD, cn.name, "developmentComponent", "Lnet/minecraft/network/chat/MutableComponent;"));
                 ol.add(new JumpInsnNode(Opcodes.IFNONNULL, lNo));
                 ol.add(new VarInsnNode(Opcodes.ALOAD, 1));
                 ol.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/client/input/MouseButtonEvent", "button", "()I", false));
@@ -2741,7 +2759,8 @@ public final class PatchSlice27 {
                 mcl.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, cn.superName, "mouseClicked", mc.desc, false));
                 mcl.add(new InsnNode(Opcodes.IRETURN));
             }
-            res.record(cSps, closeHelper ? null : writeClass(cn), closeHelper);
+            boolean done = closeHelper && openCompFixed;
+            res.record(cSps, done ? null : writeClass(cn), done);
         }
 
         // 3t. ProfileSet.parse: remove dependency from parents in finally
