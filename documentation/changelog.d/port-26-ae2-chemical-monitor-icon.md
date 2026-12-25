@@ -1,0 +1,1 @@
+- **port-26:** Applied Energistics 2 monitors show the icon of Mekanism chemicals again.

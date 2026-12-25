@@ -15,6 +15,7 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
     private static final String DH_DYNAMIC_NEAR_CLIP_MIXIN = "com.oalgocraft.client.mixin.DhDynamicLoadedRadiusMixin";
     private static final String MALUM_ARMOR_MIXIN = "com.oalgocraft.client.mixin.MalumArmorMixin";
     private static final String LETS_DO_ARMOR_MIXIN = "com.oalgocraft.client.mixin.LetsDoArmorMixin";
+    private static final String CHEMICAL_KEY_MIXIN = "com.oalgocraft.client.mixin.ChemicalKeyRendererMixin";
     private static final String LETS_DO_MODEL_MIXIN = "com.oalgocraft.client.mixin.LetsDoArmorModelMixin";
     private static final String SEEDGEN_BIOME_MIXIN = "com.oalgocraft.client.mixin.SeedGenBiomeInitMixin";
     private static final Set<String> AD_ASTRA_HUD_MIXINS = Set.of(
@@ -42,6 +43,7 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
                 || DH_DYNAMIC_NEAR_CLIP_MIXIN.equals(mixinClassName)
                 || MALUM_ARMOR_MIXIN.equals(mixinClassName)
                 || LETS_DO_ARMOR_MIXIN.equals(mixinClassName)
+                || CHEMICAL_KEY_MIXIN.equals(mixinClassName)
                 || LETS_DO_MODEL_MIXIN.equals(mixinClassName)
                 || SEEDGEN_BIOME_MIXIN.equals(mixinClassName)
                 || AD_ASTRA_HUD_MIXINS.contains(mixinClassName)

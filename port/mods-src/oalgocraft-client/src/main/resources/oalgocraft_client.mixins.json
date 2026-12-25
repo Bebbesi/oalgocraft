@@ -28,6 +28,7 @@
     "KeyboardHandlerMixin",
     "SpriteLoaderMixin",
     "StitcherMixin",
+    "ChemicalKeyRendererMixin",
     "EntityIdAccessor",
     "EntityRenderDispatcherMixin",
     "ItemModelResolverMixin",
