@@ -4067,6 +4067,12 @@
       "jars": ["jegn-1.8.5+neoforge26.4.jar"],
       "check": ["--check", "{mods}/jegn-1.8.5+neoforge26.4.jar"],
       "apply": ["--apply", "{mods}/jegn-1.8.5+neoforge26.4.jar"]
+    },
+    {
+      "script": "patch_w2_mekanism_chemical_type_26_4.py",
+      "jars": ["Mekanism-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/Mekanism-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/Mekanism-Suite-26.4.jar"]
     }
   ],
   "old": [
