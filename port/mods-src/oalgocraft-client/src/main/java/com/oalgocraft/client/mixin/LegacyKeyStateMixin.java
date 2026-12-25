@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
         "com.sammy.malum.client.screen.waveform.DiodeValueConfigurationScreen",
         "com.sammy.malum.client.screen.waveform.GustGizmoConfigurationScreen"})
 public abstract class LegacyKeyStateMixin {
-    @ModifyArg(method = "*", remap = false, at = @At(value = "INVOKE",
+    @ModifyArg(method = "*", remap = false, require = 0, at = @At(value = "INVOKE",
             target = "Lcom/mojang/blaze3d/platform/InputConstants;isKeyDown(I)Z"))
     private int oalgocraft$currentKey(int key) {
         return LegacyKeys.toSdl(key);

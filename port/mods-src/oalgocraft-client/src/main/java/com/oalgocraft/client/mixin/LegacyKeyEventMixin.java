@@ -6,7 +6,12 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** Gives these screens the key codes they were written for; see {@link LegacyKeys}. */
+/**
+ * Gives these screens the key codes they were written for; see {@link LegacyKeys}.
+ *
+ * <p>Once a jar patch or an update gives a screen the new codes, take it off this list. Until then nothing is required
+ * to match, so that such a change cannot stop the game from starting.
+ */
 @Pseudo
 @Mixin(targets = {
         "ca.teamdman.sfm.client.screen.LabelGunScreen",
@@ -33,11 +38,10 @@ import org.spongepowered.asm.mixin.injection.At;
         "ca.teamdman.sfm.client.text_editor.action.SwapCursorHeadsAndTailsAction",
         "com.hollingsworth.nuggets.client.gui.CopyEditBox",
         "dev.latvian.mods.kubejs.client.KubeJSErrorScreen$ErrorList",
-        "fr.tathan.exoconfig.client.components.RangedOption",
         "mcinterface261.BuilderGUI",
         "net.satisfy.farm_and_charm.client.gui.PetBowlEditGui"})
 public abstract class LegacyKeyEventMixin {
-    @ModifyExpressionValue(method = "*", remap = false, at = @At(value = "INVOKE",
+    @ModifyExpressionValue(method = "*", remap = false, require = 0, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/input/KeyEvent;key()I"))
     private int oalgocraft$legacyKey(int key) {
         return LegacyKeys.toGlfw(key);

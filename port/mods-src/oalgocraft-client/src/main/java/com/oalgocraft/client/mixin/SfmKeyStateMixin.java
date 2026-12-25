@@ -10,7 +10,8 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 @Pseudo
 @Mixin(targets = "ca.teamdman.sfm.client.screen.SFMWidgetUtils")
 public abstract class SfmKeyStateMixin {
-    @ModifyArg(method = {"hasShiftDown", "hasCtrlDown", "hasAltDown"}, remap = false, at = @At(value = "INVOKE",
+    @ModifyArg(method = {"hasShiftDown", "hasCtrlDown", "hasAltDown"}, remap = false, require = 0,
+            at = @At(value = "INVOKE",
             target = "Lcom/mojang/blaze3d/platform/InputConstants;isKeyDown(I)Z"))
     private static int oalgocraft$currentKey(int key) {
         return LegacyKeys.toSdl(key);
