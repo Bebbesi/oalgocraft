@@ -1129,10 +1129,15 @@ public final class PatchSlice27 {
             ClassNode cn = readClass(m.get(cTrk));
             MethodNode init = findMethod(cn, "<init>", "()V");
             MethodNode dec = findMethod(cn, "decode", "(Lio/netty/buffer/ByteBuf;)V");
-            boolean initDone = false, decDone = containsCall(dec, "java/lang/Integer", "toUnsignedLong");
+            boolean hasLdc = false, hasFullFrame = false;
             for (AbstractInsnNode n : init.instructions) {
-                if (n instanceof LdcInsnNode ldc && Long.valueOf(0x7FFFFFFFL).equals(ldc.cst)) { initDone = true; break; }
+                if (n instanceof LdcInsnNode ldc && Long.valueOf(0x7FFFFFFFL).equals(ldc.cst)) hasLdc = true;
+                if (n instanceof FrameNode fn && (fn.type == Opcodes.F_FULL || fn.type == Opcodes.F_NEW)
+                        && fn.local != null && fn.local.size() == 3 && cn.name.equals(fn.local.get(0))) {
+                    hasFullFrame = true;
+                }
             }
+            boolean initDone = hasLdc && hasFullFrame, decDone = containsCall(dec, "java/lang/Integer", "toUnsignedLong");
             if (!initDone) {
                 // Rewrite `<init>` cleanly: var1=SharedApi.getEnvironment(); long id = Integer.toUnsignedLong(LAST_MESSAGE_ID_REF.getAndIncrement()) & 0x7FFFFFFFL;
                 // if (var1 == SERVER_ONLY) id |= 0x80000000L; this.futureId = id;
@@ -1159,7 +1164,7 @@ public final class PatchSlice27 {
                 il.add(new InsnNode(Opcodes.LOR));
                 il.add(new VarInsnNode(Opcodes.LSTORE, 2));
                 il.add(lDone);
-                il.add(new FrameNode(Opcodes.F_APPEND, 2, new Object[]{"com/seibel/distanthorizons/core/world/EWorldEnvironment", Opcodes.LONG}, 0, null));
+                il.add(new FrameNode(Opcodes.F_FULL, 3, new Object[]{cn.name, "com/seibel/distanthorizons/core/world/EWorldEnvironment", Opcodes.LONG}, 0, new Object[0]));
                 il.add(new VarInsnNode(Opcodes.ALOAD, 0));
                 il.add(new VarInsnNode(Opcodes.LLOAD, 2));
                 il.add(new FieldInsnNode(Opcodes.PUTFIELD, cn.name, "futureId", "J"));
