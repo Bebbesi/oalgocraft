@@ -31,8 +31,8 @@ Fixes verified by adastra-deep Slices 1, 2, 3, 5, 6, 7 on MC 26.4:
     getAnalogOutputSignal bridge (+ same 4-arg bridge on MachineBlock & EnergizerBlock).
 19. MachineBlockEntity & PipeBlockEntity: override MC 26.4 preRemoveSideEffects(BlockPos, BlockState)
     to drop BasicContainer contents, update comparators, and call TickableBlockEntity.onRemoved().
-20. CryoFuelLiquidBlock: fix duplicate Fluids.WATER -> Fluids.FLOWING_WATER, remove dir.getOpposite()
-    in shouldSpreadLiquid, and bridge 6-arg MC 26.4 entityInside.
+20. CryoFuelLiquidBlock: keep unified MC 26.4 Fluids.WATER (FLOWING_WATER removed in 26.4),
+    remove dir.getOpposite() in shouldSpreadLiquid, and bridge 6-arg MC 26.4 entityInside.
 21. Mogler, Pygro, PygroBrute, ZombifiedMogler: removeWhenFarAway -> true.
 22. CorruptedLunarian.performRangedAttack: SoundSource.PLAYERS -> SoundSource.HOSTILE.
 23. FuelRefineryBlockEntity.update & OxygenLoaderBlockEntity.update: guard level().isClientSide().
@@ -1064,21 +1064,19 @@ public class PatchAdAstraCore {
 
     static byte[] patchCryoFuelLiquidBlock(byte[] raw) throws Exception {
         ClassNode cn = readClass(raw);
-        if (hasMarker(cn, "cryoliquid")) return raw;
+        if (hasMarker(cn, "cryoliquid_abi")) return raw;
         MethodNode ss = findMethod(cn, "shouldSpreadLiquid", null);
         if (ss == null) throw new IllegalStateException("CryoFuelLiquidBlock.shouldSpreadLiquid missing");
-        int wCount = 0;
+        boolean alreadyBase = hasMarker(cn, "cryoliquid");
         for (AbstractInsnNode n = ss.instructions.getFirst(); n != null; ) {
             AbstractInsnNode next = n.getNext();
-            if (n instanceof FieldInsnNode fi && "WATER".equals(fi.name) && fi.owner.endsWith("Fluids")) {
-                wCount++;
-                if (wCount == 2) fi.name = "FLOWING_WATER";
-            } else if (n instanceof MethodInsnNode mi && "getOpposite".equals(mi.name) && DIRECTION.equals(mi.owner)) {
+            if (n instanceof FieldInsnNode fi && "FLOWING_WATER".equals(fi.name) && fi.owner.endsWith("Fluids")) {
+                fi.name = "WATER";
+            } else if (!alreadyBase && n instanceof MethodInsnNode mi && "getOpposite".equals(mi.name) && DIRECTION.equals(mi.owner)) {
                 ss.instructions.remove(n);
             }
             n = next;
         }
-        if (wCount != 2) throw new IllegalStateException("CryoFuelLiquidBlock WATER count=" + wCount);
         // Bridge 6-arg entityInside
         String desc4 = "(L" + BLOCK_STATE + ";L" + LEVEL + ";L" + BLOCK_POS + ";L" + ENTITY + ";)V";
         String desc6 = "(L" + BLOCK_STATE + ";L" + LEVEL + ";L" + BLOCK_POS + ";L" + ENTITY + ";L" + APPLIER + ";Z)V";
@@ -1093,7 +1091,41 @@ public class PatchAdAstraCore {
             m6.instructions.add(new InsnNode(Opcodes.RETURN));
             cn.methods.add(m6);
         }
-        addMarker(cn, "cryoliquid");
+        if (!alreadyBase) addMarker(cn, "cryoliquid");
+        addMarker(cn, "cryoliquid_abi");
+        MODIFIED.add(cn.name);
+        return writeClass(cn);
+    }
+
+    static byte[] patchItemInteractionResultCompat(byte[] raw) throws Exception {
+        ClassNode cn = readClass(raw);
+        if (hasMarker(cn, "iirc_abi")) return raw;
+        String desc = "()L" + INTERACTION_RESULT + ";";
+        if (findMethod(cn, "result", desc) == null) {
+            MethodNode m = new MethodNode(Opcodes.ACC_PUBLIC, "result", desc, null, null);
+            InsnList il = m.instructions;
+            String self = cn.name;
+            String[][] cases = {
+                {"SUCCESS", "SUCCESS", "Lnet/minecraft/world/InteractionResult$Success;"},
+                {"CONSUME", "CONSUME", "Lnet/minecraft/world/InteractionResult$Success;"},
+                {"PASS_TO_DEFAULT_BLOCK_INTERACTION", "TRY_WITH_EMPTY_HAND", "Lnet/minecraft/world/InteractionResult$TryEmptyHandInteraction;"},
+                {"SKIP_DEFAULT_BLOCK_INTERACTION", "PASS", "Lnet/minecraft/world/InteractionResult$Pass;"},
+            };
+            for (int i = 0; i < cases.length; i++) {
+                LabelNode lNext = new LabelNode();
+                il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                il.add(new FieldInsnNode(Opcodes.GETSTATIC, self, cases[i][0], "L" + self + ";"));
+                il.add(new JumpInsnNode(Opcodes.IF_ACMPNE, lNext));
+                il.add(new FieldInsnNode(Opcodes.GETSTATIC, INTERACTION_RESULT, cases[i][1], cases[i][2]));
+                il.add(new InsnNode(Opcodes.ARETURN));
+                il.add(lNext);
+                il.add(new FrameNode(Opcodes.F_NEW, 1, new Object[]{self}, 0, new Object[]{}));
+            }
+            il.add(new FieldInsnNode(Opcodes.GETSTATIC, INTERACTION_RESULT, "FAIL", "Lnet/minecraft/world/InteractionResult$Fail;"));
+            il.add(new InsnNode(Opcodes.ARETURN));
+            cn.methods.add(m);
+        }
+        addMarker(cn, "iirc_abi");
         MODIFIED.add(cn.name);
         return writeClass(cn);
     }
@@ -2062,7 +2094,8 @@ public class PatchAdAstraCore {
             {"earth/terrarium/adastra/common/blocks/machines/OxygenDistributorBlock.class", "analog4"},
             {"earth/terrarium/adastra/common/blocks/base/MachineBlock.class", "analog4"},
             {"earth/terrarium/adastra/common/blocks/machines/EnergizerBlock.class", "energizer"},
-            {"earth/terrarium/adastra/common/blocks/fluids/CryoFuelLiquidBlock.class", "cryoliquid"},
+            {"earth/terrarium/adastra/compat264/ItemInteractionResultCompat.class", "iirc_abi"},
+            {"earth/terrarium/adastra/common/blocks/fluids/CryoFuelLiquidBlock.class", "cryoliquid_abi"},
             {"earth/terrarium/adastra/common/entities/mob/Mogler.class", "despawn"},
             {"earth/terrarium/adastra/common/entities/mob/Pygro.class", "despawn"},
             {"earth/terrarium/adastra/common/entities/mob/PygroBrute.class", "despawn"},
@@ -2119,6 +2152,7 @@ public class PatchAdAstraCore {
                      "earth/terrarium/adastra/common/blocks/machines/OxygenDistributorBlock.class" -> patchAnalogOutput(raw, true);
                 case "earth/terrarium/adastra/common/blocks/base/MachineBlock.class" -> patchAnalogOutput(raw, false);
                 case "earth/terrarium/adastra/common/blocks/machines/EnergizerBlock.class" -> patchEnergizerBlock(raw);
+                case "earth/terrarium/adastra/compat264/ItemInteractionResultCompat.class" -> patchItemInteractionResultCompat(raw);
                 case "earth/terrarium/adastra/common/blocks/fluids/CryoFuelLiquidBlock.class" -> patchCryoFuelLiquidBlock(raw);
                 case "earth/terrarium/adastra/common/entities/mob/Mogler.class",
                      "earth/terrarium/adastra/common/entities/mob/Pygro.class",
