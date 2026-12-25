@@ -594,7 +594,15 @@ public class PatchSlice08ClientQoL {
                 }
             }
             // Guard !profileName.isEmpty() before addNameAlias
-            if (!hasMethod(cn, "oalgo$addAliasSafe", "(Ldzwdz/chat_heads/config/ChatHeadsConfig;Ljava/lang/String;Ljava/lang/String;)V")) {
+            if (hasMethod(cn, "oalgo$addAliasSafe", "(Ldzwdz/chat_heads/config/ChatHeadsConfig;Ljava/lang/String;Ljava/lang/String;)V")) {
+                for (AbstractInsnNode n : auto.instructions.toArray()) {
+                    if (n instanceof MethodInsnNode mi && cn.name.equals(mi.owner)
+                            && "oalgo$addAliasSafe".equals(mi.name) && mi.itf) {
+                        mi.itf = false;
+                        changed++;
+                    }
+                }
+            } else {
                 for (AbstractInsnNode n : auto.instructions.toArray()) {
                     if (n instanceof MethodInsnNode mi && "addNameAlias".equals(mi.name)
                             && "(Ljava/lang/String;Ljava/lang/String;)V".equals(mi.desc)) {
@@ -602,6 +610,7 @@ public class PatchSlice08ClientQoL {
                         mi.owner = cn.name;
                         mi.name = "oalgo$addAliasSafe";
                         mi.desc = "(L" + "dzwdz/chat_heads/config/ChatHeadsConfig;Ljava/lang/String;Ljava/lang/String;)V";
+                        mi.itf = false;
                         MethodNode h = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC,
                                 "oalgo$addAliasSafe", "(Ldzwdz/chat_heads/config/ChatHeadsConfig;Ljava/lang/String;Ljava/lang/String;)V", null, null);
                         h.visitCode();

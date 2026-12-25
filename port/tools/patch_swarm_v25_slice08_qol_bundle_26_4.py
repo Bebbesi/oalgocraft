@@ -297,11 +297,13 @@ public class PatchSlice08QoLBundle {
                         && "blockInvisibleLight".equals(fi.name) && "Ljava/util/function/Supplier;".equals(fi.desc)) {
                     fi.desc = "Lnet/xalcon/torchmaster/platform/RegistryObject;";
                     changed++;
-                } else if (n instanceof MethodInsnNode mi && "java/util/function/Supplier".equals(mi.owner)
-                        && "get".equals(mi.name) && "()Ljava/lang/Object;".equals(mi.desc)) {
-                    mi.setOpcode(Opcodes.INVOKEVIRTUAL);
+                } else if (n instanceof MethodInsnNode mi && "get".equals(mi.name) && "()Ljava/lang/Object;".equals(mi.desc)
+                        && ("java/util/function/Supplier".equals(mi.owner)
+                            || ("net/xalcon/torchmaster/platform/RegistryObject".equals(mi.owner)
+                                && (mi.getOpcode() != Opcodes.INVOKEINTERFACE || !mi.itf)))) {
+                    mi.setOpcode(Opcodes.INVOKEINTERFACE);
                     mi.owner = "net/xalcon/torchmaster/platform/RegistryObject";
-                    mi.itf = false;
+                    mi.itf = true;
                     changed++;
                 }
             }
@@ -365,7 +367,7 @@ public class PatchSlice08QoLBundle {
                 h.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/level/Level", "getBlockState", "(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;", false);
                 h.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/level/block/state/BlockState", "getBlock", "()Lnet/minecraft/world/level/block/Block;", false);
                 h.visitFieldInsn(Opcodes.GETSTATIC, "net/xalcon/torchmaster/ModRegistry", "blockInvisibleLight", "Lnet/xalcon/torchmaster/platform/RegistryObject;");
-                h.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "net/xalcon/torchmaster/platform/RegistryObject", "get", "()Ljava/lang/Object;", false);
+                h.visitMethodInsn(Opcodes.INVOKEINTERFACE, "net/xalcon/torchmaster/platform/RegistryObject", "get", "()Ljava/lang/Object;", true);
                 h.visitJumpInsn(Opcodes.IF_ACMPNE, hEnd);
                 h.visitVarInsn(Opcodes.ALOAD, 0);
                 h.visitVarInsn(Opcodes.ALOAD, 1);
