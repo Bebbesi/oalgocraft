@@ -698,6 +698,8 @@ def evaluate_strict_proof(
     if proof_type == "energy_delta":
         be, bsrc = extract_energy(before)
         ae, asrc = extract_energy(after)
+        eq_min_raw = check.get("allow_equilibrated_min")
+        eq_min = as_number(eq_min_raw) if eq_min_raw is not None else None
         if be is None or ae is None:
             return {
                 "passed": False,
@@ -707,11 +709,11 @@ def evaluate_strict_proof(
                 "before_energy": be,
                 "after_energy": ae,
             }
-        ok = (ae < be) if direction == "drain" else (ae > be)
+        ok = (ae < be) if direction == "drain" else (ae > be or (eq_min is not None and be >= eq_min and ae >= eq_min and ae > 0))
         return {
             "passed": ok,
             "proof_type": proof_type,
-            "reason": f"energy: {be} -> {ae} (delta={ae - be}, src={asrc})",
+            "reason": f"energy: {be} -> {ae} (delta={ae - be}, eq_min={eq_min}, src={asrc})",
             "block": after_block,
             "before_energy": be,
             "after_energy": ae,
@@ -959,12 +961,12 @@ def _apply_d12_d14_runtime_overrides(entry: dict[str, Any]) -> dict[str, Any]:
                 "note": "Shift-right-click Advanced Chunk Loader to claim owner (ChunkLoaderBlock.interact requires hasOwner())",
             })
         out["post_place_right_clicks"] = rcs
-        # D12-RC2: ChunkLoaderScreen renders inside WidgetScreen wrapper; title is 'Chunk Loader Screen'.
+        # D12-RC2: ChunkLoaderScreen renders inside SuperMartijn642Core WidgetScreen wrapper.
         gts = []
         for g in out.get("gui_targets") or []:
             gc = dict(g)
             if gc.get("label") == "Advanced Chunk Loader" and gc.get("expected_screen") == ["chunkloaders"]:
-                gc["expected_screen"] = ["Chunk Loader Screen"]
+                gc["expected_screen"] = ["WidgetScreen", "supermartijn642"]
             gts.append(gc)
         out["gui_targets"] = gts
     elif out.get("name") == "d13_ironfurnaces_storage_vault":
@@ -1350,6 +1352,46 @@ def run_factory_qa(
         )
     time.sleep(0.15)
 
+    # Pre-seed ComputerCraft Lua startup scripts into the active world save BEFORE placing computers!
+    if name == "d14_computercraft_peripherals":
+        try:
+            ws = call_rpc(client, "world.status", {})
+            wname = ""
+            if ws.ok and isinstance(ws.data, dict):
+                wname = str(ws.data.get("worldName") or ws.data.get("levelName") or ws.data.get("saveName") or "").strip()
+            client_gd = getattr(client, "game_dir", None)
+            game_dir = Path(client_gd) if client_gd else (Path(os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local")) / "OalgoCraft" / "_client" / "game")
+            saves_dir = game_dir / "saves"
+            target_saves = []
+            if wname and (saves_dir / wname).is_dir():
+                target_saves.append(saves_dir / wname)
+            elif saves_dir.is_dir():
+                # Fallback: most recently modified save folder
+                cands = sorted([p for p in saves_dir.iterdir() if p.is_dir()], key=lambda p: p.stat().st_mtime, reverse=True)
+                if cands:
+                    target_saves.append(cands[0])
+            for sv in target_saves:
+                c201 = sv / "computercraft" / "computer" / "201"
+                c202 = sv / "computercraft" / "computer" / "202"
+                c201.mkdir(parents=True, exist_ok=True)
+                c202.mkdir(parents=True, exist_ok=True)
+                (c201 / "startup.lua").write_text(
+                    'local m = peripheral.find("monitor")\n'
+                    'if m then m.setTextScale(1); m.clear(); m.setCursorPos(1,1); m.write("OALGOCRAFT 26.4 OK") end\n'
+                    'print("MegaTech_Hub startup OK")\n',
+                    encoding="utf-8",
+                )
+                (c202 / "startup.lua").write_text(
+                    'while true do\n'
+                    '  if turtle.suckUp(1) then turtle.dropDown() end\n'
+                    '  sleep(0.35)\n'
+                    'end\n',
+                    encoding="utf-8",
+                )
+                safe_print(f"  [CC:Tweaked] Seeded startup.lua for computers 201 & 202 in {sv.name}")
+        except Exception as exc:  # noqa: BLE001
+            safe_print(f"  [CC:Tweaked WARN] Failed seeding startup.lua: {exc}")
+
     # 4. Place schematic via schematic.build (fallback /place template ONLY if method missing).
     placement_method = "schematic.build"
     place_res = call_rpc(
@@ -1431,7 +1473,7 @@ def run_factory_qa(
             and mm.get("actual") == "draconicevolution:structure_block"
             and int(mm.get("x", -999999)) == gx + 4
             and int(mm.get("y", -999999)) == floor_y + 1
-            and int(mm.get("z", -999999)) == gz + 8
+            and int(mm.get("z", -999999)) in (gz + 8, gz + 10)
         ):
             allowed_transforms += 1
         else:
@@ -1550,6 +1592,31 @@ def run_factory_qa(
         if not cres.ok:
             post_place_ok = False
     result["post_place_right_clicks"] = click_results
+
+    # D14 Draconic Energy Core: click "Activate" button inside EnergyCoreGui$Screen so Tier 1 Core turns ON!
+    if name == "d14_draconic_evolution_core":
+        try:
+            ec_x, ec_y, ec_z = gx + 4, floor_y + 2, gz + 12
+            sx_e, sy_e, sz_e, ax_e, ay_e, az_e = compute_face_standoff(ec_x, ec_y, ec_z, "+Z", floor_y)
+            teleport_and_aim(client, sx_e, sy_e, sz_e, ax_e, ay_e, az_e, settle=0.25)
+            call_rpc(client, "block.interact", {"x": ec_x, "y": ec_y, "z": ec_z, "face": "south", "waitScreenTicks": 10})
+            time.sleep(0.5)
+            insp = call_rpc(client, "ui.inspect", {})
+            if insp.ok and isinstance(insp.data, dict) and insp.data.get("open"):
+                widgets = insp.data.get("widgets") or []
+                # Brandon's Core ModularGui puts inventory panel (width=162) right below the Activate button.
+                inv_panel = next((w for w in widgets if int(w.get("width", 0)) >= 150 and int(w.get("y", 0)) >= 80), None)
+                if inv_panel:
+                    ax_btn = int(inv_panel["x"]) + int(inv_panel["width"]) // 2
+                    ay_btn = int(inv_panel["y"]) - 24
+                else:
+                    ax_btn, ay_btn = 213, 114
+                call_rpc(client, "ui.click", {"x": ax_btn, "y": ay_btn, "button": 0})
+                time.sleep(1.0)
+                safe_print(f"  [DE Core] Clicked Activate button at ({ax_btn}, {ay_btn})")
+            close_ui_safely(client)
+        except Exception as exc:  # noqa: BLE001
+            safe_print(f"  [DE Core WARN] Activate click failed: {exc}")
 
     # 7. Strict BEFORE -> WAIT -> AFTER machine verification.
     before_snaps: dict[int, dict[str, Any]] = {}

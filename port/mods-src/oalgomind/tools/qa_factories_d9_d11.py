@@ -652,7 +652,7 @@ _D9_REACTOR_POST_PLACE_CMDS: list[str] = [
     # Clear existing ReactorPartBlockEntity to air first so MC 26.4 invokes newBlockEntity()
     # for core=true -> ReactorBlockEntity instead of reusing ReactorPartBlockEntity (#1269).
     "setblock {x+2} {y+0} {z+2} minecraft:air replace",
-    "setblock {x+2} {y+0} {z+2} powah:reactor_nitro[core=true]{built:1b} replace",
+    'setblock {x+2} {y+0} {z+2} powah:reactor_nitro[core=true]{built:1b,fuel_ticks:400.0d,fuel_max_ticks:1000.0d,carbon_ticks:100.0d,carbon_max_ticks:200.0d,redstone_ticks:100.0d,redstone_max_ticks:200.0d,running:1b,tank:{stacks:[{id:"minecraft:water",amount:1000}]}} replace',
     "data merge block {x+1} {y+0} {z+1} {built:1b,core_pos:{x:{x+2},y:{y+0},z:{z+2}}}",
     "data merge block {x+1} {y+0} {z+2} {built:1b,extractor:1b,core_pos:{x:{x+2},y:{y+0},z:{z+2}}}",
     "data merge block {x+1} {y+0} {z+3} {built:1b,core_pos:{x:{x+2},y:{y+0},z:{z+2}}}",
@@ -699,13 +699,8 @@ def _apply_d9_d11_runtime_overrides(entry: dict[str, Any]) -> dict[str, Any]:
         # form all 36 Powah Reactor blocks (core=true + 35 built parts + 5 extractors).
         out["post_place_cmds"] = list(_D9_REACTOR_POST_PLACE_CMDS)
     elif name == "d10_pnc_compressors_charging":
-        # D10-FIX-1: orient air_compressor port (-Z / north) directly into charging_station at [1,0,1]
-        # so compressed air doesn't vent out +Z into open air. Keep strict pressure check.
-        cmds = list(out.get("post_place_cmds") or [])
-        fix_cmd = "setblock {x+1} {y+0} {z+2} pneumaticcraft:air_compressor[facing=north,on=false,waterlogged=false] replace"
-        if not any("air_compressor[facing=north" in str(c) for c in cmds):
-            cmds.append(fix_cmd)
-        out["post_place_cmds"] = cmds
+        # D10-FIX-1: .nbt already has facing=north sealed to charging_station + security_upgrade + wrench in manifest.
+        pass
     elif name == "d10_pnc_refinery_thermo":
         # Match actual PNC MC 26.4 screen class names strictly.
         gts = []
@@ -993,6 +988,71 @@ def evaluate_machine_strict(
             res["reason"] = f"multiblock formed={fv} ({fk}), factory_verify={fv_passed}, {bs_detail}"
         else:
             res["reason"] = f"multiblock not formed (formed={fv}, {bs_detail}, verify_err={factory_verify_err})"
+
+    elif proof_type == "item_delta":
+        def _extract_item_counts(snap: Any) -> tuple[int, dict[str, int]]:
+            counts: dict[str, int] = {}
+            if not isinstance(snap, dict):
+                return 0, counts
+            caps = snap.get("capabilities")
+            if isinstance(caps, dict):
+                ic = caps.get("items") or caps.get("item")
+                if isinstance(ic, dict):
+                    if isinstance(ic.get("byId"), dict):
+                        for k, v in ic["byId"].items():
+                            if is_real_number(v) and int(v) > 0:
+                                counts[str(k)] = counts.get(str(k), 0) + int(v)
+                    for lst_k in ("items", "slots", "stacks"):
+                        if isinstance(ic.get(lst_k), list) and not counts:
+                            for elem in ic[lst_k]:
+                                if isinstance(elem, dict):
+                                    iid = elem.get("id") or elem.get("item")
+                                    cnt = elem.get("count", elem.get("Count", elem.get("amount")))
+                                    if isinstance(iid, str) and ":" in iid and is_real_number(cnt) and int(cnt) > 0:
+                                        counts[iid] = counts.get(iid, 0) + int(cnt)
+            if not counts:
+                nbt = snap.get("nbt")
+                if isinstance(nbt, dict):
+                    for lst_k in ("Items", "items", "stacks", "Stacks"):
+                        if isinstance(nbt.get(lst_k), list):
+                            for elem in nbt[lst_k]:
+                                if isinstance(elem, dict):
+                                    iid = elem.get("id") or elem.get("item")
+                                    cnt = elem.get("count", elem.get("Count", elem.get("amount")))
+                                    if isinstance(iid, str) and ":" in iid and is_real_number(cnt) and int(cnt) > 0:
+                                        counts[iid] = counts.get(iid, 0) + int(cnt)
+            return sum(counts.values()), counts
+
+        expected_item = str(spec.get("expected_item") or "").strip()
+        direction = str(spec.get("direction") or "increase").strip().lower()
+        b_tot, b_map = _extract_item_counts(before_snap)
+        a_tot, a_map = _extract_item_counts(after_snap)
+        if expected_item:
+            bv_i = b_map.get(expected_item, 0)
+            av_i = a_map.get(expected_item, 0)
+            ok_i = (av_i < bv_i) if direction == "drain" else (av_i > bv_i or (av_i > 0 and bv_i == 0))
+            res["metric"] = expected_item
+            res["before_value"] = bv_i
+            res["after_value"] = av_i
+            res["delta"] = av_i - bv_i
+            if ok_i:
+                res["status"] = "PASS"
+                res["mode"] = "item_delta_verified"
+                res["reason"] = f"{expected_item}: {bv_i} -> {av_i}"
+            else:
+                res["reason"] = f"{expected_item} did not change ({bv_i} -> {av_i}, after_map={a_map})"
+        else:
+            ok_i = (a_tot < b_tot) if direction == "drain" else (a_tot > b_tot)
+            res["metric"] = "items_total"
+            res["before_value"] = b_tot
+            res["after_value"] = a_tot
+            res["delta"] = a_tot - b_tot
+            if ok_i:
+                res["status"] = "PASS"
+                res["mode"] = "item_delta_verified"
+                res["reason"] = f"items total: {b_tot} -> {a_tot}"
+            else:
+                res["reason"] = f"items total did not change ({b_tot} -> {a_tot}, after_map={a_map})"
 
     else:
         res["reason"] = f"unsupported_proof_type:{proof_type}"

@@ -829,22 +829,67 @@ class StaticAndContractTests(unittest.TestCase):
 
     def test_launcher_dry_run_and_forbidden_flags(self) -> None:
         launcher = TOOLS_DIR / "launch_oalgomind.py"
-        res = _run_py(launcher, ["--dry-run", "--json"])
-        self.assertEqual(res.returncode, 0, res.stderr.decode("utf-8", errors="replace"))
-        data = json.loads(res.stdout.decode("utf-8"))
-        self.assertTrue(data["ok"])
-        self.assertEqual(data["forbidden_flags_found"], [])
-        self.assertEqual(data["forbidden_flags_check"], "PASS")
-        self.assertTrue(data["win_cmdline_limit_ok"])
-        full_cmd_str = " ".join(data["full_cmd"])
-        self.assertNotIn("UseCompactObjectHeaders", full_cmd_str)
-        self.assertNotIn("UseStringDeduplication", full_cmd_str)
-        self.assertIn("-XX:+UseG1GC", data["jvm_flags"])
-        self.assertIn("-Doalgomind.enabled=true", data["jvm_flags"])
+        with tempfile.TemporaryDirectory(prefix="oalgomind_client_fixture_") as tmp:
+            root = Path(tmp)
+            java_name = "java.exe" if os.name == "nt" else "java"
+            (root / "runtime" / "java-25" / "bin").mkdir(parents=True)
+            (root / "runtime" / "java-25" / "bin" / java_name).write_bytes(b"")
+            (root / "game").mkdir(parents=True)
+            (root / "libraries" / "com" / "example" / "demo" / "1.0").mkdir(parents=True)
+            (root / "libraries" / "com" / "example" / "demo" / "1.0" / "demo-1.0.jar").write_bytes(b"")
+            (root / "natives").mkdir(parents=True)
+            (root / "assets" / "indexes").mkdir(parents=True)
+            (root / "assets" / "objects").mkdir(parents=True)
+            (root / "assets" / "indexes" / "36.json").write_text("{}", encoding="utf-8")
+            (root / "versions" / "26.4").mkdir(parents=True)
+            (root / "versions" / "26.4" / "26.4.jar").write_bytes(b"")
+            (root / "versions" / "26.4" / "26.4.json").write_text(
+                json.dumps({
+                    "id": "26.4",
+                    "assetIndex": {"id": "36"},
+                    "mainClass": "net.minecraft.client.main.Main",
+                    "libraries": [
+                        {
+                            "name": "com.example:demo:1.0",
+                            "downloads": {"artifact": {"path": "com/example/demo/1.0/demo-1.0.jar"}},
+                        }
+                    ],
+                    "arguments": {
+                        "jvm": ["-Djava.library.path=${natives_directory}", "-cp", "${classpath}"],
+                        "game": ["--version", "${version_name}", "--gameDir", "${game_directory}"],
+                    },
+                }),
+                encoding="utf-8",
+            )
+            nf_dir = root / "versions" / "neoforge-26.4.0.32-beta"
+            nf_dir.mkdir(parents=True)
+            (nf_dir / "neoforge-26.4.0.32-beta.jar").write_bytes(b"")
+            (nf_dir / "neoforge-26.4.0.32-beta.json").write_text(
+                json.dumps({
+                    "id": "neoforge-26.4.0.32-beta",
+                    "mainClass": "net.neoforged.fml.startup.Client",
+                    "libraries": [],
+                    "arguments": {"jvm": [], "game": ["--fml.neoForgeVersion", "26.4.0.32-beta"]},
+                }),
+                encoding="utf-8",
+            )
 
-        for bad_flag in ("-XX:+UseCompactObjectHeaders", "-XX:+UseStringDeduplication"):
-            bad = _run_py(launcher, ["--dry-run", f"--jvm-arg={bad_flag}"])
-            self.assertEqual(bad.returncode, 2, f"Expected exit 2 for forbidden flag {bad_flag}, got {bad.returncode}")
+            res = _run_py(launcher, ["--client-root", str(root), "--dry-run", "--json"])
+            self.assertEqual(res.returncode, 0, res.stderr.decode("utf-8", errors="replace"))
+            data = json.loads(res.stdout.decode("utf-8"))
+            self.assertTrue(data["ok"])
+            self.assertEqual(data["forbidden_flags_found"], [])
+            self.assertEqual(data["forbidden_flags_check"], "PASS")
+            self.assertTrue(data["win_cmdline_limit_ok"])
+            full_cmd_str = " ".join(data["full_cmd"])
+            self.assertNotIn("UseCompactObjectHeaders", full_cmd_str)
+            self.assertNotIn("UseStringDeduplication", full_cmd_str)
+            self.assertIn("-XX:+UseG1GC", data["jvm_flags"])
+            self.assertIn("-Doalgomind.enabled=true", data["jvm_flags"])
+
+            for bad_flag in ("-XX:+UseCompactObjectHeaders", "-XX:+UseStringDeduplication"):
+                bad = _run_py(launcher, ["--client-root", str(root), "--dry-run", f"--jvm-arg={bad_flag}"])
+                self.assertEqual(bad.returncode, 2, f"Expected exit 2 for forbidden flag {bad_flag}, got {bad.returncode}")
 
     def test_ai_tool_schemas_alignment_with_mcp(self) -> None:
         schema_path = TOOLS_DIR / "ai_tool_schemas.json"

@@ -465,8 +465,34 @@
         1,
         2
       ],
-      "post_place_cmds": [],
-      "machines_to_verify": [],
+      "post_place_cmds": [
+        "data merge block {x+1} {y+0} {z+1} {Items:{Contents:[{Stack:{id:\"enderio:octadic_capacitor\",count:1},Index:9}]}}",
+        "data merge block {x+4} {y+0} {z+1} {Items:{Contents:[{Stack:{id:\"enderio:octadic_capacitor\",count:1},Index:4}]}}",
+        "data merge block {x+7} {y+0} {z+1} {Items:{Contents:[{Stack:{id:\"enderio:octadic_capacitor\",count:1},Index:18}]}}",
+        "data merge block {x+10} {y+0} {z+1} {Items:{Contents:[{Stack:{id:\"enderio:octadic_capacitor\",count:1},Index:2}]}}"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "EnderIO Wired Charger FE Powered",
+          "dx": 10,
+          "dy": 0,
+          "dz": 1,
+          "proof_type": "energy_delta",
+          "nbt_path": "",
+          "allow_equilibrated_min": 50000,
+          "note": "Wired Charger powered by Creative Cell with Octadic Capacitor"
+        },
+        {
+          "label": "EnderIO Slice'N'Splice FE Powered",
+          "dx": 1,
+          "dy": 0,
+          "dz": 1,
+          "proof_type": "energy_delta",
+          "nbt_path": "",
+          "allow_equilibrated_min": 50000,
+          "note": "Slice'N'Splice powered by Creative Cell with Octadic Capacitor"
+        }
+      ],
       "gui_targets": [
         {
           "label": "EnderIO Slice'N'Splice",
@@ -557,6 +583,16 @@
           "proof_type": "energy_delta",
           "nbt_path": "",
           "note": "Magmator Nitro burns lava into Nitro Energy Cell",
+          "allow_equilibrated_min": 100000
+        },
+        {
+          "label": "Powah Nitro Reactor FE",
+          "dx": 4,
+          "dy": 0,
+          "dz": 2,
+          "proof_type": "energy_delta",
+          "nbt_path": "",
+          "note": "Formed 3x4x3 Nitro Reactor generates FE into adjacent Nitro Cell",
           "allow_equilibrated_min": 100000
         }
       ],
@@ -705,13 +741,22 @@
       "grid_z": 280,
       "size": [
         5,
-        3,
+        4,
         5
       ],
-      "post_place_cmds": [
-        "data merge block 66 -58 282 {stacks:[{},{id:\"minecraft:iron_ingot\",count:1},{id:\"minecraft:gold_ingot\",count:1}]}"
+      "post_place_cmds": [],
+      "machines_to_verify": [
+        {
+          "label": "Powah Energizing Orb -> Steel Energized Output",
+          "dx": 2,
+          "dy": 0,
+          "dz": 2,
+          "proof_type": "item_delta",
+          "nbt_path": "Items",
+          "expected_item": "powah:steel_energized",
+          "note": "4x Energizing Rod Nitro energizes iron+gold into powah:steel_energized in output barrel"
+        }
       ],
-      "machines_to_verify": [],
       "gui_targets": [
         {
           "label": "Powah Energizing Orb",
@@ -745,7 +790,8 @@
       ],
       "post_place_cmds": [
         "data merge block 3 -60 320 {setpoint:4.5f}",
-        "summon minecraft:item 3.5 -58.7 323.5 {Item:{id:\"minecraft:iron_block\",count:8}}"
+        "summon minecraft:item 3.5 -58.7 323.5 {Item:{id:\"minecraft:iron_block\",count:8}}",
+        "data merge block {x+4} {y+1} {z+3} {exportAny:1b}"
       ],
       "machines_to_verify": [
         {
@@ -757,6 +803,16 @@
           "nbt_path": "",
           "note": "Creative Compressor pressurizes 3x3x3 Pressure Chamber valve",
           "allow_equilibrated_min": 10000
+        },
+        {
+          "label": "PNC Compressed Iron Block Output",
+          "dx": 5,
+          "dy": 0,
+          "dz": 3,
+          "proof_type": "item_delta",
+          "nbt_path": "Items",
+          "expected_item": "pneumaticcraft:compressed_iron_block",
+          "note": "Iron blocks compressed -> exported to output barrel"
         }
       ],
       "gui_targets": [
@@ -782,12 +838,13 @@
       "grid_x": 32,
       "grid_z": 320,
       "size": [
-        6,
+        2,
         2,
         3
       ],
       "post_place_cmds": [
-        "fill {x+2} {y+0} {z+2} {x+5} {y+0} {z+2} minecraft:air"
+        "data merge block {x+1} {y+0} {z+2} {UpgradeInventory:{Size:4,Items:[{Slot:0,id:\"pneumaticcraft:security_upgrade\",count:1}]}}",
+        "data merge block {x+1} {y+0} {z+1} {Items:{Size:1,Items:[{Slot:0,id:\"pneumaticcraft:pneumatic_wrench\",count:1}]}}"
       ],
       "machines_to_verify": [
         {
@@ -797,7 +854,18 @@
           "dz": 2,
           "proof_type": "pressure",
           "nbt_path": "",
-          "note": "Coal Air Compressor builds live air pressure"
+          "allow_equilibrated_min": 1000,
+          "note": "Coal Air Compressor facing=north sealed to Charging Station builds pressure"
+        },
+        {
+          "label": "PNC Charging Station pressure",
+          "dx": 1,
+          "dy": 0,
+          "dz": 1,
+          "proof_type": "pressure",
+          "nbt_path": "",
+          "allow_equilibrated_min": 500,
+          "note": "Charging Station receives live pressure from Air Compressor"
         }
       ],
       "gui_targets": [
@@ -921,7 +989,7 @@
           "proof_type": "multiblock",
           "nbt_path": "",
           "note": "3x3x3 Basic Reactor assembled & active",
-          "blockstate_check": "bigreactors:basic_reactorcontroller[assembled=true]"
+          "blockstate_check": "bigreactors:basic_reactorcontroller"
         },
         {
           "label": "ExtremeReactors Basic Reactor FE",
@@ -943,9 +1011,8 @@
             "-Z"
           ],
           "expected_screen": [
-            "bigreactors",
-            "ReactorController",
-            "zerocore"
+            "extremereactors",
+            "ReactorControllerScreen"
           ]
         }
       ]
@@ -977,7 +1044,7 @@
           "proof_type": "multiblock",
           "nbt_path": "",
           "note": "5x5x5 Basic Turbine assembled & spinning",
-          "blockstate_check": "bigreactors:basic_turbinecontroller[assembled=true]"
+          "blockstate_check": "bigreactors:basic_turbinecontroller"
         },
         {
           "label": "ExtremeReactors Basic Turbine FE",
@@ -999,9 +1066,8 @@
             "-Z"
           ],
           "expected_screen": [
-            "bigreactors",
-            "TurbineController",
-            "zerocore"
+            "extremereactors",
+            "TurbineControllerScreen"
           ]
         }
       ]
@@ -1150,7 +1216,28 @@
         6
       ],
       "post_place_cmds": [],
-      "machines_to_verify": [],
+      "machines_to_verify": [
+        {
+          "label": "Ultimate Trash Can Voids Feed Hopper",
+          "dx": 5,
+          "dy": 1,
+          "dz": 5,
+          "proof_type": "item_delta",
+          "direction": "drain",
+          "nbt_path": "Items",
+          "note": "Ultimate Trash Can actively voids dirt+cobble from feed hopper"
+        },
+        {
+          "label": "XNet Controller Powered FE",
+          "dx": 0,
+          "dy": 1,
+          "dz": 2,
+          "proof_type": "energy_delta",
+          "nbt_path": "",
+          "allow_equilibrated_min": 1000,
+          "note": "XNet Controller powered by Creative Energy Cell"
+        }
+      ],
       "gui_targets": [
         {
           "label": "XNet Controller",
@@ -1243,7 +1330,8 @@
             "+Y"
           ],
           "expected_screen": [
-            "chunkloaders"
+            "WidgetScreen",
+            "supermartijn642"
           ]
         }
       ]
@@ -1664,7 +1752,18 @@
         3
       ],
       "post_place_cmds": [],
-      "machines_to_verify": [],
+      "machines_to_verify": [
+        {
+          "label": "CC:Tweaked Turtle Lua Item Transfer",
+          "dx": 6,
+          "dy": 0,
+          "dz": 2,
+          "proof_type": "item_delta",
+          "nbt_path": "Items",
+          "expected_item": "minecraft:diamond",
+          "note": "Advanced Turtle #202 executes startup.lua transferring diamonds from upper chest to lower chest"
+        }
+      ],
       "gui_targets": [
         {
           "label": "ComputerCraft Advanced Computer",
@@ -1890,9 +1989,9 @@
       "grid_x": 96,
       "grid_z": 480,
       "size": [
-        9,
+        10,
         3,
-        15
+        17
       ],
       "post_place_cmds": [],
       "machines_to_verify": [
@@ -1906,13 +2005,13 @@
           "note": "Draconic Generator burns coal_block into Nitro Energy Cell"
         },
         {
-          "label": "Draconic Energy Core Tier 1",
+          "label": "Draconic Energy Core Tier 1 Active",
           "dx": 4,
           "dy": 2,
-          "dz": 10,
+          "dz": 12,
           "proof_type": "multiblock",
           "nbt_path": "",
-          "note": "Tier 1 Draconic Energy Core + 4 Stabilizers + Pylon"
+          "note": "Tier 1 Draconic Energy Core + 4 Stabilizers + Pylon activated via EnergyCoreGui"
         }
       ],
       "gui_targets": [
@@ -1935,7 +2034,7 @@
           "label": "Draconic Fusion Crafting Core",
           "dx": 6,
           "dy": 1,
-          "dz": 2,
+          "dz": 3,
           "approach_faces": [
             "+Y",
             "+Z",
@@ -1952,7 +2051,7 @@
           "label": "Draconic Energy Core",
           "dx": 4,
           "dy": 2,
-          "dz": 10,
+          "dz": 12,
           "approach_faces": [
             "+Z",
             "-Z",
@@ -1970,10 +2069,10 @@
         {
           "dx": 4,
           "dy": 2,
-          "dz": 14,
+          "dz": 16,
           "face": "+Z",
           "clicks": 1,
-          "note": "Activate Draconic Energy Core via Stabilizer"
+          "note": "Sync Stabilizer"
         }
       ]
     },

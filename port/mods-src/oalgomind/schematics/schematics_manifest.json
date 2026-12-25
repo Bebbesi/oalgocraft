@@ -4,7 +4,7 @@
   "schematics": [
     {
       "file": "anaxios_andesite_alloy_farm.nbt",
-      "path": "C:\\oalgocraft\\_tech_lab_server\\schematics\\downloaded\\anaxios_andesite_alloy_farm.nbt",
+      "path": "community/anaxios_andesite_alloy_farm.nbt",
       "size_bytes": 1896,
       "data_version": 2975,
       "dimensions": [
@@ -49,7 +49,7 @@
     },
     {
       "file": "anaxios_cobblestone_generator.nbt",
-      "path": "C:\\oalgocraft\\_tech_lab_server\\schematics\\downloaded\\anaxios_cobblestone_generator.nbt",
+      "path": "community/anaxios_cobblestone_generator.nbt",
       "size_bytes": 1543,
       "data_version": 3120,
       "dimensions": [
@@ -84,7 +84,7 @@
     },
     {
       "file": "anaxios_gold_gen_v1.nbt",
-      "path": "C:\\oalgocraft\\_tech_lab_server\\schematics\\downloaded\\anaxios_gold_gen_v1.nbt",
+      "path": "community/anaxios_gold_gen_v1.nbt",
       "size_bytes": 2720,
       "data_version": 2975,
       "dimensions": [
@@ -129,7 +129,7 @@
     },
     {
       "file": "anaxios_lava_production.nbt",
-      "path": "C:\\oalgocraft\\_tech_lab_server\\schematics\\downloaded\\anaxios_lava_production.nbt",
+      "path": "community/anaxios_lava_production.nbt",
       "size_bytes": 2030,
       "data_version": 3465,
       "dimensions": [
@@ -172,7 +172,7 @@
     },
     {
       "file": "anaxios_steam_boiler.nbt",
-      "path": "C:\\oalgocraft\\_tech_lab_server\\schematics\\downloaded\\anaxios_steam_boiler.nbt",
+      "path": "community/anaxios_steam_boiler.nbt",
       "size_bytes": 4404,
       "data_version": 3120,
       "dimensions": [
@@ -227,7 +227,7 @@
     },
     {
       "file": "anaxios_steam_engine_9.nbt",
-      "path": "C:\\oalgocraft\\_tech_lab_server\\schematics\\downloaded\\anaxios_steam_engine_9.nbt",
+      "path": "community/anaxios_steam_engine_9.nbt",
       "size_bytes": 3943,
       "data_version": 3465,
       "dimensions": [
@@ -269,7 +269,7 @@
     },
     {
       "file": "anaxios_train_engine.nbt",
-      "path": "C:\\oalgocraft\\_tech_lab_server\\schematics\\downloaded\\anaxios_train_engine.nbt",
+      "path": "community/anaxios_train_engine.nbt",
       "size_bytes": 2551,
       "data_version": 2975,
       "dimensions": [
@@ -310,7 +310,7 @@
     },
     {
       "file": "anaxios_train_fluid_car.nbt",
-      "path": "C:\\oalgocraft\\_tech_lab_server\\schematics\\downloaded\\anaxios_train_fluid_car.nbt",
+      "path": "community/anaxios_train_fluid_car.nbt",
       "size_bytes": 2216,
       "data_version": 2975,
       "dimensions": [
@@ -344,7 +344,7 @@
     },
     {
       "file": "anaxios_tree_farm.nbt",
-      "path": "C:\\oalgocraft\\_tech_lab_server\\schematics\\downloaded\\anaxios_tree_farm.nbt",
+      "path": "community/anaxios_tree_farm.nbt",
       "size_bytes": 2425,
       "data_version": 3465,
       "dimensions": [
@@ -382,7 +382,7 @@
     },
     {
       "file": "gustoon_sorting_machine.nbt",
-      "path": "C:\\oalgocraft\\_tech_lab_server\\schematics\\downloaded\\gustoon_sorting_machine.nbt",
+      "path": "community/gustoon_sorting_machine.nbt",
       "size_bytes": 3036,
       "data_version": 3120,
       "dimensions": [
@@ -420,7 +420,7 @@
     },
     {
       "file": "sora_cobblegen.nbt",
-      "path": "C:\\oalgocraft\\_tech_lab_server\\schematics\\downloaded\\sora_cobblegen.nbt",
+      "path": "community/sora_cobblegen.nbt",
       "size_bytes": 3075,
       "data_version": 2975,
       "dimensions": [
@@ -466,7 +466,7 @@
     },
     {
       "file": "sora_crusher_max.nbt",
-      "path": "C:\\oalgocraft\\_tech_lab_server\\schematics\\downloaded\\sora_crusher_max.nbt",
+      "path": "community/sora_crusher_max.nbt",
       "size_bytes": 2126,
       "data_version": 2975,
       "dimensions": [
@@ -507,7 +507,7 @@
     },
     {
       "file": "sora_fanblower.nbt",
-      "path": "C:\\oalgocraft\\_tech_lab_server\\schematics\\downloaded\\sora_fanblower.nbt",
+      "path": "community/sora_fanblower.nbt",
       "size_bytes": 1132,
       "data_version": 2975,
       "dimensions": [
@@ -543,7 +543,7 @@
     },
     {
       "file": "sora_millstone_max.nbt",
-      "path": "C:\\oalgocraft\\_tech_lab_server\\schematics\\downloaded\\sora_millstone_max.nbt",
+      "path": "community/sora_millstone_max.nbt",
       "size_bytes": 2023,
       "data_version": 2975,
       "dimensions": [
@@ -583,7 +583,7 @@
     },
     {
       "file": "sora_mixer.nbt",
-      "path": "C:\\oalgocraft\\_tech_lab_server\\schematics\\downloaded\\sora_mixer.nbt",
+      "path": "community/sora_mixer.nbt",
       "size_bytes": 2292,
       "data_version": 3120,
       "dimensions": [
@@ -630,7 +630,7 @@
     },
     {
       "file": "sora_presser.nbt",
-      "path": "C:\\oalgocraft\\_tech_lab_server\\schematics\\downloaded\\sora_presser.nbt",
+      "path": "community/sora_presser.nbt",
       "size_bytes": 1188,
       "data_version": 3120,
       "dimensions": [
@@ -669,7 +669,7 @@
     },
     {
       "file": "sora_spouter.nbt",
-      "path": "C:\\oalgocraft\\_tech_lab_server\\schematics\\downloaded\\sora_spouter.nbt",
+      "path": "community/sora_spouter.nbt",
       "size_bytes": 1916,
       "data_version": 3120,
       "dimensions": [
@@ -714,7 +714,7 @@
     },
     {
       "file": "tebukuro_steam_engine.nbt",
-      "path": "C:\\oalgocraft\\_tech_lab_server\\schematics\\downloaded\\tebukuro_steam_engine.nbt",
+      "path": "community/tebukuro_steam_engine.nbt",
       "size_bytes": 10915,
       "data_version": 3955,
       "dimensions": [
@@ -761,7 +761,7 @@
     },
     {
       "file": "vf3d_bread_machine.nbt",
-      "path": "C:\\oalgocraft\\_tech_lab_server\\schematics\\downloaded\\vf3d_bread_machine.nbt",
+      "path": "community/vf3d_bread_machine.nbt",
       "size_bytes": 1239,
       "data_version": 2975,
       "dimensions": [
@@ -801,7 +801,7 @@
     },
     {
       "file": "vf3d_compact_ore_processor.nbt",
-      "path": "C:\\oalgocraft\\_tech_lab_server\\schematics\\downloaded\\vf3d_compact_ore_processor.nbt",
+      "path": "community/vf3d_compact_ore_processor.nbt",
       "size_bytes": 3604,
       "data_version": 2975,
       "dimensions": [
@@ -847,7 +847,7 @@
     },
     {
       "file": "vf3d_irongen_1500hr.nbt",
-      "path": "C:\\oalgocraft\\_tech_lab_server\\schematics\\downloaded\\vf3d_irongen_1500hr.nbt",
+      "path": "community/vf3d_irongen_1500hr.nbt",
       "size_bytes": 9298,
       "data_version": 2975,
       "dimensions": [
@@ -900,7 +900,7 @@
     },
     {
       "file": "zwer_advanced_cog_factory.nbt",
-      "path": "C:\\oalgocraft\\_tech_lab_server\\schematics\\downloaded\\zwer_advanced_cog_factory.nbt",
+      "path": "community/zwer_advanced_cog_factory.nbt",
       "size_bytes": 5768,
       "data_version": 2975,
       "dimensions": [
@@ -947,7 +947,7 @@
     },
     {
       "file": "zwer_andesite_gen.nbt",
-      "path": "C:\\oalgocraft\\_tech_lab_server\\schematics\\downloaded\\zwer_andesite_gen.nbt",
+      "path": "community/zwer_andesite_gen.nbt",
       "size_bytes": 2575,
       "data_version": 2975,
       "dimensions": [
@@ -989,7 +989,7 @@
     },
     {
       "file": "zwer_bread_factory.nbt",
-      "path": "C:\\oalgocraft\\_tech_lab_server\\schematics\\downloaded\\zwer_bread_factory.nbt",
+      "path": "community/zwer_bread_factory.nbt",
       "size_bytes": 1332,
       "data_version": 2975,
       "dimensions": [
@@ -1027,7 +1027,7 @@
     },
     {
       "file": "zwer_cobble_farm.nbt",
-      "path": "C:\\oalgocraft\\_tech_lab_server\\schematics\\downloaded\\zwer_cobble_farm.nbt",
+      "path": "community/zwer_cobble_farm.nbt",
       "size_bytes": 1534,
       "data_version": 2975,
       "dimensions": [
@@ -1062,7 +1062,7 @@
     },
     {
       "file": "zwer_crusher_semifactory.nbt",
-      "path": "C:\\oalgocraft\\_tech_lab_server\\schematics\\downloaded\\zwer_crusher_semifactory.nbt",
+      "path": "community/zwer_crusher_semifactory.nbt",
       "size_bytes": 1865,
       "data_version": 2975,
       "dimensions": [
@@ -1099,7 +1099,7 @@
     },
     {
       "file": "zwer_goldgen7_v1.nbt",
-      "path": "C:\\oalgocraft\\_tech_lab_server\\schematics\\downloaded\\zwer_goldgen7_v1.nbt",
+      "path": "community/zwer_goldgen7_v1.nbt",
       "size_bytes": 4462,
       "data_version": 2975,
       "dimensions": [
@@ -1141,7 +1141,7 @@
     },
     {
       "file": "zwer_irongen16t.nbt",
-      "path": "C:\\oalgocraft\\_tech_lab_server\\schematics\\downloaded\\zwer_irongen16t.nbt",
+      "path": "community/zwer_irongen16t.nbt",
       "size_bytes": 3478,
       "data_version": 2975,
       "dimensions": [
@@ -1180,7 +1180,7 @@
     },
     {
       "file": "zwer_irongencheap.nbt",
-      "path": "C:\\oalgocraft\\_tech_lab_server\\schematics\\downloaded\\zwer_irongencheap.nbt",
+      "path": "community/zwer_irongencheap.nbt",
       "size_bytes": 3156,
       "data_version": 2975,
       "dimensions": [
@@ -1225,7 +1225,7 @@
     },
     {
       "file": "zwer_sand_generator.nbt",
-      "path": "C:\\oalgocraft\\_tech_lab_server\\schematics\\downloaded\\zwer_sand_generator.nbt",
+      "path": "community/zwer_sand_generator.nbt",
       "size_bytes": 1808,
       "data_version": 2975,
       "dimensions": [
@@ -1264,7 +1264,7 @@
     },
     {
       "file": "zwer_tree_farm_v4.nbt",
-      "path": "C:\\oalgocraft\\_tech_lab_server\\schematics\\downloaded\\zwer_tree_farm_v4.nbt",
+      "path": "community/zwer_tree_farm_v4.nbt",
       "size_bytes": 2790,
       "data_version": 2975,
       "dimensions": [

@@ -190,7 +190,7 @@ COOKING_WORKSTATION_MODS: dict[str, list[str]] = {
     "herbalbrews": ["tea_kettle", "cauldron"],
     "beachparty": ["tiki_bar", "mini_fridge", "palm_bar"],
     "aquaculture": ["tackle_box"],
-    "ceramics": ["kiln", "porcelain_cistern"],
+    "ceramics": ["kiln", "terracotta_bricks", "porcelain_bricks"],
     "bronze": ["bronze_block"],
 }
 DELIGHT_ADDON_MODS: tuple[str, ...] = (
@@ -244,10 +244,12 @@ DECO_UTIL_MODS: dict[str, list[str]] = {
 }
 
 BLOCK_SKIP_KEYWORDS = (
-    "air", "water", "lava", "fire", "portal", "fluid", "flowing", "potted_",
+    "air", "water", "lava", "fire", "portal", "fluid", "flowing", "liquid", "potted_",
     "wall_sign", "wall_banner", "wall_torch", "wall_head", "wall_skull",
     "bed", "door", "double_plant", "tall_", "vine", "kelp", "seagrass",
     "coral_fan", "bubble_column", "moving_piston", "technical", "dummy", "part",
+    "dynamic_light", "light_source", "cistern", "experience",
+    "placeholder", "invisible", "hitbox", "multiblock_part", "cable_part",
 )
 
 ENTITY_SKIP_KEYWORDS = (
@@ -257,11 +259,12 @@ ENTITY_SKIP_KEYWORDS = (
     "marker", "dummy", "seat", "chair", "render", "laser", "shockwave", "ring",
     "quake", "rift", "tornado", "vortex", "trail", "breath", "spit", "fang", "spike",
     "crystal", "lightning", "flame", "ember", "nova", "portal", "meteor", "bomb",
+    "winch", "hitbox", "multipart", "part", "segment", "tentacle",
 )
 
 WORLDGEN_LOCATE_PROBES: tuple[tuple[str, str], ...] = (
     ("biome", "biomesoplenty:lavender_field"),
-    ("biome", "terralith:lavender_forest"),
+    ("biome", "terralith:alpha_islands"),
     ("biome", "alexscaves:magnetic_caves"),
     ("biome", "atmospheric:aspen_parkland"),
     ("biome", "autumnity:maple_forest"),
@@ -589,11 +592,18 @@ class NonTechQA:
     ) -> dict[str, Any]:
         """Place block via setblock, verify via spatial.block_at, inspect BE, optionally open GUI."""
         self.close_ui_safe()
-        # Ensure clean air and solid stone floor underneath
-        self.cmd(f"setblock {x} {y - 1} {z} minecraft:stone replace", wait_ticks=1)
-        self.cmd(f"setblock {x} {y} {z} minecraft:air replace", wait_ticks=1)
-        self.cmd(f"setblock {x} {y + 1} {z} minecraft:air replace", wait_ticks=1)
-        r = self.cmd(f"setblock {x} {y} {z} {block_id} replace", wait_ticks=3)
+        # Move near the target pad first so chunks at far X/Z coordinates are always loaded.
+        self.cmd(f"tp @s {x + 0.5} {y} {z + 2.4} 180 18", wait_ticks=2)
+        # Clear a 3x3x3 buffer and build a 3x3 solid floor so adjacent fluids cannot wash away blocks.
+        self.cmd(f"fill {x - 1} {y - 1} {z - 1} {x + 1} {y - 1} {z + 1} minecraft:stone replace", wait_ticks=1)
+        self.cmd(f"fill {x - 1} {y} {z - 1} {x + 1} {y + 2} {z + 1} minecraft:air replace", wait_ticks=1)
+        low_id = block_id.lower()
+        if any(k in low_id for k in ("drying_rack", "hanging", "chandelier")):
+            self.cmd(f"setblock {x} {y + 1} {z} minecraft:oak_planks replace", wait_ticks=1)
+        setblock_spec = block_id
+        if block_id.startswith("lootr:") and any(k in low_id for k in ("chest", "barrel", "shulker")):
+            setblock_spec = f'{block_id}{{LootTable:"minecraft:chests/simple_dungeon"}}'
+        r = self.cmd(f"setblock {x} {y} {z} {setblock_spec} replace", wait_ticks=3)
         at = self.c.rpc("spatial.block_at", {"x": x, "y": y, "z": z})
         placed_id = str(at.get("id", ""))
         placed_ok = (placed_id == block_id)
@@ -607,7 +617,7 @@ class NonTechQA:
             "screenClass": "",
         }
         if not placed_ok:
-            out["cmdResult"] = str(r.get("output") or r.get("error") or "")[:160]
+            out["cmdResult"] = str(r.get("logsDelta") or r.get("output") or r.get("error") or "")[:160]
             return out
 
         if out["hasBlockEntity"]:
@@ -662,7 +672,8 @@ class NonTechQA:
                 if isinstance(s, dict) and s.get("slot") == slot:
                     held = str(s.get("id") or s.get("item") or "")
                     break
-        ok = (held == item_id) or (bool(r.get("ok")) and "unknown" not in str(r.get("output", "")).lower())
+        base_item_id = item_id.split("[", 1)[0].strip()
+        ok = (held == base_item_id) or (bool(r.get("ok")) and "unknown" not in str(r.get("output", "")).lower())
         out: dict[str, Any] = {"item": item_id, "given": ok, "held": held}
         if use_item and ok:
             try:
@@ -739,6 +750,9 @@ class NonTechQA:
         results: list[dict[str, Any]] = []
         passed = 0
         for dim in CUSTOM_DIMENSIONS:
+            ns = dim.split(":", 1)[0]
+            if ns != "minecraft" and ns in self.excluded_mods:
+                continue
             cur = self.error_cursor()
             self.close_ui_safe()
             # Some dimensions use y=80..120; player is in creative so hovering is safe
@@ -771,10 +785,9 @@ class NonTechQA:
                 self.cmd(f"execute in minecraft:overworld run tp @s 0 {DEFAULT_FLOOR_Y} 0", wait_ticks=8)
                 time.sleep(1.0)
             delta = self.error_delta(cur)
-            ok = entered and delta["crashShieldCount"] == 0
+            ok = entered and delta["crashShieldCount"] == 0 and delta["errorCount"] == 0
             if ok:
                 passed += 1
-            ns = dim.split(":", 1)[0]
             if ns != "minecraft":
                 self.tested_mods.add(ns)
             rec = {
@@ -789,6 +802,8 @@ class NonTechQA:
             }
             results.append(rec)
             log(f"  DIM {dim:36s} entered={entered} nonAir={non_air:4d} errs={delta['errorCount']} cs={delta['crashShieldCount']}")
+        # Wait briefly for Overworld chunks around the test pad to mesh before subsequent phases.
+        time.sleep(2.0)
         phase = {
             "total": len(results),
             "passed": passed,
@@ -807,7 +822,7 @@ class NonTechQA:
         results: list[dict[str, Any]] = []
         passed = 0
         for mod_id, prefs in MAGIC_MODS.items():
-            if mod_id not in self.all_mods_map:
+            if mod_id not in self.all_mods_map or mod_id in self.excluded_mods:
                 continue
             self.tested_mods.add(mod_id)
             cur = self.error_cursor()
@@ -831,7 +846,7 @@ class NonTechQA:
             blocks_ok = all(r["placed"] for r in block_res) if block_res else True
             items_ok = all(r["given"] for r in item_res) if item_res else True
             ents_ok = all(r["spawned"] for r in ent_res) if ent_res else True
-            ok = blocks_ok and items_ok and ents_ok and delta["crashShieldCount"] == 0
+            ok = blocks_ok and items_ok and ents_ok and delta["crashShieldCount"] == 0 and delta["errorCount"] == 0
             if ok:
                 passed += 1
             guis = sum(1 for r in block_res if r.get("guiOpened"))
@@ -864,7 +879,7 @@ class NonTechQA:
         total_entities = 0
         spawned_entities = 0
         for mod_id, curated in BOSS_AND_MOB_TARGETS.items():
-            if mod_id not in self.all_mods_map:
+            if mod_id not in self.all_mods_map or mod_id in self.excluded_mods:
                 continue
             self.tested_mods.add(mod_id)
             cur = self.error_cursor()
@@ -888,7 +903,7 @@ class NonTechQA:
                     px, pz = self.next_pad(5)
                     extra_blocks.append(self.place_and_test_block(b["id"], px, DEFAULT_FLOOR_Y, pz, try_gui=True))
             delta = self.error_delta(cur)
-            ok = (all(r["spawned"] for r in ent_res) if ent_res else True) and delta["crashShieldCount"] == 0
+            ok = (all(r["spawned"] for r in ent_res) if ent_res else True) and delta["crashShieldCount"] == 0 and delta["errorCount"] == 0
             if ok:
                 passed += 1
             rec = {
@@ -929,26 +944,44 @@ class NonTechQA:
             for idx, b in enumerate(benches):
                 px, pz = self.next_pad(5)
                 bench_res.append(self.place_and_test_block(b["id"], px, DEFAULT_FLOOR_Y, pz, try_gui=True, shot_name=f"gun_gui_{mod_id}_{idx}"))
-            # Pick a real gun/weapon item
-            weapons = [i for i in self.search_mod(mod_id, "item", "", limit=60) if i.get("weapon") or any(k in i.get("id", "") for k in ("gun", "rifle", "pistol", "shotgun", "modern_kinetic_gun", "glock", "ak", "m4", "revolver"))]
-            if not weapons:
-                weapons = self.pick_items_for_mod(mod_id, "", count=1)
+            # Pick a real gun/weapon item (avoid pegboards, benches, ammo, magazines).
+            non_gun_words = ("pegboard", "bench", "table", "printer", "loader", "ammo", "bullet", "magazine", "attachment", "blueprint", "box", "case", "block")
+            pool_items = self.search_mod(mod_id, "item", "", limit=80)
             gun_test: dict[str, Any] = {}
-            if weapons:
-                wid = weapons[0]["id"]
-                gun_test = self.give_and_hold_item(wid, slot=0, use_item=False)
+            if mod_id == "tacz":
+                tacz_spec = 'tacz:modern_kinetic_gun[minecraft:custom_data={GunId:"tacz:ak47",GunFireMode:"AUTO",GunCurrentAmmoCount:30,HasBulletInBarrel:1b}]'
+                gun_test = self.give_and_hold_item(tacz_spec, slot=0, use_item=False)
+                if not gun_test.get("given"):
+                    gun_test = self.give_and_hold_item("tacz:modern_kinetic_gun", slot=0, use_item=False)
+                gun_test["item"] = "tacz:modern_kinetic_gun(tacz:ak47)"
+            else:
+                weapons = [
+                    i for i in pool_items
+                    if not any(bad in i.get("id", "").lower() for bad in non_gun_words)
+                    and (
+                        i.get("weapon")
+                        or any(k in i.get("id", "").lower() for k in ("gun", "rifle", "pistol", "shotgun", "glock", "ak", "m4", "revolver", "minigun", "sniper", "smg"))
+                    )
+                ]
+                if not weapons:
+                    weapons = self.pick_items_for_mod(mod_id, "", count=1)
+                if weapons:
+                    gun_test = self.give_and_hold_item(weapons[0]["id"], slot=0, use_item=False)
+            if gun_test:
                 try:
                     gun_test["weaponInfo"] = self.c.rpc("combat.weapon_info", {})
                 except Exception as exc:
                     gun_test["weaponInfoError"] = str(exc)[:120]
                 gun_test["firstPersonShot"] = self.snap(f"gun_fp_{mod_id}")
                 try:
-                    self.c.rpc("block.use_item", {"hand": "main"})
+                    gun_test["shootResult"] = self.c.rpc("combat.shoot", {"rounds": 2}, timeout=10.0)
+                    time.sleep(0.25)
+                    gun_test["reloadResult"] = self.c.rpc("combat.reload", {}, timeout=10.0)
                     time.sleep(0.2)
-                except Exception:
-                    pass
+                except Exception as exc:
+                    gun_test["fireError"] = str(exc)[:120]
             delta = self.error_delta(cur)
-            ok = (all(r["placed"] for r in bench_res) if bench_res else True) and delta["crashShieldCount"] == 0
+            ok = (all(r["placed"] for r in bench_res) if bench_res else True) and delta["crashShieldCount"] == 0 and delta["errorCount"] == 0
             rec = {"modId": mod_id, "workbenches": bench_res, "gun": gun_test, **delta, "pass": ok}
             firearms_res.append(rec)
             log(f"  GUN   {mod_id:18s} benches={sum(r['placed'] for r in bench_res)}/{len(bench_res)} "
@@ -956,7 +989,7 @@ class NonTechQA:
 
         armor_res: list[dict[str, Any]] = []
         for mod_id in ARMOR_AND_WEAPON_MODS:
-            if mod_id not in self.all_mods_map:
+            if mod_id not in self.all_mods_map or mod_id in self.excluded_mods:
                 continue
             self.tested_mods.add(mod_id)
             cur = self.error_cursor()
@@ -974,48 +1007,142 @@ class NonTechQA:
             held_res = self.give_and_hold_item(weap, slot=1, use_item=False) if weap else {}
             cap = self.c.rpc("vision.capture", {"downscale": 4, "format": "jpeg"}, timeout=15.0)
             delta = self.error_delta(cur)
-            ok = delta["crashShieldCount"] == 0 and bool(cap.get("ok"))
+            ok = delta["crashShieldCount"] == 0 and delta["errorCount"] == 0 and bool(cap.get("ok"))
             armor_res.append({"modId": mod_id, "equipped": equipped, "held": held_res, **delta, "pass": ok})
             log(f"  GEAR  {mod_id:20s} equipped={len(equipped)} held={held_res.get('item', 'none')} err={delta['errorCount']} cs={delta['crashShieldCount']}")
         # Clear test armor
         for slot_name in ("armor.head", "armor.chest", "armor.legs", "armor.feet"):
             self.cmd(f"item replace entity @s {slot_name} with minecraft:air", wait_ticks=1)
 
-        # Special Mod UIs: Nourished Diet (J) + FTB Quests Book
+        # Special Mod UIs (uses ui.list_keys + ui.press_keybind so unfocused windows still work)
         special_uis: list[dict[str, Any]] = []
-        # 1. Nourished Diet screen (key J) + zero #FF00FF magenta pixel check
-        if "nourished" in self.all_mods_map:
-            self.tested_mods.add("nourished")
-            self.tested_mods.add("marieslib")
+        key_mappings: list[dict[str, Any]] = []
+        try:
+            kr = self.c.rpc("ui.list_keys", {})
+            key_mappings = list(kr.get("keys", kr.get("keyMappings", [])) or [])
+        except Exception:
+            key_mappings = []
+
+        def _find_keybind(terms: tuple[str, ...], exclude_terms: tuple[str, ...] = ()) -> dict[str, Any] | None:
+            for km in key_mappings:
+                if km.get("isUnbound"):
+                    continue
+                blob = " ".join(str(km.get(f, "")) for f in ("name", "category", "categoryLabel")).lower()
+                if any(ex in blob for ex in exclude_terms):
+                    continue
+                if any(t in blob for t in terms):
+                    return km
+            return None
+
+        def _test_keybind_ui(
+            ui_name: str,
+            mod_ids: tuple[str, ...],
+            search_terms: tuple[str, ...],
+            shot_name: str,
+            check_magenta: bool = False,
+            exclude_terms: tuple[str, ...] = (),
+            expected_screen_substr: str = "",
+        ) -> None:
+            if not any(m in self.all_mods_map for m in mod_ids):
+                return
+            if any(m in self.excluded_mods for m in mod_ids):
+                return
+            for m in mod_ids:
+                if m in self.all_mods_map:
+                    self.tested_mods.add(m)
             cur = self.error_cursor()
             self.close_ui_safe()
+            km = _find_keybind(search_terms, exclude_terms=exclude_terms)
+            if not km:
+                delta = self.error_delta(cur)
+                special_uis.append({
+                    "name": ui_name,
+                    "opened": False,
+                    "keybind": None,
+                    "reason": "keybind_not_found_or_unbound",
+                    **delta,
+                    "pass": False,
+                })
+                log(f"  UI    {ui_name:20s} keybind not found/unbound")
+                return
             try:
-                self.c.rpc("ui.key", {"key": "J"})
-                time.sleep(0.5)
+                self.c.rpc("ui.press_keybind", {"name": km["name"], "action": "tap"})
+                time.sleep(0.6)
                 ui = self.c.rpc("ui.inspect", {})
                 opened = bool(ui.get("open"))
-                shot = self.snap("ui_nourished_diet") if opened else None
-                magenta_check = parse_png_magenta_fraction(Path(shot["path"])) if (shot and shot.get("ok") and shot.get("path")) else {}
+                shot = self.snap(shot_name) if opened else None
+                magenta_check = (
+                    parse_png_magenta_fraction(Path(shot["path"]))
+                    if (check_magenta and shot and shot.get("ok") and shot.get("path"))
+                    else {}
+                )
                 self.close_ui_safe()
                 delta = self.error_delta(cur)
+                screen_cls = str(ui.get("screenClass", ""))
+                screen_matches = (not expected_screen_substr) or (expected_screen_substr.lower() in screen_cls.lower())
                 no_magenta = (magenta_check.get("magentaPixels", 0) == 0) if magenta_check.get("ok") else True
+                ok = opened and screen_matches and no_magenta and delta["crashShieldCount"] == 0 and delta["errorCount"] == 0
                 special_uis.append({
-                    "name": "nourished_diet",
+                    "name": ui_name,
+                    "keybind": km["name"],
                     "opened": opened,
-                    "screenClass": ui.get("screenClass", ""),
+                    "screenClass": screen_cls,
+                    "screenMatchesExpected": screen_matches,
                     "shot": shot,
                     "magentaCheck": magenta_check,
                     **delta,
-                    "pass": opened and no_magenta and delta["crashShieldCount"] == 0,
+                    "pass": ok,
                 })
-                log(f"  UI    nourished_diet      opened={opened} screen={ui.get('screenClass','')} magenta={magenta_check.get('magentaPixels', -1)} err={delta['errorCount']}")
+                mag_val = magenta_check.get("magentaPixels", -1) if check_magenta else "n/a"
+                log(f"  UI    {ui_name:20s} key={km['name']} opened={opened} screen={ui.get('screenClass','')} magenta={mag_val} err={delta['errorCount']}")
             except Exception as exc:
-                special_uis.append({"name": "nourished_diet", "opened": False, "error": str(exc), "pass": False})
+                self.close_ui_safe()
+                special_uis.append({"name": ui_name, "keybind": km["name"], "opened": False, "error": str(exc), "pass": False})
 
-        # 2. FTB Quests Book
-        if "ftbquests" in self.all_mods_map:
+        # 1. Nourished Diet screen + zero #FF00FF magenta pixel check
+        _test_keybind_ui(
+            "nourished_diet",
+            ("nourished", "marieslib"),
+            ("nourished", "diet"),
+            "ui_nourished_diet",
+            check_magenta=True,
+        )
+        # 2. JourneyMap fullscreen map
+        _test_keybind_ui(
+            "journeymap_map",
+            ("journeymap",),
+            ("key.journeymap.map_toggle", "key.journeymap.map_toggle_alt"),
+            "ui_journeymap",
+            exclude_terms=("minimap", "waypoint", "zoom", "preset"),
+        )
+        # 3. Pufferfish's Skills skill tree
+        _test_keybind_ui(
+            "puffish_skills",
+            ("puffish_skills",),
+            ("puffish_skills", "skills"),
+            "ui_puffish_skills",
+            expected_screen_substr="puffish",
+        )
+        # 4. Curios screen
+        _test_keybind_ui(
+            "curios_gui",
+            ("curios",),
+            ("key.curios.open", "curios"),
+            "ui_curios",
+        )
+        # 5. Better Advancements screen
+        _test_keybind_ui(
+            "betteradvancements",
+            ("betteradvancements",),
+            ("key.advancements", "advancements"),
+            "ui_advancements",
+        )
+
+        # 6. FTB Quests Book
+        if "ftbquests" in self.all_mods_map and "ftbquests" not in self.excluded_mods:
             self.tested_mods.add("ftbquests")
-            self.tested_mods.add("ftblibrary")
+            if "ftblibrary" in self.all_mods_map:
+                self.tested_mods.add("ftblibrary")
             cur = self.error_cursor()
             self.close_ui_safe()
             self.give_and_hold_item("ftbquests:book", slot=2, use_item=False)
@@ -1033,11 +1160,42 @@ class NonTechQA:
                     "screenClass": ui.get("screenClass", ""),
                     "shot": shot,
                     **delta,
-                    "pass": opened and delta["crashShieldCount"] == 0,
+                    "pass": opened and delta["crashShieldCount"] == 0 and delta["errorCount"] == 0,
                 })
                 log(f"  UI    ftbquests_book      opened={opened} screen={ui.get('screenClass','')} err={delta['errorCount']}")
             except Exception as exc:
+                self.close_ui_safe()
                 special_uis.append({"name": "ftbquests_book", "opened": False, "error": str(exc), "pass": False})
+
+        # 7. JEI live search inside survival inventory screen
+        if "jei" in self.all_mods_map and "jei" not in self.excluded_mods:
+            self.tested_mods.add("jei")
+            cur = self.error_cursor()
+            self.close_ui_safe()
+            self.cmd("gamemode survival", wait_ticks=2)
+            try:
+                jei_res = self.c.rpc("ui.jei_search", {"query": "diamond", "openInventory": True})
+                time.sleep(0.45)
+                ui = self.c.rpc("ui.inspect", {})
+                shot = self.snap("ui_jei_search")
+                self.close_ui_safe()
+                delta = self.error_delta(cur)
+                ok = bool(jei_res.get("ok")) and delta["crashShieldCount"] == 0 and delta["errorCount"] == 0
+                special_uis.append({
+                    "name": "jei_search",
+                    "opened": bool(ui.get("open")),
+                    "method": jei_res.get("method", ""),
+                    "screenClass": ui.get("screenClass", ""),
+                    "shot": shot,
+                    **delta,
+                    "pass": ok,
+                })
+                log(f"  UI    jei_search          ok={jei_res.get('ok')} method={jei_res.get('method','')} err={delta['errorCount']}")
+            except Exception as exc:
+                self.close_ui_safe()
+                special_uis.append({"name": "jei_search", "opened": False, "error": str(exc), "pass": False})
+            finally:
+                self.cmd("gamemode creative", wait_ticks=2)
 
         all_items = firearms_res + armor_res + special_uis
         passed = sum(1 for x in all_items if x.get("pass"))
@@ -1061,7 +1219,7 @@ class NonTechQA:
         results: list[dict[str, Any]] = []
         passed = 0
         for mod_id in VEHICLE_MODS:
-            if mod_id not in self.all_mods_map:
+            if mod_id not in self.all_mods_map or mod_id in self.excluded_mods:
                 continue
             self.tested_mods.add(mod_id)
             cur = self.error_cursor()
@@ -1075,10 +1233,10 @@ class NonTechQA:
                     px, pz = self.next_pad(5)
                     block_res.append(self.place_and_test_block(b["id"], px, DEFAULT_FLOOR_Y, pz, try_gui=True, shot_name=f"veh_{mod_id}_{idx}"))
             elif mod_id == "mts":
-                blocks = self.pick_blocks_for_mod(mod_id, ["bench", "fuel", "decor"], count=3)
-                for idx, b in enumerate(blocks):
-                    px, pz = self.next_pad(5)
-                    block_res.append(self.place_and_test_block(b["id"], px, DEFAULT_FLOOR_Y, pz, try_gui=True, shot_name=f"veh_{mod_id}_{idx}"))
+                # MTS tile-entity benches require pack-definition NBT when placed via raw /setblock;
+                # test real MTS items in-hand so we verify mod integration without bogus empty-NBT MTSERRORs.
+                for it in self.pick_items_for_mod(mod_id, "", count=4):
+                    item_res.append(self.give_and_hold_item(it["id"], slot=3, use_item=False))
             elif mod_id in ("immersive_aircraft", "man_of_many_planes", "immersive_machinery"):
                 pool = self.search_mod(mod_id, "entity", "", limit=30)
                 veh_ids = [e["id"] for e in pool if e.get("canSummon", True) and not any(bad in e["id"].lower() for bad in ("bullet", "bomb", "arrow", "hook", "projectile"))][:4]
@@ -1095,7 +1253,9 @@ class NonTechQA:
             ok = (
                 (all(r["placed"] for r in block_res) if block_res else True)
                 and (all(r["spawned"] for r in ent_res) if ent_res else True)
+                and (all(r["given"] for r in item_res) if item_res else True)
                 and delta["crashShieldCount"] == 0
+                and delta["errorCount"] == 0
             )
             if ok:
                 passed += 1
@@ -1123,7 +1283,7 @@ class NonTechQA:
         results: list[dict[str, Any]] = []
         passed = 0
         for mod_id, prefs in COOKING_WORKSTATION_MODS.items():
-            if mod_id not in self.all_mods_map:
+            if mod_id not in self.all_mods_map or mod_id in self.excluded_mods:
                 continue
             self.tested_mods.add(mod_id)
             cur = self.error_cursor()
@@ -1136,7 +1296,7 @@ class NonTechQA:
             items = self.pick_items_for_mod(mod_id, "", count=2)
             item_res = [self.give_and_hold_item(it["id"], slot=4, use_item=False) for it in items]
             delta = self.error_delta(cur)
-            ok = (all(r["placed"] for r in block_res) if block_res else True) and delta["crashShieldCount"] == 0
+            ok = (all(r["placed"] for r in block_res) if block_res else True) and delta["crashShieldCount"] == 0 and delta["errorCount"] == 0
             if ok:
                 passed += 1
             results.append({"modId": mod_id, "blocks": block_res, "items": item_res, **delta, "pass": ok})
@@ -1145,7 +1305,7 @@ class NonTechQA:
 
         # Delight addons: 1 block + 1 food/item per addon
         for mod_id in DELIGHT_ADDON_MODS:
-            if mod_id not in self.all_mods_map:
+            if mod_id not in self.all_mods_map or mod_id in self.excluded_mods:
                 continue
             self.tested_mods.add(mod_id)
             cur = self.error_cursor()
@@ -1157,7 +1317,12 @@ class NonTechQA:
             items = self.pick_items_for_mod(mod_id, "", count=2)
             item_res = [self.give_and_hold_item(it["id"], slot=5, use_item=False) for it in items]
             delta = self.error_delta(cur)
-            ok = (all(r["placed"] for r in block_res) if block_res else True) and (all(r["given"] for r in item_res) if item_res else True) and delta["crashShieldCount"] == 0
+            ok = (
+                (all(r["placed"] for r in block_res) if block_res else True)
+                and (all(r["given"] for r in item_res) if item_res else True)
+                and delta["crashShieldCount"] == 0
+                and delta["errorCount"] == 0
+            )
             if ok:
                 passed += 1
             results.append({"modId": mod_id, "blocks": block_res, "items": item_res, **delta, "pass": ok})
@@ -1196,7 +1361,7 @@ class NonTechQA:
         results: list[dict[str, Any]] = []
         passed = 0
         for mod_id, prefs in DECO_UTIL_MODS.items():
-            if mod_id not in self.all_mods_map:
+            if mod_id not in self.all_mods_map or mod_id in self.excluded_mods:
                 continue
             self.tested_mods.add(mod_id)
             cur = self.error_cursor()
@@ -1210,7 +1375,12 @@ class NonTechQA:
             items = self.pick_items_for_mod(mod_id, prefs[0] if prefs else "", count=1)
             item_res = [self.give_and_hold_item(it["id"], slot=6, use_item=(mod_id in ("rechiseled", "xpbook"))) for it in items]
             delta = self.error_delta(cur)
-            ok = (all(r["placed"] for r in block_res) if block_res else True) and (all(r["given"] for r in item_res) if item_res else True) and delta["crashShieldCount"] == 0
+            ok = (
+                (all(r["placed"] for r in block_res) if block_res else True)
+                and (all(r["given"] for r in item_res) if item_res else True)
+                and delta["crashShieldCount"] == 0
+                and delta["errorCount"] == 0
+            )
             if ok:
                 passed += 1
             results.append({"modId": mod_id, "blocks": block_res, "items": item_res, **delta, "pass": ok})
@@ -1259,6 +1429,7 @@ class NonTechQA:
                 and (all(r["given"] for r in item_res) if item_res else True)
                 and (all(r["spawned"] for r in ent_res) if ent_res else True)
                 and delta["crashShieldCount"] == 0
+                and delta["errorCount"] == 0
             )
             if ok:
                 passed += 1
@@ -1333,20 +1504,55 @@ class NonTechQA:
             shot = self.snap("worldgen_normal_overworld")
             for kind, target in WORLDGEN_LOCATE_PROBES:
                 pcur = self.error_cursor()
-                lr = self.cmd(f"locate {kind} {target}", wait_ticks=4)
-                txt = json.dumps(lr, ensure_ascii=False)
-                found = ("nearest" in txt.lower() or "blocks away" in txt.lower() or "is at" in txt.lower())
-                unknown = ("could not find" in txt.lower() or "unknown" in txt.lower() or "there is no" in txt.lower())
+                before_chat_len = 0
+                try:
+                    c0 = self.c.rpc("chat.recent", {"limit": 50})
+                    msgs0 = c0.get("messages") or c0.get("entries") or []
+                    before_chat_len = max((int(m.get("seq", 0) or 0) for m in msgs0 if isinstance(m, dict)), default=len(msgs0))
+                except Exception:
+                    pass
+                lr = self.cmd(f"locate {kind} {target}", wait_ticks=10)
+                reply_text = ""
+                poll_deadline = time.monotonic() + 5.0
+                while time.monotonic() < poll_deadline:
+                    chunks: list[str] = []
+                    for entry in (lr.get("logsDelta") or []):
+                        if isinstance(entry, dict):
+                            chunks.append(str(entry.get("message", "")))
+                        else:
+                            chunks.append(str(entry))
+                    try:
+                        c1 = self.c.rpc("chat.recent", {"limit": 30})
+                        msgs1 = c1.get("messages") or c1.get("entries") or []
+                        for m in msgs1:
+                            if isinstance(m, dict):
+                                mseq = int(m.get("seq", 0) or 0)
+                                if mseq > before_chat_len:
+                                    chunks.append(str(m.get("text") or m.get("message") or m.get("raw") or ""))
+                    except Exception:
+                        pass
+                    joined = " | ".join(s.strip() for s in chunks if s and s.strip())
+                    low = joined.lower()
+                    if any(k in low for k in ("nearest", "blocks away", "is at", "could not find", "there is no", "unknown")):
+                        reply_text = joined
+                        break
+                    time.sleep(0.35)
+                low_out = reply_text.lower()
+                found = ("nearest" in low_out or "blocks away" in low_out or "is at" in low_out)
+                unknown = ("could not find" in low_out or "unknown" in low_out or "there is no" in low_out)
                 pdelta = self.error_delta(pcur)
+                ns = target.split(":", 1)[0]
+                if found and ns in self.all_mods_map:
+                    self.tested_mods.add(ns)
                 probes.append({
                     "kind": kind,
                     "target": target,
                     "found": found,
                     "notFoundOrUnknown": unknown,
-                    "output": str(lr.get("output") or lr.get("logDelta") or "")[:200],
+                    "output": reply_text[:240],
                     **pdelta,
                 })
-                log(f"  LOCATE {kind:9s} {target:36s} found={found} err={pdelta['errorCount']}")
+                log(f"  LOCATE {kind:9s} {target:36s} found={found} out={reply_text[:80]!r} err={pdelta['errorCount']}")
         delta = self.error_delta(cur)
         phase = {
             "enteredNormalWorld": entered,
@@ -1370,6 +1576,9 @@ class NonTechQA:
         self.cmd("gamemode creative", wait_ticks=2)
         self.cmd("gamerule mob_griefing false", wait_ticks=2)
         self.cmd("gamerule spawn_mobs false", wait_ticks=2)
+        self.cmd("time set noon", wait_ticks=1)
+        self.cmd("weather clear", wait_ticks=1)
+        self.cmd("kill @e[type=!minecraft:player,distance=..160]", wait_ticks=2)
         ordered: list[tuple[str, Any]] = [
             ("dimensions", self.phase_dimensions),
             ("magic", self.phase_magic),
@@ -1421,6 +1630,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--phases", type=str, default=None, help="Optional comma-separated list of phase names to run.")
     p.add_argument("--exclude-mods", type=str, default="", help="Optional comma-separated extra mod IDs to skip.")
     p.add_argument("--no-screenshots", action="store_true", help="Skip saving PNG screenshots.")
+    p.add_argument("--strict-exit", action="store_true", help="Exit with code 1 if any phase reports failures or CrashShield catches.")
     return p.parse_args(argv)
 
 
@@ -1433,7 +1643,12 @@ def main(argv: list[str] | None = None) -> int:
     phases = [s.strip() for s in args.phases.split(",") if s.strip()] if args.phases else None
     extra_excl = {s.strip() for s in args.exclude_mods.split(",") if s.strip()}
     runner = NonTechQA(client, args.out_dir, save_screenshots=not args.no_screenshots, extra_exclude=extra_excl)
-    runner.run(phases=phases)
+    report = runner.run(phases=phases)
+    if args.strict_exit:
+        total_failed = sum(int(p.get("failed", 0) or 0) for p in report.get("phases", {}).values() if isinstance(p, dict))
+        cs_total = int((report.get("summary") or {}).get("crashShieldTotal", 0) or 0)
+        if total_failed > 0 or cs_total > 0:
+            return 1
     return 0
 
 

@@ -38,14 +38,16 @@ OalgoMind lets contributors, testers, and AI agents inspect and drive a live Min
 
 ## Building & Unit Tests
 
+`gradle-wrapper.jar` is excluded from git by the repository-wide `*.jar` ignore rule (matching `.github/workflows/ci.yml`), so install **Gradle 8.14.3+** (or run `gradle wrapper --gradle-version 8.14.3` once to generate the wrapper jar locally).
+
 From `port/mods-src/oalgomind/`:
 
 ```bash
 # Run the 66 JUnit 5 tests and build build/libs/_oalgomind-1.0.0-mc26.4.jar
-./gradlew test build --no-daemon
+gradle test build --no-daemon
 ```
 
-On Windows PowerShell / CMD:
+On Windows PowerShell / CMD (automatically uses `gradle-wrapper.jar`, `GRADLE_HOME`, or `gradle` on `PATH`):
 
 ```powershell
 .\gw.cmd test build
@@ -90,7 +92,7 @@ http://127.0.0.1:28765/console?token=<TOKEN>
 
 ```bash
 python tools/oalgomind_cli.py --game-dir "<gameDir>" health
-python tools/oalgomind_cli.py --game-dir "<gameDir>" status
+python tools/oalgomind_cli.py --game-dir "<gameDir>" state
 python tools/oalgomind_cli.py --game-dir "<gameDir>" rpc knowledge.stats
 python tools/oalgomind_console.py --game-dir "<gameDir>"
 ```

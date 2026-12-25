@@ -303,7 +303,8 @@ def build_jvm_flags(
 def build_launch_spec(args: argparse.Namespace) -> dict[str, Any]:
     client_root = Path(args.client_root).resolve()
     game_dir = Path(args.game_dir).resolve() if args.game_dir else (client_root / "game")
-    java_exe = client_root / "runtime" / "java-25" / "bin" / "java.exe"
+    java_name = "java.exe" if os.name == "nt" else "java"
+    java_exe = client_root / "runtime" / "java-25" / "bin" / java_name
     libs_dir = client_root / "libraries"
     natives_dir = client_root / "natives"
     base_json = client_root / "versions" / args.mc_version / f"{args.mc_version}.json"

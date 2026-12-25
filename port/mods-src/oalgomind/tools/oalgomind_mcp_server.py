@@ -1414,7 +1414,7 @@ class OalgoMindMcpServer:
                 "error": "MINECRAFT_UNREACHABLE",
                 "tool": name,
                 "message": str(exc),
-                "hint": "Start Minecraft 26.4 with OalgoMind (e.g. python tools/launch_kay_oalgomind.py) and confirm .oalgomind-session.json exists.",
+                "hint": "Start Minecraft 26.4 with OalgoMind (e.g. python tools/launch_oalgomind.py) and confirm .oalgomind-session.json exists.",
             }, is_error=True)
         except Exception as exc:
             _log(f"Tool '{name}' failed: {exc}\n{traceback.format_exc()}")

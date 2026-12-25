@@ -482,7 +482,16 @@
           "dz": 4,
           "proof_type": "multiblock",
           "nbt_path": "",
-          "note": "Formed IE Metal Press"
+          "note": "Formed IE Metal Press (16kFE)"
+        },
+        {
+          "label": "IE Formed Crusher Multiblock",
+          "dx": 10,
+          "dy": 1,
+          "dz": 5,
+          "proof_type": "multiblock",
+          "nbt_path": "",
+          "note": "Formed IE Crusher (32kFE)"
         }
       ],
       "gui_targets": []
@@ -711,8 +720,30 @@
         8,
         20
       ],
-      "post_place_cmds": [],
-      "machines_to_verify": [],
+      "post_place_cmds": [
+        "setblock {x+0} {y+2} {z+15} create:creative_motor[facing=east]{ScrollValue:128} replace",
+        "setblock {x+1} {y+0} {z+11} create:creative_motor[facing=up]{ScrollValue:128} replace"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "Zwer Cog Factory Cogwheel Kinetic",
+          "dx": 1,
+          "dy": 2,
+          "dz": 15,
+          "proof_type": "kinetic",
+          "nbt_path": "",
+          "note": "Driven cogwheel |Speed|>0.01"
+        },
+        {
+          "label": "Zwer Cog Factory Gearbox Kinetic",
+          "dx": 1,
+          "dy": 1,
+          "dz": 11,
+          "proof_type": "kinetic",
+          "nbt_path": "",
+          "note": "Driven gearbox |Speed|>0.01"
+        }
+      ],
       "gui_targets": []
     },
     {
@@ -726,8 +757,31 @@
         7,
         7
       ],
-      "post_place_cmds": [],
-      "machines_to_verify": [],
+      "post_place_cmds": [
+        "setblock {x+0} {y+2} {z+1} create:creative_motor[facing=east]{ScrollValue:128} replace",
+        "setblock {x+2} {y+2} {z+0} create:creative_motor[facing=south]{ScrollValue:128} replace",
+        "setblock {x+3} {y+6} {z+0} minecraft:hopper[facing=down]{Items:[{Slot:0b,id:\"minecraft:wheat\",count:64}]} replace"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "Zwer Bread Factory Millstone Kinetic",
+          "dx": 3,
+          "dy": 5,
+          "dz": 0,
+          "proof_type": "kinetic",
+          "nbt_path": "",
+          "note": "Millstone spinning |Speed|>0.01"
+        },
+        {
+          "label": "Zwer Bread Factory Millstone/Chute Output",
+          "dx": 3,
+          "dy": 5,
+          "dz": 0,
+          "proof_type": "item_delta",
+          "nbt_path": "OutputInventory",
+          "note": "Wheat milled into wheat_flour"
+        }
+      ],
       "gui_targets": []
     },
     {
@@ -741,8 +795,30 @@
         6,
         3
       ],
-      "post_place_cmds": [],
-      "machines_to_verify": [],
+      "post_place_cmds": [
+        "setblock {x+0} {y+0} {z+1} create:creative_motor[facing=east]{ScrollValue:128} replace",
+        "setblock {x+0} {y+4} {z+1} create:creative_motor[facing=south]{ScrollValue:128} replace"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "Anaxios Andesite Farm Gearbox Kinetic",
+          "dx": 1,
+          "dy": 0,
+          "dz": 1,
+          "proof_type": "kinetic",
+          "nbt_path": "",
+          "note": "Lower drivetrain |Speed|>0.01"
+        },
+        {
+          "label": "Anaxios Andesite Farm Crushing Wheel Kinetic",
+          "dx": 1,
+          "dy": 4,
+          "dz": 0,
+          "proof_type": "kinetic",
+          "nbt_path": "",
+          "note": "Crushing wheel spinning |Speed|>0.01"
+        }
+      ],
       "gui_targets": []
     },
     {
@@ -756,8 +832,33 @@
         4,
         3
       ],
-      "post_place_cmds": [],
-      "machines_to_verify": [],
+      "post_place_cmds": [
+        "setblock {x+6} {y+0} {z+0} create:creative_motor[facing=west]{ScrollValue:128} replace",
+        "data merge block {x+1} {y+0} {z+0} {fuelLevel:2,burnTimeRemaining:120000}",
+        "data merge block {x+2} {y+0} {z+0} {fuelLevel:2,burnTimeRemaining:120000}",
+        "data merge block {x+3} {y+0} {z+0} {fuelLevel:2,burnTimeRemaining:120000}",
+        "data merge block {x+4} {y+0} {z+0} {fuelLevel:2,burnTimeRemaining:120000}"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "Anaxios Lava Prod Mixer Kinetic",
+          "dx": 1,
+          "dy": 3,
+          "dz": 0,
+          "proof_type": "kinetic",
+          "nbt_path": "",
+          "note": "Superheated mixer spinning |Speed|>0.01"
+        },
+        {
+          "label": "Anaxios Lava Prod Pump Kinetic",
+          "dx": 1,
+          "dy": 2,
+          "dz": 1,
+          "proof_type": "kinetic",
+          "nbt_path": "",
+          "note": "Mechanical pump spinning |Speed|>0.01"
+        }
+      ],
       "gui_targets": []
     },
     {
