@@ -3,10 +3,12 @@ package com.oalgocraft.client.gui;
 import com.mojang.blaze3d.platform.Window;
 import com.oalgocraft.client.OalgoCraftClient;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Lowers the GUI scale while a {@link FittedScreen} is open that does not fit in the window.
@@ -17,31 +19,36 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  */
 @EventBusSubscriber(modid = OalgoCraftClient.MOD_ID, value = Dist.CLIENT)
 public final class ScreenFit {
-    private static boolean lowered;
+    private static @Nullable Screen lastScreen;
 
     private ScreenFit() {}
 
+    /** Sets the scale once for each new screen. The size of a screen is known only after the game has opened it. */
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (!lowered && !(minecraft.gui.screen() instanceof FittedScreen)) {
+        Screen screen = minecraft.gui.screen();
+        Screen previous = lastScreen;
+        if (screen == previous) {
+            return;
+        }
+        lastScreen = screen;
+        if (!(screen instanceof FittedScreen) && !(previous instanceof FittedScreen)) {
             return;
         }
         Window window = minecraft.getWindow();
-        int normal = window.calculateScale(minecraft.options.guiScale().get(), minecraft.isEnforceUnicode());
-        int wanted = scaleFor(minecraft, normal);
-        lowered = wanted != normal;
+        int wanted = window.calculateScale(minecraft.options.guiScale().get(), minecraft.isEnforceUnicode());
         if (window.getGuiScale() != wanted) {
             minecraft.resizeGui();
         }
     }
 
     /** The scale to use instead of {@code normal} for the screen that is open now. */
-    public static int scaleFor(Minecraft minecraft, int normal) {
-        if (minecraft.gui == null || !(minecraft.gui.screen() instanceof FittedScreen screen)) {
+    public static int scaleFor(Window window, int normal) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft == null || minecraft.gui == null || !(minecraft.gui.screen() instanceof FittedScreen screen)) {
             return normal;
         }
-        Window window = minecraft.getWindow();
         return fit(
                 normal,
                 window.getWidth(),

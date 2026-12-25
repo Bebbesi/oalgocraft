@@ -21,7 +21,7 @@
     "LevelRendererMixin",
     "AbstractContainerScreenMixin",
     "ContainerScreenSizeAccessor",
-    "MinecraftGuiScaleMixin",
+    "WindowGuiScaleMixin",
     "ModularGuiContainerMixin",
     "CreativeModeTabAccessor",
     "CreativeModeTabMixin",
