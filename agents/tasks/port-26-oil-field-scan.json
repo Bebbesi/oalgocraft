@@ -1,0 +1,11 @@
+{
+  "id": "port-26-oil-field-scan",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Stop the oil field scan from closing the game",
+  "description": "Immersive Petroleum finds the shape of an oil field with a method that calls itself for every block, over a thousand calls deep. On Windows the game closed without a crash report a few seconds after entering a dimension, with the crash address in this code. A mixin in oalgocraft-core visits the same blocks with a queue.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The address was found by comparing the Windows event with the output of jcmd Compiler.codelist, saved every minute while the game ran."
+}
