@@ -1,0 +1,11 @@
+{
+  "id": "content-missing-wandering-trades",
+  "block": "content",
+  "priority": 2,
+  "status": "done",
+  "title": "Bring back trades of four mods with vanilla traders",
+  "description": "NeoForge for Minecraft 26.4 has no WandererTradesEvent and VillagerTradesEvent, so the wandering trader, fisherman and cartographer lost the trades of Alex's Mobs, Goety, Forbidden Arcanus and Advanced Peripherals. kubejs/data has them as villager_trade files.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Taken from the public sources of the mods. The other mods in the pack that sell to vanilla traders were checked in game and work. Compact Machines never had trades."
+}

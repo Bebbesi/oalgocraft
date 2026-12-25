@@ -1,0 +1,18 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "alexsmobs"
+    }
+  ],
+  "wants": {
+    "id": "minecraft:emerald"
+  },
+  "gives": {
+    "id": "alexsmobs:banana_peel",
+    "count": 2
+  },
+  "max_uses": 1,
+  "xp": 1,
+  "reputation_discount": 0.05
+}
