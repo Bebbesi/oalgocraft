@@ -80,6 +80,7 @@
     "TitaniumInventoryMixin",
     "TitaniumPullMixin",
     "TitaniumSidedInsertMixin",
+    "TitaniumSlotMixin",
     "StructureManagerSearchLimitMixin",
     "StructureSearchLimitMixin",
     "StructureTemplateManagerMixin",
