@@ -111,6 +111,11 @@ public class PatchSlice32FTB {
         throw new IllegalStateException("Missing " + cn.name + "." + name + desc);
     }
 
+    static MethodNode findMethod(ClassNode cn, String name, String desc) {
+        for (MethodNode m : cn.methods) if (m.name.equals(name) && m.desc.equals(desc)) return m;
+        return null;
+    }
+
     static boolean hasMethod(ClassNode cn, String name, String desc) {
         for (MethodNode m : cn.methods) if (m.name.equals(name) && m.desc.equals(desc)) return true;
         return false;
@@ -465,8 +470,29 @@ public class PatchSlice32FTB {
     // 13. NeoBlockEntityTransferImpl.getItems: preserve amount (split by maxStackSize)
     static boolean patchNeoBlockEntityTransfer(ClassNode cn, boolean chk) {
         MethodNode m = reqMethod(cn, "getItems", "(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)Lnet/minecraft/core/NonNullList;");
-        if (hasMethod(cn, "oalgo$addStacks", "(Lnet/minecraft/core/NonNullList;Lnet/neoforged/neoforge/transfer/ResourceHandler;I)V")) {
-            bump(true); return false;
+        MethodNode existing = findMethod(cn, "oalgo$addStacks", "(Lnet/minecraft/core/NonNullList;Lnet/neoforged/neoforge/transfer/ResourceHandler;I)V");
+        if (existing != null) {
+            boolean usesBadDesc = false;
+            for (AbstractInsnNode n = existing.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode mi && mi.owner.equals("net/neoforged/neoforge/transfer/ResourceHandler")
+                        && mi.name.equals("getResource") && mi.desc.equals("(I)Ljava/lang/Object;")) {
+                    usesBadDesc = true;
+                    break;
+                }
+            }
+            if (!usesBadDesc) { bump(true); return false; }
+            bump(false);
+            if (!chk) {
+                for (AbstractInsnNode n = existing.instructions.getFirst(); n != null; n = n.getNext()) {
+                    if (n instanceof MethodInsnNode mi && mi.owner.equals("net/neoforged/neoforge/transfer/ResourceHandler")
+                            && mi.name.equals("getResource") && mi.desc.equals("(I)Ljava/lang/Object;")) {
+                        mi.desc = "(I)Lnet/neoforged/neoforge/transfer/resource/Resource;";
+                        break;
+                    }
+                }
+                return true;
+            }
+            return false;
         }
         // Replace body inside loop or replace entire getItems cleanly
         bump(false);
@@ -515,7 +541,7 @@ public class PatchSlice32FTB {
             LabelNode lDone = new LabelNode(), lWhile = new LabelNode();
             h.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
             h.instructions.add(new VarInsnNode(Opcodes.ILOAD, 2));
-            h.instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "net/neoforged/neoforge/transfer/ResourceHandler", "getResource", "(I)Ljava/lang/Object;", true));
+            h.instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "net/neoforged/neoforge/transfer/ResourceHandler", "getResource", "(I)Lnet/neoforged/neoforge/transfer/resource/Resource;", true));
             h.instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, "net/neoforged/neoforge/transfer/item/ItemResource"));
             h.instructions.add(new VarInsnNode(Opcodes.ASTORE, 3));
             h.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));

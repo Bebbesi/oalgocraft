@@ -2439,8 +2439,37 @@ public class PatchSlice32JM {
     // 33. GroupPanel, NotificationPanel, DimensionPanel mouseClicked
     static boolean patchPanelMouseClicked(ClassNode cn, boolean checkOnly) {
         MethodNode m = reqMethod(cn, "mouseClicked", "(Lnet/minecraft/client/input/MouseButtonEvent;Z)Z");
-        if (hasMethod(cn, "oalgo$clickSlot", "(Ljourneymap/client/ui/component/Slot;Lnet/minecraft/client/input/MouseButtonEvent;Z)Z")) {
-            bump(true);
+        String slotDesc = "(Ljourneymap/client/ui/component/Slot;Lnet/minecraft/client/input/MouseButtonEvent;Z)Z";
+        String slotClass = switch (cn.name) {
+            case "journeymap/client/ui/waypointmanager/group/GroupPanel" -> "journeymap/client/ui/waypointmanager/group/GroupSlot";
+            case "journeymap/client/ui/waypointmanager/notification/NotificationPanel" -> "journeymap/client/ui/waypointmanager/ManagerSlot";
+            case "journeymap/client/ui/waypointmanager/waypoint/DimensionPanel" -> "journeymap/client/ui/waypointmanager/waypoint/DimensionSlot";
+            default -> throw new IllegalStateException("Unexpected panel: " + cn.name);
+        };
+        MethodNode existing = findMethod(cn, "oalgo$clickSlot", slotDesc);
+        if (existing != null) {
+            boolean usesLayoutSlot = false;
+            for (AbstractInsnNode n = existing.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode mi && mi.owner.equals("journeymap/client/ui/component/Slot") && mi.name.equals("getLayout")) {
+                    usesLayoutSlot = true;
+                    break;
+                }
+            }
+            if (!usesLayoutSlot) {
+                bump(true);
+                return false;
+            }
+            bump(false);
+            if (!checkOnly) {
+                for (AbstractInsnNode n = existing.instructions.getFirst(); n != null; n = n.getNext()) {
+                    if (n instanceof MethodInsnNode mi && mi.owner.equals("journeymap/client/ui/component/Slot") && mi.name.equals("getLayout")) {
+                        existing.instructions.insertBefore(mi, new TypeInsnNode(Opcodes.CHECKCAST, slotClass));
+                        mi.owner = slotClass;
+                        break;
+                    }
+                }
+                return true;
+            }
             return false;
         }
         // Check unpatched pattern: calls getRootSlots() then forEach(...) then super.mouseClicked(...)
@@ -2499,7 +2528,8 @@ public class PatchSlice32JM {
             cs.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "java/util/concurrent/atomic/AtomicBoolean", "<init>", "(Z)V", false));
             cs.instructions.add(new VarInsnNode(Opcodes.ASTORE, 3));
             cs.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
-            cs.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "journeymap/client/ui/component/Slot", "getLayout",
+            cs.instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, slotClass));
+            cs.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, slotClass, "getLayout",
                 "()Lnet/minecraft/client/gui/layouts/Layout;", false));
             cs.instructions.add(new VarInsnNode(Opcodes.ALOAD, 3));
             cs.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
@@ -2545,8 +2575,24 @@ public class PatchSlice32JM {
     // 34. ClientWaypointImpl.getPrettyName
     static boolean patchClientWaypointImpl(ClassNode cn, boolean checkOnly) {
         MethodNode m = reqMethod(cn, "getPrettyName", "()Ljava/lang/String;");
-        if (hasMethod(cn, "oalgo$teamColorCode", "(Lnet/minecraft/world/scores/TeamColor;)Ljava/lang/String;")) {
-            bump(true);
+        MethodNode existing = findMethod(cn, "oalgo$teamColorCode", "(Lnet/minecraft/world/scores/TeamColor;)Ljava/lang/String;");
+        if (existing != null) {
+            boolean usesBadGetByName = false;
+            for (AbstractInsnNode n = existing.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode mi && mi.owner.equals("net/minecraft/ChatFormatting") && mi.name.equals("getByName")) {
+                    usesBadGetByName = true;
+                    break;
+                }
+            }
+            if (!usesBadGetByName) {
+                bump(true);
+                return false;
+            }
+            bump(false);
+            if (!checkOnly) {
+                fillTeamColorCode(existing);
+                return true;
+            }
             return false;
         }
         for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
@@ -2559,23 +2605,7 @@ public class PatchSlice32JM {
                             "(Lnet/minecraft/world/scores/TeamColor;)Ljava/lang/String;", false));
                         MethodNode h = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "oalgo$teamColorCode",
                             "(Lnet/minecraft/world/scores/TeamColor;)Ljava/lang/String;", null, null);
-                        LabelNode lFb = new LabelNode();
-                        h.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
-                        h.instructions.add(new JumpInsnNode(Opcodes.IFNULL, lFb));
-                        h.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
-                        h.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/scores/TeamColor", "getSerializedName", "()Ljava/lang/String;", false));
-                        h.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "net/minecraft/ChatFormatting", "getByName", "(Ljava/lang/String;)Lnet/minecraft/ChatFormatting;", false));
-                        h.instructions.add(new VarInsnNode(Opcodes.ASTORE, 1));
-                        h.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
-                        h.instructions.add(new JumpInsnNode(Opcodes.IFNULL, lFb));
-                        h.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
-                        h.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/ChatFormatting", "toString", "()Ljava/lang/String;", false));
-                        h.instructions.add(new InsnNode(Opcodes.ARETURN));
-                        h.instructions.add(lFb);
-                        h.instructions.add(new FrameNode(Opcodes.F_NEW, 1, new Object[]{"net/minecraft/world/scores/TeamColor"}, 0, new Object[]{}));
-                        h.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, "net/minecraft/ChatFormatting", "WHITE", "Lnet/minecraft/ChatFormatting;"));
-                        h.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/ChatFormatting", "toString", "()Ljava/lang/String;", false));
-                        h.instructions.add(new InsnNode(Opcodes.ARETURN));
+                        fillTeamColorCode(h);
                         cn.methods.add(h);
                     }
                     return !checkOnly;
@@ -2583,6 +2613,30 @@ public class PatchSlice32JM {
             }
         }
         throw new IllegalStateException("ClientWaypointImpl.getPrettyName missing TeamColor String.valueOf");
+    }
+
+    static void fillTeamColorCode(MethodNode h) {
+        h.instructions.clear();
+        h.tryCatchBlocks.clear();
+        LabelNode lFb = new LabelNode(), lT = new LabelNode(), lE = new LabelNode(), lC = new LabelNode();
+        h.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        h.instructions.add(new JumpInsnNode(Opcodes.IFNULL, lFb));
+        h.instructions.add(lT);
+        h.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        h.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/scores/TeamColor", "name", "()Ljava/lang/String;", false));
+        h.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "net/minecraft/ChatFormatting", "valueOf", "(Ljava/lang/String;)Lnet/minecraft/ChatFormatting;", false));
+        h.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/ChatFormatting", "toString", "()Ljava/lang/String;", false));
+        h.instructions.add(lE);
+        h.instructions.add(new InsnNode(Opcodes.ARETURN));
+        h.instructions.add(lC);
+        h.instructions.add(new FrameNode(Opcodes.F_NEW, 1, new Object[]{"net/minecraft/world/scores/TeamColor"}, 1, new Object[]{"java/lang/IllegalArgumentException"}));
+        h.instructions.add(new InsnNode(Opcodes.POP));
+        h.instructions.add(lFb);
+        h.instructions.add(new FrameNode(Opcodes.F_NEW, 1, new Object[]{"net/minecraft/world/scores/TeamColor"}, 0, new Object[]{}));
+        h.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, "net/minecraft/ChatFormatting", "WHITE", "Lnet/minecraft/ChatFormatting;"));
+        h.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/ChatFormatting", "toString", "()Ljava/lang/String;", false));
+        h.instructions.add(new InsnNode(Opcodes.ARETURN));
+        h.tryCatchBlocks.add(new TryCatchBlockNode(lT, lE, lC, "java/lang/IllegalArgumentException"));
     }
 
     static boolean dispatch(String internalName, ClassNode cn, boolean checkOnly) {
