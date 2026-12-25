@@ -17,7 +17,11 @@ Fixes verified by adastra-deep Slices 1, 2, 3, 6, 7 on MC 26.4:
 3.  Remove illegal final Model.renderToBuffer overrides (FATAL VerifyError in MC 26.4):
     RocketModel, LanderModel, RoverModel, SpaceSuitModel.
 4.  SpaceSuitModel.<init>: fix swapped left_boot / right_boot child names.
-5.  AdAstraClient.<clinit>: fix SDL3 keycodes 86 -> 25 (KEY_V), 82 -> 21 (KEY_R).
+5.  AdAstraClient:
+    - <clinit>: fix SDL3 keycodes 86 -> 25 (KEY_V), 82 -> 21 (KEY_R).
+    - init() & registerArmor(): remove early registerArmor() call and turn registerArmor()
+      into a no-op (prevents unbound DeferredHolder NPE on ad_astra:space_helmet during mod
+      construction; superseded by Katseisu PR #634 AdAstraSuits + SpaceSuitLayer).
     (onRegisterParticles left untouched for Katseisu #640 AdAstraParticlesMixin.)
 6.  AdAstraClientNeoForge.init(IEventBus):
     - Call AdAstraClient.init() (triggers ModClientFluids.<clinit> so all 5 fluids render!).
@@ -590,23 +594,48 @@ public class PatchAdAstraClient {
     }
 
     // ---------------------------------------------------------------
-    // AdAstraClient: SDL3 keycodes (86->25, 82->21) only
-    // (onRegisterParticles kept clean for Katseisu #640 AdAstraParticlesMixin)
+    // AdAstraClient: SDL3 keycodes (86->25, 82->21) + disable early registerArmor()
+    // (onRegisterParticles kept clean for Katseisu #640 AdAstraParticlesMixin;
+    //  registerArmor superseded by Katseisu #634 AdAstraSuits + SpaceSuitLayer)
     // ---------------------------------------------------------------
     static byte[] patchAdAstraClient(byte[] raw) throws Exception {
         ClassNode cn = readClass(raw);
-        if (hasMarker(cn, "client_p3")) return raw;
-        MethodNode cl = findMethod(cn, "<clinit>", "()V");
-        int kfix = 0;
-        for (AbstractInsnNode n = cl.instructions.getFirst(); n != null; n = n.getNext()) {
-            if (n instanceof IntInsnNode ii && ii.getOpcode() == Opcodes.BIPUSH) {
-                if (ii.operand == 86) { ii.operand = 25; kfix++; }
-                else if (ii.operand == 82) { ii.operand = 21; kfix++; }
+        if (hasMarker(cn, "client_p3_noarmor")) return raw;
+        if (!hasMarker(cn, "client_p3")) {
+            MethodNode cl = findMethod(cn, "<clinit>", "()V");
+            int kfix = 0;
+            for (AbstractInsnNode n = cl.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof IntInsnNode ii && ii.getOpcode() == Opcodes.BIPUSH) {
+                    if (ii.operand == 86) { ii.operand = 25; kfix++; }
+                    else if (ii.operand == 82) { ii.operand = 21; kfix++; }
+                }
             }
+            if (kfix != 2) throw new IllegalStateException("AdAstraClient keycodes fixed=" + kfix);
+            addMarker(cn, "client_p3");
         }
-        if (kfix != 2) throw new IllegalStateException("AdAstraClient keycodes fixed=" + kfix);
 
-        addMarker(cn, "client_p3");
+        MethodNode init = findMethod(cn, "init", "()V");
+        if (init == null) throw new IllegalStateException("AdAstraClient.init missing");
+        int removed = 0;
+        for (AbstractInsnNode n = init.instructions.getFirst(); n != null; ) {
+            AbstractInsnNode next = n.getNext();
+            if (n instanceof MethodInsnNode mi && mi.getOpcode() == Opcodes.INVOKESTATIC
+                && cn.name.equals(mi.owner) && "registerArmor".equals(mi.name) && "()V".equals(mi.desc)) {
+                init.instructions.remove(n);
+                removed++;
+            }
+            n = next;
+        }
+        if (removed != 1) throw new IllegalStateException("AdAstraClient.init registerArmor calls=" + removed);
+
+        MethodNode ra = findMethod(cn, "registerArmor", "()V");
+        if (ra == null) throw new IllegalStateException("AdAstraClient.registerArmor missing");
+        ra.instructions.clear();
+        ra.tryCatchBlocks.clear();
+        if (ra.localVariables != null) ra.localVariables.clear();
+        ra.instructions.add(new InsnNode(Opcodes.RETURN));
+
+        addMarker(cn, "client_p3_noarmor");
         MODIFIED.add(cn.name);
         return writeClass(cn);
     }
@@ -944,7 +973,7 @@ public class PatchAdAstraClient {
             {"earth/terrarium/adastra/client/models/entities/vehicles/LanderModel.class", "no_rtb"},
             {"earth/terrarium/adastra/client/models/entities/vehicles/RoverModel.class", "no_rtb"},
             {"earth/terrarium/adastra/client/models/armor/SpaceSuitModel.class", "no_rtb"},
-            {"earth/terrarium/adastra/client/AdAstraClient.class", "client_p3"},
+            {"earth/terrarium/adastra/client/AdAstraClient.class", "client_p3_noarmor"},
             {"earth/terrarium/adastra/client/neoforge/AdAstraClientNeoForge.class", "cnf_init"},
             {"earth/terrarium/adastra/compat264/ClientCompat$IClientFluidTypeExtensions.class", "fext"},
             {"earth/terrarium/adastra/client/screens/PlanetsScreen.class", "ps_null"},
