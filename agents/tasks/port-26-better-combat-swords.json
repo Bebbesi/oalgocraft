@@ -1,0 +1,11 @@
+{
+  "id": "port-26-better-combat-swords",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Stop the crash with a sword in hand",
+  "description": "patch_swarm_v23_bettercombat_rework_26_4.py replaced a stream that skipped attacks without conditions with a loop that did not. The client crashed as soon as the player held one of 320 of the 337 weapons, such as any vanilla sword. The script now adds the check, also to a jar that already has the loop.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The bug was never in a release. It was on main since 25 December, 02:12."
+}

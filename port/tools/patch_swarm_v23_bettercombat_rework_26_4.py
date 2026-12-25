@@ -8,6 +8,7 @@ Fixes and optimizations:
      (returning true for ANY non-null ItemStack including EMPTY and NPE'ing on null).
      Fixed to `if (offhand == null) return false; return offhand.getItem() instanceof ShieldItem;`.
    - evaluateConditions: replace Arrays.stream(conditions).allMatch(...) with zero-alloc loop.
+     It returns true for null: attacks without conditions have no array.
    - selectAttack: replace Arrays.stream(attacks).filter(...).toArray(...) with zero-alloc
      two-pass array filter (reuses original array when all attacks match).
 2. net/bettercombat/client/collision/TargetFinder (+ CollisionFilter, RadialFilter):
@@ -220,6 +221,23 @@ public class PatchBetterCombatRework {
             evalAll.instructions = il;
             evalAll.tryCatchBlocks.clear();
             evalAll.localVariables = null;
+            changed = true;
+        }
+
+        // An attack without conditions has null here, like most attacks of swords. The stream of selectAttack skipped
+        // it, so the loop must do the same. This also repairs a jar that has the loop without this check.
+        AbstractInsnNode first = evalAll.instructions.getFirst();
+        while (first != null && first.getOpcode() < 0) first = first.getNext();
+        if (first.getOpcode() != Opcodes.ALOAD) {
+            LabelNode hasConditions = new LabelNode();
+            InsnList guard = new InsnList();
+            guard.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            guard.add(new JumpInsnNode(Opcodes.IFNONNULL, hasConditions));
+            guard.add(new InsnNode(Opcodes.ICONST_1));
+            guard.add(new InsnNode(Opcodes.IRETURN));
+            guard.add(hasConditions);
+            guard.add(new FrameNode(Opcodes.F_NEW, 3, new Object[]{"[L" + COND + ";", PLAYER, Opcodes.INTEGER}, 0, new Object[]{}));
+            evalAll.instructions.insert(guard);
             changed = true;
         }
 
