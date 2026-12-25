@@ -1,0 +1,1 @@
+- OalgoCraft armor is visible again when worn: all 16 Age sets were missing the armor files that Minecraft 26.4 reads, so they showed neither in the world nor in the inventory.

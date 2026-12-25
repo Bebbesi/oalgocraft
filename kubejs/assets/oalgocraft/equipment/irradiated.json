@@ -2,12 +2,12 @@
   "layers": {
     "humanoid": [
       {
-        "texture": "oalgocraft:textures/models/armor/irradiated_layer_1"
+        "texture": "oalgocraft:irradiated"
       }
     ],
     "humanoid_leggings": [
       {
-        "texture": "oalgocraft:textures/models/armor/irradiated_layer_2"
+        "texture": "oalgocraft:irradiated"
       }
     ]
   }

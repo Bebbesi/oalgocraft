@@ -2,12 +2,12 @@
   "layers": {
     "humanoid": [
       {
-        "texture": "oalgocraft:textures/models/armor/voltaic_layer_1"
+        "texture": "oalgocraft:voltaic"
       }
     ],
     "humanoid_leggings": [
       {
-        "texture": "oalgocraft:textures/models/armor/voltaic_layer_2"
+        "texture": "oalgocraft:voltaic"
       }
     ]
   }

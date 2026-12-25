@@ -456,8 +456,10 @@ def main():
     spec = json.loads(SPEC_PATH.read_text(encoding="utf-8"))
     item_dir = ROOT / "kubejs/assets/oalgocraft/textures/item"
     armor_dir = ROOT / "kubejs/assets/oalgocraft/textures/models/armor"
-    item_dir.mkdir(parents=True, exist_ok=True)
-    armor_dir.mkdir(parents=True, exist_ok=True)
+    worn_dir = ROOT / "kubejs/assets/oalgocraft/textures/entity/equipment"
+    equipment_dir = ROOT / "kubejs/assets/oalgocraft/equipment"
+    for folder in (item_dir, armor_dir, worn_dir / "humanoid", worn_dir / "humanoid_leggings", equipment_dir):
+        folder.mkdir(parents=True, exist_ok=True)
 
     for item_id, entry in spec.items():
         namespace, path = item_id.split(":", 1)
@@ -487,8 +489,17 @@ def main():
         layer_1, layer_2 = Armor(index).layers()
         layer_1.save(armor_dir / f"{slug}_layer_1.png")
         layer_2.save(armor_dir / f"{slug}_layer_2.png")
+        # 1.21.1 reads the two files above. Minecraft 26.4 reads equipment/<asset id of the armor material>.json, which
+        # names a texture in textures/entity/equipment/<layer type>/; a set without that file is invisible when worn.
+        layer_1.save(worn_dir / "humanoid" / f"{slug}.png")
+        layer_2.save(worn_dir / "humanoid_leggings" / f"{slug}.png")
+        texture = [{"texture": f"oalgocraft:{slug}"}]
+        (equipment_dir / f"{slug}.json").write_text(
+            json.dumps({"layers": {"humanoid": texture, "humanoid_leggings": texture}}, indent=2) + "\n",
+            encoding="utf-8", newline="\n")
     special_count = len(AGE_SLUGS) + 6 + 2
-    print(f"Generated {len(spec) + special_count} item icons and {len(AGE_SLUGS) * 2} armor layer textures.")
+    print(f"Generated {len(spec) + special_count} item icons and {len(AGE_SLUGS) * 2} armor layer textures "
+          f"with {len(AGE_SLUGS)} equipment assets.")
 
 
 if __name__ == "__main__":
