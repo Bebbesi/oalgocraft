@@ -25,9 +25,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(LootTable.class)
 public abstract class LootTableAgeBalanceMixin {
-    @Unique
-    private static final ThreadLocal<Boolean> OALGOCRAFT_IN_FILL = ThreadLocal.withInitial(() -> Boolean.FALSE);
-
     @Shadow
     private ObjectArrayList<ItemStack> getRandomItems(LootContext context) {
         throw new AssertionError();
@@ -47,13 +44,12 @@ public abstract class LootTableAgeBalanceMixin {
             LootParams params,
             long seed
     ) {
-        Boolean prev = OALGOCRAFT_IN_FILL.get();
-        OALGOCRAFT_IN_FILL.set(Boolean.TRUE);
+        boolean prev = AgeLootBalancer.enterDirectBypass();
         ObjectArrayList<ItemStack> raw;
         try {
             raw = this.getRandomItems(context);
         } finally {
-            OALGOCRAFT_IN_FILL.set(prev);
+            AgeLootBalancer.exitDirectBypass(prev);
         }
         return AgeLootBalancer.balance(raw, container, params, instance, seed);
     }
@@ -66,7 +62,7 @@ public abstract class LootTableAgeBalanceMixin {
             LootContext context,
             CallbackInfoReturnable<ObjectArrayList<ItemStack>> cir
     ) {
-        if (Boolean.TRUE.equals(OALGOCRAFT_IN_FILL.get())) {
+        if (AgeLootBalancer.isDirectBypassed()) {
             return;
         }
         ObjectArrayList<ItemStack> items = cir.getReturnValue();

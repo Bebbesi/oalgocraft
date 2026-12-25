@@ -128,7 +128,13 @@ public final class AgeCommands {
         }
         net.minecraft.world.level.storage.loot.LootParams params = pb.create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
         long seed = level.getGameTime() ^ tableId.hashCode();
-        it.unimi.dsi.fastutil.objects.ObjectArrayList<net.minecraft.world.item.ItemStack> raw = table.getRandomItems(params, seed);
+        boolean prevBypass = com.oalgocraft.core.loot.AgeLootBalancer.enterDirectBypass();
+        it.unimi.dsi.fastutil.objects.ObjectArrayList<net.minecraft.world.item.ItemStack> raw;
+        try {
+            raw = table.getRandomItems(params, seed);
+        } finally {
+            com.oalgocraft.core.loot.AgeLootBalancer.exitDirectBypass(prevBypass);
+        }
         it.unimi.dsi.fastutil.objects.ObjectArrayList<net.minecraft.world.item.ItemStack> balanced =
                 com.oalgocraft.core.loot.AgeLootBalancer.balanceForAge(
                         raw, age, 27, tableId.toString(), com.oalgocraft.core.loot.LootBalanceConfig.current(), seed);

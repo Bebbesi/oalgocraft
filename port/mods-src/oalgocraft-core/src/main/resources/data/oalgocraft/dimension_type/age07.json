@@ -21,7 +21,6 @@
   },
   "cardinal_light": "default",
   "coordinate_scale": 1.0,
-  "default_clock": "minecraft:overworld",
   "has_ceiling": false,
   "has_ender_dragon_fight": false,
   "has_fixed_time": true,
@@ -36,6 +35,5 @@
     "min_inclusive": 0,
     "type": "minecraft:uniform"
   },
-  "skybox": "overworld",
-  "timelines": "#minecraft:in_overworld"
+  "skybox": "overworld"
 }

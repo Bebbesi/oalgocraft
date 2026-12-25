@@ -407,6 +407,60 @@ def check_age_completeness(
                     errors.append(f"{dim_key}: biome '{b}' exists on disk but is not referenced in biome_source")
 
 
+CORE_DATA_DIR = ROOT / "port" / "mods-src" / "oalgocraft-core" / "src" / "main" / "resources" / "data" / "oalgocraft"
+
+
+def check_core_mc26_dimensions(errors: list[str]) -> None:
+    """Validate authoritative MC 26.4 oalgocraft-core dimension datapack JSONs."""
+    if not CORE_DATA_DIR.is_dir():
+        return
+    core_regs: dict[str, set[str]] = {}
+    core_parsed: list[tuple[Path, Any]] = []
+    for json_path in sorted(CORE_DATA_DIR.rglob("*.json")):
+        rel = json_path.relative_to(CORE_DATA_DIR)
+        if rel.parts[0] not in DIMENSION_FOLDERS:
+            continue
+        try:
+            content = json.loads(json_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            errors.append(f"core:{rel.as_posix()}: invalid JSON ({exc})")
+            continue
+        core_parsed.append((json_path, content))
+        if rel.parts[0] == "worldgen" and len(rel.parts) >= 3:
+            category = f"worldgen/{rel.parts[1]}"
+            obj_id = "oalgocraft:" + Path(*rel.parts[2:]).with_suffix("").as_posix()
+        else:
+            category = rel.parts[0]
+            obj_id = "oalgocraft:" + Path(*rel.parts[1:]).with_suffix("").as_posix()
+        core_regs.setdefault(category, set()).add(obj_id)
+
+    for age in REQUIRED_AGES:
+        for cat in ("dimension", "dimension_type", "worldgen/noise_settings"):
+            if f"oalgocraft:{age}" not in core_regs.get(cat, set()):
+                errors.append(f"core: missing {cat}/oalgocraft:{age}")
+        if not any(b.startswith(f"oalgocraft:{age}_") for b in core_regs.get("worldgen/biome", set())):
+            errors.append(f"core: missing worldgen/biome for {age}")
+
+    for json_path, content in core_parsed:
+        rel = json_path.relative_to(CORE_DATA_DIR).as_posix()
+        if not isinstance(content, dict):
+            continue
+        if rel.startswith("dimension_type/"):
+            if content.get("has_fixed_time") is True and content.get("default_clock") == "minecraft:overworld":
+                errors.append(f"core:{rel}: has_fixed_time=true must not bind live minecraft:overworld default_clock")
+        elif rel.startswith("worldgen/biome/"):
+            feats = content.get("features", [])
+            if isinstance(feats, list) and len(feats) > 9 and isinstance(feats[9], list):
+                step9 = feats[9]
+                if "minecraft:trees_cherry" in step9 and "minecraft:glow_lichen" in step9:
+                    if step9.index("minecraft:trees_cherry") < step9.index("minecraft:glow_lichen"):
+                        errors.append(f"core:{rel}: step 9 feature cycle (trees_cherry before glow_lichen)")
+        elif rel.startswith("worldgen/placed_feature/"):
+            feat = content.get("feature")
+            if isinstance(feat, str) and feat.startswith("oalgocraft:") and feat not in core_regs.get("worldgen/feature", set()):
+                errors.append(f"core:{rel}: missing worldgen/feature {feat}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate OalgoCraft custom dimension datapack JSONs.")
     parser.add_argument("--reports", help="Path to vanilla 1.21.1 generated data directory")
@@ -429,6 +483,7 @@ def main() -> int:
         )
 
     check_age_completeness(local_regs, parsed, errors)
+    check_core_mc26_dimensions(errors)
 
     print(f"Vanilla reports: {gen_dir}")
     print(f"Parsed JSON files: {len(parsed)}")
