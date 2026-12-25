@@ -1,0 +1,15 @@
+{
+  "id": "port-26-list-jei-lower-bookmarks",
+  "block": "port-26",
+  "priority": 2,
+  "status": "todo",
+  "title": "Add the patch for JEI's bookmark list to the list of jar patches",
+  "description": "scripts/patch_jei_lower_bookmarks.py patches JEI-Suite-26.4.jar, but port/jar-patches.json only takes scripts in port/tools, so the patch would be lost when the JEI suite is built again. Move it to port/tools/patch_jei_lower_bookmarks_26_4.py, correct the two commands in its docstring, and add it at the end of patches with --check and --apply on {mods}/JEI-Suite-26.4.jar. Done when python port/tools/jar_patches.py check passes and verify finds the patch in a folder with the patched jar.",
+  "depends_on": [
+    "mods-jei-lower-bookmarks"
+  ],
+  "touches": [
+    "scripts/patch_jei_lower_bookmarks.py"
+  ],
+  "notes": ""
+}
