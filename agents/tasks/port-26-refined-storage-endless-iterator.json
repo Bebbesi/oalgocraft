@@ -1,0 +1,11 @@
+{
+  "id": "port-26-refined-storage-endless-iterator",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Stop the endless loop when Refined Storage reads an inventory",
+  "description": "The patch of #779 removed the step to the next slot from the iterator that lists the contents of an inventory with amounts. After the first item it returned the same slot again and again. The external storage reads this list to the end, so the server thread would never finish. The chemical version of the Mekanism integration had the same change. The iterator now steps to the next slot exactly once, also for slots with the amount 0, which was the reason for the first change.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Refined Storage suite jars that were patched with the first version have to be patched again."
+}

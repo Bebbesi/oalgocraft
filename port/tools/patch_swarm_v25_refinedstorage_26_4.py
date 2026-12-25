@@ -12,7 +12,7 @@ Real, proven bugs fixed (refinedstorage 3.2.1-26.4 + mekanism/curios integration
   3. StaticResourceHandlerProvider$2.computeNext:
      - Read handler.getAmountAsLong(this.index) BEFORE incrementing this.index (fixes off-by-one + IOOBE).
   4. CapabilityCacheResourceHandlerProvider$2.computeNext & ChemicalCapabilityCache$1.computeNext:
-     - Removed duplicate index++ inside getAmountAsLong(this.index++) (fixes skipped slots when amount <= 0).
+     - Steps to the next slot exactly once, also when the amount is 0 (fixes skipped slots).
   5. BucketPlayerInventoryInsertableStorage.returnBucketToInventory:
      - Copies static final EMPTY_BUCKET_STACK before Inventory.add() so it cannot be zeroed server-wide.
   6. AutocraftingMonitorScreen.extractBackground:
@@ -317,11 +317,37 @@ public class PatchRsV25 {
         return toBytes(cn);
     }
 
+    /** Adds index++ between the new ResourceAmount and its return. Returns false if it is already there. */
+    static boolean stepAfterResult(ClassNode cn, MethodNode mn) {
+        for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (n instanceof MethodInsnNode mi && mi.name.equals("<init>")
+                    && mi.owner.equals("com/refinedmods/refinedstorage/api/resource/ResourceAmount")) {
+                AbstractInsnNode next = nextReal(n);
+                if (next != null && next.getOpcode() == Opcodes.ALOAD) return false;
+                if (next == null || next.getOpcode() != Opcodes.ARETURN) {
+                    throw new IllegalStateException(cn.name + ": ResourceAmount is not returned directly");
+                }
+                InsnList step = new InsnList();
+                step.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                step.add(new InsnNode(Opcodes.DUP));
+                step.add(new FieldInsnNode(Opcodes.GETFIELD, cn.name, "index", "I"));
+                step.add(new InsnNode(Opcodes.ICONST_1));
+                step.add(new InsnNode(Opcodes.IADD));
+                step.add(new FieldInsnNode(Opcodes.PUTFIELD, cn.name, "index", "I"));
+                mn.instructions.insertBefore(next, step);
+                return true;
+            }
+        }
+        throw new IllegalStateException(cn.name + ": new ResourceAmount not found");
+    }
+
     static byte[] patchDupPostIncIter(byte[] src) {
         ClassNode cn = new ClassNode();
         new ClassReader(src).accept(cn, ClassReader.EXPAND_FRAMES);
-        if (hasMarker(cn)) return null;
         MethodNode mn = findMethod(cn, "computeNext", "()Lcom/refinedmods/refinedstorage/api/resource/ResourceAmount;");
+        // The first version of this patch removed the only step to the next slot after a result. The iterator then
+        // returned the same slot forever.
+        if (hasMarker(cn)) return stepAfterResult(cn, mn) ? toBytes(cn) : null;
         // Find `aload 0; dup; getfield index; dup_x1; iconst_1; iadd; putfield index; invokeinterface getAmountAsLong`
         // Remove dup, dup_x1, iconst_1, iadd, putfield (leaving `aload 0; getfield index`).
         boolean patched = false;
@@ -348,6 +374,7 @@ public class PatchRsV25 {
             }
         }
         if (!patched) throw new IllegalStateException(cn.name + ": dup_x1 index++ pattern not found");
+        if (!stepAfterResult(cn, mn)) throw new IllegalStateException(cn.name + ": result already steps to the next slot");
         addMarker(cn);
         return toBytes(cn);
     }
