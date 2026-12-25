@@ -18,11 +18,11 @@ public abstract class LegacyCraftingRemainderMixin implements IItemExtension {
     @Override
     public @Nullable ItemStackTemplate getCraftingRemainder(ItemInstance instance) {
         Item self = (Item) (Object) this;
-        if (instance instanceof ItemStack stack
-                && !stack.isEmpty()
-                && LegacyItemMethods.hasLegacyRemainder(self, stack)) {
+        if (instance instanceof ItemStack stack && !stack.isEmpty()) {
             ItemStack remainder = LegacyItemMethods.legacyRemainder(self, stack);
-            return remainder.isEmpty() ? null : ItemStackTemplate.fromNonEmptyStack(remainder, 1);
+            if (remainder != null) {
+                return remainder.isEmpty() ? null : ItemStackTemplate.fromNonEmptyStack(remainder, 1);
+            }
         }
         return IItemExtension.super.getCraftingRemainder(instance);
     }

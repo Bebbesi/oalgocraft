@@ -1,0 +1,1 @@
+- **port-26:** Worlds load again. The new crafting remainder rule ran into an endless loop with some Goety items.

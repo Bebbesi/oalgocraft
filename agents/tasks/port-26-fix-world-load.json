@@ -1,0 +1,11 @@
+{
+  "id": "port-26-fix-world-load",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Fix an endless loop that stopped every world from loading",
+  "description": "The first version of port-26-legacy-item-methods was merged before its fix. Some Goety items ask the stack for its crafting remainder inside their old method, which asked the old method again, so opening a world ended in a StackOverflowError and the data pack error screen. The inner question now gets the default answer. Mixin also refused LegacyUseMixin because its shadowed method was marked as remappable; the same mark is gone from ProductiveBeesHiveMixin.",
+  "depends_on": [],
+  "touches": [],
+  "notes": ""
+}
