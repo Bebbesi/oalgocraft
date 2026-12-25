@@ -106,6 +106,15 @@ final class DhHorizonPolicyTest {
     }
 
     @Test
+    void yieldsToDhNativeWhenZoomActiveOrAnyArgumentNull() {
+        assertFalse(DhHorizonPolicy.shouldYieldToDhNative(false, true, true, true));
+        assertTrue(DhHorizonPolicy.shouldYieldToDhNative(true, true, true, true));
+        assertTrue(DhHorizonPolicy.shouldYieldToDhNative(false, false, true, true));
+        assertTrue(DhHorizonPolicy.shouldYieldToDhNative(false, true, false, true));
+        assertTrue(DhHorizonPolicy.shouldYieldToDhNative(false, true, true, false));
+    }
+
+    @Test
     void missingNearRingAndDirtyNearRingSortBeforeFarUnloadedAndCleanRendered() {
         int px = 581, pz = 531;
         Comparator<FakeSection> cmp = combinedComparator(px, pz, 12, (byte) 9);
