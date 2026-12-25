@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Pseudo
 @Mixin(targets = "mcinterface261.BuilderEntityExisting", remap = false)
 public abstract class ImmersiveVehiclesEarlyDamageMixin {
-    @Shadow
+    @Shadow(remap = false)
     private WrapperAABBCollective interactAttackBoxes;
 
     @Inject(method = "hurtServer", at = @At("HEAD"), cancellable = true, require = 0)

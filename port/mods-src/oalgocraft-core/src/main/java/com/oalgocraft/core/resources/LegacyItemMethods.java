@@ -29,6 +29,7 @@ public final class LegacyItemMethods {
             handlers("hasCraftingRemainingItem", MethodType.methodType(boolean.class, Item.class, ItemStack.class));
     private static final ClassValue<Handler> REMAINDER =
             handlers("getCraftingRemainingItem", MethodType.methodType(ItemStack.class, Item.class, ItemStack.class));
+    private static final ThreadLocal<Boolean> IN_REMAINDER = ThreadLocal.withInitial(() -> Boolean.FALSE);
 
     private LegacyItemMethods() {}
 
@@ -54,23 +55,39 @@ public final class LegacyItemMethods {
     }
 
     public static boolean hasLegacyRemainder(Item item, ItemStack stack) {
+        if (Boolean.TRUE.equals(IN_REMAINDER.get())) {
+            return false;
+        }
         MethodHandle handle = HAS_REMAINDER.get(item.getClass()).handle();
         if (handle == null || REMAINDER.get(item.getClass()).handle() == null) {
             return false;
         }
+        IN_REMAINDER.set(Boolean.TRUE);
         try {
             return (boolean) handle.invokeExact(item, stack);
         } catch (Throwable t) {
             throw rethrow(t);
+        } finally {
+            IN_REMAINDER.set(Boolean.FALSE);
         }
     }
 
     /** What stays in the grid; empty if the item is used up. */
     public static ItemStack legacyRemainder(Item item, ItemStack stack) {
+        if (Boolean.TRUE.equals(IN_REMAINDER.get())) {
+            return ItemStack.EMPTY;
+        }
+        MethodHandle handle = REMAINDER.get(item.getClass()).handle();
+        if (handle == null) {
+            return ItemStack.EMPTY;
+        }
+        IN_REMAINDER.set(Boolean.TRUE);
         try {
-            return (ItemStack) REMAINDER.get(item.getClass()).handle().invokeExact(item, stack);
+            return (ItemStack) handle.invokeExact(item, stack);
         } catch (Throwable t) {
             throw rethrow(t);
+        } finally {
+            IN_REMAINDER.set(Boolean.FALSE);
         }
     }
 
