@@ -272,7 +272,7 @@ public class PatchTaczUnified {
             }
             case "gun_wrap" -> {
                 MethodNode mn = findMethod(cn, "lambda$renderFirstPerson$0", null);
-                yield mn != null && mn.tryCatchBlocks.size() > 0 && hasMethod(cn, "oalgo$cleanupFirstPerson");
+                yield mn != null && !mn.tryCatchBlocks.isEmpty() && hasMethod(cn, "oalgo$cleanupFirstPerson") && isGunWrapFrameClean(mn);
             }
             case "gst_item" -> {
                 MethodNode mn = findMethod(cn, "lambda$renderByItem$1", null);
@@ -960,10 +960,35 @@ public class PatchTaczUnified {
         return true;
     }
 
+    private static boolean isGunWrapFrameClean(MethodNode mn) {
+        if (mn.tryCatchBlocks.isEmpty()) return false;
+        LabelNode handler = mn.tryCatchBlocks.get(0).handler;
+        for (AbstractInsnNode n = handler; n != null; n = n.getNext()) {
+            if (n instanceof FrameNode fn) {
+                return fn.local != null && fn.local.size() <= 19;
+            }
+            if (n.getType() != AbstractInsnNode.LABEL && n.getType() != AbstractInsnNode.LINE) break;
+        }
+        return false;
+    }
+
     // 7. GunItemRendererWrapper: try/finally around pushPose..popPose in lambda$renderFirstPerson$0
     private static boolean patchGunItemRendererWrapper(ClassNode cn) {
         MethodNode mn = findMethod(cn, "lambda$renderFirstPerson$0", null);
         if (mn == null) throw new IllegalStateException("missing lambda$renderFirstPerson$0");
+        // In-place repair path when upgrading an already-patched JAR whose handler frame included slot 19 (InteractionHand)
+        if (hasMethod(cn, "oalgo$cleanupFirstPerson") && !mn.tryCatchBlocks.isEmpty()) {
+            LabelNode handlerLbl = mn.tryCatchBlocks.get(0).handler;
+            for (AbstractInsnNode n = handlerLbl; n != null; n = n.getNext()) {
+                if (n instanceof FrameNode fn && fn.local != null && fn.local.size() > 19) {
+                    Object[] trimmed = Arrays.copyOf(fn.local.toArray(), 19);
+                    mn.instructions.set(fn, copyFrame(trimmed, new Object[]{"java/lang/Throwable"}));
+                    return true;
+                }
+                if (n.getType() != AbstractInsnNode.LABEL && n.getType() != AbstractInsnNode.LINE) break;
+            }
+            return false;
+        }
         MethodNode clean = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC,
                 "oalgo$cleanupFirstPerson",
                 "(Lcom/tacz/guns/client/model/BedrockGunModel;ZLcom/mojang/blaze3d/vertex/PoseStack;)V",
@@ -1024,10 +1049,13 @@ public class PatchTaczUnified {
         }
         Object[] locals = nearestFrame != null && nearestFrame.local != null ? nearestFrame.local.toArray() : null;
         if (locals == null) throw new IllegalStateException("could not determine FrameNode locals for try/finally");
-        // Verify local 18 (prevHandVar) exists in frame; truncate trailing if longer than 20
+        // Trim frame strictly to slots initialized before lTryStart (0..prevHandVar, i.e., 0..18).
+        // Slot 19 (InteractionHand) is assigned inside the try block and causes VerifyError if inherited!
+        int keepLen = Math.min(locals.length, prevHandVar + 1);
+        Object[] safeLocals = Arrays.copyOf(locals, keepLen);
         InsnList handler = new InsnList();
         handler.add(lCatch);
-        handler.add(copyFrame(locals, new Object[]{"java/lang/Throwable"}));
+        handler.add(copyFrame(safeLocals, new Object[]{"java/lang/Throwable"}));
         int tSlot = mn.maxLocals;
         handler.add(new VarInsnNode(Opcodes.ASTORE, tSlot));
         handler.add(new VarInsnNode(Opcodes.ALOAD, 9));
