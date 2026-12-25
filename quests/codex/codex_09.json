@@ -46,7 +46,7 @@
       "From: Duroplast Sheet, Enderic Compound, Adamant Ingot"
      ],
      "description_it": [
-      "Crea Contenitore Sospetto (crafting).",
+      "Crea Contenitore Sospetto (fabbricazione).",
       "Ingredienti: Duroplast Sheet, Composto Enderico, Lingotto Di Adamantio"
      ],
      "depth": 3,
@@ -86,7 +86,7 @@
       "From: Adamant Ingot, Advanced Computing Engine"
      ],
      "description_it": [
-      "Crea Nucleo Macchina Elite (crafting).",
+      "Crea Nucleo Macchina Elite (fabbricazione).",
       "Ingredienti: Lingotto Di Adamantio, Motore Di Calcolo Avanzato"
      ],
      "depth": 3,
@@ -119,13 +119,13 @@
      "ns": "oritech",
      "item": "oritech:reactor_rod",
      "title": "Craft: Single Reactor Rod",
-     "title_it": "Crea: Single Reactor Rod",
+     "title_it": "Crea: Single Reactor Barra",
      "description": [
       "Make Single Reactor Rod (crafting).",
       "From: Duroplast Sheet, Energite Ingot"
      ],
      "description_it": [
-      "Crea Single Reactor Rod (crafting).",
+      "Crea Single Reactor Rod (fabbricazione).",
       "Ingredienti: Duroplast Sheet, Lingotto Di Energite"
      ],
      "depth": 3,
@@ -164,7 +164,7 @@
       "From: Duratium Ingot, Dubious Container"
      ],
      "description_it": [
-      "Crea Nucleo Macchina Ultra (crafting).",
+      "Crea Nucleo Macchina Ultra (fabbricazione).",
       "Ingredienti: Lingotto Di Duratium, Contenitore Sospetto"
      ],
      "depth": 4,
@@ -204,7 +204,7 @@
       "From: Gold Ingot, Electrum Ingot"
      ],
      "description_it": [
-      "Crea Reactor Heat Pipe (crafting).",
+      "Crea Reactor Heat Pipe (fabbricazione).",
       "Ingredienti: Lingotto d'oro, Lingotto di elettro"
      ],
      "depth": 4,
@@ -244,7 +244,7 @@
       "From: Oak Planks, Crafting Table"
      ],
      "description_it": [
-      "Crea Nucleo Macchina Primitivo (crafting).",
+      "Crea Nucleo Macchina Primitivo (fabbricazione).",
       "Ingredienti: Assi di quercia, Banco da fabbricazione"
      ],
      "depth": 5,
@@ -284,7 +284,7 @@
       "From: Polymer Resin"
      ],
      "description_it": [
-      "Crea Lamiera Di Plastica (smelting).",
+      "Crea Lamiera Di Plastica (fusione).",
       "Ingredienti: Resina Polimerica"
      ],
      "depth": 8,
@@ -322,7 +322,7 @@
       "From: Electrum Ingot, Steel Ingot, Energite Ingot"
      ],
      "description_it": [
-      "Crea Batteria Avanzata (crafting).",
+      "Crea Batteria Avanzata (fabbricazione).",
       "Ingredienti: Lingotto di elettro, Steel Ingot, Lingotto Di Energite"
      ],
      "depth": 11,
@@ -364,7 +364,7 @@
       "From: Steel Ingot, Duroplast Sheet, Electrum Ingot"
      ],
      "description_it": [
-      "Crea Batteria Di Base (crafting).",
+      "Crea Batteria Di Base (fabbricazione).",
       "Ingredienti: Steel Ingot, Duroplast Sheet, Lingotto di elettro"
      ],
      "depth": 11,
@@ -405,7 +405,7 @@
       "From: Nickel Ingot, Steel Ingot"
      ],
      "description_it": [
-      "Crea Bobina magnetica (crafting).",
+      "Crea Bobina magnetica (fabbricazione).",
       "Ingredienti: Lingotto di nichel, Steel Ingot"
      ],
      "depth": 11,
@@ -445,7 +445,7 @@
       "From: Steel Ingot, Glass, Ice"
      ],
      "description_it": [
-      "Crea Reactor Heat Absorber (crafting).",
+      "Crea Reactor Heat Absorber (fabbricazione).",
       "Ingredienti: Steel Ingot, Vetro, Ghiaccio"
      ],
      "depth": 11,
@@ -481,13 +481,13 @@
      "ns": "oritech",
      "item": "oritech:wrench",
      "title": "Craft: Pipe Wrench (Oritech)",
-     "title_it": "Crea: Pipe Wrench (Oritech)",
+     "title_it": "Crea: Pipe Chiave Inglese (Oritech)",
      "description": [
       "Make Pipe Wrench (crafting).",
       "From: Steel Ingot, Nickel Ingot"
      ],
      "description_it": [
-      "Crea Pipe Wrench (crafting).",
+      "Crea Pipe Wrench (fabbricazione).",
       "Ingredienti: Steel Ingot, Lingotto di nichel"
      ],
      "depth": 11,
@@ -527,7 +527,7 @@
       "From: Nickel Ingot, Steel Ingot, Magnetic Coil"
      ],
      "description_it": [
-      "Crea Motore (crafting).",
+      "Crea Motore (fabbricazione).",
       "Ingredienti: Lingotto di nichel, Steel Ingot, Bobina magnetica"
      ],
      "depth": 12,
@@ -569,7 +569,7 @@
       "From: Enderic Compound, Adamant Ingot, Motor, Steel Ingot"
      ],
      "description_it": [
-      "Crea Motosega (crafting).",
+      "Crea Motosega (fabbricazione).",
       "Ingredienti: Composto Enderico, Lingotto Di Adamantio, Motore, Steel Ingot"
      ],
      "depth": 13,
@@ -612,7 +612,7 @@
       "From: Enderic Compound, Adamant Ingot, Motor, Steel Ingot"
      ],
      "description_it": [
-      "Crea Trivella Manuale (crafting).",
+      "Crea Trivella Manuale (fabbricazione).",
       "Ingredienti: Composto Enderico, Lingotto Di Adamantio, Motore, Steel Ingot"
      ],
      "depth": 13,
@@ -655,7 +655,7 @@
       "From: Carbon Fibre Strands, Motor"
      ],
      "description_it": [
-      "Crea Reactor Heat Vent (crafting).",
+      "Crea Reactor Heat Vent (fabbricazione).",
       "Ingredienti: Fili Di Fibra Di Carbonio, Motore"
      ],
      "depth": 13,
@@ -694,7 +694,7 @@
       "From: Super AI Chip, Flux Gate, Duratium Ingot, Large Energy Storage, Fluxite"
      ],
      "description_it": [
-      "Crea Schrödinger's Safe (crafting).",
+      "Crea Schrödinger's Safe (fabbricazione).",
       "Ingredienti: Super AI Chip, Cancello Di Flux, Lingotto Di Duratium, Stoccaggio Di Energia Grande, Fluxite"
      ],
      "depth": 13,
@@ -737,7 +737,7 @@
       "From: Iron Ingot, Lapis Lazuli"
      ],
      "description_it": [
-      "Crea Nucleo Macchina Di Base (crafting).",
+      "Crea Nucleo Macchina Di Base (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Lapislazzuli"
      ],
      "depth": 17,
@@ -777,7 +777,7 @@
       "From: Nickel Ingot, Redstone Dust"
      ],
      "description_it": [
-      "Crea Nucleo Macchina Migliorato (crafting).",
+      "Crea Nucleo Macchina Migliorato (fabbricazione).",
       "Ingredienti: Lingotto di nichel, Polvere di redstone"
      ],
      "depth": 17,
@@ -817,7 +817,7 @@
       "From: Leather, Steel Ingot, Blaze Powder, Block of Redstone"
      ],
      "description_it": [
-      "Crea Jetpack (crafting).",
+      "Crea Jetpack (fabbricazione).",
       "Ingredienti: Cuoio, Steel Ingot, Polvere di blaze, Blocco di redstone"
      ],
      "depth": 18,
@@ -860,7 +860,7 @@
       "From: Iron Bars, Nickel Ingot"
      ],
      "description_it": [
-      "Crea Struttura Della Macchina (crafting).",
+      "Crea Struttura Della Macchina (fabbricazione).",
       "Ingredienti: Sbarre di ferro, Lingotto di nichel"
      ],
      "depth": 18,
@@ -900,7 +900,7 @@
       "From: Book, Arcane Catalyst, Energite Ingot, Duratium Ingot"
      ],
      "description_it": [
-      "Crea Stabilized Enchanter (crafting).",
+      "Crea Stabilized Enchanter (fabbricazione).",
       "Ingredienti: Libro, Arcane Catalyst, Lingotto Di Energite, Lingotto Di Duratium"
      ],
      "depth": 19,
@@ -943,7 +943,7 @@
       "From: Nickel Ingot, Copper Ingot, Magnetic Coil, Furnace"
      ],
      "description_it": [
-      "Crea Generatore Di Base (crafting).",
+      "Crea Generatore Di Base (fabbricazione).",
       "Ingredienti: Lingotto di nichel, Lingotto di rame, Bobina magnetica, Fornace"
      ],
      "depth": 21,
@@ -986,7 +986,7 @@
       "From: Stone, Steel Ingot, Copper Ingot"
      ],
      "description_it": [
-      "Crea Rivestimento Rinforzato in Rame (crafting).",
+      "Crea Rivestimento Rinforzato in Rame (fabbricazione).",
       "Ingredienti: Pietra, Steel Ingot, Lingotto di rame"
      ],
      "depth": 21,
@@ -1027,7 +1027,7 @@
       "From: Copper Ingot, Platinum Ingot, Electrum Ingot, Magnetic Coil, Furnace"
      ],
      "description_it": [
-      "Crea Fornace Alimentata (crafting).",
+      "Crea Fornace Alimentata (fabbricazione).",
       "Ingredienti: Lingotto di rame, Lingotti di Platino, Lingotto di elettro, Bobina magnetica, Fornace"
      ],
      "depth": 21,
@@ -1071,7 +1071,7 @@
       "From: Copper Ingot, Crafter, Adamant Ingot, Motor, Copper Reinforced Plating"
      ],
      "description_it": [
-      "Crea Assemblatore (crafting).",
+      "Crea Assemblatore (fabbricazione).",
       "Ingredienti: Lingotto di rame, Fabbricatore, Lingotto Di Adamantio, Motore, Rivestimento Rinforzato in Rame"
      ],
      "depth": 22,
@@ -1109,13 +1109,13 @@
      "ns": "oritech",
      "item": "oritech:atomic_forge_block",
      "title": "Craft: Atomic Forge",
-     "title_it": "Crea: Atomic Forge",
+     "title_it": "Crea: Atomic Fucina",
      "description": [
       "Make Atomic Forge (crafting).",
       "From: Flux Gate, Duratium Ingot, Duroplast Sheet, Enderic Compound, Copper Reinforced Plating"
      ],
      "description_it": [
-      "Crea Atomic Forge (crafting).",
+      "Crea Atomic Forge (fabbricazione).",
       "Ingredienti: Cancello Di Flux, Lingotto Di Duratium, Duroplast Sheet, Composto Enderico, Rivestimento Rinforzato in Rame"
      ],
      "depth": 22,
@@ -1158,7 +1158,7 @@
       "From: Biosteel Ingot, Flux Gate, Magnetic Coil, Basic Generator"
      ],
      "description_it": [
-      "Crea Bio Generatore (crafting).",
+      "Crea Bio Generatore (fabbricazione).",
       "Ingredienti: Lingotto Di Bioacciaio, Cancello Di Flux, Bobina magnetica, Generatore Di Base"
      ],
      "depth": 22,
@@ -1201,7 +1201,7 @@
       "From: Glass Bottle, Motor, Steel Ingot, Processing Unit, Copper Reinforced Plating"
      ],
      "description_it": [
-      "Crea Centrifuga (crafting).",
+      "Crea Centrifuga (fabbricazione).",
       "Ingredienti: Ampolla, Motore, Steel Ingot, Unità Di Elaborazione, Rivestimento Rinforzato in Rame"
      ],
      "depth": 22,
@@ -1245,7 +1245,7 @@
       "From: Copper Reinforced Plating, Silicon"
      ],
      "description_it": [
-      "Crea Eso Stivaletti (crafting).",
+      "Crea Eso Stivaletti (fabbricazione).",
       "Ingredienti: Rivestimento Rinforzato in Rame, Silicon"
      ],
      "depth": 22,
@@ -1285,7 +1285,7 @@
       "From: Copper Reinforced Plating, Advanced Battery"
      ],
      "description_it": [
-      "Crea Eso Corazza (crafting).",
+      "Crea Eso Corazza (fabbricazione).",
       "Ingredienti: Rivestimento Rinforzato in Rame, Batteria Avanzata"
      ],
      "depth": 22,
@@ -1325,7 +1325,7 @@
       "From: Copper Reinforced Plating, Enderic Lens"
      ],
      "description_it": [
-      "Crea Eso Elmetto (crafting).",
+      "Crea Eso Elmetto (fabbricazione).",
       "Ingredienti: Rivestimento Rinforzato in Rame, Lente Enderica"
      ],
      "depth": 22,
@@ -1364,7 +1364,7 @@
       "From: Copper Reinforced Plating, Motor"
      ],
      "description_it": [
-      "Crea Eso Gambali (crafting).",
+      "Crea Eso Gambali (fabbricazione).",
       "Ingredienti: Rivestimento Rinforzato in Rame, Motore"
      ],
      "depth": 22,
@@ -1404,7 +1404,7 @@
       "From: Duroplast Sheet, Flux Gate, Motor, Copper Reinforced Plating"
      ],
      "description_it": [
-      "Crea Forgia Frammentatrice (crafting).",
+      "Crea Forgia Frammentatrice (fabbricazione).",
       "Ingredienti: Duroplast Sheet, Cancello Di Flux, Motore, Rivestimento Rinforzato in Rame"
      ],
      "depth": 22,
@@ -1446,7 +1446,7 @@
       "From: Steel Ingot, Enderic Lens, Basic Generator, Copper Reinforced Plating"
      ],
      "description_it": [
-      "Crea Generatore A Carburante (crafting).",
+      "Crea Generatore A Carburante (fabbricazione).",
       "Ingredienti: Steel Ingot, Lente Enderica, Generatore Di Base, Rivestimento Rinforzato in Rame"
      ],
      "depth": 22,
@@ -1489,7 +1489,7 @@
       "From: Electrum Ingot, Magnetic Coil, Copper Reinforced Plating, Basic Generator"
      ],
      "description_it": [
-      "Crea Generatore A Lava (crafting).",
+      "Crea Generatore A Lava (fabbricazione).",
       "Ingredienti: Lingotto di elettro, Bobina magnetica, Rivestimento Rinforzato in Rame, Generatore Di Base"
      ],
      "depth": 22,
@@ -1532,7 +1532,7 @@
       "From: Redstone Dust, Steel Ingot, Electrum Ingot, Industrial Support Girder, Copper Reinforced Plating"
      ],
      "description_it": [
-      "Crea Burst Addon (crafting).",
+      "Crea Burst Addon (fabbricazione).",
       "Ingredienti: Polvere di redstone, Steel Ingot, Lingotto di elettro, Industrial Support Girder, Rivestimento Rinforzato in Rame"
      ],
      "depth": 22,
@@ -1576,7 +1576,7 @@
       "From: Duroplast Sheet, Magnetic Coil, Energite Ingot, Copper Reinforced Plating"
      ],
      "description_it": [
-      "Crea Capacitor Addon (crafting).",
+      "Crea Capacitor Addon (fabbricazione).",
       "Ingredienti: Duroplast Sheet, Bobina magnetica, Lingotto Di Energite, Rivestimento Rinforzato in Rame"
      ],
      "depth": 22,
@@ -1619,7 +1619,7 @@
       "From: Copper Reinforced Plating, Enderic Compound"
      ],
      "description_it": [
-      "Crea Nucleo Macchina Avanzato (crafting).",
+      "Crea Nucleo Macchina Avanzato (fabbricazione).",
       "Ingredienti: Rivestimento Rinforzato in Rame, Composto Enderico"
      ],
      "depth": 22,
@@ -1658,7 +1658,7 @@
       "From: Duroplast Sheet, Electrum Ingot, Carbon Fibre Strands, Copper Reinforced Plating"
      ],
      "description_it": [
-      "Crea Efficiency Addon (crafting).",
+      "Crea Efficiency Addon (fabbricazione).",
       "Ingredienti: Duroplast Sheet, Lingotto di elettro, Fili Di Fibra Di Carbonio, Rivestimento Rinforzato in Rame"
      ],
      "depth": 22,
@@ -1700,7 +1700,7 @@
       "From: Basic Machine Core, Copper Reinforced Plating, Duratium Ingot"
      ],
      "description_it": [
-      "Crea Machine Addon Extender (crafting).",
+      "Crea Machine Addon Extender (fabbricazione).",
       "Ingredienti: Nucleo Macchina Di Base, Rivestimento Rinforzato in Rame, Lingotto Di Duratium"
      ],
      "depth": 22,
@@ -1736,13 +1736,13 @@
      "ns": "oritech",
      "item": "oritech:machine_hunter_addon",
      "title": "Craft: Hunter Addon",
-     "title_it": "Crea: Hunter Addon",
+     "title_it": "Crea: Cacciatore Addon",
      "description": [
       "Make Hunter Addon (crafting).",
       "From: Duroplast Sheet, Iron Sword, Motor, Copper Reinforced Plating"
      ],
      "description_it": [
-      "Crea Hunter Addon (crafting).",
+      "Crea Hunter Addon (fabbricazione).",
       "Ingredienti: Duroplast Sheet, Spada di ferro, Motore, Rivestimento Rinforzato in Rame"
      ],
      "depth": 22,
@@ -1785,7 +1785,7 @@
       "From: Duroplast Sheet, Steel Ingot, Magnetic Coil, Copper Reinforced Plating"
      ],
      "description_it": [
-      "Crea Speed Addon (crafting).",
+      "Crea Speed Addon (fabbricazione).",
       "Ingredienti: Duroplast Sheet, Steel Ingot, Bobina magnetica, Rivestimento Rinforzato in Rame"
      ],
      "depth": 22,
@@ -1828,7 +1828,7 @@
       "From: Duroplast Sheet, Enderic Lens, Electrum Ingot, Copper Reinforced Plating"
      ],
      "description_it": [
-      "Crea Yield Addon (crafting).",
+      "Crea Yield Addon (fabbricazione).",
       "Ingredienti: Duroplast Sheet, Lente Enderica, Lingotto di elettro, Rivestimento Rinforzato in Rame"
      ],
      "depth": 22,
@@ -1870,7 +1870,7 @@
       "From: Copper Ingot, Motor, Conduit Binder, Copper Reinforced Plating"
      ],
      "description_it": [
-      "Crea Pompa (crafting).",
+      "Crea Pompa (fabbricazione).",
       "Ingredienti: Lingotto di rame, Motore, Legante per condotti, Rivestimento Rinforzato in Rame"
      ],
      "depth": 22,
@@ -1913,7 +1913,7 @@
       "From: Electrum Ingot, Magnetic Coil, Copper Ingot, Basic Generator"
      ],
      "description_it": [
-      "Crea Generatore A Vapore (crafting).",
+      "Crea Generatore A Vapore (fabbricazione).",
       "Ingredienti: Lingotto di elettro, Bobina magnetica, Lingotto di rame, Generatore Di Base"
      ],
      "depth": 22,
@@ -1956,7 +1956,7 @@
       "From: Framed Energy Pipe"
      ],
      "description_it": [
-      "Crea Filo Elettrico (crafting).",
+      "Crea Filo Elettrico (fabbricazione).",
       "Ingredienti: Framed Energy Pipe"
      ],
      "depth": 23,
@@ -1994,7 +1994,7 @@
       "From: Framed Fluid Pipe"
      ],
      "description_it": [
-      "Crea Tubo per fluidi (crafting).",
+      "Crea Tubo per fluidi (fabbricazione).",
       "Ingredienti: Framed Fluid Pipe"
      ],
      "depth": 23,
@@ -2032,7 +2032,7 @@
       "From: Framed Item Pipe"
      ],
      "description_it": [
-      "Crea Opaque Item Pipe (crafting).",
+      "Crea Opaque Item Pipe (fabbricazione).",
       "Ingredienti: Framed Item Pipe"
      ],
      "depth": 23,
@@ -2070,7 +2070,7 @@
       "From: Processing Unit, Reactor Wall"
      ],
      "description_it": [
-      "Crea Nuclear Reactor Controller (crafting).",
+      "Crea Nuclear Reactor Controller (fabbricazione).",
       "Ingredienti: Unità Di Elaborazione, Reactor Wall"
      ],
      "depth": 23,
@@ -2103,13 +2103,13 @@
      "ns": "oritech",
      "item": "oritech:reactor_redstone_port",
      "title": "Craft: Reactor Redstone Port",
-     "title_it": "Crea: Reactor Redstone Port",
+     "title_it": "Crea: Reactor Redstone Porto",
      "description": [
       "Make Reactor Redstone Port (crafting).",
       "From: Redstone Repeater, Processing Unit, Redstone Torch, Reactor Wall"
      ],
      "description_it": [
-      "Crea Reactor Redstone Port (crafting).",
+      "Crea Reactor Redstone Port (fabbricazione).",
       "Ingredienti: Ripetitore di redstone, Unità Di Elaborazione, Torcia di redstone, Reactor Wall"
      ],
      "depth": 23,
@@ -2151,7 +2151,7 @@
       "From: Adamant Ingot, Reactor Wall, Duratium Ingot"
      ],
      "description_it": [
-      "Crea Reactor Neutron Reflector (crafting).",
+      "Crea Reactor Neutron Reflector (fabbricazione).",
       "Ingredienti: Lingotto Di Adamantio, Reactor Wall, Lingotto Di Duratium"
      ],
      "depth": 23,
@@ -2192,7 +2192,7 @@
       "From: Superconductor Duct"
      ],
      "description_it": [
-      "Crea Superconduttore (crafting).",
+      "Crea Superconduttore (fabbricazione).",
       "Ingredienti: Superconductor Duct"
      ],
      "depth": 23,
@@ -2230,7 +2230,7 @@
       "From: Superconductor, Electrum Ingot, Ion Thruster, Duratium Ingot"
      ],
      "description_it": [
-      "Crea Motore Lineare Dell'Acceleratore Di Particelle (crafting).",
+      "Crea Motore Lineare Dell'Acceleratore Di Particelle (fabbricazione).",
       "Ingredienti: Superconduttore, Lingotto di elettro, Ion Thruster, Lingotto Di Duratium"
      ],
      "depth": 24,
@@ -2273,7 +2273,7 @@
       "From: Steel Ingot, Redstone Torch, Superconductor, Industrial Glass"
      ],
      "description_it": [
-      "Crea Anello Guida Dell'Acceleratore Di Particelle (crafting).",
+      "Crea Anello Guida Dell'Acceleratore Di Particelle (fabbricazione).",
       "Ingredienti: Steel Ingot, Torcia di redstone, Superconduttore, Vetro Industriale"
      ],
      "depth": 24,
@@ -2316,7 +2316,7 @@
       "From: Prometheum, Superconductor"
      ],
      "description_it": [
-      "Crea Nucleo Macchina Ultimate (crafting).",
+      "Crea Nucleo Macchina Ultimate (fabbricazione).",
       "Ingredienti: Prometheum, Superconduttore"
      ],
      "depth": 24,
@@ -2356,7 +2356,7 @@
       "From: Carbon Fibre Strands, Fluid Pipe, Electrum Ingot, Silicon"
      ],
      "description_it": [
-      "Crea Fluid Addon (crafting).",
+      "Crea Fluid Addon (fabbricazione).",
       "Ingredienti: Fili Di Fibra Di Carbonio, Tubo per fluidi, Lingotto di elettro, Silicon"
      ],
      "depth": 24,
@@ -2399,7 +2399,7 @@
       "From: Prometheum, Destroyer Block"
      ],
      "description_it": [
-      "Crea Prometheum Battleaxe (crafting).",
+      "Crea Prometheum Battleaxe (fabbricazione).",
       "Ingredienti: Prometheum, Blocco Distruttore"
      ],
      "depth": 24,
@@ -2432,13 +2432,13 @@
      "ns": "oritech",
      "item": "oritech:promethium_pickaxe",
      "title": "Craft: Prometheum Pickaxe",
-     "title_it": "Crea: Prometheum Pickaxe",
+     "title_it": "Crea: Prometheum Piccone",
      "description": [
       "Make Prometheum Pickaxe (crafting).",
       "From: Prometheum, Destroyer Block"
      ],
      "description_it": [
-      "Crea Prometheum Pickaxe (crafting).",
+      "Crea Prometheum Pickaxe (fabbricazione).",
       "Ingredienti: Prometheum, Blocco Distruttore"
      ],
      "depth": 24,
@@ -2471,13 +2471,13 @@
      "ns": "oritech",
      "item": "oritech:reactor_absorber_port",
      "title": "Craft: Reactor Coolant Absorber Port",
-     "title_it": "Crea: Reactor Coolant Absorber Port",
+     "title_it": "Crea: Reactor Coolant Absorber Porto",
      "description": [
       "Make Reactor Coolant Absorber Port (crafting).",
       "From: Hopper, Opaque Item Pipe, Ice, Reactor Wall"
      ],
      "description_it": [
-      "Crea Reactor Coolant Absorber Port (crafting).",
+      "Crea Reactor Coolant Absorber Port (fabbricazione).",
       "Ingredienti: Tramoggia, Opaque Item Pipe, Ghiaccio, Reactor Wall"
      ],
      "depth": 24,
@@ -2514,13 +2514,13 @@
      "ns": "oritech",
      "item": "oritech:reactor_double_rod",
      "title": "Craft: Reactor Double Rod",
-     "title_it": "Crea: Reactor Double Rod",
+     "title_it": "Crea: Reactor Double Barra",
      "description": [
       "Make Reactor Double Rod (crafting).",
       "From: Single Reactor Rod, Reactor Neutron Reflector"
      ],
      "description_it": [
-      "Crea Reactor Double Rod (crafting).",
+      "Crea Reactor Double Rod (fabbricazione).",
       "Ingredienti: Single Reactor Rod, Reactor Neutron Reflector"
      ],
      "depth": 24,
@@ -2554,13 +2554,13 @@
      "ns": "oritech",
      "item": "oritech:reactor_energy_port",
      "title": "Craft: Reactor Energy Port",
-     "title_it": "Crea: Reactor Energy Port",
+     "title_it": "Crea: Reactor Energy Porto",
      "description": [
       "Make Reactor Energy Port (crafting).",
       "From: Energy Pipe, Electrum Ingot, Iron Ingot, Reactor Wall"
      ],
      "description_it": [
-      "Crea Reactor Energy Port (crafting).",
+      "Crea Reactor Energy Port (fabbricazione).",
       "Ingredienti: Filo Elettrico, Lingotto di elettro, Lingotto di ferro, Reactor Wall"
      ],
      "depth": 24,
@@ -2597,13 +2597,13 @@
      "ns": "oritech",
      "item": "oritech:reactor_fuel_port",
      "title": "Craft: Reactor Fuel Port",
-     "title_it": "Crea: Reactor Fuel Port",
+     "title_it": "Crea: Reactor Fuel Porto",
      "description": [
       "Make Reactor Fuel Port (crafting).",
       "From: Hopper, Opaque Item Pipe, Trapped Chest, Reactor Wall"
      ],
      "description_it": [
-      "Crea Reactor Fuel Port (crafting).",
+      "Crea Reactor Fuel Port (fabbricazione).",
       "Ingredienti: Tramoggia, Opaque Item Pipe, Baule trappola, Reactor Wall"
      ],
      "depth": 24,
@@ -2646,7 +2646,7 @@
       "From: Copper Ingot, Fluid Pipe, Glass"
      ],
      "description_it": [
-      "Crea Serbatoio Portatile (crafting).",
+      "Crea Serbatoio Portatile (fabbricazione).",
       "Ingredienti: Lingotto di rame, Tubo per fluidi, Vetro"
      ],
      "depth": 24,
@@ -2688,7 +2688,7 @@
       "From: Duratium Ingot, Overcharged Crystal, Motor, Heisenberg Compensator, Copper Reinforced Plating"
      ],
      "description_it": [
-      "Crea Estrattore Di Bedrock (crafting).",
+      "Crea Estrattore Di Bedrock (fabbricazione).",
       "Ingredienti: Lingotto Di Duratium, Cristallo Sovraccaricato, Motore, Compensatore Di Heisenberg, Rivestimento Rinforzato in Rame"
      ],
      "depth": 25,
@@ -2732,7 +2732,7 @@
       "From: Ion Thruster, Exo Chestplate, Portable Tank, Jetpack"
      ],
      "description_it": [
-      "Crea Eso Jetpack (crafting).",
+      "Crea Eso Jetpack (fabbricazione).",
       "Ingredienti: Ion Thruster, Eso Corazza, Serbatoio Portatile, Jetpack"
      ],
      "depth": 25,
@@ -2775,7 +2775,7 @@
       "From: Ion Thruster, Boosted Elytra, Portable Tank, Exo Chestplate"
      ],
      "description_it": [
-      "Crea Eso Elytra Potenziata (crafting).",
+      "Crea Eso Elytra Potenziata (fabbricazione).",
       "Ingredienti: Ion Thruster, Elytra Potenziata, Serbatoio Portatile, Eso Corazza"
      ],
      "depth": 25,
@@ -2817,7 +2817,7 @@
       "From: Adamant Ingot, Enderic Laser, Particle Accelerator Linear Motor, Advanced Battery"
      ],
      "description_it": [
-      "Crea Enderic Railgun (crafting).",
+      "Crea Enderic Railgun (fabbricazione).",
       "Ingredienti: Lingotto Di Adamantio, Laser Enderico, Motore Lineare Dell'Acceleratore Di Particelle, Batteria Avanzata"
      ],
      "depth": 25,
@@ -2854,13 +2854,13 @@
      "ns": "oritech",
      "item": "oritech:reactor_quad_rod",
      "title": "Craft: Reactor Quad Rod",
-     "title_it": "Crea: Reactor Quad Rod",
+     "title_it": "Crea: Reactor Quad Barra",
      "description": [
       "Make Reactor Quad Rod (crafting).",
       "From: Reactor Double Rod, Reactor Neutron Reflector"
      ],
      "description_it": [
-      "Crea Reactor Quad Rod (crafting).",
+      "Crea Reactor Quad Rod (fabbricazione).",
       "Ingredienti: Reactor Double Rod, Reactor Neutron Reflector"
      ],
      "depth": 25,
@@ -2900,7 +2900,7 @@
       "From: Copper Ingot, Industrial Support Beam, Slimeball, Portable Tank"
      ],
      "description_it": [
-      "Crea Refinery Chamber Module (crafting).",
+      "Crea Refinery Chamber Module (fabbricazione).",
       "Ingredienti: Lingotto di rame, Fascio Di Supporto Industriale, Palla di gelatina, Serbatoio Portatile"
      ],
      "depth": 25,
@@ -2976,7 +2976,7 @@
       "From: Dark Steel Ingot"
      ],
      "description_it": [
-      "Crea Barre d'acciaio scuro (crafting).",
+      "Crea Barre d'acciaio scuro (fabbricazione).",
       "Ingredienti: Lingotto d'acciaio scuro"
      ],
      "depth": 3,
@@ -3014,7 +3014,7 @@
       "From: Dark Steel Ingot"
      ],
      "description_it": [
-      "Crea Pepita d'acciaio scuro (crafting).",
+      "Crea Pepita d'acciaio scuro (fabbricazione).",
       "Ingredienti: Lingotto d'acciaio scuro"
      ],
      "depth": 3,
@@ -3052,7 +3052,7 @@
       "From: Dark Steel Ingot, Stick"
      ],
      "description_it": [
-      "Crea La Ender (crafting).",
+      "Crea La Ender (fabbricazione).",
       "Ingredienti: Lingotto d'acciaio scuro, Bastone"
      ],
      "depth": 3,
@@ -3092,7 +3092,7 @@
       "From: Energetic Alloy Ingot"
      ],
      "description_it": [
-      "Crea Pepita di lega energetica (crafting).",
+      "Crea Pepita di lega energetica (fabbricazione).",
       "Ingredienti: Blocco di lega energetica"
      ],
      "depth": 3,
@@ -3130,7 +3130,7 @@
       "From: Pulsating Alloy Ingot"
      ],
      "description_it": [
-      "Crea Pepita d'acciaio pulsante (crafting).",
+      "Crea Pepita d'acciaio pulsante (fabbricazione).",
       "Ingredienti: Lingotto d'acciaio pulsante"
      ],
      "depth": 3,
@@ -3168,7 +3168,7 @@
       "From: Soularium Ingot, Fused Quartz"
      ],
      "description_it": [
-      "Crea Soul Vial (crafting).",
+      "Crea Soul Vial (fabbricazione).",
       "Ingredienti: Lingotto di solario, Quarzo fuso"
      ],
      "depth": 3,
@@ -3207,7 +3207,7 @@
       "From: Soularium Ingot"
      ],
      "description_it": [
-      "Crea Pepita di solario (crafting).",
+      "Crea Pepita di solario (fabbricazione).",
       "Ingredienti: Lingotto di solario"
      ],
      "depth": 3,
@@ -3245,7 +3245,7 @@
       "From: Ender Crystal, Dark Steel Ingot"
      ],
      "description_it": [
-      "Crea Staffa del viaggio (crafting).",
+      "Crea Staffa del viaggio (fabbricazione).",
       "Ingredienti: Cristallo dell'End, Lingotto d'acciaio scuro"
      ],
      "depth": 3,
@@ -3285,7 +3285,7 @@
       "From: Vibrant Alloy Ingot"
      ],
      "description_it": [
-      "Crea Pepita di lega vibrante (crafting).",
+      "Crea Pepita di lega vibrante (fabbricazione).",
       "Ingredienti: Lingotto di lega vibrante"
      ],
      "depth": 3,
@@ -3323,7 +3323,7 @@
       "From: Dark Steel Ingot, Dark Steel Bars, Fused Quartz"
      ],
      "description_it": [
-      "Crea Serbatoio di fluido pressurizzato (crafting).",
+      "Crea Serbatoio di fluido pressurizzato (fabbricazione).",
       "Ingredienti: Lingotto d'acciaio scuro, Barre d'acciaio scuro, Quarzo fuso"
      ],
      "depth": 4,
@@ -3364,7 +3364,7 @@
       "From: Crafting Table"
      ],
      "description_it": [
-      "Crea Banco da lavoro dipinto (painting).",
+      "Crea Banco da lavoro dipinto (verniciatura).",
       "Ingredienti: Banco da fabbricazione"
      ],
      "depth": 5,
@@ -3402,7 +3402,7 @@
       "From: Prescient Crystal, Infinity Rod"
      ],
      "description_it": [
-      "Crea Staffa della levitazione (crafting).",
+      "Crea Staffa della levitazione (fabbricazione).",
       "Ingredienti: Cristallo preveggente, Verga dell'infinito"
      ],
      "depth": 5,
@@ -3441,7 +3441,7 @@
       "From: Gravel, Clay Ball, Sand"
      ],
      "description_it": [
-      "Crea Legante per condotti composito (crafting).",
+      "Crea Legante per condotti composito (fabbricazione).",
       "Ingredienti: Ghiaia, Zolla di argilla, Sabbia"
      ],
      "depth": 7,
@@ -3481,7 +3481,7 @@
       "From: Conduit Binder Composite"
      ],
      "description_it": [
-      "Crea Legante per condotti (blasting).",
+      "Crea Legante per condotti (fusione in altoforno).",
       "Ingredienti: Legante per condotti composito"
      ],
      "depth": 8,
@@ -3519,7 +3519,7 @@
       "From: Conduit Binder, Conductive Alloy Ingot, Pulsating Alloy Ingot"
      ],
      "description_it": [
-      "Crea <MISSING> Conduit (crafting).",
+      "Crea <MISSING> Conduit (fabbricazione).",
       "Ingredienti: Legante per condotti, Lingotto di lega conduttiva, Lingotto d'acciaio pulsante"
      ],
      "depth": 9,
@@ -3561,7 +3561,7 @@
       "From: Conduit Binder"
      ],
      "description_it": [
-      "Crea Conduit Facade (crafting).",
+      "Crea Conduit Facade (fabbricazione).",
       "Ingredienti: Legante per condotti"
      ],
      "depth": 9,
@@ -3599,7 +3599,7 @@
       "From: Powdered Obsidian, Conduit Facade"
      ],
      "description_it": [
-      "Crea Hardened Conduit Facade (crafting).",
+      "Crea Hardened Conduit Facade (fabbricazione).",
       "Ingredienti: Ossidiana in polvere, Conduit Facade"
      ],
      "depth": 10,
@@ -3639,7 +3639,7 @@
       "From: Redstone Dust, Paper, Z-Logic Controller"
      ],
      "description_it": [
-      "Crea Filtro oggetti avanzato (crafting).",
+      "Crea Filtro oggetti avanzato (fabbricazione).",
       "Ingredienti: Polvere di redstone, Carta, Controllore Z-logico"
      ],
      "depth": 17,
@@ -3680,7 +3680,7 @@
       "From: Book, Diamond, Lectern, Dark Steel Ingot"
      ],
      "description_it": [
-      "Crea Incantatore (crafting).",
+      "Crea Incantatore (fabbricazione).",
       "Ingredienti: Libro, Diamante, Leggio, Lingotto d'acciaio scuro"
      ],
      "depth": 17,
@@ -3723,7 +3723,7 @@
       "From: Iron Nugget, Iron Ingot, Grains of Infinity"
      ],
      "description_it": [
-      "Crea Ingranaggio bimetallico dell'infinito (crafting).",
+      "Crea Ingranaggio bimetallico dell'infinito (fabbricazione).",
       "Ingredienti: Pepita di ferro, Lingotto di ferro, Granello dell'infinito"
      ],
      "depth": 17,
@@ -3765,7 +3765,7 @@
       "From: Redstone Alloy Ingot, Paper, Iron Ingot"
      ],
      "description_it": [
-      "Crea Filtro di redstone base (crafting).",
+      "Crea Filtro di redstone base (fabbricazione).",
       "Ingredienti: Lingotto di lega di redstone, Carta, Lingotto di ferro"
      ],
      "depth": 17,
@@ -3807,7 +3807,7 @@
       "From: Lever, Redstone Dust"
      ],
      "description_it": [
-      "Crea Ripristino leva (5 secondi) (crafting).",
+      "Crea Ripristino leva (5 secondi) (fabbricazione).",
       "Ingredienti: Leva, Polvere di redstone"
      ],
      "depth": 17,
@@ -3847,7 +3847,7 @@
       "From: Iron Ingot, Grains of Infinity"
      ],
      "description_it": [
-      "Crea Telaio vuoto (crafting).",
+      "Crea Telaio vuoto (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Granello dell'infinito"
      ],
      "depth": 17,
@@ -3887,7 +3887,7 @@
       "From: Infinity Bimetal Gear, Furnace, Void Chassis, Iron Ingot, Obsidian"
      ],
      "description_it": [
-      "Crea Fornace per leghe (crafting).",
+      "Crea Fornace per leghe (fabbricazione).",
       "Ingredienti: Ingranaggio bimetallico dell'infinito, Fornace, Telaio vuoto, Lingotto di ferro, Ossidiana"
      ],
      "depth": 18,
@@ -3931,7 +3931,7 @@
       "From: Silicon, Iron Ingot, Void Chassis, Infinity Bimetal Gear, Crafting Table"
      ],
      "description_it": [
-      "Crea Fabbricatore (crafting).",
+      "Crea Fabbricatore (fabbricazione).",
       "Ingredienti: Silicon, Lingotto di ferro, Telaio vuoto, Ingranaggio bimetallico dell'infinito, Banco da fabbricazione"
      ],
      "depth": 18,
@@ -3975,7 +3975,7 @@
       "From: Energetic Alloy Ingot, Vibrant Crystal, Conductive Alloy Ingot"
      ],
      "description_it": [
-      "Crea Elettromagnete (crafting).",
+      "Crea Elettromagnete (fabbricazione).",
       "Ingredienti: Blocco di lega energetica, Cristallo vibrante, Lingotto di lega conduttiva"
      ],
      "depth": 18,
@@ -4017,7 +4017,7 @@
       "From: Energetic Alloy Nugget, Energetic Alloy Ingot, Infinity Bimetal Gear"
      ],
      "description_it": [
-      "Crea Ingranaggio bimetallico energizzato (crafting).",
+      "Crea Ingranaggio bimetallico energizzato (fabbricazione).",
       "Ingredienti: Pepita di lega energetica, Blocco di lega energetica, Ingranaggio bimetallico dell'infinito"
      ],
      "depth": 18,
@@ -4059,7 +4059,7 @@
       "From: Iron Ingot, Iron Bars, Glass"
      ],
      "description_it": [
-      "Crea Serbatoio di fluido (crafting).",
+      "Crea Serbatoio di fluido (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Sbarre di ferro, Vetro"
      ],
      "depth": 18,
@@ -4101,7 +4101,7 @@
       "From: Red Dye, Green Dye, Blue Dye, Conductive Alloy Ingot, Void Chassis, Infinity Bimetal Gear"
      ],
      "description_it": [
-      "Crea Macchina pitturatrice (crafting).",
+      "Crea Macchina pitturatrice (fabbricazione).",
       "Ingredienti: Colorante rosso, Colorante verde, Colorante blu, Lingotto di lega conduttiva, Telaio vuoto, Ingranaggio bimetallico dell'infinito"
      ],
      "depth": 18,
@@ -4147,7 +4147,7 @@
       "From: Redstone Torch, Redstone AND Filter"
      ],
      "description_it": [
-      "Crea Filtro di redstone AND (crafting).",
+      "Crea Filtro di redstone AND (fabbricazione).",
       "Ingredienti: Torcia di redstone, Filtro di redstone AND"
      ],
      "depth": 18,
@@ -4186,7 +4186,7 @@
       "From: Redstone Torch, Redstone OR Filter"
      ],
      "description_it": [
-      "Crea Filtro di redstone OR (crafting).",
+      "Crea Filtro di redstone OR (fabbricazione).",
       "Ingredienti: Torcia di redstone, Filtro di redstone OR"
      ],
      "depth": 18,
@@ -4225,7 +4225,7 @@
       "From: Redstone Torch, Redstone XOR Filter"
      ],
      "description_it": [
-      "Crea Filtro sensore di redstone (crafting).",
+      "Crea Filtro sensore di redstone (fabbricazione).",
       "Ingredienti: Torcia di redstone, Filtro di redstone OR"
      ],
      "depth": 18,
@@ -4264,7 +4264,7 @@
       "From: Resetting Lever (5 seconds), Redstone Torch"
      ],
      "description_it": [
-      "Crea Ripristino leva invertito (5 secondi) (crafting).",
+      "Crea Ripristino leva invertito (5 secondi) (fabbricazione).",
       "Ingredienti: Ripristino leva (5 secondi), Torcia di redstone"
      ],
      "depth": 18,
@@ -4304,7 +4304,7 @@
       "From: Resetting Lever (1 minute), Redstone Torch"
      ],
      "description_it": [
-      "Crea Ripristino leva invertito (1 minuto) (crafting).",
+      "Crea Ripristino leva invertito (1 minuto) (fabbricazione).",
       "Ingredienti: Ripristino leva (1 minuto), Torcia di redstone"
      ],
      "depth": 18,
@@ -4343,7 +4343,7 @@
       "From: Resetting Lever (30 seconds), Redstone Torch"
      ],
      "description_it": [
-      "Crea Ripristino leva invertito (30 secondi) (crafting).",
+      "Crea Ripristino leva invertito (30 secondi) (fabbricazione).",
       "Ingredienti: Ripristino leva (30 secondi), Torcia di redstone"
      ],
      "depth": 18,
@@ -4382,7 +4382,7 @@
       "From: Infinity Bimetal Gear, Furnace, Iron Ingot, Void Chassis, Obsidian, Deepslate"
      ],
      "description_it": [
-      "Crea Generatore a calore (crafting).",
+      "Crea Generatore a calore (fabbricazione).",
       "Ingredienti: Ingranaggio bimetallico dell'infinito, Fornace, Lingotto di ferro, Telaio vuoto, Ossidiana, Ardesia profonda"
      ],
      "depth": 18,
@@ -4427,7 +4427,7 @@
       "From: Iron Ingot, Conduit Binder, Pulsating Crystal"
      ],
      "description_it": [
-      "Crea Ancora di viaggio (crafting).",
+      "Crea Ancora di viaggio (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Legante per condotti, Cristallo pulsante"
      ],
      "depth": 18,
@@ -4469,7 +4469,7 @@
       "From: Redstone Torch, Redstone NAND Filter"
      ],
      "description_it": [
-      "Crea Filtro di redstone AND (crafting).",
+      "Crea Filtro di redstone AND (fabbricazione).",
       "Ingredienti: Torcia di redstone, Filtro di redstone AND"
      ],
      "depth": 19,
@@ -4509,7 +4509,7 @@
       "From: Redstone Torch, Redstone NOR Filter"
      ],
      "description_it": [
-      "Crea Filtro di redstone OR (crafting).",
+      "Crea Filtro di redstone OR (fabbricazione).",
       "Ingredienti: Torcia di redstone, Filtro di redstone OR"
      ],
      "depth": 19,
@@ -4549,7 +4549,7 @@
       "From: Redstone Torch, Redstone XNOR Filter"
      ],
      "description_it": [
-      "Crea Filtro di redstone OR (crafting).",
+      "Crea Filtro di redstone OR (fabbricazione).",
       "Ingredienti: Torcia di redstone, Filtro sensore di redstone"
      ],
      "depth": 19,
@@ -4589,7 +4589,7 @@
       "From: Resetting Lever Inverted (1 minute), Redstone Torch"
      ],
      "description_it": [
-      "Crea Ripristino leva (1 minuto) (crafting).",
+      "Crea Ripristino leva (1 minuto) (fabbricazione).",
       "Ingredienti: Ripristino leva invertito (1 minuto), Torcia di redstone"
      ],
      "depth": 19,
@@ -4629,7 +4629,7 @@
       "From: Resetting Lever Inverted (5 seconds), Redstone Dust"
      ],
      "description_it": [
-      "Crea Ripristino leva invertito (10 secondi) (crafting).",
+      "Crea Ripristino leva invertito (10 secondi) (fabbricazione).",
       "Ingredienti: Ripristino leva invertito (5 secondi), Polvere di redstone"
      ],
      "depth": 19,
@@ -4669,7 +4669,7 @@
       "From: Resetting Lever Inverted (30 seconds), Redstone Torch"
      ],
      "description_it": [
-      "Crea Ripristino leva (30 secondi) (crafting).",
+      "Crea Ripristino leva (30 secondi) (fabbricazione).",
       "Ingredienti: Ripristino leva invertito (30 secondi), Torcia di redstone"
      ],
      "depth": 19,
@@ -4709,7 +4709,7 @@
       "From: Resetting Lever Inverted (10 seconds), Redstone Torch"
      ],
      "description_it": [
-      "Crea Ripristino leva (10 secondi) (crafting).",
+      "Crea Ripristino leva (10 secondi) (fabbricazione).",
       "Ingredienti: Ripristino leva invertito (10 secondi), Torcia di redstone"
      ],
      "depth": 20,
@@ -4749,7 +4749,7 @@
       "From: Gold Nugget, Grains of Infinity, Copper Ingot"
      ],
      "description_it": [
-      "Crea Condensatore base (crafting).",
+      "Crea Condensatore base (fabbricazione).",
       "Ingredienti: Pepita d'oro, Granello dell'infinito, Lingotto di rame"
      ],
      "depth": 21,
@@ -4791,7 +4791,7 @@
       "From: Copper Ingot, Grains of Infinity"
      ],
      "description_it": [
-      "Crea Chiave Yeta (crafting).",
+      "Crea Chiave Yeta (fabbricazione).",
       "Ingredienti: Lingotto di rame, Granello dell'infinito"
      ],
      "depth": 21,
@@ -4831,7 +4831,7 @@
       "From: Iron Ingot, Basic Capacitor, Block of Redstone"
      ],
      "description_it": [
-      "Crea Batteria base (crafting).",
+      "Crea Batteria base (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Condensatore base, Blocco di redstone"
      ],
      "depth": 22,
@@ -4873,7 +4873,7 @@
       "From: Energetic Alloy Ingot, Basic Capacitor, Powdered Coal"
      ],
      "description_it": [
-      "Crea Double-Layer Capacitor (crafting).",
+      "Crea Double-Layer Capacitor (fabbricazione).",
       "Ingredienti: Blocco di lega energetica, Condensatore base, Carbone in polvere"
      ],
      "depth": 22,
@@ -4915,7 +4915,7 @@
       "From: Gold Ingot, Glass, Photovoltaic Plate, Basic Capacitor, Redstone Dust"
      ],
      "description_it": [
-      "Crea Modulo energetico fotovoltaico (crafting).",
+      "Crea Modulo energetico fotovoltaico (fabbricazione).",
       "Ingredienti: Lingotto d'oro, Vetro, Piastra fotovoltaica, Condensatore base, Polvere di redstone"
      ],
      "depth": 22,
@@ -4959,7 +4959,7 @@
       "From: Energetic Alloy Ingot, Basic Capacitor Bank, Double-Layer Capacitor"
      ],
      "description_it": [
-      "Crea Batteria avanzata (crafting).",
+      "Crea Batteria avanzata (fabbricazione).",
       "Ingredienti: Blocco di lega energetica, Batteria base, Double-Layer Capacitor"
      ],
      "depth": 23,
@@ -5001,7 +5001,7 @@
       "From: Soul Chain, Soularium Ingot, Nether Quartz"
      ],
      "description_it": [
-      "Crea Telaio con anima (crafting).",
+      "Crea Telaio con anima (fabbricazione).",
       "Ingredienti: Catena d'anima, Lingotto di solario, Quarzo del Nether"
      ],
      "depth": 23,
@@ -5042,7 +5042,7 @@
       "From: Vibrant Alloy Ingot, Double-Layer Capacitor, Glowstone"
      ],
      "description_it": [
-      "Crea Condensatore ottadico (crafting).",
+      "Crea Condensatore ottadico (fabbricazione).",
       "Ingredienti: Lingotto di lega vibrante, Double-Layer Capacitor, Luminite"
      ],
      "depth": 23,
@@ -5083,7 +5083,7 @@
       "From: Pulsating Alloy Ingot, Enlightened Fused Quartz, Photovoltaic Plate, Powdered Coal, Double-Layer Capacitor, Energetic Photovoltaic Module"
      ],
      "description_it": [
-      "Crea Modulo fotovoltaico pulsante (crafting).",
+      "Crea Modulo fotovoltaico pulsante (fabbricazione).",
       "Ingredienti: Lingotto d'acciaio pulsante, Quarzo fuso illuminato, Piastra fotovoltaica, Carbone in polvere, Double-Layer Capacitor, Modulo energetico fotovoltaico"
      ],
      "depth": 23,
@@ -5128,7 +5128,7 @@
       "From: Enderman Head, Energetic Alloy Ingot, Soularium Ingot, Ensouled Chassis"
      ],
      "description_it": [
-      "Crea Obelisco dell'avversione (crafting).",
+      "Crea Obelisco dell'avversione (fabbricazione).",
       "Ingredienti: Testa di enderman, Blocco di lega energetica, Lingotto di solario, Telaio con anima"
      ],
      "depth": 24,
@@ -5171,7 +5171,7 @@
       "From: Soularium Ingot, Fused Quartz, Bucket, Ensouled Chassis, Zombie Electrode"
      ],
      "description_it": [
-      "Crea Motore ad anima (crafting).",
+      "Crea Motore ad anima (fabbricazione).",
       "Ingredienti: Lingotto di solario, Quarzo fuso, Secchio, Telaio con anima, Elettrodo di zombi"
      ],
      "depth": 24,
@@ -5215,7 +5215,7 @@
       "From: Conductive Alloy Ingot, Octadic Capacitor, Vibrant Crystal"
      ],
      "description_it": [
-      "Crea Batteria vibrante (crafting).",
+      "Crea Batteria vibrante (fabbricazione).",
       "Ingredienti: Lingotto di lega conduttiva, Condensatore ottadico, Cristallo vibrante"
      ],
      "depth": 24,
@@ -5257,7 +5257,7 @@
       "From: Vibrant Alloy Ingot, Dark Fused Quartz, Photovoltaic Plate, Glowstone, Octadic Capacitor, Pulsating Photovoltaic Module"
      ],
      "description_it": [
-      "Crea Modulo fotovoltaico vibrante (crafting).",
+      "Crea Modulo fotovoltaico vibrante (fabbricazione).",
       "Ingredienti: Lingotto di lega vibrante, Quarzo fuso scuro, Piastra fotovoltaica, Luminite, Condensatore ottadico, Modulo fotovoltaico pulsante"
      ],
      "depth": 24,
@@ -5330,13 +5330,13 @@
      "ns": "powah",
      "item": "powah:dielectric_rod",
      "title": "Craft: Dielectric Rod",
-     "title_it": "Crea: Dielectric Rod",
+     "title_it": "Crea: Dielectric Barra",
      "description": [
       "Make Dielectric Rod (crafting).",
       "From: Dielectric Rod (Horizontal)"
      ],
      "description_it": [
-      "Crea Dielectric Rod (crafting).",
+      "Crea Dielectric Rod (fabbricazione).",
       "Ingredienti: Dielectric Rod (Horizontal)"
      ],
      "depth": 1,
@@ -5368,13 +5368,13 @@
      "ns": "powah",
      "item": "powah:dielectric_rod_horizontal",
      "title": "Craft: Dielectric Rod (Horizontal)",
-     "title_it": "Crea: Dielectric Rod (Horizontal)",
+     "title_it": "Crea: Dielectric Barra (Horizontal)",
      "description": [
       "Make Dielectric Rod (Horizontal) (crafting).",
       "From: Dielectric Rod"
      ],
      "description_it": [
-      "Crea Dielectric Rod (Horizontal) (crafting).",
+      "Crea Dielectric Rod (Horizontal) (fabbricazione).",
       "Ingredienti: Dielectric Rod"
      ],
      "depth": 2,
@@ -5412,7 +5412,7 @@
       "From: Iron Ingot, Dielectric Rod (Horizontal), Dielectric Rod"
      ],
      "description_it": [
-      "Crea Dielectric Casing (crafting).",
+      "Crea Dielectric Casing (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Dielectric Rod (Horizontal), Dielectric Rod"
      ],
      "depth": 17,
@@ -5454,7 +5454,7 @@
       "From: Coal, Clay Ball, Blaze Powder"
      ],
      "description_it": [
-      "Crea Dielectric Paste (crafting).",
+      "Crea Dielectric Paste (fabbricazione).",
       "Ingredienti: Carbone, Zolla di argilla, Polvere di blaze"
      ],
      "depth": 17,
@@ -5496,7 +5496,7 @@
       "From: Iron Ingot, Dielectric Paste, Block of Redstone"
      ],
      "description_it": [
-      "Crea Basic Capacitor (crafting).",
+      "Crea Basic Capacitor (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Dielectric Paste, Blocco di redstone"
      ],
      "depth": 18,
@@ -5532,13 +5532,13 @@
      "ns": "powah",
      "item": "powah:wrench",
      "title": "Craft: Wrench (Powah)",
-     "title_it": "Crea: Wrench (Powah)",
+     "title_it": "Crea: Chiave Inglese (Powah)",
      "description": [
       "Make Wrench (crafting).",
       "From: Iron Ingot, Dielectric Paste"
      ],
      "description_it": [
-      "Crea Wrench (crafting).",
+      "Crea Wrench (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Dielectric Paste"
      ],
      "depth": 18,
@@ -5572,13 +5572,13 @@
      "ns": "powah",
      "item": "powah:battery_starter",
      "title": "Craft: Battery (Starter)",
-     "title_it": "Crea: Battery (Starter)",
+     "title_it": "Crea: Batteria (Starter)",
      "description": [
       "Make Battery (Starter) (crafting).",
       "From: Dielectric Paste, Basic Capacitor, Block of Redstone"
      ],
      "description_it": [
-      "Crea Battery (Starter) (crafting).",
+      "Crea Battery (Starter) (fabbricazione).",
       "Ingredienti: Dielectric Paste, Basic Capacitor, Blocco di redstone"
      ],
      "depth": 19,
@@ -5620,7 +5620,7 @@
       "From: Basic Capacitor"
      ],
      "description_it": [
-      "Crea Basic Capacitor (Large) (crafting).",
+      "Crea Basic Capacitor (Large) (fabbricazione).",
       "Ingredienti: Basic Capacitor"
      ],
      "depth": 19,
@@ -5658,7 +5658,7 @@
       "From: Basic Capacitor"
      ],
      "description_it": [
-      "Crea Basic Capacitor (Tiny) (crafting).",
+      "Crea Basic Capacitor (Tiny) (fabbricazione).",
       "Ingredienti: Basic Capacitor"
      ],
      "depth": 19,
@@ -5696,7 +5696,7 @@
       "From: Iron Ingot, Basic Capacitor, Dielectric Casing"
      ],
      "description_it": [
-      "Crea Energy Cell (Basic) (crafting).",
+      "Crea Energy Cell (Basic) (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Basic Capacitor, Dielectric Casing"
      ],
      "depth": 19,
@@ -5732,13 +5732,13 @@
      "ns": "powah",
      "item": "powah:battery_basic",
      "title": "Craft: Battery (Basic)",
-     "title_it": "Crea: Battery (Basic)",
+     "title_it": "Crea: Batteria (Basic)",
      "description": [
       "Make Battery (Basic) (crafting).",
       "From: Dielectric Paste, Iron Ingot, Basic Capacitor (Large), Block of Redstone, Battery (Starter)"
      ],
      "description_it": [
-      "Crea Battery (Basic) (crafting).",
+      "Crea Battery (Basic) (fabbricazione).",
       "Ingredienti: Dielectric Paste, Lingotto di ferro, Basic Capacitor (Large), Blocco di redstone, Battery (Starter)"
      ],
      "depth": 20,
@@ -5776,13 +5776,13 @@
      "ns": "powah",
      "item": "powah:capacitor_blazing",
      "title": "Craft: Blazing Capacitor",
-     "title_it": "Crea: Blazing Capacitor",
+     "title_it": "Crea: Fiammeggiante Capacitor",
      "description": [
       "Make Blazing Capacitor (crafting).",
       "From: Dielectric Paste, Blazing Crystal, Basic Capacitor (Large)"
      ],
      "description_it": [
-      "Crea Blazing Capacitor (crafting).",
+      "Crea Blazing Capacitor (fabbricazione).",
       "Ingredienti: Dielectric Paste, Blazing Crystal, Basic Capacitor (Large)"
      ],
      "depth": 20,
@@ -5824,7 +5824,7 @@
       "From: Dielectric Paste, Energized Steel, Basic Capacitor (Large)"
      ],
      "description_it": [
-      "Crea Hardened Capacitor (crafting).",
+      "Crea Hardened Capacitor (fabbricazione).",
       "Ingredienti: Dielectric Paste, Energized Steel, Basic Capacitor (Large)"
      ],
      "depth": 20,
@@ -5866,7 +5866,7 @@
       "From: Dielectric Paste, Niotic Crystal, Basic Capacitor (Large)"
      ],
      "description_it": [
-      "Crea Niotic Capacitor (crafting).",
+      "Crea Niotic Capacitor (fabbricazione).",
       "Ingredienti: Dielectric Paste, Niotic Crystal, Basic Capacitor (Large)"
      ],
      "depth": 20,
@@ -5908,7 +5908,7 @@
       "From: Dielectric Paste, Nitro Crystal, Basic Capacitor (Large)"
      ],
      "description_it": [
-      "Crea Nitro Capacitor (crafting).",
+      "Crea Nitro Capacitor (fabbricazione).",
       "Ingredienti: Dielectric Paste, Nitro Crystal, Basic Capacitor (Large)"
      ],
      "depth": 20,
@@ -5950,7 +5950,7 @@
       "From: Dielectric Paste, Spirited Crystal, Basic Capacitor (Large)"
      ],
      "description_it": [
-      "Crea Spirited Capacitor (crafting).",
+      "Crea Spirited Capacitor (fabbricazione).",
       "Ingredienti: Dielectric Paste, Spirited Crystal, Basic Capacitor (Large)"
      ],
      "depth": 20,
@@ -5992,7 +5992,7 @@
       "From: Iron Ingot, Basic Capacitor (Tiny), Dielectric Casing"
      ],
      "description_it": [
-      "Crea Energy Cell (Starter) (crafting).",
+      "Crea Energy Cell (Starter) (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Basic Capacitor (Tiny), Dielectric Casing"
      ],
      "depth": 20,
@@ -6028,13 +6028,13 @@
      "ns": "powah",
      "item": "powah:thermoelectric_plate",
      "title": "Craft: Thermo Plate",
-     "title_it": "Crea: Thermo Plate",
+     "title_it": "Crea: Thermo Piastra",
      "description": [
       "Make Thermo Plate (crafting).",
       "From: Blaze Powder, Redstone Dust, Basic Capacitor (Tiny)"
      ],
      "description_it": [
-      "Crea Thermo Plate (crafting).",
+      "Crea Thermo Plate (fabbricazione).",
       "Ingredienti: Polvere di blaze, Polvere di redstone, Basic Capacitor (Tiny)"
      ],
      "depth": 20,
@@ -6070,13 +6070,13 @@
      "ns": "powah",
      "item": "powah:battery_hardened",
      "title": "Craft: Battery (Hardened)",
-     "title_it": "Crea: Battery (Hardened)",
+     "title_it": "Crea: Batteria (Hardened)",
      "description": [
       "Make Battery (Hardened) (crafting).",
       "From: Dielectric Paste, Energized Steel, Hardened Capacitor, Block of Redstone, Battery (Basic)"
      ],
      "description_it": [
-      "Crea Battery (Hardened) (crafting).",
+      "Crea Battery (Hardened) (fabbricazione).",
       "Ingredienti: Dielectric Paste, Energized Steel, Hardened Capacitor, Blocco di redstone, Battery (Basic)"
      ],
      "depth": 21,
@@ -6120,7 +6120,7 @@
       "From: Obsidian, Iron Ingot, Ender Core"
      ],
      "description_it": [
-      "Crea Ender Cell (Basic) (crafting).",
+      "Crea Ender Cell (Basic) (fabbricazione).",
       "Ingredienti: Ossidiana, Lingotto di ferro, Ender Core"
      ],
      "depth": 21,
@@ -6161,7 +6161,7 @@
       "From: Obsidian, Blazing Crystal, Ender Core"
      ],
      "description_it": [
-      "Crea Ender Cell (Blazing) (crafting).",
+      "Crea Ender Cell (Blazing) (fabbricazione).",
       "Ingredienti: Ossidiana, Blazing Crystal, Ender Core"
      ],
      "depth": 21,
@@ -6202,7 +6202,7 @@
       "From: Obsidian, Energized Steel, Ender Core"
      ],
      "description_it": [
-      "Crea Ender Cell (Hardened) (crafting).",
+      "Crea Ender Cell (Hardened) (fabbricazione).",
       "Ingredienti: Ossidiana, Energized Steel, Ender Core"
      ],
      "depth": 21,
@@ -6243,7 +6243,7 @@
       "From: Obsidian, Niotic Crystal, Ender Core"
      ],
      "description_it": [
-      "Crea Ender Cell (Niotic) (crafting).",
+      "Crea Ender Cell (Niotic) (fabbricazione).",
       "Ingredienti: Ossidiana, Niotic Crystal, Ender Core"
      ],
      "depth": 21,
@@ -6284,7 +6284,7 @@
       "From: Obsidian, Nitro Crystal, Ender Core"
      ],
      "description_it": [
-      "Crea Ender Cell (Nitro) (crafting).",
+      "Crea Ender Cell (Nitro) (fabbricazione).",
       "Ingredienti: Ossidiana, Nitro Crystal, Ender Core"
      ],
      "depth": 21,
@@ -6325,7 +6325,7 @@
       "From: Obsidian, Spirited Crystal, Ender Core"
      ],
      "description_it": [
-      "Crea Ender Cell (Spirited) (crafting).",
+      "Crea Ender Cell (Spirited) (fabbricazione).",
       "Ingredienti: Ossidiana, Spirited Crystal, Ender Core"
      ],
      "depth": 21,
@@ -6366,7 +6366,7 @@
       "From: Obsidian, Iron Nugget, Ender Core"
      ],
      "description_it": [
-      "Crea Ender Cell (Starter) (crafting).",
+      "Crea Ender Cell (Starter) (fabbricazione).",
       "Ingredienti: Ossidiana, Pepita di ferro, Ender Core"
      ],
      "depth": 21,
@@ -6407,7 +6407,7 @@
       "From: Energized Steel, Hardened Capacitor, Energy Cell (Basic), Dielectric Casing"
      ],
      "description_it": [
-      "Crea Energy Cell (Hardened) (crafting).",
+      "Crea Energy Cell (Hardened) (fabbricazione).",
       "Ingredienti: Energized Steel, Hardened Capacitor, Energy Cell (Basic), Dielectric Casing"
      ],
      "depth": 21,
@@ -6444,13 +6444,13 @@
      "ns": "powah",
      "item": "powah:thermo_generator_starter",
      "title": "Craft: Thermo Generator (Starter)",
-     "title_it": "Crea: Thermo Generator (Starter)",
+     "title_it": "Crea: Thermo Generatore (Starter)",
      "description": [
       "Make Thermo Generator (Starter) (crafting).",
       "From: Dielectric Paste, Basic Capacitor (Tiny), Dielectric Casing, Thermo Plate"
      ],
      "description_it": [
-      "Crea Thermo Generator (Starter) (crafting).",
+      "Crea Thermo Generator (Starter) (fabbricazione).",
       "Ingredienti: Dielectric Paste, Basic Capacitor (Tiny), Dielectric Casing, Thermo Plate"
      ],
      "depth": 21,
@@ -6493,7 +6493,7 @@
       "From: Uraninite Ore (Poor)"
      ],
      "description_it": [
-      "Crea Uraninite (energizing).",
+      "Crea Uraninite (energizzazione).",
       "Ingredienti: Uraninite Ore (Poor)"
      ],
      "depth": 21,
@@ -6525,13 +6525,13 @@
      "ns": "powah",
      "item": "powah:battery_blazing",
      "title": "Craft: Battery (Blazing)",
-     "title_it": "Crea: Battery (Blazing)",
+     "title_it": "Crea: Batteria (Blazing)",
      "description": [
       "Make Battery (Blazing) (crafting).",
       "From: Dielectric Paste, Blazing Crystal, Blazing Capacitor, Block of Redstone, Battery (Hardened)"
      ],
      "description_it": [
-      "Crea Battery (Blazing) (crafting).",
+      "Crea Battery (Blazing) (fabbricazione).",
       "Ingredienti: Dielectric Paste, Blazing Crystal, Blazing Capacitor, Blocco di redstone, Battery (Hardened)"
      ],
      "depth": 22,
@@ -6575,7 +6575,7 @@
       "From: Blazing Crystal, Blazing Capacitor, Energy Cell (Hardened), Dielectric Casing"
      ],
      "description_it": [
-      "Crea Energy Cell (Blazing) (crafting).",
+      "Crea Energy Cell (Blazing) (fabbricazione).",
       "Ingredienti: Blazing Crystal, Blazing Capacitor, Energy Cell (Hardened), Dielectric Casing"
      ],
      "depth": 22,
@@ -6618,7 +6618,7 @@
       "From: Uraninite, Basic Capacitor (Tiny), Dielectric Casing"
      ],
      "description_it": [
-      "Crea Reactor (Starter) (crafting).",
+      "Crea Reactor (Starter) (fabbricazione).",
       "Ingredienti: Uraninite, Basic Capacitor (Tiny), Dielectric Casing"
      ],
      "depth": 22,
@@ -6654,13 +6654,13 @@
      "ns": "powah",
      "item": "powah:thermo_generator_basic",
      "title": "Craft: Thermo Generator (Basic)",
-     "title_it": "Crea: Thermo Generator (Basic)",
+     "title_it": "Crea: Thermo Generatore (Basic)",
      "description": [
       "Make Thermo Generator (Basic) (crafting).",
       "From: Dielectric Paste, Iron Ingot, Basic Capacitor, Dielectric Casing, Thermo Plate, Thermo Generator (Starter)"
      ],
      "description_it": [
-      "Crea Thermo Generator (Basic) (crafting).",
+      "Crea Thermo Generator (Basic) (fabbricazione).",
       "Ingredienti: Dielectric Paste, Lingotto di ferro, Basic Capacitor, Dielectric Casing, Thermo Plate, Thermo Generator (Starter)"
      ],
      "depth": 22,
@@ -6699,13 +6699,13 @@
      "ns": "powah",
      "item": "powah:battery_niotic",
      "title": "Craft: Battery (Niotic)",
-     "title_it": "Crea: Battery (Niotic)",
+     "title_it": "Crea: Batteria (Niotic)",
      "description": [
       "Make Battery (Niotic) (crafting).",
       "From: Dielectric Paste, Niotic Crystal, Niotic Capacitor, Block of Redstone, Battery (Blazing)"
      ],
      "description_it": [
-      "Crea Battery (Niotic) (crafting).",
+      "Crea Battery (Niotic) (fabbricazione).",
       "Ingredienti: Dielectric Paste, Niotic Crystal, Niotic Capacitor, Blocco di redstone, Battery (Blazing)"
      ],
      "depth": 23,
@@ -6749,7 +6749,7 @@
       "From: Niotic Crystal, Niotic Capacitor, Energy Cell (Blazing), Dielectric Casing"
      ],
      "description_it": [
-      "Crea Energy Cell (Niotic) (crafting).",
+      "Crea Energy Cell (Niotic) (fabbricazione).",
       "Ingredienti: Niotic Crystal, Niotic Capacitor, Energy Cell (Blazing), Dielectric Casing"
      ],
      "depth": 23,
@@ -6792,7 +6792,7 @@
       "From: Reactor (Starter), Basic Capacitor (Large), Uraninite"
      ],
      "description_it": [
-      "Crea Reactor (Basic) (crafting).",
+      "Crea Reactor (Basic) (fabbricazione).",
       "Ingredienti: Reactor (Starter), Basic Capacitor (Large), Uraninite"
      ],
      "depth": 23,
@@ -6828,13 +6828,13 @@
      "ns": "powah",
      "item": "powah:thermo_generator_hardened",
      "title": "Craft: Thermo Generator (Hardened)",
-     "title_it": "Crea: Thermo Generator (Hardened)",
+     "title_it": "Crea: Thermo Generatore (Hardened)",
      "description": [
       "Make Thermo Generator (Hardened) (crafting).",
       "From: Dielectric Paste, Energized Steel, Hardened Capacitor, Dielectric Casing, Thermo Plate, Thermo Generator (Basic)"
      ],
      "description_it": [
-      "Crea Thermo Generator (Hardened) (crafting).",
+      "Crea Thermo Generator (Hardened) (fabbricazione).",
       "Ingredienti: Dielectric Paste, Energized Steel, Hardened Capacitor, Dielectric Casing, Thermo Plate, Thermo Generator (Basic)"
      ],
      "depth": 23,
@@ -6873,13 +6873,13 @@
      "ns": "powah",
      "item": "powah:battery_spirited",
      "title": "Craft: Battery (Spirited)",
-     "title_it": "Crea: Battery (Spirited)",
+     "title_it": "Crea: Batteria (Spirited)",
      "description": [
       "Make Battery (Spirited) (crafting).",
       "From: Dielectric Paste, Spirited Crystal, Spirited Capacitor, Block of Redstone, Battery (Niotic)"
      ],
      "description_it": [
-      "Crea Battery (Spirited) (crafting).",
+      "Crea Battery (Spirited) (fabbricazione).",
       "Ingredienti: Dielectric Paste, Spirited Crystal, Spirited Capacitor, Blocco di redstone, Battery (Niotic)"
      ],
      "depth": 24,
@@ -6923,7 +6923,7 @@
       "From: Spirited Crystal, Spirited Capacitor, Energy Cell (Niotic), Dielectric Casing"
      ],
      "description_it": [
-      "Crea Energy Cell (Spirited) (crafting).",
+      "Crea Energy Cell (Spirited) (fabbricazione).",
       "Ingredienti: Spirited Crystal, Spirited Capacitor, Energy Cell (Niotic), Dielectric Casing"
      ],
      "depth": 24,
@@ -6966,7 +6966,7 @@
       "From: Reactor (Basic), Hardened Capacitor, Uraninite"
      ],
      "description_it": [
-      "Crea Reactor (Hardened) (crafting).",
+      "Crea Reactor (Hardened) (fabbricazione).",
       "Ingredienti: Reactor (Basic), Hardened Capacitor, Uraninite"
      ],
      "depth": 24,
@@ -7002,13 +7002,13 @@
      "ns": "powah",
      "item": "powah:thermo_generator_blazing",
      "title": "Craft: Thermo Generator (Blazing)",
-     "title_it": "Crea: Thermo Generator (Blazing)",
+     "title_it": "Crea: Thermo Generatore (Blazing)",
      "description": [
       "Make Thermo Generator (Blazing) (crafting).",
       "From: Dielectric Paste, Blazing Crystal, Blazing Capacitor, Dielectric Casing, Thermo Plate, Thermo Generator (Hardened)"
      ],
      "description_it": [
-      "Crea Thermo Generator (Blazing) (crafting).",
+      "Crea Thermo Generator (Blazing) (fabbricazione).",
       "Ingredienti: Dielectric Paste, Blazing Crystal, Blazing Capacitor, Dielectric Casing, Thermo Plate, Thermo Generator (Hardened)"
      ],
      "depth": 24,
@@ -7047,13 +7047,13 @@
      "ns": "powah",
      "item": "powah:battery_nitro",
      "title": "Craft: Battery (Nitro)",
-     "title_it": "Crea: Battery (Nitro)",
+     "title_it": "Crea: Batteria (Nitro)",
      "description": [
       "Make Battery (Nitro) (crafting).",
       "From: Dielectric Paste, Nitro Crystal, Nitro Capacitor, Block of Redstone, Battery (Spirited)"
      ],
      "description_it": [
-      "Crea Battery (Nitro) (crafting).",
+      "Crea Battery (Nitro) (fabbricazione).",
       "Ingredienti: Dielectric Paste, Nitro Crystal, Nitro Capacitor, Blocco di redstone, Battery (Spirited)"
      ],
      "depth": 25,
@@ -7097,7 +7097,7 @@
       "From: Nitro Crystal, Nitro Capacitor, Energy Cell (Spirited), Dielectric Casing"
      ],
      "description_it": [
-      "Crea Energy Cell (Nitro) (crafting).",
+      "Crea Energy Cell (Nitro) (fabbricazione).",
       "Ingredienti: Nitro Crystal, Nitro Capacitor, Energy Cell (Spirited), Dielectric Casing"
      ],
      "depth": 25,
@@ -7140,7 +7140,7 @@
       "From: Reactor (Hardened), Blazing Capacitor, Uraninite"
      ],
      "description_it": [
-      "Crea Reactor (Blazing) (crafting).",
+      "Crea Reactor (Blazing) (fabbricazione).",
       "Ingredienti: Reactor (Hardened), Blazing Capacitor, Uraninite"
      ],
      "depth": 25,
@@ -7176,13 +7176,13 @@
      "ns": "powah",
      "item": "powah:thermo_generator_niotic",
      "title": "Craft: Thermo Generator (Niotic)",
-     "title_it": "Crea: Thermo Generator (Niotic)",
+     "title_it": "Crea: Thermo Generatore (Niotic)",
      "description": [
       "Make Thermo Generator (Niotic) (crafting).",
       "From: Dielectric Paste, Niotic Crystal, Niotic Capacitor, Dielectric Casing, Thermo Plate, Thermo Generator (Blazing)"
      ],
      "description_it": [
-      "Crea Thermo Generator (Niotic) (crafting).",
+      "Crea Thermo Generator (Niotic) (fabbricazione).",
       "Ingredienti: Dielectric Paste, Niotic Crystal, Niotic Capacitor, Dielectric Casing, Thermo Plate, Thermo Generator (Blazing)"
      ],
      "depth": 25,
@@ -7227,7 +7227,7 @@
       "From: Reactor (Blazing), Niotic Capacitor, Uraninite"
      ],
      "description_it": [
-      "Crea Reactor (Niotic) (crafting).",
+      "Crea Reactor (Niotic) (fabbricazione).",
       "Ingredienti: Reactor (Blazing), Niotic Capacitor, Uraninite"
      ],
      "depth": 26,
@@ -7263,13 +7263,13 @@
      "ns": "powah",
      "item": "powah:thermo_generator_spirited",
      "title": "Craft: Thermo Generator (Spirited)",
-     "title_it": "Crea: Thermo Generator (Spirited)",
+     "title_it": "Crea: Thermo Generatore (Spirited)",
      "description": [
       "Make Thermo Generator (Spirited) (crafting).",
       "From: Dielectric Paste, Spirited Crystal, Spirited Capacitor, Dielectric Casing, Thermo Plate, Thermo Generator (Niotic)"
      ],
      "description_it": [
-      "Crea Thermo Generator (Spirited) (crafting).",
+      "Crea Thermo Generator (Spirited) (fabbricazione).",
       "Ingredienti: Dielectric Paste, Spirited Crystal, Spirited Capacitor, Dielectric Casing, Thermo Plate, Thermo Generator (Niotic)"
      ],
      "depth": 26,
@@ -7314,7 +7314,7 @@
       "From: Reactor (Niotic), Spirited Capacitor, Uraninite"
      ],
      "description_it": [
-      "Crea Reactor (Spirited) (crafting).",
+      "Crea Reactor (Spirited) (fabbricazione).",
       "Ingredienti: Reactor (Niotic), Spirited Capacitor, Uraninite"
      ],
      "depth": 27,
@@ -7350,13 +7350,13 @@
      "ns": "powah",
      "item": "powah:thermo_generator_nitro",
      "title": "Craft: Thermo Generator (Nitro)",
-     "title_it": "Crea: Thermo Generator (Nitro)",
+     "title_it": "Crea: Thermo Generatore (Nitro)",
      "description": [
       "Make Thermo Generator (Nitro) (crafting).",
       "From: Dielectric Paste, Nitro Crystal, Nitro Capacitor, Dielectric Casing, Thermo Plate, Thermo Generator (Spirited)"
      ],
      "description_it": [
-      "Crea Thermo Generator (Nitro) (crafting).",
+      "Crea Thermo Generator (Nitro) (fabbricazione).",
       "Ingredienti: Dielectric Paste, Nitro Crystal, Nitro Capacitor, Dielectric Casing, Thermo Plate, Thermo Generator (Spirited)"
      ],
      "depth": 27,
@@ -7401,7 +7401,7 @@
       "From: Reactor (Spirited), Nitro Capacitor, Uraninite"
      ],
      "description_it": [
-      "Crea Reactor (Nitro) (crafting).",
+      "Crea Reactor (Nitro) (fabbricazione).",
       "Ingredienti: Reactor (Spirited), Nitro Capacitor, Uraninite"
      ],
      "depth": 28,
@@ -7477,7 +7477,7 @@
       "From: Voltage Gauge"
      ],
      "description_it": [
-      "Crea Misuratore di Corrente (crafting).",
+      "Crea Misuratore di Corrente (fabbricazione).",
       "Ingredienti: Misuratore di Tensione"
      ],
      "depth": 1,
@@ -7515,7 +7515,7 @@
       "From: Generator Commutator"
      ],
      "description_it": [
-      "Crea Commutatore del Generatore Verticale (crafting).",
+      "Crea Commutatore del Generatore Verticale (fabbricazione).",
       "Ingredienti: Commutatore del Generatore"
      ],
      "depth": 1,
@@ -7553,7 +7553,7 @@
       "From: Unetched Circuit"
      ],
      "description_it": [
-      "Crea Circuito Incompleto (mixing).",
+      "Crea Circuito Incompleto (miscelazione).",
       "Ingredienti: Circuito non Inciso"
      ],
      "depth": 1,
@@ -7591,7 +7591,7 @@
       "From: Copper Nugget"
      ],
      "description_it": [
-      "Crea Pins (crafting).",
+      "Crea Pins (fabbricazione).",
       "Ingredienti: Copper Nugget"
      ],
      "depth": 1,
@@ -7629,7 +7629,7 @@
       "From: Generator Housing"
      ],
      "description_it": [
-      "Crea Alloggiamento Generatore Verticale (crafting).",
+      "Crea Alloggiamento Generatore Verticale (fabbricazione).",
       "Ingredienti: Alloggiamento del Generatore"
      ],
      "depth": 1,
@@ -7667,7 +7667,7 @@
       "From: Vertical Generator Commutator"
      ],
      "description_it": [
-      "Crea Commutatore del Generatore (crafting).",
+      "Crea Commutatore del Generatore (fabbricazione).",
       "Ingredienti: Commutatore del Generatore Verticale"
      ],
      "depth": 2,
@@ -7705,7 +7705,7 @@
       "From: Vertical Generator Housing"
      ],
      "description_it": [
-      "Crea Alloggiamento del Generatore (crafting).",
+      "Crea Alloggiamento del Generatore (fabbricazione).",
       "Ingredienti: Alloggiamento Generatore Verticale"
      ],
      "depth": 2,
@@ -7743,7 +7743,7 @@
       "From: Current Gauge"
      ],
      "description_it": [
-      "Crea Misuratore di Tensione (crafting).",
+      "Crea Misuratore di Tensione (fabbricazione).",
       "Ingredienti: Misuratore di Corrente"
      ],
      "depth": 2,
@@ -7781,7 +7781,7 @@
       "From: Clutch, Andesite Alloy"
      ],
      "description_it": [
-      "Crea Frizione del Generatore (crafting).",
+      "Crea Frizione del Generatore (fabbricazione).",
       "Ingredienti: Frizione, Lega di andesite"
      ],
      "depth": 3,
@@ -7820,7 +7820,7 @@
       "From: Andesite Alloy"
      ],
      "description_it": [
-      "Crea Magnete (magnetization).",
+      "Crea Magnete (magnetizzazione).",
       "Ingredienti: Lega di andesite"
      ],
      "depth": 3,
@@ -7858,7 +7858,7 @@
       "From: Oak Slab"
      ],
      "description_it": [
-      "Crea Circuito Vuoto (cutting).",
+      "Crea Circuito Vuoto (taglio).",
       "Ingredienti: Lastra di quercia"
      ],
      "depth": 5,
@@ -7896,7 +7896,7 @@
       "From: Lapis Lazuli, Redstone Dust, Polished Rose Quartz, Gold Nugget"
      ],
      "description_it": [
-      "Crea Circuito Integrato (mechanical crafting).",
+      "Crea Circuito Integrato (fabbricazione meccanica).",
       "Ingredienti: Lapislazzuli, Polvere di redstone, Quarzo rosa levigato, Pepita d'oro"
      ],
      "depth": 17,
@@ -7939,7 +7939,7 @@
       "From: Glass Pane, Iron Wire, Iron Plate"
      ],
      "description_it": [
-      "Crea Lampadina (crafting).",
+      "Crea Lampadina (fabbricazione).",
       "Ingredienti: Pannello di vetro, Cavo di ferro, Piastra di ferro"
      ],
      "depth": 20,
@@ -7980,7 +7980,7 @@
       "From: Iron Wire, Stick"
      ],
      "description_it": [
-      "Crea Bobina Resistiva (crafting).",
+      "Crea Bobina Resistiva (fabbricazione).",
       "Ingredienti: Cavo di ferro, Bastone"
      ],
      "depth": 20,
@@ -8020,7 +8020,7 @@
       "From: Andesite Casing, Zinc Ingot"
      ],
      "description_it": [
-      "Crea Involucro Conduttivo (item application).",
+      "Crea Involucro Conduttivo (applicazione).",
       "Ingredienti: Rivestimento di andesite, Lingotto di zinco"
      ],
      "depth": 22,
@@ -8054,13 +8054,13 @@
      "ns": "powergrid",
      "item": "powergrid:copper_plating",
      "title": "Craft: Copper Plating",
-     "title_it": "Crea: Copper Plating",
+     "title_it": "Crea: Rame Plating",
      "description": [
       "Make Copper Plating (deploying).",
       "From: Block of Copper, Copper Plate"
      ],
      "description_it": [
-      "Crea Copper Plating (deploying).",
+      "Crea Copper Plating (assemblaggio).",
       "Ingredienti: Blocco di rame, Piastra di rame"
      ],
      "depth": 22,
@@ -8100,7 +8100,7 @@
       "From: Iron Plate, Zinc Sheet, Paper, Copper Plate"
      ],
      "description_it": [
-      "Crea Condensatore (crafting).",
+      "Crea Condensatore (fabbricazione).",
       "Ingredienti: Piastra di ferro, Zinc Sheet, Carta, Piastra di rame"
      ],
      "depth": 23,
@@ -8143,7 +8143,7 @@
       "From: Copper Wire, Cardboard, Stick"
      ],
      "description_it": [
-      "Crea Bobina di Rame (crafting).",
+      "Crea Bobina di Rame (fabbricazione).",
       "Ingredienti: Filo di rame, Cartone, Bastone"
      ],
      "depth": 23,
@@ -8179,13 +8179,13 @@
      "ns": "powergrid",
      "item": "powergrid:portable_drill",
      "title": "Craft: Portable Drill",
-     "title_it": "Crea: Portable Drill",
+     "title_it": "Crea: Portable Trivella",
      "description": [
       "Make Portable Drill (mechanical crafting).",
       "From: Andesite Alloy, Zinc Sheet, Diamond, Precision Mechanism, Electrical Gizmo, Zinc Ingot"
      ],
      "description_it": [
-      "Crea Portable Drill (mechanical crafting).",
+      "Crea Portable Drill (fabbricazione meccanica).",
       "Ingredienti: Lega di andesite, Zinc Sheet, Diamante, Meccanismo di precisione, Coso Elettrico, Lingotto di zinco"
      ],
      "depth": 23,
@@ -8230,7 +8230,7 @@
       "From: Iron Plate, Zinc Sheet, Andesite Alloy, Precision Mechanism, Electrical Gizmo, Zinc Ingot"
      ],
      "description_it": [
-      "Crea Portable Saw (mechanical crafting).",
+      "Crea Portable Saw (fabbricazione meccanica).",
       "Ingredienti: Piastra di ferro, Zinc Sheet, Lega di andesite, Meccanismo di precisione, Coso Elettrico, Lingotto di zinco"
      ],
      "depth": 23,
@@ -8275,7 +8275,7 @@
       "From: Potato, Zinc Sheet, Copper Plate"
      ],
      "description_it": [
-      "Crea Batteria Patata (crafting).",
+      "Crea Batteria Patata (fabbricazione).",
       "Ingredienti: Patata, Zinc Sheet, Piastra di rame"
      ],
      "depth": 23,
@@ -8315,7 +8315,7 @@
       "From: Copper Plate, Conductive Casing, Brass Sheet"
      ],
      "description_it": [
-      "Crea Presa (crafting).",
+      "Crea Presa (fabbricazione).",
       "Ingredienti: Piastra di rame, Involucro Conduttivo, Lamiera di ottone"
      ],
      "depth": 23,
@@ -8351,13 +8351,13 @@
      "ns": "powergrid",
      "item": "powergrid:solar_panel_bearing",
      "title": "Craft: Solar Panel Bearing",
-     "title_it": "Crea: Solar Panel Bearing",
+     "title_it": "Crea: Solare Panel Bearing",
      "description": [
       "Make Solar Panel Bearing (crafting).",
       "From: Oak Slab, Copper Plating, Conductive Casing"
      ],
      "description_it": [
-      "Crea Solar Panel Bearing (crafting).",
+      "Crea Solar Panel Bearing (fabbricazione).",
       "Ingredienti: Lastra di quercia, Copper Plating, Involucro Conduttivo"
      ],
      "depth": 23,
@@ -8398,7 +8398,7 @@
       "From: Electron Tube, Empty Schematic, Socket, Copper Plating, Conductive Casing"
      ],
      "description_it": [
-      "Crea Tavolo di Progettazione Circuiti (crafting).",
+      "Crea Tavolo di Progettazione Circuiti (fabbricazione).",
       "Ingredienti: Valvola termoionica, Progetto vuoto, Presa, Copper Plating, Involucro Conduttivo"
      ],
      "depth": 24,
@@ -8442,7 +8442,7 @@
       "From: Insulated Copper Wire, Dried Kelp"
      ],
      "description_it": [
-      "Crea Cavo in rame (crafting).",
+      "Crea Cavo in rame (fabbricazione).",
       "Ingredienti: Cavo di rame isolato, Alga essiccata"
      ],
      "depth": 24,
@@ -8481,7 +8481,7 @@
       "From: Andesite Alloy, Iron Plate, Copper Coil, Paper"
      ],
      "description_it": [
-      "Crea Display Module (crafting).",
+      "Crea Display Module (fabbricazione).",
       "Ingredienti: Lega di andesite, Piastra di ferro, Bobina di Rame, Carta"
      ],
      "depth": 24,
@@ -8524,7 +8524,7 @@
       "From: Iron Plate, Copper Coil, Magnet, Shaft, Conductive Casing"
      ],
      "description_it": [
-      "Crea Motore Elettrico (mechanical crafting).",
+      "Crea Motore Elettrico (fabbricazione meccanica).",
       "Ingredienti: Piastra di ferro, Bobina di Rame, Magnete, Asta, Involucro Conduttivo"
      ],
      "depth": 24,
@@ -8568,7 +8568,7 @@
       "From: Copper Coil, Electrical Gizmo, Zinc Ingot, Andesite Alloy"
      ],
      "description_it": [
-      "Crea Manganello Elettrico (mechanical crafting).",
+      "Crea Manganello Elettrico (fabbricazione meccanica).",
       "Ingredienti: Bobina di Rame, Coso Elettrico, Lingotto di zinco, Lega di andesite"
      ],
      "depth": 24,
@@ -8611,7 +8611,7 @@
       "From: Andesite Alloy, Copper Coil, Shaft"
      ],
      "description_it": [
-      "Crea Rotore a Induzione del Generatore (mechanical crafting).",
+      "Crea Rotore a Induzione del Generatore (fabbricazione meccanica).",
       "Ingredienti: Lega di andesite, Bobina di Rame, Asta"
      ],
      "depth": 24,
@@ -8653,7 +8653,7 @@
       "From: Device Connector, Zinc Sheet, Electrical Gizmo, Battery"
      ],
      "description_it": [
-      "Crea Batteria Portatile (crafting).",
+      "Crea Batteria Portatile (fabbricazione).",
       "Ingredienti: Connettore di Dispositivi, Zinc Sheet, Coso Elettrico, Batteria"
      ],
      "depth": 24,
@@ -8694,7 +8694,7 @@
       "From: Copper Coil, Iron Plate, Andesite Alloy"
      ],
      "description_it": [
-      "Crea Relè (crafting).",
+      "Crea Relè (fabbricazione).",
       "Ingredienti: Bobina di Rame, Piastra di ferro, Lega di andesite"
      ],
      "depth": 24,
@@ -8736,7 +8736,7 @@
       "From: Electric Motor, Precision Mechanism"
      ],
      "description_it": [
-      "Crea Motore a velocità costante (crafting).",
+      "Crea Motore a velocità costante (fabbricazione).",
       "Ingredienti: Motore Elettrico, Meccanismo di precisione"
      ],
      "depth": 25,
@@ -8769,13 +8769,13 @@
      "ns": "powergrid",
      "item": "powergrid:electric_pump",
      "title": "Craft: Electric Pump (Create: Power Grid)",
-     "title_it": "Crea: Electric Pump (Create: Power Grid)",
+     "title_it": "Crea: Electric Pompa (Create: Power Grid)",
      "description": [
       "Make Electric Pump (crafting).",
       "From: Electric Motor, Fluid Pipe"
      ],
      "description_it": [
-      "Crea Electric Pump (crafting).",
+      "Crea Electric Pump (fabbricazione).",
       "Ingredienti: Motore Elettrico, Tubo per fluidi"
      ],
      "depth": 25,
@@ -8809,13 +8809,13 @@
      "ns": "powergrid",
      "item": "powergrid:generator_large_induction_rotor",
      "title": "Craft: Generator Large Induction Rotor",
-     "title_it": "Crea: Generator Large Induction Rotor",
+     "title_it": "Crea: Generatore Large Induction Rotor",
      "description": [
       "Make Generator Large Induction Rotor (mechanical crafting).",
       "From: Iron Plate, Andesite Alloy, Copper Coil, Generator Induction Rotor"
      ],
      "description_it": [
-      "Crea Generator Large Induction Rotor (mechanical crafting).",
+      "Crea Generator Large Induction Rotor (fabbricazione meccanica).",
       "Ingredienti: Piastra di ferro, Lega di andesite, Bobina di Rame, Rotore a Induzione del Generatore"
      ],
      "depth": 25,
@@ -8858,7 +8858,7 @@
       "From: Copper Cord, Light Bulb"
      ],
      "description_it": [
-      "Crea Cavo con luci (deploying).",
+      "Crea Cavo con luci (assemblaggio).",
       "Ingredienti: Cavo in rame, Lampadina"
      ],
      "depth": 25,
@@ -8932,7 +8932,7 @@
       "From: Deepslate Graphite"
      ],
      "description_it": [
-      "Crea Crushed Graphite (crushing).",
+      "Crea Crushed Graphite (frantumazione).",
       "Ingredienti: Deepslate Graphite"
      ],
      "depth": 1,
@@ -8964,13 +8964,13 @@
      "ns": "chemica",
      "item": "chemica:crushed_raw_cobalt",
      "title": "Craft: Crushed Raw Cobalt",
-     "title_it": "Crea: Crushed Raw Cobalt",
+     "title_it": "Crea: Crushed Grezzo Cobalt",
      "description": [
       "Make Crushed Raw Cobalt (crushing).",
       "From: Deepslate Cobalt Ore"
      ],
      "description_it": [
-      "Crea Crushed Raw Cobalt (crushing).",
+      "Crea Crushed Raw Cobalt (frantumazione).",
       "Ingredienti: Deepslate Cobalt Ore"
      ],
      "depth": 1,
@@ -9008,7 +9008,7 @@
       "From: Cured Epoxy Block"
      ],
      "description_it": [
-      "Crea Cured Epoxy Sheet (cutting).",
+      "Crea Cured Epoxy Sheet (taglio).",
       "Ingredienti: Cured Epoxy Block"
      ],
      "depth": 1,
@@ -9040,13 +9040,13 @@
      "ns": "chemica",
      "item": "chemica:rutile_crystal",
      "title": "Craft: Rutile Crystal",
-     "title_it": "Crea: Rutile Crystal",
+     "title_it": "Crea: Rutile Cristallo",
      "description": [
       "Make Rutile Crystal (crushing).",
       "From: Deepslate Rutile"
      ],
      "description_it": [
-      "Crea Rutile Crystal (crushing).",
+      "Crea Rutile Crystal (frantumazione).",
       "Ingredienti: Deepslate Rutile"
      ],
      "depth": 1,
@@ -9078,13 +9078,13 @@
      "ns": "chemica",
      "item": "chemica:tin_nugget",
      "title": "Craft: Tin Nugget (Chemica)",
-     "title_it": "Crea: Tin Nugget (Chemica)",
+     "title_it": "Crea: Tin Pepita (Chemica)",
      "description": [
       "Make Tin Nugget (smelting).",
       "From: Tin Node"
      ],
      "description_it": [
-      "Crea Tin Nugget (smelting).",
+      "Crea Tin Nugget (fusione).",
       "Ingredienti: Tin Node"
      ],
      "depth": 1,
@@ -9116,13 +9116,13 @@
      "ns": "chemica",
      "item": "chemica:antimony_nugget",
      "title": "Craft: Antimony Nugget",
-     "title_it": "Crea: Antimony Nugget",
+     "title_it": "Crea: Antimony Pepita",
      "description": [
       "Make Antimony Nugget (crafting).",
       "From: Antimony Ingot"
      ],
      "description_it": [
-      "Crea Antimony Nugget (crafting).",
+      "Crea Antimony Nugget (fabbricazione).",
       "Ingredienti: Antimony Ingot"
      ],
      "depth": 2,
@@ -9160,7 +9160,7 @@
       "From: Stabilized Fibers"
      ],
      "description_it": [
-      "Crea Carbon Fiber Strands (compacting).",
+      "Crea Carbon Fiber Strands (compattazione).",
       "Ingredienti: Stabilized Fibers"
      ],
      "depth": 2,
@@ -9192,13 +9192,13 @@
      "ns": "chemica",
      "item": "chemica:chromium_nugget",
      "title": "Craft: Chromium Nugget",
-     "title_it": "Crea: Chromium Nugget",
+     "title_it": "Crea: Chromium Pepita",
      "description": [
       "Make Chromium Nugget (crafting).",
       "From: Chromium Ingot"
      ],
      "description_it": [
-      "Crea Chromium Nugget (crafting).",
+      "Crea Chromium Nugget (fabbricazione).",
       "Ingredienti: Chromium Ingot"
      ],
      "depth": 2,
@@ -9236,7 +9236,7 @@
       "From: Cobalt Dust, Caustic Soda Dust"
      ],
      "description_it": [
-      "Crea Cobalt Catalyst (mixing).",
+      "Crea Cobalt Catalyst (miscelazione).",
       "Ingredienti: Cobalt Dust, Caustic Soda Dust"
      ],
      "depth": 2,
@@ -9276,7 +9276,7 @@
       "From: Gray Dye, Cured Epoxy Sheet"
      ],
      "description_it": [
-      "Crea Empty Epoxy Circuit Board (crafting).",
+      "Crea Empty Epoxy Circuit Board (fabbricazione).",
       "Ingredienti: Colorante grigio, Cured Epoxy Sheet"
      ],
      "depth": 2,
@@ -9315,7 +9315,7 @@
       "From: Light Gray Dye, Polyvinyl Chloride Sheet"
      ],
      "description_it": [
-      "Crea Empty PVC Circuit Board (crafting).",
+      "Crea Empty PVC Circuit Board (fabbricazione).",
       "Ingredienti: Colorante grigio chiaro, Polyvinyl Chloride Sheet"
      ],
      "depth": 2,
@@ -9348,13 +9348,13 @@
      "ns": "chemica",
      "item": "chemica:iridium_nugget",
      "title": "Craft: Iridium Nugget",
-     "title_it": "Crea: Iridium Nugget",
+     "title_it": "Crea: Iridium Pepita",
      "description": [
       "Make Iridium Nugget (crafting).",
       "From: Iridium Ingot"
      ],
      "description_it": [
-      "Crea Iridium Nugget (crafting).",
+      "Crea Iridium Nugget (fabbricazione).",
       "Ingredienti: Iridium Ingot"
      ],
      "depth": 2,
@@ -9386,13 +9386,13 @@
      "ns": "chemica",
      "item": "chemica:platinum_block",
      "title": "Craft: Platinum Block",
-     "title_it": "Crea: Platinum Block",
+     "title_it": "Crea: Platinum Blocco",
      "description": [
       "Make Platinum Block (crafting).",
       "From: Platinum Ingot"
      ],
      "description_it": [
-      "Crea Platinum Block (crafting).",
+      "Crea Platinum Block (fabbricazione).",
       "Ingredienti: Platinum Ingot"
      ],
      "depth": 2,
@@ -9430,7 +9430,7 @@
       "From: Crushed Graphite"
      ],
      "description_it": [
-      "Crea Purified Graphite Flakes (splashing).",
+      "Crea Purified Graphite Flakes (lavaggio).",
       "Ingredienti: Crushed Graphite"
      ],
      "depth": 2,
@@ -9462,13 +9462,13 @@
      "ns": "chemica",
      "item": "chemica:raw_platinum_block",
      "title": "Craft: Raw Platinum Block",
-     "title_it": "Crea: Raw Platinum Block",
+     "title_it": "Crea: Grezzo Platinum Blocco",
      "description": [
       "Make Raw Platinum Block (crafting).",
       "From: Raw Platinum"
      ],
      "description_it": [
-      "Crea Raw Platinum Block (crafting).",
+      "Crea Raw Platinum Block (fabbricazione).",
       "Ingredienti: Raw Platinum"
      ],
      "depth": 2,
@@ -9500,13 +9500,13 @@
      "ns": "chemica",
      "item": "chemica:tungsten_nugget",
      "title": "Craft: Tungsten Nugget",
-     "title_it": "Crea: Tungsten Nugget",
+     "title_it": "Crea: Tungsten Pepita",
      "description": [
       "Make Tungsten Nugget (crafting).",
       "From: Tungsten Ingot"
      ],
      "description_it": [
-      "Crea Tungsten Nugget (crafting).",
+      "Crea Tungsten Nugget (fabbricazione).",
       "Ingredienti: Tungsten Ingot"
      ],
      "depth": 2,
@@ -9544,7 +9544,7 @@
       "From: Carbon Fiber Strands"
      ],
      "description_it": [
-      "Crea Carbon Fiber Composite Sheet (vat).",
+      "Crea Carbon Fiber Composite Sheet (vasca di reazione).",
       "Ingredienti: Carbon Fiber Strands"
      ],
      "depth": 3,
@@ -9576,13 +9576,13 @@
      "ns": "chemica",
      "item": "chemica:cobalt_nugget",
      "title": "Craft: Cobalt Nugget",
-     "title_it": "Crea: Cobalt Nugget",
+     "title_it": "Crea: Cobalt Pepita",
      "description": [
       "Make Cobalt Nugget (crafting).",
       "From: Cobalt Ingot"
      ],
      "description_it": [
-      "Crea Cobalt Nugget (crafting).",
+      "Crea Cobalt Nugget (fabbricazione).",
       "Ingredienti: Cobalt Ingot"
      ],
      "depth": 3,
@@ -9614,13 +9614,13 @@
      "ns": "chemica",
      "item": "chemica:graphite_nugget",
      "title": "Craft: Graphite Nugget",
-     "title_it": "Crea: Graphite Nugget",
+     "title_it": "Crea: Graphite Pepita",
      "description": [
       "Make Graphite Nugget (crafting).",
       "From: Graphite Ingot"
      ],
      "description_it": [
-      "Crea Graphite Nugget (crafting).",
+      "Crea Graphite Nugget (fabbricazione).",
       "Ingredienti: Graphite Ingot"
      ],
      "depth": 4,
@@ -9658,7 +9658,7 @@
       "From: Graphite Ingot"
      ],
      "description_it": [
-      "Crea Graphite Sheet (pressing).",
+      "Crea Graphite Sheet (pressatura).",
       "Ingredienti: Graphite Ingot"
      ],
      "depth": 4,
@@ -9696,7 +9696,7 @@
       "From: Nickel Dust, Aluminum Nugget, Caustic Soda Dust"
      ],
      "description_it": [
-      "Crea Nickel Catalyst (mixing).",
+      "Crea Nickel Catalyst (miscelazione).",
       "Ingredienti: Nickel Dust, Aluminum Nugget, Caustic Soda Dust"
      ],
      "depth": 4,
@@ -9737,7 +9737,7 @@
       "From: Empty PVC Circuit Board, Silver Plate"
      ],
      "description_it": [
-      "Crea Coated PVC Circuit Board (deploying).",
+      "Crea Coated PVC Circuit Board (assemblaggio).",
       "Ingredienti: Empty PVC Circuit Board, Piastra di argento"
      ],
      "depth": 5,
@@ -9771,13 +9771,13 @@
      "ns": "chemica",
      "item": "chemica:copper_catalyst",
      "title": "Craft: Copper Catalyst",
-     "title_it": "Crea: Copper Catalyst",
+     "title_it": "Crea: Rame Catalyst",
      "description": [
       "Make Copper Catalyst (mixing).",
       "From: Copper Dust, Sulfur Dust"
      ],
      "description_it": [
-      "Crea Copper Catalyst (mixing).",
+      "Crea Copper Catalyst (miscelazione).",
       "Ingredienti: Copper Dust, Sulfur Dust"
      ],
      "depth": 5,
@@ -9817,7 +9817,7 @@
       "From: Coated PVC Circuit Board"
      ],
      "description_it": [
-      "Crea Etched PVC Circuit Board (vat).",
+      "Crea Etched PVC Circuit Board (vasca di reazione).",
       "Ingredienti: Coated PVC Circuit Board"
      ],
      "depth": 6,
@@ -9849,13 +9849,13 @@
      "ns": "chemica",
      "item": "chemica:high_octane_engine_cylinder",
      "title": "Craft: High Octane Engine Cylinder",
-     "title_it": "Crea: High Octane Engine Cylinder",
+     "title_it": "Crea: High Octane Motore Cylinder",
      "description": [
       "Make High Octane Engine Cylinder (crafting).",
       "From: Spark Plug, Diesel Engine Cylinder, Precision Mechanism"
      ],
      "description_it": [
-      "Crea High Octane Engine Cylinder (crafting).",
+      "Crea High Octane Engine Cylinder (fabbricazione).",
       "Ingredienti: Spark Plug, Diesel Engine Cylinder, Meccanismo di precisione"
      ],
      "depth": 8,
@@ -9890,13 +9890,13 @@
      "ns": "chemica",
      "item": "chemica:biodiesel_engine_cylinder",
      "title": "Craft: Biodiesel Engine Cylinder",
-     "title_it": "Crea: Biodiesel Engine Cylinder",
+     "title_it": "Crea: Biodiesel Motore Cylinder",
      "description": [
       "Make Biodiesel Engine Cylinder (crafting).",
       "From: Rebar, Diesel Engine Cylinder, Flint and Steel"
      ],
      "description_it": [
-      "Crea Biodiesel Engine Cylinder (crafting).",
+      "Crea Biodiesel Engine Cylinder (fabbricazione).",
       "Ingredienti: Rebar, Diesel Engine Cylinder, Acciarino"
      ],
      "depth": 12,
@@ -9932,13 +9932,13 @@
      "ns": "chemica",
      "item": "chemica:high_cetane_engine_cylinder",
      "title": "Craft: High Cetane Engine Cylinder",
-     "title_it": "Crea: High Cetane Engine Cylinder",
+     "title_it": "Crea: High Cetane Motore Cylinder",
      "description": [
       "Make High Cetane Engine Cylinder (crafting).",
       "From: Fire Charge, Diesel Engine Cylinder, Precision Mechanism"
      ],
      "description_it": [
-      "Crea High Cetane Engine Cylinder (crafting).",
+      "Crea High Cetane Engine Cylinder (fabbricazione).",
       "Ingredienti: Carica di fuoco, Diesel Engine Cylinder, Meccanismo di precisione"
      ],
      "depth": 18,
@@ -9978,7 +9978,7 @@
       "From: Empty Epoxy Circuit Board, Gold Plate"
      ],
      "description_it": [
-      "Crea Coated Epoxy Circuit Board (deploying).",
+      "Crea Coated Epoxy Circuit Board (assemblaggio).",
       "Ingredienti: Empty Epoxy Circuit Board, Piastra di oro"
      ],
      "depth": 19,
@@ -10011,13 +10011,13 @@
      "ns": "chemica",
      "item": "chemica:ethanol_engine_cylinder",
      "title": "Craft: Ethanol Engine Cylinder",
-     "title_it": "Crea: Ethanol Engine Cylinder",
+     "title_it": "Crea: Ethanol Motore Cylinder",
      "description": [
       "Make Ethanol Engine Cylinder (crafting).",
       "From: Flint and Steel, Iron Plate"
      ],
      "description_it": [
-      "Crea Ethanol Engine Cylinder (crafting).",
+      "Crea Ethanol Engine Cylinder (fabbricazione).",
       "Ingredienti: Acciarino, Piastra di ferro"
      ],
      "depth": 19,
@@ -10057,7 +10057,7 @@
       "From: Coated Epoxy Circuit Board"
      ],
      "description_it": [
-      "Crea Etched Epoxy Circuit Board (vat).",
+      "Crea Etched Epoxy Circuit Board (vasca di reazione).",
       "Ingredienti: Coated Epoxy Circuit Board"
      ],
      "depth": 20,
@@ -10095,7 +10095,7 @@
       "From: Screws, Carbon Fiber Composite Sheet, Heavy Plate, Turbine Blade"
      ],
      "description_it": [
-      "Crea Hydrogen Turbine Blade (crafting).",
+      "Crea Hydrogen Turbine Blade (fabbricazione).",
       "Ingredienti: Screws, Carbon Fiber Composite Sheet, Heavy Plate, Turbine Blade"
      ],
      "depth": 20,
@@ -10171,7 +10171,7 @@
       "From: Light Blue Dye"
      ],
      "description_it": [
-      "Crea Autocrafter (crafting).",
+      "Crea Autocrafter (fabbricazione).",
       "Ingredienti: Colorante azzurro"
      ],
      "depth": 2,
@@ -10210,7 +10210,7 @@
       "From: String, Slimeball"
      ],
      "description_it": [
-      "Crea Processor Binding (crafting).",
+      "Crea Processor Binding (fabbricazione).",
       "Ingredienti: Cordicella, Palla di gelatina"
      ],
      "depth": 4,
@@ -10249,7 +10249,7 @@
       "From: Nether Quartz"
      ],
      "description_it": [
-      "Crea Silicon (smelting).",
+      "Crea Silicon (fusione).",
       "Ingredienti: Quarzo del Nether"
      ],
      "depth": 4,
@@ -10281,13 +10281,13 @@
      "ns": "refinedstorage",
      "item": "refinedstorage:raw_advanced_processor",
      "title": "Craft: Raw Advanced Processor",
-     "title_it": "Crea: Raw Advanced Processor",
+     "title_it": "Crea: Grezzo Advanced Processor",
      "description": [
       "Make Raw Advanced Processor (crafting).",
       "From: Processor Binding, Diamond, Silicon, Redstone Dust"
      ],
      "description_it": [
-      "Crea Raw Advanced Processor (crafting).",
+      "Crea Raw Advanced Processor (fabbricazione).",
       "Ingredienti: Processor Binding, Diamante, Silicon, Polvere di redstone"
      ],
      "depth": 17,
@@ -10324,13 +10324,13 @@
      "ns": "refinedstorage",
      "item": "refinedstorage:raw_basic_processor",
      "title": "Craft: Raw Basic Processor",
-     "title_it": "Crea: Raw Basic Processor",
+     "title_it": "Crea: Grezzo Basic Processor",
      "description": [
       "Make Raw Basic Processor (crafting).",
       "From: Processor Binding, Iron Ingot, Silicon, Redstone Dust"
      ],
      "description_it": [
-      "Crea Raw Basic Processor (crafting).",
+      "Crea Raw Basic Processor (fabbricazione).",
       "Ingredienti: Processor Binding, Lingotto di ferro, Silicon, Polvere di redstone"
      ],
      "depth": 17,
@@ -10367,13 +10367,13 @@
      "ns": "refinedstorage",
      "item": "refinedstorage:raw_improved_processor",
      "title": "Craft: Raw Improved Processor",
-     "title_it": "Crea: Raw Improved Processor",
+     "title_it": "Crea: Grezzo Improved Processor",
      "description": [
       "Make Raw Improved Processor (crafting).",
       "From: Processor Binding, Gold Ingot, Silicon, Redstone Dust"
      ],
      "description_it": [
-      "Crea Raw Improved Processor (crafting).",
+      "Crea Raw Improved Processor (fabbricazione).",
       "Ingredienti: Processor Binding, Lingotto d'oro, Silicon, Polvere di redstone"
      ],
      "depth": 17,
@@ -10416,7 +10416,7 @@
       "From: Silicon, Quartz Enriched Iron, Glass, Redstone Dust"
      ],
      "description_it": [
-      "Crea 1k Storage Part (crafting).",
+      "Crea 1k Storage Part (fabbricazione).",
       "Ingredienti: Silicon, Quartz Enriched Iron, Vetro, Polvere di redstone"
      ],
      "depth": 18,
@@ -10459,7 +10459,7 @@
       "From: Silicon, Quartz Enriched Iron, Glass, Bucket"
      ],
      "description_it": [
-      "Crea 64B Fluid Storage Part (crafting).",
+      "Crea 64B Fluid Storage Part (fabbricazione).",
       "Ingredienti: Silicon, Quartz Enriched Iron, Vetro, Secchio"
      ],
      "depth": 18,
@@ -10502,7 +10502,7 @@
       "From: Raw Advanced Processor"
      ],
      "description_it": [
-      "Crea Advanced Processor (smelting).",
+      "Crea Advanced Processor (fusione).",
       "Ingredienti: Raw Advanced Processor"
      ],
      "depth": 18,
@@ -10540,7 +10540,7 @@
       "From: Raw Basic Processor"
      ],
      "description_it": [
-      "Crea Basic Processor (smelting).",
+      "Crea Basic Processor (fusione).",
       "Ingredienti: Raw Basic Processor"
      ],
      "depth": 18,
@@ -10578,7 +10578,7 @@
       "From: Raw Improved Processor"
      ],
      "description_it": [
-      "Crea Improved Processor (smelting).",
+      "Crea Improved Processor (fusione).",
       "Ingredienti: Raw Improved Processor"
      ],
      "depth": 18,
@@ -10616,7 +10616,7 @@
       "From: Quartz Enriched Iron, Andesite"
      ],
      "description_it": [
-      "Crea Involucro della Macchina (crafting).",
+      "Crea Involucro della Macchina (fabbricazione).",
       "Ingredienti: Quartz Enriched Iron, Andesite"
      ],
      "depth": 18,
@@ -10655,7 +10655,7 @@
       "From: Glass, Redstone Dust, Quartz Enriched Iron"
      ],
      "description_it": [
-      "Crea Storage Housing (crafting).",
+      "Crea Storage Housing (fabbricazione).",
       "Ingredienti: Vetro, Polvere di redstone, Quartz Enriched Iron"
      ],
      "depth": 18,
@@ -10697,7 +10697,7 @@
       "From: Basic Processor, Quartz Enriched Iron, 64B Fluid Storage Part, Bucket"
      ],
      "description_it": [
-      "Crea 256B Fluid Storage Part (crafting).",
+      "Crea 256B Fluid Storage Part (fabbricazione).",
       "Ingredienti: Basic Processor, Quartz Enriched Iron, 64B Fluid Storage Part, Secchio"
      ],
      "depth": 19,
@@ -10740,7 +10740,7 @@
       "From: Basic Processor, Quartz Enriched Iron, 1k Storage Part, Redstone Dust"
      ],
      "description_it": [
-      "Crea 4k Storage Part (crafting).",
+      "Crea 4k Storage Part (fabbricazione).",
       "Ingredienti: Basic Processor, Quartz Enriched Iron, 1k Storage Part, Polvere di redstone"
      ],
      "depth": 19,
@@ -10777,13 +10777,13 @@
      "ns": "refinedstorage",
      "item": "refinedstorage:construction_core",
      "title": "Craft: Construction Core",
-     "title_it": "Crea: Construction Core",
+     "title_it": "Crea: Construction Nucleo",
      "description": [
       "Make Construction Core (crafting).",
       "From: Basic Processor, Glowstone Dust"
      ],
      "description_it": [
-      "Crea Construction Core (crafting).",
+      "Crea Construction Core (fabbricazione).",
       "Ingredienti: Basic Processor, Polvere di luminite"
      ],
      "depth": 19,
@@ -10823,7 +10823,7 @@
       "From: Quartz Enriched Iron, Advanced Processor, Silicon, Machine Casing"
      ],
      "description_it": [
-      "Crea Controller (crafting).",
+      "Crea Controller (fabbricazione).",
       "Ingredienti: Quartz Enriched Iron, Advanced Processor, Silicon, Involucro della Macchina"
      ],
      "depth": 19,
@@ -10860,13 +10860,13 @@
      "ns": "refinedstorage",
      "item": "refinedstorage:destruction_core",
      "title": "Craft: Destruction Core",
-     "title_it": "Crea: Destruction Core",
+     "title_it": "Crea: Destruction Nucleo",
      "description": [
       "Make Destruction Core (crafting).",
       "From: Basic Processor, Nether Quartz"
      ],
      "description_it": [
-      "Crea Destruction Core (crafting).",
+      "Crea Destruction Core (fabbricazione).",
       "Ingredienti: Basic Processor, Quarzo del Nether"
      ],
      "depth": 19,
@@ -10906,7 +10906,7 @@
       "From: Quartz Enriched Iron, Trapped Chest, Machine Casing, Advanced Processor"
      ],
      "description_it": [
-      "Crea Unità Disco (crafting).",
+      "Crea Unità Disco (fabbricazione).",
       "Ingredienti: Quartz Enriched Iron, Baule trappola, Involucro della Macchina, Advanced Processor"
      ],
      "depth": 19,
@@ -10949,7 +10949,7 @@
       "From: Quartz Enriched Iron, Importer, Redstone Dust, Machine Casing, Exporter"
      ],
      "description_it": [
-      "Crea Interfaccia (crafting).",
+      "Crea Interfaccia (fabbricazione).",
       "Ingredienti: Quartz Enriched Iron, Importatore, Polvere di redstone, Involucro della Macchina, Esportatore"
      ],
      "depth": 19,
@@ -10993,7 +10993,7 @@
       "From: Quartz Enriched Iron, Glass, Improved Processor"
      ],
      "description_it": [
-      "Crea Upgrade (crafting).",
+      "Crea Upgrade (fabbricazione).",
       "Ingredienti: Quartz Enriched Iron, Vetro, Improved Processor"
      ],
      "depth": 19,
@@ -11035,7 +11035,7 @@
       "From: Quartz Enriched Iron, Ender Pearl, Advanced Processor"
      ],
      "description_it": [
-      "Crea Wireless Grid (crafting).",
+      "Crea Wireless Grid (fabbricazione).",
       "Ingredienti: Quartz Enriched Iron, Perla di ender, Advanced Processor"
      ],
      "depth": 19,
@@ -11071,13 +11071,13 @@
      "ns": "refinedstorage",
      "item": "refinedstorage:wrench",
      "title": "Craft: Wrench (Refined Storage)",
-     "title_it": "Crea: Wrench (Refined Storage)",
+     "title_it": "Crea: Chiave Inglese (Refined Storage)",
      "description": [
       "Make Wrench (crafting).",
       "From: Quartz Enriched Iron, Basic Processor"
      ],
      "description_it": [
-      "Crea Wrench (crafting).",
+      "Crea Wrench (fabbricazione).",
       "Ingredienti: Quartz Enriched Iron, Basic Processor"
      ],
      "depth": 19,
@@ -11117,7 +11117,7 @@
       "From: Improved Processor, Quartz Enriched Iron, 256B Fluid Storage Part, Bucket"
      ],
      "description_it": [
-      "Crea 1024B Fluid Storage Part (crafting).",
+      "Crea 1024B Fluid Storage Part (fabbricazione).",
       "Ingredienti: Improved Processor, Quartz Enriched Iron, 256B Fluid Storage Part, Secchio"
      ],
      "depth": 20,
@@ -11160,7 +11160,7 @@
       "From: Improved Processor, Quartz Enriched Iron, 4k Storage Part, Redstone Dust"
      ],
      "description_it": [
-      "Crea 16k Storage Part (crafting).",
+      "Crea 16k Storage Part (fabbricazione).",
       "Ingredienti: Improved Processor, Quartz Enriched Iron, 4k Storage Part, Polvere di redstone"
      ],
      "depth": 20,
@@ -11203,7 +11203,7 @@
       "From: Quartz Enriched Iron, Controller"
      ],
      "description_it": [
-      "Crea Griglia Portatile (crafting).",
+      "Crea Griglia Portatile (fabbricazione).",
       "Ingredienti: Quartz Enriched Iron, Controller"
      ],
      "depth": 20,
@@ -11244,7 +11244,7 @@
       "From: Quartz Enriched Iron, Ender Pearl, Upgrade"
      ],
      "description_it": [
-      "Crea Range Upgrade (crafting).",
+      "Crea Range Upgrade (fabbricazione).",
       "Ingredienti: Quartz Enriched Iron, Perla di ender, Upgrade"
      ],
      "depth": 20,
@@ -11285,7 +11285,7 @@
       "From: Quartz Enriched Iron, Sugar, Upgrade"
      ],
      "description_it": [
-      "Crea Speed Upgrade (crafting).",
+      "Crea Speed Upgrade (fabbricazione).",
       "Ingredienti: Quartz Enriched Iron, Zucchero, Upgrade"
      ],
      "depth": 20,
@@ -11327,7 +11327,7 @@
       "From: Advanced Processor, Quartz Enriched Iron, 1024B Fluid Storage Part, Bucket"
      ],
      "description_it": [
-      "Crea 4096B Fluid Storage Part (crafting).",
+      "Crea 4096B Fluid Storage Part (fabbricazione).",
       "Ingredienti: Advanced Processor, Quartz Enriched Iron, 1024B Fluid Storage Part, Secchio"
      ],
      "depth": 21,
@@ -11370,7 +11370,7 @@
       "From: Advanced Processor, Quartz Enriched Iron, 16k Storage Part, Redstone Dust"
      ],
      "description_it": [
-      "Crea 64k Storage Part (crafting).",
+      "Crea 64k Storage Part (fabbricazione).",
       "Ingredienti: Advanced Processor, Quartz Enriched Iron, 16k Storage Part, Polvere di redstone"
      ],
      "depth": 21,
@@ -11413,7 +11413,7 @@
       "From: Sugar, Speed Upgrade"
      ],
      "description_it": [
-      "Crea Stack Upgrade (crafting).",
+      "Crea Stack Upgrade (fabbricazione).",
       "Ingredienti: Zucchero, Speed Upgrade"
      ],
      "depth": 21,
@@ -11453,7 +11453,7 @@
       "From: Quartz Enriched Copper, Glass, Redstone Dust"
      ],
      "description_it": [
-      "Crea Cavo (crafting).",
+      "Crea Cavo (fabbricazione).",
       "Ingredienti: Quartz Enriched Copper, Vetro, Polvere di redstone"
      ],
      "depth": 22,
@@ -11529,7 +11529,7 @@
       "From: Honeycomb"
      ],
      "description_it": [
-      "Crea Biomassa (mixing).",
+      "Crea Biomassa (miscelazione).",
       "Ingredienti: Favo"
      ],
      "depth": 3,
@@ -11567,7 +11567,7 @@
       "From: Gold Ingot"
      ],
      "description_it": [
-      "Crea Asta d'oro (rolling).",
+      "Crea Asta d'oro (laminazione).",
       "Ingredienti: Lingotto d'oro"
      ],
      "depth": 3,
@@ -11605,7 +11605,7 @@
       "From: Cake Base"
      ],
      "description_it": [
-      "Crea Base della torta cotta (smoking).",
+      "Crea Base della torta cotta (affumicatura).",
       "Ingredienti: Base della torta"
      ],
      "depth": 5,
@@ -11643,7 +11643,7 @@
       "From: Baked Cake Base"
      ],
      "description_it": [
-      "Crea Torta al cioccolato (filling).",
+      "Crea Torta al cioccolato (riempimento).",
       "Ingredienti: Base della torta cotta"
      ],
      "depth": 6,
@@ -11681,7 +11681,7 @@
       "From: Baked Cake Base"
      ],
      "description_it": [
-      "Crea Torta al miele (filling).",
+      "Crea Torta al miele (riempimento).",
       "Ingredienti: Base della torta cotta"
      ],
      "depth": 6,
@@ -11719,7 +11719,7 @@
       "From: Gold Plate"
      ],
      "description_it": [
-      "Crea Cavo d'oro (rolling).",
+      "Crea Cavo d'oro (laminazione).",
       "Ingredienti: Piastra di oro"
      ],
      "depth": 19,
@@ -11757,7 +11757,7 @@
       "From: Iron Plate"
      ],
      "description_it": [
-      "Crea Cavo di ferro (rolling).",
+      "Crea Cavo di ferro (laminazione).",
       "Ingredienti: Piastra di ferro"
      ],
      "depth": 19,
@@ -11795,7 +11795,7 @@
       "From: Iron Plate, Iron Rod"
      ],
      "description_it": [
-      "Crea Bobina vuota (crafting).",
+      "Crea Bobina vuota (fabbricazione).",
       "Ingredienti: Piastra di ferro, Asta di ferro"
      ],
      "depth": 19,
@@ -11835,7 +11835,7 @@
       "From: Copper Ingot"
      ],
      "description_it": [
-      "Crea Asta di rame (wire cutting).",
+      "Crea Asta di rame (taglio cavi).",
       "Ingredienti: Lingotto di rame"
      ],
      "depth": 21,
@@ -11873,7 +11873,7 @@
       "From: Copper Rod, Andesite Alloy, Slimeball"
      ],
      "description_it": [
-      "Crea Connettore (crafting).",
+      "Crea Connettore (fabbricazione).",
       "Ingredienti: Asta di rame, Lega di andesite, Palla di gelatina"
      ],
      "depth": 22,
@@ -11914,7 +11914,7 @@
       "From: Zinc Sheet, Copper Plate, Redstone Torch"
      ],
      "description_it": [
-      "Crea Condensatore (crafting).",
+      "Crea Condensatore (fabbricazione).",
       "Ingredienti: Zinc Sheet, Piastra di rame, Torcia di redstone"
      ],
      "depth": 23,
@@ -11955,7 +11955,7 @@
       "From: Copper Wire, Empty Spool"
      ],
      "description_it": [
-      "Crea Bobina di rame (crafting).",
+      "Crea Bobina di rame (fabbricazione).",
       "Ingredienti: Filo di rame, Bobina vuota"
      ],
      "depth": 23,
@@ -11989,13 +11989,13 @@
      "ns": "createaddition",
      "item": "createaddition:electrum_amulet",
      "title": "Craft: Pale Gold Amulet",
-     "title_it": "Crea: Pale Gold Amulet",
+     "title_it": "Crea: Pale Oro Amuleto",
      "description": [
       "Make Pale Gold Amulet (crafting).",
       "From: Electrum Wire, Electrum Ingot, Zinc Sheet, Diamond Grit"
      ],
      "description_it": [
-      "Crea Pale Gold Amulet (crafting).",
+      "Crea Pale Gold Amulet (fabbricazione).",
       "Ingredienti: Filo di elettro, Lingotto di elettro, Zinc Sheet, Grana di diamante"
      ],
      "depth": 23,
@@ -12038,7 +12038,7 @@
       "From: Andesite Alloy, Brass Sheet, Copper Spool, Iron Rod, Capacitor"
      ],
      "description_it": [
-      "Crea Motore elettrico (mechanical crafting).",
+      "Crea Motore elettrico (fabbricazione meccanica).",
       "Ingredienti: Lega di andesite, Lamiera di ottone, Bobina di rame, Asta di ferro, Condensatore"
      ],
      "depth": 24,
@@ -12076,13 +12076,13 @@
      "ns": "createaddition",
      "item": "createaddition:electric_pump",
      "title": "Craft: Electric Pump (Create Crafts and Additions)",
-     "title_it": "Crea: Electric Pump (Create Crafts and Additions)",
+     "title_it": "Crea: Electric Pompa (Create Crafts and Additions)",
      "description": [
       "Make Electric Pump (mechanical crafting).",
       "From: Dried Kelp, Copper Spool, Mechanical Pump, Capacitor"
      ],
      "description_it": [
-      "Crea Electric Pump (mechanical crafting).",
+      "Crea Electric Pump (fabbricazione meccanica).",
       "Ingredienti: Alga essiccata, Bobina di rame, Pompa meccanica, Condensatore"
      ],
      "depth": 24,
@@ -12125,7 +12125,7 @@
       "From: Brass Casing, Chute, Copper Spool"
      ],
      "description_it": [
-      "Crea Interfaccia energetica portatile (crafting).",
+      "Crea Interfaccia energetica portatile (fabbricazione).",
       "Ingredienti: Rivestimento di ottone, Scivolo, Bobina di rame"
      ],
      "depth": 24,
@@ -12167,7 +12167,7 @@
       "From: Mechanical Bearing, Electric Motor, Electron Tube"
      ],
      "description_it": [
-      "Crea Servo Motor (crafting).",
+      "Crea Servo Motor (fabbricazione).",
       "Ingredienti: Supporto meccanico, Motore elettrico, Valvola termoionica"
      ],
      "depth": 25,
@@ -12208,7 +12208,7 @@
       "From: Chest, Baobab Planks"
      ],
      "description_it": [
-      "Crea Cassettiera di quercia (2x2) (crafting).",
+      "Crea Cassettiera di quercia (2x2) (fabbricazione).",
       "Ingredienti: Baule, Assi di baobab"
      ],
      "depth": 3,
@@ -12248,7 +12248,7 @@
       "From: Obsidian, Oak Drawer (2x2)"
      ],
      "description_it": [
-      "Crea Miglioramento vacuo (crafting).",
+      "Crea Miglioramento vacuo (fabbricazione).",
       "Ingredienti: Ossidiana, Cassettiera di quercia (2x2)"
      ],
      "depth": 4,
@@ -12282,13 +12282,13 @@
      "ns": "functionalstorage",
      "item": "functionalstorage:water_generator_upgrade",
      "title": "Craft: Water Generator Upgrade",
-     "title_it": "Crea: Water Generator Upgrade",
+     "title_it": "Crea: Water Generatore Upgrade",
      "description": [
       "Make Water Generator Upgrade (crafting).",
       "From: Andesite, Water Bucket, Bucket"
      ],
      "description_it": [
-      "Crea Water Generator Upgrade (crafting).",
+      "Crea Water Generator Upgrade (fabbricazione).",
       "Ingredienti: Andesite, Secchio d'acqua, Secchio"
      ],
      "depth": 4,
@@ -12328,7 +12328,7 @@
       "From: Andesite, Hopper, Redstone Dust, Oak Drawer (2x2)"
      ],
      "description_it": [
-      "Crea Miglioramento del raccoglitore (crafting).",
+      "Crea Miglioramento del raccoglitore (fabbricazione).",
       "Ingredienti: Andesite, Tramoggia, Polvere di redstone, Cassettiera di quercia (2x2)"
      ],
      "depth": 18,
@@ -12371,7 +12371,7 @@
       "From: Andesite, Pointed Dripstone, Cauldron, Lava Bucket"
      ],
      "description_it": [
-      "Crea Dripping Upgrade (crafting).",
+      "Crea Dripping Upgrade (fabbricazione).",
       "Ingredienti: Andesite, Speleotema, Calderone, Secchio di lava"
      ],
      "depth": 18,
@@ -12413,7 +12413,7 @@
       "From: Andesite, Hopper, Oak Drawer (2x2), Redstone Dust"
      ],
      "description_it": [
-      "Crea Miglioramento di inserimento (crafting).",
+      "Crea Miglioramento di inserimento (fabbricazione).",
       "Ingredienti: Andesite, Tramoggia, Cassettiera di quercia (2x2), Polvere di redstone"
      ],
      "depth": 18,
@@ -12456,7 +12456,7 @@
       "From: Andesite, Redstone Dust, Oak Drawer (2x2), Hopper"
      ],
      "description_it": [
-      "Crea Miglioramento di espulsione (crafting).",
+      "Crea Miglioramento di espulsione (fabbricazione).",
       "Ingredienti: Andesite, Polvere di redstone, Cassettiera di quercia (2x2), Tramoggia"
      ],
      "depth": 18,
@@ -12499,7 +12499,7 @@
       "From: Andesite, Block of Quartz, Oak Drawer (2x2), Redstone Repeater"
      ],
      "description_it": [
-      "Crea Estensione del gestore (crafting).",
+      "Crea Estensione del gestore (fabbricazione).",
       "Ingredienti: Andesite, Blocco di quarzo, Cassettiera di quercia (2x2), Ripetitore di redstone"
      ],
      "depth": 19,
@@ -12535,13 +12535,13 @@
      "ns": "functionalstorage",
      "item": "functionalstorage:obsidian_upgrade",
      "title": "Craft: Obsidian Generator Upgrade",
-     "title_it": "Crea: Obsidian Generator Upgrade",
+     "title_it": "Crea: Ossidiana Generatore Upgrade",
      "description": [
       "Make Obsidian Generator Upgrade (crafting).",
       "From: Dripping Upgrade, Water Generator Upgrade"
      ],
      "description_it": [
-      "Crea Obsidian Generator Upgrade (crafting).",
+      "Crea Obsidian Generator Upgrade (fabbricazione).",
       "Ingredienti: Dripping Upgrade, Water Generator Upgrade"
      ],
      "depth": 19,
@@ -12581,7 +12581,7 @@
       "From: Redstone Dust, Block of Redstone, Redstone Comparator, Oak Drawer (2x2)"
      ],
      "description_it": [
-      "Crea Miglioramento di redstone (crafting).",
+      "Crea Miglioramento di redstone (fabbricazione).",
       "Ingredienti: Polvere di redstone, Blocco di redstone, Comparatore di redstone, Cassettiera di quercia (2x2)"
      ],
      "depth": 19,
@@ -12624,7 +12624,7 @@
       "From: Andesite, Block of Quartz, Oak Drawer (2x2), Redstone Comparator"
      ],
      "description_it": [
-      "Crea Gestore del magazzino (crafting).",
+      "Crea Gestore del magazzino (fabbricazione).",
       "Ingredienti: Andesite, Blocco di quarzo, Cassettiera di quercia (2x2), Comparatore di redstone"
      ],
      "depth": 19,
@@ -12665,7 +12665,7 @@
       "From: Copper Ingot, Block of Copper, Chest, Oak Drawer (2x2)"
      ],
      "description_it": [
-      "Crea Miglioramento di rame (crafting).",
+      "Crea Miglioramento di rame (fabbricazione).",
       "Ingredienti: Lingotto di rame, Blocco di rame, Baule, Cassettiera di quercia (2x2)"
      ],
      "depth": 21,
@@ -12708,7 +12708,7 @@
       "From: Gold Ingot, Block of Gold, Chest, Copper Upgrade"
      ],
      "description_it": [
-      "Crea Miglioramento d'oro (crafting).",
+      "Crea Miglioramento d'oro (fabbricazione).",
       "Ingredienti: Lingotto d'oro, Blocco d'oro, Baule, Miglioramento di rame"
      ],
      "depth": 22,
@@ -12751,7 +12751,7 @@
       "From: Diamond, Block of Diamond, Chest, Gold Upgrade"
      ],
      "description_it": [
-      "Crea Miglioramento di diamante (crafting).",
+      "Crea Miglioramento di diamante (fabbricazione).",
       "Ingredienti: Diamante, Blocco di diamante, Baule, Miglioramento d'oro"
      ],
      "depth": 23,
@@ -12794,7 +12794,7 @@
       "From: Copper Ingot, Gold Ingot, Redstone Dust"
      ],
      "description_it": [
-      "Crea Lingotto di lega voltaica (crafting).",
+      "Crea Lingotto di lega voltaica (fabbricazione).",
       "Ingredienti: Lingotto di rame, Lingotto d'oro, Polvere di redstone"
      ],
      "depth": 21,
@@ -12836,7 +12836,7 @@
       "From: Voltaic Alloy Ingot, Stick"
      ],
      "description_it": [
-      "Crea Ascia voltaica (crafting).",
+      "Crea Ascia voltaica (fabbricazione).",
       "Ingredienti: Lingotto di lega voltaica, Bastone"
      ],
      "depth": 22,
@@ -12876,7 +12876,7 @@
       "From: Voltaic Alloy Ingot"
      ],
      "description_it": [
-      "Crea Stivali voltaici (crafting).",
+      "Crea Stivali voltaici (fabbricazione).",
       "Ingredienti: Lingotto di lega voltaica"
      ],
      "depth": 22,
@@ -12914,7 +12914,7 @@
       "From: Voltaic Alloy Ingot, Stick"
      ],
      "description_it": [
-      "Crea Pugnale voltaico (crafting).",
+      "Crea Pugnale voltaico (fabbricazione).",
       "Ingredienti: Lingotto di lega voltaica, Bastone"
      ],
      "depth": 22,
@@ -12954,7 +12954,7 @@
       "From: Voltaic Alloy Ingot, Stick"
      ],
      "description_it": [
-      "Crea Alabarda voltaica (crafting).",
+      "Crea Alabarda voltaica (fabbricazione).",
       "Ingredienti: Lingotto di lega voltaica, Bastone"
      ],
      "depth": 22,
@@ -12994,7 +12994,7 @@
       "From: Voltaic Alloy Ingot"
      ],
      "description_it": [
-      "Crea Elmo voltaico (crafting).",
+      "Crea Elmo voltaico (fabbricazione).",
       "Ingredienti: Lingotto di lega voltaica"
      ],
      "depth": 22,
@@ -13032,7 +13032,7 @@
       "From: Voltaic Alloy Ingot, Stick"
      ],
      "description_it": [
-      "Crea Zappa voltaica (crafting).",
+      "Crea Zappa voltaica (fabbricazione).",
       "Ingredienti: Lingotto di lega voltaica, Bastone"
      ],
      "depth": 22,
@@ -13072,7 +13072,7 @@
       "From: Voltaic Alloy Ingot, Stick"
      ],
      "description_it": [
-      "Crea Pala voltaica (crafting).",
+      "Crea Pala voltaica (fabbricazione).",
       "Ingredienti: Lingotto di lega voltaica, Bastone"
      ],
      "depth": 22,
@@ -13112,7 +13112,7 @@
       "From: Voltaic Alloy Ingot, Stick"
      ],
      "description_it": [
-      "Crea Lancia voltaica (crafting).",
+      "Crea Lancia voltaica (fabbricazione).",
       "Ingredienti: Lingotto di lega voltaica, Bastone"
      ],
      "depth": 22,
@@ -13152,7 +13152,7 @@
       "From: Voltaic Alloy Ingot, Stick"
      ],
      "description_it": [
-      "Crea Spada voltaica (crafting).",
+      "Crea Spada voltaica (fabbricazione).",
       "Ingredienti: Lingotto di lega voltaica, Bastone"
      ],
      "depth": 22,
@@ -13192,7 +13192,7 @@
       "From: Silicon Ingot, Antimony Dust"
      ],
      "description_it": [
-      "Crea N-Semiconductor (mixing).",
+      "Crea N-Semiconductor (miscelazione).",
       "Ingredienti: Silicon Ingot, Antimony Dust"
      ],
      "depth": 3,
@@ -13232,7 +13232,7 @@
       "From: Silicon Ingot, Iridium Dust"
      ],
      "description_it": [
-      "Crea P-Semiconductor (mixing).",
+      "Crea P-Semiconductor (miscelazione).",
       "Ingredienti: Silicon Ingot, Iridium Dust"
      ],
      "depth": 3,
@@ -13272,7 +13272,7 @@
       "From: Inventory Trim, Water Bucket"
      ],
      "description_it": [
-      "Crea Inventory Trim (crafting).",
+      "Crea Inventory Trim (fabbricazione).",
       "Ingredienti: Inventory Trim, Secchio d'acqua"
      ],
      "depth": 4,
@@ -13311,7 +13311,7 @@
       "From: Redstone Dust, Stick, White Wool"
      ],
      "description_it": [
-      "Crea Item Filter (crafting).",
+      "Crea Item Filter (fabbricazione).",
       "Ingredienti: Polvere di redstone, Bastone, Lana bianca"
      ],
      "depth": 17,
@@ -13347,13 +13347,13 @@
      "ns": "toms_storage",
      "item": "toms_storage:inventory_cable",
      "title": "Craft: Inventory Cable (Tom's Simple Storage Mod)",
-     "title_it": "Crea: Inventory Cable (Tom's Simple Storage Mod)",
+     "title_it": "Crea: Inventory Cavo (Tom's Simple Storage Mod)",
      "description": [
       "Make Inventory Cable (crafting).",
       "From: Stick, Oak Planks, Acacia Trapdoor, Trapped Chest"
      ],
      "description_it": [
-      "Crea Inventory Cable (crafting).",
+      "Crea Inventory Cable (fabbricazione).",
       "Ingredienti: Bastone, Assi di quercia, Botola di acacia, Baule trappola"
      ],
      "depth": 19,
@@ -13396,7 +13396,7 @@
       "From: Oak Planks, Acacia Trapdoor, Trapped Chest, Ender Pearl"
      ],
      "description_it": [
-      "Crea Inventory Interface (crafting).",
+      "Crea Inventory Interface (fabbricazione).",
       "Ingredienti: Assi di quercia, Botola di acacia, Baule trappola, Perla di ender"
      ],
      "depth": 19,
@@ -13439,7 +13439,7 @@
       "From: Oak Planks, Acacia Trapdoor, Trapped Chest"
      ],
      "description_it": [
-      "Crea Inventory Proxy (crafting).",
+      "Crea Inventory Proxy (fabbricazione).",
       "Ingredienti: Assi di quercia, Botola di acacia, Baule trappola"
      ],
      "depth": 19,
@@ -13481,7 +13481,7 @@
       "From: Oak Planks, Redstone Comparator, Trapped Chest, Glowstone Dust, Glass"
      ],
      "description_it": [
-      "Crea Storage Terminal (crafting).",
+      "Crea Storage Terminal (fabbricazione).",
       "Ingredienti: Assi di quercia, Comparatore di redstone, Baule trappola, Polvere di luminite, Vetro"
      ],
      "depth": 19,
@@ -13525,7 +13525,7 @@
       "From: Crafting Table, Diamond, Storage Terminal"
      ],
      "description_it": [
-      "Crea Crafting Terminal (crafting).",
+      "Crea Crafting Terminal (fabbricazione).",
       "Ingredienti: Banco da fabbricazione, Diamante, Storage Terminal"
      ],
      "depth": 20,
@@ -13561,13 +13561,13 @@
      "ns": "toms_storage",
      "item": "toms_storage:inventory_cable_connector",
      "title": "Craft: Inventory Cable Connector",
-     "title_it": "Crea: Inventory Cable Connector",
+     "title_it": "Crea: Inventory Cavo Connector",
      "description": [
       "Make Inventory Cable Connector (crafting).",
       "From: Nether Quartz, Oak Planks, Inventory Cable, Trapped Chest, Ender Pearl, Diamond"
      ],
      "description_it": [
-      "Crea Inventory Cable Connector (crafting).",
+      "Crea Inventory Cable Connector (fabbricazione).",
       "Ingredienti: Quarzo del Nether, Assi di quercia, Inventory Cable, Baule trappola, Perla di ender, Diamante"
      ],
      "depth": 20,
@@ -13606,13 +13606,13 @@
      "ns": "toms_storage",
      "item": "toms_storage:inventory_cable_framed",
      "title": "Craft: Framed Inventory Cable",
-     "title_it": "Crea: Framed Inventory Cable",
+     "title_it": "Crea: Framed Inventory Cavo",
      "description": [
       "Make Framed Inventory Cable (crafting).",
       "From: Stick, Inventory Cable"
      ],
      "description_it": [
-      "Crea Framed Inventory Cable (crafting).",
+      "Crea Framed Inventory Cable (fabbricazione).",
       "Ingredienti: Bastone, Inventory Cable"
      ],
      "depth": 20,
@@ -13652,7 +13652,7 @@
       "From: Oak Planks, Redstone Comparator, Spyglass, Glowstone Dust, Glass, Ender Pearl"
      ],
      "description_it": [
-      "Crea Wireless Terminal (crafting).",
+      "Crea Wireless Terminal (fabbricazione).",
       "Ingredienti: Assi di quercia, Comparatore di redstone, Cannocchiale, Polvere di luminite, Vetro, Perla di ender"
      ],
      "depth": 22,
@@ -13797,7 +13797,7 @@
      "ns": "chemica",
      "item": "chemica:antimony_dust",
      "title": "Gather: Antimony Dust",
-     "title_it": "Raccogli: Antimony Dust",
+     "title_it": "Raccogli: Antimony Polvere",
      "description": [
       "Collect 8 Antimony Dust.",
       "Raw materials feed every recipe of this Age."
@@ -13833,7 +13833,7 @@
      "ns": "chemica",
      "item": "chemica:antimony_ingot",
      "title": "Gather: Antimony Ingot",
-     "title_it": "Raccogli: Antimony Ingot",
+     "title_it": "Raccogli: Antimony Lingotto",
      "description": [
       "Collect 8 Antimony Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -13869,7 +13869,7 @@
      "ns": "chemica",
      "item": "chemica:arsenic_dust",
      "title": "Gather: Arsenic Dust",
-     "title_it": "Raccogli: Arsenic Dust",
+     "title_it": "Raccogli: Arsenic Polvere",
      "description": [
       "Collect 8 Arsenic Dust.",
       "Raw materials feed every recipe of this Age."
@@ -13941,7 +13941,7 @@
      "ns": "chemica",
      "item": "chemica:caustic_soda_dust",
      "title": "Gather: Caustic Soda Dust",
-     "title_it": "Raccogli: Caustic Soda Dust",
+     "title_it": "Raccogli: Caustic Soda Polvere",
      "description": [
       "Collect 8 Caustic Soda Dust.",
       "Raw materials feed every recipe of this Age."
@@ -13977,7 +13977,7 @@
      "ns": "chemica",
      "item": "chemica:charcoal_dust",
      "title": "Gather: Charcoal Dust (Chemica)",
-     "title_it": "Raccogli: Charcoal Dust (Chemica)",
+     "title_it": "Raccogli: Charcoal Polvere (Chemica)",
      "description": [
       "Collect 8 Charcoal Dust.",
       "Raw materials feed every recipe of this Age."
@@ -14013,7 +14013,7 @@
      "ns": "chemica",
      "item": "chemica:chromium_dust",
      "title": "Gather: Chromium Dust",
-     "title_it": "Raccogli: Chromium Dust",
+     "title_it": "Raccogli: Chromium Polvere",
      "description": [
       "Collect 8 Chromium Dust.",
       "Raw materials feed every recipe of this Age."
@@ -14049,7 +14049,7 @@
      "ns": "chemica",
      "item": "chemica:chromium_ingot",
      "title": "Gather: Chromium Ingot",
-     "title_it": "Raccogli: Chromium Ingot",
+     "title_it": "Raccogli: Chromium Lingotto",
      "description": [
       "Collect 8 Chromium Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -14085,7 +14085,7 @@
      "ns": "chemica",
      "item": "chemica:cobalt_dust",
      "title": "Gather: Cobalt Dust",
-     "title_it": "Raccogli: Cobalt Dust",
+     "title_it": "Raccogli: Cobalt Polvere",
      "description": [
       "Collect 8 Cobalt Dust.",
       "Raw materials feed every recipe of this Age."
@@ -14121,7 +14121,7 @@
      "ns": "chemica",
      "item": "chemica:cobalt_ingot",
      "title": "Gather: Cobalt Ingot",
-     "title_it": "Raccogli: Cobalt Ingot",
+     "title_it": "Raccogli: Cobalt Lingotto",
      "description": [
       "Collect 8 Cobalt Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -14157,7 +14157,7 @@
      "ns": "chemica",
      "item": "chemica:fluorite_dust",
      "title": "Gather: Fluorite Dust (Chemica)",
-     "title_it": "Raccogli: Fluorite Dust (Chemica)",
+     "title_it": "Raccogli: Fluorite Polvere (Chemica)",
      "description": [
       "Collect 8 Fluorite Dust.",
       "Raw materials feed every recipe of this Age."
@@ -14193,7 +14193,7 @@
      "ns": "chemica",
      "item": "chemica:graphite_ingot",
      "title": "Gather: Graphite Ingot",
-     "title_it": "Raccogli: Graphite Ingot",
+     "title_it": "Raccogli: Graphite Lingotto",
      "description": [
       "Collect 8 Graphite Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -14265,7 +14265,7 @@
      "ns": "chemica",
      "item": "chemica:iridium_dust",
      "title": "Gather: Iridium Dust",
-     "title_it": "Raccogli: Iridium Dust",
+     "title_it": "Raccogli: Iridium Polvere",
      "description": [
       "Collect 8 Iridium Dust.",
       "Raw materials feed every recipe of this Age."
@@ -14301,7 +14301,7 @@
      "ns": "chemica",
      "item": "chemica:iridium_ingot",
      "title": "Gather: Iridium Ingot",
-     "title_it": "Raccogli: Iridium Ingot",
+     "title_it": "Raccogli: Iridium Lingotto",
      "description": [
       "Collect 8 Iridium Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -14373,7 +14373,7 @@
      "ns": "chemica",
      "item": "chemica:magnesium_dust",
      "title": "Gather: Magnesium Dust",
-     "title_it": "Raccogli: Magnesium Dust",
+     "title_it": "Raccogli: Magnesium Polvere",
      "description": [
       "Collect 8 Magnesium Dust.",
       "Raw materials feed every recipe of this Age."
@@ -14409,7 +14409,7 @@
      "ns": "chemica",
      "item": "chemica:magnesium_ingot",
      "title": "Gather: Magnesium Ingot",
-     "title_it": "Raccogli: Magnesium Ingot",
+     "title_it": "Raccogli: Magnesium Lingotto",
      "description": [
       "Collect 8 Magnesium Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -14445,7 +14445,7 @@
      "ns": "chemica",
      "item": "chemica:molybdenum_ingot",
      "title": "Gather: Molybdenum Ingot",
-     "title_it": "Raccogli: Molybdenum Ingot",
+     "title_it": "Raccogli: Molybdenum Lingotto",
      "description": [
       "Collect 8 Molybdenum Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -14481,7 +14481,7 @@
      "ns": "chemica",
      "item": "chemica:nylon_ingot",
      "title": "Gather: Nylon Ingot",
-     "title_it": "Raccogli: Nylon Ingot",
+     "title_it": "Raccogli: Nylon Lingotto",
      "description": [
       "Collect 8 Nylon Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -14553,7 +14553,7 @@
      "ns": "chemica",
      "item": "chemica:phosphorus_dust",
      "title": "Gather: Phosphorus Dust",
-     "title_it": "Raccogli: Phosphorus Dust",
+     "title_it": "Raccogli: Phosphorus Polvere",
      "description": [
       "Collect 8 Phosphorus Dust.",
       "Raw materials feed every recipe of this Age."
@@ -14589,7 +14589,7 @@
      "ns": "chemica",
      "item": "chemica:raw_antimony",
      "title": "Gather: Raw Antimony",
-     "title_it": "Raccogli: Raw Antimony",
+     "title_it": "Raccogli: Grezzo Antimony",
      "description": [
       "Collect 8 Raw Antimony.",
       "Raw materials feed every recipe of this Age."
@@ -14625,7 +14625,7 @@
      "ns": "chemica",
      "item": "chemica:raw_chromite",
      "title": "Gather: Raw Chromite",
-     "title_it": "Raccogli: Raw Chromite",
+     "title_it": "Raccogli: Grezzo Chromite",
      "description": [
       "Collect 8 Raw Chromite.",
       "Raw materials feed every recipe of this Age."
@@ -14661,7 +14661,7 @@
      "ns": "chemica",
      "item": "chemica:raw_cobalt",
      "title": "Gather: Raw Cobalt",
-     "title_it": "Raccogli: Raw Cobalt",
+     "title_it": "Raccogli: Grezzo Cobalt",
      "description": [
       "Collect 8 Raw Cobalt.",
       "Raw materials feed every recipe of this Age."
@@ -14697,7 +14697,7 @@
      "ns": "chemica",
      "item": "chemica:raw_molybdenum",
      "title": "Gather: Raw Molybdenum",
-     "title_it": "Raccogli: Raw Molybdenum",
+     "title_it": "Raccogli: Grezzo Molybdenum",
      "description": [
       "Collect 8 Raw Molybdenum.",
       "Raw materials feed every recipe of this Age."
@@ -14733,7 +14733,7 @@
      "ns": "chemica",
      "item": "chemica:raw_tungsten",
      "title": "Gather: Raw Tungsten",
-     "title_it": "Raccogli: Raw Tungsten",
+     "title_it": "Raccogli: Grezzo Tungsten",
      "description": [
       "Collect 8 Raw Tungsten.",
       "Raw materials feed every recipe of this Age."
@@ -14769,7 +14769,7 @@
      "ns": "chemica",
      "item": "chemica:raw_vanadium",
      "title": "Gather: Raw Vanadium",
-     "title_it": "Raccogli: Raw Vanadium",
+     "title_it": "Raccogli: Grezzo Vanadium",
      "description": [
       "Collect 8 Raw Vanadium.",
       "Raw materials feed every recipe of this Age."
@@ -14805,7 +14805,7 @@
      "ns": "chemica",
      "item": "chemica:rutile_dust",
      "title": "Gather: Rutile Dust",
-     "title_it": "Raccogli: Rutile Dust",
+     "title_it": "Raccogli: Rutile Polvere",
      "description": [
       "Collect 8 Rutile Dust.",
       "Raw materials feed every recipe of this Age."
@@ -14841,7 +14841,7 @@
      "ns": "chemica",
      "item": "chemica:silicon_dust",
      "title": "Gather: Silicon Dust",
-     "title_it": "Raccogli: Silicon Dust",
+     "title_it": "Raccogli: Silicon Polvere",
      "description": [
       "Collect 8 Silicon Dust.",
       "Raw materials feed every recipe of this Age."
@@ -14913,7 +14913,7 @@
      "ns": "chemica",
      "item": "chemica:sodium_bisulfate_dust",
      "title": "Gather: Sodium Bisulfate Dust",
-     "title_it": "Raccogli: Sodium Bisulfate Dust",
+     "title_it": "Raccogli: Sodium Bisulfate Polvere",
      "description": [
       "Collect 8 Sodium Bisulfate Dust.",
       "Raw materials feed every recipe of this Age."
@@ -14949,7 +14949,7 @@
      "ns": "chemica",
      "item": "chemica:sodium_dust",
      "title": "Gather: Sodium Dust",
-     "title_it": "Raccogli: Sodium Dust",
+     "title_it": "Raccogli: Sodium Polvere",
      "description": [
       "Collect 8 Sodium Dust.",
       "Raw materials feed every recipe of this Age."
@@ -14985,7 +14985,7 @@
      "ns": "chemica",
      "item": "chemica:sodium_ingot",
      "title": "Gather: Sodium Ingot",
-     "title_it": "Raccogli: Sodium Ingot",
+     "title_it": "Raccogli: Sodium Lingotto",
      "description": [
       "Collect 8 Sodium Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -15057,7 +15057,7 @@
      "ns": "chemica",
      "item": "chemica:steel_based_tough_alloy",
      "title": "Gather: Steel Based Tough Alloy",
-     "title_it": "Raccogli: Steel Based Tough Alloy",
+     "title_it": "Raccogli: Acciaio Based Tough Alloy",
      "description": [
       "Collect 8 Steel Based Tough Alloy.",
       "Raw materials feed every recipe of this Age."
@@ -15093,7 +15093,7 @@
      "ns": "chemica",
      "item": "chemica:tantalum_dust",
      "title": "Gather: Tantalum Dust",
-     "title_it": "Raccogli: Tantalum Dust",
+     "title_it": "Raccogli: Tantalum Polvere",
      "description": [
       "Collect 8 Tantalum Dust.",
       "Raw materials feed every recipe of this Age."
@@ -15129,7 +15129,7 @@
      "ns": "chemica",
      "item": "chemica:tantalum_ingot",
      "title": "Gather: Tantalum Ingot",
-     "title_it": "Raccogli: Tantalum Ingot",
+     "title_it": "Raccogli: Tantalum Lingotto",
      "description": [
       "Collect 8 Tantalum Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -15165,7 +15165,7 @@
      "ns": "chemica",
      "item": "chemica:titanium_dust",
      "title": "Gather: Titanium Dust",
-     "title_it": "Raccogli: Titanium Dust",
+     "title_it": "Raccogli: Titanium Polvere",
      "description": [
       "Collect 8 Titanium Dust.",
       "Raw materials feed every recipe of this Age."
@@ -15201,7 +15201,7 @@
      "ns": "chemica",
      "item": "chemica:tungsten_carbide_dust",
      "title": "Gather: Tungsten Carbide Dust",
-     "title_it": "Raccogli: Tungsten Carbide Dust",
+     "title_it": "Raccogli: Tungsten Carbide Polvere",
      "description": [
       "Collect 8 Tungsten Carbide Dust.",
       "Raw materials feed every recipe of this Age."
@@ -15237,7 +15237,7 @@
      "ns": "chemica",
      "item": "chemica:tungsten_carbide_ingot",
      "title": "Gather: Tungsten Carbide Ingot",
-     "title_it": "Raccogli: Tungsten Carbide Ingot",
+     "title_it": "Raccogli: Tungsten Carbide Lingotto",
      "description": [
       "Collect 8 Tungsten Carbide Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -15273,7 +15273,7 @@
      "ns": "chemica",
      "item": "chemica:tungsten_dust",
      "title": "Gather: Tungsten Dust",
-     "title_it": "Raccogli: Tungsten Dust",
+     "title_it": "Raccogli: Tungsten Polvere",
      "description": [
       "Collect 8 Tungsten Dust.",
       "Raw materials feed every recipe of this Age."
@@ -15309,7 +15309,7 @@
      "ns": "chemica",
      "item": "chemica:tungsten_ingot",
      "title": "Gather: Tungsten Ingot",
-     "title_it": "Raccogli: Tungsten Ingot",
+     "title_it": "Raccogli: Tungsten Lingotto",
      "description": [
       "Collect 8 Tungsten Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -15345,7 +15345,7 @@
      "ns": "chemica",
      "item": "chemica:vanadium_dust",
      "title": "Gather: Vanadium Dust",
-     "title_it": "Raccogli: Vanadium Dust",
+     "title_it": "Raccogli: Vanadium Polvere",
      "description": [
       "Collect 8 Vanadium Dust.",
       "Raw materials feed every recipe of this Age."
@@ -15381,7 +15381,7 @@
      "ns": "chemica",
      "item": "chemica:vanadium_ingot",
      "title": "Gather: Vanadium Ingot",
-     "title_it": "Raccogli: Vanadium Ingot",
+     "title_it": "Raccogli: Vanadium Lingotto",
      "description": [
       "Collect 8 Vanadium Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -15417,7 +15417,7 @@
      "ns": "chemica",
      "item": "chemica:zinc_dust",
      "title": "Gather: Zinc Dust",
-     "title_it": "Raccogli: Zinc Dust",
+     "title_it": "Raccogli: Zinc Polvere",
      "description": [
       "Collect 8 Zinc Dust.",
       "Raw materials feed every recipe of this Age."
@@ -16711,7 +16711,7 @@
      "ns": "oritech",
      "item": "oritech:plutonium_dust",
      "title": "Gather: Plutonium Dust",
-     "title_it": "Raccogli: Plutonium Dust",
+     "title_it": "Raccogli: Plutonium Polvere",
      "description": [
       "Collect 8 Plutonium Dust.",
       "Raw materials feed every recipe of this Age."
@@ -16855,7 +16855,7 @@
      "ns": "powah",
      "item": "powah:crystal_blazing",
      "title": "Gather: Blazing Crystal",
-     "title_it": "Raccogli: Blazing Crystal",
+     "title_it": "Raccogli: Fiammeggiante Cristallo",
      "description": [
       "Collect 4 Blazing Crystal.",
       "Raw materials feed every recipe of this Age."
@@ -16891,7 +16891,7 @@
      "ns": "powah",
      "item": "powah:crystal_niotic",
      "title": "Gather: Niotic Crystal",
-     "title_it": "Raccogli: Niotic Crystal",
+     "title_it": "Raccogli: Niotic Cristallo",
      "description": [
       "Collect 4 Niotic Crystal.",
       "Raw materials feed every recipe of this Age."
@@ -16927,7 +16927,7 @@
      "ns": "powah",
      "item": "powah:crystal_nitro",
      "title": "Gather: Nitro Crystal",
-     "title_it": "Raccogli: Nitro Crystal",
+     "title_it": "Raccogli: Nitro Cristallo",
      "description": [
       "Collect 4 Nitro Crystal.",
       "Raw materials feed every recipe of this Age."
@@ -16963,7 +16963,7 @@
      "ns": "powah",
      "item": "powah:crystal_spirited",
      "title": "Gather: Spirited Crystal",
-     "title_it": "Raccogli: Spirited Crystal",
+     "title_it": "Raccogli: Spirited Cristallo",
      "description": [
       "Collect 4 Spirited Crystal.",
       "Raw materials feed every recipe of this Age."
@@ -16999,7 +16999,7 @@
      "ns": "powah",
      "item": "powah:steel_energized",
      "title": "Gather: Energized Steel",
-     "title_it": "Raccogli: Energized Steel",
+     "title_it": "Raccogli: Energized Acciaio",
      "description": [
       "Collect 8 Energized Steel.",
       "Raw materials feed every recipe of this Age."
@@ -17035,7 +17035,7 @@
      "ns": "powah",
      "item": "powah:uraninite_raw",
      "title": "Gather: Raw Uraninite",
-     "title_it": "Raccogli: Raw Uraninite",
+     "title_it": "Raccogli: Grezzo Uraninite",
      "description": [
       "Collect 8 Raw Uraninite.",
       "Raw materials feed every recipe of this Age."
@@ -17071,7 +17071,7 @@
      "ns": "refinedstorage",
      "item": "refinedstorage:quartz_enriched_copper",
      "title": "Gather: Quartz Enriched Copper",
-     "title_it": "Raccogli: Quartz Enriched Copper",
+     "title_it": "Raccogli: Quartz Enriched Rame",
      "description": [
       "Collect 8 Quartz Enriched Copper.",
       "Raw materials feed every recipe of this Age."
@@ -17107,7 +17107,7 @@
      "ns": "refinedstorage",
      "item": "refinedstorage:quartz_enriched_iron",
      "title": "Gather: Quartz Enriched Iron",
-     "title_it": "Raccogli: Quartz Enriched Iron",
+     "title_it": "Raccogli: Quartz Enriched Ferro",
      "description": [
       "Collect 8 Quartz Enriched Iron.",
       "Raw materials feed every recipe of this Age."
@@ -17283,7 +17283,7 @@
      "ns": "legendary_monsters",
      "structure": "legendary_monsters:mossy_temple",
      "title": "Locate: Mossy Temple",
-     "title_it": "Trova: Mossy Temple",
+     "title_it": "Trova: Mossy Tempio",
      "description": [
       "Find a Mossy Temple (legendary_monsters).",
       "Explorer's Compass can locate structures."

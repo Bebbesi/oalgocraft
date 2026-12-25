@@ -46,7 +46,7 @@
       "From: Bee Bomb"
      ],
      "description_it": [
-      "Crea BombApe Aggravante (crafting).",
+      "Crea BombApe Aggravante (fabbricazione).",
       "Ingredienti: BombApe"
      ],
      "depth": 1,
@@ -84,7 +84,7 @@
       "From: Ghostly Comb"
      ],
      "description_it": [
-      "Crea Blocco di Favo Fantasma (crafting).",
+      "Crea Blocco di Favo Fantasma (fabbricazione).",
       "Ingredienti: Favo Fantasma"
      ],
      "depth": 1,
@@ -122,7 +122,7 @@
       "From: Milky Comb"
      ],
      "description_it": [
-      "Crea Blocco di Favo al Latte (crafting).",
+      "Crea Blocco di Favo al Latte (fabbricazione).",
       "Ingredienti: Favo al Latte"
      ],
      "depth": 1,
@@ -160,7 +160,7 @@
       "From: Powdery Comb"
      ],
      "description_it": [
-      "Crea Blocco di Favo Polveroso (crafting).",
+      "Crea Blocco di Favo Polveroso (fabbricazione).",
       "Ingredienti: Favo Polveroso"
      ],
      "depth": 1,
@@ -198,7 +198,7 @@
       "From: Comb Block"
      ],
      "description_it": [
-      "Crea Favo (crafting).",
+      "Crea Favo (fabbricazione).",
       "Ingredienti: Blocco di Favo"
      ],
      "depth": 1,
@@ -236,7 +236,7 @@
       "From: Draconic Dust"
      ],
      "description_it": [
-      "Crea Pezzo Draconico (crafting).",
+      "Crea Pezzo Draconico (fabbricazione).",
       "Ingredienti: Polvere Draconica"
      ],
      "depth": 1,
@@ -274,7 +274,7 @@
       "From: Wax Block"
      ],
      "description_it": [
-      "Crea Cera (crafting).",
+      "Crea Cera (fabbricazione).",
       "Ingredienti: Nido di Cera"
      ],
      "depth": 1,
@@ -312,7 +312,7 @@
       "From: Aggravating Bee Bomb"
      ],
      "description_it": [
-      "Crea BombApe (crafting).",
+      "Crea BombApe (fabbricazione).",
       "Ingredienti: BombApe Aggravante"
      ],
      "depth": 2,
@@ -350,7 +350,7 @@
       "From: Honeycomb"
      ],
      "description_it": [
-      "Crea Blocco di Favo (crafting).",
+      "Crea Blocco di Favo (fabbricazione).",
       "Ingredienti: Favo"
      ],
      "depth": 2,
@@ -388,7 +388,7 @@
       "From: Ghostly Comb Block"
      ],
      "description_it": [
-      "Crea Favo Fantasma (crafting).",
+      "Crea Favo Fantasma (fabbricazione).",
       "Ingredienti: Blocco di Favo Fantasma"
      ],
      "depth": 2,
@@ -426,7 +426,7 @@
       "From: Milky Comb Block"
      ],
      "description_it": [
-      "Crea Favo al Latte (crafting).",
+      "Crea Favo al Latte (fabbricazione).",
       "Ingredienti: Blocco di Favo al Latte"
      ],
      "depth": 2,
@@ -464,7 +464,7 @@
       "From: Powdery Comb Block"
      ],
      "description_it": [
-      "Crea Favo Polveroso (crafting).",
+      "Crea Favo Polveroso (fabbricazione).",
       "Ingredienti: Blocco di Favo Polveroso"
      ],
      "depth": 2,
@@ -502,7 +502,7 @@
       "From: Draconic Chunk, Egg"
      ],
      "description_it": [
-      "Crea Uovo di Drago Inattivo (crafting).",
+      "Crea Uovo di Drago Inattivo (fabbricazione).",
       "Ingredienti: Pezzo Draconico, Uovo"
      ],
      "depth": 2,
@@ -541,7 +541,7 @@
       "From: Wooden Sword, Oak Log"
      ],
      "description_it": [
-      "Crea Nido di Quercia (crafting).",
+      "Crea Nido di Quercia (fabbricazione).",
       "Ingredienti: Spada di legno, Tronco di quercia"
      ],
      "depth": 2,
@@ -580,7 +580,7 @@
       "From: Wooden Sword, Snow Block"
      ],
      "description_it": [
-      "Crea Nido della Neve (crafting).",
+      "Crea Nido della Neve (fabbricazione).",
       "Ingredienti: Spada di legno, Blocco di neve"
      ],
      "depth": 2,
@@ -619,7 +619,7 @@
       "From: Wax"
      ],
      "description_it": [
-      "Crea Nido di Cera (crafting).",
+      "Crea Nido di Cera (fabbricazione).",
       "Ingredienti: Cera"
      ],
      "depth": 2,
@@ -651,13 +651,13 @@
      "ns": "productivebees",
      "item": "productivebees:expansion_box_upgrade_aquatic_river",
      "title": "Craft: River Expansion Box",
-     "title_it": "Crea: River Expansion Box",
+     "title_it": "Crea: Fiume Expansion Box",
      "description": [
       "Make River Expansion Box (crafting).",
       "From: River Planks, Honeycomb"
      ],
      "description_it": [
-      "Crea River Expansion Box (crafting).",
+      "Crea River Expansion Box (fabbricazione).",
       "Ingredienti: Assi del fiume, Favo"
      ],
      "depth": 3,
@@ -697,7 +697,7 @@
       "From: Wooden Sword, Glowstone"
      ],
      "description_it": [
-      "Crea Nido di Luminite (crafting).",
+      "Crea Nido di Luminite (fabbricazione).",
       "Ingredienti: Spada di legno, Luminite"
      ],
      "depth": 3,
@@ -736,7 +736,7 @@
       "From: Wooden Sword, Soul Sand"
      ],
      "description_it": [
-      "Crea Nido della Sabbia delle Anime (crafting).",
+      "Crea Nido della Sabbia delle Anime (fabbricazione).",
       "Ingredienti: Spada di legno, Sabbia delle anime"
      ],
      "depth": 3,
@@ -775,7 +775,7 @@
       "From: Wooden Sword, Sugar Cane"
      ],
      "description_it": [
-      "Crea Nido di Canna (crafting).",
+      "Crea Nido di Canna (fabbricazione).",
       "Ingredienti: Spada di legno, Canna da zucchero"
      ],
      "depth": 3,
@@ -814,7 +814,7 @@
       "From: Bamboo, String"
      ],
      "description_it": [
-      "Crea Nido di Bamboo (crafting).",
+      "Crea Nido di Bamboo (fabbricazione).",
       "Ingredienti: Bambù, Cordicella"
      ],
      "depth": 4,
@@ -853,7 +853,7 @@
       "From: Oak Planks, Honeycomb"
      ],
      "description_it": [
-      "Crea Kit di Espansione di Quercia (crafting).",
+      "Crea Kit di Espansione di Quercia (fabbricazione).",
       "Ingredienti: Assi di quercia, Favo"
      ],
      "depth": 4,
@@ -893,7 +893,7 @@
       "From: Prismarine Shard, Honeycomb"
      ],
      "description_it": [
-      "Crea Kit di Espansione di Blocco di Serpente (crafting).",
+      "Crea Kit di Espansione di Blocco di Serpente (fabbricazione).",
       "Ingredienti: Scheggia di prismarino, Favo"
      ],
      "depth": 4,
@@ -933,7 +933,7 @@
       "From: Driftwood Planks, Honeycomb"
      ],
      "description_it": [
-      "Crea Driftwood Expansion Box (crafting).",
+      "Crea Driftwood Expansion Box (fabbricazione).",
       "Ingredienti: Assi di legno alla deriva, Favo"
      ],
      "depth": 4,
@@ -973,7 +973,7 @@
       "From: Honeycomb, Honey Bottle"
      ],
      "description_it": [
-      "Crea Delizia di Miele (crafting).",
+      "Crea Delizia di Miele (fabbricazione).",
       "Ingredienti: Favo, Ampolla di miele"
      ],
      "depth": 4,
@@ -1013,7 +1013,7 @@
       "From: Dark Oak Log, Honey Block"
      ],
      "description_it": [
-      "Crea Gabbia per Api (crafting).",
+      "Crea Gabbia per Api (fabbricazione).",
       "Ingredienti: Tronco di quercia scura, Blocco di miele"
      ],
      "depth": 5,
@@ -1052,7 +1052,7 @@
       "From: Paper, Acacia Expansion Box"
      ],
      "description_it": [
-      "Crea Canvas Expansion Box (crafting).",
+      "Crea Canvas Expansion Box (fabbricazione).",
       "Ingredienti: Carta, Kit di Espansione d'Acacia"
      ],
      "depth": 5,
@@ -1091,7 +1091,7 @@
       "From: Fishing Rod, Honey Treat"
      ],
      "description_it": [
-      "Crea Delicatezza su Bastone (crafting).",
+      "Crea Delicatezza su Bastone (fabbricazione).",
       "Ingredienti: Canna da pesca, Delizia di Miele"
      ],
      "depth": 5,
@@ -1131,7 +1131,7 @@
       "From: Wooden Sword, Gravel"
      ],
      "description_it": [
-      "Crea Nido di Ghiaia (crafting).",
+      "Crea Nido di Ghiaia (fabbricazione).",
       "Ingredienti: Spada di legno, Ghiaia"
      ],
      "depth": 6,
@@ -1170,7 +1170,7 @@
       "From: Wooden Sword, Sand"
      ],
      "description_it": [
-      "Crea Nido di Sabbia (crafting).",
+      "Crea Nido di Sabbia (fabbricazione).",
       "Ingredienti: Spada di legno, Sabbia"
      ],
      "depth": 7,
@@ -1209,7 +1209,7 @@
       "From: Wooden Sword, Coarse Dirt"
      ],
      "description_it": [
-      "Crea Nido di Terra (crafting).",
+      "Crea Nido di Terra (fabbricazione).",
       "Ingredienti: Spada di legno, Terra brulla"
      ],
      "depth": 9,
@@ -1248,7 +1248,7 @@
       "From: Aspen Planks, Honeycomb, Oak Beehive, Campfire, Crab Claw"
      ],
      "description_it": [
-      "Crea Advanced Aspen Beehive (crafting).",
+      "Crea Advanced Aspen Beehive (fabbricazione).",
       "Ingredienti: Assi di aspen, Favo, Oak Beehive, Fuoco da campo, Chela di granchio"
      ],
      "depth": 18,
@@ -1292,7 +1292,7 @@
       "From: Grimwood Planks, Honeycomb, Oak Beehive, Campfire, Crab Claw"
      ],
      "description_it": [
-      "Crea Advanced Grimwood Beehive (crafting).",
+      "Crea Advanced Grimwood Beehive (fabbricazione).",
       "Ingredienti: Assi cupi, Favo, Oak Beehive, Fuoco da campo, Chela di granchio"
      ],
      "depth": 18,
@@ -1336,7 +1336,7 @@
       "From: Kousa Planks, Honeycomb, Oak Beehive, Campfire, Crab Claw"
      ],
      "description_it": [
-      "Crea Advanced Kousa Beehive (crafting).",
+      "Crea Advanced Kousa Beehive (fabbricazione).",
       "Ingredienti: Assi di kousa, Favo, Oak Beehive, Fuoco da campo, Chela di granchio"
      ],
      "depth": 18,
@@ -1380,7 +1380,7 @@
       "From: Morado Planks, Honeycomb, Oak Beehive, Campfire, Crab Claw"
      ],
      "description_it": [
-      "Crea Advanced Morado Beehive (crafting).",
+      "Crea Advanced Morado Beehive (fabbricazione).",
       "Ingredienti: Assi di leopardo, Favo, Oak Beehive, Fuoco da campo, Chela di granchio"
      ],
      "depth": 18,
@@ -1424,7 +1424,7 @@
       "From: Rosewood Planks, Honeycomb, Oak Beehive, Campfire, Crab Claw"
      ],
      "description_it": [
-      "Crea Advanced Rosewood Beehive (crafting).",
+      "Crea Advanced Rosewood Beehive (fabbricazione).",
       "Ingredienti: Assi di palissandro, Favo, Oak Beehive, Fuoco da campo, Chela di granchio"
      ],
      "depth": 18,
@@ -1468,7 +1468,7 @@
       "From: Yucca Planks, Honeycomb, Oak Beehive, Campfire, Crab Claw"
      ],
      "description_it": [
-      "Crea Advanced Yucca Beehive (crafting).",
+      "Crea Advanced Yucca Beehive (fabbricazione).",
       "Ingredienti: Assi di yucca, Favo, Oak Beehive, Fuoco da campo, Chela di granchio"
      ],
      "depth": 18,
@@ -1512,7 +1512,7 @@
       "From: Maple Planks, Honeycomb, Oak Beehive, Campfire, Crab Claw"
      ],
      "description_it": [
-      "Crea Advanced Maple Beehive (crafting).",
+      "Crea Advanced Maple Beehive (fabbricazione).",
       "Ingredienti: Assi d'acero, Favo, Oak Beehive, Fuoco da campo, Chela di granchio"
      ],
      "depth": 18,
@@ -1556,7 +1556,7 @@
       "From: Dead Planks, Honeycomb, Oak Beehive, Campfire, Crab Claw"
      ],
      "description_it": [
-      "Crea Advanced Dead Beehive (crafting).",
+      "Crea Advanced Dead Beehive (fabbricazione).",
       "Ingredienti: Assi di legno morto, Favo, Oak Beehive, Fuoco da campo, Chela di granchio"
      ],
      "depth": 18,
@@ -1600,7 +1600,7 @@
       "From: Fir Planks, Honeycomb, Oak Beehive, Campfire, Crab Claw"
      ],
      "description_it": [
-      "Crea Advanced Fir Beehive (crafting).",
+      "Crea Advanced Fir Beehive (fabbricazione).",
       "Ingredienti: Assi di pino, Favo, Oak Beehive, Fuoco da campo, Chela di granchio"
      ],
      "depth": 18,
@@ -1644,7 +1644,7 @@
       "From: Magic Planks, Honeycomb, Oak Beehive, Campfire, Crab Claw"
      ],
      "description_it": [
-      "Crea Advanced Magic Beehive (crafting).",
+      "Crea Advanced Magic Beehive (fabbricazione).",
       "Ingredienti: Assi di legno magico, Favo, Oak Beehive, Fuoco da campo, Chela di granchio"
      ],
      "depth": 18,
@@ -1688,7 +1688,7 @@
       "From: Palm Planks, Honeycomb, Oak Beehive, Campfire, Crab Claw"
      ],
      "description_it": [
-      "Crea Advanced Palm Beehive (crafting).",
+      "Crea Advanced Palm Beehive (fabbricazione).",
       "Ingredienti: Assi di palma, Favo, Oak Beehive, Fuoco da campo, Chela di granchio"
      ],
      "depth": 18,
@@ -1732,7 +1732,7 @@
       "From: Oak Planks, Honeycomb, Oak Beehive, Campfire, Crab Claw"
      ],
      "description_it": [
-      "Crea Alveare di Quercia Avanzato (crafting).",
+      "Crea Alveare di Quercia Avanzato (fabbricazione).",
       "Ingredienti: Assi di quercia, Favo, Oak Beehive, Fuoco da campo, Chela di granchio"
      ],
      "depth": 18,
@@ -1776,7 +1776,7 @@
       "From: Prismarine Shard, Honeycomb, Oak Beehive, Campfire, Crab Claw"
      ],
      "description_it": [
-      "Crea Alveare di Blocco Serpente Avanzato (crafting).",
+      "Crea Alveare di Blocco Serpente Avanzato (fabbricazione).",
       "Ingredienti: Scheggia di prismarino, Favo, Oak Beehive, Fuoco da campo, Chela di granchio"
      ],
      "depth": 18,
@@ -1820,7 +1820,7 @@
       "From: Driftwood Planks, Honeycomb, Oak Beehive, Campfire, Crab Claw"
      ],
      "description_it": [
-      "Crea Advanced Driftwood Beehive (crafting).",
+      "Crea Advanced Driftwood Beehive (fabbricazione).",
       "Ingredienti: Assi di legno alla deriva, Favo, Oak Beehive, Fuoco da campo, Chela di granchio"
      ],
      "depth": 18,
@@ -1858,13 +1858,13 @@
      "ns": "productivebees",
      "item": "productivebees:advanced_upgrade_aquatic_river_beehive",
      "title": "Craft: Advanced River Beehive",
-     "title_it": "Crea: Advanced River Beehive",
+     "title_it": "Crea: Advanced Fiume Beehive",
      "description": [
       "Make Advanced River Beehive (crafting).",
       "From: River Planks, Honeycomb, Oak Beehive, Campfire, Crab Claw"
      ],
      "description_it": [
-      "Crea Advanced River Beehive (crafting).",
+      "Crea Advanced River Beehive (fabbricazione).",
       "Ingredienti: Assi del fiume, Favo, Oak Beehive, Fuoco da campo, Chela di granchio"
      ],
      "depth": 18,
@@ -1908,7 +1908,7 @@
       "From: Grindstone, Cauldron"
      ],
      "description_it": [
-      "Crea Centrifuga (crafting).",
+      "Crea Centrifuga (fabbricazione).",
       "Ingredienti: Mola, Calderone"
      ],
      "depth": 18,
@@ -1948,7 +1948,7 @@
       "From: Paper, Advanced Acacia Beehive"
      ],
      "description_it": [
-      "Crea Advanced Canvas Beehive (crafting).",
+      "Crea Advanced Canvas Beehive (fabbricazione).",
       "Ingredienti: Carta, Alveare d'Acacia Avanzato"
      ],
      "depth": 19,
@@ -2021,7 +2021,7 @@
       "From: Aloe Bundle"
      ],
      "description_it": [
-      "Crea Foglie di aloe (crafting).",
+      "Crea Foglie di aloe (fabbricazione).",
       "Ingredienti: Fascio di aloe"
      ],
      "depth": 1,
@@ -2059,7 +2059,7 @@
       "From: Arid Sand"
      ],
      "description_it": [
-      "Crea Arenaria arida (crafting).",
+      "Crea Arenaria arida (fabbricazione).",
       "Ingredienti: Sabbia arida"
      ],
      "depth": 1,
@@ -2097,7 +2097,7 @@
       "From: Barrel Cactus Batch"
      ],
      "description_it": [
-      "Crea Cactus barile (crafting).",
+      "Crea Cactus barile (fabbricazione).",
       "Ingredienti: Fascio di cactus barile"
      ],
      "depth": 1,
@@ -2135,7 +2135,7 @@
       "From: Carmine Block"
      ],
      "description_it": [
-      "Crea Carmine Husk (crafting).",
+      "Crea Carmine Husk (fabbricazione).",
       "Ingredienti: Carmine Block"
      ],
      "depth": 1,
@@ -2173,7 +2173,7 @@
       "From: Crate of Currant"
      ],
      "description_it": [
-      "Crea Currant (crafting).",
+      "Crea Currant (fabbricazione).",
       "Ingredienti: Crate of Currant"
      ],
      "depth": 1,
@@ -2211,7 +2211,7 @@
       "From: Ivory Travertine"
      ],
      "description_it": [
-      "Crea Travertino avorio inciso (stonecutting).",
+      "Crea Travertino avorio inciso (tagliapietre).",
       "Ingredienti: Travertino avorio"
      ],
      "depth": 1,
@@ -2249,7 +2249,7 @@
       "From: Peach Travertine"
      ],
      "description_it": [
-      "Crea Travertino pesca inciso (stonecutting).",
+      "Crea Travertino pesca inciso (tagliapietre).",
       "Ingredienti: Travertino pesca"
      ],
      "depth": 1,
@@ -2287,7 +2287,7 @@
       "From: Persimmon Travertine"
      ],
      "description_it": [
-      "Crea travertino arancione rosato inciso (stonecutting).",
+      "Crea travertino arancione rosato inciso (tagliapietre).",
       "Ingredienti: Travertino arancione rosato"
      ],
      "depth": 1,
@@ -2325,7 +2325,7 @@
       "From: Saffron Travertine"
      ],
      "description_it": [
-      "Crea Travertino vermiglio inciso (stonecutting).",
+      "Crea Travertino vermiglio inciso (tagliapietre).",
       "Ingredienti: Travertino vermiglio"
      ],
      "depth": 1,
@@ -2357,13 +2357,13 @@
      "ns": "atmospheric",
      "item": "atmospheric:dragon_fruit",
      "title": "Craft: Dragon Fruit",
-     "title_it": "Crea: Dragon Fruit",
+     "title_it": "Crea: Drago Fruit",
      "description": [
       "Make Dragon Fruit (crafting).",
       "From: Crate of Dragon Fruit"
      ],
      "description_it": [
-      "Crea Dragon Fruit (crafting).",
+      "Crea Dragon Fruit (fabbricazione).",
       "Ingredienti: Crate of Dragon Fruit"
      ],
      "depth": 1,
@@ -2395,13 +2395,13 @@
      "ns": "atmospheric",
      "item": "atmospheric:golden_dragon_fruit",
      "title": "Craft: Golden Dragon Fruit",
-     "title_it": "Crea: Golden Dragon Fruit",
+     "title_it": "Crea: Dorato Drago Fruit",
      "description": [
       "Make Golden Dragon Fruit (crafting).",
       "From: Crate of Golden Dragon Fruit"
      ],
      "description_it": [
-      "Crea Golden Dragon Fruit (crafting).",
+      "Crea Golden Dragon Fruit (fabbricazione).",
       "Ingredienti: Crate of Golden Dragon Fruit"
      ],
      "depth": 1,
@@ -2439,7 +2439,7 @@
       "From: Kousa Log"
      ],
      "description_it": [
-      "Crea Assi di kousa (crafting).",
+      "Crea Assi di kousa (fabbricazione).",
       "Ingredienti: Tronco di kousa"
      ],
      "depth": 1,
@@ -2477,7 +2477,7 @@
       "From: Crate of Oranges"
      ],
      "description_it": [
-      "Crea Orange (crafting).",
+      "Crea Orange (fabbricazione).",
       "Ingredienti: Crate of Oranges"
      ],
      "depth": 1,
@@ -2515,7 +2515,7 @@
       "From: Crate of Passion Fruit"
      ],
      "description_it": [
-      "Crea Frutto della passione (crafting).",
+      "Crea Frutto della passione (fabbricazione).",
       "Ingredienti: Cassa di frutto della passione"
      ],
      "depth": 1,
@@ -2553,7 +2553,7 @@
       "From: Rosewood Log"
      ],
      "description_it": [
-      "Crea Assi di palissandro (crafting).",
+      "Crea Assi di palissandro (fabbricazione).",
       "Ingredienti: Tronco di palissandro"
      ],
      "depth": 1,
@@ -2591,7 +2591,7 @@
       "From: Crate of Shimmering Passion Fruit"
      ],
      "description_it": [
-      "Crea Frutto della passione (crafting).",
+      "Crea Frutto della passione (fabbricazione).",
       "Ingredienti: Cassa di frutto della passione scintillante"
      ],
      "depth": 1,
@@ -2629,7 +2629,7 @@
       "From: Cask of Yucca Fruit"
      ],
      "description_it": [
-      "Crea Frutto di yucca (crafting).",
+      "Crea Frutto di yucca (fabbricazione).",
       "Ingredienti: Barile di yucca"
      ],
      "depth": 1,
@@ -2667,7 +2667,7 @@
       "From: Aspen Log"
      ],
      "description_it": [
-      "Crea Assi di aspen (crafting).",
+      "Crea Assi di aspen (fabbricazione).",
       "Ingredienti: Tronco di aspen"
      ],
      "depth": 2,
@@ -2705,7 +2705,7 @@
       "From: Carmine Husk"
      ],
      "description_it": [
-      "Crea Carmine Shingles (crafting).",
+      "Crea Carmine Shingles (fabbricazione).",
       "Ingredienti: Carmine Husk"
      ],
      "depth": 2,
@@ -2743,7 +2743,7 @@
       "From: Kousa Planks"
      ],
      "description_it": [
-      "Crea Barca di kousa (crafting).",
+      "Crea Barca di kousa (fabbricazione).",
       "Ingredienti: Assi di kousa"
      ],
      "depth": 2,
@@ -2775,13 +2775,13 @@
      "ns": "atmospheric",
      "item": "atmospheric:laurel_planks",
      "title": "Craft: Laurel Planks",
-     "title_it": "Crea: Laurel Planks",
+     "title_it": "Crea: Laurel Assi",
      "description": [
-      "Make Laurel Planks (cutting).",
+      "Make Laurel Planks (crafting).",
       "From: Stripped Laurel Log"
      ],
      "description_it": [
-      "Crea Laurel Planks (cutting).",
+      "Crea Laurel Assi (fabbricazione).",
       "Ingredienti: Stripped Laurel Log"
      ],
      "depth": 2,
@@ -2815,11 +2815,11 @@
      "title": "Craft: Morado Planks",
      "title_it": "Crea: Assi di leopardo",
      "description": [
-      "Make Morado Planks (cutting).",
+      "Make Morado Planks (crafting).",
       "From: Stripped Morado Log"
      ],
      "description_it": [
-      "Crea Assi di leopardo (cutting).",
+      "Crea Assi di leopardo (fabbricazione).",
       "Ingredienti: Tronco di leopardo scortecciato"
      ],
      "depth": 2,
@@ -2857,7 +2857,7 @@
       "From: Passion Fruit, Egg"
      ],
      "description_it": [
-      "Crea Crostata di frutto della passione (crafting).",
+      "Crea Crostata di frutto della passione (fabbricazione).",
       "Ingredienti: Frutto della passione, Uovo"
      ],
      "depth": 2,
@@ -2896,7 +2896,7 @@
       "From: Yucca Fruit"
      ],
      "description_it": [
-      "Crea Frutto di yucca arrostito (smoking).",
+      "Crea Frutto di yucca arrostito (affumicatura).",
       "Ingredienti: Frutto di yucca"
      ],
      "depth": 2,
@@ -2934,7 +2934,7 @@
       "From: Shimmering Passion Fruit"
      ],
      "description_it": [
-      "Crea Cassa di frutto della passione scintillante (crafting).",
+      "Crea Cassa di frutto della passione scintillante (fabbricazione).",
       "Ingredienti: Frutto della passione"
      ],
      "depth": 2,
@@ -2972,7 +2972,7 @@
       "From: Arid Sandstone"
      ],
      "description_it": [
-      "Crea Arenaria arida liscia (smelting).",
+      "Crea Arenaria arida liscia (fusione).",
       "Ingredienti: Arenaria arida"
      ],
      "depth": 2,
@@ -3010,7 +3010,7 @@
       "From: Aloe Gel Block, Glass Bottle"
      ],
      "description_it": [
-      "Crea Ampolla di gel di aloe (crafting).",
+      "Crea Ampolla di gel di aloe (fabbricazione).",
       "Ingredienti: Blocco di gel di aloe, Ampolla"
      ],
      "depth": 3,
@@ -3049,7 +3049,7 @@
       "From: Arid Sand"
      ],
      "description_it": [
-      "Crea Arid Glass (smelting).",
+      "Crea Arid Glass (fusione).",
       "Ingredienti: Sabbia arida"
      ],
      "depth": 3,
@@ -3083,11 +3083,11 @@
      "title": "Craft: Aspen Door",
      "title_it": "Crea: Porta di aspen",
      "description": [
-      "Make Aspen Door (cutting).",
+      "Make Aspen Door (crafting).",
       "From: Aspen Planks"
      ],
      "description_it": [
-      "Crea Porta di aspen (cutting).",
+      "Crea Porta di aspen (fabbricazione).",
       "Ingredienti: Assi di aspen"
      ],
      "depth": 3,
@@ -3125,7 +3125,7 @@
       "From: Carmine Shingles"
      ],
      "description_it": [
-      "Crea Carmine Pavement (stonecutting).",
+      "Crea Carmine Pavement (tagliapietre).",
       "Ingredienti: Carmine Shingles"
      ],
      "depth": 3,
@@ -3159,11 +3159,11 @@
      "title": "Craft: Grimwood Planks",
      "title_it": "Crea: Assi cupi",
      "description": [
-      "Make Grimwood Planks (cutting).",
+      "Make Grimwood Planks (crafting).",
       "From: Stripped Grimwood"
      ],
      "description_it": [
-      "Crea Assi cupi (cutting).",
+      "Crea Assi cupi (fabbricazione).",
       "Ingredienti: Legno cupo scortecciato"
      ],
      "depth": 3,
@@ -3197,11 +3197,11 @@
      "title": "Craft: Yucca Planks",
      "title_it": "Crea: Assi di yucca",
      "description": [
-      "Make Yucca Planks (cutting).",
+      "Make Yucca Planks (crafting).",
       "From: Stripped Yucca Wood"
      ],
      "description_it": [
-      "Crea Assi di yucca (cutting).",
+      "Crea Assi di yucca (fabbricazione).",
       "Ingredienti: Legno di yucca scortecciato"
      ],
      "depth": 3,
@@ -3239,7 +3239,7 @@
       "From: Orange, Sugar"
      ],
      "description_it": [
-      "Crea Candied Orange Slices (crafting).",
+      "Crea Candied Orange Slices (fabbricazione).",
       "Ingredienti: Orange, Zucchero"
      ],
      "depth": 4,
@@ -3279,7 +3279,7 @@
       "From: Currant, Sugar, Egg"
      ],
      "description_it": [
-      "Crea Currant Muffin (crafting).",
+      "Crea Currant Muffin (fabbricazione).",
       "Ingredienti: Currant, Zucchero, Uovo"
      ],
      "depth": 4,
@@ -3320,7 +3320,7 @@
       "From: Ivory Travertine, Cobblestone"
      ],
      "description_it": [
-      "Crea Dolerite (crafting).",
+      "Crea Dolerite (fabbricazione).",
       "Ingredienti: Travertino avorio, Pietrisco"
      ],
      "depth": 4,
@@ -3359,7 +3359,7 @@
       "From: Orange, Sweet Berries, Cocoa Beans, Egg, Milk Bucket"
      ],
      "description_it": [
-      "Crea Orange Pudding (crafting).",
+      "Crea Orange Pudding (fabbricazione).",
       "Ingredienti: Orange, Bacche dolci, Fave di cacao, Uovo, Secchio di latte"
      ],
      "depth": 4,
@@ -3402,7 +3402,7 @@
       "From: Roasted Yucca Fruit, Aloe Gel Bottle, Wheat, Yucca Flower"
      ],
      "description_it": [
-      "Crea Torta di yucca (crafting).",
+      "Crea Torta di yucca (fabbricazione).",
       "Ingredienti: Frutto di yucca arrostito, Ampolla di gel di aloe, Grano, Fiore di yucca"
      ],
      "depth": 4,
@@ -3444,7 +3444,7 @@
       "From: Dolerite"
      ],
      "description_it": [
-      "Crea Polished Dolerite (stonecutting).",
+      "Crea Polished Dolerite (tagliapietre).",
       "Ingredienti: Dolerite"
      ],
      "depth": 5,
@@ -3482,7 +3482,7 @@
       "From: Bowl, Orange, Ice Cubes, Sugar"
      ],
      "description_it": [
-      "Crea Orange Sorbet (crafting).",
+      "Crea Orange Sorbet (fabbricazione).",
       "Ingredienti: Ciotola, Orange, Cubetti di ghiaccio, Zucchero"
      ],
      "depth": 6,
@@ -3525,7 +3525,7 @@
       "From: Bowl, Passion Fruit, Ice Cubes, Sugar"
      ],
      "description_it": [
-      "Crea Sorbetto di frutto della passione (crafting).",
+      "Crea Sorbetto di frutto della passione (fabbricazione).",
       "Ingredienti: Ciotola, Frutto della passione, Cubetti di ghiaccio, Zucchero"
      ],
      "depth": 6,
@@ -3596,13 +3596,13 @@
      "ns": "biomesoplenty",
      "item": "biomesoplenty:brimstone_bricks",
      "title": "Craft: Brimstone Bricks",
-     "title_it": "Crea: Brimstone Bricks",
+     "title_it": "Crea: Brimstone Mattoni",
      "description": [
       "Make Brimstone Bricks (stonecutting).",
       "From: Brimstone"
      ],
      "description_it": [
-      "Crea Brimstone Bricks (stonecutting).",
+      "Crea Brimstone Bricks (tagliapietre).",
       "Ingredienti: Brimstone"
      ],
      "depth": 1,
@@ -3634,13 +3634,13 @@
      "ns": "biomesoplenty",
      "item": "biomesoplenty:empyreal_planks",
      "title": "Craft: Empyreal Planks",
-     "title_it": "Crea: Empyreal Planks",
+     "title_it": "Crea: Empyreal Assi",
      "description": [
       "Make Empyreal Planks (crafting).",
       "From: Empyreal Log"
      ],
      "description_it": [
-      "Crea Empyreal Planks (crafting).",
+      "Crea Empyreal Planks (fabbricazione).",
       "Ingredienti: Empyreal Log"
      ],
      "depth": 1,
@@ -3678,7 +3678,7 @@
       "From: Hellbark Log"
      ],
      "description_it": [
-      "Crea Assi di corteccia infernale (crafting).",
+      "Crea Assi di corteccia infernale (fabbricazione).",
       "Ingredienti: Tronco di corteccia infernale"
      ],
      "depth": 1,
@@ -3716,7 +3716,7 @@
       "From: White Sand"
      ],
      "description_it": [
-      "Crea Arenaria bianca (crafting).",
+      "Crea Arenaria bianca (fabbricazione).",
       "Ingredienti: Sabbia bianca"
      ],
      "depth": 1,
@@ -3754,7 +3754,7 @@
       "From: White Sandstone"
      ],
      "description_it": [
-      "Crea Arenaria bianca incisa (stonecutting).",
+      "Crea Arenaria bianca incisa (tagliapietre).",
       "Ingredienti: Arenaria bianca"
      ],
      "depth": 2,
@@ -3792,7 +3792,7 @@
       "From: Empyreal Planks"
      ],
      "description_it": [
-      "Crea Empyreal Boat (crafting).",
+      "Crea Empyreal Boat (fabbricazione).",
       "Ingredienti: Empyreal Planks"
      ],
      "depth": 2,
@@ -3826,11 +3826,11 @@
      "title": "Craft: Empyreal Door",
      "title_it": "Crea: Empyreal Door",
      "description": [
-      "Make Empyreal Door (cutting).",
+      "Make Empyreal Door (crafting).",
       "From: Empyreal Planks"
      ],
      "description_it": [
-      "Crea Empyreal Door (cutting).",
+      "Crea Empyreal Door (fabbricazione).",
       "Ingredienti: Empyreal Planks"
      ],
      "depth": 2,
@@ -3868,7 +3868,7 @@
       "From: Hellbark Planks"
      ],
      "description_it": [
-      "Crea Barca di corteccia infernale (crafting).",
+      "Crea Barca di corteccia infernale (fabbricazione).",
       "Ingredienti: Assi di corteccia infernale"
      ],
      "depth": 2,
@@ -3902,11 +3902,11 @@
      "title": "Craft: Hellbark Door",
      "title_it": "Crea: Porta di corteccia infernale",
      "description": [
-      "Make Hellbark Door (cutting).",
+      "Make Hellbark Door (crafting).",
       "From: Hellbark Planks"
      ],
      "description_it": [
-      "Crea Porta di corteccia infernale (cutting).",
+      "Crea Porta di corteccia infernale (fabbricazione).",
       "Ingredienti: Assi di corteccia infernale"
      ],
      "depth": 2,
@@ -3940,11 +3940,11 @@
      "title": "Craft: Magic Planks",
      "title_it": "Crea: Assi di legno magico",
      "description": [
-      "Make Magic Planks (cutting).",
+      "Make Magic Planks (crafting).",
       "From: Stripped Magic Log"
      ],
      "description_it": [
-      "Crea Assi di legno magico (cutting).",
+      "Crea Assi di legno magico (fabbricazione).",
       "Ingredienti: Tronco magico scortecciato"
      ],
      "depth": 2,
@@ -3978,11 +3978,11 @@
      "title": "Craft: Mahogany Planks (Biomes O' Plenty)",
      "title_it": "Crea: Assi di mogano (Biomes O' Plenty)",
      "description": [
-      "Make Mahogany Planks (cutting).",
+      "Make Mahogany Planks (Biomes O' Plenty) (crafting).",
       "From: Stripped Mahogany Log"
      ],
      "description_it": [
-      "Crea Assi di mogano (cutting).",
+      "Crea Assi di mogano (Biomes O' Plenty) (fabbricazione).",
       "Ingredienti: Tronco di mogano scortecciato"
      ],
      "depth": 2,
@@ -4014,13 +4014,13 @@
      "ns": "biomesoplenty",
      "item": "biomesoplenty:pine_planks",
      "title": "Craft: Pine Planks (Biomes O' Plenty)",
-     "title_it": "Crea: Pine Planks (Biomes O' Plenty)",
+     "title_it": "Crea: Pine Assi (Biomes O' Plenty)",
      "description": [
-      "Make Pine Planks (cutting).",
+      "Make Pine Planks (Biomes O' Plenty) (crafting).",
       "From: Stripped Pine Log"
      ],
      "description_it": [
-      "Crea Pine Planks (cutting).",
+      "Crea Pine Assi (Biomes O' Plenty) (fabbricazione).",
       "Ingredienti: Stripped Pine Log"
      ],
      "depth": 2,
@@ -4054,11 +4054,11 @@
      "title": "Craft: Redwood Planks",
      "title_it": "Crea: Assi di sequoia",
      "description": [
-      "Make Redwood Planks (cutting).",
+      "Make Redwood Planks (crafting).",
       "From: Stripped Redwood Log"
      ],
      "description_it": [
-      "Crea Assi di sequoia (cutting).",
+      "Crea Assi di sequoia (fabbricazione).",
       "Ingredienti: Tronco di sequoia scortecciato"
      ],
      "depth": 2,
@@ -4096,7 +4096,7 @@
       "From: White Sandstone"
      ],
      "description_it": [
-      "Crea Arenaria bianca levigata (smelting).",
+      "Crea Arenaria bianca levigata (fusione).",
       "Ingredienti: Arenaria bianca"
      ],
      "depth": 2,
@@ -4130,11 +4130,11 @@
      "title": "Craft: Willow Planks (Biomes O' Plenty)",
      "title_it": "Crea: Legno di salice (Biomes O' Plenty)",
      "description": [
-      "Make Willow Planks (cutting).",
+      "Make Willow Planks (Biomes O' Plenty) (crafting).",
       "From: Stripped Willow Log"
      ],
      "description_it": [
-      "Crea Legno di salice (cutting).",
+      "Crea Legno di salice (Biomes O' Plenty) (fabbricazione).",
       "Ingredienti: Tronco di salice scortecciato"
      ],
      "depth": 2,
@@ -4168,11 +4168,11 @@
      "title": "Craft: Dead Planks",
      "title_it": "Crea: Assi di legno morto",
      "description": [
-      "Make Dead Planks (cutting).",
+      "Make Dead Planks (crafting).",
       "From: Stripped Dead Wood"
      ],
      "description_it": [
-      "Crea Assi di legno morto (cutting).",
+      "Crea Assi di legno morto (fabbricazione).",
       "Ingredienti: Legno morto scortecciato"
      ],
      "depth": 3,
@@ -4206,11 +4206,11 @@
      "title": "Craft: Fir Planks (Biomes O' Plenty)",
      "title_it": "Crea: Assi di pino (Biomes O' Plenty)",
      "description": [
-      "Make Fir Planks (cutting).",
+      "Make Fir Planks (Biomes O' Plenty) (crafting).",
       "From: Stripped Fir Wood"
      ],
      "description_it": [
-      "Crea Assi di pino (cutting).",
+      "Crea Assi di pino (Biomes O' Plenty) (fabbricazione).",
       "Ingredienti: Legno di pino scortecciato"
      ],
      "depth": 3,
@@ -4244,11 +4244,11 @@
      "title": "Craft: Jacaranda Planks",
      "title_it": "Crea: Assi di jacaranda",
      "description": [
-      "Make Jacaranda Planks (cutting).",
+      "Make Jacaranda Planks (crafting).",
       "From: Stripped Jacaranda Wood"
      ],
      "description_it": [
-      "Crea Assi di jacaranda (cutting).",
+      "Crea Assi di jacaranda (fabbricazione).",
       "Ingredienti: Legno di jacaranda scortecciato"
      ],
      "depth": 3,
@@ -4286,7 +4286,7 @@
       "From: Magic Planks"
      ],
      "description_it": [
-      "Crea Barca di legno magico (crafting).",
+      "Crea Barca di legno magico (fabbricazione).",
       "Ingredienti: Assi di legno magico"
      ],
      "depth": 3,
@@ -4320,11 +4320,11 @@
      "title": "Craft: Magic Door",
      "title_it": "Crea: Porta di legno magico",
      "description": [
-      "Make Magic Door (cutting).",
+      "Make Magic Door (crafting).",
       "From: Magic Planks"
      ],
      "description_it": [
-      "Crea Porta di legno magico (cutting).",
+      "Crea Porta di legno magico (fabbricazione).",
       "Ingredienti: Assi di legno magico"
      ],
      "depth": 3,
@@ -4358,11 +4358,11 @@
      "title": "Craft: Mahogany Door (Biomes O' Plenty)",
      "title_it": "Crea: Porta di mogano (Biomes O' Plenty)",
      "description": [
-      "Make Mahogany Door (cutting).",
+      "Make Mahogany Door (Biomes O' Plenty) (crafting).",
       "From: Mahogany Planks"
      ],
      "description_it": [
-      "Crea Porta di mogano (cutting).",
+      "Crea Porta di mogano (Biomes O' Plenty) (fabbricazione).",
       "Ingredienti: Assi di mogano"
      ],
      "depth": 3,
@@ -4394,13 +4394,13 @@
      "ns": "biomesoplenty",
      "item": "biomesoplenty:maple_planks",
      "title": "Craft: Maple Planks (Biomes O' Plenty)",
-     "title_it": "Crea: Maple Planks (Biomes O' Plenty)",
+     "title_it": "Crea: Maple Assi (Biomes O' Plenty)",
      "description": [
-      "Make Maple Planks (cutting).",
+      "Make Maple Planks (Biomes O' Plenty) (crafting).",
       "From: Stripped Maple Wood"
      ],
      "description_it": [
-      "Crea Maple Planks (cutting).",
+      "Crea Maple Assi (Biomes O' Plenty) (fabbricazione).",
       "Ingredienti: Stripped Maple Wood"
      ],
      "depth": 3,
@@ -4434,11 +4434,11 @@
      "title": "Craft: Palm Planks (Biomes O' Plenty)",
      "title_it": "Crea: Assi di palma (Biomes O' Plenty)",
      "description": [
-      "Make Palm Planks (cutting).",
+      "Make Palm Planks (Biomes O' Plenty) (crafting).",
       "From: Stripped Palm Wood"
      ],
      "description_it": [
-      "Crea Assi di palma (cutting).",
+      "Crea Assi di palma (Biomes O' Plenty) (fabbricazione).",
       "Ingredienti: Legno di palma scortecciato"
      ],
      "depth": 3,
@@ -4472,11 +4472,11 @@
      "title": "Craft: Pine Door (Biomes O' Plenty)",
      "title_it": "Crea: Pine Door (Biomes O' Plenty)",
      "description": [
-      "Make Pine Door (cutting).",
+      "Make Pine Door (Biomes O' Plenty) (crafting).",
       "From: Pine Planks"
      ],
      "description_it": [
-      "Crea Pine Door (cutting).",
+      "Crea Pine Door (Biomes O' Plenty) (fabbricazione).",
       "Ingredienti: Pine Planks"
      ],
      "depth": 3,
@@ -4514,7 +4514,7 @@
       "From: Redwood Planks"
      ],
      "description_it": [
-      "Crea Barca di sequoia (crafting).",
+      "Crea Barca di sequoia (fabbricazione).",
       "Ingredienti: Assi di sequoia"
      ],
      "depth": 3,
@@ -4548,11 +4548,11 @@
      "title": "Craft: Redwood Door",
      "title_it": "Crea: Porta di sequoia",
      "description": [
-      "Make Redwood Door (cutting).",
+      "Make Redwood Door (crafting).",
       "From: Redwood Planks"
      ],
      "description_it": [
-      "Crea Porta di sequoia (cutting).",
+      "Crea Porta di sequoia (fabbricazione).",
       "Ingredienti: Assi di sequoia"
      ],
      "depth": 3,
@@ -4586,11 +4586,11 @@
      "title": "Craft: Umbran Planks",
      "title_it": "Crea: Assi di umbrano",
      "description": [
-      "Make Umbran Planks (cutting).",
+      "Make Umbran Planks (crafting).",
       "From: Stripped Umbran Wood"
      ],
      "description_it": [
-      "Crea Assi di umbrano (cutting).",
+      "Crea Assi di umbrano (fabbricazione).",
       "Ingredienti: Legno di umbrano scortecciato"
      ],
      "depth": 3,
@@ -4624,11 +4624,11 @@
      "title": "Craft: Willow Door (Biomes O' Plenty)",
      "title_it": "Crea: Porta di salice (Biomes O' Plenty)",
      "description": [
-      "Make Willow Door (cutting).",
+      "Make Willow Door (Biomes O' Plenty) (crafting).",
       "From: Willow Planks"
      ],
      "description_it": [
-      "Crea Porta di salice (cutting).",
+      "Crea Porta di salice (Biomes O' Plenty) (fabbricazione).",
       "Ingredienti: Legno di salice"
      ],
      "depth": 3,
@@ -4666,7 +4666,7 @@
       "From: Dead Planks"
      ],
      "description_it": [
-      "Crea Barca di legno morto (crafting).",
+      "Crea Barca di legno morto (fabbricazione).",
       "Ingredienti: Assi di legno morto"
      ],
      "depth": 4,
@@ -4700,11 +4700,11 @@
      "title": "Craft: Dead Door",
      "title_it": "Crea: Porta di legno morto",
      "description": [
-      "Make Dead Door (cutting).",
+      "Make Dead Door (crafting).",
       "From: Dead Planks"
      ],
      "description_it": [
-      "Crea Porta di legno morto (cutting).",
+      "Crea Porta di legno morto (fabbricazione).",
       "Ingredienti: Assi di legno morto"
      ],
      "depth": 4,
@@ -4738,11 +4738,11 @@
      "title": "Craft: Fir Door",
      "title_it": "Crea: Porta di pino",
      "description": [
-      "Make Fir Door (cutting).",
+      "Make Fir Door (crafting).",
       "From: Fir Planks"
      ],
      "description_it": [
-      "Crea Porta di pino (cutting).",
+      "Crea Porta di pino (fabbricazione).",
       "Ingredienti: Assi di pino"
      ],
      "depth": 4,
@@ -4780,7 +4780,7 @@
       "From: Jacaranda Planks"
      ],
      "description_it": [
-      "Crea Barca di jacaranda (crafting).",
+      "Crea Barca di jacaranda (fabbricazione).",
       "Ingredienti: Assi di jacaranda"
      ],
      "depth": 4,
@@ -4814,11 +4814,11 @@
      "title": "Craft: Jacaranda Door",
      "title_it": "Crea: Porta di di jacaranda",
      "description": [
-      "Make Jacaranda Door (cutting).",
+      "Make Jacaranda Door (crafting).",
       "From: Jacaranda Planks"
      ],
      "description_it": [
-      "Crea Porta di di jacaranda (cutting).",
+      "Crea Porta di di jacaranda (fabbricazione).",
       "Ingredienti: Assi di jacaranda"
      ],
      "depth": 4,
@@ -4852,11 +4852,11 @@
      "title": "Craft: Maple Door",
      "title_it": "Crea: Maple Door",
      "description": [
-      "Make Maple Door (cutting).",
+      "Make Maple Door (crafting).",
       "From: Maple Planks"
      ],
      "description_it": [
-      "Crea Maple Door (cutting).",
+      "Crea Maple Door (fabbricazione).",
       "Ingredienti: Maple Planks"
      ],
      "depth": 4,
@@ -4894,7 +4894,7 @@
       "From: Palm Planks"
      ],
      "description_it": [
-      "Crea Barca di palma (crafting).",
+      "Crea Barca di palma (fabbricazione).",
       "Ingredienti: Assi di palma"
      ],
      "depth": 4,
@@ -4928,11 +4928,11 @@
      "title": "Craft: Palm Door (Biomes O' Plenty)",
      "title_it": "Crea: Porta di palma (Biomes O' Plenty)",
      "description": [
-      "Make Palm Door (cutting).",
+      "Make Palm Door (Biomes O' Plenty) (crafting).",
       "From: Palm Planks"
      ],
      "description_it": [
-      "Crea Porta di palma (cutting).",
+      "Crea Porta di palma (Biomes O' Plenty) (fabbricazione).",
       "Ingredienti: Assi di palma"
      ],
      "depth": 4,
@@ -4970,7 +4970,7 @@
       "From: Umbran Planks"
      ],
      "description_it": [
-      "Crea Barca di umbrano (crafting).",
+      "Crea Barca di umbrano (fabbricazione).",
       "Ingredienti: Assi di umbrano"
      ],
      "depth": 4,
@@ -5004,11 +5004,11 @@
      "title": "Craft: Umbran Door",
      "title_it": "Crea: Porta di umbrano",
      "description": [
-      "Make Umbran Door (cutting).",
+      "Make Umbran Door (crafting).",
       "From: Umbran Planks"
      ],
      "description_it": [
-      "Crea Porta di umbrano (cutting).",
+      "Crea Porta di umbrano (fabbricazione).",
       "Ingredienti: Assi di umbrano"
      ],
      "depth": 4,
@@ -5080,7 +5080,7 @@
       "From: Void Worm Beak, Purpur Block, Ender Pearl"
      ],
      "description_it": [
-      "Crea Statua di verme del void (crafting).",
+      "Crea Statua di verme del void (fabbricazione).",
       "Ingredienti: Becco di verme del void, Blocco di purpura, Perla di ender"
      ],
      "depth": 6,
@@ -5121,7 +5121,7 @@
       "From: Ender Pearl, Echolocator"
      ],
      "description_it": [
-      "Crea Endolocalizzatore (crafting).",
+      "Crea Endolocalizzatore (fabbricazione).",
       "Ingredienti: Perla di ender, Ecolocalizzatore"
      ],
      "depth": 18,
@@ -5154,13 +5154,13 @@
      "ns": "block_factorys_bosses",
      "item": "block_factorys_bosses:dragon_bones_boots",
      "title": "Craft: Dragon Bones Boots",
-     "title_it": "Crea: Dragon Bones Boots",
+     "title_it": "Crea: Drago Bones Stivali",
      "description": [
       "Make Dragon Bones Boots (crafting).",
       "From: Dragon Bone"
      ],
      "description_it": [
-      "Crea Dragon Bones Boots (crafting).",
+      "Crea Dragon Bones Boots (fabbricazione).",
       "Ingredienti: Dragon Bone"
      ],
      "depth": 1,
@@ -5192,13 +5192,13 @@
      "ns": "block_factorys_bosses",
      "item": "block_factorys_bosses:dragon_bones_chestplate",
      "title": "Craft: Dragon Bones Chestplate",
-     "title_it": "Crea: Dragon Bones Chestplate",
+     "title_it": "Crea: Drago Bones Corazza",
      "description": [
       "Make Dragon Bones Chestplate (crafting).",
       "From: Dragon Bone"
      ],
      "description_it": [
-      "Crea Dragon Bones Chestplate (crafting).",
+      "Crea Dragon Bones Chestplate (fabbricazione).",
       "Ingredienti: Dragon Bone"
      ],
      "depth": 1,
@@ -5230,13 +5230,13 @@
      "ns": "block_factorys_bosses",
      "item": "block_factorys_bosses:dragon_bones_leggings",
      "title": "Craft: Dragon Bones Leggings",
-     "title_it": "Crea: Dragon Bones Leggings",
+     "title_it": "Crea: Drago Bones Gambali",
      "description": [
       "Make Dragon Bones Leggings (crafting).",
       "From: Dragon Bone"
      ],
      "description_it": [
-      "Crea Dragon Bones Leggings (crafting).",
+      "Crea Dragon Bones Leggings (fabbricazione).",
       "Ingredienti: Dragon Bone"
      ],
      "depth": 1,
@@ -5274,7 +5274,7 @@
       "From: Kraken Tooth, Stick"
      ],
      "description_it": [
-      "Crea Kraken Trident (crafting).",
+      "Crea Kraken Trident (fabbricazione).",
       "Ingredienti: Kraken Tooth, Bastone"
      ],
      "depth": 2,
@@ -5307,13 +5307,13 @@
      "ns": "block_factorys_bosses",
      "item": "block_factorys_bosses:plank",
      "title": "Craft: Pile of Planks",
-     "title_it": "Crea: Pile of Planks",
+     "title_it": "Crea: Pile of Assi",
      "description": [
       "Make Pile of Planks (crafting).",
       "From: Oak Planks"
      ],
      "description_it": [
-      "Crea Pile of Planks (crafting).",
+      "Crea Pile of Planks (fabbricazione).",
       "Ingredienti: Assi di quercia"
      ],
      "depth": 4,
@@ -5345,13 +5345,13 @@
      "ns": "block_factorys_bosses",
      "item": "block_factorys_bosses:big_oak_planks",
      "title": "Craft: Big Oak Planks",
-     "title_it": "Crea: Big Oak Planks",
+     "title_it": "Crea: Big Oak Assi",
      "description": [
       "Make Big Oak Planks (crafting).",
       "From: Pile of Planks"
      ],
      "description_it": [
-      "Crea Big Oak Planks (crafting).",
+      "Crea Big Oak Planks (fabbricazione).",
       "Ingredienti: Pile of Planks"
      ],
      "depth": 5,
@@ -5389,7 +5389,7 @@
       "From: Candle, Gold Ingot, Gold Nugget"
      ],
      "description_it": [
-      "Crea Tall Cross Candelabra (crafting).",
+      "Crea Tall Cross Candelabra (fabbricazione).",
       "Ingredienti: Candela, Lingotto d'oro, Pepita d'oro"
      ],
      "depth": 5,
@@ -5425,13 +5425,13 @@
      "ns": "block_factorys_bosses",
      "item": "block_factorys_bosses:big_oak_planks_broken",
      "title": "Craft: Broken Big Oak Planks",
-     "title_it": "Crea: Broken Big Oak Planks",
+     "title_it": "Crea: Broken Big Oak Assi",
      "description": [
       "Make Broken Big Oak Planks (stonecutting).",
       "From: Big Oak Planks"
      ],
      "description_it": [
-      "Crea Broken Big Oak Planks (stonecutting).",
+      "Crea Broken Big Oak Planks (tagliapietre).",
       "Ingredienti: Big Oak Planks"
      ],
      "depth": 6,
@@ -5463,13 +5463,13 @@
      "ns": "block_factorys_bosses",
      "item": "block_factorys_bosses:big_oak_planks_cracked",
      "title": "Craft: Cracked Big Oak Planks",
-     "title_it": "Crea: Cracked Big Oak Planks",
+     "title_it": "Crea: Cracked Big Oak Assi",
      "description": [
       "Make Cracked Big Oak Planks (stonecutting).",
       "From: Big Oak Planks"
      ],
      "description_it": [
-      "Crea Cracked Big Oak Planks (stonecutting).",
+      "Crea Cracked Big Oak Planks (tagliapietre).",
       "Ingredienti: Big Oak Planks"
      ],
      "depth": 6,
@@ -5501,13 +5501,13 @@
      "ns": "block_factorys_bosses",
      "item": "block_factorys_bosses:big_oak_planks_wet",
      "title": "Craft: Big Wet Oak Planks",
-     "title_it": "Crea: Big Wet Oak Planks",
+     "title_it": "Crea: Big Wet Oak Assi",
      "description": [
       "Make Big Wet Oak Planks (crafting).",
       "From: Big Oak Planks, Water Bucket"
      ],
      "description_it": [
-      "Crea Big Wet Oak Planks (crafting).",
+      "Crea Big Wet Oak Planks (fabbricazione).",
       "Ingredienti: Big Oak Planks, Secchio d'acqua"
      ],
      "depth": 6,
@@ -5540,13 +5540,13 @@
      "ns": "bronze",
      "item": "bronze:bronze_axe",
      "title": "Craft: Bronze Axe (Bronze)",
-     "title_it": "Crea: Bronze Axe (Bronze)",
+     "title_it": "Crea: Bronzo Ascia (Bronze)",
      "description": [
       "Make Bronze Axe (crafting).",
       "From: Bronze Ingot, Stick"
      ],
      "description_it": [
-      "Crea Bronze Axe (crafting).",
+      "Crea Bronze Axe (fabbricazione).",
       "Ingredienti: Bronze Ingot, Bastone"
      ],
      "depth": 4,
@@ -5580,13 +5580,13 @@
      "ns": "bronze",
      "item": "bronze:bronze_boots",
      "title": "Craft: Bronze Boots (Bronze)",
-     "title_it": "Crea: Bronze Boots (Bronze)",
+     "title_it": "Crea: Bronzo Stivali (Bronze)",
      "description": [
       "Make Bronze Boots (crafting).",
       "From: Bronze Ingot"
      ],
      "description_it": [
-      "Crea Bronze Boots (crafting).",
+      "Crea Bronze Boots (fabbricazione).",
       "Ingredienti: Bronze Ingot"
      ],
      "depth": 4,
@@ -5618,13 +5618,13 @@
      "ns": "bronze",
      "item": "bronze:bronze_chestplate",
      "title": "Craft: Bronze Chestplate",
-     "title_it": "Crea: Bronze Chestplate",
+     "title_it": "Crea: Bronzo Corazza",
      "description": [
       "Make Bronze Chestplate (crafting).",
       "From: Bronze Ingot"
      ],
      "description_it": [
-      "Crea Bronze Chestplate (crafting).",
+      "Crea Bronze Chestplate (fabbricazione).",
       "Ingredienti: Bronze Ingot"
      ],
      "depth": 4,
@@ -5656,13 +5656,13 @@
      "ns": "bronze",
      "item": "bronze:bronze_helmet",
      "title": "Craft: Bronze Helmet (Bronze)",
-     "title_it": "Crea: Bronze Helmet (Bronze)",
+     "title_it": "Crea: Bronzo Elmo (Bronze)",
      "description": [
       "Make Bronze Helmet (crafting).",
       "From: Bronze Ingot"
      ],
      "description_it": [
-      "Crea Bronze Helmet (crafting).",
+      "Crea Bronze Helmet (fabbricazione).",
       "Ingredienti: Bronze Ingot"
      ],
      "depth": 4,
@@ -5694,13 +5694,13 @@
      "ns": "bronze",
      "item": "bronze:bronze_hoe",
      "title": "Craft: Bronze Hoe (Bronze)",
-     "title_it": "Crea: Bronze Hoe (Bronze)",
+     "title_it": "Crea: Bronzo Zappa (Bronze)",
      "description": [
       "Make Bronze Hoe (crafting).",
       "From: Bronze Ingot, Stick"
      ],
      "description_it": [
-      "Crea Bronze Hoe (crafting).",
+      "Crea Bronze Hoe (fabbricazione).",
       "Ingredienti: Bronze Ingot, Bastone"
      ],
      "depth": 4,
@@ -5734,13 +5734,13 @@
      "ns": "bronze",
      "item": "bronze:bronze_knife",
      "title": "Craft: Bronze Knife",
-     "title_it": "Crea: Bronze Knife",
+     "title_it": "Crea: Bronzo Knife",
      "description": [
       "Make Bronze Knife (crafting).",
       "From: Bronze Ingot, Stick"
      ],
      "description_it": [
-      "Crea Bronze Knife (crafting).",
+      "Crea Bronze Knife (fabbricazione).",
       "Ingredienti: Bronze Ingot, Bastone"
      ],
      "depth": 4,
@@ -5774,13 +5774,13 @@
      "ns": "bronze",
      "item": "bronze:bronze_leggings",
      "title": "Craft: Bronze Leggings",
-     "title_it": "Crea: Bronze Leggings",
+     "title_it": "Crea: Bronzo Gambali",
      "description": [
       "Make Bronze Leggings (crafting).",
       "From: Bronze Ingot"
      ],
      "description_it": [
-      "Crea Bronze Leggings (crafting).",
+      "Crea Bronze Leggings (fabbricazione).",
       "Ingredienti: Bronze Ingot"
      ],
      "depth": 4,
@@ -5812,13 +5812,13 @@
      "ns": "bronze",
      "item": "bronze:bronze_pickaxe",
      "title": "Craft: Bronze Pickaxe (Bronze)",
-     "title_it": "Crea: Bronze Pickaxe (Bronze)",
+     "title_it": "Crea: Bronzo Piccone (Bronze)",
      "description": [
       "Make Bronze Pickaxe (crafting).",
       "From: Bronze Ingot, Stick"
      ],
      "description_it": [
-      "Crea Bronze Pickaxe (crafting).",
+      "Crea Bronze Pickaxe (fabbricazione).",
       "Ingredienti: Bronze Ingot, Bastone"
      ],
      "depth": 4,
@@ -5852,13 +5852,13 @@
      "ns": "bronze",
      "item": "bronze:bronze_shovel",
      "title": "Craft: Bronze Shovel (Bronze)",
-     "title_it": "Crea: Bronze Shovel (Bronze)",
+     "title_it": "Crea: Bronzo Pala (Bronze)",
      "description": [
       "Make Bronze Shovel (crafting).",
       "From: Bronze Ingot, Stick"
      ],
      "description_it": [
-      "Crea Bronze Shovel (crafting).",
+      "Crea Bronze Shovel (fabbricazione).",
       "Ingredienti: Bronze Ingot, Bastone"
      ],
      "depth": 4,
@@ -5892,13 +5892,13 @@
      "ns": "bronze",
      "item": "bronze:bronze_sword",
      "title": "Craft: Bronze Sword (Bronze)",
-     "title_it": "Crea: Bronze Sword (Bronze)",
+     "title_it": "Crea: Bronzo Spada (Bronze)",
      "description": [
       "Make Bronze Sword (crafting).",
       "From: Bronze Ingot, Stick"
      ],
      "description_it": [
-      "Crea Bronze Sword (crafting).",
+      "Crea Bronze Sword (fabbricazione).",
       "Ingredienti: Bronze Ingot, Bastone"
      ],
      "depth": 4,
@@ -5938,7 +5938,7 @@
       "From: Glass, Sculk, Ender Pearl"
      ],
      "description_it": [
-      "Crea Replacement Stick Template (crafting).",
+      "Crea Replacement Stick Template (fabbricazione).",
       "Ingredienti: Vetro, Sculk, Perla di ender"
      ],
      "depth": 8,
@@ -5978,7 +5978,7 @@
       "From: Kousa Door"
      ],
      "description_it": [
-      "Crea Short Kousa Door (stonecutting).",
+      "Crea Short Kousa Door (tagliapietre).",
       "Ingredienti: Porta di kousa"
      ],
      "depth": 3,
@@ -6016,7 +6016,7 @@
       "From: Kousa Door"
      ],
      "description_it": [
-      "Crea Tall Kousa Door (crafting).",
+      "Crea Tall Kousa Door (fabbricazione).",
       "Ingredienti: Porta di kousa"
      ],
      "depth": 3,
@@ -6054,7 +6054,7 @@
       "From: Aspen Door"
      ],
      "description_it": [
-      "Crea Short Aspen Door (stonecutting).",
+      "Crea Short Aspen Door (tagliapietre).",
       "Ingredienti: Porta di aspen"
      ],
      "depth": 4,
@@ -6092,7 +6092,7 @@
       "From: Aspen Door"
      ],
      "description_it": [
-      "Crea Tall Aspen Door (crafting).",
+      "Crea Tall Aspen Door (fabbricazione).",
       "Ingredienti: Porta di aspen"
      ],
      "depth": 4,
@@ -6130,7 +6130,7 @@
       "From: Yucca Door"
      ],
      "description_it": [
-      "Crea Short Yucca Door (stonecutting).",
+      "Crea Short Yucca Door (tagliapietre).",
       "Ingredienti: Porta di yucca"
      ],
      "depth": 5,
@@ -6168,7 +6168,7 @@
       "From: Yucca Door"
      ],
      "description_it": [
-      "Crea Tall Yucca Door (crafting).",
+      "Crea Tall Yucca Door (fabbricazione).",
       "Ingredienti: Porta di yucca"
      ],
      "depth": 5,
@@ -6206,7 +6206,7 @@
       "From: Bronze Ingot, Stick"
      ],
      "description_it": [
-      "Crea Ascia di bronzo (crafting).",
+      "Crea Ascia di bronzo (fabbricazione).",
       "Ingredienti: Bronze Ingot, Bastone"
      ],
      "depth": 4,
@@ -6246,7 +6246,7 @@
       "From: Bronze Ingot"
      ],
      "description_it": [
-      "Crea Stivali di bronzo (crafting).",
+      "Crea Stivali di bronzo (fabbricazione).",
       "Ingredienti: Bronze Ingot"
      ],
      "depth": 4,
@@ -6284,7 +6284,7 @@
       "From: Bronze Ingot, Stick"
      ],
      "description_it": [
-      "Crea Pugnale di bronzo (crafting).",
+      "Crea Pugnale di bronzo (fabbricazione).",
       "Ingredienti: Bronze Ingot, Bastone"
      ],
      "depth": 4,
@@ -6324,7 +6324,7 @@
       "From: Bronze Ingot, Stick"
      ],
      "description_it": [
-      "Crea Alabarda di bronzo (crafting).",
+      "Crea Alabarda di bronzo (fabbricazione).",
       "Ingredienti: Bronze Ingot, Bastone"
      ],
      "depth": 4,
@@ -6364,7 +6364,7 @@
       "From: Bronze Ingot"
      ],
      "description_it": [
-      "Crea Elmo di bronzo (crafting).",
+      "Crea Elmo di bronzo (fabbricazione).",
       "Ingredienti: Bronze Ingot"
      ],
      "depth": 4,
@@ -6402,7 +6402,7 @@
       "From: Bronze Ingot, Stick"
      ],
      "description_it": [
-      "Crea Zappa di bronzo (crafting).",
+      "Crea Zappa di bronzo (fabbricazione).",
       "Ingredienti: Bronze Ingot, Bastone"
      ],
      "depth": 4,
@@ -6442,7 +6442,7 @@
       "From: Bronze Ingot, Stick"
      ],
      "description_it": [
-      "Crea Piccone di bronzo (crafting).",
+      "Crea Piccone di bronzo (fabbricazione).",
       "Ingredienti: Bronze Ingot, Bastone"
      ],
      "depth": 4,
@@ -6482,7 +6482,7 @@
       "From: Bronze Ingot, Stick"
      ],
      "description_it": [
-      "Crea Pala di bronzo (crafting).",
+      "Crea Pala di bronzo (fabbricazione).",
       "Ingredienti: Bronze Ingot, Bastone"
      ],
      "depth": 4,
@@ -6522,7 +6522,7 @@
       "From: Bronze Ingot, Stick"
      ],
      "description_it": [
-      "Crea Lancia di bronzo (crafting).",
+      "Crea Lancia di bronzo (fabbricazione).",
       "Ingredienti: Bronze Ingot, Bastone"
      ],
      "depth": 4,
@@ -6562,7 +6562,7 @@
       "From: Bronze Ingot, Stick"
      ],
      "description_it": [
-      "Crea Spada di bronzo (crafting).",
+      "Crea Spada di bronzo (fabbricazione).",
       "Ingredienti: Bronze Ingot, Bastone"
      ],
      "depth": 4,
@@ -6602,7 +6602,7 @@
       "From: Duskbound Block, Ender Pearl"
      ],
      "description_it": [
-      "Crea Lanterna di duskbound (crafting).",
+      "Crea Lanterna di duskbound (fabbricazione).",
       "Ingredienti: Blocco di duskbound, Perla di ender"
      ],
      "depth": 7,
@@ -6641,7 +6641,7 @@
       "From: Sand, Ender Pearl"
      ],
      "description_it": [
-      "Crea Gravisabbia (crafting).",
+      "Crea Gravisabbia (fabbricazione).",
       "Ingredienti: Sabbia, Perla di ender"
      ],
      "depth": 7,
@@ -6680,7 +6680,7 @@
       "From: Golden Carrot, Golden Apple, Upgrade Base, Glistering Melon Slice, Ender Pearl"
      ],
      "description_it": [
-      "Crea Feeding Upgrade (crafting).",
+      "Crea Feeding Upgrade (fabbricazione).",
       "Ingredienti: Carota d'oro, Mela d'oro, Upgrade Base, Fetta di anguria luccicante, Perla di ender"
      ],
      "depth": 18,
@@ -6718,13 +6718,13 @@
      "ns": "sophisticatedbackpacks",
      "item": "sophisticatedbackpacks:void_upgrade",
      "title": "Craft: Void Upgrade (Sophisticated Backpacks)",
-     "title_it": "Crea: Void Upgrade (Sophisticated Backpacks)",
+     "title_it": "Crea: Vuoto Upgrade (Sophisticated Backpacks)",
      "description": [
       "Make Void Upgrade (crafting).",
       "From: Ender Pearl, Obsidian, Upgrade Base, Redstone Dust"
      ],
      "description_it": [
-      "Crea Void Upgrade (crafting).",
+      "Crea Void Upgrade (fabbricazione).",
       "Ingredienti: Perla di ender, Ossidiana, Upgrade Base, Polvere di redstone"
      ],
      "depth": 18,
@@ -6760,13 +6760,13 @@
      "ns": "the_bumblezone",
      "item": "the_bumblezone:honey_crystal_shield",
      "title": "Craft: Honey Crystal Shield",
-     "title_it": "Crea: Honey Crystal Shield",
+     "title_it": "Crea: Honey Cristallo Scudo",
      "description": [
       "Make Honey Crystal Shield (crafting).",
       "From: Honey Crystal Shards"
      ],
      "description_it": [
-      "Crea Honey Crystal Shield (crafting).",
+      "Crea Honey Crystal Shield (fabbricazione).",
       "Ingredienti: Honey Crystal Shards"
      ],
      "depth": 1,
@@ -6804,7 +6804,7 @@
       "From: Luminescent Wax Channel Red"
      ],
      "description_it": [
-      "Crea Luminescent Wax Corner Red (crafting).",
+      "Crea Luminescent Wax Corner Red (fabbricazione).",
       "Ingredienti: Luminescent Wax Channel Red"
      ],
      "depth": 1,
@@ -6842,7 +6842,7 @@
       "From: Luminescent Wax Corner Red"
      ],
      "description_it": [
-      "Crea Luminescent Wax Channel Red (crafting).",
+      "Crea Luminescent Wax Channel Red (fabbricazione).",
       "Ingredienti: Luminescent Wax Corner Red"
      ],
      "depth": 2,
@@ -6880,7 +6880,7 @@
       "From: Luminescent Wax Corner Red"
      ],
      "description_it": [
-      "Crea Luminescent Wax Node Red (crafting).",
+      "Crea Luminescent Wax Node Red (fabbricazione).",
       "Ingredienti: Luminescent Wax Corner Red"
      ],
      "depth": 2,
@@ -6918,7 +6918,7 @@
       "From: Stick, Bee Stinger"
      ],
      "description_it": [
-      "Crea Stinger Spear (crafting).",
+      "Crea Stinger Spear (fabbricazione).",
       "Ingredienti: Bastone, Bee Stinger"
      ],
      "depth": 2,
@@ -6957,7 +6957,7 @@
       "From: Sugar Infused Stone, Gunpowder, Sugar Infused Cobblestone"
      ],
      "description_it": [
-      "Crea Bee Cannon (crafting).",
+      "Crea Bee Cannon (fabbricazione).",
       "Ingredienti: Sugar Infused Stone, Polvere da sparo, Sugar Infused Cobblestone"
      ],
      "depth": 3,
@@ -6991,13 +6991,13 @@
      "ns": "the_bumblezone",
      "item": "the_bumblezone:bee_bread",
      "title": "Craft: Bee Bread",
-     "title_it": "Crea: Bee Bread",
+     "title_it": "Crea: Bee Pane",
      "description": [
       "Make Bee Bread (crafting).",
       "From: Pollen Puff, Honey Bottle"
      ],
      "description_it": [
-      "Crea Bee Bread (crafting).",
+      "Crea Bee Bread (fabbricazione).",
       "Ingredienti: Pollen Puff, Ampolla di miele"
      ],
      "depth": 4,
@@ -7030,13 +7030,13 @@
      "ns": "the_bumblezone",
      "item": "the_bumblezone:crystal_cannon",
      "title": "Craft: Crystal Cannon",
-     "title_it": "Crea: Crystal Cannon",
+     "title_it": "Crea: Cristallo Cannon",
      "description": [
       "Make Crystal Cannon (crafting).",
       "From: Honey Crystal Shards, Bee Cannon, Honey Crystal"
      ],
      "description_it": [
-      "Crea Crystal Cannon (crafting).",
+      "Crea Crystal Cannon (fabbricazione).",
       "Ingredienti: Honey Crystal Shards, Bee Cannon, Honey Crystal"
      ],
      "depth": 4,
@@ -7076,7 +7076,7 @@
       "From: Royal Jelly Bucket, Glass Bottle"
      ],
      "description_it": [
-      "Crea Royal Jelly Bottle (crafting).",
+      "Crea Royal Jelly Bottle (fabbricazione).",
       "Ingredienti: Royal Jelly Bucket, Ampolla"
      ],
      "depth": 4,
@@ -7115,7 +7115,7 @@
       "From: String, Carvable Wax"
      ],
      "description_it": [
-      "Crea Super Candle (crafting).",
+      "Crea Super Candle (fabbricazione).",
       "Ingredienti: Cordicella, Carvable Wax"
      ],
      "depth": 4,
@@ -7148,13 +7148,13 @@
      "ns": "the_bumblezone",
      "item": "the_bumblezone:bee_soup",
      "title": "Craft: Bee Soup",
-     "title_it": "Crea: Bee Soup",
+     "title_it": "Crea: Bee Zuppa",
      "description": [
       "Make Bee Soup (crafting).",
       "From: Bee Bread, Bowl, Beetroot, Potato, Honeycomb, Bee Stinger"
      ],
      "description_it": [
-      "Crea Bee Soup (crafting).",
+      "Crea Bee Soup (fabbricazione).",
       "Ingredienti: Bee Bread, Ciotola, Barbabietola, Patata, Favo, Bee Stinger"
      ],
      "depth": 5,
@@ -7193,13 +7193,13 @@
      "ns": "the_bumblezone",
      "item": "the_bumblezone:flower_headwear",
      "title": "Craft: Flower Headwear",
-     "title_it": "Crea: Flower Headwear",
+     "title_it": "Crea: Fiore Headwear",
      "description": [
       "Make Flower Headwear (crafting).",
       "From: Dandelion, Leather Cap"
      ],
      "description_it": [
-      "Crea Flower Headwear (crafting).",
+      "Crea Flower Headwear (fabbricazione).",
       "Ingredienti: Dente di leone, Casco di cuoio"
      ],
      "depth": 7,
@@ -7238,7 +7238,7 @@
       "From: Stick, String, Glass, Black Dye"
      ],
      "description_it": [
-      "Crea Black String Curtain (crafting).",
+      "Crea Black String Curtain (fabbricazione).",
       "Ingredienti: Bastone, Cordicella, Vetro, Colorante nero"
      ],
      "depth": 8,
@@ -7280,7 +7280,7 @@
       "From: Ice, Ender Pearl"
      ],
      "description_it": [
-      "Crea Perla Ghiacciata (crafting).",
+      "Crea Perla Ghiacciata (fabbricazione).",
       "Ingredienti: Ghiaccio, Perla di ender"
      ],
      "depth": 5,
@@ -7347,7 +7347,7 @@
      "ns": "bronze",
      "item": "bronze:bronze_blend",
      "title": "Gather: Bronze Blend",
-     "title_it": "Raccogli: Bronze Blend",
+     "title_it": "Raccogli: Bronzo Blend",
      "description": [
       "Collect 8 Bronze Blend.",
       "Raw materials feed every recipe of this Age."
@@ -7454,7 +7454,7 @@
      "entity": "block_factorys_bosses:crossbow_pirate",
      "boss": false,
      "title": "Hunt: Crossbow Pirate",
-     "title_it": "Caccia: Crossbow Pirate",
+     "title_it": "Caccia: Balestra Pirate",
      "description": [
       "Defeat 5 Crossbow Pirate.",
       "Hostile creatures guard the best resources."
@@ -7491,7 +7491,7 @@
      "entity": "block_factorys_bosses:dragon_guard_sword",
      "boss": false,
      "title": "Hunt: Ashlord Guard",
-     "title_it": "Caccia: Ashlord Guard",
+     "title_it": "Caccia: Ashlord Guardia",
      "description": [
       "Defeat 5 Ashlord Guard.",
       "Hostile creatures guard the best resources."
@@ -7565,7 +7565,7 @@
      "entity": "block_factorys_bosses:flaming_skeleton_guard_sword",
      "boss": false,
      "title": "Hunt: Flaming Ashlord Guard",
-     "title_it": "Caccia: Flaming Ashlord Guard",
+     "title_it": "Caccia: Flaming Ashlord Guardia",
      "description": [
       "Defeat 5 Flaming Ashlord Guard.",
       "Hostile creatures guard the best resources."
@@ -7602,7 +7602,7 @@
      "entity": "block_factorys_bosses:ghost_tentacle",
      "boss": false,
      "title": "Hunt: Ghost Tentacle",
-     "title_it": "Caccia: Ghost Tentacle",
+     "title_it": "Caccia: Fantasma Tentacle",
      "description": [
       "Defeat 5 Ghost Tentacle.",
       "Hostile creatures guard the best resources."
@@ -7639,7 +7639,7 @@
      "entity": "block_factorys_bosses:infernal_dragon",
      "boss": true,
      "title": "Defeat Ashlord, The Infernal Dragon",
-     "title_it": "Sconfiggi Ashlord, The Infernal Dragon",
+     "title_it": "Sconfiggi Ashlord, The Infernal Drago",
      "description": [
       "Defeat Ashlord, The Infernal Dragon.",
       "Prepare armor and food before you go."
@@ -7787,7 +7787,7 @@
      "entity": "block_factorys_bosses:pirate_captain",
      "boss": false,
      "title": "Hunt: Pirate Captain",
-     "title_it": "Caccia: Pirate Captain",
+     "title_it": "Caccia: Pirate Capitano",
      "description": [
       "Defeat 5 Pirate Captain.",
       "Hostile creatures guard the best resources."
@@ -7898,7 +7898,7 @@
      "entity": "block_factorys_bosses:soul_knight_wither_skeleton",
      "boss": false,
      "title": "Hunt: Wither Knight",
-     "title_it": "Caccia: Wither Knight",
+     "title_it": "Caccia: Wither Cavaliere",
      "description": [
       "Defeat 5 Wither Knight.",
       "Hostile creatures guard the best resources."
@@ -7935,7 +7935,7 @@
      "entity": "block_factorys_bosses:soul_skeleton",
      "boss": false,
      "title": "Hunt: Soul Skeleton",
-     "title_it": "Caccia: Soul Skeleton",
+     "title_it": "Caccia: Soul Scheletro",
      "description": [
       "Defeat 5 Soul Skeleton.",
       "Hostile creatures guard the best resources."
@@ -7972,7 +7972,7 @@
      "entity": "block_factorys_bosses:underworld_knight",
      "boss": true,
      "title": "Defeat Helvar, the Underworld Knight",
-     "title_it": "Sconfiggi Helvar, the Underworld Knight",
+     "title_it": "Sconfiggi Helvar, the Underworld Cavaliere",
      "description": [
       "Defeat Helvar, the Underworld Knight.",
       "Prepare armor and food before you go."
@@ -8123,7 +8123,7 @@
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Bumbling Beepartments (The Bumblezone).",
+      "Trova il bioma Bumbling Beepartments (Bumblezone).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -8153,13 +8153,13 @@
      "biome": "the_bumblezone:crystal_canyon",
      "dimension": "the_bumblezone:the_bumblezone",
      "title": "Discover: Crystal Canyon",
-     "title_it": "Scopri: Crystal Canyon",
+     "title_it": "Scopri: Cristallo Canyon",
      "description": [
       "Find the Crystal Canyon biome (The Bumblezone).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Crystal Canyon (The Bumblezone).",
+      "Trova il bioma Crystal Canyon (Bumblezone).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -8195,7 +8195,7 @@
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Floral Meadows (The Bumblezone).",
+      "Trova il bioma Floral Meadows (Bumblezone).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -8231,7 +8231,7 @@
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Hive Pillar (The Bumblezone).",
+      "Trova il bioma Hive Pillar (Bumblezone).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -8267,7 +8267,7 @@
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Hive Wall (The Bumblezone).",
+      "Trova il bioma Hive Wall (Bumblezone).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -8303,7 +8303,7 @@
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Howling Constructs (The Bumblezone).",
+      "Trova il bioma Howling Constructs (Bumblezone).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -8333,13 +8333,13 @@
      "biome": "the_bumblezone:pollinated_fields",
      "dimension": "the_bumblezone:the_bumblezone",
      "title": "Discover: Pollinated Fields",
-     "title_it": "Scopri: Pollinated Fields",
+     "title_it": "Scopri: Pollinated Campi",
      "description": [
       "Find the Pollinated Fields biome (The Bumblezone).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Pollinated Fields (The Bumblezone).",
+      "Trova il bioma Pollinated Fields (Bumblezone).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -8375,7 +8375,7 @@
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Pollinated Pillar (The Bumblezone).",
+      "Trova il bioma Pollinated Pillar (Bumblezone).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -8411,7 +8411,7 @@
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Sugar Water Floor (The Bumblezone).",
+      "Trova il bioma Sugar Water Floor (Bumblezone).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -8474,7 +8474,7 @@
      "ns": "adorabuild_structures",
      "structure": "adorabuild_structures:prison_large_1",
      "title": "Locate: Prison",
-     "title_it": "Trova: Prison",
+     "title_it": "Trova: Prigione",
      "description": [
       "Find a Prison (AdoraBuild: Structures).",
       "Explorer's Compass can locate structures."
@@ -8509,7 +8509,7 @@
      "ns": "atmospheric",
      "structure": "atmospheric:arid_garden",
      "title": "Locate: Arid Garden",
-     "title_it": "Trova: Arid Garden",
+     "title_it": "Trova: Arid Giardino",
      "description": [
       "Find a Arid Garden (Atmospheric).",
       "Explorer's Compass can locate structures."
@@ -8544,7 +8544,7 @@
      "ns": "atmospheric",
      "structure": "atmospheric:kousa_sanctum",
      "title": "Locate: Kousa Sanctum",
-     "title_it": "Trova: Kousa Sanctum",
+     "title_it": "Trova: Kousa Sacrario",
      "description": [
       "Find a Kousa Sanctum (Atmospheric).",
       "Explorer's Compass can locate structures."
@@ -8579,7 +8579,7 @@
      "ns": "block_factorys_bosses",
      "structure": "block_factorys_bosses:dragon_tower",
      "title": "Locate: Dragon Tower",
-     "title_it": "Trova: Dragon Tower",
+     "title_it": "Trova: Drago Torre",
      "description": [
       "Find a Dragon Tower (Bosses'Rise).",
       "Explorer's Compass can locate structures."
@@ -8614,7 +8614,7 @@
      "ns": "block_factorys_bosses",
      "structure": "block_factorys_bosses:sandworm_nest",
      "title": "Locate: Sandworm Nest",
-     "title_it": "Trova: Sandworm Nest",
+     "title_it": "Trova: Sandworm Nido",
      "description": [
       "Find a Sandworm Nest (Bosses'Rise).",
       "Explorer's Compass can locate structures."
@@ -8684,7 +8684,7 @@
      "ns": "dungeons_arise",
      "structure": "dungeons_arise:abandoned_temple",
      "title": "Locate: Abandoned Temple (When Dungeons Arise)",
-     "title_it": "Trova: Abandoned Temple (When Dungeons Arise)",
+     "title_it": "Trova: Abandoned Tempio (When Dungeons Arise)",
      "description": [
       "Find a Abandoned Temple (When Dungeons Arise).",
       "Explorer's Compass can locate structures."
@@ -8789,7 +8789,7 @@
      "ns": "dungeons_arise",
      "structure": "dungeons_arise:bandit_village",
      "title": "Locate: Bandit Village",
-     "title_it": "Trova: Bandit Village",
+     "title_it": "Trova: Bandit Villaggio",
      "description": [
       "Find a Bandit Village (When Dungeons Arise).",
       "Explorer's Compass can locate structures."
@@ -8894,7 +8894,7 @@
      "ns": "dungeons_arise",
      "structure": "dungeons_arise:infested_temple",
      "title": "Locate: Infested Temple",
-     "title_it": "Trova: Infested Temple",
+     "title_it": "Trova: Infestato Tempio",
      "description": [
       "Find a Infested Temple (When Dungeons Arise).",
       "Explorer's Compass can locate structures."
@@ -8999,7 +8999,7 @@
      "ns": "dungeons_arise",
      "structure": "dungeons_arise:monastery",
      "title": "Locate: Monastery (When Dungeons Arise)",
-     "title_it": "Trova: Monastery (When Dungeons Arise)",
+     "title_it": "Trova: Monastero (When Dungeons Arise)",
      "description": [
       "Find a Monastery (When Dungeons Arise).",
       "Explorer's Compass can locate structures."
@@ -9069,7 +9069,7 @@
      "ns": "dungeons_arise",
      "structure": "dungeons_arise:mushroom_village",
      "title": "Locate: Village (When Dungeons Arise)",
-     "title_it": "Trova: Village (When Dungeons Arise)",
+     "title_it": "Trova: Villaggio (When Dungeons Arise)",
      "description": [
       "Find a Village (When Dungeons Arise).",
       "Explorer's Compass can locate structures."
@@ -9139,7 +9139,7 @@
      "ns": "nova_structures",
      "structure": "nova_structures:lone_citadel",
      "title": "Locate: Lone Citadel",
-     "title_it": "Trova: Lone Citadel",
+     "title_it": "Trova: Lone Cittadella",
      "description": [
       "Find a Lone Citadel (nova_structures).",
       "Explorer's Compass can locate structures."
@@ -9174,7 +9174,7 @@
      "ns": "philipsruins",
      "structure": "philipsruins:lost_soul_city",
      "title": "Locate: Lost City",
-     "title_it": "Trova: Lost City",
+     "title_it": "Trova: Perduto Città",
      "description": [
       "Find a Lost City (Philip's Ruins).",
       "Explorer's Compass can locate structures."
@@ -9209,7 +9209,7 @@
      "ns": "the_bumblezone",
      "structure": "the_bumblezone:ancient_hoops",
      "title": "Locate: Ancient Hoops",
-     "title_it": "Trova: Ancient Hoops",
+     "title_it": "Trova: Antico Hoops",
      "description": [
       "Find a Ancient Hoops (The Bumblezone).",
       "Explorer's Compass can locate structures."
@@ -9244,7 +9244,7 @@
      "ns": "the_bumblezone",
      "structure": "the_bumblezone:ancient_shrine",
      "title": "Locate: Ancient Shrine",
-     "title_it": "Trova: Ancient Shrine",
+     "title_it": "Trova: Antico Santuario",
      "description": [
       "Find a Ancient Shrine (The Bumblezone).",
       "Explorer's Compass can locate structures."
@@ -9314,7 +9314,7 @@
      "ns": "the_bumblezone",
      "structure": "the_bumblezone:bee_house",
      "title": "Locate: Bee House",
-     "title_it": "Trova: Bee House",
+     "title_it": "Trova: Bee Casa",
      "description": [
       "Find a Bee House (The Bumblezone).",
       "Explorer's Compass can locate structures."
@@ -9454,7 +9454,7 @@
      "ns": "the_bumblezone",
      "structure": "the_bumblezone:cell_maze",
      "title": "Locate: Cell Maze",
-     "title_it": "Trova: Cell Maze",
+     "title_it": "Trova: Cell Labirinto",
      "description": [
       "Find a Cell Maze (The Bumblezone).",
       "Explorer's Compass can locate structures."
@@ -9594,7 +9594,7 @@
      "ns": "the_bumblezone",
      "structure": "the_bumblezone:goliath_honey_fountain",
      "title": "Locate: Goliath Honey Fountain",
-     "title_it": "Trova: Goliath Honey Fountain",
+     "title_it": "Trova: Goliath Honey Fontana",
      "description": [
       "Find a Goliath Honey Fountain (The Bumblezone).",
       "Explorer's Compass can locate structures."
@@ -9629,7 +9629,7 @@
      "ns": "the_bumblezone",
      "structure": "the_bumblezone:hanging_garden",
      "title": "Locate: Hanging Garden",
-     "title_it": "Trova: Hanging Garden",
+     "title_it": "Trova: Hanging Giardino",
      "description": [
       "Find a Hanging Garden (The Bumblezone).",
       "Explorer's Compass can locate structures."
@@ -9664,7 +9664,7 @@
      "ns": "the_bumblezone",
      "structure": "the_bumblezone:hive_temple",
      "title": "Locate: Hive Temple",
-     "title_it": "Trova: Hive Temple",
+     "title_it": "Trova: Hive Tempio",
      "description": [
       "Find a Hive Temple (The Bumblezone).",
       "Explorer's Compass can locate structures."
@@ -9699,7 +9699,7 @@
      "ns": "the_bumblezone",
      "structure": "the_bumblezone:honey_cave_room",
      "title": "Locate: Honey Cave Room",
-     "title_it": "Trova: Honey Cave Room",
+     "title_it": "Trova: Honey Grotta Room",
      "description": [
       "Find a Honey Cave Room (The Bumblezone).",
       "Explorer's Compass can locate structures."
@@ -9734,7 +9734,7 @@
      "ns": "the_bumblezone",
      "structure": "the_bumblezone:honey_fountain",
      "title": "Locate: Honey Fountain",
-     "title_it": "Trova: Honey Fountain",
+     "title_it": "Trova: Honey Fontana",
      "description": [
       "Find a Honey Fountain (The Bumblezone).",
       "Explorer's Compass can locate structures."
@@ -9874,7 +9874,7 @@
      "ns": "the_bumblezone",
      "structure": "the_bumblezone:mite_fortress",
      "title": "Locate: Mite Fortress",
-     "title_it": "Trova: Mite Fortress",
+     "title_it": "Trova: Mite Fortezza",
      "description": [
       "Find a Mite Fortress (The Bumblezone).",
       "Explorer's Compass can locate structures."
@@ -9909,7 +9909,7 @@
      "ns": "the_bumblezone",
      "structure": "the_bumblezone:overgrown_flower",
      "title": "Locate: Overgrown Flower",
-     "title_it": "Trova: Overgrown Flower",
+     "title_it": "Trova: Invadente Fiore",
      "description": [
       "Find a Overgrown Flower (The Bumblezone).",
       "Explorer's Compass can locate structures."
@@ -10014,7 +10014,7 @@
      "ns": "the_bumblezone",
      "structure": "the_bumblezone:sempiternal_sanctum_blue",
      "title": "Locate: Sempiternal Sanctum Blue",
-     "title_it": "Trova: Sempiternal Sanctum Blue",
+     "title_it": "Trova: Sempiternal Sacrario Blue",
      "description": [
       "Find a Sempiternal Sanctum Blue (The Bumblezone).",
       "Explorer's Compass can locate structures."
@@ -10049,7 +10049,7 @@
      "ns": "the_bumblezone",
      "structure": "the_bumblezone:sempiternal_sanctum_green",
      "title": "Locate: Sempiternal Sanctum Green",
-     "title_it": "Trova: Sempiternal Sanctum Green",
+     "title_it": "Trova: Sempiternal Sacrario Green",
      "description": [
       "Find a Sempiternal Sanctum Green (The Bumblezone).",
       "Explorer's Compass can locate structures."
@@ -10084,7 +10084,7 @@
      "ns": "the_bumblezone",
      "structure": "the_bumblezone:sempiternal_sanctum_purple",
      "title": "Locate: Sempiternal Sanctum Purple",
-     "title_it": "Trova: Sempiternal Sanctum Purple",
+     "title_it": "Trova: Sempiternal Sacrario Purple",
      "description": [
       "Find a Sempiternal Sanctum Purple (The Bumblezone).",
       "Explorer's Compass can locate structures."
@@ -10119,7 +10119,7 @@
      "ns": "the_bumblezone",
      "structure": "the_bumblezone:sempiternal_sanctum_red",
      "title": "Locate: Sempiternal Sanctum",
-     "title_it": "Trova: Sempiternal Sanctum",
+     "title_it": "Trova: Sempiternal Sacrario",
      "description": [
       "Find a Sempiternal Sanctum (The Bumblezone).",
       "Explorer's Compass can locate structures."
@@ -10154,7 +10154,7 @@
      "ns": "the_bumblezone",
      "structure": "the_bumblezone:sempiternal_sanctum_white",
      "title": "Locate: Sempiternal Sanctum White",
-     "title_it": "Trova: Sempiternal Sanctum White",
+     "title_it": "Trova: Sempiternal Sacrario White",
      "description": [
       "Find a Sempiternal Sanctum White (The Bumblezone).",
       "Explorer's Compass can locate structures."
@@ -10189,7 +10189,7 @@
      "ns": "the_bumblezone",
      "structure": "the_bumblezone:sempiternal_sanctum_yellow",
      "title": "Locate: Sempiternal Sanctum Yellow",
-     "title_it": "Trova: Sempiternal Sanctum Yellow",
+     "title_it": "Trova: Sempiternal Sacrario Yellow",
      "description": [
       "Find a Sempiternal Sanctum Yellow (The Bumblezone).",
       "Explorer's Compass can locate structures."
@@ -10224,7 +10224,7 @@
      "ns": "the_bumblezone",
      "structure": "the_bumblezone:stinger_spear_shrine",
      "title": "Locate: Stinger Spear Shrine",
-     "title_it": "Trova: Stinger Spear Shrine",
+     "title_it": "Trova: Stinger Spear Santuario",
      "description": [
       "Find a Stinger Spear Shrine (The Bumblezone).",
       "Explorer's Compass can locate structures."
