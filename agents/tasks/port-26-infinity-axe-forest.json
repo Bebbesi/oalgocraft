@@ -1,0 +1,11 @@
+{
+  "id": "port-26-infinity-axe-forest",
+  "block": "port-26",
+  "priority": 2,
+  "status": "done",
+  "title": "Stop the Infinity Axe from searching a whole forest",
+  "description": "In range mode the Infinity Axe of Re:Avaritia breaks at most axe_chain_count blocks (64), but first it collected every connected log and leaf block, with a slow list and without a limit. A mixin in oalgocraft-core stops the search at the same limit. The axe breaks the same blocks as before.",
+  "depends_on": [],
+  "touches": [],
+  "notes": ""
+}
