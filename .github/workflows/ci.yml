@@ -154,6 +154,45 @@ jobs:
           exit $bad
       - run: dotnet build launcher/OalgoCraft.Launcher.csproj -c Release
       - run: dotnet test launcher/OalgoCraft.Launcher.Tests/OalgoCraft.Launcher.Tests.csproj -c Release
+      # Releases use this file: download it from the run of the commit that is released.
+      - name: Make the installer
+        shell: pwsh
+        run: |
+          dotnet publish launcher/OalgoCraft.Launcher.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o installer
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Move-Item installer/OalgoCraft.Launcher.exe installer/OalgoCraft-Setup.exe
+          Get-Item installer/OalgoCraft-Setup.exe | Format-List Length, @{n='Version';e={$_.VersionInfo.FileVersion}}
+          (Get-FileHash installer/OalgoCraft-Setup.exe).Hash
+      - name: The installer installs and opens the launcher
+        shell: pwsh
+        run: |
+          $env:OALGOCRAFT_TEST_ROOT = Join-Path $env:RUNNER_TEMP 'installer-test'
+          function Find-Window($name) {
+            foreach ($i in 1..60) {
+              $p = Get-Process -Name $name -ErrorAction SilentlyContinue | Where-Object MainWindowHandle -ne 0 | Select-Object -First 1
+              if ($p) { return $p }
+              Start-Sleep 1
+            }
+            throw "$name shows no window"
+          }
+          Start-Process installer/OalgoCraft-Setup.exe
+          $setup = Find-Window 'OalgoCraft-Setup'
+          $shell = New-Object -ComObject WScript.Shell
+          foreach ($i in 1..10) {   # answer Yes, the default button
+            if ($setup.HasExited) { break }
+            if ($shell.AppActivate($setup.Id)) { $shell.SendKeys('{ENTER}') }
+            Start-Sleep 2
+          }
+          $launcher = Find-Window 'OalgoCraft Launcher'
+          Start-Sleep 10
+          $launcher.Refresh()
+          if ($launcher.HasExited) { throw "the launcher closed with code $($launcher.ExitCode)" }
+          "Window: $($launcher.MainWindowTitle), $($launcher.Path)"
+          Stop-Process -Id $launcher.Id
+      - uses: actions/upload-artifact@v7
+        with:
+          name: OalgoCraft-Setup
+          path: installer/OalgoCraft-Setup.exe
       - if: hashFiles('serverlauncher/NeoForgeServerManager.csproj') != ''
         run: dotnet build serverlauncher/NeoForgeServerManager.csproj -c Release
 

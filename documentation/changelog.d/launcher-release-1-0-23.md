@@ -1,0 +1,1 @@
+- **launcher:** Version 1.0.23. The installer now has the garbage collector fix of #674.
