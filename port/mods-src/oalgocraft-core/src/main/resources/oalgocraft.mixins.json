@@ -53,6 +53,8 @@
     "IFluidExtensionMixin",
     "JarContentsPackResourcesMixin",
     "KeepAliveGraceMixin",
+    "LegacyGlideMixin",
+    "LegacyNeighborChangeMixin",
     "LevelOutputSignalMixin",
     "LootTableAgeBalanceMixin",
     "MultiPackResourceManagerMixin",

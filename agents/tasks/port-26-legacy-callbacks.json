@@ -1,0 +1,11 @@
+{
+  "id": "port-26-legacy-callbacks",
+  "block": "port-26",
+  "priority": 2,
+  "status": "done",
+  "title": "Call two methods of ported mods that NeoForge removed",
+  "description": "NeoForge 26.4 no longer calls onNeighborChange on blocks and canElytraFly on items. Sophisticated Storage hopper upgrades, Extreme Reactors ports and the Supplementaries faucet used the first to notice a new or changed inventory beside them. The Ad Astra jet suit used the second to stay in the gliding pose while flying. OalgoCraft Core calls both again.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Found by scanning the jars for methods that nothing calls. The lookup is cached per class, so other blocks cost one ClassValue read."
+}
