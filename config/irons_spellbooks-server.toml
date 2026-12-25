@@ -17,7 +17,7 @@
 [Misc]
 	#Defines percentage brackets of spell level to corresponding rarity, ie first 30% of spell levels are common.
 	#rarityConfig array values must sum to 1: [COMMON, UNCOMMON, RARE, EPIC, LEGENDARY]. Default: [.3d, .25d, .2d, .15d, .1d]
-	rarityConfig = [0.3, 0.25, 0.2, 0.15, 0.1]
+	rarityConfig = [0.45, 0.3, 0.15, 0.08, 0.02]
 	#Whether or not imbued weapons require mana to be casted. Default: true
 	swordsConsumeMana = true
 	#The multiplier on the cooldown of imbued weapons. Default: 0.5 (50% of default cooldown)
@@ -29,7 +29,7 @@
 	#From 0-1, the percent of max mana a player respawns with. Default: 0.0
 	manaSpawnPercent = 0.0
 	#From 0-1, the percent chance for scrolls to be successfully recycled. Default: 0.5 (50%)
-	scrollRecycleChance = 0.5
+	scrollRecycleChance = 0.35
 	#Whether or not potions should be allowed to be brewed in the alchemist cauldron)
 	allowCauldronBrewing = true
 	#Whether or not Furled Map items should skip chunks when searching for structures (only find new structures). Can impact performance while searching. Default: true
@@ -72,7 +72,7 @@
 
 [Worldgen]
 	#The weight of the priest house spawning in a village. Default: 4
-	priestHouseWeight = 4
+	priestHouseWeight = 2
 	#Whether to prevent aquifers from intersecting designated underground structures. May affect performance. Default: true
 	aquiferDetection = true
 	#Whether to enabled Ice Spider patrols in snowy biomes during snowy weather. Default: true
