@@ -361,9 +361,12 @@ public class PatchOccultismRework {
                 hasCall(findMethod(cn, "findClosestStorageProxy", "()Lnet/minecraft/world/level/block/entity/BlockEntity;"), HELPER, "findClosestStorageProxy");
             case "com/klikli_dev/occultism/common/entity/ai/goal/ManageMachineGoal" ->
                 hasCall(findMethod(cn, "findClosestStorageProxy", "()Lnet/minecraft/world/level/block/entity/BlockEntity;"), HELPER, "findClosestStorageProxy");
-            case "com/klikli_dev/occultism/common/entity/ai/sensor/NearestTreeSensor" ->
-                findMethod(cn, "oalgo$isCandidate", null) != null
-                && hasCall(findMethod(cn, "getStump", null), HELPER, "findStumpNeighbor");
+            case "com/klikli_dev/occultism/common/entity/ai/sensor/NearestTreeSensor" -> {
+                if (findMethod(cn, "oalgo$isCandidate", null) == null
+                    || !hasCall(findMethod(cn, "getStump", null), HELPER, "findStumpNeighbor")) yield false;
+                MethodNode dt = findMethod(cn, "doTick", "(Lnet/minecraft/server/level/ServerLevel;Lcom/klikli_dev/occultism/common/entity/spirit/SpiritEntity;)V");
+                yield dt != null && !hasStreamLocal7(dt);
+            }
             case "com/klikli_dev/occultism/common/entity/ai/sensor/NearestCropSensor" ->
                 findMethod(cn, "oalgo$isCandidate", null) != null;
             case "com/klikli_dev/occultism/client/model/entity/BeholderFamiliarModel" ->
@@ -510,7 +513,31 @@ public class PatchOccultismRework {
         mn.instructions = il;
     }
 
+    private static boolean hasStreamLocal7(MethodNode mn) {
+        for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (n instanceof FrameNode fn && fn.local != null && fn.local.size() > 7
+                && "java/util/stream/Stream".equals(fn.local.get(7))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void clearStreamLocal7(MethodNode mn) {
+        for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (n instanceof FrameNode fn && fn.local != null && fn.local.size() > 7
+                && "java/util/stream/Stream".equals(fn.local.get(7))) {
+                fn.local.set(7, Opcodes.TOP);
+            }
+        }
+    }
+
     private static void patchTreeSensor(ClassNode cn) {
+        if (findMethod(cn, "oalgo$isCandidate", null) != null) {
+            MethodNode dt = findMethod(cn, "doTick", "(Lnet/minecraft/server/level/ServerLevel;Lcom/klikli_dev/occultism/common/entity/spirit/SpiritEntity;)V");
+            if (dt != null) clearStreamLocal7(dt);
+            return;
+        }
         // Expose static bridge oalgo$isCandidate(ServerLevel, BlockPos) -> isLog(level, pos) && isTreeSoil(level, pos.below())
         MethodNode cand = new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "oalgo$isCandidate",
             "(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;)Z", null, null);
@@ -646,6 +673,7 @@ public class PatchOccultismRework {
                 mn.instructions.remove(del);
                 del = nx;
             }
+            clearStreamLocal7(mn);
             mn.localVariables = null;
         } else {
             // CropSensor:
@@ -1045,7 +1073,8 @@ public class VerifyClasses {
             for (String name : names) {
                 String bin = name.replace(".class", "").replace('/', '.');
                 try {
-                    Class.forName(bin, false, cl);
+                    Class<?> cls = Class.forName(bin, false, cl);
+                    cls.getDeclaredMethods();
                     ok++;
                 } catch (VerifyError | ClassFormatError e) {
                     System.err.println("VERIFY_FAIL " + bin + ": " + e);
@@ -1161,6 +1190,18 @@ def _self_test(jar_path: Path, asm_cp: str, javac: str, java: str) -> None:
         shutil.copy2(jar_path, w1)
         shutil.copy2(jar_path, w2)
         neg_rc = _check_jar(w1, asm_cp, javac, java, t)
+        if neg_rc == 0:
+            # Already-patched input JAR: strip HELPER_ENTRY in a temp copy so negative check runs end-to-end.
+            neg_jar = t / "neg.jar"
+            with zipfile.ZipFile(w1, "r") as zin, zipfile.ZipFile(neg_jar, "w", compresslevel=1) as zout:
+                for info in zin.infolist():
+                    if info.filename == HELPER_ENTRY:
+                        continue
+                    oi = zipfile.ZipInfo(info.filename, date_time=info.date_time)
+                    oi.compress_type = info.compress_type
+                    oi.external_attr = info.external_attr
+                    zout.writestr(oi, zin.read(info.filename))
+            neg_rc = _check_jar(neg_jar, asm_cp, javac, java, t)
         neg_ok = (neg_rc != 0)
         _apply_jar(w1, asm_cp, javac, java, t, verify_jvm=True)
         sha1 = sha256_file(w1)
