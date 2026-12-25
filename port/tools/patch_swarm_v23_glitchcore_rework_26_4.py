@@ -435,13 +435,25 @@ public final class GlitchCoreReworkPatch {
         return writeAndVerify(cn);
     }
 
+    private static boolean hasStaleLevelExtractor(MethodNode mn) {
+        for (AbstractInsnNode n : mn.instructions) {
+            if (n instanceof FieldInsnNode fi && "Lnet/minecraft/client/renderer/LevelExtractor;".equals(fi.desc)) {
+                return true;
+            }
+            if (n instanceof MethodInsnNode mi && "net/minecraft/client/renderer/LevelExtractor".equals(mi.owner)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static byte[] patchSeasonClient(byte[] data, boolean checkOnly, int[] status) {
         ClassNode cn = read(data);
         MethodNode mn = findMethod(cn, "onClientTick", "(Lglitchcore/event/TickEvent$Client;)V");
-        if (!hasCall(mn, "java/util/HashMap", "compute")) { status[1]++; return data; }
+        if (!hasCall(mn, "java/util/HashMap", "compute") && !hasStaleLevelExtractor(mn)) { status[1]++; return data; }
         status[0]++;
         if (checkOnly) return data;
-        // Replace onClientTick with zero-lambda getOrDefault/put
+        // Replace onClientTick with zero-lambda getOrDefault/put (using MC 26.4 renderer/extract/LevelExtractor!)
         clearBody(mn);
         LabelNode lEnd = new LabelNode();
         Object[] locals3 = new Object[]{
@@ -512,8 +524,8 @@ public final class GlitchCoreReworkPatch {
         mn.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, "sereneseasons/season/SeasonHandlerClient", "lastSeason", "Lsereneseasons/api/season/Season$SubSeason;"));
         mn.instructions.add(new JumpInsnNode(Opcodes.IF_ACMPEQ, lEnd2));
         mn.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "net/minecraft/client/Minecraft", "getInstance", "()Lnet/minecraft/client/Minecraft;", false));
-        mn.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, "net/minecraft/client/Minecraft", "levelExtractor", "Lnet/minecraft/client/renderer/LevelExtractor;"));
-        mn.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/client/renderer/LevelExtractor", "allChanged", "()V", false));
+        mn.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, "net/minecraft/client/Minecraft", "levelExtractor", "Lnet/minecraft/client/renderer/extract/LevelExtractor;"));
+        mn.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/client/renderer/extract/LevelExtractor", "allChanged", "()V", false));
         mn.instructions.add(new VarInsnNode(Opcodes.ALOAD, 5));
         mn.instructions.add(new FieldInsnNode(Opcodes.PUTSTATIC, "sereneseasons/season/SeasonHandlerClient", "lastSeason", "Lsereneseasons/api/season/Season$SubSeason;"));
 
