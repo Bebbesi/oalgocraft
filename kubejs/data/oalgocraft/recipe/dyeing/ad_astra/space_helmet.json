@@ -1,0 +1,15 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ad_astra"
+    }
+  ],
+  "type": "minecraft:crafting_dye",
+  "group": "oalgocraft:dyed_ad_astra",
+  "target": "ad_astra:space_helmet",
+  "dye": "#minecraft:dyes",
+  "result": {
+    "id": "ad_astra:space_helmet"
+  }
+}

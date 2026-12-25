@@ -19,6 +19,7 @@ public final class OalgoCraftClient {
             Identifier.fromNamespaceAndPath(MOD_ID, "pegi18"));
 
     public OalgoCraftClient(IEventBus modBus) {
+        com.oalgocraft.client.adastra.SpaceSuitLayer.register(modBus);
         VoskNatives.prepare();   // before Iron's Spells: Incantation loads its speech engine
         OalgoControlServer.startDefaultIfEnabled();
         if (ModList.get().isLoaded("ad_astra")) modBus.addListener(AdAstraModels::register);

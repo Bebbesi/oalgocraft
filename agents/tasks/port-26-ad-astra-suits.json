@@ -1,0 +1,11 @@
+{
+  "id": "port-26-ad-astra-suits",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Make the space suits of Ad Astra armor again",
+  "description": "Armor is made of item components since Minecraft 1.21.2. The port of Ad Astra does not set them, so its 12 suit items gave no armor points, could not be put on with a right click and were invisible. oalgocraft-core sets the components, oalgocraft-client draws the suits and lets the jet suit fly. KubeJS files add the dye recipes and the tint of the items.",
+  "depends_on": [],
+  "touches": ["content"],
+  "notes": "The jet suit uses energy and the space suit uses oxygen only with the jar patches of #631. Gliding with the jet suit while sprinting is not back: Minecraft needs the glider component for it. The arm of the suit is not drawn in first person."
+}
