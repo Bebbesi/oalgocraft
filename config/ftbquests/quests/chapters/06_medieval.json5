@@ -585,7 +585,7 @@
       "y": -4.0,
       "shape": "circle",
       "icon": {
-        "id": "waystones:waystone",
+        "id": "waystones:andesite_waystone",
         "count": 1
       },
       "optional": true,
@@ -597,7 +597,7 @@
           "id": "697D24CD7C19FECD",
           "type": "item",
           "item": {
-            "id": "waystones:waystone",
+            "id": "waystones:andesite_waystone",
             "count": 1
           },
           "consume_items": false

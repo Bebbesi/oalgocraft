@@ -1011,6 +1011,44 @@
       ]
     },
     {
+      "id": "42C57DE09D0DAE07",
+      "x": 13.2,
+      "y": 8.2,
+      "shape": "diamond",
+      "icon": {
+        "id": "twilightforest:arctic_fur_block",
+        "count": 1
+      },
+      "size": 1.15,
+      "optional": true,
+      "dependencies": [
+        "73C4C16FC7239FF0"
+      ],
+      "tasks": [
+        {
+          "id": "5BFB34459C8B1644",
+          "type": "dimension",
+          "dimension": "twilightforest:twilight_forest"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2869E7E48802893B",
+          "type": "item",
+          "item": {
+            "id": "aether:ambrosium_shard",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "6F114C3B2613644A",
+          "type": "xp",
+          "xp": 120
+        }
+      ]
+    },
+    {
       "id": "4F8FEE1289605C09",
       "x": 20.2,
       "y": 0.5,

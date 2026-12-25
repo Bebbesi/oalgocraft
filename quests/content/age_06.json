@@ -610,13 +610,13 @@
       "depends_on": [
         "a06_axe"
       ],
-      "icon": "waystones:waystone",
+      "icon": "waystones:andesite_waystone",
       "tasks": [
         {
           "type": "item",
           "title": "Place a waystone",
           "title_it": "Posiziona una pietra del ritorno",
-          "item": "waystones:waystone",
+          "item": "waystones:andesite_waystone",
           "count": 1
         }
       ],

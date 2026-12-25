@@ -959,6 +959,129 @@
       "shape": "gear"
     },
     {
+      "key": "a07_frontier_extra_arphex_the_crawling",
+      "title": "Chart the Crawling",
+      "title_it": "Esplora il Crawling",
+      "subtitle": "Dimension · Renaissance Age",
+      "subtitle_it": "Dimensione · Età del Rinascimento",
+      "description": [
+        "Chart a safe landing or portal route to the Crawling.",
+        "Bring oxygen, backup fuel, or recall scrolls before crossing."
+      ],
+      "description_it": [
+        "Traccia una rotta sicura verso il Crawling.",
+        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+      ],
+      "category": "Dimensions",
+      "mandatory": false,
+      "depends_on": [
+        "a07_research"
+      ],
+      "icon": "arphex:abyssal_crystal",
+      "tasks": [
+        {
+          "type": "dimension",
+          "title": "Travel to the Crawling",
+          "title_it": "Raggiungi il Crawling",
+          "dimension": "arphex:the_crawling"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "irons_spellbooks:arcane_essence",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 150
+        }
+      ],
+      "shape": "diamond"
+    },
+    {
+      "key": "a07_frontier_extra_arphex_the_webrooms",
+      "title": "Chart the Webrooms",
+      "title_it": "Esplora le Stanze delle Ragnatele",
+      "subtitle": "Dimension · Renaissance Age",
+      "subtitle_it": "Dimensione · Età del Rinascimento",
+      "description": [
+        "Chart a safe landing or portal route to the Webrooms.",
+        "Bring oxygen, backup fuel, or recall scrolls before crossing."
+      ],
+      "description_it": [
+        "Traccia una rotta sicura verso le Stanze delle Ragnatele.",
+        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+      ],
+      "category": "Dimensions",
+      "mandatory": false,
+      "depends_on": [
+        "a07_research"
+      ],
+      "icon": "minecraft:cobweb",
+      "tasks": [
+        {
+          "type": "dimension",
+          "title": "Travel to the Webrooms",
+          "title_it": "Raggiungi le Stanze delle Ragnatele",
+          "dimension": "arphex:the_webrooms"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "irons_spellbooks:arcane_essence",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 150
+        }
+      ],
+      "shape": "diamond"
+    },
+    {
+      "key": "a07_frontier_extra_crimson_curse_drill",
+      "title": "Chart the Crimson Drill",
+      "title_it": "Esplora la Trivella Cremisi",
+      "subtitle": "Dimension · Renaissance Age",
+      "subtitle_it": "Dimensione · Età del Rinascimento",
+      "description": [
+        "Chart a safe landing or portal route to the Crimson Drill.",
+        "Bring oxygen, backup fuel, or recall scrolls before crossing."
+      ],
+      "description_it": [
+        "Traccia una rotta sicura verso la Trivella Cremisi.",
+        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+      ],
+      "category": "Dimensions",
+      "mandatory": false,
+      "depends_on": [
+        "a07_research"
+      ],
+      "icon": "minecraft:netherrack",
+      "tasks": [
+        {
+          "type": "dimension",
+          "title": "Travel to the Crimson Drill",
+          "title_it": "Raggiungi la Trivella Cremisi",
+          "dimension": "crimson_curse:drill"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "irons_spellbooks:arcane_essence",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 150
+        }
+      ],
+      "shape": "diamond"
+    },
+    {
       "key": "a07_frontier_extra_irons_spellbooks_pocket_dimension",
       "title": "Chart the Pocket Dimension",
       "title_it": "Esplora la Dimensione Tascabile",
@@ -984,6 +1107,88 @@
           "title": "Travel to the Pocket Dimension",
           "title_it": "Raggiungi la Dimensione Tascabile",
           "dimension": "irons_spellbooks:pocket_dimension"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "irons_spellbooks:arcane_essence",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 150
+        }
+      ],
+      "shape": "diamond"
+    },
+    {
+      "key": "a07_frontier_extra_macabre_limbo",
+      "title": "Chart Limbo",
+      "title_it": "Esplora il Limbo",
+      "subtitle": "Dimension · Renaissance Age",
+      "subtitle_it": "Dimensione · Età del Rinascimento",
+      "description": [
+        "Chart a safe landing or portal route to Limbo.",
+        "Bring oxygen, backup fuel, or recall scrolls before crossing."
+      ],
+      "description_it": [
+        "Traccia una rotta sicura verso il Limbo.",
+        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+      ],
+      "category": "Dimensions",
+      "mandatory": false,
+      "depends_on": [
+        "a07_research"
+      ],
+      "icon": "macabre:abhorrent_block",
+      "tasks": [
+        {
+          "type": "dimension",
+          "title": "Travel to Limbo",
+          "title_it": "Raggiungi il Limbo",
+          "dimension": "macabre:limbo"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "irons_spellbooks:arcane_essence",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 150
+        }
+      ],
+      "shape": "diamond"
+    },
+    {
+      "key": "a07_frontier_extra_macabre_the_pit",
+      "title": "Chart the Pit",
+      "title_it": "Esplora la Fossa",
+      "subtitle": "Dimension · Renaissance Age",
+      "subtitle_it": "Dimensione · Età del Rinascimento",
+      "description": [
+        "Chart a safe landing or portal route to the Pit.",
+        "Bring oxygen, backup fuel, or recall scrolls before crossing."
+      ],
+      "description_it": [
+        "Traccia una rotta sicura verso la Fossa.",
+        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+      ],
+      "category": "Dimensions",
+      "mandatory": false,
+      "depends_on": [
+        "a07_research"
+      ],
+      "icon": "macabre:abhorrent_ore",
+      "tasks": [
+        {
+          "type": "dimension",
+          "title": "Travel to the Pit",
+          "title_it": "Raggiungi la Fossa",
+          "dimension": "macabre:the_pit"
         }
       ],
       "rewards": [

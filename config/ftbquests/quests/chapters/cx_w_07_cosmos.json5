@@ -73,8 +73,49 @@
       ]
     },
     {
-      "id": "0EF0F4FFF26F4E0D",
+      "id": "07BE79FE4B3E2744",
       "x": 4.0,
+      "y": 0.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "ad_astra:desh_tank",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "230117C5E447147D"
+      ],
+      "tasks": [
+        {
+          "id": "27F37E435124D034",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:desh_tank",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "7EFC2F527E997E68",
+          "type": "xp",
+          "xp": 26
+        },
+        {
+          "id": "6C7B0F4AD0C67019",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:ostrum_ingot",
+            "count": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "0EF0F4FFF26F4E0D",
+      "x": 6.0,
       "y": 0.0,
       "shape": "rsquare",
       "icon": {
@@ -115,7 +156,7 @@
     },
     {
       "id": "3192DFD39BB76C0B",
-      "x": 6.0,
+      "x": 8.0,
       "y": 0.0,
       "shape": "rsquare",
       "icon": {
@@ -155,8 +196,49 @@
       ]
     },
     {
+      "id": "028F3EFDF517A8AE",
+      "x": 10.0,
+      "y": 0.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "advancedperipherals:rs_bridge",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "230117C5E447147D"
+      ],
+      "tasks": [
+        {
+          "id": "2A4586B337D15CE3",
+          "type": "item",
+          "item": {
+            "id": "advancedperipherals:rs_bridge",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "35C5D022CE5DFD2D",
+          "type": "xp",
+          "xp": 26
+        },
+        {
+          "id": "5AF2E829933F1F3F",
+          "type": "item",
+          "item": {
+            "id": "ae2:certus_quartz_crystal",
+            "count": 6
+          }
+        }
+      ]
+    },
+    {
       "id": "328D1134FBB8FCE6",
-      "x": 8.0,
+      "x": 12.0,
       "y": 0.0,
       "shape": "rsquare",
       "icon": {
@@ -197,7 +279,7 @@
     },
     {
       "id": "09F610F9C2933F53",
-      "x": 10.0,
+      "x": 14.0,
       "y": 0.0,
       "shape": "rsquare",
       "icon": {
@@ -238,7 +320,7 @@
     },
     {
       "id": "1A590C04DFF4EC65",
-      "x": 12.0,
+      "x": 16.0,
       "y": 0.0,
       "shape": "rsquare",
       "icon": {
@@ -279,7 +361,7 @@
     },
     {
       "id": "6C0EEC78F369E7F5",
-      "x": 14.0,
+      "x": 18.0,
       "y": 0.0,
       "shape": "rsquare",
       "icon": {
@@ -320,7 +402,7 @@
     },
     {
       "id": "523F50244AC49934",
-      "x": 16.0,
+      "x": 20.0,
       "y": 0.0,
       "shape": "rsquare",
       "icon": {
@@ -361,8 +443,8 @@
     },
     {
       "id": "74D52E013D642ACC",
-      "x": 18.0,
-      "y": 0.0,
+      "x": 2.0,
+      "y": 2.0,
       "shape": "rsquare",
       "icon": {
         "id": "cccbridge:animatronic_block",
@@ -402,8 +484,8 @@
     },
     {
       "id": "04B506BB6BA61038",
-      "x": 20.0,
-      "y": 0.0,
+      "x": 4.0,
+      "y": 2.0,
       "shape": "rsquare",
       "icon": {
         "id": "cccbridge:redrouter_block",
@@ -437,88 +519,6 @@
           "item": {
             "id": "minecraft:experience_bottle",
             "count": 10
-          }
-        }
-      ]
-    },
-    {
-      "id": "72CB2769506ADDF2",
-      "x": 2.0,
-      "y": 2.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "chemica:titanium_nugget",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "230117C5E447147D"
-      ],
-      "tasks": [
-        {
-          "id": "0471BE8A87EF21A3",
-          "type": "item",
-          "item": {
-            "id": "chemica:titanium_nugget",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "6B1F4AEB7F54F1E1",
-          "type": "xp",
-          "xp": 26
-        },
-        {
-          "id": "420CD99E80118A0A",
-          "type": "item",
-          "item": {
-            "id": "minecraft:experience_bottle",
-            "count": 10
-          }
-        }
-      ]
-    },
-    {
-      "id": "79A99DE7626A38F6",
-      "x": 4.0,
-      "y": 2.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "chemica:titanium_sheet",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "230117C5E447147D"
-      ],
-      "tasks": [
-        {
-          "id": "179ACF907047575A",
-          "type": "item",
-          "item": {
-            "id": "chemica:titanium_sheet",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "740598280B8E0E5A",
-          "type": "xp",
-          "xp": 26
-        },
-        {
-          "id": "60BC8DBCD1594EE0",
-          "type": "item",
-          "item": {
-            "id": "minecraft:diamond",
-            "count": 4
           }
         }
       ]

@@ -365,7 +365,7 @@
       "y": 0.0,
       "shape": "rsquare",
       "icon": {
-        "id": "arseng:cable_source_acceptor",
+        "id": "minecraft:book",
         "count": 1
       },
       "optional": true,
@@ -406,7 +406,7 @@
       "y": 0.0,
       "shape": "rsquare",
       "icon": {
-        "id": "arseng:source_acceptor",
+        "id": "minecraft:book",
         "count": 1
       },
       "optional": true,
@@ -803,12 +803,12 @@
       ]
     },
     {
-      "id": "0985B99808DBCC16",
+      "id": "7AA5E6DD4221DF17",
       "x": 20.0,
       "y": 2.0,
       "shape": "rsquare",
       "icon": {
-        "id": "forbidden_arcanus:magic_wand",
+        "id": "forbidden_arcanus:darkstone_pedestal",
         "count": 1
       },
       "optional": true,
@@ -818,10 +818,10 @@
       ],
       "tasks": [
         {
-          "id": "1FF54517F9A3B6F5",
+          "id": "756C2DE424E62250",
           "type": "item",
           "item": {
-            "id": "forbidden_arcanus:magic_wand",
+            "id": "forbidden_arcanus:darkstone_pedestal",
             "count": 1
           },
           "consume_items": false
@@ -829,16 +829,16 @@
       ],
       "rewards": [
         {
-          "id": "2DEE12B9121E6013",
+          "id": "0E9884242DCD4732",
           "type": "xp",
           "xp": 18
         },
         {
-          "id": "7E05AD4EF6F74BA5",
+          "id": "2FB241F6109C19B2",
           "type": "item",
           "item": {
-            "id": "minecraft:golden_apple",
-            "count": 2
+            "id": "minecraft:emerald",
+            "count": 4
           }
         }
       ]
@@ -885,8 +885,49 @@
       ]
     },
     {
-      "id": "0CDE9FBEE9740E6E",
+      "id": "29F695610F301FFE",
       "x": 4.0,
+      "y": 4.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "forbidden_arcanus:runic_glass",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "4621C21A4103A7F6",
+          "type": "item",
+          "item": {
+            "id": "forbidden_arcanus:runic_glass",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "725DB8E0B51EB156",
+          "type": "xp",
+          "xp": 18
+        },
+        {
+          "id": "1BE2B04B2EEDE645",
+          "type": "item",
+          "item": {
+            "id": "minecraft:amethyst_shard",
+            "count": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "0CDE9FBEE9740E6E",
+      "x": 6.0,
       "y": 4.0,
       "shape": "rsquare",
       "icon": {
@@ -927,7 +968,7 @@
     },
     {
       "id": "67A6CFC1871A22C2",
-      "x": 6.0,
+      "x": 8.0,
       "y": 4.0,
       "shape": "rsquare",
       "icon": {
@@ -968,7 +1009,7 @@
     },
     {
       "id": "2F0772645C40EEA6",
-      "x": 8.0,
+      "x": 10.0,
       "y": 4.0,
       "shape": "rsquare",
       "icon": {
@@ -1009,7 +1050,7 @@
     },
     {
       "id": "69223DD0E091CD6C",
-      "x": 10.0,
+      "x": 12.0,
       "y": 4.0,
       "shape": "rsquare",
       "icon": {
@@ -1050,7 +1091,7 @@
     },
     {
       "id": "0B3A67384F48CC9C",
-      "x": 12.0,
+      "x": 14.0,
       "y": 4.0,
       "shape": "rsquare",
       "icon": {
@@ -1091,7 +1132,7 @@
     },
     {
       "id": "1D48FB79CA69D0F0",
-      "x": 14.0,
+      "x": 16.0,
       "y": 4.0,
       "shape": "rsquare",
       "icon": {
@@ -1132,7 +1173,7 @@
     },
     {
       "id": "6E7215BF0C557E01",
-      "x": 16.0,
+      "x": 18.0,
       "y": 4.0,
       "shape": "rsquare",
       "icon": {
@@ -1173,7 +1214,7 @@
     },
     {
       "id": "1C98B1FE19F4994B",
-      "x": 18.0,
+      "x": 20.0,
       "y": 4.0,
       "shape": "rsquare",
       "icon": {
@@ -1214,8 +1255,8 @@
     },
     {
       "id": "29F3BDE8FF97192A",
-      "x": 20.0,
-      "y": 4.0,
+      "x": 2.0,
+      "y": 6.0,
       "shape": "rsquare",
       "icon": {
         "id": "irons_spellbooks:visibility_ring",
@@ -1255,7 +1296,7 @@
     },
     {
       "id": "282C37A03461889D",
-      "x": 2.0,
+      "x": 4.0,
       "y": 6.0,
       "shape": "rsquare",
       "icon": {
@@ -1296,7 +1337,7 @@
     },
     {
       "id": "6CAC5ECFB851E4B7",
-      "x": 4.0,
+      "x": 6.0,
       "y": 6.0,
       "shape": "rsquare",
       "icon": {
@@ -1337,7 +1378,7 @@
     },
     {
       "id": "768EB76C5A1E2393",
-      "x": 6.0,
+      "x": 8.0,
       "y": 6.0,
       "shape": "rsquare",
       "icon": {
@@ -1378,7 +1419,7 @@
     },
     {
       "id": "20F1BA01DA927ED6",
-      "x": 8.0,
+      "x": 10.0,
       "y": 6.0,
       "shape": "rsquare",
       "icon": {
@@ -1419,7 +1460,7 @@
     },
     {
       "id": "7A2B04DCCE83E164",
-      "x": 10.0,
+      "x": 12.0,
       "y": 6.0,
       "shape": "rsquare",
       "icon": {
@@ -1460,7 +1501,7 @@
     },
     {
       "id": "31301EF7C30BF1D7",
-      "x": 12.0,
+      "x": 14.0,
       "y": 6.0,
       "shape": "rsquare",
       "icon": {
@@ -1501,7 +1542,7 @@
     },
     {
       "id": "2A78961545B98CC4",
-      "x": 14.0,
+      "x": 16.0,
       "y": 6.0,
       "shape": "rsquare",
       "icon": {
@@ -1542,7 +1583,7 @@
     },
     {
       "id": "54DBA041C624612C",
-      "x": 16.0,
+      "x": 18.0,
       "y": 6.0,
       "shape": "rsquare",
       "icon": {
@@ -1583,7 +1624,7 @@
     },
     {
       "id": "5B70CDE34CD55E9B",
-      "x": 18.0,
+      "x": 20.0,
       "y": 6.0,
       "shape": "rsquare",
       "icon": {
@@ -1624,8 +1665,8 @@
     },
     {
       "id": "32AC088A40E16C36",
-      "x": 20.0,
-      "y": 6.0,
+      "x": 2.0,
+      "y": 8.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:arcane_steel_halberd",
@@ -1658,47 +1699,6 @@
           "type": "item",
           "item": {
             "id": "minecraft:emerald",
-            "count": 4
-          }
-        }
-      ]
-    },
-    {
-      "id": "316FCB661BFBAC6B",
-      "x": 2.0,
-      "y": 8.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "simplyswords:runic_forge",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "760331EC1F42389B"
-      ],
-      "tasks": [
-        {
-          "id": "52D8FEF643CE6503",
-          "type": "item",
-          "item": {
-            "id": "simplyswords:runic_forge",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "375DFE2BA0965F37",
-          "type": "xp",
-          "xp": 18
-        },
-        {
-          "id": "605E80ED0D896574",
-          "type": "item",
-          "item": {
-            "id": "ars_nouveau:source_gem",
             "count": 4
           }
         }

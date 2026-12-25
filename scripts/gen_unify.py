@@ -38,9 +38,11 @@ REG = ROOT / "_build" / "registry"
 OUT = ROOT / "config" / "almostunified" / "unification"
 
 # Metals: every form below is unified.
-METALS = ["aluminum", "bronze", "cast_iron", "cobalt", "constantan", "copper", "electrum", "gold", "invar", "iridium",
-          "iron", "lead", "lithium", "netherite", "nickel", "osmium", "platinum", "silver", "steel", "tin", "titanium",
-          "tungsten", "uranium", "zinc", "brass", "signalum", "lumium", "enderium", "desh", "ostrum", "calorite"]
+METALS = ["aluminum", "bismuth", "bronze", "cast_iron", "chromium", "cobalt", "constantan", "copper", "draconium",
+          "electrum", "gold", "invar", "iridium", "iron", "knightmetal", "lead", "lithium", "magnesium", "netherite",
+          "nickel", "osmium", "platinum", "plutonium", "silicon", "silver", "stainless_steel", "steel", "thorium",
+          "tin", "titanium", "tungsten", "uranium", "zinc", "brass", "signalum", "lumium", "enderium", "desh",
+          "ostrum", "calorite"]
 METAL_FORMS = ["c:ingots/{material}", "c:nuggets/{material}", "c:raw_materials/{material}",
                "c:storage_blocks/{material}", "c:storage_blocks/raw_{material}", "c:dusts/{material}",
                "c:plates/{material}", "c:rods/{material}", "c:gears/{material}"]
@@ -64,9 +66,11 @@ IGNORED_ITEMS = [
 IGNORED_RECIPE_TYPES = ["cucumber:shaped_tag", "createmetallurgy:casting_in_table", "createmetallurgy:casting_in_basin"]
 
 # Tie-break among the lowest-Age members (earlier = preferred). Items used by the Age quests/gear win before this.
-MOD_ORDER = ["minecraft", "create", "bronze", "mekanism", "immersiveengineering", "createaddition", "tfmg", "oritech",
-             "createnuclear", "ad_astra", "enderio", "industrialforegoing", "chemica", "moremekanismprocessing",
-             "eidolon_repraised", "occultism", "spelunkery", "expandeddelight"]
+MOD_ORDER = ["minecraft", "create", "bronze", "mekanism", "immersiveengineering", "immersivegeology",
+             "immersivetechnology", "immersiveposts", "createaddition", "tconstruct", "iceandfire", "twilightforest",
+             "oritech", "createnuclear", "bigreactors", "ad_astra", "enderio", "industrialforegoing",
+             "draconicevolution", "moremekanismprocessing", "eidolon_repraised", "occultism", "magistuarmory",
+             "primity", "spelunkery", "expandeddelight"]
 
 
 def read_tsv(name: str, root: Path = REG):

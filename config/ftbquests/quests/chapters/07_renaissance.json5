@@ -933,8 +933,122 @@
       ]
     },
     {
-      "id": "1833EC8802CE9E89",
+      "id": "5E35A3F0A1EAC496",
       "x": 11.0,
+      "y": 8.2,
+      "shape": "diamond",
+      "icon": {
+        "id": "arphex:abyssal_crystal",
+        "count": 1
+      },
+      "size": 1.15,
+      "optional": true,
+      "dependencies": [
+        "24D90A4055FE6742"
+      ],
+      "tasks": [
+        {
+          "id": "2F78287C7F9867F1",
+          "type": "dimension",
+          "dimension": "arphex:the_crawling"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "22ACECA9A5E7B65A",
+          "type": "item",
+          "item": {
+            "id": "irons_spellbooks:arcane_essence",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "0FC01C1B4C75EFDA",
+          "type": "xp",
+          "xp": 150
+        }
+      ]
+    },
+    {
+      "id": "078FB86FCBBBD142",
+      "x": 13.2,
+      "y": 8.2,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:cobweb",
+        "count": 1
+      },
+      "size": 1.15,
+      "optional": true,
+      "dependencies": [
+        "24D90A4055FE6742"
+      ],
+      "tasks": [
+        {
+          "id": "13635EAD90B85332",
+          "type": "dimension",
+          "dimension": "arphex:the_webrooms"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "13F39B9D46C917F5",
+          "type": "item",
+          "item": {
+            "id": "irons_spellbooks:arcane_essence",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "1946E7BAD778B025",
+          "type": "xp",
+          "xp": 150
+        }
+      ]
+    },
+    {
+      "id": "59E3FB486FBABDB9",
+      "x": 15.4,
+      "y": 8.2,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:netherrack",
+        "count": 1
+      },
+      "size": 1.15,
+      "optional": true,
+      "dependencies": [
+        "24D90A4055FE6742"
+      ],
+      "tasks": [
+        {
+          "id": "28538E88CD52A717",
+          "type": "dimension",
+          "dimension": "crimson_curse:drill"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2F3C06628DCE4B88",
+          "type": "item",
+          "item": {
+            "id": "irons_spellbooks:arcane_essence",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "2D09A555FED916C8",
+          "type": "xp",
+          "xp": 150
+        }
+      ]
+    },
+    {
+      "id": "1833EC8802CE9E89",
+      "x": 17.6,
       "y": 8.2,
       "shape": "diamond",
       "icon": {
@@ -965,6 +1079,82 @@
         },
         {
           "id": "00C5451C81B3EFD1",
+          "type": "xp",
+          "xp": 150
+        }
+      ]
+    },
+    {
+      "id": "3515DAB7509B6382",
+      "x": 19.8,
+      "y": 8.2,
+      "shape": "diamond",
+      "icon": {
+        "id": "macabre:abhorrent_block",
+        "count": 1
+      },
+      "size": 1.15,
+      "optional": true,
+      "dependencies": [
+        "24D90A4055FE6742"
+      ],
+      "tasks": [
+        {
+          "id": "09477D647927FEB8",
+          "type": "dimension",
+          "dimension": "macabre:limbo"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "52935EA000317D9D",
+          "type": "item",
+          "item": {
+            "id": "irons_spellbooks:arcane_essence",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "34968AD3B1537D17",
+          "type": "xp",
+          "xp": 150
+        }
+      ]
+    },
+    {
+      "id": "5CEE08E444D2E954",
+      "x": 11.0,
+      "y": 10.4,
+      "shape": "diamond",
+      "icon": {
+        "id": "macabre:abhorrent_ore",
+        "count": 1
+      },
+      "size": 1.15,
+      "optional": true,
+      "dependencies": [
+        "24D90A4055FE6742"
+      ],
+      "tasks": [
+        {
+          "id": "4855BE9619185FAE",
+          "type": "dimension",
+          "dimension": "macabre:the_pit"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4F0CCFABC4E99486",
+          "type": "item",
+          "item": {
+            "id": "irons_spellbooks:arcane_essence",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "6D8459BF375B14BF",
           "type": "xp",
           "xp": 150
         }

@@ -901,6 +901,13 @@
     "Bring oxygen, backup fuel, or recall scrolls before crossing."
   ],
   "task.3C7DF08454750275.title": "Travel to the Adventure Realm",
+  "quest.42C57DE09D0DAE07.title": "Chart the Twilight Forest",
+  "quest.42C57DE09D0DAE07.subtitle": "Dimension · Iron Age",
+  "quest.42C57DE09D0DAE07.quest_desc": [
+    "Chart a safe landing or portal route to the Twilight Forest.",
+    "Bring oxygen, backup fuel, or recall scrolls before crossing."
+  ],
+  "task.5BFB34459C8B1644.title": "Travel to the Twilight Forest",
   "quest.4F8FEE1289605C09.title": "Complete the Iron Age",
   "quest.4F8FEE1289605C09.subtitle": "Mandatory Age milestone",
   "quest.4F8FEE1289605C09.quest_desc": [
@@ -1262,6 +1269,27 @@
     "Defeat this guardian to prove mastery of the Age."
   ],
   "task.0B497429EC43E51C.title": "Defeat a Wilden Boss",
+  "quest.5E35A3F0A1EAC496.title": "Chart the Crawling",
+  "quest.5E35A3F0A1EAC496.subtitle": "Dimension · Renaissance Age",
+  "quest.5E35A3F0A1EAC496.quest_desc": [
+    "Chart a safe landing or portal route to the Crawling.",
+    "Bring oxygen, backup fuel, or recall scrolls before crossing."
+  ],
+  "task.2F78287C7F9867F1.title": "Travel to the Crawling",
+  "quest.078FB86FCBBBD142.title": "Chart the Webrooms",
+  "quest.078FB86FCBBBD142.subtitle": "Dimension · Renaissance Age",
+  "quest.078FB86FCBBBD142.quest_desc": [
+    "Chart a safe landing or portal route to the Webrooms.",
+    "Bring oxygen, backup fuel, or recall scrolls before crossing."
+  ],
+  "task.13635EAD90B85332.title": "Travel to the Webrooms",
+  "quest.59E3FB486FBABDB9.title": "Chart the Crimson Drill",
+  "quest.59E3FB486FBABDB9.subtitle": "Dimension · Renaissance Age",
+  "quest.59E3FB486FBABDB9.quest_desc": [
+    "Chart a safe landing or portal route to the Crimson Drill.",
+    "Bring oxygen, backup fuel, or recall scrolls before crossing."
+  ],
+  "task.28538E88CD52A717.title": "Travel to the Crimson Drill",
   "quest.1833EC8802CE9E89.title": "Chart the Pocket Dimension",
   "quest.1833EC8802CE9E89.subtitle": "Dimension · Renaissance Age",
   "quest.1833EC8802CE9E89.quest_desc": [
@@ -1269,6 +1297,20 @@
     "Bring oxygen, backup fuel, or recall scrolls before crossing."
   ],
   "task.1423D3C0AF2C6FCE.title": "Travel to the Pocket Dimension",
+  "quest.3515DAB7509B6382.title": "Chart Limbo",
+  "quest.3515DAB7509B6382.subtitle": "Dimension · Renaissance Age",
+  "quest.3515DAB7509B6382.quest_desc": [
+    "Chart a safe landing or portal route to Limbo.",
+    "Bring oxygen, backup fuel, or recall scrolls before crossing."
+  ],
+  "task.09477D647927FEB8.title": "Travel to Limbo",
+  "quest.5CEE08E444D2E954.title": "Chart the Pit",
+  "quest.5CEE08E444D2E954.subtitle": "Dimension · Renaissance Age",
+  "quest.5CEE08E444D2E954.quest_desc": [
+    "Chart a safe landing or portal route to the Pit.",
+    "Bring oxygen, backup fuel, or recall scrolls before crossing."
+  ],
+  "task.4855BE9619185FAE.title": "Travel to the Pit",
   "quest.3F80B0AD0B3D2990.title": "Complete the Renaissance Age",
   "quest.3F80B0AD0B3D2990.subtitle": "Mandatory Age milestone",
   "quest.3F80B0AD0B3D2990.quest_desc": [
@@ -2027,6 +2069,13 @@
     "Bring oxygen, backup fuel, or recall scrolls before crossing."
   ],
   "task.7A84EA137B8BBC5F.title": "Travel to AE2 Spatial Storage",
+  "quest.1703B79FCF792E0D.title": "Chart Compact World",
+  "quest.1703B79FCF792E0D.subtitle": "Dimension · Futuristic Age",
+  "quest.1703B79FCF792E0D.quest_desc": [
+    "Chart a safe landing or portal route to Compact World.",
+    "Bring oxygen, backup fuel, or recall scrolls before crossing."
+  ],
+  "task.354DBDFCE3036098.title": "Travel to Compact World",
   "quest.44DF1D968E39C9BF.title": "Chart the Otherside",
   "quest.44DF1D968E39C9BF.subtitle": "Dimension · Futuristic Age",
   "quest.44DF1D968E39C9BF.quest_desc": [
@@ -3067,6 +3116,13 @@
     "Make Flowering Crabapple Planks (crafting).",
     "From: Stripped Flowering Crabapple Wood"
   ],
+  "task.676C07ED99FF2D02.title": "Craft: Flowering Poplar Planks",
+  "quest.76C0921883141594.title": "Craft: Flowering Poplar Planks",
+  "quest.76C0921883141594.subtitle": "Survival and Hearth · Primitive Age",
+  "quest.76C0921883141594.quest_desc": [
+    "Make Flowering Poplar Planks (crafting).",
+    "From: Stripped Flowering Poplar Log"
+  ],
   "task.486B9E2BF624C7B2.title": "Craft: White Hammock Cloth",
   "quest.46DCD474E23163EB.title": "Craft: White Hammock Cloth",
   "quest.46DCD474E23163EB.subtitle": "Survival and Hearth · Primitive Age",
@@ -3074,12 +3130,12 @@
     "Make White Hammock Cloth (crafting).",
     "From: White Dye, Orange Hammock Cloth"
   ],
-  "task.1663D39E201C771E.title": "Craft: Pearl Necklace 3",
-  "quest.7D87B1AF6C9AA871.title": "Craft: Pearl Necklace 3",
-  "quest.7D87B1AF6C9AA871.subtitle": "Survival and Hearth · Primitive Age",
-  "quest.7D87B1AF6C9AA871.quest_desc": [
-    "Make Pearl Necklace 3 (crafting).",
-    "From: Pearl Necklace 2, Pearl"
+  "task.5A4A08C95B8E4586.title": "Craft: White Sleeping Bag",
+  "quest.749108E4F1892148.title": "Craft: White Sleeping Bag",
+  "quest.749108E4F1892148.subtitle": "Survival and Hearth · Primitive Age",
+  "quest.749108E4F1892148.quest_desc": [
+    "Make White Sleeping Bag (crafting).",
+    "From: White Dye, Orange Sleeping Bag"
   ],
   "task.1C7CA5137BD94C99.title": "Craft: Flowering Azalea Boat",
   "quest.29F05841E589EAD5.title": "Craft: Flowering Azalea Boat",
@@ -3088,12 +3144,33 @@
     "Make Flowering Azalea Boat (crafting).",
     "From: Flowering Azalea Boat with Chest"
   ],
+  "task.2A808BD203DC1D67.title": "Craft: Flowering Azalea Boat with Chest",
+  "quest.328A58CE2AE29945.title": "Craft: Flowering Azalea Boat with Chest",
+  "quest.328A58CE2AE29945.subtitle": "Survival and Hearth · Primitive Age",
+  "quest.328A58CE2AE29945.quest_desc": [
+    "Make Flowering Azalea Boat with Chest (crafting).",
+    "From: Chest, Flowering Azalea Boat"
+  ],
+  "task.30481DE106C53D06.title": "Craft: Task Screen (5x5)",
+  "quest.244FEE17B1A926E6.title": "Craft: Task Screen (5x5)",
+  "quest.244FEE17B1A926E6.subtitle": "Survival and Hearth · Primitive Age",
+  "quest.244FEE17B1A926E6.quest_desc": [
+    "Make Task Screen (5x5) (crafting).",
+    "From: Task Screen (3x3), Task Screen (1x1)"
+  ],
   "task.2524CD57C0F6D10E.title": "Craft: Task Screen (7x7)",
   "quest.24D32BFFA4B44DF2.title": "Craft: Task Screen (7x7)",
   "quest.24D32BFFA4B44DF2.subtitle": "Survival and Hearth · Primitive Age",
   "quest.24D32BFFA4B44DF2.quest_desc": [
     "Make Task Screen (7x7) (crafting).",
     "From: Task Screen (3x3), Task Screen (5x5), Task Screen (1x1)"
+  ],
+  "task.14642F2384C984E0.title": "Craft: Cauldron",
+  "quest.687A436067933795.title": "Craft: Cauldron",
+  "quest.687A436067933795.subtitle": "Survival and Hearth · Primitive Age",
+  "quest.687A436067933795.quest_desc": [
+    "Make Cauldron (crafting).",
+    "From: Cast Iron Ingot"
   ],
   "task.4A682322CF4DC49A.title": "Craft: Smithing Table",
   "quest.2A758907B768BA6B.title": "Craft: Smithing Table",
@@ -3130,13 +3207,6 @@
     "Make Block of Cast Iron (crafting).",
     "From: Cast Iron Ingot"
   ],
-  "task.67C9D52EF67FBB77.title": "Craft: TNT Barrel",
-  "quest.20A97799DAF31848.title": "Craft: TNT Barrel",
-  "quest.20A97799DAF31848.subtitle": "Survival and Hearth · Primitive Age",
-  "quest.20A97799DAF31848.quest_desc": [
-    "Make TNT Barrel (crafting).",
-    "From: Gunpowder, Barrel"
-  ],
   "task.774070FA490A105A.title": "Craft: Flint Knife (Simple Flint Tools)",
   "quest.5CA0572AC696DF57.title": "Craft: Flint Knife (Simple Flint Tools)",
   "quest.5CA0572AC696DF57.subtitle": "Survival and Hearth · Primitive Age",
@@ -3150,27 +3220,6 @@
   "quest.49D4B5BBA0A8E342.quest_desc": [
     "Make Wooden Spear (crafting).",
     "From: Oak Planks, Stick"
-  ],
-  "task.2F4ADD65CC81EB1B.title": "Craft: Springling Fossil Mount",
-  "quest.2712BB66DDB31BDB.title": "Craft: Springling Fossil Mount",
-  "quest.2712BB66DDB31BDB.subtitle": "Survival and Hearth · Primitive Age",
-  "quest.2712BB66DDB31BDB.quest_desc": [
-    "Make Springling Fossil Mount (crafting).",
-    "From: Fossilized Footprint, Fossilized Vertebra, Oak Planks"
-  ],
-  "task.588BCA064636C771.title": "Craft: Pumpkin Juice",
-  "quest.3840123D4834C3D6.title": "Craft: Pumpkin Juice",
-  "quest.3840123D4834C3D6.subtitle": "Survival and Hearth · Primitive Age",
-  "quest.3840123D4834C3D6.quest_desc": [
-    "Make Pumpkin Juice (crafting).",
-    "From: Purified Water Bottle, Sugar, Pumpkin"
-  ],
-  "task.236FFEA3E7360A0A.title": "Craft: Silt Shingles",
-  "quest.7E59CCFB73FDA53D.title": "Craft: Silt Shingles",
-  "quest.7E59CCFB73FDA53D.subtitle": "Survival and Hearth · Primitive Age",
-  "quest.7E59CCFB73FDA53D.quest_desc": [
-    "Make Silt Shingles (stonecutting).",
-    "From: Packed Silt"
   ],
   "task.79290C7625A5716F.title": "Craft: Flint Ammunition",
   "quest.7FCA9200C0E18C45.title": "Craft: Flint Ammunition",
@@ -3193,13 +3242,6 @@
     "Make Roadrunner Boots (crafting).",
     "From: Roadrunner Feather, Chiseled Sandstone, Leather Boots"
   ],
-  "task.72C99F3DEBF101F6.title": "Craft: Oak Table (Another Furniture)",
-  "quest.5A328E0B62DC2679.title": "Craft: Oak Table (Another Furniture)",
-  "quest.5A328E0B62DC2679.subtitle": "Survival and Hearth · Stone Age",
-  "quest.5A328E0B62DC2679.quest_desc": [
-    "Make Oak Table (crafting).",
-    "From: Oak Planks, Stick"
-  ],
   "task.04398148144DCCE6.title": "Craft: Golden Fishing Rod",
   "quest.6E3FE6AC116E0B6F.title": "Craft: Golden Fishing Rod",
   "quest.6E3FE6AC116E0B6F.subtitle": "Survival and Hearth · Stone Age",
@@ -3220,20 +3262,6 @@
   "quest.2D26FBB8E3DDBD71.quest_desc": [
     "Make Snail Shell Bricks (crafting).",
     "From: Stone Bricks, Snail Shell Piece"
-  ],
-  "task.3739A78D848D463C.title": "Craft: Vegetable Omelet",
-  "quest.25127923CA859275.title": "Craft: Vegetable Omelet",
-  "quest.25127923CA859275.subtitle": "Survival and Hearth · Stone Age",
-  "quest.25127923CA859275.quest_desc": [
-    "Make Vegetable Omelet (cooking).",
-    "From: Flaxen Cheese Wedge, Egg, Onion, Carrot"
-  ],
-  "task.387699A3B21E5D47.title": "Craft: Botanist Workbench",
-  "quest.546A46BA279FEE67.title": "Craft: Botanist Workbench",
-  "quest.546A46BA279FEE67.subtitle": "Survival and Hearth · Stone Age",
-  "quest.546A46BA279FEE67.quest_desc": [
-    "Make Botanist Workbench (crafting).",
-    "From: Flower Pot, Oak Slab, Crafting Table, Stick"
   ],
   "task.6210770FF55E1A2A.title": "Craft: Pok Ta Pok Hoop",
   "quest.0F7F0C41DE64A8B5.title": "Craft: Pok Ta Pok Hoop",
@@ -3354,12 +3382,33 @@
     "Make Grave (crafting).",
     "From: Cobblestone, Dirt"
   ],
-  "task.1F82F7BC91D940FE.title": "Craft: Oak Side Table",
-  "quest.16E24847E235FCDD.title": "Craft: Oak Side Table",
-  "quest.16E24847E235FCDD.subtitle": "Survival and Hearth · Stone Age",
-  "quest.16E24847E235FCDD.quest_desc": [
-    "Make Oak Side Table (crafting).",
-    "From: Oak Slab, Oak Planks, Chest"
+  "task.3242757CC1D231C2.title": "Craft: Creature Net",
+  "quest.0FC4617D1FCB9FC6.title": "Craft: Creature Net",
+  "quest.0FC4617D1FCB9FC6.subtitle": "Survival and Hearth · Stone Age",
+  "quest.0FC4617D1FCB9FC6.quest_desc": [
+    "Make Creature Net (crafting).",
+    "From: String, Stick"
+  ],
+  "task.5C9481B4AF54C1BD.title": "Craft: Jug",
+  "quest.7B37C9063CF7038E.title": "Craft: Jug",
+  "quest.7B37C9063CF7038E.subtitle": "Survival and Hearth · Stone Age",
+  "quest.7B37C9063CF7038E.quest_desc": [
+    "Make Jug (crafting).",
+    "From: Glass Pane"
+  ],
+  "task.1A9D8CA54725763C.title": "Craft: White Chair",
+  "quest.3C602A091AD09AF9.title": "Craft: White Chair",
+  "quest.3C602A091AD09AF9.subtitle": "Survival and Hearth · Stone Age",
+  "quest.3C602A091AD09AF9.quest_desc": [
+    "Make White Chair (crafting).",
+    "From: Oak Slab, White Floor Chair"
+  ],
+  "task.48D37811D10F5CE8.title": "Craft: Reinforced Core",
+  "quest.4411B40FBA7ADFA6.title": "Craft: Reinforced Core",
+  "quest.4411B40FBA7ADFA6.subtitle": "Survival and Hearth · Stone Age",
+  "quest.4411B40FBA7ADFA6.quest_desc": [
+    "Make Reinforced Core (crafting).",
+    "From: Block of Redstone, Block of Gold, Impact Core"
   ],
   "chapter.2AE8B2C3B0993E8C.title": "Nature and Craft",
   "chapter.2AE8B2C3B0993E8C.subtitle": "Key crafting highlights from Ages 3–4",
@@ -3383,6 +3432,13 @@
   "quest.4A05F195022834E5.quest_desc": [
     "Make Brick Hopper Botany Pot (crafting).",
     "From: Hopper, Brick Botany Pot"
+  ],
+  "task.47B800E13D0A5D34.title": "Craft: Mud Brick Hopper Botany Pot",
+  "quest.18FAB1486F02B932.title": "Craft: Mud Brick Hopper Botany Pot",
+  "quest.18FAB1486F02B932.subtitle": "Nature and Craft · Copper Age",
+  "quest.18FAB1486F02B932.quest_desc": [
+    "Make Mud Brick Hopper Botany Pot (crafting).",
+    "From: Hopper, Mud Brick Botany Pot"
   ],
   "task.06A55E7FBB6C8354.title": "Craft: Mega Brick Hopper Botany Pot",
   "quest.7CD5DE9FCF7BF26E.title": "Craft: Mega Brick Hopper Botany Pot",
@@ -3433,40 +3489,12 @@
     "Make Copper Silo (crafting).",
     "From: Copper Ingot, Wooden Silo"
   ],
-  "task.2B8E18FB0FD86BAC.title": "Craft: Framed Collapsible Copycat Block",
-  "quest.4ABF90342F3D89E7.title": "Craft: Framed Collapsible Copycat Block",
-  "quest.4ABF90342F3D89E7.subtitle": "Nature and Craft · Copper Age",
-  "quest.4ABF90342F3D89E7.quest_desc": [
-    "Make Framed Collapsible Copycat Block (crafting).",
-    "From: Framed Cube, Copper Ingot"
-  ],
-  "task.71F78E93EB432113.title": "Craft: Waxed Lightning Rod",
-  "quest.53F9F244F02A33E5.title": "Craft: Waxed Lightning Rod",
-  "quest.53F9F244F02A33E5.subtitle": "Nature and Craft · Copper Age",
-  "quest.53F9F244F02A33E5.quest_desc": [
-    "Make Waxed Lightning Rod (crafting).",
-    "From: Lightning Rod, Honeycomb"
-  ],
-  "task.7645FE02CCCEED49.title": "Craft: Sterling Boots",
-  "quest.7A425F54DAEC3A27.title": "Craft: Sterling Boots",
-  "quest.7A425F54DAEC3A27.subtitle": "Nature and Craft · Copper Age",
-  "quest.7A425F54DAEC3A27.quest_desc": [
-    "Make Sterling Boots (crafting).",
-    "From: Palladium Ingot, Leather"
-  ],
   "task.24ADBB3469533D93.title": "Craft: Copper Tea Kettle",
   "quest.3C4ADE6F3D9FA341.title": "Craft: Copper Tea Kettle",
   "quest.3C4ADE6F3D9FA341.subtitle": "Nature and Craft · Copper Age",
   "quest.3C4ADE6F3D9FA341.quest_desc": [
     "Make Copper Tea Kettle (crafting).",
     "From: Stick, Copper Ingot"
-  ],
-  "task.6431E47329803CB7.title": "Craft: Diving Helmet",
-  "quest.334C95C06CBC1B81.title": "Craft: Diving Helmet",
-  "quest.334C95C06CBC1B81.subtitle": "Nature and Craft · Copper Age",
-  "quest.334C95C06CBC1B81.quest_desc": [
-    "Make Diving Helmet (crafting).",
-    "From: Copper Ingot, Glass Pane"
   ],
   "task.435A047C4A9281BF.title": "Craft: Rainbow Furnace",
   "quest.3836A19434760FFA.title": "Craft: Rainbow Furnace",
@@ -3531,19 +3559,40 @@
     "Make Copper Backpack (crafting).",
     "From: Copper Ingot, Backpack"
   ],
-  "task.4BFE6A58706F629A.title": "Craft: Harpoon",
-  "quest.5354E7E3CB6DC3B4.title": "Craft: Harpoon",
-  "quest.5354E7E3CB6DC3B4.subtitle": "Nature and Craft · Copper Age",
-  "quest.5354E7E3CB6DC3B4.quest_desc": [
-    "Make Harpoon (crafting).",
-    "From: Tripwire Hook, Coil, Copper Ingot"
-  ],
   "task.141EC584AE6BF804.title": "Craft: Lump of Coal",
   "quest.0C337733FAD7F9D6.title": "Craft: Lump of Coal",
   "quest.0C337733FAD7F9D6.subtitle": "Nature and Craft · Copper Age",
   "quest.0C337733FAD7F9D6.quest_desc": [
     "Make Lump of Coal (crafting).",
     "From: Coal"
+  ],
+  "task.1C2B2069F53715EC.title": "Craft: Turn Table",
+  "quest.1993E07427358B32.title": "Craft: Turn Table",
+  "quest.1993E07427358B32.subtitle": "Nature and Craft · Copper Age",
+  "quest.1993E07427358B32.quest_desc": [
+    "Make Turn Table (crafting).",
+    "From: Oak Planks, Cobblestone, Copper Ingot, Redstone Dust"
+  ],
+  "task.277CBEE23700EC92.title": "Craft: Copper Lantern",
+  "quest.3D8185F2DBD92C0D.title": "Craft: Copper Lantern",
+  "quest.3D8185F2DBD92C0D.subtitle": "Nature and Craft · Copper Age",
+  "quest.3D8185F2DBD92C0D.quest_desc": [
+    "Make Copper Lantern (crafting).",
+    "From: Copper Ingot, Fish Oil"
+  ],
+  "task.20C3EF8AAFD37441.title": "Craft: Dread Lamp",
+  "quest.645D32D5C1B8B4BC.title": "Craft: Dread Lamp",
+  "quest.645D32D5C1B8B4BC.subtitle": "Nature and Craft · Copper Age",
+  "quest.645D32D5C1B8B4BC.quest_desc": [
+    "Make Dread Lamp (crafting).",
+    "From: Obsidian, Glass Pane, Glowstone, Black Dye"
+  ],
+  "task.6A93CC2AC0D4E978.title": "Craft: Turtle Scute Pavement",
+  "quest.4C86994373BAE728.title": "Craft: Turtle Scute Pavement",
+  "quest.4C86994373BAE728.subtitle": "Nature and Craft · Copper Age",
+  "quest.4C86994373BAE728.quest_desc": [
+    "Make Turtle Scute Pavement (stonecutting).",
+    "From: Turtle Scute Shingles"
   ],
   "quest.3CF2DDA80B1A3725.title": "Bronze Age",
   "quest.3CF2DDA80B1A3725.subtitle": "Nature and Craft",
@@ -3601,19 +3650,12 @@
     "Make Dead Door (crafting).",
     "From: Dead Planks"
   ],
-  "task.39FA40225728E9F7.title": "Craft: Broken Big Oak Planks",
-  "quest.1BA059932C2256AC.title": "Craft: Broken Big Oak Planks",
-  "quest.1BA059932C2256AC.subtitle": "Nature and Craft · Bronze Age",
-  "quest.1BA059932C2256AC.quest_desc": [
-    "Make Broken Big Oak Planks (stonecutting).",
-    "From: Big Oak Planks"
-  ],
-  "task.2442398BA8C4B488.title": "Craft: Big Wet Oak Planks",
-  "quest.21A3B7CB150177BA.title": "Craft: Big Wet Oak Planks",
-  "quest.21A3B7CB150177BA.subtitle": "Nature and Craft · Bronze Age",
-  "quest.21A3B7CB150177BA.quest_desc": [
-    "Make Big Wet Oak Planks (crafting).",
-    "From: Big Oak Planks, Water Bucket"
+  "task.06D737FEBFCA050B.title": "Craft: Fir Door",
+  "quest.2267F586A984E186.title": "Craft: Fir Door",
+  "quest.2267F586A984E186.subtitle": "Nature and Craft · Bronze Age",
+  "quest.2267F586A984E186.quest_desc": [
+    "Make Fir Door (crafting).",
+    "From: Fir Planks"
   ],
   "task.469535618DEBD928.title": "Craft: Bronze Axe (Bronze)",
   "quest.0A5559A0FBBA8EE2.title": "Craft: Bronze Axe (Bronze)",
@@ -3629,12 +3671,26 @@
     "Make Bronze Hoe (crafting).",
     "From: Bronze Ingot, Stick"
   ],
+  "task.790DEB9DDE43D94D.title": "Craft: Bronze Knife",
+  "quest.07F8FFF817D2D669.title": "Craft: Bronze Knife",
+  "quest.07F8FFF817D2D669.subtitle": "Nature and Craft · Bronze Age",
+  "quest.07F8FFF817D2D669.quest_desc": [
+    "Make Bronze Knife (crafting).",
+    "From: Bronze Ingot, Stick"
+  ],
   "task.5C34E63E9848F657.title": "Craft: Replacement Stick Template",
   "quest.3F550F02DE85652E.title": "Craft: Replacement Stick Template",
   "quest.3F550F02DE85652E.subtitle": "Nature and Craft · Bronze Age",
   "quest.3F550F02DE85652E.quest_desc": [
     "Make Replacement Stick Template (crafting).",
     "From: Glass, Sculk, Ender Pearl"
+  ],
+  "task.32ADEAD007CA6B52.title": "Craft: Short Aspen Door",
+  "quest.70AA58C127BB9791.title": "Craft: Short Aspen Door",
+  "quest.70AA58C127BB9791.subtitle": "Nature and Craft · Bronze Age",
+  "quest.70AA58C127BB9791.quest_desc": [
+    "Make Short Aspen Door (stonecutting).",
+    "From: Aspen Door"
   ],
   "task.0AE41BA691558C6B.title": "Craft: Short Yucca Door",
   "quest.571332DC7A117983.title": "Craft: Short Yucca Door",
@@ -3720,13 +3776,6 @@
     "Make Black String Curtain (crafting).",
     "From: Stick, String, Glass, Black Dye"
   ],
-  "task.0C3C988C4C880C96.title": "Craft: Frozen Pearl",
-  "quest.33DF196663B5D387.title": "Craft: Frozen Pearl",
-  "quest.33DF196663B5D387.subtitle": "Nature and Craft · Bronze Age",
-  "quest.33DF196663B5D387.quest_desc": [
-    "Make Frozen Pearl (crafting).",
-    "From: Ice, Ender Pearl"
-  ],
   "chapter.5F17E2EFEBF913FC.title": "Iron, Aether and Nether",
   "chapter.5F17E2EFEBF913FC.subtitle": "Key crafting highlights from Ages 5–6",
   "quest.3D25519267FDE3DD.title": "Iron Age",
@@ -3756,20 +3805,6 @@
   "quest.7F5893F6BAE808B7.quest_desc": [
     "Make Eternal Steak (campfire cooking).",
     "From: Everlasting Beef"
-  ],
-  "task.4938A835BAF04015.title": "Craft: Prison Door",
-  "quest.542126009A3EA14C.title": "Craft: Prison Door",
-  "quest.542126009A3EA14C.subtitle": "Iron, Aether and Nether · Iron Age",
-  "quest.542126009A3EA14C.quest_desc": [
-    "Make Prison Door (crafting).",
-    "From: Iron Bars, Iron Nugget"
-  ],
-  "task.18EACF8DAC68538E.title": "Craft: Rusty Prison Door",
-  "quest.536EDD7AD984DBA8.title": "Craft: Rusty Prison Door",
-  "quest.536EDD7AD984DBA8.subtitle": "Iron, Aether and Nether · Iron Age",
-  "quest.536EDD7AD984DBA8.quest_desc": [
-    "Make Rusty Prison Door (crafting).",
-    "From: Iron Bars, Gold Nugget"
   ],
   "task.0E8420A2DCB8411F.title": "Craft: Flint and Diamond",
   "quest.00D9928F6A7784B3.title": "Craft: Flint and Diamond",
@@ -3841,12 +3876,19 @@
     "Make Chiseled Unstable Stone Bricks (stonecutting).",
     "From: Unstable Stone"
   ],
-  "task.4EAD5527E7D7A7B3.title": "Craft: Argonaut",
-  "quest.59A9480479EAAEA4.title": "Craft: Argonaut",
-  "quest.59A9480479EAAEA4.subtitle": "Iron, Aether and Nether · Iron Age",
-  "quest.59A9480479EAAEA4.quest_desc": [
-    "Make Argonaut (crafting).",
-    "From: Iron Ingot, Barrel, Furnace, Glowslime, Comically Large Nautilus Shell, Chest"
+  "task.2627102539870758.title": "Craft: Cut Unstable Stone",
+  "quest.43ED807A1BAA3EAD.title": "Craft: Cut Unstable Stone",
+  "quest.43ED807A1BAA3EAD.subtitle": "Iron, Aether and Nether · Iron Age",
+  "quest.43ED807A1BAA3EAD.quest_desc": [
+    "Make Cut Unstable Stone (stonecutting).",
+    "From: Unstable Stone"
+  ],
+  "task.5334FE183D6B59D4.title": "Craft: Diamond Furnace",
+  "quest.3E48315EB4AD154C.title": "Craft: Diamond Furnace",
+  "quest.3E48315EB4AD154C.subtitle": "Iron, Aether and Nether · Iron Age",
+  "quest.3E48315EB4AD154C.quest_desc": [
+    "Make Diamond Furnace (crafting).",
+    "From: Diamond, Glass, Golden Furnace"
   ],
   "task.1C18DD054ED9B840.title": "Craft: Copper to Iron Furnace Upgrade",
   "quest.53E709D38D131637.title": "Craft: Copper to Iron Furnace Upgrade",
@@ -3861,6 +3903,13 @@
   "quest.22862FB67C7CAF52.quest_desc": [
     "Make Anvil (crafting).",
     "From: Block of Cast Iron, Cast Iron Ingot"
+  ],
+  "task.2343A12221129135.title": "Craft: Crossbow",
+  "quest.2A1EBA9298C3BCE7.title": "Craft: Crossbow",
+  "quest.2A1EBA9298C3BCE7.subtitle": "Iron, Aether and Nether · Iron Age",
+  "quest.2A1EBA9298C3BCE7.quest_desc": [
+    "Make Crossbow (crafting).",
+    "From: Stick, Iron Ingot, String, Tripwire Hook"
   ],
   "task.77C38C9300D75DD0.title": "Craft: Naga Fang Dagger",
   "quest.7A00B99ECE678E17.title": "Craft: Naga Fang Dagger",
@@ -3918,20 +3967,6 @@
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.462A5D4ADFBD5C78.title": "Open Medieval Age section",
-  "task.143BB757F40DD873.title": "Craft: Shatterblade",
-  "quest.4DEA890AF3E29C49.title": "Craft: Shatterblade",
-  "quest.4DEA890AF3E29C49.subtitle": "Iron, Aether and Nether · Medieval Age",
-  "quest.4DEA890AF3E29C49.quest_desc": [
-    "Make Shatterblade (crafting).",
-    "From: Ship Graveyard Echo, Abyssal Amethyst, Diamond, Stick"
-  ],
-  "task.3AB16CC707C72695.title": "Craft: Shatterspike",
-  "quest.54BE75591A605FF0.title": "Craft: Shatterspike",
-  "quest.54BE75591A605FF0.subtitle": "Iron, Aether and Nether · Medieval Age",
-  "quest.54BE75591A605FF0.quest_desc": [
-    "Make Shatterspike (crafting).",
-    "From: Abyssal Amethyst, Diamond, Ship Graveyard Echo, Stick"
-  ],
   "task.468CEA4A3A3B711D.title": "Craft: Anubis Chestplate",
   "quest.7590B113FA1229AF.title": "Craft: Anubis Chestplate",
   "quest.7590B113FA1229AF.subtitle": "Iron, Aether and Nether · Medieval Age",
@@ -3945,13 +3980,6 @@
   "quest.321BE97B88F75A18.quest_desc": [
     "Make Anubis Helmet (crafting).",
     "From: Block of Gold, Block of Coal, Block of Lapis Lazuli, Netherite Helmet"
-  ],
-  "task.2288AEE619B5C7B4.title": "Craft: Ship Lantern",
-  "quest.40E494F0DE5B3B4C.title": "Craft: Ship Lantern",
-  "quest.40E494F0DE5B3B4C.subtitle": "Iron, Aether and Nether · Medieval Age",
-  "quest.40E494F0DE5B3B4C.quest_desc": [
-    "Make Ship Lantern (crafting).",
-    "From: Iron Ingot, Iron Nugget, Blaze Powder"
   ],
   "task.50D46F4ECADAB0F1.title": "Craft: Liquid Dragon Egg",
   "quest.77714BB86A0E49E0.title": "Craft: Liquid Dragon Egg",
@@ -3995,20 +4023,6 @@
     "Make Heavy Boots (crafting).",
     "From: Iron Ingot, Block of Iron"
   ],
-  "task.568AE645D5C937BD.title": "Craft: Golden Halberd",
-  "quest.0F1C85008E4D27E1.title": "Craft: Golden Halberd",
-  "quest.0F1C85008E4D27E1.subtitle": "Iron, Aether and Nether · Medieval Age",
-  "quest.0F1C85008E4D27E1.quest_desc": [
-    "Make Golden Halberd (crafting).",
-    "From: Block of Gold, Gold Ingot, Long Stick Half"
-  ],
-  "task.5F3D5849F58AC374.title": "Craft: Withered Scythe",
-  "quest.4D35A98619DB8032.title": "Craft: Withered Scythe",
-  "quest.4D35A98619DB8032.subtitle": "Iron, Aether and Nether · Medieval Age",
-  "quest.4D35A98619DB8032.quest_desc": [
-    "Make Withered Scythe (crafting).",
-    "From: Withered Horn, Block of Gold, Withered Bone"
-  ],
   "task.3DA529EE4BA08839.title": "Craft: Steel Ring",
   "quest.34AE3CB33A384E21.title": "Craft: Steel Ring",
   "quest.34AE3CB33A384E21.subtitle": "Iron, Aether and Nether · Medieval Age",
@@ -4044,6 +4058,20 @@
     "Make Creeper Minion Tracker (crafting).",
     "From: Iron Ingot, Creeper Shard"
   ],
+  "task.31D538B2C19718EC.title": "Craft: Mutant Skeleton Chestplate",
+  "quest.51E1009DA8FC1043.title": "Craft: Mutant Skeleton Chestplate",
+  "quest.51E1009DA8FC1043.subtitle": "Iron, Aether and Nether · Medieval Age",
+  "quest.51E1009DA8FC1043.quest_desc": [
+    "Make Mutant Skeleton Chestplate (crafting).",
+    "From: Mutant Skeleton Arms, Mutant Skeleton Rib Cage"
+  ],
+  "task.2D43DF7F441F665A.title": "Craft: Powdery Mosaic",
+  "quest.0531968FDBEFEB74.title": "Craft: Powdery Mosaic",
+  "quest.0531968FDBEFEB74.subtitle": "Iron, Aether and Nether · Medieval Age",
+  "quest.0531968FDBEFEB74.quest_desc": [
+    "Make Powdery Mosaic (crafting).",
+    "From: Powdery Slab"
+  ],
   "task.5EDE52E47D6E7C66.title": "Craft: Zoglin Trophy",
   "quest.6677F2C444D4356A.title": "Craft: Zoglin Trophy",
   "quest.6677F2C444D4356A.subtitle": "Iron, Aether and Nether · Medieval Age",
@@ -4058,19 +4086,19 @@
     "Make Medieval Steel Axe (crafting).",
     "From: Steel Ingot, Stick"
   ],
+  "task.42C2A33CA6206142.title": "Craft: Medieval Steel Dagger",
+  "quest.4398FFCFFDF08312.title": "Craft: Medieval Steel Dagger",
+  "quest.4398FFCFFDF08312.subtitle": "Iron, Aether and Nether · Medieval Age",
+  "quest.4398FFCFFDF08312.quest_desc": [
+    "Make Medieval Steel Dagger (crafting).",
+    "From: Steel Ingot, Stick"
+  ],
   "task.4D996FA4D8F9C1B6.title": "Craft: Quartz in Netherrack",
   "quest.562F2DD4EDF52A75.title": "Craft: Quartz in Netherrack",
   "quest.562F2DD4EDF52A75.subtitle": "Iron, Aether and Nether · Medieval Age",
   "quest.562F2DD4EDF52A75.quest_desc": [
     "Make Quartz in Netherrack (crafting).",
     "From: Nether Quartz, Netherrack"
-  ],
-  "task.1C85C84EBE33BED3.title": "Craft: Iron Chakram",
-  "quest.34E9773376CEDF05.title": "Craft: Iron Chakram",
-  "quest.34E9773376CEDF05.subtitle": "Iron, Aether and Nether · Medieval Age",
-  "quest.34E9773376CEDF05.quest_desc": [
-    "Make Iron Chakram (crafting).",
-    "From: Iron Nugget, Iron Ingot, Stick"
   ],
   "task.09887CECA0F7B2F2.title": "Craft: Gold Backpack",
   "quest.264C0240B5635DAE.title": "Craft: Gold Backpack",
@@ -4079,6 +4107,13 @@
     "Make Gold Backpack (crafting).",
     "From: Gold Ingot, Iron Backpack"
   ],
+  "task.4C0F7FFDBC1D918B.title": "Craft: Stack Upgrade Tier 3 (Sophisticated Backpacks)",
+  "quest.4D75BDE2FFBCA89D.title": "Craft: Stack Upgrade Tier 3 (Sophisticated Backpacks)",
+  "quest.4D75BDE2FFBCA89D.subtitle": "Iron, Aether and Nether · Medieval Age",
+  "quest.4D75BDE2FFBCA89D.quest_desc": [
+    "Make Stack Upgrade Tier 3 (crafting).",
+    "From: Block of Diamond, Stack Upgrade Tier 2"
+  ],
   "task.28C4E9B5482A44E8.title": "Craft: Cloggrum Shield",
   "quest.69590FB264BCE4A0.title": "Craft: Cloggrum Shield",
   "quest.69590FB264BCE4A0.subtitle": "Iron, Aether and Nether · Medieval Age",
@@ -4086,12 +4121,26 @@
     "Make Cloggrum Shield (crafting).",
     "From: Cloggrum Ingot, Oak Planks"
   ],
-  "task.1A229888C2031723.title": "Craft: Mossy Waystone",
-  "quest.44641CF28877EAC9.title": "Craft: Mossy Waystone",
-  "quest.44641CF28877EAC9.subtitle": "Iron, Aether and Nether · Medieval Age",
-  "quest.44641CF28877EAC9.quest_desc": [
-    "Make Mossy Waystone (crafting).",
-    "From: Waystone, Vines"
+  "task.5E3A6CFBD7CACDE4.title": "Craft: Froststeel Axe",
+  "quest.75228353C5C4DCE1.title": "Craft: Froststeel Axe",
+  "quest.75228353C5C4DCE1.subtitle": "Iron, Aether and Nether · Medieval Age",
+  "quest.75228353C5C4DCE1.quest_desc": [
+    "Make Froststeel Axe (crafting).",
+    "From: Froststeel Ingot, Stick"
+  ],
+  "task.603BC8C0A23D90A1.title": "Craft: Dormant Shard",
+  "quest.7D73AE58B0D4A26F.title": "Craft: Dormant Shard",
+  "quest.7D73AE58B0D4A26F.subtitle": "Iron, Aether and Nether · Medieval Age",
+  "quest.7D73AE58B0D4A26F.quest_desc": [
+    "Make Dormant Shard (crafting).",
+    "From: Warp Dust, Flint"
+  ],
+  "task.344353FB63456062.title": "Craft: Warp Plate",
+  "quest.4FEBA326D6A7BEAB.title": "Craft: Warp Plate",
+  "quest.4FEBA326D6A7BEAB.subtitle": "Iron, Aether and Nether · Medieval Age",
+  "quest.4FEBA326D6A7BEAB.quest_desc": [
+    "Make Warp Plate (crafting).",
+    "From: Stone Bricks, Warp Dust, Dormant Shard"
   ],
   "chapter.08E233E042F37AFD.title": "Arcane and Alchemy",
   "chapter.08E233E042F37AFD.subtitle": "Signature magic gear from Age 7",
@@ -4235,12 +4284,12 @@
     "Make Clibano Core (crafting).",
     "From: Darkstone, Blast Furnace"
   ],
-  "task.1FF54517F9A3B6F5.title": "Craft: Magic Wand",
-  "quest.0985B99808DBCC16.title": "Craft: Magic Wand",
-  "quest.0985B99808DBCC16.subtitle": "Arcane and Alchemy · Renaissance Age",
-  "quest.0985B99808DBCC16.quest_desc": [
-    "Make Magic Wand (crafting).",
-    "From: Edelwood Stick, Deorum Ingot, Arcane Crystal"
+  "task.756C2DE424E62250.title": "Craft: Darkstone Pedestal",
+  "quest.7AA5E6DD4221DF17.title": "Craft: Darkstone Pedestal",
+  "quest.7AA5E6DD4221DF17.subtitle": "Arcane and Alchemy · Renaissance Age",
+  "quest.7AA5E6DD4221DF17.quest_desc": [
+    "Make Darkstone Pedestal (crafting).",
+    "From: Arcane Polished Darkstone Slab, Arcane Polished Darkstone Pillar, Polished Darkstone"
   ],
   "task.072C6DDFE4360CE1.title": "Craft: Quantum Core",
   "quest.552AB4DB8367F907.title": "Craft: Quantum Core",
@@ -4248,6 +4297,13 @@
   "quest.552AB4DB8367F907.quest_desc": [
     "Make Quantum Core (crafting).",
     "From: Rune, Flint, Mundabitur Dust"
+  ],
+  "task.4621C21A4103A7F6.title": "Craft: Runic Glass",
+  "quest.29F695610F301FFE.title": "Craft: Runic Glass",
+  "quest.29F695610F301FFE.subtitle": "Arcane and Alchemy · Renaissance Age",
+  "quest.29F695610F301FFE.quest_desc": [
+    "Make Runic Glass (crafting).",
+    "From: Glass, Rune"
   ],
   "task.46DEC7A83EF049B8.title": "Craft: Gloomy Gathering",
   "quest.0CDE9FBEE9740E6E.title": "Craft: Gloomy Gathering",
@@ -4381,13 +4437,6 @@
   "quest.32AC088A40E16C36.quest_desc": [
     "Make Arcane Steel Halberd (crafting).",
     "From: Arcane Steel Ingot, Stick"
-  ],
-  "task.52D8FEF643CE6503.title": "Craft: Runic Forge",
-  "quest.316FCB661BFBAC6B.title": "Craft: Runic Forge",
-  "quest.316FCB661BFBAC6B.subtitle": "Arcane and Alchemy · Renaissance Age",
-  "quest.316FCB661BFBAC6B.quest_desc": [
-    "Make Runic Forge (crafting).",
-    "From: Gold Ingot, Obsidian, Amethyst Shard, Smithing Table, Runic Tablet"
   ],
   "task.50C39408C6F272AF.title": "Craft: Diamond Backpack",
   "quest.201E6C6D1D47F318.title": "Craft: Diamond Backpack",
@@ -4566,20 +4615,6 @@
     "Make Empty Brass Chunk Loader (mechanical crafting).",
     "From: Glass, Respawn Anchor, Brass Casing, Precision Mechanism, Shaft"
   ],
-  "task.3FFC8E0EE895B373.title": "Craft: Spout Gun",
-  "quest.0F6A1853F2E30FDD.title": "Craft: Spout Gun",
-  "quest.0F6A1853F2E30FDD.subtitle": "Industry and Create · Industrial Age",
-  "quest.0F6A1853F2E30FDD.quest_desc": [
-    "Make Spout Gun (mechanical crafting).",
-    "From: Fluid Tank, Fluid Pipe, Copper Sheet, Spout, Precision Mechanism"
-  ],
-  "task.0A97DC13707EE5C6.title": "Craft: Zinc Knife",
-  "quest.7054EE71F7746BCC.title": "Craft: Zinc Knife",
-  "quest.7054EE71F7746BCC.subtitle": "Industry and Create · Industrial Age",
-  "quest.7054EE71F7746BCC.quest_desc": [
-    "Make Zinc Knife (crafting).",
-    "From: Zinc Ingot, Stick"
-  ],
   "task.77CB1AD44BF5AC79.title": "Craft: Crossing",
   "quest.605AF0A9959C24F8.title": "Craft: Crossing",
   "quest.605AF0A9959C24F8.subtitle": "Industry and Create · Industrial Age",
@@ -4593,20 +4628,6 @@
   "quest.28E15EFE2495E1A7.quest_desc": [
     "Make Train Step Copper (crafting).",
     "From: Oak Stairs, Copper Casing"
-  ],
-  "task.6D15C47272E14387.title": "Craft: Cannon Drill",
-  "quest.46E9CBD52EF4A139.title": "Craft: Cannon Drill",
-  "quest.46E9CBD52EF4A139.subtitle": "Industry and Create · Industrial Age",
-  "quest.46E9CBD52EF4A139.quest_desc": [
-    "Make Cannon Drill (crafting).",
-    "From: Iron Ingot, Fluid Pipe, Andesite Casing, Piston Extension Pole"
-  ],
-  "task.6285DB7089A96382.title": "Craft: Spring Wire",
-  "quest.3B928491D55B0760.title": "Craft: Spring Wire",
-  "quest.3B928491D55B0760.subtitle": "Industry and Create · Industrial Age",
-  "quest.3B928491D55B0760.quest_desc": [
-    "Make Spring Wire (cutting).",
-    "From: Steel Plate"
   ],
   "task.24E28E88A62C6A77.title": "Craft: Blue Bricks",
   "quest.072DAD55966D6C68.title": "Craft: Blue Bricks",
@@ -4678,20 +4699,6 @@
     "Make String Mesh (crafting).",
     "From: Stick, String"
   ],
-  "task.19450094002EE069.title": "Craft: Tall Copper Door",
-  "quest.3DD5DCEBD4001903.title": "Craft: Tall Copper Door",
-  "quest.3DD5DCEBD4001903.subtitle": "Industry and Create · Industrial Age",
-  "quest.3DD5DCEBD4001903.quest_desc": [
-    "Make Tall Copper Door (crafting).",
-    "From: Copper Door"
-  ],
-  "task.37CFF7C4F3DCBF7B.title": "Craft: Tall Framed Glass Door",
-  "quest.6BB659EBCD78104C.title": "Craft: Tall Framed Glass Door",
-  "quest.6BB659EBCD78104C.subtitle": "Industry and Create · Industrial Age",
-  "quest.6BB659EBCD78104C.quest_desc": [
-    "Make Tall Framed Glass Door (crafting).",
-    "From: Framed Glass Door"
-  ],
   "task.16350AFF0DA9A069.title": "Craft: Eco Engine",
   "quest.651055303BFFF610.title": "Craft: Eco Engine",
   "quest.651055303BFFF610.subtitle": "Industry and Create · Industrial Age",
@@ -4748,12 +4755,26 @@
     "Make Industrial Steel Dagger (crafting).",
     "From: Industrial Steel Ingot, Stick"
   ],
+  "task.6C651F3AF161B0C2.title": "Craft: Regulator Tube Module",
+  "quest.7A5BE0BF937CA21F.title": "Craft: Regulator Tube Module",
+  "quest.7A5BE0BF937CA21F.subtitle": "Industry and Create · Industrial Age",
+  "quest.7A5BE0BF937CA21F.quest_desc": [
+    "Make Regulator Tube Module (crafting).",
+    "From: Safety Tube Module, Pressure Tube"
+  ],
   "task.43C5BA846B307948.title": "Craft: SCUBA Upgrade",
   "quest.37E9B7A65368B1F1.title": "Craft: SCUBA Upgrade",
   "quest.37E9B7A65368B1F1.subtitle": "Industry and Create · Industrial Age",
   "quest.37E9B7A65368B1F1.quest_desc": [
     "Make SCUBA Upgrade (crafting).",
     "From: Lapis Lazuli, Advanced Pressure Tube, Plastic Sheet, Regulator Tube Module"
+  ],
+  "task.7F7E5D0B117A82EA.title": "Craft: Gun Internals",
+  "quest.4B22D333813B687B.title": "Craft: Gun Internals",
+  "quest.4B22D333813B687B.subtitle": "Industry and Create · Industrial Age",
+  "quest.4B22D333813B687B.quest_desc": [
+    "Make Gun Internals (crafting).",
+    "From: Gunmetal Ingot, Iron Ingot"
   ],
   "task.329926BD8E727C52.title": "Craft: KamiCat Processor",
   "quest.3850C3A67CA009E9.title": "Craft: KamiCat Processor",
@@ -4762,12 +4783,26 @@
     "Make KamiCat Processor (crafting).",
     "From: Iron Nugget, Redstone Dust, Lapis Lazuli, Diamond, Copper Ingot"
   ],
+  "task.3982B3F426BE8209.title": "Craft: Fuel Tank",
+  "quest.1F74282D19D9C2B2.title": "Craft: Fuel Tank",
+  "quest.1F74282D19D9C2B2.subtitle": "Industry and Create · Industrial Age",
+  "quest.1F74282D19D9C2B2.quest_desc": [
+    "Make Fuel Tank (crafting).",
+    "From: Sturdy Sheet, Fluid Tank"
+  ],
   "task.24ED915AE3032DC1.title": "Craft: Portable Fuel Interface",
   "quest.6D02C83C1A51FA43.title": "Craft: Portable Fuel Interface",
   "quest.6D02C83C1A51FA43.subtitle": "Industry and Create · Industrial Age",
   "quest.6D02C83C1A51FA43.quest_desc": [
     "Make Portable Fuel Interface (crafting).",
     "From: Train Casing, Chute"
+  ],
+  "task.61FCED51DC50AD0A.title": "Craft: Stack Upgrade Conversion: Tier 1 to Tier 3",
+  "quest.47141E711DF9C0DE.title": "Craft: Stack Upgrade Conversion: Tier 1 to Tier 3",
+  "quest.47141E711DF9C0DE.subtitle": "Industry and Create · Industrial Age",
+  "quest.47141E711DF9C0DE.quest_desc": [
+    "Make Stack Upgrade Conversion: Tier 1 to Tier 3 (crafting).",
+    "From: Block of Diamond, Stack Upgrade Conversion: Tier 1 to Tier 2"
   ],
   "task.15CCE6E25FEFC4F4.title": "Craft: Stack Upgrade Conversion: Tier 1 to Tier 4",
   "quest.44DCFC5077FB8BF0.title": "Craft: Stack Upgrade Conversion: Tier 1 to Tier 4",
@@ -4790,6 +4825,20 @@
     "Make Stack Upgrade Omega Tier (crafting).",
     "From: Stack Upgrade Tier 5"
   ],
+  "task.5833ACFEBBBE9700.title": "Craft: Stack Upgrade Tier 5",
+  "quest.5A5264E2D2F127E4.title": "Craft: Stack Upgrade Tier 5",
+  "quest.5A5264E2D2F127E4.subtitle": "Industry and Create · Industrial Age",
+  "quest.5A5264E2D2F127E4.quest_desc": [
+    "Make Stack Upgrade Tier 5 (crafting).",
+    "From: Oak Planks, Stack Upgrade Tier 4"
+  ],
+  "task.363546C92315DDAF.title": "Craft: Magnet Upgrade (II)",
+  "quest.344AC8D294873D52.title": "Craft: Magnet Upgrade (II)",
+  "quest.344AC8D294873D52.subtitle": "Industry and Create · Industrial Age",
+  "quest.344AC8D294873D52.quest_desc": [
+    "Make Magnet Upgrade (II) (crafting).",
+    "From: Copper Ingot, Iron Bars, Magnet Upgrade (I)"
+  ],
   "task.6C9B5A1780B3732E.title": "Craft: Magnet Upgrade (III)",
   "quest.1871BE69B10F75C7.title": "Craft: Magnet Upgrade (III)",
   "quest.1871BE69B10F75C7.subtitle": "Industry and Create · Industrial Age",
@@ -4797,19 +4846,19 @@
     "Make Magnet Upgrade (III) (crafting).",
     "From: Copper Ingot, Iron Bars, Magnet Upgrade (II)"
   ],
+  "task.45ABE8236E4C9142.title": "Craft: Operation Upgrade",
+  "quest.0A4F8A044274DC38.title": "Craft: Operation Upgrade",
+  "quest.0A4F8A044274DC38.subtitle": "Industry and Create · Industrial Age",
+  "quest.0A4F8A044274DC38.quest_desc": [
+    "Make Operation Upgrade (crafting).",
+    "From: Redstone Dust, Redstone Comparator, Network Cable"
+  ],
   "task.598DD535E31256D2.title": "Craft: Slowness Upgrade",
   "quest.49DCDA5A3E37918C.title": "Craft: Slowness Upgrade",
   "quest.49DCDA5A3E37918C.subtitle": "Industry and Create · Industrial Age",
   "quest.49DCDA5A3E37918C.quest_desc": [
     "Make Slowness Upgrade (crafting).",
     "From: Redstone Dust, Copper Ingot, Network Cable"
-  ],
-  "task.60183ED6E84DE0AE.title": "Craft: Electric Pump (Create: The Factory Must Grow)",
-  "quest.453CE8DC4C00779B.title": "Craft: Electric Pump (Create: The Factory Must Grow)",
-  "quest.453CE8DC4C00779B.subtitle": "Industry and Create · Industrial Age",
-  "quest.453CE8DC4C00779B.quest_desc": [
-    "Make Electric Pump (crafting).",
-    "From: Magnet, Capacitor, Electromagnetic Coil, Circuit Board, Steel Mechanical Pump, Copper Wire"
   ],
   "chapter.6EBEF525BE86E727.title": "Power and Atomic",
   "chapter.6EBEF525BE86E727.subtitle": "Electrical and nuclear highlights from Ages 9–10",
@@ -4820,27 +4869,6 @@
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.61CD0220CF263DF0.title": "Open Electrical Age section",
-  "task.2FF0AA03D3553EF7.title": "Craft: Coated Epoxy Circuit Board",
-  "quest.754FA7317FF5D280.title": "Craft: Coated Epoxy Circuit Board",
-  "quest.754FA7317FF5D280.subtitle": "Power and Atomic · Electrical Age",
-  "quest.754FA7317FF5D280.quest_desc": [
-    "Make Coated Epoxy Circuit Board (deploying).",
-    "From: Empty Epoxy Circuit Board, Gold Plate"
-  ],
-  "task.71FB68373DAC87DC.title": "Craft: Etched Epoxy Circuit Board",
-  "quest.4E77B267691A1D8B.title": "Craft: Etched Epoxy Circuit Board",
-  "quest.4E77B267691A1D8B.subtitle": "Power and Atomic · Electrical Age",
-  "quest.4E77B267691A1D8B.quest_desc": [
-    "Make Etched Epoxy Circuit Board (vat).",
-    "From: Coated Epoxy Circuit Board"
-  ],
-  "task.7D13B23BAA8F6748.title": "Craft: Hydrogen Turbine Blade",
-  "quest.236E17A7A0217517.title": "Craft: Hydrogen Turbine Blade",
-  "quest.236E17A7A0217517.subtitle": "Power and Atomic · Electrical Age",
-  "quest.236E17A7A0217517.quest_desc": [
-    "Make Hydrogen Turbine Blade (crafting).",
-    "From: Screws, Carbon Fiber Composite Sheet, Heavy Plate, Turbine Blade"
-  ],
   "task.2A2587BFBF7E37F5.title": "Craft: Electric Motor (Create Crafts and Additions)",
   "quest.7D9F2F55E1EB9858.title": "Craft: Electric Motor (Create Crafts and Additions)",
   "quest.7D9F2F55E1EB9858.subtitle": "Power and Atomic · Electrical Age",
@@ -4854,6 +4882,13 @@
   "quest.775A66E54C39B9EA.quest_desc": [
     "Make Electric Pump (mechanical crafting).",
     "From: Dried Kelp, Copper Spool, Mechanical Pump, Capacitor"
+  ],
+  "task.1D5D73CAC95A7566.title": "Craft: Portable Energy Interface",
+  "quest.6D4C1F786E9309BB.title": "Craft: Portable Energy Interface",
+  "quest.6D4C1F786E9309BB.subtitle": "Power and Atomic · Electrical Age",
+  "quest.6D4C1F786E9309BB.quest_desc": [
+    "Make Portable Energy Interface (crafting).",
+    "From: Brass Casing, Chute, Copper Spool"
   ],
   "task.4E0B43AE027448C3.title": "Craft: Servo Motor",
   "quest.3C6BFDE56C7814DF.title": "Craft: Servo Motor",
@@ -4883,6 +4918,13 @@
     "Make Vibrant Photovoltaic Module (crafting).",
     "From: Vibrant Alloy Ingot, Dark Fused Quartz, Photovoltaic Plate, Glowstone, Octadic Capacitor, Pulsating Photovoltaic Module"
   ],
+  "task.3487F78E42B67FFD.title": "Craft: Copper Upgrade",
+  "quest.513388D7C38F9491.title": "Craft: Copper Upgrade",
+  "quest.513388D7C38F9491.subtitle": "Power and Atomic · Electrical Age",
+  "quest.513388D7C38F9491.quest_desc": [
+    "Make Copper Upgrade (crafting).",
+    "From: Copper Ingot, Block of Copper, Chest, Oak Drawer (2x2)"
+  ],
   "task.66ABCA469F0C4B54.title": "Craft: Diamond Upgrade",
   "quest.25A0D08D3BC8C410.title": "Craft: Diamond Upgrade",
   "quest.25A0D08D3BC8C410.subtitle": "Power and Atomic · Electrical Age",
@@ -4911,12 +4953,12 @@
     "Make Voltaic Dagger (crafting).",
     "From: Voltaic Alloy Ingot, Stick"
   ],
-  "task.75BFD329D468DD46.title": "Craft: Bedrock Extractor",
-  "quest.5E710DDC10D8B55F.title": "Craft: Bedrock Extractor",
-  "quest.5E710DDC10D8B55F.subtitle": "Power and Atomic · Electrical Age",
-  "quest.5E710DDC10D8B55F.quest_desc": [
-    "Make Bedrock Extractor (crafting).",
-    "From: Duratium Ingot, Overcharged Crystal, Motor, Heisenberg Compensator, Copper Reinforced Plating"
+  "task.618BE84104F2BE2F.title": "Craft: Voltaic Halberd",
+  "quest.1858D5383096B840.title": "Craft: Voltaic Halberd",
+  "quest.1858D5383096B840.subtitle": "Power and Atomic · Electrical Age",
+  "quest.1858D5383096B840.quest_desc": [
+    "Make Voltaic Halberd (crafting).",
+    "From: Voltaic Alloy Ingot, Stick"
   ],
   "task.366AC6891FDEBBBB.title": "Craft: Exo Jetpack",
   "quest.0CD34AB080D2B0D3.title": "Craft: Exo Jetpack",
@@ -4925,12 +4967,33 @@
     "Make Exo Jetpack (crafting).",
     "From: Ion Thruster, Exo Chestplate, Portable Tank, Jetpack"
   ],
+  "task.075C1C16AE7BEB85.title": "Craft: Boosted Exo Elytra",
+  "quest.6BD19EDF7A7D6FE0.title": "Craft: Boosted Exo Elytra",
+  "quest.6BD19EDF7A7D6FE0.subtitle": "Power and Atomic · Electrical Age",
+  "quest.6BD19EDF7A7D6FE0.quest_desc": [
+    "Make Boosted Exo Elytra (crafting).",
+    "From: Ion Thruster, Boosted Elytra, Portable Tank, Exo Chestplate"
+  ],
+  "task.604741B3B37BBA8E.title": "Craft: Reactor Quad Rod",
+  "quest.3F3BEDD3F7EB9BF0.title": "Craft: Reactor Quad Rod",
+  "quest.3F3BEDD3F7EB9BF0.subtitle": "Power and Atomic · Electrical Age",
+  "quest.3F3BEDD3F7EB9BF0.quest_desc": [
+    "Make Reactor Quad Rod (crafting).",
+    "From: Reactor Double Rod, Reactor Neutron Reflector"
+  ],
   "task.3DDCBBDD770E0F56.title": "Craft: Reactor (Nitro)",
   "quest.79E0969C9027AFAF.title": "Craft: Reactor (Nitro)",
   "quest.79E0969C9027AFAF.subtitle": "Power and Atomic · Electrical Age",
   "quest.79E0969C9027AFAF.quest_desc": [
     "Make Reactor (Nitro) (crafting).",
     "From: Reactor (Spirited), Nitro Capacitor, Uraninite"
+  ],
+  "task.588D91CFA56BED3F.title": "Craft: Reactor (Spirited)",
+  "quest.79205D745EB4A672.title": "Craft: Reactor (Spirited)",
+  "quest.79205D745EB4A672.subtitle": "Power and Atomic · Electrical Age",
+  "quest.79205D745EB4A672.quest_desc": [
+    "Make Reactor (Spirited) (crafting).",
+    "From: Reactor (Niotic), Spirited Capacitor, Uraninite"
   ],
   "task.436A698F08BA8A52.title": "Craft: Thermo Generator (Nitro)",
   "quest.2F826CBE2000074B.title": "Craft: Thermo Generator (Nitro)",
@@ -4939,26 +5002,19 @@
     "Make Thermo Generator (Nitro) (crafting).",
     "From: Dielectric Paste, Nitro Crystal, Nitro Capacitor, Dielectric Casing, Thermo Plate, Thermo Generator (Spirited)"
   ],
-  "task.692E7AA2C9ECB0A4.title": "Craft: Constant Speed Motor",
-  "quest.3229AAA202BD6600.title": "Craft: Constant Speed Motor",
-  "quest.3229AAA202BD6600.subtitle": "Power and Atomic · Electrical Age",
-  "quest.3229AAA202BD6600.quest_desc": [
-    "Make Constant Speed Motor (crafting).",
-    "From: Electric Motor, Precision Mechanism"
-  ],
-  "task.69039918DACDBF65.title": "Craft: Generator Large Induction Rotor",
-  "quest.0026D0A24AA98B60.title": "Craft: Generator Large Induction Rotor",
-  "quest.0026D0A24AA98B60.subtitle": "Power and Atomic · Electrical Age",
-  "quest.0026D0A24AA98B60.quest_desc": [
-    "Make Generator Large Induction Rotor (mechanical crafting).",
-    "From: Iron Plate, Andesite Alloy, Copper Coil, Generator Induction Rotor"
-  ],
   "task.19D8C2DDF151CBDA.title": "Craft: Portable Grid",
   "quest.150983000FBD96C9.title": "Craft: Portable Grid",
   "quest.150983000FBD96C9.subtitle": "Power and Atomic · Electrical Age",
   "quest.150983000FBD96C9.quest_desc": [
     "Make Portable Grid (crafting).",
     "From: Quartz Enriched Iron, Controller"
+  ],
+  "task.078D2B4EA778B526.title": "Craft: Range Upgrade (Refined Storage)",
+  "quest.644DFD99C5A2E794.title": "Craft: Range Upgrade (Refined Storage)",
+  "quest.644DFD99C5A2E794.subtitle": "Power and Atomic · Electrical Age",
+  "quest.644DFD99C5A2E794.quest_desc": [
+    "Make Range Upgrade (crafting).",
+    "From: Quartz Enriched Iron, Ender Pearl, Upgrade"
   ],
   "task.0A0520F06C59BBE6.title": "Craft: Stack Upgrade (Refined Storage)",
   "quest.4DF3EDC02088C5FA.title": "Craft: Stack Upgrade (Refined Storage)",
@@ -4967,26 +5023,19 @@
     "Make Stack Upgrade (crafting).",
     "From: Sugar, Speed Upgrade"
   ],
-  "task.0814A1DC61CCC944.title": "Craft: N-Semiconductor",
-  "quest.074BACDE0486F783.title": "Craft: N-Semiconductor",
-  "quest.074BACDE0486F783.subtitle": "Power and Atomic · Electrical Age",
-  "quest.074BACDE0486F783.quest_desc": [
-    "Make N-Semiconductor (mixing).",
-    "From: Silicon Ingot, Antimony Dust"
-  ],
-  "task.4DD6B96912533FB2.title": "Craft: P-Semiconductor",
-  "quest.750901523AB6E337.title": "Craft: P-Semiconductor",
-  "quest.750901523AB6E337.subtitle": "Power and Atomic · Electrical Age",
-  "quest.750901523AB6E337.quest_desc": [
-    "Make P-Semiconductor (mixing).",
-    "From: Silicon Ingot, Iridium Dust"
-  ],
   "task.1D12B89FB4BAFF2A.title": "Craft: Crafting Terminal",
   "quest.4B6E7151C53CEAC0.title": "Craft: Crafting Terminal",
   "quest.4B6E7151C53CEAC0.subtitle": "Power and Atomic · Electrical Age",
   "quest.4B6E7151C53CEAC0.quest_desc": [
     "Make Crafting Terminal (crafting).",
     "From: Crafting Table, Diamond, Storage Terminal"
+  ],
+  "task.77923B8142B5BB20.title": "Craft: Storage Terminal",
+  "quest.6358634CFA820908.title": "Craft: Storage Terminal",
+  "quest.6358634CFA820908.subtitle": "Power and Atomic · Electrical Age",
+  "quest.6358634CFA820908.quest_desc": [
+    "Make Storage Terminal (crafting).",
+    "From: Oak Planks, Redstone Comparator, Trapped Chest, Glowstone Dust, Glass"
   ],
   "task.44081548B52A1F6F.title": "Craft: Wireless Terminal (Tom's Simple Storage Mod)",
   "quest.5872E8AB744F3F0D.title": "Craft: Wireless Terminal (Tom's Simple Storage Mod)",
@@ -5002,13 +5051,6 @@
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.5F86A2A7DD7F2163.title": "Open Atomic Age section",
-  "task.7007B89B54C079FC.title": "Craft: Bonescaller Staff",
-  "quest.5DA9CDB62FCAED9D.title": "Craft: Bonescaller Staff",
-  "quest.5DA9CDB62FCAED9D.subtitle": "Power and Atomic · Atomic Age",
-  "quest.5DA9CDB62FCAED9D.quest_desc": [
-    "Make Bonescaller Staff (crafting).",
-    "From: Dark Metal Nugget, Orb of the Summoner, Bone, Shattered Skull, Bone Handle"
-  ],
   "task.6FB27345AFFE85E3.title": "Craft: Fan Ending Catalyst with Dragon Head",
   "quest.1328101D0AA50901.title": "Craft: Fan Ending Catalyst with Dragon Head",
   "quest.1328101D0AA50901.subtitle": "Power and Atomic · Atomic Age",
@@ -5016,12 +5058,19 @@
     "Make Fan Ending Catalyst with Dragon Head (item application).",
     "From: Empty Fan Catalyst, Dragon Head"
   ],
-  "task.66EF0B9C56B11D96.title": "Craft: Jetpack (Create Jetpack)",
-  "quest.571A1A10FE4FB91C.title": "Craft: Jetpack (Create Jetpack)",
-  "quest.571A1A10FE4FB91C.subtitle": "Power and Atomic · Atomic Age",
-  "quest.571A1A10FE4FB91C.quest_desc": [
-    "Make Jetpack (mechanical crafting).",
-    "From: Brass Sheet, Shaft, Precision Mechanism, Copper Backtank, Chute, Elytra"
+  "task.7D42517182C46AAB.title": "Craft: Fan Enriched Catalyst",
+  "quest.155A00C92D861ABD.title": "Craft: Fan Enriched Catalyst",
+  "quest.155A00C92D861ABD.subtitle": "Power and Atomic · Atomic Age",
+  "quest.155A00C92D861ABD.quest_desc": [
+    "Make Fan Enriched Catalyst (item application).",
+    "From: Empty Fan Catalyst, Enriched Soul Soil"
+  ],
+  "task.55AA7E4C63BB12EB.title": "Craft: Reactor Blueprint",
+  "quest.72000F0952AC1BE2.title": "Craft: Reactor Blueprint",
+  "quest.72000F0952AC1BE2.subtitle": "Power and Atomic · Atomic Age",
+  "quest.72000F0952AC1BE2.quest_desc": [
+    "Make Reactor Blueprint (crafting).",
+    "From: Steel Ingot, Display Board, Precision Mechanism, Empty Schematic"
   ],
   "task.1D67EEBD2804B781.title": "Craft: Reactor Fluid Input",
   "quest.02DAA07A21C1DF70.title": "Craft: Reactor Fluid Input",
@@ -5044,26 +5093,19 @@
     "Make Penalty Anchor (crafting).",
     "From: Train Casing, Eye of Ender"
   ],
+  "task.1C05AEBE6355DD02.title": "Craft: Echo Door",
+  "quest.71FCC5B8E4871470.title": "Craft: Echo Door",
+  "quest.71FCC5B8E4871470.subtitle": "Power and Atomic · Atomic Age",
+  "quest.71FCC5B8E4871470.quest_desc": [
+    "Make Echo Door (cutting).",
+    "From: Echo Planks"
+  ],
   "task.672F50B3F5FFC806.title": "Craft: Sonorous Staff",
   "quest.20D7D9C5F26AA35C.title": "Craft: Sonorous Staff",
   "quest.20D7D9C5F26AA35C.subtitle": "Power and Atomic · Atomic Age",
   "quest.20D7D9C5F26AA35C.quest_desc": [
     "Make Sonorous Staff (crafting).",
     "From: Soul Crystal, Heart of the Deep, Sculk Bone"
-  ],
-  "task.6B4B63C8D5A11733.title": "Craft: Corrupted Shield",
-  "quest.28E4BEFAEE1AF064.title": "Craft: Corrupted Shield",
-  "quest.28E4BEFAEE1AF064.subtitle": "Power and Atomic · Atomic Age",
-  "quest.28E4BEFAEE1AF064.quest_desc": [
-    "Make Corrupted Shield (crafting).",
-    "From: Enderman Tooth, Iron Ingot, Oak Planks"
-  ],
-  "task.547987D43E729FE9.title": "Craft: Purpur Tiles (Enderscape)",
-  "quest.1B645D2807B18168.title": "Craft: Purpur Tiles (Enderscape)",
-  "quest.1B645D2807B18168.subtitle": "Power and Atomic · Atomic Age",
-  "quest.1B645D2807B18168.quest_desc": [
-    "Make Purpur Tiles (crafting).",
-    "From: Dusk Purpur Block, Purpur Block"
   ],
   "task.59AB243D151E6F19.title": "Craft: Ender Drawer",
   "quest.2A7E9B7189137CE2.title": "Craft: Ender Drawer",
@@ -5177,6 +5219,13 @@
     "Make Concealment Key (crafting).",
     "From: Drawer Key, Eye of Ender"
   ],
+  "task.3D87C113816947FC.title": "Craft: Sub-Network Receiver",
+  "quest.51ECD648B5028CF9.title": "Craft: Sub-Network Receiver",
+  "quest.51ECD648B5028CF9.subtitle": "Power and Atomic · Atomic Age",
+  "quest.51ECD648B5028CF9.quest_desc": [
+    "Make Sub-Network Receiver (crafting).",
+    "From: Copper Ingot, Network Cable, Eye of Ender"
+  ],
   "chapter.22889FD1096D4105.title": "AE2, Space and Cosmos",
   "chapter.22889FD1096D4105.subtitle": "Orbital, ME, and cosmic gear from Ages 11–12",
   "quest.230117C5E447147D.title": "Futuristic Age",
@@ -5193,6 +5242,13 @@
     "Make Calorite Tank (crafting).",
     "From: Calorite Plate, Ostrum Tank, Steel Rod"
   ],
+  "task.27F37E435124D034.title": "Craft: Desh Tank",
+  "quest.07BE79FE4B3E2744.title": "Craft: Desh Tank",
+  "quest.07BE79FE4B3E2744.subtitle": "AE2, Space and Cosmos · Futuristic Age",
+  "quest.07BE79FE4B3E2744.quest_desc": [
+    "Make Desh Tank (crafting).",
+    "From: Desh Plate, Steel Tank, Steel Rod"
+  ],
   "task.5BE3E9214846C6C2.title": "Craft: Ostrum Tank",
   "quest.0EF0F4FFF26F4E0D.title": "Craft: Ostrum Tank",
   "quest.0EF0F4FFF26F4E0D.subtitle": "AE2, Space and Cosmos · Futuristic Age",
@@ -5206,6 +5262,13 @@
   "quest.3192DFD39BB76C0B.quest_desc": [
     "Make Chunk Controller (crafting).",
     "From: Iron Ingot, Redstone Dust, Eye of Ender"
+  ],
+  "task.2A4586B337D15CE3.title": "Craft: RS Bridge",
+  "quest.028F3EFDF517A8AE.title": "Craft: RS Bridge",
+  "quest.028F3EFDF517A8AE.subtitle": "AE2, Space and Cosmos · Futuristic Age",
+  "quest.028F3EFDF517A8AE.quest_desc": [
+    "Make RS Bridge (crafting).",
+    "From: Advanced Processor, Peripheral Casing, Interface"
   ],
   "task.50EC63A993661572.title": "Craft: Weak Automata Core",
   "quest.328D1134FBB8FCE6.title": "Craft: Weak Automata Core",
@@ -5255,20 +5318,6 @@
   "quest.04B506BB6BA61038.quest_desc": [
     "Make RedRouter Block (crafting).",
     "From: Andesite Alloy, Redstone Torch, Monitor"
-  ],
-  "task.0471BE8A87EF21A3.title": "Craft: Titanium Nugget",
-  "quest.72CB2769506ADDF2.title": "Craft: Titanium Nugget",
-  "quest.72CB2769506ADDF2.subtitle": "AE2, Space and Cosmos · Futuristic Age",
-  "quest.72CB2769506ADDF2.quest_desc": [
-    "Make Titanium Nugget (crafting).",
-    "From: Titanium Ingot"
-  ],
-  "task.179ACF907047575A.title": "Craft: Titanium Sheet",
-  "quest.79A99DE7626A38F6.title": "Craft: Titanium Sheet",
-  "quest.79A99DE7626A38F6.subtitle": "AE2, Space and Cosmos · Futuristic Age",
-  "quest.79A99DE7626A38F6.quest_desc": [
-    "Make Titanium Sheet (pressing).",
-    "From: Titanium Ingot"
   ],
   "task.6F1786B8B13756B6.title": "Craft: Disk Drive (CC: Tweaked)",
   "quest.7FD5675214B9290C.title": "Craft: Disk Drive (CC: Tweaked)",
@@ -5762,6 +5811,13 @@
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.38B5A2B2A8221D52.title": "Open Age of Oblivion section",
+  "task.6625D91AE524E08C.title": "Craft: Belt of Beginner",
+  "quest.6C4E5003B425377C.title": "Craft: Belt of Beginner",
+  "quest.6C4E5003B425377C.subtitle": "Divine, Oblivion and Singularity · Age of Oblivion",
+  "quest.6C4E5003B425377C.quest_desc": [
+    "Make Belt of Beginner (crafting).",
+    "From: Leather, Iron Ingot"
+  ],
   "task.40A9A06EB177B67D.title": "Craft: Smithing Template",
   "quest.5196171D0B2AF959.title": "Craft: Smithing Template",
   "quest.5196171D0B2AF959.subtitle": "Divine, Oblivion and Singularity · Age of Oblivion",
@@ -5782,6 +5838,13 @@
   "quest.29CF7AEF127E32E0.quest_desc": [
     "Make Mechanical Fusion Anvil (crafting).",
     "From: Witherite Ingot, Block of Redstone, Anvil"
+  ],
+  "task.32A2A2B1074D8352.title": "Craft: Book o' R'lyeh",
+  "quest.50E395D73B746066.title": "Craft: Book o' R'lyeh",
+  "quest.50E395D73B746066.subtitle": "Divine, Oblivion and Singularity · Age of Oblivion",
+  "quest.50E395D73B746066.quest_desc": [
+    "Make Book o' R'lyeh (amethyst bless).",
+    "From: Ruined Book"
   ],
   "task.7C5CA973F4FEF55B.title": "Craft: Abyssal Upgrade Orb",
   "quest.2FB208C18EB6076F.title": "Craft: Abyssal Upgrade Orb",
@@ -5845,20 +5908,6 @@
   "quest.176D98E30CDB0AC2.quest_desc": [
     "Make Abyssal Halberd (crafting).",
     "From: Abyssal Ingot, Stick"
-  ],
-  "task.23E322CE27C99460.title": "Craft: Plinth",
-  "quest.52676991154A0A77.title": "Craft: Plinth",
-  "quest.52676991154A0A77.subtitle": "Divine, Oblivion and Singularity · Age of Oblivion",
-  "quest.52676991154A0A77.quest_desc": [
-    "Make Plinth (crafting).",
-    "From: Stone, Smooth Stone, Quartz Pillar"
-  ],
-  "task.1E18558DFA2230F7.title": "Craft: Timey Wimey Detector",
-  "quest.6ED0E70B5F4C1865.title": "Craft: Timey Wimey Detector",
-  "quest.6ED0E70B5F4C1865.subtitle": "Divine, Oblivion and Singularity · Age of Oblivion",
-  "quest.6ED0E70B5F4C1865.quest_desc": [
-    "Make Timey Wimey Detector (crafting).",
-    "From: Redstone Repeater, Redstone Torch, Clock, Oak Planks, Redstone Dust, Bricks"
   ],
   "quest.4747794D37D78EE8.title": "Age of Singularity",
   "quest.4747794D37D78EE8.subtitle": "Divine, Oblivion and Singularity",
@@ -6086,20 +6135,6 @@
     "Collect 8 Tin Ingot.",
     "Raw materials feed every recipe of this Age."
   ],
-  "task.73797C0E6F325B84.title": "Gather 8x Palladium Ingot",
-  "quest.19C485A399342912.title": "Gather: Palladium Ingot",
-  "quest.19C485A399342912.subtitle": "Resources I (Ages 1–8) · Copper Age",
-  "quest.19C485A399342912.quest_desc": [
-    "Collect 8 Palladium Ingot.",
-    "Raw materials feed every recipe of this Age."
-  ],
-  "task.7E8356D5790249BC.title": "Gather 8x Raw Palladium",
-  "quest.6A7DE90196C1F1AD.title": "Gather: Raw Palladium",
-  "quest.6A7DE90196C1F1AD.subtitle": "Resources I (Ages 1–8) · Copper Age",
-  "quest.6A7DE90196C1F1AD.quest_desc": [
-    "Collect 8 Raw Palladium.",
-    "Raw materials feed every recipe of this Age."
-  ],
   "task.24633883DBBAC663.title": "Gather 8x Copper Ingot",
   "quest.64EBB97CE2544ED6.title": "Gather: Copper Ingot",
   "quest.64EBB97CE2544ED6.subtitle": "Resources I (Ages 1–8) · Copper Age",
@@ -6126,6 +6161,20 @@
   "quest.1484DC681A2F4FBF.subtitle": "Resources I (Ages 1–8) · Copper Age",
   "quest.1484DC681A2F4FBF.quest_desc": [
     "Collect 8 Raw Magnetite.",
+    "Raw materials feed every recipe of this Age."
+  ],
+  "task.61DA3B70272CEF63.title": "Gather 8x Rough Cinnabar",
+  "quest.4FE4D2CAF261958C.title": "Gather: Rough Cinnabar",
+  "quest.4FE4D2CAF261958C.subtitle": "Resources I (Ages 1–8) · Copper Age",
+  "quest.4FE4D2CAF261958C.quest_desc": [
+    "Collect 8 Rough Cinnabar.",
+    "Raw materials feed every recipe of this Age."
+  ],
+  "task.18972421AB9D62A0.title": "Gather 8x Rough Diamond",
+  "quest.4A6270093A0DA95A.title": "Gather: Rough Diamond",
+  "quest.4A6270093A0DA95A.subtitle": "Resources I (Ages 1–8) · Copper Age",
+  "quest.4A6270093A0DA95A.quest_desc": [
+    "Collect 8 Rough Diamond.",
     "Raw materials feed every recipe of this Age."
   ],
   "quest.40F8693E23141FC2.title": "Bronze Age",
@@ -6278,7 +6327,7 @@
   "quest.1C6BA32728F13EA0.title": "Renaissance Age",
   "quest.1C6BA32728F13EA0.subtitle": "Resources I (Ages 1–8)",
   "quest.1C6BA32728F13EA0.quest_desc": [
-    "Resources I (Ages 1–8): 15 curated optional quests unlocked in the Renaissance Age.",
+    "Resources I (Ages 1–8): 14 curated optional quests unlocked in the Renaissance Age.",
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.5790B27881C34F58.title": "Open Renaissance Age section",
@@ -6359,13 +6408,6 @@
     "Collect 8 Deorum Ingot.",
     "Raw materials feed every recipe of this Age."
   ],
-  "task.69321B32648EE475.title": "Gather 8x Obsidiansteel Ingot",
-  "quest.2E19313160002C3F.title": "Gather: Obsidiansteel Ingot",
-  "quest.2E19313160002C3F.subtitle": "Resources I (Ages 1–8) · Renaissance Age",
-  "quest.2E19313160002C3F.quest_desc": [
-    "Collect 8 Obsidiansteel Ingot.",
-    "Raw materials feed every recipe of this Age."
-  ],
   "task.3EA66960E3635872.title": "Gather 8x Arcane Ingot",
   "quest.07C7247D3615CD7F.title": "Gather: Arcane Ingot",
   "quest.07C7247D3615CD7F.subtitle": "Resources I (Ages 1–8) · Renaissance Age",
@@ -6390,7 +6432,7 @@
   "quest.55C25E844E243A98.title": "Industrial Age",
   "quest.55C25E844E243A98.subtitle": "Resources I (Ages 1–8)",
   "quest.55C25E844E243A98.quest_desc": [
-    "Resources I (Ages 1–8): 11 curated optional quests unlocked in the Industrial Age.",
+    "Resources I (Ages 1–8): 12 curated optional quests unlocked in the Industrial Age.",
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.2AD599651B96507E.title": "Open Industrial Age section",
@@ -6457,18 +6499,25 @@
     "Collect 8 HOP Graphite Ingot.",
     "Raw materials feed every recipe of this Age."
   ],
+  "task.011D542D236E769F.title": "Gather 8x Nickel Ingot (Immersive Engineering)",
+  "quest.06F41BF74FE304C7.title": "Gather: Nickel Ingot (Immersive Engineering)",
+  "quest.06F41BF74FE304C7.subtitle": "Resources I (Ages 1–8) · Industrial Age",
+  "quest.06F41BF74FE304C7.quest_desc": [
+    "Collect 8 Nickel Ingot.",
+    "Raw materials feed every recipe of this Age."
+  ],
+  "task.6FFCD0810B7F14D7.title": "Gather 8x Raw Bauxite",
+  "quest.70B150F4FE5C99E8.title": "Gather: Raw Bauxite",
+  "quest.70B150F4FE5C99E8.subtitle": "Resources I (Ages 1–8) · Industrial Age",
+  "quest.70B150F4FE5C99E8.quest_desc": [
+    "Collect 8 Raw Bauxite.",
+    "Raw materials feed every recipe of this Age."
+  ],
   "task.608EC05C8B4B8C7C.title": "Gather 8x Compressed Iron Ingot",
   "quest.41C141914ADD0762.title": "Gather: Compressed Iron Ingot",
   "quest.41C141914ADD0762.subtitle": "Resources I (Ages 1–8) · Industrial Age",
   "quest.41C141914ADD0762.quest_desc": [
     "Collect 8 Compressed Iron Ingot.",
-    "Raw materials feed every recipe of this Age."
-  ],
-  "task.196F63D533DDB646.title": "Gather 8x Lithium Ingot",
-  "quest.7FF3E5CF1452F06E.title": "Gather: Lithium Ingot",
-  "quest.7FF3E5CF1452F06E.subtitle": "Resources I (Ages 1–8) · Industrial Age",
-  "quest.7FF3E5CF1452F06E.quest_desc": [
-    "Collect 8 Lithium Ingot.",
     "Raw materials feed every recipe of this Age."
   ],
   "chapter.4ABD3F8EB3E6FA52.title": "Resources II (Ages 9–16)",
@@ -6480,104 +6529,6 @@
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.5AC44DF483A52331.title": "Open Electrical Age section",
-  "task.04F5D83B19A7C0FF.title": "Gather 8x Antimony Ingot",
-  "quest.59A73C185EB0DD13.title": "Gather: Antimony Ingot",
-  "quest.59A73C185EB0DD13.subtitle": "Resources II (Ages 9–16) · Electrical Age",
-  "quest.59A73C185EB0DD13.quest_desc": [
-    "Collect 8 Antimony Ingot.",
-    "Raw materials feed every recipe of this Age."
-  ],
-  "task.534C5991912AD3A5.title": "Gather 8x Chromium Ingot",
-  "quest.6B5BC10CAA0B29DE.title": "Gather: Chromium Ingot",
-  "quest.6B5BC10CAA0B29DE.subtitle": "Resources II (Ages 9–16) · Electrical Age",
-  "quest.6B5BC10CAA0B29DE.quest_desc": [
-    "Collect 8 Chromium Ingot.",
-    "Raw materials feed every recipe of this Age."
-  ],
-  "task.67DA0660110F1AA5.title": "Gather 8x Cobalt Ingot",
-  "quest.1D8E9FF862E4064C.title": "Gather: Cobalt Ingot",
-  "quest.1D8E9FF862E4064C.subtitle": "Resources II (Ages 9–16) · Electrical Age",
-  "quest.1D8E9FF862E4064C.quest_desc": [
-    "Collect 8 Cobalt Ingot.",
-    "Raw materials feed every recipe of this Age."
-  ],
-  "task.3E8AFD11CA24FE97.title": "Gather 8x Graphite Ingot",
-  "quest.3B1B21F6E29D24EE.title": "Gather: Graphite Ingot",
-  "quest.3B1B21F6E29D24EE.subtitle": "Resources II (Ages 9–16) · Electrical Age",
-  "quest.3B1B21F6E29D24EE.quest_desc": [
-    "Collect 8 Graphite Ingot.",
-    "Raw materials feed every recipe of this Age."
-  ],
-  "task.62FBB83A09D42177.title": "Gather 8x Iridium Ingot",
-  "quest.0C565739FFEA8E77.title": "Gather: Iridium Ingot",
-  "quest.0C565739FFEA8E77.subtitle": "Resources II (Ages 9–16) · Electrical Age",
-  "quest.0C565739FFEA8E77.quest_desc": [
-    "Collect 8 Iridium Ingot.",
-    "Raw materials feed every recipe of this Age."
-  ],
-  "task.3E277B0F95F48C3C.title": "Gather 8x Magnesium Ingot",
-  "quest.1B9DA58BF2E7DDC3.title": "Gather: Magnesium Ingot",
-  "quest.1B9DA58BF2E7DDC3.subtitle": "Resources II (Ages 9–16) · Electrical Age",
-  "quest.1B9DA58BF2E7DDC3.quest_desc": [
-    "Collect 8 Magnesium Ingot.",
-    "Raw materials feed every recipe of this Age."
-  ],
-  "task.2BB17B7382839572.title": "Gather 8x Molybdenum Ingot",
-  "quest.38CE0C985ED02DA7.title": "Gather: Molybdenum Ingot",
-  "quest.38CE0C985ED02DA7.subtitle": "Resources II (Ages 9–16) · Electrical Age",
-  "quest.38CE0C985ED02DA7.quest_desc": [
-    "Collect 8 Molybdenum Ingot.",
-    "Raw materials feed every recipe of this Age."
-  ],
-  "task.3EFF20B36B78FCE9.title": "Gather 8x Nylon Ingot",
-  "quest.4FB9463C92C36538.title": "Gather: Nylon Ingot",
-  "quest.4FB9463C92C36538.subtitle": "Resources II (Ages 9–16) · Electrical Age",
-  "quest.4FB9463C92C36538.quest_desc": [
-    "Collect 8 Nylon Ingot.",
-    "Raw materials feed every recipe of this Age."
-  ],
-  "task.7D90732F9AACADDB.title": "Gather 8x Raw Antimony",
-  "quest.39CD22C3B374C0F2.title": "Gather: Raw Antimony",
-  "quest.39CD22C3B374C0F2.subtitle": "Resources II (Ages 9–16) · Electrical Age",
-  "quest.39CD22C3B374C0F2.quest_desc": [
-    "Collect 8 Raw Antimony.",
-    "Raw materials feed every recipe of this Age."
-  ],
-  "task.7EC5855735EA23AF.title": "Gather 8x Raw Chromite",
-  "quest.672EEBA1EBB5AE26.title": "Gather: Raw Chromite",
-  "quest.672EEBA1EBB5AE26.subtitle": "Resources II (Ages 9–16) · Electrical Age",
-  "quest.672EEBA1EBB5AE26.quest_desc": [
-    "Collect 8 Raw Chromite.",
-    "Raw materials feed every recipe of this Age."
-  ],
-  "task.354B27C654246C18.title": "Gather 8x Raw Cobalt",
-  "quest.5378B97968F4911A.title": "Gather: Raw Cobalt",
-  "quest.5378B97968F4911A.subtitle": "Resources II (Ages 9–16) · Electrical Age",
-  "quest.5378B97968F4911A.quest_desc": [
-    "Collect 8 Raw Cobalt.",
-    "Raw materials feed every recipe of this Age."
-  ],
-  "task.65EB845A4954BE33.title": "Gather 8x Raw Molybdenum",
-  "quest.5558CBDC08FC8358.title": "Gather: Raw Molybdenum",
-  "quest.5558CBDC08FC8358.subtitle": "Resources II (Ages 9–16) · Electrical Age",
-  "quest.5558CBDC08FC8358.quest_desc": [
-    "Collect 8 Raw Molybdenum.",
-    "Raw materials feed every recipe of this Age."
-  ],
-  "task.73F776FE7D6A31F6.title": "Gather 8x Raw Tungsten",
-  "quest.7B54DF15B4F549E5.title": "Gather: Raw Tungsten",
-  "quest.7B54DF15B4F549E5.subtitle": "Resources II (Ages 9–16) · Electrical Age",
-  "quest.7B54DF15B4F549E5.quest_desc": [
-    "Collect 8 Raw Tungsten.",
-    "Raw materials feed every recipe of this Age."
-  ],
-  "task.5864BF9B65D25D6B.title": "Gather 8x Raw Vanadium",
-  "quest.7361B1BDC2A5E627.title": "Gather: Raw Vanadium",
-  "quest.7361B1BDC2A5E627.subtitle": "Resources II (Ages 9–16) · Electrical Age",
-  "quest.7361B1BDC2A5E627.quest_desc": [
-    "Collect 8 Raw Vanadium.",
-    "Raw materials feed every recipe of this Age."
-  ],
   "task.18BE8B2206C5C723.title": "Gather 8x Diamond Grit",
   "quest.17FB6CA8D055782C.title": "Gather: Diamond Grit",
   "quest.17FB6CA8D055782C.subtitle": "Resources II (Ages 9–16) · Electrical Age",
@@ -6599,6 +6550,90 @@
     "Collect 8 Dark Steel Ingot.",
     "Raw materials feed every recipe of this Age."
   ],
+  "task.6D7115DBA0D7E030.title": "Gather 8x End Steel Ingot",
+  "quest.2C2018BA0AE8E017.title": "Gather: End Steel Ingot",
+  "quest.2C2018BA0AE8E017.subtitle": "Resources II (Ages 9–16) · Electrical Age",
+  "quest.2C2018BA0AE8E017.quest_desc": [
+    "Collect 8 End Steel Ingot.",
+    "Raw materials feed every recipe of this Age."
+  ],
+  "task.185DBB0AA60861F7.title": "Gather 4x Ender Crystal",
+  "quest.64D7DB0BAB79F63E.title": "Gather: Ender Crystal",
+  "quest.64D7DB0BAB79F63E.subtitle": "Resources II (Ages 9–16) · Electrical Age",
+  "quest.64D7DB0BAB79F63E.quest_desc": [
+    "Collect 4 Ender Crystal.",
+    "Raw materials feed every recipe of this Age."
+  ],
+  "task.3833C3885493180E.title": "Gather 8x Grains of the End",
+  "quest.5200929466EFB1F6.title": "Gather: Grains of the End",
+  "quest.5200929466EFB1F6.subtitle": "Resources II (Ages 9–16) · Electrical Age",
+  "quest.5200929466EFB1F6.quest_desc": [
+    "Collect 8 Grains of the End.",
+    "Raw materials feed every recipe of this Age."
+  ],
+  "task.3E1AAF9487115E4B.title": "Gather 8x Energetic Alloy Ingot",
+  "quest.5231C5C66D0A191E.title": "Gather: Energetic Alloy Ingot",
+  "quest.5231C5C66D0A191E.subtitle": "Resources II (Ages 9–16) · Electrical Age",
+  "quest.5231C5C66D0A191E.quest_desc": [
+    "Collect 8 Energetic Alloy Ingot.",
+    "Raw materials feed every recipe of this Age."
+  ],
+  "task.6B6C6A9637C969D2.title": "Gather 4x Enticing Crystal",
+  "quest.4C5DECF24022905F.title": "Gather: Enticing Crystal",
+  "quest.4C5DECF24022905F.subtitle": "Resources II (Ages 9–16) · Electrical Age",
+  "quest.4C5DECF24022905F.quest_desc": [
+    "Collect 4 Enticing Crystal.",
+    "Raw materials feed every recipe of this Age."
+  ],
+  "task.5EF481C7D9CA0A75.title": "Gather 4x Prescient Crystal",
+  "quest.66D85C9CA6B2A6E0.title": "Gather: Prescient Crystal",
+  "quest.66D85C9CA6B2A6E0.subtitle": "Resources II (Ages 9–16) · Electrical Age",
+  "quest.66D85C9CA6B2A6E0.quest_desc": [
+    "Collect 4 Prescient Crystal.",
+    "Raw materials feed every recipe of this Age."
+  ],
+  "task.17A5ED41122254C7.title": "Gather 8x Pulsating Alloy Ingot",
+  "quest.2C8B867F275D34B4.title": "Gather: Pulsating Alloy Ingot",
+  "quest.2C8B867F275D34B4.subtitle": "Resources II (Ages 9–16) · Electrical Age",
+  "quest.2C8B867F275D34B4.quest_desc": [
+    "Collect 8 Pulsating Alloy Ingot.",
+    "Raw materials feed every recipe of this Age."
+  ],
+  "task.7954AA8E8858A74E.title": "Gather 4x Pulsating Crystal",
+  "quest.3E0C8571784E48F4.title": "Gather: Pulsating Crystal",
+  "quest.3E0C8571784E48F4.subtitle": "Resources II (Ages 9–16) · Electrical Age",
+  "quest.3E0C8571784E48F4.quest_desc": [
+    "Collect 4 Pulsating Crystal.",
+    "Raw materials feed every recipe of this Age."
+  ],
+  "task.78BF6434B32790F7.title": "Gather 8x Redstone Alloy Ingot",
+  "quest.3DBC0C3E1CD09955.title": "Gather: Redstone Alloy Ingot",
+  "quest.3DBC0C3E1CD09955.subtitle": "Resources II (Ages 9–16) · Electrical Age",
+  "quest.3DBC0C3E1CD09955.quest_desc": [
+    "Collect 8 Redstone Alloy Ingot.",
+    "Raw materials feed every recipe of this Age."
+  ],
+  "task.3C7908481FE33601.title": "Gather 8x Soularium Ingot",
+  "quest.1CFBDD111EE6F46F.title": "Gather: Soularium Ingot",
+  "quest.1CFBDD111EE6F46F.subtitle": "Resources II (Ages 9–16) · Electrical Age",
+  "quest.1CFBDD111EE6F46F.quest_desc": [
+    "Collect 8 Soularium Ingot.",
+    "Raw materials feed every recipe of this Age."
+  ],
+  "task.463D09F2000172B2.title": "Gather 8x Vibrant Alloy Ingot",
+  "quest.708D7520CB0DA529.title": "Gather: Vibrant Alloy Ingot",
+  "quest.708D7520CB0DA529.subtitle": "Resources II (Ages 9–16) · Electrical Age",
+  "quest.708D7520CB0DA529.quest_desc": [
+    "Collect 8 Vibrant Alloy Ingot.",
+    "Raw materials feed every recipe of this Age."
+  ],
+  "task.498F19FE78905DD7.title": "Gather 4x Vibrant Crystal",
+  "quest.09D30F811DF90916.title": "Gather: Vibrant Crystal",
+  "quest.09D30F811DF90916.subtitle": "Resources II (Ages 9–16) · Electrical Age",
+  "quest.09D30F811DF90916.quest_desc": [
+    "Collect 4 Vibrant Crystal.",
+    "Raw materials feed every recipe of this Age."
+  ],
   "task.564DDF62657D5691.title": "Gather 8x Adamant Ingot",
   "quest.6B396366DF7F1C98.title": "Gather: Adamant Ingot",
   "quest.6B396366DF7F1C98.subtitle": "Resources II (Ages 9–16) · Electrical Age",
@@ -6606,11 +6641,25 @@
     "Collect 8 Adamant Ingot.",
     "Raw materials feed every recipe of this Age."
   ],
+  "task.7CD9FDAEDBE18335.title": "Gather 8x Duratium Ingot",
+  "quest.6EF1FDF4BC847893.title": "Gather: Duratium Ingot",
+  "quest.6EF1FDF4BC847893.subtitle": "Resources II (Ages 9–16) · Electrical Age",
+  "quest.6EF1FDF4BC847893.quest_desc": [
+    "Collect 8 Duratium Ingot.",
+    "Raw materials feed every recipe of this Age."
+  ],
   "task.0DDD9E51DEA5C6EE.title": "Gather 4x Blazing Crystal",
   "quest.0E769756AC8A7FB4.title": "Gather: Blazing Crystal",
   "quest.0E769756AC8A7FB4.subtitle": "Resources II (Ages 9–16) · Electrical Age",
   "quest.0E769756AC8A7FB4.quest_desc": [
     "Collect 4 Blazing Crystal.",
+    "Raw materials feed every recipe of this Age."
+  ],
+  "task.31DEFD700C1DCEAA.title": "Gather 4x Niotic Crystal",
+  "quest.1CFF4497C1DEF15A.title": "Gather: Niotic Crystal",
+  "quest.1CFF4497C1DEF15A.subtitle": "Resources II (Ages 9–16) · Electrical Age",
+  "quest.1CFF4497C1DEF15A.quest_desc": [
+    "Collect 4 Niotic Crystal.",
     "Raw materials feed every recipe of this Age."
   ],
   "task.61C30AB1E5E139AB.title": "Gather 8x Quartz Enriched Copper",
@@ -6648,20 +6697,6 @@
     "Collect 8 Thorium Ingot.",
     "Raw materials feed every recipe of this Age."
   ],
-  "task.272EF4A333F0634A.title": "Gather 4x Nebulite",
-  "quest.4071F0115587E187.title": "Gather: Nebulite",
-  "quest.4071F0115587E187.subtitle": "Resources II (Ages 9–16) · Atomic Age",
-  "quest.4071F0115587E187.quest_desc": [
-    "Collect 4 Nebulite.",
-    "Raw materials feed every recipe of this Age."
-  ],
-  "task.6C3185C3E6DD0D8E.title": "Gather 8x Shadoline Ingot",
-  "quest.533A4E9E3302459B.title": "Gather: Shadoline Ingot",
-  "quest.533A4E9E3302459B.subtitle": "Resources II (Ages 9–16) · Atomic Age",
-  "quest.533A4E9E3302459B.quest_desc": [
-    "Collect 8 Shadoline Ingot.",
-    "Raw materials feed every recipe of this Age."
-  ],
   "task.4C604E88E83FB0C2.title": "Gather 8x Pink Slime Ingot",
   "quest.307179F581AC52EE.title": "Gather: Pink Slime Ingot",
   "quest.307179F581AC52EE.subtitle": "Resources II (Ages 9–16) · Atomic Age",
@@ -6681,6 +6716,20 @@
   "quest.09DD3E3E432FAAC3.subtitle": "Resources II (Ages 9–16) · Atomic Age",
   "quest.09DD3E3E432FAAC3.quest_desc": [
     "Collect 8 Lead Ingot.",
+    "Raw materials feed every recipe of this Age."
+  ],
+  "task.1DC7DEC1DF5D1A01.title": "Gather 8x Osmium Ingot",
+  "quest.1CD1A3AFC04A298A.title": "Gather: Osmium Ingot",
+  "quest.1CD1A3AFC04A298A.subtitle": "Resources II (Ages 9–16) · Atomic Age",
+  "quest.1CD1A3AFC04A298A.quest_desc": [
+    "Collect 8 Osmium Ingot.",
+    "Raw materials feed every recipe of this Age."
+  ],
+  "task.78FBBE7D317572A5.title": "Gather 8x Refined Glowstone Ingot",
+  "quest.3EB8CC6EC20566C8.title": "Gather: Refined Glowstone Ingot",
+  "quest.3EB8CC6EC20566C8.subtitle": "Resources II (Ages 9–16) · Atomic Age",
+  "quest.3EB8CC6EC20566C8.quest_desc": [
+    "Collect 8 Refined Glowstone Ingot.",
     "Raw materials feed every recipe of this Age."
   ],
   "quest.717BF911BB3E4093.title": "Futuristic Age",
@@ -6739,6 +6788,13 @@
     "Collect 4 Certus Quartz Crystal.",
     "Raw materials feed every recipe of this Age."
   ],
+  "task.667168493D685053.title": "Gather 8x Certus Quartz Dust",
+  "quest.5EB85FE438F87978.title": "Gather: Certus Quartz Dust",
+  "quest.5EB85FE438F87978.subtitle": "Resources II (Ages 9–16) · Futuristic Age",
+  "quest.5EB85FE438F87978.quest_desc": [
+    "Collect 8 Certus Quartz Dust.",
+    "Raw materials feed every recipe of this Age."
+  ],
   "task.040D7F7FDA52CC3E.title": "Gather 4x Charged Certus Quartz Crystal",
   "quest.007205EB9DC49620.title": "Gather: Charged Certus Quartz Crystal",
   "quest.007205EB9DC49620.subtitle": "Resources II (Ages 9–16) · Futuristic Age",
@@ -6751,13 +6807,6 @@
   "quest.4BDFC4DB2A0D3646.subtitle": "Resources II (Ages 9–16) · Futuristic Age",
   "quest.4BDFC4DB2A0D3646.quest_desc": [
     "Collect 4 Fluix Crystal.",
-    "Raw materials feed every recipe of this Age."
-  ],
-  "task.58EF70FF6BE08092.title": "Gather 8x Titanium Ingot",
-  "quest.118686B07450DCA8.title": "Gather: Titanium Ingot",
-  "quest.118686B07450DCA8.subtitle": "Resources II (Ages 9–16) · Futuristic Age",
-  "quest.118686B07450DCA8.quest_desc": [
-    "Collect 8 Titanium Ingot.",
     "Raw materials feed every recipe of this Age."
   ],
   "quest.67AF9B1F279AD39A.title": "Cosmic Age",
@@ -6982,7 +7031,7 @@
   "quest.386A99962A5C6DF5.title": "Primitive Age",
   "quest.386A99962A5C6DF5.subtitle": "Bestiary I (Ages 1–8)",
   "quest.386A99962A5C6DF5.quest_desc": [
-    "Bestiary I (Ages 1–8): 4 curated optional quests unlocked in the Primitive Age.",
+    "Bestiary I (Ages 1–8): 6 curated optional quests unlocked in the Primitive Age.",
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.38E0881F3C8C0162.title": "Open Primitive Age section",
@@ -7000,24 +7049,38 @@
     "Defeat 5 Cave Spider.",
     "Hostile creatures guard the best resources."
   ],
-  "task.399F9CFBAB74FAB0.title": "Defeat 5x Burned",
-  "quest.55BBC30B2DCC437B.title": "Hunt: Burned",
-  "quest.55BBC30B2DCC437B.subtitle": "Bestiary I (Ages 1–8) · Primitive Age",
-  "quest.55BBC30B2DCC437B.quest_desc": [
-    "Defeat 5 Burned.",
+  "task.089DBD8DF7A45DB9.title": "Defeat 5x Creeper",
+  "quest.5C246CBE80D929AB.title": "Hunt: Creeper",
+  "quest.5C246CBE80D929AB.subtitle": "Bestiary I (Ages 1–8) · Primitive Age",
+  "quest.5C246CBE80D929AB.quest_desc": [
+    "Defeat 5 Creeper.",
     "Hostile creatures guard the best resources."
   ],
-  "task.385D58D0B575E5D4.title": "Defeat 5x Bewereager",
-  "quest.3D80B38CB296353B.title": "Hunt: Bewereager",
-  "quest.3D80B38CB296353B.subtitle": "Bestiary I (Ages 1–8) · Primitive Age",
-  "quest.3D80B38CB296353B.quest_desc": [
-    "Defeat 5 Bewereager.",
+  "task.1B7A0A356A985970.title": "Defeat 5x Drowned",
+  "quest.49E6BE26CDC4F1BA.title": "Hunt: Drowned",
+  "quest.49E6BE26CDC4F1BA.subtitle": "Bestiary I (Ages 1–8) · Primitive Age",
+  "quest.49E6BE26CDC4F1BA.quest_desc": [
+    "Defeat 5 Drowned.",
+    "Hostile creatures guard the best resources."
+  ],
+  "task.62496782AAA75702.title": "Defeat 5x Enderman",
+  "quest.07675E9D7886E6D6.title": "Hunt: Enderman",
+  "quest.07675E9D7886E6D6.subtitle": "Bestiary I (Ages 1–8) · Primitive Age",
+  "quest.07675E9D7886E6D6.quest_desc": [
+    "Defeat 5 Enderman.",
+    "Hostile creatures guard the best resources."
+  ],
+  "task.615E5289867A1D27.title": "Defeat 5x Termite",
+  "quest.21C6220EDDFE3FEE.title": "Hunt: Termite",
+  "quest.21C6220EDDFE3FEE.subtitle": "Bestiary I (Ages 1–8) · Primitive Age",
+  "quest.21C6220EDDFE3FEE.quest_desc": [
+    "Defeat 5 Termite.",
     "Hostile creatures guard the best resources."
   ],
   "quest.5A51A3BE4078BFF2.title": "Stone Age",
   "quest.5A51A3BE4078BFF2.subtitle": "Bestiary I (Ages 1–8)",
   "quest.5A51A3BE4078BFF2.quest_desc": [
-    "Bestiary I (Ages 1–8): 7 curated optional quests unlocked in the Stone Age.",
+    "Bestiary I (Ages 1–8): 17 curated optional quests unlocked in the Stone Age.",
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.0E687751FA3B6CAA.title": "Open Stone Age section",
@@ -7049,11 +7112,60 @@
     "Defeat 5 Farseer.",
     "Hostile creatures guard the best resources."
   ],
-  "task.737986982849E154.title": "Defeat 5x Badlands Creeper",
-  "quest.786435B328113FAC.title": "Hunt: Badlands Creeper",
-  "quest.786435B328113FAC.subtitle": "Bestiary I (Ages 1–8) · Stone Age",
-  "quest.786435B328113FAC.quest_desc": [
-    "Defeat 5 Badlands Creeper.",
+  "task.2588AEADB58F8193.title": "Defeat 5x Guster",
+  "quest.73153E076E9B996E.title": "Hunt: Guster",
+  "quest.73153E076E9B996E.subtitle": "Bestiary I (Ages 1–8) · Stone Age",
+  "quest.73153E076E9B996E.quest_desc": [
+    "Defeat 5 Guster.",
+    "Hostile creatures guard the best resources."
+  ],
+  "task.1507DB359933D85E.title": "Defeat 5x Mimicube",
+  "quest.75BD3745F95932D2.title": "Hunt: Mimicube",
+  "quest.75BD3745F95932D2.subtitle": "Bestiary I (Ages 1–8) · Stone Age",
+  "quest.75BD3745F95932D2.quest_desc": [
+    "Defeat 5 Mimicube.",
+    "Hostile creatures guard the best resources."
+  ],
+  "task.07CD0B593AE00AA4.title": "Defeat 5x Murmur (Alex's Mobs Continued)",
+  "quest.0414AE0836AD82A3.title": "Hunt: Murmur (Alex's Mobs Continued)",
+  "quest.0414AE0836AD82A3.subtitle": "Bestiary I (Ages 1–8) · Stone Age",
+  "quest.0414AE0836AD82A3.quest_desc": [
+    "Defeat 5 Murmur.",
+    "Hostile creatures guard the best resources."
+  ],
+  "task.6401E9C01F978C5A.title": "Defeat 5x Rocky Roller",
+  "quest.0A30FE37C8756472.title": "Hunt: Rocky Roller",
+  "quest.0A30FE37C8756472.subtitle": "Bestiary I (Ages 1–8) · Stone Age",
+  "quest.0A30FE37C8756472.quest_desc": [
+    "Defeat 5 Rocky Roller.",
+    "Hostile creatures guard the best resources."
+  ],
+  "task.1F4EDEB44B0013CA.title": "Defeat 5x Skelewag",
+  "quest.5488137C6A9E3C1D.title": "Hunt: Skelewag",
+  "quest.5488137C6A9E3C1D.subtitle": "Bestiary I (Ages 1–8) · Stone Age",
+  "quest.5488137C6A9E3C1D.quest_desc": [
+    "Defeat 5 Skelewag.",
+    "Hostile creatures guard the best resources."
+  ],
+  "task.2A19446BA41EE67E.title": "Defeat 5x Skreecher",
+  "quest.3EEC88F3C51556DE.title": "Hunt: Skreecher",
+  "quest.3EEC88F3C51556DE.subtitle": "Bestiary I (Ages 1–8) · Stone Age",
+  "quest.3EEC88F3C51556DE.quest_desc": [
+    "Defeat 5 Skreecher.",
+    "Hostile creatures guard the best resources."
+  ],
+  "task.207F0B2C29E0B006.title": "Defeat 5x Soul Vulture",
+  "quest.4A7B27EA9721ADE8.title": "Hunt: Soul Vulture",
+  "quest.4A7B27EA9721ADE8.subtitle": "Bestiary I (Ages 1–8) · Stone Age",
+  "quest.4A7B27EA9721ADE8.quest_desc": [
+    "Defeat 5 Soul Vulture.",
+    "Hostile creatures guard the best resources."
+  ],
+  "task.5CCC80F249B5BDCF.title": "Defeat 5x Straddler",
+  "quest.3BF3D5D96414BA4B.title": "Hunt: Straddler",
+  "quest.3BF3D5D96414BA4B.subtitle": "Bestiary I (Ages 1–8) · Stone Age",
+  "quest.3BF3D5D96414BA4B.quest_desc": [
+    "Defeat 5 Straddler.",
     "Hostile creatures guard the best resources."
   ],
   "task.5A4E9E2AFBBD6946.title": "Defeat 5x Barnacle",
@@ -7070,27 +7182,34 @@
     "Defeat 5 Bogged.",
     "Hostile creatures guard the best resources."
   ],
+  "task.389656F8326CF690.title": "Defeat 5x Plantain Spider",
+  "quest.39893BEE2DDA5546.title": "Hunt: Plantain Spider",
+  "quest.39893BEE2DDA5546.subtitle": "Bestiary I (Ages 1–8) · Stone Age",
+  "quest.39893BEE2DDA5546.quest_desc": [
+    "Defeat 5 Plantain Spider.",
+    "Hostile creatures guard the best resources."
+  ],
+  "task.6B06B5F410D782D0.title": "Defeat 5x Forgotten (Quark)",
+  "quest.2602E6FA491F59B8.title": "Hunt: Forgotten (Quark)",
+  "quest.2602E6FA491F59B8.subtitle": "Bestiary I (Ages 1–8) · Stone Age",
+  "quest.2602E6FA491F59B8.quest_desc": [
+    "Defeat 5 Forgotten.",
+    "Hostile creatures guard the best resources."
+  ],
+  "task.02E5A5B33093728E.title": "Defeat 5x Plunderer",
+  "quest.4EA1AE98750574AA.title": "Hunt: Plunderer",
+  "quest.4EA1AE98750574AA.subtitle": "Bestiary I (Ages 1–8) · Stone Age",
+  "quest.4EA1AE98750574AA.quest_desc": [
+    "Defeat 5 Plunderer.",
+    "Hostile creatures guard the best resources."
+  ],
   "quest.1A356F8C7E1861A5.title": "Copper Age",
   "quest.1A356F8C7E1861A5.subtitle": "Bestiary I (Ages 1–8)",
   "quest.1A356F8C7E1861A5.quest_desc": [
-    "Bestiary I (Ages 1–8): 5 curated optional quests unlocked in the Copper Age.",
+    "Bestiary I (Ages 1–8): 4 curated optional quests unlocked in the Copper Age.",
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.5DD7A12C5144E159.title": "Open Copper Age section",
-  "task.5FC87B7C45B7560D.title": "Defeat 5x Berserker",
-  "quest.2BE181519126B5DF.title": "Hunt: Berserker",
-  "quest.2BE181519126B5DF.subtitle": "Bestiary I (Ages 1–8) · Copper Age",
-  "quest.2BE181519126B5DF.quest_desc": [
-    "Defeat 5 Berserker.",
-    "Hostile creatures guard the best resources."
-  ],
-  "task.5CBE501C107F5DCE.title": "Defeat 5x Preserved",
-  "quest.0B5CC8614D16DC29.title": "Hunt: Preserved",
-  "quest.0B5CC8614D16DC29.subtitle": "Bestiary I (Ages 1–8) · Copper Age",
-  "quest.0B5CC8614D16DC29.quest_desc": [
-    "Defeat 5 Preserved.",
-    "Hostile creatures guard the best resources."
-  ],
   "task.3376784A8411D0DC.title": "Defeat Elder Guardian",
   "quest.0CA33D749E819499.title": "Defeat Elder Guardian",
   "quest.0CA33D749E819499.subtitle": "Bestiary I (Ages 1–8) · Copper Age",
@@ -7112,69 +7231,20 @@
     "Defeat 5 Great Thrasher.",
     "Hostile creatures guard the best resources."
   ],
+  "task.688F6565343B157F.title": "Defeat 5x Thrasher",
+  "quest.7751F29A2300206A.title": "Hunt: Thrasher",
+  "quest.7751F29A2300206A.subtitle": "Bestiary I (Ages 1–8) · Copper Age",
+  "quest.7751F29A2300206A.quest_desc": [
+    "Defeat 5 Thrasher.",
+    "Hostile creatures guard the best resources."
+  ],
   "quest.6F5C358F074A330E.title": "Bronze Age",
   "quest.6F5C358F074A330E.subtitle": "Bestiary I (Ages 1–8)",
   "quest.6F5C358F074A330E.quest_desc": [
-    "Bestiary I (Ages 1–8): 9 curated optional quests unlocked in the Bronze Age.",
+    "Bestiary I (Ages 1–8): 1 curated optional quests unlocked in the Bronze Age.",
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.11792E19F4E3D965.title": "Open Bronze Age section",
-  "task.40D8D85DE1842AF2.title": "Defeat 5x Crossbow Pirate",
-  "quest.06F2CDCB763D9218.title": "Hunt: Crossbow Pirate",
-  "quest.06F2CDCB763D9218.subtitle": "Bestiary I (Ages 1–8) · Bronze Age",
-  "quest.06F2CDCB763D9218.quest_desc": [
-    "Defeat 5 Crossbow Pirate.",
-    "Hostile creatures guard the best resources."
-  ],
-  "task.291C6032C51ECC4A.title": "Defeat 5x Ashlord Guard",
-  "quest.325D5191545C3E58.title": "Hunt: Ashlord Guard",
-  "quest.325D5191545C3E58.subtitle": "Bestiary I (Ages 1–8) · Bronze Age",
-  "quest.325D5191545C3E58.quest_desc": [
-    "Defeat 5 Ashlord Guard.",
-    "Hostile creatures guard the best resources."
-  ],
-  "task.011651789963DCE3.title": "Defeat 5x Flaming Ashlord Guard",
-  "quest.6A45B6AF0A1185CA.title": "Hunt: Flaming Ashlord Guard",
-  "quest.6A45B6AF0A1185CA.subtitle": "Bestiary I (Ages 1–8) · Bronze Age",
-  "quest.6A45B6AF0A1185CA.quest_desc": [
-    "Defeat 5 Flaming Ashlord Guard.",
-    "Hostile creatures guard the best resources."
-  ],
-  "task.05A7DFA16E407325.title": "Defeat Ashlord, The Infernal Dragon",
-  "quest.228AC7D3B571D32E.title": "Defeat Ashlord, The Infernal Dragon",
-  "quest.228AC7D3B571D32E.subtitle": "Bestiary I (Ages 1–8) · Bronze Age",
-  "quest.228AC7D3B571D32E.quest_desc": [
-    "Defeat Ashlord, The Infernal Dragon.",
-    "Prepare armor and food before you go."
-  ],
-  "task.783F37855AB0A680.title": "Defeat Nerakyss, The Kraken",
-  "quest.44FE7997AE2F1251.title": "Defeat Nerakyss, The Kraken",
-  "quest.44FE7997AE2F1251.subtitle": "Bestiary I (Ages 1–8) · Bronze Age",
-  "quest.44FE7997AE2F1251.quest_desc": [
-    "Defeat Nerakyss, The Kraken.",
-    "Prepare armor and food before you go."
-  ],
-  "task.13F02362EFD42F14.title": "Defeat Sirok, The Sandworm",
-  "quest.442A554A59B7940D.title": "Defeat Sirok, The Sandworm",
-  "quest.442A554A59B7940D.subtitle": "Bestiary I (Ages 1–8) · Bronze Age",
-  "quest.442A554A59B7940D.quest_desc": [
-    "Defeat Sirok, The Sandworm.",
-    "Prepare armor and food before you go."
-  ],
-  "task.67B073657D56C716.title": "Defeat Helvar, the Underworld Knight",
-  "quest.1F2994AEDDE0CAF0.title": "Defeat Helvar, the Underworld Knight",
-  "quest.1F2994AEDDE0CAF0.subtitle": "Bestiary I (Ages 1–8) · Bronze Age",
-  "quest.1F2994AEDDE0CAF0.quest_desc": [
-    "Defeat Helvar, the Underworld Knight.",
-    "Prepare armor and food before you go."
-  ],
-  "task.67712B583F05522E.title": "Defeat Skor, The Yeti",
-  "quest.4430ED5429D8EFB9.title": "Defeat Skor, The Yeti",
-  "quest.4430ED5429D8EFB9.subtitle": "Bestiary I (Ages 1–8) · Bronze Age",
-  "quest.4430ED5429D8EFB9.quest_desc": [
-    "Defeat Skor, The Yeti.",
-    "Prepare armor and food before you go."
-  ],
   "task.456FD452A1FD9AE7.title": "Defeat 5x Rootmin",
   "quest.5BE4DA09B55C0974.title": "Hunt: Rootmin",
   "quest.5BE4DA09B55C0974.subtitle": "Bestiary I (Ages 1–8) · Bronze Age",
@@ -7185,7 +7255,7 @@
   "quest.4867FB31818B0233.title": "Iron Age",
   "quest.4867FB31818B0233.subtitle": "Bestiary I (Ages 1–8)",
   "quest.4867FB31818B0233.quest_desc": [
-    "Bestiary I (Ages 1–8): 15 curated optional quests unlocked in the Iron Age.",
+    "Bestiary I (Ages 1–8): 16 curated optional quests unlocked in the Iron Age.",
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.0B7420E09E275B79.title": "Open Iron Age section",
@@ -7236,6 +7306,13 @@
   "quest.0B98A50495A204E4.subtitle": "Bestiary I (Ages 1–8) · Iron Age",
   "quest.0B98A50495A204E4.quest_desc": [
     "Defeat 5 Bloxy.",
+    "Hostile creatures guard the best resources."
+  ],
+  "task.10F46197BF57F1A3.title": "Defeat 5x Cowlin",
+  "quest.7F305324B01DBD56.title": "Hunt: Cowlin",
+  "quest.7F305324B01DBD56.subtitle": "Bestiary I (Ages 1–8) · Iron Age",
+  "quest.7F305324B01DBD56.quest_desc": [
+    "Defeat 5 Cowlin.",
     "Hostile creatures guard the best resources."
   ],
   "task.4450F1105F835CCB.title": "Defeat Inferno Hydra",
@@ -7297,78 +7374,22 @@
   "quest.6FAA41789F2684E3.title": "Medieval Age",
   "quest.6FAA41789F2684E3.subtitle": "Bestiary I (Ages 1–8)",
   "quest.6FAA41789F2684E3.quest_desc": [
-    "Bestiary I (Ages 1–8): 13 curated optional quests unlocked in the Medieval Age.",
+    "Bestiary I (Ages 1–8): 8 curated optional quests unlocked in the Medieval Age.",
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.021A7CB894EFD83B.title": "Open Medieval Age section",
-  "task.6F44D679BBDB1CA4.title": "Defeat 5x Anglerfish",
-  "quest.580D0FBD18431D52.title": "Hunt: Anglerfish",
-  "quest.580D0FBD18431D52.subtitle": "Bestiary I (Ages 1–8) · Medieval Age",
-  "quest.580D0FBD18431D52.quest_desc": [
-    "Defeat 5 Anglerfish.",
-    "Hostile creatures guard the best resources."
-  ],
-  "task.20D735A6F3430570.title": "Defeat Ghost of Captain Cornelia",
-  "quest.6F9732ED2545D022.title": "Defeat Ghost of Captain Cornelia",
-  "quest.6F9732ED2545D022.subtitle": "Bestiary I (Ages 1–8) · Medieval Age",
-  "quest.6F9732ED2545D022.quest_desc": [
-    "Defeat Ghost of Captain Cornelia.",
-    "Prepare armor and food before you go."
-  ],
-  "task.7CFA134E88B43E89.title": "Defeat 5x Ambusher",
-  "quest.51F9482FF154E02F.title": "Hunt: Ambusher",
-  "quest.51F9482FF154E02F.subtitle": "Bestiary I (Ages 1–8) · Medieval Age",
-  "quest.51F9482FF154E02F.quest_desc": [
-    "Defeat 5 Ambusher.",
-    "Hostile creatures guard the best resources."
-  ],
-  "task.4A67DA270C523831.title": "Defeat Ancient Guardian",
-  "quest.521EFC5340BF564A.title": "Defeat Ancient Guardian",
-  "quest.521EFC5340BF564A.subtitle": "Bestiary I (Ages 1–8) · Medieval Age",
-  "quest.521EFC5340BF564A.quest_desc": [
-    "Defeat Ancient Guardian.",
-    "Prepare armor and food before you go."
-  ],
-  "task.5070A522364B5F89.title": "Defeat Cumulonimbus",
-  "quest.13080F7164DD4714.title": "Defeat Cumulonimbus",
-  "quest.13080F7164DD4714.subtitle": "Bestiary I (Ages 1–8) · Medieval Age",
-  "quest.13080F7164DD4714.quest_desc": [
-    "Defeat Cumulonimbus.",
-    "Prepare armor and food before you go."
-  ],
-  "task.40E9AEE14FD2F718.title": "Defeat Frostbitten Golem",
-  "quest.0B0AEAE605D983A3.title": "Defeat Frostbitten Golem",
-  "quest.0B0AEAE605D983A3.subtitle": "Bestiary I (Ages 1–8) · Medieval Age",
-  "quest.0B0AEAE605D983A3.quest_desc": [
-    "Defeat Frostbitten Golem.",
-    "Prepare armor and food before you go."
-  ],
-  "task.5EAC1209546BC457.title": "Defeat Possessed Paladin",
-  "quest.2F08162B1EC26478.title": "Defeat Possessed Paladin",
-  "quest.2F08162B1EC26478.subtitle": "Bestiary I (Ages 1–8) · Medieval Age",
-  "quest.2F08162B1EC26478.quest_desc": [
-    "Defeat Possessed Paladin.",
-    "Prepare armor and food before you go."
-  ],
-  "task.71C641E2E8B1278A.title": "Defeat The Obliterator",
-  "quest.0CD3B23480EB4A0F.title": "Defeat The Obliterator",
-  "quest.0CD3B23480EB4A0F.subtitle": "Bestiary I (Ages 1–8) · Medieval Age",
-  "quest.0CD3B23480EB4A0F.quest_desc": [
-    "Defeat The Obliterator.",
-    "Prepare armor and food before you go."
-  ],
-  "task.5B6269D1DAA4FFBA.title": "Defeat Withered Abomination",
-  "quest.6D2E12EE4779EDA7.title": "Defeat Withered Abomination",
-  "quest.6D2E12EE4779EDA7.subtitle": "Bestiary I (Ages 1–8) · Medieval Age",
-  "quest.6D2E12EE4779EDA7.quest_desc": [
-    "Defeat Withered Abomination.",
-    "Prepare armor and food before you go."
-  ],
   "task.4E455383B8BE4C31.title": "Defeat 5x Blaze",
   "quest.488D0D88AF49C63E.title": "Hunt: Blaze",
   "quest.488D0D88AF49C63E.subtitle": "Bestiary I (Ages 1–8) · Medieval Age",
   "quest.488D0D88AF49C63E.quest_desc": [
     "Defeat 5 Blaze.",
+    "Hostile creatures guard the best resources."
+  ],
+  "task.1CC31DDDE1B7612C.title": "Defeat 5x Ghast",
+  "quest.3DF1246E941CB4EF.title": "Hunt: Ghast",
+  "quest.3DF1246E941CB4EF.subtitle": "Bestiary I (Ages 1–8) · Medieval Age",
+  "quest.3DF1246E941CB4EF.quest_desc": [
+    "Defeat 5 Ghast.",
     "Hostile creatures guard the best resources."
   ],
   "task.34C067C7690A0ED0.title": "Defeat Wither",
@@ -7385,6 +7406,27 @@
     "Defeat 5 Mutant Creeper.",
     "Hostile creatures guard the best resources."
   ],
+  "task.2D626C5850E39DEE.title": "Defeat 5x Mutant Enderman",
+  "quest.5EC06BA7EBC5E4F4.title": "Hunt: Mutant Enderman",
+  "quest.5EC06BA7EBC5E4F4.subtitle": "Bestiary I (Ages 1–8) · Medieval Age",
+  "quest.5EC06BA7EBC5E4F4.quest_desc": [
+    "Defeat 5 Mutant Enderman.",
+    "Hostile creatures guard the best resources."
+  ],
+  "task.35D13AB38F633122.title": "Defeat 5x Denizen",
+  "quest.2B385262236F00FD.title": "Hunt: Denizen",
+  "quest.2B385262236F00FD.subtitle": "Bestiary I (Ages 1–8) · Medieval Age",
+  "quest.2B385262236F00FD.quest_desc": [
+    "Defeat 5 Denizen.",
+    "Hostile creatures guard the best resources."
+  ],
+  "task.223D8DF09737E364.title": "Defeat 5x Forgotten (The Undergarden)",
+  "quest.1DBA0A1F33CE92D9.title": "Hunt: Forgotten (The Undergarden)",
+  "quest.1DBA0A1F33CE92D9.subtitle": "Bestiary I (Ages 1–8) · Medieval Age",
+  "quest.1DBA0A1F33CE92D9.quest_desc": [
+    "Defeat 5 Forgotten.",
+    "Hostile creatures guard the best resources."
+  ],
   "task.3F28BD3644CD6D6A.title": "Defeat Forgotten Guardian",
   "quest.086625D4AC63ED47.title": "Defeat Forgotten Guardian",
   "quest.086625D4AC63ED47.subtitle": "Bestiary I (Ages 1–8) · Medieval Age",
@@ -7395,7 +7437,7 @@
   "quest.28879A624F89A791.title": "Renaissance Age",
   "quest.28879A624F89A791.subtitle": "Bestiary I (Ages 1–8)",
   "quest.28879A624F89A791.quest_desc": [
-    "Bestiary I (Ages 1–8): 7 curated optional quests unlocked in the Renaissance Age.",
+    "Bestiary I (Ages 1–8): 9 curated optional quests unlocked in the Renaissance Age.",
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.30A540FFAB06D03F.title": "Open Renaissance Age section",
@@ -7427,11 +7469,25 @@
     "Defeat 5 Giant Skeleton.",
     "Hostile creatures guard the best resources."
   ],
+  "task.13B149CBA27A21A5.title": "Defeat 5x Necromancer (Eidolon:Repraised)",
+  "quest.1F8607B00B7DB848.title": "Hunt: Necromancer (Eidolon:Repraised)",
+  "quest.1F8607B00B7DB848.subtitle": "Bestiary I (Ages 1–8) · Renaissance Age",
+  "quest.1F8607B00B7DB848.quest_desc": [
+    "Defeat 5 Necromancer.",
+    "Hostile creatures guard the best resources."
+  ],
   "task.572BB9028065097E.title": "Defeat 5x Apothecarist",
   "quest.757427C9A11BC9EC.title": "Hunt: Apothecarist",
   "quest.757427C9A11BC9EC.subtitle": "Bestiary I (Ages 1–8) · Renaissance Age",
   "quest.757427C9A11BC9EC.quest_desc": [
     "Defeat 5 Apothecarist.",
+    "Hostile creatures guard the best resources."
+  ],
+  "task.06876D832830B7D8.title": "Defeat 5x Archevoker",
+  "quest.1B3031427E80C069.title": "Hunt: Archevoker",
+  "quest.1B3031427E80C069.subtitle": "Bestiary I (Ages 1–8) · Renaissance Age",
+  "quest.1B3031427E80C069.quest_desc": [
+    "Defeat 5 Archevoker.",
     "Hostile creatures guard the best resources."
   ],
   "task.7F63E197A659F4F3.title": "Defeat The Dead King",
@@ -7451,17 +7507,10 @@
   "quest.41F803B20409FB32.title": "Industrial Age",
   "quest.41F803B20409FB32.subtitle": "Bestiary I (Ages 1–8)",
   "quest.41F803B20409FB32.quest_desc": [
-    "Bestiary I (Ages 1–8): 4 curated optional quests unlocked in the Industrial Age.",
+    "Bestiary I (Ages 1–8): 3 curated optional quests unlocked in the Industrial Age.",
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.545317C0B201CC1B.title": "Open Industrial Age section",
-  "task.04441ABAE7DCF978.title": "Defeat 5x Balloon Blaze",
-  "quest.7D6AFE862E506982.title": "Hunt: Balloon Blaze",
-  "quest.7D6AFE862E506982.subtitle": "Bestiary I (Ages 1–8) · Industrial Age",
-  "quest.7D6AFE862E506982.quest_desc": [
-    "Defeat 5 Balloon Blaze.",
-    "Hostile creatures guard the best resources."
-  ],
   "task.5DFA200829417D40.title": "Defeat 5x Bulwark",
   "quest.03D358DB000089E4.title": "Hunt: Bulwark",
   "quest.03D358DB000089E4.subtitle": "Bestiary I (Ages 1–8) · Industrial Age",
@@ -7485,20 +7534,6 @@
   ],
   "chapter.33764E39E6183BF1.title": "Bestiary II (Ages 9–16)",
   "chapter.33764E39E6183BF1.subtitle": "Bosses and hostile creatures of Ages 9–16",
-  "quest.10A3B403CBD062DB.title": "Electrical Age",
-  "quest.10A3B403CBD062DB.subtitle": "Bestiary II (Ages 9–16)",
-  "quest.10A3B403CBD062DB.quest_desc": [
-    "Bestiary II (Ages 9–16): 1 curated optional quests unlocked in the Electrical Age.",
-    "Every quest below grants bonus experience without blocking main progression."
-  ],
-  "task.2DF33747847F01C3.title": "Open Electrical Age section",
-  "task.2E166CF1AAD3C9E9.title": "Defeat Overgrown Colossus",
-  "quest.1A45AB3D32EF161C.title": "Defeat Overgrown Colossus",
-  "quest.1A45AB3D32EF161C.subtitle": "Bestiary II (Ages 9–16) · Electrical Age",
-  "quest.1A45AB3D32EF161C.quest_desc": [
-    "Defeat Overgrown Colossus.",
-    "Prepare armor and food before you go."
-  ],
   "quest.1E68862B7D40D9F2.title": "Atomic Age",
   "quest.1E68862B7D40D9F2.subtitle": "Bestiary II (Ages 9–16)",
   "quest.1E68862B7D40D9F2.quest_desc": [
@@ -7506,41 +7541,6 @@
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.2EF17F2D874DB73A.title": "Open Atomic Age section",
-  "task.3FEE4CE13E0B6821.title": "Defeat 5x Baby Skeleton (Born in Chaos)",
-  "quest.748103281B0B52D1.title": "Hunt: Baby Skeleton (Born in Chaos)",
-  "quest.748103281B0B52D1.subtitle": "Bestiary II (Ages 9–16) · Atomic Age",
-  "quest.748103281B0B52D1.quest_desc": [
-    "Defeat 5 Baby Skeleton.",
-    "Hostile creatures guard the best resources."
-  ],
-  "task.1B602A0B6EC504FA.title": "Defeat 5x Baby Spider",
-  "quest.100894664F784600.title": "Hunt: Baby Spider",
-  "quest.100894664F784600.subtitle": "Bestiary II (Ages 9–16) · Atomic Age",
-  "quest.100894664F784600.quest_desc": [
-    "Defeat 5 Baby Spider.",
-    "Hostile creatures guard the best resources."
-  ],
-  "task.4428F8C9946C0E63.title": "Defeat 5x Badlands Enderman",
-  "quest.180C7E12391E1300.title": "Hunt: Badlands Enderman",
-  "quest.180C7E12391E1300.subtitle": "Bestiary II (Ages 9–16) · Atomic Age",
-  "quest.180C7E12391E1300.quest_desc": [
-    "Defeat 5 Badlands Enderman.",
-    "Hostile creatures guard the best resources."
-  ],
-  "task.5DE97FC3916B9091.title": "Defeat 5x Cave Enderman",
-  "quest.31B4CEC377098D74.title": "Hunt: Cave Enderman",
-  "quest.31B4CEC377098D74.subtitle": "Bestiary II (Ages 9–16) · Atomic Age",
-  "quest.31B4CEC377098D74.quest_desc": [
-    "Defeat 5 Cave Enderman.",
-    "Hostile creatures guard the best resources."
-  ],
-  "task.752AD621C6BEB909.title": "Defeat 5x Rubblemite",
-  "quest.44D671431E45CA73.title": "Hunt: Rubblemite",
-  "quest.44D671431E45CA73.subtitle": "Bestiary II (Ages 9–16) · Atomic Age",
-  "quest.44D671431E45CA73.quest_desc": [
-    "Defeat 5 Rubblemite.",
-    "Hostile creatures guard the best resources."
-  ],
   "task.5FF7BF184B7B84C8.title": "Defeat 5x Baby Bogged",
   "quest.3D5AA3FCAA19F029.title": "Hunt: Baby Bogged",
   "quest.3D5AA3FCAA19F029.subtitle": "Bestiary II (Ages 9–16) · Atomic Age",
@@ -7553,6 +7553,34 @@
   "quest.7DCB6D6F5E419296.subtitle": "Bestiary II (Ages 9–16) · Atomic Age",
   "quest.7DCB6D6F5E419296.quest_desc": [
     "Defeat 5 Baby Creeper.",
+    "Hostile creatures guard the best resources."
+  ],
+  "task.130DC37B351E157D.title": "Defeat 5x Baby Enderman",
+  "quest.495E0492FDFD7305.title": "Hunt: Baby Enderman",
+  "quest.495E0492FDFD7305.subtitle": "Bestiary II (Ages 9–16) · Atomic Age",
+  "quest.495E0492FDFD7305.quest_desc": [
+    "Defeat 5 Baby Enderman.",
+    "Hostile creatures guard the best resources."
+  ],
+  "task.3976C9AC86C41E8C.title": "Defeat 5x Baby Skeleton (Mekanism: Additions)",
+  "quest.78AD7571865040A6.title": "Hunt: Baby Skeleton (Mekanism: Additions)",
+  "quest.78AD7571865040A6.subtitle": "Bestiary II (Ages 9–16) · Atomic Age",
+  "quest.78AD7571865040A6.quest_desc": [
+    "Defeat 5 Baby Skeleton.",
+    "Hostile creatures guard the best resources."
+  ],
+  "task.322214A0C6686594.title": "Defeat 5x Baby Stray",
+  "quest.3DA4CA359C89A463.title": "Hunt: Baby Stray",
+  "quest.3DA4CA359C89A463.subtitle": "Bestiary II (Ages 9–16) · Atomic Age",
+  "quest.3DA4CA359C89A463.quest_desc": [
+    "Defeat 5 Baby Stray.",
+    "Hostile creatures guard the best resources."
+  ],
+  "task.7A38C9EA6ED6003A.title": "Defeat 5x Baby Wither Skeleton",
+  "quest.31648B813143513D.title": "Hunt: Baby Wither Skeleton",
+  "quest.31648B813143513D.subtitle": "Bestiary II (Ages 9–16) · Atomic Age",
+  "quest.31648B813143513D.quest_desc": [
+    "Defeat 5 Baby Wither Skeleton.",
     "Hostile creatures guard the best resources."
   ],
   "task.027C4EFF3D6D9EA6.title": "Defeat Ender Dragon",
@@ -7569,10 +7597,17 @@
     "Defeat 5 Endermite.",
     "Hostile creatures guard the best resources."
   ],
+  "task.4B612CA8F85C2C0F.title": "Defeat 5x Shulker",
+  "quest.1B5C38C14DB732EF.title": "Hunt: Shulker",
+  "quest.1B5C38C14DB732EF.subtitle": "Bestiary II (Ages 9–16) · Atomic Age",
+  "quest.1B5C38C14DB732EF.quest_desc": [
+    "Defeat 5 Shulker.",
+    "Hostile creatures guard the best resources."
+  ],
   "quest.53860B74514D43D5.title": "Futuristic Age",
   "quest.53860B74514D43D5.subtitle": "Bestiary II (Ages 9–16)",
   "quest.53860B74514D43D5.quest_desc": [
-    "Bestiary II (Ages 9–16): 10 curated optional quests unlocked in the Futuristic Age.",
+    "Bestiary II (Ages 9–16): 11 curated optional quests unlocked in the Futuristic Age.",
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.3705A8574E049B41.title": "Open Futuristic Age section",
@@ -7609,6 +7644,13 @@
   "quest.65403775538456A0.subtitle": "Bestiary II (Ages 9–16) · Futuristic Age",
   "quest.65403775538456A0.quest_desc": [
     "Defeat 5 Pygro Brute.",
+    "Hostile creatures guard the best resources."
+  ],
+  "task.2B7535C2629FDD53.title": "Defeat 5x Star Crawler",
+  "quest.1A699BED1DB92F44.title": "Hunt: Star Crawler",
+  "quest.1A699BED1DB92F44.subtitle": "Bestiary II (Ages 9–16) · Futuristic Age",
+  "quest.1A699BED1DB92F44.quest_desc": [
+    "Defeat 5 Star Crawler.",
     "Hostile creatures guard the best resources."
   ],
   "task.6CD4815F91294704.title": "Defeat 5x Anger Pot",
@@ -8110,13 +8152,6 @@
     "Find the Pumpkin Fields biome (Overworld).",
     "Nature's Compass can point the way."
   ],
-  "task.1DD7018E5BDA4AE3.title": "Discover: Aspen Glade",
-  "quest.24016557B7605CCD.title": "Discover: Aspen Glade",
-  "quest.24016557B7605CCD.subtitle": "Atlas: Biomes I (Ages 1–5) · Primitive Age",
-  "quest.24016557B7605CCD.quest_desc": [
-    "Find the Aspen Glade biome (Overworld).",
-    "Nature's Compass can point the way."
-  ],
   "task.4B58B2E1C33DE497.title": "Discover: Auroral Garden",
   "quest.1DD0C762557F6D06.title": "Discover: Auroral Garden",
   "quest.1DD0C762557F6D06.subtitle": "Atlas: Biomes I (Ages 1–5) · Primitive Age",
@@ -8143,6 +8178,20 @@
   "quest.51DCB9B1D106E0F7.subtitle": "Atlas: Biomes I (Ages 1–5) · Primitive Age",
   "quest.51DCB9B1D106E0F7.quest_desc": [
     "Find the Cold Desert biome (Overworld).",
+    "Nature's Compass can point the way."
+  ],
+  "task.1F4BE1260B13497B.title": "Discover: Coniferous Forest",
+  "quest.44A6A951D6C6A985.title": "Discover: Coniferous Forest",
+  "quest.44A6A951D6C6A985.subtitle": "Atlas: Biomes I (Ages 1–5) · Primitive Age",
+  "quest.44A6A951D6C6A985.quest_desc": [
+    "Find the Coniferous Forest biome (Overworld).",
+    "Nature's Compass can point the way."
+  ],
+  "task.2DC7F06222CDFD7F.title": "Discover: Crag",
+  "quest.51CC2669B768D489.title": "Discover: Crag",
+  "quest.51CC2669B768D489.subtitle": "Atlas: Biomes I (Ages 1–5) · Primitive Age",
+  "quest.51CC2669B768D489.quest_desc": [
+    "Find the Crag biome (Overworld).",
     "Nature's Compass can point the way."
   ],
   "task.786253FC70BCF240.title": "Discover: Aspen Forest",
@@ -8173,32 +8222,18 @@
     "Find the Blossom Woods biome (Overworld).",
     "Nature's Compass can point the way."
   ],
-  "task.58B30C9A60546E39.title": "Discover: Crystal Canyons",
-  "quest.0979445D4E4DE3BB.title": "Discover: Crystal Canyons",
-  "quest.0979445D4E4DE3BB.subtitle": "Atlas: Biomes I (Ages 1–5) · Primitive Age",
-  "quest.0979445D4E4DE3BB.quest_desc": [
-    "Find the Crystal Canyons biome (Overworld).",
-    "Nature's Compass can point the way."
-  ],
-  "task.525DB9FF39758ED6.title": "Discover: Lichen Caves",
-  "quest.4AA47AF1B9ED5964.title": "Discover: Lichen Caves",
-  "quest.4AA47AF1B9ED5964.subtitle": "Atlas: Biomes I (Ages 1–5) · Primitive Age",
-  "quest.4AA47AF1B9ED5964.quest_desc": [
-    "Find the Lichen Caves biome (Overworld).",
-    "Nature's Compass can point the way."
-  ],
-  "task.5B5129E0FE7FB666.title": "Discover: Cold Trench",
-  "quest.30A8DD6236DC5BFC.title": "Discover: Cold Trench",
-  "quest.30A8DD6236DC5BFC.subtitle": "Atlas: Biomes I (Ages 1–5) · Primitive Age",
-  "quest.30A8DD6236DC5BFC.quest_desc": [
-    "Find the Cold Trench biome (Overworld).",
-    "Nature's Compass can point the way."
-  ],
   "task.48FAA0486290A777.title": "Discover: Badlands",
   "quest.73E4691661D0B9C5.title": "Discover: Badlands",
   "quest.73E4691661D0B9C5.subtitle": "Atlas: Biomes I (Ages 1–5) · Primitive Age",
   "quest.73E4691661D0B9C5.quest_desc": [
     "Find the Badlands biome (Overworld).",
+    "Nature's Compass can point the way."
+  ],
+  "task.1A35A33C7DE67F94.title": "Discover: Bamboo Jungle",
+  "quest.314F1B6E9AA5AFCC.title": "Discover: Bamboo Jungle",
+  "quest.314F1B6E9AA5AFCC.subtitle": "Atlas: Biomes I (Ages 1–5) · Primitive Age",
+  "quest.314F1B6E9AA5AFCC.quest_desc": [
+    "Find the Bamboo Jungle biome (Overworld).",
     "Nature's Compass can point the way."
   ],
   "task.462C062F4CF540C8.title": "Discover: Strawberry Fields",
@@ -8220,6 +8255,13 @@
   "quest.1D13AF94C65CF65B.subtitle": "Atlas: Biomes I (Ages 1–5) · Primitive Age",
   "quest.1D13AF94C65CF65B.quest_desc": [
     "Find the Alpha Islands biome (Overworld).",
+    "Nature's Compass can point the way."
+  ],
+  "task.39B7B00A09FB8DD4.title": "Discover: Winter Alpha Islands",
+  "quest.609A278175CAC7CE.title": "Discover: Winter Alpha Islands",
+  "quest.609A278175CAC7CE.subtitle": "Atlas: Biomes I (Ages 1–5) · Primitive Age",
+  "quest.609A278175CAC7CE.quest_desc": [
+    "Find the Winter Alpha Islands biome (Overworld).",
     "Nature's Compass can point the way."
   ],
   "quest.26B5D5145B7765FF.title": "Bronze Age",
@@ -8514,59 +8556,10 @@
   "quest.0907750DA509C55C.title": "Atomic Age",
   "quest.0907750DA509C55C.subtitle": "Atlas: Biomes II (Ages 6–16)",
   "quest.0907750DA509C55C.quest_desc": [
-    "Atlas: Biomes II (Ages 6–16): 9 curated optional quests unlocked in the Atomic Age.",
+    "Atlas: Biomes II (Ages 6–16): 4 curated optional quests unlocked in the Atomic Age.",
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.3B5B072D82E4820A.title": "Open Atomic Age section",
-  "task.01D442AB80454E24.title": "Discover: Celestial Grove",
-  "quest.70DBD45F601F0403.title": "Discover: Celestial Grove",
-  "quest.70DBD45F601F0403.subtitle": "Atlas: Biomes II (Ages 6–16) · Atomic Age",
-  "quest.70DBD45F601F0403.quest_desc": [
-    "Find the Celestial Grove biome (The End).",
-    "Nature's Compass can point the way."
-  ],
-  "task.716104BF33555A36.title": "Discover: Corrupt Barrens",
-  "quest.0443D83FE1373D62.title": "Discover: Corrupt Barrens",
-  "quest.0443D83FE1373D62.subtitle": "Atlas: Biomes II (Ages 6–16) · Atomic Age",
-  "quest.0443D83FE1373D62.quest_desc": [
-    "Find the Corrupt Barrens biome (The End).",
-    "Nature's Compass can point the way."
-  ],
-  "task.0BFFAA28893FBB6D.title": "Discover: Magnia Crags",
-  "quest.25A74B525683EE58.title": "Discover: Magnia Crags",
-  "quest.25A74B525683EE58.subtitle": "Atlas: Biomes II (Ages 6–16) · Atomic Age",
-  "quest.25A74B525683EE58.quest_desc": [
-    "Find the Magnia Crags biome (The End).",
-    "Nature's Compass can point the way."
-  ],
-  "task.62D7BD0074453728.title": "Discover: Veiled Woodlands",
-  "quest.6BA8D60EC3A58304.title": "Discover: Veiled Woodlands",
-  "quest.6BA8D60EC3A58304.subtitle": "Atlas: Biomes II (Ages 6–16) · Atomic Age",
-  "quest.6BA8D60EC3A58304.quest_desc": [
-    "Find the Veiled Woodlands biome (The End).",
-    "Nature's Compass can point the way."
-  ],
-  "task.69817A9D153FC03D.title": "Discover: Void Depths",
-  "quest.470DD80E47124809.title": "Discover: Void Depths",
-  "quest.470DD80E47124809.subtitle": "Atlas: Biomes II (Ages 6–16) · Atomic Age",
-  "quest.470DD80E47124809.quest_desc": [
-    "Find the Void Depths biome (The End).",
-    "Nature's Compass can point the way."
-  ],
-  "task.22109F8A9AC6EABC.title": "Discover: Void Skies",
-  "quest.57728F8B0E9D6BD9.title": "Discover: Void Skies",
-  "quest.57728F8B0E9D6BD9.subtitle": "Atlas: Biomes II (Ages 6–16) · Atomic Age",
-  "quest.57728F8B0E9D6BD9.quest_desc": [
-    "Find the Void Skies biome (The End).",
-    "Nature's Compass can point the way."
-  ],
-  "task.65EC9F2FDC10DB91.title": "Discover: Void Sky Islands",
-  "quest.080D9CE77098943A.title": "Discover: Void Sky Islands",
-  "quest.080D9CE77098943A.subtitle": "Atlas: Biomes II (Ages 6–16) · Atomic Age",
-  "quest.080D9CE77098943A.quest_desc": [
-    "Find the Void Sky Islands biome (The End).",
-    "Nature's Compass can point the way."
-  ],
   "task.377F7502A865921D.title": "Discover: End Highlands",
   "quest.45017289BDA385B4.title": "Discover: End Highlands",
   "quest.45017289BDA385B4.subtitle": "Atlas: Biomes II (Ages 6–16) · Atomic Age",
@@ -8579,6 +8572,20 @@
   "quest.3B7417C2AB077E49.subtitle": "Atlas: Biomes II (Ages 6–16) · Atomic Age",
   "quest.3B7417C2AB077E49.quest_desc": [
     "Find the End Midlands biome (The End).",
+    "Nature's Compass can point the way."
+  ],
+  "task.5F2CBF53642230D2.title": "Discover: Small End Islands",
+  "quest.6D5B9EFC0B008611.title": "Discover: Small End Islands",
+  "quest.6D5B9EFC0B008611.subtitle": "Atlas: Biomes II (Ages 6–16) · Atomic Age",
+  "quest.6D5B9EFC0B008611.quest_desc": [
+    "Find the Small End Islands biome (The End).",
+    "Nature's Compass can point the way."
+  ],
+  "task.49FF971D2BB26E1B.title": "Discover: The End",
+  "quest.0F869538D7C78AF4.title": "Discover: The End",
+  "quest.0F869538D7C78AF4.subtitle": "Atlas: Biomes II (Ages 6–16) · Atomic Age",
+  "quest.0F869538D7C78AF4.quest_desc": [
+    "Find the The End biome (The End).",
     "Nature's Compass can point the way."
   ],
   "quest.2BAF9056D3555BB8.title": "Futuristic Age",
@@ -8640,7 +8647,7 @@
   "quest.469B88ABF0A2954C.title": "Cosmic Age",
   "quest.469B88ABF0A2954C.subtitle": "Atlas: Biomes II (Ages 6–16)",
   "quest.469B88ABF0A2954C.quest_desc": [
-    "Atlas: Biomes II (Ages 6–16): 20 curated optional quests unlocked in the Cosmic Age.",
+    "Atlas: Biomes II (Ages 6–16): 25 curated optional quests unlocked in the Cosmic Age.",
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.5A3138223A598022.title": "Open Cosmic Age section",
@@ -8782,6 +8789,41 @@
   "quest.7E9A084E315B0E1C.subtitle": "Atlas: Biomes II (Ages 6–16) · Cosmic Age",
   "quest.7E9A084E315B0E1C.quest_desc": [
     "Find the Lush Shallow Sea biome (Starlight).",
+    "Nature's Compass can point the way."
+  ],
+  "task.6587785FA1A38B35.title": "Discover: Permafrost Peaks",
+  "quest.46C1D15F0F184642.title": "Discover: Permafrost Peaks",
+  "quest.46C1D15F0F184642.subtitle": "Atlas: Biomes II (Ages 6–16) · Cosmic Age",
+  "quest.46C1D15F0F184642.quest_desc": [
+    "Find the Permafrost Peaks biome (Starlight).",
+    "Nature's Compass can point the way."
+  ],
+  "task.42B88F992E80826F.title": "Discover: Scarlet Forest",
+  "quest.4C682B62F9F3500A.title": "Discover: Scarlet Forest",
+  "quest.4C682B62F9F3500A.subtitle": "Atlas: Biomes II (Ages 6–16) · Cosmic Age",
+  "quest.4C682B62F9F3500A.quest_desc": [
+    "Find the Scarlet Forest biome (Starlight).",
+    "Nature's Compass can point the way."
+  ],
+  "task.41A58275420C30A2.title": "Discover: Shimmer River",
+  "quest.2B5F860E9E2ACBEA.title": "Discover: Shimmer River",
+  "quest.2B5F860E9E2ACBEA.subtitle": "Atlas: Biomes II (Ages 6–16) · Cosmic Age",
+  "quest.2B5F860E9E2ACBEA.quest_desc": [
+    "Find the Shimmer River biome (Starlight).",
+    "Nature's Compass can point the way."
+  ],
+  "task.249F9CEF6C43C7CF.title": "Discover: Solaris Isles",
+  "quest.185DF1B028F83D69.title": "Discover: Solaris Isles",
+  "quest.185DF1B028F83D69.subtitle": "Atlas: Biomes II (Ages 6–16) · Cosmic Age",
+  "quest.185DF1B028F83D69.quest_desc": [
+    "Find the Solaris Isles biome (Starlight).",
+    "Nature's Compass can point the way."
+  ],
+  "task.6D467BA979220315.title": "Discover: Spiral Kelp Forest",
+  "quest.6D1B97539A845355.title": "Discover: Spiral Kelp Forest",
+  "quest.6D1B97539A845355.subtitle": "Atlas: Biomes II (Ages 6–16) · Cosmic Age",
+  "quest.6D1B97539A845355.quest_desc": [
+    "Find the Spiral Kelp Forest biome (Starlight).",
     "Nature's Compass can point the way."
   ],
   "quest.63317FD6ED5CB233.title": "Divine Age",
@@ -9073,13 +9115,6 @@
     "Find a Monument (YUNG's Better Ocean Monuments).",
     "Explorer's Compass can locate structures."
   ],
-  "task.32007AA393699D0F.title": "Locate: Forgotten Ruins",
-  "quest.31EBD6EBC4D92FBE.title": "Locate: Forgotten Ruins",
-  "quest.31EBD6EBC4D92FBE.subtitle": "Landmarks I (Ages 1–5) · Copper Age",
-  "quest.31EBD6EBC4D92FBE.quest_desc": [
-    "Find a Forgotten Ruins (Galosphere).",
-    "Explorer's Compass can locate structures."
-  ],
   "task.577C46E1E995000F.title": "Locate: Underwater City",
   "quest.2886C7F1D6F1A9FB.title": "Locate: Underwater City",
   "quest.2886C7F1D6F1A9FB.subtitle": "Landmarks I (Ages 1–5) · Copper Age",
@@ -9122,6 +9157,13 @@
     "Find a Cinnabar Wire (Spelunkery).",
     "Explorer's Compass can locate structures."
   ],
+  "task.183F9428A3188D5E.title": "Locate: Rare Abandoned Castle Pillager",
+  "quest.100BAB9F9DCF2DE3.title": "Locate: Rare Abandoned Castle Pillager",
+  "quest.100BAB9F9DCF2DE3.subtitle": "Landmarks I (Ages 1–5) · Copper Age",
+  "quest.100BAB9F9DCF2DE3.quest_desc": [
+    "Find a Rare Abandoned Castle Pillager (Trek).",
+    "Explorer's Compass can locate structures."
+  ],
   "quest.4EA6697D1A610D19.title": "Bronze Age",
   "quest.4EA6697D1A610D19.subtitle": "Landmarks I (Ages 1–5)",
   "quest.4EA6697D1A610D19.quest_desc": [
@@ -9150,20 +9192,6 @@
     "Find a Kousa Sanctum (Atmospheric).",
     "Explorer's Compass can locate structures."
   ],
-  "task.040D478E02E94E5E.title": "Locate: Dragon Tower",
-  "quest.49E075DC4D2C04B7.title": "Locate: Dragon Tower",
-  "quest.49E075DC4D2C04B7.subtitle": "Landmarks I (Ages 1–5) · Bronze Age",
-  "quest.49E075DC4D2C04B7.quest_desc": [
-    "Find a Dragon Tower (Bosses'Rise).",
-    "Explorer's Compass can locate structures."
-  ],
-  "task.0AF2F632FB0CAA44.title": "Locate: Sandworm Nest",
-  "quest.661B13E6FBB74529.title": "Locate: Sandworm Nest",
-  "quest.661B13E6FBB74529.subtitle": "Landmarks I (Ages 1–5) · Bronze Age",
-  "quest.661B13E6FBB74529.quest_desc": [
-    "Find a Sandworm Nest (Bosses'Rise).",
-    "Explorer's Compass can locate structures."
-  ],
   "task.52A27C490BC23240.title": "Locate: Abandoned Temple (When Dungeons Arise)",
   "quest.0CE4AAD5766623C1.title": "Locate: Abandoned Temple (When Dungeons Arise)",
   "quest.0CE4AAD5766623C1.subtitle": "Landmarks I (Ages 1–5) · Bronze Age",
@@ -9176,6 +9204,13 @@
   "quest.14EFCE35AFFB5D1B.subtitle": "Landmarks I (Ages 1–5) · Bronze Age",
   "quest.14EFCE35AFFB5D1B.quest_desc": [
     "Find a Bandit Towers (When Dungeons Arise).",
+    "Explorer's Compass can locate structures."
+  ],
+  "task.7DAD855A95E7C29E.title": "Locate: Infested Temple",
+  "quest.5AE0B2FC81114046.title": "Locate: Infested Temple",
+  "quest.5AE0B2FC81114046.subtitle": "Landmarks I (Ages 1–5) · Bronze Age",
+  "quest.5AE0B2FC81114046.quest_desc": [
+    "Find a Infested Temple (When Dungeons Arise).",
     "Explorer's Compass can locate structures."
   ],
   "task.4069F39B512907DE.title": "Locate: Bunker",
@@ -9204,6 +9239,13 @@
   "quest.1116D260E8182017.subtitle": "Landmarks I (Ages 1–5) · Bronze Age",
   "quest.1116D260E8182017.quest_desc": [
     "Find a Cell Maze (The Bumblezone).",
+    "Explorer's Compass can locate structures."
+  ],
+  "task.3CBDD2F43FBD96EF.title": "Locate: Hive Temple",
+  "quest.033E29642096618A.title": "Locate: Hive Temple",
+  "quest.033E29642096618A.subtitle": "Landmarks I (Ages 1–5) · Bronze Age",
+  "quest.033E29642096618A.quest_desc": [
+    "Find a Hive Temple (The Bumblezone).",
     "Explorer's Compass can locate structures."
   ],
   "quest.29045B845AB8DA9A.title": "Iron Age",
@@ -9320,13 +9362,6 @@
     "Find a Fortress (AdoraBuild: Structures).",
     "Explorer's Compass can locate structures."
   ],
-  "task.3D0B50098D48149B.title": "Locate: Pirate Outpost",
-  "quest.0537B42B7759C202.title": "Locate: Pirate Outpost",
-  "quest.0537B42B7759C202.subtitle": "Landmarks II (Ages 6–16) · Medieval Age",
-  "quest.0537B42B7759C202.quest_desc": [
-    "Find a Pirate Outpost (Aquamirae).",
-    "Explorer's Compass can locate structures."
-  ],
   "task.431BFBA85FA54083.title": "Locate: Brigantine",
   "quest.5B18A8F8D6731B66.title": "Locate: Brigantine",
   "quest.5B18A8F8D6731B66.subtitle": "Landmarks II (Ages 6–16) · Medieval Age",
@@ -9348,11 +9383,25 @@
     "Find a Stronghold (YUNG's Better Strongholds).",
     "Explorer's Compass can locate structures."
   ],
-  "task.247EFAB61F925716.title": "Locate: Underworld Arena",
-  "quest.04F993BE029870FA.title": "Locate: Underworld Arena",
-  "quest.04F993BE029870FA.subtitle": "Landmarks II (Ages 6–16) · Medieval Age",
-  "quest.04F993BE029870FA.quest_desc": [
-    "Find a Underworld Arena (Bosses'Rise).",
+  "task.72208B123498F753.title": "Locate: Mothership",
+  "quest.07E902570FC39626.title": "Locate: Mothership",
+  "quest.07E902570FC39626.subtitle": "Landmarks II (Ages 6–16) · Medieval Age",
+  "quest.07E902570FC39626.quest_desc": [
+    "Find a Mothership (BloxysStructures).",
+    "Explorer's Compass can locate structures."
+  ],
+  "task.05102DF84757B16E.title": "Locate: Illager Corsair",
+  "quest.61B84297684587F8.title": "Locate: Illager Corsair",
+  "quest.61B84297684587F8.subtitle": "Landmarks II (Ages 6–16) · Medieval Age",
+  "quest.61B84297684587F8.quest_desc": [
+    "Find a Illager Corsair (When Dungeons Arise).",
+    "Explorer's Compass can locate structures."
+  ],
+  "task.05E85D223F7578C8.title": "Locate: Corsair Corvette",
+  "quest.0541052D388F7B66.title": "Locate: Corsair Corvette",
+  "quest.0541052D388F7B66.subtitle": "Landmarks II (Ages 6–16) · Medieval Age",
+  "quest.0541052D388F7B66.quest_desc": [
+    "Find a Corsair Corvette (When Dungeons Arise: Seven Seas).",
     "Explorer's Compass can locate structures."
   ],
   "task.45D0C33666C964AA.title": "Locate: Blackstone Castle",
@@ -9383,20 +9432,20 @@
     "Find a Lava Arena (Formations Nether).",
     "Explorer's Compass can locate structures."
   ],
-  "task.18CF43B1805BD0EE.title": "Locate: Citadel (Friends and Foes)",
-  "quest.52F93452D603226B.title": "Locate: Citadel (Friends and Foes)",
-  "quest.52F93452D603226B.subtitle": "Landmarks II (Ages 6–16) · Medieval Age",
-  "quest.52F93452D603226B.quest_desc": [
-    "Find a Citadel (Friends and Foes).",
-    "Explorer's Compass can locate structures."
-  ],
   "quest.72E5C154CF00811D.title": "Renaissance Age",
   "quest.72E5C154CF00811D.subtitle": "Landmarks II (Ages 6–16)",
   "quest.72E5C154CF00811D.quest_desc": [
-    "Landmarks II (Ages 6–16): 7 curated optional quests unlocked in the Renaissance Age.",
+    "Landmarks II (Ages 6–16): 8 curated optional quests unlocked in the Renaissance Age.",
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.2D9B9BE2A1EF7D29.title": "Open Renaissance Age section",
+  "task.6CBBA441E3E57F81.title": "Locate: Arcane Library",
+  "quest.6A270D99D831A09B.title": "Locate: Arcane Library",
+  "quest.6A270D99D831A09B.subtitle": "Landmarks II (Ages 6–16) · Renaissance Age",
+  "quest.6A270D99D831A09B.quest_desc": [
+    "Find a Arcane Library (Ars Additions).",
+    "Explorer's Compass can locate structures."
+  ],
   "task.664C28A19459C936.title": "Locate: Nexus Tower",
   "quest.20B4AF4E2EA21128.title": "Locate: Nexus Tower",
   "quest.20B4AF4E2EA21128.subtitle": "Landmarks II (Ages 6–16) · Renaissance Age",
@@ -9481,24 +9530,10 @@
     "Find a Wrought Chamber (Mowzie's Mobs).",
     "Explorer's Compass can locate structures."
   ],
-  "quest.4F8385232A2630B2.title": "Electrical Age",
-  "quest.4F8385232A2630B2.subtitle": "Landmarks II (Ages 6–16)",
-  "quest.4F8385232A2630B2.quest_desc": [
-    "Landmarks II (Ages 6–16): 1 curated optional quests unlocked in the Electrical Age.",
-    "Every quest below grants bonus experience without blocking main progression."
-  ],
-  "task.0C450CB27F8685F4.title": "Open Electrical Age section",
-  "task.025835239048F3E0.title": "Locate: Mossy Temple",
-  "quest.1FED96B2B875955E.title": "Locate: Mossy Temple",
-  "quest.1FED96B2B875955E.subtitle": "Landmarks II (Ages 6–16) · Electrical Age",
-  "quest.1FED96B2B875955E.quest_desc": [
-    "Find a Mossy Temple (Legendary Monsters).",
-    "Explorer's Compass can locate structures."
-  ],
   "quest.221682E22C0F4805.title": "Atomic Age",
   "quest.221682E22C0F4805.subtitle": "Landmarks II (Ages 6–16)",
   "quest.221682E22C0F4805.quest_desc": [
-    "Landmarks II (Ages 6–16): 8 curated optional quests unlocked in the Atomic Age.",
+    "Landmarks II (Ages 6–16): 7 curated optional quests unlocked in the Atomic Age.",
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.64D20E5D63D4A80E.title": "Open Atomic Age section",
@@ -9516,39 +9551,11 @@
     "Find a Temple (AdoraBuild: Structures).",
     "Explorer's Compass can locate structures."
   ],
-  "task.0866281645DA3900.title": "Locate: Tower Plain",
-  "quest.498F9183E5877579.title": "Locate: Tower Plain",
-  "quest.498F9183E5877579.subtitle": "Landmarks II (Ages 6–16) · Atomic Age",
-  "quest.498F9183E5877579.quest_desc": [
-    "Find a Tower Plain (Born in Chaos).",
-    "Explorer's Compass can locate structures."
-  ],
-  "task.3E8C9BACA69E920E.title": "Locate: Tower (Born in Chaos)",
-  "quest.054E94ED2F713823.title": "Locate: Tower (Born in Chaos)",
-  "quest.054E94ED2F713823.subtitle": "Landmarks II (Ages 6–16) · Atomic Age",
-  "quest.054E94ED2F713823.quest_desc": [
-    "Find a Tower (Born in Chaos).",
-    "Explorer's Compass can locate structures."
-  ],
-  "task.54F3E74907443648.title": "Locate: Observation Tower",
-  "quest.508A3C5F755BA5AD.title": "Locate: Observation Tower",
-  "quest.508A3C5F755BA5AD.subtitle": "Landmarks II (Ages 6–16) · Atomic Age",
-  "quest.508A3C5F755BA5AD.quest_desc": [
-    "Find a Observation Tower (Born in Chaos).",
-    "Explorer's Compass can locate structures."
-  ],
   "task.662CE051ED7D3BD8.title": "Locate: Heavenly Challenger",
   "quest.15C48DCCEC31B7CE.title": "Locate: Heavenly Challenger",
   "quest.15C48DCCEC31B7CE.subtitle": "Landmarks II (Ages 6–16) · Atomic Age",
   "quest.15C48DCCEC31B7CE.quest_desc": [
     "Find a Heavenly Challenger (When Dungeons Arise).",
-    "Explorer's Compass can locate structures."
-  ],
-  "task.1B04ACB00E155E2C.title": "Locate: Center Gateway",
-  "quest.79ED148AECB7700A.title": "Locate: Center Gateway",
-  "quest.79ED148AECB7700A.subtitle": "Landmarks II (Ages 6–16) · Atomic Age",
-  "quest.79ED148AECB7700A.quest_desc": [
-    "Find a Center Gateway (Enderscape).",
     "Explorer's Compass can locate structures."
   ],
   "task.042410A3A5C6E6C2.title": "Locate: Shipwreck (Explorify)",
@@ -9558,10 +9565,31 @@
     "Find a Shipwreck (Explorify).",
     "Explorer's Compass can locate structures."
   ],
+  "task.7CE7A9364993A1C0.title": "Locate: Enderkeep Courtyard",
+  "quest.45EF8E68A356852E.title": "Locate: Enderkeep Courtyard",
+  "quest.45EF8E68A356852E.subtitle": "Landmarks II (Ages 6–16) · Atomic Age",
+  "quest.45EF8E68A356852E.quest_desc": [
+    "Find a Enderkeep Courtyard (Moog's End Structures).",
+    "Explorer's Compass can locate structures."
+  ],
+  "task.0ED00BDA4FBD0643.title": "Locate: City (Minecraft)",
+  "quest.75EFB01CCFC171DC.title": "Locate: City (Minecraft)",
+  "quest.75EFB01CCFC171DC.subtitle": "Landmarks II (Ages 6–16) · Atomic Age",
+  "quest.75EFB01CCFC171DC.quest_desc": [
+    "Find a City (Minecraft).",
+    "Explorer's Compass can locate structures."
+  ],
+  "task.360F624C48E68F75.title": "Locate: Castle (Nova Structures)",
+  "quest.0953117D31E8A90D.title": "Locate: Castle (Nova Structures)",
+  "quest.0953117D31E8A90D.subtitle": "Landmarks II (Ages 6–16) · Atomic Age",
+  "quest.0953117D31E8A90D.quest_desc": [
+    "Find a Castle (Nova Structures).",
+    "Explorer's Compass can locate structures."
+  ],
   "quest.6E17252F6A1B59F9.title": "Futuristic Age",
   "quest.6E17252F6A1B59F9.subtitle": "Landmarks II (Ages 6–16)",
   "quest.6E17252F6A1B59F9.quest_desc": [
-    "Landmarks II (Ages 6–16): 6 curated optional quests unlocked in the Futuristic Age.",
+    "Landmarks II (Ages 6–16): 7 curated optional quests unlocked in the Futuristic Age.",
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.7C1F13A50FB01F82.title": "Open Futuristic Age section",
@@ -9570,6 +9598,13 @@
   "quest.58CB89B6213D9987.subtitle": "Landmarks II (Ages 6–16) · Futuristic Age",
   "quest.58CB89B6213D9987.quest_desc": [
     "Find a Lunar Tower (Ad Astra).",
+    "Explorer's Compass can locate structures."
+  ],
+  "task.03427BDEDC4CC6FD.title": "Locate: Lunarian Village",
+  "quest.50DDDBA3A0476DFC.title": "Locate: Lunarian Village",
+  "quest.50DDDBA3A0476DFC.subtitle": "Landmarks II (Ages 6–16) · Futuristic Age",
+  "quest.50DDDBA3A0476DFC.quest_desc": [
+    "Find a Lunarian Village (Ad Astra).",
     "Explorer's Compass can locate structures."
   ],
   "task.42022FC3DA198EB2.title": "Locate: Moon Dungeon",
@@ -9610,7 +9645,7 @@
   "quest.0432392959EBF6B4.title": "Cosmic Age",
   "quest.0432392959EBF6B4.subtitle": "Landmarks II (Ages 6–16)",
   "quest.0432392959EBF6B4.quest_desc": [
-    "Landmarks II (Ages 6–16): 6 curated optional quests unlocked in the Cosmic Age.",
+    "Landmarks II (Ages 6–16): 7 curated optional quests unlocked in the Cosmic Age.",
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.772AFE8A479E127D.title": "Open Cosmic Age section",
@@ -9626,6 +9661,13 @@
   "quest.51FEAF0C1C41F323.subtitle": "Landmarks II (Ages 6–16) · Cosmic Age",
   "quest.51FEAF0C1C41F323.quest_desc": [
     "Find a Pygro Tower (Ad Astra).",
+    "Explorer's Compass can locate structures."
+  ],
+  "task.0CD4C009C774E9E3.title": "Locate: Pygro Village",
+  "quest.4ADDF4F0DCF8C859.title": "Locate: Pygro Village",
+  "quest.4ADDF4F0DCF8C859.subtitle": "Landmarks II (Ages 6–16) · Cosmic Age",
+  "quest.4ADDF4F0DCF8C859.quest_desc": [
+    "Find a Pygro Village (Ad Astra).",
     "Explorer's Compass can locate structures."
   ],
   "task.650A1148637685D2.title": "Locate: Gauntlet Arena",
@@ -9673,7 +9715,7 @@
   "quest.000D5BE89F657279.title": "Age of Oblivion",
   "quest.000D5BE89F657279.subtitle": "Landmarks II (Ages 6–16)",
   "quest.000D5BE89F657279.quest_desc": [
-    "Landmarks II (Ages 6–16): 10 curated optional quests unlocked in the Age of Oblivion.",
+    "Landmarks II (Ages 6–16): 9 curated optional quests unlocked in the Age of Oblivion.",
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.228F6E0F0D9AA336.title": "Open Age of Oblivion section",
@@ -9738,13 +9780,6 @@
   "quest.2D6CA9F3CACB99AF.subtitle": "Landmarks II (Ages 6–16) · Age of Oblivion",
   "quest.2D6CA9F3CACB99AF.quest_desc": [
     "Find a Crypt Vault (Goety).",
-    "Explorer's Compass can locate structures."
-  ],
-  "task.3D4B7482F79429DF.title": "Locate: Catacombs (Weeping Angels)",
-  "quest.62453E53C681ACFC.title": "Locate: Catacombs (Weeping Angels)",
-  "quest.62453E53C681ACFC.subtitle": "Landmarks II (Ages 6–16) · Age of Oblivion",
-  "quest.62453E53C681ACFC.quest_desc": [
-    "Find a Catacombs (Weeping Angels).",
     "Explorer's Compass can locate structures."
   ]
 }
