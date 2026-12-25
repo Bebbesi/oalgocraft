@@ -401,8 +401,25 @@ public class PatchArsRework {
             }
             case "com/hollingsworth/arsnouveau/api/spell/SpellContext" ->
                 hasCall(findMethod(cn, "nextPart", "()Lcom/hollingsworth/arsnouveau/api/spell/AbstractSpellPart;"), HELPER, "logInvalidSpell");
-            case "com/mystchonky/arsocultas/content/altar/AltarBlockEntity" ->
-                hasCall(findMethod(cn, "tick", "(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V"), HELPER, "hasMatchingMobJar");
+            case "com/mystchonky/arsocultas/content/altar/AltarBlockEntity" -> {
+                MethodNode mn = findMethod(cn, "tick", "(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V");
+                if (mn == null || !hasCall(mn, HELPER, "hasMatchingMobJar")) yield false;
+                boolean badFrame = false;
+                for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
+                    if (n instanceof MethodInsnNode m && m.name.equals("itemUseFulfilled")) {
+                        for (AbstractInsnNode p = n.getPrevious(); p != null; p = p.getPrevious()) {
+                            if (p instanceof FrameNode fn) {
+                                if (fn.local != null && fn.local.size() >= 7 && "net/minecraft/core/BlockPos".equals(fn.local.get(6))) {
+                                    badFrame = true;
+                                }
+                                break;
+                            }
+                        }
+                        break;
+                    }
+                }
+                yield !badFrame;
+            }
             default -> false;
         };
     }
@@ -760,6 +777,22 @@ public class PatchArsRework {
     private static void patchArsOcultasAltar(ClassNode cn) {
         MethodNode mn = findMethod(cn, "tick", "(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V");
         if (mn == null) throw new IllegalStateException("Missing AltarBlockEntity.tick");
+        if (hasCall(mn, HELPER, "hasMatchingMobJar")) {
+            for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode m && m.name.equals("itemUseFulfilled")) {
+                    for (AbstractInsnNode p = n.getPrevious(); p != null; p = p.getPrevious()) {
+                        if (p instanceof FrameNode fn) {
+                            if (fn.local != null && fn.local.size() >= 7 && "net/minecraft/core/BlockPos".equals(fn.local.get(6))) {
+                                fn.local = new ArrayList<>(fn.local.subList(0, 6));
+                            }
+                            break;
+                        }
+                    }
+                    break;
+                }
+            }
+            return;
+        }
         // Replace from `aload 6; bipush -10; ... betweenClosed ... ifeq/goto` through the `return` inside sacrifice branch (before label 228: `aload 4; itemUseFulfilled`)
         AbstractInsnNode bcStart = null, sacrificeEnd = null;
         for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
@@ -808,14 +841,13 @@ public class PatchArsRework {
         rep.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "com/klikli_dev/occultism/common/blockentity/GoldenSacrificialBowlBlockEntity", "notifySacrifice", "(Lnet/minecraft/world/entity/LivingEntity;)V", false));
         rep.add(new InsnNode(Opcodes.RETURN));
         rep.add(doneLabel);
-        rep.add(new FrameNode(Opcodes.F_NEW, 7, new Object[]{
+        rep.add(new FrameNode(Opcodes.F_NEW, 6, new Object[]{
             cn.name,
             "net/minecraft/world/level/Level",
             "net/minecraft/core/BlockPos",
             "net/minecraft/world/level/block/state/BlockState",
             "com/klikli_dev/occultism/common/blockentity/GoldenSacrificialBowlBlockEntity",
-            "net/minecraft/world/item/crafting/RecipeHolder",
-            "net/minecraft/core/BlockPos"
+            "net/minecraft/world/item/crafting/RecipeHolder"
         }, 0, new Object[]{}));
 
         mn.instructions.insertBefore(bcStart, rep);
@@ -882,7 +914,8 @@ public class VerifyClasses {
             for (String name : names) {
                 String bin = name.replace(".class", "").replace('/', '.');
                 try {
-                    Class.forName(bin, false, cl);
+                    Class<?> cls = Class.forName(bin, false, cl);
+                    cls.getDeclaredMethods();
                     ok++;
                 } catch (VerifyError | ClassFormatError e) {
                     System.err.println("VERIFY_FAIL " + bin + ": " + e);
@@ -998,6 +1031,18 @@ def _self_test(jar_path: Path, asm_cp: str, javac: str, java: str) -> None:
         shutil.copy2(jar_path, w1)
         shutil.copy2(jar_path, w2)
         neg_rc = _check_jar(w1, asm_cp, javac, java, t)
+        if neg_rc == 0:
+            # Already-patched input JAR: strip HELPER_ENTRY in a temp copy so negative check runs end-to-end.
+            neg_jar = t / "neg.jar"
+            with zipfile.ZipFile(w1, "r") as zin, zipfile.ZipFile(neg_jar, "w", compresslevel=1) as zout:
+                for info in zin.infolist():
+                    if info.filename == HELPER_ENTRY:
+                        continue
+                    oi = zipfile.ZipInfo(info.filename, date_time=info.date_time)
+                    oi.compress_type = info.compress_type
+                    oi.external_attr = info.external_attr
+                    zout.writestr(oi, zin.read(info.filename))
+            neg_rc = _check_jar(neg_jar, asm_cp, javac, java, t)
         neg_ok = (neg_rc != 0)
         _apply_jar(w1, asm_cp, javac, java, t, verify_jvm=True)
         sha1 = sha256_file(w1)
