@@ -4061,6 +4061,12 @@
       "jars": ["The_Undergarden-26.4-0.9.9.jar"],
       "check": ["--check", "--jar", "{mods}/The_Undergarden-26.4-0.9.9.jar"],
       "apply": ["--apply", "--jar", "{mods}/The_Undergarden-26.4-0.9.9.jar"]
+    },
+    {
+      "script": "patch_jeg_vanilla_state_access_26_4.py",
+      "jars": ["jegn-1.8.5+neoforge26.4.jar"],
+      "check": ["--check", "{mods}/jegn-1.8.5+neoforge26.4.jar"],
+      "apply": ["--apply", "{mods}/jegn-1.8.5+neoforge26.4.jar"]
     }
   ],
   "old": [
