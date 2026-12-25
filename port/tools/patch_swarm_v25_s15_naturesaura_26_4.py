@@ -331,10 +331,25 @@ public class PatchS15NaturesAura {
     static byte[] patchCommonEvents(byte[] data, boolean checkOnly) {
         ClassNode cn = new ClassNode();
         new ClassReader(data).accept(cn, ClassReader.EXPAND_FRAMES);
-        if (hasMethod(cn, "oalgo$removePendingChunk")) return null;
+        MethodNode unload = findMethod(cn, "onChunkUnload", "(Lnet/neoforged/neoforge/event/level/ChunkEvent$Unload;)V");
+        if (hasMethod(cn, "oalgo$removePendingChunk")) {
+            // Upgrade prior v25 output that emitted INVOKEINTERFACE on abstract class ChunkAccess.getPos().
+            int upgraded = 0;
+            for (AbstractInsnNode n = unload.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode mi && mi.getOpcode() == Opcodes.INVOKEINTERFACE
+                    && mi.owner.equals("net/minecraft/world/level/chunk/ChunkAccess")
+                    && mi.name.equals("getPos") && mi.desc.equals("()Lnet/minecraft/world/level/ChunkPos;")) {
+                    mi.itf = false;
+                    mi.setOpcode(Opcodes.INVOKEVIRTUAL);
+                    upgraded++;
+                }
+            }
+            if (upgraded == 0) return null;
+            if (checkOnly) return new byte[0];
+            return emitVerified(cn);
+        }
         if (checkOnly) return new byte[0];
 
-        MethodNode unload = findMethod(cn, "onChunkUnload", "(Lnet/neoforged/neoforge/event/level/ChunkEvent$Unload;)V");
         int ccRemoved = 0, posFixed = 0, remFixed = 0;
         for (AbstractInsnNode n = unload.instructions.getFirst(); n != null; ) {
             AbstractInsnNode nx = n.getNext();
@@ -350,8 +365,8 @@ public class PatchS15NaturesAura {
             } else if (n instanceof MethodInsnNode mi && mi.owner.equals("net/minecraft/world/level/chunk/LevelChunk")
                 && mi.name.equals("getPos") && prevReal(n) instanceof VarInsnNode vi && vi.var == 2) {
                 mi.owner = "net/minecraft/world/level/chunk/ChunkAccess";
-                mi.itf = true;
-                mi.setOpcode(Opcodes.INVOKEINTERFACE);
+                mi.itf = false;
+                mi.setOpcode(Opcodes.INVOKEVIRTUAL);
                 posFixed++;
             } else if (n instanceof MethodInsnNode mi && mi.owner.equals("java/util/Collection")
                 && mi.name.equals("remove") && mi.desc.equals("(Ljava/lang/Object;)Z")) {
