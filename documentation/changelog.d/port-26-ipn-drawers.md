@@ -1,0 +1,1 @@
+- **port-26:** Inventory Profiles buttons no longer cover the title of the Storage Drawers screens.
