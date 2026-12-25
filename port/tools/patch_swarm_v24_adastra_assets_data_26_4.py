@@ -34,6 +34,8 @@ Fixes verified by adastra-deep Slices 1, 2, 3, 4, 6 on MC 26.4:
     `blockstates/*_globe.json`: drop duplicate static planet cube (`elements[3]`) from the
     in-world blockstate model so only `MachineTopRenderer.Globe`'s spinning `*_globe_cube`
     renders (preserving `globe.json` / `*_globe.json` intact for item models).
+14. `basic_materials.json` of the guide book in 5 languages: drop the recipe page of the removed hammer and say that
+    iron plates come from the compressor.
 
 Preserves `ZIP_STORED` on all nested `.jar` entries and deterministic ZIP timestamps.
 """
@@ -56,11 +58,25 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_JAR = Path(r"C:\oalgocraft\_build\merged-suites-v5\AdAstra-Suite-26.4.jar")
 EN_PATCH_PATH = REPO_ROOT / "port" / "tools" / "adastra_en_us_patch.json"
 IT_LANG_PATH = REPO_ROOT / "kubejs" / "assets" / "ad_astra" / "lang" / "it_it.json"
+KUBEJS_EN_LANG_PATH = IT_LANG_PATH.with_name("en_us.json")
 FIXED_ZIP_TIME = (2026, 1, 1, 0, 0, 0)
 
 ORPHAN_MCMETA = "assets/ad_astra/textures/block/oxygen_distributor_front_on.png.mcmeta"
 IT_LANG_ENTRY = "assets/ad_astra/lang/it_it.json"
 EN_LANG_ENTRY = "assets/ad_astra/lang/en_us.json"
+
+# Language of the guide book: the sentence about the hammer, and what is true now.
+BOOK_ENTRY = "assets/ad_astra/patchouli_books/astrodux/{}/entries/the_first_launch/basic_materials.json"
+BOOK_SENTENCES = {
+    BOOK_ENTRY.format("ko_kr"): ("제작대에서 철괴와 망치로 제작 가능합니다.", "압축기에 철괴를 넣어 만들 수 있습니다."),
+    BOOK_ENTRY.format("pl_pl"): ("Są tworzone poprzez połączenie sztabek żelaza i młota na stole rzemieślniczym.",
+                                 "Są tworzone poprzez sprasowanie sztabek żelaza w kompresorze."),
+    BOOK_ENTRY.format("ru_ru"): ("Он создается путем крафта железных слитков и молотка на верстаке.",
+                                 "Он создается путем сжатия железных слитков в компрессоре."),
+    BOOK_ENTRY.format("uk_ua"): ("Їх створюють поєднуванням залізних злитків з молотком на верстаку.",
+                                 "Їх створюють пресуванням залізних злитків на пресі."),
+    BOOK_ENTRY.format("zh_cn"): ("你可以用工程锤捶打铁锭来制造铁板。", "你可以用压缩机压缩铁锭来制造铁板。"),
+}
 
 ITEM_TO_TAG = {
     "ad_astra:steel_rod": "#ad_astra:steel_rods",
@@ -378,6 +394,26 @@ def _sha256(path: Path) -> str:
     return h.hexdigest()
 
 
+def _fix_book_entry(entry: dict, old: str, new: str) -> bool:
+    """Remove the hammer from a page list of the guide book. Returns whether anything changed."""
+    pages = [page for page in entry["pages"] if page.get("recipe") != "ad_astra:hammer"]
+    changed = len(pages) != len(entry["pages"])
+    for page in pages:
+        if old in page.get("text", ""):
+            page["text"] = page["text"].replace(old, new)
+            changed = True
+    entry["pages"] = pages
+    return changed
+
+
+def _check_languages(english: set[str], italian: set[str], kubejs_english: set[str]) -> None:
+    """Both languages need the same texts. KubeJS adds English ones, which the jar does not need."""
+    without_italian = sorted(english - italian)
+    without_english = sorted(italian - english - kubejs_english)
+    if without_italian or without_english:
+        raise RuntimeError(f"EN/IT key mismatch: only English {without_italian[:5]}, only Italian {without_english[:5]}")
+
+
 def _verify_zip(path: Path) -> None:
     with zipfile.ZipFile(path, "r") as z:
         bad = z.testzip()
@@ -407,6 +443,7 @@ def process_jar(jar_path: Path, apply: bool) -> tuple[int, dict[str, int]]:
         "skybox_restore": 0,
         "globe_particle": 0,
         "globe_stand": 0,
+        "book": 0,
     }
 
     with zipfile.ZipFile(jar_path, "r") as zin:
@@ -515,6 +552,13 @@ def process_jar(jar_path: Path, apply: bool) -> tuple[int, dict[str, int]]:
                     counts["it_it"] += 1
                 continue
 
+            if name in BOOK_SENTENCES:
+                d = json.loads(zin.read(name).decode("utf-8"))
+                if _fix_book_entry(d, *BOOK_SENTENCES[name]):
+                    updates[name] = _dump_json(d)
+                    counts["book"] += 1
+                continue
+
             if name in LOOT_REMAP:
                 nb, ch = _patch_nbt_loot(zin.read(name), name, LOOT_REMAP[name])
                 if ch:
@@ -574,11 +618,13 @@ def process_jar(jar_path: Path, apply: bool) -> tuple[int, dict[str, int]]:
             updates[IT_LANG_ENTRY] = it_lang_bytes
             counts["it_it"] += 1
 
-        # Sanity: EN/IT parity check if updated
-        if EN_LANG_ENTRY in updates:
-            en_final = json.loads(updates[EN_LANG_ENTRY].decode("utf-8"))
-            if set(en_final) != set(it_lang_obj):
-                raise RuntimeError(f"EN/IT key mismatch: en={len(en_final)} it={len(it_lang_obj)}")
+        # Sanity: EN/IT parity, also when only the Italian file changed
+        if EN_LANG_ENTRY in updates or IT_LANG_ENTRY in updates:
+            en_final = json.loads((updates.get(EN_LANG_ENTRY) or zin.read(EN_LANG_ENTRY)).decode("utf-8"))
+            kubejs_en = {}
+            if KUBEJS_EN_LANG_PATH.is_file():
+                kubejs_en = json.loads(KUBEJS_EN_LANG_PATH.read_text(encoding="utf-8"))
+            _check_languages(set(en_final), set(it_lang_obj), set(kubejs_en))
 
         total_changes = sum(counts.values())
         if not apply or total_changes == 0:
