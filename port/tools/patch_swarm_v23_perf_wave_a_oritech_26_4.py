@@ -7,11 +7,12 @@ Deterministic, idempotent MC 26.4 Wave A performance patcher for oritech-2.0.0-e
   * ConcurrentHashMap<Class<?>, FieldPlan[][]> indexed by SyncType.ordinal() (thread-safe,
     zero hashCode collision risk, zero Iterator allocation).
   * Pre-computes VarHandle via MethodHandles.privateLookupIn(declaringClass, LOOKUP).unreflectVarHandle(f)
-    (with safe Field fallback if inaccessible), isUpdatable, autoCodec, isLevelCodec, and field name.
+    (with safe Field fallback for inaccessible or final fields where VarHandle.AccessMode.SET is
+    unsupported), isUpdatable, autoCodec, isLevelCodec, and field name.
   * Direct indexed array loop in encodeFields & decodeFields.
 
-OW2 ASM 9.x ClassReader.accept(cn, 0) + ClassWriter.COMPUTE_MAXS; preserves ZIP_STORED on
-META-INF/jarjar/*.jar entries; deterministic timestamps; atomic rewrite.
+OW2 ASM 9.x ClassReader.accept(cn, 0) + ClassWriter.COMPUTE_MAXS + CheckClassAdapter/BasicVerifier;
+preserves ZIP_STORED on META-INF/jarjar/*.jar entries; deterministic timestamps; atomic rewrite.
 """
 
 from __future__ import annotations
@@ -27,7 +28,9 @@ from pathlib import Path
 from jar_tools import find_asm_paths as _find_asm_jars, find_java_tool as _find_jdk_bin
 
 MARKER_CACHE = "rearth/oritech/api/networking/OalgoNetworkFieldCache.class"
+MARKER_FIELD_PLAN = "rearth/oritech/api/networking/OalgoNetworkFieldCache$FieldPlan.class"
 TARGET_NM = "rearth/oritech/api/networking/NetworkManager.class"
+V2_FIELD_PLAN_MARKERS = (b"canSetVh", b"isAccessModeSupported")
 
 FIXED_DT = (2026, 1, 1, 0, 0, 0)
 
@@ -93,6 +96,7 @@ public interface LevelPacketCodec<I, T> extends StreamCodec<I, T> {
     "rearth/oritech/api/networking/NetworkManager.java": """
 package rearth.oritech.api.networking;
 import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.util.List;
 import net.minecraft.network.codec.StreamCodec;
 public class NetworkManager {
@@ -110,6 +114,7 @@ import io.netty.buffer.ByteBuf;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
 import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.network.codec.StreamCodec;
@@ -125,6 +130,7 @@ public final class OalgoNetworkFieldCache {
     private static final class FieldPlan {
         final String name;
         final VarHandle vh;
+        final boolean canSetVh;
         final Field fallbackField;
         final boolean isUpdatable;
         final StreamCodec autoCodec;
@@ -141,7 +147,23 @@ public final class OalgoNetworkFieldCache {
                 resolved = null;
             }
             this.vh = resolved;
+            boolean setSupported = false;
+            if (resolved != null && !Modifier.isFinal(f.getModifiers())) {
+                try {
+                    setSupported = resolved.isAccessModeSupported(VarHandle.AccessMode.SET);
+                } catch (Throwable ignored) {
+                    setSupported = false;
+                }
+            }
+            this.canSetVh = setSupported;
             this.isUpdatable = UpdatableField.class.isAssignableFrom(f.getType());
+            if (!this.isUpdatable && !this.canSetVh) {
+                try {
+                    f.setAccessible(true);
+                } catch (Throwable ignored) {
+                    // Match NetworkManager behavior if inaccessible
+                }
+            }
             if (!this.isUpdatable) {
                 StreamCodec codec = null;
                 try {
@@ -162,7 +184,7 @@ public final class OalgoNetworkFieldCache {
         }
 
         void set(Object target, Object value) throws IllegalAccessException {
-            if (vh != null) {
+            if (canSetVh) {
                 vh.set(target, value);
             } else {
                 fallbackField.set(target, value);
@@ -270,10 +292,64 @@ public final class OalgoNetworkFieldCache {
 PATCHER_JAVA = r"""
 import org.objectweb.asm.*;
 import org.objectweb.asm.tree.*;
+import org.objectweb.asm.tree.analysis.*;
+import org.objectweb.asm.util.CheckClassAdapter;
 import java.nio.file.*;
 
 public final class OritechWaveAPatcher {
+    private static final String CACHE_OWNER = "rearth/oritech/api/networking/OalgoNetworkFieldCache";
+    private static final String ENCODE_DESC =
+            "(Ljava/lang/Object;Lrearth/oritech/api/networking/SyncType;Lio/netty/buffer/ByteBuf;Lnet/minecraft/world/level/Level;)I";
+    private static final String DECODE_DESC =
+            "(Ljava/lang/Object;Lrearth/oritech/api/networking/SyncType;Lio/netty/buffer/ByteBuf;Lnet/minecraft/world/level/Level;)V";
+    private static final String CACHED_FIELDS_DESC =
+            "(Ljava/lang/Object;Lrearth/oritech/api/networking/SyncType;)Ljava/util/List;";
+
+    private static void verifyClassBytes(byte[] bytes, String label) throws Exception {
+        ClassNode chk = new ClassNode();
+        new ClassReader(bytes).accept(new CheckClassAdapter(chk, false), ClassReader.EXPAND_FRAMES);
+        Analyzer<BasicValue> analyzer = new Analyzer<>(new BasicVerifier());
+        for (MethodNode mn : chk.methods) {
+            if (mn.instructions == null || mn.instructions.size() == 0) continue;
+            try {
+                analyzer.analyze(chk.name, mn);
+            } catch (AnalyzerException ex) {
+                throw new IllegalStateException("VERIFY_FAIL " + label + " " + chk.name + "#" + mn.name + mn.desc + ": " + ex.getMessage(), ex);
+            }
+        }
+    }
+
+    private static boolean isAlreadyDelegating(MethodNode mn, String targetName, String desc, int retOpcode) {
+        if (mn.tryCatchBlocks != null && !mn.tryCatchBlocks.isEmpty()) return false;
+        AbstractInsnNode[] real = java.util.Arrays.stream(mn.instructions.toArray())
+                .filter(i -> !(i instanceof LabelNode) && !(i instanceof LineNumberNode) && !(i instanceof FrameNode))
+                .toArray(AbstractInsnNode[]::new);
+        if (real.length != 6) return false;
+        for (int i = 0; i < 4; i++) {
+            if (!(real[i] instanceof VarInsnNode vi) || vi.getOpcode() != Opcodes.ALOAD || vi.var != i) return false;
+        }
+        if (!(real[4] instanceof MethodInsnNode mi)
+                || mi.getOpcode() != Opcodes.INVOKESTATIC
+                || !CACHE_OWNER.equals(mi.owner)
+                || !targetName.equals(mi.name)
+                || !desc.equals(mi.desc)) {
+            return false;
+        }
+        return real[5].getOpcode() == retOpcode;
+    }
+
     public static void main(String[] args) throws Exception {
+        if (args.length >= 1 && "--verify".equals(args[0])) {
+            int count = 0;
+            for (int i = 1; i < args.length; i++) {
+                Path p = Path.of(args[i]);
+                verifyClassBytes(Files.readAllBytes(p), p.getFileName().toString());
+                count++;
+            }
+            System.out.println("VERIFIED=" + count + " fail=0");
+            return;
+        }
+
         Path inPath = Path.of(args[0]);
         Path outPath = Path.of(args[1]);
         byte[] bytes = Files.readAllBytes(inPath);
@@ -284,45 +360,44 @@ public final class OritechWaveAPatcher {
         boolean widenedCached = false;
         boolean patchedEncode = false;
         boolean patchedDecode = false;
+        boolean modified = false;
 
         for (MethodNode mn : cn.methods) {
-            if ("getCachedFields".equals(mn.name)
-                    && "(Ljava/lang/Object;Lrearth/oritech/api/networking/SyncType;)Ljava/util/List;".equals(mn.desc)) {
-                mn.access &= ~Opcodes.ACC_PRIVATE;
+            if ("getCachedFields".equals(mn.name) && CACHED_FIELDS_DESC.equals(mn.desc)) {
+                if ((mn.access & Opcodes.ACC_PRIVATE) != 0) {
+                    mn.access &= ~Opcodes.ACC_PRIVATE;
+                    modified = true;
+                }
                 widenedCached = true;
-            } else if ("encodeFields".equals(mn.name)
-                    && "(Ljava/lang/Object;Lrearth/oritech/api/networking/SyncType;Lio/netty/buffer/ByteBuf;Lnet/minecraft/world/level/Level;)I".equals(mn.desc)) {
-                mn.instructions.clear();
-                mn.tryCatchBlocks.clear();
-                mn.localVariables = null;
-                mn.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
-                mn.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
-                mn.instructions.add(new VarInsnNode(Opcodes.ALOAD, 2));
-                mn.instructions.add(new VarInsnNode(Opcodes.ALOAD, 3));
-                mn.instructions.add(new MethodInsnNode(
-                        Opcodes.INVOKESTATIC,
-                        "rearth/oritech/api/networking/OalgoNetworkFieldCache",
-                        "encodeFields",
-                        mn.desc,
-                        false));
-                mn.instructions.add(new InsnNode(Opcodes.IRETURN));
+            } else if ("encodeFields".equals(mn.name) && ENCODE_DESC.equals(mn.desc)) {
+                if (!isAlreadyDelegating(mn, "encodeFields", ENCODE_DESC, Opcodes.IRETURN)) {
+                    mn.instructions.clear();
+                    mn.tryCatchBlocks.clear();
+                    mn.localVariables = null;
+                    mn.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                    mn.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
+                    mn.instructions.add(new VarInsnNode(Opcodes.ALOAD, 2));
+                    mn.instructions.add(new VarInsnNode(Opcodes.ALOAD, 3));
+                    mn.instructions.add(new MethodInsnNode(
+                            Opcodes.INVOKESTATIC, CACHE_OWNER, "encodeFields", mn.desc, false));
+                    mn.instructions.add(new InsnNode(Opcodes.IRETURN));
+                    modified = true;
+                }
                 patchedEncode = true;
-            } else if ("decodeFields".equals(mn.name)
-                    && "(Ljava/lang/Object;Lrearth/oritech/api/networking/SyncType;Lio/netty/buffer/ByteBuf;Lnet/minecraft/world/level/Level;)V".equals(mn.desc)) {
-                mn.instructions.clear();
-                mn.tryCatchBlocks.clear();
-                mn.localVariables = null;
-                mn.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
-                mn.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
-                mn.instructions.add(new VarInsnNode(Opcodes.ALOAD, 2));
-                mn.instructions.add(new VarInsnNode(Opcodes.ALOAD, 3));
-                mn.instructions.add(new MethodInsnNode(
-                        Opcodes.INVOKESTATIC,
-                        "rearth/oritech/api/networking/OalgoNetworkFieldCache",
-                        "decodeFields",
-                        mn.desc,
-                        false));
-                mn.instructions.add(new InsnNode(Opcodes.RETURN));
+            } else if ("decodeFields".equals(mn.name) && DECODE_DESC.equals(mn.desc)) {
+                if (!isAlreadyDelegating(mn, "decodeFields", DECODE_DESC, Opcodes.RETURN)) {
+                    mn.instructions.clear();
+                    mn.tryCatchBlocks.clear();
+                    mn.localVariables = null;
+                    mn.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                    mn.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
+                    mn.instructions.add(new VarInsnNode(Opcodes.ALOAD, 2));
+                    mn.instructions.add(new VarInsnNode(Opcodes.ALOAD, 3));
+                    mn.instructions.add(new MethodInsnNode(
+                            Opcodes.INVOKESTATIC, CACHE_OWNER, "decodeFields", mn.desc, false));
+                    mn.instructions.add(new InsnNode(Opcodes.RETURN));
+                    modified = true;
+                }
                 patchedDecode = true;
             }
         }
@@ -332,9 +407,16 @@ public final class OritechWaveAPatcher {
                     + " encode=" + patchedEncode + " decode=" + patchedDecode);
         }
 
-        ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
-        cn.accept(cw);
-        Files.write(outPath, cw.toByteArray());
+        byte[] outBytes;
+        if (modified) {
+            ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+            cn.accept(cw);
+            outBytes = cw.toByteArray();
+        } else {
+            outBytes = bytes;
+        }
+        verifyClassBytes(outBytes, "NetworkManager.class");
+        Files.write(outPath, outBytes);
     }
 }
 """
@@ -375,15 +457,23 @@ def _compile_helpers_and_patcher(td: Path, asm_jars: list[str]) -> tuple[dict[st
     )
 
     helper_bytes: dict[str, bytes] = {}
+    helper_paths: list[str] = []
     for cls_file in sorted(helpers_out.rglob("*.class")):
         rel_name = cls_file.relative_to(helpers_out).as_posix()
         helper_bytes[rel_name] = cls_file.read_bytes()
+        helper_paths.append(str(cls_file))
 
     patcher_src = patcher_dir / "OritechWaveAPatcher.java"
     patcher_src.write_text(PATCHER_JAVA.strip() + "\n", encoding="utf-8")
     cp = os.pathsep.join(asm_jars)
     subprocess.run(
         [javac, "--release", "25", "-cp", cp, "-d", str(patcher_dir), str(patcher_src)],
+        check=True,
+    )
+    java_bin = _find_jdk_bin("java")
+    verify_cp = os.pathsep.join([str(patcher_dir), *asm_jars])
+    subprocess.run(
+        [java_bin, "-cp", verify_cp, "OritechWaveAPatcher", "--verify", *helper_paths],
         check=True,
     )
     return helper_bytes, patcher_dir
@@ -393,7 +483,267 @@ def _is_patched(zf: zipfile.ZipFile) -> tuple[bool, bool]:
     names = set(zf.namelist())
     if TARGET_NM not in names:
         return False, False
-    return True, MARKER_CACHE in names
+    if MARKER_CACHE not in names or MARKER_FIELD_PLAN not in names:
+        return True, False
+    nm_bytes = zf.read(TARGET_NM)
+    if b"OalgoNetworkFieldCache" not in nm_bytes:
+        return True, False
+    fp_bytes = zf.read(MARKER_FIELD_PLAN)
+    return True, all(marker in fp_bytes for marker in V2_FIELD_PLAN_MARKERS)
+
+
+def _run_self_test() -> int:
+    import hashlib
+
+    asm_jars = _find_asm_jars()
+    java_bin = _find_jdk_bin("java")
+    javac_bin = _find_jdk_bin("javac")
+    with tempfile.TemporaryDirectory() as td_str:
+        td = Path(td_str)
+        helper_bytes, _patcher_dir = _compile_helpers_and_patcher(td, asm_jars)
+
+        # 1. Runtime test against final, private final List, primitive, String, and UpdatableField targets.
+        rt_dir = td / "rt"
+        rt_out = td / "rt_out"
+        rt_dir.mkdir()
+        rt_out.mkdir()
+        test_stubs = {
+            "io/netty/buffer/ByteBuf.java": """
+package io.netty.buffer;
+import java.util.ArrayDeque;
+import java.util.Deque;
+public class ByteBuf {
+    public final Deque<Object> queue = new ArrayDeque<>();
+}
+""",
+            "net/minecraft/network/codec/StreamCodec.java": """
+package net.minecraft.network.codec;
+import io.netty.buffer.ByteBuf;
+public interface StreamCodec<B, V> {
+    V decode(B buf);
+    void encode(B buf, V value);
+    static StreamCodec<ByteBuf, Object> queueCodec(Object nextDecoded) {
+        return new StreamCodec<>() {
+            @Override public Object decode(ByteBuf buf) { return buf.queue.isEmpty() ? nextDecoded : buf.queue.removeFirst(); }
+            @Override public void encode(ByteBuf buf, Object value) { buf.queue.addLast(value); }
+        };
+    }
+}
+""",
+            "rearth/oritech/api/networking/NetworkManager.java": """
+package rearth.oritech.api.networking;
+import io.netty.buffer.ByteBuf;
+import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.network.codec.StreamCodec;
+public class NetworkManager {
+    public static List<Field> FIELDS = new ArrayList<>();
+    public static Map<String, StreamCodec> CODECS;
+    private static List<Field> getCachedFields(Object target, SyncType type) { return FIELDS; }
+    public static StreamCodec getAutoCodec(Field field) { return CODECS.get(field.getName()); }
+    public static int encodeFields(Object target, SyncType type, ByteBuf buf, net.minecraft.world.level.Level level) {
+        return -1;
+    }
+    public static void decodeFields(Object target, SyncType type, ByteBuf buf, net.minecraft.world.level.Level level) {
+        throw new IllegalStateException("unpatched");
+    }
+}
+""",
+            "SelfTest.java": """
+import io.netty.buffer.ByteBuf;
+import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import net.minecraft.network.codec.StreamCodec;
+import org.slf4j.Logger;
+import rearth.oritech.Oritech;
+import rearth.oritech.api.networking.NetworkManager;
+import rearth.oritech.api.networking.SyncType;
+import rearth.oritech.api.networking.UpdatableField;
+
+public class SelfTest {
+    static final class ProgressBox {
+        final int value;
+        ProgressBox(int value) { this.value = value; }
+    }
+    static final class TestUpdatable implements UpdatableField<TestUpdatable, Integer> {
+        int value = 1;
+        @Override public Integer getDeltaData() { return value; }
+        @Override public TestUpdatable getFullData() { return this; }
+        @Override public StreamCodec<ByteBuf, Integer> getDeltaCodec() {
+            return new StreamCodec<>() {
+                @Override public Integer decode(ByteBuf buf) { return (Integer) buf.queue.removeFirst(); }
+                @Override public void encode(ByteBuf buf, Integer v) { buf.queue.addLast(v); }
+            };
+        }
+        @Override public StreamCodec<ByteBuf, TestUpdatable> getFullCodec() {
+            return new StreamCodec<>() {
+                @Override public TestUpdatable decode(ByteBuf buf) {
+                    TestUpdatable copy = new TestUpdatable();
+                    copy.value = (Integer) buf.queue.removeFirst();
+                    return copy;
+                }
+                @Override public void encode(ByteBuf buf, TestUpdatable v) { buf.queue.addLast(v.value); }
+            };
+        }
+        @Override public boolean useDeltaOnly(SyncType type) { return false; }
+        @Override public void handleFullUpdate(TestUpdatable data) { value = data.value; }
+        @Override public void handleDeltaUpdate(Integer data) { value = data; }
+    }
+    static final class Target {
+        public final ProgressBox progress = new ProgressBox(1);
+        private final List<String> connectedAddons = new ArrayList<>(List.of("a"));
+        private final List<String> openSlots = new ArrayList<>(List.of("s1"));
+        private int intField = 3;
+        private boolean boolField = false;
+        private float floatField = 1.5f;
+        private double doubleField = 2.5d;
+        private long longField = 7L;
+        private byte byteField = 1;
+        private short shortField = 2;
+        public String strField = "old";
+        public final TestUpdatable updatable = new TestUpdatable();
+    }
+    public static void main(String[] args) throws Exception {
+        List<String> warns = new ArrayList<>();
+        Oritech.LOGGER = new Logger() {
+            @Override public void warn(String format, Object arg1, Object arg2) {
+                warns.add(format + " arg1=" + arg1 + " arg2=" + arg2);
+            }
+        };
+        Target src = new Target();
+        Target dst = new Target();
+        List<Field> fields = new ArrayList<>();
+        HashMap<String, StreamCodec> codecs = new HashMap<>();
+        for (String name : new String[]{
+                "progress", "connectedAddons", "openSlots",
+                "intField", "boolField", "floatField", "doubleField",
+                "longField", "byteField", "shortField", "strField", "updatable"}) {
+            Field f = Target.class.getDeclaredField(name);
+            f.setAccessible(true);
+            fields.add(f);
+            codecs.put(name, StreamCodec.queueCodec(null));
+        }
+        // Mutate src values to distinguish encoded vs initial dst values
+        Field pField = Target.class.getDeclaredField("progress");
+        pField.setAccessible(true);
+        pField.set(src, new ProgressBox(99));
+        Field ca = Target.class.getDeclaredField("connectedAddons");
+        ca.setAccessible(true);
+        ca.set(src, List.of("x", "y"));
+        Field os = Target.class.getDeclaredField("openSlots");
+        os.setAccessible(true);
+        os.set(src, List.of("s9"));
+        for (String[] kv : new String[][]{
+                {"intField", "42"}, {"boolField", "true"}, {"floatField", "3.25"},
+                {"doubleField", "6.5"}, {"longField", "123456"}, {"byteField", "9"},
+                {"shortField", "321"}}) {
+            Field f = Target.class.getDeclaredField(kv[0]);
+            f.setAccessible(true);
+            switch (kv[0]) {
+                case "intField" -> f.setInt(src, 42);
+                case "boolField" -> f.setBoolean(src, true);
+                case "floatField" -> f.setFloat(src, 3.25f);
+                case "doubleField" -> f.setDouble(src, 6.5d);
+                case "longField" -> f.setLong(src, 123456L);
+                case "byteField" -> f.setByte(src, (byte) 9);
+                case "shortField" -> f.setShort(src, (short) 321);
+            }
+        }
+        src.strField = "new";
+        src.updatable.value = 77;
+        // Also test final fields without pre-calling setAccessible(true)
+        Field caFresh = Target.class.getDeclaredField("connectedAddons");
+        fields.set(1, caFresh);
+        NetworkManager.FIELDS = fields;
+        NetworkManager.CODECS = codecs;
+
+        ByteBuf buf = new ByteBuf();
+        int encoded = NetworkManager.encodeFields(src, SyncType.GUI_TICK, buf, null);
+        if (encoded != fields.size() || !warns.isEmpty()) {
+            throw new AssertionError("encoded=" + encoded + " expected=" + fields.size() + " warns=" + warns);
+        }
+        NetworkManager.decodeFields(dst, SyncType.GUI_TICK, buf, null);
+        if (!warns.isEmpty()) throw new AssertionError("decode warns=" + warns);
+
+        if (dst.progress.value != 99) throw new AssertionError("progress=" + dst.progress.value);
+        if (!List.of("x", "y").equals(ca.get(dst))) throw new AssertionError("connectedAddons=" + ca.get(dst));
+        if (!List.of("s9").equals(os.get(dst))) throw new AssertionError("openSlots=" + os.get(dst));
+        if (dst.intField != 42 || !dst.boolField || dst.floatField != 3.25f || dst.doubleField != 6.5d
+                || dst.longField != 123456L || dst.byteField != 9 || dst.shortField != 321) {
+            throw new AssertionError("primitive mismatch");
+        }
+        if (!"new".equals(dst.strField)) throw new AssertionError("strField=" + dst.strField);
+        if (dst.updatable.value != 77) throw new AssertionError("updatable=" + dst.updatable.value);
+        System.out.println("SELF_TEST_RUNTIME=PASS encoded=" + encoded + " warns=0");
+    }
+}
+""",
+        }
+        rt_srcs: list[str] = []
+        for rel, src in test_stubs.items():
+            p = rt_dir / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(src.strip() + "\n", encoding="utf-8")
+            rt_srcs.append(str(p))
+
+        # Copy base stubs that weren't overridden by test_stubs
+        base_stubs = td / "stubs_out"
+        helpers_out = td / "helpers_out"
+        subprocess.run(
+            [
+                javac_bin,
+                "--release",
+                "25",
+                "-cp",
+                os.pathsep.join([str(helpers_out), str(base_stubs)]),
+                "-d",
+                str(rt_out),
+                *rt_srcs,
+            ],
+            check=True,
+        )
+
+        # 2. Synthetic JAR checks: unpatched -> apply -> check -> idempotent apply, plus v1 upgrade -> check -> apply -> check
+        synth = td / "synth.jar"
+        nm_unpatched = (rt_out / TARGET_NM).read_bytes()
+        with zipfile.ZipFile(synth, "w") as zf:
+            zf.writestr(TARGET_NM, nm_unpatched)
+        with zipfile.ZipFile(synth, "r") as zf:
+            assert _is_patched(zf) == (True, False), "expected unpatched"
+        _apply_jar(synth)
+        h1 = hashlib.sha256(synth.read_bytes()).hexdigest()
+        with zipfile.ZipFile(synth, "r") as zf:
+            assert _is_patched(zf) == (True, True), "expected patched after apply"
+            assert helper_bytes.keys() <= set(zf.namelist()), "missing helper classes"
+        _apply_jar(synth)
+        h2 = hashlib.sha256(synth.read_bytes()).hexdigest()
+        assert h1 == h2, f"not deterministic/idempotent: {h1} != {h2}"
+
+        # Run SelfTest through the ASM-patched synth.jar (widened NetworkManager.getCachedFields + delegating encode/decode)
+        subprocess.run(
+            [java_bin, "-cp", os.pathsep.join([str(synth), str(rt_out), str(base_stubs)]), "SelfTest"],
+            check=True,
+        )
+
+        v1 = td / "v1.jar"
+        with zipfile.ZipFile(synth, "r") as zin, zipfile.ZipFile(v1, "w") as zout:
+            for info in zin.infolist():
+                data = zin.read(info.filename)
+                if info.filename == MARKER_FIELD_PLAN:
+                    data = data.replace(b"canSetVh", b"oldField").replace(b"isAccessModeSupported", b"oldMethodNamePadding0")
+                zout.writestr(info, data)
+        with zipfile.ZipFile(v1, "r") as zf:
+            assert _is_patched(zf) == (True, False), "expected v1 detected as outdated"
+        _apply_jar(v1)
+        with zipfile.ZipFile(v1, "r") as zf:
+            assert _is_patched(zf) == (True, True), "expected v1 upgraded to v2"
+
+        print("SELF_TEST=PASS (check/apply/idempotent/v1-upgrade)")
+    return 0
 
 
 def _apply_jar(jar_path: Path) -> None:
@@ -449,9 +799,13 @@ def main() -> int:
     grp = ap.add_mutually_exclusive_group(required=True)
     grp.add_argument("--check", action="store_true")
     grp.add_argument("--apply", action="store_true")
+    grp.add_argument("--self-test", action="store_true")
     ap.add_argument("--jar", type=Path, default=None)
     ap.add_argument("pos_jar", nargs="?", type=Path, default=None)
     args = ap.parse_args()
+
+    if args.self_test:
+        return _run_self_test()
 
     jar_path = args.jar or args.pos_jar
     if jar_path is None or not jar_path.is_file():
