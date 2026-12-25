@@ -1,0 +1,11 @@
+{
+  "id": "port-26-citadel-player-login",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Let players with saved Citadel data join again",
+  "description": "The patch of #791 keeps the Citadel data of an entity in a synced attachment. The game reads a saved player before the player has a connection, and the update that NeoForge sends at that moment ends with a NullPointerException. The player is sent back to the menu with \"Invalid player data\". The attachment now sends updates only to players that have a connection. NeoForge sends all synced attachments when a player joins, so no data is missing on the client.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Alex's Caves jars that were patched with the first version have to be patched again. The patch replaces the old helper class by itself."
+}
