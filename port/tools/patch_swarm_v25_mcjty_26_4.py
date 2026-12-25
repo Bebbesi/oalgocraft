@@ -330,70 +330,89 @@ public class PatchMcJtyV25 {
         return emitVerified(cn);
     }
 
-    // 5. Tools.placeStackAt: set/restore fakePlayer main-hand stack with blockStack around BlockItem.place(UseOnContext)
+    // 5. Tools.placeStackAt: set/restore fakePlayer main-hand stack with blockStack around BlockItem.place(BlockPlaceContext)
     static byte[] patchTools(byte[] data, boolean checkOnly) {
         ClassNode cn = readClass(data);
         MethodNode mn = findMethod(cn, "placeStackAt", null);
-        for (MethodNode m : cn.methods) if (m.name.equals("oalgo$placeBlockItem")) return null;
-        for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
-            if (n instanceof MethodInsnNode mi && mi.owner.equals("net/minecraft/world/item/BlockItem") && mi.name.equals("place")) {
-                if (checkOnly) return new byte[0];
-                // Add helper oalgo$placeBlockItem(BlockItem item, UseOnContext ctx, ItemStack stack) -> InteractionResult
-                MethodNode h = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "oalgo$placeBlockItem",
-                    "(Lnet/minecraft/world/item/BlockItem;Lnet/minecraft/world/item/context/UseOnContext;Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/InteractionResult;", null, null);
-                InsnList hi = h.instructions;
-                LabelNode tStart = new LabelNode(), tEnd = new LabelNode(), tHandler = new LabelNode(), noPlayer = new LabelNode();
-                // Player p = ctx.getPlayer();
-                hi.add(new VarInsnNode(Opcodes.ALOAD, 1));
-                hi.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/item/context/UseOnContext", "getPlayer", "()Lnet/minecraft/world/entity/player/Player;", false));
-                hi.add(new VarInsnNode(Opcodes.ASTORE, 3));
-                hi.add(new VarInsnNode(Opcodes.ALOAD, 3));
-                hi.add(new JumpInsnNode(Opcodes.IFNULL, noPlayer));
-                // ItemStack prev = p.getMainHandItem();
-                hi.add(new VarInsnNode(Opcodes.ALOAD, 3));
-                hi.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/entity/player/Player", "getMainHandItem", "()Lnet/minecraft/world/item/ItemStack;", false));
-                hi.add(new VarInsnNode(Opcodes.ASTORE, 4));
-                hi.add(new VarInsnNode(Opcodes.ALOAD, 3));
-                hi.add(new FieldInsnNode(Opcodes.GETSTATIC, "net/minecraft/world/InteractionHand", "MAIN_HAND", "Lnet/minecraft/world/InteractionHand;"));
-                hi.add(new VarInsnNode(Opcodes.ALOAD, 2));
-                hi.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/entity/player/Player", "setItemInHand", "(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/ItemStack;)V", false));
-                hi.add(tStart);
-                hi.add(new VarInsnNode(Opcodes.ALOAD, 0));
-                hi.add(new VarInsnNode(Opcodes.ALOAD, 1));
-                hi.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/item/BlockItem", "place", "(Lnet/minecraft/world/item/context/UseOnContext;)Lnet/minecraft/world/InteractionResult;", false));
-                hi.add(tEnd);
-                hi.add(new VarInsnNode(Opcodes.ASTORE, 5));
-                hi.add(new VarInsnNode(Opcodes.ALOAD, 3));
-                hi.add(new FieldInsnNode(Opcodes.GETSTATIC, "net/minecraft/world/InteractionHand", "MAIN_HAND", "Lnet/minecraft/world/InteractionHand;"));
-                hi.add(new VarInsnNode(Opcodes.ALOAD, 4));
-                hi.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/entity/player/Player", "setItemInHand", "(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/ItemStack;)V", false));
-                hi.add(new VarInsnNode(Opcodes.ALOAD, 5));
-                hi.add(new InsnNode(Opcodes.ARETURN));
-                hi.add(tHandler);
-                hi.add(fNew(new Object[]{"net/minecraft/world/item/BlockItem", "net/minecraft/world/item/context/UseOnContext", "net/minecraft/world/item/ItemStack", "net/minecraft/world/entity/player/Player", "net/minecraft/world/item/ItemStack"}, new Object[]{"java/lang/Throwable"}));
-                hi.add(new VarInsnNode(Opcodes.ASTORE, 6));
-                hi.add(new VarInsnNode(Opcodes.ALOAD, 3));
-                hi.add(new FieldInsnNode(Opcodes.GETSTATIC, "net/minecraft/world/InteractionHand", "MAIN_HAND", "Lnet/minecraft/world/InteractionHand;"));
-                hi.add(new VarInsnNode(Opcodes.ALOAD, 4));
-                hi.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/entity/player/Player", "setItemInHand", "(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/ItemStack;)V", false));
-                hi.add(new VarInsnNode(Opcodes.ALOAD, 6));
-                hi.add(new InsnNode(Opcodes.ATHROW));
-                hi.add(noPlayer);
-                hi.add(fNew(new Object[]{"net/minecraft/world/item/BlockItem", "net/minecraft/world/item/context/UseOnContext", "net/minecraft/world/item/ItemStack", "net/minecraft/world/entity/player/Player"}, new Object[]{}));
-                hi.add(new VarInsnNode(Opcodes.ALOAD, 0));
-                hi.add(new VarInsnNode(Opcodes.ALOAD, 1));
-                hi.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/item/BlockItem", "place", "(Lnet/minecraft/world/item/context/UseOnContext;)Lnet/minecraft/world/InteractionResult;", false));
-                hi.add(new InsnNode(Opcodes.ARETURN));
-                h.tryCatchBlocks.add(new TryCatchBlockNode(tStart, tEnd, tHandler, null));
-                cn.methods.add(h);
-                // Replace `blockItem.place(ctx)` with `oalgo$placeBlockItem(blockItem, ctx, blockStack)` (blockStack is param 1 of placeStackAt!)
-                mn.instructions.insertBefore(mi, new VarInsnNode(Opcodes.ALOAD, 1));
-                mn.instructions.set(mi, new MethodInsnNode(Opcodes.INVOKESTATIC, cn.name, "oalgo$placeBlockItem",
-                    "(Lnet/minecraft/world/item/BlockItem;Lnet/minecraft/world/item/context/UseOnContext;Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/InteractionResult;", false));
-                return emitVerified(cn);
+        String oldDesc = "(Lnet/minecraft/world/item/BlockItem;Lnet/minecraft/world/item/context/UseOnContext;Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/InteractionResult;";
+        String newDesc = "(Lnet/minecraft/world/item/BlockItem;Lnet/minecraft/world/item/context/BlockPlaceContext;Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/InteractionResult;";
+        MethodNode existing = null;
+        for (MethodNode m : cn.methods) if (m.name.equals("oalgo$placeBlockItem")) existing = m;
+        if (existing != null && existing.desc.equals(newDesc)) return null;
+        if (existing != null && !existing.desc.equals(oldDesc)) fail("Tools.oalgo$placeBlockItem unexpected desc: " + existing.desc);
+        if (checkOnly) return new byte[0];
+        if (existing != null) {
+            cn.methods.remove(existing);
+            boolean updatedCall = false;
+            for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode mi && mi.getOpcode() == Opcodes.INVOKESTATIC
+                        && mi.owner.equals(cn.name) && mi.name.equals("oalgo$placeBlockItem") && mi.desc.equals(oldDesc)) {
+                    mi.desc = newDesc;
+                    updatedCall = true;
+                }
             }
+            if (!updatedCall) fail("Tools.placeStackAt missing old oalgo$placeBlockItem call");
+        } else {
+            boolean replaced = false;
+            for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode mi && mi.owner.equals("net/minecraft/world/item/BlockItem") && mi.name.equals("place")) {
+                    // Replace `blockItem.place(ctx)` with `oalgo$placeBlockItem(blockItem, ctx, blockStack)` (blockStack is param 1 of placeStackAt!)
+                    mn.instructions.insertBefore(mi, new VarInsnNode(Opcodes.ALOAD, 1));
+                    mn.instructions.set(mi, new MethodInsnNode(Opcodes.INVOKESTATIC, cn.name, "oalgo$placeBlockItem", newDesc, false));
+                    replaced = true;
+                    break;
+                }
+            }
+            if (!replaced) return null;
         }
-        return null;
+        // Add helper oalgo$placeBlockItem(BlockItem item, BlockPlaceContext ctx, ItemStack stack) -> InteractionResult
+        MethodNode h = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "oalgo$placeBlockItem", newDesc, null, null);
+        InsnList hi = h.instructions;
+        LabelNode tStart = new LabelNode(), tEnd = new LabelNode(), tHandler = new LabelNode(), noPlayer = new LabelNode();
+        // Player p = ctx.getPlayer(); (declared on UseOnContext, inherited by BlockPlaceContext)
+        hi.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        hi.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/item/context/UseOnContext", "getPlayer", "()Lnet/minecraft/world/entity/player/Player;", false));
+        hi.add(new VarInsnNode(Opcodes.ASTORE, 3));
+        hi.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        hi.add(new JumpInsnNode(Opcodes.IFNULL, noPlayer));
+        // ItemStack prev = p.getMainHandItem();
+        hi.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        hi.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/entity/player/Player", "getMainHandItem", "()Lnet/minecraft/world/item/ItemStack;", false));
+        hi.add(new VarInsnNode(Opcodes.ASTORE, 4));
+        hi.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        hi.add(new FieldInsnNode(Opcodes.GETSTATIC, "net/minecraft/world/InteractionHand", "MAIN_HAND", "Lnet/minecraft/world/InteractionHand;"));
+        hi.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        hi.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/entity/player/Player", "setItemInHand", "(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/ItemStack;)V", false));
+        hi.add(tStart);
+        hi.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        hi.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        hi.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/item/BlockItem", "place", "(Lnet/minecraft/world/item/context/BlockPlaceContext;)Lnet/minecraft/world/InteractionResult;", false));
+        hi.add(tEnd);
+        hi.add(new VarInsnNode(Opcodes.ASTORE, 5));
+        hi.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        hi.add(new FieldInsnNode(Opcodes.GETSTATIC, "net/minecraft/world/InteractionHand", "MAIN_HAND", "Lnet/minecraft/world/InteractionHand;"));
+        hi.add(new VarInsnNode(Opcodes.ALOAD, 4));
+        hi.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/entity/player/Player", "setItemInHand", "(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/ItemStack;)V", false));
+        hi.add(new VarInsnNode(Opcodes.ALOAD, 5));
+        hi.add(new InsnNode(Opcodes.ARETURN));
+        hi.add(tHandler);
+        hi.add(fNew(new Object[]{"net/minecraft/world/item/BlockItem", "net/minecraft/world/item/context/BlockPlaceContext", "net/minecraft/world/item/ItemStack", "net/minecraft/world/entity/player/Player", "net/minecraft/world/item/ItemStack"}, new Object[]{"java/lang/Throwable"}));
+        hi.add(new VarInsnNode(Opcodes.ASTORE, 6));
+        hi.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        hi.add(new FieldInsnNode(Opcodes.GETSTATIC, "net/minecraft/world/InteractionHand", "MAIN_HAND", "Lnet/minecraft/world/InteractionHand;"));
+        hi.add(new VarInsnNode(Opcodes.ALOAD, 4));
+        hi.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/entity/player/Player", "setItemInHand", "(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/ItemStack;)V", false));
+        hi.add(new VarInsnNode(Opcodes.ALOAD, 6));
+        hi.add(new InsnNode(Opcodes.ATHROW));
+        hi.add(noPlayer);
+        hi.add(fNew(new Object[]{"net/minecraft/world/item/BlockItem", "net/minecraft/world/item/context/BlockPlaceContext", "net/minecraft/world/item/ItemStack", "net/minecraft/world/entity/player/Player"}, new Object[]{}));
+        hi.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        hi.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        hi.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/item/BlockItem", "place", "(Lnet/minecraft/world/item/context/BlockPlaceContext;)Lnet/minecraft/world/InteractionResult;", false));
+        hi.add(new InsnNode(Opcodes.ARETURN));
+        h.tryCatchBlocks.add(new TryCatchBlockNode(tStart, tEnd, tHandler, null));
+        cn.methods.add(h);
+        return emitVerified(cn);
     }
 
     // 6. BlockPosTools.read: array.length == 0 -> array.length < 3
