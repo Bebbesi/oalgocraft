@@ -1,0 +1,11 @@
+{
+  "id": "mods-jei-lower-bookmarks",
+  "block": "mods",
+  "priority": 2,
+  "status": "done",
+  "title": "Move JEI's bookmark list below the buttons in the top left corner",
+  "description": "JEI's bookmark list (page buttons and bookmarked items, on the left of the inventory screens) covered the buttons of the FTB sidebar and of Inventory Profiles Next and took their clicks. It must start below them; the item list on the right must not change. Done: scripts/patch_jei_lower_bookmarks.py patches JEI-Suite-26.4.jar, and its --check fails before and passes after.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Checked with JEI's own classes without a game window, not yet in the running game. The patched jar still has to be uploaded to the R2 bucket: until then the launcher installs the old one."
+}
