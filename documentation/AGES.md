@@ -50,7 +50,7 @@ Bronze joins the first guilds and opens the road to the Bumblezone.
 
 Wrought iron supports deep mines, anvils, and the floating Aether.
 
-- Quests: 27 (20 mandatory, 7 optional)
+- Quests: 28 (20 mandatory, 8 optional)
 - Boss: `aether:slider`, `mowziesmobs:frostmaw`
 - Dimensions unlocked: `aether:the_aether`, `bloxysstructures:adventure_realm`, `twilightforest:twilight_forest`
 - Mods whose items unlock here: aether, alexscaves, artifacts, battletowers, bloxysstructures, deep_aether, easy_villagers, explorerscompass, garnished, mantle, mowziesmobs, tconstruct, tlc, twilightforest, unionlib
@@ -70,7 +70,7 @@ Steel arms the medieval realm and opens routes through the Nether.
 
 Arcane steel brings source magic, spellbooks, and sky alchemy together.
 
-- Quests: 26 (20 mandatory, 6 optional)
+- Quests: 31 (20 mandatory, 11 optional)
 - Boss: `ars_nouveau:wilden_boss`
 - Dimensions unlocked: `arphex:the_crawling`, `arphex:the_webrooms`, `crimson_curse:drill`, `irons_spellbooks:pocket_dimension`, `macabre:limbo`, `macabre:the_pit`, `oalgocraft:age07`
 - Mods whose items unlock here: arphex, ars_additions, ars_nouveau, ars_ocultas, crimson_curse, eidolon_repraised, forbidden_arcanus, hexerei, irons_lib, irons_spellbooks, libraryferret, macabre, malum, modonomicon, mr_crimson_curse, voicespells, wands
@@ -110,7 +110,7 @@ Irradiated alloy and containment systems power atomic engineering.
 
 Titanium, ME networks, and rockets launch the Futuristic Age.
 
-- Quests: 30 (20 mandatory, 10 optional)
+- Quests: 31 (20 mandatory, 11 optional)
 - Boss: `minecraft:warden`
 - Dimensions unlocked: `ad_astra:earth_orbit`, `ad_astra:moon`, `ad_astra:moon_orbit`, `ae2:spatial_storage`, `compactmachines:compact_world`, `deeperdarker:otherside`
 - Mods whose items unlock here: ad_astra, advancedperipherals, ae2, ae2_auto_pattern_upload, ae2_toggleable_view_cell, ae2cs, ae2helpers, ae2importexportcard, ae2netanalyser, ae2tb, ae2wtlib, aeinfinitybooster, aeqc, appex, appflux, appliedtacz, arseng, cccbridge, compactmachines, computercraft, createbionics, createstockbridge, experiencelib, extendedcrafting, fluxnetworks, fulleng, immeng, ironjetpacks, megacells, mekanismaaa, merequester, schematicenergistics, sfm, wcwt
