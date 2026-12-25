@@ -249,6 +249,8 @@ import org.objectweb.asm.util.*;
 public class PatchSlice13AlexsCaves {
     static final String HELPER = "com/github/alexthe666/citadel/OalgoCitadelAttachments";
     static final String SUPPLIER = "java/util/function/Supplier";
+    static final String BI_PREDICATE = "java/util/function/BiPredicate";
+    static final String SERVER_PLAYER = "net/minecraft/server/level/ServerPlayer";
     static final String ATT_TYPE = "net/neoforged/neoforge/attachment/AttachmentType";
     static final String ATT_BUILDER = "net/neoforged/neoforge/attachment/AttachmentType$Builder";
     static final String IATT = "net/neoforged/neoforge/attachment/IAttachmentHolder";
@@ -441,6 +443,22 @@ public class PatchSlice13AlexsCaves {
             cn.methods.add(m);
         }
 
+        // private static boolean isConnected(IAttachmentHolder holder, ServerPlayer player)
+        {
+            MethodNode m = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "isConnected", "(L" + IATT + ";L" + SERVER_PLAYER + ";)Z", null, null);
+            LabelNode lblNone = new LabelNode();
+            m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
+            m.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, SERVER_PLAYER, "connection", "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;"));
+            m.instructions.add(new JumpInsnNode(Opcodes.IFNULL, lblNone));
+            m.instructions.add(new InsnNode(Opcodes.ICONST_1));
+            m.instructions.add(new InsnNode(Opcodes.IRETURN));
+            m.instructions.add(lblNone);
+            m.instructions.add(new FrameNode(Opcodes.F_NEW, 2, new Object[]{IATT, SERVER_PLAYER}, 0, new Object[]{}));
+            m.instructions.add(new InsnNode(Opcodes.ICONST_0));
+            m.instructions.add(new InsnNode(Opcodes.IRETURN));
+            cn.methods.add(m);
+        }
+
         // private static AttachmentType createCitadelData()
         {
             MethodNode m = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "createCitadelData", "()L" + ATT_TYPE + ";", null, null);
@@ -453,8 +471,14 @@ public class PatchSlice13AlexsCaves {
             m.instructions.add(new LdcInsnNode("data"));
             m.instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, CODEC, "fieldOf", "(Ljava/lang/String;)L" + MAP_CODEC + ";", true));
             m.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ATT_BUILDER, "serialize", "(L" + MAP_CODEC + ";)L" + ATT_BUILDER + ";", false));
+            // A saved player is read before it has a connection, and an update sent then stops the login. NeoForge sends
+            // all synced attachments when the player joins, so skip updates until the connection exists.
+            m.instructions.add(new InvokeDynamicInsnNode("test", "()L" + BI_PREDICATE + ";", LMF,
+                Type.getType("(Ljava/lang/Object;Ljava/lang/Object;)Z"),
+                new Handle(Opcodes.H_INVOKESTATIC, HELPER, "isConnected", "(L" + IATT + ";L" + SERVER_PLAYER + ";)Z", false),
+                Type.getType("(L" + IATT + ";L" + SERVER_PLAYER + ";)Z")));
             m.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, "net/minecraft/network/codec/ByteBufCodecs", "COMPOUND_TAG", "L" + STREAM_CODEC + ";"));
-            m.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ATT_BUILDER, "sync", "(L" + STREAM_CODEC + ";)L" + ATT_BUILDER + ";", false));
+            m.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ATT_BUILDER, "sync", "(L" + BI_PREDICATE + ";L" + STREAM_CODEC + ";)L" + ATT_BUILDER + ";", false));
             m.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ATT_BUILDER, "copyOnDeath", "()L" + ATT_BUILDER + ";", false));
             m.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ATT_BUILDER, "build", "()L" + ATT_TYPE + ";", false));
             m.instructions.add(new InsnNode(Opcodes.ARETURN));
