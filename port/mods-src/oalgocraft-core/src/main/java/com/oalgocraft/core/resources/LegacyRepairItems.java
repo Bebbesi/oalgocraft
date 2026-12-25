@@ -46,9 +46,14 @@ public final class LegacyRepairItems {
     }
 
     static String material(Class<?> itemClass) {
+        return find(MATERIALS, itemClass);
+    }
+
+    /** {@return the value of the class or of its closest parent, or null} */
+    static <T> T find(Map<String, T> values, Class<?> itemClass) {
         for (Class<?> type = itemClass; type != null && type != Item.class; type = type.getSuperclass()) {
-            String material = MATERIALS.get(type.getName());
-            if (material != null) return material;
+            T value = values.get(type.getName());
+            if (value != null) return value;
         }
         return null;
     }
