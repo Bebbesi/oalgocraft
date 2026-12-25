@@ -1216,10 +1216,26 @@ public final class Slice31AsmPatcher implements Opcodes {
                 "Lnet/minecraft/world/level/chunk/ChunkGenerator;" +
                 "Lnet/minecraft/util/RandomSource;" +
                 "Lnet/minecraft/core/BlockPos;)Z");
+        boolean hasEnsure = false;
+        MethodInsnNode badRuleTest = null;
         for (AbstractInsnNode insn = mn.instructions.getFirst(); insn != null; insn = insn.getNext()) {
-            if (insn instanceof MethodInsnNode mi && mi.name.equals("ensureCanWrite")) {
-                return false;
+            if (insn instanceof MethodInsnNode mi) {
+                if (mi.name.equals("ensureCanWrite")) {
+                    hasEnsure = true;
+                } else if (mi.owner.equals("net/minecraft/world/level/levelgen/structure/templatesystem/RuleTest")
+                        && mi.name.equals("test")
+                        && (mi.getOpcode() != INVOKEINTERFACE || !mi.itf)) {
+                    badRuleTest = mi;
+                }
             }
+        }
+        if (hasEnsure) {
+            if (badRuleTest != null) {
+                badRuleTest.setOpcode(INVOKEINTERFACE);
+                badRuleTest.itf = true;
+                return true;
+            }
+            return false;
         }
         // Replace place() completely with clean bounded, origin-preserving version
         mn.instructions.clear();
@@ -1404,9 +1420,9 @@ public final class Slice31AsmPatcher implements Opcodes {
         il.add(new VarInsnNode(ALOAD, 10));
         il.add(new VarInsnNode(ALOAD, 9));
         il.add(new VarInsnNode(ALOAD, 3));
-        il.add(new MethodInsnNode(INVOKEVIRTUAL,
+        il.add(new MethodInsnNode(INVOKEINTERFACE,
                 "net/minecraft/world/level/levelgen/structure/templatesystem/RuleTest", "test",
-                "(Lnet/minecraft/world/level/block/state/BlockState;L" + bp + ";L" + rs + ";)Z", false));
+                "(Lnet/minecraft/world/level/block/state/BlockState;L" + bp + ";L" + rs + ";)Z", true));
         il.add(new JumpInsnNode(IFEQ, lContinue));
         il.add(new VarInsnNode(ALOAD, 0));
         il.add(new VarInsnNode(ALOAD, 1));
