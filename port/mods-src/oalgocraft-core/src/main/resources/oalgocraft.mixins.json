@@ -71,6 +71,7 @@
     "RecipeManagerMixin",
     "RecipeManagerRebuildMixin",
     "RegionFileStorageMixin",
+    "PeacefulMonstersMixin",
     "PowahBlockDropsMixin",
     "RegionFileVersionMixin",
     "ResourceTextureOldPathMixin",

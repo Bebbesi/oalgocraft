@@ -1,0 +1,1 @@
+- **port-26:** Monsters of Goety, Cataclysm, Alex's Mobs and about 25 other mods vanish on Peaceful again.
