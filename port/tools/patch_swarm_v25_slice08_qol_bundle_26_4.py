@@ -605,7 +605,21 @@ public class PatchSlice08QoLBundle {
     static int patchEnergyMining(ClassNode cn) {
         MethodNode mn = findMethod(cn, "consumeTransferEnergy",
                 "(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/entity/player/Player;IIZ)V");
-        if (mn == null || hasMethod(cn, "oalgo$extractEnergy", "(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/player/Player;II)Z")) return 0;
+        if (mn == null) return 0;
+        MethodNode existing = findMethod(cn, "oalgo$extractEnergy", "(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/player/Player;II)Z");
+        if (existing != null) {
+            int fixed = 0;
+            for (AbstractInsnNode n : existing.instructions.toArray()) {
+                if (n instanceof MethodInsnNode mi
+                        && "net/neoforged/neoforge/transfer/access/ItemAccess".equals(mi.owner)
+                        && ("forPlayerSlot".equals(mi.name) || "forStack".equals(mi.name))
+                        && !mi.itf) {
+                    mi.itf = true;
+                    fixed++;
+                }
+            }
+            return fixed;
+        }
         mn.instructions.clear();
         mn.tryCatchBlocks.clear();
         if (mn.localVariables != null) mn.localVariables.clear();
@@ -672,7 +686,7 @@ public class PatchSlice08QoLBundle {
         h.visitJumpInsn(Opcodes.IF_ACMPNE, lForStack);
         h.visitVarInsn(Opcodes.ALOAD, 1);
         h.visitVarInsn(Opcodes.ILOAD, 2);
-        h.visitMethodInsn(Opcodes.INVOKESTATIC, "net/neoforged/neoforge/transfer/access/ItemAccess", "forPlayerSlot", "(Lnet/minecraft/world/entity/player/Player;I)Lnet/neoforged/neoforge/transfer/access/ItemAccess;", false);
+        h.visitMethodInsn(Opcodes.INVOKESTATIC, "net/neoforged/neoforge/transfer/access/ItemAccess", "forPlayerSlot", "(Lnet/minecraft/world/entity/player/Player;I)Lnet/neoforged/neoforge/transfer/access/ItemAccess;", true);
         h.visitVarInsn(Opcodes.ASTORE, 5);
         h.visitJumpInsn(Opcodes.GOTO, lGotAccess);
         h.visitLabel(lForStack);
@@ -680,7 +694,7 @@ public class PatchSlice08QoLBundle {
         h.visitInsn(Opcodes.ICONST_1);
         h.visitVarInsn(Opcodes.ISTORE, 4);
         h.visitVarInsn(Opcodes.ALOAD, 0);
-        h.visitMethodInsn(Opcodes.INVOKESTATIC, "net/neoforged/neoforge/transfer/access/ItemAccess", "forStack", "(Lnet/minecraft/world/item/ItemStack;)Lnet/neoforged/neoforge/transfer/access/ItemAccess;", false);
+        h.visitMethodInsn(Opcodes.INVOKESTATIC, "net/neoforged/neoforge/transfer/access/ItemAccess", "forStack", "(Lnet/minecraft/world/item/ItemStack;)Lnet/neoforged/neoforge/transfer/access/ItemAccess;", true);
         h.visitVarInsn(Opcodes.ASTORE, 5);
         h.visitLabel(lGotAccess);
         h.visitFrame(Opcodes.F_NEW, 6, new Object[]{"net/minecraft/world/item/ItemStack", "net/minecraft/world/entity/player/Player", Opcodes.INTEGER, Opcodes.INTEGER, Opcodes.INTEGER, "net/neoforged/neoforge/transfer/access/ItemAccess"}, 0, new Object[0]);
