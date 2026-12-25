@@ -57,6 +57,7 @@ TARGET_CLASSES = [
     "team/lodestar/lodestone/systems/blockentity/LodestoneBlockEntityInventory.class",
     "com/sammy/malum/common/block/curiosities/spirit_altar/SpiritAltarBlockEntity.class",
     "team/lodestar/lodestone/systems/rendering/buffer/LodestoneBufferSource.class",
+    "com/sammy/malum/compat/jei/JEIHandler.class",
 ]
 
 HELPER_JAVA = r"""
@@ -271,7 +272,8 @@ public class PatchMalumRework {
         "com/sammy/malum/client/screen/codex/objects/progression/SubspaceEntryObject.class",
         "team/lodestar/lodestone/systems/blockentity/LodestoneBlockEntityInventory.class",
         "com/sammy/malum/common/block/curiosities/spirit_altar/SpiritAltarBlockEntity.class",
-        "team/lodestar/lodestone/systems/rendering/buffer/LodestoneBufferSource.class"
+        "team/lodestar/lodestone/systems/rendering/buffer/LodestoneBufferSource.class",
+        "com/sammy/malum/compat/jei/JEIHandler.class"
     };
 
     public static void main(String[] args) throws Exception {
@@ -356,6 +358,14 @@ public class PatchMalumRework {
                 yield eb != null && hasCall(eb, "java/util/Map", "isEmpty")
                     && dm != null && hasCall(dm, HELPER, "invertProjection");
             }
+            case "com/sammy/malum/compat/jei/JEIHandler" -> {
+                for (MethodNode mn : cn.methods) {
+                    if (hasCall(mn, "org/apache/commons/compress/utils/Lists", "newArrayList")) {
+                        yield false;
+                    }
+                }
+                yield true;
+            }
             default -> false;
         };
     }
@@ -378,7 +388,34 @@ public class PatchMalumRework {
             case "team/lodestar/lodestone/systems/blockentity/LodestoneBlockEntityInventory" -> patchInventory(cn);
             case "com/sammy/malum/common/block/curiosities/spirit_altar/SpiritAltarBlockEntity" -> patchSpiritAltar(cn);
             case "team/lodestar/lodestone/systems/rendering/buffer/LodestoneBufferSource" -> patchBufferSource(cn);
+            case "com/sammy/malum/compat/jei/JEIHandler" -> patchJeiHandler(cn);
             default -> throw new IllegalStateException("Unexpected class: " + cn.name);
+        }
+    }
+
+    private static void patchJeiHandler(ClassNode cn) {
+        int replaced = 0;
+        for (MethodNode mn : cn.methods) {
+            for (AbstractInsnNode insn = mn.instructions.getFirst(); insn != null; ) {
+                AbstractInsnNode next = insn.getNext();
+                if (insn instanceof MethodInsnNode min
+                        && min.getOpcode() == Opcodes.INVOKESTATIC
+                        && min.owner.equals("org/apache/commons/compress/utils/Lists")
+                        && min.name.equals("newArrayList")
+                        && min.desc.equals("()Ljava/util/ArrayList;")) {
+                    InsnList rep = new InsnList();
+                    rep.add(new TypeInsnNode(Opcodes.NEW, "java/util/ArrayList"));
+                    rep.add(new InsnNode(Opcodes.DUP));
+                    rep.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "java/util/ArrayList", "<init>", "()V", false));
+                    mn.instructions.insertBefore(min, rep);
+                    mn.instructions.remove(min);
+                    replaced++;
+                }
+                insn = next;
+            }
+        }
+        if (replaced == 0) {
+            throw new IllegalStateException("Expected commons-compress Lists.newArrayList() in " + cn.name);
         }
     }
 
