@@ -87,7 +87,26 @@ public final class PatchDeadOverrides {
             "TooltipFlag", "world/item/TooltipFlag",
             "Object", "/java/lang/Object",
             "List", "/java/util/List",
-            "StructureTemplate", "world/level/levelgen/structure/templatesystem/StructureTemplate"
+            "StructureTemplate", "world/level/levelgen/structure/templatesystem/StructureTemplate",
+            "PathComputationType", "world/level/pathfinder/PathComputationType",
+            "InsideBlockEffectApplier", "world/entity/InsideBlockEffectApplier",
+            "TooltipDisplay", "world/item/component/TooltipDisplay",
+            "Consumer", "/java/util/function/Consumer",
+            "BooleanSupplier", "/java/util/function/BooleanSupplier",
+            "InteractionHand", "world/InteractionHand",
+            "InteractionResult", "world/InteractionResult",
+            "SwingAnimation", "world/item/component/SwingAnimation",
+            "InputWithModifiers", "client/input/InputWithModifiers",
+            "HumanoidArm", "world/entity/HumanoidArm",
+            "PoseStack", "/com/mojang/blaze3d/vertex/PoseStack",
+            "EntityRenderState", "client/renderer/entity/state/EntityRenderState",
+            "EquipmentSlot", "world/entity/EquipmentSlot",
+            "Vec3", "world/phys/Vec3",
+            "String", "/java/lang/String",
+            "Component", "network/chat/Component",
+            "BlockHitResult", "world/phys/BlockHitResult",
+            "AdAstraItemResult", "/earth/terrarium/adastra/compat264/InteractionResultHolderCompat",
+            "AdAstraBlockResult", "/earth/terrarium/adastra/compat264/ItemInteractionResultCompat"
     };
 
     private static String descriptor(String type) {
@@ -114,7 +133,8 @@ public final class PatchDeadOverrides {
     /**
      * Name of the old method (then " > " and the new name, if it changed), parameters of the old method (* for any
      * single one), parameters of the new method, result, and what the old method gets: a number is a parameter of the
-     * new method, counted from 1. After a colon follows a conversion. Other words are fixed values.
+     * new method, counted from 1. After a colon follows a conversion. Other words are fixed values or fields. The
+     * result is "old > new" if it changed too.
      */
     private record Rule(String name, String oldParameters, String newParameters, String result, String arguments) {
         String oldName() {
@@ -125,14 +145,22 @@ public final class PatchDeadOverrides {
             return name.substring(name.lastIndexOf(' ') + 1);
         }
 
+        String oldResult() {
+            return result.split(" > ")[0];
+        }
+
+        String newResult() {
+            return result.substring(result.lastIndexOf(' ') + 1);
+        }
+
         String newDesc() {
-            return descriptor(newParameters, result);
+            return descriptor(newParameters, newResult());
         }
 
         boolean matches(MethodNode method) {
             if (!method.name.equals(oldName()) || (method.access & (ACC_STATIC | ACC_SYNTHETIC)) != 0) return false;
             return oldParameters.equals("*") ? Type.getArgumentTypes(method.desc).length == 1
-                    : method.desc.equals(descriptor(oldParameters, result));
+                    : method.desc.equals(descriptor(oldParameters, oldResult()));
         }
     }
 
@@ -267,8 +295,77 @@ public final class PatchDeadOverrides {
                 "List", "1:cast 4"),
         new Rule("blockedByItem", "LivingEntity",
                 "LivingEntity DamageSource float boolean",
-                "void", "1")
+                "void", "1"),
+        new Rule("entityInside", "BlockState Level BlockPos Entity",
+                "BlockState Level BlockPos Entity InsideBlockEffectApplier boolean",
+                "void", "1 2 3 4"),
+        new Rule("getAnalogOutputSignal", "BlockState Level BlockPos",
+                "BlockState Level BlockPos Direction",
+                "int", "1 2 3"),
+        new Rule("isPathfindable", "BlockState BlockGetter BlockPos PathComputationType",
+                "BlockState PathComputationType",
+                "boolean", "1 empty origin 2"),
+        new Rule("onCaughtFire", "BlockState Level BlockPos Direction LivingEntity",
+                "BlockState Level BlockPos Direction LivingEntity ItemStack",
+                "boolean", "1 2 3 4 5"),
+        new Rule("onCaughtFire", "BlockState Level BlockPos Direction LivingEntity",
+                "BlockState Level BlockPos Direction LivingEntity ItemStack",
+                "void > boolean", "1 2 3 4 5"),
+        new Rule("appendHoverText", "ItemStack TooltipContext List TooltipFlag",
+                "ItemStack TooltipContext TooltipDisplay Consumer TooltipFlag",
+                "void", "1 2 4:lines 5"),
+        new Rule("getDescriptionId > getName", "ItemStack",
+                "ItemStack",
+                "String > Component", "1"),
+        new Rule("inventoryTick", "ItemStack Level Entity int boolean",
+                "ItemStack ServerLevel Entity EquipmentSlot",
+                "void", "1 2 3 false false"),
+        new Rule("shouldDropLoot", "",
+                "ServerLevel",
+                "boolean", ""),
+        new Rule("getExperienceReward > getBaseExperienceReward", "",
+                "ServerLevel",
+                "int", ""),
+        new Rule("handleAirSupply", "int",
+                "ServerLevel int",
+                "void", "2"),
+        new Rule("wantsToPickUp", "ItemStack",
+                "ServerLevel ItemStack",
+                "boolean", "2"),
+        new Rule("onInsideBlock", "BlockState",
+                "BlockState BooleanSupplier",
+                "void", "1"),
+        new Rule("lerpMotion", "double double double",
+                "Vec3",
+                "void", "1:x 1:y 1:z"),
+        new Rule("swing", "InteractionHand",
+                "InteractionHand SwingAnimation",
+                "void", "1"),
+        new Rule("interact", "Player InteractionHand",
+                "Player InteractionHand Vec3",
+                "InteractionResult", "1 2"),
+        new Rule("checkAndPerformAttack", "LivingEntity double",
+                "LivingEntity",
+                "void", "1 distance"),
+        new Rule("translateToHand", "HumanoidArm PoseStack",
+                "EntityRenderState HumanoidArm PoseStack",
+                "void", "2 3"),
+        new Rule("onPress", "",
+                "InputWithModifiers",
+                "void", ""),
+        new Rule("hasClickedOutside", "double double int int",
+                "double double",
+                "boolean", "1 2 leftPos topPos"),
+        new Rule("use", "Level Player InteractionHand",
+                "Level Player InteractionHand",
+                "AdAstraItemResult > InteractionResult", "1 2 3"),
+        new Rule("useItemOn", "ItemStack BlockState Level BlockPos Player InteractionHand BlockHitResult",
+                "ItemStack BlockState Level BlockPos Player InteractionHand BlockHitResult",
+                "AdAstraBlockResult > InteractionResult", "1 2 3 4 5 6 7")
     };
+
+    /** Local variable after the parameters of appendHoverText. */
+    private static final int LINES = 6;
 
     private static void argument(MethodNode code, String argument, Type[] parameters, Type wanted) {
         switch (argument) {
@@ -278,6 +375,18 @@ public final class PatchDeadOverrides {
             case "empty" -> code.visitFieldInsn(GETSTATIC, LEVEL + "EmptyBlockGetter", "INSTANCE",
                     "L" + LEVEL + "EmptyBlockGetter;");
             case "origin" -> code.visitFieldInsn(GETSTATIC, MC + "core/BlockPos", "ZERO", "L" + MC + "core/BlockPos;");
+            case "leftPos", "topPos" -> {
+                code.visitVarInsn(ALOAD, 0);
+                code.visitFieldInsn(GETFIELD, MC + "client/gui/screens/inventory/AbstractContainerScreen", argument, "I");
+            }
+            case "distance" -> { // mob.distanceToSqr(target)
+                code.visitVarInsn(ALOAD, 0);
+                code.visitFieldInsn(GETFIELD, MC + "world/entity/ai/goal/MeleeAttackGoal", "mob",
+                        "L" + MC + "world/entity/PathfinderMob;");
+                code.visitVarInsn(ALOAD, 1);
+                code.visitMethodInsn(INVOKEVIRTUAL, MC + "world/entity/Entity", "distanceToSqr",
+                        "(L" + MC + "world/entity/Entity;)D", false);
+            }
             case "random" -> { // new Random(random.nextLong())
                 code.visitTypeInsn(NEW, "java/util/Random");
                 code.visitInsn(DUP);
@@ -293,6 +402,15 @@ public final class PatchDeadOverrides {
                 switch (parts.length == 1 ? "" : parts[1]) {
                     case "" -> { }
                     case "float" -> code.visitInsn(D2F);
+                    case "x", "y", "z" -> code.visitFieldInsn(GETFIELD, MC + "world/phys/Vec3", parts[1], "D");
+                    case "lines" -> { // the new list stays in a local variable, bridge() passes its lines on
+                        code.visitInsn(POP);
+                        code.visitTypeInsn(NEW, "java/util/ArrayList");
+                        code.visitInsn(DUP);
+                        code.visitMethodInsn(INVOKESPECIAL, "java/util/ArrayList", "<init>", "()V", false);
+                        code.visitInsn(DUP);
+                        code.visitVarInsn(ASTORE, LINES);
+                    }
                     case "cast" -> code.visitTypeInsn(CHECKCAST, wanted.getInternalName());
                     case "level" -> code.visitMethodInsn(INVOKEVIRTUAL, MC + "world/entity/player/Player", "level",
                             "()L" + LEVEL + "Level;", false);
@@ -306,6 +424,11 @@ public final class PatchDeadOverrides {
         }
     }
 
+    private static void interactionResult(MethodNode code, String name, String type) {
+        String result = MC + "world/InteractionResult";
+        code.visitFieldInsn(GETSTATIC, result, name, "L" + result + "$" + type + ";");
+    }
+
     private static MethodNode bridge(ClassNode owner, MethodNode old, Rule rule) {
         MethodNode code = new MethodNode(ACC_PUBLIC, rule.newName(), rule.newDesc(), null, null);
         Type[] parameters = Type.getArgumentTypes(rule.newDesc()), wanted = Type.getArgumentTypes(old.desc);
@@ -314,6 +437,33 @@ public final class PatchDeadOverrides {
         code.visitVarInsn(ALOAD, 0);
         for (int i = 0; i < arguments.length; i++) argument(code, arguments[i], parameters, wanted[i]);
         code.visitMethodInsn(INVOKEVIRTUAL, owner.name, old.name, old.desc, false);
+        if (rule.arguments.contains(":lines")) {
+            code.visitVarInsn(ALOAD, LINES);
+            code.visitVarInsn(ALOAD, 4);
+            code.visitMethodInsn(INVOKEVIRTUAL, "java/util/ArrayList", "forEach", "(Ljava/util/function/Consumer;)V",
+                    false);
+        }
+        switch (rule.result) {
+            case "void > boolean" -> code.visitInsn(ICONST_1);
+            case "String > Component" -> code.visitMethodInsn(INVOKESTATIC, MC + "network/chat/Component",
+                    "translatable", "(Ljava/lang/String;)L" + MC + "network/chat/MutableComponent;", true);
+            case "AdAstraItemResult > InteractionResult" -> { // these methods always return "pass"
+                code.visitInsn(POP);
+                interactionResult(code, "PASS", "Pass");
+            }
+            case "AdAstraBlockResult > InteractionResult" -> {
+                Label pass = new Label();
+                String result = Type.getReturnType(old.desc).getInternalName();
+                code.visitFieldInsn(GETSTATIC, result, "SUCCESS", "L" + result + ";");
+                code.visitJumpInsn(IF_ACMPNE, pass);
+                interactionResult(code, "SUCCESS", "Success");
+                code.visitInsn(ARETURN);
+                code.visitLabel(pass);
+                code.visitFrame(F_SAME, 0, null, 0, null);
+                interactionResult(code, "TRY_WITH_EMPTY_HAND", "TryEmptyHandInteraction");
+            }
+            default -> { }
+        }
         code.visitInsn(Type.getReturnType(rule.newDesc()).getOpcode(IRETURN));
         code.visitMaxs(0, 0);
         code.visitEnd();
