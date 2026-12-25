@@ -1,0 +1,13 @@
+{
+  "id": "port-26-slice32-ftb",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Fix FTB-Suite SDL3 input/cursors, P0 crashes, dropBookOnDeath, barriers, and teams/xmod bugs",
+  "description": "Adds port/tools/patch_swarm_v25_slice32_ftb_26_4.py fixing proven bugs across FTB-Suite-26.4.jar (ftblibrary, ftbteams, ftbquests, ftbxmodcompat) including BaseScreen IOOBE, TextBox/Key/EditConfig/NBTEditor/MyTeam SDL3 scancodes, CursorType EW/NS resize, Color4I IOOBE, ScrollBar/ChapterPanel Math.clamp IAE, RainbowIconRenderer alpha, ImageIconRenderer tileSize loop, MultilineTextBox focus, NeoBlockEntityTransferImpl stack count, ClientTeamManagerImpl offline UUID in updatePresence, PartyTeam kickPlayerForcibly rank/self bug, NeoEventHandler inverted dropBookOnDeath, QuestBarrierBlock/PermissionsHelper dedicated-server/client safety, BaseBarrierBlockEntity TeleportData, ViewQuestLinksButton gotoLink, Quest.removeDependency, FTBQuestsNetClient syncEditingMode, QuestCategory background draw, and BarrierComponentProvider null guard.",
+  "depends_on": [],
+  "touches": [
+    "port/tools/patch_swarm_v25_slice32_ftb_26_4.py"
+  ],
+  "notes": "Wave 3 Slice 32; port/jar-patches.json intentionally untouched for batch registration by w3-qa-4."
+}
