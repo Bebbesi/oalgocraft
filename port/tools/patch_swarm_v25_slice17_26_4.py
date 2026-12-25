@@ -2909,7 +2909,19 @@ public class PatchSlice17 {
             case "com/supermartijn642/rechiseled/mixin/VegetationBlockMixin.class" -> {
                 MethodNode m = findMethod(cn, "mayPlaceOn", null);
                 if (m == null) die("VegetationBlockMixin.mayPlaceOn missing");
-                if (hasFieldRef(m, "net/minecraft/world/level/block/Blocks", "FARMLAND", null)) return;
+                // Repair previously emitted non-erased BlockState.is(Block)Z -> TypedInstance.is(Object)Z
+                if (hasFieldRef(m, "net/minecraft/world/level/block/Blocks", "FARMLAND", null)) {
+                    for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
+                        if (n instanceof MethodInsnNode mi
+                                && mi.owner.equals("net/minecraft/world/level/block/state/BlockState")
+                                && mi.name.equals("is")
+                                && mi.desc.equals("(Lnet/minecraft/world/level/block/Block;)Z")) {
+                            mi.desc = "(Ljava/lang/Object;)Z";
+                            changed[0] = true;
+                        }
+                    }
+                    return;
+                }
                 clearExceptionsAndCode(m);
                 LabelNode ok = new LabelNode(), nope = new LabelNode();
                 InsnList ins = m.instructions;
@@ -2917,7 +2929,7 @@ public class PatchSlice17 {
                 ins.add(new JumpInsnNode(Opcodes.IFEQ, nope));
                 ins.add(new VarInsnNode(Opcodes.ALOAD, 2));
                 ins.add(new FieldInsnNode(Opcodes.GETSTATIC, "net/minecraft/world/level/block/Blocks", "FARMLAND", "Lnet/minecraft/world/level/block/Block;"));
-                ins.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/level/block/state/BlockState", "is", "(Lnet/minecraft/world/level/block/Block;)Z", false));
+                ins.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/level/block/state/BlockState", "is", "(Ljava/lang/Object;)Z", false));
                 ins.add(new JumpInsnNode(Opcodes.IFNE, ok));
                 ins.add(new VarInsnNode(Opcodes.ALOAD, 2));
                 ins.add(new VarInsnNode(Opcodes.ALOAD, 3));
