@@ -1336,16 +1336,16 @@
      "title": "Craft: Amaramber Bricks",
      "title_it": "Crea: Amaramber Mattoni",
      "description": [
-      "Make Amaramber Bricks (stonecutting).",
+      "Make Amaramber Bricks (crafting).",
       "From: Block of Raw Amaramber"
      ],
      "description_it": [
-      "Crea Amaramber Bricks (tagliapietre).",
+      "Crea Amaramber Mattoni (fabbricazione).",
       "Ingredienti: Block of Raw Amaramber"
      ],
      "depth": 2,
      "ingredients": [
-      "eternal_starlight:raw_amaramber_block"
+      "eternal_starlight:amaramber_ingot"
      ],
      "tasks": [
       {
@@ -1686,7 +1686,7 @@
       "From: Block of Golem Steel"
      ],
      "description_it": [
-      "Crea Golem Steel Tiles (fabbricazione).",
+      "Crea Golem Acciaio Tiles (fabbricazione).",
       "Ingredienti: Block of Golem Steel"
      ],
      "depth": 2,
@@ -1877,7 +1877,7 @@
       "From: Block of Oxidized Golem Steel"
      ],
      "description_it": [
-      "Crea Oxidized Golem Steel Tiles (fabbricazione).",
+      "Crea Oxidized Golem Acciaio Tiles (fabbricazione).",
       "Ingredienti: Block of Oxidized Golem Steel"
      ],
      "depth": 2,
@@ -10007,14 +10007,14 @@
      "ns": "ad_astra",
      "biome": "ad_astra:orbit",
      "dimension": "ad_astra:glacio_orbit",
-     "title": "Discover: Space (Ad Astra)",
-     "title_it": "Scopri: Space (Ad Astra)",
+     "title": "Discover: Space (Glacio Orbit)",
+     "title_it": "Scopri: Spazio (Orbita di Glacio)",
      "description": [
       "Find the Space biome (Glacio Orbit).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Space (Glacio Orbit).",
+      "Trova il bioma Space (Orbita di Glacio).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10151,14 +10151,14 @@
      "ns": "ad_astra",
      "biome": "ad_astra:orbit",
      "dimension": "ad_astra:mars_orbit",
-     "title": "Discover: Space (Ad Astra)",
-     "title_it": "Scopri: Space (Ad Astra)",
+     "title": "Discover: Space (Mars Orbit)",
+     "title_it": "Scopri: Spazio (Orbita di Marte)",
      "description": [
       "Find the Space biome (Mars Orbit).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Space (Mars Orbit).",
+      "Trova il bioma Space (Orbita di Marte).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10223,14 +10223,14 @@
      "ns": "ad_astra",
      "biome": "ad_astra:orbit",
      "dimension": "ad_astra:mercury_orbit",
-     "title": "Discover: Space (Ad Astra)",
-     "title_it": "Scopri: Space (Ad Astra)",
+     "title": "Discover: Space (Mercury Orbit)",
+     "title_it": "Scopri: Spazio (Orbita di Mercurio)",
      "description": [
       "Find the Space biome (Mercury Orbit).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Space (Mercury Orbit).",
+      "Trova il bioma Space (Orbita di Mercurio).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10331,14 +10331,14 @@
      "ns": "ad_astra",
      "biome": "ad_astra:orbit",
      "dimension": "ad_astra:venus_orbit",
-     "title": "Discover: Space (Ad Astra)",
-     "title_it": "Scopri: Space (Ad Astra)",
+     "title": "Discover: Space (Venus Orbit)",
+     "title_it": "Scopri: Spazio (Orbita di Venere)",
      "description": [
       "Find the Space biome (Venus Orbit).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Space (Venus Orbit).",
+      "Trova il bioma Space (Orbita di Venere).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,

@@ -149,6 +149,7 @@ def mod_display_names():
             name = re.search(r'displayName\s*=\s*"([^"]+)"', block)
             if mid and name and "${" not in name.group(1):
                 out.setdefault(mid.group(1), clean(name.group(1)))
+    out.update(MOD_DISPLAY_OVERRIDES)
     return out
 
 
@@ -236,9 +237,59 @@ LANDMARK_NOISE = re.compile(r"(^|_)(small|medium|large|big|huge|tiny|mini|normal
                             r"crimson|warped|basalt|soul|sand|red|variant|var|v|alt|type|style|ruined)(?=_|$)")
 
 
-# Creatures that only exist as someone's summon, clone or projectile cannot be hunted in the wild.
+# Creatures that only exist as someone's summon, clone, sub-part, or technical variant cannot be hunted normally.
 SUMMONED = re.compile(r"(servant|lackey|controlled|summoned|minion|_ally|^ally_|familiar|clone|illusion|"
-                      r"phantom_?spirit|spectral|_projectile|_bolt|_spell|tamed|companion|decoy|totem_)")
+                      r"phantom_?spirit|spectral|_projectile|_bolt|_spell|tamed|companion|decoy|totem_|"
+                      r"totemic_wall|totemic_bomb|guardian_wither|pile_of_bones|riding_felsteed|"
+                      r"lord_pumpkinhead_head|missionary_raider|_not_despawn|_copy$|_withouta?_horse|"
+                      r"_stage_2$|_head$|_part$|_tentacle$|_fireball$|_left$|_right$)")
+BESTIARY_EXCLUDE_EXACT = {
+    "goety:black_wolf",        # duplicate of goety:hostile_black_wolf
+    "goety:redstone_golem",    # duplicate of goety:hostile_redstone_golem
+}
+KNOWN_BOSSES = {
+    "draconicevolution:draconic_guardian",
+    "aquamirae:captain_cornelia",
+    "legendary_monsters:overgrown_colossus",
+    "legendary_monsters:ancient_guardian",
+    "legendary_monsters:withered_abomination",
+    "legendary_monsters:frostbitten_golem",
+    "bloxysstructures:inferno_hydra",
+    "bloxysstructures:mushroom_king",
+    "bloxysstructures:quantum_guardian",
+}
+ENTITY_AGE_OVERRIDES = {
+    "legendary_monsters:overgrown_colossus": 9,
+}
+MOD_DISPLAY_OVERRIDES = {
+    "cataclysm": "Cataclysm",
+    "mes": "Moog's End Structures",
+    "mvs": "Moog's Voyager Structures",
+    "trek": "Trek",
+    "nova_structures": "Nova Structures",
+    "towns_and_towers": "Towns and Towers",
+    "legendary_monsters": "Legendary Monsters",
+    "battle_towers": "Battle Towers",
+}
+UNPACK_SUFFIXES = ("_block", "_sack", "_crate", "_slab", "_wall", "_stairs", "_gear", "_bale")
+
+
+def _recipe_penalty(item: str, rtype: str, ing: list[str]) -> int:
+    """Penalize reverse block/slab/sack->base unpack recipes so forward crafting/smelting routes win."""
+    if len(ing) == 1:
+        src = ing[0].split(":", 1)[-1]
+        dst = item.split(":", 1)[-1]
+        if any(src.endswith(s) for s in UNPACK_SUFFIXES) and not any(dst.endswith(s) for s in UNPACK_SUFFIXES):
+            return 1
+    return 0
+
+
+def _age_chapter_icon(kind: str, age: int, default_icon: str) -> str:
+    if kind == "resources" and age < 5:
+        return {1: "minecraft:flint", 2: "minecraft:coal", 3: "minecraft:copper_ingot", 4: "mekanism:ingot_bronze"}[age]
+    if kind == "bestiary" and age < 5:
+        return "minecraft:wooden_sword" if age == 1 else "minecraft:stone_sword"
+    return default_icon
 DUNGEON_WORDS = re.compile(r"(dungeon|castle|fortress|keep|citadel|stronghold|catacomb|crypt|tomb|lair|sanctum|"
                            r"arena|labyrinth|maze|temple|monastery|cathedral|ziggurat|pyramid|mineshaft|prison|"
                            r"vault|bastion|outpost|fort|tower|blimp|airship)")
@@ -292,8 +343,9 @@ def build(d: Data):
                 continue
             m_age = recipe_machine_age(rtype, d.ns_age)
             a = max([d.age.get(item, 16), m_age] + [d.age.get(i, 16) for i in ing])
-            if best is None or a < best[0] or (a == best[0] and len(ing) < len(best[2])):
-                best = (a, rtype, ing)
+            pen = _recipe_penalty(item, rtype, ing)
+            if best is None or (a, pen, len(ing)) < (best[0], best[3], len(best[2])):
+                best = (a, rtype, ing, pen)
         if best and best[0] <= 16:
             craft_age[item], chosen[item] = best[0], (best[1], best[2])
 
@@ -384,11 +436,18 @@ def build(d: Data):
         if e.get("category") != "monster" or e.get("summonable") != "true":
             continue
         en, it = d.name(("entity",), eid)
-        if not en or TECHNICAL.search(path) or SUMMONED.search(path):
+        if not en or TECHNICAL.search(path) or SUMMONED.search(path) or eid in BESTIARY_EXCLUDE_EXACT:
             continue
         tags = set(filter(None, e.get("tags", "").split(",")))
-        boss = "c:bosses" in tags or "forge:bosses" in tags or path in ("wither", "ender_dragon", "warden", "elder_guardian")
-        if ns == "minecraft":
+        boss = (
+            eid in KNOWN_BOSSES
+            or "c:bosses" in tags
+            or "forge:bosses" in tags
+            or path in ("wither", "ender_dragon", "warden", "elder_guardian")
+        )
+        if eid in ENTITY_AGE_OVERRIDES:
+            age = ENTITY_AGE_OVERRIDES[eid]
+        elif ns == "minecraft":
             age = MC_ENTITY_AGE.get(path, 1)
         else:
             age = max(int(d.ns_age.get(ns, 16)), d.ns_dim_age.get(ns, 0))
@@ -486,10 +545,11 @@ def organise(quests, d: Data):
             chapters.append({"slug": f"w_misc_{n}", "title": f"Workshop: Miscellany {n}", "title_it": f"Officina: Varie {n}",
                              "icon": chunk[0]["item"], "quests": chunk})
         for kind in KIND_CHAPTERS:
-            chapters += kind_chapters(kind, [q for q in qs if q["kind"] == kind])
+            chapters += kind_chapters(kind, [q for q in qs if q["kind"] == kind], age=age)
         for ch in chapters:
             wire(age, ch, by_item)
         out[age] = chapters
+    out.update(MOD_DISPLAY_OVERRIDES)
     return out
 
 
@@ -499,9 +559,10 @@ KIND_CHAPTERS = {"resources": ("Resources", "Risorse", "minecraft:raw_iron"),
                  "landmarks": ("Landmarks", "Luoghi notevoli", "minecraft:map")}
 
 
-def kind_chapters(kind, quests):
+def kind_chapters(kind, quests, age: int = 5):
     """One Age's Resources/Bestiary/Atlas/Landmarks quests in chapters of at most WORKSHOP_CHAPTER."""
     en, it, icon = KIND_CHAPTERS[kind]
+    icon = _age_chapter_icon(kind, age, icon)
     lst = sorted(quests, key=lambda q: (q["ns"], q["key"]))
     chapters = []
     for part in range(0, len(lst), WORKSHOP_CHAPTER):
@@ -660,6 +721,21 @@ STATION_IT = {
     "magenta dye blowing": "soffiatura colorata",
 }
 
+DIM_EN = {
+    "age07": "Arcane Realm",
+    "age09": "Voltaic Realm",
+    "age13": "Celestial Realm",
+    "age14": "Fractured Realm",
+    "age15": "Oblivion",
+    "age16": "Singularity",
+    "earth orbit": "Earth Orbit",
+    "moon orbit": "Moon Orbit",
+    "mars orbit": "Mars Orbit",
+    "venus orbit": "Venus Orbit",
+    "mercury orbit": "Mercury Orbit",
+    "glacio orbit": "Glacio Orbit",
+}
+
 DIM_IT = {
     "overworld": "Overworld",
     "the nether": "Nether",
@@ -676,6 +752,19 @@ DIM_IT = {
     "mercury": "Mercurio",
     "glacio": "Glacio",
     "adventure realm": "Reame dell'Avventura",
+    "pocket dimension": "Dimensione Tascabile",
+    "age07": "Regno Arcano",
+    "age09": "Regno Voltaico",
+    "age13": "Regno Celeste",
+    "age14": "Regno Fratturato",
+    "age15": "Oblio",
+    "age16": "Singolarità",
+    "earth orbit": "Orbita Terrestre",
+    "moon orbit": "Orbita Lunare",
+    "mars orbit": "Orbita di Marte",
+    "venus orbit": "Orbita di Venere",
+    "mercury orbit": "Orbita di Mercurio",
+    "glacio orbit": "Orbita di Glacio",
 }
 
 # Clean Italian noun glossary for common modded structure, biome, mob/boss, and material words
@@ -1156,17 +1245,25 @@ def _safe_text(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
+def _clean_labels(s: str, italian: bool = False) -> str:
+    s = s.replace("L_Ender's Cataclysm 1.21.1", "Cataclysm")
+    s = s.replace("Smithing_Template", "Modello di Forgiatura" if italian else "Smithing Template")
+    for raw, pretty in MOD_DISPLAY_OVERRIDES.items():
+        s = s.replace(f"({raw})", f"({pretty})")
+    dim_map = DIM_IT if italian else DIM_EN
+    for raw_d, pretty_d in dim_map.items():
+        s = re.sub(rf"\({re.escape(raw_d)}\)", f"({pretty_d})", s, flags=re.IGNORECASE)
+    return _safe_text(s)
+
+
 def _localize_desc_it(q: dict[str, Any]) -> list[str]:
-    lines = [_safe_text(x) for x in q.get("description_it", q.get("description", []))]
+    lines = [_clean_labels(x, italian=True) for x in q.get("description_it", q.get("description", []))]
     if q["kind"] == "workshop" and lines:
         m = re.search(r"\(([^)]+)\)(\.?)$", lines[0])
         if m:
             st = m.group(1)
             ita = translate_station_it(st)
             lines[0] = lines[0][:m.start()] + f"({ita}){m.group(2)}"
-    elif q["kind"] == "atlas" and lines:
-        for dim_en, dim_it in DIM_IT.items():
-            lines[0] = re.sub(rf"\({re.escape(dim_en)}\)", f"({dim_it})", lines[0], flags=re.IGNORECASE)
     return lines or [f"Missione facoltativa del Codice ({AGE_TITLES_IT[q['age'] - 1]})."]
 
 
@@ -1577,17 +1674,18 @@ def unify_codex():
 
 
 def polish_codex():
-    """Polish existing quests/codex/codex_01..16.json in-place without changing any quest keys or IDs:
-    1. Gate workshop recipe citations by machine Age (re-picking an Age-safe recipe from recipes.tsv(.xz) if present).
-    2. Translate 100% of recipe stations in description_it using STATION_IT.
-    3. Localize untranslated English nouns in title_it and dimension names in Atlas description_it.
+    """Polish existing quests/codex/codex_01..16.json in-place:
+    1. Fix misclassified bosses (Chaos Guardian, Cataclysm/Aquamirae/LegendaryMonsters/Bloxys) & move Overgrown Colossus -> Age 9.
+    2. Prune sub-entity/technical/duplicate bestiary quests matching SUMMONED / BESTIARY_EXCLUDE_EXACT.
+    3. Gate workshop recipe citations by machine Age & penalize reverse block/slab/sack unpack recipes.
+    4. Translate 100% of recipe stations in description_it, localize nouns/dims/mod labels, and fix Age 1-4 chapter icons.
     """
     codex = load_codex()
     if not codex:
         raise SystemExit("no quests/codex/codex_*.json found to polish")
     cfg = json.loads(AGES_JSON.read_text(encoding="utf-8"))
     ns_age = {k: int(v) for k, v in cfg.get("namespaces", {}).items()}
-    _, ages_map, _, _, _ = _registry_sets()
+    valid_items, ages_map, _, _, _ = _registry_sets()
     recipes: dict[str, list[tuple[str, list[str]]]] = defaultdict(list)
     rec_text = _read_reg_text("recipes.tsv")
     if rec_text:
@@ -1597,22 +1695,83 @@ def polish_codex():
                 ing = [i for i in parts[4].split(",") if i and i != "minecraft:air"]
                 recipes[parts[2]].append((parts[1], ing))
 
-    gated = stations_fixed = titles_localized = 0
+    gated = stations_fixed = titles_localized = bosses_fixed = pruned = icons_fixed = moved_entities = 0
+    relocated: dict[int, list[dict[str, Any]]] = defaultdict(list)
+
     for age, chapters in sorted(codex.items()):
         age_it = AGE_TITLES_IT[age - 1]
         for ch in chapters:
+            # Fix Age-unsafe chapter icons (e.g. raw_iron / iron_sword / void_worm_effigy on Ages 1-4)
+            slug = ch.get("slug", "")
+            ch_kind = slug.split("_")[0]
+            ch_icon = ch.get("icon", "")
+            new_ch_icon = _age_chapter_icon(ch_kind, age, ch_icon)
+            if new_ch_icon == ch_icon and (ch_icon == "alexsmobs:void_worm_effigy" or (ch_icon in ages_map and ages_map[ch_icon] > age)):
+                safe_q = next(
+                    (q.get("item") for q in ch["quests"]
+                     if q.get("item") and q["item"] != "alexsmobs:void_worm_effigy" and ages_map.get(q["item"], 99) <= age),
+                    None,
+                )
+                new_ch_icon = safe_q or "minecraft:book"
+            if new_ch_icon != ch_icon:
+                ch["icon"] = new_ch_icon
+                icons_fixed += 1
+            ch["title"] = _clean_labels(ch.get("title", ""), italian=False)
+            ch["title_it"] = _clean_labels(ch.get("title_it", ch.get("title", "")), italian=True)
+            for raw_m, pretty_m in MOD_DISPLAY_OVERRIDES.items():
+                if ch["title"].endswith(f": {raw_m}"):
+                    ch["title"] = ch["title"][:-len(raw_m)] + pretty_m
+                if ch["title_it"].endswith(f": {raw_m}"):
+                    ch["title_it"] = ch["title_it"][:-len(raw_m)] + pretty_m
+
+            kept_quests = []
             for q in ch["quests"]:
                 if q["kind"] == "entry":
+                    q["icon"] = ch["icon"]
+                    q["title"] = ch["title"]
+                    q["title_it"] = ch["title_it"]
+                    q["description"] = [_clean_labels(x, italian=False) for x in q.get("description", [])]
+                    q["description_it"] = [_clean_labels(x, italian=True) for x in q.get("description_it", [])]
+                    kept_quests.append(q)
                     continue
-                # 1. Machine-Age gating on workshop quests
+
+                # 1. Bestiary: prune sub-entities/dupes, fix misclassified bosses & entity Age overrides
+                if q["kind"] == "bestiary":
+                    eid = q.get("entity", "")
+                    epath = eid.split(":", 1)[-1]
+                    if eid in BESTIARY_EXCLUDE_EXACT or SUMMONED.search(epath) or TECHNICAL.search(epath):
+                        pruned += 1
+                        continue
+                    target_age = ENTITY_AGE_OVERRIDES.get(eid, age)
+                    if eid in KNOWN_BOSSES and not q.get("boss"):
+                        q["boss"] = True
+                        if q.get("tasks"):
+                            q["tasks"][0]["count"] = 1
+                        q["rewards"] = [{"type": "xp", "amount": 60 + 10 * target_age}]
+                        en_n = _clean_labels(q["title"].removeprefix("Hunt: ").removeprefix("Defeat "), italian=False)
+                        it_n = _clean_labels(q.get("title_it", en_n).removeprefix("Caccia: ").removeprefix("Sconfiggi "), italian=True)
+                        q["title"] = f"Defeat {en_n}"
+                        q["title_it"] = f"Sconfiggi {it_n}"
+                        q["description"] = [f"Defeat {en_n}.", "Prepare armor and food before you go."]
+                        q["description_it"] = [f"Sconfiggi {it_n}.", "Prepara armatura e cibo prima di partire."]
+                        bosses_fixed += 1
+                    if target_age != age:
+                        q["age"] = target_age
+                        q["rewards"] = [{"type": "xp", "amount": (60 + 10 * target_age) if q.get("boss") else (8 + 3 * target_age)}]
+                        relocated[target_age].append(q)
+                        moved_entities += 1
+                        continue
+
+                # 2. Machine-Age gating + unpack penalty on workshop quests
                 if q["kind"] == "workshop" and q.get("description"):
                     m = re.search(r"\(([^)]+)\)\.?$", q["description"][0])
                     item = q.get("item", "")
                     if m and item and item in recipes:
                         st = m.group(1)
                         matching = [rt for rt, _ in recipes[item] if rt.split(":")[-1].replace("_", " ") == st]
-                        if matching and min(recipe_machine_age(rt, ns_age) for rt in matching) > age:
-                            # Pick cheapest Age-safe recipe for this item
+                        needs_machine_fix = bool(matching and min(recipe_machine_age(rt, ns_age) for rt in matching) > age)
+                        needs_unpack_fix = bool(len(q.get("ingredients", [])) == 1 and _recipe_penalty(item, st, q["ingredients"]) > 0)
+                        if needs_machine_fix or needs_unpack_fix:
                             best = None
                             for rt, ing in recipes[item]:
                                 if not ing or item in ing:
@@ -1621,16 +1780,23 @@ def polish_codex():
                                     continue
                                 if any(ages_map.get(i, 16) > age for i in ing):
                                     continue
-                                if best is None or len(ing) < len(best[1]):
-                                    best = (rt, ing)
-                            en_name = _safe_text(q["title"]).removeprefix("Craft: ")
+                                pen = _recipe_penalty(item, rt, ing)
+                                if best is None or (pen, len(ing)) < (best[2], len(best[1])):
+                                    best = (rt, ing, pen)
+                            en_name = _clean_labels(q["title"], italian=False).removeprefix("Craft: ")
                             it_name = _localized_title_it(q).removeprefix("Crea: ")
-                            if best is not None:
+                            if best is not None and (needs_machine_fix or best[2] == 0):
                                 new_st = best[0].split(":")[-1].replace("_", " ")
                                 new_st_it = translate_station_it(new_st)
-                                q["description"][0] = f"Make {en_name} ({new_st})."
-                                q["description_it"][0] = f"Crea {it_name} ({new_st_it})."
-                            else:
+                                new_d0 = f"Make {en_name} ({new_st})."
+                                new_d0_it = f"Crea {it_name} ({new_st_it})."
+                                new_ings = list(dict.fromkeys(best[1]))
+                                if new_d0 != q["description"][0] or new_ings != q.get("ingredients", []):
+                                    q["description"][0] = new_d0
+                                    q["description_it"][0] = new_d0_it
+                                    q["ingredients"] = new_ings
+                                    gated += 1
+                            elif needs_machine_fix:
                                 q["description"] = [
                                     f"Obtain {en_name} for your Age {age} workshop.",
                                     "Explore the world or check the recipe viewer for available routes.",
@@ -1639,27 +1805,63 @@ def polish_codex():
                                     f"Ottieni {it_name} per la tua officina dell'{age_it}.",
                                     "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili.",
                                 ]
-                            gated += 1
-                # 2. Translate recipe station in description_it (and Atlas dimension names)
+                                gated += 1
+
+                # 3. Disambiguate Ad Astra "Space" biome titles with planet orbit name
+                if q["kind"] == "atlas" and q.get("dimension") and (
+                    q.get("biome") in ("ad_astra:space", "ad_astra:orbit")
+                    or q.get("title", "").startswith("Discover: Space")
+                ):
+                    dim_slug = q["dimension"].split(":", 1)[-1].replace("_", " ")
+                    dim_en = DIM_EN.get(dim_slug.lower(), dim_slug.title())
+                    dim_it = DIM_IT.get(dim_slug.lower(), dim_en)
+                    q["title"] = f"Discover: Space ({dim_en})"
+                    q["title_it"] = f"Scopri: Spazio ({dim_it})"
+
+                # 4. Clean mod/dim labels & translate recipe stations in description_it
+                q["title"] = _clean_labels(q["title"], italian=False)
+                q["description"] = [_clean_labels(x, italian=False) for x in q.get("description", [])]
                 old_desc_it = list(q.get("description_it", []))
                 new_desc_it = _localize_desc_it(q)
                 if new_desc_it != old_desc_it:
                     q["description_it"] = new_desc_it
                     stations_fixed += 1
-                # 3. Localize untranslated English nouns in title_it
+
+                # 5. Localize untranslated English nouns in title_it
                 old_t_it = q.get("title_it", "")
-                new_t_it = _localized_title_it(q)
+                new_t_it = _clean_labels(_localized_title_it(q), italian=True)
                 if new_t_it != old_t_it:
                     q["title_it"] = new_t_it
                     titles_localized += 1
-                # Ensure zero bare &, {, } in all text fields
-                q["title"] = _safe_text(q["title"])
-                q["title_it"] = _safe_text(q["title_it"])
-                q["description"] = [_safe_text(x) for x in q.get("description", [])]
-                q["description_it"] = [_safe_text(x) for x in q.get("description_it", [])]
+
+                # Fix Age-unsafe quest icon on non-item quests (e.g. iron_sword on Ages 1-4)
+                if q["kind"] in ("bestiary", "resources") and q.get("icon"):
+                    new_qi = _age_chapter_icon(q["kind"], age, q["icon"])
+                    if new_qi != q["icon"]:
+                        q["icon"] = new_qi
+                        icons_fixed += 1
+                kept_quests.append(q)
+            ch["quests"] = kept_quests
+
+    # Place relocated bestiary bosses into their target Age's bestiary chapter
+    for target_age, qs in relocated.items():
+        chapters = codex.setdefault(target_age, [])
+        bch = next((c for c in chapters if c.get("slug", "").startswith("bestiary_")), None)
+        if bch is None:
+            bch = kind_chapters("bestiary", qs, age=target_age)[0]
+            wire(target_age, bch, {})
+            chapters.append(bch)
+        else:
+            root_key = next((x["key"] for x in bch["quests"] if x["kind"] == "entry"), f"a{target_age:02d}_start")
+            existing = {x["key"] for x in bch["quests"]}
+            for q in qs:
+                if q["key"] not in existing:
+                    q["depends_on"] = [root_key]
+                    bch["quests"].append(q)
 
     write_codex(codex)
-    print(f"Codex polish: machine-age gated={gated}, descriptions localized={stations_fixed}, titles localized={titles_localized}")
+    print(f"Codex polish: bosses={bosses_fixed}, moved={moved_entities}, pruned={pruned}, icons={icons_fixed}, "
+          f"machine/unpack={gated}, descriptions={stations_fixed}, titles={titles_localized}")
     return 0
 
 

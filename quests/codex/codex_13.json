@@ -241,7 +241,7 @@
      ],
      "depth": 2,
      "ingredients": [
-      "mysticalagriculture:tertium_block"
+      "mysticalagriculture:imperium_essence"
      ],
      "tasks": [
       {
@@ -279,7 +279,7 @@
      ],
      "depth": 3,
      "ingredients": [
-      "mysticalagriculture:imperium_block"
+      "mysticalagriculture:supremium_essence"
      ],
      "tasks": [
       {
@@ -436,7 +436,7 @@
      ],
      "depth": 4,
      "ingredients": [
-      "mysticalagriculture:supremium_block"
+      "mysticalagradditions:insanium_essence"
      ],
      "tasks": [
       {
@@ -3105,7 +3105,7 @@
      ],
      "depth": 24,
      "ingredients": [
-      "mysticalagriculture:prudentium_block"
+      "mysticalagriculture:tertium_essence"
      ],
      "tasks": [
       {
@@ -5528,7 +5528,7 @@
       "From: Ancient Wood Slab"
      ],
      "description_it": [
-      "Crea Ancient Wood Rod (fabbricazione).",
+      "Crea Antico Wood Barra (fabbricazione).",
       "Ingredienti: Ancient Wood Slab"
      ],
      "depth": 3,
@@ -7332,7 +7332,8 @@
      ],
      "depth": 1,
      "ingredients": [
-      "mysticalagradditions:imperium_coal_block"
+      "minecraft:coal",
+      "mysticalagriculture:imperium_essence"
      ],
      "tasks": [
       {
@@ -7370,7 +7371,8 @@
      ],
      "depth": 1,
      "ingredients": [
-      "mysticalagradditions:inferium_coal_block"
+      "minecraft:coal",
+      "mysticalagriculture:inferium_essence"
      ],
      "tasks": [
       {
@@ -7408,7 +7410,8 @@
      ],
      "depth": 1,
      "ingredients": [
-      "mysticalagradditions:insanium_coal_block"
+      "minecraft:coal",
+      "mysticalagradditions:insanium_essence"
      ],
      "tasks": [
       {
@@ -7446,7 +7449,8 @@
      ],
      "depth": 1,
      "ingredients": [
-      "mysticalagradditions:supremium_coal_block"
+      "minecraft:coal",
+      "mysticalagriculture:supremium_essence"
      ],
      "tasks": [
       {
@@ -7484,7 +7488,8 @@
      ],
      "depth": 1,
      "ingredients": [
-      "mysticalagradditions:tertium_coal_block"
+      "minecraft:coal",
+      "mysticalagriculture:tertium_essence"
      ],
      "tasks": [
       {
@@ -7858,7 +7863,8 @@
      ],
      "depth": 24,
      "ingredients": [
-      "mysticalagradditions:insanium_block"
+      "mysticalagriculture:supremium_essence",
+      "mysticalagriculture:infusion_crystal"
      ],
      "tasks": [
       {
@@ -11048,11 +11054,11 @@
      "title": "Discover: Radiant Sanctum",
      "title_it": "Scopri: Santuario Radioso",
      "description": [
-      "Find the Radiant Sanctum biome (Age13).",
+      "Find the Radiant Sanctum biome (Celestial Realm).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Santuario Radioso (Age13).",
+      "Trova il bioma Santuario Radioso (Regno Celeste).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -11084,11 +11090,11 @@
      "title": "Discover: Sunlit Archipelago",
      "title_it": "Scopri: Arcipelago Soleggiato",
      "description": [
-      "Find the Sunlit Archipelago biome (Age13).",
+      "Find the Sunlit Archipelago biome (Celestial Realm).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Arcipelago Soleggiato (Age13).",
+      "Trova il bioma Arcipelago Soleggiato (Regno Celeste).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,

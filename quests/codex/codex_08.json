@@ -469,7 +469,7 @@
      ],
      "depth": 2,
      "ingredients": [
-      "bronze:raw_tin_block"
+      "bronze:raw_tin"
      ],
      "tasks": [
       {
@@ -1336,16 +1336,16 @@
      "title": "Craft: Cut Dripstone",
      "title_it": "Crea: Speleotema tagliato",
      "description": [
-      "Make Cut Dripstone (stonecutting).",
+      "Make Cut Dripstone (crafting).",
       "From: Dripstone Block"
      ],
      "description_it": [
-      "Crea Speleotema tagliato (tagliapietre).",
+      "Crea Speleotema tagliato (fabbricazione).",
       "Ingredienti: Blocco di speleotema"
      ],
      "depth": 3,
      "ingredients": [
-      "minecraft:dripstone_block"
+      "create:cut_dripstone_slab"
      ],
      "tasks": [
       {
@@ -1602,16 +1602,16 @@
      "title": "Craft: Polished Cut Dripstone",
      "title_it": "Crea: Speleotema tagliato levigato",
      "description": [
-      "Make Polished Cut Dripstone (stonecutting).",
+      "Make Polished Cut Dripstone (sandpaper polishing).",
       "From: Dripstone Block"
      ],
      "description_it": [
-      "Crea Speleotema tagliato levigato (tagliapietre).",
+      "Crea Speleotema tagliato levigato (levigatura).",
       "Ingredienti: Blocco di speleotema"
      ],
      "depth": 3,
      "ingredients": [
-      "minecraft:dripstone_block"
+      "create:cut_dripstone"
      ],
      "tasks": [
       {
@@ -15843,12 +15843,12 @@
       "From: Block of Nethersteel"
      ],
      "description_it": [
-      "Crea Nethersteel Ingot (fabbricazione).",
+      "Crea Nethersteel Lingotto (fabbricazione).",
       "Ingredienti: Block of Nethersteel"
      ],
      "depth": 1,
      "ingredients": [
-      "createbigcannons:nethersteel_block"
+      "createbigcannons:nethersteel_nugget"
      ],
      "tasks": [
       {
@@ -19409,16 +19409,16 @@
      "title": "Craft: Nugget of Super Experience",
      "title_it": "Crea: Pepita of Super Experience",
      "description": [
-      "Make Nugget of Super Experience (crafting).",
+      "Make Nugget of Super Experience (mixing).",
       "From: Block of Super Experience"
      ],
      "description_it": [
-      "Crea Nugget of Super Experience (fabbricazione).",
+      "Crea Pepita of Super Experience (miscelazione).",
       "Ingredienti: Block of Super Experience"
      ],
      "depth": 1,
      "ingredients": [
-      "create_enchantment_industry:super_experience_block"
+      "productivebees:configurable_honeycomb"
      ],
      "tasks": [
       {
@@ -24296,7 +24296,7 @@
      ],
      "depth": 5,
      "ingredients": [
-      "minecraft:iron_block"
+      "railways:slashed_locometal"
      ],
      "tasks": [
       {

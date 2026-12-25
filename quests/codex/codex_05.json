@@ -612,11 +612,11 @@
      "title": "Craft: Amber Remnant Bricks",
      "title_it": "Crea: Amber Remnant Mattoni",
      "description": [
-      "Make Amber Remnant Bricks (stonecutting).",
+      "Make Amber Remnant Bricks (crafting).",
       "From: Block of Amber Remnant"
      ],
      "description_it": [
-      "Crea Amber Remnant Bricks (tagliapietre).",
+      "Crea Amber Remnant Mattoni (fabbricazione).",
       "Ingredienti: Block of Amber Remnant"
      ],
      "depth": 2,
@@ -841,16 +841,16 @@
      "title": "Craft: Dried Vermilion Kelp",
      "title_it": "Crea: Dried Vermilion Kelp",
      "description": [
-      "Make Dried Vermilion Kelp (crafting).",
+      "Make Dried Vermilion Kelp (smelting).",
       "From: Dried Vermilion Kelp Block"
      ],
      "description_it": [
-      "Crea Dried Vermilion Kelp (fabbricazione).",
+      "Crea Dried Vermilion Kelp (fusione).",
       "Ingredienti: Dried Vermilion Kelp Block"
      ],
      "depth": 2,
      "ingredients": [
-      "garnished:dried_vermilion_kelp_block"
+      "garnished:vermilion_kelp"
      ],
      "tasks": [
       {
@@ -1306,7 +1306,7 @@
      ],
      "depth": 2,
      "ingredients": [
-      "garnished:senile_bone_block"
+      "garnished:senile_bone"
      ],
      "tasks": [
       {
@@ -11406,16 +11406,16 @@
      "age": 5,
      "ns": "bloxysstructures",
      "entity": "bloxysstructures:inferno_hydra",
-     "boss": false,
-     "title": "Hunt: Inferno Hydra",
-     "title_it": "Caccia: Inferno Idra",
+     "boss": true,
+     "title": "Defeat Inferno Hydra",
+     "title_it": "Sconfiggi Inferno Idra",
      "description": [
-      "Defeat 5 Inferno Hydra.",
-      "Hostile creatures guard the best resources."
+      "Defeat Inferno Hydra.",
+      "Prepare armor and food before you go."
      ],
      "description_it": [
-      "Sconfiggi 5 Inferno Hydra.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Sconfiggi Inferno Idra.",
+      "Prepara armatura e cibo prima di partire."
      ],
      "depth": 0,
      "ingredients": [],
@@ -11423,13 +11423,13 @@
       {
        "type": "kill",
        "entity": "bloxysstructures:inferno_hydra",
-       "count": 5
+       "count": 1
       }
      ],
      "rewards": [
       {
        "type": "xp",
-       "amount": 23
+       "amount": 110
       }
      ],
      "depends_on": [
@@ -11443,16 +11443,16 @@
      "age": 5,
      "ns": "bloxysstructures",
      "entity": "bloxysstructures:mushroom_king",
-     "boss": false,
-     "title": "Hunt: Mushroom King",
-     "title_it": "Caccia: Mushroom Re",
+     "boss": true,
+     "title": "Defeat Mushroom King",
+     "title_it": "Sconfiggi Mushroom Re",
      "description": [
-      "Defeat 5 Mushroom King.",
-      "Hostile creatures guard the best resources."
+      "Defeat Mushroom King.",
+      "Prepare armor and food before you go."
      ],
      "description_it": [
-      "Sconfiggi 5 Mushroom King.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Sconfiggi Mushroom Re.",
+      "Prepara armatura e cibo prima di partire."
      ],
      "depth": 0,
      "ingredients": [],
@@ -11460,13 +11460,13 @@
       {
        "type": "kill",
        "entity": "bloxysstructures:mushroom_king",
-       "count": 5
+       "count": 1
       }
      ],
      "rewards": [
       {
        "type": "xp",
-       "amount": 23
+       "amount": 110
       }
      ],
      "depends_on": [
@@ -11554,16 +11554,16 @@
      "age": 5,
      "ns": "bloxysstructures",
      "entity": "bloxysstructures:quantum_guardian",
-     "boss": false,
-     "title": "Hunt: Quantum Guardian",
-     "title_it": "Caccia: Quantum Guardiano",
+     "boss": true,
+     "title": "Defeat Quantum Guardian",
+     "title_it": "Sconfiggi Quantum Guardiano",
      "description": [
-      "Defeat 5 Quantum Guardian.",
-      "Hostile creatures guard the best resources."
+      "Defeat Quantum Guardian.",
+      "Prepare armor and food before you go."
      ],
      "description_it": [
-      "Sconfiggi 5 Quantum Guardian.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Sconfiggi Quantum Guardiano.",
+      "Prepara armatura e cibo prima di partire."
      ],
      "depth": 0,
      "ingredients": [],
@@ -11571,13 +11571,13 @@
       {
        "type": "kill",
        "entity": "bloxysstructures:quantum_guardian",
-       "count": 5
+       "count": 1
       }
      ],
      "rewards": [
       {
        "type": "xp",
-       "amount": 23
+       "amount": 110
       }
      ],
      "depends_on": [
@@ -12910,7 +12910,7 @@
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Bronze Dungeon (The Aether).",
+      "Trova la struttura Bronze Dungeon (Aether).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12945,7 +12945,7 @@
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Gold Dungeon (The Aether).",
+      "Trova la struttura Gold Dungeon (Aether).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12980,7 +12980,7 @@
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Aercloud (The Aether).",
+      "Trova la struttura Aercloud (Aether).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13015,7 +13015,7 @@
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Silver Dungeon (The Aether).",
+      "Trova la struttura Silver Dungeon (Aether).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,

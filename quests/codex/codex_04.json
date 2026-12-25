@@ -2401,12 +2401,13 @@
       "From: Crate of Golden Dragon Fruit"
      ],
      "description_it": [
-      "Crea Golden Dragon Fruit (fabbricazione).",
+      "Crea Dorato Drago Fruit (fabbricazione).",
       "Ingredienti: Crate of Golden Dragon Fruit"
      ],
      "depth": 1,
      "ingredients": [
-      "atmospheric:golden_dragon_fruit_crate"
+      "minecraft:gold_ingot",
+      "atmospheric:dragon_fruit"
      ],
      "tasks": [
       {
@@ -2596,7 +2597,8 @@
      ],
      "depth": 1,
      "ingredients": [
-      "atmospheric:shimmering_passion_fruit_crate"
+      "minecraft:gold_nugget",
+      "atmospheric:passion_fruit"
      ],
      "tasks": [
       {
@@ -5039,7 +5041,7 @@
    "slug": "w_misc_1",
    "title": "Workshop: Miscellany 1",
    "title_it": "Officina: Varie 1",
-   "icon": "alexsmobs:void_worm_effigy",
+   "icon": "alexsmobs:endolocator",
    "quests": [
     {
      "kind": "entry",
@@ -5064,7 +5066,7 @@
      "depends_on": [
       "a04_start"
      ],
-     "icon": "alexsmobs:void_worm_effigy",
+     "icon": "alexsmobs:endolocator",
      "depth": -1
     },
     {
@@ -7312,7 +7314,7 @@
    "slug": "resources_0",
    "title": "Resources",
    "title_it": "Risorse",
-   "icon": "minecraft:raw_iron",
+   "icon": "mekanism:ingot_bronze",
    "quests": [
     {
      "kind": "entry",
@@ -7337,7 +7339,7 @@
      "depends_on": [
       "a04_start"
      ],
-     "icon": "minecraft:raw_iron",
+     "icon": "mekanism:ingot_bronze",
      "depth": -1
     },
     {
@@ -7374,7 +7376,7 @@
      "depends_on": [
       "cx_a04_resources_0_entry"
      ],
-     "icon": "bronze:bronze_blend"
+     "icon": "mekanism:ingot_bronze"
     },
     {
      "kind": "resources",
@@ -7418,7 +7420,7 @@
    "slug": "bestiary_0",
    "title": "Bestiary",
    "title_it": "Bestiario",
-   "icon": "minecraft:iron_sword",
+   "icon": "minecraft:stone_sword",
    "quests": [
     {
      "kind": "entry",
@@ -7443,7 +7445,7 @@
      "depends_on": [
       "a04_start"
      ],
-     "icon": "minecraft:iron_sword",
+     "icon": "minecraft:stone_sword",
      "depth": -1
     },
     {
@@ -7481,7 +7483,7 @@
      "depends_on": [
       "cx_a04_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -7518,44 +7520,7 @@
      "depends_on": [
       "cx_a04_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_block_factorys_bosses_flaming_skeleton_guard_fireball",
-     "age": 4,
-     "ns": "block_factorys_bosses",
-     "entity": "block_factorys_bosses:flaming_skeleton_guard_fireball",
-     "boss": false,
-     "title": "Hunt: Flaming Ashlord Shooter",
-     "title_it": "Caccia: Flaming Ashlord Shooter",
-     "description": [
-      "Defeat 5 Flaming Ashlord Shooter.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Flaming Ashlord Shooter.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "block_factorys_bosses:flaming_skeleton_guard_fireball",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 20
-      }
-     ],
-     "depends_on": [
-      "cx_a04_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -7592,44 +7557,7 @@
      "depends_on": [
       "cx_a04_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_block_factorys_bosses_ghost_tentacle",
-     "age": 4,
-     "ns": "block_factorys_bosses",
-     "entity": "block_factorys_bosses:ghost_tentacle",
-     "boss": false,
-     "title": "Hunt: Ghost Tentacle",
-     "title_it": "Caccia: Fantasma Tentacle",
-     "description": [
-      "Defeat 5 Ghost Tentacle.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Ghost Tentacle.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "block_factorys_bosses:ghost_tentacle",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 20
-      }
-     ],
-     "depends_on": [
-      "cx_a04_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -7666,7 +7594,7 @@
      "depends_on": [
       "cx_a04_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -7703,81 +7631,7 @@
      "depends_on": [
       "cx_a04_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_block_factorys_bosses_kraken_tentacle",
-     "age": 4,
-     "ns": "block_factorys_bosses",
-     "entity": "block_factorys_bosses:kraken_tentacle",
-     "boss": false,
-     "title": "Hunt: Kraken Tentacle",
-     "title_it": "Caccia: Kraken Tentacle",
-     "description": [
-      "Defeat 5 Kraken Tentacle.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Kraken Tentacle.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "block_factorys_bosses:kraken_tentacle",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 20
-      }
-     ],
-     "depends_on": [
-      "cx_a04_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_block_factorys_bosses_pile_of_bones",
-     "age": 4,
-     "ns": "block_factorys_bosses",
-     "entity": "block_factorys_bosses:pile_of_bones",
-     "boss": false,
-     "title": "Hunt: Pile Of Bones",
-     "title_it": "Caccia: Pile Of Bones",
-     "description": [
-      "Defeat 5 Pile Of Bones.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Pile Of Bones.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "block_factorys_bosses:pile_of_bones",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 20
-      }
-     ],
-     "depends_on": [
-      "cx_a04_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -7814,7 +7668,7 @@
      "depends_on": [
       "cx_a04_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -7851,7 +7705,7 @@
      "depends_on": [
       "cx_a04_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -7888,7 +7742,7 @@
      "depends_on": [
       "cx_a04_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -7925,7 +7779,7 @@
      "depends_on": [
       "cx_a04_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -7962,7 +7816,7 @@
      "depends_on": [
       "cx_a04_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -7999,7 +7853,7 @@
      "depends_on": [
       "cx_a04_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -8036,7 +7890,7 @@
      "depends_on": [
       "cx_a04_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -8073,7 +7927,7 @@
      "depends_on": [
       "cx_a04_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     }
    ]
   },
@@ -9106,11 +8960,11 @@
      "title": "Locate: Bunker",
      "title_it": "Trova: Bunker",
      "description": [
-      "Find a Bunker (nova_structures).",
+      "Find a Bunker (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Bunker (nova_structures).",
+      "Trova la struttura Bunker (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -9141,11 +8995,11 @@
      "title": "Locate: Lone Citadel",
      "title_it": "Trova: Lone Cittadella",
      "description": [
-      "Find a Lone Citadel (nova_structures).",
+      "Find a Lone Citadel (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Lone Citadel (nova_structures).",
+      "Trova la struttura Lone Citadel (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -9215,7 +9069,7 @@
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Ancient Hoops (The Bumblezone).",
+      "Trova la struttura Ancient Hoops (Bumblezone).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -9250,7 +9104,7 @@
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Ancient Shrine (The Bumblezone).",
+      "Trova la struttura Ancient Shrine (Bumblezone).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -9285,7 +9139,7 @@
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Battle Cubes (The Bumblezone).",
+      "Trova la struttura Battle Cubes (Bumblezone).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -9320,7 +9174,7 @@
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Bee House (The Bumblezone).",
+      "Trova la struttura Bee House (Bumblezone).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -9355,7 +9209,7 @@
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Bumbling Beepartments (The Bumblezone).",
+      "Trova la struttura Bumbling Beepartments (Bumblezone).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -9390,7 +9244,7 @@
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Candle Parkour (The Bumblezone).",
+      "Trova la struttura Candle Parkour (Bumblezone).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -9425,7 +9279,7 @@
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Cannon Range (The Bumblezone).",
+      "Trova la struttura Cannon Range (Bumblezone).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -9460,7 +9314,7 @@
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Cell Maze (The Bumblezone).",
+      "Trova la struttura Cell Maze (Bumblezone).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -9495,7 +9349,7 @@
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Veteran Tree (The Bumblezone).",
+      "Trova la struttura Veteran Tree (Bumblezone).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -9530,7 +9384,7 @@
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Dance Floor (The Bumblezone).",
+      "Trova la struttura Dance Floor (Bumblezone).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -9565,7 +9419,7 @@
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Gazebuzz Cluster (The Bumblezone).",
+      "Trova la struttura Gazebuzz Cluster (Bumblezone).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -9600,7 +9454,7 @@
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Goliath Honey Fountain (The Bumblezone).",
+      "Trova la struttura Goliath Honey Fountain (Bumblezone).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -9635,7 +9489,7 @@
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Hanging Garden (The Bumblezone).",
+      "Trova la struttura Hanging Garden (Bumblezone).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -9670,7 +9524,7 @@
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Hive Temple (The Bumblezone).",
+      "Trova la struttura Hive Temple (Bumblezone).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -9705,7 +9559,7 @@
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Honey Cave Room (The Bumblezone).",
+      "Trova la struttura Honey Cave Room (Bumblezone).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -9740,7 +9594,7 @@
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Honey Fountain (The Bumblezone).",
+      "Trova la struttura Honey Fountain (Bumblezone).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -9775,7 +9629,7 @@
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Honey Slime Ranch (The Bumblezone).",
+      "Trova la struttura Honey Slime Ranch (Bumblezone).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -9810,7 +9664,7 @@
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Honitel (The Bumblezone).",
+      "Trova la struttura Honitel (Bumblezone).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -9839,13 +9693,13 @@
      "ns": "the_bumblezone",
      "structure": "the_bumblezone:ice_monolith",
      "title": "Locate: Monolith (The Bumblezone)",
-     "title_it": "Trova: Monolith (The Bumblezone)",
+     "title_it": "Trova: Monolith (Bumblezone)",
      "description": [
       "Find a Monolith (The Bumblezone).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Monolith (The Bumblezone).",
+      "Trova la struttura Monolith (Bumblezone).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -9880,7 +9734,7 @@
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Mite Fortress (The Bumblezone).",
+      "Trova la struttura Mite Fortress (Bumblezone).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -9915,7 +9769,7 @@
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Overgrown Flower (The Bumblezone).",
+      "Trova la struttura Overgrown Flower (Bumblezone).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -9950,7 +9804,7 @@
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Phantasm Aviary (The Bumblezone).",
+      "Trova la struttura Phantasm Aviary (Bumblezone).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -9985,7 +9839,7 @@
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Pollinated Stream (The Bumblezone).",
+      "Trova la struttura Pollinated Stream (Bumblezone).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -10020,7 +9874,7 @@
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Sempiternal Sanctum Blue (The Bumblezone).",
+      "Trova la struttura Sempiternal Sanctum Blue (Bumblezone).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -10055,7 +9909,7 @@
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Sempiternal Sanctum Green (The Bumblezone).",
+      "Trova la struttura Sempiternal Sanctum Green (Bumblezone).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -10090,7 +9944,7 @@
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Sempiternal Sanctum Purple (The Bumblezone).",
+      "Trova la struttura Sempiternal Sanctum Purple (Bumblezone).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -10125,7 +9979,7 @@
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Sempiternal Sanctum (The Bumblezone).",
+      "Trova la struttura Sempiternal Sanctum (Bumblezone).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -10160,7 +10014,7 @@
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Sempiternal Sanctum White (The Bumblezone).",
+      "Trova la struttura Sempiternal Sanctum White (Bumblezone).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -10195,7 +10049,7 @@
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Sempiternal Sanctum Yellow (The Bumblezone).",
+      "Trova la struttura Sempiternal Sanctum Yellow (Bumblezone).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -10230,7 +10084,7 @@
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Stinger Spear Shrine (The Bumblezone).",
+      "Trova la struttura Stinger Spear Shrine (Bumblezone).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -10265,7 +10119,7 @@
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Subway (The Bumblezone).",
+      "Trova la struttura Subway (Bumblezone).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,

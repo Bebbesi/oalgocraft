@@ -9241,16 +9241,16 @@
      "title": "Craft: Enchanted Ash",
      "title_it": "Crea: Incantato Ash",
      "description": [
-      "Make Enchanted Ash (smelting).",
+      "Make Enchanted Ash (blasting).",
       "From: Bone Block"
      ],
      "description_it": [
-      "Crea Enchanted Ash (fusione).",
+      "Crea Incantato Ash (fusione in altoforno).",
       "Ingredienti: Blocco d'ossa"
      ],
      "depth": 3,
      "ingredients": [
-      "minecraft:bone_block"
+      "minecraft:bone"
      ],
      "tasks": [
       {
@@ -14364,7 +14364,7 @@
      ],
      "depth": 1,
      "ingredients": [
-      "ars_additions:cracked_sourcestone_wall"
+      "ars_nouveau:sourcestone"
      ],
      "tasks": [
       {
@@ -19140,7 +19140,7 @@
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Il vuoto (Pocket Dimension).",
+      "Trova il bioma Il vuoto (Dimensione Tascabile).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -19172,11 +19172,11 @@
      "title": "Discover: Arcane Groves",
      "title_it": "Scopri: Boschetti Arcani",
      "description": [
-      "Find the Arcane Groves biome (Age07).",
+      "Find the Arcane Groves biome (Arcane Realm).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Boschetti Arcani (Age07).",
+      "Trova il bioma Boschetti Arcani (Regno Arcano).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -19208,11 +19208,11 @@
      "title": "Discover: Crystal Spires",
      "title_it": "Scopri: Guglie di Cristallo",
      "description": [
-      "Find the Crystal Spires biome (Age07).",
+      "Find the Crystal Spires biome (Arcane Realm).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Guglie di Cristallo (Age07).",
+      "Trova il bioma Guglie di Cristallo (Regno Arcano).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,

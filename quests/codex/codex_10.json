@@ -3178,16 +3178,16 @@
      "title": "Craft: Dark Metal Ingot",
      "title_it": "Crea: Oscuro Metal Lingotto",
      "description": [
-      "Make Dark Metal Ingot (crafting).",
+      "Make Dark Metal Ingot (blasting).",
       "From: Dark Metal Block"
      ],
      "description_it": [
-      "Crea Dark Metal Ingot (fabbricazione).",
+      "Crea Oscuro Metal Lingotto (fusione in altoforno).",
       "Ingredienti: Dark Metal Block"
      ],
      "depth": 2,
      "ingredients": [
-      "born_in_chaos_v1:dark_metal_block"
+      "born_in_chaos_v1:pileof_dark_metal"
      ],
      "tasks": [
       {
@@ -7656,11 +7656,11 @@
      "title": "Craft: Cut Shadoline",
      "title_it": "Crea: Cut Shadoline",
      "description": [
-      "Make Cut Shadoline (stonecutting).",
+      "Make Cut Shadoline (crafting).",
       "From: Block of Shadoline"
      ],
      "description_it": [
-      "Crea Cut Shadoline (tagliapietre).",
+      "Crea Cut Shadoline (fabbricazione).",
       "Ingredienti: Block of Shadoline"
      ],
      "depth": 5,
@@ -13510,43 +13510,6 @@
     },
     {
      "kind": "bestiary",
-     "key": "cx_k_born_in_chaos_v1_bonescaller_not_despawn",
-     "age": 10,
-     "ns": "born_in_chaos_v1",
-     "entity": "born_in_chaos_v1:bonescaller_not_despawn",
-     "boss": false,
-     "title": "Hunt: Bonescaller (Born in Chaos)",
-     "title_it": "Caccia: Bonescaller (Born in Chaos)",
-     "description": [
-      "Defeat 5 Bonescaller.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Bonescaller.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "born_in_chaos_v1:bonescaller_not_despawn",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 38
-      }
-     ],
-     "depends_on": [
-      "cx_a10_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
      "key": "cx_k_born_in_chaos_v1_corpse_fly",
      "age": 10,
      "ns": "born_in_chaos_v1",
@@ -13642,43 +13605,6 @@
       {
        "type": "kill",
        "entity": "born_in_chaos_v1:decaying_zombie",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 38
-      }
-     ],
-     "depends_on": [
-      "cx_a10_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_born_in_chaos_v1_decaying_zombie_not_despawn",
-     "age": 10,
-     "ns": "born_in_chaos_v1",
-     "entity": "born_in_chaos_v1:decaying_zombie_not_despawn",
-     "boss": false,
-     "title": "Hunt: Decaying Zombie (Born in Chaos)",
-     "title_it": "Caccia: Decaying Zombi (Born in Chaos)",
-     "description": [
-      "Defeat 5 Decaying Zombie.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Decaying Zombie.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "born_in_chaos_v1:decaying_zombie_not_despawn",
        "count": 5
       }
      ],
@@ -13843,43 +13769,6 @@
     },
     {
      "kind": "bestiary",
-     "key": "cx_k_born_in_chaos_v1_door_knight_not_despawn",
-     "age": 10,
-     "ns": "born_in_chaos_v1",
-     "entity": "born_in_chaos_v1:door_knight_not_despawn",
-     "boss": false,
-     "title": "Hunt: Door Knight (Born in Chaos)",
-     "title_it": "Caccia: Door Cavaliere (Born in Chaos)",
-     "description": [
-      "Defeat 5 Door Knight.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Door Knight.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "born_in_chaos_v1:door_knight_not_despawn",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 38
-      }
-     ],
-     "depends_on": [
-      "cx_a10_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
      "key": "cx_k_born_in_chaos_v1_dread_hound",
      "age": 10,
      "ns": "born_in_chaos_v1",
@@ -13901,43 +13790,6 @@
       {
        "type": "kill",
        "entity": "born_in_chaos_v1:dread_hound",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 38
-      }
-     ],
-     "depends_on": [
-      "cx_a10_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_born_in_chaos_v1_dread_hound_not_despawn",
-     "age": 10,
-     "ns": "born_in_chaos_v1",
-     "entity": "born_in_chaos_v1:dread_hound_not_despawn",
-     "boss": false,
-     "title": "Hunt: Dread Hound (Born in Chaos)",
-     "title_it": "Caccia: Dread Segugio (Born in Chaos)",
-     "description": [
-      "Defeat 5 Dread Hound.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Dread Hound.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "born_in_chaos_v1:dread_hound_not_despawn",
        "count": 5
       }
      ],
@@ -14012,43 +13864,6 @@
       {
        "type": "kill",
        "entity": "born_in_chaos_v1:felsteed",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 38
-      }
-     ],
-     "depends_on": [
-      "cx_a10_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_born_in_chaos_v1_firelight_not_despawn",
-     "age": 10,
-     "ns": "born_in_chaos_v1",
-     "entity": "born_in_chaos_v1:firelight_not_despawn",
-     "boss": false,
-     "title": "Hunt: Firelight",
-     "title_it": "Caccia: Firelight",
-     "description": [
-      "Defeat 5 Firelight.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Firelight.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "born_in_chaos_v1:firelight_not_despawn",
        "count": 5
       }
      ],
@@ -14287,80 +14102,6 @@
     },
     {
      "kind": "bestiary",
-     "key": "cx_k_born_in_chaos_v1_lord_pumpkinhead_head",
-     "age": 10,
-     "ns": "born_in_chaos_v1",
-     "entity": "born_in_chaos_v1:lord_pumpkinhead_head",
-     "boss": false,
-     "title": "Hunt: Lord Pumpkinhead (Born in Chaos)",
-     "title_it": "Caccia: Signore Pumpkinhead (Born in Chaos)",
-     "description": [
-      "Defeat 5 Lord Pumpkinhead.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Lord Pumpkinhead.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "born_in_chaos_v1:lord_pumpkinhead_head",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 38
-      }
-     ],
-     "depends_on": [
-      "cx_a10_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_born_in_chaos_v1_lord_pumpkinhead_withouta_horse",
-     "age": 10,
-     "ns": "born_in_chaos_v1",
-     "entity": "born_in_chaos_v1:lord_pumpkinhead_withouta_horse",
-     "boss": false,
-     "title": "Hunt: Lord Pumpkinhead (Born in Chaos)",
-     "title_it": "Caccia: Signore Pumpkinhead (Born in Chaos)",
-     "description": [
-      "Defeat 5 Lord Pumpkinhead.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Lord Pumpkinhead.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "born_in_chaos_v1:lord_pumpkinhead_withouta_horse",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 38
-      }
-     ],
-     "depends_on": [
-      "cx_a10_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
      "key": "cx_k_born_in_chaos_v1_lord_the_headless",
      "age": 10,
      "ns": "born_in_chaos_v1",
@@ -14456,43 +14197,6 @@
       {
        "type": "kill",
        "entity": "born_in_chaos_v1:maggot",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 38
-      }
-     ],
-     "depends_on": [
-      "cx_a10_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_born_in_chaos_v1_missionary_raider",
-     "age": 10,
-     "ns": "born_in_chaos_v1",
-     "entity": "born_in_chaos_v1:missionary_raider",
-     "boss": false,
-     "title": "Hunt: Missionary (Born in Chaos)",
-     "title_it": "Caccia: Missionary (Born in Chaos)",
-     "description": [
-      "Defeat 5 Missionary.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Missionary.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "born_in_chaos_v1:missionary_raider",
        "count": 5
       }
      ],
@@ -14768,43 +14472,6 @@
     },
     {
      "kind": "bestiary",
-     "key": "cx_k_born_in_chaos_v1_phantom_creeper_copy",
-     "age": 10,
-     "ns": "born_in_chaos_v1",
-     "entity": "born_in_chaos_v1:phantom_creeper_copy",
-     "boss": false,
-     "title": "Hunt: Phantom Creeper (Born in Chaos)",
-     "title_it": "Caccia: Fantasma Creeper (Born in Chaos)",
-     "description": [
-      "Defeat 5 Phantom Creeper.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Phantom Creeper.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "born_in_chaos_v1:phantom_creeper_copy",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 38
-      }
-     ],
-     "depends_on": [
-      "cx_a10_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
      "key": "cx_k_born_in_chaos_v1_pumpkin_bomb",
      "age": 10,
      "ns": "born_in_chaos_v1",
@@ -15027,43 +14694,6 @@
     },
     {
      "kind": "bestiary",
-     "key": "cx_k_born_in_chaos_v1_riding_felsteed",
-     "age": 10,
-     "ns": "born_in_chaos_v1",
-     "entity": "born_in_chaos_v1:riding_felsteed",
-     "boss": false,
-     "title": "Hunt: Felsteed (Born in Chaos)",
-     "title_it": "Caccia: Felsteed (Born in Chaos)",
-     "description": [
-      "Defeat 5 Felsteed.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Felsteed.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "born_in_chaos_v1:riding_felsteed",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 38
-      }
-     ],
-     "depends_on": [
-      "cx_a10_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
      "key": "cx_k_born_in_chaos_v1_riding_lords_felsteed",
      "age": 10,
      "ns": "born_in_chaos_v1",
@@ -15159,43 +14789,6 @@
       {
        "type": "kill",
        "entity": "born_in_chaos_v1:seared_spirit",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 38
-      }
-     ],
-     "depends_on": [
-      "cx_a10_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_born_in_chaos_v1_seared_spirit_not_despawn",
-     "age": 10,
-     "ns": "born_in_chaos_v1",
-     "entity": "born_in_chaos_v1:seared_spirit_not_despawn",
-     "boss": false,
-     "title": "Hunt: Seared Spirit (Born in Chaos)",
-     "title_it": "Caccia: Seared Spirito (Born in Chaos)",
-     "description": [
-      "Defeat 5 Seared Spirit.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Seared Spirit.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "born_in_chaos_v1:seared_spirit_not_despawn",
        "count": 5
       }
      ],
@@ -15397,43 +14990,6 @@
     },
     {
      "kind": "bestiary",
-     "key": "cx_k_born_in_chaos_v1_sir_pumpkinhead_without_horse",
-     "age": 10,
-     "ns": "born_in_chaos_v1",
-     "entity": "born_in_chaos_v1:sir_pumpkinhead_without_horse",
-     "boss": false,
-     "title": "Hunt: Sir Pumpkinhead (Born in Chaos)",
-     "title_it": "Caccia: Sir Pumpkinhead (Born in Chaos)",
-     "description": [
-      "Defeat 5 Sir Pumpkinhead.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Sir Pumpkinhead.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "born_in_chaos_v1:sir_pumpkinhead_without_horse",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 38
-      }
-     ],
-     "depends_on": [
-      "cx_a10_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
      "key": "cx_k_born_in_chaos_v1_sir_the_headless",
      "age": 10,
      "ns": "born_in_chaos_v1",
@@ -15529,43 +15085,6 @@
       {
        "type": "kill",
        "entity": "born_in_chaos_v1:skeleton_thrasher",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 38
-      }
-     ],
-     "depends_on": [
-      "cx_a10_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_born_in_chaos_v1_skeleton_thrasher_not_despawn",
-     "age": 10,
-     "ns": "born_in_chaos_v1",
-     "entity": "born_in_chaos_v1:skeleton_thrasher_not_despawn",
-     "boss": false,
-     "title": "Hunt: Skeleton Thrasher (Born in Chaos)",
-     "title_it": "Caccia: Scheletro Thrasher (Born in Chaos)",
-     "description": [
-      "Defeat 5 Skeleton Thrasher.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Skeleton Thrasher.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "born_in_chaos_v1:skeleton_thrasher_not_despawn",
        "count": 5
       }
      ],
@@ -15730,80 +15249,6 @@
     },
     {
      "kind": "bestiary",
-     "key": "cx_k_born_in_chaos_v1_supreme_bonescaller_not_despawn",
-     "age": 10,
-     "ns": "born_in_chaos_v1",
-     "entity": "born_in_chaos_v1:supreme_bonescaller_not_despawn",
-     "boss": false,
-     "title": "Hunt: Supreme Bonescaller (Born in Chaos)",
-     "title_it": "Caccia: Supreme Bonescaller (Born in Chaos)",
-     "description": [
-      "Defeat 5 Supreme Bonescaller.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Supreme Bonescaller.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "born_in_chaos_v1:supreme_bonescaller_not_despawn",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 38
-      }
-     ],
-     "depends_on": [
-      "cx_a10_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_born_in_chaos_v1_supreme_bonescaller_stage_2",
-     "age": 10,
-     "ns": "born_in_chaos_v1",
-     "entity": "born_in_chaos_v1:supreme_bonescaller_stage_2",
-     "boss": false,
-     "title": "Hunt: Supreme Bonescaller (Born in Chaos)",
-     "title_it": "Caccia: Supreme Bonescaller (Born in Chaos)",
-     "description": [
-      "Defeat 5 Supreme Bonescaller.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Supreme Bonescaller.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "born_in_chaos_v1:supreme_bonescaller_stage_2",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 38
-      }
-     ],
-     "depends_on": [
-      "cx_a10_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
      "key": "cx_k_born_in_chaos_v1_swarmer",
      "age": 10,
      "ns": "born_in_chaos_v1",
@@ -15899,43 +15344,6 @@
       {
        "type": "kill",
        "entity": "born_in_chaos_v1:zombie_clown",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 38
-      }
-     ],
-     "depends_on": [
-      "cx_a10_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_born_in_chaos_v1_zombie_clown_not_despawn",
-     "age": 10,
-     "ns": "born_in_chaos_v1",
-     "entity": "born_in_chaos_v1:zombie_clown_not_despawn",
-     "boss": false,
-     "title": "Hunt: Zombie Clown (Born in Chaos)",
-     "title_it": "Caccia: Zombi Clown (Born in Chaos)",
-     "description": [
-      "Defeat 5 Zombie Clown.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Zombie Clown.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "born_in_chaos_v1:zombie_clown_not_despawn",
        "count": 5
       }
      ],
@@ -18477,11 +17885,11 @@
      "title": "Locate: Ancient Tower Remains",
      "title_it": "Trova: Antico Torre Remains",
      "description": [
-      "Find a Ancient Tower Remains (legendary_monsters).",
+      "Find a Ancient Tower Remains (Legendary Monsters).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Ancient Tower Remains (legendary_monsters).",
+      "Trova la struttura Ancient Tower Remains (Legendary Monsters).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -18512,11 +17920,11 @@
      "title": "Locate: Shulker Tower",
      "title_it": "Trova: Shulker Torre",
      "description": [
-      "Find a Shulker Tower (legendary_monsters).",
+      "Find a Shulker Tower (Legendary Monsters).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Shulker Tower (legendary_monsters).",
+      "Trova la struttura Shulker Tower (Legendary Monsters).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -18547,11 +17955,11 @@
      "title": "Locate: Space Station",
      "title_it": "Trova: Space Station",
      "description": [
-      "Find a Space Station (legendary_monsters).",
+      "Find a Space Station (Legendary Monsters).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Space Station (legendary_monsters).",
+      "Trova la struttura Space Station (Legendary Monsters).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -18757,11 +18165,11 @@
      "title": "Locate: Astral Hideaway",
      "title_it": "Trova: Astrale Hideaway",
      "description": [
-      "Find a Astral Hideaway (mes).",
+      "Find a Astral Hideaway (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Astral Hideaway (mes).",
+      "Trova la struttura Astral Hideaway (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -18792,11 +18200,11 @@
      "title": "Locate: Astral Meteorite",
      "title_it": "Trova: Astrale Meteorite",
      "description": [
-      "Find a Astral Meteorite (mes).",
+      "Find a Astral Meteorite (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Astral Meteorite (mes).",
+      "Trova la struttura Astral Meteorite (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -18827,11 +18235,11 @@
      "title": "Locate: Bloody Mary",
      "title_it": "Trova: Bloody Mary",
      "description": [
-      "Find a Bloody Mary (mes).",
+      "Find a Bloody Mary (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Bloody Mary (mes).",
+      "Trova la struttura Bloody Mary (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -18862,11 +18270,11 @@
      "title": "Locate: Ender Spire",
      "title_it": "Trova: Ender Spire",
      "description": [
-      "Find a Ender Spire (mes).",
+      "Find a Ender Spire (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Ender Spire (mes).",
+      "Trova la struttura Ender Spire (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -18897,11 +18305,11 @@
      "title": "Locate: Enderbloom",
      "title_it": "Trova: Enderbloom",
      "description": [
-      "Find a Enderbloom (mes).",
+      "Find a Enderbloom (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Enderbloom (mes).",
+      "Trova la struttura Enderbloom (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -18932,11 +18340,11 @@
      "title": "Locate: Enderkeep Courtyard",
      "title_it": "Trova: Enderkeep Courtyard",
      "description": [
-      "Find a Enderkeep Courtyard (mes).",
+      "Find a Enderkeep Courtyard (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Enderkeep Courtyard (mes).",
+      "Trova la struttura Enderkeep Courtyard (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -18967,11 +18375,11 @@
      "title": "Locate: Enderpin Spikes",
      "title_it": "Trova: Enderpin Spikes",
      "description": [
-      "Find a Enderpin Spikes (mes).",
+      "Find a Enderpin Spikes (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Enderpin Spikes (mes).",
+      "Trova la struttura Enderpin Spikes (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19002,11 +18410,11 @@
      "title": "Locate: Enderskog",
      "title_it": "Trova: Enderskog",
      "description": [
-      "Find a Enderskog (mes).",
+      "Find a Enderskog (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Enderskog (mes).",
+      "Trova la struttura Enderskog (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19037,11 +18445,11 @@
      "title": "Locate: Enderwatch Tower",
      "title_it": "Trova: Enderwatch Torre",
      "description": [
-      "Find a Enderwatch Tower (mes).",
+      "Find a Enderwatch Tower (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Enderwatch Tower (mes).",
+      "Trova la struttura Enderwatch Tower (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19072,11 +18480,11 @@
      "title": "Locate: Endscraps",
      "title_it": "Trova: Endscraps",
      "description": [
-      "Find a Endscraps (mes).",
+      "Find a Endscraps (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Endscraps (mes).",
+      "Trova la struttura Endscraps (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19107,11 +18515,11 @@
      "title": "Locate: Manuscript Shrine",
      "title_it": "Trova: Manuscript Santuario",
      "description": [
-      "Find a Manuscript Shrine (mes).",
+      "Find a Manuscript Shrine (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Manuscript Shrine (mes).",
+      "Trova la struttura Manuscript Shrine (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19142,11 +18550,11 @@
      "title": "Locate: Mega Ship",
      "title_it": "Trova: Mega Nave",
      "description": [
-      "Find a Mega Ship (mes).",
+      "Find a Mega Ship (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Mega Ship (mes).",
+      "Trova la struttura Mega Ship (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19177,11 +18585,11 @@
      "title": "Locate: Mega Ship Basic",
      "title_it": "Trova: Mega Nave Basic",
      "description": [
-      "Find a Mega Ship Basic (mes).",
+      "Find a Mega Ship Basic (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Mega Ship Basic (mes).",
+      "Trova la struttura Mega Ship Basic (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19212,11 +18620,11 @@
      "title": "Locate: Mega Ship Crashed",
      "title_it": "Trova: Mega Nave Crashed",
      "description": [
-      "Find a Mega Ship Crashed (mes).",
+      "Find a Mega Ship Crashed (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Mega Ship Crashed (mes).",
+      "Trova la struttura Mega Ship Crashed (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19247,11 +18655,11 @@
      "title": "Locate: Mega Ship Crashed Deepslate",
      "title_it": "Trova: Mega Nave Crashed Deepslate",
      "description": [
-      "Find a Mega Ship Crashed Deepslate (mes).",
+      "Find a Mega Ship Crashed Deepslate (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Mega Ship Crashed Deepslate (mes).",
+      "Trova la struttura Mega Ship Crashed Deepslate (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19282,11 +18690,11 @@
      "title": "Locate: Mega Ship Deepslate",
      "title_it": "Trova: Mega Nave Deepslate",
      "description": [
-      "Find a Mega Ship Deepslate (mes).",
+      "Find a Mega Ship Deepslate (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Mega Ship Deepslate (mes).",
+      "Trova la struttura Mega Ship Deepslate (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19314,14 +18722,14 @@
      "age": 10,
      "ns": "mes",
      "structure": "mes:monolith",
-     "title": "Locate: Monolith (mes)",
-     "title_it": "Trova: Monolith (mes)",
+     "title": "Locate: Monolith (Moog's End Structures)",
+     "title_it": "Trova: Monolith (Moog's End Structures)",
      "description": [
-      "Find a Monolith (mes).",
+      "Find a Monolith (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Monolith (mes).",
+      "Trova la struttura Monolith (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19352,11 +18760,11 @@
      "title": "Locate: Mystical Archway",
      "title_it": "Trova: Mystical Archway",
      "description": [
-      "Find a Mystical Archway (mes).",
+      "Find a Mystical Archway (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Mystical Archway (mes).",
+      "Trova la struttura Mystical Archway (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19387,11 +18795,11 @@
      "title": "Locate: Mythic Garden",
      "title_it": "Trova: Mythic Giardino",
      "description": [
-      "Find a Mythic Garden (mes).",
+      "Find a Mythic Garden (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Mythic Garden (mes).",
+      "Trova la struttura Mythic Garden (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19422,11 +18830,11 @@
      "title": "Locate: Phantom Citadel",
      "title_it": "Trova: Fantasma Cittadella",
      "description": [
-      "Find a Phantom Citadel (mes).",
+      "Find a Phantom Citadel (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Phantom Citadel (mes).",
+      "Trova la struttura Phantom Citadel (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19457,11 +18865,11 @@
      "title": "Locate: Placid Prairie",
      "title_it": "Trova: Placid Prateria",
      "description": [
-      "Find a Placid Prairie (mes).",
+      "Find a Placid Prairie (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Placid Prairie (mes).",
+      "Trova la struttura Placid Prairie (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19492,11 +18900,11 @@
      "title": "Locate: Royalty Mega Ship",
      "title_it": "Trova: Royalty Mega Nave",
      "description": [
-      "Find a Royalty Mega Ship (mes).",
+      "Find a Royalty Mega Ship (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Royalty Mega Ship (mes).",
+      "Trova la struttura Royalty Mega Ship (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19527,11 +18935,11 @@
      "title": "Locate: Royalty Mega Ship Crashed",
      "title_it": "Trova: Royalty Mega Nave Crashed",
      "description": [
-      "Find a Royalty Mega Ship Crashed (mes).",
+      "Find a Royalty Mega Ship Crashed (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Royalty Mega Ship Crashed (mes).",
+      "Trova la struttura Royalty Mega Ship Crashed (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19562,11 +18970,11 @@
      "title": "Locate: Starlight Voyager",
      "title_it": "Trova: Starlight Voyager",
      "description": [
-      "Find a Starlight Voyager (mes).",
+      "Find a Starlight Voyager (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Starlight Voyager (mes).",
+      "Trova la struttura Starlight Voyager (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19629,14 +19037,14 @@
      "age": 10,
      "ns": "nova_structures",
      "structure": "nova_structures:end_castle",
-     "title": "Locate: Castle (nova_structures)",
-     "title_it": "Trova: Castello (nova_structures)",
+     "title": "Locate: Castle (Nova Structures)",
+     "title_it": "Trova: Castello (Nova Structures)",
      "description": [
-      "Find a Castle (nova_structures).",
+      "Find a Castle (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Castle (nova_structures).",
+      "Trova la struttura Castle (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19664,14 +19072,14 @@
      "age": 10,
      "ns": "nova_structures",
      "structure": "nova_structures:end_lighthouse",
-     "title": "Locate: Lighthouse (nova_structures)",
-     "title_it": "Trova: Faro (nova_structures)",
+     "title": "Locate: Lighthouse (Nova Structures)",
+     "title_it": "Trova: Faro (Nova Structures)",
      "description": [
-      "Find a Lighthouse (nova_structures).",
+      "Find a Lighthouse (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Lighthouse (nova_structures).",
+      "Trova la struttura Lighthouse (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19699,14 +19107,14 @@
      "age": 10,
      "ns": "nova_structures",
      "structure": "nova_structures:end_ship",
-     "title": "Locate: Ship (nova_structures)",
-     "title_it": "Trova: Nave (nova_structures)",
+     "title": "Locate: Ship (Nova Structures)",
+     "title_it": "Trova: Nave (Nova Structures)",
      "description": [
-      "Find a Ship (nova_structures).",
+      "Find a Ship (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Ship (nova_structures).",
+      "Trova la struttura Ship (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -20014,14 +19422,14 @@
      "age": 10,
      "ns": "trek",
      "structure": "trek:end/medium/end_city",
-     "title": "Locate: City (trek)",
-     "title_it": "Trova: Città (trek)",
+     "title": "Locate: City (Trek)",
+     "title_it": "Trova: Città (Trek)",
      "description": [
-      "Find a City (trek).",
+      "Find a City (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura City (trek).",
+      "Trova la struttura City (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,

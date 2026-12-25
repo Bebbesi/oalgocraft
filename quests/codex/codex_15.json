@@ -500,16 +500,18 @@
      "title": "Craft: Dark Alloy Ingot",
      "title_it": "Crea: Oscuro Alloy Lingotto",
      "description": [
-      "Make Dark Alloy Ingot (crafting).",
+      "Make Dark Alloy Ingot (brazier).",
       "From: Block of Dark Alloy"
      ],
      "description_it": [
-      "Crea Dark Alloy Ingot (fabbricazione).",
+      "Crea Oscuro Alloy Lingotto (brazier).",
       "Ingredienti: Block of Dark Alloy"
      ],
      "depth": 2,
      "ingredients": [
-      "goety:dark_metal_block"
+      "minecraft:ghast_tear",
+      "minecraft:sculk",
+      "goety:cursed_ingot"
      ],
      "tasks": [
       {
@@ -694,12 +696,15 @@
       "From: Block of Pale Steel"
      ],
      "description_it": [
-      "Crea Pale Steel Ingot (fabbricazione).",
+      "Crea Pale Acciaio Lingotto (fabbricazione).",
       "Ingredienti: Block of Pale Steel"
      ],
      "depth": 2,
      "ingredients": [
-      "goety:pale_steel_block"
+      "goety:cursed_ingot",
+      "minecraft:iron_ingot",
+      "minecraft:lapis_lazuli",
+      "minecraft:coal"
      ],
      "tasks": [
       {
@@ -995,16 +1000,17 @@
      "title": "Craft: Savage Tooth",
      "title_it": "Crea: Savage Tooth",
      "description": [
-      "Make Savage Tooth (cursed infuser).",
+      "Make Savage Tooth (crafting).",
       "From: Bone Block"
      ],
      "description_it": [
-      "Crea Savage Tooth (infusore maledetto).",
+      "Crea Savage Tooth (fabbricazione).",
       "Ingredienti: Blocco d'ossa"
      ],
      "depth": 3,
      "ingredients": [
-      "minecraft:bone_block"
+      "minecraft:bone_block",
+      "goety:totem_of_roots"
      ],
      "tasks": [
       {
@@ -1858,16 +1864,16 @@
      "title": "Craft: Steep Planks",
      "title_it": "Crea: Steep Assi",
      "description": [
-      "Make Steep Planks (cutting).",
+      "Make Steep Planks (crafting).",
       "From: Steep Wood Slab"
      ],
      "description_it": [
-      "Crea Steep Planks (taglio).",
+      "Crea Steep Assi (fabbricazione).",
       "Ingredienti: Steep Wood Slab"
      ],
      "depth": 4,
      "ingredients": [
-      "goety:steep_wood_slab"
+      "goety:steep_wood"
      ],
      "tasks": [
       {
@@ -3269,16 +3275,16 @@
      "title": "Craft: Jade",
      "title_it": "Crea: Jade",
      "description": [
-      "Make Jade (crafting).",
+      "Make Jade (smelting).",
       "From: Block of Jade"
      ],
      "description_it": [
-      "Crea Jade (fabbricazione).",
+      "Crea Jade (fusione).",
       "Ingredienti: Block of Jade"
      ],
      "depth": 11,
      "ingredients": [
-      "goety:jade_block"
+      "goety:jade_ore"
      ],
      "tasks": [
       {
@@ -4191,22 +4197,22 @@
   },
   {
    "slug": "w_cataclysm_0",
-   "title": "Workshop: L_Ender's Cataclysm 1.21.1",
-   "title_it": "Officina: L_Ender's Cataclysm 1.21.1",
+   "title": "Workshop: Cataclysm",
+   "title_it": "Officina: Cataclysm",
    "icon": "cataclysm:mechanical_fusion_anvil",
    "quests": [
     {
      "kind": "entry",
      "key": "cx_a15_w_cataclysm_0_entry",
      "age": 15,
-     "title": "Workshop: L_Ender's Cataclysm 1.21.1",
-     "title_it": "Officina: L_Ender's Cataclysm 1.21.1",
+     "title": "Workshop: Cataclysm",
+     "title_it": "Officina: Cataclysm",
      "description": [
-      "Age of Oblivion Codex: Workshop: L_Ender's Cataclysm 1.21.1.",
+      "Age of Oblivion Codex: Workshop: Cataclysm.",
       "Every quest here is optional and gives experience."
      ],
      "description_it": [
-      "Codice dell'Età dell'Oblio: Officina: L_Ender's Cataclysm 1.21.1.",
+      "Codice dell'Età dell'Oblio: Officina: Cataclysm.",
       "Ogni missione qui è facoltativa e dà esperienza."
      ],
      "tasks": [
@@ -4316,7 +4322,7 @@
      ],
      "depth": 1,
      "ingredients": [
-      "cataclysm:black_steel_block"
+      "cataclysm:black_steel_nugget"
      ],
      "tasks": [
       {
@@ -4583,7 +4589,7 @@
      ],
      "depth": 2,
      "ingredients": [
-      "cataclysm:ancient_metal_block"
+      "cataclysm:ancient_metal_nugget"
      ],
      "tasks": [
       {
@@ -5433,13 +5439,13 @@
      "ns": "cataclysm",
      "item": "cataclysm:ignitium_upgrade_smithing_template",
      "title": "Craft: Smithing Template",
-     "title_it": "Crea: Smithing_Template",
+     "title_it": "Crea: Modello di Forgiatura",
      "description": [
       "Make Smithing Template (crafting).",
       "From: Nether Bricks, Blaze Powder, Smithing Template"
      ],
      "description_it": [
-      "Crea Smithing_Template (fabbricazione).",
+      "Crea Modello di Forgiatura (fabbricazione).",
       "Ingredienti: Mattoni del Nether, Polvere di blaze, Schema di forgiatura"
      ],
      "depth": 4,
@@ -5512,8 +5518,8 @@
      "age": 15,
      "ns": "cataclysm",
      "item": "cataclysm:chorus_planks",
-     "title": "Craft: Chorus Planks (L_Ender's Cataclysm 1.21.1)",
-     "title_it": "Crea: Assi di Chorus (L_Ender's Cataclysm 1.21.1)",
+     "title": "Craft: Chorus Planks (Cataclysm)",
+     "title_it": "Crea: Assi di Chorus (Cataclysm)",
      "description": [
       "Make Chorus Planks (crafting).",
       "From: Chorus Stem"
@@ -5666,14 +5672,14 @@
      "age": 15,
      "ns": "cataclysm",
      "item": "cataclysm:purpur_tiles",
-     "title": "Craft: Purpur Tiles (L_Ender's Cataclysm 1.21.1)",
-     "title_it": "Crea: Purpur Tiles (L_Ender's Cataclysm 1.21.1)",
+     "title": "Craft: Purpur Tiles (Cataclysm)",
+     "title_it": "Crea: Purpur Tiles (Cataclysm)",
      "description": [
-      "Make Purpur Tiles (stonecutting).",
+      "Make Purpur Tiles (Cataclysm) (crafting).",
       "From: Purpur Block"
      ],
      "description_it": [
-      "Crea Purpur Tiles (tagliapietre).",
+      "Crea Purpur Tiles (Cataclysm) (fabbricazione).",
       "Ingredienti: Blocco di purpura"
      ],
      "depth": 6,
@@ -8487,43 +8493,6 @@
     },
     {
      "kind": "bestiary",
-     "key": "cx_k_goety_black_wolf",
-     "age": 15,
-     "ns": "goety",
-     "entity": "goety:black_wolf",
-     "boss": false,
-     "title": "Hunt: Black Wolf (Goety)",
-     "title_it": "Caccia: Black Lupo (Goety)",
-     "description": [
-      "Defeat 5 Black Wolf.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Black Wolf.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "goety:black_wolf",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 53
-      }
-     ],
-     "depends_on": [
-      "cx_a15_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
      "key": "cx_k_goety_blastling",
      "age": 15,
      "ns": "goety",
@@ -11185,43 +11154,6 @@
     },
     {
      "kind": "bestiary",
-     "key": "cx_k_goety_redstone_golem",
-     "age": 15,
-     "ns": "goety",
-     "entity": "goety:redstone_golem",
-     "boss": false,
-     "title": "Hunt: Redstone Golem (Goety)",
-     "title_it": "Caccia: Redstone Golem (Goety)",
-     "description": [
-      "Defeat 5 Redstone Golem.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Redstone Golem.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "goety:redstone_golem",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 53
-      }
-     ],
-     "depends_on": [
-      "cx_a15_bestiary_1_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
      "key": "cx_k_goety_redstone_ministrosity",
      "age": 15,
      "ns": "goety",
@@ -11872,80 +11804,6 @@
       {
        "type": "kill",
        "entity": "goety:tormentor",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 53
-      }
-     ],
-     "depends_on": [
-      "cx_a15_bestiary_1_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_goety_totemic_bomb",
-     "age": 15,
-     "ns": "goety",
-     "entity": "goety:totemic_bomb",
-     "boss": false,
-     "title": "Hunt: Totemic Bomb",
-     "title_it": "Caccia: Totemic Bomb",
-     "description": [
-      "Defeat 5 Totemic Bomb.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Totemic Bomb.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "goety:totemic_bomb",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 53
-      }
-     ],
-     "depends_on": [
-      "cx_a15_bestiary_1_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_goety_totemic_wall",
-     "age": 15,
-     "ns": "goety",
-     "entity": "goety:totemic_wall",
-     "boss": false,
-     "title": "Hunt: Totemic Wall",
-     "title_it": "Caccia: Totemic Wall",
-     "description": [
-      "Defeat 5 Totemic Wall.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Totemic Wall.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "goety:totemic_wall",
        "count": 5
       }
      ],
@@ -12670,11 +12528,11 @@
      "title": "Discover: Abyssal Wastes",
      "title_it": "Scopri: Distese Abissali",
      "description": [
-      "Find the Abyssal Wastes biome (Age15).",
+      "Find the Abyssal Wastes biome (Oblivion).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Distese Abissali (Age15).",
+      "Trova il bioma Distese Abissali (Oblio).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -12706,11 +12564,11 @@
      "title": "Discover: Void Corruption",
      "title_it": "Scopri: Corruzione del Vuoto",
      "description": [
-      "Find the Void Corruption biome (Age15).",
+      "Find the Void Corruption biome (Oblivion).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Corruzione del Vuoto (Age15).",
+      "Trova il bioma Corruzione del Vuoto (Oblio).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -12775,11 +12633,11 @@
      "title": "Locate: Abandoned Spire",
      "title_it": "Trova: Abandoned Spire",
      "description": [
-      "Find a Abandoned Spire (L_Ender's Cataclysm 1.21.1).",
+      "Find a Abandoned Spire (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Abandoned Spire (L_Ender's Cataclysm 1.21.1).",
+      "Trova la struttura Abandoned Spire (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12807,14 +12665,14 @@
      "age": 15,
      "ns": "cataclysm",
      "structure": "cataclysm:abandoned_temple",
-     "title": "Locate: Abandoned Temple (L_Ender's Cataclysm 1.21.1)",
-     "title_it": "Trova: Abandoned Tempio (L_Ender's Cataclysm 1.21.1)",
+     "title": "Locate: Abandoned Temple (Cataclysm)",
+     "title_it": "Trova: Abandoned Tempio (Cataclysm)",
      "description": [
-      "Find a Abandoned Temple (L_Ender's Cataclysm 1.21.1).",
+      "Find a Abandoned Temple (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Abandoned Temple (L_Ender's Cataclysm 1.21.1).",
+      "Trova la struttura Abandoned Temple (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12845,11 +12703,11 @@
      "title": "Locate: Abandoned Village",
      "title_it": "Trova: Abandoned Villaggio",
      "description": [
-      "Find a Abandoned Village (L_Ender's Cataclysm 1.21.1).",
+      "Find a Abandoned Village (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Abandoned Village (L_Ender's Cataclysm 1.21.1).",
+      "Trova la struttura Abandoned Village (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12880,11 +12738,11 @@
      "title": "Locate: Acropolis",
      "title_it": "Trova: Acropolis",
      "description": [
-      "Find a Acropolis (L_Ender's Cataclysm 1.21.1).",
+      "Find a Acropolis (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Acropolis (L_Ender's Cataclysm 1.21.1).",
+      "Trova la struttura Acropolis (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12915,11 +12773,11 @@
      "title": "Locate: Amethyst Nest",
      "title_it": "Trova: Amethyst Nido",
      "description": [
-      "Find a Amethyst Nest (L_Ender's Cataclysm 1.21.1).",
+      "Find a Amethyst Nest (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Amethyst Nest (L_Ender's Cataclysm 1.21.1).",
+      "Trova la struttura Amethyst Nest (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12950,11 +12808,11 @@
      "title": "Locate: Ancient Factory",
      "title_it": "Trova: Antico Fabbrica",
      "description": [
-      "Find a Ancient Factory (L_Ender's Cataclysm 1.21.1).",
+      "Find a Ancient Factory (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Ancient Factory (L_Ender's Cataclysm 1.21.1).",
+      "Trova la struttura Ancient Factory (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12985,11 +12843,11 @@
      "title": "Locate: Burning Arena",
      "title_it": "Trova: Ardente Arena",
      "description": [
-      "Find a Burning Arena (L_Ender's Cataclysm 1.21.1).",
+      "Find a Burning Arena (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Burning Arena (L_Ender's Cataclysm 1.21.1).",
+      "Trova la struttura Burning Arena (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13020,11 +12878,11 @@
      "title": "Locate: Cursed Pyramid",
      "title_it": "Trova: Maledetto Piramide",
      "description": [
-      "Find a Cursed Pyramid (L_Ender's Cataclysm 1.21.1).",
+      "Find a Cursed Pyramid (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Cursed Pyramid (L_Ender's Cataclysm 1.21.1).",
+      "Trova la struttura Cursed Pyramid (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13055,11 +12913,11 @@
      "title": "Locate: Occupied Village",
      "title_it": "Trova: Occupied Villaggio",
      "description": [
-      "Find a Occupied Village (L_Ender's Cataclysm 1.21.1).",
+      "Find a Occupied Village (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Occupied Village (L_Ender's Cataclysm 1.21.1).",
+      "Trova la struttura Occupied Village (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13090,11 +12948,11 @@
      "title": "Locate: Site",
      "title_it": "Trova: Site",
      "description": [
-      "Find a Site (L_Ender's Cataclysm 1.21.1).",
+      "Find a Site (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Site (L_Ender's Cataclysm 1.21.1).",
+      "Trova la struttura Site (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13122,14 +12980,14 @@
      "age": 15,
      "ns": "cataclysm",
      "structure": "cataclysm:desert_temple",
-     "title": "Locate: Temple (L_Ender's Cataclysm 1.21.1)",
-     "title_it": "Trova: Tempio (L_Ender's Cataclysm 1.21.1)",
+     "title": "Locate: Temple (Cataclysm)",
+     "title_it": "Trova: Tempio (Cataclysm)",
      "description": [
-      "Find a Temple (L_Ender's Cataclysm 1.21.1).",
+      "Find a Temple (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Temple (L_Ender's Cataclysm 1.21.1).",
+      "Trova la struttura Temple (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13160,11 +13018,11 @@
      "title": "Locate: Frosted Prison",
      "title_it": "Trova: Frosted Prigione",
      "description": [
-      "Find a Frosted Prison (L_Ender's Cataclysm 1.21.1).",
+      "Find a Frosted Prison (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Frosted Prison (L_Ender's Cataclysm 1.21.1).",
+      "Trova la struttura Frosted Prison (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13192,14 +13050,14 @@
      "age": 15,
      "ns": "cataclysm",
      "structure": "cataclysm:ruined_citadel",
-     "title": "Locate: Citadel (L_Ender's Cataclysm 1.21.1)",
-     "title_it": "Trova: Cittadella (L_Ender's Cataclysm 1.21.1)",
+     "title": "Locate: Citadel (Cataclysm)",
+     "title_it": "Trova: Cittadella (Cataclysm)",
      "description": [
-      "Find a Citadel (L_Ender's Cataclysm 1.21.1).",
+      "Find a Citadel (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Citadel (L_Ender's Cataclysm 1.21.1).",
+      "Trova la struttura Citadel (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13230,11 +13088,11 @@
      "title": "Locate: Black Smith",
      "title_it": "Trova: Black Smith",
      "description": [
-      "Find a Black Smith (L_Ender's Cataclysm 1.21.1).",
+      "Find a Black Smith (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Black Smith (L_Ender's Cataclysm 1.21.1).",
+      "Trova la struttura Black Smith (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13265,11 +13123,11 @@
      "title": "Locate: Sunken City",
      "title_it": "Trova: Sommerso Città",
      "description": [
-      "Find a Sunken City (L_Ender's Cataclysm 1.21.1).",
+      "Find a Sunken City (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Sunken City (L_Ender's Cataclysm 1.21.1).",
+      "Trova la struttura Sunken City (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,

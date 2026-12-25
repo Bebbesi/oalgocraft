@@ -4068,7 +4068,8 @@
      ],
      "depth": 2,
      "ingredients": [
-      "advancednetherite:netherite_diamond_block"
+      "advancednetherite:netherite_emerald_ingot",
+      "minecraft:diamond"
      ],
      "tasks": [
       {
@@ -4106,7 +4107,8 @@
      ],
      "depth": 2,
      "ingredients": [
-      "advancednetherite:netherite_emerald_block"
+      "advancednetherite:netherite_gold_ingot",
+      "minecraft:emerald"
      ],
      "tasks": [
       {
@@ -4144,7 +4146,8 @@
      ],
      "depth": 2,
      "ingredients": [
-      "advancednetherite:netherite_gold_block"
+      "advancednetherite:netherite_iron_ingot",
+      "minecraft:gold_ingot"
      ],
      "tasks": [
       {
@@ -4182,7 +4185,8 @@
      ],
      "depth": 2,
      "ingredients": [
-      "advancednetherite:netherite_iron_block"
+      "minecraft:netherite_ingot",
+      "minecraft:iron_ingot"
      ],
      "tasks": [
       {
@@ -5731,16 +5735,16 @@
      "age": 14,
      "ns": "draconicevolution",
      "entity": "draconicevolution:draconic_guardian",
-     "boss": false,
-     "title": "Hunt: Chaos Guardian",
-     "title_it": "Caccia: Chaos Guardiano",
+     "boss": true,
+     "title": "Defeat Chaos Guardian",
+     "title_it": "Sconfiggi Chaos Guardiano",
      "description": [
-      "Defeat 5 Chaos Guardian.",
-      "Hostile creatures guard the best resources."
+      "Defeat Chaos Guardian.",
+      "Prepare armor and food before you go."
      ],
      "description_it": [
-      "Sconfiggi 5 Chaos Guardian.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Sconfiggi Chaos Guardiano.",
+      "Prepara armatura e cibo prima di partire."
      ],
      "depth": 0,
      "ingredients": [],
@@ -5748,50 +5752,13 @@
       {
        "type": "kill",
        "entity": "draconicevolution:draconic_guardian",
-       "count": 5
+       "count": 1
       }
      ],
      "rewards": [
       {
        "type": "xp",
-       "amount": 50
-      }
-     ],
-     "depends_on": [
-      "cx_a14_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_draconicevolution_guardian_wither",
-     "age": 14,
-     "ns": "draconicevolution",
-     "entity": "draconicevolution:guardian_wither",
-     "boss": false,
-     "title": "Hunt: Guardian Wither",
-     "title_it": "Caccia: Guardiano Wither",
-     "description": [
-      "Defeat 5 Guardian Wither.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Guardian Wither.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "draconicevolution:guardian_wither",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 50
+       "amount": 200
       }
      ],
      "depends_on": [
@@ -5843,11 +5810,11 @@
      "title": "Discover: Prismatic Chaos",
      "title_it": "Scopri: Caos Prismatico",
      "description": [
-      "Find the Prismatic Chaos biome (Age14).",
+      "Find the Prismatic Chaos biome (Fractured Realm).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Caos Prismatico (Age14).",
+      "Trova il bioma Caos Prismatico (Regno Fratturato).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -5879,11 +5846,11 @@
      "title": "Discover: Shattered Rifts",
      "title_it": "Scopri: Fratture Infrante",
      "description": [
-      "Find the Shattered Rifts biome (Age14).",
+      "Find the Shattered Rifts biome (Fractured Realm).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Fratture Infrante (Age14).",
+      "Trova il bioma Fratture Infrante (Regno Fratturato).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,

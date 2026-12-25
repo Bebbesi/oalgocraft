@@ -930,7 +930,8 @@
      ],
      "depth": 2,
      "ingredients": [
-      "hybrid_aquatic:glowslime_block"
+      "minecraft:slime_ball",
+      "minecraft:glow_ink_sac"
      ],
      "tasks": [
       {
@@ -4705,12 +4706,12 @@
       "From: Allurite Block"
      ],
      "description_it": [
-      "Crea Allurite Bricks (tagliapietre).",
+      "Crea Allurite Mattoni (tagliapietre).",
       "Ingredienti: Allurite Block"
      ],
      "depth": 2,
      "ingredients": [
-      "galosphere:allurite_block"
+      "galosphere:smooth_allurite"
      ],
      "tasks": [
       {
@@ -4777,11 +4778,11 @@
      "title": "Craft: Opal Bricks",
      "title_it": "Crea: Opal Mattoni",
      "description": [
-      "Make Opal Bricks (stonecutting).",
+      "Make Opal Bricks (crafting).",
       "From: Opal Block"
      ],
      "description_it": [
-      "Crea Opal Bricks (tagliapietre).",
+      "Crea Opal Mattoni (fabbricazione).",
       "Ingredienti: Opal Block"
      ],
      "depth": 2,
@@ -4968,11 +4969,11 @@
      "title": "Craft: Smooth Allurite",
      "title_it": "Crea: Smooth Allurite",
      "description": [
-      "Make Smooth Allurite (stonecutting).",
+      "Make Smooth Allurite (crafting).",
       "From: Allurite Block"
      ],
      "description_it": [
-      "Crea Smooth Allurite (tagliapietre).",
+      "Crea Smooth Allurite (fabbricazione).",
       "Ingredienti: Allurite Block"
      ],
      "depth": 2,
@@ -5006,11 +5007,11 @@
      "title": "Craft: Smooth Lumiere",
      "title_it": "Crea: Smooth Lumiere",
      "description": [
-      "Make Smooth Lumiere (stonecutting).",
+      "Make Smooth Lumiere (crafting).",
       "From: Lumiere Block"
      ],
      "description_it": [
-      "Crea Smooth Lumiere (tagliapietre).",
+      "Crea Smooth Lumiere (fabbricazione).",
       "Ingredienti: Lumiere Block"
      ],
      "depth": 2,
@@ -5082,11 +5083,11 @@
      "title": "Craft: Palladium Panel",
      "title_it": "Crea: Palladium Panel",
      "description": [
-      "Make Palladium Panel (stonecutting).",
+      "Make Palladium Panel (crafting).",
       "From: Palladium Block"
      ],
      "description_it": [
-      "Crea Palladium Panel (tagliapietre).",
+      "Crea Palladium Panel (fabbricazione).",
       "Ingredienti: Palladium Block"
      ],
      "depth": 3,
@@ -5129,7 +5130,7 @@
      ],
      "depth": 3,
      "ingredients": [
-      "galosphere:palladium_block"
+      "galosphere:palladium_panel"
      ],
      "tasks": [
       {
@@ -5472,7 +5473,7 @@
      ],
      "depth": 1,
      "ingredients": [
-      "spelunkery:cinnabar_block"
+      "spelunkery:cinnabar_shard"
      ],
      "tasks": [
       {
@@ -6193,11 +6194,11 @@
      "title": "Craft: Polished Rock Salt",
      "title_it": "Crea: Polished Rock Salt",
      "description": [
-      "Make Polished Rock Salt (stonecutting).",
+      "Make Polished Rock Salt (crafting).",
       "From: Rock Salt Block"
      ],
      "description_it": [
-      "Crea Polished Rock Salt (tagliapietre).",
+      "Crea Polished Rock Salt (fabbricazione).",
       "Ingredienti: Rock Salt Block"
      ],
      "depth": 5,
@@ -7262,7 +7263,7 @@
      ],
      "depth": 23,
      "ingredients": [
-      "bronze:tin_block"
+      "bronze:cut_tin"
      ],
      "tasks": [
       {
@@ -7291,16 +7292,16 @@
      "title": "Craft: Cut Tin",
      "title_it": "Crea: Cut Tin",
      "description": [
-      "Make Cut Tin (stonecutting).",
+      "Make Cut Tin (crafting).",
       "From: Block of Tin"
      ],
      "description_it": [
-      "Crea Cut Tin (tagliapietre).",
+      "Crea Cut Tin (fabbricazione).",
       "Ingredienti: Block of Tin"
      ],
      "depth": 23,
      "ingredients": [
-      "bronze:tin_block"
+      "bronze:tin_ingot"
      ],
      "tasks": [
       {
@@ -10647,7 +10648,7 @@
    "slug": "resources_0",
    "title": "Resources",
    "title_it": "Risorse",
-   "icon": "minecraft:raw_iron",
+   "icon": "minecraft:copper_ingot",
    "quests": [
     {
      "kind": "entry",
@@ -10672,7 +10673,7 @@
      "depends_on": [
       "a03_start"
      ],
-     "icon": "minecraft:raw_iron",
+     "icon": "minecraft:copper_ingot",
      "depth": -1
     },
     {
@@ -10709,7 +10710,7 @@
      "depends_on": [
       "cx_a03_resources_0_entry"
      ],
-     "icon": "bronze:raw_tin"
+     "icon": "minecraft:copper_ingot"
     },
     {
      "kind": "resources",
@@ -10745,7 +10746,7 @@
      "depends_on": [
       "cx_a03_resources_0_entry"
      ],
-     "icon": "bronze:tin_ingot"
+     "icon": "minecraft:copper_ingot"
     },
     {
      "kind": "resources",
@@ -10781,7 +10782,7 @@
      "depends_on": [
       "cx_a03_resources_0_entry"
      ],
-     "icon": "galosphere:palladium_ingot"
+     "icon": "minecraft:copper_ingot"
     },
     {
      "kind": "resources",
@@ -10817,7 +10818,7 @@
      "depends_on": [
       "cx_a03_resources_0_entry"
      ],
-     "icon": "galosphere:raw_palladium"
+     "icon": "minecraft:copper_ingot"
     },
     {
      "kind": "resources",
@@ -10889,7 +10890,7 @@
      "depends_on": [
       "cx_a03_resources_0_entry"
      ],
-     "icon": "minecraft:raw_copper"
+     "icon": "minecraft:copper_ingot"
     },
     {
      "kind": "resources",
@@ -10925,7 +10926,7 @@
      "depends_on": [
       "cx_a03_resources_0_entry"
      ],
-     "icon": "spelunkery:dust"
+     "icon": "minecraft:copper_ingot"
     },
     {
      "kind": "resources",
@@ -10961,7 +10962,7 @@
      "depends_on": [
       "cx_a03_resources_0_entry"
      ],
-     "icon": "spelunkery:raw_magnetite"
+     "icon": "minecraft:copper_ingot"
     },
     {
      "kind": "resources",
@@ -10997,7 +10998,7 @@
      "depends_on": [
       "cx_a03_resources_0_entry"
      ],
-     "icon": "spelunkery:rough_cinnabar"
+     "icon": "minecraft:copper_ingot"
     },
     {
      "kind": "resources",
@@ -11033,7 +11034,7 @@
      "depends_on": [
       "cx_a03_resources_0_entry"
      ],
-     "icon": "spelunkery:rough_diamond"
+     "icon": "minecraft:copper_ingot"
     },
     {
      "kind": "resources",
@@ -11069,7 +11070,7 @@
      "depends_on": [
       "cx_a03_resources_0_entry"
      ],
-     "icon": "spelunkery:rough_emerald"
+     "icon": "minecraft:copper_ingot"
     },
     {
      "kind": "resources",
@@ -11105,7 +11106,7 @@
      "depends_on": [
       "cx_a03_resources_0_entry"
      ],
-     "icon": "spelunkery:rough_lazurite"
+     "icon": "minecraft:copper_ingot"
     },
     {
      "kind": "resources",
@@ -11141,7 +11142,7 @@
      "depends_on": [
       "cx_a03_resources_0_entry"
      ],
-     "icon": "spelunkery:saltpeter"
+     "icon": "minecraft:copper_ingot"
     },
     {
      "kind": "resources",
@@ -11177,7 +11178,7 @@
      "depends_on": [
       "cx_a03_resources_0_entry"
      ],
-     "icon": "spelunkery:sulfur"
+     "icon": "minecraft:copper_ingot"
     }
    ]
   },
@@ -11185,7 +11186,7 @@
    "slug": "bestiary_0",
    "title": "Bestiary",
    "title_it": "Bestiario",
-   "icon": "minecraft:iron_sword",
+   "icon": "minecraft:stone_sword",
    "quests": [
     {
      "kind": "entry",
@@ -11210,7 +11211,7 @@
      "depends_on": [
       "a03_start"
      ],
-     "icon": "minecraft:iron_sword",
+     "icon": "minecraft:stone_sword",
      "depth": -1
     },
     {
@@ -11248,7 +11249,7 @@
      "depends_on": [
       "cx_a03_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -11285,7 +11286,7 @@
      "depends_on": [
       "cx_a03_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -11322,7 +11323,7 @@
      "depends_on": [
       "cx_a03_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -11359,7 +11360,7 @@
      "depends_on": [
       "cx_a03_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -11396,7 +11397,7 @@
      "depends_on": [
       "cx_a03_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -11433,7 +11434,7 @@
      "depends_on": [
       "cx_a03_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     }
    ]
   },
@@ -12283,11 +12284,11 @@
      "title": "Locate: Conduit Ruin",
      "title_it": "Trova: Conduit Rovina",
      "description": [
-      "Find a Conduit Ruin (nova_structures).",
+      "Find a Conduit Ruin (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Conduit Ruin (nova_structures).",
+      "Trova la struttura Conduit Ruin (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12318,11 +12319,11 @@
      "title": "Locate: Creeping Crypt",
      "title_it": "Trova: Creeping Cripta",
      "description": [
-      "Find a Creeping Crypt (nova_structures).",
+      "Find a Creeping Crypt (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Creeping Crypt (nova_structures).",
+      "Trova la struttura Creeping Crypt (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12353,11 +12354,11 @@
      "title": "Locate: Stray Fort",
      "title_it": "Trova: Stray Forte",
      "description": [
-      "Find a Stray Fort (nova_structures).",
+      "Find a Stray Fort (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Stray Fort (nova_structures).",
+      "Trova la struttura Stray Fort (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12388,11 +12389,11 @@
      "title": "Locate: Toxic Lair",
      "title_it": "Trova: Tossico Tana",
      "description": [
-      "Find a Toxic Lair (nova_structures).",
+      "Find a Toxic Lair (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Toxic Lair (nova_structures).",
+      "Trova la struttura Toxic Lair (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12423,11 +12424,11 @@
      "title": "Locate: Trident Trial Monument",
      "title_it": "Trova: Trident Trial Monumento",
      "description": [
-      "Find a Trident Trial Monument (nova_structures).",
+      "Find a Trident Trial Monument (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Trident Trial Monument (nova_structures).",
+      "Trova la struttura Trident Trial Monument (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12458,11 +12459,11 @@
      "title": "Locate: Undead Crypt",
      "title_it": "Trova: Undead Cripta",
      "description": [
-      "Find a Undead Crypt (nova_structures).",
+      "Find a Undead Crypt (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Undead Crypt (nova_structures).",
+      "Trova la struttura Undead Crypt (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12738,11 +12739,11 @@
      "title": "Locate: Rare Abandoned Castle Pillager",
      "title_it": "Trova: Rare Abandoned Castello Pillager",
      "description": [
-      "Find a Rare Abandoned Castle Pillager (trek).",
+      "Find a Rare Abandoned Castle Pillager (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Rare Abandoned Castle Pillager (trek).",
+      "Trova la struttura Rare Abandoned Castle Pillager (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12773,11 +12774,11 @@
      "title": "Locate: Rare Castle",
      "title_it": "Trova: Rare Castello",
      "description": [
-      "Find a Rare Castle (trek).",
+      "Find a Rare Castle (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Rare Castle (trek).",
+      "Trova la struttura Rare Castle (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12808,11 +12809,11 @@
      "title": "Locate: Rare Cottage Island",
      "title_it": "Trova: Rare Casetta Isola",
      "description": [
-      "Find a Rare Cottage Island (trek).",
+      "Find a Rare Cottage Island (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Rare Cottage Island (trek).",
+      "Trova la struttura Rare Cottage Island (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12843,11 +12844,11 @@
      "title": "Locate: Rare Elven Tree",
      "title_it": "Trova: Rare Elven Tree",
      "description": [
-      "Find a Rare Elven Tree (trek).",
+      "Find a Rare Elven Tree (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Rare Elven Tree (trek).",
+      "Trova la struttura Rare Elven Tree (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12878,11 +12879,11 @@
      "title": "Locate: Rare Maya",
      "title_it": "Trova: Rare Maya",
      "description": [
-      "Find a Rare Maya (trek).",
+      "Find a Rare Maya (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Rare Maya (trek).",
+      "Trova la struttura Rare Maya (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12913,11 +12914,11 @@
      "title": "Locate: Rare Island",
      "title_it": "Trova: Rare Isola",
      "description": [
-      "Find a Rare Island (trek).",
+      "Find a Rare Island (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Rare Island (trek).",
+      "Trova la struttura Rare Island (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12948,11 +12949,11 @@
      "title": "Locate: Rare Pillager Mansion",
      "title_it": "Trova: Rare Pillager Magione",
      "description": [
-      "Find a Rare Pillager Mansion (trek).",
+      "Find a Rare Pillager Mansion (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Rare Pillager Mansion (trek).",
+      "Trova la struttura Rare Pillager Mansion (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12983,11 +12984,11 @@
      "title": "Locate: Rare Portal Sword",
      "title_it": "Trova: Rare Portale Spada",
      "description": [
-      "Find a Rare Portal Sword (trek).",
+      "Find a Rare Portal Sword (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Rare Portal Sword (trek).",
+      "Trova la struttura Rare Portal Sword (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13018,11 +13019,11 @@
      "title": "Locate: Rare Pyramide Of Anubis",
      "title_it": "Trova: Rare Pyramide Of Anubis",
      "description": [
-      "Find a Rare Pyramide Of Anubis (trek).",
+      "Find a Rare Pyramide Of Anubis (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Rare Pyramide Of Anubis (trek).",
+      "Trova la struttura Rare Pyramide Of Anubis (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13053,11 +13054,11 @@
      "title": "Locate: Rare Sleepy Island",
      "title_it": "Trova: Rare Sleepy Isola",
      "description": [
-      "Find a Rare Sleepy Island (trek).",
+      "Find a Rare Sleepy Island (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Rare Sleepy Island (trek).",
+      "Trova la struttura Rare Sleepy Island (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13088,11 +13089,11 @@
      "title": "Locate: Rare Sunken City",
      "title_it": "Trova: Rare Sommerso Città",
      "description": [
-      "Find a Rare Sunken City (trek).",
+      "Find a Rare Sunken City (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Rare Sunken City (trek).",
+      "Trova la struttura Rare Sunken City (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13123,11 +13124,11 @@
      "title": "Locate: Rare Tower Island",
      "title_it": "Trova: Rare Torre Isola",
      "description": [
-      "Find a Rare Tower Island (trek).",
+      "Find a Rare Tower Island (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Rare Tower Island (trek).",
+      "Trova la struttura Rare Tower Island (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13158,11 +13159,11 @@
      "title": "Locate: Rare Villager Castle",
      "title_it": "Trova: Rare Villager Castello",
      "description": [
-      "Find a Rare Villager Castle (trek).",
+      "Find a Rare Villager Castle (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Rare Villager Castle (trek).",
+      "Trova la struttura Rare Villager Castle (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13193,11 +13194,11 @@
      "title": "Locate: Rare Villager Fortress",
      "title_it": "Trova: Rare Villager Fortezza",
      "description": [
-      "Find a Rare Villager Fortress (trek).",
+      "Find a Rare Villager Fortress (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Rare Villager Fortress (trek).",
+      "Trova la struttura Rare Villager Fortress (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13228,11 +13229,11 @@
      "title": "Locate: Rare Villager Island",
      "title_it": "Trova: Rare Villager Isola",
      "description": [
-      "Find a Rare Villager Island (trek).",
+      "Find a Rare Villager Island (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Rare Villager Island (trek).",
+      "Trova la struttura Rare Villager Island (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13263,11 +13264,11 @@
      "title": "Locate: Rare Wooden Manor",
      "title_it": "Trova: Rare Wooden Maniero",
      "description": [
-      "Find a Rare Wooden Manor (trek).",
+      "Find a Rare Wooden Manor (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Rare Wooden Manor (trek).",
+      "Trova la struttura Rare Wooden Manor (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13298,11 +13299,11 @@
      "title": "Locate: Very Rare Coves",
      "title_it": "Trova: Very Rare Coves",
      "description": [
-      "Find a Very Rare Coves (trek).",
+      "Find a Very Rare Coves (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Very Rare Coves (trek).",
+      "Trova la struttura Very Rare Coves (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13333,11 +13334,11 @@
      "title": "Locate: Very Rare Farm Island",
      "title_it": "Trova: Very Rare Fattoria Isola",
      "description": [
-      "Find a Very Rare Farm Island (trek).",
+      "Find a Very Rare Farm Island (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Very Rare Farm Island (trek).",
+      "Trova la struttura Very Rare Farm Island (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13368,11 +13369,11 @@
      "title": "Locate: Very Rare Floating Farm",
      "title_it": "Trova: Very Rare Fluttuante Fattoria",
      "description": [
-      "Find a Very Rare Floating Farm (trek).",
+      "Find a Very Rare Floating Farm (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Very Rare Floating Farm (trek).",
+      "Trova la struttura Very Rare Floating Farm (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,

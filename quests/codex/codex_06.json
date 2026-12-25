@@ -5467,12 +5467,12 @@
       "From: Block of Stripped Powdery Cannon"
      ],
      "description_it": [
-      "Crea Powdery Planks (taglio).",
+      "Crea Powdery Assi (taglio).",
       "Ingredienti: Block of Stripped Powdery Cannon"
      ],
      "depth": 3,
      "ingredients": [
-      "mynethersdelight:stripped_powdery_block"
+      "mynethersdelight:powdery_door"
      ],
      "tasks": [
       {
@@ -5771,16 +5771,16 @@
   },
   {
    "slug": "w_legendary_monsters_0",
-   "title": "Workshop: legendary_monsters",
-   "title_it": "Officina: legendary_monsters",
+   "title": "Workshop: Legendary Monsters",
+   "title_it": "Officina: Legendary Monsters",
    "icon": "legendary_monsters:withered_scythe",
    "quests": [
     {
      "kind": "entry",
      "key": "cx_a06_w_legendary_monsters_0_entry",
      "age": 6,
-     "title": "Workshop: legendary_monsters",
-     "title_it": "Officina: legendary_monsters",
+     "title": "Workshop: Legendary Monsters",
+     "title_it": "Officina: Legendary Monsters",
      "description": [
       "Medieval Age Codex: Workshop: legendary_monsters.",
       "Every quest here is optional and gives experience."
@@ -6007,12 +6007,12 @@
       "From: Enderitium Block"
      ],
      "description_it": [
-      "Crea Enderitium Ingot (fabbricazione).",
+      "Crea Enderitium Lingotto (fabbricazione).",
       "Ingredienti: Enderitium Block"
      ],
      "depth": 2,
      "ingredients": [
-      "legendary_monsters:enderitium_block"
+      "legendary_monsters:enderitium_gem"
      ],
      "tasks": [
       {
@@ -6198,11 +6198,11 @@
      "title": "Craft: Ancient Dripstone Bricks",
      "title_it": "Crea: Antico Dripstone Mattoni",
      "description": [
-      "Make Ancient Dripstone Bricks (stonecutting).",
+      "Make Ancient Dripstone Bricks (crafting).",
       "From: Ancient Dripstone Block"
      ],
      "description_it": [
-      "Crea Ancient Dripstone Bricks (tagliapietre).",
+      "Crea Antico Dripstone Mattoni (fabbricazione).",
       "Ingredienti: Ancient Dripstone Block"
      ],
      "depth": 4,
@@ -12396,16 +12396,16 @@
      "age": 6,
      "ns": "aquamirae",
      "entity": "aquamirae:captain_cornelia",
-     "boss": false,
-     "title": "Hunt: Ghost of Captain Cornelia",
-     "title_it": "Caccia: Fantasma di Capitan Cornelia",
+     "boss": true,
+     "title": "Defeat Ghost of Captain Cornelia",
+     "title_it": "Sconfiggi Fantasma di Capitan Cornelia",
      "description": [
-      "Defeat 5 Ghost of Captain Cornelia.",
-      "Hostile creatures guard the best resources."
+      "Defeat Ghost of Captain Cornelia.",
+      "Prepare armor and food before you go."
      ],
      "description_it": [
-      "Sconfiggi 5 Fantasma di Capitan Cornelia.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Sconfiggi Fantasma di Capitan Cornelia.",
+      "Prepara armatura e cibo prima di partire."
      ],
      "depth": 0,
      "ingredients": [],
@@ -12413,13 +12413,13 @@
       {
        "type": "kill",
        "entity": "aquamirae:captain_cornelia",
-       "count": 5
+       "count": 1
       }
      ],
      "rewards": [
       {
        "type": "xp",
-       "amount": 26
+       "amount": 120
       }
      ],
      "depends_on": [
@@ -12618,16 +12618,16 @@
      "age": 6,
      "ns": "legendary_monsters",
      "entity": "legendary_monsters:ancient_guardian",
-     "boss": false,
-     "title": "Hunt: Ancient Guardian",
-     "title_it": "Caccia: Antico Guardiano",
+     "boss": true,
+     "title": "Defeat Ancient Guardian",
+     "title_it": "Sconfiggi Antico Guardiano",
      "description": [
-      "Defeat 5 Ancient Guardian.",
-      "Hostile creatures guard the best resources."
+      "Defeat Ancient Guardian.",
+      "Prepare armor and food before you go."
      ],
      "description_it": [
-      "Sconfiggi 5 Ancient Guardian.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Sconfiggi Antico Guardiano.",
+      "Prepara armatura e cibo prima di partire."
      ],
      "depth": 0,
      "ingredients": [],
@@ -12635,13 +12635,13 @@
       {
        "type": "kill",
        "entity": "legendary_monsters:ancient_guardian",
-       "count": 5
+       "count": 1
       }
      ],
      "rewards": [
       {
        "type": "xp",
-       "amount": 26
+       "amount": 120
       }
      ],
      "depends_on": [
@@ -13062,16 +13062,16 @@
      "age": 6,
      "ns": "legendary_monsters",
      "entity": "legendary_monsters:frostbitten_golem",
-     "boss": false,
-     "title": "Hunt: Frostbitten Golem",
-     "title_it": "Caccia: Frostbitten Golem",
+     "boss": true,
+     "title": "Defeat Frostbitten Golem",
+     "title_it": "Sconfiggi Frostbitten Golem",
      "description": [
-      "Defeat 5 Frostbitten Golem.",
-      "Hostile creatures guard the best resources."
+      "Defeat Frostbitten Golem.",
+      "Prepare armor and food before you go."
      ],
      "description_it": [
-      "Sconfiggi 5 Frostbitten Golem.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Sconfiggi Frostbitten Golem.",
+      "Prepara armatura e cibo prima di partire."
      ],
      "depth": 0,
      "ingredients": [],
@@ -13079,13 +13079,13 @@
       {
        "type": "kill",
        "entity": "legendary_monsters:frostbitten_golem",
-       "count": 5
+       "count": 1
       }
      ],
      "rewards": [
       {
        "type": "xp",
-       "amount": 26
+       "amount": 120
       }
      ],
      "depends_on": [
@@ -13338,43 +13338,6 @@
       {
        "type": "kill",
        "entity": "legendary_monsters:mossy_golem",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_a06_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_legendary_monsters_overgrown_colossus",
-     "age": 6,
-     "ns": "legendary_monsters",
-     "entity": "legendary_monsters:overgrown_colossus",
-     "boss": false,
-     "title": "Hunt: Overgrown Colossus",
-     "title_it": "Caccia: Invadente Colosso",
-     "description": [
-      "Defeat 5 Overgrown Colossus.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Overgrown Colossus.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "legendary_monsters:overgrown_colossus",
        "count": 5
       }
      ],
@@ -13728,16 +13691,16 @@
      "age": 6,
      "ns": "legendary_monsters",
      "entity": "legendary_monsters:withered_abomination",
-     "boss": false,
-     "title": "Hunt: Withered Abomination",
-     "title_it": "Caccia: Avvizzito Abomination",
+     "boss": true,
+     "title": "Defeat Withered Abomination",
+     "title_it": "Sconfiggi Avvizzito Abomination",
      "description": [
-      "Defeat 5 Withered Abomination.",
-      "Hostile creatures guard the best resources."
+      "Defeat Withered Abomination.",
+      "Prepare armor and food before you go."
      ],
      "description_it": [
-      "Sconfiggi 5 Withered Abomination.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Sconfiggi Avvizzito Abomination.",
+      "Prepara armatura e cibo prima di partire."
      ],
      "depth": 0,
      "ingredients": [],
@@ -13745,13 +13708,13 @@
       {
        "type": "kill",
        "entity": "legendary_monsters:withered_abomination",
-       "count": 5
+       "count": 1
       }
      ],
      "rewards": [
       {
        "type": "xp",
-       "amount": 26
+       "amount": 120
       }
      ],
      "depends_on": [
@@ -18269,11 +18232,11 @@
      "title": "Locate: Ancient Stronghold",
      "title_it": "Trova: Antico Roccaforte",
      "description": [
-      "Find a Ancient Stronghold (legendary_monsters).",
+      "Find a Ancient Stronghold (Legendary Monsters).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Ancient Stronghold (legendary_monsters).",
+      "Trova la struttura Ancient Stronghold (Legendary Monsters).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -18304,11 +18267,11 @@
      "title": "Locate: Cloudy Temple",
      "title_it": "Trova: Cloudy Tempio",
      "description": [
-      "Find a Cloudy Temple (legendary_monsters).",
+      "Find a Cloudy Temple (Legendary Monsters).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Cloudy Temple (legendary_monsters).",
+      "Trova la struttura Cloudy Temple (Legendary Monsters).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -18339,11 +18302,11 @@
      "title": "Locate: Collapsed Kingdom",
      "title_it": "Trova: Collapsed Kingdom",
      "description": [
-      "Find a Collapsed Kingdom (legendary_monsters).",
+      "Find a Collapsed Kingdom (Legendary Monsters).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Collapsed Kingdom (legendary_monsters).",
+      "Trova la struttura Collapsed Kingdom (Legendary Monsters).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -18374,11 +18337,11 @@
      "title": "Locate: Frostbitten Temple",
      "title_it": "Trova: Frostbitten Tempio",
      "description": [
-      "Find a Frostbitten Temple (legendary_monsters).",
+      "Find a Frostbitten Temple (Legendary Monsters).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Frostbitten Temple (legendary_monsters).",
+      "Trova la struttura Frostbitten Temple (Legendary Monsters).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -18409,11 +18372,11 @@
      "title": "Locate: Lava Eater Spawn",
      "title_it": "Trova: Lava Eater Spawn",
      "description": [
-      "Find a Lava Eater Spawn (legendary_monsters).",
+      "Find a Lava Eater Spawn (Legendary Monsters).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Lava Eater Spawn (legendary_monsters).",
+      "Trova la struttura Lava Eater Spawn (Legendary Monsters).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -18441,14 +18404,14 @@
      "age": 6,
      "ns": "legendary_monsters",
      "structure": "legendary_monsters:ruined_pyramid",
-     "title": "Locate: Pyramid (legendary_monsters)",
-     "title_it": "Trova: Piramide (legendary_monsters)",
+     "title": "Locate: Pyramid (Legendary Monsters)",
+     "title_it": "Trova: Piramide (Legendary Monsters)",
      "description": [
-      "Find a Pyramid (legendary_monsters).",
+      "Find a Pyramid (Legendary Monsters).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Pyramid (legendary_monsters).",
+      "Trova la struttura Pyramid (Legendary Monsters).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -18479,11 +18442,11 @@
      "title": "Locate: Skeletosaurus Nest",
      "title_it": "Trova: Skeletosaurus Nido",
      "description": [
-      "Find a Skeletosaurus Nest (legendary_monsters).",
+      "Find a Skeletosaurus Nest (Legendary Monsters).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Skeletosaurus Nest (legendary_monsters).",
+      "Trova la struttura Skeletosaurus Nest (Legendary Monsters).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -18514,11 +18477,11 @@
      "title": "Locate: Fortress Remains",
      "title_it": "Trova: Fortezza Remains",
      "description": [
-      "Find a Fortress Remains (legendary_monsters).",
+      "Find a Fortress Remains (Legendary Monsters).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Fortress Remains (legendary_monsters).",
+      "Trova la struttura Fortress Remains (Legendary Monsters).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -18549,11 +18512,11 @@
      "title": "Locate: Fungussus Nest",
      "title_it": "Trova: Fungussus Nido",
      "description": [
-      "Find a Fungussus Nest (legendary_monsters).",
+      "Find a Fungussus Nest (Legendary Monsters).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Fungussus Nest (legendary_monsters).",
+      "Trova la struttura Fungussus Nest (Legendary Monsters).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -20123,11 +20086,11 @@
      "title": "Locate: Enchanting Table",
      "title_it": "Trova: Enchanting Table",
      "description": [
-      "Find a Enchanting Table (mvs).",
+      "Find a Enchanting Table (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Enchanting Table (mvs).",
+      "Trova la struttura Enchanting Table (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -20158,11 +20121,11 @@
      "title": "Locate: Devil",
      "title_it": "Trova: Diavolo",
      "description": [
-      "Find a Devil (mvs).",
+      "Find a Devil (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Devil (mvs).",
+      "Trova la struttura Devil (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -20190,14 +20153,14 @@
      "age": 6,
      "ns": "mvs",
      "structure": "mvs:small_ship",
-     "title": "Locate: Ship (mvs)",
-     "title_it": "Trova: Nave (mvs)",
+     "title": "Locate: Ship (Moog's Voyager Structures)",
+     "title_it": "Trova: Nave (Moog's Voyager Structures)",
      "description": [
-      "Find a Ship (mvs).",
+      "Find a Ship (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Ship (mvs).",
+      "Trova la struttura Ship (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -20228,11 +20191,11 @@
      "title": "Locate: Hamlet",
      "title_it": "Trova: Borgo",
      "description": [
-      "Find a Hamlet (nova_structures).",
+      "Find a Hamlet (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Hamlet (nova_structures).",
+      "Trova la struttura Hamlet (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -20263,11 +20226,11 @@
      "title": "Locate: Keep",
      "title_it": "Trova: Mastio",
      "description": [
-      "Find a Keep (nova_structures).",
+      "Find a Keep (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Keep (nova_structures).",
+      "Trova la struttura Keep (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -20298,11 +20261,11 @@
      "title": "Locate: Port",
      "title_it": "Trova: Porto",
      "description": [
-      "Find a Port (nova_structures).",
+      "Find a Port (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Port (nova_structures).",
+      "Trova la struttura Port (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -20333,11 +20296,11 @@
      "title": "Locate: Skeleton Tower",
      "title_it": "Trova: Scheletro Torre",
      "description": [
-      "Find a Skeleton Tower (nova_structures).",
+      "Find a Skeleton Tower (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Skeleton Tower (nova_structures).",
+      "Trova la struttura Skeleton Tower (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -20368,11 +20331,11 @@
      "title": "Locate: Skeleton Tower Waste",
      "title_it": "Trova: Scheletro Torre Waste",
      "description": [
-      "Find a Skeleton Tower Waste (nova_structures).",
+      "Find a Skeleton Tower Waste (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Skeleton Tower Waste (nova_structures).",
+      "Trova la struttura Skeleton Tower Waste (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -20403,11 +20366,11 @@
      "title": "Locate: Piglin Camp",
      "title_it": "Trova: Piglin Accampamento",
      "description": [
-      "Find a Piglin Camp (nova_structures).",
+      "Find a Piglin Camp (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Piglin Camp (nova_structures).",
+      "Trova la struttura Piglin Camp (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -20438,11 +20401,11 @@
      "title": "Locate: Piglin Donjon",
      "title_it": "Trova: Piglin Donjon",
      "description": [
-      "Find a Piglin Donjon (nova_structures).",
+      "Find a Piglin Donjon (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Piglin Donjon (nova_structures).",
+      "Trova la struttura Piglin Donjon (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -20473,11 +20436,11 @@
      "title": "Locate: Piglin Outstation",
      "title_it": "Trova: Piglin Outstation",
      "description": [
-      "Find a Piglin Outstation (nova_structures).",
+      "Find a Piglin Outstation (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Piglin Outstation (nova_structures).",
+      "Trova la struttura Piglin Outstation (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -20508,11 +20471,11 @@
      "title": "Locate: Skeleton Camp",
      "title_it": "Trova: Scheletro Accampamento",
      "description": [
-      "Find a Skeleton Camp (nova_structures).",
+      "Find a Skeleton Camp (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Skeleton Camp (nova_structures).",
+      "Trova la struttura Skeleton Camp (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -20543,11 +20506,11 @@
      "title": "Locate: Skeleton Camp Waste",
      "title_it": "Trova: Scheletro Accampamento Waste",
      "description": [
-      "Find a Skeleton Camp Waste (nova_structures).",
+      "Find a Skeleton Camp Waste (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Skeleton Camp Waste (nova_structures).",
+      "Trova la struttura Skeleton Camp Waste (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -20891,13 +20854,13 @@
      "ns": "the_bumblezone",
      "structure": "the_bumblezone:pirate_ship",
      "title": "Locate: Pirate Ship (The Bumblezone)",
-     "title_it": "Trova: Pirate Nave (The Bumblezone)",
+     "title_it": "Trova: Pirate Nave (Bumblezone)",
      "description": [
       "Find a Pirate Ship (The Bumblezone).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Pirate Ship (The Bumblezone).",
+      "Trova la struttura Pirate Ship (Bumblezone).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -20928,11 +20891,11 @@
      "title": "Locate: Leak",
      "title_it": "Trova: Leak",
      "description": [
-      "Find a Leak (trek).",
+      "Find a Leak (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Leak (trek).",
+      "Trova la struttura Leak (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -20963,11 +20926,11 @@
      "title": "Locate: Ship Pillager",
      "title_it": "Trova: Nave Pillager",
      "description": [
-      "Find a Ship Pillager (trek).",
+      "Find a Ship Pillager (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Ship Pillager (trek).",
+      "Trova la struttura Ship Pillager (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,

@@ -4223,11 +4223,11 @@
      "title": "Craft: Polished Dripstone",
      "title_it": "Crea: Speleotema levigato",
      "description": [
-      "Make Polished Dripstone (stonecutting).",
+      "Make Polished Dripstone (crafting).",
       "From: Dripstone Block"
      ],
      "description_it": [
-      "Crea Speleotema levigato (tagliapietre).",
+      "Crea Speleotema levigato (fabbricazione).",
       "Ingredienti: Blocco di speleotema"
      ],
      "depth": 3,
@@ -5407,16 +5407,16 @@
      "title": "Craft: Straw (Farmer's Delight)",
      "title_it": "Crea: Paglia (Farmer's Delight)",
      "description": [
-      "Make Straw (crafting).",
+      "Make Straw (Farmer's Delight) (cutting).",
       "From: Straw Bale"
      ],
      "description_it": [
-      "Crea Paglia (fabbricazione).",
+      "Crea Paglia (Farmer's Delight) (taglio).",
       "Ingredienti: Balla di paglia"
      ],
      "depth": 1,
      "ingredients": [
-      "farmersdelight:straw_bale"
+      "corn_delight:corncob"
      ],
      "tasks": [
       {
@@ -8487,7 +8487,9 @@
      ],
      "depth": 2,
      "ingredients": [
-      "neapolitan:chocolate_block"
+      "minecraft:cocoa_beans",
+      "minecraft:sugar",
+      "minecraft:milk_bucket"
      ],
      "tasks": [
       {
@@ -11226,7 +11228,9 @@
      ],
      "depth": 2,
      "ingredients": [
-      "supplementaries:soap_block"
+      "minecraft:water_bucket",
+      "supplementaries:ash",
+      "minecraft:porkchop"
      ],
      "tasks": [
       {
@@ -27331,7 +27335,7 @@
    "slug": "resources_0",
    "title": "Resources",
    "title_it": "Risorse",
-   "icon": "minecraft:raw_iron",
+   "icon": "minecraft:coal",
    "quests": [
     {
      "kind": "entry",
@@ -27356,7 +27360,7 @@
      "depends_on": [
       "a02_start"
      ],
-     "icon": "minecraft:raw_iron",
+     "icon": "minecraft:coal",
      "depth": -1
     },
     {
@@ -27393,7 +27397,7 @@
      "depends_on": [
       "cx_a02_resources_0_entry"
      ],
-     "icon": "aquaculture:neptunium_ingot"
+     "icon": "minecraft:coal"
     },
     {
      "kind": "resources",
@@ -27429,7 +27433,7 @@
      "depends_on": [
       "cx_a02_resources_0_entry"
      ],
-     "icon": "expandeddelight:cinnamon"
+     "icon": "minecraft:coal"
     },
     {
      "kind": "resources",
@@ -27465,7 +27469,7 @@
      "depends_on": [
       "cx_a02_resources_0_entry"
      ],
-     "icon": "expandeddelight:salt"
+     "icon": "minecraft:coal"
     },
     {
      "kind": "resources",
@@ -27501,7 +27505,7 @@
      "depends_on": [
       "cx_a02_resources_0_entry"
      ],
-     "icon": "supplementaries:ash"
+     "icon": "minecraft:coal"
     }
    ]
   },
@@ -27509,7 +27513,7 @@
    "slug": "bestiary_0",
    "title": "Bestiary",
    "title_it": "Bestiario",
-   "icon": "minecraft:iron_sword",
+   "icon": "minecraft:stone_sword",
    "quests": [
     {
      "kind": "entry",
@@ -27534,7 +27538,7 @@
      "depends_on": [
       "a02_start"
      ],
-     "icon": "minecraft:iron_sword",
+     "icon": "minecraft:stone_sword",
      "depth": -1
     },
     {
@@ -27572,81 +27576,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_alexsmobs_bone_serpent_part",
-     "age": 2,
-     "ns": "alexsmobs",
-     "entity": "alexsmobs:bone_serpent_part",
-     "boss": false,
-     "title": "Hunt: Bone Serpent Bones",
-     "title_it": "Caccia: Ossa del serpente d'ossa",
-     "description": [
-      "Defeat 5 Bone Serpent Bones.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Ossa del serpente d'ossa.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "alexsmobs:bone_serpent_part",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 14
-      }
-     ],
-     "depends_on": [
-      "cx_a02_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_alexsmobs_centipede_head",
-     "age": 2,
-     "ns": "alexsmobs",
-     "entity": "alexsmobs:centipede_head",
-     "boss": false,
-     "title": "Hunt: Cave Centipede",
-     "title_it": "Caccia: Centopiedi della caverna",
-     "description": [
-      "Defeat 5 Cave Centipede.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Centopiedi della caverna.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "alexsmobs:centipede_head",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 14
-      }
-     ],
-     "depends_on": [
-      "cx_a02_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -27683,7 +27613,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -27720,7 +27650,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -27757,7 +27687,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -27794,7 +27724,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -27831,7 +27761,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -27868,44 +27798,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_alexsmobs_murmur_head",
-     "age": 2,
-     "ns": "alexsmobs",
-     "entity": "alexsmobs:murmur_head",
-     "boss": false,
-     "title": "Hunt: Murmur (Alex's Mobs Continued)",
-     "title_it": "Caccia: Mormor (Alex's Mobs Continued)",
-     "description": [
-      "Defeat 5 Murmur.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Mormor.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "alexsmobs:murmur_head",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 14
-      }
-     ],
-     "depends_on": [
-      "cx_a02_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -27942,7 +27835,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -27979,7 +27872,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -28016,7 +27909,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -28053,7 +27946,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -28090,7 +27983,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -28127,44 +28020,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_alexsmobs_void_worm_part",
-     "age": 2,
-     "ns": "alexsmobs",
-     "entity": "alexsmobs:void_worm_part",
-     "boss": false,
-     "title": "Hunt: Void Worm (Alex's Mobs Continued)",
-     "title_it": "Caccia: Verme del void (Alex's Mobs Continued)",
-     "description": [
-      "Defeat 5 Void Worm.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Verme del void.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "alexsmobs:void_worm_part",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 14
-      }
-     ],
-     "depends_on": [
-      "cx_a02_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -28201,7 +28057,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -28238,7 +28094,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -28275,7 +28131,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -28312,7 +28168,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -28349,7 +28205,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -28386,7 +28242,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -28423,7 +28279,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -28460,7 +28316,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -28497,7 +28353,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -28534,7 +28390,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -28571,7 +28427,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -28608,7 +28464,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -28645,7 +28501,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -28682,7 +28538,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -28719,7 +28575,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -28756,7 +28612,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -28793,7 +28649,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -28830,7 +28686,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -28867,7 +28723,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -28904,7 +28760,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -28941,7 +28797,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -28978,7 +28834,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -29015,7 +28871,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -29052,7 +28908,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -29089,7 +28945,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -29126,7 +28982,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -29163,7 +29019,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -29200,7 +29056,7 @@
      "depends_on": [
       "cx_a02_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     }
    ]
   },
@@ -29875,11 +29731,11 @@
      "title": "Locate: Illager Camp",
      "title_it": "Trova: Illager Accampamento",
      "description": [
-      "Find a Illager Camp (nova_structures).",
+      "Find a Illager Camp (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Illager Camp (nova_structures).",
+      "Trova la struttura Illager Camp (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -29910,11 +29766,11 @@
      "title": "Locate: Illager Hideout",
      "title_it": "Trova: Illager Hideout",
      "description": [
-      "Find a Illager Hideout (nova_structures).",
+      "Find a Illager Hideout (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Illager Hideout (nova_structures).",
+      "Trova la struttura Illager Hideout (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -29945,11 +29801,11 @@
      "title": "Locate: Illager Manor",
      "title_it": "Trova: Illager Maniero",
      "description": [
-      "Find a Illager Manor (nova_structures).",
+      "Find a Illager Manor (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Illager Manor (nova_structures).",
+      "Trova la struttura Illager Manor (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -29980,11 +29836,11 @@
      "title": "Locate: Shrine Combat Tier",
      "title_it": "Trova: Santuario Combat Tier",
      "description": [
-      "Find a Shrine Combat Tier (nova_structures).",
+      "Find a Shrine Combat Tier (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Shrine Combat Tier (nova_structures).",
+      "Trova la struttura Shrine Combat Tier (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -30015,11 +29871,11 @@
      "title": "Locate: Witch Villa",
      "title_it": "Trova: Witch Villa",
      "description": [
-      "Find a Witch Villa (nova_structures).",
+      "Find a Witch Villa (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Witch Villa (nova_structures).",
+      "Trova la struttura Witch Villa (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -30120,11 +29976,11 @@
      "title": "Locate: Monster Room Lower",
      "title_it": "Trova: Mostro Room Lower",
      "description": [
-      "Find a Monster Room Lower (trek).",
+      "Find a Monster Room Lower (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Monster Room Lower (trek).",
+      "Trova la struttura Monster Room Lower (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -30155,11 +30011,11 @@
      "title": "Locate: Monster Room Lower Default",
      "title_it": "Trova: Mostro Room Lower Default",
      "description": [
-      "Find a Monster Room Lower Default (trek).",
+      "Find a Monster Room Lower Default (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Monster Room Lower Default (trek).",
+      "Trova la struttura Monster Room Lower Default (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -30190,11 +30046,11 @@
      "title": "Locate: Monster Room Lower Dripstone",
      "title_it": "Trova: Mostro Room Lower Dripstone",
      "description": [
-      "Find a Monster Room Lower Dripstone (trek).",
+      "Find a Monster Room Lower Dripstone (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Monster Room Lower Dripstone (trek).",
+      "Trova la struttura Monster Room Lower Dripstone (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -30225,11 +30081,11 @@
      "title": "Locate: Monster Room Lower Lush",
      "title_it": "Trova: Mostro Room Lower Rigoglioso",
      "description": [
-      "Find a Monster Room Lower Lush (trek).",
+      "Find a Monster Room Lower Lush (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Monster Room Lower Lush (trek).",
+      "Trova la struttura Monster Room Lower Lush (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -30260,11 +30116,11 @@
      "title": "Locate: Monster Room Upper Default",
      "title_it": "Trova: Mostro Room Upper Default",
      "description": [
-      "Find a Monster Room Upper Default (trek).",
+      "Find a Monster Room Upper Default (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Monster Room Upper Default (trek).",
+      "Trova la struttura Monster Room Upper Default (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -30295,11 +30151,11 @@
      "title": "Locate: Monster Room Upper Dripstone",
      "title_it": "Trova: Mostro Room Upper Dripstone",
      "description": [
-      "Find a Monster Room Upper Dripstone (trek).",
+      "Find a Monster Room Upper Dripstone (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Monster Room Upper Dripstone (trek).",
+      "Trova la struttura Monster Room Upper Dripstone (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -30330,11 +30186,11 @@
      "title": "Locate: Monster Room Upper Lush",
      "title_it": "Trova: Mostro Room Upper Rigoglioso",
      "description": [
-      "Find a Monster Room Upper Lush (trek).",
+      "Find a Monster Room Upper Lush (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Monster Room Upper Lush (trek).",
+      "Trova la struttura Monster Room Upper Lush (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -30365,11 +30221,11 @@
      "title": "Locate: Monster Room Upper",
      "title_it": "Trova: Mostro Room Upper",
      "description": [
-      "Find a Monster Room Upper (trek).",
+      "Find a Monster Room Upper (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Monster Room Upper (trek).",
+      "Trova la struttura Monster Room Upper (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,

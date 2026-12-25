@@ -2197,7 +2197,7 @@
      ],
      "depth": 23,
      "ingredients": [
-      "oritech:superconductor_duct_block"
+      "oritech:framed_superconductor"
      ],
      "tasks": [
       {
@@ -17180,11 +17180,11 @@
      "title": "Discover: Copper Badlands",
      "title_it": "Scopri: Calanchi di Rame",
      "description": [
-      "Find the Copper Badlands biome (Age09).",
+      "Find the Copper Badlands biome (Voltaic Realm).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Calanchi di Rame (Age09).",
+      "Trova il bioma Calanchi di Rame (Regno Voltaico).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -17216,11 +17216,11 @@
      "title": "Discover: Fulgurite Crags",
      "title_it": "Scopri: Rupi di Folgorite",
      "description": [
-      "Find the Fulgurite Crags biome (Age09).",
+      "Find the Fulgurite Crags biome (Voltaic Realm).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Rupi di Folgorite (Age09).",
+      "Trova il bioma Rupi di Folgorite (Regno Voltaico).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -17285,11 +17285,11 @@
      "title": "Locate: Mossy Temple",
      "title_it": "Trova: Mossy Tempio",
      "description": [
-      "Find a Mossy Temple (legendary_monsters).",
+      "Find a Mossy Temple (Legendary Monsters).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Mossy Temple (legendary_monsters).",
+      "Trova la struttura Mossy Temple (Legendary Monsters).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -17310,6 +17310,77 @@
       "cx_a09_landmarks_0_entry"
      ],
      "icon": "minecraft:map"
+    }
+   ]
+  },
+  {
+   "slug": "bestiary_0",
+   "title": "Bestiary",
+   "title_it": "Bestiario",
+   "icon": "minecraft:iron_sword",
+   "quests": [
+    {
+     "kind": "entry",
+     "key": "cx_a09_bestiary_0_entry",
+     "age": 9,
+     "title": "Bestiary",
+     "title_it": "Bestiario",
+     "description": [
+      "Electrical Age Codex: Bestiary.",
+      "Every quest here is optional and gives experience."
+     ],
+     "description_it": [
+      "Codice dell'Età Elettrica: Bestiario.",
+      "Ogni missione qui è facoltativa e dà esperienza."
+     ],
+     "tasks": [
+      {
+       "type": "checkmark"
+      }
+     ],
+     "rewards": [],
+     "depends_on": [
+      "a09_start"
+     ],
+     "icon": "minecraft:iron_sword",
+     "depth": -1
+    },
+    {
+     "kind": "bestiary",
+     "key": "cx_k_legendary_monsters_overgrown_colossus",
+     "age": 9,
+     "ns": "legendary_monsters",
+     "entity": "legendary_monsters:overgrown_colossus",
+     "boss": true,
+     "title": "Defeat Overgrown Colossus",
+     "title_it": "Sconfiggi Invadente Colosso",
+     "description": [
+      "Defeat Overgrown Colossus.",
+      "Prepare armor and food before you go."
+     ],
+     "description_it": [
+      "Sconfiggi Invadente Colosso.",
+      "Prepara armatura e cibo prima di partire."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "kill",
+       "entity": "legendary_monsters:overgrown_colossus",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 150
+      }
+     ],
+     "depends_on": [
+      "cx_a09_bestiary_0_entry"
+     ],
+     "icon": "minecraft:iron_sword"
     }
    ]
   }

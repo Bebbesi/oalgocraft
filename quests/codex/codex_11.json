@@ -3313,11 +3313,11 @@
      "title": "Craft: Certus Quartz Bricks",
      "title_it": "Crea: Mattoni di quarzo certus",
      "description": [
-      "Make Certus Quartz Bricks (stonecutting).",
+      "Make Certus Quartz Bricks (crafting).",
       "From: Cut Certus Quartz Block"
      ],
      "description_it": [
-      "Crea Mattoni di quarzo certus (tagliapietre).",
+      "Crea Mattoni di quarzo certus (fabbricazione).",
       "Ingredienti: Blocco di quarzo certus tagliato"
      ],
      "depth": 3,
@@ -3351,11 +3351,11 @@
      "title": "Craft: Certus Quartz Pillar",
      "title_it": "Crea: Pilastro di quarzo certus",
      "description": [
-      "Make Certus Quartz Pillar (stonecutting).",
+      "Make Certus Quartz Pillar (crafting).",
       "From: Cut Certus Quartz Block"
      ],
      "description_it": [
-      "Crea Pilastro di quarzo certus (tagliapietre).",
+      "Crea Pilastro di quarzo certus (fabbricazione).",
       "Ingredienti: Blocco di quarzo certus tagliato"
      ],
      "depth": 3,
@@ -3701,11 +3701,11 @@
      "title": "Craft: Sky Stone Brick",
      "title_it": "Crea: Roccia del cielo concia",
      "description": [
-      "Make Sky Stone Brick (stonecutting).",
+      "Make Sky Stone Brick (crafting).",
       "From: Sky Stone Block"
      ],
      "description_it": [
-      "Crea Roccia del cielo concia (tagliapietre).",
+      "Crea Roccia del cielo concia (fabbricazione).",
       "Ingredienti: Blocco di roccia del cielo"
      ],
      "depth": 4,
@@ -3739,16 +3739,16 @@
      "title": "Craft: Sky Stone Small Brick",
      "title_it": "Crea: Mattoni di roccia del cielo",
      "description": [
-      "Make Sky Stone Small Brick (stonecutting).",
+      "Make Sky Stone Small Brick (crafting).",
       "From: Sky Stone Block"
      ],
      "description_it": [
-      "Crea Mattoni di roccia del cielo (tagliapietre).",
+      "Crea Mattoni di roccia del cielo (fabbricazione).",
       "Ingredienti: Blocco di roccia del cielo"
      ],
      "depth": 4,
      "ingredients": [
-      "ae2:smooth_sky_stone_block"
+      "ae2:sky_stone_brick"
      ],
      "tasks": [
       {
@@ -10412,14 +10412,14 @@
      "ns": "ad_astra",
      "biome": "ad_astra:orbit",
      "dimension": "ad_astra:earth_orbit",
-     "title": "Discover: Space (Ad Astra)",
-     "title_it": "Scopri: Space (Ad Astra)",
+     "title": "Discover: Space (Earth Orbit)",
+     "title_it": "Scopri: Spazio (Orbita Terrestre)",
      "description": [
       "Find the Space biome (Earth Orbit).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Space (Earth Orbit).",
+      "Trova il bioma Space (Orbita Terrestre).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10484,14 +10484,14 @@
      "ns": "ad_astra",
      "biome": "ad_astra:orbit",
      "dimension": "ad_astra:moon_orbit",
-     "title": "Discover: Space (Ad Astra)",
-     "title_it": "Scopri: Space (Ad Astra)",
+     "title": "Discover: Space (Moon Orbit)",
+     "title_it": "Scopri: Spazio (Orbita Lunare)",
      "description": [
       "Find the Space biome (Moon Orbit).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Space (Moon Orbit).",
+      "Trova il bioma Space (Orbita Lunare).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,

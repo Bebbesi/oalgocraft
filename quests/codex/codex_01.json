@@ -5406,11 +5406,11 @@
      "title": "Craft: Quartz Bricks",
      "title_it": "Crea: Mattoni di quarzo",
      "description": [
-      "Make Quartz Bricks (stonecutting).",
+      "Make Quartz Bricks (crafting).",
       "From: Block of Quartz"
      ],
      "description_it": [
-      "Crea Mattoni di quarzo (tagliapietre).",
+      "Crea Mattoni di quarzo (fabbricazione).",
       "Ingredienti: Blocco di quarzo"
      ],
      "depth": 5,
@@ -7884,16 +7884,17 @@
      "title": "Craft: Waxed Cut Copper",
      "title_it": "Crea: Rame inciso cerato",
      "description": [
-      "Make Waxed Cut Copper (stonecutting).",
+      "Make Waxed Cut Copper (crafting).",
       "From: Waxed Block of Copper"
      ],
      "description_it": [
-      "Crea Rame inciso cerato (tagliapietre).",
+      "Crea Rame inciso cerato (fabbricazione).",
       "Ingredienti: Blocco di rame cerato"
      ],
      "depth": 21,
      "ingredients": [
-      "minecraft:waxed_copper_block"
+      "minecraft:cut_copper",
+      "minecraft:honeycomb"
      ],
      "tasks": [
       {
@@ -9828,11 +9829,11 @@
      "title": "Craft: Snow Bricks (Ecologics)",
      "title_it": "Crea: Mattoni di neve (Ecologics)",
      "description": [
-      "Make Snow Bricks (crafting).",
+      "Make Snow Bricks (Ecologics) (crafting).",
       "From: Snow Block"
      ],
      "description_it": [
-      "Crea Mattoni di neve (fabbricazione).",
+      "Crea Mattoni di neve (Ecologics) (fabbricazione).",
       "Ingredienti: Blocco di neve"
      ],
      "depth": 2,
@@ -11376,11 +11377,11 @@
      "title": "Craft: Honeycomb Bricks",
      "title_it": "Crea: Mattoni di favi",
      "description": [
-      "Make Honeycomb Bricks (stonecutting).",
+      "Make Honeycomb Bricks (crafting).",
       "From: Honeycomb Block"
      ],
      "description_it": [
-      "Crea Mattoni di favi (tagliapietre).",
+      "Crea Mattoni di favi (fabbricazione).",
       "Ingredienti: Blocco di favi"
      ],
      "depth": 2,
@@ -11414,16 +11415,16 @@
      "title": "Craft: Honeycomb Tiles",
      "title_it": "Crea: Piastrelle di favi",
      "description": [
-      "Make Honeycomb Tiles (stonecutting).",
+      "Make Honeycomb Tiles (crafting).",
       "From: Honeycomb Block"
      ],
      "description_it": [
-      "Crea Piastrelle di favi (tagliapietre).",
+      "Crea Piastrelle di favi (fabbricazione).",
       "Ingredienti: Blocco di favi"
      ],
      "depth": 2,
      "ingredients": [
-      "minecraft:honeycomb_block"
+      "buzzier_bees:honeycomb_bricks"
      ],
      "tasks": [
       {
@@ -15795,7 +15796,7 @@
    "slug": "resources_0",
    "title": "Resources",
    "title_it": "Risorse",
-   "icon": "minecraft:raw_iron",
+   "icon": "minecraft:flint",
    "quests": [
     {
      "kind": "entry",
@@ -15820,7 +15821,7 @@
      "depends_on": [
       "a01_start"
      ],
-     "icon": "minecraft:raw_iron",
+     "icon": "minecraft:flint",
      "depth": -1
     },
     {
@@ -15857,7 +15858,7 @@
      "depends_on": [
       "cx_a01_resources_0_entry"
      ],
-     "icon": "minecraft:emerald"
+     "icon": "minecraft:flint"
     },
     {
      "kind": "resources",
@@ -15893,7 +15894,7 @@
      "depends_on": [
       "cx_a01_resources_0_entry"
      ],
-     "icon": "minecraft:gold_ingot"
+     "icon": "minecraft:flint"
     },
     {
      "kind": "resources",
@@ -15929,7 +15930,7 @@
      "depends_on": [
       "cx_a01_resources_0_entry"
      ],
-     "icon": "minecraft:lapis_lazuli"
+     "icon": "minecraft:flint"
     },
     {
      "kind": "resources",
@@ -15965,7 +15966,7 @@
      "depends_on": [
       "cx_a01_resources_0_entry"
      ],
-     "icon": "minecraft:prismarine_crystals"
+     "icon": "minecraft:flint"
     },
     {
      "kind": "resources",
@@ -16001,7 +16002,7 @@
      "depends_on": [
       "cx_a01_resources_0_entry"
      ],
-     "icon": "minecraft:prismarine_shard"
+     "icon": "minecraft:flint"
     },
     {
      "kind": "resources",
@@ -16037,7 +16038,7 @@
      "depends_on": [
       "cx_a01_resources_0_entry"
      ],
-     "icon": "minecraft:raw_gold"
+     "icon": "minecraft:flint"
     },
     {
      "kind": "resources",
@@ -16073,7 +16074,7 @@
      "depends_on": [
       "cx_a01_resources_0_entry"
      ],
-     "icon": "minecraft:redstone"
+     "icon": "minecraft:flint"
     },
     {
      "kind": "resources",
@@ -16109,7 +16110,7 @@
      "depends_on": [
       "cx_a01_resources_0_entry"
      ],
-     "icon": "primity:cast_iron_ingot"
+     "icon": "minecraft:flint"
     }
    ]
   },
@@ -16117,7 +16118,7 @@
    "slug": "bestiary_0",
    "title": "Bestiary",
    "title_it": "Bestiario",
-   "icon": "minecraft:iron_sword",
+   "icon": "minecraft:wooden_sword",
    "quests": [
     {
      "kind": "entry",
@@ -16142,7 +16143,7 @@
      "depends_on": [
       "a01_start"
      ],
-     "icon": "minecraft:iron_sword",
+     "icon": "minecraft:wooden_sword",
      "depth": -1
     },
     {
@@ -16180,7 +16181,7 @@
      "depends_on": [
       "cx_a01_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:wooden_sword"
     },
     {
      "kind": "bestiary",
@@ -16217,7 +16218,7 @@
      "depends_on": [
       "cx_a01_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:wooden_sword"
     },
     {
      "kind": "bestiary",
@@ -16254,7 +16255,7 @@
      "depends_on": [
       "cx_a01_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:wooden_sword"
     },
     {
      "kind": "bestiary",
@@ -16291,7 +16292,7 @@
      "depends_on": [
       "cx_a01_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:wooden_sword"
     },
     {
      "kind": "bestiary",
@@ -16328,7 +16329,7 @@
      "depends_on": [
       "cx_a01_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:wooden_sword"
     },
     {
      "kind": "bestiary",
@@ -16365,7 +16366,7 @@
      "depends_on": [
       "cx_a01_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:wooden_sword"
     },
     {
      "kind": "bestiary",
@@ -16402,7 +16403,7 @@
      "depends_on": [
       "cx_a01_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:wooden_sword"
     },
     {
      "kind": "bestiary",
@@ -16439,7 +16440,7 @@
      "depends_on": [
       "cx_a01_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:wooden_sword"
     },
     {
      "kind": "bestiary",
@@ -16476,7 +16477,7 @@
      "depends_on": [
       "cx_a01_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:wooden_sword"
     },
     {
      "kind": "bestiary",
@@ -16513,7 +16514,7 @@
      "depends_on": [
       "cx_a01_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:wooden_sword"
     },
     {
      "kind": "bestiary",
@@ -16550,7 +16551,7 @@
      "depends_on": [
       "cx_a01_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:wooden_sword"
     },
     {
      "kind": "bestiary",
@@ -16587,7 +16588,7 @@
      "depends_on": [
       "cx_a01_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:wooden_sword"
     },
     {
      "kind": "bestiary",
@@ -16624,7 +16625,7 @@
      "depends_on": [
       "cx_a01_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:wooden_sword"
     },
     {
      "kind": "bestiary",
@@ -16661,7 +16662,7 @@
      "depends_on": [
       "cx_a01_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:wooden_sword"
     },
     {
      "kind": "bestiary",
@@ -16698,7 +16699,7 @@
      "depends_on": [
       "cx_a01_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:wooden_sword"
     },
     {
      "kind": "bestiary",
@@ -16735,7 +16736,7 @@
      "depends_on": [
       "cx_a01_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:wooden_sword"
     },
     {
      "kind": "bestiary",
@@ -16772,7 +16773,7 @@
      "depends_on": [
       "cx_a01_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:wooden_sword"
     },
     {
      "kind": "bestiary",
@@ -16809,7 +16810,7 @@
      "depends_on": [
       "cx_a01_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:wooden_sword"
     },
     {
      "kind": "bestiary",
@@ -16846,7 +16847,7 @@
      "depends_on": [
       "cx_a01_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:wooden_sword"
     },
     {
      "kind": "bestiary",
@@ -16883,7 +16884,7 @@
      "depends_on": [
       "cx_a01_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:wooden_sword"
     },
     {
      "kind": "bestiary",
@@ -16920,7 +16921,7 @@
      "depends_on": [
       "cx_a01_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:wooden_sword"
     },
     {
      "kind": "bestiary",
@@ -16957,7 +16958,7 @@
      "depends_on": [
       "cx_a01_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:wooden_sword"
     },
     {
      "kind": "bestiary",
@@ -16994,7 +16995,7 @@
      "depends_on": [
       "cx_a01_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:wooden_sword"
     },
     {
      "kind": "bestiary",
@@ -17031,7 +17032,7 @@
      "depends_on": [
       "cx_a01_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:wooden_sword"
     },
     {
      "kind": "bestiary",
@@ -17068,7 +17069,7 @@
      "depends_on": [
       "cx_a01_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:wooden_sword"
     },
     {
      "kind": "bestiary",
@@ -17105,7 +17106,7 @@
      "depends_on": [
       "cx_a01_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:wooden_sword"
     },
     {
      "kind": "bestiary",
@@ -17142,7 +17143,7 @@
      "depends_on": [
       "cx_a01_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:wooden_sword"
     },
     {
      "kind": "bestiary",
@@ -17179,7 +17180,7 @@
      "depends_on": [
       "cx_a01_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:wooden_sword"
     },
     {
      "kind": "bestiary",
@@ -17216,7 +17217,7 @@
      "depends_on": [
       "cx_a01_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:wooden_sword"
     },
     {
      "kind": "bestiary",
@@ -17253,7 +17254,7 @@
      "depends_on": [
       "cx_a01_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:wooden_sword"
     },
     {
      "kind": "bestiary",
@@ -17290,7 +17291,7 @@
      "depends_on": [
       "cx_a01_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:wooden_sword"
     },
     {
      "kind": "bestiary",
@@ -17327,7 +17328,7 @@
      "depends_on": [
       "cx_a01_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:wooden_sword"
     },
     {
      "kind": "bestiary",
@@ -17364,7 +17365,7 @@
      "depends_on": [
       "cx_a01_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:wooden_sword"
     },
     {
      "kind": "bestiary",
@@ -17401,7 +17402,7 @@
      "depends_on": [
       "cx_a01_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:wooden_sword"
     },
     {
      "kind": "bestiary",
@@ -17438,7 +17439,7 @@
      "depends_on": [
       "cx_a01_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:wooden_sword"
     },
     {
      "kind": "bestiary",
@@ -17475,7 +17476,7 @@
      "depends_on": [
       "cx_a01_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:wooden_sword"
     },
     {
      "kind": "bestiary",
@@ -17512,7 +17513,7 @@
      "depends_on": [
       "cx_a01_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:wooden_sword"
     },
     {
      "kind": "bestiary",
@@ -17549,7 +17550,7 @@
      "depends_on": [
       "cx_a01_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:wooden_sword"
     }
    ]
   },
@@ -32069,11 +32070,11 @@
      "title": "Locate: Azelea House",
      "title_it": "Trova: Azelea Casa",
      "description": [
-      "Find a Azelea House (mvs).",
+      "Find a Azelea House (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Azelea House (mvs).",
+      "Trova la struttura Azelea House (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -32104,11 +32105,11 @@
      "title": "Locate: Barn",
      "title_it": "Trova: Fienile",
      "description": [
-      "Find a Barn (mvs).",
+      "Find a Barn (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Barn (mvs).",
+      "Trova la struttura Barn (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -32139,11 +32140,11 @@
      "title": "Locate: Bar",
      "title_it": "Trova: Bar",
      "description": [
-      "Find a Bar (mvs).",
+      "Find a Bar (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Bar (mvs).",
+      "Trova la struttura Bar (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -32174,11 +32175,11 @@
      "title": "Locate: Bee Dome",
      "title_it": "Trova: Bee Dome",
      "description": [
-      "Find a Bee Dome (mvs).",
+      "Find a Bee Dome (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Bee Dome (mvs).",
+      "Trova la struttura Bee Dome (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -32209,11 +32210,11 @@
      "title": "Locate: Bench",
      "title_it": "Trova: Bench",
      "description": [
-      "Find a Bench (mvs).",
+      "Find a Bench (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Bench (mvs).",
+      "Trova la struttura Bench (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -32244,11 +32245,11 @@
      "title": "Locate: Blue Stall",
      "title_it": "Trova: Blue Stall",
      "description": [
-      "Find a Blue Stall (mvs).",
+      "Find a Blue Stall (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Blue Stall (mvs).",
+      "Trova la struttura Blue Stall (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -32276,14 +32277,14 @@
      "age": 1,
      "ns": "mvs",
      "structure": "mvs:campsite",
-     "title": "Locate: Campsite (mvs)",
-     "title_it": "Trova: Campsite (mvs)",
+     "title": "Locate: Campsite (Moog's Voyager Structures)",
+     "title_it": "Trova: Campsite (Moog's Voyager Structures)",
      "description": [
-      "Find a Campsite (mvs).",
+      "Find a Campsite (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Campsite (mvs).",
+      "Trova la struttura Campsite (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -32314,11 +32315,11 @@
      "title": "Locate: Cartographer Tower",
      "title_it": "Trova: Cartographer Torre",
      "description": [
-      "Find a Cartographer Tower (mvs).",
+      "Find a Cartographer Tower (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Cartographer Tower (mvs).",
+      "Trova la struttura Cartographer Tower (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -32349,11 +32350,11 @@
      "title": "Locate: Castle Ruins",
      "title_it": "Trova: Castello Rovine",
      "description": [
-      "Find a Castle Ruins (mvs).",
+      "Find a Castle Ruins (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Castle Ruins (mvs).",
+      "Trova la struttura Castle Ruins (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -32384,11 +32385,11 @@
      "title": "Locate: Cathedral",
      "title_it": "Trova: Cattedrale",
      "description": [
-      "Find a Cathedral (mvs).",
+      "Find a Cathedral (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Cathedral (mvs).",
+      "Trova la struttura Cathedral (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -32416,14 +32417,14 @@
      "age": 1,
      "ns": "mvs",
      "structure": "mvs:crystal",
-     "title": "Locate: Crystal (mvs)",
-     "title_it": "Trova: Cristallo (mvs)",
+     "title": "Locate: Crystal (Moog's Voyager Structures)",
+     "title_it": "Trova: Cristallo (Moog's Voyager Structures)",
      "description": [
-      "Find a Crystal (mvs).",
+      "Find a Crystal (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Crystal (mvs).",
+      "Trova la struttura Crystal (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -32451,14 +32452,14 @@
      "age": 1,
      "ns": "mvs",
      "structure": "mvs:dead_tree_oak",
-     "title": "Locate: Dead Tree (mvs)",
-     "title_it": "Trova: Dead Tree (mvs)",
+     "title": "Locate: Dead Tree (Moog's Voyager Structures)",
+     "title_it": "Trova: Dead Tree (Moog's Voyager Structures)",
      "description": [
-      "Find a Dead Tree (mvs).",
+      "Find a Dead Tree (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Dead Tree (mvs).",
+      "Trova la struttura Dead Tree (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -32489,11 +32490,11 @@
      "title": "Locate: Deepslate House",
      "title_it": "Trova: Deepslate Casa",
      "description": [
-      "Find a Deepslate House (mvs).",
+      "Find a Deepslate House (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Deepslate House (mvs).",
+      "Trova la struttura Deepslate House (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -32524,11 +32525,11 @@
      "title": "Locate: Pump",
      "title_it": "Trova: Pompa",
      "description": [
-      "Find a Pump (mvs).",
+      "Find a Pump (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Pump (mvs).",
+      "Trova la struttura Pump (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -32559,11 +32560,11 @@
      "title": "Locate: Diorite And Deepslate House",
      "title_it": "Trova: Diorite And Deepslate Casa",
      "description": [
-      "Find a Diorite And Deepslate House (mvs).",
+      "Find a Diorite And Deepslate House (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Diorite And Deepslate House (mvs).",
+      "Trova la struttura Diorite And Deepslate House (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -32594,11 +32595,11 @@
      "title": "Locate: Diorite Tower",
      "title_it": "Trova: Diorite Torre",
      "description": [
-      "Find a Diorite Tower (mvs).",
+      "Find a Diorite Tower (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Diorite Tower (mvs).",
+      "Trova la struttura Diorite Tower (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -32629,11 +32630,11 @@
      "title": "Locate: Duck",
      "title_it": "Trova: Duck",
      "description": [
-      "Find a Duck (mvs).",
+      "Find a Duck (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Duck (mvs).",
+      "Trova la struttura Duck (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -32664,11 +32665,11 @@
      "title": "Locate: Fire Camp",
      "title_it": "Trova: Fire Accampamento",
      "description": [
-      "Find a Fire Camp (mvs).",
+      "Find a Fire Camp (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Fire Camp (mvs).",
+      "Trova la struttura Fire Camp (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -32699,11 +32700,11 @@
      "title": "Locate: Floating Islands",
      "title_it": "Trova: Fluttuante Isole",
      "description": [
-      "Find a Floating Islands (mvs).",
+      "Find a Floating Islands (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Floating Islands (mvs).",
+      "Trova la struttura Floating Islands (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -32734,11 +32735,11 @@
      "title": "Locate: Flower Hole",
      "title_it": "Trova: Fiore Hole",
      "description": [
-      "Find a Flower Hole (mvs).",
+      "Find a Flower Hole (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Flower Hole (mvs).",
+      "Trova la struttura Flower Hole (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -32769,11 +32770,11 @@
      "title": "Locate: Fox Hut",
      "title_it": "Trova: Fox Capanna",
      "description": [
-      "Find a Fox Hut (mvs).",
+      "Find a Fox Hut (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Fox Hut (mvs).",
+      "Trova la struttura Fox Hut (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -32804,11 +32805,11 @@
      "title": "Locate: Gallows",
      "title_it": "Trova: Gallows",
      "description": [
-      "Find a Gallows (mvs).",
+      "Find a Gallows (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Gallows (mvs).",
+      "Trova la struttura Gallows (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -32839,11 +32840,11 @@
      "title": "Locate: Haystack",
      "title_it": "Trova: Haystack",
      "description": [
-      "Find a Haystack (mvs).",
+      "Find a Haystack (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Haystack (mvs).",
+      "Trova la struttura Haystack (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -32874,11 +32875,11 @@
      "title": "Locate: Horse Campsite",
      "title_it": "Trova: Horse Campsite",
      "description": [
-      "Find a Horse Campsite (mvs).",
+      "Find a Horse Campsite (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Horse Campsite (mvs).",
+      "Trova la struttura Horse Campsite (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -32909,11 +32910,11 @@
      "title": "Locate: Horse Pen",
      "title_it": "Trova: Horse Pen",
      "description": [
-      "Find a Horse Pen (mvs).",
+      "Find a Horse Pen (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Horse Pen (mvs).",
+      "Trova la struttura Horse Pen (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -32941,14 +32942,14 @@
      "age": 1,
      "ns": "mvs",
      "structure": "mvs:house",
-     "title": "Locate: House (mvs)",
-     "title_it": "Trova: Casa (mvs)",
+     "title": "Locate: House (Moog's Voyager Structures)",
+     "title_it": "Trova: Casa (Moog's Voyager Structures)",
      "description": [
-      "Find a House (mvs).",
+      "Find a House (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura House (mvs).",
+      "Trova la struttura House (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -32979,11 +32980,11 @@
      "title": "Locate: Palm Tree",
      "title_it": "Trova: Palm Tree",
      "description": [
-      "Find a Palm Tree (mvs).",
+      "Find a Palm Tree (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Palm Tree (mvs).",
+      "Trova la struttura Palm Tree (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -33014,11 +33015,11 @@
      "title": "Locate: Lamp Chest",
      "title_it": "Trova: Lamp Chest",
      "description": [
-      "Find a Lamp Chest (mvs).",
+      "Find a Lamp Chest (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Lamp Chest (mvs).",
+      "Trova la struttura Lamp Chest (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -33049,11 +33050,11 @@
      "title": "Locate: Floating Island",
      "title_it": "Trova: Fluttuante Isola",
      "description": [
-      "Find a Floating Island (mvs).",
+      "Find a Floating Island (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Floating Island (mvs).",
+      "Trova la struttura Floating Island (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -33084,11 +33085,11 @@
      "title": "Locate: Large Mushroom",
      "title_it": "Trova: Large Mushroom",
      "description": [
-      "Find a Large Mushroom (mvs).",
+      "Find a Large Mushroom (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Large Mushroom (mvs).",
+      "Trova la struttura Large Mushroom (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -33119,11 +33120,11 @@
      "title": "Locate: Lecturn Garden",
      "title_it": "Trova: Lecturn Giardino",
      "description": [
-      "Find a Lecturn Garden (mvs).",
+      "Find a Lecturn Garden (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Lecturn Garden (mvs).",
+      "Trova la struttura Lecturn Garden (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -33154,11 +33155,11 @@
      "title": "Locate: Lil House",
      "title_it": "Trova: Lil Casa",
      "description": [
-      "Find a Lil House (mvs).",
+      "Find a Lil House (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Lil House (mvs).",
+      "Trova la struttura Lil House (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -33189,11 +33190,11 @@
      "title": "Locate: Mine With Campsite",
      "title_it": "Trova: Miniera With Campsite",
      "description": [
-      "Find a Mine With Campsite (mvs).",
+      "Find a Mine With Campsite (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Mine With Campsite (mvs).",
+      "Trova la struttura Mine With Campsite (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -33224,11 +33225,11 @@
      "title": "Locate: Mud Brick House",
      "title_it": "Trova: Mud Mattone Casa",
      "description": [
-      "Find a Mud Brick House (mvs).",
+      "Find a Mud Brick House (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Mud Brick House (mvs).",
+      "Trova la struttura Mud Brick House (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -33259,11 +33260,11 @@
      "title": "Locate: Pond",
      "title_it": "Trova: Pond",
      "description": [
-      "Find a Pond (mvs).",
+      "Find a Pond (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Pond (mvs).",
+      "Trova la struttura Pond (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -33291,14 +33292,14 @@
      "age": 1,
      "ns": "mvs",
      "structure": "mvs:mushroom_statue",
-     "title": "Locate: Statue (mvs)",
-     "title_it": "Trova: Statua (mvs)",
+     "title": "Locate: Statue (Moog's Voyager Structures)",
+     "title_it": "Trova: Statua (Moog's Voyager Structures)",
      "description": [
-      "Find a Statue (mvs).",
+      "Find a Statue (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Statue (mvs).",
+      "Trova la struttura Statue (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -33326,14 +33327,14 @@
      "age": 1,
      "ns": "mvs",
      "structure": "mvs:oak_tree",
-     "title": "Locate: Tree (mvs)",
-     "title_it": "Trova: Tree (mvs)",
+     "title": "Locate: Tree (Moog's Voyager Structures)",
+     "title_it": "Trova: Tree (Moog's Voyager Structures)",
      "description": [
-      "Find a Tree (mvs).",
+      "Find a Tree (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Tree (mvs).",
+      "Trova la struttura Tree (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -33364,11 +33365,11 @@
      "title": "Locate: Orange Stall",
      "title_it": "Trova: Orange Stall",
      "description": [
-      "Find a Orange Stall (mvs).",
+      "Find a Orange Stall (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Orange Stall (mvs).",
+      "Trova la struttura Orange Stall (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -33399,11 +33400,11 @@
      "title": "Locate: Out House",
      "title_it": "Trova: Out Casa",
      "description": [
-      "Find a Out House (mvs).",
+      "Find a Out House (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Out House (mvs).",
+      "Trova la struttura Out House (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -33434,11 +33435,11 @@
      "title": "Locate: Paths",
      "title_it": "Trova: Paths",
      "description": [
-      "Find a Paths (mvs).",
+      "Find a Paths (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Paths (mvs).",
+      "Trova la struttura Paths (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -33469,11 +33470,11 @@
      "title": "Locate: Pink Stall",
      "title_it": "Trova: Pink Stall",
      "description": [
-      "Find a Pink Stall (mvs).",
+      "Find a Pink Stall (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Pink Stall (mvs).",
+      "Trova la struttura Pink Stall (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -33504,11 +33505,11 @@
      "title": "Locate: Prismarine House",
      "title_it": "Trova: Prismarine Casa",
      "description": [
-      "Find a Prismarine House (mvs).",
+      "Find a Prismarine House (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Prismarine House (mvs).",
+      "Trova la struttura Prismarine House (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -33573,11 +33574,11 @@
      "title": "Locate: Railway",
      "title_it": "Trova: Railway",
      "description": [
-      "Find a Railway (mvs).",
+      "Find a Railway (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Railway (mvs).",
+      "Trova la struttura Railway (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -33608,11 +33609,11 @@
      "title": "Locate: Stall",
      "title_it": "Trova: Stall",
      "description": [
-      "Find a Stall (mvs).",
+      "Find a Stall (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Stall (mvs).",
+      "Trova la struttura Stall (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -33640,14 +33641,14 @@
      "age": 1,
      "ns": "mvs",
      "structure": "mvs:red_tower",
-     "title": "Locate: Tower (mvs)",
-     "title_it": "Trova: Torre (mvs)",
+     "title": "Locate: Tower (Moog's Voyager Structures)",
+     "title_it": "Trova: Torre (Moog's Voyager Structures)",
      "description": [
-      "Find a Tower (mvs).",
+      "Find a Tower (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Tower (mvs).",
+      "Trova la struttura Tower (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -33678,11 +33679,11 @@
      "title": "Locate: Beacon",
      "title_it": "Trova: Beacon",
      "description": [
-      "Find a Beacon (mvs).",
+      "Find a Beacon (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Beacon (mvs).",
+      "Trova la struttura Beacon (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -33713,11 +33714,11 @@
      "title": "Locate: Shed",
      "title_it": "Trova: Shed",
      "description": [
-      "Find a Shed (mvs).",
+      "Find a Shed (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Shed (mvs).",
+      "Trova la struttura Shed (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -33745,14 +33746,14 @@
      "age": 1,
      "ns": "mvs",
      "structure": "mvs:small_igloo",
-     "title": "Locate: Igloo (mvs)",
-     "title_it": "Trova: Igloo (mvs)",
+     "title": "Locate: Igloo (Moog's Voyager Structures)",
+     "title_it": "Trova: Igloo (Moog's Voyager Structures)",
      "description": [
-      "Find a Igloo (mvs).",
+      "Find a Igloo (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Igloo (mvs).",
+      "Trova la struttura Igloo (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -33783,11 +33784,11 @@
      "title": "Locate: Lantern",
      "title_it": "Trova: Lantern",
      "description": [
-      "Find a Lantern (mvs).",
+      "Find a Lantern (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Lantern (mvs).",
+      "Trova la struttura Lantern (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -33818,11 +33819,11 @@
      "title": "Locate: Pillager Tower",
      "title_it": "Trova: Pillager Torre",
      "description": [
-      "Find a Pillager Tower (mvs).",
+      "Find a Pillager Tower (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Pillager Tower (mvs).",
+      "Trova la struttura Pillager Tower (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -33850,14 +33851,14 @@
      "age": 1,
      "ns": "mvs",
      "structure": "mvs:small_ruin",
-     "title": "Locate: Ruin (mvs)",
-     "title_it": "Trova: Rovina (mvs)",
+     "title": "Locate: Ruin (Moog's Voyager Structures)",
+     "title_it": "Trova: Rovina (Moog's Voyager Structures)",
      "description": [
-      "Find a Ruin (mvs).",
+      "Find a Ruin (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Ruin (mvs).",
+      "Trova la struttura Ruin (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -33888,11 +33889,11 @@
      "title": "Locate: Dog Hut",
      "title_it": "Trova: Dog Capanna",
      "description": [
-      "Find a Dog Hut (mvs).",
+      "Find a Dog Hut (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Dog Hut (mvs).",
+      "Trova la struttura Dog Hut (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -33923,11 +33924,11 @@
      "title": "Locate: Statue Ruins",
      "title_it": "Trova: Statua Rovine",
      "description": [
-      "Find a Statue Ruins (mvs).",
+      "Find a Statue Ruins (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Statue Ruins (mvs).",
+      "Trova la struttura Statue Ruins (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -33958,11 +33959,11 @@
      "title": "Locate: Sunzi Gate",
      "title_it": "Trova: Sunzi Gate",
      "description": [
-      "Find a Sunzi Gate (mvs).",
+      "Find a Sunzi Gate (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Sunzi Gate (mvs).",
+      "Trova la struttura Sunzi Gate (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -33993,11 +33994,11 @@
      "title": "Locate: Tall House",
      "title_it": "Trova: Tall Casa",
      "description": [
-      "Find a Tall House (mvs).",
+      "Find a Tall House (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Tall House (mvs).",
+      "Trova la struttura Tall House (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -34028,11 +34029,11 @@
      "title": "Locate: Tree Monument",
      "title_it": "Trova: Tree Monumento",
      "description": [
-      "Find a Tree Monument (mvs).",
+      "Find a Tree Monument (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Tree Monument (mvs).",
+      "Trova la struttura Tree Monument (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -34060,14 +34061,14 @@
      "age": 1,
      "ns": "mvs",
      "structure": "mvs:villager_statue",
-     "title": "Locate: Villager Statue (mvs)",
-     "title_it": "Trova: Villager Statua (mvs)",
+     "title": "Locate: Villager Statue (Moog's Voyager Structures)",
+     "title_it": "Trova: Villager Statua (Moog's Voyager Structures)",
      "description": [
-      "Find a Villager Statue (mvs).",
+      "Find a Villager Statue (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Villager Statue (mvs).",
+      "Trova la struttura Villager Statue (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -34098,11 +34099,11 @@
      "title": "Locate: Wheat Grain Bin",
      "title_it": "Trova: Wheat Grain Bin",
      "description": [
-      "Find a Wheat Grain Bin (mvs).",
+      "Find a Wheat Grain Bin (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Wheat Grain Bin (mvs).",
+      "Trova la struttura Wheat Grain Bin (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -34133,11 +34134,11 @@
      "title": "Locate: Windmill",
      "title_it": "Trova: Mulino a Vento",
      "description": [
-      "Find a Windmill (mvs).",
+      "Find a Windmill (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Windmill (mvs).",
+      "Trova la struttura Windmill (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -34168,11 +34169,11 @@
      "title": "Locate: Wooden Wheat Farm",
      "title_it": "Trova: Wooden Wheat Fattoria",
      "description": [
-      "Find a Wooden Wheat Farm (mvs).",
+      "Find a Wooden Wheat Farm (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Wooden Wheat Farm (mvs).",
+      "Trova la struttura Wooden Wheat Farm (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -34203,11 +34204,11 @@
      "title": "Locate: Miner Outpost",
      "title_it": "Trova: Miner Avamposto",
      "description": [
-      "Find a Miner Outpost (nova_structures).",
+      "Find a Miner Outpost (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Miner Outpost (nova_structures).",
+      "Trova la struttura Miner Outpost (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -34238,11 +34239,11 @@
      "title": "Locate: Deepslate Camp",
      "title_it": "Trova: Deepslate Accampamento",
      "description": [
-      "Find a Deepslate Camp (nova_structures).",
+      "Find a Deepslate Camp (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Deepslate Camp (nova_structures).",
+      "Trova la struttura Deepslate Camp (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -34270,14 +34271,14 @@
      "age": 1,
      "ns": "nova_structures",
      "structure": "nova_structures:desert_ruins",
-     "title": "Locate: Ruins (nova_structures)",
-     "title_it": "Trova: Rovine (nova_structures)",
+     "title": "Locate: Ruins (Nova Structures)",
+     "title_it": "Trova: Rovine (Nova Structures)",
      "description": [
-      "Find a Ruins (nova_structures).",
+      "Find a Ruins (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Ruins (nova_structures).",
+      "Trova la struttura Ruins (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -34308,11 +34309,11 @@
      "title": "Locate: Firewatch Tower",
      "title_it": "Trova: Firewatch Torre",
      "description": [
-      "Find a Firewatch Tower (nova_structures).",
+      "Find a Firewatch Tower (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Firewatch Tower (nova_structures).",
+      "Trova la struttura Firewatch Tower (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -34340,14 +34341,14 @@
      "age": 1,
      "ns": "nova_structures",
      "structure": "nova_structures:mangrove_witch_hut",
-     "title": "Locate: Witch Hut (nova_structures)",
-     "title_it": "Trova: Witch Capanna (nova_structures)",
+     "title": "Locate: Witch Hut (Nova Structures)",
+     "title_it": "Trova: Witch Capanna (Nova Structures)",
      "description": [
-      "Find a Witch Hut (nova_structures).",
+      "Find a Witch Hut (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Witch Hut (nova_structures).",
+      "Trova la struttura Witch Hut (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -34378,11 +34379,11 @@
      "title": "Locate: Remnant Bee Keeper",
      "title_it": "Trova: Remnant Bee Keeper",
      "description": [
-      "Find a Remnant Bee Keeper (nova_structures).",
+      "Find a Remnant Bee Keeper (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Remnant Bee Keeper (nova_structures).",
+      "Trova la struttura Remnant Bee Keeper (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -34413,11 +34414,11 @@
      "title": "Locate: Remnant",
      "title_it": "Trova: Remnant",
      "description": [
-      "Find a Remnant (nova_structures).",
+      "Find a Remnant (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Remnant (nova_structures).",
+      "Trova la struttura Remnant (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -34448,11 +34449,11 @@
      "title": "Locate: Remnant Bridge Remnant",
      "title_it": "Trova: Remnant Ponte Remnant",
      "description": [
-      "Find a Remnant Bridge Remnant (nova_structures).",
+      "Find a Remnant Bridge Remnant (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Remnant Bridge Remnant (nova_structures).",
+      "Trova la struttura Remnant Bridge Remnant (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -34483,11 +34484,11 @@
      "title": "Locate: Remnant Bunny Base",
      "title_it": "Trova: Remnant Bunny Base",
      "description": [
-      "Find a Remnant Bunny Base (nova_structures).",
+      "Find a Remnant Bunny Base (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Remnant Bunny Base (nova_structures).",
+      "Trova la struttura Remnant Bunny Base (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -34518,11 +34519,11 @@
      "title": "Locate: Remnant Classic Village",
      "title_it": "Trova: Remnant Classic Villaggio",
      "description": [
-      "Find a Remnant Classic Village (nova_structures).",
+      "Find a Remnant Classic Village (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Remnant Classic Village (nova_structures).",
+      "Trova la struttura Remnant Classic Village (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -34553,11 +34554,11 @@
      "title": "Locate: Remnant Smith",
      "title_it": "Trova: Remnant Smith",
      "description": [
-      "Find a Remnant Smith (nova_structures).",
+      "Find a Remnant Smith (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Remnant Smith (nova_structures).",
+      "Trova la struttura Remnant Smith (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -34588,11 +34589,11 @@
      "title": "Locate: Remnant Frog Ranch",
      "title_it": "Trova: Remnant Frog Ranch",
      "description": [
-      "Find a Remnant Frog Ranch (nova_structures).",
+      "Find a Remnant Frog Ranch (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Remnant Frog Ranch (nova_structures).",
+      "Trova la struttura Remnant Frog Ranch (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -34623,11 +34624,11 @@
      "title": "Locate: Remnant Graveyard",
      "title_it": "Trova: Remnant Cimitero",
      "description": [
-      "Find a Remnant Graveyard (nova_structures).",
+      "Find a Remnant Graveyard (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Remnant Graveyard (nova_structures).",
+      "Trova la struttura Remnant Graveyard (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -34658,11 +34659,11 @@
      "title": "Locate: Remnant Miner Hut",
      "title_it": "Trova: Remnant Miner Capanna",
      "description": [
-      "Find a Remnant Miner Hut (nova_structures).",
+      "Find a Remnant Miner Hut (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Remnant Miner Hut (nova_structures).",
+      "Trova la struttura Remnant Miner Hut (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -34693,11 +34694,11 @@
      "title": "Locate: Remnant Mud Brick Constructor",
      "title_it": "Trova: Remnant Mud Mattone Constructor",
      "description": [
-      "Find a Remnant Mud Brick Constructor (nova_structures).",
+      "Find a Remnant Mud Brick Constructor (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Remnant Mud Brick Constructor (nova_structures).",
+      "Trova la struttura Remnant Mud Brick Constructor (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -34728,11 +34729,11 @@
      "title": "Locate: Remnant Ominous Shop",
      "title_it": "Trova: Remnant Ominous Shop",
      "description": [
-      "Find a Remnant Ominous Shop (nova_structures).",
+      "Find a Remnant Ominous Shop (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Remnant Ominous Shop (nova_structures).",
+      "Trova la struttura Remnant Ominous Shop (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -34763,11 +34764,11 @@
      "title": "Locate: Remnant Ruin Farmer",
      "title_it": "Trova: Remnant Rovina Farmer",
      "description": [
-      "Find a Remnant Ruin Farmer (nova_structures).",
+      "Find a Remnant Ruin Farmer (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Remnant Ruin Farmer (nova_structures).",
+      "Trova la struttura Remnant Ruin Farmer (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -34798,11 +34799,11 @@
      "title": "Locate: Remnant Ruin Smith",
      "title_it": "Trova: Remnant Rovina Smith",
      "description": [
-      "Find a Remnant Ruin Smith (nova_structures).",
+      "Find a Remnant Ruin Smith (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Remnant Ruin Smith (nova_structures).",
+      "Trova la struttura Remnant Ruin Smith (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -34833,11 +34834,11 @@
      "title": "Locate: Remnant Sawmill",
      "title_it": "Trova: Remnant Sawmill",
      "description": [
-      "Find a Remnant Sawmill (nova_structures).",
+      "Find a Remnant Sawmill (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Remnant Sawmill (nova_structures).",
+      "Trova la struttura Remnant Sawmill (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -34868,11 +34869,11 @@
      "title": "Locate: Remnant School Remnant",
      "title_it": "Trova: Remnant School Remnant",
      "description": [
-      "Find a Remnant School Remnant (nova_structures).",
+      "Find a Remnant School Remnant (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Remnant School Remnant (nova_structures).",
+      "Trova la struttura Remnant School Remnant (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -34903,11 +34904,11 @@
      "title": "Locate: Remnant Castle",
      "title_it": "Trova: Remnant Castello",
      "description": [
-      "Find a Remnant Castle (nova_structures).",
+      "Find a Remnant Castle (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Remnant Castle (nova_structures).",
+      "Trova la struttura Remnant Castle (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -34938,11 +34939,11 @@
      "title": "Locate: Remnant Woodland Hud",
      "title_it": "Trova: Remnant Bosco Hud",
      "description": [
-      "Find a Remnant Woodland Hud (nova_structures).",
+      "Find a Remnant Woodland Hud (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Remnant Woodland Hud (nova_structures).",
+      "Trova la struttura Remnant Woodland Hud (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -34973,11 +34974,11 @@
      "title": "Locate: Remnant Zombie Horse Ranch",
      "title_it": "Trova: Remnant Zombi Horse Ranch",
      "description": [
-      "Find a Remnant Zombie Horse Ranch (nova_structures).",
+      "Find a Remnant Zombie Horse Ranch (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Remnant Zombie Horse Ranch (nova_structures).",
+      "Trova la struttura Remnant Zombie Horse Ranch (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -35008,11 +35009,11 @@
      "title": "Locate: Ruin Town",
      "title_it": "Trova: Rovina Cittadina",
      "description": [
-      "Find a Ruin Town (nova_structures).",
+      "Find a Ruin Town (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Ruin Town (nova_structures).",
+      "Trova la struttura Ruin Town (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -35043,11 +35044,11 @@
      "title": "Locate: Shrine Tower",
      "title_it": "Trova: Santuario Torre",
      "description": [
-      "Find a Shrine Tower (nova_structures).",
+      "Find a Shrine Tower (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Shrine Tower (nova_structures).",
+      "Trova la struttura Shrine Tower (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -35075,14 +35076,14 @@
      "age": 1,
      "ns": "nova_structures",
      "structure": "nova_structures:tavern_oak",
-     "title": "Locate: Tavern (nova_structures)",
-     "title_it": "Trova: Taverna (nova_structures)",
+     "title": "Locate: Tavern (Nova Structures)",
+     "title_it": "Trova: Taverna (Nova Structures)",
      "description": [
-      "Find a Tavern (nova_structures).",
+      "Find a Tavern (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Tavern (nova_structures).",
+      "Trova la struttura Tavern (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -35113,11 +35114,11 @@
      "title": "Locate: Underground House",
      "title_it": "Trova: Underground Casa",
      "description": [
-      "Find a Underground House (nova_structures).",
+      "Find a Underground House (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Underground House (nova_structures).",
+      "Trova la struttura Underground House (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -35145,14 +35146,14 @@
      "age": 1,
      "ns": "nova_structures",
      "structure": "nova_structures:village_birch",
-     "title": "Locate: Village (nova_structures)",
-     "title_it": "Trova: Villaggio (nova_structures)",
+     "title": "Locate: Village (Nova Structures)",
+     "title_it": "Trova: Villaggio (Nova Structures)",
      "description": [
-      "Find a Village (nova_structures).",
+      "Find a Village (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Village (nova_structures).",
+      "Trova la struttura Village (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -35183,11 +35184,11 @@
      "title": "Locate: Wild Ruin",
      "title_it": "Trova: Selvaggio Rovina",
      "description": [
-      "Find a Wild Ruin (nova_structures).",
+      "Find a Wild Ruin (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Wild Ruin (nova_structures).",
+      "Trova la struttura Wild Ruin (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -37107,11 +37108,11 @@
      "title": "Locate: Exclusives Pillager Outpost Classic",
      "title_it": "Trova: Exclusives Avamposto dei Saccheggiatori Classic",
      "description": [
-      "Find a Exclusives Pillager Outpost Classic (towns_and_towers).",
+      "Find a Exclusives Pillager Outpost Classic (Towns and Towers).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Exclusives Pillager Outpost Classic (towns_and_towers).",
+      "Trova la struttura Exclusives Pillager Outpost Classic (Towns and Towers).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -37142,11 +37143,11 @@
      "title": "Locate: Exclusives Pillager Outpost Iberian",
      "title_it": "Trova: Exclusives Avamposto dei Saccheggiatori Iberian",
      "description": [
-      "Find a Exclusives Pillager Outpost Iberian (towns_and_towers).",
+      "Find a Exclusives Pillager Outpost Iberian (Towns and Towers).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Exclusives Pillager Outpost Iberian (towns_and_towers).",
+      "Trova la struttura Exclusives Pillager Outpost Iberian (Towns and Towers).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -37177,11 +37178,11 @@
      "title": "Locate: Exclusives Pillager Outpost Mediterranean",
      "title_it": "Trova: Exclusives Avamposto dei Saccheggiatori Mediterranean",
      "description": [
-      "Find a Exclusives Pillager Outpost Mediterranean (towns_and_towers).",
+      "Find a Exclusives Pillager Outpost Mediterranean (Towns and Towers).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Exclusives Pillager Outpost Mediterranean (towns_and_towers).",
+      "Trova la struttura Exclusives Pillager Outpost Mediterranean (Towns and Towers).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -37212,11 +37213,11 @@
      "title": "Locate: Exclusives Pillager Outpost Nilotic",
      "title_it": "Trova: Exclusives Avamposto dei Saccheggiatori Nilotic",
      "description": [
-      "Find a Exclusives Pillager Outpost Nilotic (towns_and_towers).",
+      "Find a Exclusives Pillager Outpost Nilotic (Towns and Towers).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Exclusives Pillager Outpost Nilotic (towns_and_towers).",
+      "Trova la struttura Exclusives Pillager Outpost Nilotic (Towns and Towers).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -37247,11 +37248,11 @@
      "title": "Locate: Exclusives Pillager Outpost Oriental",
      "title_it": "Trova: Exclusives Avamposto dei Saccheggiatori Oriental",
      "description": [
-      "Find a Exclusives Pillager Outpost Oriental (towns_and_towers).",
+      "Find a Exclusives Pillager Outpost Oriental (Towns and Towers).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Exclusives Pillager Outpost Oriental (towns_and_towers).",
+      "Trova la struttura Exclusives Pillager Outpost Oriental (Towns and Towers).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -37282,11 +37283,11 @@
      "title": "Locate: Exclusives Pillager Outpost Rustic",
      "title_it": "Trova: Exclusives Avamposto dei Saccheggiatori Rustic",
      "description": [
-      "Find a Exclusives Pillager Outpost Rustic (towns_and_towers).",
+      "Find a Exclusives Pillager Outpost Rustic (Towns and Towers).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Exclusives Pillager Outpost Rustic (towns_and_towers).",
+      "Trova la struttura Exclusives Pillager Outpost Rustic (Towns and Towers).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -37317,11 +37318,11 @@
      "title": "Locate: Exclusives Pillager Outpost Swedish",
      "title_it": "Trova: Exclusives Avamposto dei Saccheggiatori Swedish",
      "description": [
-      "Find a Exclusives Pillager Outpost Swedish (towns_and_towers).",
+      "Find a Exclusives Pillager Outpost Swedish (Towns and Towers).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Exclusives Pillager Outpost Swedish (towns_and_towers).",
+      "Trova la struttura Exclusives Pillager Outpost Swedish (Towns and Towers).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -37352,11 +37353,11 @@
      "title": "Locate: Exclusives Pillager Outpost Tudor",
      "title_it": "Trova: Exclusives Avamposto dei Saccheggiatori Tudor",
      "description": [
-      "Find a Exclusives Pillager Outpost Tudor (towns_and_towers).",
+      "Find a Exclusives Pillager Outpost Tudor (Towns and Towers).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Exclusives Pillager Outpost Tudor (towns_and_towers).",
+      "Trova la struttura Exclusives Pillager Outpost Tudor (Towns and Towers).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -37387,11 +37388,11 @@
      "title": "Locate: Exclusives Village Classic",
      "title_it": "Trova: Exclusives Villaggio Classic",
      "description": [
-      "Find a Exclusives Village Classic (towns_and_towers).",
+      "Find a Exclusives Village Classic (Towns and Towers).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Exclusives Village Classic (towns_and_towers).",
+      "Trova la struttura Exclusives Village Classic (Towns and Towers).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -37422,11 +37423,11 @@
      "title": "Locate: Exclusives Village Iberian",
      "title_it": "Trova: Exclusives Villaggio Iberian",
      "description": [
-      "Find a Exclusives Village Iberian (towns_and_towers).",
+      "Find a Exclusives Village Iberian (Towns and Towers).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Exclusives Village Iberian (towns_and_towers).",
+      "Trova la struttura Exclusives Village Iberian (Towns and Towers).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -37457,11 +37458,11 @@
      "title": "Locate: Exclusives Village Mediterranean",
      "title_it": "Trova: Exclusives Villaggio Mediterranean",
      "description": [
-      "Find a Exclusives Village Mediterranean (towns_and_towers).",
+      "Find a Exclusives Village Mediterranean (Towns and Towers).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Exclusives Village Mediterranean (towns_and_towers).",
+      "Trova la struttura Exclusives Village Mediterranean (Towns and Towers).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -37492,11 +37493,11 @@
      "title": "Locate: Exclusives Village Nilotic",
      "title_it": "Trova: Exclusives Villaggio Nilotic",
      "description": [
-      "Find a Exclusives Village Nilotic (towns_and_towers).",
+      "Find a Exclusives Village Nilotic (Towns and Towers).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Exclusives Village Nilotic (towns_and_towers).",
+      "Trova la struttura Exclusives Village Nilotic (Towns and Towers).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -37527,11 +37528,11 @@
      "title": "Locate: Exclusives Village Piglin",
      "title_it": "Trova: Exclusives Villaggio Piglin",
      "description": [
-      "Find a Exclusives Village Piglin (towns_and_towers).",
+      "Find a Exclusives Village Piglin (Towns and Towers).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Exclusives Village Piglin (towns_and_towers).",
+      "Trova la struttura Exclusives Village Piglin (Towns and Towers).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -37562,11 +37563,11 @@
      "title": "Locate: Exclusives Village Rustic",
      "title_it": "Trova: Exclusives Villaggio Rustic",
      "description": [
-      "Find a Exclusives Village Rustic (towns_and_towers).",
+      "Find a Exclusives Village Rustic (Towns and Towers).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Exclusives Village Rustic (towns_and_towers).",
+      "Trova la struttura Exclusives Village Rustic (Towns and Towers).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -37597,11 +37598,11 @@
      "title": "Locate: Exclusives Village Swedish",
      "title_it": "Trova: Exclusives Villaggio Swedish",
      "description": [
-      "Find a Exclusives Village Swedish (towns_and_towers).",
+      "Find a Exclusives Village Swedish (Towns and Towers).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Exclusives Village Swedish (towns_and_towers).",
+      "Trova la struttura Exclusives Village Swedish (Towns and Towers).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -37632,11 +37633,11 @@
      "title": "Locate: Exclusives Village Tudor",
      "title_it": "Trova: Exclusives Villaggio Tudor",
      "description": [
-      "Find a Exclusives Village Tudor (towns_and_towers).",
+      "Find a Exclusives Village Tudor (Towns and Towers).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Exclusives Village Tudor (towns_and_towers).",
+      "Trova la struttura Exclusives Village Tudor (Towns and Towers).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -37667,11 +37668,11 @@
      "title": "Locate: Exclusives Village Wandering Trader Camp",
      "title_it": "Trova: Exclusives Villaggio Wandering Trader Accampamento",
      "description": [
-      "Find a Exclusives Village Wandering Trader Camp (towns_and_towers).",
+      "Find a Exclusives Village Wandering Trader Camp (Towns and Towers).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Exclusives Village Wandering Trader Camp (towns_and_towers).",
+      "Trova la struttura Exclusives Village Wandering Trader Camp (Towns and Towers).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -37702,11 +37703,11 @@
      "title": "Locate: Mimic",
      "title_it": "Trova: Mimic",
      "description": [
-      "Find a Mimic (towns_and_towers).",
+      "Find a Mimic (Towns and Towers).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Mimic (towns_and_towers).",
+      "Trova la struttura Mimic (Towns and Towers).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -37734,14 +37735,14 @@
      "age": 1,
      "ns": "towns_and_towers",
      "structure": "towns_and_towers:pillager_outpost_beach",
-     "title": "Locate: Pillager Outpost (towns_and_towers)",
-     "title_it": "Trova: Avamposto dei Saccheggiatori (towns_and_towers)",
+     "title": "Locate: Pillager Outpost (Towns and Towers)",
+     "title_it": "Trova: Avamposto dei Saccheggiatori (Towns and Towers)",
      "description": [
-      "Find a Pillager Outpost (towns_and_towers).",
+      "Find a Pillager Outpost (Towns and Towers).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Pillager Outpost (towns_and_towers).",
+      "Trova la struttura Pillager Outpost (Towns and Towers).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -37772,11 +37773,11 @@
      "title": "Locate: Pillager Outpost Flower",
      "title_it": "Trova: Avamposto dei Saccheggiatori Fiore",
      "description": [
-      "Find a Pillager Outpost Flower (towns_and_towers).",
+      "Find a Pillager Outpost Flower (Towns and Towers).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Pillager Outpost Flower (towns_and_towers).",
+      "Trova la struttura Pillager Outpost Flower (Towns and Towers).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -37807,11 +37808,11 @@
      "title": "Locate: Pillager Outpost Fields",
      "title_it": "Trova: Avamposto dei Saccheggiatori Campi",
      "description": [
-      "Find a Pillager Outpost Fields (towns_and_towers).",
+      "Find a Pillager Outpost Fields (Towns and Towers).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Pillager Outpost Fields (towns_and_towers).",
+      "Trova la struttura Pillager Outpost Fields (Towns and Towers).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -37842,11 +37843,11 @@
      "title": "Locate: Pillager Outpost Old Growth",
      "title_it": "Trova: Avamposto dei Saccheggiatori Old Growth",
      "description": [
-      "Find a Pillager Outpost Old Growth (towns_and_towers).",
+      "Find a Pillager Outpost Old Growth (Towns and Towers).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Pillager Outpost Old Growth (towns_and_towers).",
+      "Trova la struttura Pillager Outpost Old Growth (Towns and Towers).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -37877,11 +37878,11 @@
      "title": "Locate: Pillager Outpost Plateau",
      "title_it": "Trova: Avamposto dei Saccheggiatori Altopiano",
      "description": [
-      "Find a Pillager Outpost Plateau (towns_and_towers).",
+      "Find a Pillager Outpost Plateau (Towns and Towers).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Pillager Outpost Plateau (towns_and_towers).",
+      "Trova la struttura Pillager Outpost Plateau (Towns and Towers).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -37912,11 +37913,11 @@
      "title": "Locate: Pillager Outpost Slopes",
      "title_it": "Trova: Avamposto dei Saccheggiatori Slopes",
      "description": [
-      "Find a Pillager Outpost Slopes (towns_and_towers).",
+      "Find a Pillager Outpost Slopes (Towns and Towers).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Pillager Outpost Slopes (towns_and_towers).",
+      "Trova la struttura Pillager Outpost Slopes (Towns and Towers).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -37947,11 +37948,11 @@
      "title": "Locate: Pillager Outpost Sparse",
      "title_it": "Trova: Avamposto dei Saccheggiatori Sparse",
      "description": [
-      "Find a Pillager Outpost Sparse (towns_and_towers).",
+      "Find a Pillager Outpost Sparse (Towns and Towers).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Pillager Outpost Sparse (towns_and_towers).",
+      "Trova la struttura Pillager Outpost Sparse (Towns and Towers).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -37982,11 +37983,11 @@
      "title": "Locate: Pillager Outpost Sunflower",
      "title_it": "Trova: Avamposto dei Saccheggiatori Sunflower",
      "description": [
-      "Find a Pillager Outpost Sunflower (towns_and_towers).",
+      "Find a Pillager Outpost Sunflower (Towns and Towers).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Pillager Outpost Sunflower (towns_and_towers).",
+      "Trova la struttura Pillager Outpost Sunflower (Towns and Towers).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -38017,11 +38018,11 @@
      "title": "Locate: Pillager Outpost Wooded",
      "title_it": "Trova: Avamposto dei Saccheggiatori Wooded",
      "description": [
-      "Find a Pillager Outpost Wooded (towns_and_towers).",
+      "Find a Pillager Outpost Wooded (Towns and Towers).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Pillager Outpost Wooded (towns_and_towers).",
+      "Trova la struttura Pillager Outpost Wooded (Towns and Towers).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -38049,14 +38050,14 @@
      "age": 1,
      "ns": "towns_and_towers",
      "structure": "towns_and_towers:village_beach",
-     "title": "Locate: Village (towns_and_towers)",
-     "title_it": "Trova: Villaggio (towns_and_towers)",
+     "title": "Locate: Village (Towns and Towers)",
+     "title_it": "Trova: Villaggio (Towns and Towers)",
      "description": [
-      "Find a Village (towns_and_towers).",
+      "Find a Village (Towns and Towers).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Village (towns_and_towers).",
+      "Trova la struttura Village (Towns and Towers).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -38087,11 +38088,11 @@
      "title": "Locate: Village Flower",
      "title_it": "Trova: Villaggio Fiore",
      "description": [
-      "Find a Village Flower (towns_and_towers).",
+      "Find a Village Flower (Towns and Towers).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Village Flower (towns_and_towers).",
+      "Trova la struttura Village Flower (Towns and Towers).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -38122,11 +38123,11 @@
      "title": "Locate: Village Fields",
      "title_it": "Trova: Villaggio Campi",
      "description": [
-      "Find a Village Fields (towns_and_towers).",
+      "Find a Village Fields (Towns and Towers).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Village Fields (towns_and_towers).",
+      "Trova la struttura Village Fields (Towns and Towers).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -38157,11 +38158,11 @@
      "title": "Locate: Village Old Growth",
      "title_it": "Trova: Villaggio Old Growth",
      "description": [
-      "Find a Village Old Growth (towns_and_towers).",
+      "Find a Village Old Growth (Towns and Towers).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Village Old Growth (towns_and_towers).",
+      "Trova la struttura Village Old Growth (Towns and Towers).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -38192,11 +38193,11 @@
      "title": "Locate: Village Plateau",
      "title_it": "Trova: Villaggio Altopiano",
      "description": [
-      "Find a Village Plateau (towns_and_towers).",
+      "Find a Village Plateau (Towns and Towers).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Village Plateau (towns_and_towers).",
+      "Trova la struttura Village Plateau (Towns and Towers).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -38227,11 +38228,11 @@
      "title": "Locate: Village Slopes",
      "title_it": "Trova: Villaggio Slopes",
      "description": [
-      "Find a Village Slopes (towns_and_towers).",
+      "Find a Village Slopes (Towns and Towers).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Village Slopes (towns_and_towers).",
+      "Trova la struttura Village Slopes (Towns and Towers).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -38262,11 +38263,11 @@
      "title": "Locate: Village Sparse",
      "title_it": "Trova: Villaggio Sparse",
      "description": [
-      "Find a Village Sparse (towns_and_towers).",
+      "Find a Village Sparse (Towns and Towers).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Village Sparse (towns_and_towers).",
+      "Trova la struttura Village Sparse (Towns and Towers).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -38297,11 +38298,11 @@
      "title": "Locate: Village Sunflower",
      "title_it": "Trova: Villaggio Sunflower",
      "description": [
-      "Find a Village Sunflower (towns_and_towers).",
+      "Find a Village Sunflower (Towns and Towers).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Village Sunflower (towns_and_towers).",
+      "Trova la struttura Village Sunflower (Towns and Towers).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -38332,11 +38333,11 @@
      "title": "Locate: Village Wooded",
      "title_it": "Trova: Villaggio Wooded",
      "description": [
-      "Find a Village Wooded (towns_and_towers).",
+      "Find a Village Wooded (Towns and Towers).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Village Wooded (towns_and_towers).",
+      "Trova la struttura Village Wooded (Towns and Towers).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -38367,11 +38368,11 @@
      "title": "Locate: Wreckage",
      "title_it": "Trova: Wreckage",
      "description": [
-      "Find a Wreckage (towns_and_towers).",
+      "Find a Wreckage (Towns and Towers).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Wreckage (towns_and_towers).",
+      "Trova la struttura Wreckage (Towns and Towers).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -38402,11 +38403,11 @@
      "title": "Locate: Common Cooking Pork",
      "title_it": "Trova: Common Cooking Pork",
      "description": [
-      "Find a Common Cooking Pork (trek).",
+      "Find a Common Cooking Pork (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Common Cooking Pork (trek).",
+      "Trova la struttura Common Cooking Pork (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -38437,11 +38438,11 @@
      "title": "Locate: Common Elven Pillars",
      "title_it": "Trova: Common Elven Pillars",
      "description": [
-      "Find a Common Elven Pillars (trek).",
+      "Find a Common Elven Pillars (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Common Elven Pillars (trek).",
+      "Trova la struttura Common Elven Pillars (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -38472,11 +38473,11 @@
      "title": "Locate: Common Remains",
      "title_it": "Trova: Common Remains",
      "description": [
-      "Find a Common Remains (trek).",
+      "Find a Common Remains (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Common Remains (trek).",
+      "Trova la struttura Common Remains (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -38507,11 +38508,11 @@
      "title": "Locate: Common House",
      "title_it": "Trova: Common Casa",
      "description": [
-      "Find a Common House (trek).",
+      "Find a Common House (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Common House (trek).",
+      "Trova la struttura Common House (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -38542,11 +38543,11 @@
      "title": "Locate: Common Ruins",
      "title_it": "Trova: Common Rovine",
      "description": [
-      "Find a Common Ruins (trek).",
+      "Find a Common Ruins (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Common Ruins (trek).",
+      "Trova la struttura Common Ruins (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -38577,11 +38578,11 @@
      "title": "Locate: Common Smoldering Altar",
      "title_it": "Trova: Common Smoldering Altare",
      "description": [
-      "Find a Common Smoldering Altar (trek).",
+      "Find a Common Smoldering Altar (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Common Smoldering Altar (trek).",
+      "Trova la struttura Common Smoldering Altar (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -38612,11 +38613,11 @@
      "title": "Locate: Common Termite Hill",
      "title_it": "Trova: Common Termite Hill",
      "description": [
-      "Find a Common Termite Hill (trek).",
+      "Find a Common Termite Hill (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Common Termite Hill (trek).",
+      "Trova la struttura Common Termite Hill (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -38647,11 +38648,11 @@
      "title": "Locate: Common Two Woods",
      "title_it": "Trova: Common Two Bosco",
      "description": [
-      "Find a Common Two Woods (trek).",
+      "Find a Common Two Woods (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Common Two Woods (trek).",
+      "Trova la struttura Common Two Woods (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -38682,11 +38683,11 @@
      "title": "Locate: All Abandoned",
      "title_it": "Trova: All Abandoned",
      "description": [
-      "Find a All Abandoned (trek).",
+      "Find a All Abandoned (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura All Abandoned (trek).",
+      "Trova la struttura All Abandoned (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -38717,11 +38718,11 @@
      "title": "Locate: Base",
      "title_it": "Trova: Base",
      "description": [
-      "Find a Base (trek).",
+      "Find a Base (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Base (trek).",
+      "Trova la struttura Base (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -38752,11 +38753,11 @@
      "title": "Locate: Base Pillager",
      "title_it": "Trova: Base Pillager",
      "description": [
-      "Find a Base Pillager (trek).",
+      "Find a Base Pillager (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Base Pillager (trek).",
+      "Trova la struttura Base Pillager (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -38787,11 +38788,11 @@
      "title": "Locate: Beehive House",
      "title_it": "Trova: Beehive Casa",
      "description": [
-      "Find a Beehive House (trek).",
+      "Find a Beehive House (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Beehive House (trek).",
+      "Trova la struttura Beehive House (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -38822,11 +38823,11 @@
      "title": "Locate: Trade",
      "title_it": "Trova: Trade",
      "description": [
-      "Find a Trade (trek).",
+      "Find a Trade (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Trade (trek).",
+      "Trova la struttura Trade (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -38857,11 +38858,11 @@
      "title": "Locate: Bone Dragon",
      "title_it": "Trova: Bone Drago",
      "description": [
-      "Find a Bone Dragon (trek).",
+      "Find a Bone Dragon (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Bone Dragon (trek).",
+      "Trova la struttura Bone Dragon (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -38892,11 +38893,11 @@
      "title": "Locate: Buried Village",
      "title_it": "Trova: Buried Villaggio",
      "description": [
-      "Find a Buried Village (trek).",
+      "Find a Buried Village (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Buried Village (trek).",
+      "Trova la struttura Buried Village (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -38924,14 +38925,14 @@
      "age": 1,
      "ns": "trek",
      "structure": "trek:overworld/medium/camp_1",
-     "title": "Locate: Camp (trek)",
-     "title_it": "Trova: Accampamento (trek)",
+     "title": "Locate: Camp (Trek)",
+     "title_it": "Trova: Accampamento (Trek)",
      "description": [
-      "Find a Camp (trek).",
+      "Find a Camp (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Camp (trek).",
+      "Trova la struttura Camp (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -38962,11 +38963,11 @@
      "title": "Locate: Church",
      "title_it": "Trova: Chiesa",
      "description": [
-      "Find a Church (trek).",
+      "Find a Church (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Church (trek).",
+      "Trova la struttura Church (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -38997,11 +38998,11 @@
      "title": "Locate: Claw Pillager",
      "title_it": "Trova: Claw Pillager",
      "description": [
-      "Find a Claw Pillager (trek).",
+      "Find a Claw Pillager (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Claw Pillager (trek).",
+      "Trova la struttura Claw Pillager (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -39032,11 +39033,11 @@
      "title": "Locate: Hideout",
      "title_it": "Trova: Hideout",
      "description": [
-      "Find a Hideout (trek).",
+      "Find a Hideout (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Hideout (trek).",
+      "Trova la struttura Hideout (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -39064,14 +39065,14 @@
      "age": 1,
      "ns": "trek",
      "structure": "trek:overworld/medium/desert_outpost",
-     "title": "Locate: Outpost (trek)",
-     "title_it": "Trova: Avamposto (trek)",
+     "title": "Locate: Outpost (Trek)",
+     "title_it": "Trova: Avamposto (Trek)",
      "description": [
-      "Find a Outpost (trek).",
+      "Find a Outpost (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Outpost (trek).",
+      "Trova la struttura Outpost (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -39102,11 +39103,11 @@
      "title": "Locate: Ranch",
      "title_it": "Trova: Ranch",
      "description": [
-      "Find a Ranch (trek).",
+      "Find a Ranch (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Ranch (trek).",
+      "Trova la struttura Ranch (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -39137,11 +39138,11 @@
      "title": "Locate: Destroyed House",
      "title_it": "Trova: Destroyed Casa",
      "description": [
-      "Find a Destroyed House (trek).",
+      "Find a Destroyed House (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Destroyed House (trek).",
+      "Trova la struttura Destroyed House (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -39172,11 +39173,11 @@
      "title": "Locate: Dirt Hut",
      "title_it": "Trova: Dirt Capanna",
      "description": [
-      "Find a Dirt Hut (trek).",
+      "Find a Dirt Hut (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Dirt Hut (trek).",
+      "Trova la struttura Dirt Hut (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -39207,11 +39208,11 @@
      "title": "Locate: Enchanter",
      "title_it": "Trova: Enchanter",
      "description": [
-      "Find a Enchanter (trek).",
+      "Find a Enchanter (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Enchanter (trek).",
+      "Trova la struttura Enchanter (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -39242,11 +39243,11 @@
      "title": "Locate: Explorer Cabin",
      "title_it": "Trova: Explorer Baita",
      "description": [
-      "Find a Explorer Cabin (trek).",
+      "Find a Explorer Cabin (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Explorer Cabin (trek).",
+      "Trova la struttura Explorer Cabin (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -39274,14 +39275,14 @@
      "age": 1,
      "ns": "trek",
      "structure": "trek:overworld/medium/farm",
-     "title": "Locate: Farm (trek)",
-     "title_it": "Trova: Fattoria (trek)",
+     "title": "Locate: Farm (Trek)",
+     "title_it": "Trova: Fattoria (Trek)",
      "description": [
-      "Find a Farm (trek).",
+      "Find a Farm (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Farm (trek).",
+      "Trova la struttura Farm (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -39312,11 +39313,11 @@
      "title": "Locate: Farm Pillager",
      "title_it": "Trova: Fattoria Pillager",
      "description": [
-      "Find a Farm Pillager (trek).",
+      "Find a Farm Pillager (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Farm Pillager (trek).",
+      "Trova la struttura Farm Pillager (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -39347,11 +39348,11 @@
      "title": "Locate: Fort",
      "title_it": "Trova: Forte",
      "description": [
-      "Find a Fort (trek).",
+      "Find a Fort (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Fort (trek).",
+      "Trova la struttura Fort (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -39379,14 +39380,14 @@
      "age": 1,
      "ns": "trek",
      "structure": "trek:overworld/medium/frozen_tree",
-     "title": "Locate: Tree (trek)",
-     "title_it": "Trova: Tree (trek)",
+     "title": "Locate: Tree (Trek)",
+     "title_it": "Trova: Tree (Trek)",
      "description": [
-      "Find a Tree (trek).",
+      "Find a Tree (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Tree (trek).",
+      "Trova la struttura Tree (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -39414,14 +39415,14 @@
      "age": 1,
      "ns": "trek",
      "structure": "trek:overworld/medium/graveyard",
-     "title": "Locate: Graveyard (trek)",
-     "title_it": "Trova: Cimitero (trek)",
+     "title": "Locate: Graveyard (Trek)",
+     "title_it": "Trova: Cimitero (Trek)",
      "description": [
-      "Find a Graveyard (trek).",
+      "Find a Graveyard (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Graveyard (trek).",
+      "Trova la struttura Graveyard (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -39452,11 +39453,11 @@
      "title": "Locate: Haunted House",
      "title_it": "Trova: Infestato Casa",
      "description": [
-      "Find a Haunted House (trek).",
+      "Find a Haunted House (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Haunted House (trek).",
+      "Trova la struttura Haunted House (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -39484,14 +39485,14 @@
      "age": 1,
      "ns": "trek",
      "structure": "trek:overworld/medium/hobbit_hole",
-     "title": "Locate: Hobbit Hole (trek)",
-     "title_it": "Trova: Hobbit Hole (trek)",
+     "title": "Locate: Hobbit Hole (Trek)",
+     "title_it": "Trova: Hobbit Hole (Trek)",
      "description": [
-      "Find a Hobbit Hole (trek).",
+      "Find a Hobbit Hole (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Hobbit Hole (trek).",
+      "Trova la struttura Hobbit Hole (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -39522,11 +39523,11 @@
      "title": "Locate: Igloo Village",
      "title_it": "Trova: Igloo Villaggio",
      "description": [
-      "Find a Igloo Village (trek).",
+      "Find a Igloo Village (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Igloo Village (trek).",
+      "Trova la struttura Igloo Village (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -39557,11 +39558,11 @@
      "title": "Locate: Treehouse",
      "title_it": "Trova: Treehouse",
      "description": [
-      "Find a Treehouse (trek).",
+      "Find a Treehouse (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Treehouse (trek).",
+      "Trova la struttura Treehouse (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -39592,11 +39593,11 @@
      "title": "Locate: Lush",
      "title_it": "Trova: Rigoglioso",
      "description": [
-      "Find a Lush (trek).",
+      "Find a Lush (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Lush (trek).",
+      "Trova la struttura Lush (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -39627,11 +39628,11 @@
      "title": "Locate: Maison",
      "title_it": "Trova: Maison",
      "description": [
-      "Find a Maison (trek).",
+      "Find a Maison (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Maison (trek).",
+      "Trova la struttura Maison (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -39659,14 +39660,14 @@
      "age": 1,
      "ns": "trek",
      "structure": "trek:overworld/medium/mangrove_watchtower",
-     "title": "Locate: Watchtower (trek)",
-     "title_it": "Trova: Torre di Guardia (trek)",
+     "title": "Locate: Watchtower (Trek)",
+     "title_it": "Trova: Torre di Guardia (Trek)",
      "description": [
-      "Find a Watchtower (trek).",
+      "Find a Watchtower (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Watchtower (trek).",
+      "Trova la struttura Watchtower (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -39694,14 +39695,14 @@
      "age": 1,
      "ns": "trek",
      "structure": "trek:overworld/medium/oasis",
-     "title": "Locate: Oasis (trek)",
-     "title_it": "Trova: Oasi (trek)",
+     "title": "Locate: Oasis (Trek)",
+     "title_it": "Trova: Oasi (Trek)",
      "description": [
-      "Find a Oasis (trek).",
+      "Find a Oasis (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Oasis (trek).",
+      "Trova la struttura Oasis (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -39732,11 +39733,11 @@
      "title": "Locate: Offshore Platform Pillager",
      "title_it": "Trova: Offshore Platform Pillager",
      "description": [
-      "Find a Offshore Platform Pillager (trek).",
+      "Find a Offshore Platform Pillager (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Offshore Platform Pillager (trek).",
+      "Trova la struttura Offshore Platform Pillager (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -39767,11 +39768,11 @@
      "title": "Locate: Orbital",
      "title_it": "Trova: Orbital",
      "description": [
-      "Find a Orbital (trek).",
+      "Find a Orbital (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Orbital (trek).",
+      "Trova la struttura Orbital (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -39802,11 +39803,11 @@
      "title": "Locate: Pillager Old Camp",
      "title_it": "Trova: Pillager Old Accampamento",
      "description": [
-      "Find a Pillager Old Camp (trek).",
+      "Find a Pillager Old Camp (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Pillager Old Camp (trek).",
+      "Trova la struttura Pillager Old Camp (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -39837,11 +39838,11 @@
      "title": "Locate: Pillager Weapons",
      "title_it": "Trova: Pillager Weapons",
      "description": [
-      "Find a Pillager Weapons (trek).",
+      "Find a Pillager Weapons (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Pillager Weapons (trek).",
+      "Trova la struttura Pillager Weapons (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -39872,11 +39873,11 @@
      "title": "Locate: Railroad",
      "title_it": "Trova: Railroad",
      "description": [
-      "Find a Railroad (trek).",
+      "Find a Railroad (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Railroad (trek).",
+      "Trova la struttura Railroad (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -39941,11 +39942,11 @@
      "title": "Locate: Ritual",
      "title_it": "Trova: Ritual",
      "description": [
-      "Find a Ritual (trek).",
+      "Find a Ritual (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Ritual (trek).",
+      "Trova la struttura Ritual (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -39976,11 +39977,11 @@
      "title": "Locate: Ruine Bateaux",
      "title_it": "Trova: Ruine Bateaux",
      "description": [
-      "Find a Ruine Bateaux (trek).",
+      "Find a Ruine Bateaux (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Ruine Bateaux (trek).",
+      "Trova la struttura Ruine Bateaux (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -40011,11 +40012,11 @@
      "title": "Locate: Ruine Cabane",
      "title_it": "Trova: Ruine Cabane",
      "description": [
-      "Find a Ruine Cabane (trek).",
+      "Find a Ruine Cabane (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Ruine Cabane (trek).",
+      "Trova la struttura Ruine Cabane (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -40046,11 +40047,11 @@
      "title": "Locate: Ruine Tour",
      "title_it": "Trova: Ruine Tour",
      "description": [
-      "Find a Ruine Tour (trek).",
+      "Find a Ruine Tour (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Ruine Tour (trek).",
+      "Trova la struttura Ruine Tour (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -40081,11 +40082,11 @@
      "title": "Locate: Pyramide",
      "title_it": "Trova: Pyramide",
      "description": [
-      "Find a Pyramide (trek).",
+      "Find a Pyramide (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Pyramide (trek).",
+      "Trova la struttura Pyramide (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -40113,14 +40114,14 @@
      "age": 1,
      "ns": "trek",
      "structure": "trek:overworld/medium/snow_cottage",
-     "title": "Locate: Cottage (trek)",
-     "title_it": "Trova: Casetta (trek)",
+     "title": "Locate: Cottage (Trek)",
+     "title_it": "Trova: Casetta (Trek)",
      "description": [
-      "Find a Cottage (trek).",
+      "Find a Cottage (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Cottage (trek).",
+      "Trova la struttura Cottage (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -40148,14 +40149,14 @@
      "age": 1,
      "ns": "trek",
      "structure": "trek:overworld/medium/snowman",
-     "title": "Locate: Snowman (trek)",
-     "title_it": "Trova: Snowman (trek)",
+     "title": "Locate: Snowman (Trek)",
+     "title_it": "Trova: Snowman (Trek)",
      "description": [
-      "Find a Snowman (trek).",
+      "Find a Snowman (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Snowman (trek).",
+      "Trova la struttura Snowman (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -40186,11 +40187,11 @@
      "title": "Locate: Sorcerers House",
      "title_it": "Trova: Sorcerers Casa",
      "description": [
-      "Find a Sorcerers House (trek).",
+      "Find a Sorcerers House (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Sorcerers House (trek).",
+      "Trova la struttura Sorcerers House (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -40221,11 +40222,11 @@
      "title": "Locate: Square Tower",
      "title_it": "Trova: Square Torre",
      "description": [
-      "Find a Square Tower (trek).",
+      "Find a Square Tower (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Square Tower (trek).",
+      "Trova la struttura Square Tower (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -40256,11 +40257,11 @@
      "title": "Locate: Stelzen",
      "title_it": "Trova: Stelzen",
      "description": [
-      "Find a Stelzen (trek).",
+      "Find a Stelzen (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Stelzen (trek).",
+      "Trova la struttura Stelzen (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -40291,11 +40292,11 @@
      "title": "Locate: Stonehedge",
      "title_it": "Trova: Stonehedge",
      "description": [
-      "Find a Stonehedge (trek).",
+      "Find a Stonehedge (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Stonehedge (trek).",
+      "Trova la struttura Stonehedge (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -40326,11 +40327,11 @@
      "title": "Locate: Strange House",
      "title_it": "Trova: Strange Casa",
      "description": [
-      "Find a Strange House (trek).",
+      "Find a Strange House (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Strange House (trek).",
+      "Trova la struttura Strange House (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -40361,11 +40362,11 @@
      "title": "Locate: Street Vendor Pillager",
      "title_it": "Trova: Street Vendor Pillager",
      "description": [
-      "Find a Street Vendor Pillager (trek).",
+      "Find a Street Vendor Pillager (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Street Vendor Pillager (trek).",
+      "Trova la struttura Street Vendor Pillager (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -40396,11 +40397,11 @@
      "title": "Locate: Street Vendor Stall",
      "title_it": "Trova: Street Vendor Stall",
      "description": [
-      "Find a Street Vendor Stall (trek).",
+      "Find a Street Vendor Stall (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Street Vendor Stall (trek).",
+      "Trova la struttura Street Vendor Stall (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -40431,11 +40432,11 @@
      "title": "Locate: Three Finger",
      "title_it": "Trova: Three Finger",
      "description": [
-      "Find a Three Finger (trek).",
+      "Find a Three Finger (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Three Finger (trek).",
+      "Trova la struttura Three Finger (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -40466,11 +40467,11 @@
      "title": "Locate: Tour",
      "title_it": "Trova: Tour",
      "description": [
-      "Find a Tour (trek).",
+      "Find a Tour (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Tour (trek).",
+      "Trova la struttura Tour (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -40498,14 +40499,14 @@
      "age": 1,
      "ns": "trek",
      "structure": "trek:overworld/medium/tower",
-     "title": "Locate: Tower (trek)",
-     "title_it": "Trova: Torre (trek)",
+     "title": "Locate: Tower (Trek)",
+     "title_it": "Trova: Torre (Trek)",
      "description": [
-      "Find a Tower (trek).",
+      "Find a Tower (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Tower (trek).",
+      "Trova la struttura Tower (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -40536,11 +40537,11 @@
      "title": "Locate: Tower Of",
      "title_it": "Trova: Torre Of",
      "description": [
-      "Find a Tower Of (trek).",
+      "Find a Tower Of (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Tower Of (trek).",
+      "Trova la struttura Tower Of (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -40571,11 +40572,11 @@
      "title": "Locate: Underwater Sword",
      "title_it": "Trova: Underwater Spada",
      "description": [
-      "Find a Underwater Sword (trek).",
+      "Find a Underwater Sword (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Underwater Sword (trek).",
+      "Trova la struttura Underwater Sword (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -40606,11 +40607,11 @@
      "title": "Locate: Wandering Trader",
      "title_it": "Trova: Wandering Trader",
      "description": [
-      "Find a Wandering Trader (trek).",
+      "Find a Wandering Trader (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Wandering Trader (trek).",
+      "Trova la struttura Wandering Trader (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -40641,11 +40642,11 @@
      "title": "Locate: Water Reservoir Pillager",
      "title_it": "Trova: Water Reservoir Pillager",
      "description": [
-      "Find a Water Reservoir Pillager (trek).",
+      "Find a Water Reservoir Pillager (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Water Reservoir Pillager (trek).",
+      "Trova la struttura Water Reservoir Pillager (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -40673,14 +40674,14 @@
      "age": 1,
      "ns": "trek",
      "structure": "trek:overworld/medium/witch_tower",
-     "title": "Locate: Witch Tower (trek)",
-     "title_it": "Trova: Witch Torre (trek)",
+     "title": "Locate: Witch Tower (Trek)",
+     "title_it": "Trova: Witch Torre (Trek)",
      "description": [
-      "Find a Witch Tower (trek).",
+      "Find a Witch Tower (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Witch Tower (trek).",
+      "Trova la struttura Witch Tower (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -40711,11 +40712,11 @@
      "title": "Locate: Very Common",
      "title_it": "Trova: Very Common",
      "description": [
-      "Find a Very Common (trek).",
+      "Find a Very Common (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Very Common (trek).",
+      "Trova la struttura Very Common (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -40743,14 +40744,14 @@
      "age": 1,
      "ns": "trek",
      "structure": "trek:village/snowy",
-     "title": "Locate: Village (trek)",
-     "title_it": "Trova: Villaggio (trek)",
+     "title": "Locate: Village (Trek)",
+     "title_it": "Trova: Villaggio (Trek)",
      "description": [
-      "Find a Village (trek).",
+      "Find a Village (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Village (trek).",
+      "Trova la struttura Village (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -40781,11 +40782,11 @@
      "title": "Locate: Village Vanilla",
      "title_it": "Trova: Villaggio Vanilla",
      "description": [
-      "Find a Village Vanilla (trek).",
+      "Find a Village Vanilla (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Village Vanilla (trek).",
+      "Trova la struttura Village Vanilla (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,

@@ -80,16 +80,17 @@
      "title": "Craft: Diamond Lattice",
      "title_it": "Crea: Diamond Lattice",
      "description": [
-      "Make Diamond Lattice (crafting).",
+      "Make Diamond Lattice (crafting table recipe).",
       "From: Diamond Lattice Block"
      ],
      "description_it": [
-      "Crea Diamond Lattice (fabbricazione).",
+      "Crea Diamond Lattice (banco da lavoro).",
       "Ingredienti: Diamond Lattice Block"
      ],
      "depth": 1,
      "ingredients": [
-      "avaritia:diamond_lattice_block"
+      "minecraft:diamond",
+      "minecraft:netherite_scrap"
      ],
      "tasks": [
       {
@@ -232,16 +233,20 @@
      "title": "Craft: Blaze Cube",
      "title_it": "Crea: Blaze Cube",
      "description": [
-      "Make Blaze Cube (crafting).",
+      "Make Blaze Cube (crafting table recipe).",
       "From: Blaze Cube Block"
      ],
      "description_it": [
-      "Crea Blaze Cube (fabbricazione).",
+      "Crea Blaze Cube (banco da lavoro).",
       "Ingredienti: Blaze Cube Block"
      ],
      "depth": 2,
      "ingredients": [
-      "avaritia:blaze_cube_block"
+      "minecraft:blaze_powder",
+      "minecraft:fire_charge",
+      "minecraft:bone",
+      "minecraft:blaze_rod",
+      "minecraft:ancient_debris"
      ],
      "tasks": [
       {
@@ -2207,11 +2212,11 @@
      "title": "Discover: Singularity Core",
      "title_it": "Scopri: Nucleo della Singolarità",
      "description": [
-      "Find the Singularity Core biome (Age16).",
+      "Find the Singularity Core biome (Singularity).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Nucleo della Singolarità (Age16).",
+      "Trova il bioma Nucleo della Singolarità (Singolarità).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
