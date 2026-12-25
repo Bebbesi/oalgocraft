@@ -2041,6 +2041,26 @@ public class PatchAdAstraCore {
         return hasMarker(readClass(raw), key);
     }
 
+    static byte[] patchAdAstraNeoForgeBuckets(byte[] raw) throws Exception {
+        ClassNode cn = readClass(raw);
+        if (hasMarker(cn, "basic_buckets")) return raw;
+        MethodNode mn = findMethod(cn, "registerCapabilities", "(Lnet/neoforged/neoforge/capabilities/RegisterCapabilitiesEvent;)V");
+        if (mn == null) throw new IllegalStateException("AdAstraNeoForge.registerCapabilities missing");
+        int changed = 0;
+        for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (n instanceof FieldInsnNode fi && fi.getOpcode() == Opcodes.GETSTATIC
+                && "earth/terrarium/adastra/common/registry/ModItems".equals(fi.owner)
+                && "ITEMS".equals(fi.name)) {
+                fi.name = "BASIC_ITEMS";
+                changed++;
+            }
+        }
+        if (changed != 1) throw new IllegalStateException("AdAstraNeoForge.registerCapabilities ITEMS field count=" + changed);
+        addMarker(cn, "basic_buckets");
+        MODIFIED.add(cn.name);
+        return writeClass(cn);
+    }
+
     public static void main(String[] args) throws Exception {
         String mode = args[0]; // check | apply
         Path jar = Path.of(args[1]);
@@ -2130,6 +2150,7 @@ public class PatchAdAstraCore {
             {"earth/terrarium/adastra/compat264/Pass34Compat.class", "burntime"},
             {"earth/terrarium/adastra/common/blockentities/machines/CoalGeneratorBlockEntity.class", "burntime"},
             {"earth/terrarium/adastra/common/utils/PlatformUtils.class", "burntime"},
+            {"earth/terrarium/adastra/neoforge/AdAstraNeoForge.class", "basic_buckets"},
         };
 
         for (String[] pair : simpleChecks) {
@@ -2188,6 +2209,7 @@ public class PatchAdAstraCore {
                 case "earth/terrarium/adastra/compat264/Pass34Compat.class" -> patchPass34CompatBurnTime(raw);
                 case "earth/terrarium/adastra/common/blockentities/machines/CoalGeneratorBlockEntity.class" -> patchCoalGeneratorBurnTime(raw);
                 case "earth/terrarium/adastra/common/utils/PlatformUtils.class" -> patchPlatformUtilsBurnTime(raw);
+                case "earth/terrarium/adastra/neoforge/AdAstraNeoForge.class" -> patchAdAstraNeoForgeBuckets(raw);
                 default -> throw new IllegalStateException("Unhandled key: " + key);
             };
             files.put(key, out);
