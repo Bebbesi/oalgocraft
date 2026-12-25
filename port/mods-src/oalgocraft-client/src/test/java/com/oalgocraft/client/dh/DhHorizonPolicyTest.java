@@ -75,15 +75,15 @@ final class DhHorizonPolicyTest {
         assertEquals(20.0f, DhHorizonPolicy.computeDynamicNearClip(20.0f, 4, 0, true), 0.001f);
     }
 
-    private record FakeSection(boolean canRender, long pos, byte detail, int cx, int cz) {}
+    private record FakeSection(boolean canRender, boolean dirty, long pos, byte detail, int cx, int cz) {}
 
     private static Comparator<FakeSection> combinedComparator(int playerX, int playerZ, int rd, byte rootDetail) {
         long nearR = DhHorizonPolicy.nearRingRadiusBlocks(rd);
         long nearRSq = nearR * nearR;
         return (a, b) -> {
             Integer pre = DhHorizonPolicy.comparePreDh(
-                    a.canRender, a.pos, a.detail, a.cx, a.cz,
-                    b.canRender, b.pos, b.detail, b.cx, b.cz,
+                    a.canRender, a.dirty, a.pos, a.detail, a.cx, a.cz,
+                    b.canRender, b.dirty, b.pos, b.detail, b.cx, b.cz,
                     playerX, playerZ, nearRSq
             );
             if (pre != null) {
@@ -106,24 +106,30 @@ final class DhHorizonPolicyTest {
     }
 
     @Test
-    void missingNearRingAlwaysSortsBeforeFarCoarsestRootAndAlreadyRendered() {
+    void missingNearRingAndDirtyNearRingSortBeforeFarUnloadedAndCleanRendered() {
         int px = 581, pz = 531;
         Comparator<FakeSection> cmp = combinedComparator(px, pz, 12, (byte) 9);
 
-        FakeSection nearMissingDetail0 = new FakeSection(false, 1L, (byte) 0, px + 220, pz + 40);
-        FakeSection nearMissingFurther = new FakeSection(false, 2L, (byte) 1, px + 500, pz);
-        FakeSection farMissingCoarseRoot = new FakeSection(false, 3L, (byte) 9, px + 4000, pz + 3000);
-        FakeSection nearAlreadyRendered = new FakeSection(true, 4L, (byte) 0, px + 64, pz);
+        FakeSection nearMissingDetail0 = new FakeSection(false, false, 1L, (byte) 0, px + 220, pz + 40);
+        FakeSection nearMissingFurther = new FakeSection(false, false, 2L, (byte) 1, px + 500, pz);
+        FakeSection nearDirtyPlaceholder = new FakeSection(true, true, 5L, (byte) 0, px + 240, pz + 20);
+        FakeSection farMissingCoarseRoot = new FakeSection(false, false, 3L, (byte) 9, px + 4000, pz + 3000);
+        FakeSection nearAlreadyRenderedClean = new FakeSection(true, false, 4L, (byte) 0, px + 64, pz);
+        FakeSection farDirty = new FakeSection(true, true, 6L, (byte) 2, px + 3000, pz + 2000);
 
         List<FakeSection> list = new ArrayList<>(List.of(
-                nearAlreadyRendered, farMissingCoarseRoot, nearMissingFurther, nearMissingDetail0
+                farDirty, nearAlreadyRenderedClean, farMissingCoarseRoot,
+                nearDirtyPlaceholder, nearMissingFurther, nearMissingDetail0
         ));
         list.sort(cmp);
 
         assertEquals(nearMissingDetail0, list.get(0));
         assertEquals(nearMissingFurther, list.get(1));
-        assertEquals(farMissingCoarseRoot, list.get(2));
-        assertEquals(nearAlreadyRendered, list.get(3));
+        assertEquals(nearDirtyPlaceholder, list.get(2));
+        assertEquals(farMissingCoarseRoot, list.get(3));
+        // Bucket 3 contains nearAlreadyRenderedClean & farDirty
+        assertTrue(list.subList(4, 6).contains(nearAlreadyRenderedClean));
+        assertTrue(list.subList(4, 6).contains(farDirty));
     }
 
     @Test
@@ -137,34 +143,39 @@ final class DhHorizonPolicyTest {
 
         List<FakeSection> sections = new ArrayList<>(12_000);
         for (int i = 0; i < 12_000; i++) {
-            boolean canRender = rng.nextInt(4) == 0;
+            boolean canRender = rng.nextInt(3) == 0;
+            boolean dirty = rng.nextBoolean();
             byte detail = (byte) rng.nextInt(11);
             int range = rng.nextBoolean() ? 900 : 12_000;
             int cx = px + rng.nextInt(range * 2 + 1) - range;
             int cz = pz + rng.nextInt(range * 2 + 1) - range;
             // Include intentional duplicate coords & pos collisions to stress tie-breakers
             long pos = (i % 50 == 0 && i > 0) ? sections.get(i - 1).pos : ((long) i << 8) | detail;
-            sections.add(new FakeSection(canRender, pos, detail, cx, cz));
+            sections.add(new FakeSection(canRender, dirty, pos, detail, cx, cz));
         }
 
         // Must never throw IllegalArgumentException ("Comparison method violates its general contract!")
         assertDoesNotThrow(() -> sections.sort(cmp));
 
-        // Verify bucket monotonicity across all 12,000 sorted sections
+        // Verify 4-bucket monotonicity across all 12,000 sorted sections
         int maxBucketSeen = 0;
-        long prevNearDistSq = -1L;
+        long prevBucket0DistSq = -1L;
+        long prevBucket1DistSq = -1L;
         for (FakeSection s : sections) {
             long dSq = DhHorizonPolicy.distSqBlocks(px, pz, s.cx, s.cz);
-            int bucket = s.canRender ? 2 : (dSq <= nearRSq ? 0 : 1);
+            int bucket = DhHorizonPolicy.sectionLoadBucket(s.canRender, s.dirty, dSq <= nearRSq);
             assertTrue(bucket >= maxBucketSeen, "Bucket out of order: " + bucket + " after " + maxBucketSeen);
             maxBucketSeen = bucket;
             if (bucket == 0) {
-                assertTrue(dSq >= prevNearDistSq, "Near-ring distance decreased: " + dSq + " < " + prevNearDistSq);
-                prevNearDistSq = dSq;
+                assertTrue(dSq >= prevBucket0DistSq, "Near-ring missing distance decreased: " + dSq + " < " + prevBucket0DistSq);
+                prevBucket0DistSq = dSq;
+            } else if (bucket == 1) {
+                assertTrue(dSq >= prevBucket1DistSq, "Near-ring dirty distance decreased: " + dSq + " < " + prevBucket1DistSq);
+                prevBucket1DistSq = dSq;
             }
         }
 
-        // Explicit reflexivity, antisymmetry, and transitivity sample check on 200 elements (8M triples? 80 -> 512k triples)
+        // Explicit reflexivity, antisymmetry, and transitivity check on 80-element sample
         int n = 80;
         List<FakeSection> sample = new ArrayList<>(n);
         for (int i = 0; i < n; i++) {
@@ -191,5 +202,29 @@ final class DhHorizonPolicyTest {
                 }
             }
         }
+    }
+
+    @Test
+    void networkRequestPriorityPrefersNearFineOverCoarseCoveringPlayer() {
+        int px = 0, pz = 0;
+        // DL=0 right outside 12-chunk vanilla RD (center at 288, 32)
+        int keyNearDl0 = DhHorizonPolicy.networkRequestPriorityKey(288, 32, (byte) 6, px, pz);
+        // DL=1 further out (center at 576, 64)
+        int keyMidDl1 = DhHorizonPolicy.networkRequestPriorityKey(576, 64, (byte) 7, px, pz);
+        // DL=5 covering player (2048x2048, center at 1024, 1024) — previously scored -1024!
+        int keyCoarseDl5 = DhHorizonPolicy.networkRequestPriorityKey(1024, 1024, (byte) 11, px, pz);
+
+        assertTrue(keyNearDl0 >= 0);
+        assertTrue(keyNearDl0 < keyMidDl1, "Near DL=0 must beat mid DL=1");
+        assertTrue(keyMidDl1 < keyCoarseDl5, "Near/mid DL=0/1 must beat coarse DL=5 covering player");
+
+        // Tie on center distance -> finer detail level wins
+        int keyFineTie = DhHorizonPolicy.networkRequestPriorityKey(512, 512, (byte) 6, px, pz);
+        int keyCoarseTie = DhHorizonPolicy.networkRequestPriorityKey(512, 512, (byte) 11, px, pz);
+        assertTrue(keyFineTie < keyCoarseTie, "Finer detail level must win center-distance tie");
+
+        // World border +/-30,000,000 must not overflow negative
+        int keyFar = DhHorizonPolicy.networkRequestPriorityKey(30_000_000, -30_000_000, (byte) 11, -30_000_000, 30_000_000);
+        assertTrue(keyFar >= 0, "Large world coordinates must remain non-negative");
     }
 }
