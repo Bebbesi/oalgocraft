@@ -3741,19 +3741,59 @@ def compile_patcher(work: Path) -> tuple[str, str]:
     return java, f"{work}{os.pathsep}{asm_cp}"
 
 
+def discover_jij_paths(zf: zipfile.ZipFile) -> set[str]:
+    names = set(zf.namelist())
+    jij: set[str] = {
+        n for n in names
+        if (n.startswith("META-INF/jarjar/") or n.startswith("META-INF/jars/")) and n.endswith(".jar")
+    }
+    if "META-INF/jarjar/metadata.json" in names:
+        meta = json.loads(zf.read("META-INF/jarjar/metadata.json").decode("utf-8"))
+        for item in meta.get("jars", []):
+            p = item.get("path", "")
+            if p:
+                jij.add(p)
+    return jij
+
+
 def check_bad_jij(jar_path: Path) -> list[str]:
     bad: list[str] = []
     with zipfile.ZipFile(jar_path, "r") as zf:
         names = set(zf.namelist())
-        if "META-INF/jarjar/metadata.json" in names:
-            meta = json.loads(zf.read("META-INF/jarjar/metadata.json").decode("utf-8"))
-            for item in meta.get("jars", []):
-                p = item.get("path", "")
-                if p not in names:
-                    bad.append(f"missing:{p}")
-                elif zf.getinfo(p).compress_type != zipfile.ZIP_STORED:
-                    bad.append(f"not_stored:{p}")
+        for p in sorted(discover_jij_paths(zf)):
+            if p not in names:
+                bad.append(f"missing:{p}")
+            elif zf.getinfo(p).compress_type != zipfile.ZIP_STORED:
+                bad.append(f"not_stored:{p}")
     return bad
+
+
+def write_jar_preserving_jij(jar_path: Path, repl: dict[str, bytes]) -> None:
+    with zipfile.ZipFile(jar_path, "r") as zf:
+        jij_paths = discover_jij_paths(zf)
+    if jij_paths and any(p.startswith("not_stored:") for p in check_bad_jij(jar_path)):
+        tmp_path = jar_path.with_name(jar_path.name + ".tmp")
+        if tmp_path.exists():
+            tmp_path.unlink()
+        with zipfile.ZipFile(jar_path, "r") as zin, zipfile.ZipFile(tmp_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zout:
+            seen: set[str] = set()
+            for info in zin.infolist():
+                if info.filename in seen:
+                    raise ValueError(f"Duplicate entry in {jar_path.name}: {info.filename}")
+                seen.add(info.filename)
+                data = repl.get(info.filename, zin.read(info.filename))
+                ni = zipfile.ZipInfo(info.filename, date_time=info.date_time)
+                ni.external_attr = info.external_attr
+                ni.internal_attr = info.internal_attr
+                ni.create_system = info.create_system
+                ni.comment = info.comment
+                ni.extra = info.extra
+                ni.compress_type = zipfile.ZIP_STORED if (info.is_dir() or info.compress_type == zipfile.ZIP_STORED or info.filename in jij_paths) else zipfile.ZIP_DEFLATED
+                zout.writestr(ni, data)
+        verify_zip_integrity(tmp_path)
+        os.replace(tmp_path, jar_path)
+    else:
+        rewrite_jar_atomic(jar_path, repl)
 
 
 def rewrite_nested_jar_bytes(jar_bytes: bytes, replacements: dict[str, bytes]) -> bytes:
@@ -3832,38 +3872,11 @@ def process_jar(target: str, jar_path: Path, check_only: bool) -> int:
             repl = dict(r1)
             if r2:
                 repl["META-INF/jarjar/app.jar"] = rewrite_nested_jar_bytes(app_raw, r2)
-            if not repl:
+            needs_jij_repack = any(p.startswith("not_stored:") for p in check_bad_jij(jar_path))
+            if not repl and not needs_jij_repack:
                 print(f"ALREADY_PATCHED {target} {jar_path.name} (already={already})")
                 return 0
-            # Re-pack any JiJ entries as ZIP_STORED so NeoForge/bad_jij verification stays clean.
-            jij_paths: set[str] = set()
-            with zipfile.ZipFile(jar_path, "r") as zf:
-                if "META-INF/jarjar/metadata.json" in zf.namelist():
-                    meta = json.loads(zf.read("META-INF/jarjar/metadata.json").decode("utf-8"))
-                    jij_paths = {item.get("path", "") for item in meta.get("jars", []) if item.get("path")}
-            if jij_paths and any(p.startswith("not_stored:") for p in check_bad_jij(jar_path)):
-                tmp_path = jar_path.with_name(jar_path.name + ".tmp")
-                if tmp_path.exists():
-                    tmp_path.unlink()
-                with zipfile.ZipFile(jar_path, "r") as zin, zipfile.ZipFile(tmp_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zout:
-                    seen: set[str] = set()
-                    for info in zin.infolist():
-                        if info.filename in seen:
-                            raise ValueError(f"Duplicate entry in {jar_path.name}: {info.filename}")
-                        seen.add(info.filename)
-                        data = repl.get(info.filename, zin.read(info.filename))
-                        ni = zipfile.ZipInfo(info.filename, date_time=info.date_time)
-                        ni.external_attr = info.external_attr
-                        ni.internal_attr = info.internal_attr
-                        ni.create_system = info.create_system
-                        ni.comment = info.comment
-                        ni.extra = info.extra
-                        ni.compress_type = zipfile.ZIP_STORED if (info.is_dir() or info.compress_type == zipfile.ZIP_STORED or info.filename in jij_paths) else zipfile.ZIP_DEFLATED
-                        zout.writestr(ni, data)
-                verify_zip_integrity(tmp_path)
-                os.replace(tmp_path, jar_path)
-            else:
-                rewrite_jar_atomic(jar_path, repl)
+            write_jar_preserving_jij(jar_path, repl)
             verify_zip_integrity(jar_path)
             bad_jij = check_bad_jij(jar_path)
             if bad_jij:
@@ -3875,38 +3888,11 @@ def process_jar(target: str, jar_path: Path, check_only: bool) -> int:
             if check_only:
                 print(f"{'PATCHED' if pending == 0 else 'UNPATCHED'} {target} {jar_path.name} (pending={pending} already={already})")
                 return 0 if pending == 0 else 1
-            if not repl:
+            needs_jij_repack = any(p.startswith("not_stored:") for p in check_bad_jij(jar_path))
+            if not repl and not needs_jij_repack:
                 print(f"ALREADY_PATCHED {target} {jar_path.name} (already={already})")
                 return 0
-            # Re-pack any JiJ entries as ZIP_STORED so NeoForge/bad_jij verification stays clean.
-            jij_paths: set[str] = set()
-            with zipfile.ZipFile(jar_path, "r") as zf:
-                if "META-INF/jarjar/metadata.json" in zf.namelist():
-                    meta = json.loads(zf.read("META-INF/jarjar/metadata.json").decode("utf-8"))
-                    jij_paths = {item.get("path", "") for item in meta.get("jars", []) if item.get("path")}
-            if jij_paths and any(p.startswith("not_stored:") for p in check_bad_jij(jar_path)):
-                tmp_path = jar_path.with_name(jar_path.name + ".tmp")
-                if tmp_path.exists():
-                    tmp_path.unlink()
-                with zipfile.ZipFile(jar_path, "r") as zin, zipfile.ZipFile(tmp_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zout:
-                    seen: set[str] = set()
-                    for info in zin.infolist():
-                        if info.filename in seen:
-                            raise ValueError(f"Duplicate entry in {jar_path.name}: {info.filename}")
-                        seen.add(info.filename)
-                        data = repl.get(info.filename, zin.read(info.filename))
-                        ni = zipfile.ZipInfo(info.filename, date_time=info.date_time)
-                        ni.external_attr = info.external_attr
-                        ni.internal_attr = info.internal_attr
-                        ni.create_system = info.create_system
-                        ni.comment = info.comment
-                        ni.extra = info.extra
-                        ni.compress_type = zipfile.ZIP_STORED if (info.is_dir() or info.compress_type == zipfile.ZIP_STORED or info.filename in jij_paths) else zipfile.ZIP_DEFLATED
-                        zout.writestr(ni, data)
-                verify_zip_integrity(tmp_path)
-                os.replace(tmp_path, jar_path)
-            else:
-                rewrite_jar_atomic(jar_path, repl)
+            write_jar_preserving_jij(jar_path, repl)
             verify_zip_integrity(jar_path)
             bad_jij = check_bad_jij(jar_path)
             if bad_jij:
