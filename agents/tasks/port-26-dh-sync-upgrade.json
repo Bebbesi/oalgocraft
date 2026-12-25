@@ -1,0 +1,11 @@
+{
+  "id": "port-26-dh-sync-upgrade",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "26.4: Distant Horizons MP cached fetch throttling, CHUNKS_ONLY downsampling cascade, and sticky Regenerate=1",
+  "description": "In DistantHorizons-3.4.1-26.4-fabric-neoforge.jar: (1) FullDataSourceRequestHandler.queueWorldGenForRequestMessage acquired generationRequestRateLimiter before checking SQLite, throttling already-generated server sections at generationRequestRateLimit instead of syncOnLoadRateLimit; (2) AbstractFullDataNetworkRequestQueue.handleNetResponse unconditionally set dto.applyToChildren = (detailLevel > 6), causing CHUNKS_ONLY coarse parent SyncOnLoad responses to fabricate DL=0 DOWN_SAMPLED stubs with fresh System.currentTimeMillis() timestamps; (3) FullDataSourceV2.updateFromDataSource OR-ed regenerateLeaf without clearing it when real fully generated FEATURES/LIGHT data arrived. Done: port/tools/patch_w5_dh_sync_and_upgrade_26_4.py fixes all three via OW2 ASM 9.x and keeps AbstractDhServerLevel SyncOnLoad intact so distant DL=1..8 horizon sections continue syncing safely.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Verified statically via --check (exit 1) -> --apply (exit 0) -> --check (exit 0), CheckClassAdapter + BasicVerifier (fail=0), nested STORED jar integrity + testzip(), existing DH patcher --check suite, ci_checks.py, and agents.py validate. Not yet tested live in-world."
+}
