@@ -80,7 +80,7 @@ Modular Routers:
  29. CompiledFluidModule.{tryPickupFluid,tryPourOutFluid,playFillSound}:
      - Guards world.isLoaded(pos) and checks !pickupBlock(...).isEmpty() (fixes INFINITE FLUID DUPE).
      - Only extracts/commits 1000 mB in tryPourOutFluid when fluid was actually placed or evaporated.
-     - Uses SoundActions.BUCKET_FILL in playFillSound.
+     - Uses Fluid.getPickupSound().orElse(null) in playFillSound (NeoForge 26.4 removed SoundActions.BUCKET_FILL).
  30. CompiledVacuumModule.{handleItemMode,handleXpMode}:
      - Skips item entity when computed transfer amount <= 0 before ItemStack.split (no negative split).
      - Uses xpBuffered >= xpRatio instead of >.
@@ -1143,8 +1143,18 @@ public class PatchSaV25 {
     private static byte[] patchHopperBlock(byte[] b) {
         ClassNode cn = readClass(b);
         MethodNode mn = reqMethod(cn, "useWithoutItem", null);
+        String dropDesc2 = "(L" + ITEM_STACK + ";Z)Lnet/minecraft/world/entity/item/ItemEntity;";
+        String dropDesc3 = "(L" + ITEM_STACK + ";ZLnet/minecraft/util/Prediction;)Lnet/minecraft/world/entity/item/ItemEntity;";
         for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
-            if (n instanceof MethodInsnNode mi && mi.name.equals("drop")) return b;
+            if (n instanceof MethodInsnNode mi && mi.owner.equals("net/minecraft/world/entity/player/Player") && mi.name.equals("drop")) {
+                if (mi.desc.equals(dropDesc3)) return b;
+                if (mi.desc.equals(dropDesc2)) {
+                    mn.instructions.insertBefore(mi, new FieldInsnNode(Opcodes.GETSTATIC,
+                        "net/minecraft/util/Prediction", "SERVER_ONLY", "Lnet/minecraft/util/Prediction;"));
+                    mi.desc = dropDesc3;
+                    return writeClass(cn);
+                }
+            }
         }
         for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
             if (n instanceof MethodInsnNode mi && mi.owner.equals("net/minecraft/world/entity/player/Inventory") && mi.name.equals("add")
@@ -1160,7 +1170,8 @@ public class PatchSaV25 {
                 drop.add(new VarInsnNode(Opcodes.ALOAD, 6));
                 drop.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "com/tom/storagemod/block/entity/BasicInventoryHopperBlockEntity", "getFilter", "()L" + ITEM_STACK + ";", false));
                 drop.add(new InsnNode(Opcodes.ICONST_0));
-                drop.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/entity/player/Player", "drop", "(L" + ITEM_STACK + ";Z)Lnet/minecraft/world/entity/item/ItemEntity;", false));
+                drop.add(new FieldInsnNode(Opcodes.GETSTATIC, "net/minecraft/util/Prediction", "SERVER_ONLY", "Lnet/minecraft/util/Prediction;"));
+                drop.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/entity/player/Player", "drop", dropDesc3, false));
                 drop.add(new InsnNode(Opcodes.POP));
                 mn.instructions.insert(pop, drop);
                 mn.instructions.remove(pop);
@@ -1556,13 +1567,18 @@ public class PatchSaV25 {
         return b;
     }
 
-    // 27. MFLocator.lambda$setFilterStack$2: bounds-check, write back moduleStack, recompileNeeded(MODULES)
+    // 27. MFLocator.lambda$setFilterStack$2: bounds-check, write back moduleStack via setStackInSlot, recompileNeeded(MODULES)
     private static byte[] patchMFLocator(byte[] b) {
         ClassNode cn = readClass(b);
         MethodNode mn = reqMethod(cn, "lambda$setFilterStack$2", null);
+        boolean hasRecompile = false;
+        boolean hasBadSet = false;
         for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
-            if (n instanceof MethodInsnNode mi && mi.name.equals("recompileNeeded")) return b;
+            if (n instanceof MethodInsnNode mi && mi.name.equals("recompileNeeded")) hasRecompile = true;
+            if (n instanceof MethodInsnNode mi && mi.name.equals("set")
+                && mi.desc.equals("(IL" + ITEM_RES + ";I)V")) hasBadSet = true;
         }
+        if (hasRecompile && !hasBadSet) return b;
         mn.instructions.clear();
         mn.localVariables = null;
         String rsCls = "me/desht/modularrouters/util/MFLocator$RouterSlot";
@@ -1593,10 +1609,7 @@ public class PatchSaV25 {
         il.add(new VarInsnNode(Opcodes.ALOAD, 4));
         il.add(new VarInsnNode(Opcodes.ILOAD, 5));
         il.add(new VarInsnNode(Opcodes.ALOAD, 6));
-        il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, ITEM_RES, "of", "(L" + ITEM_STACK + ";)L" + ITEM_RES + ";", false));
-        il.add(new VarInsnNode(Opcodes.ALOAD, 6));
-        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ITEM_STACK, "getCount", "()I", false));
-        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, mhCls, "set", "(IL" + ITEM_RES + ";I)V", false));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, mhCls, "setStackInSlot", "(IL" + ITEM_STACK + ";)V", false));
         il.add(new VarInsnNode(Opcodes.ALOAD, 3));
         il.add(new FieldInsnNode(Opcodes.GETSTATIC, MR_FLAG, "MODULES", "L" + MR_FLAG + ";"));
         il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, MR_BE, "recompileNeeded", "(L" + MR_FLAG + ";)V", false));
@@ -1790,13 +1803,36 @@ public class PatchSaV25 {
         }
 
         MethodNode pfs = reqMethod(cn, "playFillSound", null);
+        boolean hasPickupSound = false;
         for (AbstractInsnNode n = pfs.instructions.getFirst(); n != null; n = n.getNext()) {
-            if (n instanceof FieldInsnNode fi && fi.getOpcode() == Opcodes.GETSTATIC
-                && fi.owner.equals("net/neoforged/neoforge/common/SoundActions") && fi.name.equals("BUCKET_EMPTY")) {
-                fi.name = "BUCKET_FILL";
-                changed = true;
-                break;
-            }
+            if (n instanceof MethodInsnNode mi && mi.name.equals("getPickupSound")) { hasPickupSound = true; break; }
+        }
+        if (!hasPickupSound) {
+            pfs.instructions.clear();
+            pfs.localVariables = null;
+            InsnList il = pfs.instructions;
+            LabelNode lRet = new LabelNode();
+            il.add(new VarInsnNode(Opcodes.ALOAD, 3));
+            il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/level/material/Fluid", "getPickupSound", "()Ljava/util/Optional;", false));
+            il.add(new InsnNode(Opcodes.ACONST_NULL));
+            il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/util/Optional", "orElse", "(Ljava/lang/Object;)Ljava/lang/Object;", false));
+            il.add(new TypeInsnNode(Opcodes.CHECKCAST, "net/minecraft/sounds/SoundEvent"));
+            il.add(new VarInsnNode(Opcodes.ASTORE, 4));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 4));
+            il.add(new JumpInsnNode(Opcodes.IFNULL, lRet));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 1));
+            il.add(new InsnNode(Opcodes.ACONST_NULL));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 2));
+            il.add(new VarInsnNode(Opcodes.ALOAD, 4));
+            il.add(new FieldInsnNode(Opcodes.GETSTATIC, "net/minecraft/sounds/SoundSource", "BLOCKS", "Lnet/minecraft/sounds/SoundSource;"));
+            il.add(new InsnNode(Opcodes.FCONST_1));
+            il.add(new InsnNode(Opcodes.FCONST_1));
+            il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, LEVEL, "playSound",
+                "(Lnet/minecraft/world/entity/Entity;L" + BLOCK_POS + ";Lnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FF)V", false));
+            il.add(lRet);
+            il.add(new FrameNode(Opcodes.F_NEW, 5, new Object[]{cn.name, LEVEL, BLOCK_POS, "net/minecraft/world/level/material/Fluid", "net/minecraft/sounds/SoundEvent"}, 0, new Object[]{}));
+            il.add(new InsnNode(Opcodes.RETURN));
+            changed = true;
         }
         return changed ? writeClass(cn) : b;
     }

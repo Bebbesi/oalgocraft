@@ -985,7 +985,19 @@ public class PatchSsnV25 {
     static byte[] patchCableDataMessage(byte[] src) {
         ClassNode cn = new ClassNode();
         new ClassReader(src).accept(cn, ClassReader.EXPAND_FRAMES);
-        if (hasMarker(cn)) return null;
+        if (hasMarker(cn)) {
+            boolean abiFixed = false;
+            for (MethodNode m : cn.methods) {
+                for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
+                    if (n instanceof MethodInsnNode mi && mi.owner.equals(FILTER_HANDLER)
+                        && mi.name.equals("getStacks") && mi.desc.equals("()Lnet/minecraft/core/NonNullList;")) {
+                        mi.desc = "()Ljava/util/List;";
+                        abiFixed = true;
+                    }
+                }
+            }
+            return abiFixed ? toBytes(cn) : null;
+        }
         MethodNode mn = findMethod(cn, "lambda$handle$0",
                 "(Lnet/neoforged/neoforge/network/handling/IPayloadContext;Lcom/lothrazar/storagenetwork/network/CableDataMessage;)V");
         // 1) Guard instanceof ContainerCableFilter before CHECKCAST
@@ -1175,7 +1187,7 @@ public class PatchSsnV25 {
         il.add(new TypeInsnNode(Opcodes.NEW, "com/lothrazar/storagenetwork/network/RefreshFilterClientMessage"));
         il.add(new InsnNode(Opcodes.DUP));
         il.add(new VarInsnNode(Opcodes.ALOAD, 8));
-        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, FILTER_HANDLER, "getStacks", "()Lnet/minecraft/core/NonNullList;", false));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, FILTER_HANDLER, "getStacks", "()Ljava/util/List;", false));
         il.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "com/lothrazar/storagenetwork/network/RefreshFilterClientMessage",
                 "<init>", "(Ljava/util/List;)V", false));
         il.add(new InsnNode(Opcodes.ICONST_0));
@@ -1238,7 +1250,19 @@ public class PatchSsnV25 {
     static byte[] patchCableIOMessage(byte[] src) {
         ClassNode cn = new ClassNode();
         new ClassReader(src).accept(cn, ClassReader.EXPAND_FRAMES);
-        if (hasMarker(cn)) return null;
+        if (hasMarker(cn)) {
+            boolean abiFixed = false;
+            for (MethodNode m : cn.methods) {
+                for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
+                    if (n instanceof MethodInsnNode mi && mi.owner.equals(FILTER_HANDLER)
+                        && mi.name.equals("getStacks") && mi.desc.equals("()Lnet/minecraft/core/NonNullList;")) {
+                        mi.desc = "()Ljava/util/List;";
+                        abiFixed = true;
+                    }
+                }
+            }
+            return abiFixed ? toBytes(cn) : null;
+        }
         MethodNode mn = findMethod(cn, "handleInternal",
                 "(Lcom/lothrazar/storagenetwork/network/CableIOMessage;Lnet/neoforged/neoforge/network/handling/IPayloadContext;)V");
         mn.instructions.clear();
@@ -1457,7 +1481,7 @@ public class PatchSsnV25 {
         il.add(new TypeInsnNode(Opcodes.NEW, "com/lothrazar/storagenetwork/network/RefreshFilterClientMessage"));
         il.add(new InsnNode(Opcodes.DUP));
         il.add(new VarInsnNode(Opcodes.ALOAD, 9));
-        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, FILTER_HANDLER, "getStacks", "()Lnet/minecraft/core/NonNullList;", false));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, FILTER_HANDLER, "getStacks", "()Ljava/util/List;", false));
         il.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "com/lothrazar/storagenetwork/network/RefreshFilterClientMessage",
                 "<init>", "(Ljava/util/List;)V", false));
         il.add(new InsnNode(Opcodes.ICONST_0));
@@ -2295,28 +2319,29 @@ def _write_with_additions(jar_path: Path, replacements: dict[str, bytes]) -> Non
         existing = set(names)
         to_update = {k: v for k, v in additions.items() if k in existing}
         to_add = {k: v for k, v in additions.items() if k not in existing}
-        if not to_add:
-            rewrite_jar_atomic(jar_path, to_update)
-            return
-        with zipfile.ZipFile(tmp, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zout:
-            for info in zin.infolist():
-                if is_signature_entry(info.filename):
-                    continue
-                data = to_update.get(info.filename)
-                if data is None:
-                    data = zin.read(info.filename)
-                oi = zipfile.ZipInfo(info.filename, date_time=info.date_time)
-                oi.external_attr = info.external_attr
-                oi.internal_attr = info.internal_attr
-                oi.create_system = info.create_system
-                oi.comment = info.comment
-                oi.extra = info.extra
-                oi.compress_type = zipfile.ZIP_STORED if (info.is_dir() or info.compress_type == zipfile.ZIP_STORED) else zipfile.ZIP_DEFLATED
-                zout.writestr(oi, data)
-            for k in sorted(to_add):
-                oi = zipfile.ZipInfo(k, date_time=FIXED_DT)
-                oi.compress_type = zipfile.ZIP_DEFLATED
-                zout.writestr(oi, to_add[k])
+        if to_add:
+            with zipfile.ZipFile(tmp, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zout:
+                for info in zin.infolist():
+                    if is_signature_entry(info.filename):
+                        continue
+                    data = to_update.get(info.filename)
+                    if data is None:
+                        data = zin.read(info.filename)
+                    oi = zipfile.ZipInfo(info.filename, date_time=info.date_time)
+                    oi.external_attr = info.external_attr
+                    oi.internal_attr = info.internal_attr
+                    oi.create_system = info.create_system
+                    oi.comment = info.comment
+                    oi.extra = info.extra
+                    oi.compress_type = zipfile.ZIP_STORED if (info.is_dir() or info.compress_type == zipfile.ZIP_STORED) else zipfile.ZIP_DEFLATED
+                    zout.writestr(oi, data)
+                for k in sorted(to_add):
+                    oi = zipfile.ZipInfo(k, date_time=FIXED_DT)
+                    oi.compress_type = zipfile.ZIP_DEFLATED
+                    zout.writestr(oi, to_add[k])
+    if not to_add:
+        rewrite_jar_atomic(jar_path, to_update)
+        return
     verify_zip_integrity(tmp)
     with zipfile.ZipFile(tmp, "r") as zchk:
         ns = zchk.namelist()
