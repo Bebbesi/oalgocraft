@@ -1,0 +1,11 @@
+{
+  "id": "port-26-peaceful-monsters",
+  "block": "port-26",
+  "priority": 3,
+  "status": "done",
+  "title": "Make monsters of ported mods vanish on Peaceful",
+  "description": "Minecraft 26.4 decides on the entity type whether a mob may stay on Peaceful, and the type must declare notInPeaceful. About 30 ported mods, with more than 400 monster types, do not declare it, so their monsters stayed. OalgoCraft Core applies the old rule to modded mobs: monsters vanish unless their class overrides shouldDespawnInPeaceful.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Mods without the flag: Goety, Cataclysm, Alex's Mobs, Alex's Caves, Iron's Spellbooks, Occultism, Macabre, Mowzie's Mobs, Eternal Starlight, Aether, Ice and Fire and others. The Undergarden, Twilight Forest and most of Arphex already declare it."
+}
