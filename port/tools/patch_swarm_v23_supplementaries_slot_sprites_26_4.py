@@ -12,9 +12,10 @@ Root cause:
   missing-texture icons in the Notice Board (and Pulley) GUIs.
 
 Fix (`Supplementaries-Suite-26.4.jar`, `merged-suites-v4`):
-- Copies every `assets/supplementaries/textures/item/gui_slots/empty_slot_*.png` (and any
-  matching `.mcmeta`) into `assets/supplementaries/textures/gui/sprites/item/gui_slots/` while
-  keeping the original textures intact.
+- Moves every `assets/supplementaries/textures/item/gui_slots/empty_slot_*.png` (and any
+  matching `.mcmeta`) into `assets/supplementaries/textures/gui/sprites/item/gui_slots/` and
+  removes the duplicate `assets/supplementaries/textures/item/gui_slots/` copy so MC 26.4
+  does not emit 12x `AtlasManager: Duplicate sprite` WARNs between `items.png` and `gui.png`.
 - Preserves `ZIP_STORED` on all nested `.jar` entries and uses fixed timestamps for deterministic
   output.
 """
@@ -53,23 +54,23 @@ def verify_jar_integrity(jar_path: Path) -> tuple[str | None, list[str]]:
     return bad, bad_jij
 
 
-def find_source_sprites(zf: zipfile.ZipFile) -> list[str]:
-    sprites = sorted(
+def find_sprites(zf: zipfile.ZipFile, prefix: str) -> list[str]:
+    return sorted(
         n
         for n in zf.namelist()
-        if n.startswith(SRC_PREFIX)
+        if n.startswith(prefix)
         and Path(n).name.startswith("empty_slot_")
         and (n.endswith(".png") or n.endswith(".png.mcmeta"))
     )
-    if not sprites:
-        raise RuntimeError(f"No source sprites found under {SRC_PREFIX}")
-    return sprites
 
 
 def check_jar(jar_path: Path) -> tuple[str, int, int]:
     with zipfile.ZipFile(jar_path, "r") as zf:
         names = set(zf.namelist())
-        sources = find_source_sprites(zf)
+        sources = find_sprites(zf, SRC_PREFIX)
+        dests = find_sprites(zf, DST_PREFIX)
+        if not sources and not dests:
+            raise RuntimeError(f"No empty_slot_* sprites found under {SRC_PREFIX} or {DST_PREFIX}")
         missing = 0
         mismatch = 0
         for src in sources:
@@ -78,9 +79,10 @@ def check_jar(jar_path: Path) -> tuple[str, int, int]:
                 missing += 1
             elif zf.read(dst) != zf.read(src):
                 mismatch += 1
-    if missing == 0 and mismatch == 0:
-        return "PATCHED", len(sources), 0
-    return "NEEDS_PATCH", len(sources), missing + mismatch
+        duplicates = len(sources)
+    if missing == 0 and mismatch == 0 and duplicates == 0 and len(dests) > 0:
+        return "PATCHED", len(dests), 0
+    return "NEEDS_PATCH", max(len(sources), len(dests)), missing + mismatch + duplicates
 
 
 def apply_jar(jar_path: Path) -> tuple[str, int]:
@@ -89,15 +91,24 @@ def apply_jar(jar_path: Path) -> tuple[str, int]:
         return "ALREADY_PATCHED", total
 
     to_add: dict[str, bytes] = {}
+    to_remove: set[str] = set()
     with zipfile.ZipFile(jar_path, "r") as zf:
-        for src in find_source_sprites(zf):
+        sources = find_sprites(zf, SRC_PREFIX)
+        dests = find_sprites(zf, DST_PREFIX)
+        if not sources and not dests:
+            raise RuntimeError(f"No empty_slot_* sprites found under {SRC_PREFIX} or {DST_PREFIX}")
+        for src in sources:
             dst = DST_PREFIX + src[len(SRC_PREFIX):]
             to_add[dst] = zf.read(src)
+            to_remove.add(src)
+        total = len(set(dests) | set(to_add))
 
     tmp_jar = jar_path.with_suffix(".jar.tmp")
     written = set()
     with zipfile.ZipFile(jar_path, "r") as zin, zipfile.ZipFile(tmp_jar, "w") as zout:
         for info in zin.infolist():
+            if info.filename in to_remove:
+                continue
             data = to_add.get(info.filename, zin.read(info.filename))
             written.add(info.filename)
             new_info = zipfile.ZipInfo(filename=info.filename, date_time=info.date_time)

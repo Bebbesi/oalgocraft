@@ -397,7 +397,10 @@ def _check_pr637(jar: Path) -> int:
         names = set(zf.namelist())
         src = [n for n in names if n.startswith("assets/supplementaries/textures/item/gui_slots/empty_slot_") and n.endswith(".png")]
         dst = {n.rsplit("/", 1)[-1] for n in names if n.startswith("assets/supplementaries/textures/gui/sprites/item/gui_slots/empty_slot_") and n.endswith(".png")}
-        return sum(1 for s in src if s.rsplit("/", 1)[-1] in dst)
+        missing = [s for s in src if s.rsplit("/", 1)[-1] not in dst]
+        if missing:
+            return 0
+        return len(dst)
 
 
 def _sha256(p: Path) -> str:
