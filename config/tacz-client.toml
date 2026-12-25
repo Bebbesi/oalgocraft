@@ -69,7 +69,7 @@
 	#Enable translucent while render block entity or not. Enable this option will result in ADDITIONAL PERFORMANCE OVERHEAD.
 	EnableBlockEntityTranslucent = false
 	#Experimental SBM VBO rendering for guns in display cases and pegboards.
-	EnableExperimentalDisplayGunVbo = true
+	EnableExperimentalDisplayGunVbo = false
 	#Experimental SBM VBO rendering for third-person held, dropped and fixed guns outside GUI screens.
 	EnableStaticItemGunVbo = true
 	#Enable scope lens effects configured by each attachment display. Uses the existing scope window and keeps the normal aiming magnification.
