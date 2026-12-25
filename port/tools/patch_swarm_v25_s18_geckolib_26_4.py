@@ -1805,7 +1805,25 @@ public class PatchS18GeckoLib {
     static byte[] patchGlDyeableArmor(byte[] data, boolean checkOnly) {
         ClassNode cn = new ClassNode();
         new ClassReader(data).accept(cn, ClassReader.EXPAND_FRAMES);
-        if (hasField(cn, "oalgo$S18_PATCHED")) return null;
+        if (hasField(cn, "oalgo$S18_PATCHED")) {
+            MethodNode chk = findMethodByName(cn, "oalgo$isBoneInActiveSlot");
+            boolean bad = false;
+            for (AbstractInsnNode n = chk.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof FieldInsnNode fi && fi.owner.equals("com/geckolib/constant/DataTickets")
+                    && fi.name.equals("CURRENT_SLOT")) {
+                    bad = true;
+                }
+            }
+            if (!bad) return null;
+            if (checkOnly) return new byte[0];
+            for (AbstractInsnNode n = chk.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof FieldInsnNode fi && fi.owner.equals("com/geckolib/constant/DataTickets")
+                    && fi.name.equals("CURRENT_SLOT")) {
+                    fi.owner = "com/geckolib/renderer/GeoArmorRenderer";
+                }
+            }
+            return emitVerified(cn);
+        }
         if (checkOnly) return new byte[0];
         String SUPER = "com/geckolib/renderer/GeoArmorRenderer";
         String RPI = "com/geckolib/renderer/base/RenderPassInfo";
@@ -1874,7 +1892,7 @@ public class PatchS18GeckoLib {
         isAct.instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, HRS));
         isAct.instructions.add(new VarInsnNode(Opcodes.ASTORE, 3));
         isAct.instructions.add(new VarInsnNode(Opcodes.ALOAD, 3));
-        isAct.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, DT, "CURRENT_SLOT", "Lcom/geckolib/constant/dataticket/DataTicket;"));
+        isAct.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, SUPER, "CURRENT_SLOT", "Lcom/geckolib/constant/dataticket/DataTicket;"));
         isAct.instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, GRS, "getGeckolibData",
             "(Lcom/geckolib/constant/dataticket/DataTicket;)Ljava/lang/Object;", true));
         isAct.instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, "net/minecraft/world/entity/EquipmentSlot"));
@@ -1989,10 +2007,34 @@ public class PatchS18GeckoLib {
     static byte[] patchGlMolangQueries(byte[] data, boolean checkOnly) {
         ClassNode cn = new ClassNode();
         new ClassReader(data).accept(cn, ClassReader.EXPAND_FRAMES);
-        if (hasField(cn, "oalgo$S18_PATCHED")) return null;
-        if (checkOnly) return new byte[0];
-
         String ACTOR = "com/geckolib/loading/math/MolangQueries$Actor";
+        if (hasField(cn, "oalgo$S18_PATCHED")) {
+            boolean bad = false;
+            for (MethodNode m : cn.methods) {
+                for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
+                    if (n instanceof FieldInsnNode fi && fi.owner.equals(ACTOR) && fi.name.equals("animatable")
+                        && !fi.desc.equals("Ljava/lang/Object;")) {
+                        bad = true;
+                    }
+                }
+            }
+            if (!bad) return null;
+            if (checkOnly) return new byte[0];
+            for (MethodNode m : cn.methods) {
+                for (AbstractInsnNode n = m.instructions.getFirst(); n != null; ) {
+                    AbstractInsnNode nxt = n.getNext();
+                    if (n instanceof FieldInsnNode fi && fi.owner.equals(ACTOR) && fi.name.equals("animatable")
+                        && !fi.desc.equals("Ljava/lang/Object;")) {
+                        m.instructions.insertBefore(n, new MethodInsnNode(
+                            Opcodes.INVOKEVIRTUAL, ACTOR, "animatable", "()Ljava/lang/Object;", false));
+                        m.instructions.remove(n);
+                    }
+                    n = nxt;
+                }
+            }
+            return emitVerified(cn);
+        }
+        if (checkOnly) return new byte[0];
         String LE = "net/minecraft/world/entity/LivingEntity";
         String MOB = "net/minecraft/world/entity/Mob";
         String NAV = "net/minecraft/world/entity/ai/navigation/PathNavigation";
@@ -2028,7 +2070,7 @@ public class PatchS18GeckoLib {
         LabelNode lZero = new LabelNode();
         InsnList mi = new InsnList();
         mi.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        mi.add(new FieldInsnNode(Opcodes.GETFIELD, ACTOR, "animatable", "Lcom/geckolib/animatable/GeoAnimatable;"));
+        mi.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ACTOR, "animatable", "()Ljava/lang/Object;", false));
         mi.add(new TypeInsnNode(Opcodes.CHECKCAST, LE));
         mi.add(new VarInsnNode(Opcodes.ASTORE, 1));
         mi.add(new VarInsnNode(Opcodes.ALOAD, 1));
@@ -2067,7 +2109,7 @@ public class PatchS18GeckoLib {
             LabelNode lNo = new LabelNode();
             InsnList ni = new InsnList();
             ni.add(new VarInsnNode(Opcodes.ALOAD, 0));
-            ni.add(new FieldInsnNode(Opcodes.GETFIELD, ACTOR, "animatable", "Lcom/geckolib/animatable/GeoAnimatable;"));
+            ni.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ACTOR, "animatable", "()Ljava/lang/Object;", false));
             ni.add(new TypeInsnNode(Opcodes.CHECKCAST, MOB));
             ni.add(new VarInsnNode(Opcodes.ASTORE, 1));
             ni.add(new VarInsnNode(Opcodes.ALOAD, 1));
@@ -2101,15 +2143,37 @@ public class PatchS18GeckoLib {
     static byte[] patchGlScratch(byte[] data, boolean checkOnly) {
         ClassNode cn = new ClassNode();
         new ClassReader(data).accept(cn, ClassReader.EXPAND_FRAMES);
-        if (hasField(cn, "oalgo$S18_PATCHED")) return null;
-        if (checkOnly) return new byte[0];
         String ACTOR = "com/geckolib/loading/math/MolangQueries$Actor";
+        if (hasField(cn, "oalgo$S18_PATCHED")) {
+            MethodNode m = findMethodByName(cn, "sleepRotation");
+            boolean bad = false;
+            for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof FieldInsnNode fi && fi.owner.equals(ACTOR) && fi.name.equals("animatable")
+                    && !fi.desc.equals("Ljava/lang/Object;")) {
+                    bad = true;
+                }
+            }
+            if (!bad) return null;
+            if (checkOnly) return new byte[0];
+            for (AbstractInsnNode n = m.instructions.getFirst(); n != null; ) {
+                AbstractInsnNode nxt = n.getNext();
+                if (n instanceof FieldInsnNode fi && fi.owner.equals(ACTOR) && fi.name.equals("animatable")
+                    && !fi.desc.equals("Ljava/lang/Object;")) {
+                    m.instructions.insertBefore(n, new MethodInsnNode(
+                        Opcodes.INVOKEVIRTUAL, ACTOR, "animatable", "()Ljava/lang/Object;", false));
+                    m.instructions.remove(n);
+                }
+                n = nxt;
+            }
+            return emitVerified(cn);
+        }
+        if (checkOnly) return new byte[0];
         String LE = "net/minecraft/world/entity/LivingEntity";
         MethodNode m = findMethodByName(cn, "sleepRotation");
         LabelNode lOk = new LabelNode();
         InsnList g = new InsnList();
         g.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        g.add(new FieldInsnNode(Opcodes.GETFIELD, ACTOR, "animatable", "Lcom/geckolib/animatable/GeoAnimatable;"));
+        g.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ACTOR, "animatable", "()Ljava/lang/Object;", false));
         g.add(new TypeInsnNode(Opcodes.INSTANCEOF, LE));
         g.add(new JumpInsnNode(Opcodes.IFNE, lOk));
         g.add(new InsnNode(Opcodes.DCONST_0));
