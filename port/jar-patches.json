@@ -2599,6 +2599,12 @@
       "apply": ["--apply", "{mods}/EnderIO-Suite-26.4.jar"]
     },
     {
+      "script": "patch_swarm_v23_tech_audit_enderio_26_4.py",
+      "jars": ["EnderIO-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/EnderIO-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/EnderIO-Suite-26.4.jar"]
+    },
+    {
       "script": "patch_swarm_v23_perf_wave_a_oritech_26_4.py",
       "jars": ["oritech-2.0.0-exp18.jar"],
       "check": ["--check", "{mods}/oritech-2.0.0-exp18.jar"],
