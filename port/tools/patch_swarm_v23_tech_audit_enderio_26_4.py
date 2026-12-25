@@ -216,30 +216,34 @@ public class Ingredient {
     public boolean test(ItemStack stack) { return false; }
 }
 """,
+    "net/minecraft/world/item/crafting/RecipeInput.java": """
+package net.minecraft.world.item.crafting;
+public interface RecipeInput {}
+""",
     "net/minecraft/world/item/crafting/Recipe.java": """
 package net.minecraft.world.item.crafting;
-public interface Recipe<I> {}
+public interface Recipe<I extends RecipeInput> {}
 """,
     "net/minecraft/world/item/crafting/RecipeType.java": """
 package net.minecraft.world.item.crafting;
-public interface RecipeType<T> {
+public interface RecipeType<T extends Recipe<?>> {
     RecipeType<SmeltingRecipe> SMELTING = null;
 }
 """,
     "net/minecraft/world/item/crafting/SmeltingRecipe.java": """
 package net.minecraft.world.item.crafting;
-public class SmeltingRecipe {}
+public class SmeltingRecipe implements Recipe<RecipeInput> {}
 """,
     "net/minecraft/world/item/crafting/RecipeHolder.java": """
 package net.minecraft.world.item.crafting;
 import net.minecraft.resources.ResourceKey;
-public record RecipeHolder<T>(ResourceKey<Recipe<?>> id, T value) {}
+public record RecipeHolder<T extends Recipe<?>>(ResourceKey<Recipe<?>> id, T value) {}
 """,
     "net/minecraft/world/item/crafting/RecipeMap.java": """
 package net.minecraft.world.item.crafting;
 import java.util.Collection;
 public class RecipeMap {
-    public <I, T> Collection<RecipeHolder<T>> byType(RecipeType<T> type) { return null; }
+    public <I extends RecipeInput, T extends Recipe<I>> Collection<RecipeHolder<T>> byType(RecipeType<T> type) { return null; }
 }
 """,
     "net/minecraft/world/level/Level.java": """
@@ -271,12 +275,18 @@ public class LevelChunk {
     public Map<BlockPos, BlockEntity> getBlockEntities() { return null; }
 }
 """,
+    "net/minecraft/server/level/ServerChunkCache.java": """
+package net.minecraft.server.level;
+import net.minecraft.world.level.chunk.LevelChunk;
+public class ServerChunkCache {
+    public LevelChunk getChunkNow(int x, int z) { return null; }
+}
+""",
     "net/minecraft/server/level/ServerLevel.java": """
 package net.minecraft.server.level;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.chunk.LevelChunk;
 public class ServerLevel extends Level {
-    public LevelChunk getChunkNow(int x, int z) { return null; }
+    public ServerChunkCache getChunkSource() { return null; }
 }
 """,
     "net/minecraft/client/resources/model/geometry/BakedQuad.java": """
@@ -327,16 +337,21 @@ public class PoweredSpawnerBlockEntity extends BlockEntity {}
 """,
     "com/enderio/enderio/content/machines/alloy/AlloySmeltingRecipe.java": """
 package com.enderio.enderio.content.machines.alloy;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.level.Level;
-public class AlloySmeltingRecipe {
-    public static class Input {}
+public class AlloySmeltingRecipe implements Recipe<AlloySmeltingRecipe.Input> {
+    public static class Input implements RecipeInput {}
     public boolean matches(Input input, Level level) { return false; }
 }
 """,
     "com/enderio/enderio/content/storage/fluid_tank/TankRecipe.java": """
 package com.enderio.enderio.content.storage.fluid_tank;
 import net.minecraft.world.item.crafting.Ingredient;
-public class TankRecipe {
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeInput;
+public class TankRecipe implements Recipe<TankRecipe.Input> {
+    public static class Input implements RecipeInput {}
     public enum Mode { EMPTY, FILL }
     public Mode mode() { return null; }
     public Ingredient input() { return null; }
@@ -380,6 +395,7 @@ import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
+import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -434,10 +450,14 @@ public final class OalgoEnderIoAuditHelper {
         int maxCX = maxX >> 4;
         int minCZ = minZ >> 4;
         int maxCZ = maxZ >> 4;
+        ServerChunkCache chunkSource = level.getChunkSource();
+        if (chunkSource == null) {
+            return 0;
+        }
         int count = 0;
         for (int cx = minCX; cx <= maxCX; cx++) {
             for (int cz = minCZ; cz <= maxCZ; cz++) {
-                LevelChunk chunk = level.getChunkNow(cx, cz);
+                LevelChunk chunk = chunkSource.getChunkNow(cx, cz);
                 if (chunk == null) {
                     continue;
                 }
@@ -731,6 +751,12 @@ public final class TechAuditEnderIoPatcher implements Opcodes {
         boolean checkOnly = "check".equals(mode);
         boolean allPatched = true;
         boolean anyUnpatched = false;
+        Path existingHelper = inDir.resolve(HELPER + ".class");
+        boolean helperNeedsWrite = !Files.exists(existingHelper) || isHelperAbiStale(Files.readAllBytes(existingHelper));
+        if (helperNeedsWrite) {
+            allPatched = false;
+            anyUnpatched = true;
+        }
 
         Map<String, byte[]> results = new LinkedHashMap<>();
         results.put(HELPER + ".class", helperBytes);
@@ -814,22 +840,59 @@ public final class TechAuditEnderIoPatcher implements Opcodes {
 
         if (checkOnly) {
             if (!anyUnpatched) {
-                System.out.println("PATCHED already=" + alreadyCount + "/" + classes.length);
+                System.out.println("PATCHED already=" + alreadyCount + "/" + classes.length + " helperAbi=OK");
                 System.exit(0);
             } else {
-                System.out.println("UNPATCHED already=" + alreadyCount + "/" + classes.length);
+                System.out.println("UNPATCHED already=" + alreadyCount + "/" + classes.length + " helperNeedsWrite=" + helperNeedsWrite);
                 System.exit(1);
             }
         }
 
-        if (patchedCount > 0 || !Files.exists(inDir.resolve(HELPER + ".class"))) {
+        if (patchedCount > 0 || helperNeedsWrite) {
             for (Map.Entry<String, byte[]> e : results.entrySet()) {
                 Path dest = outDir.resolve(e.getKey());
                 Files.createDirectories(dest.getParent());
                 Files.write(dest, e.getValue());
             }
         }
-        System.out.println("APPLIED patched=" + patchedCount + " already=" + alreadyCount + " total=" + classes.length + " edits=" + count);
+        System.out.println("APPLIED patched=" + patchedCount + " helperUpdated=" + helperNeedsWrite + " already=" + alreadyCount + " total=" + classes.length + " edits=" + count);
+    }
+
+    static boolean isHelperAbiStale(byte[] helperBytes) {
+        ClassNode cn = new ClassNode();
+        new ClassReader(helperBytes).accept(cn, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+        boolean hasChunkCacheGetChunkNow = false;
+        boolean hasRecipeHolderValue = false;
+        boolean hasRecipeHolderInit = false;
+        for (MethodNode mn : cn.methods) {
+            for (AbstractInsnNode insn : mn.instructions) {
+                if (insn instanceof MethodInsnNode mi) {
+                    if (SERVER_LEVEL.equals(mi.owner) && "getChunkNow".equals(mi.name)) {
+                        return true;
+                    }
+                    if ("net/minecraft/world/item/crafting/RecipeHolder".equals(mi.owner)) {
+                        if ("value".equals(mi.name) && "()Ljava/lang/Object;".equals(mi.desc)) {
+                            return true;
+                        }
+                        if ("<init>".equals(mi.name) && "(Lnet/minecraft/resources/ResourceKey;Ljava/lang/Object;)V".equals(mi.desc)) {
+                            return true;
+                        }
+                        if ("value".equals(mi.name) && "()Lnet/minecraft/world/item/crafting/Recipe;".equals(mi.desc)) {
+                            hasRecipeHolderValue = true;
+                        }
+                        if ("<init>".equals(mi.name) && "(Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/world/item/crafting/Recipe;)V".equals(mi.desc)) {
+                            hasRecipeHolderInit = true;
+                        }
+                    }
+                    if ("net/minecraft/server/level/ServerChunkCache".equals(mi.owner)
+                            && "getChunkNow".equals(mi.name)
+                            && "(II)Lnet/minecraft/world/level/chunk/LevelChunk;".equals(mi.desc)) {
+                        hasChunkCacheGetChunkNow = true;
+                    }
+                }
+            }
+        }
+        return !(hasChunkCacheGetChunkNow && hasRecipeHolderValue && hasRecipeHolderInit);
     }
 
     static void verifyClass(byte[] bytes, String name) {
