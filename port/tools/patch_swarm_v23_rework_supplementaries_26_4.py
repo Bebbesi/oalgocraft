@@ -983,7 +983,8 @@ def _check_pr637(jar: Path) -> int:
         missing = [s for s in src if s.replace("/item/gui_slots/", "/gui/sprites/item/gui_slots/") not in names]
         if missing:
             raise RuntimeError(f"PR637_REGRESSION missing={missing}")
-        return len(src)
+        dst = [n for n in names if n.startswith(PR637_DST_PREFIX) and n.endswith(".png")]
+        return len(dst)
 
 
 def _rewrite_jar(jar: Path, replacements: dict[str, bytes]) -> None:
