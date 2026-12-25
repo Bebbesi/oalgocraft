@@ -2,6 +2,8 @@ package com.oalgocraft.core.trades;
 
 import com.oalgocraft.core.trades.LegacyVillagerTrades.Trade;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.List;
@@ -39,13 +41,39 @@ final class OriginalModTrades {
         Object event = Class.forName(PB + "event.VillagerTradesEvent")
                 .getConstructor(Int2ObjectMap.class, ResourceKey.class).newInstance(listings, profession);
         Class<?> platform = Class.forName(PB + "Platform");
-        Object bus = platform.getMethod("getEventBus").invoke(platform.getMethod("getInstance").invoke(null));
-        Class.forName(PB + "event.EventBus").getMethod("postEvent", Class.forName(PB + "event.CustomEvent"))
+        Class<?> eventBus = Class.forName(PB + "event.EventBus");
+        Object bus = getEventBusWithoutClientClasses(platform, eventBus);
+        eventBus.getMethod("postEvent", Class.forName(PB + "event.CustomEvent"))
                 .invoke(bus, event);
         Method offer = Class.forName(PB + "util.VillagerTradeEntry")
                 .getMethod("getOffer", ServerLevel.class, Entity.class, RandomSource.class);
         return convert(listings,
                 listing -> (level, villager, random) -> invoke(offer, listing, level, villager, random));
+    }
+
+    /**
+     * Resolves {@code getInstance().getEventBus()} via {@link MethodHandles#publicLookup()} so the JVM never
+     * inspects client-only {@code KeyMapping} method signatures on PointBlank's {@code Platform} interface
+     * (which caused {@code NoClassDefFoundError: net/minecraft/client/KeyMapping} via {@code Class.getMethod}
+     * on dedicated servers).
+     */
+    static Object getEventBusWithoutClientClasses(Class<?> platform, Class<?> eventBus)
+            throws ReflectiveOperationException {
+        try {
+            MethodHandles.Lookup lookup = MethodHandles.publicLookup();
+            Object instance = lookup
+                    .findStatic(platform, "getInstance", MethodType.methodType(platform))
+                    .invoke();
+            return lookup
+                    .findVirtual(platform, "getEventBus", MethodType.methodType(eventBus))
+                    .invoke(instance);
+        } catch (ReflectiveOperationException e) {
+            throw e;
+        } catch (Throwable t) {
+            if (t instanceof Error err) throw err;
+            if (t instanceof RuntimeException rt) throw rt;
+            throw new IllegalStateException("Cannot resolve PointBlank EventBus on " + platform.getName(), t);
+        }
     }
 
     static Int2ObjectMap<List<Trade>> convert(Int2ObjectMap<List<Object>> listings, Function<Object, Trade> toTrade) {

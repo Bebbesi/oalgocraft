@@ -54,6 +54,32 @@ final class LegacyVillagerTradesTest {
         assertTrue(trades.get(1).isEmpty());
     }
 
+    public interface FakeEventBus {
+    }
+
+    public interface FakePlatformWithServerEventBus {
+        FakeEventBus BUS = new FakeEventBus() {
+        };
+
+        static FakePlatformWithServerEventBus getInstance() {
+            return new FakePlatformWithServerEventBus() {
+                @Override
+                public FakeEventBus getEventBus() {
+                    return BUS;
+                }
+            };
+        }
+
+        FakeEventBus getEventBus();
+    }
+
+    @Test
+    void resolvesEventBusViaMethodHandles() throws Exception {
+        Object bus = OriginalModTrades.getEventBusWithoutClientClasses(
+                FakePlatformWithServerEventBus.class, FakeEventBus.class);
+        assertEquals(FakePlatformWithServerEventBus.BUS, bus);
+    }
+
     private static ResourceKey<VillagerProfession> profession(String id) {
         return ResourceKey.create(Registries.VILLAGER_PROFESSION, Identifier.parse(id));
     }

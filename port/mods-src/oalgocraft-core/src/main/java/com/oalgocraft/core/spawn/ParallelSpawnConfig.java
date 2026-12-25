@@ -38,6 +38,9 @@ public final class ParallelSpawnConfig {
 
     static int defaultWorkerThreads() {
         int cpus = Runtime.getRuntime().availableProcessors();
+        if (cpus <= 8) {
+            return 2;
+        }
         return Math.max(2, Math.min(8, cpus / 2));
     }
 
