@@ -168,8 +168,13 @@ public class Identifier {
         "net/neoforged/neoforge/common/ModConfigSpec.java": """
 package net.neoforged.neoforge.common;
 public class ModConfigSpec {
-    public static class BooleanValue {
-        public Boolean get() { return Boolean.TRUE; }
+    public static class ConfigValue<T> {
+        public T get() { return null; }
+    }
+    public static class BooleanValue extends ConfigValue<Boolean> {
+        public boolean getAsBoolean() { return true; }
+        public boolean isTrue() { return true; }
+        public boolean isFalse() { return false; }
     }
 }
 """,
@@ -550,7 +555,7 @@ public final class OalgoTaczLazyHelper {
         }
         try {
             ModConfigSpec.BooleanValue cfg = ResourceConfig.ENABLE_LAZY_CLIENT_ASSET_LOAD;
-            if (cfg != null && Boolean.FALSE.equals(cfg.get())) {
+            if (cfg != null && Boolean.FALSE.equals(((ModConfigSpec.ConfigValue<?>) cfg).get())) {
                 return "tacz".equals(id.getNamespace());
             }
         } catch (Throwable ignored) {
@@ -562,7 +567,7 @@ public final class OalgoTaczLazyHelper {
         if (task != null && id != null) {
             try {
                 ModConfigSpec.BooleanValue cfg = ResourceConfig.ENABLE_LAZY_CLIENT_ASSET_LOAD;
-                if (cfg != null && Boolean.FALSE.equals(cfg.get())) {
+                if (cfg != null && Boolean.FALSE.equals(((ModConfigSpec.ConfigValue<?>) cfg).get())) {
                     return task.warmUp();
                 }
             } catch (Throwable ignored) {
@@ -1281,6 +1286,35 @@ public final class EntitiesAnimRamPatcher implements Opcodes {
     // =========================================================================
     // Target 2: tacz-neoforge-26.4-1.2.0-hotfix2.jar
     // =========================================================================
+    private static final String NF_CONFIG_VALUE = "net/neoforged/neoforge/common/ModConfigSpec$ConfigValue";
+
+    private static boolean isTaczHelperAbiClean(Path pHelper) throws IOException {
+        if (!Files.isRegularFile(pHelper)) {
+            return false;
+        }
+        ClassNode cnHelper = readClass(pHelper);
+        MethodNode mEager = null;
+        MethodNode mPre = null;
+        for (MethodNode mn : cnHelper.methods) {
+            if ("shouldEagerLoad".equals(mn.name) && TACZ_EAGER_DESC.equals(mn.desc)) {
+                mEager = mn;
+            } else if ("preload".equals(mn.name) && TACZ_PRELOAD_DESC.equals(mn.desc)) {
+                mPre = mn;
+            }
+            for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode mi
+                        && "get".equals(mi.name)
+                        && "()Ljava/lang/Boolean;".equals(mi.desc)) {
+                    return false;
+                }
+            }
+        }
+        return mEager != null
+                && mPre != null
+                && hasCall(mEager, INVOKEVIRTUAL, NF_CONFIG_VALUE, "get", "()Ljava/lang/Object;")
+                && hasCall(mPre, INVOKEVIRTUAL, NF_CONFIG_VALUE, "get", "()Ljava/lang/Object;");
+    }
+
     private static boolean patchTacz(Path dir, boolean apply) throws IOException {
         Path pCam = dir.resolve(TACZ_CAM + ".class");
         Path pDisp = dir.resolve(TACZ_DISP + ".class");
@@ -1296,9 +1330,9 @@ public final class EntitiesAnimRamPatcher implements Opcodes {
         boolean l0Done = hasCall(mL0, INVOKESTATIC, TACZ_HELPER, "shouldEagerLoad", TACZ_EAGER_DESC);
         boolean l1Done = hasCall(mL1, INVOKESTATIC, TACZ_HELPER, "shouldEagerLoad", TACZ_EAGER_DESC);
         boolean preDone = hasCall(mPre, INVOKESTATIC, TACZ_HELPER, "preload", TACZ_PRELOAD_DESC);
-        boolean helperExists = Files.isRegularFile(pHelper);
+        boolean helperOk = isTaczHelperAbiClean(pHelper);
 
-        if (l0Done && l1Done && preDone && helperExists) {
+        if (l0Done && l1Done && preDone && helperOk) {
             return false;
         }
         if (!apply) {
