@@ -15,7 +15,7 @@ Targets:
      - FungusBlockMixin & HugeFungusFeatureMixin: update @WrapOperation target from
        BlockState;is(Block;)Z to BlockState;is(Ljava/lang/Object;)Z (MC 26.4), update param 2
        type to Object, and update @Local(name="blockstate") -> @Local(name="belowState") in FungusBlockMixin.
-     - assets/industrialforegoing/models/block/infinity_backpack_block.json: point missing block texture to existing 64x64 item/infinity_backpack.
+     - assets/industrialforegoing/models/block/infinity_backpack_block.json: intentionally NOT rewritten (assets/minecraft/atlases/blocks.json aliases industrialforegoing:item/infinity_backpack -> industrialforegoing:block/infinity_backpack; restored by patch_swarm_w4_titanium_backpack_model_26_4.py).
      - assets/industrialforegoing/patchouli_books/industrial_foregoing/{en_us,ja_jp}/entries/tools/infinity_backpack.json:
        fix stale dissolution recipe ref to actual crafting recipe industrialforegoing:infinity_backpack.
   2. EnderIO-Suite-26.4.jar:
@@ -59,12 +59,6 @@ ALL_JARS = (JAR_TITANIUM, JAR_ENDERIO, JAR_CC, JAR_PB)
 
 PATCH_JSON_REPLACEMENTS = {
     JAR_TITANIUM: {
-        "assets/industrialforegoing/models/block/infinity_backpack_block.json": [
-            (
-                '"industrialforegoing:block/infinity_backpack"',
-                '"industrialforegoing:item/infinity_backpack"',
-            ),
-        ],
         "assets/industrialforegoing/patchouli_books/industrial_foregoing/en_us/entries/tools/infinity_backpack.json": [
             (
                 '"type": "industrialforegoing:dissolution"',
