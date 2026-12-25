@@ -131,7 +131,10 @@ public final class PatchVs2CommandsAccessor {
 
         MethodNode target = null;
         for (MethodNode m : cn.methods) {
-            if (GET_SHIP_WORLD_NAME.equals(m.name) && GET_SHIP_WORLD_DESC.equals(m.desc)) {
+            // patch_swarm_v24_vs2_ship_commands_26_4.py turns the parameter into an Object.
+            if (GET_SHIP_WORLD_NAME.equals(m.name) && (GET_SHIP_WORLD_DESC.equals(m.desc)
+                    || GET_SHIP_WORLD_DESC.replace("net/minecraft/commands/SharedSuggestionProvider", "java/lang/Object")
+                            .equals(m.desc))) {
                 target = m;
                 break;
             }

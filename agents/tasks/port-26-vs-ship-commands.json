@@ -1,0 +1,11 @@
+{
+  "id": "port-26-vs-ship-commands",
+  "block": "port-26",
+  "priority": 3,
+  "status": "done",
+  "title": "Make the ship commands of Valkyrien Skies work",
+  "description": "The ship argument, /vs teleport and /vs scale use net.minecraft.commands.SharedSuggestionProvider, which Minecraft 26.4 no longer has. A patch renames the type to Object, because the classes only pass the command source on.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "patch_swarm_p3i_vs2_commands_accessor_26_4.py now accepts the method with the new parameter type too."
+}

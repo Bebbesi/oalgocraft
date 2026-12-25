@@ -3457,6 +3457,12 @@
       "apply": ["--apply", "--jar", "{mods}/VS2-Suite-26.4.jar"]
     },
     {
+      "script": "patch_swarm_v24_vs2_ship_commands_26_4.py",
+      "jars": ["VS2-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/VS2-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/VS2-Suite-26.4.jar"]
+    },
+    {
       "script": "patch_swarm_v23_wave2c_tech_saveddata_26_4.py",
       "jars": ["AdAstra-Suite-26.4.jar", "AE2-Suite-26.4.jar", "CC-Suite-26.4.jar", "McJty-Suite-26.4.jar", "oritech-2.0.0-exp18.jar", "Titanium-Suite-26.4.jar"],
       "check": ["--suite", "all", "--check"],

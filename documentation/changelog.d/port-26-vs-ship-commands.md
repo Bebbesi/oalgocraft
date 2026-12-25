@@ -1,0 +1,1 @@
+- **port-26:** The commands of Valkyrien Skies that take a ship, such as `/vs teleport` and `/vs scale`, work again.
