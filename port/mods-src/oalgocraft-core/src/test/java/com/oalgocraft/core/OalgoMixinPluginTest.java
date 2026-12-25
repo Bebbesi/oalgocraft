@@ -14,6 +14,8 @@ class OalgoMixinPluginTest {
             {"mcinterface261.BuilderEntityExisting", "com.oalgocraft.core.mixin.ImmersiveVehiclesEarlyDamageMixin"},
             {"dev.propulsionteam.propulsionsimulated.content.thruster.rcs_thruster.RcsThrusterBlockEntity",
                     "com.oalgocraft.core.mixin.PropulsionRcsThrusterUnloadMixin"},
+            {"flaxbeard.immersivepetroleum.api.reservoir.ReservoirPolygon",
+                    "com.oalgocraft.core.mixin.ReservoirScanMixin"},
             {"com.drmangotea.tfmg.content.engines.types.AbstractSmallEngineBlockEntity",
                     "com.oalgocraft.core.mixin.TfmgEngineBlockStatesMixin"},
             {"com.drmangotea.tfmg.content.engines.types.turbine_engine.TurbineEngineBlockEntity",
