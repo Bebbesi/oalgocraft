@@ -30,6 +30,8 @@ public final class LegacyItemMethods {
     private static final ClassValue<Handler> REMAINDER =
             handlers("getCraftingRemainingItem", MethodType.methodType(ItemStack.class, Item.class, ItemStack.class));
 
+    private static final ThreadLocal<Boolean> ASKING = new ThreadLocal<>();
+
     private LegacyItemMethods() {}
 
     public static void onModifyDefaultComponents(ModifyDefaultComponentsEvent event) {
@@ -53,24 +55,24 @@ public final class LegacyItemMethods {
         }
     }
 
-    public static boolean hasLegacyRemainder(Item item, ItemStack stack) {
-        MethodHandle handle = HAS_REMAINDER.get(item.getClass()).handle();
-        if (handle == null || REMAINDER.get(item.getClass()).handle() == null) {
-            return false;
+    /**
+     * What stays in the grid according to {@code getCraftingRemainingItem}: an empty stack if the item is used up, null
+     * if the item has no such method. Some of these methods ask the stack for its remainder again; that inner question
+     * gets null, so the default of the game answers it.
+     */
+    public static @Nullable ItemStack legacyRemainder(Item item, ItemStack stack) {
+        MethodHandle has = HAS_REMAINDER.get(item.getClass()).handle();
+        MethodHandle get = REMAINDER.get(item.getClass()).handle();
+        if (has == null || get == null || ASKING.get() != null) {
+            return null;
         }
+        ASKING.set(Boolean.TRUE);
         try {
-            return (boolean) handle.invokeExact(item, stack);
+            return (boolean) has.invokeExact(item, stack) ? (ItemStack) get.invokeExact(item, stack) : null;
         } catch (Throwable t) {
             throw rethrow(t);
-        }
-    }
-
-    /** What stays in the grid; empty if the item is used up. */
-    public static ItemStack legacyRemainder(Item item, ItemStack stack) {
-        try {
-            return (ItemStack) REMAINDER.get(item.getClass()).handle().invokeExact(item, stack);
-        } catch (Throwable t) {
-            throw rethrow(t);
+        } finally {
+            ASKING.remove();
         }
     }
 
