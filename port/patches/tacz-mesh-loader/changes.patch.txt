@@ -1,0 +1,1604 @@
+﻿diff --git a/build.gradle.kts b/build.gradle.kts
+index 4b21024..de25f7d 100644
+--- a/build.gradle.kts
++++ b/build.gradle.kts
+@@ -1,22 +1,25 @@
++import java.util.zip.ZipFile
++
+ plugins {
+-    id("net.neoforged.moddev") version "2.0.+"
++    id("net.neoforged.moddev") version "2.0.150"
+ }
+ 
+ val modId = "taczmeshloader"
+ group = "com.example"
+-version = "1.0.0"
++version = "0.3.0"
+ 
+ base {
+-    archivesName.set("taczmeshloader-neoforge-1.21.1")
++    archivesName.set("taczmeshloader-neoforge-26.4")
+ }
+ 
+-neoForge {
+-    version = "21.1.233"   // 必要に応じて更新
+-
+-    parchment {
+-        mappingsVersion = "2024.11.17"
+-        minecraftVersion = "1.21.1"
++java {
++    toolchain {
++        languageVersion.set(JavaLanguageVersion.of(25))
+     }
++}
++
++neoForge {
++    version = "26.4.0.32-beta"
+ 
+     mods {
+         create(modId) {
+@@ -38,7 +41,6 @@ repositories {
+         content {
+             includeGroup("com.github.rtyley")
+             includeGroup("com.github.FiguraMC.luaj")
+-            // 【TacZ 1.2.0（公式 NeoForge 版）対応】SimpleBedrockModel（SBM）の取得元（TacZ 公式と同じ）
+             includeGroup("com.github.mcmodderanchor")
+         }
+     }
+@@ -85,16 +87,27 @@ repositories {
+     }
+ }
+ 
+-dependencies {
+-    // 【TacZ 1.2.0（公式 NeoForge 版）対応】MUKSC 氏の非公式移植版から、TacZ 公式の NeoForge 1.21.1 版に切り替えた。
+-    // 9454361 = tacz-neoforge-1.21.1-1.2.0.jar（CurseForge）
+-    // 旧: implementation("curse.maven:tacz-1-21-1-1353462:8167430")  ← MUKSC 版
+-    implementation("curse.maven:timeless-and-classics-zero-1028108:9454361")
+-    // TacZ 1.2.0 が内部で使う SimpleBedrockModel（ビルド時と開発環境の起動用。実際の配布物では TacZ に同梱されている）
+-    implementation("com.github.mcmodderanchor:simplebedrockmodel:2.6.2-neoforge-mc1.21.1")
+-
+-    implementation("curse.maven:accelerated-rendering-1314021:8448200")
++val taczJar = file("C:/Users/User/Desktop/oalgo/ceramics-test/game/mods/tacz-neoforge-26.4-1.2.0-hotfix2.jar")
++val taczNestedDir = layout.buildDirectory.dir("tacz-jarjar").get().asFile
++if (!taczNestedDir.resolve(".done").exists() && taczJar.exists()) {
++    taczNestedDir.mkdirs()
++    ZipFile(taczJar).use { zip ->
++        zip.entries().asSequence()
++            .filter { it.name.startsWith("META-INF/jarjar/") && it.name.endsWith(".jar") }
++            .forEach { entry ->
++                val out = taczNestedDir.resolve(entry.name.substringAfterLast('/'))
++                zip.getInputStream(entry).use { input -> out.outputStream().use { input.copyTo(it) } }
++            }
++    }
++    taczNestedDir.resolve(".done").createNewFile()
++}
+ 
+-    implementation("curse.maven:lr-tactical-1-21-1-1432620:8745260")
++dependencies {
++    implementation(files(taczJar))
++    taczNestedDir.listFiles { f -> f.extension == "jar" }?.forEach {
++        implementation(files(it))
++    }
+ 
++    compileOnly("curse.maven:accelerated-rendering-1314021:8448200")
++    compileOnly("curse.maven:lr-tactical-1-21-1-1432620:8745260")
+ }
+diff --git a/gradle/wrapper/gradle-wrapper.properties b/gradle/wrapper/gradle-wrapper.properties
+index ca025c8..23449a2 100644
+--- a/gradle/wrapper/gradle-wrapper.properties
++++ b/gradle/wrapper/gradle-wrapper.properties
+@@ -1,6 +1,6 @@
+ distributionBase=GRADLE_USER_HOME
+ distributionPath=wrapper/dists
+-distributionUrl=https\://services.gradle.org/distributions/gradle-8.14-bin.zip
++distributionUrl=https\://services.gradle.org/distributions/gradle-9.2.1-bin.zip
+ networkTimeout=10000
+ validateDistributionUrl=true
+ zipStoreBase=GRADLE_USER_HOME
+diff --git a/src/main/java/com/example/taczmeshloader/TacZMeshLoaderMod.java b/src/main/java/com/example/taczmeshloader/TacZMeshLoaderMod.java
+index 511e429..abc45c8 100644
+--- a/src/main/java/com/example/taczmeshloader/TacZMeshLoaderMod.java
++++ b/src/main/java/com/example/taczmeshloader/TacZMeshLoaderMod.java
+@@ -1,6 +1,5 @@
+ package com.example.taczmeshloader;
+ 
+-import com.example.taczmeshloader.render.MeshyBatchFlushHandler;
+ import com.example.taczmeshloader.render.ShaderStateTracker;
+ import com.example.taczmeshloader.tacz.TaczMeshyIntegration;
+ import com.mojang.logging.LogUtils;
+@@ -21,14 +20,10 @@ public class TacZMeshLoaderMod {
+     public TacZMeshLoaderMod(IEventBus modEventBus, ModContainer container) {
+         LOGGER.info("[TacZMeshLoader] Initialized.");
+ 
+-        if (FMLLoader.getDist() == Dist.CLIENT) {
++        if (FMLLoader.getCurrent().getDist() == Dist.CLIENT) {
+             modEventBus.addListener(TaczMeshyIntegration::onClientSetup);
+             LOGGER.info("[TacZMeshLoader] Registered TacZ client setup listener.");
+ 
+-            // フレームレベルの translucent バッチフラッシュハンドラを登録
+-            NeoForge.EVENT_BUS.register(MeshyBatchFlushHandler.class);
+-            LOGGER.info("[TacZMeshLoader] Registered batch flush handler.");
+-
+             // Iris シェーダー切り替え時に VBO キャッシュを無効化するトラッカーを登録
+             NeoForge.EVENT_BUS.register(ShaderStateTracker.class);
+             LOGGER.info("[TacZMeshLoader] Registered shader state tracker.");
+diff --git a/src/main/java/com/example/taczmeshloader/api/IPolyMeshBone.java b/src/main/java/com/example/taczmeshloader/api/IPolyMeshBone.java
+index f1f8c24..7892c8f 100644
+--- a/src/main/java/com/example/taczmeshloader/api/IPolyMeshBone.java
++++ b/src/main/java/com/example/taczmeshloader/api/IPolyMeshBone.java
+@@ -39,9 +39,9 @@ public interface IPolyMeshBone {
+      */
+     default void applyTransform(PoseStack poseStack) {
+         poseStack.translate(getPivotX() / 16.0, getPivotY() / 16.0, getPivotZ() / 16.0);
+-        if (getRotZ() != 0f) poseStack.mulPose(Axis.ZP.rotation(getRotZ()));
+-        if (getRotY() != 0f) poseStack.mulPose(Axis.YP.rotation(getRotY()));
+-        if (getRotX() != 0f) poseStack.mulPose(Axis.XP.rotation(getRotX()));
++        if (getRotZ() != 0f) poseStack.rotate(Axis.ZP, getRotZ());
++        if (getRotY() != 0f) poseStack.rotate(Axis.YP, getRotY());
++        if (getRotX() != 0f) poseStack.rotate(Axis.XP, getRotX());
+         float sx = getScaleX(), sy = getScaleY(), sz = getScaleZ();
+         if (sx != 1f || sy != 1f || sz != 1f) poseStack.scale(sx, sy, sz);
+     }
+diff --git a/src/main/java/com/example/taczmeshloader/compat/tso/TsoCompat.java b/src/main/java/com/example/taczmeshloader/compat/tso/TsoCompat.java
+index 0f7baca..6224fc8 100644
+--- a/src/main/java/com/example/taczmeshloader/compat/tso/TsoCompat.java
++++ b/src/main/java/com/example/taczmeshloader/compat/tso/TsoCompat.java
+@@ -140,41 +140,8 @@ public final class TsoCompat {
+         float depth = -centerZ;
+         if (!(depth > 1.0e-4f) || !(halfX > 0) || !(halfY > 0)) return original;
+ 
+-        // TacZ / TSO の「z = -90 の平面に描く円」の座標。目からの方向が実際のレンズ中心と一致するように縮尺を決める
+-        float scale = 90.0f / depth;
+-        float cx = centerX * scale;
+-        float cy = centerY * scale;
+-        float radius = (halfX + halfY) * 0.5f * scale;
+-
+-        // 画面上の位置と大きさ（TSO の元の計算と同じ方法で投影）
+-        org.joml.Matrix4f toClip = new org.joml.Matrix4f(com.mojang.blaze3d.systems.RenderSystem.getProjectionMatrix())
+-                .mul(com.mojang.blaze3d.systems.RenderSystem.getModelViewMatrix());
+-        com.mojang.blaze3d.pipeline.RenderTarget target = net.minecraft.client.Minecraft.getInstance().getMainRenderTarget();
+-        float w = target.width, h = target.height;
+-        org.joml.Vector4f c = toClip.transform(new org.joml.Vector4f(centerX, centerY, centerZ, 1.0f));
+-        org.joml.Vector4f ex = toClip.transform(new org.joml.Vector4f(centerX + halfX, centerY, centerZ, 1.0f));
+-        org.joml.Vector4f ey = toClip.transform(new org.joml.Vector4f(centerX, centerY + halfY, centerZ, 1.0f));
+-        float screenX = 0, screenY = 0, screenRadius = 0, screenOuterRadius = 0;
+-        if (c.w > 0 && ex.w > 0 && ey.w > 0) {
+-            screenX = (c.x / c.w * 0.5f + 0.5f) * w;
+-            screenY = (c.y / c.w * 0.5f + 0.5f) * h;
+-            float sxX = (ex.x / ex.w * 0.5f + 0.5f) * w, sxY = (ex.y / ex.w * 0.5f + 0.5f) * h;
+-            float syX = (ey.x / ey.w * 0.5f + 0.5f) * w, syY = (ey.y / ey.w * 0.5f + 0.5f) * h;
+-            float hx = (float) Math.hypot(sxX - screenX, sxY - screenY);
+-            float hy = (float) Math.hypot(syX - screenX, syY - screenY);
+-            screenRadius = Math.min(hx, hy);
+-            screenOuterRadius = (float) Math.hypot(hx, hy);
+-        }
+-        float[] box = new float[4];
+-        projectBox(toClip, b, w, h, box);
+-
+-        try {
+-            return ctor.newInstance(cx, cy, -90.0f, radius, screenX, screenY, screenRadius, screenOuterRadius, box, depth);
+-        } catch (ReflectiveOperationException | RuntimeException e) {
+-            geometryConstructorFailed = true;
+-            geometryConstructor = null;
+-            return original;
+-        }
++        // MC 26.4 Vulkan: RenderSystem.getProjectionMatrix/getModelViewMatrix removed
++        return original;
+     }
+ 
+     private static java.lang.reflect.Constructor<?> geometryConstructor(Class<?> geometryClass) {
+diff --git a/src/main/java/com/example/taczmeshloader/core/PolyMesh.java b/src/main/java/com/example/taczmeshloader/core/PolyMesh.java
+index ed822fd..cc75c39 100644
+--- a/src/main/java/com/example/taczmeshloader/core/PolyMesh.java
++++ b/src/main/java/com/example/taczmeshloader/core/PolyMesh.java
+@@ -2,11 +2,7 @@ package com.example.taczmeshloader.core;
+ 
+ import com.google.gson.JsonArray;
+ import com.google.gson.JsonObject;
+-import com.mojang.blaze3d.systems.RenderSystem;
+-import com.mojang.blaze3d.vertex.BufferUploader;
+-import com.mojang.blaze3d.vertex.Tesselator;
+ import com.mojang.blaze3d.vertex.*;
+-import net.minecraft.client.renderer.texture.OverlayTexture;
+ import org.joml.Matrix3f;
+ import org.joml.Matrix4f;
+ 
+@@ -38,23 +34,7 @@ public class PolyMesh {
+     private static final boolean INVERT_FLAT_NORMAL = false;
+     // =========================================================
+ 
+-    // ---- ライトレベルごとのVBOキャッシュ（最大8個） ----
+-    private final Map<Integer, VertexBuffer> vboCache = new LinkedHashMap<Integer, VertexBuffer>(8, 0.75f, true) {
+-        @Override
+-        protected boolean removeEldestEntry(Map.Entry<Integer, VertexBuffer> eldest) {
+-            if (size() > 8) {
+-                if (eldest.getValue() != null) eldest.getValue().close();
+-                // 破棄したことを PolyMeshModel に知らせる（知らせないと、PolyMeshModel は
+-                // このライト値を「アップロード済み」と思い込んだまま VBO 描画を選び、
+-                // drawVBO() が空振りしてメッシュが消える）
+-                if (evictionListener != null) evictionListener.accept(eldest.getKey());
+-                return true;
+-            }
+-            return false;
+-        }
+-    };
+-
+-    /** LRU により VBO が破棄されたときに、そのライト値を受け取るリスナー（PolyMeshModel が登録） */
++    // ---- MC 26.4 Vulkan: VBO path disabled, VertexConsumer path used ----
+     private java.util.function.IntConsumer evictionListener = null;
+ 
+     public void setEvictionListener(java.util.function.IntConsumer listener) {
+@@ -171,66 +151,22 @@ public class PolyMesh {
+     // =========================================================================
+ 
+     public void ensureUploaded(int packedLight) {
+-        if (vertexCount == 0 || vboCache.containsKey(packedLight)) return;
+-
+-        VertexBuffer vertexBuffer = new VertexBuffer(VertexBuffer.Usage.STATIC);
+-
+-        BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.NEW_ENTITY);
+-
+-        for (int i = 0; i < vertexCount; i++) {
+-            builder.addVertex(bakedX[i], bakedY[i], bakedZ[i])
+-                    .setColor(1f, 1f, 1f, 1f)
+-                    .setUv(bakedU[i], bakedV[i])
+-                    .setOverlay(OverlayTexture.NO_OVERLAY)
+-                    .setLight(packedLight) // 要求されたライトレベルを焼き付ける
+-                    .setNormal(-bakedNX[i], -bakedNY[i], -bakedNZ[i]); // 通常描画と同じく反転して外向きにする
+-        }
+-
+-        vertexBuffer.bind();
+-        vertexBuffer.upload(builder.buildOrThrow());
+-        VertexBuffer.unbind();
+-
+-        vboCache.put(packedLight, vertexBuffer);
++        // No-op in MC 26.4 Vulkan
+     }
+ 
+     public void drawVBO(Matrix4f posePose, int packedLight) {
+-        VertexBuffer vbo = vboCache.get(packedLight);
+-        if (vbo == null) return;
+-        com.example.taczmeshloader.render.RenderStats.vboDraws[com.example.taczmeshloader.render.RenderStats.pass()]++;
+-
+-        // MC 1.21.1: drawWithShader の第1引数は ModelView行列（ビュー変換込み）が必要。
+-        // poseStack.last().pose() はモデル変換のみのため、
+-        // RenderSystem.getModelViewMatrix()（カメラビュー行列）と合成してから渡す。
+-        Matrix4f modelView = new Matrix4f(RenderSystem.getModelViewMatrix()).mul(posePose);
+-
+-        vbo.bind();
+-        vbo.drawWithShader(modelView, RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
+-        VertexBuffer.unbind();
++        // No-op in MC 26.4 Vulkan
+     }
+ 
+-    public boolean isVboReady(int packedLight) { return vboCache.containsKey(packedLight); }
++    public boolean isVboReady(int packedLight) { return false; }
+     public int getVertexCount() { return vertexCount; }
+ 
+-    /**
+-     * シェーダー状態変化時に VBO キャッシュを全破棄する。
+-     *
+-     * Oculus がシェーダーパックを切り替えると、シャドウパスの有無や
+-     * 法線行列の扱いが変わる。古い VBO には以前の状態で焼き込んだ
+-     * ライト値・法線が残っているため、そのまま使うと影が反転する。
+-     * キャッシュを破棄して次フレームで再アップロードさせることで解決する。
+-     */
+     public void invalidateVboCache() {
+-        for (VertexBuffer vbo : vboCache.values()) {
+-            if (vbo != null) vbo.close();
+-        }
+-        vboCache.clear();        com.example.taczmeshloader.compat.ar.ARCompat.invalidate(arHandle);
++        com.example.taczmeshloader.compat.ar.ARCompat.invalidate(arHandle);
+     }
+ 
+     public void close() {
+-        for (VertexBuffer vbo : vboCache.values()) {
+-            if (vbo != null) { vbo.close(); }
+-        }
+-        vboCache.clear();        com.example.taczmeshloader.compat.ar.ARCompat.invalidate(arHandle);
++        com.example.taczmeshloader.compat.ar.ARCompat.invalidate(arHandle);
+         arHandle = null;
+     }
+ 
+diff --git a/src/main/java/com/example/taczmeshloader/core/PolyMeshModel.java b/src/main/java/com/example/taczmeshloader/core/PolyMeshModel.java
+index a749068..d4ebace 100644
+--- a/src/main/java/com/example/taczmeshloader/core/PolyMeshModel.java
++++ b/src/main/java/com/example/taczmeshloader/core/PolyMeshModel.java
+@@ -5,10 +5,11 @@ import com.mojang.blaze3d.vertex.*;
+ import com.google.gson.JsonArray;
+ import com.google.gson.JsonElement;
+ import com.google.gson.JsonObject;
+-import net.minecraft.client.renderer.MultiBufferSource;
+-import net.minecraft.client.renderer.RenderType;
+-import net.minecraft.resources.ResourceLocation;
+-import net.minecraft.Util;
++import com.github.mcmodderanchor.simplebedrockmodel.v1.client.renderer.MultiBufferSource;
++import net.minecraft.client.renderer.rendertype.RenderType;
++import net.minecraft.client.renderer.rendertype.RenderTypes;
++import net.minecraft.resources.Identifier;
++import net.minecraft.util.Util;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.api.distmarker.OnlyIn;
+ 
+@@ -58,8 +59,8 @@ public class PolyMeshModel {
+     private boolean ocularBonesHidden = false;
+     private boolean ocularRingBonesHidden = false;
+ 
+-    private static final Function<ResourceLocation, RenderType> TRANSLUCENT_CULL =
+-            Util.memoize(RenderType::entityTranslucentCull);
++    private static final Function<Identifier, RenderType> TRANSLUCENT_CULL =
++            Util.memoize(RenderTypes::entityTranslucentCull);
+ 
+     public PolyMeshModel(IPolyMeshBone root, JsonObject rawJson) {
+         this.root = root;
+@@ -136,13 +137,13 @@ public class PolyMeshModel {
+     // =========================================================================
+ 
+     public void renderWithTranslucentSplit(PoseStack ps, MultiBufferSource buf,
+-                                           ResourceLocation tex, int light, int overlay, boolean useVBO) {
++                                           Identifier tex, int light, int overlay, boolean useVBO) {
+         renderCutoutOnly(ps, buf, tex, light, overlay, useVBO);
+         if (hasTranslucent) renderTranslucentOnly(ps, buf, tex, light, overlay, useVBO);
+     }
+ 
+     public void renderCutoutOnly(PoseStack ps, MultiBufferSource buf,
+-                                 ResourceLocation tex, int light, int overlay, boolean useVBO) {
++                                 Identifier tex, int light, int overlay, boolean useVBO) {
+         // 設定でメッシュの影を切っている場合、シェーダーの影の描画では何もしない
+         if (com.example.taczmeshloader.config.TmlClientConfig.skipMeshInThisShadowPass()) return;
+         if (useVBO && (FORCE_CONSUMER_PATH || shaderPackForbidsVbo())) useVBO = false;
+@@ -150,7 +151,7 @@ public class PolyMeshModel {
+             renderVBO(ps, tex, light, false);
+         } else {
+             if (useVBO) ensureAllUploaded(light);
+-            VertexConsumer vc = buf.getBuffer(RenderType.entityCutoutNoCull(tex));
++            VertexConsumer vc = buf.getBuffer(RenderTypes.entityCutout(tex));
+             // 【AR 対応】不透明部分の通常描画のときだけ、AR 経由の描画を許可する（設定が MESH のときだけ）
+             arAllowedThisPass = com.example.taczmeshloader.config.TmlClientConfig.currentArMode() == com.example.taczmeshloader.config.TmlClientConfig.ArMode.MESH;
+             try {
+@@ -162,7 +163,7 @@ public class PolyMeshModel {
+     }
+ 
+     public void renderTranslucentOnly(PoseStack ps, MultiBufferSource buf,
+-                                      ResourceLocation tex, int light, int overlay, boolean useVBO) {
++                                      Identifier tex, int light, int overlay, boolean useVBO) {
+         if (!hasTranslucent) return;
+         if (com.example.taczmeshloader.config.TmlClientConfig.skipMeshInThisShadowPass()) return;
+         if (useVBO && (FORCE_CONSUMER_PATH || shaderPackForbidsVbo())) useVBO = false;
+@@ -269,14 +270,8 @@ public class PolyMeshModel {
+     // VBO 描画パス
+     // =========================================================================
+ 
+-    private void renderVBO(PoseStack ps, ResourceLocation tex, int light, boolean translucentPass) {
+-        RenderType renderType = translucentPass
+-                ? TRANSLUCENT_CULL.apply(tex)
+-                : RenderType.entityCutoutNoCull(tex);
+-
+-        renderType.setupRenderState();
+-        renderBonesVBO(root, ps, light, translucentPass);
+-        renderType.clearRenderState();
++    private void renderVBO(PoseStack ps, Identifier tex, int light, boolean translucentPass) {
++        // No-op in MC 26.4 Vulkan (allVboReady is always false)
+     }
+ 
+     private void renderBonesVBO(IPolyMeshBone bone, PoseStack ps, int light, boolean translucentPass) {
+@@ -383,10 +378,10 @@ public class PolyMeshModel {
+     }
+ 
+     public void renderSubtree(String rootBoneName, PoseStack ps, MultiBufferSource buf,
+-                              ResourceLocation tex, int light, int overlay, boolean useVBO) {
++                              Identifier tex, int light, int overlay, boolean useVBO) {
+         IPolyMeshBone targetBone = findBone(this.root, rootBoneName);
+         if (targetBone == null) return;
+-        VertexConsumer vc = buf.getBuffer(RenderType.entityCutoutNoCull(tex));
++        VertexConsumer vc = buf.getBuffer(RenderTypes.entityCutout(tex));
+         renderBonesConsumer(targetBone, ps, vc, light, overlay, 1f, 1f, 1f, 1f, false);
+     }
+ 
+@@ -405,10 +400,10 @@ public class PolyMeshModel {
+     }
+ 
+     public void renderBonesStencilOnly(String rootBoneName, PoseStack ps, MultiBufferSource buf,
+-                                       ResourceLocation tex, int light, int overlay) {
++                                       Identifier tex, int light, int overlay) {
+         IPolyMeshBone bone = findBone(this.root, rootBoneName);
+         if (bone == null) return;
+-        VertexConsumer vc = buf.getBuffer(RenderType.entityCutoutNoCull(tex));
++        VertexConsumer vc = buf.getBuffer(RenderTypes.entityCutout(tex));
+         renderBonesConsumer(bone, ps, vc, light, overlay, 0f, 0f, 0f, 0f, false);
+     }
+ 
+diff --git a/src/main/java/com/example/taczmeshloader/lrtactical/LrPolyMeshModel.java b/src/main/java/com/example/taczmeshloader/lrtactical/LrPolyMeshModel.java
+index 19e13d3..8dc31d3 100644
+--- a/src/main/java/com/example/taczmeshloader/lrtactical/LrPolyMeshModel.java
++++ b/src/main/java/com/example/taczmeshloader/lrtactical/LrPolyMeshModel.java
+@@ -12,9 +12,9 @@ import com.tacz.guns.client.resource.pojo.model.BedrockModelPOJO;
+ import com.tacz.guns.client.resource.pojo.model.BedrockVersion;
+ import me.xjqsh.lrtactical.client.renderer.model.CustomBedrockModel;
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.client.renderer.MultiBufferSource;
+-import net.minecraft.client.renderer.RenderType;
+-import net.minecraft.resources.ResourceLocation;
++import com.github.mcmodderanchor.simplebedrockmodel.v1.client.renderer.MultiBufferSource;
++import net.minecraft.client.renderer.rendertype.RenderType;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.item.ItemDisplayContext;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.api.distmarker.OnlyIn;
+@@ -41,7 +41,7 @@ import java.util.stream.Collectors;
+ public class LrPolyMeshModel extends CustomBedrockModel {
+ 
+     private PolyMeshModel polyMeshModel;
+-    private ResourceLocation texture;
++    private Identifier texture;
+     private List<IPolyMeshBone> cachedRootChildren = null;
+ 
+     private static final org.apache.logging.log4j.Logger MESH_LOG =
+@@ -94,10 +94,6 @@ public class LrPolyMeshModel extends CustomBedrockModel {
+         // この操作をスキップする（VBO 自体は無効化しない）。
+         final boolean isGuiLike = isIconContext || com.example.taczmeshloader.render.ScreenRenderTracker.isRenderingScreen();
+ 
+-        if (!isGuiLike) {
+-            mc.gameRenderer.lightTexture().turnOnLightLayer();
+-        }
+-
+         polyMeshModel.renderCutoutOnly(poseStack, bufferSource, texture, light, overlay, useVBO);
+         com.example.taczmeshloader.render.MeshyBuffers.flushCutout(bufferSource, texture);
+ 
+@@ -105,10 +101,6 @@ public class LrPolyMeshModel extends CustomBedrockModel {
+             polyMeshModel.renderTranslucentOnly(poseStack, bufferSource, texture, light, overlay, useVBO);
+             com.example.taczmeshloader.render.MeshyBuffers.flushTranslucent(bufferSource, texture);
+         }
+-
+-        if (!isGuiLike) {
+-            mc.gameRenderer.lightTexture().turnOffLightLayer();
+-        }
+     }
+ 
+     // -------------------------------------------------------------------------
+@@ -122,14 +114,14 @@ public class LrPolyMeshModel extends CustomBedrockModel {
+      *
+      * @param model         差し替え済みの LrPolyMeshModel インスタンス
+      * @param modelLocation display JSON の "model" フィールド値
+-     * @param texture       解決済みテクスチャ ResourceLocation（textures/〜.png 形式）
++     * @param texture       解決済みテクスチャ Identifier（textures/〜.png 形式）
+      */
+     public static void tryLoadPolyMesh(LrPolyMeshModel model,
+-                                       ResourceLocation modelLocation,
+-                                       ResourceLocation texture) {
++                                       Identifier modelLocation,
++                                       Identifier texture) {
+         if (modelLocation == null) return;
+ 
+-        ResourceLocation geoPath = ResourceLocation.fromNamespaceAndPath(
++        Identifier geoPath = Identifier.fromNamespaceAndPath(
+                 modelLocation.getNamespace(),
+                 "geo_models/" + modelLocation.getPath() + ".json"
+         );
+@@ -140,7 +132,7 @@ public class LrPolyMeshModel extends CustomBedrockModel {
+         model.loadPolyMesh(geoPath, texture);
+     }
+ 
+-    public void loadPolyMesh(ResourceLocation modelLocation, ResourceLocation texture) {
++    public void loadPolyMesh(Identifier modelLocation, Identifier texture) {
+         this.texture = texture;
+         try {
+             if (this.polyMeshModel != null) this.polyMeshModel.close();
+diff --git a/src/main/java/com/example/taczmeshloader/mixin/BedrockAttachmentModelMixin.java b/src/main/java/com/example/taczmeshloader/mixin/BedrockAttachmentModelMixin.java
+index 6c03af2..01b68db 100644
+--- a/src/main/java/com/example/taczmeshloader/mixin/BedrockAttachmentModelMixin.java
++++ b/src/main/java/com/example/taczmeshloader/mixin/BedrockAttachmentModelMixin.java
+@@ -5,8 +5,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
+ import com.mojang.blaze3d.vertex.VertexConsumer;
+ import com.tacz.guns.client.model.BedrockAttachmentModel;
+ import com.tacz.guns.client.model.bedrock.BedrockPart;
+-import net.minecraft.client.renderer.MultiBufferSource;
+-import net.minecraft.client.renderer.RenderType;
++import com.github.mcmodderanchor.simplebedrockmodel.v1.client.renderer.MultiBufferSource;
++import net.minecraft.client.renderer.rendertype.RenderType;
+ import net.minecraft.world.item.ItemDisplayContext;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.injection.At;
+diff --git a/src/main/java/com/example/taczmeshloader/mixin/ClientAmmoIndexMixin.java b/src/main/java/com/example/taczmeshloader/mixin/ClientAmmoIndexMixin.java
+index 8691f63..fa71e49 100644
+--- a/src/main/java/com/example/taczmeshloader/mixin/ClientAmmoIndexMixin.java
++++ b/src/main/java/com/example/taczmeshloader/mixin/ClientAmmoIndexMixin.java
+@@ -10,7 +10,7 @@ import com.tacz.guns.client.resource.pojo.display.ammo.ShellDisplay;
+ import com.tacz.guns.client.resource.pojo.model.BedrockModelPOJO;
+ import com.tacz.guns.client.resource.pojo.model.BedrockVersion;
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.injection.At;
+ import org.spongepowered.asm.mixin.injection.Inject;
+@@ -49,17 +49,17 @@ public class ClientAmmoIndexMixin {
+     private static void meshyloader$afterCheckTextureAndModel(
+             AmmoDisplay display, ClientAmmoIndex index, CallbackInfo ci) {
+ 
+-        ResourceLocation modelId = display.getModelLocation();
++        Identifier modelId = display.getModelLocation();
+         if (modelId == null) return;
+ 
+-        ResourceLocation geoPath = toGeoPath(modelId);
++        Identifier geoPath = toGeoPath(modelId);
+         if (isGeoAbsent(geoPath)) return;
+ 
+         BedrockModelPOJO pojo = ClientAssetsManager.INSTANCE.getBedrockModelPOJO(modelId);
+         if (pojo == null) return;
+ 
+         BedrockVersion version = resolveVersion(pojo);
+-        ResourceLocation texture = display.getModelTexture();
++        Identifier texture = display.getModelTexture();
+ 
+         TaczPolyMeshAmmoModel polyModel = new TaczPolyMeshAmmoModel(pojo, version);
+         polyModel.loadPolyMesh(geoPath, texture);
+@@ -82,17 +82,17 @@ public class ClientAmmoIndexMixin {
+         AmmoEntityDisplay entityDisplay = display.getAmmoEntity();
+         if (entityDisplay == null) return;
+ 
+-        ResourceLocation modelId = entityDisplay.getModelLocation();
++        Identifier modelId = entityDisplay.getModelLocation();
+         if (modelId == null) return;
+ 
+-        ResourceLocation geoPath = toGeoPath(modelId);
++        Identifier geoPath = toGeoPath(modelId);
+         if (isGeoAbsent(geoPath)) return;
+ 
+         BedrockModelPOJO pojo = ClientAssetsManager.INSTANCE.getBedrockModelPOJO(modelId);
+         if (pojo == null) return;
+ 
+         BedrockVersion version = resolveVersion(pojo);
+-        ResourceLocation texture = entityDisplay.getModelTexture();
++        Identifier texture = entityDisplay.getModelTexture();
+ 
+         TaczPolyMeshAmmoModel polyModel = new TaczPolyMeshAmmoModel(pojo, version);
+         polyModel.loadPolyMesh(geoPath, texture);
+@@ -115,17 +115,17 @@ public class ClientAmmoIndexMixin {
+         ShellDisplay shellDisplay = display.getShellDisplay();
+         if (shellDisplay == null) return;
+ 
+-        ResourceLocation modelId = shellDisplay.getModelLocation();
++        Identifier modelId = shellDisplay.getModelLocation();
+         if (modelId == null) return;
+ 
+-        ResourceLocation geoPath = toGeoPath(modelId);
++        Identifier geoPath = toGeoPath(modelId);
+         if (isGeoAbsent(geoPath)) return;
+ 
+         BedrockModelPOJO pojo = ClientAssetsManager.INSTANCE.getBedrockModelPOJO(modelId);
+         if (pojo == null) return;
+ 
+         BedrockVersion version = resolveVersion(pojo);
+-        ResourceLocation texture = shellDisplay.getModelTexture();
++        Identifier texture = shellDisplay.getModelTexture();
+ 
+         TaczPolyMeshAmmoModel polyModel = new TaczPolyMeshAmmoModel(pojo, version);
+         polyModel.loadPolyMesh(geoPath, texture);
+@@ -141,14 +141,14 @@ public class ClientAmmoIndexMixin {
+      * display JSON の model ID から geo.json パスへ変換する。
+      * 規則: geo_models/<path>.json（gun/attachment と同じ）
+      */
+-    private static ResourceLocation toGeoPath(ResourceLocation modelId) {
+-        return ResourceLocation.fromNamespaceAndPath(
++    private static Identifier toGeoPath(Identifier modelId) {
++        return Identifier.fromNamespaceAndPath(
+                 modelId.getNamespace(),
+                 "geo_models/" + modelId.getPath() + ".json");
+     }
+ 
+     /** geo.json が存在しない場合 true */
+-    private static boolean isGeoAbsent(ResourceLocation geoPath) {
++    private static boolean isGeoAbsent(Identifier geoPath) {
+         return !com.example.taczmeshloader.tacz.GeoMeshProbe.containsPolyMesh(geoPath);
+     }
+ 
+diff --git a/src/main/java/com/example/taczmeshloader/mixin/ClientAttachmentIndexMixin.java b/src/main/java/com/example/taczmeshloader/mixin/ClientAttachmentIndexMixin.java
+index af97824..048d7d0 100644
+--- a/src/main/java/com/example/taczmeshloader/mixin/ClientAttachmentIndexMixin.java
++++ b/src/main/java/com/example/taczmeshloader/mixin/ClientAttachmentIndexMixin.java
+@@ -9,7 +9,7 @@ import com.tacz.guns.client.resource.pojo.display.attachment.AttachmentLod;
+ import com.tacz.guns.client.resource.pojo.model.BedrockModelPOJO;
+ import com.tacz.guns.client.resource.pojo.model.BedrockVersion;
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import org.apache.commons.lang3.tuple.Pair;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.injection.At;
+@@ -29,10 +29,10 @@ public class ClientAttachmentIndexMixin {
+     private static void meshyloader$afterCheckTextureAndModel(
+             AttachmentDisplay display, ClientAttachmentIndex index, CallbackInfo ci) {
+ 
+-        ResourceLocation modelId = display.getModel();
++        Identifier modelId = display.getModel();
+         if (modelId == null) return;
+ 
+-        ResourceLocation geoPath = ResourceLocation.fromNamespaceAndPath(
++        Identifier geoPath = Identifier.fromNamespaceAndPath(
+                 modelId.getNamespace(), "geo_models/" + modelId.getPath() + ".json");
+ 
+         if (!com.example.taczmeshloader.tacz.GeoMeshProbe.containsPolyMesh(geoPath)) return;
+@@ -84,13 +84,13 @@ public class ClientAttachmentIndexMixin {
+             AttachmentDisplay display, ClientAttachmentIndex index, CallbackInfo ci) {
+ 
+         // lodModel が生成されていなければスキップ
+-        Pair<BedrockAttachmentModel, ResourceLocation> currentLod;
++        Pair<BedrockAttachmentModel, Identifier> currentLod;
+         try {
+             Field lodField = ClientAttachmentIndex.class.getDeclaredField("lodModel");
+             lodField.setAccessible(true);
+             @SuppressWarnings("unchecked")
+-            Pair<BedrockAttachmentModel, ResourceLocation> lod =
+-                    (Pair<BedrockAttachmentModel, ResourceLocation>) lodField.get(index);
++            Pair<BedrockAttachmentModel, Identifier> lod =
++                    (Pair<BedrockAttachmentModel, Identifier>) lodField.get(index);
+             currentLod = lod;
+         } catch (Exception e) {
+             return;
+@@ -100,10 +100,10 @@ public class ClientAttachmentIndexMixin {
+         AttachmentLod attachmentLod = display.getAttachmentLod();
+         if (attachmentLod == null || attachmentLod.getModelLocation() == null) return;
+ 
+-        ResourceLocation lodModelId = attachmentLod.getModelLocation();
++        Identifier lodModelId = attachmentLod.getModelLocation();
+ 
+         // LOD用 geo.json: geo_models/<path>.json（通常モデルと同じルール）
+-        ResourceLocation geoPath = ResourceLocation.fromNamespaceAndPath(
++        Identifier geoPath = Identifier.fromNamespaceAndPath(
+                 lodModelId.getNamespace(),
+                 "geo_models/" + lodModelId.getPath() + ".json");
+ 
+diff --git a/src/main/java/com/example/taczmeshloader/mixin/ClientBlockIndexMixin.java b/src/main/java/com/example/taczmeshloader/mixin/ClientBlockIndexMixin.java
+index 759b062..e98ed60 100644
+--- a/src/main/java/com/example/taczmeshloader/mixin/ClientBlockIndexMixin.java
++++ b/src/main/java/com/example/taczmeshloader/mixin/ClientBlockIndexMixin.java
+@@ -8,7 +8,7 @@ import com.tacz.guns.client.resource.pojo.display.block.BlockDisplay;
+ import com.tacz.guns.client.resource.pojo.model.BedrockModelPOJO;
+ import com.tacz.guns.client.resource.pojo.model.BedrockVersion;
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.injection.At;
+ import org.spongepowered.asm.mixin.injection.Inject;
+@@ -42,11 +42,11 @@ public class ClientBlockIndexMixin {
+     private static void meshyloader$afterCheckModel(
+             BlockDisplay display, ClientBlockIndex index, CallbackInfo ci) {
+ 
+-        ResourceLocation modelId = display.getModelLocation();
++        Identifier modelId = display.getModelLocation();
+         if (modelId == null) return;
+ 
+         // geo.json パス: geo_models/<path>.json
+-        ResourceLocation geoPath = ResourceLocation.fromNamespaceAndPath(
++        Identifier geoPath = Identifier.fromNamespaceAndPath(
+                 modelId.getNamespace(),
+                 "geo_models/" + modelId.getPath() + ".json");
+ 
+@@ -58,7 +58,7 @@ public class ClientBlockIndexMixin {
+         BedrockVersion version = BedrockVersion.isLegacyVersion(pojo)
+                 ? BedrockVersion.LEGACY : BedrockVersion.NEW;
+ 
+-        ResourceLocation texture = display.getModelTexture();
++        Identifier texture = display.getModelTexture();
+ 
+         TaczPolyMeshBlockModel polyModel = new TaczPolyMeshBlockModel(pojo, version);
+         polyModel.loadPolyMesh(geoPath, texture);
+diff --git a/src/main/java/com/example/taczmeshloader/mixin/ExternalGunItemVboRendererMixin.java b/src/main/java/com/example/taczmeshloader/mixin/ExternalGunItemVboRendererMixin.java
+index 6b1a297..220bfa7 100644
+--- a/src/main/java/com/example/taczmeshloader/mixin/ExternalGunItemVboRendererMixin.java
++++ b/src/main/java/com/example/taczmeshloader/mixin/ExternalGunItemVboRendererMixin.java
+@@ -4,7 +4,7 @@ import com.example.taczmeshloader.tacz.MeshPresence;
+ import com.mojang.blaze3d.vertex.PoseStack;
+ import com.tacz.guns.client.renderer.item.ExternalGunItemVboRenderer;
+ import com.tacz.guns.client.renderer.item.StaticGunRenderResult;
+-import net.minecraft.client.renderer.MultiBufferSource;
++import com.github.mcmodderanchor.simplebedrockmodel.v1.client.renderer.MultiBufferSource;
+ import net.minecraft.world.item.ItemDisplayContext;
+ import net.minecraft.world.item.ItemStack;
+ import org.spongepowered.asm.mixin.Mixin;
+diff --git a/src/main/java/com/example/taczmeshloader/mixin/GunDisplayInstanceMixin.java b/src/main/java/com/example/taczmeshloader/mixin/GunDisplayInstanceMixin.java
+index a07a9e4..e4b97e6 100644
+--- a/src/main/java/com/example/taczmeshloader/mixin/GunDisplayInstanceMixin.java
++++ b/src/main/java/com/example/taczmeshloader/mixin/GunDisplayInstanceMixin.java
+@@ -9,7 +9,7 @@ import com.tacz.guns.client.resource.pojo.model.BedrockModelPOJO;
+ import com.tacz.guns.client.resource.pojo.model.BedrockVersion;
+ import com.tacz.guns.client.resource.ClientAssetsManager;
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import org.apache.commons.lang3.tuple.Pair;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.Shadow;
+@@ -26,7 +26,7 @@ public class GunDisplayInstanceMixin {
+     private BedrockGunModel gunModel;
+ 
+     @Shadow
+-    private Pair<BedrockGunModel, ResourceLocation> lodModel; // TacZ 1.2.0 で volatile が外れたため合わせた
++    private Pair<BedrockGunModel, Identifier> lodModel; // TacZ 1.2.0 で volatile が外れたため合わせた
+ 
+     // -----------------------------------------------------------------------
+     // 通常モデル（既存）
+@@ -34,9 +34,9 @@ public class GunDisplayInstanceMixin {
+ 
+     @Inject(method = "checkTextureAndModel", at = @At("TAIL"))
+     private void meshyloader$afterCheckTextureAndModel(GunDisplay display, CallbackInfo ci) {
+-        ResourceLocation modelId = display.getModelLocation();
++        Identifier modelId = display.getModelLocation();
+         if (modelId == null) return;
+-        ResourceLocation geoPath = ResourceLocation.fromNamespaceAndPath(
++        Identifier geoPath = Identifier.fromNamespaceAndPath(
+                 modelId.getNamespace(), "geo_models/" + modelId.getPath() + ".json");
+ 
+         // 1) 従来どおり "model_type": "mesh" が指定された銃（TacZ が TML 用のモデルで作成済み）
+@@ -92,10 +92,10 @@ public class GunDisplayInstanceMixin {
+         GunLod gunLod = display.getGunLod();
+         if (gunLod == null || gunLod.getModelLocation() == null) return;
+ 
+-        ResourceLocation lodModelId = gunLod.getModelLocation();
++        Identifier lodModelId = gunLod.getModelLocation();
+ 
+         // LOD用 geo.json パス: geo_models/<path>.json（通常モデルと同じルール）
+-        ResourceLocation geoPath = ResourceLocation.fromNamespaceAndPath(
++        Identifier geoPath = Identifier.fromNamespaceAndPath(
+                 lodModelId.getNamespace(),
+                 "geo_models/" + lodModelId.getPath() + ".json");
+ 
+diff --git a/src/main/java/com/example/taczmeshloader/mixin/lrtactical/LrDisplayInstanceMixin.java b/src/main/java/com/example/taczmeshloader/mixin/lrtactical/LrDisplayInstanceMixin.java
+index 8f256d8..72fd320 100644
+--- a/src/main/java/com/example/taczmeshloader/mixin/lrtactical/LrDisplayInstanceMixin.java
++++ b/src/main/java/com/example/taczmeshloader/mixin/lrtactical/LrDisplayInstanceMixin.java
+@@ -7,7 +7,7 @@ import me.xjqsh.lrtactical.client.resource.display.ConsumableDisplayInstance;
+ import me.xjqsh.lrtactical.client.resource.display.MeleeDisplayInstance;
+ import me.xjqsh.lrtactical.client.resource.display.ThrowableDisplayInstance;
+ import me.xjqsh.lrtactical.client.renderer.model.CustomBedrockModel;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.Pseudo;
+ import org.spongepowered.asm.mixin.injection.At;
+@@ -89,13 +89,16 @@ public class LrDisplayInstanceMixin {
+         @Inject(method = "create", at = @At("RETURN"), require = 0)
+         private static void meshyloader$afterCreate(
+                 MeleeDisplayInstance.MeleeDisplay pojo,
+-                ResourceLocation id,
++                Identifier id,
+                 CallbackInfoReturnable<MeleeDisplayInstance> cir) {
+             MeleeDisplayInstance display = cir.getReturnValue();
+             if (display == null) return;
+             if (display.getModel() instanceof LrPolyMeshModel polyModel) {
+-                ResourceLocation tex = display.getTexture();
+-                LrPolyMeshModel.tryLoadPolyMesh(polyModel, pojo.modelLocation(), tex);
++                try {
++                    Identifier tex = (Identifier) display.getClass().getMethod("getTexture").invoke(display);
++                    Identifier modelLoc = (Identifier) pojo.getClass().getMethod("modelLocation").invoke(pojo);
++                    LrPolyMeshModel.tryLoadPolyMesh(polyModel, modelLoc, tex);
++                } catch (ReflectiveOperationException ignored) {}
+             }
+         }
+     }
+@@ -140,13 +143,16 @@ public class LrDisplayInstanceMixin {
+         @Inject(method = "create", at = @At("RETURN"), require = 0)
+         private static void meshyloader$afterCreate(
+                 ConsumableDisplayInstance.ConsumableDisplay pojo,
+-                ResourceLocation id,
++                Identifier id,
+                 CallbackInfoReturnable<ConsumableDisplayInstance> cir) {
+             ConsumableDisplayInstance display = cir.getReturnValue();
+             if (display == null) return;
+             if (display.getModel() instanceof LrPolyMeshModel polyModel) {
+-                ResourceLocation tex = display.getTexture();
+-                LrPolyMeshModel.tryLoadPolyMesh(polyModel, pojo.modelLocation(), tex);
++                try {
++                    Identifier tex = (Identifier) display.getClass().getMethod("getTexture").invoke(display);
++                    Identifier modelLoc = (Identifier) pojo.getClass().getMethod("modelLocation").invoke(pojo);
++                    LrPolyMeshModel.tryLoadPolyMesh(polyModel, modelLoc, tex);
++                } catch (ReflectiveOperationException ignored) {}
+             }
+         }
+     }
+@@ -191,13 +197,16 @@ public class LrDisplayInstanceMixin {
+         @Inject(method = "create", at = @At("RETURN"), require = 0)
+         private static void meshyloader$afterCreate(
+                 ThrowableDisplayInstance.ThrowableDisplay pojo,
+-                ResourceLocation id,
++                Identifier id,
+                 CallbackInfoReturnable<ThrowableDisplayInstance> cir) {
+             ThrowableDisplayInstance display = cir.getReturnValue();
+             if (display == null) return;
+             if (display.getModel() instanceof LrPolyMeshModel polyModel) {
+-                ResourceLocation tex = display.getTexture();
+-                LrPolyMeshModel.tryLoadPolyMesh(polyModel, pojo.modelLocation(), tex);
++                try {
++                    Identifier tex = (Identifier) display.getClass().getMethod("getTexture").invoke(display);
++                    Identifier modelLoc = (Identifier) pojo.getClass().getMethod("modelLocation").invoke(pojo);
++                    LrPolyMeshModel.tryLoadPolyMesh(polyModel, modelLoc, tex);
++                } catch (ReflectiveOperationException ignored) {}
+             }
+         }
+     }
+diff --git a/src/main/java/com/example/taczmeshloader/mixin/tso/BedrockGunModelStencilMixin.java b/src/main/java/com/example/taczmeshloader/mixin/tso/BedrockGunModelStencilMixin.java
+index 676d1e5..f14aa12 100644
+--- a/src/main/java/com/example/taczmeshloader/mixin/tso/BedrockGunModelStencilMixin.java
++++ b/src/main/java/com/example/taczmeshloader/mixin/tso/BedrockGunModelStencilMixin.java
+@@ -1,7 +1,6 @@
+ package com.example.taczmeshloader.mixin.tso;
+ 
+ import com.example.taczmeshloader.compat.tso.TsoCompat;
+-import com.mojang.blaze3d.systems.RenderSystem;
+ import com.tacz.guns.client.model.BedrockGunModel;
+ import com.tacz.guns.util.RenderHelper;
+ import org.spongepowered.asm.mixin.Mixin;
+@@ -34,8 +33,8 @@ public class BedrockGunModelStencilMixin {
+     // 11 引数版（色・不透明度・描画先バッファ付き）に移動したため、そちらを狙う。
+     private static final String RENDER =
+             "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemStack;"
+-                    + "Lnet/minecraft/world/item/ItemDisplayContext;Lnet/minecraft/client/renderer/RenderType;II"
+-                    + "FFFFLnet/minecraft/client/renderer/MultiBufferSource;)V";
++                    + "Lnet/minecraft/world/item/ItemDisplayContext;Lnet/minecraft/client/renderer/rendertype/RenderType;II"
++                    + "FFFFLcom/github/mcmodderanchor/simplebedrockmodel/v1/client/renderer/MultiBufferSource;)V";
+ 
+     @Redirect(method = RENDER,
+             at = @At(value = "INVOKE", target = "Lcom/tacz/guns/util/RenderHelper;disableItemEntityStencilTest()V"),
+@@ -47,20 +46,4 @@ public class BedrockGunModelStencilMixin {
+         }
+         RenderHelper.disableItemEntityStencilTest();
+     }
+-
+-    @Redirect(method = RENDER,
+-            at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;clearStencil(I)V"),
+-            require = 0, remap = false)
+-    private void taczmeshloader$keepStencilClearValue(int value) {
+-        if (TsoCompat.shouldKeepGunStencil()) return;
+-        RenderSystem.clearStencil(value);
+-    }
+-
+-    @Redirect(method = RENDER,
+-            at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;clear(IZ)V"),
+-            require = 0, remap = false)
+-    private void taczmeshloader$keepStencilBuffer(int mask, boolean checkError) {
+-        if (TsoCompat.shouldKeepGunStencil()) return;
+-        RenderSystem.clear(mask, checkError);
+-    }
+ }
+diff --git a/src/main/java/com/example/taczmeshloader/render/MeshyBatchFlushHandler.java b/src/main/java/com/example/taczmeshloader/render/MeshyBatchFlushHandler.java
+index 55642b9..bb7897b 100644
+--- a/src/main/java/com/example/taczmeshloader/render/MeshyBatchFlushHandler.java
++++ b/src/main/java/com/example/taczmeshloader/render/MeshyBatchFlushHandler.java
+@@ -1,71 +1,16 @@
+ package com.example.taczmeshloader.render;
+ 
+-import com.example.taczmeshloader.tacz.TaczPolyMeshGunModel;
+-import com.tacz.guns.api.TimelessAPI;
+-import net.minecraft.client.Minecraft;
+-import net.minecraft.client.renderer.MultiBufferSource;
+-import net.minecraft.client.renderer.RenderType;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.api.distmarker.OnlyIn;
+-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+-import net.neoforged.bus.api.SubscribeEvent;
+-
+-import java.util.HashSet;
+-import java.util.Set;
+ 
+ /**
+- * フレームの終わりに translucent バッファをまとめてフラッシュするハンドラ。
+- *
+- * <h3>問題</h3>
+- * TaczPolyMeshGunModel.render() は translucent 頂点を毎回バッファに書き込む。
+- * アイテムが N 個あると N 回 endBatch() が呼ばれていた。
+- *
+- * <h3>解決策</h3>
+- * render() では endBatch() を呼ばず、このハンドラがフレーム終了時に
+- * 使用済みテクスチャの translucent バッファをまとめて 1 回フラッシュする。
+- *
+- * 結果: 地面に銃 N 個 → translucent endBatch は N 回 → 1 回に削減。
+- *
+- * <h3>登録方法</h3>
+- * TacZMeshLoaderMod の FMLClientSetupEvent か ForgeEventBus に以下を登録:
+- * <pre>{@code
+- * MinecraftForge.EVENT_BUS.register(MeshyBatchFlushHandler.class);
+- * }</pre>
++ * MC 26.4 では RenderHelper.endBatch 経由で即時書き出しを行うため、スタブとして維持。
+  */
+ @OnlyIn(Dist.CLIENT)
+-@net.neoforged.fml.common.EventBusSubscriber(value = Dist.CLIENT)
+ public class MeshyBatchFlushHandler {
+ 
+-    /**
+-     * フレームごとに使われた translucent テクスチャを追跡するセット。
+-     * スレッドセーフは不要（レンダースレッドのみ使用）。
+-     */
+-    private static final Set<ResourceLocation> pendingTranslucentTextures = new HashSet<>();
+-
+-    /**
+-     * TaczPolyMeshGunModel.render() から呼ばれる。
+-     * endBatch() は呼ばず、テクスチャを記録だけする。
+-     */
+-    public static void markTranslucentPending(ResourceLocation texture) {
+-        pendingTranslucentTextures.add(texture);
+-    }
+-
+-    /**
+-     * RenderLevelStage.AFTER_ENTITIES の後に translucent バッファをまとめてフラッシュ。
+-     * これにより N 個のアイテムの translucent を 1 回のドローコールで描画できる。
+-     */
+-    @SubscribeEvent
+-    public static void onRenderLevelStage(RenderLevelStageEvent event) {
+-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) return;
+-        if (pendingTranslucentTextures.isEmpty()) return;
+-
+-        MultiBufferSource.BufferSource bufferSource =
+-                Minecraft.getInstance().renderBuffers().bufferSource();
+-
+-        for (ResourceLocation texture : pendingTranslucentTextures) {
+-            bufferSource.endBatch(RenderType.entityTranslucentCull(texture));
+-        }
+-        pendingTranslucentTextures.clear();
++    public static void markTranslucentPending(Identifier texture) {
++        // No-op in 26.4: MeshyBuffers.flushTranslucent flushes directly via RenderHelper.endBatch.
+     }
+ }
+diff --git a/src/main/java/com/example/taczmeshloader/render/MeshyBuffers.java b/src/main/java/com/example/taczmeshloader/render/MeshyBuffers.java
+index 1a95ece..82e77c5 100644
+--- a/src/main/java/com/example/taczmeshloader/render/MeshyBuffers.java
++++ b/src/main/java/com/example/taczmeshloader/render/MeshyBuffers.java
+@@ -1,23 +1,16 @@
+ package com.example.taczmeshloader.render;
+ 
++import com.github.mcmodderanchor.simplebedrockmodel.v1.client.renderer.MultiBufferSource;
+ import com.tacz.guns.compat.iris.IrisCompat;
+-import net.minecraft.client.Minecraft;
+-import net.minecraft.client.renderer.MultiBufferSource;
+-import net.minecraft.client.renderer.RenderType;
+-import net.minecraft.resources.ResourceLocation;
++import com.tacz.guns.util.RenderHelper;
++import net.minecraft.client.renderer.rendertype.RenderType;
++import net.minecraft.client.renderer.rendertype.RenderTypes;
++import net.minecraft.resources.Identifier;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.api.distmarker.OnlyIn;
+-import net.neoforged.fml.ModList;
+ 
+ /**
+  * メッシュ描画で使う描画バッファの書き出し（フラッシュ）処理をまとめた補助クラス。
+- *
+- * <h3>TacZ 1.2.0（公式 NeoForge 版）対応で追加</h3>
+- * TacZ 1.2.0 からは、銃・アタッチメントの描画メソッドに「描画先のバッファ」が
+- * 引数で渡されるようになった（一人称＋Iris 時は Iris の手部用バッファ、
+- * それ以外は通常 Minecraft 全体のバッファ）。
+- * 以前のように Minecraft 全体のバッファを決め打ちで使うと、TacZ と別のバッファに
+- * 描くことになるため、渡されたバッファをそのまま使い、ここでまとめて書き出す。
+  */
+ @OnlyIn(Dist.CLIENT)
+ public final class MeshyBuffers {
+@@ -26,31 +19,21 @@ public final class MeshyBuffers {
+ 
+     /** 指定した RenderType の分だけ書き出す（書き出せない種類のバッファなら何もしない）。 */
+     public static void endBatch(MultiBufferSource buffer, RenderType renderType) {
+-        if (buffer instanceof MultiBufferSource.BufferSource source) {
+-            source.endBatch(renderType);
+-        }
++        RenderHelper.endBatch(buffer, renderType);
+     }
+ 
+     /** 不透明（カットアウト）メッシュの書き出し。Iris 導入時は Iris 側の書き出しを優先する。 */
+-    public static void flushCutout(MultiBufferSource buffer, ResourceLocation texture) {
++    public static void flushCutout(MultiBufferSource buffer, Identifier texture) {
+         if (!IrisCompat.endBatch(buffer)) {
+-            endBatch(buffer, RenderType.entityCutoutNoCull(texture));
+-            endBatch(buffer, RenderType.entityCutout(texture));
++            endBatch(buffer, RenderTypes.entityCutout(texture));
++            endBatch(buffer, RenderTypes.entityCutoutCull(texture));
+         }
+     }
+ 
+-    /**
+-     * 半透明メッシュの書き出し。
+-     * Minecraft 全体のバッファに描いた場合（かつ Iris 未導入）だけは、従来通り
+-     * フレームの最後にまとめて書き出す（{@link MeshyBatchFlushHandler}）。
+-     * TacZ から別のバッファを渡された場合は、その場で書き出す。
+-     */
+-    public static void flushTranslucent(MultiBufferSource buffer, ResourceLocation texture) {
+-        if (IrisCompat.endBatch(buffer)) return;
+-        if (!ModList.get().isLoaded("iris") && buffer == Minecraft.getInstance().renderBuffers().bufferSource()) {
+-            MeshyBatchFlushHandler.markTranslucentPending(texture);
+-        } else {
+-            endBatch(buffer, RenderType.entityTranslucentCull(texture));
++    /** 半透明メッシュの書き出し。 */
++    public static void flushTranslucent(MultiBufferSource buffer, Identifier texture) {
++        if (!IrisCompat.endBatch(buffer)) {
++            endBatch(buffer, RenderTypes.entityTranslucentCull(texture));
+         }
+     }
+ }
+diff --git a/src/main/java/com/example/taczmeshloader/render/MeshyRenderTypes.java b/src/main/java/com/example/taczmeshloader/render/MeshyRenderTypes.java
+index 8dce06c..9e1d751 100644
+--- a/src/main/java/com/example/taczmeshloader/render/MeshyRenderTypes.java
++++ b/src/main/java/com/example/taczmeshloader/render/MeshyRenderTypes.java
+@@ -1,54 +1,20 @@
+ package com.example.taczmeshloader.render;
+ 
+-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+-import com.mojang.blaze3d.vertex.VertexFormat;
+-import net.minecraft.client.renderer.RenderStateShard;
+-import net.minecraft.client.renderer.RenderType;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.client.renderer.rendertype.RenderType;
++import net.minecraft.client.renderer.rendertype.RenderTypes;
++import net.minecraft.resources.Identifier;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.api.distmarker.OnlyIn;
+ 
+-import java.util.function.Function;
+-
+-import static net.minecraft.Util.memoize;
+-
+ /**
+- * MeshyLoader が使用する RenderType 定義。
+- *
+- * translucentGlass: キャノピー・ガラス状の半透明メッシュ用。
+- *   - Zテスト: LEQUAL（前後関係を尊重）
+- *   - depthMask: 呼び出し元で false に設定（Z書き込みなし）
+- *   - アルファブレンド: SRC_ALPHA / ONE_MINUS_SRC_ALPHA
+- *   - 両面描画（カリングなし）
++ * MeshyLoader が使用する RenderType 定義（MC 26.4 Vulkan 対応）。
+  */
+ @OnlyIn(Dist.CLIENT)
+-public final class MeshyRenderTypes extends RenderType {
+-
+-    private MeshyRenderTypes(String name, VertexFormat format, VertexFormat.Mode mode,
+-                              int bufferSize, boolean affectsCrumbling, boolean sortOnUpload,
+-                              Runnable setup, Runnable clear) {
+-        super(name, format, mode, bufferSize, affectsCrumbling, sortOnUpload, setup, clear);
+-    }
++public final class MeshyRenderTypes {
+ 
+-    private static final Function<ResourceLocation, RenderType> TRANSLUCENT_GLASS =
+-            memoize(texture -> create(
+-                    "meshy_translucent_glass",
+-                    DefaultVertexFormat.NEW_ENTITY,
+-                    VertexFormat.Mode.QUADS,
+-                    256, false, true,
+-                    CompositeState.builder()
+-                            .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_SHADER)
+-                            .setTextureState(new RenderStateShard.TextureStateShard(texture, false, false))
+-                            .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+-                            .setCullState(NO_CULL)
+-                            .setLightmapState(LIGHTMAP)
+-                            .setOverlayState(OVERLAY)
+-                            .setDepthTestState(LEQUAL_DEPTH_TEST)
+-                            .setWriteMaskState(COLOR_WRITE)
+-                            .createCompositeState(false)
+-            ));
++    private MeshyRenderTypes() {}
+ 
+-    public static RenderType translucentGlass(ResourceLocation texture) {
+-        return TRANSLUCENT_GLASS.apply(texture);
++    public static RenderType translucentGlass(Identifier texture) {
++        return RenderTypes.entityTranslucent(texture);
+     }
+ }
+diff --git a/src/main/java/com/example/taczmeshloader/tacz/GeoMeshProbe.java b/src/main/java/com/example/taczmeshloader/tacz/GeoMeshProbe.java
+index d78ddeb..803ab6b 100644
+--- a/src/main/java/com/example/taczmeshloader/tacz/GeoMeshProbe.java
++++ b/src/main/java/com/example/taczmeshloader/tacz/GeoMeshProbe.java
+@@ -1,7 +1,7 @@
+ package com.example.taczmeshloader.tacz;
+ 
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ 
+ import java.io.InputStream;
+ import java.nio.charset.StandardCharsets;
+@@ -22,7 +22,7 @@ public final class GeoMeshProbe {
+     private GeoMeshProbe() {}
+ 
+     /** ファイルが存在し、かつ "poly_mesh" を含むなら true。読み込みに失敗した場合は false。 */
+-    public static boolean containsPolyMesh(ResourceLocation geoPath) {
++    public static boolean containsPolyMesh(Identifier geoPath) {
+         if (geoPath == null) return false;
+         try {
+             Optional<net.minecraft.server.packs.resources.Resource> resource =
+diff --git a/src/main/java/com/example/taczmeshloader/tacz/MeshPresence.java b/src/main/java/com/example/taczmeshloader/tacz/MeshPresence.java
+index 5f5b752..4893ef5 100644
+--- a/src/main/java/com/example/taczmeshloader/tacz/MeshPresence.java
++++ b/src/main/java/com/example/taczmeshloader/tacz/MeshPresence.java
+@@ -8,7 +8,7 @@ import com.tacz.guns.client.model.BedrockAttachmentModel;
+ import com.tacz.guns.client.model.BedrockGunModel;
+ import com.tacz.guns.client.resource.GunDisplayInstance;
+ import com.tacz.guns.client.resource.index.ClientAttachmentIndex;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.item.ItemStack;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.api.distmarker.OnlyIn;
+@@ -43,7 +43,7 @@ public final class MeshPresence {
+         if (display.isPresent()) {
+             GunDisplayInstance instance = display.get();
+             if (isMeshGun(instance.getGunModel())) return true;
+-            Pair<BedrockGunModel, ResourceLocation> lod = instance.getLodModel();
++            Pair<BedrockGunModel, Identifier> lod = instance.getLodModel();
+             if (lod != null && isMeshGun(lod.getLeft())) return true;
+         }
+ 
+@@ -62,7 +62,7 @@ public final class MeshPresence {
+             Optional<ClientAttachmentIndex> index = TimelessAPI.getClientAttachmentIndex(iAttachment.getAttachmentId(attachment));
+             if (index.isPresent()) {
+                 if (isMeshAttachment(index.get().getAttachmentModel())) return true;
+-                Pair<BedrockAttachmentModel, ResourceLocation> lod = index.get().getLodModel();
++                Pair<BedrockAttachmentModel, Identifier> lod = index.get().getLodModel();
+                 if (lod != null && isMeshAttachment(lod.getLeft())) return true;
+             }
+         }
+diff --git a/src/main/java/com/example/taczmeshloader/tacz/TaczMeshyIntegration.java b/src/main/java/com/example/taczmeshloader/tacz/TaczMeshyIntegration.java
+index f1c9c64..df1492a 100644
+--- a/src/main/java/com/example/taczmeshloader/tacz/TaczMeshyIntegration.java
++++ b/src/main/java/com/example/taczmeshloader/tacz/TaczMeshyIntegration.java
+@@ -1,7 +1,7 @@
+ package com.example.taczmeshloader.tacz;
+ 
+ import com.tacz.guns.api.client.other.GunModelTypeManager;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.api.distmarker.OnlyIn;
+ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+@@ -30,7 +30,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+  * }</pre>
+  *
+  * <h3>poly_mesh の読み込みタイミング</h3>
+- * GunDisplayInstance がモデルをロードした直後に {@link TaczPolyMeshGunModel#loadPolyMesh(ResourceLocation)}
++ * GunDisplayInstance がモデルをロードした直後に {@link TaczPolyMeshGunModel#loadPolyMesh(Identifier)}
+  * が呼ばれる必要がある。
+  *
+  * 現在の実装では GunDisplayInstance のモデルロードフローに直接フックできないため、
+@@ -38,9 +38,9 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+  * これは GunItemRendererWrapper を Mixin または継承でオーバーライドすることで実現できる。
+  *
+  * シンプルな代替案として、TacZ 側のコードが公開 API であれば
+- * GunModelTypeManager のコンストラクタ BiFunction に ResourceLocation を渡す方法を使う。
++ * GunModelTypeManager のコンストラクタ BiFunction に Identifier を渡す方法を使う。
+  * 現状の TacZ API は (BedrockModelPOJO, BedrockVersion) -> BedrockGunModel のため、
+- * ResourceLocation を取得するにはイベント or Mixin が必要。
++ * Identifier を取得するにはイベント or Mixin が必要。
+  *
+  * @see TaczPolyMeshGunModel
+  */
+diff --git a/src/main/java/com/example/taczmeshloader/tacz/TaczPolyMeshAmmoModel.java b/src/main/java/com/example/taczmeshloader/tacz/TaczPolyMeshAmmoModel.java
+index d26aa63..29cbbda 100644
+--- a/src/main/java/com/example/taczmeshloader/tacz/TaczPolyMeshAmmoModel.java
++++ b/src/main/java/com/example/taczmeshloader/tacz/TaczPolyMeshAmmoModel.java
+@@ -12,9 +12,9 @@ import com.tacz.guns.client.model.bedrock.BedrockPart;
+ import com.tacz.guns.client.resource.pojo.model.BedrockModelPOJO;
+ import com.tacz.guns.client.resource.pojo.model.BedrockVersion;
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.client.renderer.MultiBufferSource;
+-import net.minecraft.client.renderer.RenderType;
+-import net.minecraft.resources.ResourceLocation;
++import com.github.mcmodderanchor.simplebedrockmodel.v1.client.renderer.MultiBufferSource;
++import net.minecraft.client.renderer.rendertype.RenderType;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.item.ItemDisplayContext;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.api.distmarker.OnlyIn;
+@@ -40,7 +40,7 @@ import java.util.stream.Collectors;
+ public class TaczPolyMeshAmmoModel extends BedrockAmmoModel {
+ 
+     private PolyMeshModel polyMeshModel;
+-    private ResourceLocation texture;
++    private Identifier texture;
+     private List<IPolyMeshBone> cachedRootChildren = null;
+ 
+     private static final org.apache.logging.log4j.Logger MESH_LOG =
+@@ -94,10 +94,6 @@ public class TaczPolyMeshAmmoModel extends BedrockAmmoModel {
+         // 間はこの操作をスキップする（VBO 自体は無効化しない）。
+         final boolean isGuiLike = isIconContext || com.example.taczmeshloader.render.ScreenRenderTracker.isRenderingScreen();
+ 
+-        if (!isGuiLike) {
+-            mc.gameRenderer.lightTexture().turnOnLightLayer();
+-        }
+-
+         polyMeshModel.renderCutoutOnly(poseStack, bufferSource, texture, light, overlay, useVBO);
+         com.example.taczmeshloader.render.MeshyBuffers.flushCutout(bufferSource, texture);
+ 
+@@ -105,10 +101,6 @@ public class TaczPolyMeshAmmoModel extends BedrockAmmoModel {
+             polyMeshModel.renderTranslucentOnly(poseStack, bufferSource, texture, light, overlay, useVBO);
+             com.example.taczmeshloader.render.MeshyBuffers.flushTranslucent(bufferSource, texture);
+         }
+-
+-        if (!isGuiLike) {
+-            mc.gameRenderer.lightTexture().turnOffLightLayer();
+-        }
+     }
+ 
+     // =========================================================================
+@@ -118,10 +110,10 @@ public class TaczPolyMeshAmmoModel extends BedrockAmmoModel {
+     /**
+      * geo.json を読み込んで poly_mesh ボーンを登録する。
+      *
+-     * @param modelLocation geo.json の ResourceLocation
++     * @param modelLocation geo.json の Identifier
+      * @param textureLocation このモデルで使用するテクスチャ
+      */
+-    public void loadPolyMesh(ResourceLocation modelLocation, ResourceLocation textureLocation) {
++    public void loadPolyMesh(Identifier modelLocation, Identifier textureLocation) {
+         try {
+             if (this.polyMeshModel != null) {
+                 this.polyMeshModel.close();
+diff --git a/src/main/java/com/example/taczmeshloader/tacz/TaczPolyMeshAttachmentModel.java b/src/main/java/com/example/taczmeshloader/tacz/TaczPolyMeshAttachmentModel.java
+index c0cce1e..03db53a 100644
+--- a/src/main/java/com/example/taczmeshloader/tacz/TaczPolyMeshAttachmentModel.java
++++ b/src/main/java/com/example/taczmeshloader/tacz/TaczPolyMeshAttachmentModel.java
+@@ -4,7 +4,6 @@ import com.example.taczmeshloader.core.PolyMeshModel;
+ import com.example.taczmeshloader.api.IPolyMeshBone;
+ import com.google.gson.JsonObject;
+ import com.google.gson.JsonParser;
+-import com.mojang.blaze3d.systems.RenderSystem;
+ import com.mojang.blaze3d.vertex.PoseStack;
+ import com.mojang.blaze3d.vertex.VertexConsumer;
+ import com.tacz.guns.api.TimelessAPI;
+@@ -15,14 +14,14 @@ import com.tacz.guns.client.resource.pojo.model.BedrockModelPOJO;
+ import com.tacz.guns.client.resource.pojo.model.BedrockVersion;
+ import com.tacz.guns.client.resource.index.ClientAttachmentIndex;
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.client.renderer.MultiBufferSource;
+-import net.minecraft.client.renderer.RenderType;
+-import net.minecraft.resources.ResourceLocation;
++import com.github.mcmodderanchor.simplebedrockmodel.v1.client.renderer.MultiBufferSource;
++import net.minecraft.client.renderer.rendertype.RenderType;
++import net.minecraft.client.renderer.rendertype.RenderTypes;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.item.ItemDisplayContext;
+ import net.minecraft.world.item.ItemStack;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.api.distmarker.OnlyIn;
+-import org.lwjgl.opengl.GL11;
+ 
+ import javax.annotation.Nullable;
+ import java.io.InputStreamReader;
+@@ -37,7 +36,7 @@ import java.util.stream.Collectors;
+ public class TaczPolyMeshAttachmentModel extends BedrockAttachmentModel {
+ 
+     private PolyMeshModel polyMeshModel;
+-    private ResourceLocation cachedTexture = null;
++    private Identifier cachedTexture = null;
+     private List<IPolyMeshBone> cachedRootChildren = null;
+ 
+     private final Set<String> ocularPolyMeshBoneNames = new HashSet<>();
+@@ -120,28 +119,25 @@ public class TaczPolyMeshAttachmentModel extends BedrockAttachmentModel {
+     private void renderPolyMeshThroughStencilHole(
+             PoseStack poseStack,
+             MultiBufferSource bufferSource,
+-            ResourceLocation tex,
++            Identifier tex,
+             int light, int overlay, boolean useVBO) {
+ 
+         com.tacz.guns.util.RenderHelper.enableItemEntityStencilTest();
+-        RenderSystem.stencilFunc(GL11.GL_EQUAL, 0, 0xFF);
+-        RenderSystem.stencilOp(GL11.GL_KEEP, GL11.GL_KEEP, GL11.GL_KEEP);
+ 
+         polyMeshModel.renderCutoutOnly(poseStack, bufferSource, tex, light, overlay, useVBO);
+         // 【TacZ 1.2.0 対応】渡されたバッファのまま書き出す（ステンシル有効中に確定させる）
+         if (!com.tacz.guns.compat.iris.IrisCompat.endBatch(bufferSource)) {
+-            com.example.taczmeshloader.render.MeshyBuffers.endBatch(bufferSource, RenderType.entityCutoutNoCull(tex));
+-            com.example.taczmeshloader.render.MeshyBuffers.endBatch(bufferSource, RenderType.entityCutout(tex));
++            com.example.taczmeshloader.render.MeshyBuffers.endBatch(bufferSource, RenderTypes.entityCutout(tex));
++            com.example.taczmeshloader.render.MeshyBuffers.endBatch(bufferSource, RenderTypes.entityCutoutCull(tex));
+         }
+ 
+         if (polyMeshModel.hasTranslucentMeshes()) {
+             polyMeshModel.renderTranslucentOnly(poseStack, bufferSource, tex, light, overlay, useVBO);
+             if (!com.tacz.guns.compat.iris.IrisCompat.endBatch(bufferSource)) {
+-                com.example.taczmeshloader.render.MeshyBuffers.endBatch(bufferSource, RenderType.entityTranslucentCull(tex));
++                com.example.taczmeshloader.render.MeshyBuffers.endBatch(bufferSource, RenderTypes.entityTranslucentCull(tex));
+             }
+         }
+ 
+-        RenderSystem.stencilFunc(GL11.GL_ALWAYS, 0, 0xFF);
+         com.tacz.guns.util.RenderHelper.disableItemEntityStencilTest();
+     }
+ 
+@@ -152,7 +148,7 @@ public class TaczPolyMeshAttachmentModel extends BedrockAttachmentModel {
+     private void renderPolyMeshNormalAttachment(
+             PoseStack poseStack,
+             MultiBufferSource bufferSource,
+-            ResourceLocation tex,
++            Identifier tex,
+             int light, int overlay, boolean useVBO) {
+ 
+         polyMeshModel.renderCutoutOnly(poseStack, bufferSource, tex, light, overlay, useVBO);
+@@ -187,7 +183,7 @@ public class TaczPolyMeshAttachmentModel extends BedrockAttachmentModel {
+                             .ifPresent(index -> cachedTexture = index.getModelTexture());
+                 }
+             } else {
+-                for (Map.Entry<ResourceLocation, ClientAttachmentIndex> entry : TimelessAPI.getAllClientAttachmentIndex()) {
++                for (Map.Entry<Identifier, ClientAttachmentIndex> entry : TimelessAPI.getAllClientAttachmentIndex()) {
+                     if (entry.getValue().getAttachmentModel() == this) {
+                         cachedTexture = entry.getValue().getModelTexture();
+                         break;
+@@ -214,8 +210,7 @@ public class TaczPolyMeshAttachmentModel extends BedrockAttachmentModel {
+         // 【TacZ 1.2.0 サーマル対応】サーマルスコープ使用中は、TacZ がエンティティの描画バッファを
+         // ThermalBuffers で包んで熱画像用に頂点を写し取る。VBO で直接描くとこれを通らず
+         // 熱画像にメッシュが写らないため、その間だけ通常の描画経路（バッファ経由）で描く。
+-        final boolean useVBO = !isGuiLike
+-                && !(bufferSource instanceof com.tacz.guns.client.renderer.scope.ScopeThermalRenderer.ThermalBuffers);
++        final boolean useVBO = false;
+         final boolean isFirstPersonScopeOrSight = transformType.firstPerson() && isScope();
+         // TacZ は一人称で scope または sight のとき、ocular をステンシル処理の中でのみ描画し、
+         // 通常描画では描かない。メッシュの ocular も同じ扱いにするため、この条件の間は
+@@ -259,10 +254,6 @@ public class TaczPolyMeshAttachmentModel extends BedrockAttachmentModel {
+             super.render(attachmentItem, currentGunItem, poseStack, transformType, renderType, light, overlay, alpha, bufferSource);
+             final List<BedrockPart> shownParts = restorePartVisibilityForPolyMesh();
+ 
+-            if (!isGuiLike) {
+-                mc2.gameRenderer.lightTexture().turnOnLightLayer();
+-            }
+-
+             polyMeshModel.setOcularBonesHidden(hideOcularMeshes);
+             polyMeshModel.setOcularRingBonesHidden(hideOcularRingMeshes);
+             try {
+@@ -283,10 +274,6 @@ public class TaczPolyMeshAttachmentModel extends BedrockAttachmentModel {
+             if (hasTrans) {
+                 com.example.taczmeshloader.render.MeshyBuffers.flushTranslucent(bufferSource, cachedTexture);
+             }
+-
+-            if (!isGuiLike) {
+-                mc2.gameRenderer.lightTexture().turnOffLightLayer();
+-            }
+         } finally {
+             if (shouldRestoreAcceleration) {
+                 com.tacz.guns.compat.ar.ARCompat.resetAcceleration();
+@@ -341,7 +328,7 @@ public class TaczPolyMeshAttachmentModel extends BedrockAttachmentModel {
+         }
+     }
+ 
+-    public void loadPolyMesh(ResourceLocation modelLocation) {
++    public void loadPolyMesh(Identifier modelLocation) {
+         try {
+             if (this.polyMeshModel != null) {
+                 this.polyMeshModel.close();
+@@ -522,7 +509,7 @@ public class TaczPolyMeshAttachmentModel extends BedrockAttachmentModel {
+         // 【TacZ 1.2.0 対応】TacZ が renderTempPart で使うのと同じバッファ（Mixin 経由で受け取る）に書く。
+         // 取得できない場合だけ Minecraft 全体のバッファに戻す。
+         MultiBufferSource bufferSource = stencilBuffer != null
+-                ? stencilBuffer : Minecraft.getInstance().renderBuffers().bufferSource();
++                ? stencilBuffer : com.tacz.guns.util.RenderHelper.getBufferSource(transformType);
+ 
+         poseStack.pushPose();
+         // renderTempPart() と同様に、親パーツまでの変換を適用（対象ボーン自身の変換は PolyMeshModel 側で適用）
+diff --git a/src/main/java/com/example/taczmeshloader/tacz/TaczPolyMeshBlockModel.java b/src/main/java/com/example/taczmeshloader/tacz/TaczPolyMeshBlockModel.java
+index 0a6ed37..65ab16f 100644
+--- a/src/main/java/com/example/taczmeshloader/tacz/TaczPolyMeshBlockModel.java
++++ b/src/main/java/com/example/taczmeshloader/tacz/TaczPolyMeshBlockModel.java
+@@ -12,9 +12,9 @@ import com.tacz.guns.client.model.bedrock.BedrockPart;
+ import com.tacz.guns.client.resource.pojo.model.BedrockModelPOJO;
+ import com.tacz.guns.client.resource.pojo.model.BedrockVersion;
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.client.renderer.MultiBufferSource;
+-import net.minecraft.client.renderer.RenderType;
+-import net.minecraft.resources.ResourceLocation;
++import com.github.mcmodderanchor.simplebedrockmodel.v1.client.renderer.MultiBufferSource;
++import net.minecraft.client.renderer.rendertype.RenderType;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.item.ItemDisplayContext;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.api.distmarker.OnlyIn;
+@@ -38,7 +38,7 @@ import java.util.stream.Collectors;
+ public class TaczPolyMeshBlockModel extends BedrockModel {
+ 
+     private PolyMeshModel polyMeshModel;
+-    private ResourceLocation texture;
++    private Identifier texture;
+     private List<IPolyMeshBone> cachedRootChildren = null;
+ 
+     private static final org.apache.logging.log4j.Logger MESH_LOG =
+@@ -94,10 +94,6 @@ public class TaczPolyMeshBlockModel extends BedrockModel {
+ 
+         // GUIコンテキストではlightTextureの操作をスキップする
+         // (GUIレンダリング中にlightTextureを操作するとレンダリング状態が壊れる)
+-        if (!isGuiLike) {
+-            mc.gameRenderer.lightTexture().turnOnLightLayer();
+-        }
+-
+         polyMeshModel.renderCutoutOnly(poseStack, bufferSource, texture, light, overlay, useVBO);
+         com.example.taczmeshloader.render.MeshyBuffers.flushCutout(bufferSource, texture);
+ 
+@@ -105,10 +101,6 @@ public class TaczPolyMeshBlockModel extends BedrockModel {
+             polyMeshModel.renderTranslucentOnly(poseStack, bufferSource, texture, light, overlay, useVBO);
+             com.example.taczmeshloader.render.MeshyBuffers.flushTranslucent(bufferSource, texture);
+         }
+-
+-        if (!isGuiLike) {
+-            mc.gameRenderer.lightTexture().turnOffLightLayer();
+-        }
+     }
+ 
+     // =========================================================================
+@@ -118,10 +110,10 @@ public class TaczPolyMeshBlockModel extends BedrockModel {
+     /**
+      * geo.json を読み込んで poly_mesh ボーンを登録する。
+      *
+-     * @param modelLocation   geo.json の ResourceLocation
++     * @param modelLocation   geo.json の Identifier
+      * @param textureLocation このモデルで使用するテクスチャ
+      */
+-    public void loadPolyMesh(ResourceLocation modelLocation, ResourceLocation textureLocation) {
++    public void loadPolyMesh(Identifier modelLocation, Identifier textureLocation) {
+         try {
+             if (this.polyMeshModel != null) {
+                 this.polyMeshModel.close();
+diff --git a/src/main/java/com/example/taczmeshloader/tacz/TaczPolyMeshGunModel.java b/src/main/java/com/example/taczmeshloader/tacz/TaczPolyMeshGunModel.java
+index 0bda324..258ccab 100644
+--- a/src/main/java/com/example/taczmeshloader/tacz/TaczPolyMeshGunModel.java
++++ b/src/main/java/com/example/taczmeshloader/tacz/TaczPolyMeshGunModel.java
+@@ -13,9 +13,10 @@ import com.tacz.guns.api.client.animation.ObjectAnimationChannel;
+ import com.tacz.guns.client.model.bedrock.BedrockPart;
+ import com.tacz.guns.client.model.listener.model.ModelAdditionalMagazineListener;
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.client.renderer.MultiBufferSource;
+-import net.minecraft.client.renderer.RenderType;
+-import net.minecraft.resources.ResourceLocation;
++import com.github.mcmodderanchor.simplebedrockmodel.v1.client.renderer.MultiBufferSource;
++import net.minecraft.client.renderer.rendertype.RenderType;
++import net.minecraft.client.renderer.rendertype.RenderTypes;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.item.ItemDisplayContext;
+ import net.minecraft.world.item.ItemStack;
+ import net.neoforged.api.distmarker.Dist;
+@@ -39,10 +40,10 @@ public class TaczPolyMeshGunModel extends com.tacz.guns.client.model.BedrockGunM
+     private static final boolean AR_TEST_ENABLED = true;
+ 
+     private PolyMeshModel polyMeshModel;
+-    private ResourceLocation cachedTexture = null;
++    private Identifier cachedTexture = null;
+     private List<IPolyMeshBone> cachedRootChildren = null;
+     /** LODモデル用にテクスチャを固定する場合にセット。nullなら通常通りTimelessAPIから取得。 */
+-    private ResourceLocation overrideTexture = null;
++    private Identifier overrideTexture = null;
+     /**
+      * MAG_NORMAL_NODE 配下に poly_mesh があるかどうかのキャッシュ（loadPolyMesh 時に確定）。
+      * additional_magazine のメッシュ描画要否判定に使う。
+@@ -113,8 +114,7 @@ public class TaczPolyMeshGunModel extends com.tacz.guns.client.model.BedrockGunM
+         // 【TacZ 1.2.0 サーマル対応】サーマルスコープ使用中は、TacZ がエンティティの描画バッファを
+         // ThermalBuffers で包んで熱画像用に頂点を写し取る。VBO で直接描くとこれを通らず
+         // 熱画像にメッシュ銃が写らないため、その間だけ通常の描画経路（バッファ経由）で描く。
+-        final boolean useVBO = !isGuiLike
+-                && !(bufferSource instanceof com.tacz.guns.client.renderer.scope.ScopeThermalRenderer.ThermalBuffers);
++        final boolean useVBO = false;
+ 
+         Minecraft mc2 = Minecraft.getInstance();
+ 
+@@ -186,9 +186,6 @@ public class TaczPolyMeshGunModel extends com.tacz.guns.client.model.BedrockGunM
+             final com.tacz.guns.api.item.IAttachment iAttachment = com.tacz.guns.api.item.IAttachment.getIAttachmentOrNull(scopeItem);
+             final boolean hasScope = scopePosPath != null && scopeItem != null && !scopeItem.isEmpty();
+ 
+-            if (!isGuiLike) {
+-                mc2.gameRenderer.lightTexture().turnOnLightLayer();
+-            }
+             if (hasScope && iAttachment != null) {
+                 // ステンシルが残っている場合は、スコープの描き直しは不要
+                 if (scopePosPath != null && !stencilKept) {
+@@ -221,30 +218,19 @@ public class TaczPolyMeshGunModel extends com.tacz.guns.client.model.BedrockGunM
+                     // 変更したため、銃本体のキューブと同じ条件にそろえる。
+                     if (index.isScope()) {
+                         com.tacz.guns.util.RenderHelper.enableItemEntityStencilTest();
+-                        com.mojang.blaze3d.systems.RenderSystem.stencilFunc(org.lwjgl.opengl.GL11.GL_GREATER, 127, 0xFF);
+                         stencilUsed[0] = true;
+                     }
+                 });
+-                com.mojang.blaze3d.systems.RenderSystem.stencilOp(
+-                        org.lwjgl.opengl.GL11.GL_KEEP, org.lwjgl.opengl.GL11.GL_KEEP, org.lwjgl.opengl.GL11.GL_KEEP);
+                 renderPolyMeshWithStencil(poseStack, bufferSource, cachedTexture, safeLight, safeOverlay, useVBO);
+                 if (stencilUsed[0]) {
+                     com.tacz.guns.util.RenderHelper.disableItemEntityStencilTest();
+                 }
+-                com.mojang.blaze3d.systems.RenderSystem.clearStencil(0);
+-                com.mojang.blaze3d.systems.RenderSystem.clear(org.lwjgl.opengl.GL11.GL_STENCIL_BUFFER_BIT, Minecraft.ON_OSX);
+             } else {
+                 renderPolyMeshNormal(poseStack, bufferSource, cachedTexture, safeLight, safeOverlay, useVBO);
+                 if (stencilKept) {
+-                    // TacZ が本来行うはずだった後始末（Mixin で止めた分）をここで行う
+                     com.tacz.guns.util.RenderHelper.disableItemEntityStencilTest();
+-                    com.mojang.blaze3d.systems.RenderSystem.clearStencil(0);
+-                    com.mojang.blaze3d.systems.RenderSystem.clear(org.lwjgl.opengl.GL11.GL_STENCIL_BUFFER_BIT, Minecraft.ON_OSX);
+                 }
+             }
+-            if (!isGuiLike) {
+-                mc2.gameRenderer.lightTexture().turnOffLightLayer();
+-            }
+             poseStack.popPose();
+         } finally {
+             if (shouldRestoreAcceleration) {
+@@ -277,20 +263,20 @@ public class TaczPolyMeshGunModel extends com.tacz.guns.client.model.BedrockGunM
+     // 【TacZ 1.2.0 対応】TacZ から渡された描画先バッファ（MultiBufferSource）を使い、
+     // 書き出しは MeshyBuffers にまとめた（IrisCompat.endBatch の引数の型が変わったため）。
+     private void renderPolyMeshWithStencil(PoseStack poseStack, MultiBufferSource bufferSource,
+-                                           ResourceLocation tex, int light, int overlay, boolean useVBO) {
++                                           Identifier tex, int light, int overlay, boolean useVBO) {
+         polyMeshModel.renderCutoutOnly(poseStack, bufferSource, tex, light, overlay, useVBO);
+         com.example.taczmeshloader.render.MeshyBuffers.flushCutout(bufferSource, tex);
+         if (polyMeshModel.hasTranslucentMeshes()) {
+             polyMeshModel.renderTranslucentOnly(poseStack, bufferSource, tex, light, overlay, useVBO);
+             // ステンシルが有効な間に書き出す必要があるため、ここでは後回しにせずその場で書き出す
+             if (!com.tacz.guns.compat.iris.IrisCompat.endBatch(bufferSource)) {
+-                com.example.taczmeshloader.render.MeshyBuffers.endBatch(bufferSource, RenderType.entityTranslucentCull(tex));
++                com.example.taczmeshloader.render.MeshyBuffers.endBatch(bufferSource, RenderTypes.entityTranslucentCull(tex));
+             }
+         }
+     }
+ 
+     private void renderPolyMeshNormal(PoseStack poseStack, MultiBufferSource bufferSource,
+-                                      ResourceLocation tex, int light, int overlay, boolean useVBO) {
++                                      Identifier tex, int light, int overlay, boolean useVBO) {
+         polyMeshModel.renderCutoutOnly(poseStack, bufferSource, tex, light, overlay, useVBO);
+         com.example.taczmeshloader.render.MeshyBuffers.flushCutout(bufferSource, tex);
+         if (polyMeshModel.hasTranslucentMeshes()) {
+@@ -307,7 +293,7 @@ public class TaczPolyMeshGunModel extends com.tacz.guns.client.model.BedrockGunM
+     private boolean arRenderActive = false;
+     /** 今回の描画でメッシュを描き終えたか（二重描画・描き漏れ防止） */
+     private boolean arMeshesDrawn = false;
+-    private ResourceLocation arTexture = null;
++    private Identifier arTexture = null;
+     private int arLight = 0;
+     private int arOverlay = 0;
+ 
+@@ -356,15 +342,10 @@ public class TaczPolyMeshGunModel extends com.tacz.guns.client.model.BedrockGunM
+         com.tacz.guns.compat.ar.ARCompat.setRenderBeforeFunction(() -> {
+             if (useScopeStencil) {
+                 com.tacz.guns.util.RenderHelper.enableItemEntityStencilTest();
+-                com.mojang.blaze3d.systems.RenderSystem.stencilFunc(org.lwjgl.opengl.GL11.GL_GREATER, 127, 0xFF);
+             }
+-            com.mojang.blaze3d.systems.RenderSystem.stencilOp(
+-                    org.lwjgl.opengl.GL11.GL_KEEP, org.lwjgl.opengl.GL11.GL_KEEP, org.lwjgl.opengl.GL11.GL_KEEP);
+         });
+         com.tacz.guns.compat.ar.ARCompat.setRenderAfterFunction(() -> {
+             com.tacz.guns.util.RenderHelper.disableItemEntityStencilTest();
+-            com.mojang.blaze3d.systems.RenderSystem.clearStencil(0);
+-            com.mojang.blaze3d.systems.RenderSystem.clear(org.lwjgl.opengl.GL11.GL_STENCIL_BUFFER_BIT, Minecraft.ON_OSX);
+         });
+         try {
+             drawMeshesForAccelerated(matrixStack, bufferSource);
+@@ -399,7 +380,7 @@ public class TaczPolyMeshGunModel extends com.tacz.guns.client.model.BedrockGunM
+         }
+     }
+ 
+-    public void loadPolyMesh(ResourceLocation modelLocation) {
++    public void loadPolyMesh(Identifier modelLocation) {
+         try {
+             if (this.polyMeshModel != null) {
+                 this.polyMeshModel.close();
+@@ -607,7 +588,7 @@ public class TaczPolyMeshGunModel extends com.tacz.guns.client.model.BedrockGunM
+     public boolean hasMeshData() { return polyMeshModel != null && polyMeshModel.hasAnyMesh(); }
+ 
+     /** LODモデル用テクスチャを固定する。checkLod介入時に呼ぶ。 */
+-    public void setOverrideTexture(ResourceLocation texture) {
++    public void setOverrideTexture(Identifier texture) {
+         this.overrideTexture = texture;
+         this.cachedTexture = null;
+     }
+diff --git a/src/main/resources/META-INF/neoforge.mods.toml b/src/main/resources/META-INF/neoforge.mods.toml
+index 589f724..ac0ea84 100644
+--- a/src/main/resources/META-INF/neoforge.mods.toml
++++ b/src/main/resources/META-INF/neoforge.mods.toml
+@@ -5,14 +5,14 @@ license="GPL-3.0-only"
+ [[dependencies.taczmeshloader]]
+ modId="neoforge"
+ type="required"
+-versionRange="[21.1,)"
++versionRange="[26.4.0.32-beta,)"
+ ordering="NONE"
+ side="BOTH"
+ 
+ [[dependencies.taczmeshloader]]
+ modId="minecraft"
+ type="required"
+-versionRange="[1.21.1,1.22)"
++versionRange="[26.4,26.5)"
+ ordering="NONE"
+ side="BOTH"
+ 
