@@ -46,7 +46,7 @@
       "From: Arcane Platform"
      ],
      "description_it": [
-      "Crea Piedistallo Arcano (crafting).",
+      "Crea Piedistallo Arcano (fabbricazione).",
       "Ingredienti: Piattaforma Arcana"
      ],
      "depth": 1,
@@ -84,7 +84,7 @@
       "From: Spell Parchment"
      ],
      "description_it": [
-      "Crea Pergamena Bianca (crafting).",
+      "Crea Pergamena Bianca (fabbricazione).",
       "Ingredienti: Incantesimo Pergamena"
      ],
      "depth": 1,
@@ -122,7 +122,7 @@
       "From: Magebloom"
      ],
      "description_it": [
-      "Crea Fibra di Magebloom (crafting).",
+      "Crea Fibra di Magebloom (fabbricazione).",
       "Ingredienti: Magebloom"
      ],
      "depth": 1,
@@ -160,7 +160,7 @@
       "From: Basic Spell Turret"
      ],
      "description_it": [
-      "Crea Torretta magica regolabile (crafting).",
+      "Crea Torretta magica regolabile (fabbricazione).",
       "Ingredienti: Torretta degli incantesimi di base"
      ],
      "depth": 1,
@@ -198,7 +198,7 @@
       "From: Sourcestone"
      ],
      "description_it": [
-      "Crea Sourcestone: alternato (stonecutting).",
+      "Crea Sourcestone: alternato (tagliapietre).",
       "Ingredienti: Sourcestone"
      ],
      "depth": 1,
@@ -232,11 +232,11 @@
      "title": "Craft: Archwood Planks",
      "title_it": "Crea: Tavole di legno di arco",
      "description": [
-      "Make Archwood Planks (cutting).",
+      "Make Archwood Planks (crafting).",
       "From: Stripped Flourishing Archwood Log"
      ],
      "description_it": [
-      "Crea Tavole di legno di arco (cutting).",
+      "Crea Tavole di legno di arco (fabbricazione).",
       "Ingredienti: Tronco di Archwood fiorente spogliato"
      ],
      "depth": 2,
@@ -274,7 +274,7 @@
       "From: Adjustable Spell Turret"
      ],
      "description_it": [
-      "Crea Torretta degli incantesimi di base (crafting).",
+      "Crea Torretta degli incantesimi di base (fabbricazione).",
       "Ingredienti: Torretta magica regolabile"
      ],
      "depth": 2,
@@ -312,7 +312,7 @@
       "From: Magebloom Fiber"
      ],
      "description_it": [
-      "Crea Blocco Magebloom (crafting).",
+      "Crea Blocco Magebloom (fabbricazione).",
       "Ingredienti: Fibra di Magebloom"
      ],
      "depth": 2,
@@ -350,7 +350,7 @@
       "From: Sourceberry Sack"
      ],
      "description_it": [
-      "Crea Sourceberry (crafting).",
+      "Crea Sourceberry (fabbricazione).",
       "Ingredienti: Sourceberry Sack"
      ],
      "depth": 2,
@@ -388,7 +388,7 @@
       "From: Sourcestone: Alternating"
      ],
      "description_it": [
-      "Crea Sourcestone (crafting).",
+      "Crea Sourcestone (fabbricazione).",
       "Ingredienti: Sourcestone: alternato"
      ],
      "depth": 2,
@@ -426,7 +426,7 @@
       "From: Sourcestone"
      ],
      "description_it": [
-      "Crea Sourcestone dorato: alternato (stonecutting).",
+      "Crea Sourcestone dorato: alternato (tagliapietre).",
       "Ingredienti: Sourcestone"
      ],
      "depth": 3,
@@ -464,7 +464,7 @@
       "From: Sourcestone"
      ],
      "description_it": [
-      "Crea Sourcestone dorato: Basketweave (stonecutting).",
+      "Crea Sourcestone dorato: Basketweave (tagliapietre).",
       "Ingredienti: Sourcestone"
      ],
      "depth": 3,
@@ -502,7 +502,7 @@
       "From: Sourcestone"
      ],
      "description_it": [
-      "Crea Sourcestone dorato: grandi mattoni (stonecutting).",
+      "Crea Sourcestone dorato: grandi mattoni (tagliapietre).",
       "Ingredienti: Sourcestone"
      ],
      "depth": 3,
@@ -540,7 +540,7 @@
       "From: Sourcestone"
      ],
      "description_it": [
-      "Crea Sourcestone dorato: Mosaico (stonecutting).",
+      "Crea Sourcestone dorato: Mosaico (tagliapietre).",
       "Ingredienti: Sourcestone"
      ],
      "depth": 3,
@@ -578,7 +578,7 @@
       "From: Sourcestone"
      ],
      "description_it": [
-      "Crea Sourcestone dorato: piccoli mattoni (stonecutting).",
+      "Crea Sourcestone dorato: piccoli mattoni (tagliapietre).",
       "Ingredienti: Sourcestone"
      ],
      "depth": 3,
@@ -616,7 +616,7 @@
       "From: Sourcestone"
      ],
      "description_it": [
-      "Crea Sourcestone dorato liscio: alternato (stonecutting).",
+      "Crea Sourcestone dorato liscio: alternato (tagliapietre).",
       "Ingredienti: Sourcestone"
      ],
      "depth": 3,
@@ -654,7 +654,7 @@
       "From: Sourcestone"
      ],
      "description_it": [
-      "Crea Sourcestone dorato liscio: Basketweave (stonecutting).",
+      "Crea Sourcestone dorato liscio: Basketweave (tagliapietre).",
       "Ingredienti: Sourcestone"
      ],
      "depth": 3,
@@ -692,7 +692,7 @@
       "From: Sourcestone"
      ],
      "description_it": [
-      "Crea Sourcestone Liscio Dorato: Grandi Mattoni (stonecutting).",
+      "Crea Sourcestone Liscio Dorato: Grandi Mattoni (tagliapietre).",
       "Ingredienti: Sourcestone"
      ],
      "depth": 3,
@@ -730,7 +730,7 @@
       "From: Sourcestone"
      ],
      "description_it": [
-      "Crea Sourcestone Liscio Dorato: Mosaico (stonecutting).",
+      "Crea Sourcestone Liscio Dorato: Mosaico (tagliapietre).",
       "Ingredienti: Sourcestone"
      ],
      "depth": 3,
@@ -768,7 +768,7 @@
       "From: Sourcestone"
      ],
      "description_it": [
-      "Crea Sourcestone dorato liscio: piccoli mattoni (stonecutting).",
+      "Crea Sourcestone dorato liscio: piccoli mattoni (tagliapietre).",
       "Ingredienti: Sourcestone"
      ],
      "depth": 3,
@@ -806,7 +806,7 @@
       "From: Sourcestone"
      ],
      "description_it": [
-      "Crea Pietra sorgente liscia: alternata (stonecutting).",
+      "Crea Pietra sorgente liscia: alternata (tagliapietre).",
       "Ingredienti: Sourcestone"
      ],
      "depth": 3,
@@ -844,7 +844,7 @@
       "From: Sourcestone"
      ],
      "description_it": [
-      "Crea Liscia Sourcestone: Basketweave (stonecutting).",
+      "Crea Liscia Sourcestone: Basketweave (tagliapietre).",
       "Ingredienti: Sourcestone"
      ],
      "depth": 3,
@@ -882,7 +882,7 @@
       "From: Sourcestone"
      ],
      "description_it": [
-      "Crea Sourcestone Liscio: Grandi Mattoni (stonecutting).",
+      "Crea Sourcestone Liscio: Grandi Mattoni (tagliapietre).",
       "Ingredienti: Sourcestone"
      ],
      "depth": 3,
@@ -920,7 +920,7 @@
       "From: Sourcestone"
      ],
      "description_it": [
-      "Crea Liscia Sourcestone: Mosaico (stonecutting).",
+      "Crea Liscia Sourcestone: Mosaico (tagliapietre).",
       "Ingredienti: Sourcestone"
      ],
      "depth": 3,
@@ -958,7 +958,7 @@
       "From: Sourcestone"
      ],
      "description_it": [
-      "Crea Sourcestone liscio: piccoli mattoni (stonecutting).",
+      "Crea Sourcestone liscio: piccoli mattoni (tagliapietre).",
       "Ingredienti: Sourcestone"
      ],
      "depth": 3,
@@ -996,7 +996,7 @@
       "From: Wheat, Sourceberry"
      ],
      "description_it": [
-      "Crea Rotolo di bacche di origine (crafting).",
+      "Crea Rotolo di bacche di origine (fabbricazione).",
       "Ingredienti: Grano, Sourceberry"
      ],
      "depth": 3,
@@ -1035,7 +1035,7 @@
       "From: Block of Amethyst"
      ],
      "description_it": [
-      "Crea Blocco gemma di origine (imbuement).",
+      "Crea Blocco gemma di origine (impregnazione).",
       "Ingredienti: Blocco di ametista"
      ],
      "depth": 3,
@@ -1073,7 +1073,7 @@
       "From: Sourcestone"
      ],
      "description_it": [
-      "Crea Fonte di pietra: Basketweave (stonecutting).",
+      "Crea Fonte di pietra: Basketweave (tagliapietre).",
       "Ingredienti: Sourcestone"
      ],
      "depth": 3,
@@ -1111,7 +1111,7 @@
       "From: Sourcestone"
      ],
      "description_it": [
-      "Crea Sourcestone: Grandi mattoni (stonecutting).",
+      "Crea Sourcestone: Grandi mattoni (tagliapietre).",
       "Ingredienti: Sourcestone"
      ],
      "depth": 3,
@@ -1149,7 +1149,7 @@
       "From: Sourcestone"
      ],
      "description_it": [
-      "Crea Fonte: Mosaico (stonecutting).",
+      "Crea Fonte: Mosaico (tagliapietre).",
       "Ingredienti: Sourcestone"
      ],
      "depth": 3,
@@ -1187,7 +1187,7 @@
       "From: Sourcestone"
      ],
      "description_it": [
-      "Crea Sourcestone: piccoli mattoni (stonecutting).",
+      "Crea Sourcestone: piccoli mattoni (tagliapietre).",
       "Ingredienti: Sourcestone"
      ],
      "depth": 3,
@@ -1225,7 +1225,7 @@
       "From: Starbuncle Token, Gold Ingot"
      ],
      "description_it": [
-      "Crea Fascino Starbuncle (enchanting apparatus).",
+      "Crea Fascino Starbuncle (apparato di incantamento).",
       "Ingredienti: Frammenti di Starbuncle, Lingotto d'oro"
      ],
      "depth": 3,
@@ -1264,7 +1264,7 @@
       "From: Source Gem, Feather, Wilden Wing, Arrow"
      ],
      "description_it": [
-      "Crea Essenza dell'Aria (imbuement).",
+      "Crea Essenza dell'Aria (impregnazione).",
       "Ingredienti: Fonte gemma, Piuma, Ala Wilden, Freccia"
      ],
      "depth": 4,
@@ -1306,7 +1306,7 @@
       "From: Golden Helmet, Glass Bottle"
      ],
      "description_it": [
-      "Crea Corona dell'alchimista (enchanting apparatus).",
+      "Crea Corona dell'alchimista (apparato di incantamento).",
       "Ingredienti: Elmo d'oro, Ampolla"
      ],
      "depth": 4,
@@ -1346,7 +1346,7 @@
       "From: Stick, Source Gem, Gold Ingot"
      ],
      "description_it": [
-      "Crea Bacchetta del Dominio (enchanting apparatus).",
+      "Crea Bacchetta del Dominio (apparato di incantamento).",
       "Ingredienti: Bastone, Fonte gemma, Lingotto d'oro"
      ],
      "depth": 4,
@@ -1388,7 +1388,7 @@
       "From: Drygmy Token, Raw Cod, Wheat, Apple, Carrot, Beetroot Seeds"
      ],
      "description_it": [
-      "Crea Fascino secco (enchanting apparatus).",
+      "Crea Fascino secco (apparato di incantamento).",
       "Ingredienti: Frammenti Drygmy, Merluzzo crudo, Grano, Mela, Carota, Semi di barbabietola"
      ],
      "depth": 4,
@@ -1432,7 +1432,7 @@
       "From: Gold Ingot, Source Gem Block"
      ],
      "description_it": [
-      "Crea Relè sorgente (crafting).",
+      "Crea Relè sorgente (fabbricazione).",
       "Ingredienti: Lingotto d'oro, Blocco gemma di origine"
      ],
      "depth": 4,
@@ -1472,7 +1472,7 @@
       "From: Iron Nugget, Source Gem"
      ],
      "description_it": [
-      "Crea Anello del Potenziale (crafting).",
+      "Crea Anello del Potenziale (fabbricazione).",
       "Ingredienti: Pepita di ferro, Fonte gemma"
      ],
      "depth": 4,
@@ -1512,7 +1512,7 @@
       "From: Golden Boots, Magebloom Fiber"
      ],
      "description_it": [
-      "Crea Sorceror's Footpads (enchanting apparatus).",
+      "Crea Sorceror's Footpads (apparato di incantamento).",
       "Ingredienti: Stivali d'oro, Fibra di Magebloom"
      ],
      "depth": 4,
@@ -1552,7 +1552,7 @@
       "From: Golden Helmet, Magebloom Fiber"
      ],
      "description_it": [
-      "Crea Sorceror's Collar (enchanting apparatus).",
+      "Crea Sorceror's Collar (apparato di incantamento).",
       "Ingredienti: Elmo d'oro, Fibra di Magebloom"
      ],
      "depth": 4,
@@ -1586,13 +1586,13 @@
      "ns": "ars_nouveau",
      "item": "ars_nouveau:sorcerer_leggings",
      "title": "Craft: Sorceror's Leggings",
-     "title_it": "Crea: Sorceror's Leggings",
+     "title_it": "Crea: Sorceror's Gambali",
      "description": [
       "Make Sorceror's Leggings (enchanting apparatus).",
       "From: Golden Leggings, Magebloom Fiber"
      ],
      "description_it": [
-      "Crea Sorceror's Leggings (enchanting apparatus).",
+      "Crea Sorceror's Leggings (apparato di incantamento).",
       "Ingredienti: Gambiere d'oro, Fibra di Magebloom"
      ],
      "depth": 4,
@@ -1631,7 +1631,7 @@
       "From: Golden Chestplate, Magebloom Fiber"
      ],
      "description_it": [
-      "Crea Sorceror's Wrap (enchanting apparatus).",
+      "Crea Sorceror's Wrap (apparato di incantamento).",
       "Ingredienti: Corazza d'oro, Fibra di Magebloom"
      ],
      "depth": 4,
@@ -1670,7 +1670,7 @@
       "From: Egg, Sugar, Magebloom, Sourceberry"
      ],
      "description_it": [
-      "Crea Fonte torta di bacche (crafting).",
+      "Crea Fonte torta di bacche (fabbricazione).",
       "Ingredienti: Uovo, Zucchero, Magebloom, Sourceberry"
      ],
      "depth": 4,
@@ -1712,7 +1712,7 @@
       "From: Source Gem Block, Wilden Horn, Wilden Spike, Wilden Wing, Wilden Tribute, Gold Ingot"
      ],
      "description_it": [
-      "Crea Focus dell'Evocazione (enchanting apparatus).",
+      "Crea Focus dell'Evocazione (apparato di incantamento).",
       "Ingredienti: Blocco gemma di origine, Corno Selvaggio, Wilden Spike, Ala Wilden, Wilden Tributo, Lingotto d'oro"
      ],
      "depth": 4,
@@ -1756,7 +1756,7 @@
       "From: Lapis Lazuli, Blank Parchment, Source Gem"
      ],
      "description_it": [
-      "Crea Pergamena deformante (crafting).",
+      "Crea Pergamena deformante (fabbricazione).",
       "Ingredienti: Lapislazzuli, Pergamena Bianca, Fonte gemma"
      ],
      "depth": 4,
@@ -1798,7 +1798,7 @@
       "From: Source Gem, Water Bucket, Snow Block, Kelp"
      ],
      "description_it": [
-      "Crea Essenza d'acqua (imbuement).",
+      "Crea Essenza d'acqua (impregnazione).",
       "Ingredienti: Fonte gemma, Secchio d'acqua, Blocco di neve, Alga"
      ],
      "depth": 4,
@@ -1841,7 +1841,7 @@
       "From: Source Gem, Fermented Spider Eye, Sugar, Milk Bucket"
      ],
      "description_it": [
-      "Crea Essenza di Abiurazione (imbuement).",
+      "Crea Essenza di Abiurazione (impregnazione).",
       "Ingredienti: Fonte gemma, Occhio di ragno fermentato, Zucchero, Secchio di latte"
      ],
      "depth": 5,
@@ -1884,7 +1884,7 @@
       "From: Magebloom Fiber, Gold Nugget"
      ],
      "description_it": [
-      "Crea Filo vuoto (crafting).",
+      "Crea Filo vuoto (fabbricazione).",
       "Ingredienti: Fibra di Magebloom, Pepita d'oro"
      ],
      "depth": 5,
@@ -1918,13 +1918,13 @@
      "ns": "ars_nouveau",
      "item": "ars_nouveau:jump_ring",
      "title": "Craft: Ring of Jumping",
-     "title_it": "Crea: Ring of Jumping",
+     "title_it": "Crea: Anello of Jumping",
      "description": [
       "Make Ring of Jumping (enchanting apparatus).",
       "From: Ring of Potential, Wilden Wing, Air Essence"
      ],
      "description_it": [
-      "Crea Ring of Jumping (enchanting apparatus).",
+      "Crea Ring of Jumping (apparato di incantamento).",
       "Ingredienti: Anello del Potenziale, Ala Wilden, Essenza dell'Aria"
      ],
      "depth": 5,
@@ -1965,7 +1965,7 @@
       "From: Archwood Slab, Gold Nugget, Blazing Archwood Log"
      ],
      "description_it": [
-      "Crea Tavolo dello scriba (crafting).",
+      "Crea Tavolo dello scriba (fabbricazione).",
       "Ingredienti: Lastra di legno di arco, Pepita d'oro, Tronco di Archwood ardente"
      ],
      "depth": 5,
@@ -2005,7 +2005,7 @@
       "From: Polished Sourcestone Door"
      ],
      "description_it": [
-      "Crea Pietra sorgente liscia (stonecutting).",
+      "Crea Pietra sorgente liscia (tagliapietre).",
       "Ingredienti: Polished Sourcestone Door"
      ],
      "depth": 5,
@@ -2043,7 +2043,7 @@
       "From: Gold Ingot, Archwood Planks, Block of Quartz"
      ],
      "description_it": [
-      "Crea Incantesimo Prisma (crafting).",
+      "Crea Incantesimo Prisma (fabbricazione).",
       "Ingredienti: Lingotto d'oro, Tavole di legno di arco, Blocco di quarzo"
      ],
      "depth": 5,
@@ -2084,7 +2084,7 @@
       "From: Warp Scroll, Blaze Powder, Ender Pearl"
      ],
      "description_it": [
-      "Crea Pergamena Warp stabilizzata (enchanting apparatus).",
+      "Crea Pergamena Warp stabilizzata (apparato di incantamento).",
       "Ingredienti: Pergamena deformante, Polvere di blaze, Perla di ender"
      ],
      "depth": 5,
@@ -2125,7 +2125,7 @@
       "From: Scry Crystal, Blaze Powder, Ender Pearl"
      ],
      "description_it": [
-      "Crea L'occhio dell'incantatore (enchanting apparatus).",
+      "Crea L'occhio dell'incantatore (apparato di incantamento).",
       "Ingredienti: Cristallo profetico, Polvere di blaze, Perla di ender"
      ],
      "depth": 6,
@@ -2165,7 +2165,7 @@
       "From: Mundane Belt, Gold Ingot, Feather, Air Essence"
      ],
      "description_it": [
-      "Crea Cintura di levitazione (enchanting apparatus).",
+      "Crea Cintura di levitazione (apparato di incantamento).",
       "Ingredienti: Cintura mondana, Lingotto d'oro, Piuma, Essenza dell'Aria"
      ],
      "depth": 7,
@@ -2207,7 +2207,7 @@
       "From: Source Gem, Wilden Horn, Starbuncle Token, Book"
      ],
      "description_it": [
-      "Crea Essenza di Evocazione (imbuement).",
+      "Crea Essenza di Evocazione (impregnazione).",
       "Ingredienti: Fonte gemma, Corno Selvaggio, Frammenti di Starbuncle, Libro"
      ],
      "depth": 7,
@@ -2249,7 +2249,7 @@
       "From: Dull Trinket, Diamond, Source Gem"
      ],
      "description_it": [
-      "Crea Amuleto di Mana Boost (enchanting apparatus).",
+      "Crea Amuleto di Mana Boost (apparato di incantamento).",
       "Ingredienti: Gingillo noioso, Diamante, Fonte gemma"
      ],
      "depth": 17,
@@ -2290,7 +2290,7 @@
       "From: Dull Trinket, Diamond, Gold Ingot, Source Gem"
      ],
      "description_it": [
-      "Crea Amuleto di Mana Regen (enchanting apparatus).",
+      "Crea Amuleto di Mana Regen (apparato di incantamento).",
       "Ingredienti: Gingillo noioso, Diamante, Lingotto d'oro, Fonte gemma"
      ],
      "depth": 17,
@@ -2333,7 +2333,7 @@
       "From: Mundane Belt, Sugar, Nether Wart, Blaze Rod, Glowstone Dust, Fermented Spider Eye"
      ],
      "description_it": [
-      "Crea Cintura dei Doni Instabili (enchanting apparatus).",
+      "Crea Cintura dei Doni Instabili (apparato di incantamento).",
       "Ingredienti: Cintura mondana, Zucchero, Verruca del Nether, Verga di blaze, Polvere di luminite, Occhio di ragno fermentato"
      ],
      "depth": 17,
@@ -2381,7 +2381,7 @@
       "From: Source Gem, Iron Ingot, Beetroot Seeds, Dirt"
      ],
      "description_it": [
-      "Crea Essenza della terra (imbuement).",
+      "Crea Essenza della terra (impregnazione).",
       "Ingredienti: Fonte gemma, Lingotto di ferro, Semi di barbabietola, Terra"
      ],
      "depth": 17,
@@ -2423,7 +2423,7 @@
       "From: Ring of Potential, Diamond, Ender Pearl, Source Gem"
      ],
      "description_it": [
-      "Crea Anello di minor sconto (enchanting apparatus).",
+      "Crea Anello di minor sconto (apparato di incantamento).",
       "Ingredienti: Anello del Potenziale, Diamante, Perla di ender, Fonte gemma"
      ],
      "depth": 17,
@@ -2466,7 +2466,7 @@
       "From: Whirlisprig Token, Source Gem, Magebloom Seed, Magebloom, Diamond, Oak Sapling"
      ],
      "description_it": [
-      "Crea Fascino Whirlisprig (enchanting apparatus).",
+      "Crea Fascino Whirlisprig (apparato di incantamento).",
       "Ingredienti: Frammenti di Whirlisprig, Fonte gemma, Seme di Fiore Magico, Magebloom, Diamante, Arboscello di quercia"
      ],
      "depth": 17,
@@ -2513,7 +2513,7 @@
       "From: Wixie Token, Oak Sapling, Emerald, Crafting Table, Brewing Stand"
      ],
      "description_it": [
-      "Crea Fascino Wixie (enchanting apparatus).",
+      "Crea Fascino Wixie (apparato di incantamento).",
       "Ingredienti: Frammenti Wixie, Arboscello di quercia, Smeraldo, Banco da fabbricazione, Alambicco"
      ],
      "depth": 17,
@@ -2556,7 +2556,7 @@
       "From: Iron Boots, Magebloom Fiber"
      ],
      "description_it": [
-      "Crea Arcanist's Treads (enchanting apparatus).",
+      "Crea Arcanist's Treads (apparato di incantamento).",
       "Ingredienti: Stivali di ferro, Fibra di Magebloom"
      ],
      "depth": 18,
@@ -2596,7 +2596,7 @@
       "From: Iron Helmet, Magebloom Fiber"
      ],
      "description_it": [
-      "Crea Arcanist's Hat (enchanting apparatus).",
+      "Crea Arcanist's Hat (apparato di incantamento).",
       "Ingredienti: Elmo di ferro, Fibra di Magebloom"
      ],
      "depth": 18,
@@ -2636,7 +2636,7 @@
       "From: Iron Leggings, Magebloom Fiber"
      ],
      "description_it": [
-      "Crea Arcanist's Pants (enchanting apparatus).",
+      "Crea Arcanist's Pants (apparato di incantamento).",
       "Ingredienti: Gambiere di ferro, Fibra di Magebloom"
      ],
      "depth": 18,
@@ -2676,7 +2676,7 @@
       "From: Iron Chestplate, Magebloom Fiber"
      ],
      "description_it": [
-      "Crea Arcanist's Robes (enchanting apparatus).",
+      "Crea Arcanist's Robes (apparato di incantamento).",
       "Ingredienti: Corazza di ferro, Fibra di Magebloom"
      ],
      "depth": 18,
@@ -2710,13 +2710,13 @@
      "ns": "ars_nouveau",
      "item": "ars_nouveau:battlemage_boots",
      "title": "Craft: Battlemage's Boots",
-     "title_it": "Crea: Battlemage's Boots",
+     "title_it": "Crea: Battlemage's Stivali",
      "description": [
       "Make Battlemage's Boots (enchanting apparatus).",
       "From: Diamond Boots, Magebloom Fiber"
      ],
      "description_it": [
-      "Crea Battlemage's Boots (enchanting apparatus).",
+      "Crea Battlemage's Boots (apparato di incantamento).",
       "Ingredienti: Stivali di diamante, Fibra di Magebloom"
      ],
      "depth": 18,
@@ -2756,7 +2756,7 @@
       "From: Diamond Helmet, Magebloom Fiber"
      ],
      "description_it": [
-      "Crea Battlemage's Hood (enchanting apparatus).",
+      "Crea Battlemage's Hood (apparato di incantamento).",
       "Ingredienti: Elmo di diamante, Fibra di Magebloom"
      ],
      "depth": 18,
@@ -2796,7 +2796,7 @@
       "From: Diamond Leggings, Magebloom Fiber"
      ],
      "description_it": [
-      "Crea Battlemage's Legguards (enchanting apparatus).",
+      "Crea Battlemage's Legguards (apparato di incantamento).",
       "Ingredienti: Gambiere di diamante, Fibra di Magebloom"
      ],
      "depth": 18,
@@ -2836,7 +2836,7 @@
       "From: Diamond Chestplate, Magebloom Fiber"
      ],
      "description_it": [
-      "Crea Battlemage's Gambeson (enchanting apparatus).",
+      "Crea Battlemage's Gambeson (apparato di incantamento).",
       "Ingredienti: Corazza di diamante, Fibra di Magebloom"
      ],
      "depth": 18,
@@ -2876,7 +2876,7 @@
       "From: Source Gem, Flint and Steel, Torch, Gunpowder"
      ],
      "description_it": [
-      "Crea Essenza di fuoco (imbuement).",
+      "Crea Essenza di fuoco (impregnazione).",
       "Ingredienti: Fonte gemma, Acciarino, Torcia, Polvere da sparo"
      ],
      "depth": 18,
@@ -2919,7 +2919,7 @@
       "From: Source Gem, Stone Button, Redstone Dust, Clock"
      ],
      "description_it": [
-      "Crea Essenza di manipolazione (imbuement).",
+      "Crea Essenza di manipolazione (impregnazione).",
       "Ingredienti: Fonte gemma, Pulsante di pietra, Polvere di redstone, Orologio"
      ],
      "depth": 18,
@@ -2962,7 +2962,7 @@
       "From: Book, Iron Shovel, Iron Pickaxe, Iron Axe, Iron Sword"
      ],
      "description_it": [
-      "Crea Libro degli incantesimi per principianti (crafting).",
+      "Crea Libro degli incantesimi per principianti (fabbricazione).",
       "Ingredienti: Libro, Pala di ferro, Piccone di ferro, Ascia di ferro, Spada di ferro"
      ],
      "depth": 18,
@@ -3006,7 +3006,7 @@
       "From: Ring of Lesser Discount, Diamond, Blaze Rod, Source Gem"
      ],
      "description_it": [
-      "Crea Anello di Maggior Sconto (enchanting apparatus).",
+      "Crea Anello di Maggior Sconto (apparato di incantamento).",
       "Ingredienti: Anello di minor sconto, Diamante, Verga di blaze, Fonte gemma"
      ],
      "depth": 18,
@@ -3049,7 +3049,7 @@
       "From: Blank Parchment, Trapped Chest"
      ],
      "description_it": [
-      "Crea Scorrimento elemento: Consenti (crafting).",
+      "Crea Scorrimento elemento: Consenti (fabbricazione).",
       "Ingredienti: Pergamena Bianca, Baule trappola"
      ],
      "depth": 19,
@@ -3089,7 +3089,7 @@
       "From: Novice Spell Book, Obsidian, Diamond, Block of Quartz, Blaze Rod"
      ],
      "description_it": [
-      "Crea Libro degli incantesimi del mago (crafting).",
+      "Crea Libro degli incantesimi del mago (fabbricazione).",
       "Ingredienti: Libro degli incantesimi per principianti, Ossidiana, Diamante, Blocco di quarzo, Verga di blaze"
      ],
      "depth": 19,
@@ -3127,13 +3127,13 @@
      "ns": "ars_nouveau",
      "item": "ars_nouveau:enchanters_fishing_rod",
      "title": "Craft: Enchanter's Fishing Rod",
-     "title_it": "Crea: Enchanter's Fishing Rod",
+     "title_it": "Crea: Enchanter's Fishing Barra",
      "description": [
       "Make Enchanter's Fishing Rod (enchanting apparatus).",
       "From: Fishing Rod, Block of Gold, Source Gem Block"
      ],
      "description_it": [
-      "Crea Enchanter's Fishing Rod (enchanting apparatus).",
+      "Crea Enchanter's Fishing Rod (apparato di incantamento).",
       "Ingredienti: Canna da pesca, Blocco d'oro, Blocco gemma di origine"
      ],
      "depth": 19,
@@ -3175,7 +3175,7 @@
       "From: Leather, Diamond, Block of Gold, Source Gem Block"
      ],
      "description_it": [
-      "Crea Enchanter's Gauntlet (enchanting apparatus).",
+      "Crea Enchanter's Gauntlet (apparato di incantamento).",
       "Ingredienti: Cuoio, Diamante, Blocco d'oro, Blocco gemma di origine"
      ],
      "depth": 19,
@@ -3218,7 +3218,7 @@
       "From: Shield, Block of Gold, Source Gem Block"
      ],
      "description_it": [
-      "Crea Scudo dell'incantatore (enchanting apparatus).",
+      "Crea Scudo dell'incantatore (apparato di incantamento).",
       "Ingredienti: Scudo, Blocco d'oro, Blocco gemma di origine"
      ],
      "depth": 19,
@@ -3260,7 +3260,7 @@
       "From: Diamond Sword, Diamond, Block of Gold, Source Gem Block"
      ],
      "description_it": [
-      "Crea La spada dell'incantatore (enchanting apparatus).",
+      "Crea La spada dell'incantatore (apparato di incantamento).",
       "Ingredienti: Spada di diamante, Diamante, Blocco d'oro, Blocco gemma di origine"
      ],
      "depth": 19,
@@ -3303,7 +3303,7 @@
       "From: Manipulation Essence, Gold Ingot, Piston, Slime Block, Diamond"
      ],
      "description_it": [
-      "Crea Focus di Block Shaping (enchanting apparatus).",
+      "Crea Focus di Block Shaping (apparato di incantamento).",
       "Ingredienti: Essenza di manipolazione, Lingotto d'oro, Pistone, Blocco di gelatina, Diamante"
      ],
      "depth": 19,
@@ -3347,7 +3347,7 @@
       "From: Bow, Source Gem Block, Block of Gold, Manipulation Essence"
      ],
      "description_it": [
-      "Crea Arco dell'Incantatore (enchanting apparatus).",
+      "Crea Arco dell'Incantatore (apparato di incantamento).",
       "Ingredienti: Arco, Blocco gemma di origine, Blocco d'oro, Essenza di manipolazione"
      ],
      "depth": 19,
@@ -3390,7 +3390,7 @@
       "From: Crossbow, Block of Gold, Manipulation Essence, Source Gem Block"
      ],
      "description_it": [
-      "Crea Balestra dell'incantatore (enchanting apparatus).",
+      "Crea Balestra dell'incantatore (apparato di incantamento).",
       "Ingredienti: Balestra, Blocco d'oro, Essenza di manipolazione, Blocco gemma di origine"
      ],
      "depth": 19,
@@ -3427,13 +3427,13 @@
      "ns": "ars_nouveau",
      "item": "ars_nouveau:wand",
      "title": "Craft: Enchanter's Wand",
-     "title_it": "Crea: Enchanter's Wand",
+     "title_it": "Crea: Enchanter's Bacchetta",
      "description": [
       "Make Enchanter's Wand (enchanting apparatus).",
       "From: Blazing Archwood Log, Source Gem, Gold Ingot, Air Essence, Manipulation Essence"
      ],
      "description_it": [
-      "Crea Enchanter's Wand (enchanting apparatus).",
+      "Crea Enchanter's Wand (apparato di incantamento).",
       "Ingredienti: Tronco di Archwood ardente, Fonte gemma, Lingotto d'oro, Essenza dell'Aria, Essenza di manipolazione"
      ],
      "depth": 19,
@@ -3471,13 +3471,13 @@
      "ns": "ars_nouveau",
      "item": "ars_nouveau:alakarkinos_charm",
      "title": "Craft: Alakarkinos Charm",
-     "title_it": "Crea: Alakarkinos Charm",
+     "title_it": "Crea: Alakarkinos Talismano",
      "description": [
       "Make Alakarkinos Charm (enchanting apparatus).",
       "From: Alakarkinos Token, Brush, Angler Pottery Sherd"
      ],
      "description_it": [
-      "Crea Alakarkinos Charm (enchanting apparatus).",
+      "Crea Alakarkinos Charm (apparato di incantamento).",
       "Ingredienti: Alakarkinos Token, Spazzola, Coccio con canna da pesca"
      ],
      "depth": 22,
@@ -3545,13 +3545,13 @@
      "ns": "malum",
      "item": "malum:arcane_charcoal",
      "title": "Craft: Arcane Charcoal",
-     "title_it": "Crea: Arcane Charcoal",
+     "title_it": "Crea: Arcano Charcoal",
      "description": [
       "Make Arcane Charcoal (smelting).",
       "From: Soulwood Log"
      ],
      "description_it": [
-      "Crea Arcane Charcoal (smelting).",
+      "Crea Arcane Charcoal (fusione).",
       "Ingredienti: Soulwood Log"
      ],
      "depth": 1,
@@ -3583,13 +3583,13 @@
      "ns": "malum",
      "item": "malum:astral_weave",
      "title": "Craft: Astral Weave",
-     "title_it": "Crea: Astral Weave",
+     "title_it": "Crea: Astrale Weave",
      "description": [
       "Make Astral Weave (crafting).",
       "From: Block of Astral Weave"
      ],
      "description_it": [
-      "Crea Astral Weave (crafting).",
+      "Crea Astral Weave (fabbricazione).",
       "Ingredienti: Block of Astral Weave"
      ],
      "depth": 1,
@@ -3623,12 +3623,12 @@
      "title": "Craft: Crushed Brilliance",
      "title_it": "Crea: Crushed Brilliance",
      "description": [
-      "Make Crushed Brilliance (crushing).",
-      "From: Brilliant Deepslate"
+      "Obtain Crushed Brilliance for your Age 7 workshop.",
+      "Explore the world or check the recipe viewer for available routes."
      ],
      "description_it": [
-      "Crea Crushed Brilliance (crushing).",
-      "Ingredienti: Brilliant Deepslate"
+      "Ottieni Crushed Brilliance per la tua officina dell'Età del Rinascimento.",
+      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
      ],
      "depth": 1,
      "ingredients": [
@@ -3661,12 +3661,12 @@
      "title": "Craft: Crushed Soulstone",
      "title_it": "Crea: Crushed Soulstone",
      "description": [
-      "Make Crushed Soulstone (crushing).",
-      "From: Deepslate Soulstone Ore"
+      "Obtain Crushed Soulstone for your Age 7 workshop.",
+      "Explore the world or check the recipe viewer for available routes."
      ],
      "description_it": [
-      "Crea Crushed Soulstone (crushing).",
-      "Ingredienti: Deepslate Soulstone Ore"
+      "Ottieni Crushed Soulstone per la tua officina dell'Età del Rinascimento.",
+      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
      ],
      "depth": 1,
      "ingredients": [
@@ -3703,7 +3703,7 @@
       "From: Tainted Rock"
      ],
      "description_it": [
-      "Crea Cut Tainted Rock (stonecutting).",
+      "Crea Cut Tainted Rock (tagliapietre).",
       "Ingredienti: Tainted Rock"
      ],
      "depth": 1,
@@ -3737,11 +3737,11 @@
      "title": "Craft: Polished Tainted Rock",
      "title_it": "Crea: Polished Tainted Rock",
      "description": [
-      "Make Polished Tainted Rock (sandpaper polishing).",
+      "Make Polished Tainted Rock (stonecutting).",
       "From: Tainted Rock"
      ],
      "description_it": [
-      "Crea Polished Tainted Rock (sandpaper polishing).",
+      "Crea Polished Tainted Rock (tagliapietre).",
       "Ingredienti: Tainted Rock"
      ],
      "depth": 1,
@@ -3775,11 +3775,11 @@
      "title": "Craft: Polished Twisted Rock",
      "title_it": "Crea: Polished Twisted Rock",
      "description": [
-      "Make Polished Twisted Rock (sandpaper polishing).",
+      "Make Polished Twisted Rock (stonecutting).",
       "From: Twisted Rock"
      ],
      "description_it": [
-      "Crea Polished Twisted Rock (sandpaper polishing).",
+      "Crea Polished Twisted Rock (tagliapietre).",
       "Ingredienti: Twisted Rock"
      ],
      "depth": 1,
@@ -3817,7 +3817,7 @@
       "From: Block of Rotting Essence"
      ],
      "description_it": [
-      "Crea Rotting Essence (crafting).",
+      "Crea Rotting Essence (fabbricazione).",
       "Ingredienti: Block of Rotting Essence"
      ],
      "depth": 1,
@@ -3855,7 +3855,7 @@
       "From: Tainted Rock"
      ],
      "description_it": [
-      "Crea Smooth Tainted Rock (stonecutting).",
+      "Crea Smooth Tainted Rock (tagliapietre).",
       "Ingredienti: Tainted Rock"
      ],
      "depth": 1,
@@ -3893,7 +3893,7 @@
       "From: Twisted Rock"
      ],
      "description_it": [
-      "Crea Smooth Twisted Rock (smelting).",
+      "Crea Smooth Twisted Rock (fusione).",
       "Ingredienti: Twisted Rock"
      ],
      "depth": 1,
@@ -3925,13 +3925,13 @@
      "ns": "malum",
      "item": "malum:tainted_rock_bricks",
      "title": "Craft: Tainted Rock Bricks",
-     "title_it": "Crea: Tainted Rock Bricks",
+     "title_it": "Crea: Tainted Rock Mattoni",
      "description": [
       "Make Tainted Rock Bricks (stonecutting).",
       "From: Tainted Rock"
      ],
      "description_it": [
-      "Crea Tainted Rock Bricks (stonecutting).",
+      "Crea Tainted Rock Bricks (tagliapietre).",
       "Ingredienti: Tainted Rock"
      ],
      "depth": 1,
@@ -3969,7 +3969,7 @@
       "From: Tainted Rock"
      ],
      "description_it": [
-      "Crea Tainted Rock Item Pedestal (stonecutting).",
+      "Crea Tainted Rock Item Pedestal (tagliapietre).",
       "Ingredienti: Tainted Rock"
      ],
      "depth": 1,
@@ -4007,7 +4007,7 @@
       "From: Twisted Rock"
      ],
      "description_it": [
-      "Crea Twisted Rock Item Pedestal (stonecutting).",
+      "Crea Twisted Rock Item Pedestal (tagliapietre).",
       "Ingredienti: Twisted Rock"
      ],
      "depth": 1,
@@ -4045,7 +4045,7 @@
       "From: Twisted Rock Bricks"
      ],
      "description_it": [
-      "Crea Twisted Rock Tiles (stonecutting).",
+      "Crea Twisted Rock Tiles (tagliapietre).",
       "Ingredienti: Twisted Rock Bricks"
      ],
      "depth": 1,
@@ -4083,7 +4083,7 @@
       "From: Runewood Boards"
      ],
      "description_it": [
-      "Crea Vertical Runewood Boards (crafting).",
+      "Crea Vertical Runewood Boards (fabbricazione).",
       "Ingredienti: Runewood Boards"
      ],
      "depth": 1,
@@ -4115,13 +4115,13 @@
      "ns": "malum",
      "item": "malum:vertical_rustic_runewood_planks",
      "title": "Craft: Vertical Rustic Runewood Planks",
-     "title_it": "Crea: Vertical Rustic Runewood Planks",
+     "title_it": "Crea: Vertical Rustic Runewood Assi",
      "description": [
       "Make Vertical Rustic Runewood Planks (crafting).",
       "From: Rustic Runewood Planks"
      ],
      "description_it": [
-      "Crea Vertical Rustic Runewood Planks (crafting).",
+      "Crea Vertical Rustic Runewood Planks (fabbricazione).",
       "Ingredienti: Rustic Runewood Planks"
      ],
      "depth": 1,
@@ -4153,13 +4153,13 @@
      "ns": "malum",
      "item": "malum:vertical_rustic_soulwood_planks",
      "title": "Craft: Vertical Rustic Soulwood Planks",
-     "title_it": "Crea: Vertical Rustic Soulwood Planks",
+     "title_it": "Crea: Vertical Rustic Soulwood Assi",
      "description": [
       "Make Vertical Rustic Soulwood Planks (crafting).",
       "From: Rustic Soulwood Planks"
      ],
      "description_it": [
-      "Crea Vertical Rustic Soulwood Planks (crafting).",
+      "Crea Vertical Rustic Soulwood Planks (fabbricazione).",
       "Ingredienti: Rustic Soulwood Planks"
      ],
      "depth": 1,
@@ -4197,7 +4197,7 @@
       "From: Soulwood Boards"
      ],
      "description_it": [
-      "Crea Vertical Soulwood Boards (crafting).",
+      "Crea Vertical Soulwood Boards (fabbricazione).",
       "Ingredienti: Soulwood Boards"
      ],
      "depth": 1,
@@ -4235,7 +4235,7 @@
       "From: Block of Warp Flux"
      ],
      "description_it": [
-      "Crea Warp Flux (crafting).",
+      "Crea Warp Flux (fabbricazione).",
       "Ingredienti: Block of Warp Flux"
      ],
      "depth": 1,
@@ -4273,7 +4273,7 @@
       "From: Mass of Blighted Gunk"
      ],
      "description_it": [
-      "Crea Blighted Gunk (crafting).",
+      "Crea Blighted Gunk (fabbricazione).",
       "Ingredienti: Mass of Blighted Gunk"
      ],
      "depth": 2,
@@ -4311,7 +4311,7 @@
       "From: Polished Twisted Rock"
      ],
      "description_it": [
-      "Crea Cut Twisted Rock (stonecutting).",
+      "Crea Cut Twisted Rock (tagliapietre).",
       "Ingredienti: Polished Twisted Rock"
      ],
      "depth": 2,
@@ -4349,7 +4349,7 @@
       "From: Block of Grim Talc"
      ],
      "description_it": [
-      "Crea Grim Talc (crafting).",
+      "Crea Grim Talc (fabbricazione).",
       "Ingredienti: Block of Grim Talc"
      ],
      "depth": 2,
@@ -4387,7 +4387,7 @@
       "From: Block of Hex Ash"
      ],
      "description_it": [
-      "Crea Hex Ash (crafting).",
+      "Crea Hex Ash (fabbricazione).",
       "Ingredienti: Block of Hex Ash"
      ],
      "depth": 2,
@@ -4425,7 +4425,7 @@
       "From: Vertical Runewood Boards"
      ],
      "description_it": [
-      "Crea Runewood Boards (crafting).",
+      "Crea Runewood Boards (fabbricazione).",
       "Ingredienti: Vertical Runewood Boards"
      ],
      "depth": 2,
@@ -4457,13 +4457,13 @@
      "ns": "malum",
      "item": "malum:runewood_planks",
      "title": "Craft: Runewood Planks",
-     "title_it": "Crea: Runewood Planks",
+     "title_it": "Crea: Runewood Assi",
      "description": [
-      "Make Runewood Planks (cutting).",
+      "Make Runewood Planks (crafting).",
       "From: Stripped Runewood Log"
      ],
      "description_it": [
-      "Crea Runewood Planks (cutting).",
+      "Crea Runewood Assi (fabbricazione).",
       "Ingredienti: Stripped Runewood Log"
      ],
      "depth": 2,
@@ -4495,13 +4495,13 @@
      "ns": "malum",
      "item": "malum:runic_tainted_rock_bricks",
      "title": "Craft: Runic Tainted Rock Bricks",
-     "title_it": "Crea: Runic Tainted Rock Bricks",
+     "title_it": "Crea: Runic Tainted Rock Mattoni",
      "description": [
       "Make Runic Tainted Rock Bricks (smelting).",
       "From: Tainted Rock Bricks"
      ],
      "description_it": [
-      "Crea Runic Tainted Rock Bricks (smelting).",
+      "Crea Runic Tainted Rock Bricks (fusione).",
       "Ingredienti: Tainted Rock Bricks"
      ],
      "depth": 2,
@@ -4539,7 +4539,7 @@
       "From: Twisted Rock Tiles"
      ],
      "description_it": [
-      "Crea Runic Twisted Rock Tiles (smelting).",
+      "Crea Runic Twisted Rock Tiles (fusione).",
       "Ingredienti: Twisted Rock Tiles"
      ],
      "depth": 2,
@@ -4577,7 +4577,7 @@
       "From: Vertical Rustic Runewood Planks"
      ],
      "description_it": [
-      "Crea Rustic Runewood Tiles (crafting).",
+      "Crea Rustic Runewood Tiles (fabbricazione).",
       "Ingredienti: Vertical Rustic Runewood Planks"
      ],
      "depth": 2,
@@ -4615,7 +4615,7 @@
       "From: Vertical Rustic Soulwood Planks"
      ],
      "description_it": [
-      "Crea Rustic Soulwood Tiles (crafting).",
+      "Crea Rustic Soulwood Tiles (fabbricazione).",
       "Ingredienti: Vertical Rustic Soulwood Planks"
      ],
      "depth": 2,
@@ -4647,13 +4647,13 @@
      "ns": "malum",
      "item": "malum:small_twisted_rock_bricks",
      "title": "Craft: Small Twisted Rock Bricks",
-     "title_it": "Crea: Small Twisted Rock Bricks",
+     "title_it": "Crea: Small Twisted Rock Mattoni",
      "description": [
       "Make Small Twisted Rock Bricks (stonecutting).",
       "From: Twisted Rock Tiles"
      ],
      "description_it": [
-      "Crea Small Twisted Rock Bricks (stonecutting).",
+      "Crea Small Twisted Rock Bricks (tagliapietre).",
       "Ingredienti: Twisted Rock Tiles"
      ],
      "depth": 2,
@@ -4691,7 +4691,7 @@
       "From: Vertical Soulwood Boards"
      ],
      "description_it": [
-      "Crea Soulwood Boards (crafting).",
+      "Crea Soulwood Boards (fabbricazione).",
       "Ingredienti: Vertical Soulwood Boards"
      ],
      "depth": 2,
@@ -4723,13 +4723,13 @@
      "ns": "malum",
      "item": "malum:soulwood_planks",
      "title": "Craft: Soulwood Planks",
-     "title_it": "Crea: Soulwood Planks",
+     "title_it": "Crea: Soulwood Assi",
      "description": [
-      "Make Soulwood Planks (cutting).",
+      "Make Soulwood Planks (crafting).",
       "From: Stripped Soulwood Log"
      ],
      "description_it": [
-      "Crea Soulwood Planks (cutting).",
+      "Crea Soulwood Assi (fabbricazione).",
       "Ingredienti: Stripped Soulwood Log"
      ],
      "depth": 2,
@@ -4767,7 +4767,7 @@
       "From: Tainted Rock Bricks"
      ],
      "description_it": [
-      "Crea Tainted Rock Tiles (stonecutting).",
+      "Crea Tainted Rock Tiles (tagliapietre).",
       "Ingredienti: Tainted Rock Bricks"
      ],
      "depth": 2,
@@ -4799,13 +4799,13 @@
      "ns": "malum",
      "item": "malum:hallowed_gold_nugget",
      "title": "Craft: Hallowed Gold Nugget",
-     "title_it": "Crea: Hallowed Gold Nugget",
+     "title_it": "Crea: Hallowed Oro Pepita",
      "description": [
       "Make Hallowed Gold Nugget (crafting).",
       "From: Hallowed Gold Ingot"
      ],
      "description_it": [
-      "Crea Hallowed Gold Nugget (crafting).",
+      "Crea Hallowed Gold Nugget (fabbricazione).",
       "Ingredienti: Hallowed Gold Ingot"
      ],
      "depth": 3,
@@ -4839,11 +4839,11 @@
      "title": "Craft: Runewood Door",
      "title_it": "Crea: Runewood Door",
      "description": [
-      "Make Runewood Door (cutting).",
+      "Make Runewood Door (crafting).",
       "From: Runewood Planks"
      ],
      "description_it": [
-      "Crea Runewood Door (cutting).",
+      "Crea Runewood Door (fabbricazione).",
       "Ingredienti: Runewood Planks"
      ],
      "depth": 3,
@@ -4875,13 +4875,13 @@
      "ns": "malum",
      "item": "malum:runic_small_twisted_rock_bricks",
      "title": "Craft: Runic Small Twisted Rock Bricks",
-     "title_it": "Crea: Runic Small Twisted Rock Bricks",
+     "title_it": "Crea: Runic Small Twisted Rock Mattoni",
      "description": [
       "Make Runic Small Twisted Rock Bricks (smelting).",
       "From: Small Twisted Rock Bricks"
      ],
      "description_it": [
-      "Crea Runic Small Twisted Rock Bricks (smelting).",
+      "Crea Runic Small Twisted Rock Bricks (fusione).",
       "Ingredienti: Small Twisted Rock Bricks"
      ],
      "depth": 3,
@@ -4919,7 +4919,7 @@
       "From: Runic Tainted Rock Bricks"
      ],
      "description_it": [
-      "Crea Runic Tainted Rock Tiles (stonecutting).",
+      "Crea Runic Tainted Rock Tiles (tagliapietre).",
       "Ingredienti: Runic Tainted Rock Bricks"
      ],
      "depth": 3,
@@ -4951,13 +4951,13 @@
      "ns": "malum",
      "item": "malum:rustic_runewood_planks",
      "title": "Craft: Rustic Runewood Planks",
-     "title_it": "Crea: Rustic Runewood Planks",
+     "title_it": "Crea: Rustic Runewood Assi",
      "description": [
       "Make Rustic Runewood Planks (crafting).",
       "From: Rustic Runewood Tiles"
      ],
      "description_it": [
-      "Crea Rustic Runewood Planks (crafting).",
+      "Crea Rustic Runewood Planks (fabbricazione).",
       "Ingredienti: Rustic Runewood Tiles"
      ],
      "depth": 3,
@@ -4989,13 +4989,13 @@
      "ns": "malum",
      "item": "malum:rustic_soulwood_planks",
      "title": "Craft: Rustic Soulwood Planks",
-     "title_it": "Crea: Rustic Soulwood Planks",
+     "title_it": "Crea: Rustic Soulwood Assi",
      "description": [
       "Make Rustic Soulwood Planks (crafting).",
       "From: Rustic Soulwood Tiles"
      ],
      "description_it": [
-      "Crea Rustic Soulwood Planks (crafting).",
+      "Crea Rustic Soulwood Planks (fabbricazione).",
       "Ingredienti: Rustic Soulwood Tiles"
      ],
      "depth": 3,
@@ -5027,13 +5027,13 @@
      "ns": "malum",
      "item": "malum:small_tainted_rock_bricks",
      "title": "Craft: Small Tainted Rock Bricks",
-     "title_it": "Crea: Small Tainted Rock Bricks",
+     "title_it": "Crea: Small Tainted Rock Mattoni",
      "description": [
       "Make Small Tainted Rock Bricks (stonecutting).",
       "From: Tainted Rock Tiles"
      ],
      "description_it": [
-      "Crea Small Tainted Rock Bricks (stonecutting).",
+      "Crea Small Tainted Rock Bricks (tagliapietre).",
       "Ingredienti: Tainted Rock Tiles"
      ],
      "depth": 3,
@@ -5065,13 +5065,13 @@
      "ns": "malum",
      "item": "malum:soul_stained_steel_axe",
      "title": "Craft: Soulstained Steel Axe",
-     "title_it": "Crea: Soulstained Steel Axe",
+     "title_it": "Crea: Soulstained Acciaio Ascia",
      "description": [
       "Make Soulstained Steel Axe (crafting).",
       "From: Soulstained Steel Ingot, Stick"
      ],
      "description_it": [
-      "Crea Soulstained Steel Axe (crafting).",
+      "Crea Soulstained Steel Axe (fabbricazione).",
       "Ingredienti: Soulstained Steel Ingot, Bastone"
      ],
      "depth": 3,
@@ -5105,13 +5105,13 @@
      "ns": "malum",
      "item": "malum:soul_stained_steel_hoe",
      "title": "Craft: Soulstained Steel Hoe",
-     "title_it": "Crea: Soulstained Steel Hoe",
+     "title_it": "Crea: Soulstained Acciaio Zappa",
      "description": [
       "Make Soulstained Steel Hoe (crafting).",
       "From: Soulstained Steel Ingot, Stick"
      ],
      "description_it": [
-      "Crea Soulstained Steel Hoe (crafting).",
+      "Crea Soulstained Steel Hoe (fabbricazione).",
       "Ingredienti: Soulstained Steel Ingot, Bastone"
      ],
      "depth": 3,
@@ -5145,13 +5145,13 @@
      "ns": "malum",
      "item": "malum:soul_stained_steel_knife",
      "title": "Craft: Soulstained Steel Knife",
-     "title_it": "Crea: Soulstained Steel Knife",
+     "title_it": "Crea: Soulstained Acciaio Knife",
      "description": [
       "Make Soulstained Steel Knife (crafting).",
       "From: Soulstained Steel Ingot, Stick"
      ],
      "description_it": [
-      "Crea Soulstained Steel Knife (crafting).",
+      "Crea Soulstained Steel Knife (fabbricazione).",
       "Ingredienti: Soulstained Steel Ingot, Bastone"
      ],
      "depth": 3,
@@ -5185,13 +5185,13 @@
      "ns": "malum",
      "item": "malum:soul_stained_steel_nugget",
      "title": "Craft: Soulstained Steel Nugget",
-     "title_it": "Crea: Soulstained Steel Nugget",
+     "title_it": "Crea: Soulstained Acciaio Pepita",
      "description": [
       "Make Soulstained Steel Nugget (crafting).",
       "From: Soulstained Steel Ingot"
      ],
      "description_it": [
-      "Crea Soulstained Steel Nugget (crafting).",
+      "Crea Soulstained Steel Nugget (fabbricazione).",
       "Ingredienti: Soulstained Steel Ingot"
      ],
      "depth": 3,
@@ -5223,13 +5223,13 @@
      "ns": "malum",
      "item": "malum:soul_stained_steel_pickaxe",
      "title": "Craft: Soulstained Steel Pickaxe",
-     "title_it": "Crea: Soulstained Steel Pickaxe",
+     "title_it": "Crea: Soulstained Acciaio Piccone",
      "description": [
       "Make Soulstained Steel Pickaxe (crafting).",
       "From: Soulstained Steel Ingot, Stick"
      ],
      "description_it": [
-      "Crea Soulstained Steel Pickaxe (crafting).",
+      "Crea Soulstained Steel Pickaxe (fabbricazione).",
       "Ingredienti: Soulstained Steel Ingot, Bastone"
      ],
      "depth": 3,
@@ -5263,13 +5263,13 @@
      "ns": "malum",
      "item": "malum:soul_stained_steel_shovel",
      "title": "Craft: Soulstained Steel Shovel",
-     "title_it": "Crea: Soulstained Steel Shovel",
+     "title_it": "Crea: Soulstained Acciaio Pala",
      "description": [
       "Make Soulstained Steel Shovel (crafting).",
       "From: Soulstained Steel Ingot, Stick"
      ],
      "description_it": [
-      "Crea Soulstained Steel Shovel (crafting).",
+      "Crea Soulstained Steel Shovel (fabbricazione).",
       "Ingredienti: Soulstained Steel Ingot, Bastone"
      ],
      "depth": 3,
@@ -5303,13 +5303,13 @@
      "ns": "malum",
      "item": "malum:soul_stained_steel_sword",
      "title": "Craft: Soulstained Steel Sword",
-     "title_it": "Crea: Soulstained Steel Sword",
+     "title_it": "Crea: Soulstained Acciaio Spada",
      "description": [
       "Make Soulstained Steel Sword (crafting).",
       "From: Soulstained Steel Ingot, Stick"
      ],
      "description_it": [
-      "Crea Soulstained Steel Sword (crafting).",
+      "Crea Soulstained Steel Sword (fabbricazione).",
       "Ingredienti: Soulstained Steel Ingot, Bastone"
      ],
      "depth": 3,
@@ -5345,11 +5345,11 @@
      "title": "Craft: Soulwood Door",
      "title_it": "Crea: Soulwood Door",
      "description": [
-      "Make Soulwood Door (cutting).",
+      "Make Soulwood Door (crafting).",
       "From: Soulwood Planks"
      ],
      "description_it": [
-      "Crea Soulwood Door (cutting).",
+      "Crea Soulwood Door (fabbricazione).",
       "Ingredienti: Soulwood Planks"
      ],
      "depth": 3,
@@ -5387,7 +5387,7 @@
       "From: Runewood Planks, Soulwoven Silk"
      ],
      "description_it": [
-      "Crea Soulwoven Banner (crafting).",
+      "Crea Soulwoven Banner (fabbricazione).",
       "Ingredienti: Runewood Planks, Soulwoven Silk"
      ],
      "depth": 3,
@@ -5420,13 +5420,13 @@
      "ns": "malum",
      "item": "malum:spirit_altar",
      "title": "Craft: Spirit Altar",
-     "title_it": "Crea: Spirit Altar",
+     "title_it": "Crea: Spirito Altare",
      "description": [
       "Make Spirit Altar (crafting).",
       "From: Refined Soulstone, Gold Ingot, Runewood Planks"
      ],
      "description_it": [
-      "Crea Spirit Altar (crafting).",
+      "Crea Spirit Altar (fabbricazione).",
       "Ingredienti: Refined Soulstone, Lingotto d'oro, Runewood Planks"
      ],
      "depth": 3,
@@ -5462,13 +5462,13 @@
      "ns": "malum",
      "item": "malum:totemic_staff",
      "title": "Craft: Totemic Staff",
-     "title_it": "Crea: Totemic Staff",
+     "title_it": "Crea: Totemic Bastone",
      "description": [
       "Make Totemic Staff (crafting).",
       "From: Runewood Planks, Stick"
      ],
      "description_it": [
-      "Crea Totemic Staff (crafting).",
+      "Crea Totemic Staff (fabbricazione).",
       "Ingredienti: Runewood Planks, Bastone"
      ],
      "depth": 3,
@@ -5502,13 +5502,13 @@
      "ns": "malum",
      "item": "malum:twisted_rock_bricks",
      "title": "Craft: Twisted Rock Bricks",
-     "title_it": "Crea: Twisted Rock Bricks",
+     "title_it": "Crea: Twisted Rock Mattoni",
      "description": [
       "Make Twisted Rock Bricks (stonecutting).",
       "From: Small Twisted Rock Bricks"
      ],
      "description_it": [
-      "Crea Twisted Rock Bricks (stonecutting).",
+      "Crea Twisted Rock Bricks (tagliapietre).",
       "Ingredienti: Small Twisted Rock Bricks"
      ],
      "depth": 3,
@@ -5540,13 +5540,13 @@
      "ns": "malum",
      "item": "malum:vertical_runewood_planks",
      "title": "Craft: Vertical Runewood Planks",
-     "title_it": "Crea: Vertical Runewood Planks",
+     "title_it": "Crea: Vertical Runewood Assi",
      "description": [
       "Make Vertical Runewood Planks (crafting).",
       "From: Runewood Planks"
      ],
      "description_it": [
-      "Crea Vertical Runewood Planks (crafting).",
+      "Crea Vertical Runewood Planks (fabbricazione).",
       "Ingredienti: Runewood Planks"
      ],
      "depth": 3,
@@ -5578,13 +5578,13 @@
      "ns": "malum",
      "item": "malum:vertical_soulwood_planks",
      "title": "Craft: Vertical Soulwood Planks",
-     "title_it": "Crea: Vertical Soulwood Planks",
+     "title_it": "Crea: Vertical Soulwood Assi",
      "description": [
       "Make Vertical Soulwood Planks (crafting).",
       "From: Soulwood Planks"
      ],
      "description_it": [
-      "Crea Vertical Soulwood Planks (crafting).",
+      "Crea Vertical Soulwood Planks (fabbricazione).",
       "Ingredienti: Soulwood Planks"
      ],
      "depth": 3,
@@ -5622,7 +5622,7 @@
       "From: Runewood Planks, Hex Ash, Hallowed Gold Ingot"
      ],
      "description_it": [
-      "Crea Weaver's Workbench (crafting).",
+      "Crea Weaver's Workbench (fabbricazione).",
       "Ingredienti: Runewood Planks, Hex Ash, Hallowed Gold Ingot"
      ],
      "depth": 3,
@@ -5658,13 +5658,13 @@
      "ns": "malum",
      "item": "malum:ornate_necklace",
      "title": "Craft: Ornate Necklace",
-     "title_it": "Crea: Ornate Necklace",
+     "title_it": "Crea: Ornate Collana",
      "description": [
       "Make Ornate Necklace (crafting).",
       "From: String, Soulstained Steel Ingot"
      ],
      "description_it": [
-      "Crea Ornate Necklace (crafting).",
+      "Crea Ornate Necklace (fabbricazione).",
       "Ingredienti: Cordicella, Soulstained Steel Ingot"
      ],
      "depth": 4,
@@ -5703,7 +5703,7 @@
       "From: Runewood Board Slab, Runewood Planks"
      ],
      "description_it": [
-      "Crea Runewood Item Pedestal (crafting).",
+      "Crea Runewood Item Pedestal (fabbricazione).",
       "Ingredienti: Runewood Board Slab, Runewood Planks"
      ],
      "depth": 4,
@@ -5742,7 +5742,7 @@
       "From: Vertical Runewood Planks"
      ],
      "description_it": [
-      "Crea Runewood Tiles (crafting).",
+      "Crea Runewood Tiles (fabbricazione).",
       "Ingredienti: Vertical Runewood Planks"
      ],
      "depth": 4,
@@ -5774,13 +5774,13 @@
      "ns": "malum",
      "item": "malum:runic_small_tainted_rock_bricks",
      "title": "Craft: Runic Small Tainted Rock Bricks",
-     "title_it": "Crea: Runic Small Tainted Rock Bricks",
+     "title_it": "Crea: Runic Small Tainted Rock Mattoni",
      "description": [
       "Make Runic Small Tainted Rock Bricks (smelting).",
       "From: Small Tainted Rock Bricks"
      ],
      "description_it": [
-      "Crea Runic Small Tainted Rock Bricks (smelting).",
+      "Crea Runic Small Tainted Rock Bricks (fusione).",
       "Ingredienti: Small Tainted Rock Bricks"
      ],
      "depth": 4,
@@ -5812,13 +5812,13 @@
      "ns": "malum",
      "item": "malum:runic_twisted_rock_bricks",
      "title": "Craft: Runic Twisted Rock Bricks",
-     "title_it": "Crea: Runic Twisted Rock Bricks",
+     "title_it": "Crea: Runic Twisted Rock Mattoni",
      "description": [
       "Make Runic Twisted Rock Bricks (stonecutting).",
       "From: Runic Small Twisted Rock Bricks"
      ],
      "description_it": [
-      "Crea Runic Twisted Rock Bricks (stonecutting).",
+      "Crea Runic Twisted Rock Bricks (tagliapietre).",
       "Ingredienti: Runic Small Twisted Rock Bricks"
      ],
      "depth": 4,
@@ -5856,7 +5856,7 @@
       "From: Soulwood Board Slab, Soulwood Planks"
      ],
      "description_it": [
-      "Crea Soulwood Item Pedestal (crafting).",
+      "Crea Soulwood Item Pedestal (fabbricazione).",
       "Ingredienti: Soulwood Board Slab, Soulwood Planks"
      ],
      "depth": 4,
@@ -5895,7 +5895,7 @@
       "From: Vertical Soulwood Planks"
      ],
      "description_it": [
-      "Crea Soulwood Tiles (crafting).",
+      "Crea Soulwood Tiles (fabbricazione).",
       "Ingredienti: Vertical Soulwood Planks"
      ],
      "depth": 4,
@@ -5933,7 +5933,7 @@
       "From: Hallowed Gold Nugget, Runewood Item Pedestal"
      ],
      "description_it": [
-      "Crea Gilded Runewood Item Pedestal (crafting).",
+      "Crea Gilded Runewood Item Pedestal (fabbricazione).",
       "Ingredienti: Hallowed Gold Nugget, Runewood Item Pedestal"
      ],
      "depth": 5,
@@ -5973,7 +5973,7 @@
       "From: Soulstained Steel Nugget, Soulwood Item Pedestal"
      ],
      "description_it": [
-      "Crea Ornate Soulwood Item Pedestal (crafting).",
+      "Crea Ornate Soulwood Item Pedestal (fabbricazione).",
       "Ingredienti: Soulstained Steel Nugget, Soulwood Item Pedestal"
      ],
      "depth": 5,
@@ -6013,7 +6013,7 @@
       "From: Leather, Soulstained Steel Ingot, Block of Soulstained Steel"
      ],
      "description_it": [
-      "Crea Elaborate Brooch (crafting).",
+      "Crea Elaborate Brooch (fabbricazione).",
       "Ingredienti: Cuoio, Soulstained Steel Ingot, Block of Soulstained Steel"
      ],
      "depth": 6,
@@ -6047,13 +6047,13 @@
      "ns": "malum",
      "item": "malum:gilded_belt",
      "title": "Craft: Gilded Belt",
-     "title_it": "Crea: Gilded Belt",
+     "title_it": "Crea: Gilded Cintura",
      "description": [
       "Make Gilded Belt (crafting).",
       "From: Leather, Hallowed Gold Ingot, Refined Soulstone"
      ],
      "description_it": [
-      "Crea Gilded Belt (crafting).",
+      "Crea Gilded Belt (fabbricazione).",
       "Ingredienti: Cuoio, Hallowed Gold Ingot, Refined Soulstone"
      ],
      "depth": 6,
@@ -6088,13 +6088,13 @@
      "ns": "malum",
      "item": "malum:gilded_ring",
      "title": "Craft: Gilded Ring",
-     "title_it": "Crea: Gilded Ring",
+     "title_it": "Crea: Gilded Anello",
      "description": [
       "Make Gilded Ring (crafting).",
       "From: Hallowed Gold Ingot, Leather"
      ],
      "description_it": [
-      "Crea Gilded Ring (crafting).",
+      "Crea Gilded Ring (fabbricazione).",
       "Ingredienti: Hallowed Gold Ingot, Cuoio"
      ],
      "depth": 6,
@@ -6127,13 +6127,13 @@
      "ns": "malum",
      "item": "malum:ornate_ring",
      "title": "Craft: Ornate Ring",
-     "title_it": "Crea: Ornate Ring",
+     "title_it": "Crea: Ornate Anello",
      "description": [
       "Make Ornate Ring (crafting).",
       "From: Soulstained Steel Ingot, Leather"
      ],
      "description_it": [
-      "Crea Ornate Ring (crafting).",
+      "Crea Ornate Ring (fabbricazione).",
       "Ingredienti: Soulstained Steel Ingot, Cuoio"
      ],
      "depth": 6,
@@ -6172,7 +6172,7 @@
       "From: Leather, Hallowed Gold Ingot, Block of Hallowed Gold"
      ],
      "description_it": [
-      "Crea Runic Brooch (crafting).",
+      "Crea Runic Brooch (fabbricazione).",
       "Ingredienti: Cuoio, Hallowed Gold Ingot, Block of Hallowed Gold"
      ],
      "depth": 6,
@@ -6212,7 +6212,7 @@
       "From: Iron Ingot, Refined Soulstone, Stick"
      ],
      "description_it": [
-      "Crea Crude Scythe (crafting).",
+      "Crea Crude Scythe (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Refined Soulstone, Bastone"
      ],
      "depth": 17,
@@ -6288,7 +6288,7 @@
       "From: Raw Mithril"
      ],
      "description_it": [
-      "Crea Mithril Scrap (blasting).",
+      "Crea Mithril Scrap (fusione in altoforno).",
       "Ingredienti: Raw Mithril"
      ],
      "depth": 1,
@@ -6326,7 +6326,7 @@
       "From: Amethyst Shard, Mithril Scrap"
      ],
      "description_it": [
-      "Crea Anello dell'Opportunità (crafting).",
+      "Crea Anello dell'Opportunità (fabbricazione).",
       "Ingredienti: Scheggia di ametista, Mithril Scrap"
      ],
      "depth": 2,
@@ -6366,7 +6366,7 @@
       "From: Bottle o' Enchanting, Mithril Scrap"
      ],
      "description_it": [
-      "Crea Anello con lastra di pietra di smeraldo (crafting).",
+      "Crea Anello con lastra di pietra di smeraldo (fabbricazione).",
       "Ingredienti: Ampolla d'esperienza, Mithril Scrap"
      ],
      "depth": 2,
@@ -6406,7 +6406,7 @@
       "From: Cinder Essence, Mithril Scrap"
      ],
      "description_it": [
-      "Crea Anello del Fuoco (crafting).",
+      "Crea Anello del Fuoco (fabbricazione).",
       "Ingredienti: Essenza di cenere, Mithril Scrap"
      ],
      "depth": 2,
@@ -6445,7 +6445,7 @@
       "From: Permafrost Shard, Mithril Scrap"
      ],
      "description_it": [
-      "Crea Anello del Gelo (crafting).",
+      "Crea Anello del Gelo (fabbricazione).",
       "Ingredienti: Frammento di permafrost, Mithril Scrap"
      ],
      "depth": 2,
@@ -6484,7 +6484,7 @@
       "From: Bucket, Mithril Scrap"
      ],
      "description_it": [
-      "Crea Anello dell'affinità %s (crafting).",
+      "Crea Anello dell'affinità %s (fabbricazione).",
       "Ingredienti: Secchio, Mithril Scrap"
      ],
      "depth": 3,
@@ -6524,7 +6524,7 @@
       "From: Chain, Mithril Scrap, Mithril Ingot"
      ],
      "description_it": [
-      "Crea Amuleto della concentrazione (crafting).",
+      "Crea Amuleto della concentrazione (fabbricazione).",
       "Ingredienti: Catena, Mithril Scrap, Mithril Ingot"
      ],
      "depth": 3,
@@ -6566,7 +6566,7 @@
       "From: Dragonskin, Obsidian, Ruined Book"
      ],
      "description_it": [
-      "Crea Libro degli incantesimi di pelle di drago (crafting).",
+      "Crea Libro degli incantesimi di pelle di drago (fabbricazione).",
       "Ingredienti: Pelle di drago, Ossidiana, Libro rovinato"
      ],
      "depth": 3,
@@ -6606,7 +6606,7 @@
       "From: Blaze Rod, Blank Runestone"
      ],
      "description_it": [
-      "Crea Runa del fuoco (crafting).",
+      "Crea Runa del fuoco (fabbricazione).",
       "Ingredienti: Verga di blaze, Pietra runica vuota"
      ],
      "depth": 3,
@@ -6645,7 +6645,7 @@
       "From: Gold Ingot, Arcane Essence, Hogskin"
      ],
      "description_it": [
-      "Crea Il libro degli incantesimi dell'apprendista (crafting).",
+      "Crea Il libro degli incantesimi dell'apprendista (fabbricazione).",
       "Ingredienti: Lingotto d'oro, Essenza Arcana, Pelle di cinghiale"
      ],
      "depth": 3,
@@ -6685,7 +6685,7 @@
       "From: Arcane Essence, White Wool"
      ],
      "description_it": [
-      "Crea Tela Arcana (crafting).",
+      "Crea Tela Arcana (fabbricazione).",
       "Ingredienti: Essenza Arcana, Lana bianca"
      ],
      "depth": 3,
@@ -6724,7 +6724,7 @@
       "From: Fire Rune, Shriving Stone"
      ],
      "description_it": [
-      "Crea Pietra runica vuota (crafting).",
+      "Crea Pietra runica vuota (fabbricazione).",
       "Ingredienti: Runa del fuoco, Pietra Shriving"
      ],
      "depth": 4,
@@ -6763,7 +6763,7 @@
       "From: String, Mithril Scrap, Skeleton Skull"
      ],
      "description_it": [
-      "Crea Talismano del prestigiatore (crafting).",
+      "Crea Talismano del prestigiatore (fabbricazione).",
       "Ingredienti: Cordicella, Mithril Scrap, Teschio di scheletro"
      ],
      "depth": 4,
@@ -6797,13 +6797,13 @@
      "ns": "irons_spellbooks",
      "item": "irons_spellbooks:cursed_doll_spell_book",
      "title": "Craft: Vampiric Spell Book",
-     "title_it": "Crea: Vampiric Spell Book",
+     "title_it": "Crea: Vampiric Spell Libro",
      "description": [
       "Make Vampiric Spell Book (crafting).",
       "From: Arcane Ingot, Bloody Vellum, Ruined Book"
      ],
      "description_it": [
-      "Crea Vampiric Spell Book (crafting).",
+      "Crea Vampiric Spell Book (fabbricazione).",
       "Ingredienti: Lingotto Arcano, Bloody Vellum, Libro rovinato"
      ],
      "depth": 4,
@@ -6837,13 +6837,13 @@
      "ns": "irons_spellbooks",
      "item": "irons_spellbooks:ice_spell_book",
      "title": "Craft: Frostbranded Book",
-     "title_it": "Crea: Frostbranded Book",
+     "title_it": "Crea: Frostbranded Libro",
      "description": [
       "Make Frostbranded Book (crafting).",
       "From: Ice Venom Vial, Mithril Scrap, Ruined Book, Arcane Cloth"
      ],
      "description_it": [
-      "Crea Frostbranded Book (crafting).",
+      "Crea Frostbranded Book (fabbricazione).",
       "Ingredienti: Ice Venom Vial, Mithril Scrap, Libro rovinato, Tela Arcana"
      ],
      "depth": 4,
@@ -6885,7 +6885,7 @@
       "From: Arcane Cloth, Netherite Ingot, Blood Vial, Ruined Book, Bottle o' Lightning"
      ],
      "description_it": [
-      "Crea Antico Codice (crafting).",
+      "Crea Antico Codice (fabbricazione).",
       "Ingredienti: Tela Arcana, Lingotto di netherite, Fiala di sangue, Libro rovinato, Bottiglia di Fulmine"
      ],
      "depth": 4,
@@ -6928,7 +6928,7 @@
       "From: Hay Bale, Arcane Cloth"
      ],
      "description_it": [
-      "Crea Stivali da spaventapasseri (crafting).",
+      "Crea Stivali da spaventapasseri (fabbricazione).",
       "Ingredienti: Balla di fieno, Tela Arcana"
      ],
      "depth": 4,
@@ -6968,7 +6968,7 @@
       "From: Arcane Ingot, Cinder Essence, Mithril Ingot"
      ],
      "description_it": [
-      "Crea Sfera di potenziamento vuota (crafting).",
+      "Crea Sfera di potenziamento vuota (fabbricazione).",
       "Ingredienti: Lingotto Arcano, Essenza di cenere, Mithril Ingot"
      ],
      "depth": 4,
@@ -7009,7 +7009,7 @@
       "From: Arcane Ingot, Mithril Ingot"
      ],
      "description_it": [
-      "Crea Weapon Parts (crafting).",
+      "Crea Weapon Parts (fabbricazione).",
       "Ingredienti: Lingotto Arcano, Mithril Ingot"
      ],
      "depth": 4,
@@ -7043,13 +7043,13 @@
      "ns": "irons_spellbooks",
      "item": "irons_spellbooks:wizard_boots",
      "title": "Craft: Wizard Boots",
-     "title_it": "Crea: Wizard Boots",
+     "title_it": "Crea: Mago Stivali",
      "description": [
       "Make Wizard Boots (crafting).",
       "From: Arcane Cloth"
      ],
      "description_it": [
-      "Crea Wizard Boots (crafting).",
+      "Crea Wizard Boots (fabbricazione).",
       "Ingredienti: Tela Arcana"
      ],
      "depth": 4,
@@ -7081,13 +7081,13 @@
      "ns": "irons_spellbooks",
      "item": "irons_spellbooks:wizard_chestplate",
      "title": "Craft: Wizard Robes",
-     "title_it": "Crea: Wizard Robes",
+     "title_it": "Crea: Mago Robes",
      "description": [
       "Make Wizard Robes (crafting).",
       "From: Arcane Cloth"
      ],
      "description_it": [
-      "Crea Wizard Robes (crafting).",
+      "Crea Wizard Robes (fabbricazione).",
       "Ingredienti: Tela Arcana"
      ],
      "depth": 4,
@@ -7119,13 +7119,13 @@
      "ns": "irons_spellbooks",
      "item": "irons_spellbooks:wizard_helmet",
      "title": "Craft: Wizard Helmet",
-     "title_it": "Crea: Wizard Helmet",
+     "title_it": "Crea: Mago Elmo",
      "description": [
       "Make Wizard Helmet (crafting).",
       "From: Arcane Cloth"
      ],
      "description_it": [
-      "Crea Wizard Helmet (crafting).",
+      "Crea Wizard Helmet (fabbricazione).",
       "Ingredienti: Tela Arcana"
      ],
      "depth": 4,
@@ -7157,13 +7157,13 @@
      "ns": "irons_spellbooks",
      "item": "irons_spellbooks:wizard_leggings",
      "title": "Craft: Wizard Leggings",
-     "title_it": "Crea: Wizard Leggings",
+     "title_it": "Crea: Mago Gambali",
      "description": [
       "Make Wizard Leggings (crafting).",
       "From: Arcane Cloth"
      ],
      "description_it": [
-      "Crea Wizard Leggings (crafting).",
+      "Crea Wizard Leggings (fabbricazione).",
       "Ingredienti: Tela Arcana"
      ],
      "depth": 4,
@@ -7201,7 +7201,7 @@
       "From: Amethyst Shard, Chain, Weapon Parts"
      ],
      "description_it": [
-      "Crea Stocco di ametista (crafting).",
+      "Crea Stocco di ametista (fabbricazione).",
       "Ingredienti: Scheggia di ametista, Catena, Weapon Parts"
      ],
      "depth": 5,
@@ -7243,7 +7243,7 @@
       "From: Blood Vial, Blank Runestone"
      ],
      "description_it": [
-      "Crea Runa del sangue (crafting).",
+      "Crea Runa del sangue (fabbricazione).",
       "Ingredienti: Fiala di sangue, Pietra runica vuota"
      ],
      "depth": 5,
@@ -7282,7 +7282,7 @@
       "From: Mithril Ingot, Ice Venom Vial, Ice, Weapon Parts"
      ],
      "description_it": [
-      "Crea Boreal Blade (crafting).",
+      "Crea Boreal Blade (fabbricazione).",
       "Ingredienti: Mithril Ingot, Ice Venom Vial, Ghiaccio, Weapon Parts"
      ],
      "depth": 5,
@@ -7325,7 +7325,7 @@
       "From: Spore Blossom, Arcane Cloth, Honey Bottle, Rotten Spell Book, Amethyst Cluster, Glow Ink Sac"
      ],
      "description_it": [
-      "Crea Tomo druidico (crafting).",
+      "Crea Tomo druidico (fabbricazione).",
       "Ingredienti: Fiore sporifero, Tela Arcana, Ampolla di miele, Libro degli incantesimi marcio, Aggregato di ametista, Sacca d'inchiostro luminescente"
      ],
      "depth": 5,
@@ -7370,7 +7370,7 @@
       "From: Ender Pearl, Blank Runestone"
      ],
      "description_it": [
-      "Crea Runa dell'Ender (crafting).",
+      "Crea Runa dell'Ender (fabbricazione).",
       "Ingredienti: Perla di ender, Pietra runica vuota"
      ],
      "depth": 5,
@@ -7403,13 +7403,13 @@
      "ns": "irons_spellbooks",
      "item": "irons_spellbooks:expulsion_ring",
      "title": "Craft: Ring of Expulsion",
-     "title_it": "Crea: Ring of Expulsion",
+     "title_it": "Crea: Anello of Expulsion",
      "description": [
       "Make Ring of Expulsion (crafting).",
       "From: Wind Charge, Mithril Scrap"
      ],
      "description_it": [
-      "Crea Ring of Expulsion (crafting).",
+      "Crea Ring of Expulsion (fabbricazione).",
       "Ingredienti: Raffica di vento, Mithril Scrap"
      ],
      "depth": 5,
@@ -7449,7 +7449,7 @@
       "From: Divine Pearl, Blank Runestone"
      ],
      "description_it": [
-      "Crea Sacra Runa (crafting).",
+      "Crea Sacra Runa (fabbricazione).",
       "Ingredienti: Perla Divina, Pietra runica vuota"
      ],
      "depth": 5,
@@ -7488,7 +7488,7 @@
       "From: Frozen Bone, Blank Runestone"
      ],
      "description_it": [
-      "Crea Runa del ghiaccio (crafting).",
+      "Crea Runa del ghiaccio (fabbricazione).",
       "Ingredienti: Osso congelato, Pietra runica vuota"
      ],
      "depth": 5,
@@ -7527,7 +7527,7 @@
       "From: Bottle o' Lightning, Blank Runestone"
      ],
      "description_it": [
-      "Crea Runa del Fulmine (crafting).",
+      "Crea Runa del Fulmine (fabbricazione).",
       "Ingredienti: Bottiglia di Fulmine, Pietra runica vuota"
      ],
      "depth": 5,
@@ -7566,7 +7566,7 @@
       "From: Poisonous Potato, Blank Runestone"
      ],
      "description_it": [
-      "Crea Runa della natura (crafting).",
+      "Crea Runa della natura (fabbricazione).",
       "Ingredienti: Patata velenosa, Pietra runica vuota"
      ],
      "depth": 5,
@@ -7606,7 +7606,7 @@
       "From: Wizard Robes, Fire Rune, Arcane Essence"
      ],
      "description_it": [
-      "Crea Veste da piromante (crafting).",
+      "Crea Veste da piromante (fabbricazione).",
       "Ingredienti: Wizard Robes, Runa del fuoco, Essenza Arcana"
      ],
      "depth": 5,
@@ -7647,7 +7647,7 @@
       "From: Nether Quartz, Mithril Ingot, Weapon Parts, Bottle o' Lightning"
      ],
      "description_it": [
-      "Crea Twilight Gale (crafting).",
+      "Crea Twilight Gale (fabbricazione).",
       "Ingredienti: Quarzo del Nether, Mithril Ingot, Weapon Parts, Bottiglia di Fulmine"
      ],
      "depth": 5,
@@ -7690,7 +7690,7 @@
       "From: Leather, Amethyst Shard"
      ],
      "description_it": [
-      "Crea Fascino di risonanza dell'ametista (crafting).",
+      "Crea Fascino di risonanza dell'ametista (fabbricazione).",
       "Ingredienti: Cuoio, Scheggia di ametista"
      ],
      "depth": 6,
@@ -7729,7 +7729,7 @@
       "From: Wizard Boots, Ice Rune, Arcane Essence"
      ],
      "description_it": [
-      "Crea Stivali del Criomante (crafting).",
+      "Crea Stivali del Criomante (fabbricazione).",
       "Ingredienti: Wizard Boots, Runa del ghiaccio, Essenza Arcana"
      ],
      "depth": 6,
@@ -7770,7 +7770,7 @@
       "From: Wizard Boots, Blood Rune, Arcane Essence"
      ],
      "description_it": [
-      "Crea Stivali da cultista (crafting).",
+      "Crea Stivali da cultista (fabbricazione).",
       "Ingredienti: Wizard Boots, Runa del sangue, Essenza Arcana"
      ],
      "depth": 6,
@@ -7811,7 +7811,7 @@
       "From: Wizard Helmet, Blood Rune, Arcane Essence"
      ],
      "description_it": [
-      "Crea Cappuccio del Cultista (crafting).",
+      "Crea Cappuccio del Cultista (fabbricazione).",
       "Ingredienti: Wizard Helmet, Runa del sangue, Essenza Arcana"
      ],
      "depth": 6,
@@ -7852,7 +7852,7 @@
       "From: Wizard Leggings, Blood Rune, Arcane Essence"
      ],
      "description_it": [
-      "Crea Gambali del Cultista (crafting).",
+      "Crea Gambali del Cultista (fabbricazione).",
       "Ingredienti: Wizard Leggings, Runa del sangue, Essenza Arcana"
      ],
      "depth": 6,
@@ -7893,7 +7893,7 @@
       "From: Chain, Leather, Paper"
      ],
      "description_it": [
-      "Crea Tomo rilegato in ferro (crafting).",
+      "Crea Tomo rilegato in ferro (fabbricazione).",
       "Ingredienti: Catena, Cuoio, Carta"
      ],
      "depth": 6,
@@ -7934,7 +7934,7 @@
       "From: Wizard Boots, Nature Rune, Arcane Essence"
      ],
      "description_it": [
-      "Crea Stivali afflitti (crafting).",
+      "Crea Stivali afflitti (fabbricazione).",
       "Ingredienti: Wizard Boots, Runa della natura, Essenza Arcana"
      ],
      "depth": 6,
@@ -7975,7 +7975,7 @@
       "From: Wizard Helmet, Nature Rune, Arcane Essence"
      ],
      "description_it": [
-      "Crea Maschera Infestata (crafting).",
+      "Crea Maschera Infestata (fabbricazione).",
       "Ingredienti: Wizard Helmet, Runa della natura, Essenza Arcana"
      ],
      "depth": 6,
@@ -8016,7 +8016,7 @@
       "From: Wizard Leggings, Nature Rune, Arcane Essence"
      ],
      "description_it": [
-      "Crea Gambali Appestati (crafting).",
+      "Crea Gambali Appestati (fabbricazione).",
       "Ingredienti: Wizard Leggings, Runa della natura, Essenza Arcana"
      ],
      "depth": 6,
@@ -8057,7 +8057,7 @@
       "From: Nature Rune, Mithril Scrap"
      ],
      "description_it": [
-      "Crea Anello Velenoso (crafting).",
+      "Crea Anello Velenoso (fabbricazione).",
       "Ingredienti: Runa della natura, Mithril Scrap"
      ],
      "depth": 6,
@@ -8097,7 +8097,7 @@
       "From: Wizard Boots, Holy Rune, Arcane Essence"
      ],
      "description_it": [
-      "Crea Stivali da prete (crafting).",
+      "Crea Stivali da prete (fabbricazione).",
       "Ingredienti: Wizard Boots, Sacra Runa, Essenza Arcana"
      ],
      "depth": 6,
@@ -8138,7 +8138,7 @@
       "From: Wizard Robes, Holy Rune, Arcane Essence"
      ],
      "description_it": [
-      "Crea Vesti sacerdotali (crafting).",
+      "Crea Vesti sacerdotali (fabbricazione).",
       "Ingredienti: Wizard Robes, Sacra Runa, Essenza Arcana"
      ],
      "depth": 6,
@@ -8179,7 +8179,7 @@
       "From: Wizard Helmet, Holy Rune, Arcane Essence"
      ],
      "description_it": [
-      "Crea Maschera da prete (crafting).",
+      "Crea Maschera da prete (fabbricazione).",
       "Ingredienti: Wizard Helmet, Sacra Runa, Essenza Arcana"
      ],
      "depth": 6,
@@ -8220,7 +8220,7 @@
       "From: Wizard Leggings, Holy Rune, Arcane Essence"
      ],
      "description_it": [
-      "Crea Gambali del prete (crafting).",
+      "Crea Gambali del prete (fabbricazione).",
       "Ingredienti: Wizard Leggings, Sacra Runa, Essenza Arcana"
      ],
      "depth": 6,
@@ -8261,7 +8261,7 @@
       "From: Hay Bale, Arcane Cloth, Leather"
      ],
      "description_it": [
-      "Crea Cappotto spaventapasseri (crafting).",
+      "Crea Cappotto spaventapasseri (fabbricazione).",
       "Ingredienti: Balla di fieno, Tela Arcana, Cuoio"
      ],
      "depth": 6,
@@ -8302,7 +8302,7 @@
       "From: Hay Bale, Leather, Arcane Cloth"
      ],
      "description_it": [
-      "Crea Gambali dello spaventapasseri (crafting).",
+      "Crea Gambali dello spaventapasseri (fabbricazione).",
       "Ingredienti: Balla di fieno, Cuoio, Tela Arcana"
      ],
      "depth": 6,
@@ -8343,7 +8343,7 @@
       "From: Arcane Cloth, Leather Cap, Carved Pumpkin"
      ],
      "description_it": [
-      "Crea Cappello da spaventapasseri (crafting).",
+      "Crea Cappello da spaventapasseri (fabbricazione).",
       "Ingredienti: Tela Arcana, Casco di cuoio, Zucca intagliata"
      ],
      "depth": 7,
@@ -8384,7 +8384,7 @@
       "From: Leather Boots, Arcane Essence"
      ],
      "description_it": [
-      "Crea Scarpe da mago errante (crafting).",
+      "Crea Scarpe da mago errante (fabbricazione).",
       "Ingredienti: Stivali di cuoio, Essenza Arcana"
      ],
      "depth": 7,
@@ -8423,7 +8423,7 @@
       "From: Leather Tunic, Arcane Essence"
      ],
      "description_it": [
-      "Crea Veste del mago errante (crafting).",
+      "Crea Veste del mago errante (fabbricazione).",
       "Ingredienti: Giubba di cuoio, Essenza Arcana"
      ],
      "depth": 7,
@@ -8462,7 +8462,7 @@
       "From: Leather Cap, Arcane Essence"
      ],
      "description_it": [
-      "Crea Cappuccio del mago errante (crafting).",
+      "Crea Cappuccio del mago errante (fabbricazione).",
       "Ingredienti: Casco di cuoio, Essenza Arcana"
      ],
      "depth": 7,
@@ -8501,7 +8501,7 @@
       "From: Leather Pants, Arcane Essence"
      ],
      "description_it": [
-      "Crea Pantaloni del mago errante (crafting).",
+      "Crea Pantaloni del mago errante (fabbricazione).",
       "Ingredienti: Pantaloni di cuoio, Essenza Arcana"
      ],
      "depth": 7,
@@ -8540,7 +8540,7 @@
       "From: Diamond, Hogskin, Arcane Cloth, Enchanted Book"
      ],
      "description_it": [
-      "Crea Libro degli incantesimi incantati (crafting).",
+      "Crea Libro degli incantesimi incantati (fabbricazione).",
       "Ingredienti: Diamante, Pelle di cinghiale, Tela Arcana, Libro incantato"
      ],
      "depth": 17,
@@ -8582,7 +8582,7 @@
       "From: Emerald, Blank Runestone"
      ],
      "description_it": [
-      "Crea Runa di evocazione (crafting).",
+      "Crea Runa di evocazione (fabbricazione).",
       "Ingredienti: Smeraldo, Pietra runica vuota"
      ],
      "depth": 17,
@@ -8622,7 +8622,7 @@
       "From: Diamond, Arcane Ingot"
      ],
      "description_it": [
-      "Crea Anello di Mana (crafting).",
+      "Crea Anello di Mana (fabbricazione).",
       "Ingredienti: Diamante, Lingotto Arcano"
      ],
      "depth": 17,
@@ -8662,7 +8662,7 @@
       "From: Mithril Ingot, Diamond, Weapon Parts"
      ],
      "description_it": [
-      "Crea Spezzaincantesimi (crafting).",
+      "Crea Spezzaincantesimi (fabbricazione).",
       "Ingredienti: Mithril Ingot, Diamante, Weapon Parts"
      ],
      "depth": 17,
@@ -8704,7 +8704,7 @@
       "From: Wizard Boots, Evocation Rune, Arcane Essence"
      ],
      "description_it": [
-      "Crea Stivali dell'Archevocatore (crafting).",
+      "Crea Stivali dell'Archevocatore (fabbricazione).",
       "Ingredienti: Wizard Boots, Runa di evocazione, Essenza Arcana"
      ],
      "depth": 18,
@@ -8739,13 +8739,13 @@
      "ns": "irons_spellbooks",
      "item": "irons_spellbooks:speed_boots",
      "title": "Craft: Boots of Speed",
-     "title_it": "Crea: Boots of Speed",
+     "title_it": "Crea: Stivali of Speed",
      "description": [
       "Make Boots of Speed (crafting).",
       "From: Mithril Weave, Feather, Archevoker Boots, Divine Soulshard"
      ],
      "description_it": [
-      "Crea Boots of Speed (crafting).",
+      "Crea Boots of Speed (fabbricazione).",
       "Ingredienti: Mithril Weave, Piuma, Stivali dell'Archevocatore, Divine Soulshard"
      ],
      "depth": 19,
@@ -8786,7 +8786,7 @@
       "From: Copper Ingot, Mithril Scrap"
      ],
      "description_it": [
-      "Crea Anello di recupero (crafting).",
+      "Crea Anello di recupero (fabbricazione).",
       "Ingredienti: Lingotto di rame, Mithril Scrap"
      ],
      "depth": 21,
@@ -8826,7 +8826,7 @@
       "From: Copper Ingot, Paper, String"
      ],
      "description_it": [
-      "Crea Diario fragile (crafting).",
+      "Crea Diario fragile (fabbricazione).",
       "Ingredienti: Lingotto di rame, Carta, Cordicella"
      ],
      "depth": 21,
@@ -8861,13 +8861,13 @@
      "ns": "irons_spellbooks",
      "item": "irons_spellbooks:visibility_ring",
      "title": "Craft: Ring of Visibility",
-     "title_it": "Crea: Ring of Visibility",
+     "title_it": "Crea: Anello of Visibility",
      "description": [
       "Make Ring of Visibility (crafting).",
       "From: Spyglass, Mithril Scrap"
      ],
      "description_it": [
-      "Crea Ring of Visibility (crafting).",
+      "Crea Ring of Visibility (fabbricazione).",
       "Ingredienti: Cannocchiale, Mithril Scrap"
      ],
      "depth": 22,
@@ -8940,7 +8940,7 @@
       "From: Merammer Root"
      ],
      "description_it": [
-      "Crea Merammer Resin (crafting).",
+      "Crea Merammer Resin (fabbricazione).",
       "Ingredienti: Merammer Root"
      ],
      "depth": 1,
@@ -8972,13 +8972,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:raw_silver_block",
      "title": "Craft: Block of Raw Silver",
-     "title_it": "Crea: Block of Raw Silver",
+     "title_it": "Crea: Blocco of Grezzo Argento",
      "description": [
       "Make Block of Raw Silver (crafting).",
       "From: Raw Silver"
      ],
      "description_it": [
-      "Crea Block of Raw Silver (crafting).",
+      "Crea Block of Raw Silver (fabbricazione).",
       "Ingredienti: Raw Silver"
      ],
      "depth": 1,
@@ -9010,13 +9010,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:illwood_planks",
      "title": "Craft: Illwood Planks",
-     "title_it": "Crea: Illwood Planks",
+     "title_it": "Crea: Illwood Assi",
      "description": [
-      "Make Illwood Planks (cutting).",
+      "Make Illwood Planks (crafting).",
       "From: Stripped Illwood Log"
      ],
      "description_it": [
-      "Crea Illwood Planks (cutting).",
+      "Crea Illwood Assi (fabbricazione).",
       "Ingredienti: Stripped Illwood Log"
      ],
      "depth": 2,
@@ -9048,13 +9048,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:polished_planks",
      "title": "Craft: Polished Wood Planks",
-     "title_it": "Crea: Polished Wood Planks",
+     "title_it": "Crea: Polished Wood Assi",
      "description": [
-      "Make Polished Wood Planks (cutting).",
+      "Make Polished Wood Planks (crucible).",
       "From: Polished Wood Pillar"
      ],
      "description_it": [
-      "Crea Polished Wood Planks (cutting).",
+      "Crea Polished Wood Assi (crogiolo).",
       "Ingredienti: Polished Wood Pillar"
      ],
      "depth": 2,
@@ -9092,7 +9092,7 @@
       "From: Rotten Flesh"
      ],
      "description_it": [
-      "Crea Tallow (blasting).",
+      "Crea Tallow (fusione in altoforno).",
       "Ingredienti: Carne marcia"
      ],
      "depth": 2,
@@ -9124,13 +9124,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:arcane_gold_nugget",
      "title": "Craft: Arcane Gold Nugget",
-     "title_it": "Crea: Arcane Gold Nugget",
+     "title_it": "Crea: Arcano Oro Pepita",
      "description": [
       "Make Arcane Gold Nugget (crafting).",
       "From: Arcane Gold Ingot"
      ],
      "description_it": [
-      "Crea Arcane Gold Nugget (crafting).",
+      "Crea Arcane Gold Nugget (fabbricazione).",
       "Ingredienti: Arcane Gold Ingot"
      ],
      "depth": 3,
@@ -9162,13 +9162,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:basic_ring",
      "title": "Craft: Basic Ring",
-     "title_it": "Crea: Basic Ring",
+     "title_it": "Crea: Basic Anello",
      "description": [
       "Make Basic Ring (crafting).",
       "From: Soul Shard, Arcane Gold Ingot"
      ],
      "description_it": [
-      "Crea Basic Ring (crafting).",
+      "Crea Basic Ring (fabbricazione).",
       "Ingredienti: Soul Shard, Arcane Gold Ingot"
      ],
      "depth": 3,
@@ -9207,7 +9207,7 @@
       "From: Bone"
      ],
      "description_it": [
-      "Crea Pile of Bones (crafting).",
+      "Crea Pile of Bones (fabbricazione).",
       "Ingredienti: Osso"
      ],
      "depth": 3,
@@ -9239,18 +9239,18 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:enchanted_ash",
      "title": "Craft: Enchanted Ash",
-     "title_it": "Crea: Enchanted Ash",
+     "title_it": "Crea: Incantato Ash",
      "description": [
-      "Make Enchanted Ash (smelting).",
+      "Make Enchanted Ash (blasting).",
       "From: Bone Block"
      ],
      "description_it": [
-      "Crea Enchanted Ash (smelting).",
+      "Crea Incantato Ash (fusione in altoforno).",
       "Ingredienti: Blocco d'ossa"
      ],
      "depth": 3,
      "ingredients": [
-      "minecraft:bone_block"
+      "minecraft:bone"
      ],
      "tasks": [
       {
@@ -9277,13 +9277,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:gold_inlay",
      "title": "Craft: Gold Inlay",
-     "title_it": "Crea: Gold Inlay",
+     "title_it": "Crea: Oro Inlay",
      "description": [
       "Make Gold Inlay (crafting).",
       "From: Arcane Gold Ingot"
      ],
      "description_it": [
-      "Crea Gold Inlay (crafting).",
+      "Crea Gold Inlay (fabbricazione).",
       "Ingredienti: Arcane Gold Ingot"
      ],
      "depth": 3,
@@ -9321,7 +9321,7 @@
       "From: White Wool, Shadow Gem, Unholy Symbol, Blue Dye"
      ],
      "description_it": [
-      "Crea Wicked Weave (worktable).",
+      "Crea Wicked Weave (tavolo da lavoro).",
       "Ingredienti: Lana bianca, Shadow Gem, Unholy Symbol, Colorante blu"
      ],
      "depth": 3,
@@ -9357,13 +9357,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:basic_amulet",
      "title": "Craft: Basic Amulet",
-     "title_it": "Crea: Basic Amulet",
+     "title_it": "Crea: Basic Amuleto",
      "description": [
       "Make Basic Amulet (crafting).",
       "From: String, Arcane Gold Ingot"
      ],
      "description_it": [
-      "Crea Basic Amulet (crafting).",
+      "Crea Basic Amulet (fabbricazione).",
       "Ingredienti: Cordicella, Arcane Gold Ingot"
      ],
      "depth": 4,
@@ -9402,7 +9402,7 @@
       "From: Imbued Bones, Silver Ingot, Holy Symbol, Tattered Cloth"
      ],
      "description_it": [
-      "Crea Bone Paladin Helm (worktable).",
+      "Crea Bone Paladin Helm (tavolo da lavoro).",
       "Ingredienti: Imbued Bones, Silver Ingot, Holy Symbol, Tattered Cloth"
      ],
      "depth": 4,
@@ -9443,7 +9443,7 @@
       "From: Withered Heart, Rotten Flesh, Bone Meal, Charcoal"
      ],
      "description_it": [
-      "Crea Essence of Death (crucible).",
+      "Crea Essence of Death (crogiolo).",
       "Ingredienti: Withered Heart, Carne marcia, Farina d'ossa, Carbonella"
      ],
      "depth": 4,
@@ -9486,7 +9486,7 @@
       "From: Ender Pearl, Enchanted Ash"
      ],
      "description_it": [
-      "Crea Calx of End (crucible).",
+      "Crea Calx of End (crogiolo).",
       "Ingredienti: Perla di ender, Enchanted Ash"
      ],
      "depth": 4,
@@ -9519,13 +9519,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:silver_axe",
      "title": "Craft: Silver Axe",
-     "title_it": "Crea: Silver Axe",
+     "title_it": "Crea: Argento Ascia",
      "description": [
       "Make Silver Axe (crafting).",
       "From: Silver Ingot, Stick"
      ],
      "description_it": [
-      "Crea Silver Axe (crafting).",
+      "Crea Silver Axe (fabbricazione).",
       "Ingredienti: Silver Ingot, Bastone"
      ],
      "depth": 4,
@@ -9559,13 +9559,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:silver_block",
      "title": "Craft: Silver Block",
-     "title_it": "Crea: Silver Block",
+     "title_it": "Crea: Argento Blocco",
      "description": [
       "Make Silver Block (crafting).",
       "From: Silver Ingot"
      ],
      "description_it": [
-      "Crea Silver Block (crafting).",
+      "Crea Silver Block (fabbricazione).",
       "Ingredienti: Silver Ingot"
      ],
      "depth": 4,
@@ -9597,13 +9597,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:silver_boots",
      "title": "Craft: Silver Boots",
-     "title_it": "Crea: Silver Boots",
+     "title_it": "Crea: Argento Stivali",
      "description": [
       "Make Silver Boots (crafting).",
       "From: Silver Ingot"
      ],
      "description_it": [
-      "Crea Silver Boots (crafting).",
+      "Crea Silver Boots (fabbricazione).",
       "Ingredienti: Silver Ingot"
      ],
      "depth": 4,
@@ -9635,13 +9635,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:silver_chestplate",
      "title": "Craft: Silver Chestplate",
-     "title_it": "Crea: Silver Chestplate",
+     "title_it": "Crea: Argento Corazza",
      "description": [
       "Make Silver Chestplate (crafting).",
       "From: Silver Ingot"
      ],
      "description_it": [
-      "Crea Silver Chestplate (crafting).",
+      "Crea Silver Chestplate (fabbricazione).",
       "Ingredienti: Silver Ingot"
      ],
      "depth": 4,
@@ -9673,13 +9673,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:silver_helmet",
      "title": "Craft: Silver Helmet",
-     "title_it": "Crea: Silver Helmet",
+     "title_it": "Crea: Argento Elmo",
      "description": [
       "Make Silver Helmet (crafting).",
       "From: Silver Ingot"
      ],
      "description_it": [
-      "Crea Silver Helmet (crafting).",
+      "Crea Silver Helmet (fabbricazione).",
       "Ingredienti: Silver Ingot"
      ],
      "depth": 4,
@@ -9711,13 +9711,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:silver_hoe",
      "title": "Craft: Silver Hoe",
-     "title_it": "Crea: Silver Hoe",
+     "title_it": "Crea: Argento Zappa",
      "description": [
       "Make Silver Hoe (crafting).",
       "From: Silver Ingot, Stick"
      ],
      "description_it": [
-      "Crea Silver Hoe (crafting).",
+      "Crea Silver Hoe (fabbricazione).",
       "Ingredienti: Silver Ingot, Bastone"
      ],
      "depth": 4,
@@ -9751,13 +9751,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:silver_leggings",
      "title": "Craft: Silver Leggings",
-     "title_it": "Crea: Silver Leggings",
+     "title_it": "Crea: Argento Gambali",
      "description": [
       "Make Silver Leggings (crafting).",
       "From: Silver Ingot"
      ],
      "description_it": [
-      "Crea Silver Leggings (crafting).",
+      "Crea Silver Leggings (fabbricazione).",
       "Ingredienti: Silver Ingot"
      ],
      "depth": 4,
@@ -9789,13 +9789,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:silver_nugget",
      "title": "Craft: Silver Nugget (Eidolon:Repraised)",
-     "title_it": "Crea: Silver Nugget (Eidolon:Repraised)",
+     "title_it": "Crea: Argento Pepita (Eidolon:Repraised)",
      "description": [
       "Make Silver Nugget (crafting).",
       "From: Silver Ingot"
      ],
      "description_it": [
-      "Crea Silver Nugget (crafting).",
+      "Crea Silver Nugget (fabbricazione).",
       "Ingredienti: Silver Ingot"
      ],
      "depth": 4,
@@ -9827,13 +9827,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:silver_pickaxe",
      "title": "Craft: Silver Pickaxe",
-     "title_it": "Crea: Silver Pickaxe",
+     "title_it": "Crea: Argento Piccone",
      "description": [
       "Make Silver Pickaxe (crafting).",
       "From: Silver Ingot, Stick"
      ],
      "description_it": [
-      "Crea Silver Pickaxe (crafting).",
+      "Crea Silver Pickaxe (fabbricazione).",
       "Ingredienti: Silver Ingot, Bastone"
      ],
      "depth": 4,
@@ -9867,13 +9867,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:silver_shovel",
      "title": "Craft: Silver Shovel",
-     "title_it": "Crea: Silver Shovel",
+     "title_it": "Crea: Argento Pala",
      "description": [
       "Make Silver Shovel (crafting).",
       "From: Silver Ingot, Stick"
      ],
      "description_it": [
-      "Crea Silver Shovel (crafting).",
+      "Crea Silver Shovel (fabbricazione).",
       "Ingredienti: Silver Ingot, Bastone"
      ],
      "depth": 4,
@@ -9907,13 +9907,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:silver_sword",
      "title": "Craft: Silver Sword",
-     "title_it": "Crea: Silver Sword",
+     "title_it": "Crea: Argento Spada",
      "description": [
       "Make Silver Sword (crafting).",
       "From: Silver Ingot, Stick"
      ],
      "description_it": [
-      "Crea Silver Sword (crafting).",
+      "Crea Silver Sword (fabbricazione).",
       "Ingredienti: Silver Ingot, Bastone"
      ],
      "depth": 4,
@@ -9947,13 +9947,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:warlock_boots",
      "title": "Craft: Warlock's Boots",
-     "title_it": "Crea: Warlock's Boots",
+     "title_it": "Crea: Stregone's Stivali",
      "description": [
       "Make Warlock's Boots (worktable).",
       "From: Wicked Weave, Soul Shard"
      ],
      "description_it": [
-      "Crea Warlock's Boots (worktable).",
+      "Crea Warlock's Boots (tavolo da lavoro).",
       "Ingredienti: Wicked Weave, Soul Shard"
      ],
      "depth": 4,
@@ -9986,13 +9986,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:warlock_cloak",
      "title": "Craft: Warlock's Cloak",
-     "title_it": "Crea: Warlock's Cloak",
+     "title_it": "Crea: Stregone's Mantello",
      "description": [
       "Make Warlock's Cloak (worktable).",
       "From: Wicked Weave, Soul Shard"
      ],
      "description_it": [
-      "Crea Warlock's Cloak (worktable).",
+      "Crea Warlock's Cloak (tavolo da lavoro).",
       "Ingredienti: Wicked Weave, Soul Shard"
      ],
      "depth": 4,
@@ -10025,13 +10025,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:warlock_hat",
      "title": "Craft: Warlock's Hat",
-     "title_it": "Crea: Warlock's Hat",
+     "title_it": "Crea: Stregone's Hat",
      "description": [
       "Make Warlock's Hat (worktable).",
       "From: Wicked Weave, Soul Shard"
      ],
      "description_it": [
-      "Crea Warlock's Hat (worktable).",
+      "Crea Warlock's Hat (tavolo da lavoro).",
       "Ingredienti: Wicked Weave, Soul Shard"
      ],
      "depth": 4,
@@ -10064,13 +10064,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:soulbone_amulet",
      "title": "Craft: Soulbone Amulet",
-     "title_it": "Crea: Soulbone Amulet",
+     "title_it": "Crea: Soulbone Amuleto",
      "description": [
       "Make Soulbone Amulet (worktable).",
       "From: Bone, Basic Amulet, Wraith Heart, Shadow Gem, Calx of End, Essence of Death"
      ],
      "description_it": [
-      "Crea Soulbone Amulet (worktable).",
+      "Crea Soulbone Amulet (tavolo da lavoro).",
       "Ingredienti: Osso, Basic Amulet, Wraith Heart, Shadow Gem, Calx of End, Essence of Death"
      ],
      "depth": 5,
@@ -10109,13 +10109,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:basic_belt",
      "title": "Craft: Basic Belt",
-     "title_it": "Crea: Basic Belt",
+     "title_it": "Crea: Basic Cintura",
      "description": [
       "Make Basic Belt (crafting).",
       "From: Leather"
      ],
      "description_it": [
-      "Crea Basic Belt (crafting).",
+      "Crea Basic Belt (fabbricazione).",
       "Ingredienti: Cuoio"
      ],
      "depth": 6,
@@ -10147,13 +10147,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:smooth_stone_bricks",
      "title": "Craft: Smooth Stone Bricks",
-     "title_it": "Crea: Smooth Stone Bricks",
+     "title_it": "Crea: Smooth Pietra Mattoni",
      "description": [
       "Make Smooth Stone Bricks (stonecutting).",
       "From: Smooth Stone"
      ],
      "description_it": [
-      "Crea Smooth Stone Bricks (stonecutting).",
+      "Crea Smooth Stone Bricks (tagliapietre).",
       "Ingredienti: Pietra liscia"
      ],
      "depth": 6,
@@ -10185,13 +10185,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:smooth_stone_masonry",
      "title": "Craft: Smooth Stone Masonry",
-     "title_it": "Crea: Smooth Stone Masonry",
+     "title_it": "Crea: Smooth Pietra Masonry",
      "description": [
       "Make Smooth Stone Masonry (stonecutting).",
       "From: Smooth Stone"
      ],
      "description_it": [
-      "Crea Smooth Stone Masonry (stonecutting).",
+      "Crea Smooth Stone Masonry (tagliapietre).",
       "Ingredienti: Pietra liscia"
      ],
      "depth": 6,
@@ -10223,13 +10223,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:smooth_stone_tiles",
      "title": "Craft: Smooth Stone Tiles",
-     "title_it": "Crea: Smooth Stone Tiles",
+     "title_it": "Crea: Smooth Pietra Tiles",
      "description": [
       "Make Smooth Stone Tiles (stonecutting).",
       "From: Smooth Stone"
      ],
      "description_it": [
-      "Crea Smooth Stone Tiles (stonecutting).",
+      "Crea Smooth Stone Tiles (tagliapietre).",
       "Ingredienti: Pietra liscia"
      ],
      "depth": 6,
@@ -10261,13 +10261,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:elder_bricks",
      "title": "Craft: Ancient Bricks",
-     "title_it": "Crea: Ancient Bricks",
+     "title_it": "Crea: Antico Mattoni",
      "description": [
       "Make Ancient Bricks (crafting).",
       "From: Ancient Brick"
      ],
      "description_it": [
-      "Crea Ancient Bricks (crafting).",
+      "Crea Ancient Bricks (fabbricazione).",
       "Ingredienti: Ancient Brick"
      ],
      "depth": 11,
@@ -10299,13 +10299,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:elder_masonry",
      "title": "Craft: Ancient Masonry",
-     "title_it": "Crea: Ancient Masonry",
+     "title_it": "Crea: Antico Masonry",
      "description": [
       "Make Ancient Masonry (stonecutting).",
       "From: Ancient Bricks"
      ],
      "description_it": [
-      "Crea Ancient Masonry (stonecutting).",
+      "Crea Ancient Masonry (tagliapietre).",
       "Ingredienti: Ancient Bricks"
      ],
      "depth": 12,
@@ -10337,13 +10337,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:lesser_soul_gem",
      "title": "Craft: Lesser Soul Gem",
-     "title_it": "Crea: Lesser Soul Gem",
+     "title_it": "Crea: Lesser Soul Gemma",
      "description": [
       "Make Lesser Soul Gem (crucible).",
       "From: Redstone Dust, Lapis Lazuli, Soul Shard, Nether Quartz"
      ],
      "description_it": [
-      "Crea Lesser Soul Gem (crucible).",
+      "Crea Lesser Soul Gem (crogiolo).",
       "Ingredienti: Polvere di redstone, Lapislazzuli, Soul Shard, Quarzo del Nether"
      ],
      "depth": 17,
@@ -10380,13 +10380,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:resolute_belt",
      "title": "Craft: Resolute Belt",
-     "title_it": "Crea: Resolute Belt",
+     "title_it": "Crea: Resolute Cintura",
      "description": [
       "Make Resolute Belt (worktable).",
       "From: Gold Inlay, Arcane Gold Ingot, Basic Belt, Diamond, Leather, Soul Shard"
      ],
      "description_it": [
-      "Crea Resolute Belt (worktable).",
+      "Crea Resolute Belt (tavolo da lavoro).",
       "Ingredienti: Gold Inlay, Arcane Gold Ingot, Basic Belt, Diamante, Cuoio, Soul Shard"
      ],
      "depth": 17,
@@ -10426,13 +10426,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:bonelord_chestplate",
      "title": "Craft: Bone Paladin Chestplate",
-     "title_it": "Crea: Bone Paladin Chestplate",
+     "title_it": "Crea: Bone Paladin Corazza",
      "description": [
       "Make Bone Paladin Chestplate (worktable).",
       "From: Silver Ingot, Imbued Bones, Wraith Heart, Holy Symbol, Tattered Cloth, Lesser Soul Gem"
      ],
      "description_it": [
-      "Crea Bone Paladin Chestplate (worktable).",
+      "Crea Bone Paladin Chestplate (tavolo da lavoro).",
       "Ingredienti: Silver Ingot, Imbued Bones, Wraith Heart, Holy Symbol, Tattered Cloth, Lesser Soul Gem"
      ],
      "depth": 18,
@@ -10476,7 +10476,7 @@
       "From: Imbued Bones, Silver Ingot, Holy Symbol, Lesser Soul Gem, Enchanted Ash"
      ],
      "description_it": [
-      "Crea Bone Paladin Greaves (worktable).",
+      "Crea Bone Paladin Greaves (tavolo da lavoro).",
       "Ingredienti: Imbued Bones, Silver Ingot, Holy Symbol, Lesser Soul Gem, Enchanted Ash"
      ],
      "depth": 18,
@@ -10514,13 +10514,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:enervating_ring",
      "title": "Craft: Enervating Ring",
-     "title_it": "Crea: Enervating Ring",
+     "title_it": "Crea: Enervating Anello",
      "description": [
       "Make Enervating Ring (worktable).",
       "From: Crimson Gem, Redstone Dust, Basic Ring, Sildrian Seed, Sprouting Fungus"
      ],
      "description_it": [
-      "Crea Enervating Ring (worktable).",
+      "Crea Enervating Ring (tavolo da lavoro).",
       "Ingredienti: Crimson Gem, Polvere di redstone, Basic Ring, Sildrian Seed, Sprouting Fungus"
      ],
      "depth": 18,
@@ -10563,7 +10563,7 @@
       "From: Block of Diamond, Basic Amulet, Glass, Zombie Heart, Lesser Soul Gem, Wraith Heart"
      ],
      "description_it": [
-      "Crea Glass Hand (worktable).",
+      "Crea Glass Hand (tavolo da lavoro).",
       "Ingredienti: Blocco di diamante, Basic Amulet, Vetro, Zombie Heart, Lesser Soul Gem, Wraith Heart"
      ],
      "depth": 18,
@@ -10608,7 +10608,7 @@
       "From: Wicked Weave, Lesser Soul Gem, Warped Sprouts, Calx of End, Soul Shard"
      ],
      "description_it": [
-      "Crea Prestigious Palm (worktable).",
+      "Crea Prestigious Palm (tavolo da lavoro).",
       "Ingredienti: Wicked Weave, Lesser Soul Gem, Warped Sprouts, Calx of End, Soul Shard"
      ],
      "depth": 18,
@@ -10652,7 +10652,7 @@
       "From: Shadow Gem, Pewter Ingot, Basic Ring, Wither Skeleton Skull, Arrow, Holy Symbol"
      ],
      "description_it": [
-      "Crea Archangel's Sight (worktable).",
+      "Crea Archangel's Sight (tavolo da lavoro).",
       "Ingredienti: Shadow Gem, Pewter Ingot, Basic Ring, Teschio di scheletro di Wither, Freccia, Holy Symbol"
      ],
      "depth": 19,
@@ -10697,7 +10697,7 @@
       "From: Pewter Ingot"
      ],
      "description_it": [
-      "Crea Pewter Inlay (crafting).",
+      "Crea Pewter Inlay (fabbricazione).",
       "Ingredienti: Pewter Ingot"
      ],
      "depth": 19,
@@ -10729,13 +10729,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:reaper_scythe",
      "title": "Craft: Reaper's Scythe",
-     "title_it": "Crea: Reaper's Scythe",
+     "title_it": "Crea: Mietitore's Scythe",
      "description": [
       "Make Reaper's Scythe (worktable).",
       "From: Pewter Ingot, Stick, Holy Symbol, Tattered Cloth, Soul Shard"
      ],
      "description_it": [
-      "Crea Reaper's Scythe (worktable).",
+      "Crea Reaper's Scythe (tavolo da lavoro).",
       "Ingredienti: Pewter Ingot, Bastone, Holy Symbol, Tattered Cloth, Soul Shard"
      ],
      "depth": 19,
@@ -10778,7 +10778,7 @@
       "From: Pewter Ingot, Pewter Inlay, Ender Pearl, Gold Nugget, Silver Nugget"
      ],
      "description_it": [
-      "Crea Athame (worktable).",
+      "Crea Athame (tavolo da lavoro).",
       "Ingredienti: Pewter Ingot, Pewter Inlay, Perla di ender, Pepita d'oro, Silver Nugget"
      ],
      "depth": 20,
@@ -10816,13 +10816,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:cleaving_axe",
      "title": "Craft: Axe of Cleaving",
-     "title_it": "Crea: Axe of Cleaving",
+     "title_it": "Crea: Ascia of Cleaving",
      "description": [
       "Make Axe of Cleaving (worktable).",
       "From: Pewter Ingot, Stick, Holy Symbol, Pewter Inlay"
      ],
      "description_it": [
-      "Crea Axe of Cleaving (worktable).",
+      "Crea Axe of Cleaving (tavolo da lavoro).",
       "Ingredienti: Pewter Ingot, Bastone, Holy Symbol, Pewter Inlay"
      ],
      "depth": 20,
@@ -10865,7 +10865,7 @@
       "From: Bone, Wither Skeleton Skull, Reaper's Scythe, Skeleton Skull, Shadow Gem, Essence of Death"
      ],
      "description_it": [
-      "Crea Deathbringer's Scythe (worktable).",
+      "Crea Deathbringer's Scythe (tavolo da lavoro).",
       "Ingredienti: Osso, Teschio di scheletro di Wither, Reaper's Scythe, Teschio di scheletro, Shadow Gem, Essence of Death"
      ],
      "depth": 20,
@@ -10904,13 +10904,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:gravity_belt",
      "title": "Craft: Gravity Belt",
-     "title_it": "Crea: Gravity Belt",
+     "title_it": "Crea: Gravity Cintura",
      "description": [
       "Make Gravity Belt (worktable).",
       "From: Ender Pearl, Feather, Basic Belt, Lesser Soul Gem, Calx of End, Pewter Inlay"
      ],
      "description_it": [
-      "Crea Gravity Belt (worktable).",
+      "Crea Gravity Belt (tavolo da lavoro).",
       "Ingredienti: Perla di ender, Piuma, Basic Belt, Lesser Soul Gem, Calx of End, Pewter Inlay"
      ],
      "depth": 20,
@@ -10949,13 +10949,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:reversal_pick",
      "title": "Craft: Pickaxe of Inversion",
-     "title_it": "Crea: Pickaxe of Inversion",
+     "title_it": "Crea: Piccone of Inversion",
      "description": [
       "Make Pickaxe of Inversion (worktable).",
       "From: Obsidian, Crying Obsidian, Pewter Ingot, Pewter Inlay, Ender Pearl, Soul Shard"
      ],
      "description_it": [
-      "Crea Pickaxe of Inversion (worktable).",
+      "Crea Pickaxe of Inversion (tavolo da lavoro).",
       "Ingredienti: Ossidiana, Ossidiana piangente, Pewter Ingot, Pewter Inlay, Perla di ender, Soul Shard"
      ],
      "depth": 20,
@@ -10995,13 +10995,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:void_amulet",
      "title": "Craft: Void Amulet",
-     "title_it": "Crea: Void Amulet",
+     "title_it": "Crea: Vuoto Amuleto",
      "description": [
       "Make Void Amulet (worktable).",
       "From: Pewter Ingot, Pewter Inlay, Basic Amulet, Obsidian, Soul Shard"
      ],
      "description_it": [
-      "Crea Void Amulet (worktable).",
+      "Crea Void Amulet (tavolo da lavoro).",
       "Ingredienti: Pewter Ingot, Pewter Inlay, Basic Amulet, Ossidiana, Soul Shard"
      ],
      "depth": 20,
@@ -11045,7 +11045,7 @@
       "From: Soul Shard, Enchanted Ash, Iron Chestplate, Pewter Inlay"
      ],
      "description_it": [
-      "Crea Warded Mail (worktable).",
+      "Crea Warded Mail (tavolo da lavoro).",
       "Ingredienti: Soul Shard, Enchanted Ash, Corazza di ferro, Pewter Inlay"
      ],
      "depth": 20,
@@ -11082,13 +11082,13 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:raven_cloak",
      "title": "Craft: Raven Cloak",
-     "title_it": "Crea: Raven Cloak",
+     "title_it": "Crea: Raven Mantello",
      "description": [
       "Make Raven Cloak (worktable).",
       "From: Raven Feather, Wicked Weave, Tattered Cloth, Gravity Belt, Phantom Membrane"
      ],
      "description_it": [
-      "Crea Raven Cloak (worktable).",
+      "Crea Raven Cloak (tavolo da lavoro).",
       "Ingredienti: Raven Feather, Wicked Weave, Tattered Cloth, Gravity Belt, Membrana di fantasma"
      ],
      "depth": 21,
@@ -11166,7 +11166,7 @@
       "From: Mugwort Flowers"
      ],
      "description_it": [
-      "Crea Dried Mugwort Flowers (drying rack).",
+      "Crea Dried Mugwort Flowers (essiccatoio).",
       "Ingredienti: Mugwort Flowers"
      ],
      "depth": 1,
@@ -11204,7 +11204,7 @@
       "From: Sage"
      ],
      "description_it": [
-      "Crea Dried Sage (drying rack).",
+      "Crea Dried Sage (essiccatoio).",
       "Ingredienti: Sage"
      ],
      "depth": 1,
@@ -11236,13 +11236,13 @@
      "ns": "hexerei",
      "item": "hexerei:dried_yellow_dock_flowers",
      "title": "Craft: Dried Yellow Dock Flowers",
-     "title_it": "Crea: Dried Yellow Dock Flowers",
+     "title_it": "Crea: Dried Yellow Molo Flowers",
      "description": [
       "Make Dried Yellow Dock Flowers (drying rack).",
       "From: Yellow Dock Flowers"
      ],
      "description_it": [
-      "Crea Dried Yellow Dock Flowers (drying rack).",
+      "Crea Dried Yellow Dock Flowers (essiccatoio).",
       "Ingredienti: Yellow Dock Flowers"
      ],
      "depth": 1,
@@ -11280,7 +11280,7 @@
       "From: Mindful Trance Blend"
      ],
      "description_it": [
-      "Crea Candle (crafting).",
+      "Crea Candle (fabbricazione).",
       "Ingredienti: Mindful Trance Blend"
      ],
      "depth": 2,
@@ -11318,7 +11318,7 @@
       "From: Mandrake Root, Wheat, Mugwort Leaves, Yellow Dock Leaves"
      ],
      "description_it": [
-      "Crea Wet Broom Brush (mixingcauldron).",
+      "Crea Wet Broom Brush (calderone alchemico).",
       "Ingredienti: Mandrake Root, Grano, Mugwort Leaves, Yellow Dock Leaves"
      ],
      "depth": 2,
@@ -11353,13 +11353,13 @@
      "ns": "hexerei",
      "item": "hexerei:willow_planks",
      "title": "Craft: Willow Planks (Hexerei)",
-     "title_it": "Crea: Willow Planks (Hexerei)",
+     "title_it": "Crea: Willow Assi (Hexerei)",
      "description": [
       "Make Willow Planks (crafting).",
       "From: Stripped Willow Log"
      ],
      "description_it": [
-      "Crea Willow Planks (crafting).",
+      "Crea Willow Planks (fabbricazione).",
       "Ingredienti: Stripped Willow Log"
      ],
      "depth": 2,
@@ -11397,7 +11397,7 @@
       "From: Wet Broom Brush"
      ],
      "description_it": [
-      "Crea Broom Brush (drying rack).",
+      "Crea Broom Brush (essiccatoio).",
       "Ingredienti: Wet Broom Brush"
      ],
      "depth": 3,
@@ -11429,13 +11429,13 @@
      "ns": "hexerei",
      "item": "hexerei:mahogany_planks",
      "title": "Craft: Mahogany Planks (Hexerei)",
-     "title_it": "Crea: Mahogany Planks (Hexerei)",
+     "title_it": "Crea: Mahogany Assi (Hexerei)",
      "description": [
       "Make Mahogany Planks (crafting).",
       "From: Stripped Mahogany Wood"
      ],
      "description_it": [
-      "Crea Mahogany Planks (crafting).",
+      "Crea Mahogany Planks (fabbricazione).",
       "Ingredienti: Stripped Mahogany Wood"
      ],
      "depth": 3,
@@ -11467,14 +11467,14 @@
      "ns": "hexerei",
      "item": "hexerei:polished_willow_planks",
      "title": "Craft: Polished Willow Planks",
-     "title_it": "Crea: Polished Willow Planks",
+     "title_it": "Crea: Polished Willow Assi",
      "description": [
-      "Make Polished Willow Planks (sandpaper polishing).",
-      "From: Willow Planks"
+      "Obtain Polished Willow Planks for your Age 7 workshop.",
+      "Explore the world or check the recipe viewer for available routes."
      ],
      "description_it": [
-      "Crea Polished Willow Planks (sandpaper polishing).",
-      "Ingredienti: Willow Planks"
+      "Ottieni Polished Willow Assi per la tua officina dell'Età del Rinascimento.",
+      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
      ],
      "depth": 3,
      "ingredients": [
@@ -11511,7 +11511,7 @@
       "From: Wet Broom Brush, Belladonna Flowers, Belladonna Berries, Mandrake Root, Mandrake Flowers, Mugwort Flowers"
      ],
      "description_it": [
-      "Crea Wet Enhanced Broom Brush (mixingcauldron).",
+      "Crea Wet Enhanced Broom Brush (calderone alchemico).",
       "Ingredienti: Wet Broom Brush, Belladonna Flowers, Belladonna Berries, Mandrake Root, Mandrake Flowers, Mugwort Flowers"
      ],
      "depth": 3,
@@ -11555,7 +11555,7 @@
       "From: Willow Planks"
      ],
      "description_it": [
-      "Crea Willow Boat (crafting).",
+      "Crea Willow Boat (fabbricazione).",
       "Ingredienti: Willow Planks"
      ],
      "depth": 3,
@@ -11589,11 +11589,11 @@
      "title": "Craft: Willow Door (Hexerei)",
      "title_it": "Crea: Willow Door (Hexerei)",
      "description": [
-      "Make Willow Door (cutting).",
+      "Make Willow Door (Hexerei) (crafting).",
       "From: Willow Planks"
      ],
      "description_it": [
-      "Crea Willow Door (cutting).",
+      "Crea Willow Door (Hexerei) (fabbricazione).",
       "Ingredienti: Willow Planks"
      ],
      "depth": 3,
@@ -11627,11 +11627,11 @@
      "title": "Craft: Willow Sign",
      "title_it": "Crea: Willow Sign",
      "description": [
-      "Make Willow Sign (cutting).",
+      "Make Willow Sign (crafting).",
       "From: Willow Planks"
      ],
      "description_it": [
-      "Crea Willow Sign (cutting).",
+      "Crea Willow Sign (fabbricazione).",
       "Ingredienti: Willow Planks"
      ],
      "depth": 3,
@@ -11665,11 +11665,11 @@
      "title": "Craft: Willow Trapdoor",
      "title_it": "Crea: Willow Trapdoor",
      "description": [
-      "Make Willow Trapdoor (cutting).",
+      "Make Willow Trapdoor (crafting).",
       "From: Willow Planks"
      ],
      "description_it": [
-      "Crea Willow Trapdoor (cutting).",
+      "Crea Willow Trapdoor (fabbricazione).",
       "Ingredienti: Willow Planks"
      ],
      "depth": 3,
@@ -11701,13 +11701,13 @@
      "ns": "hexerei",
      "item": "hexerei:witch_hazel_planks",
      "title": "Craft: Witch Hazel Planks",
-     "title_it": "Crea: Witch Hazel Planks",
+     "title_it": "Crea: Witch Hazel Assi",
      "description": [
-      "Make Witch Hazel Planks (cutting).",
+      "Make Witch Hazel Planks (crafting).",
       "From: Stripped Witch Hazel Wood"
      ],
      "description_it": [
-      "Crea Witch Hazel Planks (cutting).",
+      "Crea Witch Hazel Assi (fabbricazione).",
       "Ingredienti: Stripped Witch Hazel Wood"
      ],
      "depth": 3,
@@ -11745,7 +11745,7 @@
       "From: Mahogany Planks, Gold Ingot"
      ],
      "description_it": [
-      "Crea Coffer (mixingcauldron).",
+      "Crea Coffer (calderone alchemico).",
       "Ingredienti: Mahogany Planks, Lingotto d'oro"
      ],
      "depth": 4,
@@ -11785,7 +11785,7 @@
       "From: Mahogany Planks"
      ],
      "description_it": [
-      "Crea Mahogany Boat (crafting).",
+      "Crea Mahogany Boat (fabbricazione).",
       "Ingredienti: Mahogany Planks"
      ],
      "depth": 4,
@@ -11819,11 +11819,11 @@
      "title": "Craft: Mahogany Door (Hexerei)",
      "title_it": "Crea: Mahogany Door (Hexerei)",
      "description": [
-      "Make Mahogany Door (cutting).",
+      "Make Mahogany Door (Hexerei) (crafting).",
       "From: Mahogany Planks"
      ],
      "description_it": [
-      "Crea Mahogany Door (cutting).",
+      "Crea Mahogany Door (Hexerei) (fabbricazione).",
       "Ingredienti: Mahogany Planks"
      ],
      "depth": 4,
@@ -11857,11 +11857,11 @@
      "title": "Craft: Mahogany Sign",
      "title_it": "Crea: Mahogany Sign",
      "description": [
-      "Make Mahogany Sign (cutting).",
+      "Make Mahogany Sign (crafting).",
       "From: Mahogany Planks"
      ],
      "description_it": [
-      "Crea Mahogany Sign (cutting).",
+      "Crea Mahogany Sign (fabbricazione).",
       "Ingredienti: Mahogany Planks"
      ],
      "depth": 4,
@@ -11895,11 +11895,11 @@
      "title": "Craft: Mahogany Trapdoor",
      "title_it": "Crea: Mahogany Trapdoor",
      "description": [
-      "Make Mahogany Trapdoor (cutting).",
+      "Make Mahogany Trapdoor (crafting).",
       "From: Mahogany Planks"
      ],
      "description_it": [
-      "Crea Mahogany Trapdoor (cutting).",
+      "Crea Mahogany Trapdoor (fabbricazione).",
       "Ingredienti: Mahogany Planks"
      ],
      "depth": 4,
@@ -11931,14 +11931,14 @@
      "ns": "hexerei",
      "item": "hexerei:polished_mahogany_planks",
      "title": "Craft: Polished Mahogany Planks",
-     "title_it": "Crea: Polished Mahogany Planks",
+     "title_it": "Crea: Polished Mahogany Assi",
      "description": [
-      "Make Polished Mahogany Planks (sandpaper polishing).",
-      "From: Mahogany Planks"
+      "Obtain Polished Mahogany Planks for your Age 7 workshop.",
+      "Explore the world or check the recipe viewer for available routes."
      ],
      "description_it": [
-      "Crea Polished Mahogany Planks (sandpaper polishing).",
-      "Ingredienti: Mahogany Planks"
+      "Ottieni Polished Mahogany Assi per la tua officina dell'Età del Rinascimento.",
+      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
      ],
      "depth": 4,
      "ingredients": [
@@ -11969,14 +11969,14 @@
      "ns": "hexerei",
      "item": "hexerei:polished_witch_hazel_planks",
      "title": "Craft: Polished Witch Hazel Planks",
-     "title_it": "Crea: Polished Witch Hazel Planks",
+     "title_it": "Crea: Polished Witch Hazel Assi",
      "description": [
-      "Make Polished Witch Hazel Planks (sandpaper polishing).",
-      "From: Witch Hazel Planks"
+      "Obtain Polished Witch Hazel Planks for your Age 7 workshop.",
+      "Explore the world or check the recipe viewer for available routes."
      ],
      "description_it": [
-      "Crea Polished Witch Hazel Planks (sandpaper polishing).",
-      "Ingredienti: Witch Hazel Planks"
+      "Ottieni Polished Witch Hazel Assi per la tua officina dell'Età del Rinascimento.",
+      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
      ],
      "depth": 4,
      "ingredients": [
@@ -12013,7 +12013,7 @@
       "From: Sage, String"
      ],
      "description_it": [
-      "Crea Sage Bundle (crafting).",
+      "Crea Sage Bundle (fabbricazione).",
       "Ingredienti: Sage, Cordicella"
      ],
      "depth": 4,
@@ -12046,13 +12046,13 @@
      "ns": "hexerei",
      "item": "hexerei:willow_altar",
      "title": "Craft: Willow Altar",
-     "title_it": "Crea: Willow Altar",
+     "title_it": "Crea: Willow Altare",
      "description": [
       "Make Willow Altar (crafting).",
       "From: Willow Slab, Willow Planks"
      ],
      "description_it": [
-      "Crea Willow Altar (crafting).",
+      "Crea Willow Altar (fabbricazione).",
       "Ingredienti: Willow Slab, Willow Planks"
      ],
      "depth": 4,
@@ -12087,11 +12087,11 @@
      "title": "Craft: Witch Hazel Door",
      "title_it": "Crea: Witch Hazel Door",
      "description": [
-      "Make Witch Hazel Door (cutting).",
+      "Make Witch Hazel Door (crafting).",
       "From: Witch Hazel Planks"
      ],
      "description_it": [
-      "Crea Witch Hazel Door (cutting).",
+      "Crea Witch Hazel Door (fabbricazione).",
       "Ingredienti: Witch Hazel Planks"
      ],
      "depth": 4,
@@ -12125,11 +12125,11 @@
      "title": "Craft: Witch Hazel Sign",
      "title_it": "Crea: Witch Hazel Sign",
      "description": [
-      "Make Witch Hazel Sign (cutting).",
+      "Make Witch Hazel Sign (crafting).",
       "From: Witch Hazel Planks"
      ],
      "description_it": [
-      "Crea Witch Hazel Sign (cutting).",
+      "Crea Witch Hazel Sign (fabbricazione).",
       "Ingredienti: Witch Hazel Planks"
      ],
      "depth": 4,
@@ -12161,13 +12161,13 @@
      "ns": "hexerei",
      "item": "hexerei:book_of_shadows_altar",
      "title": "Craft: Altar",
-     "title_it": "Crea: Altar",
+     "title_it": "Crea: Altare",
      "description": [
       "Make Altar (crafting).",
       "From: Mahogany Slab, Mahogany Planks"
      ],
      "description_it": [
-      "Crea Altar (crafting).",
+      "Crea Altar (fabbricazione).",
       "Ingredienti: Mahogany Slab, Mahogany Planks"
      ],
      "depth": 5,
@@ -12200,13 +12200,13 @@
      "ns": "hexerei",
      "item": "hexerei:crow_blank_amulet",
      "title": "Craft: Crow Blank Amulet Trinket",
-     "title_it": "Crea: Crow Blank Amulet Trinket",
+     "title_it": "Crea: Crow Blank Amuleto Trinket",
      "description": [
       "Make Crow Blank Amulet Trinket (mixingcauldron).",
       "From: Mandrake Root, Gold Nugget, Gold Ingot"
      ],
      "description_it": [
-      "Crea Crow Blank Amulet Trinket (mixingcauldron).",
+      "Crea Crow Blank Amulet Trinket (calderone alchemico).",
       "Ingredienti: Mandrake Root, Pepita d'oro, Lingotto d'oro"
      ],
      "depth": 5,
@@ -12241,13 +12241,13 @@
      "ns": "hexerei",
      "item": "hexerei:gold_rings",
      "title": "Craft: Gold Rings",
-     "title_it": "Crea: Gold Rings",
+     "title_it": "Crea: Oro Rings",
      "description": [
       "Make Gold Rings (mixingcauldron).",
       "From: Gold Ingot, Gold Nugget"
      ],
      "description_it": [
-      "Crea Gold Rings (mixingcauldron).",
+      "Crea Gold Rings (calderone alchemico).",
       "Ingredienti: Lingotto d'oro, Pepita d'oro"
      ],
      "depth": 5,
@@ -12281,13 +12281,13 @@
      "ns": "hexerei",
      "item": "hexerei:witch_hazel_altar",
      "title": "Craft: Witch Hazel Altar",
-     "title_it": "Crea: Witch Hazel Altar",
+     "title_it": "Crea: Witch Hazel Altare",
      "description": [
       "Make Witch Hazel Altar (crafting).",
       "From: Witch Hazel Slab, Witch Hazel Planks"
      ],
      "description_it": [
-      "Crea Witch Hazel Altar (crafting).",
+      "Crea Witch Hazel Altar (fabbricazione).",
       "Ingredienti: Witch Hazel Slab, Witch Hazel Planks"
      ],
      "depth": 5,
@@ -12320,13 +12320,13 @@
      "ns": "hexerei",
      "item": "hexerei:crow_ankh_amulet",
      "title": "Craft: Crow Ankh Amulet",
-     "title_it": "Crea: Crow Ankh Amulet",
+     "title_it": "Crea: Crow Ankh Amuleto",
      "description": [
       "Make Crow Ankh Amulet (mixingcauldron).",
       "From: Crow Blank Amulet Trinket, Dried Yellow Dock Leaves, Glow Berries, Dried Mugwort Flowers, Totem of Undying, Dried Yellow Dock Flowers"
      ],
      "description_it": [
-      "Crea Crow Ankh Amulet (mixingcauldron).",
+      "Crea Crow Ankh Amulet (calderone alchemico).",
       "Ingredienti: Crow Blank Amulet Trinket, Dried Yellow Dock Leaves, Bacche luminose, Dried Mugwort Flowers, Totem dell'immortalità, Dried Yellow Dock Flowers"
      ],
      "depth": 6,
@@ -12372,7 +12372,7 @@
       "From: Black Dye, Leather, String"
      ],
      "description_it": [
-      "Crea Infused Fabric (mixingcauldron).",
+      "Crea Infused Fabric (calderone alchemico).",
       "Ingredienti: Colorante nero, Cuoio, Cordicella"
      ],
      "depth": 6,
@@ -12412,7 +12412,7 @@
       "From: String, Leather, Gold Nugget"
      ],
      "description_it": [
-      "Crea Small Satchel (mixingcauldron).",
+      "Crea Small Satchel (calderone alchemico).",
       "Ingredienti: Cordicella, Cuoio, Pepita d'oro"
      ],
      "depth": 6,
@@ -12452,7 +12452,7 @@
       "From: Infused Fabric"
      ],
      "description_it": [
-      "Crea Cloth (crafting).",
+      "Crea Cloth (fabbricazione).",
       "Ingredienti: Infused Fabric"
      ],
      "depth": 7,
@@ -12484,13 +12484,13 @@
      "ns": "hexerei",
      "item": "hexerei:infused_fabric_block",
      "title": "Craft: Infused Fabric Block",
-     "title_it": "Crea: Infused Fabric Block",
+     "title_it": "Crea: Infused Fabric Blocco",
      "description": [
       "Make Infused Fabric Block (mixingcauldron).",
       "From: Infused Fabric, White Wool"
      ],
      "description_it": [
-      "Crea Infused Fabric Block (mixingcauldron).",
+      "Crea Infused Fabric Block (calderone alchemico).",
       "Ingredienti: Infused Fabric, Lana bianca"
      ],
      "depth": 7,
@@ -12530,7 +12530,7 @@
       "From: Small Satchel, Leather, String"
      ],
      "description_it": [
-      "Crea Medium Satchel (mixingcauldron).",
+      "Crea Medium Satchel (calderone alchemico).",
       "Ingredienti: Small Satchel, Cuoio, Cordicella"
      ],
      "depth": 7,
@@ -12564,13 +12564,13 @@
      "ns": "hexerei",
      "item": "hexerei:witch_boots",
      "title": "Craft: Witch's Boots",
-     "title_it": "Crea: Witch's Boots",
+     "title_it": "Crea: Witch's Stivali",
      "description": [
       "Make Witch's Boots (crafting).",
       "From: Infused Fabric"
      ],
      "description_it": [
-      "Crea Witch's Boots (crafting).",
+      "Crea Witch's Boots (fabbricazione).",
       "Ingredienti: Infused Fabric"
      ],
      "depth": 7,
@@ -12608,7 +12608,7 @@
       "From: Infused Fabric"
      ],
      "description_it": [
-      "Crea Witch's Robe (crafting).",
+      "Crea Witch's Robe (fabbricazione).",
       "Ingredienti: Infused Fabric"
      ],
      "depth": 7,
@@ -12646,7 +12646,7 @@
       "From: Infused Fabric"
      ],
      "description_it": [
-      "Crea Witch's Hat (crafting).",
+      "Crea Witch's Hat (fabbricazione).",
       "Ingredienti: Infused Fabric"
      ],
      "depth": 7,
@@ -12684,7 +12684,7 @@
       "From: Mahogany Planks, Glass"
      ],
      "description_it": [
-      "Crea Mahogany Window (crafting).",
+      "Crea Mahogany Window (fabbricazione).",
       "Ingredienti: Mahogany Planks, Vetro"
      ],
      "depth": 8,
@@ -12724,7 +12724,7 @@
       "From: Red Mushroom, Brown Mushroom, Witch's Hat"
      ],
      "description_it": [
-      "Crea Mushroom Witch's Hat (mixingcauldron).",
+      "Crea Mushroom Witch's Hat (calderone alchemico).",
       "Ingredienti: Fungo rosso, Fungo marrone, Witch's Hat"
      ],
      "depth": 8,
@@ -12764,7 +12764,7 @@
       "From: Willow Planks, Glass"
      ],
      "description_it": [
-      "Crea Willow Window (crafting).",
+      "Crea Willow Window (fabbricazione).",
       "Ingredienti: Willow Planks, Vetro"
      ],
      "depth": 8,
@@ -12804,7 +12804,7 @@
       "From: Witch Hazel Planks, Glass"
      ],
      "description_it": [
-      "Crea Witch Hazel Window (crafting).",
+      "Crea Witch Hazel Window (fabbricazione).",
       "Ingredienti: Witch Hazel Planks, Vetro"
      ],
      "depth": 8,
@@ -12844,7 +12844,7 @@
       "From: Iron Ingot, Mahogany Planks, Andesite"
      ],
      "description_it": [
-      "Crea Mahogany Woodcutter (crafting).",
+      "Crea Mahogany Woodcutter (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Mahogany Planks, Andesite"
      ],
      "depth": 17,
@@ -12879,13 +12879,13 @@
      "ns": "hexerei",
      "item": "hexerei:moon_dust",
      "title": "Craft: Moon Dust",
-     "title_it": "Crea: Moon Dust",
+     "title_it": "Crea: Moon Polvere",
      "description": [
       "Make Moon Dust (mixingcauldron).",
       "From: Redstone Dust, Glowstone Dust"
      ],
      "description_it": [
-      "Crea Moon Dust (mixingcauldron).",
+      "Crea Moon Dust (calderone alchemico).",
       "Ingredienti: Polvere di redstone, Polvere di luminite"
      ],
      "depth": 17,
@@ -12925,7 +12925,7 @@
       "From: Iron Ingot, Willow Planks, Andesite"
      ],
      "description_it": [
-      "Crea Willow Woodcutter (crafting).",
+      "Crea Willow Woodcutter (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Willow Planks, Andesite"
      ],
      "depth": 17,
@@ -12966,7 +12966,7 @@
       "From: Torch, Iron Ingot, Cauldron"
      ],
      "description_it": [
-      "Crea Mixing Cauldron (crafting).",
+      "Crea Mixing Cauldron (fabbricazione).",
       "Ingredienti: Torcia, Lingotto di ferro, Calderone"
      ],
      "depth": 18,
@@ -13002,13 +13002,13 @@
      "ns": "hexerei",
      "item": "hexerei:stone_window",
      "title": "Craft: Stone Window",
-     "title_it": "Crea: Stone Window",
+     "title_it": "Crea: Pietra Window",
      "description": [
       "Make Stone Window (crafting).",
       "From: Stone, Glass, Iron Bars"
      ],
      "description_it": [
-      "Crea Stone Window (crafting).",
+      "Crea Stone Window (fabbricazione).",
       "Ingredienti: Pietra, Vetro, Sbarre di ferro"
      ],
      "depth": 18,
@@ -13043,13 +13043,13 @@
      "ns": "hexerei",
      "item": "hexerei:wet_moon_dust_brush",
      "title": "Craft: Wet Moon Dust Brush",
-     "title_it": "Crea: Wet Moon Dust Brush",
+     "title_it": "Crea: Wet Moon Polvere Brush",
      "description": [
       "Make Wet Moon Dust Brush (mixingcauldron).",
       "From: Wet Enhanced Broom Brush, Moon Dust, Mandrake Root, Mandrake Flowers"
      ],
      "description_it": [
-      "Crea Wet Moon Dust Brush (mixingcauldron).",
+      "Crea Wet Moon Dust Brush (calderone alchemico).",
       "Ingredienti: Wet Enhanced Broom Brush, Moon Dust, Mandrake Root, Mandrake Flowers"
      ],
      "depth": 18,
@@ -13091,7 +13091,7 @@
       "From: Iron Ingot, Glass Pane, Spyglass"
      ],
      "description_it": [
-      "Crea Reading Glasses (mixingcauldron).",
+      "Crea Reading Glasses (calderone alchemico).",
       "Ingredienti: Lingotto di ferro, Pannello di vetro, Cannocchiale"
      ],
      "depth": 22,
@@ -13159,13 +13159,13 @@
      "ns": "forbidden_arcanus",
      "item": "forbidden_arcanus:deorum_block",
      "title": "Craft: Deorum Block",
-     "title_it": "Crea: Deorum Block",
+     "title_it": "Crea: Deorum Blocco",
      "description": [
       "Make Deorum Block (crafting).",
       "From: Deorum Ingot"
      ],
      "description_it": [
-      "Crea Deorum Block (crafting).",
+      "Crea Deorum Block (fabbricazione).",
       "Ingredienti: Deorum Ingot"
      ],
      "depth": 1,
@@ -13197,13 +13197,13 @@
      "ns": "forbidden_arcanus",
      "item": "forbidden_arcanus:edelwood_planks",
      "title": "Craft: Edelwood Planks",
-     "title_it": "Crea: Edelwood Planks",
+     "title_it": "Crea: Edelwood Assi",
      "description": [
-      "Make Edelwood Planks (cutting).",
+      "Make Edelwood Planks (crafting).",
       "From: Edelwood Log"
      ],
      "description_it": [
-      "Crea Edelwood Planks (cutting).",
+      "Crea Edelwood Assi (fabbricazione).",
       "Ingredienti: Edelwood Log"
      ],
      "depth": 1,
@@ -13235,13 +13235,13 @@
      "ns": "forbidden_arcanus",
      "item": "forbidden_arcanus:fungyss_planks",
      "title": "Craft: Fungyss Planks",
-     "title_it": "Crea: Fungyss Planks",
+     "title_it": "Crea: Fungyss Assi",
      "description": [
       "Make Fungyss Planks (crafting).",
       "From: Fungyss Stem"
      ],
      "description_it": [
-      "Crea Fungyss Planks (crafting).",
+      "Crea Fungyss Planks (fabbricazione).",
       "Ingredienti: Fungyss Stem"
      ],
      "depth": 1,
@@ -13275,11 +13275,11 @@
      "title": "Craft: Polished Darkstone",
      "title_it": "Crea: Polished Darkstone",
      "description": [
-      "Make Polished Darkstone (sandpaper polishing).",
+      "Make Polished Darkstone (crafting).",
       "From: Darkstone"
      ],
      "description_it": [
-      "Crea Polished Darkstone (sandpaper polishing).",
+      "Crea Polished Darkstone (fabbricazione).",
       "Ingredienti: Darkstone"
      ],
      "depth": 1,
@@ -13317,7 +13317,7 @@
       "From: Soulless Sand"
      ],
      "description_it": [
-      "Crea Soulless Sandstone (crafting).",
+      "Crea Soulless Sandstone (fabbricazione).",
       "Ingredienti: Soulless Sand"
      ],
      "depth": 1,
@@ -13349,13 +13349,13 @@
      "ns": "forbidden_arcanus",
      "item": "forbidden_arcanus:aurum_planks",
      "title": "Craft: Aurum Planks",
-     "title_it": "Crea: Aurum Planks",
+     "title_it": "Crea: Aurum Assi",
      "description": [
-      "Make Aurum Planks (cutting).",
+      "Make Aurum Planks (crafting).",
       "From: Stripped Aurum Log"
      ],
      "description_it": [
-      "Crea Aurum Planks (cutting).",
+      "Crea Aurum Assi (fabbricazione).",
       "Ingredienti: Stripped Aurum Log"
      ],
      "depth": 2,
@@ -13387,13 +13387,13 @@
      "ns": "forbidden_arcanus",
      "item": "forbidden_arcanus:blacksmith_gavel_head",
      "title": "Craft: Blacksmith Gavel Head",
-     "title_it": "Crea: Blacksmith Gavel Head",
+     "title_it": "Crea: Fucina Gavel Head",
      "description": [
       "Make Blacksmith Gavel Head (crafting).",
       "From: Clay Ball"
      ],
      "description_it": [
-      "Crea Blacksmith Gavel Head (crafting).",
+      "Crea Blacksmith Gavel Head (fabbricazione).",
       "Ingredienti: Zolla di argilla"
      ],
      "depth": 2,
@@ -13431,7 +13431,7 @@
       "From: Soulless Sandstone"
      ],
      "description_it": [
-      "Crea Cut Soulless Sandstone (stonecutting).",
+      "Crea Cut Soulless Sandstone (tagliapietre).",
       "Ingredienti: Soulless Sandstone"
      ],
      "depth": 2,
@@ -13469,7 +13469,7 @@
       "From: Edelwood Planks"
      ],
      "description_it": [
-      "Crea Edelwood Boat (crafting).",
+      "Crea Edelwood Boat (fabbricazione).",
       "Ingredienti: Edelwood Planks"
      ],
      "depth": 2,
@@ -13503,11 +13503,11 @@
      "title": "Craft: Edelwood Door",
      "title_it": "Crea: Edelwood Door",
      "description": [
-      "Make Edelwood Door (cutting).",
+      "Make Edelwood Door (crafting).",
       "From: Edelwood Planks"
      ],
      "description_it": [
-      "Crea Edelwood Door (cutting).",
+      "Crea Edelwood Door (fabbricazione).",
       "Ingredienti: Edelwood Planks"
      ],
      "depth": 2,
@@ -13541,11 +13541,11 @@
      "title": "Craft: Fungyss Door",
      "title_it": "Crea: Fungyss Door",
      "description": [
-      "Make Fungyss Door (cutting).",
+      "Make Fungyss Door (crafting).",
       "From: Fungyss Planks"
      ],
      "description_it": [
-      "Crea Fungyss Door (cutting).",
+      "Crea Fungyss Door (fabbricazione).",
       "Ingredienti: Fungyss Planks"
      ],
      "depth": 2,
@@ -13577,13 +13577,13 @@
      "ns": "forbidden_arcanus",
      "item": "forbidden_arcanus:polished_darkstone_bricks",
      "title": "Craft: Polished Darkstone Bricks",
-     "title_it": "Crea: Polished Darkstone Bricks",
+     "title_it": "Crea: Polished Darkstone Mattoni",
      "description": [
       "Make Polished Darkstone Bricks (crafting).",
       "From: Polished Darkstone"
      ],
      "description_it": [
-      "Crea Polished Darkstone Bricks (crafting).",
+      "Crea Polished Darkstone Bricks (fabbricazione).",
       "Ingredienti: Polished Darkstone"
      ],
      "depth": 2,
@@ -13617,11 +13617,11 @@
      "title": "Craft: Polished Soulless Sandstone",
      "title_it": "Crea: Polished Soulless Sandstone",
      "description": [
-      "Make Polished Soulless Sandstone (sandpaper polishing).",
+      "Make Polished Soulless Sandstone (stonecutting).",
       "From: Soulless Sandstone"
      ],
      "description_it": [
-      "Crea Polished Soulless Sandstone (sandpaper polishing).",
+      "Crea Polished Soulless Sandstone (tagliapietre).",
       "Ingredienti: Soulless Sandstone"
      ],
      "depth": 2,
@@ -13653,13 +13653,13 @@
      "ns": "forbidden_arcanus",
      "item": "forbidden_arcanus:arcane_edelwood_planks",
      "title": "Craft: Arcane Edelwood Planks",
-     "title_it": "Crea: Arcane Edelwood Planks",
+     "title_it": "Crea: Arcano Edelwood Assi",
      "description": [
       "Make Arcane Edelwood Planks (crafting).",
       "From: Edelwood Planks, Deorum Ingot"
      ],
      "description_it": [
-      "Crea Arcane Edelwood Planks (crafting).",
+      "Crea Arcane Edelwood Planks (fabbricazione).",
       "Ingredienti: Edelwood Planks, Deorum Ingot"
      ],
      "depth": 3,
@@ -13693,13 +13693,13 @@
      "ns": "forbidden_arcanus",
      "item": "forbidden_arcanus:arcane_polished_darkstone",
      "title": "Craft: Arcane Polished Darkstone",
-     "title_it": "Crea: Arcane Polished Darkstone",
+     "title_it": "Crea: Arcano Polished Darkstone",
      "description": [
       "Make Arcane Polished Darkstone (crafting).",
       "From: Polished Darkstone, Deorum Ingot"
      ],
      "description_it": [
-      "Crea Arcane Polished Darkstone (crafting).",
+      "Crea Arcane Polished Darkstone (fabbricazione).",
       "Ingredienti: Polished Darkstone, Deorum Ingot"
      ],
      "depth": 3,
@@ -13739,7 +13739,7 @@
       "From: Aurum Planks"
      ],
      "description_it": [
-      "Crea Aurum Boat (crafting).",
+      "Crea Aurum Boat (fabbricazione).",
       "Ingredienti: Aurum Planks"
      ],
      "depth": 3,
@@ -13773,11 +13773,11 @@
      "title": "Craft: Aurum Door",
      "title_it": "Crea: Aurum Door",
      "description": [
-      "Make Aurum Door (cutting).",
+      "Make Aurum Door (crafting).",
       "From: Aurum Planks"
      ],
      "description_it": [
-      "Crea Aurum Door (cutting).",
+      "Crea Aurum Door (fabbricazione).",
       "Ingredienti: Aurum Planks"
      ],
      "depth": 3,
@@ -13815,7 +13815,7 @@
       "From: Deorum Ingot"
      ],
      "description_it": [
-      "Crea Deorum Door (crafting).",
+      "Crea Deorum Door (fabbricazione).",
       "Ingredienti: Deorum Ingot"
      ],
      "depth": 3,
@@ -13847,13 +13847,13 @@
      "ns": "forbidden_arcanus",
      "item": "forbidden_arcanus:deorum_nugget",
      "title": "Craft: Deorum Nugget",
-     "title_it": "Crea: Deorum Nugget",
+     "title_it": "Crea: Deorum Pepita",
      "description": [
       "Make Deorum Nugget (crafting).",
       "From: Deorum Ingot"
      ],
      "description_it": [
-      "Crea Deorum Nugget (crafting).",
+      "Crea Deorum Nugget (fabbricazione).",
       "Ingredienti: Deorum Ingot"
      ],
      "depth": 3,
@@ -13885,13 +13885,13 @@
      "ns": "forbidden_arcanus",
      "item": "forbidden_arcanus:arcane_edelwood_door",
      "title": "Craft: Arcane Edelwood Door",
-     "title_it": "Crea: Arcane Edelwood Door",
+     "title_it": "Crea: Arcano Edelwood Door",
      "description": [
       "Make Arcane Edelwood Door (crafting).",
       "From: Arcane Edelwood Planks"
      ],
      "description_it": [
-      "Crea Arcane Edelwood Door (crafting).",
+      "Crea Arcane Edelwood Door (fabbricazione).",
       "Ingredienti: Arcane Edelwood Planks"
      ],
      "depth": 4,
@@ -13929,7 +13929,7 @@
       "From: Ender Pearl"
      ],
      "description_it": [
-      "Crea Ender Pearl Fragment (crafting).",
+      "Crea Ender Pearl Fragment (fabbricazione).",
       "Ingredienti: Perla di ender"
      ],
      "depth": 4,
@@ -13967,7 +13967,7 @@
       "From: Arcane Polished Darkstone Slab, Arcane Polished Darkstone Pillar, Polished Darkstone"
      ],
      "description_it": [
-      "Crea Darkstone Pedestal (crafting).",
+      "Crea Darkstone Pedestal (fabbricazione).",
       "Ingredienti: Arcane Polished Darkstone Slab, Arcane Polished Darkstone Pillar, Polished Darkstone"
      ],
      "depth": 5,
@@ -14007,7 +14007,7 @@
       "From: Glass, Deorum Ingot"
      ],
      "description_it": [
-      "Crea Deorum Glass (crafting).",
+      "Crea Deorum Glass (fabbricazione).",
       "Ingredienti: Vetro, Deorum Ingot"
      ],
      "depth": 8,
@@ -14047,7 +14047,7 @@
       "From: Glass, Edelwood Planks"
      ],
      "description_it": [
-      "Crea Utrem Jar (crafting).",
+      "Crea Utrem Jar (fabbricazione).",
       "Ingredienti: Vetro, Edelwood Planks"
      ],
      "depth": 8,
@@ -14081,13 +14081,13 @@
      "ns": "forbidden_arcanus",
      "item": "forbidden_arcanus:clibano_core",
      "title": "Craft: Clibano Core",
-     "title_it": "Crea: Clibano Core",
+     "title_it": "Crea: Clibano Nucleo",
      "description": [
       "Make Clibano Core (crafting).",
       "From: Darkstone, Blast Furnace"
      ],
      "description_it": [
-      "Crea Clibano Core (crafting).",
+      "Crea Clibano Core (fabbricazione).",
       "Ingredienti: Darkstone, Forno fusorio"
      ],
      "depth": 18,
@@ -14126,7 +14126,7 @@
       "From: Runic Stone"
      ],
      "description_it": [
-      "Crea Rune (blasting).",
+      "Crea Rune (fusione in altoforno).",
       "Ingredienti: Runic Stone"
      ],
      "depth": 21,
@@ -14158,13 +14158,13 @@
      "ns": "forbidden_arcanus",
      "item": "forbidden_arcanus:magic_wand",
      "title": "Craft: Magic Wand",
-     "title_it": "Crea: Magic Wand",
+     "title_it": "Crea: Magic Bacchetta",
      "description": [
       "Make Magic Wand (crafting).",
       "From: Edelwood Stick, Deorum Ingot, Arcane Crystal"
      ],
      "description_it": [
-      "Crea Magic Wand (crafting).",
+      "Crea Magic Wand (fabbricazione).",
       "Ingredienti: Edelwood Stick, Deorum Ingot, Arcane Crystal"
      ],
      "depth": 22,
@@ -14199,13 +14199,13 @@
      "ns": "forbidden_arcanus",
      "item": "forbidden_arcanus:rune_block",
      "title": "Craft: Rune Block",
-     "title_it": "Crea: Rune Block",
+     "title_it": "Crea: Rune Blocco",
      "description": [
       "Make Rune Block (crafting).",
       "From: Rune"
      ],
      "description_it": [
-      "Crea Rune Block (crafting).",
+      "Crea Rune Block (fabbricazione).",
       "Ingredienti: Rune"
      ],
      "depth": 22,
@@ -14243,7 +14243,7 @@
       "From: Glass, Rune"
      ],
      "description_it": [
-      "Crea Runic Glass (crafting).",
+      "Crea Runic Glass (fabbricazione).",
       "Ingredienti: Vetro, Rune"
      ],
      "depth": 22,
@@ -14277,13 +14277,13 @@
      "ns": "forbidden_arcanus",
      "item": "forbidden_arcanus:quantum_core",
      "title": "Craft: Quantum Core",
-     "title_it": "Crea: Quantum Core",
+     "title_it": "Crea: Quantum Nucleo",
      "description": [
       "Make Quantum Core (crafting).",
       "From: Rune, Flint, Mundabitur Dust"
      ],
      "description_it": [
-      "Crea Quantum Core (crafting).",
+      "Crea Quantum Core (fabbricazione).",
       "Ingredienti: Rune, Selce, Mundabitur Dust"
      ],
      "depth": 23,
@@ -14359,12 +14359,12 @@
       "From: Cracked Sourcestone Wall"
      ],
      "description_it": [
-      "Crea Cracked Sourcestone (stonecutting).",
+      "Crea Cracked Sourcestone (tagliapietre).",
       "Ingredienti: Cracked Sourcestone Wall"
      ],
      "depth": 1,
      "ingredients": [
-      "ars_additions:cracked_sourcestone_wall"
+      "ars_nouveau:sourcestone"
      ],
      "tasks": [
       {
@@ -14397,7 +14397,7 @@
       "From: Polished Sourcestone Chain"
      ],
      "description_it": [
-      "Crea Sourcestone Chain (crafting).",
+      "Crea Sourcestone Chain (fabbricazione).",
       "Ingredienti: Polished Sourcestone Chain"
      ],
      "depth": 2,
@@ -14435,7 +14435,7 @@
       "From: Polished Sourcestone Lantern"
      ],
      "description_it": [
-      "Crea Sourcestone Lantern (crafting).",
+      "Crea Sourcestone Lantern (fabbricazione).",
       "Ingredienti: Polished Sourcestone Lantern"
      ],
      "depth": 2,
@@ -14467,13 +14467,13 @@
      "ns": "ars_additions",
      "item": "ars_additions:water_breathing_charm",
      "title": "Craft: Charm of Ocean's Breath",
-     "title_it": "Crea: Charm of Ocean's Breath",
+     "title_it": "Crea: Talismano of Oceano's Breath",
      "description": [
       "Make Charm of Ocean's Breath (enchanting apparatus).",
       "From: Glass Bottle, Pufferfish, Ink Sac, Kelp"
      ],
      "description_it": [
-      "Crea Charm of Ocean's Breath (enchanting apparatus).",
+      "Crea Charm of Ocean's Breath (apparato di incantamento).",
       "Ingredienti: Ampolla, Pesce palla, Sacca d'inchiostro, Alga"
      ],
      "depth": 3,
@@ -14509,13 +14509,13 @@
      "ns": "ars_additions",
      "item": "ars_additions:ender_mask_charm",
      "title": "Craft: Charm of Ender Serenity",
-     "title_it": "Crea: Charm of Ender Serenity",
+     "title_it": "Crea: Talismano of Ender Serenity",
      "description": [
       "Make Charm of Ender Serenity (enchanting apparatus).",
       "From: Glass Bottle, Pumpkin, Chorus Fruit"
      ],
      "description_it": [
-      "Crea Charm of Ender Serenity (enchanting apparatus).",
+      "Crea Charm of Ender Serenity (apparato di incantamento).",
       "Ingredienti: Ampolla, Zucca, Coro"
      ],
      "depth": 4,
@@ -14550,13 +14550,13 @@
      "ns": "ars_additions",
      "item": "ars_additions:undying_charm",
      "title": "Craft: Charm of Second Wind",
-     "title_it": "Crea: Charm of Second Wind",
+     "title_it": "Crea: Talismano of Second Wind",
      "description": [
       "Make Charm of Second Wind (enchanting apparatus).",
       "From: Glass Bottle, Totem of Undying, Crying Obsidian, Glowstone"
      ],
      "description_it": [
-      "Crea Charm of Second Wind (enchanting apparatus).",
+      "Crea Charm of Second Wind (apparato di incantamento).",
       "Ingredienti: Ampolla, Totem dell'immortalità, Ossidiana piangente, Luminite"
      ],
      "depth": 4,
@@ -14592,13 +14592,13 @@
      "ns": "ars_additions",
      "item": "ars_additions:wither_protection_charm",
      "title": "Craft: Charm of Decay's End",
-     "title_it": "Crea: Charm of Decay's End",
+     "title_it": "Crea: Talismano of Decay's End",
      "description": [
       "Make Charm of Decay's End (enchanting apparatus).",
       "From: Glass Bottle, Wither Rose, Wither Skeleton Skull, Milk Bucket"
      ],
      "description_it": [
-      "Crea Charm of Decay's End (enchanting apparatus).",
+      "Crea Charm of Decay's End (apparato di incantamento).",
       "Ingredienti: Ampolla, Rosa di Wither, Teschio di scheletro di Wither, Secchio di latte"
      ],
      "depth": 4,
@@ -14633,13 +14633,13 @@
      "ns": "ars_additions",
      "item": "ars_additions:advanced_dominion_wand",
      "title": "Craft: Advanced Dominion Wand",
-     "title_it": "Crea: Advanced Dominion Wand",
+     "title_it": "Crea: Advanced Dominion Bacchetta",
      "description": [
       "Make Advanced Dominion Wand (enchanting apparatus).",
       "From: Dominion Wand, Block of Amethyst, Gold Ingot"
      ],
      "description_it": [
-      "Crea Advanced Dominion Wand (enchanting apparatus).",
+      "Crea Advanced Dominion Wand (apparato di incantamento).",
       "Ingredienti: Bacchetta del Dominio, Blocco di ametista, Lingotto d'oro"
      ],
      "depth": 5,
@@ -14675,13 +14675,13 @@
      "ns": "ars_additions",
      "item": "ars_additions:golden_charm",
      "title": "Craft: Charm of Gilded Friendship",
-     "title_it": "Crea: Charm of Gilded Friendship",
+     "title_it": "Crea: Talismano of Gilded Friendship",
      "description": [
       "Make Charm of Gilded Friendship (enchanting apparatus).",
       "From: Glass Bottle, Golden Helmet, Golden Chestplate, Golden Leggings, Golden Boots, Gilded Blackstone"
      ],
      "description_it": [
-      "Crea Charm of Gilded Friendship (enchanting apparatus).",
+      "Crea Charm of Gilded Friendship (apparato di incantamento).",
       "Ingredienti: Ampolla, Elmo d'oro, Corazza d'oro, Gambiere d'oro, Stivali d'oro, Pietranera dorata"
      ],
      "depth": 6,
@@ -14720,13 +14720,13 @@
      "ns": "ars_additions",
      "item": "ars_additions:void_protection_charm",
      "title": "Craft: Charm of Void's Salvation",
-     "title_it": "Crea: Charm of Void's Salvation",
+     "title_it": "Crea: Talismano of Vuoto's Salvation",
      "description": [
       "Make Charm of Void's Salvation (enchanting apparatus).",
       "From: Glass Bottle, Stabilized Warp Scroll, End Stone Bricks"
      ],
      "description_it": [
-      "Crea Charm of Void's Salvation (enchanting apparatus).",
+      "Crea Charm of Void's Salvation (apparato di incantamento).",
       "Ingredienti: Ampolla, Pergamena Warp stabilizzata, Mattoni di pietra dell'End"
      ],
      "depth": 6,
@@ -14762,13 +14762,13 @@
      "ns": "ars_additions",
      "item": "ars_additions:fall_prevention_charm",
      "title": "Craft: Charm of Featherlight",
-     "title_it": "Crea: Charm of Featherlight",
+     "title_it": "Crea: Talismano of Featherlight",
      "description": [
       "Make Charm of Featherlight (enchanting apparatus).",
       "From: Glass Bottle, Feather, Phantom Membrane"
      ],
      "description_it": [
-      "Crea Charm of Featherlight (enchanting apparatus).",
+      "Crea Charm of Featherlight (apparato di incantamento).",
       "Ingredienti: Ampolla, Piuma, Membrana di fantasma"
      ],
      "depth": 7,
@@ -14803,13 +14803,13 @@
      "ns": "ars_additions",
      "item": "ars_additions:powdered_snow_walk_charm",
      "title": "Craft: Charm of Snowstride",
-     "title_it": "Crea: Charm of Snowstride",
+     "title_it": "Crea: Talismano of Snowstride",
      "description": [
       "Make Charm of Snowstride (enchanting apparatus).",
       "From: Glass Bottle, Leather Boots, Powder Snow Bucket"
      ],
      "description_it": [
-      "Crea Charm of Snowstride (enchanting apparatus).",
+      "Crea Charm of Snowstride (apparato di incantamento).",
       "Ingredienti: Ampolla, Stivali di cuoio, Secchio di neve polverosa"
      ],
      "depth": 7,
@@ -14851,7 +14851,7 @@
       "From: Mundane Belt, Enchanter's Eye, Scry Crystal, Starbuncle Charm, Bookwyrm Charm"
      ],
      "description_it": [
-      "Crea Warp Index (enchanting apparatus).",
+      "Crea Warp Index (apparato di incantamento).",
       "Ingredienti: Cintura mondana, L'occhio dell'incantatore, Cristallo profetico, Fascino Starbuncle, Fascino dei Librai"
      ],
      "depth": 7,
@@ -14888,13 +14888,13 @@
      "ns": "ars_additions",
      "item": "ars_additions:fire_resistance_charm",
      "title": "Craft: Charm of Emberward",
-     "title_it": "Crea: Charm of Emberward",
+     "title_it": "Crea: Talismano of Emberward",
      "description": [
       "Make Charm of Emberward (enchanting apparatus).",
       "From: Glass Bottle, Magma Cream, Lava Bucket, Flint and Steel"
      ],
      "description_it": [
-      "Crea Charm of Emberward (enchanting apparatus).",
+      "Crea Charm of Emberward (apparato di incantamento).",
       "Ingredienti: Ampolla, Crema di magma, Secchio di lava, Acciarino"
      ],
      "depth": 8,
@@ -14931,13 +14931,13 @@
      "ns": "ars_additions",
      "item": "ars_additions:dispel_protection_charm",
      "title": "Craft: Charm of Unyielding Magic",
-     "title_it": "Crea: Charm of Unyielding Magic",
+     "title_it": "Crea: Talismano of Unyielding Magic",
      "description": [
       "Make Charm of Unyielding Magic (enchanting apparatus).",
       "From: Glass Bottle, Milk Bucket, Shield, Spider Eye, Wither Rose"
      ],
      "description_it": [
-      "Crea Charm of Unyielding Magic (enchanting apparatus).",
+      "Crea Charm of Unyielding Magic (apparato di incantamento).",
       "Ingredienti: Ampolla, Secchio di latte, Scudo, Occhio di ragno, Rosa di Wither"
      ],
      "depth": 18,
@@ -14974,13 +14974,13 @@
      "ns": "ars_additions",
      "item": "ars_additions:sonic_boom_protection_charm",
      "title": "Craft: Charm of Resonant Shield",
-     "title_it": "Crea: Charm of Resonant Shield",
+     "title_it": "Crea: Talismano of Resonant Scudo",
      "description": [
       "Make Charm of Resonant Shield (enchanting apparatus).",
       "From: Glass Bottle, Sculk, Shield, White Wool"
      ],
      "description_it": [
-      "Crea Charm of Resonant Shield (enchanting apparatus).",
+      "Crea Charm of Resonant Shield (apparato di incantamento).",
       "Ingredienti: Ampolla, Sculk, Scudo, Lana bianca"
      ],
      "depth": 18,
@@ -15017,13 +15017,13 @@
      "ns": "ars_additions",
      "item": "ars_additions:night_vision_charm",
      "title": "Craft: Charm of Darkvision",
-     "title_it": "Crea: Charm of Darkvision",
+     "title_it": "Crea: Talismano of Darkvision",
      "description": [
       "Make Charm of Darkvision (enchanting apparatus).",
       "From: Glass Bottle, Lantern, Torch"
      ],
      "description_it": [
-      "Crea Charm of Darkvision (enchanting apparatus).",
+      "Crea Charm of Darkvision (apparato di incantamento).",
       "Ingredienti: Ampolla, Lanterna, Torcia"
      ],
      "depth": 19,
@@ -15065,7 +15065,7 @@
       "From: Containment Jar, Conjuration Essence, Manipulation Essence, Ender Pearl"
      ],
      "description_it": [
-      "Crea Unstable Reliquary (enchanting apparatus).",
+      "Crea Unstable Reliquary (apparato di incantamento).",
       "Ingredienti: Vaso di contenimento, Essenza di Evocazione, Essenza di manipolazione, Perla di ender"
      ],
      "depth": 19,
@@ -15141,7 +15141,7 @@
       "From: ME Source Converter"
      ],
      "description_it": [
-      "Crea ME Source Converter (crafting).",
+      "Crea ME Source Converter (fabbricazione).",
       "Ingredienti: ME Source Converter"
      ],
      "depth": 1,
@@ -15179,7 +15179,7 @@
       "From: ME Source Converter"
      ],
      "description_it": [
-      "Crea ME Source Converter (crafting).",
+      "Crea ME Source Converter (fabbricazione).",
       "Ingredienti: ME Source Converter"
      ],
      "depth": 2,
@@ -15217,7 +15217,7 @@
       "From: Willow Door"
      ],
      "description_it": [
-      "Crea Short Willow Door (stonecutting).",
+      "Crea Short Willow Door (tagliapietre).",
       "Ingredienti: Willow Door"
      ],
      "depth": 4,
@@ -15255,7 +15255,7 @@
       "From: Willow Door"
      ],
      "description_it": [
-      "Crea Tall Willow Door (crafting).",
+      "Crea Tall Willow Door (fabbricazione).",
       "Ingredienti: Willow Door"
      ],
      "depth": 4,
@@ -15293,7 +15293,7 @@
       "From: Mahogany Door"
      ],
      "description_it": [
-      "Crea Short Mahogany Door (stonecutting).",
+      "Crea Short Mahogany Door (tagliapietre).",
       "Ingredienti: Mahogany Door"
      ],
      "depth": 5,
@@ -15331,7 +15331,7 @@
       "From: Witch Hazel Door"
      ],
      "description_it": [
-      "Crea Short Witch Hazel Door (stonecutting).",
+      "Crea Short Witch Hazel Door (tagliapietre).",
       "Ingredienti: Witch Hazel Door"
      ],
      "depth": 5,
@@ -15369,7 +15369,7 @@
       "From: Mahogany Door"
      ],
      "description_it": [
-      "Crea Tall Mahogany Door (crafting).",
+      "Crea Tall Mahogany Door (fabbricazione).",
       "Ingredienti: Mahogany Door"
      ],
      "depth": 5,
@@ -15407,7 +15407,7 @@
       "From: Witch Hazel Door"
      ],
      "description_it": [
-      "Crea Tall Witch Hazel Door (crafting).",
+      "Crea Tall Witch Hazel Door (fabbricazione).",
       "Ingredienti: Witch Hazel Door"
      ],
      "depth": 5,
@@ -15445,7 +15445,7 @@
       "From: Cooked Tenebrous Meat, Crushed Shroomlight, Amethyst Shard"
      ],
      "description_it": [
-      "Crea Gloomy Gathering (cooking).",
+      "Crea Gloomy Gathering (cottura).",
       "Ingredienti: Cooked Tenebrous Meat, Crushed Shroomlight, Scheggia di ametista"
      ],
      "depth": 2,
@@ -15480,13 +15480,13 @@
      "ns": "irons_lib",
      "item": "irons_lib:player_statue",
      "title": "Craft: Patreon Statue",
-     "title_it": "Crea: Patreon Statue",
+     "title_it": "Crea: Patreon Statua",
      "description": [
       "Make Patreon Statue (stonecutting).",
       "From: Chiseled Stone Bricks"
      ],
      "description_it": [
-      "Crea Patreon Statue (stonecutting).",
+      "Crea Patreon Statue (tagliapietre).",
       "Ingredienti: Mattoni di pietra cesellati"
      ],
      "depth": 6,
@@ -15524,7 +15524,7 @@
       "From: Gold Ingot, Smithing Table"
      ],
      "description_it": [
-      "Crea Patreon Transmog Table (crafting).",
+      "Crea Patreon Transmog Table (fabbricazione).",
       "Ingredienti: Lingotto d'oro, Banco da forgiatura"
      ],
      "depth": 18,
@@ -15558,13 +15558,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:silver_heavymace",
      "title": "Craft: Silver Heavy Mace",
-     "title_it": "Crea: Silver Heavy Mace",
+     "title_it": "Crea: Argento Heavy Mace",
      "description": [
       "Make Silver Heavy Mace (crafting).",
       "From: Silver Ingot, Stick, Hilt"
      ],
      "description_it": [
-      "Crea Silver Heavy Mace (crafting).",
+      "Crea Silver Heavy Mace (fabbricazione).",
       "Ingredienti: Silver Ingot, Bastone, Hilt"
      ],
      "depth": 8,
@@ -15600,13 +15600,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:silver_katzbalger",
      "title": "Craft: Silver Katzbalger",
-     "title_it": "Crea: Silver Katzbalger",
+     "title_it": "Crea: Argento Katzbalger",
      "description": [
       "Make Silver Katzbalger (crafting).",
       "From: Silver Ingot, Hilt"
      ],
      "description_it": [
-      "Crea Silver Katzbalger (crafting).",
+      "Crea Silver Katzbalger (fabbricazione).",
       "Ingredienti: Silver Ingot, Hilt"
      ],
      "depth": 8,
@@ -15640,13 +15640,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:silver_shortsword",
      "title": "Craft: Silver Short Sword",
-     "title_it": "Crea: Silver Short Sword",
+     "title_it": "Crea: Argento Short Spada",
      "description": [
       "Make Silver Short Sword (crafting).",
       "From: Silver Ingot, Hilt"
      ],
      "description_it": [
-      "Crea Silver Short Sword (crafting).",
+      "Crea Silver Short Sword (fabbricazione).",
       "Ingredienti: Silver Ingot, Hilt"
      ],
      "depth": 8,
@@ -15680,13 +15680,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:silver_stylet",
      "title": "Craft: Silver Stiletto",
-     "title_it": "Crea: Silver Stiletto",
+     "title_it": "Crea: Argento Stiletto",
      "description": [
       "Make Silver Stiletto (crafting).",
       "From: Silver Ingot, Hilt"
      ],
      "description_it": [
-      "Crea Silver Stiletto (crafting).",
+      "Crea Silver Stiletto (fabbricazione).",
       "Ingredienti: Silver Ingot, Hilt"
      ],
      "depth": 8,
@@ -15720,13 +15720,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:silver_ahlspiess",
      "title": "Craft: Silver Ahlspiess",
-     "title_it": "Crea: Silver Ahlspiess",
+     "title_it": "Crea: Argento Ahlspiess",
      "description": [
       "Make Silver Ahlspiess (crafting).",
       "From: Silver Ingot, Pole"
      ],
      "description_it": [
-      "Crea Silver Ahlspiess (crafting).",
+      "Crea Silver Ahlspiess (fabbricazione).",
       "Ingredienti: Silver Ingot, Pole"
      ],
      "depth": 9,
@@ -15760,13 +15760,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:silver_claymore",
      "title": "Craft: Silver Claymore",
-     "title_it": "Crea: Silver Claymore",
+     "title_it": "Crea: Argento Claymore",
      "description": [
       "Make Silver Claymore (crafting).",
       "From: Silver Ingot, Silver Short Sword"
      ],
      "description_it": [
-      "Crea Silver Claymore (crafting).",
+      "Crea Silver Claymore (fabbricazione).",
       "Ingredienti: Silver Ingot, Silver Short Sword"
      ],
      "depth": 9,
@@ -15800,13 +15800,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:silver_estoc",
      "title": "Craft: Silver Estoc",
-     "title_it": "Crea: Silver Estoc",
+     "title_it": "Crea: Argento Estoc",
      "description": [
       "Make Silver Estoc (crafting).",
       "From: Silver Ingot, Silver Short Sword"
      ],
      "description_it": [
-      "Crea Silver Estoc (crafting).",
+      "Crea Silver Estoc (fabbricazione).",
       "Ingredienti: Silver Ingot, Silver Short Sword"
      ],
      "depth": 9,
@@ -15840,13 +15840,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:silver_guisarme",
      "title": "Craft: Silver Guisarme",
-     "title_it": "Crea: Silver Guisarme",
+     "title_it": "Crea: Argento Guisarme",
      "description": [
       "Make Silver Guisarme (crafting).",
       "From: Silver Ingot, Silver Short Sword, Pole"
      ],
      "description_it": [
-      "Crea Silver Guisarme (crafting).",
+      "Crea Silver Guisarme (fabbricazione).",
       "Ingredienti: Silver Ingot, Silver Short Sword, Pole"
      ],
      "depth": 9,
@@ -15882,13 +15882,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:silver_lochaberaxe",
      "title": "Craft: Silver Lochaber Axe",
-     "title_it": "Crea: Silver Lochaber Axe",
+     "title_it": "Crea: Argento Lochaber Ascia",
      "description": [
       "Make Silver Lochaber Axe (crafting).",
       "From: Silver Ingot, Pole"
      ],
      "description_it": [
-      "Crea Silver Lochaber Axe (crafting).",
+      "Crea Silver Lochaber Axe (fabbricazione).",
       "Ingredienti: Silver Ingot, Pole"
      ],
      "depth": 9,
@@ -15922,13 +15922,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:silver_pike",
      "title": "Craft: Silver Pike",
-     "title_it": "Crea: Silver Pike",
+     "title_it": "Crea: Argento Pike",
      "description": [
       "Make Silver Pike (crafting).",
       "From: Silver Ingot, Stick, Pole"
      ],
      "description_it": [
-      "Crea Silver Pike (crafting).",
+      "Crea Silver Pike (fabbricazione).",
       "Ingredienti: Silver Ingot, Bastone, Pole"
      ],
      "depth": 9,
@@ -15964,13 +15964,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:silver_zweihander",
      "title": "Craft: Silver Zweihander",
-     "title_it": "Crea: Silver Zweihander",
+     "title_it": "Crea: Argento Zweihander",
      "description": [
       "Make Silver Zweihander (crafting).",
       "From: Silver Ingot, Silver Short Sword, Hilt"
      ],
      "description_it": [
-      "Crea Silver Zweihander (crafting).",
+      "Crea Silver Zweihander (fabbricazione).",
       "Ingredienti: Silver Ingot, Silver Short Sword, Hilt"
      ],
      "depth": 9,
@@ -16012,7 +16012,7 @@
       "From: Amethyst Shard"
      ],
      "description_it": [
-      "Crea Blocco di ametista (crafting).",
+      "Crea Blocco di ametista (fabbricazione).",
       "Ingredienti: Scheggia di ametista"
      ],
      "depth": 2,
@@ -16050,7 +16050,7 @@
       "From: Steel Ingot, Amethyst Shard, Lapis Lazuli"
      ],
      "description_it": [
-      "Crea Lingotto di acciaio arcano (crafting).",
+      "Crea Lingotto di acciaio arcano (fabbricazione).",
       "Ingredienti: Steel Ingot, Scheggia di ametista, Lapislazzuli"
      ],
      "depth": 11,
@@ -16092,7 +16092,7 @@
       "From: Arcane Steel Ingot, Stick"
      ],
      "description_it": [
-      "Crea Ascia d'acciaio arcano (crafting).",
+      "Crea Ascia d'acciaio arcano (fabbricazione).",
       "Ingredienti: Lingotto di acciaio arcano, Bastone"
      ],
      "depth": 12,
@@ -16132,7 +16132,7 @@
       "From: Arcane Steel Ingot"
      ],
      "description_it": [
-      "Crea Stivali d'acciaio arcano (crafting).",
+      "Crea Stivali d'acciaio arcano (fabbricazione).",
       "Ingredienti: Lingotto di acciaio arcano"
      ],
      "depth": 12,
@@ -16170,7 +16170,7 @@
       "From: Arcane Steel Ingot, Stick"
      ],
      "description_it": [
-      "Crea Pugnale d'acciaio arcano (crafting).",
+      "Crea Pugnale d'acciaio arcano (fabbricazione).",
       "Ingredienti: Lingotto di acciaio arcano, Bastone"
      ],
      "depth": 12,
@@ -16210,7 +16210,7 @@
       "From: Arcane Steel Ingot, Stick"
      ],
      "description_it": [
-      "Crea Alabarda d'acciaio arcano (crafting).",
+      "Crea Alabarda d'acciaio arcano (fabbricazione).",
       "Ingredienti: Lingotto di acciaio arcano, Bastone"
      ],
      "depth": 12,
@@ -16250,7 +16250,7 @@
       "From: Arcane Steel Ingot"
      ],
      "description_it": [
-      "Crea Elmo d'acciaio arcano (crafting).",
+      "Crea Elmo d'acciaio arcano (fabbricazione).",
       "Ingredienti: Lingotto di acciaio arcano"
      ],
      "depth": 12,
@@ -16288,7 +16288,7 @@
       "From: Arcane Steel Ingot, Stick"
      ],
      "description_it": [
-      "Crea Zappa d'acciaio arcano (crafting).",
+      "Crea Zappa d'acciaio arcano (fabbricazione).",
       "Ingredienti: Lingotto di acciaio arcano, Bastone"
      ],
      "depth": 12,
@@ -16328,7 +16328,7 @@
       "From: Arcane Steel Ingot, Stick"
      ],
      "description_it": [
-      "Crea Pala d'acciaio arcano (crafting).",
+      "Crea Pala d'acciaio arcano (fabbricazione).",
       "Ingredienti: Lingotto di acciaio arcano, Bastone"
      ],
      "depth": 12,
@@ -16368,7 +16368,7 @@
       "From: Arcane Steel Ingot, Stick"
      ],
      "description_it": [
-      "Crea Lancia d'acciaio arcano (crafting).",
+      "Crea Lancia d'acciaio arcano (fabbricazione).",
       "Ingredienti: Lingotto di acciaio arcano, Bastone"
      ],
      "depth": 12,
@@ -16408,7 +16408,7 @@
       "From: Arcane Steel Ingot, Stick"
      ],
      "description_it": [
-      "Crea Spada d'acciaio arcano (crafting).",
+      "Crea Spada d'acciaio arcano (fabbricazione).",
       "Ingredienti: Lingotto di acciaio arcano, Bastone"
      ],
      "depth": 12,
@@ -16442,13 +16442,13 @@
      "ns": "simplyswords",
      "item": "simplyswords:runic_forge",
      "title": "Craft: Runic Forge",
-     "title_it": "Crea: Runic Forge",
+     "title_it": "Crea: Runic Fucina",
      "description": [
       "Make Runic Forge (crafting).",
       "From: Gold Ingot, Obsidian, Amethyst Shard, Smithing Table, Runic Tablet"
      ],
      "description_it": [
-      "Crea Runic Forge (crafting).",
+      "Crea Runic Forge (fabbricazione).",
       "Ingredienti: Lingotto d'oro, Ossidiana, Scheggia di ametista, Banco da forgiatura, Runic Tablet"
      ],
      "depth": 18,
@@ -16492,7 +16492,7 @@
       "From: Block of Netherite, Leather"
      ],
      "description_it": [
-      "Crea Stack Upgrade Conversion: Tier 3 to Tier 4 (crafting).",
+      "Crea Stack Upgrade Conversion: Tier 3 to Tier 4 (fabbricazione).",
       "Ingredienti: Blocco di netherite, Cuoio"
      ],
      "depth": 6,
@@ -16531,7 +16531,7 @@
       "From: Block of Netherite, Stack Upgrade Conversion: Starter Tier to Tier 3"
      ],
      "description_it": [
-      "Crea Stack Upgrade Conversion: Starter Tier to Tier 4 (crafting).",
+      "Crea Stack Upgrade Conversion: Starter Tier to Tier 4 (fabbricazione).",
       "Ingredienti: Blocco di netherite, Stack Upgrade Conversion: Starter Tier to Tier 3"
      ],
      "depth": 21,
@@ -16571,7 +16571,7 @@
       "From: Diamond, Gold Backpack"
      ],
      "description_it": [
-      "Crea Diamond Backpack (crafting).",
+      "Crea Diamond Backpack (fabbricazione).",
       "Ingredienti: Diamante, Gold Backpack"
      ],
      "depth": 24,
@@ -16611,7 +16611,7 @@
       "From: Block of Netherite, Stack Upgrade Tier 3"
      ],
      "description_it": [
-      "Crea Stack Upgrade Tier 4 (crafting).",
+      "Crea Stack Upgrade Tier 4 (fabbricazione).",
       "Ingredienti: Blocco di netherite, Stack Upgrade Tier 3"
      ],
      "depth": 24,
@@ -16645,13 +16645,13 @@
      "ns": "wands",
      "item": "wands:wooden_wand",
      "title": "Craft: Wooden Wand",
-     "title_it": "Crea: Wooden Wand",
+     "title_it": "Crea: Wooden Bacchetta",
      "description": [
       "Make Wooden Wand (crafting).",
       "From: Dark Oak Log, Stick"
      ],
      "description_it": [
-      "Crea Wooden Wand (crafting).",
+      "Crea Wooden Wand (fabbricazione).",
       "Ingredienti: Tronco di quercia scura, Bastone"
      ],
      "depth": 2,
@@ -16684,13 +16684,13 @@
      "ns": "wands",
      "item": "wands:gold_wand",
      "title": "Craft: Gold Wand",
-     "title_it": "Crea: Gold Wand",
+     "title_it": "Crea: Oro Bacchetta",
      "description": [
       "Make Gold Wand (crafting).",
       "From: Gold Ingot, Stick"
      ],
      "description_it": [
-      "Crea Gold Wand (crafting).",
+      "Crea Gold Wand (fabbricazione).",
       "Ingredienti: Lingotto d'oro, Bastone"
      ],
      "depth": 3,
@@ -16724,13 +16724,13 @@
      "ns": "wands",
      "item": "wands:stone_wand",
      "title": "Craft: Stone Wand",
-     "title_it": "Crea: Stone Wand",
+     "title_it": "Crea: Pietra Bacchetta",
      "description": [
       "Make Stone Wand (crafting).",
       "From: Cobbled Deepslate, Stick"
      ],
      "description_it": [
-      "Crea Stone Wand (crafting).",
+      "Crea Stone Wand (fabbricazione).",
       "Ingredienti: Pietrisco di ardesia profonda, Bastone"
      ],
      "depth": 3,
@@ -16769,7 +16769,7 @@
       "From: Paper, Blue Dye, White Dye"
      ],
      "description_it": [
-      "Crea Blueprint (crafting).",
+      "Crea Blueprint (fabbricazione).",
       "Ingredienti: Carta, Colorante blu, Colorante bianco"
      ],
      "depth": 4,
@@ -16810,7 +16810,7 @@
       "From: String, Purple Dye, Rabbit Hide, Ender Pearl"
      ],
      "description_it": [
-      "Crea Magic Bag Tier 1 (crafting).",
+      "Crea Magic Bag Tier 1 (fabbricazione).",
       "Ingredienti: Cordicella, Colorante viola, Pelle di coniglio, Perla di ender"
      ],
      "depth": 4,
@@ -16851,7 +16851,7 @@
       "From: Item Frame, Chest"
      ],
      "description_it": [
-      "Crea Palette (crafting).",
+      "Crea Palette (fabbricazione).",
       "Ingredienti: Cornice, Baule"
      ],
      "depth": 7,
@@ -16885,13 +16885,13 @@
      "ns": "wands",
      "item": "wands:diamond_wand",
      "title": "Craft: Diamond Wand",
-     "title_it": "Crea: Diamond Wand",
+     "title_it": "Crea: Diamond Bacchetta",
      "description": [
       "Make Diamond Wand (crafting).",
       "From: Diamond, Stick"
      ],
      "description_it": [
-      "Crea Diamond Wand (crafting).",
+      "Crea Diamond Wand (fabbricazione).",
       "Ingredienti: Diamante, Bastone"
      ],
      "depth": 17,
@@ -16925,13 +16925,13 @@
      "ns": "wands",
      "item": "wands:iron_wand",
      "title": "Craft: Iron Wand",
-     "title_it": "Crea: Iron Wand",
+     "title_it": "Crea: Ferro Bacchetta",
      "description": [
       "Make Iron Wand (crafting).",
       "From: Iron Ingot, Stick"
      ],
      "description_it": [
-      "Crea Iron Wand (crafting).",
+      "Crea Iron Wand (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Bastone"
      ],
      "depth": 17,
@@ -16965,13 +16965,13 @@
      "ns": "wands",
      "item": "wands:copper_wand",
      "title": "Craft: Copper Wand",
-     "title_it": "Crea: Copper Wand",
+     "title_it": "Crea: Rame Bacchetta",
      "description": [
       "Make Copper Wand (crafting).",
       "From: Copper Ingot, Stick"
      ],
      "description_it": [
-      "Crea Copper Wand (crafting).",
+      "Crea Copper Wand (fabbricazione).",
       "Ingredienti: Lingotto di rame, Bastone"
      ],
      "depth": 21,
@@ -17005,13 +17005,13 @@
      "ns": "waystones",
      "item": "waystones:portal_scroll",
      "title": "Craft: Portal Scroll",
-     "title_it": "Crea: Portal Scroll",
+     "title_it": "Crea: Portale Pergamena",
      "description": [
       "Make Portal Scroll (crafting).",
       "From: Amethyst Shard, Ink Sac, Ender Pearl, Paper"
      ],
      "description_it": [
-      "Crea Portal Scroll (crafting).",
+      "Crea Portal Scroll (fabbricazione).",
       "Ingredienti: Scheggia di ametista, Sacca d'inchiostro, Perla di ender, Carta"
      ],
      "depth": 4,
@@ -17053,7 +17053,7 @@
       "From: Ender Pearl, Amethyst Shard"
      ],
      "description_it": [
-      "Crea Polvere del teletrasporto (crafting).",
+      "Crea Polvere del teletrasporto (fabbricazione).",
       "Ingredienti: Perla di ender, Scheggia di ametista"
      ],
      "depth": 4,
@@ -17092,7 +17092,7 @@
       "From: Gold Nugget, Amethyst Shard, Deepslate"
      ],
      "description_it": [
-      "Crea Epitaph (crafting).",
+      "Crea Epitaph (fabbricazione).",
       "Ingredienti: Pepita d'oro, Scheggia di ametista, Ardesia profonda"
      ],
      "depth": 5,
@@ -17133,7 +17133,7 @@
       "From: Feather, Amethyst Shard, Gold Nugget, Ink Sac"
      ],
      "description_it": [
-      "Crea Twinbound Feather (crafting).",
+      "Crea Twinbound Feather (fabbricazione).",
       "Ingredienti: Piuma, Scheggia di ametista, Pepita d'oro, Sacca d'inchiostro"
      ],
      "depth": 5,
@@ -17175,7 +17175,7 @@
       "From: Amethyst Shard, Ender Pearl, Emerald"
      ],
      "description_it": [
-      "Crea Pietra del viaggio rapido (crafting).",
+      "Crea Pietra del viaggio rapido (fabbricazione).",
       "Ingredienti: Scheggia di ametista, Perla di ender, Smeraldo"
      ],
      "depth": 17,
@@ -17280,7 +17280,7 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:arcane_gold_ingot",
      "title": "Gather: Arcane Gold Ingot",
-     "title_it": "Raccogli: Arcane Gold Ingot",
+     "title_it": "Raccogli: Arcano Oro Lingotto",
      "description": [
       "Collect 8 Arcane Gold Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -17316,7 +17316,7 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:pewter_ingot",
      "title": "Gather: Pewter Ingot",
-     "title_it": "Raccogli: Pewter Ingot",
+     "title_it": "Raccogli: Pewter Lingotto",
      "description": [
       "Collect 8 Pewter Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -17352,7 +17352,7 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:raw_lead",
      "title": "Gather: Raw Lead (Eidolon:Repraised)",
-     "title_it": "Raccogli: Raw Lead (Eidolon:Repraised)",
+     "title_it": "Raccogli: Grezzo Lead (Eidolon:Repraised)",
      "description": [
       "Collect 8 Raw Lead.",
       "Raw materials feed every recipe of this Age."
@@ -17388,7 +17388,7 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:raw_silver",
      "title": "Gather: Raw Silver (Eidolon:Repraised)",
-     "title_it": "Raccogli: Raw Silver (Eidolon:Repraised)",
+     "title_it": "Raccogli: Grezzo Argento (Eidolon:Repraised)",
      "description": [
       "Collect 8 Raw Silver.",
       "Raw materials feed every recipe of this Age."
@@ -17424,7 +17424,7 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:shadow_gem",
      "title": "Gather: Shadow Gem",
-     "title_it": "Raccogli: Shadow Gem",
+     "title_it": "Raccogli: Ombra Gemma",
      "description": [
       "Collect 4 Shadow Gem.",
       "Raw materials feed every recipe of this Age."
@@ -17460,7 +17460,7 @@
      "ns": "eidolon_repraised",
      "item": "eidolon_repraised:silver_ingot",
      "title": "Gather: Silver Ingot (Eidolon:Repraised)",
-     "title_it": "Raccogli: Silver Ingot (Eidolon:Repraised)",
+     "title_it": "Raccogli: Argento Lingotto (Eidolon:Repraised)",
      "description": [
       "Collect 8 Silver Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -17496,7 +17496,7 @@
      "ns": "forbidden_arcanus",
      "item": "forbidden_arcanus:arcane_crystal",
      "title": "Gather: Arcane Crystal",
-     "title_it": "Raccogli: Arcane Crystal",
+     "title_it": "Raccogli: Arcano Cristallo",
      "description": [
       "Collect 4 Arcane Crystal.",
       "Raw materials feed every recipe of this Age."
@@ -17532,7 +17532,7 @@
      "ns": "forbidden_arcanus",
      "item": "forbidden_arcanus:arcane_crystal_dust",
      "title": "Gather: Arcane Crystal Dust",
-     "title_it": "Raccogli: Arcane Crystal Dust",
+     "title_it": "Raccogli: Arcano Cristallo Polvere",
      "description": [
       "Collect 8 Arcane Crystal Dust.",
       "Raw materials feed every recipe of this Age."
@@ -17568,7 +17568,7 @@
      "ns": "forbidden_arcanus",
      "item": "forbidden_arcanus:corrupted_arcane_crystal",
      "title": "Gather: Corrupted Arcane Crystal",
-     "title_it": "Raccogli: Corrupted Arcane Crystal",
+     "title_it": "Raccogli: Corrotto Arcano Cristallo",
      "description": [
       "Collect 4 Corrupted Arcane Crystal.",
       "Raw materials feed every recipe of this Age."
@@ -17604,7 +17604,7 @@
      "ns": "forbidden_arcanus",
      "item": "forbidden_arcanus:corrupti_dust",
      "title": "Gather: Corrupti Dust",
-     "title_it": "Raccogli: Corrupti Dust",
+     "title_it": "Raccogli: Corrupti Polvere",
      "description": [
       "Collect 8 Corrupti Dust.",
       "Raw materials feed every recipe of this Age."
@@ -17640,7 +17640,7 @@
      "ns": "forbidden_arcanus",
      "item": "forbidden_arcanus:deorum_ingot",
      "title": "Gather: Deorum Ingot",
-     "title_it": "Raccogli: Deorum Ingot",
+     "title_it": "Raccogli: Deorum Lingotto",
      "description": [
       "Collect 8 Deorum Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -17676,7 +17676,7 @@
      "ns": "forbidden_arcanus",
      "item": "forbidden_arcanus:mundabitur_dust",
      "title": "Gather: Mundabitur Dust",
-     "title_it": "Raccogli: Mundabitur Dust",
+     "title_it": "Raccogli: Mundabitur Polvere",
      "description": [
       "Collect 8 Mundabitur Dust.",
       "Raw materials feed every recipe of this Age."
@@ -17712,7 +17712,7 @@
      "ns": "forbidden_arcanus",
      "item": "forbidden_arcanus:obsidiansteel_ingot",
      "title": "Gather: Obsidiansteel Ingot",
-     "title_it": "Raccogli: Obsidiansteel Ingot",
+     "title_it": "Raccogli: Obsidiansteel Lingotto",
      "description": [
       "Collect 8 Obsidiansteel Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -17784,7 +17784,7 @@
      "ns": "irons_spellbooks",
      "item": "irons_spellbooks:mithril_ingot",
      "title": "Gather: Mithril Ingot",
-     "title_it": "Raccogli: Mithril Ingot",
+     "title_it": "Raccogli: Mithril Lingotto",
      "description": [
       "Collect 8 Mithril Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -17820,7 +17820,7 @@
      "ns": "irons_spellbooks",
      "item": "irons_spellbooks:pyrium_ingot",
      "title": "Gather: Pyrium Ingot",
-     "title_it": "Raccogli: Pyrium Ingot",
+     "title_it": "Raccogli: Pyrium Lingotto",
      "description": [
       "Collect 8 Pyrium Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -17856,7 +17856,7 @@
      "ns": "irons_spellbooks",
      "item": "irons_spellbooks:raw_mithril",
      "title": "Gather: Raw Mithril",
-     "title_it": "Raccogli: Raw Mithril",
+     "title_it": "Raccogli: Grezzo Mithril",
      "description": [
       "Collect 8 Raw Mithril.",
       "Raw materials feed every recipe of this Age."
@@ -17892,7 +17892,7 @@
      "ns": "malum",
      "item": "malum:blazing_quartz",
      "title": "Gather: Blazing Quartz",
-     "title_it": "Raccogli: Blazing Quartz",
+     "title_it": "Raccogli: Fiammeggiante Quartz",
      "description": [
       "Collect 4 Blazing Quartz.",
       "Raw materials feed every recipe of this Age."
@@ -17928,7 +17928,7 @@
      "ns": "malum",
      "item": "malum:cthonic_gold",
      "title": "Gather: Cthonic Gold",
-     "title_it": "Raccogli: Cthonic Gold",
+     "title_it": "Raccogli: Cthonic Oro",
      "description": [
       "Collect 8 Cthonic Gold.",
       "Raw materials feed every recipe of this Age."
@@ -17964,7 +17964,7 @@
      "ns": "malum",
      "item": "malum:cthonic_gold_fragment",
      "title": "Gather: Cthonic Gold Fragment",
-     "title_it": "Raccogli: Cthonic Gold Fragment",
+     "title_it": "Raccogli: Cthonic Oro Fragment",
      "description": [
       "Collect 8 Cthonic Gold Fragment.",
       "Raw materials feed every recipe of this Age."
@@ -18000,7 +18000,7 @@
      "ns": "malum",
      "item": "malum:hallowed_gold_ingot",
      "title": "Gather: Hallowed Gold Ingot",
-     "title_it": "Raccogli: Hallowed Gold Ingot",
+     "title_it": "Raccogli: Hallowed Oro Lingotto",
      "description": [
       "Collect 8 Hallowed Gold Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -18036,7 +18036,7 @@
      "ns": "malum",
      "item": "malum:malignant_pewter_ingot",
      "title": "Gather: Malignant Pewter Ingot",
-     "title_it": "Raccogli: Malignant Pewter Ingot",
+     "title_it": "Raccogli: Malignant Pewter Lingotto",
      "description": [
       "Collect 8 Malignant Pewter Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -18108,7 +18108,7 @@
      "ns": "malum",
      "item": "malum:raw_brilliance",
      "title": "Gather: Raw Brilliance",
-     "title_it": "Raccogli: Raw Brilliance",
+     "title_it": "Raccogli: Grezzo Brilliance",
      "description": [
       "Collect 8 Raw Brilliance.",
       "Raw materials feed every recipe of this Age."
@@ -18144,7 +18144,7 @@
      "ns": "malum",
      "item": "malum:raw_soulstone",
      "title": "Gather: Raw Soulstone",
-     "title_it": "Raccogli: Raw Soulstone",
+     "title_it": "Raccogli: Grezzo Soulstone",
      "description": [
       "Collect 8 Raw Soulstone.",
       "Raw materials feed every recipe of this Age."
@@ -18216,7 +18216,7 @@
      "ns": "malum",
      "item": "malum:soul_stained_steel_ingot",
      "title": "Gather: Soulstained Steel Ingot",
-     "title_it": "Raccogli: Soulstained Steel Ingot",
+     "title_it": "Raccogli: Soulstained Acciaio Lingotto",
      "description": [
       "Collect 8 Soulstained Steel Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -18397,7 +18397,7 @@
      "entity": "ars_nouveau:wilden_hunter",
      "boss": false,
      "title": "Hunt: Wilden Hunter",
-     "title_it": "Caccia: Wilden Hunter",
+     "title_it": "Caccia: Wilden Cacciatore",
      "description": [
       "Defeat 5 Wilden Hunter.",
       "Hostile creatures guard the best resources."
@@ -18434,7 +18434,7 @@
      "entity": "ars_nouveau:wilden_stalker",
      "boss": false,
      "title": "Hunt: Wilden Stalker",
-     "title_it": "Caccia: Wilden Stalker",
+     "title_it": "Caccia: Wilden Inseguitore",
      "description": [
       "Defeat 5 Wilden Stalker.",
       "Hostile creatures guard the best resources."
@@ -18471,7 +18471,7 @@
      "entity": "eidolon_repraised:giant_skeleton",
      "boss": false,
      "title": "Hunt: Giant Skeleton",
-     "title_it": "Caccia: Giant Skeleton",
+     "title_it": "Caccia: Gigante Scheletro",
      "description": [
       "Defeat 5 Giant Skeleton.",
       "Hostile creatures guard the best resources."
@@ -18508,7 +18508,7 @@
      "entity": "eidolon_repraised:necromancer",
      "boss": false,
      "title": "Hunt: Necromancer (Eidolon:Repraised)",
-     "title_it": "Caccia: Necromancer (Eidolon:Repraised)",
+     "title_it": "Caccia: Negromante (Eidolon:Repraised)",
      "description": [
       "Defeat 5 Necromancer.",
       "Hostile creatures guard the best resources."
@@ -18545,7 +18545,7 @@
      "entity": "eidolon_repraised:wraith",
      "boss": false,
      "title": "Hunt: Wraith (Eidolon:Repraised)",
-     "title_it": "Caccia: Wraith (Eidolon:Repraised)",
+     "title_it": "Caccia: Spettro (Eidolon:Repraised)",
      "description": [
       "Defeat 5 Wraith.",
       "Hostile creatures guard the best resources."
@@ -18582,7 +18582,7 @@
      "entity": "eidolon_repraised:zombie_brute",
      "boss": false,
      "title": "Hunt: Zombie Brute",
-     "title_it": "Caccia: Zombie Brute",
+     "title_it": "Caccia: Zombi Bruto",
      "description": [
       "Defeat 5 Zombie Brute.",
       "Hostile creatures guard the best resources."
@@ -18693,7 +18693,7 @@
      "entity": "irons_spellbooks:catacombs_zombie",
      "boss": false,
      "title": "Hunt: Catacombs Zombie",
-     "title_it": "Caccia: Catacombs Zombie",
+     "title_it": "Caccia: Catacombe Zombi",
      "description": [
       "Defeat 5 Catacombs Zombie.",
       "Hostile creatures guard the best resources."
@@ -18804,7 +18804,7 @@
      "entity": "irons_spellbooks:cultist",
      "boss": false,
      "title": "Hunt: Cultist",
-     "title_it": "Caccia: Cultist",
+     "title_it": "Caccia: Cultista",
      "description": [
       "Defeat 5 Cultist.",
       "Hostile creatures guard the best resources."
@@ -18841,7 +18841,7 @@
      "entity": "irons_spellbooks:cursed_armor_stand",
      "boss": false,
      "title": "Hunt: Cursed Armor Stand",
-     "title_it": "Caccia: Cursed Armor Stand",
+     "title_it": "Caccia: Maledetto Armatura Stand",
      "description": [
       "Defeat 5 Cursed Armor Stand.",
       "Hostile creatures guard the best resources."
@@ -18952,7 +18952,7 @@
      "entity": "irons_spellbooks:ice_spider",
      "boss": false,
      "title": "Hunt: Ice Spider",
-     "title_it": "Caccia: Ice Spider",
+     "title_it": "Caccia: Ghiaccio Ragno",
      "description": [
       "Defeat 5 Ice Spider.",
       "Hostile creatures guard the best resources."
@@ -19140,7 +19140,7 @@
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Il vuoto (Pocket Dimension).",
+      "Trova il bioma Il vuoto (Dimensione Tascabile).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -19172,11 +19172,11 @@
      "title": "Discover: Arcane Groves",
      "title_it": "Scopri: Boschetti Arcani",
      "description": [
-      "Find the Arcane Groves biome (Age07).",
+      "Find the Arcane Groves biome (Arcane Realm).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Boschetti Arcani (Age07).",
+      "Trova il bioma Boschetti Arcani (Regno Arcano).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -19208,11 +19208,11 @@
      "title": "Discover: Crystal Spires",
      "title_it": "Scopri: Guglie di Cristallo",
      "description": [
-      "Find the Crystal Spires biome (Age07).",
+      "Find the Crystal Spires biome (Arcane Realm).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Guglie di Cristallo (Age07).",
+      "Trova il bioma Guglie di Cristallo (Regno Arcano).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -19275,7 +19275,7 @@
      "ns": "ars_additions",
      "structure": "ars_additions:arcane_library",
      "title": "Locate: Arcane Library",
-     "title_it": "Trova: Arcane Library",
+     "title_it": "Trova: Arcano Biblioteca",
      "description": [
       "Find a Arcane Library (Ars Additions).",
       "Explorer's Compass can locate structures."
@@ -19310,7 +19310,7 @@
      "ns": "ars_additions",
      "structure": "ars_additions:nexus_tower",
      "title": "Locate: Nexus Tower",
-     "title_it": "Trova: Nexus Tower",
+     "title_it": "Trova: Nexus Torre",
      "description": [
       "Find a Nexus Tower (Ars Additions).",
       "Explorer's Compass can locate structures."
@@ -19345,7 +19345,7 @@
      "ns": "ars_additions",
      "structure": "ars_additions:ruined_portal",
      "title": "Locate: Portal (Ars Additions)",
-     "title_it": "Trova: Portal (Ars Additions)",
+     "title_it": "Trova: Portale (Ars Additions)",
      "description": [
       "Find a Portal (Ars Additions).",
       "Explorer's Compass can locate structures."
@@ -19380,7 +19380,7 @@
      "ns": "ars_nouveau",
      "structure": "ars_nouveau:guardian_wilden_den",
      "title": "Locate: Guardian Wilden Den",
-     "title_it": "Trova: Guardian Wilden Den",
+     "title_it": "Trova: Guardiano Wilden Tana",
      "description": [
       "Find a Guardian Wilden Den (Ars Nouveau).",
       "Explorer's Compass can locate structures."
@@ -19415,7 +19415,7 @@
      "ns": "ars_nouveau",
      "structure": "ars_nouveau:hunter_wilden_den",
      "title": "Locate: Hunter Wilden Den",
-     "title_it": "Trova: Hunter Wilden Den",
+     "title_it": "Trova: Cacciatore Wilden Tana",
      "description": [
       "Find a Hunter Wilden Den (Ars Nouveau).",
       "Explorer's Compass can locate structures."
@@ -19450,7 +19450,7 @@
      "ns": "ars_nouveau",
      "structure": "ars_nouveau:stalker_wilden_den",
      "title": "Locate: Stalker Wilden Den",
-     "title_it": "Trova: Stalker Wilden Den",
+     "title_it": "Trova: Inseguitore Wilden Tana",
      "description": [
       "Find a Stalker Wilden Den (Ars Nouveau).",
       "Explorer's Compass can locate structures."
@@ -19555,7 +19555,7 @@
      "ns": "eidolon_repraised",
      "structure": "eidolon_repraised:stray_tower",
      "title": "Locate: Stray Tower",
-     "title_it": "Trova: Stray Tower",
+     "title_it": "Trova: Stray Torre",
      "description": [
       "Find a Stray Tower (Eidolon:Repraised).",
       "Explorer's Compass can locate structures."
@@ -19590,7 +19590,7 @@
      "ns": "hexerei",
      "structure": "hexerei:baba_yaga_hut",
      "title": "Locate: Baba Yaga Hut",
-     "title_it": "Trova: Baba Yaga Hut",
+     "title_it": "Trova: Baba Yaga Capanna",
      "description": [
       "Find a Baba Yaga Hut (Hexerei).",
       "Explorer's Compass can locate structures."
@@ -19730,7 +19730,7 @@
      "ns": "hexerei",
      "structure": "hexerei:witch_hut",
      "title": "Locate: Witch Hut (Hexerei)",
-     "title_it": "Trova: Witch Hut (Hexerei)",
+     "title_it": "Trova: Witch Capanna (Hexerei)",
      "description": [
       "Find a Witch Hut (Hexerei).",
       "Explorer's Compass can locate structures."
@@ -19765,7 +19765,7 @@
      "ns": "irons_spellbooks",
      "structure": "irons_spellbooks:ancient_battleground",
      "title": "Locate: Ancient Battleground",
-     "title_it": "Trova: Ancient Battleground",
+     "title_it": "Trova: Antico Battleground",
      "description": [
       "Find a Ancient Battleground (Iron's Spells 'n Spellbooks).",
       "Explorer's Compass can locate structures."
@@ -19800,7 +19800,7 @@
      "ns": "irons_spellbooks",
      "structure": "irons_spellbooks:catacombs",
      "title": "Locate: Catacombs (Iron's Spells 'n Spellbooks)",
-     "title_it": "Trova: Catacombs (Iron's Spells 'n Spellbooks)",
+     "title_it": "Trova: Catacombe (Iron's Spells 'n Spellbooks)",
      "description": [
       "Find a Catacombs (Iron's Spells 'n Spellbooks).",
       "Explorer's Compass can locate structures."
@@ -19835,7 +19835,7 @@
      "ns": "irons_spellbooks",
      "structure": "irons_spellbooks:citadel",
      "title": "Locate: Citadel (Iron's Spells 'n Spellbooks)",
-     "title_it": "Trova: Citadel (Iron's Spells 'n Spellbooks)",
+     "title_it": "Trova: Cittadella (Iron's Spells 'n Spellbooks)",
      "description": [
       "Find a Citadel (Iron's Spells 'n Spellbooks).",
       "Explorer's Compass can locate structures."
@@ -19870,7 +19870,7 @@
      "ns": "irons_spellbooks",
      "structure": "irons_spellbooks:evoker_fort",
      "title": "Locate: Evoker Fort",
-     "title_it": "Trova: Evoker Fort",
+     "title_it": "Trova: Evoker Forte",
      "description": [
       "Find a Evoker Fort (Iron's Spells 'n Spellbooks).",
       "Explorer's Compass can locate structures."
@@ -19905,7 +19905,7 @@
      "ns": "irons_spellbooks",
      "structure": "irons_spellbooks:ice_spider_den",
      "title": "Locate: Spider Den (Iron's Spells 'n Spellbooks)",
-     "title_it": "Trova: Spider Den (Iron's Spells 'n Spellbooks)",
+     "title_it": "Trova: Ragno Tana (Iron's Spells 'n Spellbooks)",
      "description": [
       "Find a Spider Den (Iron's Spells 'n Spellbooks).",
       "Explorer's Compass can locate structures."
@@ -19975,7 +19975,7 @@
      "ns": "irons_spellbooks",
      "structure": "irons_spellbooks:mangrove_hut",
      "title": "Locate: Hut (Iron's Spells 'n Spellbooks)",
-     "title_it": "Trova: Hut (Iron's Spells 'n Spellbooks)",
+     "title_it": "Trova: Capanna (Iron's Spells 'n Spellbooks)",
      "description": [
       "Find a Hut (Iron's Spells 'n Spellbooks).",
       "Explorer's Compass can locate structures."
@@ -20010,7 +20010,7 @@
      "ns": "irons_spellbooks",
      "structure": "irons_spellbooks:mountain_tower",
      "title": "Locate: Tower (Iron's Spells 'n Spellbooks)",
-     "title_it": "Trova: Tower (Iron's Spells 'n Spellbooks)",
+     "title_it": "Trova: Torre (Iron's Spells 'n Spellbooks)",
      "description": [
       "Find a Tower (Iron's Spells 'n Spellbooks).",
       "Explorer's Compass can locate structures."
@@ -20045,7 +20045,7 @@
      "ns": "irons_spellbooks",
      "structure": "irons_spellbooks:pyromancer_tower",
      "title": "Locate: Pyromancer Tower",
-     "title_it": "Trova: Pyromancer Tower",
+     "title_it": "Trova: Pyromancer Torre",
      "description": [
       "Find a Pyromancer Tower (Iron's Spells 'n Spellbooks).",
       "Explorer's Compass can locate structures."
@@ -20080,7 +20080,7 @@
      "ns": "terralith",
      "structure": "terralith:mage_complex",
      "title": "Locate: Mage Complex",
-     "title_it": "Trova: Mage Complex",
+     "title_it": "Trova: Mago Complex",
      "description": [
       "Find a Mage Complex (Terralith).",
       "Explorer's Compass can locate structures."
@@ -20115,7 +20115,7 @@
      "ns": "terralith",
      "structure": "terralith:mage_tower",
      "title": "Locate: Mage Tower",
-     "title_it": "Trova: Mage Tower",
+     "title_it": "Trova: Torre del Mago",
      "description": [
       "Find a Mage Tower (Terralith).",
       "Explorer's Compass can locate structures."
@@ -20150,7 +20150,7 @@
      "ns": "terralith",
      "structure": "terralith:mage_tower_autumn",
      "title": "Locate: Mage Tower Autumn",
-     "title_it": "Trova: Mage Tower Autumn",
+     "title_it": "Trova: Torre del Mago Autumn",
      "description": [
       "Find a Mage Tower Autumn (Terralith).",
       "Explorer's Compass can locate structures."
@@ -20185,7 +20185,7 @@
      "ns": "terralith",
      "structure": "terralith:mage_tower_spring",
      "title": "Locate: Mage Tower Spring",
-     "title_it": "Trova: Mage Tower Spring",
+     "title_it": "Trova: Torre del Mago Spring",
      "description": [
       "Find a Mage Tower Spring (Terralith).",
       "Explorer's Compass can locate structures."
@@ -20220,7 +20220,7 @@
      "ns": "terralith",
      "structure": "terralith:mage_tower_summer",
      "title": "Locate: Mage Tower Summer",
-     "title_it": "Trova: Mage Tower Summer",
+     "title_it": "Trova: Torre del Mago Summer",
      "description": [
       "Find a Mage Tower Summer (Terralith).",
       "Explorer's Compass can locate structures."
@@ -20255,7 +20255,7 @@
      "ns": "terralith",
      "structure": "terralith:mage_tower_winter",
      "title": "Locate: Mage Tower Winter",
-     "title_it": "Trova: Mage Tower Winter",
+     "title_it": "Trova: Torre del Mago Winter",
      "description": [
       "Find a Mage Tower Winter (Terralith).",
       "Explorer's Compass can locate structures."

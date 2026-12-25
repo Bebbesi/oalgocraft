@@ -40,13 +40,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:aeronos_planks",
      "title": "Craft: Aeronos Planks",
-     "title_it": "Crea: Aeronos Planks",
+     "title_it": "Crea: Aeronos Assi",
      "description": [
       "Make Aeronos Planks (cutting).",
       "From: Aeronos Cap"
      ],
      "description_it": [
-      "Crea Aeronos Planks (cutting).",
+      "Crea Aeronos Planks (taglio).",
       "Ingredienti: Aeronos Cap"
      ],
      "depth": 1,
@@ -78,13 +78,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:glacio_stone",
      "title": "Craft: Glacio Stone",
-     "title_it": "Crea: Glacio Stone",
+     "title_it": "Crea: Glacio Pietra",
      "description": [
       "Make Glacio Stone (smelting).",
       "From: Glacio Cobblestone"
      ],
      "description_it": [
-      "Crea Glacio Stone (smelting).",
+      "Crea Glacio Stone (fusione).",
       "Ingredienti: Glacio Cobblestone"
      ],
      "depth": 1,
@@ -116,13 +116,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:mars_stone",
      "title": "Craft: Mars Stone",
-     "title_it": "Crea: Mars Stone",
+     "title_it": "Crea: Mars Pietra",
      "description": [
       "Make Mars Stone (smelting).",
       "From: Mars Cobblestone"
      ],
      "description_it": [
-      "Crea Mars Stone (smelting).",
+      "Crea Mars Stone (fusione).",
       "Ingredienti: Mars Cobblestone"
      ],
      "depth": 1,
@@ -154,13 +154,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:mercury_stone",
      "title": "Craft: Mercury Stone",
-     "title_it": "Crea: Mercury Stone",
+     "title_it": "Crea: Mercury Pietra",
      "description": [
       "Make Mercury Stone (smelting).",
       "From: Mercury Cobblestone"
      ],
      "description_it": [
-      "Crea Mercury Stone (smelting).",
+      "Crea Mercury Stone (fusione).",
       "Ingredienti: Mercury Cobblestone"
      ],
      "depth": 1,
@@ -192,13 +192,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:moon_stone",
      "title": "Craft: Moon Stone",
-     "title_it": "Crea: Moon Stone",
+     "title_it": "Crea: Moon Pietra",
      "description": [
       "Make Moon Stone (smelting).",
       "From: Moon Cobblestone"
      ],
      "description_it": [
-      "Crea Moon Stone (smelting).",
+      "Crea Moon Stone (fusione).",
       "Ingredienti: Moon Cobblestone"
      ],
      "depth": 1,
@@ -230,13 +230,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:permafrost_bricks",
      "title": "Craft: Permafrost Bricks (Ad Astra)",
-     "title_it": "Crea: Permafrost Bricks (Ad Astra)",
+     "title_it": "Crea: Permafrost Mattoni (Ad Astra)",
      "description": [
       "Make Permafrost Bricks (crafting).",
       "From: Permafrost"
      ],
      "description_it": [
-      "Crea Permafrost Bricks (crafting).",
+      "Crea Permafrost Bricks (fabbricazione).",
       "Ingredienti: Permafrost"
      ],
      "depth": 1,
@@ -268,13 +268,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:strophar_planks",
      "title": "Craft: Strophar Planks",
-     "title_it": "Crea: Strophar Planks",
+     "title_it": "Crea: Strophar Assi",
      "description": [
       "Make Strophar Planks (cutting).",
       "From: Strophar Stem"
      ],
      "description_it": [
-      "Crea Strophar Planks (cutting).",
+      "Crea Strophar Planks (taglio).",
       "Ingredienti: Strophar Stem"
      ],
      "depth": 1,
@@ -306,13 +306,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:venus_stone",
      "title": "Craft: Venus Stone",
-     "title_it": "Crea: Venus Stone",
+     "title_it": "Crea: Venus Pietra",
      "description": [
       "Make Venus Stone (smelting).",
       "From: Venus Cobblestone"
      ],
      "description_it": [
-      "Crea Venus Stone (smelting).",
+      "Crea Venus Stone (fusione).",
       "Ingredienti: Venus Cobblestone"
      ],
      "depth": 1,
@@ -344,13 +344,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:calorite_block",
      "title": "Craft: Calorite Block",
-     "title_it": "Crea: Calorite Block",
+     "title_it": "Crea: Calorite Blocco",
      "description": [
       "Make Calorite Block (crafting).",
       "From: Calorite Ingot"
      ],
      "description_it": [
-      "Crea Calorite Block (crafting).",
+      "Crea Calorite Block (fabbricazione).",
       "Ingredienti: Calorite Ingot"
      ],
      "depth": 2,
@@ -382,13 +382,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:calorite_plate",
      "title": "Craft: Calorite Plate",
-     "title_it": "Crea: Calorite Plate",
+     "title_it": "Crea: Calorite Piastra",
      "description": [
       "Make Calorite Plate (pressing).",
       "From: Calorite Ingot"
      ],
      "description_it": [
-      "Crea Calorite Plate (pressing).",
+      "Crea Calorite Plate (pressatura).",
       "Ingredienti: Calorite Ingot"
      ],
      "depth": 2,
@@ -420,13 +420,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:chiseled_mercury_stone_bricks",
      "title": "Craft: Chiseled Mercury Stone Bricks",
-     "title_it": "Crea: Chiseled Mercury Stone Bricks",
+     "title_it": "Crea: Chiseled Mercury Pietra Mattoni",
      "description": [
       "Make Chiseled Mercury Stone Bricks (stonecutting).",
       "From: Mercury Stone"
      ],
      "description_it": [
-      "Crea Chiseled Mercury Stone Bricks (stonecutting).",
+      "Crea Chiseled Mercury Stone Bricks (tagliapietre).",
       "Ingredienti: Mercury Stone"
      ],
      "depth": 2,
@@ -458,13 +458,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:chiseled_permafrost_bricks",
      "title": "Craft: Chiseled Permafrost Bricks",
-     "title_it": "Crea: Chiseled Permafrost Bricks",
+     "title_it": "Crea: Chiseled Permafrost Mattoni",
      "description": [
       "Make Chiseled Permafrost Bricks (stonecutting).",
       "From: Permafrost Bricks"
      ],
      "description_it": [
-      "Crea Chiseled Permafrost Bricks (stonecutting).",
+      "Crea Chiseled Permafrost Bricks (tagliapietre).",
       "Ingredienti: Permafrost Bricks"
      ],
      "depth": 2,
@@ -496,13 +496,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:chiseled_venus_stone_bricks",
      "title": "Craft: Chiseled Venus Stone Bricks",
-     "title_it": "Crea: Chiseled Venus Stone Bricks",
+     "title_it": "Crea: Chiseled Venus Pietra Mattoni",
      "description": [
       "Make Chiseled Venus Stone Bricks (stonecutting).",
       "From: Venus Stone"
      ],
      "description_it": [
-      "Crea Chiseled Venus Stone Bricks (stonecutting).",
+      "Crea Chiseled Venus Stone Bricks (tagliapietre).",
       "Ingredienti: Venus Stone"
      ],
      "depth": 2,
@@ -534,13 +534,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:desh_plate",
      "title": "Craft: Desh Plate",
-     "title_it": "Crea: Desh Plate",
+     "title_it": "Crea: Desh Piastra",
      "description": [
       "Make Desh Plate (pressing).",
       "From: Desh Ingot"
      ],
      "description_it": [
-      "Crea Desh Plate (pressing).",
+      "Crea Desh Plate (pressatura).",
       "Ingredienti: Desh Ingot"
      ],
      "depth": 2,
@@ -572,13 +572,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:glacian_planks",
      "title": "Craft: Glacian Planks",
-     "title_it": "Crea: Glacian Planks",
+     "title_it": "Crea: Glacian Assi",
      "description": [
       "Make Glacian Planks (cutting).",
       "From: Stripped Glacian Log"
      ],
      "description_it": [
-      "Crea Glacian Planks (cutting).",
+      "Crea Glacian Planks (taglio).",
       "Ingredienti: Stripped Glacian Log"
      ],
      "depth": 2,
@@ -610,13 +610,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:glacio_stone_bricks",
      "title": "Craft: Glacio Stone Bricks",
-     "title_it": "Crea: Glacio Stone Bricks",
+     "title_it": "Crea: Glacio Pietra Mattoni",
      "description": [
       "Make Glacio Stone Bricks (stonecutting).",
       "From: Glacio Stone"
      ],
      "description_it": [
-      "Crea Glacio Stone Bricks (stonecutting).",
+      "Crea Glacio Stone Bricks (tagliapietre).",
       "Ingredienti: Glacio Stone"
      ],
      "depth": 2,
@@ -648,13 +648,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:mars_stone_bricks",
      "title": "Craft: Mars Stone Bricks",
-     "title_it": "Crea: Mars Stone Bricks",
+     "title_it": "Crea: Mars Pietra Mattoni",
      "description": [
       "Make Mars Stone Bricks (stonecutting).",
       "From: Mars Stone"
      ],
      "description_it": [
-      "Crea Mars Stone Bricks (stonecutting).",
+      "Crea Mars Stone Bricks (tagliapietre).",
       "Ingredienti: Mars Stone"
      ],
      "depth": 2,
@@ -686,13 +686,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:mercury_stone_bricks",
      "title": "Craft: Mercury Stone Bricks",
-     "title_it": "Crea: Mercury Stone Bricks",
+     "title_it": "Crea: Mercury Pietra Mattoni",
      "description": [
       "Make Mercury Stone Bricks (stonecutting).",
       "From: Mercury Stone"
      ],
      "description_it": [
-      "Crea Mercury Stone Bricks (stonecutting).",
+      "Crea Mercury Stone Bricks (tagliapietre).",
       "Ingredienti: Mercury Stone"
      ],
      "depth": 2,
@@ -724,13 +724,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:moon_stone_bricks",
      "title": "Craft: Moon Stone Bricks",
-     "title_it": "Crea: Moon Stone Bricks",
+     "title_it": "Crea: Moon Pietra Mattoni",
      "description": [
       "Make Moon Stone Bricks (stonecutting).",
       "From: Moon Stone"
      ],
      "description_it": [
-      "Crea Moon Stone Bricks (stonecutting).",
+      "Crea Moon Stone Bricks (tagliapietre).",
       "Ingredienti: Moon Stone"
      ],
      "depth": 2,
@@ -762,13 +762,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:ostrum_plate",
      "title": "Craft: Ostrum Plate",
-     "title_it": "Crea: Ostrum Plate",
+     "title_it": "Crea: Ostrum Piastra",
      "description": [
       "Make Ostrum Plate (pressing).",
       "From: Ostrum Ingot"
      ],
      "description_it": [
-      "Crea Ostrum Plate (pressing).",
+      "Crea Ostrum Plate (pressatura).",
       "Ingredienti: Ostrum Ingot"
      ],
      "depth": 2,
@@ -800,13 +800,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:polished_glacio_stone",
      "title": "Craft: Polished Glacio Stone",
-     "title_it": "Crea: Polished Glacio Stone",
+     "title_it": "Crea: Polished Glacio Pietra",
      "description": [
       "Make Polished Glacio Stone (stonecutting).",
       "From: Glacio Stone"
      ],
      "description_it": [
-      "Crea Polished Glacio Stone (stonecutting).",
+      "Crea Polished Glacio Stone (tagliapietre).",
       "Ingredienti: Glacio Stone"
      ],
      "depth": 2,
@@ -838,13 +838,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:polished_mars_stone",
      "title": "Craft: Polished Mars Stone",
-     "title_it": "Crea: Polished Mars Stone",
+     "title_it": "Crea: Polished Mars Pietra",
      "description": [
       "Make Polished Mars Stone (stonecutting).",
       "From: Mars Stone"
      ],
      "description_it": [
-      "Crea Polished Mars Stone (stonecutting).",
+      "Crea Polished Mars Stone (tagliapietre).",
       "Ingredienti: Mars Stone"
      ],
      "depth": 2,
@@ -876,13 +876,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:polished_moon_stone",
      "title": "Craft: Polished Moon Stone",
-     "title_it": "Crea: Polished Moon Stone",
+     "title_it": "Crea: Polished Moon Pietra",
      "description": [
       "Make Polished Moon Stone (sandpaper polishing).",
       "From: Moon Stone"
      ],
      "description_it": [
-      "Crea Polished Moon Stone (sandpaper polishing).",
+      "Crea Polished Moon Stone (levigatura).",
       "Ingredienti: Moon Stone"
      ],
      "depth": 2,
@@ -920,7 +920,7 @@
       "From: Permafrost Bricks"
      ],
      "description_it": [
-      "Crea Polished Permafrost (stonecutting).",
+      "Crea Polished Permafrost (tagliapietre).",
       "Ingredienti: Permafrost Bricks"
      ],
      "depth": 2,
@@ -952,13 +952,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:polished_venus_stone",
      "title": "Craft: Polished Venus Stone",
-     "title_it": "Crea: Polished Venus Stone",
+     "title_it": "Crea: Polished Venus Pietra",
      "description": [
       "Make Polished Venus Stone (stonecutting).",
       "From: Venus Stone"
      ],
      "description_it": [
-      "Crea Polished Venus Stone (stonecutting).",
+      "Crea Polished Venus Stone (tagliapietre).",
       "Ingredienti: Venus Stone"
      ],
      "depth": 2,
@@ -990,13 +990,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:venus_stone_bricks",
      "title": "Craft: Venus Stone Bricks",
-     "title_it": "Crea: Venus Stone Bricks",
+     "title_it": "Crea: Venus Pietra Mattoni",
      "description": [
       "Make Venus Stone Bricks (stonecutting).",
       "From: Venus Stone"
      ],
      "description_it": [
-      "Crea Venus Stone Bricks (stonecutting).",
+      "Crea Venus Stone Bricks (tagliapietre).",
       "Ingredienti: Venus Stone"
      ],
      "depth": 2,
@@ -1028,13 +1028,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:calorite_factory_block",
      "title": "Craft: Calorite Factory Block",
-     "title_it": "Crea: Calorite Factory Block",
+     "title_it": "Crea: Calorite Fabbrica Blocco",
      "description": [
       "Make Calorite Factory Block (crafting).",
       "From: Calorite Plate, Calorite Ingot"
      ],
      "description_it": [
-      "Crea Calorite Factory Block (crafting).",
+      "Crea Calorite Factory Block (fabbricazione).",
       "Ingredienti: Calorite Plate, Calorite Ingot"
      ],
      "depth": 3,
@@ -1074,7 +1074,7 @@
       "From: Calorite Plate"
      ],
      "description_it": [
-      "Crea Calorite Plating (crafting).",
+      "Crea Calorite Plating (fabbricazione).",
       "Ingredienti: Calorite Plate"
      ],
      "depth": 3,
@@ -1106,13 +1106,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:chiseled_glacio_stone_bricks",
      "title": "Craft: Chiseled Glacio Stone Bricks",
-     "title_it": "Crea: Chiseled Glacio Stone Bricks",
+     "title_it": "Crea: Chiseled Glacio Pietra Mattoni",
      "description": [
       "Make Chiseled Glacio Stone Bricks (stonecutting).",
       "From: Glacio Stone Bricks"
      ],
      "description_it": [
-      "Crea Chiseled Glacio Stone Bricks (stonecutting).",
+      "Crea Chiseled Glacio Stone Bricks (tagliapietre).",
       "Ingredienti: Glacio Stone Bricks"
      ],
      "depth": 3,
@@ -1144,13 +1144,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:chiseled_mars_stone_bricks",
      "title": "Craft: Chiseled Mars Stone Bricks",
-     "title_it": "Crea: Chiseled Mars Stone Bricks",
+     "title_it": "Crea: Chiseled Mars Pietra Mattoni",
      "description": [
       "Make Chiseled Mars Stone Bricks (stonecutting).",
       "From: Mars Stone Bricks"
      ],
      "description_it": [
-      "Crea Chiseled Mars Stone Bricks (stonecutting).",
+      "Crea Chiseled Mars Stone Bricks (tagliapietre).",
       "Ingredienti: Mars Stone Bricks"
      ],
      "depth": 3,
@@ -1182,13 +1182,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:chiseled_moon_stone_bricks",
      "title": "Craft: Chiseled Moon Stone Bricks",
-     "title_it": "Crea: Chiseled Moon Stone Bricks",
+     "title_it": "Crea: Chiseled Moon Pietra Mattoni",
      "description": [
       "Make Chiseled Moon Stone Bricks (stonecutting).",
       "From: Moon Stone Bricks"
      ],
      "description_it": [
-      "Crea Chiseled Moon Stone Bricks (stonecutting).",
+      "Crea Chiseled Moon Stone Bricks (tagliapietre).",
       "Ingredienti: Moon Stone Bricks"
      ],
      "depth": 3,
@@ -1220,13 +1220,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:desh_factory_block",
      "title": "Craft: Desh Factory Block",
-     "title_it": "Crea: Desh Factory Block",
+     "title_it": "Crea: Desh Fabbrica Blocco",
      "description": [
       "Make Desh Factory Block (crafting).",
       "From: Desh Plate, Desh Ingot"
      ],
      "description_it": [
-      "Crea Desh Factory Block (crafting).",
+      "Crea Desh Factory Block (fabbricazione).",
       "Ingredienti: Desh Plate, Desh Ingot"
      ],
      "depth": 3,
@@ -1266,7 +1266,7 @@
       "From: Desh Plate"
      ],
      "description_it": [
-      "Crea Desh Plating (crafting).",
+      "Crea Desh Plating (fabbricazione).",
       "Ingredienti: Desh Plate"
      ],
      "depth": 3,
@@ -1298,13 +1298,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:netherite_space_boots",
      "title": "Craft: Netherite Space Boots",
-     "title_it": "Crea: Netherite Space Boots",
+     "title_it": "Crea: Netherite Space Stivali",
      "description": [
       "Make Netherite Space Boots (crafting).",
       "From: Netherite Boots, Desh Plate, Ostrum Plate"
      ],
      "description_it": [
-      "Crea Netherite Space Boots (crafting).",
+      "Crea Netherite Space Boots (fabbricazione).",
       "Ingredienti: Stivali di netherite, Desh Plate, Ostrum Plate"
      ],
      "depth": 3,
@@ -1345,7 +1345,7 @@
       "From: Ostrum Plate, Netherite Leggings, Desh Plate"
      ],
      "description_it": [
-      "Crea Netherite Space Pants (crafting).",
+      "Crea Netherite Space Pants (fabbricazione).",
       "Ingredienti: Ostrum Plate, Gambiere di netherite, Desh Plate"
      ],
      "depth": 3,
@@ -1380,13 +1380,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:ostrum_factory_block",
      "title": "Craft: Ostrum Factory Block",
-     "title_it": "Crea: Ostrum Factory Block",
+     "title_it": "Crea: Ostrum Fabbrica Blocco",
      "description": [
       "Make Ostrum Factory Block (crafting).",
       "From: Ostrum Plate, Ostrum Ingot"
      ],
      "description_it": [
-      "Crea Ostrum Factory Block (crafting).",
+      "Crea Ostrum Factory Block (fabbricazione).",
       "Ingredienti: Ostrum Plate, Ostrum Ingot"
      ],
      "depth": 3,
@@ -1426,7 +1426,7 @@
       "From: Ostrum Plate"
      ],
      "description_it": [
-      "Crea Ostrum Plating (crafting).",
+      "Crea Ostrum Plating (fabbricazione).",
       "Ingredienti: Ostrum Plate"
      ],
      "depth": 3,
@@ -1458,13 +1458,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:polished_mercury_stone",
      "title": "Craft: Polished Mercury Stone",
-     "title_it": "Crea: Polished Mercury Stone",
+     "title_it": "Crea: Polished Mercury Pietra",
      "description": [
       "Make Polished Mercury Stone (stonecutting).",
       "From: Mercury Stone Bricks"
      ],
      "description_it": [
-      "Crea Polished Mercury Stone (stonecutting).",
+      "Crea Polished Mercury Stone (tagliapietre).",
       "Ingredienti: Mercury Stone Bricks"
      ],
      "depth": 3,
@@ -1496,13 +1496,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:venus_sandstone_bricks",
      "title": "Craft: Venus Sandstone Bricks",
-     "title_it": "Crea: Venus Sandstone Bricks",
+     "title_it": "Crea: Venus Sandstone Mattoni",
      "description": [
       "Make Venus Sandstone Bricks (stonecutting).",
       "From: Venus Sandstone"
      ],
      "description_it": [
-      "Crea Venus Sandstone Bricks (stonecutting).",
+      "Crea Venus Sandstone Bricks (tagliapietre).",
       "Ingredienti: Venus Sandstone"
      ],
      "depth": 3,
@@ -1534,13 +1534,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:jet_suit_boots",
      "title": "Craft: Jet Suit Boots",
-     "title_it": "Crea: Jet Suit Boots",
+     "title_it": "Crea: Jet Suit Stivali",
      "description": [
       "Make Jet Suit Boots (crafting).",
       "From: Netherite Space Boots, Calorite Plate, Calorite Block"
      ],
      "description_it": [
-      "Crea Jet Suit Boots (crafting).",
+      "Crea Jet Suit Boots (fabbricazione).",
       "Ingredienti: Netherite Space Boots, Calorite Plate, Calorite Block"
      ],
      "depth": 4,
@@ -1582,7 +1582,7 @@
       "From: Calorite Block, Netherite Space Pants, Calorite Plate"
      ],
      "description_it": [
-      "Crea Jet Suit Pants (crafting).",
+      "Crea Jet Suit Pants (fabbricazione).",
       "Ingredienti: Calorite Block, Netherite Space Pants, Calorite Plate"
      ],
      "depth": 4,
@@ -1618,13 +1618,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:netherite_space_helmet",
      "title": "Craft: Netherite Space Helmet",
-     "title_it": "Crea: Netherite Space Helmet",
+     "title_it": "Crea: Netherite Space Elmo",
      "description": [
       "Make Netherite Space Helmet (crafting).",
       "From: Ostrum Plate, Netherite Helmet, Glass"
      ],
      "description_it": [
-      "Crea Netherite Space Helmet (crafting).",
+      "Crea Netherite Space Helmet (fabbricazione).",
       "Ingredienti: Ostrum Plate, Elmo di netherite, Vetro"
      ],
      "depth": 8,
@@ -1659,13 +1659,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:jet_suit_helmet",
      "title": "Craft: Jet Suit Helmet",
-     "title_it": "Crea: Jet Suit Helmet",
+     "title_it": "Crea: Jet Suit Elmo",
      "description": [
       "Make Jet Suit Helmet (crafting).",
       "From: Calorite Plate, Netherite Space Helmet, Tinted Glass"
      ],
      "description_it": [
-      "Crea Jet Suit Helmet (crafting).",
+      "Crea Jet Suit Helmet (fabbricazione).",
       "Ingredienti: Calorite Plate, Netherite Space Helmet, Vetro oscurato"
      ],
      "depth": 9,
@@ -1701,13 +1701,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:space_boots",
      "title": "Craft: Space Boots",
-     "title_it": "Crea: Space Boots",
+     "title_it": "Crea: Space Stivali",
      "description": [
       "Make Space Boots (crafting).",
       "From: White Wool, Steel Plate"
      ],
      "description_it": [
-      "Crea Space Boots (crafting).",
+      "Crea Space Boots (fabbricazione).",
       "Ingredienti: Lana bianca, Steel Plate"
      ],
      "depth": 12,
@@ -1741,13 +1741,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:space_helmet",
      "title": "Craft: Space Helmet",
-     "title_it": "Crea: Space Helmet",
+     "title_it": "Crea: Space Elmo",
      "description": [
       "Make Space Helmet (crafting).",
       "From: Steel Plate, Glass Pane"
      ],
      "description_it": [
-      "Crea Space Helmet (crafting).",
+      "Crea Space Helmet (fabbricazione).",
       "Ingredienti: Steel Plate, Pannello di vetro"
      ],
      "depth": 12,
@@ -1786,7 +1786,7 @@
       "From: Steel Plate, White Wool"
      ],
      "description_it": [
-      "Crea Space Pants (crafting).",
+      "Crea Space Pants (fabbricazione).",
       "Ingredienti: Steel Plate, Lana bianca"
      ],
      "depth": 12,
@@ -1820,13 +1820,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:steel_factory_block",
      "title": "Craft: Steel Factory Block",
-     "title_it": "Crea: Steel Factory Block",
+     "title_it": "Crea: Acciaio Fabbrica Blocco",
      "description": [
       "Make Steel Factory Block (crafting).",
       "From: Steel Plate, Steel Ingot"
      ],
      "description_it": [
-      "Crea Steel Factory Block (crafting).",
+      "Crea Steel Factory Block (fabbricazione).",
       "Ingredienti: Steel Plate, Steel Ingot"
      ],
      "depth": 12,
@@ -1860,13 +1860,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:steel_plating",
      "title": "Craft: Steel Plating",
-     "title_it": "Crea: Steel Plating",
+     "title_it": "Crea: Acciaio Plating",
      "description": [
       "Make Steel Plating (crafting).",
       "From: Steel Plate"
      ],
      "description_it": [
-      "Crea Steel Plating (crafting).",
+      "Crea Steel Plating (fabbricazione).",
       "Ingredienti: Steel Plate"
      ],
      "depth": 12,
@@ -1898,13 +1898,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:engine_frame",
      "title": "Craft: Engine Frame",
-     "title_it": "Crea: Engine Frame",
+     "title_it": "Crea: Motore Frame",
      "description": [
       "Make Engine Frame (crafting).",
       "From: Steel Rod, Steel Plate"
      ],
      "description_it": [
-      "Crea Engine Frame (crafting).",
+      "Crea Engine Frame (fabbricazione).",
       "Ingredienti: Steel Rod, Steel Plate"
      ],
      "depth": 13,
@@ -1944,7 +1944,7 @@
       "From: Steel Plate, Steel Rod"
      ],
      "description_it": [
-      "Crea Fan (crafting).",
+      "Crea Fan (fabbricazione).",
       "Ingredienti: Steel Plate, Steel Rod"
      ],
      "depth": 13,
@@ -1978,13 +1978,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:steel_engine",
      "title": "Craft: Steel Engine",
-     "title_it": "Crea: Steel Engine",
+     "title_it": "Crea: Acciaio Motore",
      "description": [
       "Make Steel Engine (crafting).",
       "From: Steel Plate, Engine Frame, Fan"
      ],
      "description_it": [
-      "Crea Steel Engine (crafting).",
+      "Crea Steel Engine (fabbricazione).",
       "Ingredienti: Steel Plate, Engine Frame, Fan"
      ],
      "depth": 14,
@@ -2020,13 +2020,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:desh_engine",
      "title": "Craft: Desh Engine",
-     "title_it": "Crea: Desh Engine",
+     "title_it": "Crea: Desh Motore",
      "description": [
       "Make Desh Engine (crafting).",
       "From: Desh Plate, Steel Engine, Fan"
      ],
      "description_it": [
-      "Crea Desh Engine (crafting).",
+      "Crea Desh Engine (fabbricazione).",
       "Ingredienti: Desh Plate, Steel Engine, Fan"
      ],
      "depth": 15,
@@ -2062,13 +2062,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:ostrum_engine",
      "title": "Craft: Ostrum Engine",
-     "title_it": "Crea: Ostrum Engine",
+     "title_it": "Crea: Ostrum Motore",
      "description": [
       "Make Ostrum Engine (crafting).",
       "From: Ostrum Plate, Desh Engine, Fan"
      ],
      "description_it": [
-      "Crea Ostrum Engine (crafting).",
+      "Crea Ostrum Engine (fabbricazione).",
       "Ingredienti: Ostrum Plate, Desh Engine, Fan"
      ],
      "depth": 16,
@@ -2104,13 +2104,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:calorite_engine",
      "title": "Craft: Calorite Engine",
-     "title_it": "Crea: Calorite Engine",
+     "title_it": "Crea: Calorite Motore",
      "description": [
       "Make Calorite Engine (crafting).",
       "From: Calorite Plate, Ostrum Engine, Fan"
      ],
      "description_it": [
-      "Crea Calorite Engine (crafting).",
+      "Crea Calorite Engine (fabbricazione).",
       "Ingredienti: Calorite Plate, Ostrum Engine, Fan"
      ],
      "depth": 17,
@@ -2152,7 +2152,7 @@
       "From: Iron Ingot, Piston"
      ],
      "description_it": [
-      "Crea Compressor (crafting).",
+      "Crea Compressor (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Pistone"
      ],
      "depth": 17,
@@ -2192,7 +2192,7 @@
       "From: Redstone Dust, Steel Plate, Diamond"
      ],
      "description_it": [
-      "Crea Etrionic Capacitor (crafting).",
+      "Crea Etrionic Capacitor (fabbricazione).",
       "Ingredienti: Polvere di redstone, Steel Plate, Diamante"
      ],
      "depth": 17,
@@ -2234,7 +2234,7 @@
       "From: Blue Stained Glass, Desh Plate, Diamond"
      ],
      "description_it": [
-      "Crea Photovoltaic Etrium Cell (crafting).",
+      "Crea Photovoltaic Etrium Cell (fabbricazione).",
       "Ingredienti: Vetro blu, Desh Plate, Diamante"
      ],
      "depth": 17,
@@ -2269,13 +2269,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:coal_generator",
      "title": "Craft: Coal Generator",
-     "title_it": "Crea: Coal Generator",
+     "title_it": "Crea: Coal Generatore",
      "description": [
       "Make Coal Generator (crafting).",
       "From: Iron Ingot, Block of Coal, Furnace"
      ],
      "description_it": [
-      "Crea Coal Generator (crafting).",
+      "Crea Coal Generator (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Blocco di carbone, Fornace"
      ],
      "depth": 18,
@@ -2317,7 +2317,7 @@
       "From: Iron Rod, Steel Plate, Redstone Torch, Crafting Table, Block of Steel"
      ],
      "description_it": [
-      "Crea Nasa Workbench (crafting).",
+      "Crea Nasa Workbench (fabbricazione).",
       "Ingredienti: Asta di ferro, Steel Plate, Torcia di redstone, Banco da fabbricazione, Block of Steel"
      ],
      "depth": 18,
@@ -2354,13 +2354,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:etrionic_blast_furnace",
      "title": "Craft: Etrionic Blast Furnace",
-     "title_it": "Crea: Etrionic Blast Furnace",
+     "title_it": "Crea: Etrionic Blast Fornace",
      "description": [
       "Make Etrionic Blast Furnace (crafting).",
       "From: Iron Plate, Redstone Dust, Blast Furnace"
      ],
      "description_it": [
-      "Crea Etrionic Blast Furnace (crafting).",
+      "Crea Etrionic Blast Furnace (fabbricazione).",
       "Ingredienti: Piastra di ferro, Polvere di redstone, Forno fusorio"
      ],
      "depth": 19,
@@ -2395,13 +2395,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:iron_factory_block",
      "title": "Craft: Iron Factory Block",
-     "title_it": "Crea: Iron Factory Block",
+     "title_it": "Crea: Ferro Fabbrica Blocco",
      "description": [
       "Make Iron Factory Block (crafting).",
       "From: Iron Plate, Iron Ingot"
      ],
      "description_it": [
-      "Crea Iron Factory Block (crafting).",
+      "Crea Iron Factory Block (fabbricazione).",
       "Ingredienti: Piastra di ferro, Lingotto di ferro"
      ],
      "depth": 19,
@@ -2435,13 +2435,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:iron_plating",
      "title": "Craft: Iron Plating",
-     "title_it": "Crea: Iron Plating",
+     "title_it": "Crea: Ferro Plating",
      "description": [
       "Make Iron Plating (crafting).",
       "From: Iron Plate"
      ],
      "description_it": [
-      "Crea Iron Plating (crafting).",
+      "Crea Iron Plating (fabbricazione).",
       "Ingredienti: Piastra di ferro"
      ],
      "depth": 19,
@@ -2473,13 +2473,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:wrench",
      "title": "Craft: Wrench (Ad Astra)",
-     "title_it": "Crea: Wrench (Ad Astra)",
+     "title_it": "Crea: Chiave Inglese (Ad Astra)",
      "description": [
       "Make Wrench (crafting).",
       "From: Iron Plate, Iron Rod"
      ],
      "description_it": [
-      "Crea Wrench (crafting).",
+      "Crea Wrench (fabbricazione).",
       "Ingredienti: Piastra di ferro, Asta di ferro"
      ],
      "depth": 19,
@@ -2513,13 +2513,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:gas_tank",
      "title": "Craft: Gas Tank",
-     "title_it": "Crea: Gas Tank",
+     "title_it": "Crea: Gas Serbatoio",
      "description": [
       "Make Gas Tank (crafting).",
       "From: Iron Rod, Iron Plate"
      ],
      "description_it": [
-      "Crea Gas Tank (crafting).",
+      "Crea Gas Tank (fabbricazione).",
       "Ingredienti: Iron Rod, Piastra di ferro"
      ],
      "depth": 20,
@@ -2552,13 +2552,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:large_gas_tank",
      "title": "Craft: Large Gas Tank",
-     "title_it": "Crea: Large Gas Tank",
+     "title_it": "Crea: Large Gas Serbatoio",
      "description": [
       "Make Large Gas Tank (crafting).",
       "From: Steel Rod, Steel Plate, Gas Tank"
      ],
      "description_it": [
-      "Crea Large Gas Tank (crafting).",
+      "Crea Large Gas Tank (fabbricazione).",
       "Ingredienti: Steel Rod, Steel Plate, Gas Tank"
      ],
      "depth": 21,
@@ -2600,7 +2600,7 @@
       "From: Steel Plate, Gas Tank, Oxygen Gear, White Wool"
      ],
      "description_it": [
-      "Crea Space Suit (crafting).",
+      "Crea Space Suit (fabbricazione).",
       "Ingredienti: Steel Plate, Gas Tank, Oxygen Gear, Lana bianca"
      ],
      "depth": 21,
@@ -2637,13 +2637,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:steel_tank",
      "title": "Craft: Steel Tank",
-     "title_it": "Crea: Steel Tank",
+     "title_it": "Crea: Acciaio Serbatoio",
      "description": [
       "Make Steel Tank (crafting).",
       "From: Steel Plate, Gas Tank, Steel Rod"
      ],
      "description_it": [
-      "Crea Steel Tank (crafting).",
+      "Crea Steel Tank (fabbricazione).",
       "Ingredienti: Steel Plate, Gas Tank, Steel Rod"
      ],
      "depth": 21,
@@ -2679,13 +2679,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:water_pump",
      "title": "Craft: Water Pump",
-     "title_it": "Crea: Water Pump",
+     "title_it": "Crea: Water Pompa",
      "description": [
       "Make Water Pump (crafting).",
       "From: Steel Plate, Desh Plate, Gas Tank, Hopper"
      ],
      "description_it": [
-      "Crea Water Pump (crafting).",
+      "Crea Water Pump (fabbricazione).",
       "Ingredienti: Steel Plate, Desh Plate, Gas Tank, Tramoggia"
      ],
      "depth": 21,
@@ -2722,13 +2722,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:desh_tank",
      "title": "Craft: Desh Tank",
-     "title_it": "Crea: Desh Tank",
+     "title_it": "Crea: Desh Serbatoio",
      "description": [
       "Make Desh Tank (crafting).",
       "From: Desh Plate, Steel Tank, Steel Rod"
      ],
      "description_it": [
-      "Crea Desh Tank (crafting).",
+      "Crea Desh Tank (fabbricazione).",
       "Ingredienti: Desh Plate, Steel Tank, Steel Rod"
      ],
      "depth": 22,
@@ -2770,7 +2770,7 @@
       "From: Ostrum Plate, Large Gas Tank, Oxygen Gear, Netherite Chestplate"
      ],
      "description_it": [
-      "Crea Netherite Space Suit (crafting).",
+      "Crea Netherite Space Suit (fabbricazione).",
       "Ingredienti: Ostrum Plate, Large Gas Tank, Oxygen Gear, Corazza di netherite"
      ],
      "depth": 22,
@@ -2806,13 +2806,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:ostrum_tank",
      "title": "Craft: Ostrum Tank",
-     "title_it": "Crea: Ostrum Tank",
+     "title_it": "Crea: Ostrum Serbatoio",
      "description": [
       "Make Ostrum Tank (crafting).",
       "From: Ostrum Plate, Desh Tank, Steel Rod"
      ],
      "description_it": [
-      "Crea Ostrum Tank (crafting).",
+      "Crea Ostrum Tank (fabbricazione).",
       "Ingredienti: Ostrum Plate, Desh Tank, Steel Rod"
      ],
      "depth": 23,
@@ -2848,13 +2848,13 @@
      "ns": "ad_astra",
      "item": "ad_astra:calorite_tank",
      "title": "Craft: Calorite Tank",
-     "title_it": "Crea: Calorite Tank",
+     "title_it": "Crea: Calorite Serbatoio",
      "description": [
       "Make Calorite Tank (crafting).",
       "From: Calorite Plate, Ostrum Tank, Steel Rod"
      ],
      "description_it": [
-      "Crea Calorite Tank (crafting).",
+      "Crea Calorite Tank (fabbricazione).",
       "Ingredienti: Calorite Plate, Ostrum Tank, Steel Rod"
      ],
      "depth": 24,
@@ -2896,7 +2896,7 @@
       "From: Calorite Plate, Calorite Tank, Netherite Space Suit, Etrionic Capacitor, Calorite Engine"
      ],
      "description_it": [
-      "Crea Jet Suit (crafting).",
+      "Crea Jet Suit (fabbricazione).",
       "Ingredienti: Calorite Plate, Calorite Tank, Netherite Space Suit, Etrionic Capacitor, Calorite Engine"
      ],
      "depth": 25,
@@ -2974,7 +2974,7 @@
       "From: ME Interface"
      ],
      "description_it": [
-      "Crea Interfaccia ME (crafting).",
+      "Crea Interfaccia ME (fabbricazione).",
       "Ingredienti: Interfaccia ME"
      ],
      "depth": 1,
@@ -3012,7 +3012,7 @@
       "From: Certus Quartz Crystal"
      ],
      "description_it": [
-      "Crea Blocco di quarzo certus (crafting).",
+      "Crea Blocco di quarzo certus (fabbricazione).",
       "Ingredienti: Cristallo di quarzo certus"
      ],
      "depth": 1,
@@ -3050,7 +3050,7 @@
       "From: ME Interface"
      ],
      "description_it": [
-      "Crea Interfaccia ME (crafting).",
+      "Crea Interfaccia ME (fabbricazione).",
       "Ingredienti: Interfaccia ME"
      ],
      "depth": 2,
@@ -3088,7 +3088,7 @@
       "From: Certus Quartz Block"
      ],
      "description_it": [
-      "Crea Blocco di quarzo certus tagliato (stonecutting).",
+      "Crea Blocco di quarzo certus tagliato (tagliapietre).",
       "Ingredienti: Blocco di quarzo certus"
      ],
      "depth": 2,
@@ -3126,7 +3126,7 @@
       "From: Fluix Crystal"
      ],
      "description_it": [
-      "Crea Blocco di fluix (crafting).",
+      "Crea Blocco di fluix (fabbricazione).",
       "Ingredienti: Cristallo di Fluix"
      ],
      "depth": 2,
@@ -3164,7 +3164,7 @@
       "From: Sky Stone Dust"
      ],
      "description_it": [
-      "Crea Roccia del cielo (smelting).",
+      "Crea Roccia del cielo (fusione).",
       "Ingredienti: Polvere di roccia del cielo"
      ],
      "depth": 2,
@@ -3202,7 +3202,7 @@
       "From: Matter Ball, White Dye"
      ],
      "description_it": [
-      "Crea Bianco Sfera di vernice (crafting).",
+      "Crea Bianco Sfera di vernice (fabbricazione).",
       "Ingredienti: Sfera di materia, Colorante bianco"
      ],
      "depth": 2,
@@ -3241,7 +3241,7 @@
       "From: Cut Certus Quartz Block"
      ],
      "description_it": [
-      "Crea Blocco di quarzo certus intagliato (stonecutting).",
+      "Crea Blocco di quarzo certus intagliato (tagliapietre).",
       "Ingredienti: Blocco di quarzo certus tagliato"
      ],
      "depth": 3,
@@ -3279,7 +3279,7 @@
       "From: Illuminated Panel"
      ],
      "description_it": [
-      "Crea Pannello illuminato chiaro (crafting).",
+      "Crea Pannello illuminato chiaro (fabbricazione).",
       "Ingredienti: Pannello illuminato"
      ],
      "depth": 3,
@@ -3313,11 +3313,11 @@
      "title": "Craft: Certus Quartz Bricks",
      "title_it": "Crea: Mattoni di quarzo certus",
      "description": [
-      "Make Certus Quartz Bricks (stonecutting).",
+      "Make Certus Quartz Bricks (crafting).",
       "From: Cut Certus Quartz Block"
      ],
      "description_it": [
-      "Crea Mattoni di quarzo certus (stonecutting).",
+      "Crea Mattoni di quarzo certus (fabbricazione).",
       "Ingredienti: Blocco di quarzo certus tagliato"
      ],
      "depth": 3,
@@ -3351,11 +3351,11 @@
      "title": "Craft: Certus Quartz Pillar",
      "title_it": "Crea: Pilastro di quarzo certus",
      "description": [
-      "Make Certus Quartz Pillar (stonecutting).",
+      "Make Certus Quartz Pillar (crafting).",
       "From: Cut Certus Quartz Block"
      ],
      "description_it": [
-      "Crea Pilastro di quarzo certus (stonecutting).",
+      "Crea Pilastro di quarzo certus (fabbricazione).",
       "Ingredienti: Blocco di quarzo certus tagliato"
      ],
      "depth": 3,
@@ -3393,7 +3393,7 @@
       "From: Cut Certus Quartz Block"
      ],
      "description_it": [
-      "Crea Blocco di quarzo certus levigato (smelting).",
+      "Crea Blocco di quarzo certus levigato (fusione).",
       "Ingredienti: Blocco di quarzo certus tagliato"
      ],
      "depth": 3,
@@ -3431,7 +3431,7 @@
       "From: Sky Stone"
      ],
      "description_it": [
-      "Crea Blocco di roccia del cielo (smelting).",
+      "Crea Blocco di roccia del cielo (fusione).",
       "Ingredienti: Roccia del cielo"
      ],
      "depth": 3,
@@ -3469,7 +3469,7 @@
       "From: White ME Dense Covered Cable, Water Bucket"
      ],
      "description_it": [
-      "Crea Fluix ME Dense Cavo Coperto (crafting).",
+      "Crea Fluix ME Dense Cavo Coperto (fabbricazione).",
       "Ingredienti: Bianco ME Denso Cavo Coperto, Secchio d'acqua"
      ],
      "depth": 4,
@@ -3508,7 +3508,7 @@
       "From: White ME Glass Cable, Water Bucket"
      ],
      "description_it": [
-      "Crea Fluix Cavo di vetro ME (crafting).",
+      "Crea Fluix Cavo di vetro ME (fabbricazione).",
       "Ingredienti: Bianco Cavo di vetro ME, Secchio d'acqua"
      ],
      "depth": 4,
@@ -3547,7 +3547,7 @@
       "From: White ME Smart Cable, Water Bucket"
      ],
      "description_it": [
-      "Crea Fluix Cavo intelligente ME (crafting).",
+      "Crea Fluix Cavo intelligente ME (fabbricazione).",
       "Ingredienti: Bianco Cavo intelligente ME, Secchio d'acqua"
      ],
      "depth": 4,
@@ -3586,7 +3586,7 @@
       "From: White ME Dense Smart Cable, Water Bucket"
      ],
      "description_it": [
-      "Crea Fluix Cavo denso ME (crafting).",
+      "Crea Fluix Cavo denso ME (fabbricazione).",
       "Ingredienti: Bianco Cavo denso ME, Secchio d'acqua"
      ],
      "depth": 4,
@@ -3625,7 +3625,7 @@
       "From: Nether Quartz, Stick"
      ],
      "description_it": [
-      "Crea Ascia di quarzo degli Inferi (crafting).",
+      "Crea Ascia di quarzo degli Inferi (fabbricazione).",
       "Ingredienti: Quarzo del Nether, Bastone"
      ],
      "depth": 4,
@@ -3665,7 +3665,7 @@
       "From: Nether Quartz, Stick"
      ],
      "description_it": [
-      "Crea Zappa di quarzo degli Inferi (crafting).",
+      "Crea Zappa di quarzo degli Inferi (fabbricazione).",
       "Ingredienti: Quarzo del Nether, Bastone"
      ],
      "depth": 4,
@@ -3701,11 +3701,11 @@
      "title": "Craft: Sky Stone Brick",
      "title_it": "Crea: Roccia del cielo concia",
      "description": [
-      "Make Sky Stone Brick (stonecutting).",
+      "Make Sky Stone Brick (crafting).",
       "From: Sky Stone Block"
      ],
      "description_it": [
-      "Crea Roccia del cielo concia (stonecutting).",
+      "Crea Roccia del cielo concia (fabbricazione).",
       "Ingredienti: Blocco di roccia del cielo"
      ],
      "depth": 4,
@@ -3739,16 +3739,16 @@
      "title": "Craft: Sky Stone Small Brick",
      "title_it": "Crea: Mattoni di roccia del cielo",
      "description": [
-      "Make Sky Stone Small Brick (stonecutting).",
+      "Make Sky Stone Small Brick (crafting).",
       "From: Sky Stone Block"
      ],
      "description_it": [
-      "Crea Mattoni di roccia del cielo (stonecutting).",
+      "Crea Mattoni di roccia del cielo (fabbricazione).",
       "Ingredienti: Blocco di roccia del cielo"
      ],
      "depth": 4,
      "ingredients": [
-      "ae2:smooth_sky_stone_block"
+      "ae2:sky_stone_brick"
      ],
      "tasks": [
       {
@@ -3781,7 +3781,7 @@
       "From: Certus Quartz Crystal, Stick"
      ],
      "description_it": [
-      "Crea Ascia di quarzo certus (crafting).",
+      "Crea Ascia di quarzo certus (fabbricazione).",
       "Ingredienti: Cristallo di quarzo certus, Bastone"
      ],
      "depth": 5,
@@ -3821,7 +3821,7 @@
       "From: Certus Quartz Crystal, Stick"
      ],
      "description_it": [
-      "Crea Zappa di quarzo certus (crafting).",
+      "Crea Zappa di quarzo certus (fabbricazione).",
       "Ingredienti: Cristallo di quarzo certus, Bastone"
      ],
      "depth": 5,
@@ -3861,7 +3861,7 @@
       "From: Certus Quartz Crystal, Stick"
      ],
      "description_it": [
-      "Crea Spada di quarzo certus (crafting).",
+      "Crea Spada di quarzo certus (fabbricazione).",
       "Ingredienti: Cristallo di quarzo certus, Bastone"
      ],
      "depth": 5,
@@ -3901,7 +3901,7 @@
       "From: Certus Quartz Crystal"
      ],
      "description_it": [
-      "Crea Chiave inglese di quarzo certus (crafting).",
+      "Crea Chiave inglese di quarzo certus (fabbricazione).",
       "Ingredienti: Cristallo di quarzo certus"
      ],
      "depth": 5,
@@ -3939,7 +3939,7 @@
       "From: White Wool, Fluix ME Glass Cable"
      ],
      "description_it": [
-      "Crea Fluix Cavo comperto ME (crafting).",
+      "Crea Fluix Cavo comperto ME (fabbricazione).",
       "Ingredienti: Lana bianca, Fluix Cavo di vetro ME"
      ],
      "depth": 5,
@@ -3979,7 +3979,7 @@
       "From: Inscriber Silicon Press, Silicon"
      ],
      "description_it": [
-      "Crea Silicone stampato (inscriber).",
+      "Crea Silicone stampato (incisore).",
       "Ingredienti: Stampo di silicone per incisore, Silicon"
      ],
      "depth": 8,
@@ -4018,7 +4018,7 @@
       "From: Certus Quartz Dust, Glass"
      ],
      "description_it": [
-      "Crea Vetro di quarzo (crafting).",
+      "Crea Vetro di quarzo (fabbricazione).",
       "Ingredienti: Polvere di quarzo certus, Vetro"
      ],
      "depth": 8,
@@ -4058,7 +4058,7 @@
       "From: Certus Quartz Crystal, Fluix Dust, Quartz Glass"
      ],
      "description_it": [
-      "Crea Cella di energia (crafting).",
+      "Crea Cella di energia (fabbricazione).",
       "Ingredienti: Cristallo di quarzo certus, Polvere di Fluix, Vetro di quarzo"
      ],
      "depth": 9,
@@ -4100,7 +4100,7 @@
       "From: Printed Calculation Circuit, Redstone Dust, Printed Silicon"
      ],
      "description_it": [
-      "Crea Processore di calcolo (inscriber).",
+      "Crea Processore di calcolo (incisore).",
       "Ingredienti: Circuito di calcolo stampato, Polvere di redstone, Silicone stampato"
      ],
      "depth": 17,
@@ -4141,7 +4141,7 @@
       "From: Printed Logic Circuit, Redstone Dust, Printed Silicon"
      ],
      "description_it": [
-      "Crea Processore logico (inscriber).",
+      "Crea Processore logico (incisore).",
       "Ingredienti: Circuito di logica stampato, Polvere di redstone, Silicone stampato"
      ],
      "depth": 17,
@@ -4182,7 +4182,7 @@
       "From: Fluix Pearl, Iron Ingot, Quartz Fiber"
      ],
      "description_it": [
-      "Crea Ricevitore wireless (crafting).",
+      "Crea Ricevitore wireless (fabbricazione).",
       "Ingredienti: Perla di Fluix, Lingotto di ferro, Fibra quarzo"
      ],
      "depth": 17,
@@ -4222,7 +4222,7 @@
       "From: Diamond, Iron Ingot, Redstone Dust, Calculation Processor"
      ],
      "description_it": [
-      "Crea Scheda avanzata (crafting).",
+      "Crea Scheda avanzata (fabbricazione).",
       "Ingredienti: Diamante, Lingotto di ferro, Polvere di redstone, Processore di calcolo"
      ],
      "depth": 18,
@@ -4265,7 +4265,7 @@
       "From: Nether Quartz, Fluix Dust, Logic Processor"
      ],
      "description_it": [
-      "Crea Nucleo di annientamento (crafting).",
+      "Crea Nucleo di annientamento (fabbricazione).",
       "Ingredienti: Quarzo del Nether, Polvere di Fluix, Processore logico"
      ],
      "depth": 18,
@@ -4307,7 +4307,7 @@
       "From: Gold Ingot, Iron Ingot, Redstone Dust, Calculation Processor"
      ],
      "description_it": [
-      "Crea Scheda base (crafting).",
+      "Crea Scheda base (fabbricazione).",
       "Ingredienti: Lingotto d'oro, Lingotto di ferro, Polvere di redstone, Processore di calcolo"
      ],
      "depth": 18,
@@ -4350,7 +4350,7 @@
       "From: Redstone Dust, Certus Quartz Crystal, Logic Processor"
      ],
      "description_it": [
-      "Crea Componente per immagazzinaggio da 1k ME (crafting).",
+      "Crea Componente per immagazzinaggio da 1k ME (fabbricazione).",
       "Ingredienti: Polvere di redstone, Cristallo di quarzo certus, Processore logico"
      ],
      "depth": 18,
@@ -4392,7 +4392,7 @@
       "From: Iron Ingot, Calculation Processor, Fluix ME Glass Cable, Logic Processor"
      ],
      "description_it": [
-      "Crea Unità di fabbricazione (crafting).",
+      "Crea Unità di fabbricazione (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Processore di calcolo, Fluix Cavo di vetro ME, Processore logico"
      ],
      "depth": 18,
@@ -4435,7 +4435,7 @@
       "From: Energy Cell, Calculation Processor"
      ],
      "description_it": [
-      "Crea Cella densa di energia (crafting).",
+      "Crea Cella densa di energia (fabbricazione).",
       "Ingredienti: Cella di energia, Processore di calcolo"
      ],
      "depth": 18,
@@ -4475,7 +4475,7 @@
       "From: Certus Quartz Crystal, Fluix Dust, Logic Processor"
      ],
      "description_it": [
-      "Crea Nucleo di formazione (crafting).",
+      "Crea Nucleo di formazione (fabbricazione).",
       "Ingredienti: Cristallo di quarzo certus, Polvere di Fluix, Processore logico"
      ],
      "depth": 18,
@@ -4517,7 +4517,7 @@
       "From: Bright Illuminated Panel, Chest, Certus Quartz Wrench, Calculation Processor"
      ],
      "description_it": [
-      "Crea Attrezzo per sistema (crafting).",
+      "Crea Attrezzo per sistema (fabbricazione).",
       "Ingredienti: Pannello illuminato chiaro, Baule, Chiave inglese di quarzo certus, Processore di calcolo"
      ],
      "depth": 18,
@@ -4560,7 +4560,7 @@
       "From: Wireless Receiver, Calculation Processor, Fluix ME Glass Cable"
      ],
      "description_it": [
-      "Crea Punto d'accesso wireless ME (crafting).",
+      "Crea Punto d'accesso wireless ME (fabbricazione).",
       "Ingredienti: Ricevitore wireless, Processore di calcolo, Fluix Cavo di vetro ME"
      ],
      "depth": 18,
@@ -4602,7 +4602,7 @@
       "From: Redstone Dust, Calculation Processor, 1k ME Storage Component, Quartz Glass"
      ],
      "description_it": [
-      "Crea Componente per immagazzinaggio da 4k ME (crafting).",
+      "Crea Componente per immagazzinaggio da 4k ME (fabbricazione).",
       "Ingredienti: Polvere di redstone, Processore di calcolo, Componente per immagazzinaggio da 1k ME, Vetro di quarzo"
      ],
      "depth": 19,
@@ -4645,7 +4645,7 @@
       "From: Printed Engineering Circuit, Redstone Dust, Printed Silicon"
      ],
      "description_it": [
-      "Crea Processore di ingegneria (inscriber).",
+      "Crea Processore di ingegneria (incisore).",
       "Ingredienti: Circuito di ingegneria stampato, Polvere di redstone, Silicone stampato"
      ],
      "depth": 19,
@@ -4686,7 +4686,7 @@
       "From: Iron Ingot, Formation Core, Piston"
      ],
      "description_it": [
-      "Crea Bus esportatore ME (crafting).",
+      "Crea Bus esportatore ME (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Nucleo di formazione, Pistone"
      ],
      "depth": 19,
@@ -4728,7 +4728,7 @@
       "From: Advanced Card, Fluix Crystal"
      ],
      "description_it": [
-      "Crea Sceda acceleratore (crafting).",
+      "Crea Sceda acceleratore (fabbricazione).",
       "Ingredienti: Scheda avanzata, Cristallo di Fluix"
      ],
      "depth": 19,
@@ -4768,7 +4768,7 @@
       "From: Formation Core, Bright Illuminated Panel, Logic Processor, Annihilation Core"
      ],
      "description_it": [
-      "Crea Terminale ME (crafting).",
+      "Crea Terminale ME (fabbricazione).",
       "Ingredienti: Nucleo di formazione, Pannello illuminato chiaro, Processore logico, Nucleo di annientamento"
      ],
      "depth": 19,
@@ -4811,7 +4811,7 @@
       "From: Glowstone Dust, Calculation Processor, 4k ME Storage Component, Quartz Glass"
      ],
      "description_it": [
-      "Crea Componente per immagazzinaggio da 16k ME (crafting).",
+      "Crea Componente per immagazzinaggio da 16k ME (fabbricazione).",
       "Ingredienti: Polvere di luminite, Processore di calcolo, Componente per immagazzinaggio da 4k ME, Vetro di quarzo"
      ],
      "depth": 20,
@@ -4854,7 +4854,7 @@
       "From: Sky Stone Block, Fluix Crystal, Engineering Processor"
      ],
      "description_it": [
-      "Crea Controllore ME (crafting).",
+      "Crea Controllore ME (fabbricazione).",
       "Ingredienti: Blocco di roccia del cielo, Cristallo di Fluix, Processore di ingegneria"
      ],
      "depth": 20,
@@ -4896,7 +4896,7 @@
       "From: ME Terminal, Crafting Table, Calculation Processor"
      ],
      "description_it": [
-      "Crea Terminale con banco da lavoro ME (crafting).",
+      "Crea Terminale con banco da lavoro ME (fabbricazione).",
       "Ingredienti: Terminale ME, Banco da fabbricazione, Processore di calcolo"
      ],
      "depth": 20,
@@ -4938,7 +4938,7 @@
       "From: Glowstone Dust, Fluix Pearl, Engineering Processor"
      ],
      "description_it": [
-      "Crea Componente per spazio da 2³ (crafting).",
+      "Crea Componente per spazio da 2³ (fabbricazione).",
       "Ingredienti: Polvere di luminite, Perla di Fluix, Processore di ingegneria"
      ],
      "depth": 20,
@@ -4979,7 +4979,7 @@
       "From: Wireless Receiver, ME Terminal, Dense Energy Cell"
      ],
      "description_it": [
-      "Crea Terminale wireless (crafting).",
+      "Crea Terminale wireless (fabbricazione).",
       "Ingredienti: Ricevitore wireless, Terminale ME, Cella densa di energia"
      ],
      "depth": 20,
@@ -5021,7 +5021,7 @@
       "From: Glowstone Dust, Calculation Processor, 16k ME Storage Component, Quartz Glass"
      ],
      "description_it": [
-      "Crea Componente per immagazzinaggio da 64k ME (crafting).",
+      "Crea Componente per immagazzinaggio da 64k ME (fabbricazione).",
       "Ingredienti: Polvere di luminite, Processore di calcolo, Componente per immagazzinaggio da 16k ME, Vetro di quarzo"
      ],
      "depth": 21,
@@ -5064,7 +5064,7 @@
       "From: Glass, ME Terminal, Fluix ME Glass Cable, Iron Ingot, Copper Ingot"
      ],
      "description_it": [
-      "Crea Baule ME (crafting).",
+      "Crea Baule ME (fabbricazione).",
       "Ingredienti: Vetro, Terminale ME, Fluix Cavo di vetro ME, Lingotto di ferro, Lingotto di rame"
      ],
      "depth": 21,
@@ -5108,7 +5108,7 @@
       "From: Quartz Glass, Redstone Dust, Copper Ingot"
      ],
      "description_it": [
-      "Crea ME Fluid Cell Housing (crafting).",
+      "Crea ME Fluid Cell Housing (fabbricazione).",
       "Ingredienti: Vetro di quarzo, Polvere di redstone, Lingotto di rame"
      ],
      "depth": 21,
@@ -5150,7 +5150,7 @@
       "From: Quartz Glass, Redstone Dust, Iron Ingot, Copper Ingot"
      ],
      "description_it": [
-      "Crea Custodia per cella ME (crafting).",
+      "Crea Custodia per cella ME (fabbricazione).",
       "Ingredienti: Vetro di quarzo, Polvere di redstone, Lingotto di ferro, Lingotto di rame"
      ],
      "depth": 21,
@@ -5193,7 +5193,7 @@
       "From: Glowstone Dust, 2³ Spatial Component, Engineering Processor"
      ],
      "description_it": [
-      "Crea Componente per spazio da 16³ (crafting).",
+      "Crea Componente per spazio da 16³ (fabbricazione).",
       "Ingredienti: Polvere di luminite, Componente per spazio da 2³, Processore di ingegneria"
      ],
      "depth": 21,
@@ -5235,7 +5235,7 @@
       "From: Wireless Receiver, ME Crafting Terminal, Dense Energy Cell"
      ],
      "description_it": [
-      "Crea Terminale Di Creazione Wireless (crafting).",
+      "Crea Terminale Di Creazione Wireless (fabbricazione).",
       "Ingredienti: Ricevitore wireless, Terminale con banco da lavoro ME, Cella densa di energia"
      ],
      "depth": 21,
@@ -5277,7 +5277,7 @@
       "From: Sky Stone Dust, Calculation Processor, 64k ME Storage Component, Quartz Glass"
      ],
      "description_it": [
-      "Crea Componente per immagazzinaggio da 256k ME (crafting).",
+      "Crea Componente per immagazzinaggio da 256k ME (fabbricazione).",
       "Ingredienti: Polvere di roccia del cielo, Processore di calcolo, Componente per immagazzinaggio da 64k ME, Vetro di quarzo"
      ],
      "depth": 22,
@@ -5320,7 +5320,7 @@
       "From: ME Fluid Cell Housing, 1k ME Storage Component"
      ],
      "description_it": [
-      "Crea 1K ME Fluid Storage Cell (crafting).",
+      "Crea 1K ME Fluid Storage Cell (fabbricazione).",
       "Ingredienti: ME Fluid Cell Housing, Componente per immagazzinaggio da 1k ME"
      ],
      "depth": 22,
@@ -5360,7 +5360,7 @@
       "From: ME Fluid Cell Housing, 4k ME Storage Component"
      ],
      "description_it": [
-      "Crea 4K ME Fluid Storage Cell (crafting).",
+      "Crea 4K ME Fluid Storage Cell (fabbricazione).",
       "Ingredienti: ME Fluid Cell Housing, Componente per immagazzinaggio da 4k ME"
      ],
      "depth": 22,
@@ -5400,7 +5400,7 @@
       "From: ME Item Cell Housing, 1k ME Storage Component"
      ],
      "description_it": [
-      "Crea Cella di immagazzinaggio da 1k ME (crafting).",
+      "Crea Cella di immagazzinaggio da 1k ME (fabbricazione).",
       "Ingredienti: Custodia per cella ME, Componente per immagazzinaggio da 1k ME"
      ],
      "depth": 22,
@@ -5440,7 +5440,7 @@
       "From: ME Chest, 1k ME Storage Component, Energy Cell, ME Fluid Cell Housing"
      ],
      "description_it": [
-      "Crea 1K Cellula Fluido Portatile (crafting).",
+      "Crea 1K Cellula Fluido Portatile (fabbricazione).",
       "Ingredienti: Baule ME, Componente per immagazzinaggio da 1k ME, Cella di energia, ME Fluid Cell Housing"
      ],
      "depth": 22,
@@ -5483,7 +5483,7 @@
       "From: ME Chest, 1k ME Storage Component, Energy Cell, ME Item Cell Housing"
      ],
      "description_it": [
-      "Crea Cella portabile (crafting).",
+      "Crea Cella portabile (fabbricazione).",
       "Ingredienti: Baule ME, Componente per immagazzinaggio da 1k ME, Cella di energia, Custodia per cella ME"
      ],
      "depth": 22,
@@ -5526,7 +5526,7 @@
       "From: Glowstone Dust, 16³ Spatial Component, Engineering Processor"
      ],
      "description_it": [
-      "Crea Componente per spazio da 128³ (crafting).",
+      "Crea Componente per spazio da 128³ (fabbricazione).",
       "Ingredienti: Polvere di luminite, Componente per spazio da 16³, Processore di ingegneria"
      ],
      "depth": 22,
@@ -5568,7 +5568,7 @@
       "From: 1k ME Item Storage Cell, 4k ME Storage Component"
      ],
      "description_it": [
-      "Crea Cella di immagazzinaggio da 4k ME (crafting).",
+      "Crea Cella di immagazzinaggio da 4k ME (fabbricazione).",
       "Ingredienti: Cella di immagazzinaggio da 1k ME, Componente per immagazzinaggio da 4k ME"
      ],
      "depth": 23,
@@ -5608,7 +5608,7 @@
       "From: 1k Portable Fluid Cell, 16k ME Storage Component"
      ],
      "description_it": [
-      "Crea Cellula Fluido Portatile 16K (crafting).",
+      "Crea Cellula Fluido Portatile 16K (fabbricazione).",
       "Ingredienti: 1K Cellula Fluido Portatile, Componente per immagazzinaggio da 16k ME"
      ],
      "depth": 23,
@@ -5648,7 +5648,7 @@
       "From: 1k Portable Fluid Cell, 4k ME Storage Component"
      ],
      "description_it": [
-      "Crea 4K Cellula Fluido Portatile (crafting).",
+      "Crea 4K Cellula Fluido Portatile (fabbricazione).",
       "Ingredienti: 1K Cellula Fluido Portatile, Componente per immagazzinaggio da 4k ME"
      ],
      "depth": 23,
@@ -5688,7 +5688,7 @@
       "From: 1k Portable Fluid Cell, 64k ME Storage Component"
      ],
      "description_it": [
-      "Crea Cellula Fluido Portatile 64K (crafting).",
+      "Crea Cellula Fluido Portatile 64K (fabbricazione).",
       "Ingredienti: 1K Cellula Fluido Portatile, Componente per immagazzinaggio da 64k ME"
      ],
      "depth": 23,
@@ -5728,7 +5728,7 @@
       "From: 1k Portable Item Cell, 4k ME Storage Component"
      ],
      "description_it": [
-      "Crea 4K Portatile Oggetto Cella (crafting).",
+      "Crea 4K Portatile Oggetto Cella (fabbricazione).",
       "Ingredienti: Cella portabile, Componente per immagazzinaggio da 4k ME"
      ],
      "depth": 23,
@@ -5768,7 +5768,7 @@
       "From: 16k Portable Fluid Cell, 256k ME Storage Component"
      ],
      "description_it": [
-      "Crea 256K Cellula Fluido Portatile (crafting).",
+      "Crea 256K Cellula Fluido Portatile (fabbricazione).",
       "Ingredienti: Cellula Fluido Portatile 16K, Componente per immagazzinaggio da 256k ME"
      ],
      "depth": 24,
@@ -5808,7 +5808,7 @@
       "From: 4k Portable Item Cell, 16k ME Storage Component"
      ],
      "description_it": [
-      "Crea Cella Di Oggetti Portatili 16K (crafting).",
+      "Crea Cella Di Oggetti Portatili 16K (fabbricazione).",
       "Ingredienti: 4K Portatile Oggetto Cella, Componente per immagazzinaggio da 16k ME"
      ],
      "depth": 24,
@@ -5848,7 +5848,7 @@
       "From: 4k Portable Item Cell, 64k ME Storage Component"
      ],
      "description_it": [
-      "Crea Cella Di Oggetti Portatili 64K (crafting).",
+      "Crea Cella Di Oggetti Portatili 64K (fabbricazione).",
       "Ingredienti: 4K Portatile Oggetto Cella, Componente per immagazzinaggio da 64k ME"
      ],
      "depth": 24,
@@ -5888,7 +5888,7 @@
       "From: 64k Portable Item Cell, 256k ME Storage Component"
      ],
      "description_it": [
-      "Crea 256K Cella Di Oggetto Portatile (crafting).",
+      "Crea 256K Cella Di Oggetto Portatile (fabbricazione).",
       "Ingredienti: Cella Di Oggetti Portatili 64K, Componente per immagazzinaggio da 256k ME"
      ],
      "depth": 25,
@@ -5962,7 +5962,7 @@
       "From: Iron Ingot, Redstone Dust, Eye of Ender"
      ],
      "description_it": [
-      "Crea Pezzo del controller (crafting).",
+      "Crea Pezzo del controller (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Polvere di redstone, Occhio di ender"
      ],
      "depth": 17,
@@ -6004,7 +6004,7 @@
       "From: Iron Ingot, Glass, Observer, Gold Ingot"
      ],
      "description_it": [
-      "Crea Carta di memoria (crafting).",
+      "Crea Carta di memoria (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Vetro, Osservatore, Lingotto d'oro"
      ],
      "depth": 18,
@@ -6047,7 +6047,7 @@
       "From: Iron Ingot, Iron Bars, Block of Redstone"
      ],
      "description_it": [
-      "Crea Involucro Periferico (crafting).",
+      "Crea Involucro Periferico (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Sbarre di ferro, Blocco di redstone"
      ],
      "depth": 18,
@@ -6089,7 +6089,7 @@
       "From: Iron Ingot, Block of Redstone, Wired Modem, Peripheral Casing, Observer"
      ],
      "description_it": [
-      "Crea Lettore di blocchi (crafting).",
+      "Crea Lettore di blocchi (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Blocco di redstone, Modem Cablato, Involucro Periferico, Osservatore"
      ],
      "depth": 19,
@@ -6133,7 +6133,7 @@
       "From: Dark Oak Log, Peripheral Casing, Gold Ingot"
      ],
      "description_it": [
-      "Crea Scatola per la chat (crafting).",
+      "Crea Scatola per la chat (fabbricazione).",
       "Ingredienti: Tronco di quercia scura, Involucro Periferico, Lingotto d'oro"
      ],
      "depth": 19,
@@ -6174,7 +6174,7 @@
       "From: Diamond, Wired Modem, Peripheral Casing, Block of Redstone, Observer"
      ],
      "description_it": [
-      "Crea Geo Scanner (crafting).",
+      "Crea Geo Scanner (fabbricazione).",
       "Ingredienti: Diamante, Modem Cablato, Involucro Periferico, Blocco di redstone, Osservatore"
      ],
      "depth": 19,
@@ -6218,7 +6218,7 @@
       "From: Fluix Block, ME Interface, Peripheral Casing"
      ],
      "description_it": [
-      "Crea Ponte ME (crafting).",
+      "Crea Ponte ME (fabbricazione).",
       "Ingredienti: Blocco di fluix, Interfaccia ME, Involucro Periferico"
      ],
      "depth": 19,
@@ -6260,7 +6260,7 @@
       "From: Iron Ingot, Trapped Chest, Peripheral Casing, Block of Redstone"
      ],
      "description_it": [
-      "Crea Archivio NBT (crafting).",
+      "Crea Archivio NBT (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Baule trappola, Involucro Periferico, Blocco di redstone"
      ],
      "depth": 19,
@@ -6303,7 +6303,7 @@
       "From: Advanced Processor, Peripheral Casing, Interface"
      ],
      "description_it": [
-      "Crea Ponte RS (crafting).",
+      "Crea Ponte RS (fabbricazione).",
       "Ingredienti: Advanced Processor, Involucro Periferico, Interfaccia"
      ],
      "depth": 20,
@@ -6348,7 +6348,7 @@
       "From: Block of Redstone, Peripheral Casing, Diamond, Soul Lantern, Potion"
      ],
      "description_it": [
-      "Crea Nucleo d'automa debole (crafting).",
+      "Crea Nucleo d'automa debole (fabbricazione).",
       "Ingredienti: Blocco di redstone, Involucro Periferico, Diamante, Lanterna delle anime, Pozione"
      ],
      "depth": 20,
@@ -6392,7 +6392,7 @@
       "From: Block of Redstone, ME Annihilation Plane, Block of Lapis Lazuli, Block of Iron, Advanced Card"
      ],
      "description_it": [
-      "Crea Magnet Card (crafting).",
+      "Crea Magnet Card (fabbricazione).",
       "Ingredienti: Blocco di redstone, Piano annientatore ME, Blocco di lapislazzuli, Blocco di ferro, Scheda avanzata"
      ],
      "depth": 20,
@@ -6430,13 +6430,13 @@
      "ns": "ae2wtlib",
      "item": "ae2wtlib:quantum_bridge_card",
      "title": "Craft: Quantum Bridge Card",
-     "title_it": "Crea: Quantum Bridge Card",
+     "title_it": "Crea: Quantum Ponte Card",
      "description": [
       "Make Quantum Bridge Card (crafting).",
       "From: ME Quantum Ring, Advanced Card, ME Quantum Link Chamber"
      ],
      "description_it": [
-      "Crea Quantum Bridge Card (crafting).",
+      "Crea Quantum Bridge Card (fabbricazione).",
       "Ingredienti: Anello quantistico ME, Scheda avanzata, Camera di collegamento quantistico ME"
      ],
      "depth": 21,
@@ -6476,7 +6476,7 @@
       "From: Wireless Receiver, ME Pattern Access Terminal, Dense Energy Cell"
      ],
      "description_it": [
-      "Crea Wireless Pattern Access Terminal (crafting).",
+      "Crea Wireless Pattern Access Terminal (fabbricazione).",
       "Ingredienti: Ricevitore wireless, Terminale Di Accesso Pattern ME, Cella densa di energia"
      ],
      "depth": 21,
@@ -6517,7 +6517,7 @@
       "From: Wireless Crafting Terminal, Engineering Processor"
      ],
      "description_it": [
-      "Crea Wireless Pattern Encoding Terminal (crafting).",
+      "Crea Wireless Pattern Encoding Terminal (fabbricazione).",
       "Ingredienti: Terminale Di Creazione Wireless, Processore di ingegneria"
      ],
      "depth": 22,
@@ -6557,7 +6557,7 @@
       "From: Wireless Requester Terminal, Wireless Pattern Encoding Terminal"
      ],
      "description_it": [
-      "Crea Wireless Universal Terminal (crafting).",
+      "Crea Wireless Universal Terminal (fabbricazione).",
       "Ingredienti: Wireless Requester Terminal, Wireless Pattern Encoding Terminal"
      ],
      "depth": 24,
@@ -6591,13 +6591,13 @@
      "ns": "cccbridge",
      "item": "cccbridge:target_block",
      "title": "Craft: Target Block",
-     "title_it": "Crea: Target Block",
+     "title_it": "Crea: Target Blocco",
      "description": [
       "Make Target Block (crafting).",
       "From: Source Block"
      ],
      "description_it": [
-      "Crea Target Block (crafting).",
+      "Crea Target Block (fabbricazione).",
       "Ingredienti: Source Block"
      ],
      "depth": 1,
@@ -6629,13 +6629,13 @@
      "ns": "cccbridge",
      "item": "cccbridge:source_block",
      "title": "Craft: Source Block",
-     "title_it": "Crea: Source Block",
+     "title_it": "Crea: Source Blocco",
      "description": [
       "Make Source Block (crafting).",
       "From: Target Block"
      ],
      "description_it": [
-      "Crea Source Block (crafting).",
+      "Crea Source Block (fabbricazione).",
       "Ingredienti: Target Block"
      ],
      "depth": 2,
@@ -6673,7 +6673,7 @@
       "From: Monitor, Brass Hand, Leather Tunic, Redstone Dust"
      ],
      "description_it": [
-      "Crea Animatronic (crafting).",
+      "Crea Animatronic (fabbricazione).",
       "Ingredienti: Monitor, Mano di ottone, Giubba di cuoio, Polvere di redstone"
      ],
      "depth": 17,
@@ -6716,7 +6716,7 @@
       "From: Cogwheel, Cut Asurine, Precision Mechanism, Redstone Dust"
      ],
      "description_it": [
-      "Crea Scroller Pane (crafting).",
+      "Crea Scroller Pane (fabbricazione).",
       "Ingredienti: Ingranaggio, Azzurrite tagliata, Meccanismo di precisione, Polvere di redstone"
      ],
      "depth": 17,
@@ -6753,13 +6753,13 @@
      "ns": "cccbridge",
      "item": "cccbridge:redrouter_block",
      "title": "Craft: RedRouter Block",
-     "title_it": "Crea: RedRouter Block",
+     "title_it": "Crea: RedRouter Blocco",
      "description": [
       "Make RedRouter Block (crafting).",
       "From: Andesite Alloy, Redstone Torch, Monitor"
      ],
      "description_it": [
-      "Crea RedRouter Block (crafting).",
+      "Crea RedRouter Block (fabbricazione).",
       "Ingredienti: Lega di andesite, Torcia di redstone, Monitor"
      ],
      "depth": 18,
@@ -6795,13 +6795,13 @@
      "ns": "chemica",
      "item": "chemica:titanium_nugget",
      "title": "Craft: Titanium Nugget",
-     "title_it": "Crea: Titanium Nugget",
+     "title_it": "Crea: Titanium Pepita",
      "description": [
       "Make Titanium Nugget (crafting).",
       "From: Titanium Ingot"
      ],
      "description_it": [
-      "Crea Titanium Nugget (crafting).",
+      "Crea Titanium Nugget (fabbricazione).",
       "Ingredienti: Titanium Ingot"
      ],
      "depth": 5,
@@ -6839,7 +6839,7 @@
       "From: Titanium Ingot"
      ],
      "description_it": [
-      "Crea Titanium Sheet (pressing).",
+      "Crea Titanium Sheet (pressatura).",
       "Ingredienti: Titanium Ingot"
      ],
      "depth": 5,
@@ -6877,7 +6877,7 @@
       "From: Wired Modem"
      ],
      "description_it": [
-      "Crea Modem Cablato (crafting).",
+      "Crea Modem Cablato (fabbricazione).",
       "Ingredienti: Modem Cablato"
      ],
      "depth": 1,
@@ -6915,7 +6915,7 @@
       "From: Gold Ingot, Eye of Ender"
      ],
      "description_it": [
-      "Crea Modem Dell'Ender (crafting).",
+      "Crea Modem Dell'Ender (fabbricazione).",
       "Ingredienti: Lingotto d'oro, Occhio di ender"
      ],
      "depth": 5,
@@ -6955,7 +6955,7 @@
       "From: Stone, Ender Pearl"
      ],
      "description_it": [
-      "Crea Modem Wireless (crafting).",
+      "Crea Modem Wireless (fabbricazione).",
       "Ingredienti: Pietra, Perla di ender"
      ],
      "depth": 5,
@@ -6994,7 +6994,7 @@
       "From: Stone, Glass Pane"
      ],
      "description_it": [
-      "Crea Monitor (crafting).",
+      "Crea Monitor (fabbricazione).",
       "Ingredienti: Pietra, Pannello di vetro"
      ],
      "depth": 9,
@@ -7033,7 +7033,7 @@
       "From: Stone, Golden Apple, Glass Pane"
      ],
      "description_it": [
-      "Crea Computer Tascabile (crafting).",
+      "Crea Computer Tascabile (fabbricazione).",
       "Ingredienti: Pietra, Mela d'oro, Pannello di vetro"
      ],
      "depth": 9,
@@ -7073,7 +7073,7 @@
       "From: Stone, Redstone Dust, Glass Pane"
      ],
      "description_it": [
-      "Crea Computer (crafting).",
+      "Crea Computer (fabbricazione).",
       "Ingredienti: Pietra, Polvere di redstone, Pannello di vetro"
      ],
      "depth": 17,
@@ -7113,7 +7113,7 @@
       "From: Stone, Redstone Dust"
      ],
      "description_it": [
-      "Crea Lettore Di Dischi (crafting).",
+      "Crea Lettore Di Dischi (fabbricazione).",
       "Ingredienti: Pietra, Polvere di redstone"
      ],
      "depth": 17,
@@ -7152,7 +7152,7 @@
       "From: Stone, Note Block, Redstone Dust"
      ],
      "description_it": [
-      "Crea Altoparlante (crafting).",
+      "Crea Altoparlante (fabbricazione).",
       "Ingredienti: Pietra, Blocco sonoro, Polvere di redstone"
      ],
      "depth": 18,
@@ -7193,7 +7193,7 @@
       "From: Iron Ingot, Computer, Chest"
      ],
      "description_it": [
-      "Crea Tartaruga (crafting).",
+      "Crea Tartaruga (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Computer, Baule"
      ],
      "depth": 18,
@@ -7235,7 +7235,7 @@
       "From: Gold Ingot, Turtle, Block of Gold"
      ],
      "description_it": [
-      "Crea Tartaruga Avanzata (crafting).",
+      "Crea Tartaruga Avanzata (fabbricazione).",
       "Ingredienti: Lingotto d'oro, Tartaruga, Blocco d'oro"
      ],
      "depth": 19,
@@ -7277,7 +7277,7 @@
       "From: Wired Modem, Brass Sheet, Redstone Torch"
      ],
      "description_it": [
-      "Crea Adattatore digitale (crafting).",
+      "Crea Adattatore digitale (fabbricazione).",
       "Ingredienti: Modem Cablato, Lamiera di ottone, Torcia di redstone"
      ],
      "depth": 18,
@@ -7319,7 +7319,7 @@
       "From: Copper Sheet, Cogwheel, Metal Girder, Copper Ingot, Gearbox"
      ],
      "description_it": [
-      "Crea Replete Leg (crafting).",
+      "Crea Replete Leg (fabbricazione).",
       "Ingredienti: Lamiera di rame, Ingranaggio, Trave di metallo, Lingotto di rame, Trasmissione"
      ],
      "depth": 22,
@@ -7363,7 +7363,7 @@
       "From: Copper Ingot, Iron Sheet, Andesite Alloy, Transmitter"
      ],
      "description_it": [
-      "Crea Anole (crafting).",
+      "Crea Anole (fabbricazione).",
       "Ingredienti: Lingotto di rame, Lamiera di ferro, Lega di andesite, Trasmettitore"
      ],
      "depth": 23,
@@ -7406,7 +7406,7 @@
       "From: Electron Tube, Item Vault, Andesite Alloy, Furnace, Shaft, Transmitter"
      ],
      "description_it": [
-      "Crea Matchbox (crafting).",
+      "Crea Matchbox (fabbricazione).",
       "Ingredienti: Valvola termoionica, Container, Lega di andesite, Fornace, Asta, Trasmettitore"
      ],
      "depth": 23,
@@ -7451,7 +7451,7 @@
       "From: Brass Ingot, Crafting Table, Chest, Block of Andesite Alloy, Shaft, Fluid Pipe"
      ],
      "description_it": [
-      "Crea Oxhauler Front (crafting).",
+      "Crea Oxhauler Front (fabbricazione).",
       "Ingredienti: Lingotto di ottone, Banco da fabbricazione, Baule, Blocco di lega di andesite, Asta, Tubo per fluidi"
      ],
      "depth": 23,
@@ -7496,7 +7496,7 @@
       "From: Brass Sheet, Brass Ingot, Transmitter, Shaft, Electron Tube, Block of Andesite Alloy"
      ],
      "description_it": [
-      "Crea Oxhauler Head (mechanical crafting).",
+      "Crea Oxhauler Head (fabbricazione meccanica).",
       "Ingredienti: Lamiera di ottone, Lingotto di ottone, Trasmettitore, Asta, Valvola termoionica, Blocco di lega di andesite"
      ],
      "depth": 23,
@@ -7542,7 +7542,7 @@
       "From: Brass Ingot, Red Seat, Block of Industrial Iron, Blast Furnace, Chest, Andesite Alloy"
      ],
      "description_it": [
-      "Crea Oxhauler Middle (crafting).",
+      "Crea Oxhauler Middle (fabbricazione).",
       "Ingredienti: Lingotto di ottone, Sedile rosso, Blocco di ferro industriale, Forno fusorio, Baule, Lega di andesite"
      ],
      "depth": 23,
@@ -7588,7 +7588,7 @@
       "From: Block of Copper, Fluid Pipe, Encased Chain Drive, Framed Glass, Block of Andesite Alloy, Blaze Burner"
      ],
      "description_it": [
-      "Crea Replete Body (mechanical crafting).",
+      "Crea Replete Body (fabbricazione meccanica).",
       "Ingredienti: Blocco di rame, Tubo per fluidi, Trasmissione a catena rivestita, Finestra di vetro, Blocco di lega di andesite, Inceneritore a blaze"
      ],
      "depth": 23,
@@ -7635,7 +7635,7 @@
       "From: Electron Tube, Iron Pickaxe, Andesite Alloy, Furnace, Shaft, Transmitter"
      ],
      "description_it": [
-      "Crea Seeker (crafting).",
+      "Crea Seeker (fabbricazione).",
       "Ingredienti: Valvola termoionica, Piccone di ferro, Lega di andesite, Fornace, Asta, Trasmettitore"
      ],
      "depth": 23,
@@ -7674,13 +7674,13 @@
      "ns": "createbionics",
      "item": "createbionics:oxhauler_engine_item",
      "title": "Craft: Oxhauler Engine",
-     "title_it": "Crea: Oxhauler Engine",
+     "title_it": "Crea: Oxhauler Motore",
      "description": [
       "Make Oxhauler Engine (crafting).",
       "From: Iron Ingot, Andesite Alloy, Block of Industrial Iron, Mechanical Pump"
      ],
      "description_it": [
-      "Crea Oxhauler Engine (crafting).",
+      "Crea Oxhauler Engine (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Lega di andesite, Blocco di ferro industriale, Pompa meccanica"
      ],
      "depth": 24,
@@ -7723,7 +7723,7 @@
       "From: Brass Ingot, Oxhauler Engine, Chest, Block of Andesite Alloy, Shaft, Fluid Pipe"
      ],
      "description_it": [
-      "Crea Oxhauler Rear (crafting).",
+      "Crea Oxhauler Rear (fabbricazione).",
       "Ingredienti: Lingotto di ottone, Oxhauler Engine, Baule, Blocco di lega di andesite, Asta, Tubo per fluidi"
      ],
      "depth": 25,
@@ -7768,7 +7768,7 @@
       "From: Iron Nugget, Leather"
      ],
      "description_it": [
-      "Crea Leather Strap (crafting).",
+      "Crea Leather Strap (fabbricazione).",
       "Ingredienti: Pepita di ferro, Cuoio"
      ],
      "depth": 6,
@@ -7807,7 +7807,7 @@
       "From: Gold Ingot, Redstone Dust, Stick"
      ],
      "description_it": [
-      "Crea Advanced Coil (crafting).",
+      "Crea Advanced Coil (fabbricazione).",
       "Ingredienti: Lingotto d'oro, Polvere di redstone, Bastone"
      ],
      "depth": 17,
@@ -7849,7 +7849,7 @@
       "From: Iron Ingot, Redstone Dust, Stick"
      ],
      "description_it": [
-      "Crea Basic Coil (crafting).",
+      "Crea Basic Coil (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Polvere di redstone, Bastone"
      ],
      "depth": 17,
@@ -7891,7 +7891,7 @@
       "From: Diamond, Redstone Dust, Stick"
      ],
      "description_it": [
-      "Crea Elite Coil (crafting).",
+      "Crea Elite Coil (fabbricazione).",
       "Ingredienti: Diamante, Polvere di redstone, Bastone"
      ],
      "depth": 17,
@@ -7933,7 +7933,7 @@
       "From: Emerald, Redstone Dust, Stick"
      ],
      "description_it": [
-      "Crea Ultimate Coil (crafting).",
+      "Crea Ultimate Coil (fabbricazione).",
       "Ingredienti: Smeraldo, Polvere di redstone, Bastone"
      ],
      "depth": 17,
@@ -7975,7 +7975,7 @@
       "From: Redstone Dust, Diamond, Elite Coil"
      ],
      "description_it": [
-      "Crea %s Energy Cell (crafting).",
+      "Crea %s Energy Cell (fabbricazione).",
       "Ingredienti: Polvere di redstone, Diamante, Elite Coil"
      ],
      "depth": 18,
@@ -8017,7 +8017,7 @@
       "From: Silver Ingot, %s Energy Cell"
      ],
      "description_it": [
-      "Crea %s Capacitor (crafting).",
+      "Crea %s Capacitor (fabbricazione).",
       "Ingredienti: Silver Ingot, %s Energy Cell"
      ],
      "depth": 19,
@@ -8057,7 +8057,7 @@
       "From: Oak Planks, Basic Coil, %s Energy Cell, Furnace"
      ],
      "description_it": [
-      "Crea %s Thruster (crafting).",
+      "Crea %s Thruster (fabbricazione).",
       "Ingredienti: Assi di quercia, Basic Coil, %s Energy Cell, Fornace"
      ],
      "depth": 19,
@@ -8100,7 +8100,7 @@
       "From: Oak Planks, %s Capacitor, Leather Strap, %s Thruster"
      ],
      "description_it": [
-      "Crea %s Jetpack (crafting).",
+      "Crea %s Jetpack (fabbricazione).",
       "Ingredienti: Assi di quercia, %s Capacitor, Leather Strap, %s Thruster"
      ],
      "depth": 20,
@@ -8143,7 +8143,7 @@
       "From: Iron Ingot, ME Interface, Crafting Co-Processing Unit, Engineering Processor, Copper Ingot, Amethyst Shard"
      ],
      "description_it": [
-      "Crea ME Requester (crafting).",
+      "Crea ME Requester (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Interfaccia ME, Unità co-processore per fabbricazione, Processore di ingegneria, Lingotto di rame, Scheggia di ametista"
      ],
      "depth": 21,
@@ -8188,7 +8188,7 @@
       "From: Bright Illuminated Panel, Logic Processor, ME Requester"
      ],
      "description_it": [
-      "Crea ME Requester Terminal (crafting).",
+      "Crea ME Requester Terminal (fabbricazione).",
       "Ingredienti: Pannello illuminato chiaro, Processore logico, ME Requester"
      ],
      "depth": 22,
@@ -8230,7 +8230,7 @@
       "From: Wireless Receiver, ME Requester Terminal, Dense Energy Cell"
      ],
      "description_it": [
-      "Crea Wireless Requester Terminal (crafting).",
+      "Crea Wireless Requester Terminal (fabbricazione).",
       "Ingredienti: Ricevitore wireless, ME Requester Terminal, Cella densa di energia"
      ],
      "depth": 23,
@@ -8272,7 +8272,7 @@
       "From: Steel Ingot, Diamond, Redstone Dust"
      ],
      "description_it": [
-      "Crea Lingotto di titanio (crafting).",
+      "Crea Lingotto di titanio (fabbricazione).",
       "Ingredienti: Steel Ingot, Diamante, Polvere di redstone"
      ],
      "depth": 17,
@@ -8314,7 +8314,7 @@
       "From: Titanium Ingot, Stick"
      ],
      "description_it": [
-      "Crea Ascia di titanio (crafting).",
+      "Crea Ascia di titanio (fabbricazione).",
       "Ingredienti: Lingotto di titanio, Bastone"
      ],
      "depth": 18,
@@ -8354,7 +8354,7 @@
       "From: Titanium Ingot"
      ],
      "description_it": [
-      "Crea Stivali di titanio (crafting).",
+      "Crea Stivali di titanio (fabbricazione).",
       "Ingredienti: Lingotto di titanio"
      ],
      "depth": 18,
@@ -8392,7 +8392,7 @@
       "From: Titanium Ingot, Stick"
      ],
      "description_it": [
-      "Crea Pugnale di titanio (crafting).",
+      "Crea Pugnale di titanio (fabbricazione).",
       "Ingredienti: Lingotto di titanio, Bastone"
      ],
      "depth": 18,
@@ -8432,7 +8432,7 @@
       "From: Titanium Ingot, Stick"
      ],
      "description_it": [
-      "Crea Alabarda di titanio (crafting).",
+      "Crea Alabarda di titanio (fabbricazione).",
       "Ingredienti: Lingotto di titanio, Bastone"
      ],
      "depth": 18,
@@ -8472,7 +8472,7 @@
       "From: Titanium Ingot"
      ],
      "description_it": [
-      "Crea Elmo di titanio (crafting).",
+      "Crea Elmo di titanio (fabbricazione).",
       "Ingredienti: Lingotto di titanio"
      ],
      "depth": 18,
@@ -8510,7 +8510,7 @@
       "From: Titanium Ingot, Stick"
      ],
      "description_it": [
-      "Crea Zappa di titanio (crafting).",
+      "Crea Zappa di titanio (fabbricazione).",
       "Ingredienti: Lingotto di titanio, Bastone"
      ],
      "depth": 18,
@@ -8550,7 +8550,7 @@
       "From: Titanium Ingot, Stick"
      ],
      "description_it": [
-      "Crea Pala di titanio (crafting).",
+      "Crea Pala di titanio (fabbricazione).",
       "Ingredienti: Lingotto di titanio, Bastone"
      ],
      "depth": 18,
@@ -8590,7 +8590,7 @@
       "From: Titanium Ingot, Stick"
      ],
      "description_it": [
-      "Crea Lancia di titanio (crafting).",
+      "Crea Lancia di titanio (fabbricazione).",
       "Ingredienti: Lingotto di titanio, Bastone"
      ],
      "depth": 18,
@@ -8630,7 +8630,7 @@
       "From: Titanium Ingot, Stick"
      ],
      "description_it": [
-      "Crea Spada di titanio (crafting).",
+      "Crea Spada di titanio (fabbricazione).",
       "Ingredienti: Lingotto di titanio, Bastone"
      ],
      "depth": 18,
@@ -8664,13 +8664,13 @@
      "ns": "sfm",
      "item": "sfm:fancy_cable",
      "title": "Craft: Fancy Inventory Cable",
-     "title_it": "Crea: Fancy Inventory Cable",
+     "title_it": "Crea: Fancy Inventory Cavo",
      "description": [
       "Make Fancy Inventory Cable (crafting).",
       "From: Inventory Cable"
      ],
      "description_it": [
-      "Crea Fancy Inventory Cable (crafting).",
+      "Crea Fancy Inventory Cable (fabbricazione).",
       "Ingredienti: Inventory Cable"
      ],
      "depth": 1,
@@ -8708,7 +8708,7 @@
       "From: Experience Shard"
      ],
      "description_it": [
-      "Crea Experience Goop (crafting).",
+      "Crea Experience Goop (fabbricazione).",
       "Ingredienti: Experience Shard"
      ],
      "depth": 1,
@@ -8740,13 +8740,13 @@
      "ns": "sfm",
      "item": "sfm:cable",
      "title": "Craft: Inventory Cable (Super Factory Manager (SFM))",
-     "title_it": "Crea: Inventory Cable (Super Factory Manager (SFM))",
+     "title_it": "Crea: Inventory Cavo (Super Fabbrica Manager (SFM))",
      "description": [
       "Make Inventory Cable (crafting).",
       "From: Fancy Inventory Cable"
      ],
      "description_it": [
-      "Crea Inventory Cable (crafting).",
+      "Crea Inventory Cable (fabbricazione).",
       "Ingredienti: Fancy Inventory Cable"
      ],
      "depth": 2,
@@ -8778,13 +8778,13 @@
      "ns": "sfm",
      "item": "sfm:tough_cable",
      "title": "Craft: Tough Inventory Cable",
-     "title_it": "Crea: Tough Inventory Cable",
+     "title_it": "Crea: Tough Inventory Cavo",
      "description": [
       "Make Tough Inventory Cable (crafting).",
       "From: Obsidian, Inventory Cable"
      ],
      "description_it": [
-      "Crea Tough Inventory Cable (crafting).",
+      "Crea Tough Inventory Cable (fabbricazione).",
       "Ingredienti: Ossidiana, Inventory Cable"
      ],
      "depth": 3,
@@ -8818,13 +8818,13 @@
      "ns": "sfm",
      "item": "sfm:tough_fancy_cable",
      "title": "Craft: Tough Fancy Inventory Cable",
-     "title_it": "Crea: Tough Fancy Inventory Cable",
+     "title_it": "Crea: Tough Fancy Inventory Cavo",
      "description": [
       "Make Tough Fancy Inventory Cable (crafting).",
       "From: Obsidian, Fancy Inventory Cable"
      ],
      "description_it": [
-      "Crea Tough Fancy Inventory Cable (crafting).",
+      "Crea Tough Fancy Inventory Cable (fabbricazione).",
       "Ingredienti: Ossidiana, Fancy Inventory Cable"
      ],
      "depth": 3,
@@ -8858,13 +8858,13 @@
      "ns": "sfm",
      "item": "sfm:tunnelled_manager",
      "title": "Craft: Tunnelled Factory Manager",
-     "title_it": "Crea: Tunnelled Factory Manager",
+     "title_it": "Crea: Tunnelled Fabbrica Manager",
      "description": [
       "Make Tunnelled Factory Manager (crafting).",
       "From: Nether Brick Fence, Factory Manager"
      ],
      "description_it": [
-      "Crea Tunnelled Factory Manager (crafting).",
+      "Crea Tunnelled Factory Manager (fabbricazione).",
       "Ingredienti: Staccionata di mattoni del Nether, Factory Manager"
      ],
      "depth": 5,
@@ -8897,13 +8897,13 @@
      "ns": "sfm",
      "item": "sfm:manager",
      "title": "Craft: Factory Manager",
-     "title_it": "Crea: Factory Manager",
+     "title_it": "Crea: Fabbrica Manager",
      "description": [
       "Make Factory Manager (crafting).",
       "From: Tunnelled Factory Manager"
      ],
      "description_it": [
-      "Crea Factory Manager (crafting).",
+      "Crea Factory Manager (fabbricazione).",
       "Ingredienti: Tunnelled Factory Manager"
      ],
      "depth": 6,
@@ -8935,13 +8935,13 @@
      "ns": "sfm",
      "item": "sfm:water_tank",
      "title": "Craft: Water Tank",
-     "title_it": "Crea: Water Tank",
+     "title_it": "Crea: Water Serbatoio",
      "description": [
       "Make Water Tank (crafting).",
       "From: Iron Bars, Water Bucket, Light Weighted Pressure Plate"
      ],
      "description_it": [
-      "Crea Water Tank (crafting).",
+      "Crea Water Tank (fabbricazione).",
       "Ingredienti: Sbarre di ferro, Secchio d'acqua, Pedana a pressione per piccoli pesi"
      ],
      "depth": 18,
@@ -8975,13 +8975,13 @@
      "ns": "sfm",
      "item": "sfm:disk",
      "title": "Craft: Factory Manager Program Disk",
-     "title_it": "Crea: Factory Manager Program Disk",
+     "title_it": "Crea: Fabbrica Manager Program Disk",
      "description": [
       "Make Factory Manager Program Disk (crafting).",
       "From: Paper, Green Dye, Red Dye, Block of Redstone, Blue Dye, Redstone Dust"
      ],
      "description_it": [
-      "Crea Factory Manager Program Disk (crafting).",
+      "Crea Factory Manager Program Disk (fabbricazione).",
       "Ingredienti: Carta, Colorante verde, Colorante rosso, Blocco di redstone, Colorante blu, Polvere di redstone"
      ],
      "depth": 19,
@@ -9027,7 +9027,7 @@
       "From: Light Weighted Pressure Plate, Black Dye, Stone, Anvil, Iron Bars, Piston"
      ],
      "description_it": [
-      "Crea Printing Press (crafting).",
+      "Crea Printing Press (fabbricazione).",
       "Ingredienti: Pedana a pressione per piccoli pesi, Colorante nero, Pietra, Incudine, Sbarre di ferro, Pistone"
      ],
      "depth": 19,
@@ -9100,7 +9100,7 @@
      "ns": "ad_astra",
      "item": "ad_astra:calorite_ingot",
      "title": "Gather: Calorite Ingot",
-     "title_it": "Raccogli: Calorite Ingot",
+     "title_it": "Raccogli: Calorite Lingotto",
      "description": [
       "Collect 8 Calorite Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -9136,7 +9136,7 @@
      "ns": "ad_astra",
      "item": "ad_astra:desh_ingot",
      "title": "Gather: Desh Ingot",
-     "title_it": "Raccogli: Desh Ingot",
+     "title_it": "Raccogli: Desh Lingotto",
      "description": [
       "Collect 8 Desh Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -9172,7 +9172,7 @@
      "ns": "ad_astra",
      "item": "ad_astra:ostrum_ingot",
      "title": "Gather: Ostrum Ingot",
-     "title_it": "Raccogli: Ostrum Ingot",
+     "title_it": "Raccogli: Ostrum Lingotto",
      "description": [
       "Collect 8 Ostrum Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -9208,7 +9208,7 @@
      "ns": "ad_astra",
      "item": "ad_astra:raw_calorite",
      "title": "Gather: Raw Calorite",
-     "title_it": "Raccogli: Raw Calorite",
+     "title_it": "Raccogli: Grezzo Calorite",
      "description": [
       "Collect 8 Raw Calorite.",
       "Raw materials feed every recipe of this Age."
@@ -9244,7 +9244,7 @@
      "ns": "ad_astra",
      "item": "ad_astra:raw_desh",
      "title": "Gather: Raw Desh",
-     "title_it": "Raccogli: Raw Desh",
+     "title_it": "Raccogli: Grezzo Desh",
      "description": [
       "Collect 8 Raw Desh.",
       "Raw materials feed every recipe of this Age."
@@ -9280,7 +9280,7 @@
      "ns": "ad_astra",
      "item": "ad_astra:raw_ostrum",
      "title": "Gather: Raw Ostrum",
-     "title_it": "Raccogli: Raw Ostrum",
+     "title_it": "Raccogli: Grezzo Ostrum",
      "description": [
       "Collect 8 Raw Ostrum.",
       "Raw materials feed every recipe of this Age."
@@ -9568,7 +9568,7 @@
      "ns": "chemica",
      "item": "chemica:titanium_ingot",
      "title": "Gather: Titanium Ingot",
-     "title_it": "Raccogli: Titanium Ingot",
+     "title_it": "Raccogli: Titanium Lingotto",
      "description": [
       "Collect 8 Titanium Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -9639,7 +9639,7 @@
      "entity": "ad_astra:corrupted_lunarian",
      "boss": false,
      "title": "Hunt: Corrupted Lunarian",
-     "title_it": "Caccia: Corrupted Lunarian",
+     "title_it": "Caccia: Corrotto Lunarian",
      "description": [
       "Defeat 5 Corrupted Lunarian.",
       "Hostile creatures guard the best resources."
@@ -9787,7 +9787,7 @@
      "entity": "ad_astra:pygro_brute",
      "boss": false,
      "title": "Hunt: Pygro Brute",
-     "title_it": "Caccia: Pygro Brute",
+     "title_it": "Caccia: Pygro Bruto",
      "description": [
       "Defeat 5 Pygro Brute.",
       "Hostile creatures guard the best resources."
@@ -9824,7 +9824,7 @@
      "entity": "ad_astra:star_crawler",
      "boss": false,
      "title": "Hunt: Star Crawler",
-     "title_it": "Caccia: Star Crawler",
+     "title_it": "Caccia: Star Strisciante",
      "description": [
       "Defeat 5 Star Crawler.",
       "Hostile creatures guard the best resources."
@@ -10194,7 +10194,7 @@
      "entity": "deeperdarker:shriek_worm",
      "boss": false,
      "title": "Hunt: Shriek Worm",
-     "title_it": "Caccia: Shriek Worm",
+     "title_it": "Caccia: Shriek Verme",
      "description": [
       "Defeat 5 Shriek Worm.",
       "Hostile creatures guard the best resources."
@@ -10412,14 +10412,14 @@
      "ns": "ad_astra",
      "biome": "ad_astra:orbit",
      "dimension": "ad_astra:earth_orbit",
-     "title": "Discover: Space (Ad Astra)",
-     "title_it": "Scopri: Space (Ad Astra)",
+     "title": "Discover: Space (Earth Orbit)",
+     "title_it": "Scopri: Spazio (Orbita Terrestre)",
      "description": [
       "Find the Space biome (Earth Orbit).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Space (Earth Orbit).",
+      "Trova il bioma Space (Orbita Terrestre).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10449,13 +10449,13 @@
      "biome": "ad_astra:lunar_wastelands",
      "dimension": "ad_astra:moon",
      "title": "Discover: Lunar Wastelands",
-     "title_it": "Scopri: Lunar Wastelands",
+     "title_it": "Scopri: Lunare Wastelands",
      "description": [
       "Find the Lunar Wastelands biome (Moon).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Lunar Wastelands (Moon).",
+      "Trova il bioma Lunar Wastelands (Luna).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10484,14 +10484,14 @@
      "ns": "ad_astra",
      "biome": "ad_astra:orbit",
      "dimension": "ad_astra:moon_orbit",
-     "title": "Discover: Space (Ad Astra)",
-     "title_it": "Scopri: Space (Ad Astra)",
+     "title": "Discover: Space (Moon Orbit)",
+     "title_it": "Scopri: Spazio (Orbita Lunare)",
      "description": [
       "Find the Space biome (Moon Orbit).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Space (Moon Orbit).",
+      "Trova il bioma Space (Orbita Lunare).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10593,7 +10593,7 @@
      "biome": "deeperdarker:echoing_forest",
      "dimension": "deeperdarker:otherside",
      "title": "Discover: Echoing Forest",
-     "title_it": "Scopri: Echoing Forest",
+     "title_it": "Scopri: Echoing Foresta",
      "description": [
       "Find the Echoing Forest biome (Otherside).",
       "Nature's Compass can point the way."
@@ -10698,7 +10698,7 @@
      "ns": "ad_astra",
      "structure": "ad_astra:lunar_tower",
      "title": "Locate: Lunar Tower",
-     "title_it": "Trova: Lunar Tower",
+     "title_it": "Trova: Lunare Torre",
      "description": [
       "Find a Lunar Tower (Ad Astra).",
       "Explorer's Compass can locate structures."
@@ -10733,7 +10733,7 @@
      "ns": "ad_astra",
      "structure": "ad_astra:lunarian_village",
      "title": "Locate: Lunarian Village",
-     "title_it": "Trova: Lunarian Village",
+     "title_it": "Trova: Lunarian Villaggio",
      "description": [
       "Find a Lunarian Village (Ad Astra).",
       "Explorer's Compass can locate structures."
@@ -10838,7 +10838,7 @@
      "ns": "deeperdarker",
      "structure": "deeperdarker:ancient_temple",
      "title": "Locate: Ancient Temple",
-     "title_it": "Trova: Ancient Temple",
+     "title_it": "Trova: Antico Tempio",
      "description": [
       "Find a Ancient Temple (Deeper and Darker).",
       "Explorer's Compass can locate structures."
@@ -10873,7 +10873,7 @@
      "ns": "minecraft",
      "structure": "minecraft:ancient_city",
      "title": "Locate: Ancient City (Minecraft)",
-     "title_it": "Trova: Ancient City (Minecraft)",
+     "title_it": "Trova: Città Antica (Minecraft)",
      "description": [
       "Find a Ancient City (Minecraft).",
       "Explorer's Compass can locate structures."
@@ -10908,7 +10908,7 @@
      "ns": "repurposed_structures",
      "structure": "repurposed_structures:ancient_city_end",
      "title": "Locate: Ancient City (Repurposed Structures)",
-     "title_it": "Trova: Ancient City (Repurposed Structures)",
+     "title_it": "Trova: Città Antica (Repurposed Structures)",
      "description": [
       "Find a Ancient City (Repurposed Structures).",
       "Explorer's Compass can locate structures."

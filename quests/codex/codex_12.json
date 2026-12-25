@@ -40,13 +40,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:cooked_aurora_deer_steak",
      "title": "Craft: Cooked Aurora Deer Steak",
-     "title_it": "Crea: Cooked Aurora Deer Steak",
+     "title_it": "Crea: Cotto Aurora Deer Steak",
      "description": [
       "Make Cooked Aurora Deer Steak (smelting).",
       "From: Aurora Deer Steak"
      ],
      "description_it": [
-      "Crea Cooked Aurora Deer Steak (smelting).",
+      "Crea Cooked Aurora Deer Steak (fusione).",
       "Ingredienti: Aurora Deer Steak"
      ],
      "depth": 1,
@@ -78,13 +78,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:cooked_luminaris",
      "title": "Craft: Cooked Luminaris",
-     "title_it": "Crea: Cooked Luminaris",
+     "title_it": "Crea: Cotto Luminaris",
      "description": [
       "Make Cooked Luminaris (smoking).",
       "From: Luminaris"
      ],
      "description_it": [
-      "Crea Cooked Luminaris (smoking).",
+      "Crea Cooked Luminaris (affumicatura).",
       "Ingredienti: Luminaris"
      ],
      "depth": 1,
@@ -116,13 +116,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:cooked_luminofish",
      "title": "Craft: Cooked Luminofish",
-     "title_it": "Crea: Cooked Luminofish",
+     "title_it": "Crea: Cotto Luminofish",
      "description": [
       "Make Cooked Luminofish (smelting).",
       "From: Luminofish"
      ],
      "description_it": [
-      "Crea Cooked Luminofish (smelting).",
+      "Crea Cooked Luminofish (fusione).",
       "Ingredienti: Luminofish"
      ],
      "depth": 1,
@@ -154,13 +154,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:cooked_ratlin_meat",
      "title": "Craft: Cooked Ratlin Meat",
-     "title_it": "Crea: Cooked Ratlin Meat",
+     "title_it": "Crea: Cotto Ratlin Carne",
      "description": [
       "Make Cooked Ratlin Meat (campfire cooking).",
       "From: Ratlin Meat"
      ],
      "description_it": [
-      "Crea Cooked Ratlin Meat (campfire cooking).",
+      "Crea Cooked Ratlin Meat (cottura sul falò).",
       "Ingredienti: Ratlin Meat"
      ],
      "depth": 1,
@@ -192,13 +192,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:cooked_rookfish",
      "title": "Craft: Cooked Rookfish",
-     "title_it": "Crea: Cooked Rookfish",
+     "title_it": "Crea: Cotto Rookfish",
      "description": [
       "Make Cooked Rookfish (smelting).",
       "From: Rookfish"
      ],
      "description_it": [
-      "Crea Cooked Rookfish (smelting).",
+      "Crea Cooked Rookfish (fusione).",
       "Ingredienti: Rookfish"
      ],
      "depth": 1,
@@ -230,13 +230,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:cooked_shadow_snail_meat",
      "title": "Craft: Cooked Shadow Snail Meat",
-     "title_it": "Crea: Cooked Shadow Snail Meat",
+     "title_it": "Crea: Cotto Ombra Snail Carne",
      "description": [
       "Make Cooked Shadow Snail Meat (smoking).",
       "From: Shadow Snail Meat"
      ],
      "description_it": [
-      "Crea Cooked Shadow Snail Meat (smoking).",
+      "Crea Cooked Shadow Snail Meat (affumicatura).",
       "Ingredienti: Shadow Snail Meat"
      ],
      "depth": 1,
@@ -268,13 +268,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:cradlewood_planks",
      "title": "Craft: Cradlewood Planks",
-     "title_it": "Crea: Cradlewood Planks",
+     "title_it": "Crea: Cradlewood Assi",
      "description": [
       "Make Cradlewood Planks (crafting).",
       "From: Cradlewood Log"
      ],
      "description_it": [
-      "Crea Cradlewood Planks (crafting).",
+      "Crea Cradlewood Planks (fabbricazione).",
       "Ingredienti: Cradlewood Log"
      ],
      "depth": 1,
@@ -306,13 +306,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:dusted_bricks",
      "title": "Craft: Dusted Bricks",
-     "title_it": "Crea: Dusted Bricks",
+     "title_it": "Crea: Dusted Mattoni",
      "description": [
       "Make Dusted Bricks (crafting).",
       "From: Dusted Shard"
      ],
      "description_it": [
-      "Crea Dusted Bricks (crafting).",
+      "Crea Dusted Bricks (fabbricazione).",
       "Ingredienti: Dusted Shard"
      ],
      "depth": 1,
@@ -344,13 +344,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:eternal_ice_bricks",
      "title": "Craft: Eternal Ice Bricks",
-     "title_it": "Crea: Eternal Ice Bricks",
+     "title_it": "Crea: Eterno Ghiaccio Mattoni",
      "description": [
       "Make Eternal Ice Bricks (stonecutting).",
       "From: Eternal Ice"
      ],
      "description_it": [
-      "Crea Eternal Ice Bricks (stonecutting).",
+      "Crea Eternal Ice Bricks (tagliapietre).",
       "Ingredienti: Eternal Ice"
      ],
      "depth": 1,
@@ -382,13 +382,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:flare_bricks",
      "title": "Craft: Flare Bricks",
-     "title_it": "Crea: Flare Bricks",
+     "title_it": "Crea: Flare Mattoni",
      "description": [
       "Make Flare Bricks (crafting).",
       "From: Flare Brick"
      ],
      "description_it": [
-      "Crea Flare Bricks (crafting).",
+      "Crea Flare Bricks (fabbricazione).",
       "Ingredienti: Flare Brick"
      ],
      "depth": 1,
@@ -420,13 +420,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:golem_steel_block",
      "title": "Craft: Block of Golem Steel",
-     "title_it": "Crea: Block of Golem Steel",
+     "title_it": "Crea: Blocco of Golem Acciaio",
      "description": [
       "Make Block of Golem Steel (crafting).",
       "From: Golem Steel Ingot"
      ],
      "description_it": [
-      "Crea Block of Golem Steel (crafting).",
+      "Crea Block of Golem Steel (fabbricazione).",
       "Ingredienti: Golem Steel Ingot"
      ],
      "depth": 1,
@@ -464,7 +464,7 @@
       "From: Coniceras Tentacles"
      ],
      "description_it": [
-      "Crea Grilled Coniceras Tentacles (smelting).",
+      "Crea Grilled Coniceras Tentacles (fusione).",
       "Ingredienti: Coniceras Tentacles"
      ],
      "depth": 1,
@@ -496,13 +496,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:haze_ice_bricks",
      "title": "Craft: Haze Ice Bricks",
-     "title_it": "Crea: Haze Ice Bricks",
+     "title_it": "Crea: Haze Ghiaccio Mattoni",
      "description": [
       "Make Haze Ice Bricks (stonecutting).",
       "From: Haze Ice"
      ],
      "description_it": [
-      "Crea Haze Ice Bricks (stonecutting).",
+      "Crea Haze Ice Bricks (tagliapietre).",
       "Ingredienti: Haze Ice"
      ],
      "depth": 1,
@@ -540,7 +540,7 @@
       "From: Jinglestem Sapling"
      ],
      "description_it": [
-      "Crea Jinglestem Crisp (smelting).",
+      "Crea Jinglestem Crisp (fusione).",
       "Ingredienti: Jinglestem Sapling"
      ],
      "depth": 1,
@@ -572,13 +572,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:lunar_mosaic",
      "title": "Craft: Lunar Mosaic",
-     "title_it": "Crea: Lunar Mosaic",
+     "title_it": "Crea: Lunare Mosaic",
      "description": [
       "Make Lunar Mosaic (crafting).",
       "From: Tenacious Petal"
      ],
      "description_it": [
-      "Crea Lunar Mosaic (crafting).",
+      "Crea Lunar Mosaic (fabbricazione).",
       "Ingredienti: Tenacious Petal"
      ],
      "depth": 1,
@@ -616,7 +616,7 @@
       "From: Lunaris Cactus Fruit"
      ],
      "description_it": [
-      "Crea Lunaris Cactus Gel (campfire cooking).",
+      "Crea Lunaris Cactus Gel (cottura sul falò).",
       "Ingredienti: Lunaris Cactus Fruit"
      ],
      "depth": 1,
@@ -654,7 +654,7 @@
       "From: Tenacious Petal, Tenacious Vine, Soul Dew"
      ],
      "description_it": [
-      "Crea Moonring Greatsword (crafting).",
+      "Crea Moonring Greatsword (fabbricazione).",
       "Ingredienti: Tenacious Petal, Tenacious Vine, Soul Dew"
      ],
      "depth": 1,
@@ -688,13 +688,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:northland_planks",
      "title": "Craft: Northland Planks",
-     "title_it": "Crea: Northland Planks",
+     "title_it": "Crea: Northland Assi",
      "description": [
       "Make Northland Planks (crafting).",
       "From: Northland Log"
      ],
      "description_it": [
-      "Crea Northland Planks (crafting).",
+      "Crea Northland Planks (fabbricazione).",
       "Ingredienti: Northland Log"
      ],
      "depth": 1,
@@ -726,13 +726,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:oxidized_golem_steel_block",
      "title": "Craft: Block of Oxidized Golem Steel",
-     "title_it": "Crea: Block of Oxidized Golem Steel",
+     "title_it": "Crea: Blocco of Oxidized Golem Acciaio",
      "description": [
       "Make Block of Oxidized Golem Steel (crafting).",
       "From: Oxidized Golem Steel Ingot"
      ],
      "description_it": [
-      "Crea Block of Oxidized Golem Steel (crafting).",
+      "Crea Block of Oxidized Golem Steel (fabbricazione).",
       "Ingredienti: Oxidized Golem Steel Ingot"
      ],
      "depth": 1,
@@ -770,7 +770,7 @@
       "From: Abysslate"
      ],
      "description_it": [
-      "Crea Polished Abysslate (stonecutting).",
+      "Crea Polished Abysslate (tagliapietre).",
       "Ingredienti: Abysslate"
      ],
      "depth": 1,
@@ -808,7 +808,7 @@
       "From: Cryobysslate"
      ],
      "description_it": [
-      "Crea Polished Cryobysslate (stonecutting).",
+      "Crea Polished Cryobysslate (tagliapietre).",
       "Ingredienti: Cryobysslate"
      ],
      "depth": 1,
@@ -840,13 +840,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:polished_doomeden_bricks",
      "title": "Craft: Polished Doomeden Bricks",
-     "title_it": "Crea: Polished Doomeden Bricks",
+     "title_it": "Crea: Polished Doomeden Mattoni",
      "description": [
       "Make Polished Doomeden Bricks (sandpaper polishing).",
       "From: Doomeden Bricks"
      ],
      "description_it": [
-      "Crea Polished Doomeden Bricks (sandpaper polishing).",
+      "Crea Polished Doomeden Bricks (levigatura).",
       "Ingredienti: Doomeden Bricks"
      ],
      "depth": 1,
@@ -884,7 +884,7 @@
       "From: Cobbled Grimstone"
      ],
      "description_it": [
-      "Crea Polished Grimstone (stonecutting).",
+      "Crea Polished Grimstone (tagliapietre).",
       "Ingredienti: Cobbled Grimstone"
      ],
      "depth": 1,
@@ -922,7 +922,7 @@
       "From: Springstone"
      ],
      "description_it": [
-      "Crea Polished Springstone (stonecutting).",
+      "Crea Polished Springstone (tagliapietre).",
       "Ingredienti: Springstone"
      ],
      "depth": 1,
@@ -960,7 +960,7 @@
       "From: Stellagmite"
      ],
      "description_it": [
-      "Crea Polished Stellagmite (stonecutting).",
+      "Crea Polished Stellagmite (tagliapietre).",
       "Ingredienti: Stellagmite"
      ],
      "depth": 1,
@@ -998,7 +998,7 @@
       "From: Thermabysslate"
      ],
      "description_it": [
-      "Crea Polished Thermabysslate (stonecutting).",
+      "Crea Polished Thermabysslate (tagliapietre).",
       "Ingredienti: Thermabysslate"
      ],
      "depth": 1,
@@ -1036,7 +1036,7 @@
       "From: Toxite"
      ],
      "description_it": [
-      "Crea Polished Toxite (stonecutting).",
+      "Crea Polished Toxite (tagliapietre).",
       "Ingredienti: Toxite"
      ],
      "depth": 1,
@@ -1074,7 +1074,7 @@
       "From: Cobbled Voidstone"
      ],
      "description_it": [
-      "Crea Polished Voidstone (stonecutting).",
+      "Crea Polished Voidstone (tagliapietre).",
       "Ingredienti: Cobbled Voidstone"
      ],
      "depth": 1,
@@ -1106,13 +1106,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:radianite_bricks",
      "title": "Craft: Radianite Bricks",
-     "title_it": "Crea: Radianite Bricks",
+     "title_it": "Crea: Radianite Mattoni",
      "description": [
       "Make Radianite Bricks (stonecutting).",
       "From: Cobbled Radianite"
      ],
      "description_it": [
-      "Crea Radianite Bricks (stonecutting).",
+      "Crea Radianite Bricks (tagliapietre).",
       "Ingredienti: Cobbled Radianite"
      ],
      "depth": 1,
@@ -1144,13 +1144,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:raw_amaramber_block",
      "title": "Craft: Block of Raw Amaramber",
-     "title_it": "Crea: Block of Raw Amaramber",
+     "title_it": "Crea: Blocco of Grezzo Amaramber",
      "description": [
       "Make Block of Raw Amaramber (crafting).",
       "From: Raw Amaramber"
      ],
      "description_it": [
-      "Crea Block of Raw Amaramber (crafting).",
+      "Crea Block of Raw Amaramber (fabbricazione).",
       "Ingredienti: Raw Amaramber"
      ],
      "depth": 1,
@@ -1182,13 +1182,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:thermal_springstone_bricks",
      "title": "Craft: Thermal Springstone Bricks",
-     "title_it": "Crea: Thermal Springstone Bricks",
+     "title_it": "Crea: Thermal Springstone Mattoni",
      "description": [
       "Make Thermal Springstone Bricks (stonecutting).",
       "From: Thermal Springstone"
      ],
      "description_it": [
-      "Crea Thermal Springstone Bricks (stonecutting).",
+      "Crea Thermal Springstone Bricks (tagliapietre).",
       "Ingredienti: Thermal Springstone"
      ],
      "depth": 1,
@@ -1226,7 +1226,7 @@
       "From: Tooth of Hunger"
      ],
      "description_it": [
-      "Crea Tooth of Hunger Tiles (crafting).",
+      "Crea Tooth of Hunger Tiles (fabbricazione).",
       "Ingredienti: Tooth of Hunger"
      ],
      "depth": 1,
@@ -1258,13 +1258,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:toxite_bricks",
      "title": "Craft: Toxite Bricks",
-     "title_it": "Crea: Toxite Bricks",
+     "title_it": "Crea: Toxite Mattoni",
      "description": [
       "Make Toxite Bricks (stonecutting).",
       "From: Toxite"
      ],
      "description_it": [
-      "Crea Toxite Bricks (stonecutting).",
+      "Crea Toxite Bricks (tagliapietre).",
       "Ingredienti: Toxite"
      ],
      "depth": 1,
@@ -1296,13 +1296,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:voidstone_bricks",
      "title": "Craft: Voidstone Bricks",
-     "title_it": "Crea: Voidstone Bricks",
+     "title_it": "Crea: Voidstone Mattoni",
      "description": [
       "Make Voidstone Bricks (stonecutting).",
       "From: Cobbled Voidstone"
      ],
      "description_it": [
-      "Crea Voidstone Bricks (stonecutting).",
+      "Crea Voidstone Bricks (tagliapietre).",
       "Ingredienti: Cobbled Voidstone"
      ],
      "depth": 1,
@@ -1334,18 +1334,18 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:amaramber_bricks",
      "title": "Craft: Amaramber Bricks",
-     "title_it": "Crea: Amaramber Bricks",
+     "title_it": "Crea: Amaramber Mattoni",
      "description": [
-      "Make Amaramber Bricks (stonecutting).",
+      "Make Amaramber Bricks (crafting).",
       "From: Block of Raw Amaramber"
      ],
      "description_it": [
-      "Crea Amaramber Bricks (stonecutting).",
+      "Crea Amaramber Mattoni (fabbricazione).",
       "Ingredienti: Block of Raw Amaramber"
      ],
      "depth": 2,
      "ingredients": [
-      "eternal_starlight:raw_amaramber_block"
+      "eternal_starlight:amaramber_ingot"
      ],
      "tasks": [
       {
@@ -1372,13 +1372,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:banyin_planks",
      "title": "Craft: Banyin Planks",
-     "title_it": "Crea: Banyin Planks",
+     "title_it": "Crea: Banyin Assi",
      "description": [
       "Make Banyin Planks (cutting).",
       "From: Stripped Banyin Log"
      ],
      "description_it": [
-      "Crea Banyin Planks (cutting).",
+      "Crea Banyin Planks (taglio).",
       "Ingredienti: Stripped Banyin Log"
      ],
      "depth": 2,
@@ -1410,13 +1410,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:bouldershroom_stew",
      "title": "Craft: Bouldershroom Stew",
-     "title_it": "Crea: Bouldershroom Stew",
+     "title_it": "Crea: Bouldershroom Stufato",
      "description": [
       "Make Bouldershroom Stew (crafting).",
       "From: Bouldershroom, Glowing Mushroom, Bowl"
      ],
      "description_it": [
-      "Crea Bouldershroom Stew (crafting).",
+      "Crea Bouldershroom Stew (fabbricazione).",
       "Ingredienti: Bouldershroom, Glowing Mushroom, Ciotola"
      ],
      "depth": 2,
@@ -1450,13 +1450,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:cut_flare_bricks",
      "title": "Craft: Cut Flare Bricks",
-     "title_it": "Crea: Cut Flare Bricks",
+     "title_it": "Crea: Cut Flare Mattoni",
      "description": [
       "Make Cut Flare Bricks (stonecutting).",
       "From: Flare Bricks"
      ],
      "description_it": [
-      "Crea Cut Flare Bricks (stonecutting).",
+      "Crea Cut Flare Bricks (tagliapietre).",
       "Ingredienti: Flare Bricks"
      ],
      "depth": 2,
@@ -1494,7 +1494,7 @@
       "From: Flare Bricks"
      ],
      "description_it": [
-      "Crea Cut Flare Tiles (stonecutting).",
+      "Crea Cut Flare Tiles (tagliapietre).",
       "Ingredienti: Flare Bricks"
      ],
      "depth": 2,
@@ -1532,7 +1532,7 @@
       "From: Twilight Sandstone"
      ],
      "description_it": [
-      "Crea Cut Twilight Sandstone (stonecutting).",
+      "Crea Cut Twilight Sandstone (tagliapietre).",
       "Ingredienti: Twilight Sandstone"
      ],
      "depth": 2,
@@ -1570,7 +1570,7 @@
       "From: Polished Doomeden Bricks"
      ],
      "description_it": [
-      "Crea Doomeden Tiles (stonecutting).",
+      "Crea Doomeden Tiles (tagliapietre).",
       "Ingredienti: Polished Doomeden Bricks"
      ],
      "depth": 2,
@@ -1608,7 +1608,7 @@
       "From: Flare Bricks"
      ],
      "description_it": [
-      "Crea Flare Tiles (stonecutting).",
+      "Crea Flare Tiles (tagliapietre).",
       "Ingredienti: Flare Bricks"
      ],
      "depth": 2,
@@ -1640,13 +1640,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:glacite_axe",
      "title": "Craft: Glacite Axe",
-     "title_it": "Crea: Glacite Axe",
+     "title_it": "Crea: Glacite Ascia",
      "description": [
       "Make Glacite Axe (crafting).",
       "From: Glacite Shard, Stick"
      ],
      "description_it": [
-      "Crea Glacite Axe (crafting).",
+      "Crea Glacite Axe (fabbricazione).",
       "Ingredienti: Glacite Shard, Bastone"
      ],
      "depth": 2,
@@ -1680,13 +1680,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:golem_steel_tiles",
      "title": "Craft: Golem Steel Tiles",
-     "title_it": "Crea: Golem Steel Tiles",
+     "title_it": "Crea: Golem Acciaio Tiles",
      "description": [
       "Make Golem Steel Tiles (crafting).",
       "From: Block of Golem Steel"
      ],
      "description_it": [
-      "Crea Golem Steel Tiles (crafting).",
+      "Crea Golem Acciaio Tiles (fabbricazione).",
       "Ingredienti: Block of Golem Steel"
      ],
      "depth": 2,
@@ -1718,13 +1718,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:grimstone_bricks",
      "title": "Craft: Grimstone Bricks",
-     "title_it": "Crea: Grimstone Bricks",
+     "title_it": "Crea: Grimstone Mattoni",
      "description": [
       "Make Grimstone Bricks (stonecutting).",
       "From: Polished Grimstone"
      ],
      "description_it": [
-      "Crea Grimstone Bricks (stonecutting).",
+      "Crea Grimstone Bricks (tagliapietre).",
       "Ingredienti: Polished Grimstone"
      ],
      "depth": 2,
@@ -1762,7 +1762,7 @@
       "From: Grimstone"
      ],
      "description_it": [
-      "Crea Grimstone Tiles (stonecutting).",
+      "Crea Grimstone Tiles (tagliapietre).",
       "Ingredienti: Grimstone"
      ],
      "depth": 2,
@@ -1794,13 +1794,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:jinglestem_planks",
      "title": "Craft: Jinglestem Planks",
-     "title_it": "Crea: Jinglestem Planks",
+     "title_it": "Crea: Jinglestem Assi",
      "description": [
       "Make Jinglestem Planks (cutting).",
       "From: Stripped Jinglestem Log"
      ],
      "description_it": [
-      "Crea Jinglestem Planks (cutting).",
+      "Crea Jinglestem Planks (taglio).",
       "Ingredienti: Stripped Jinglestem Log"
      ],
      "depth": 2,
@@ -1838,7 +1838,7 @@
       "From: Hanging Algaleaves, Jinglestem Crisp"
      ],
      "description_it": [
-      "Crea Jinglestem Sandwich (crafting).",
+      "Crea Jinglestem Sandwich (fabbricazione).",
       "Ingredienti: Hanging Algaleaves, Jinglestem Crisp"
      ],
      "depth": 2,
@@ -1871,13 +1871,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:oxidized_golem_steel_tiles",
      "title": "Craft: Oxidized Golem Steel Tiles",
-     "title_it": "Crea: Oxidized Golem Steel Tiles",
+     "title_it": "Crea: Oxidized Golem Acciaio Tiles",
      "description": [
       "Make Oxidized Golem Steel Tiles (crafting).",
       "From: Block of Oxidized Golem Steel"
      ],
      "description_it": [
-      "Crea Oxidized Golem Steel Tiles (crafting).",
+      "Crea Oxidized Golem Acciaio Tiles (fabbricazione).",
       "Ingredienti: Block of Oxidized Golem Steel"
      ],
      "depth": 2,
@@ -1909,13 +1909,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:polished_abysslate_bricks",
      "title": "Craft: Polished Abysslate Bricks",
-     "title_it": "Crea: Polished Abysslate Bricks",
+     "title_it": "Crea: Polished Abysslate Mattoni",
      "description": [
       "Make Polished Abysslate Bricks (stonecutting).",
       "From: Polished Abysslate"
      ],
      "description_it": [
-      "Crea Polished Abysslate Bricks (stonecutting).",
+      "Crea Polished Abysslate Bricks (tagliapietre).",
       "Ingredienti: Polished Abysslate"
      ],
      "depth": 2,
@@ -1947,13 +1947,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:polished_cryobysslate_bricks",
      "title": "Craft: Polished Cryobysslate Bricks",
-     "title_it": "Crea: Polished Cryobysslate Bricks",
+     "title_it": "Crea: Polished Cryobysslate Mattoni",
      "description": [
       "Make Polished Cryobysslate Bricks (stonecutting).",
       "From: Polished Cryobysslate"
      ],
      "description_it": [
-      "Crea Polished Cryobysslate Bricks (stonecutting).",
+      "Crea Polished Cryobysslate Bricks (tagliapietre).",
       "Ingredienti: Polished Cryobysslate"
      ],
      "depth": 2,
@@ -1991,7 +1991,7 @@
       "From: Radianite"
      ],
      "description_it": [
-      "Crea Polished Radianite (stonecutting).",
+      "Crea Polished Radianite (tagliapietre).",
       "Ingredienti: Radianite"
      ],
      "depth": 2,
@@ -2023,13 +2023,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:polished_thermabysslate_bricks",
      "title": "Craft: Polished Thermabysslate Bricks",
-     "title_it": "Crea: Polished Thermabysslate Bricks",
+     "title_it": "Crea: Polished Thermabysslate Mattoni",
      "description": [
       "Make Polished Thermabysslate Bricks (stonecutting).",
       "From: Polished Thermabysslate"
      ],
      "description_it": [
-      "Crea Polished Thermabysslate Bricks (stonecutting).",
+      "Crea Polished Thermabysslate Bricks (tagliapietre).",
       "Ingredienti: Polished Thermabysslate"
      ],
      "depth": 2,
@@ -2061,13 +2061,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:pungency_stew",
      "title": "Craft: Pungency Stew",
-     "title_it": "Crea: Pungency Stew",
+     "title_it": "Crea: Pungency Stufato",
      "description": [
       "Make Pungency Stew (crafting).",
       "From: Pungency Fruit, Rotten Flesh, Bowl"
      ],
      "description_it": [
-      "Crea Pungency Stew (crafting).",
+      "Crea Pungency Stew (fabbricazione).",
       "Ingredienti: Pungency Fruit, Carne marcia, Ciotola"
      ],
      "depth": 2,
@@ -2102,13 +2102,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:raw_deepsilver",
      "title": "Craft: Raw Deepsilver",
-     "title_it": "Crea: Raw Deepsilver",
+     "title_it": "Crea: Grezzo Deepsilver",
      "description": [
       "Make Raw Deepsilver (crafting).",
       "From: Block of Raw Deepsilver"
      ],
      "description_it": [
-      "Crea Raw Deepsilver (crafting).",
+      "Crea Raw Deepsilver (fabbricazione).",
       "Ingredienti: Block of Raw Deepsilver"
      ],
      "depth": 2,
@@ -2140,13 +2140,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:shadow_escargot",
      "title": "Craft: Shadow Escargot",
-     "title_it": "Crea: Shadow Escargot",
+     "title_it": "Crea: Ombra Escargot",
      "description": [
       "Make Shadow Escargot (crafting).",
       "From: Velvetumoss Ball, Cooked Shadow Snail Meat, Shadow Snail Shell"
      ],
      "description_it": [
-      "Crea Shadow Escargot (crafting).",
+      "Crea Shadow Escargot (fabbricazione).",
       "Ingredienti: Velvetumoss Ball, Cooked Shadow Snail Meat, Shadow Snail Shell"
      ],
      "depth": 2,
@@ -2180,13 +2180,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:springstone_bricks",
      "title": "Craft: Springstone Bricks",
-     "title_it": "Crea: Springstone Bricks",
+     "title_it": "Crea: Springstone Mattoni",
      "description": [
       "Make Springstone Bricks (stonecutting).",
       "From: Polished Springstone"
      ],
      "description_it": [
-      "Crea Springstone Bricks (stonecutting).",
+      "Crea Springstone Bricks (tagliapietre).",
       "Ingredienti: Polished Springstone"
      ],
      "depth": 2,
@@ -2218,13 +2218,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:thermal_springstone_axe",
      "title": "Craft: Thermal Springstone Axe",
-     "title_it": "Crea: Thermal Springstone Axe",
+     "title_it": "Crea: Thermal Springstone Ascia",
      "description": [
       "Make Thermal Springstone Axe (crafting).",
       "From: Thermal Springstone Ingot, Stick"
      ],
      "description_it": [
-      "Crea Thermal Springstone Axe (crafting).",
+      "Crea Thermal Springstone Axe (fabbricazione).",
       "Ingredienti: Thermal Springstone Ingot, Bastone"
      ],
      "depth": 2,
@@ -2258,13 +2258,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:thermal_springstone_boots",
      "title": "Craft: Thermal Springstone Boots",
-     "title_it": "Crea: Thermal Springstone Boots",
+     "title_it": "Crea: Thermal Springstone Stivali",
      "description": [
       "Make Thermal Springstone Boots (crafting).",
       "From: Thermal Springstone Ingot"
      ],
      "description_it": [
-      "Crea Thermal Springstone Boots (crafting).",
+      "Crea Thermal Springstone Boots (fabbricazione).",
       "Ingredienti: Thermal Springstone Ingot"
      ],
      "depth": 2,
@@ -2296,13 +2296,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:thermal_springstone_chestplate",
      "title": "Craft: Thermal Springstone Chestplate",
-     "title_it": "Crea: Thermal Springstone Chestplate",
+     "title_it": "Crea: Thermal Springstone Corazza",
      "description": [
       "Make Thermal Springstone Chestplate (crafting).",
       "From: Thermal Springstone Ingot"
      ],
      "description_it": [
-      "Crea Thermal Springstone Chestplate (crafting).",
+      "Crea Thermal Springstone Chestplate (fabbricazione).",
       "Ingredienti: Thermal Springstone Ingot"
      ],
      "depth": 2,
@@ -2334,13 +2334,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:thermal_springstone_hammer",
      "title": "Craft: Thermal Springstone Hammer",
-     "title_it": "Crea: Thermal Springstone Hammer",
+     "title_it": "Crea: Thermal Springstone Martello",
      "description": [
       "Make Thermal Springstone Hammer (crafting).",
       "From: Thermal Springstone Ingot, Stick"
      ],
      "description_it": [
-      "Crea Thermal Springstone Hammer (crafting).",
+      "Crea Thermal Springstone Hammer (fabbricazione).",
       "Ingredienti: Thermal Springstone Ingot, Bastone"
      ],
      "depth": 2,
@@ -2374,13 +2374,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:thermal_springstone_helmet",
      "title": "Craft: Thermal Springstone Helmet",
-     "title_it": "Crea: Thermal Springstone Helmet",
+     "title_it": "Crea: Thermal Springstone Elmo",
      "description": [
       "Make Thermal Springstone Helmet (crafting).",
       "From: Thermal Springstone Ingot"
      ],
      "description_it": [
-      "Crea Thermal Springstone Helmet (crafting).",
+      "Crea Thermal Springstone Helmet (fabbricazione).",
       "Ingredienti: Thermal Springstone Ingot"
      ],
      "depth": 2,
@@ -2412,13 +2412,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:thermal_springstone_hoe",
      "title": "Craft: Thermal Springstone Hoe",
-     "title_it": "Crea: Thermal Springstone Hoe",
+     "title_it": "Crea: Thermal Springstone Zappa",
      "description": [
       "Make Thermal Springstone Hoe (crafting).",
       "From: Thermal Springstone Ingot, Stick"
      ],
      "description_it": [
-      "Crea Thermal Springstone Hoe (crafting).",
+      "Crea Thermal Springstone Hoe (fabbricazione).",
       "Ingredienti: Thermal Springstone Ingot, Bastone"
      ],
      "depth": 2,
@@ -2452,13 +2452,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:thermal_springstone_leggings",
      "title": "Craft: Thermal Springstone Leggings",
-     "title_it": "Crea: Thermal Springstone Leggings",
+     "title_it": "Crea: Thermal Springstone Gambali",
      "description": [
       "Make Thermal Springstone Leggings (crafting).",
       "From: Thermal Springstone Ingot"
      ],
      "description_it": [
-      "Crea Thermal Springstone Leggings (crafting).",
+      "Crea Thermal Springstone Leggings (fabbricazione).",
       "Ingredienti: Thermal Springstone Ingot"
      ],
      "depth": 2,
@@ -2490,13 +2490,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:thermal_springstone_pickaxe",
      "title": "Craft: Thermal Springstone Pickaxe",
-     "title_it": "Crea: Thermal Springstone Pickaxe",
+     "title_it": "Crea: Thermal Springstone Piccone",
      "description": [
       "Make Thermal Springstone Pickaxe (crafting).",
       "From: Thermal Springstone Ingot, Stick"
      ],
      "description_it": [
-      "Crea Thermal Springstone Pickaxe (crafting).",
+      "Crea Thermal Springstone Pickaxe (fabbricazione).",
       "Ingredienti: Thermal Springstone Ingot, Bastone"
      ],
      "depth": 2,
@@ -2536,7 +2536,7 @@
       "From: Thermal Springstone Ingot, Stick"
      ],
      "description_it": [
-      "Crea Thermal Springstone Scythe (crafting).",
+      "Crea Thermal Springstone Scythe (fabbricazione).",
       "Ingredienti: Thermal Springstone Ingot, Bastone"
      ],
      "depth": 2,
@@ -2570,13 +2570,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:thermal_springstone_shovel",
      "title": "Craft: Thermal Springstone Shovel",
-     "title_it": "Crea: Thermal Springstone Shovel",
+     "title_it": "Crea: Thermal Springstone Pala",
      "description": [
       "Make Thermal Springstone Shovel (crafting).",
       "From: Thermal Springstone Ingot, Stick"
      ],
      "description_it": [
-      "Crea Thermal Springstone Shovel (crafting).",
+      "Crea Thermal Springstone Shovel (fabbricazione).",
       "Ingredienti: Thermal Springstone Ingot, Bastone"
      ],
      "depth": 2,
@@ -2610,13 +2610,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:thermal_springstone_sword",
      "title": "Craft: Thermal Springstone Sword",
-     "title_it": "Crea: Thermal Springstone Sword",
+     "title_it": "Crea: Thermal Springstone Spada",
      "description": [
       "Make Thermal Springstone Sword (crafting).",
       "From: Thermal Springstone Ingot, Stick"
      ],
      "description_it": [
-      "Crea Thermal Springstone Sword (crafting).",
+      "Crea Thermal Springstone Sword (fabbricazione).",
       "Ingredienti: Thermal Springstone Ingot, Bastone"
      ],
      "depth": 2,
@@ -2650,13 +2650,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:torreya_planks",
      "title": "Craft: Torreya Planks",
-     "title_it": "Crea: Torreya Planks",
+     "title_it": "Crea: Torreya Assi",
      "description": [
       "Make Torreya Planks (cutting).",
       "From: Stripped Torreya Log"
      ],
      "description_it": [
-      "Crea Torreya Planks (cutting).",
+      "Crea Torreya Planks (taglio).",
       "Ingredienti: Stripped Torreya Log"
      ],
      "depth": 2,
@@ -2694,7 +2694,7 @@
       "From: Voidstone Bricks"
      ],
      "description_it": [
-      "Crea Voidstone Tiles (stonecutting).",
+      "Crea Voidstone Tiles (tagliapietre).",
       "Ingredienti: Voidstone Bricks"
      ],
      "depth": 2,
@@ -2732,7 +2732,7 @@
       "From: Black Dye, Blue Yeti Fur"
      ],
      "description_it": [
-      "Crea Black Yeti Fur (crafting).",
+      "Crea Black Yeti Fur (fabbricazione).",
       "Ingredienti: Colorante nero, Blue Yeti Fur"
      ],
      "depth": 3,
@@ -2771,7 +2771,7 @@
       "From: Crinoa, Lunar Berries"
      ],
      "description_it": [
-      "Crea Crinoa Ball (crafting).",
+      "Crea Crinoa Ball (fabbricazione).",
       "Ingredienti: Crinoa, Lunar Berries"
      ],
      "depth": 3,
@@ -2810,7 +2810,7 @@
       "From: Crinoa, Bowl"
      ],
      "description_it": [
-      "Crea Crinoa Porridge (crafting).",
+      "Crea Crinoa Porridge (fabbricazione).",
       "Ingredienti: Crinoa, Ciotola"
      ],
      "depth": 3,
@@ -2843,13 +2843,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:flowglaze_bricks",
      "title": "Craft: Flowglaze Bricks",
-     "title_it": "Crea: Flowglaze Bricks",
+     "title_it": "Crea: Flowglaze Mattoni",
      "description": [
       "Make Flowglaze Bricks (crafting).",
       "From: Flowglaze, Grimstone Bricks"
      ],
      "description_it": [
-      "Crea Flowglaze Bricks (crafting).",
+      "Crea Flowglaze Bricks (fabbricazione).",
       "Ingredienti: Flowglaze, Grimstone Bricks"
      ],
      "depth": 3,
@@ -2882,13 +2882,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:lunar_planks",
      "title": "Craft: Lunar Planks",
-     "title_it": "Crea: Lunar Planks",
+     "title_it": "Crea: Lunare Assi",
      "description": [
       "Make Lunar Planks (cutting).",
       "From: Stripped Lunar Wood"
      ],
      "description_it": [
-      "Crea Lunar Planks (cutting).",
+      "Crea Lunar Planks (taglio).",
       "Ingredienti: Stripped Lunar Wood"
      ],
      "depth": 3,
@@ -2926,7 +2926,7 @@
       "From: Grimstone Tiles"
      ],
      "description_it": [
-      "Crea Polished Grimstone Tiles (stonecutting).",
+      "Crea Polished Grimstone Tiles (tagliapietre).",
       "Ingredienti: Grimstone Tiles"
      ],
      "depth": 3,
@@ -2964,7 +2964,7 @@
       "From: Aethersent Ingot, Stick"
      ],
      "description_it": [
-      "Crea Rage of Stars (crafting).",
+      "Crea Rage of Stars (fabbricazione).",
       "Ingredienti: Aethersent Ingot, Bastone"
      ],
      "depth": 3,
@@ -2998,13 +2998,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:scarlet_planks",
      "title": "Craft: Scarlet Planks",
-     "title_it": "Crea: Scarlet Planks",
+     "title_it": "Crea: Scarlatto Assi",
      "description": [
       "Make Scarlet Planks (cutting).",
       "From: Stripped Scarlet Wood"
      ],
      "description_it": [
-      "Crea Scarlet Planks (cutting).",
+      "Crea Scarlet Planks (taglio).",
       "Ingredienti: Stripped Scarlet Wood"
      ],
      "depth": 3,
@@ -3036,13 +3036,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:shadow_snail_pie",
      "title": "Craft: Shadow Snail Pie",
-     "title_it": "Crea: Shadow Snail Pie",
+     "title_it": "Crea: Ombra Snail Torta",
      "description": [
       "Make Shadow Snail Pie (crafting).",
       "From: Raw Amaramber, Crinoa, Cooked Shadow Snail Meat"
      ],
      "description_it": [
-      "Crea Shadow Snail Pie (crafting).",
+      "Crea Shadow Snail Pie (fabbricazione).",
       "Ingredienti: Raw Amaramber, Crinoa, Cooked Shadow Snail Meat"
      ],
      "depth": 3,
@@ -3083,7 +3083,7 @@
       "From: Golem Steel Ingot, Stick"
      ],
      "description_it": [
-      "Crea Underminer (crafting).",
+      "Crea Underminer (fabbricazione).",
       "Ingredienti: Golem Steel Ingot, Bastone"
      ],
      "depth": 3,
@@ -3117,13 +3117,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:unrealium_pickaxe",
      "title": "Craft: Unrealium Pickaxe",
-     "title_it": "Crea: Unrealium Pickaxe",
+     "title_it": "Crea: Unrealium Piccone",
      "description": [
       "Make Unrealium Pickaxe (crafting).",
       "From: Unrealium Ingot, Stick"
      ],
      "description_it": [
-      "Crea Unrealium Pickaxe (crafting).",
+      "Crea Unrealium Pickaxe (fabbricazione).",
       "Ingredienti: Unrealium Ingot, Bastone"
      ],
      "depth": 3,
@@ -3157,13 +3157,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:waxed_golem_steel_block",
      "title": "Craft: Waxed Block of Golem Steel",
-     "title_it": "Crea: Waxed Block of Golem Steel",
+     "title_it": "Crea: Waxed Blocco of Golem Acciaio",
      "description": [
       "Make Waxed Block of Golem Steel (crafting).",
       "From: Block of Golem Steel, Raw Amaramber"
      ],
      "description_it": [
-      "Crea Waxed Block of Golem Steel (crafting).",
+      "Crea Waxed Block of Golem Steel (fabbricazione).",
       "Ingredienti: Block of Golem Steel, Raw Amaramber"
      ],
      "depth": 3,
@@ -3197,13 +3197,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:waxed_golem_steel_tiles",
      "title": "Craft: Waxed Golem Steel Tiles",
-     "title_it": "Crea: Waxed Golem Steel Tiles",
+     "title_it": "Crea: Waxed Golem Acciaio Tiles",
      "description": [
       "Make Waxed Golem Steel Tiles (crafting).",
       "From: Golem Steel Tiles, Honeycomb"
      ],
      "description_it": [
-      "Crea Waxed Golem Steel Tiles (crafting).",
+      "Crea Waxed Golem Steel Tiles (fabbricazione).",
       "Ingredienti: Golem Steel Tiles, Favo"
      ],
      "depth": 3,
@@ -3237,13 +3237,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:deepsilver_pickaxe",
      "title": "Craft: Deepsilver Pickaxe",
-     "title_it": "Crea: Deepsilver Pickaxe",
+     "title_it": "Crea: Deepsilver Piccone",
      "description": [
       "Make Deepsilver Pickaxe (crafting).",
       "From: Deepsilver Ingot, Stick"
      ],
      "description_it": [
-      "Crea Deepsilver Pickaxe (crafting).",
+      "Crea Deepsilver Pickaxe (fabbricazione).",
       "Ingredienti: Deepsilver Ingot, Bastone"
      ],
      "depth": 4,
@@ -3277,13 +3277,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:golem_steel_nugget",
      "title": "Craft: Golem Steel Nugget",
-     "title_it": "Crea: Golem Steel Nugget",
+     "title_it": "Crea: Golem Acciaio Pepita",
      "description": [
       "Make Golem Steel Nugget (blasting).",
       "From: Oxidized Golem Steel Nugget"
      ],
      "description_it": [
-      "Crea Golem Steel Nugget (blasting).",
+      "Crea Golem Steel Nugget (fusione in altoforno).",
       "Ingredienti: Oxidized Golem Steel Nugget"
      ],
      "depth": 4,
@@ -3315,13 +3315,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:nightfall_mud_bricks",
      "title": "Craft: Nightfall Mud Bricks",
-     "title_it": "Crea: Nightfall Mud Bricks",
+     "title_it": "Crea: Nightfall Mud Mattoni",
      "description": [
       "Make Nightfall Mud Bricks (crafting).",
       "From: Packed Nightfall Mud"
      ],
      "description_it": [
-      "Crea Nightfall Mud Bricks (crafting).",
+      "Crea Nightfall Mud Bricks (fabbricazione).",
       "Ingredienti: Packed Nightfall Mud"
      ],
      "depth": 4,
@@ -3359,7 +3359,7 @@
       "From: String, Saltpeter"
      ],
      "description_it": [
-      "Crea Saltpeter Matchbox (crafting).",
+      "Crea Saltpeter Matchbox (fabbricazione).",
       "Ingredienti: Cordicella, Saltpeter"
      ],
      "depth": 4,
@@ -3392,13 +3392,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:silver_pungency_fruit",
      "title": "Craft: Silver Pungency Fruit",
-     "title_it": "Crea: Silver Pungency Fruit",
+     "title_it": "Crea: Argento Pungency Fruit",
      "description": [
       "Make Silver Pungency Fruit (crafting).",
       "From: Deepsilver Ingot, Pungency Fruit"
      ],
      "description_it": [
-      "Crea Silver Pungency Fruit (crafting).",
+      "Crea Silver Pungency Fruit (fabbricazione).",
       "Ingredienti: Deepsilver Ingot, Pungency Fruit"
      ],
      "depth": 4,
@@ -3437,7 +3437,7 @@
       "From: Amaramber Ingot"
      ],
      "description_it": [
-      "Crea Amaramber Mask (crafting).",
+      "Crea Amaramber Mask (fabbricazione).",
       "Ingredienti: Amaramber Ingot"
      ],
      "depth": 5,
@@ -3469,13 +3469,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:amaramber_sword",
      "title": "Craft: Amaramber Sword",
-     "title_it": "Crea: Amaramber Sword",
+     "title_it": "Crea: Amaramber Spada",
      "description": [
       "Make Amaramber Sword (crafting).",
       "From: Amaramber Ingot, Stick"
      ],
      "description_it": [
-      "Crea Amaramber Sword (crafting).",
+      "Crea Amaramber Sword (fabbricazione).",
       "Ingredienti: Amaramber Ingot, Bastone"
      ],
      "depth": 5,
@@ -3543,13 +3543,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:nebulaite_bricks",
      "title": "Craft: Nebulaite Bricks",
-     "title_it": "Crea: Nebulaite Bricks",
+     "title_it": "Crea: Nebulaite Mattoni",
      "description": [
       "Make Nebulaite Bricks (stonecutting).",
       "From: Nebulaite"
      ],
      "description_it": [
-      "Crea Nebulaite Bricks (stonecutting).",
+      "Crea Nebulaite Bricks (tagliapietre).",
       "Ingredienti: Nebulaite"
      ],
      "depth": 5,
@@ -3587,7 +3587,7 @@
       "From: Amaramber Ingot, Torreya Log"
      ],
      "description_it": [
-      "Crea Torreya Tiles (crafting).",
+      "Crea Torreya Tiles (fabbricazione).",
       "Ingredienti: Amaramber Ingot, Torreya Log"
      ],
      "depth": 5,
@@ -3620,13 +3620,13 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:cinder_brick",
      "title": "Craft: Cinder Brick",
-     "title_it": "Crea: Cinder Brick",
+     "title_it": "Crea: Cinder Mattone",
      "description": [
       "Make Cinder Brick (crafting).",
       "From: Lava Bucket, Starcore, Gravel"
      ],
      "description_it": [
-      "Crea Cinder Brick (crafting).",
+      "Crea Cinder Brick (fabbricazione).",
       "Ingredienti: Secchio di lava, Starcore, Ghiaia"
      ],
      "depth": 6,
@@ -3700,7 +3700,7 @@
       "From: Radiance Alloy, Ultimate Control Circuit"
      ],
      "description_it": [
-      "Crea Absolute Control Circuit (crafting).",
+      "Crea Absolute Control Circuit (fabbricazione).",
       "Ingredienti: Radiance Alloy, Circuito di Controllo Definitivo"
      ],
      "depth": 4,
@@ -3739,7 +3739,7 @@
       "From: Thermonuclear Alloy, Absolute Control Circuit"
      ],
      "description_it": [
-      "Crea Supreme Control Circuit (crafting).",
+      "Crea Supreme Control Circuit (fabbricazione).",
       "Ingredienti: Thermonuclear Alloy, Absolute Control Circuit"
      ],
      "depth": 5,
@@ -3772,13 +3772,13 @@
      "ns": "mekanism_extras",
      "item": "mekanism_extras:cosmic_control_circuit",
      "title": "Craft: Cosmic Control Circuit",
-     "title_it": "Crea: Cosmic Control Circuit",
+     "title_it": "Crea: Cosmico Control Circuit",
      "description": [
       "Make Cosmic Control Circuit (crafting).",
       "From: Shining Alloy, Supreme Control Circuit"
      ],
      "description_it": [
-      "Crea Cosmic Control Circuit (crafting).",
+      "Crea Cosmic Control Circuit (fabbricazione).",
       "Ingredienti: Shining Alloy, Supreme Control Circuit"
      ],
      "depth": 6,
@@ -3817,7 +3817,7 @@
       "From: Spectrum Alloy, Cosmic Control Circuit"
      ],
      "description_it": [
-      "Crea Infinite Control Circuit (crafting).",
+      "Crea Infinite Control Circuit (fabbricazione).",
       "Ingredienti: Spectrum Alloy, Cosmic Control Circuit"
      ],
      "depth": 7,
@@ -3856,7 +3856,7 @@
       "From: Ultimate Pressurized Tube, Radiance Alloy"
      ],
      "description_it": [
-      "Crea Absolute Pressurized Tube (crafting).",
+      "Crea Absolute Pressurized Tube (fabbricazione).",
       "Ingredienti: Tubo pressurizzato definitivo, Radiance Alloy"
      ],
      "depth": 15,
@@ -3895,7 +3895,7 @@
       "From: Absolute Pressurized Tube, Thermonuclear Alloy"
      ],
      "description_it": [
-      "Crea Supreme Pressurized Tube (crafting).",
+      "Crea Supreme Pressurized Tube (fabbricazione).",
       "Ingredienti: Absolute Pressurized Tube, Thermonuclear Alloy"
      ],
      "depth": 16,
@@ -3928,13 +3928,13 @@
      "ns": "mekanism_extras",
      "item": "mekanism_extras:cosmic_pressurized_tube",
      "title": "Craft: Cosmic Pressurized Tube",
-     "title_it": "Crea: Cosmic Pressurized Tube",
+     "title_it": "Crea: Cosmico Pressurized Tube",
      "description": [
       "Make Cosmic Pressurized Tube (crafting).",
       "From: Supreme Pressurized Tube, Shining Alloy"
      ],
      "description_it": [
-      "Crea Cosmic Pressurized Tube (crafting).",
+      "Crea Cosmic Pressurized Tube (fabbricazione).",
       "Ingredienti: Supreme Pressurized Tube, Shining Alloy"
      ],
      "depth": 17,
@@ -3967,13 +3967,13 @@
      "ns": "mekanism_extras",
      "item": "mekanism_extras:absolute_fluid_tank",
      "title": "Craft: Absolute Fluid Tank",
-     "title_it": "Crea: Absolute Fluid Tank",
+     "title_it": "Crea: Absolute Fluid Serbatoio",
      "description": [
       "Make Absolute Fluid Tank (crafting).",
       "From: Radiance Alloy, Iron Ingot, Ultimate Fluid Tank"
      ],
      "description_it": [
-      "Crea Absolute Fluid Tank (crafting).",
+      "Crea Absolute Fluid Tank (fabbricazione).",
       "Ingredienti: Radiance Alloy, Lingotto di ferro, Tanica definitiva"
      ],
      "depth": 21,
@@ -4014,7 +4014,7 @@
       "From: Lead Ingot, Supermassive QIO Drive, Antimatter Pellet"
      ],
      "description_it": [
-      "Crea Collapse QIO Drive (crafting).",
+      "Crea Collapse QIO Drive (fabbricazione).",
       "Ingredienti: Lingotto di Piombo, Disco OQI Supermassiccio, Pellet di Antimateria"
      ],
      "depth": 21,
@@ -4055,7 +4055,7 @@
       "From: Lead Ingot, Collapse QIO Drive, Antimatter Pellet"
      ],
      "description_it": [
-      "Crea Gamma QIO Drive (crafting).",
+      "Crea Gamma QIO Drive (fabbricazione).",
       "Ingredienti: Lingotto di Piombo, Collapse QIO Drive, Pellet di Antimateria"
      ],
      "depth": 22,
@@ -4090,13 +4090,13 @@
      "ns": "mekanism_extras",
      "item": "mekanism_extras:supreme_fluid_tank",
      "title": "Craft: Supreme Fluid Tank",
-     "title_it": "Crea: Supreme Fluid Tank",
+     "title_it": "Crea: Supreme Fluid Serbatoio",
      "description": [
       "Make Supreme Fluid Tank (crafting).",
       "From: Thermonuclear Alloy, Iron Ingot, Absolute Fluid Tank"
      ],
      "description_it": [
-      "Crea Supreme Fluid Tank (crafting).",
+      "Crea Supreme Fluid Tank (fabbricazione).",
       "Ingredienti: Thermonuclear Alloy, Lingotto di ferro, Absolute Fluid Tank"
      ],
      "depth": 22,
@@ -4131,13 +4131,13 @@
      "ns": "mekanism_extras",
      "item": "mekanism_extras:cosmic_fluid_tank",
      "title": "Craft: Cosmic Fluid Tank",
-     "title_it": "Crea: Cosmic Fluid Tank",
+     "title_it": "Crea: Cosmico Fluid Serbatoio",
      "description": [
       "Make Cosmic Fluid Tank (crafting).",
       "From: Shining Alloy, Iron Ingot, Supreme Fluid Tank"
      ],
      "description_it": [
-      "Crea Cosmic Fluid Tank (crafting).",
+      "Crea Cosmic Fluid Tank (fabbricazione).",
       "Ingredienti: Shining Alloy, Lingotto di ferro, Supreme Fluid Tank"
      ],
      "depth": 23,
@@ -4178,7 +4178,7 @@
       "From: Lead Ingot, Gamma QIO Drive, Antimatter Pellet"
      ],
      "description_it": [
-      "Crea Black Hole QIO Drive (crafting).",
+      "Crea Black Hole QIO Drive (fabbricazione).",
       "Ingredienti: Lingotto di Piombo, Gamma QIO Drive, Pellet di Antimateria"
      ],
      "depth": 23,
@@ -4213,13 +4213,13 @@
      "ns": "mekanism_extras",
      "item": "mekanism_extras:absolute_chemical_tank",
      "title": "Craft: Absolute Chemical Tank",
-     "title_it": "Crea: Absolute Chemical Tank",
+     "title_it": "Crea: Absolute Chemical Serbatoio",
      "description": [
       "Make Absolute Chemical Tank (crafting).",
       "From: Radiance Alloy, Osmium Ingot, Ultimate Chemical Tank"
      ],
      "description_it": [
-      "Crea Absolute Chemical Tank (crafting).",
+      "Crea Absolute Chemical Tank (fabbricazione).",
       "Ingredienti: Radiance Alloy, Lingotto di Osmio, Serbatoio chimico definitivo"
      ],
      "depth": 26,
@@ -4254,13 +4254,13 @@
      "ns": "mekanism_extras",
      "item": "mekanism_extras:absolute_infusing_factory",
      "title": "Craft: Absolute Infusing Factory",
-     "title_it": "Crea: Absolute Infusing Factory",
+     "title_it": "Crea: Absolute Infusing Fabbrica",
      "description": [
       "Make Absolute Infusing Factory (crafting).",
       "From: Radiance Alloy, Absolute Control Circuit, Emerald, Ultimate Infusing Factory"
      ],
      "description_it": [
-      "Crea Absolute Infusing Factory (crafting).",
+      "Crea Absolute Infusing Factory (fabbricazione).",
       "Ingredienti: Radiance Alloy, Absolute Control Circuit, Smeraldo, Fabbrica di infusione definitiva"
      ],
      "depth": 27,
@@ -4296,13 +4296,13 @@
      "ns": "mekanism_extras",
      "item": "mekanism_extras:supreme_chemical_tank",
      "title": "Craft: Supreme Chemical Tank",
-     "title_it": "Crea: Supreme Chemical Tank",
+     "title_it": "Crea: Supreme Chemical Serbatoio",
      "description": [
       "Make Supreme Chemical Tank (crafting).",
       "From: Thermonuclear Alloy, Osmium Ingot, Absolute Chemical Tank"
      ],
      "description_it": [
-      "Crea Supreme Chemical Tank (crafting).",
+      "Crea Supreme Chemical Tank (fabbricazione).",
       "Ingredienti: Thermonuclear Alloy, Lingotto di Osmio, Absolute Chemical Tank"
      ],
      "depth": 27,
@@ -4337,13 +4337,13 @@
      "ns": "mekanism_extras",
      "item": "mekanism_extras:absolute_combining_factory",
      "title": "Craft: Absolute Combining Factory",
-     "title_it": "Crea: Absolute Combining Factory",
+     "title_it": "Crea: Absolute Combining Fabbrica",
      "description": [
       "Make Absolute Combining Factory (crafting).",
       "From: Radiance Alloy, Absolute Control Circuit, Emerald, Ultimate Combining Factory"
      ],
      "description_it": [
-      "Crea Absolute Combining Factory (crafting).",
+      "Crea Absolute Combining Factory (fabbricazione).",
       "Ingredienti: Radiance Alloy, Absolute Control Circuit, Smeraldo, Fabbrica di combinazione definitiva"
      ],
      "depth": 28,
@@ -4379,13 +4379,13 @@
      "ns": "mekanism_extras",
      "item": "mekanism_extras:absolute_crushing_factory",
      "title": "Craft: Absolute Crushing Factory",
-     "title_it": "Crea: Absolute Crushing Factory",
+     "title_it": "Crea: Absolute Crushing Fabbrica",
      "description": [
       "Make Absolute Crushing Factory (crafting).",
       "From: Radiance Alloy, Absolute Control Circuit, Emerald, Ultimate Crushing Factory"
      ],
      "description_it": [
-      "Crea Absolute Crushing Factory (crafting).",
+      "Crea Absolute Crushing Factory (fabbricazione).",
       "Ingredienti: Radiance Alloy, Absolute Control Circuit, Smeraldo, Fabbrica di polverizzazione definitiva"
      ],
      "depth": 28,
@@ -4421,13 +4421,13 @@
      "ns": "mekanism_extras",
      "item": "mekanism_extras:absolute_enriching_factory",
      "title": "Craft: Absolute Enriching Factory",
-     "title_it": "Crea: Absolute Enriching Factory",
+     "title_it": "Crea: Absolute Enriching Fabbrica",
      "description": [
       "Make Absolute Enriching Factory (crafting).",
       "From: Radiance Alloy, Absolute Control Circuit, Emerald, Ultimate Enriching Factory"
      ],
      "description_it": [
-      "Crea Absolute Enriching Factory (crafting).",
+      "Crea Absolute Enriching Factory (fabbricazione).",
       "Ingredienti: Radiance Alloy, Absolute Control Circuit, Smeraldo, Fabbrica di arricchimento definitiva"
      ],
      "depth": 28,
@@ -4469,7 +4469,7 @@
       "From: Energy Tablet, Ultimate Induction Cell, Absolute Energy Cube"
      ],
      "description_it": [
-      "Crea Absolute Induction Cell (crafting).",
+      "Crea Absolute Induction Cell (fabbricazione).",
       "Ingredienti: Tavoletta Energetica, Cella di induzione definitiva, Absolute Energy Cube"
      ],
      "depth": 28,
@@ -4504,13 +4504,13 @@
      "ns": "mekanism_extras",
      "item": "mekanism_extras:absolute_sawing_factory",
      "title": "Craft: Absolute Sawing Factory",
-     "title_it": "Crea: Absolute Sawing Factory",
+     "title_it": "Crea: Absolute Sawing Fabbrica",
      "description": [
       "Make Absolute Sawing Factory (crafting).",
       "From: Radiance Alloy, Absolute Control Circuit, Emerald, Ultimate Sawing Factory"
      ],
      "description_it": [
-      "Crea Absolute Sawing Factory (crafting).",
+      "Crea Absolute Sawing Factory (fabbricazione).",
       "Ingredienti: Radiance Alloy, Absolute Control Circuit, Smeraldo, Segheria definitiva"
      ],
      "depth": 28,
@@ -4546,13 +4546,13 @@
      "ns": "mekanism_extras",
      "item": "mekanism_extras:absolute_smelting_factory",
      "title": "Craft: Absolute Smelting Factory",
-     "title_it": "Crea: Absolute Smelting Factory",
+     "title_it": "Crea: Absolute Smelting Fabbrica",
      "description": [
       "Make Absolute Smelting Factory (crafting).",
       "From: Radiance Alloy, Absolute Control Circuit, Emerald, Ultimate Smelting Factory"
      ],
      "description_it": [
-      "Crea Absolute Smelting Factory (crafting).",
+      "Crea Absolute Smelting Factory (fabbricazione).",
       "Ingredienti: Radiance Alloy, Absolute Control Circuit, Smeraldo, Fabbrica di fusione definitiva"
      ],
      "depth": 28,
@@ -4588,13 +4588,13 @@
      "ns": "mekanism_extras",
      "item": "mekanism_extras:cosmic_chemical_tank",
      "title": "Craft: Cosmic Chemical Tank",
-     "title_it": "Crea: Cosmic Chemical Tank",
+     "title_it": "Crea: Cosmico Chemical Serbatoio",
      "description": [
       "Make Cosmic Chemical Tank (crafting).",
       "From: Shining Alloy, Osmium Ingot, Supreme Chemical Tank"
      ],
      "description_it": [
-      "Crea Cosmic Chemical Tank (crafting).",
+      "Crea Cosmic Chemical Tank (fabbricazione).",
       "Ingredienti: Shining Alloy, Lingotto di Osmio, Supreme Chemical Tank"
      ],
      "depth": 28,
@@ -4629,13 +4629,13 @@
      "ns": "mekanism_extras",
      "item": "mekanism_extras:supreme_infusing_factory",
      "title": "Craft: Supreme Infusing Factory",
-     "title_it": "Crea: Supreme Infusing Factory",
+     "title_it": "Crea: Supreme Infusing Fabbrica",
      "description": [
       "Make Supreme Infusing Factory (crafting).",
       "From: Thermonuclear Alloy, Supreme Control Circuit, Netherite Ingot, Absolute Infusing Factory"
      ],
      "description_it": [
-      "Crea Supreme Infusing Factory (crafting).",
+      "Crea Supreme Infusing Factory (fabbricazione).",
       "Ingredienti: Thermonuclear Alloy, Supreme Control Circuit, Lingotto di netherite, Absolute Infusing Factory"
      ],
      "depth": 28,
@@ -4672,13 +4672,13 @@
      "ns": "mekanism_extras",
      "item": "mekanism_extras:absolute_purifying_factory",
      "title": "Craft: Absolute Purifying Factory",
-     "title_it": "Crea: Absolute Purifying Factory",
+     "title_it": "Crea: Absolute Purifying Fabbrica",
      "description": [
       "Make Absolute Purifying Factory (crafting).",
       "From: Radiance Alloy, Absolute Control Circuit, Emerald, Ultimate Purifying Factory"
      ],
      "description_it": [
-      "Crea Absolute Purifying Factory (crafting).",
+      "Crea Absolute Purifying Factory (fabbricazione).",
       "Ingredienti: Radiance Alloy, Absolute Control Circuit, Smeraldo, Fabbrica di purificazione definitiva"
      ],
      "depth": 29,
@@ -4714,13 +4714,13 @@
      "ns": "mekanism_extras",
      "item": "mekanism_extras:cosmic_infusing_factory",
      "title": "Craft: Cosmic Infusing Factory",
-     "title_it": "Crea: Cosmic Infusing Factory",
+     "title_it": "Crea: Cosmico Infusing Fabbrica",
      "description": [
       "Make Cosmic Infusing Factory (crafting).",
       "From: Shining Alloy, Cosmic Control Circuit, Refined Obsidian Ingot, Supreme Infusing Factory"
      ],
      "description_it": [
-      "Crea Cosmic Infusing Factory (crafting).",
+      "Crea Cosmic Infusing Factory (fabbricazione).",
       "Ingredienti: Shining Alloy, Cosmic Control Circuit, Lingotto di Ossidiana Raffinata, Supreme Infusing Factory"
      ],
      "depth": 29,
@@ -4757,13 +4757,13 @@
      "ns": "mekanism_extras",
      "item": "mekanism_extras:supreme_combining_factory",
      "title": "Craft: Supreme Combining Factory",
-     "title_it": "Crea: Supreme Combining Factory",
+     "title_it": "Crea: Supreme Combining Fabbrica",
      "description": [
       "Make Supreme Combining Factory (crafting).",
       "From: Thermonuclear Alloy, Supreme Control Circuit, Netherite Ingot, Absolute Combining Factory"
      ],
      "description_it": [
-      "Crea Supreme Combining Factory (crafting).",
+      "Crea Supreme Combining Factory (fabbricazione).",
       "Ingredienti: Thermonuclear Alloy, Supreme Control Circuit, Lingotto di netherite, Absolute Combining Factory"
      ],
      "depth": 29,
@@ -4800,13 +4800,13 @@
      "ns": "mekanism_extras",
      "item": "mekanism_extras:supreme_crushing_factory",
      "title": "Craft: Supreme Crushing Factory",
-     "title_it": "Crea: Supreme Crushing Factory",
+     "title_it": "Crea: Supreme Crushing Fabbrica",
      "description": [
       "Make Supreme Crushing Factory (crafting).",
       "From: Thermonuclear Alloy, Supreme Control Circuit, Netherite Ingot, Absolute Crushing Factory"
      ],
      "description_it": [
-      "Crea Supreme Crushing Factory (crafting).",
+      "Crea Supreme Crushing Factory (fabbricazione).",
       "Ingredienti: Thermonuclear Alloy, Supreme Control Circuit, Lingotto di netherite, Absolute Crushing Factory"
      ],
      "depth": 29,
@@ -4843,13 +4843,13 @@
      "ns": "mekanism_extras",
      "item": "mekanism_extras:supreme_enriching_factory",
      "title": "Craft: Supreme Enriching Factory",
-     "title_it": "Crea: Supreme Enriching Factory",
+     "title_it": "Crea: Supreme Enriching Fabbrica",
      "description": [
       "Make Supreme Enriching Factory (crafting).",
       "From: Thermonuclear Alloy, Supreme Control Circuit, Netherite Ingot, Absolute Enriching Factory"
      ],
      "description_it": [
-      "Crea Supreme Enriching Factory (crafting).",
+      "Crea Supreme Enriching Factory (fabbricazione).",
       "Ingredienti: Thermonuclear Alloy, Supreme Control Circuit, Lingotto di netherite, Absolute Enriching Factory"
      ],
      "depth": 29,
@@ -4892,7 +4892,7 @@
       "From: Energy Tablet, Absolute Induction Cell, Supreme Energy Cube"
      ],
      "description_it": [
-      "Crea Supreme Induction Cell (crafting).",
+      "Crea Supreme Induction Cell (fabbricazione).",
       "Ingredienti: Tavoletta Energetica, Absolute Induction Cell, Supreme Energy Cube"
      ],
      "depth": 29,
@@ -4927,13 +4927,13 @@
      "ns": "mekanism_extras",
      "item": "mekanism_extras:supreme_sawing_factory",
      "title": "Craft: Supreme Sawing Factory",
-     "title_it": "Crea: Supreme Sawing Factory",
+     "title_it": "Crea: Supreme Sawing Fabbrica",
      "description": [
       "Make Supreme Sawing Factory (crafting).",
       "From: Thermonuclear Alloy, Supreme Control Circuit, Netherite Ingot, Absolute Sawing Factory"
      ],
      "description_it": [
-      "Crea Supreme Sawing Factory (crafting).",
+      "Crea Supreme Sawing Factory (fabbricazione).",
       "Ingredienti: Thermonuclear Alloy, Supreme Control Circuit, Lingotto di netherite, Absolute Sawing Factory"
      ],
      "depth": 29,
@@ -4970,13 +4970,13 @@
      "ns": "mekanism_extras",
      "item": "mekanism_extras:supreme_smelting_factory",
      "title": "Craft: Supreme Smelting Factory",
-     "title_it": "Crea: Supreme Smelting Factory",
+     "title_it": "Crea: Supreme Smelting Fabbrica",
      "description": [
       "Make Supreme Smelting Factory (crafting).",
       "From: Thermonuclear Alloy, Supreme Control Circuit, Netherite Ingot, Absolute Smelting Factory"
      ],
      "description_it": [
-      "Crea Supreme Smelting Factory (crafting).",
+      "Crea Supreme Smelting Factory (fabbricazione).",
       "Ingredienti: Thermonuclear Alloy, Supreme Control Circuit, Lingotto di netherite, Absolute Smelting Factory"
      ],
      "depth": 29,
@@ -5013,13 +5013,13 @@
      "ns": "mekanism_extras",
      "item": "mekanism_extras:absolute_injecting_factory",
      "title": "Craft: Absolute Injecting Factory",
-     "title_it": "Crea: Absolute Injecting Factory",
+     "title_it": "Crea: Absolute Injecting Fabbrica",
      "description": [
       "Make Absolute Injecting Factory (crafting).",
       "From: Radiance Alloy, Absolute Control Circuit, Emerald, Ultimate Injecting Factory"
      ],
      "description_it": [
-      "Crea Absolute Injecting Factory (crafting).",
+      "Crea Absolute Injecting Factory (fabbricazione).",
       "Ingredienti: Radiance Alloy, Absolute Control Circuit, Smeraldo, Fabbrica di iniezione definitiva"
      ],
      "depth": 30,
@@ -5055,13 +5055,13 @@
      "ns": "mekanism_extras",
      "item": "mekanism_extras:cosmic_combining_factory",
      "title": "Craft: Cosmic Combining Factory",
-     "title_it": "Crea: Cosmic Combining Factory",
+     "title_it": "Crea: Cosmico Combining Fabbrica",
      "description": [
       "Make Cosmic Combining Factory (crafting).",
       "From: Shining Alloy, Cosmic Control Circuit, Refined Obsidian Ingot, Supreme Combining Factory"
      ],
      "description_it": [
-      "Crea Cosmic Combining Factory (crafting).",
+      "Crea Cosmic Combining Factory (fabbricazione).",
       "Ingredienti: Shining Alloy, Cosmic Control Circuit, Lingotto di Ossidiana Raffinata, Supreme Combining Factory"
      ],
      "depth": 30,
@@ -5098,13 +5098,13 @@
      "ns": "mekanism_extras",
      "item": "mekanism_extras:cosmic_crushing_factory",
      "title": "Craft: Cosmic Crushing Factory",
-     "title_it": "Crea: Cosmic Crushing Factory",
+     "title_it": "Crea: Cosmico Crushing Fabbrica",
      "description": [
       "Make Cosmic Crushing Factory (crafting).",
       "From: Shining Alloy, Cosmic Control Circuit, Refined Obsidian Ingot, Supreme Crushing Factory"
      ],
      "description_it": [
-      "Crea Cosmic Crushing Factory (crafting).",
+      "Crea Cosmic Crushing Factory (fabbricazione).",
       "Ingredienti: Shining Alloy, Cosmic Control Circuit, Lingotto di Ossidiana Raffinata, Supreme Crushing Factory"
      ],
      "depth": 30,
@@ -5141,13 +5141,13 @@
      "ns": "mekanism_extras",
      "item": "mekanism_extras:cosmic_enriching_factory",
      "title": "Craft: Cosmic Enriching Factory",
-     "title_it": "Crea: Cosmic Enriching Factory",
+     "title_it": "Crea: Cosmico Enriching Fabbrica",
      "description": [
       "Make Cosmic Enriching Factory (crafting).",
       "From: Shining Alloy, Cosmic Control Circuit, Refined Obsidian Ingot, Supreme Enriching Factory"
      ],
      "description_it": [
-      "Crea Cosmic Enriching Factory (crafting).",
+      "Crea Cosmic Enriching Factory (fabbricazione).",
       "Ingredienti: Shining Alloy, Cosmic Control Circuit, Lingotto di Ossidiana Raffinata, Supreme Enriching Factory"
      ],
      "depth": 30,
@@ -5184,13 +5184,13 @@
      "ns": "mekanism_extras",
      "item": "mekanism_extras:cosmic_induction_cell",
      "title": "Craft: Cosmic Induction Cell",
-     "title_it": "Crea: Cosmic Induction Cell",
+     "title_it": "Crea: Cosmico Induction Cell",
      "description": [
       "Make Cosmic Induction Cell (crafting).",
       "From: Energy Tablet, Supreme Induction Cell, Cosmic Energy Cube"
      ],
      "description_it": [
-      "Crea Cosmic Induction Cell (crafting).",
+      "Crea Cosmic Induction Cell (fabbricazione).",
       "Ingredienti: Tavoletta Energetica, Supreme Induction Cell, Cosmic Energy Cube"
      ],
      "depth": 30,
@@ -5225,13 +5225,13 @@
      "ns": "mekanism_extras",
      "item": "mekanism_extras:cosmic_sawing_factory",
      "title": "Craft: Cosmic Sawing Factory",
-     "title_it": "Crea: Cosmic Sawing Factory",
+     "title_it": "Crea: Cosmico Sawing Fabbrica",
      "description": [
       "Make Cosmic Sawing Factory (crafting).",
       "From: Shining Alloy, Cosmic Control Circuit, Refined Obsidian Ingot, Supreme Sawing Factory"
      ],
      "description_it": [
-      "Crea Cosmic Sawing Factory (crafting).",
+      "Crea Cosmic Sawing Factory (fabbricazione).",
       "Ingredienti: Shining Alloy, Cosmic Control Circuit, Lingotto di Ossidiana Raffinata, Supreme Sawing Factory"
      ],
      "depth": 30,
@@ -5268,13 +5268,13 @@
      "ns": "mekanism_extras",
      "item": "mekanism_extras:cosmic_smelting_factory",
      "title": "Craft: Cosmic Smelting Factory",
-     "title_it": "Crea: Cosmic Smelting Factory",
+     "title_it": "Crea: Cosmico Smelting Fabbrica",
      "description": [
       "Make Cosmic Smelting Factory (crafting).",
       "From: Shining Alloy, Cosmic Control Circuit, Refined Obsidian Ingot, Supreme Smelting Factory"
      ],
      "description_it": [
-      "Crea Cosmic Smelting Factory (crafting).",
+      "Crea Cosmic Smelting Factory (fabbricazione).",
       "Ingredienti: Shining Alloy, Cosmic Control Circuit, Lingotto di Ossidiana Raffinata, Supreme Smelting Factory"
      ],
      "depth": 30,
@@ -5311,13 +5311,13 @@
      "ns": "mekanism_extras",
      "item": "mekanism_extras:supreme_purifying_factory",
      "title": "Craft: Supreme Purifying Factory",
-     "title_it": "Crea: Supreme Purifying Factory",
+     "title_it": "Crea: Supreme Purifying Fabbrica",
      "description": [
       "Make Supreme Purifying Factory (crafting).",
       "From: Thermonuclear Alloy, Supreme Control Circuit, Netherite Ingot, Absolute Purifying Factory"
      ],
      "description_it": [
-      "Crea Supreme Purifying Factory (crafting).",
+      "Crea Supreme Purifying Factory (fabbricazione).",
       "Ingredienti: Thermonuclear Alloy, Supreme Control Circuit, Lingotto di netherite, Absolute Purifying Factory"
      ],
      "depth": 30,
@@ -5354,13 +5354,13 @@
      "ns": "mekanism_extras",
      "item": "mekanism_extras:cosmic_purifying_factory",
      "title": "Craft: Cosmic Purifying Factory",
-     "title_it": "Crea: Cosmic Purifying Factory",
+     "title_it": "Crea: Cosmico Purifying Fabbrica",
      "description": [
       "Make Cosmic Purifying Factory (crafting).",
       "From: Shining Alloy, Cosmic Control Circuit, Refined Obsidian Ingot, Supreme Purifying Factory"
      ],
      "description_it": [
-      "Crea Cosmic Purifying Factory (crafting).",
+      "Crea Cosmic Purifying Factory (fabbricazione).",
       "Ingredienti: Shining Alloy, Cosmic Control Circuit, Lingotto di Ossidiana Raffinata, Supreme Purifying Factory"
      ],
      "depth": 31,
@@ -5397,13 +5397,13 @@
      "ns": "mekanism_extras",
      "item": "mekanism_extras:supreme_injecting_factory",
      "title": "Craft: Supreme Injecting Factory",
-     "title_it": "Crea: Supreme Injecting Factory",
+     "title_it": "Crea: Supreme Injecting Fabbrica",
      "description": [
       "Make Supreme Injecting Factory (crafting).",
       "From: Thermonuclear Alloy, Supreme Control Circuit, Netherite Ingot, Absolute Injecting Factory"
      ],
      "description_it": [
-      "Crea Supreme Injecting Factory (crafting).",
+      "Crea Supreme Injecting Factory (fabbricazione).",
       "Ingredienti: Thermonuclear Alloy, Supreme Control Circuit, Lingotto di netherite, Absolute Injecting Factory"
      ],
      "depth": 31,
@@ -5440,13 +5440,13 @@
      "ns": "mekanism_extras",
      "item": "mekanism_extras:cosmic_injecting_factory",
      "title": "Craft: Cosmic Injecting Factory",
-     "title_it": "Crea: Cosmic Injecting Factory",
+     "title_it": "Crea: Cosmico Injecting Fabbrica",
      "description": [
       "Make Cosmic Injecting Factory (crafting).",
       "From: Shining Alloy, Cosmic Control Circuit, Refined Obsidian Ingot, Supreme Injecting Factory"
      ],
      "description_it": [
-      "Crea Cosmic Injecting Factory (crafting).",
+      "Crea Cosmic Injecting Factory (fabbricazione).",
       "Ingredienti: Shining Alloy, Cosmic Control Circuit, Lingotto di Ossidiana Raffinata, Supreme Injecting Factory"
      ],
      "depth": 32,
@@ -5517,13 +5517,13 @@
      "ns": "advanced_ae",
      "item": "advanced_ae:quantum_alloy_block",
      "title": "Craft: Quantum Alloy Block",
-     "title_it": "Crea: Quantum Alloy Block",
+     "title_it": "Crea: Quantum Alloy Blocco",
      "description": [
       "Make Quantum Alloy Block (crafting).",
       "From: Quantum Alloy"
      ],
      "description_it": [
-      "Crea Quantum Alloy Block (crafting).",
+      "Crea Quantum Alloy Block (fabbricazione).",
       "Ingredienti: Quantum Alloy"
      ],
      "depth": 1,
@@ -5561,7 +5561,7 @@
       "From: Gold Ingot, Redstone Dust, Ender Pearl, Logic Processor"
      ],
      "description_it": [
-      "Crea Advanced Pattern Provider Upgrade (crafting).",
+      "Crea Advanced Pattern Provider Upgrade (fabbricazione).",
       "Ingredienti: Lingotto d'oro, Polvere di redstone, Perla di ender, Processore logico"
      ],
      "depth": 18,
@@ -5604,7 +5604,7 @@
       "From: Inscriber Engineering Press, Shattered Singularity, Inscriber Logic Press"
      ],
      "description_it": [
-      "Crea Inscriber Quantum Press (inscriber).",
+      "Crea Inscriber Quantum Press (incisore).",
       "Ingredienti: Stampo di ingegneria per incisore, Shattered Singularity, Stampo di logica per incisore"
      ],
      "depth": 18,
@@ -5644,7 +5644,7 @@
       "From: Inscriber Quantum Press, Quantum Alloy"
      ],
      "description_it": [
-      "Crea Printed Quantum Circuit (inscriber).",
+      "Crea Printed Quantum Circuit (incisore).",
       "Ingredienti: Inscriber Quantum Press, Quantum Alloy"
      ],
      "depth": 19,
@@ -5684,7 +5684,7 @@
       "From: Crafting Unit, Singularity, Concurrent Processor"
      ],
      "description_it": [
-      "Crea Quantum Crafting Unit (crafting).",
+      "Crea Quantum Crafting Unit (fabbricazione).",
       "Ingredienti: Unità di fabbricazione, Singolarità, Concurrent Processor"
      ],
      "depth": 19,
@@ -5725,7 +5725,7 @@
       "From: Charged Certus Quartz Crystal, Redstone Dust, Engineering Processor"
      ],
      "description_it": [
-      "Crea Advanced Pattern Encoder (crafting).",
+      "Crea Advanced Pattern Encoder (fabbricazione).",
       "Ingredienti: Cristallo di quarzo certus carico, Polvere di redstone, Processore di ingegneria"
      ],
      "depth": 20,
@@ -5767,7 +5767,7 @@
       "From: Shattered Singularity, Concurrent Processor, Quantum Crafting Unit"
      ],
      "description_it": [
-      "Crea Quantum Computer Accelerator (crafting).",
+      "Crea Quantum Computer Accelerator (fabbricazione).",
       "Ingredienti: Shattered Singularity, Concurrent Processor, Quantum Crafting Unit"
      ],
      "depth": 20,
@@ -5808,7 +5808,7 @@
       "From: Printed Quantum Circuit, Redstone Dust, Printed Silicon"
      ],
      "description_it": [
-      "Crea Quantum Processor (inscriber).",
+      "Crea Quantum Processor (incisore).",
       "Ingredienti: Printed Quantum Circuit, Polvere di redstone, Silicone stampato"
      ],
      "depth": 20,
@@ -5850,7 +5850,7 @@
       "From: Acceleration Card, Iron Ingot"
      ],
      "description_it": [
-      "Crea Throughput Monitor Configurator (crafting).",
+      "Crea Throughput Monitor Configurator (fabbricazione).",
       "Ingredienti: Sceda acceleratore, Lingotto di ferro"
      ],
      "depth": 20,
@@ -5890,7 +5890,7 @@
       "From: ME Pattern Access Terminal, Quantum Processor"
      ],
      "description_it": [
-      "Crea Quantum Crafter Terminal (crafting).",
+      "Crea Quantum Crafter Terminal (fabbricazione).",
       "Ingredienti: Terminale Di Accesso Pattern ME, Quantum Processor"
      ],
      "depth": 21,
@@ -5929,7 +5929,7 @@
       "From: Quantum Processor, Quantum Alloy Plate"
      ],
      "description_it": [
-      "Crea Quantum Upgrade Base Card (crafting).",
+      "Crea Quantum Upgrade Base Card (fabbricazione).",
       "Ingredienti: Quantum Processor, Quantum Alloy Plate"
      ],
      "depth": 21,
@@ -5968,7 +5968,7 @@
       "From: ME Wireless Access Point, Quantum Processor, Quantum Upgrade Base Card, Quantum Alloy, Cell Workbench"
      ],
      "description_it": [
-      "Crea Portable Workbench Card (crafting).",
+      "Crea Portable Workbench Card (fabbricazione).",
       "Ingredienti: Punto d'accesso wireless ME, Quantum Processor, Quantum Upgrade Base Card, Quantum Alloy, Banco da lavoro per celle"
      ],
      "depth": 22,
@@ -6012,7 +6012,7 @@
       "From: Shattered Singularity, Quantum Computer Accelerator, 64k ME Storage Component, Quantum Crafting Unit"
      ],
      "description_it": [
-      "Crea Quantum Crafter (crafting).",
+      "Crea Quantum Crafter (fabbricazione).",
       "Ingredienti: Shattered Singularity, Quantum Computer Accelerator, Componente per immagazzinaggio da 64k ME, Quantum Crafting Unit"
      ],
      "depth": 22,
@@ -6055,7 +6055,7 @@
       "From: Wireless Receiver, Quantum Crafter Terminal, Dense Energy Cell"
      ],
      "description_it": [
-      "Crea Wireless Quantum Crafter Terminal (crafting).",
+      "Crea Wireless Quantum Crafter Terminal (fabbricazione).",
       "Ingredienti: Ricevitore wireless, Quantum Crafter Terminal, Cella densa di energia"
      ],
      "depth": 22,
@@ -6097,7 +6097,7 @@
       "From: Quantum Processor, 2³ Spatial Component, 256k ME Storage Component, Vibrant Quartz Glass"
      ],
      "description_it": [
-      "Crea Quantum Storage Component (crafting).",
+      "Crea Quantum Storage Component (fabbricazione).",
       "Ingredienti: Quantum Processor, Componente per spazio da 2³, Componente per immagazzinaggio da 256k ME, Vetro di quarzo vibrante"
      ],
      "depth": 23,
@@ -6134,13 +6134,13 @@
      "ns": "advanced_ae",
      "item": "advanced_ae:quantum_boots",
      "title": "Craft: Quantum Boots (Advanced AE)",
-     "title_it": "Crea: Quantum Boots (Advanced AE)",
+     "title_it": "Crea: Quantum Stivali (Advanced AE)",
      "description": [
       "Make Quantum Boots (crafting).",
       "From: Quantum Processor, ME Wireless Access Point, Netherite Boots, Quantum Alloy Plate, Quantum Storage Component"
      ],
      "description_it": [
-      "Crea Quantum Boots (crafting).",
+      "Crea Quantum Boots (fabbricazione).",
       "Ingredienti: Quantum Processor, Punto d'accesso wireless ME, Stivali di netherite, Quantum Alloy Plate, Quantum Storage Component"
      ],
      "depth": 24,
@@ -6178,13 +6178,13 @@
      "ns": "advanced_ae",
      "item": "advanced_ae:quantum_chestplate",
      "title": "Craft: Quantum Chestplate",
-     "title_it": "Crea: Quantum Chestplate",
+     "title_it": "Crea: Quantum Corazza",
      "description": [
       "Make Quantum Chestplate (crafting).",
       "From: Quantum Processor, ME Wireless Access Point, Netherite Chestplate, Quantum Alloy Plate, Quantum Storage Component"
      ],
      "description_it": [
-      "Crea Quantum Chestplate (crafting).",
+      "Crea Quantum Chestplate (fabbricazione).",
       "Ingredienti: Quantum Processor, Punto d'accesso wireless ME, Corazza di netherite, Quantum Alloy Plate, Quantum Storage Component"
      ],
      "depth": 24,
@@ -6222,13 +6222,13 @@
      "ns": "advanced_ae",
      "item": "advanced_ae:quantum_helmet",
      "title": "Craft: Quantum Helmet (Advanced AE)",
-     "title_it": "Crea: Quantum Helmet (Advanced AE)",
+     "title_it": "Crea: Quantum Elmo (Advanced AE)",
      "description": [
       "Make Quantum Helmet (crafting).",
       "From: Quantum Processor, ME Wireless Access Point, Netherite Helmet, Quantum Alloy Plate, Quantum Storage Component"
      ],
      "description_it": [
-      "Crea Quantum Helmet (crafting).",
+      "Crea Quantum Helmet (fabbricazione).",
       "Ingredienti: Quantum Processor, Punto d'accesso wireless ME, Elmo di netherite, Quantum Alloy Plate, Quantum Storage Component"
      ],
      "depth": 24,
@@ -6266,13 +6266,13 @@
      "ns": "advanced_ae",
      "item": "advanced_ae:quantum_leggings",
      "title": "Craft: Quantum Leggings",
-     "title_it": "Crea: Quantum Leggings",
+     "title_it": "Crea: Quantum Gambali",
      "description": [
       "Make Quantum Leggings (crafting).",
       "From: Quantum Processor, ME Wireless Access Point, Netherite Leggings, Quantum Alloy Plate, Quantum Storage Component"
      ],
      "description_it": [
-      "Crea Quantum Leggings (crafting).",
+      "Crea Quantum Leggings (fabbricazione).",
       "Ingredienti: Quantum Processor, Punto d'accesso wireless ME, Gambiere di netherite, Quantum Alloy Plate, Quantum Storage Component"
      ],
      "depth": 24,
@@ -6316,7 +6316,7 @@
       "From: Shattered Singularity, Quantum Storage Component, Quantum Crafting Unit"
      ],
      "description_it": [
-      "Crea 128M Quantum Computer Storage (crafting).",
+      "Crea 128M Quantum Computer Storage (fabbricazione).",
       "Ingredienti: Shattered Singularity, Quantum Storage Component, Quantum Crafting Unit"
      ],
      "depth": 24,
@@ -6351,13 +6351,13 @@
      "ns": "advanced_ae",
      "item": "advanced_ae:quantum_core",
      "title": "Craft: Quantum Computer Core",
-     "title_it": "Crea: Quantum Computer Core",
+     "title_it": "Crea: Quantum Computer Nucleo",
      "description": [
       "Make Quantum Computer Core (crafting).",
       "From: Singularity, Shattered Singularity, Quantum Computer Accelerator, Quantum Crafting Unit, 256M Quantum Computer Storage"
      ],
      "description_it": [
-      "Crea Quantum Computer Core (crafting).",
+      "Crea Quantum Computer Core (fabbricazione).",
       "Ingredienti: Singolarità, Shattered Singularity, Quantum Computer Accelerator, Quantum Crafting Unit, 256M Quantum Computer Storage"
      ],
      "depth": 26,
@@ -6434,7 +6434,7 @@
       "From: Quartz Glass, Redstone Dust, Osmium Ingot"
      ],
      "description_it": [
-      "Crea ME Chemical Cell Housing (crafting).",
+      "Crea ME Chemical Cell Housing (fabbricazione).",
       "Ingredienti: Vetro di quarzo, Polvere di redstone, Lingotto di Osmio"
      ],
      "depth": 22,
@@ -6476,7 +6476,7 @@
       "From: ME Chemical Cell Housing, 16k ME Storage Component"
      ],
      "description_it": [
-      "Crea 16k ME Chemical Storage Cell (crafting).",
+      "Crea 16k ME Chemical Storage Cell (fabbricazione).",
       "Ingredienti: ME Chemical Cell Housing, Componente per immagazzinaggio da 16k ME"
      ],
      "depth": 23,
@@ -6516,7 +6516,7 @@
       "From: ME Chemical Cell Housing, 1k ME Storage Component"
      ],
      "description_it": [
-      "Crea 1k ME Chemical Storage Cell (crafting).",
+      "Crea 1k ME Chemical Storage Cell (fabbricazione).",
       "Ingredienti: ME Chemical Cell Housing, Componente per immagazzinaggio da 1k ME"
      ],
      "depth": 23,
@@ -6556,7 +6556,7 @@
       "From: ME Chemical Cell Housing, 64k ME Storage Component"
      ],
      "description_it": [
-      "Crea 64k ME Chemical Storage Cell (crafting).",
+      "Crea 64k ME Chemical Storage Cell (fabbricazione).",
       "Ingredienti: ME Chemical Cell Housing, Componente per immagazzinaggio da 64k ME"
      ],
      "depth": 23,
@@ -6596,7 +6596,7 @@
       "From: ME Chest, 1k ME Storage Component, Energy Cell, ME Chemical Cell Housing"
      ],
      "description_it": [
-      "Crea 1k Portable Chemical Cell (crafting).",
+      "Crea 1k Portable Chemical Cell (fabbricazione).",
       "Ingredienti: Baule ME, Componente per immagazzinaggio da 1k ME, Cella di energia, ME Chemical Cell Housing"
      ],
      "depth": 23,
@@ -6639,7 +6639,7 @@
       "From: 64k ME Chemical Storage Cell, 256k ME Storage Component"
      ],
      "description_it": [
-      "Crea 256k ME Chemical Storage Cell (crafting).",
+      "Crea 256k ME Chemical Storage Cell (fabbricazione).",
       "Ingredienti: 64k ME Chemical Storage Cell, Componente per immagazzinaggio da 256k ME"
      ],
      "depth": 24,
@@ -6679,7 +6679,7 @@
       "From: 1k ME Chemical Storage Cell, 4k ME Storage Component"
      ],
      "description_it": [
-      "Crea 4k ME Chemical Storage Cell (crafting).",
+      "Crea 4k ME Chemical Storage Cell (fabbricazione).",
       "Ingredienti: 1k ME Chemical Storage Cell, Componente per immagazzinaggio da 4k ME"
      ],
      "depth": 24,
@@ -6719,7 +6719,7 @@
       "From: 1k Portable Chemical Cell, 4k ME Storage Component"
      ],
      "description_it": [
-      "Crea 4k Portable Chemical Cell (crafting).",
+      "Crea 4k Portable Chemical Cell (fabbricazione).",
       "Ingredienti: 1k Portable Chemical Cell, Componente per immagazzinaggio da 4k ME"
      ],
      "depth": 24,
@@ -6759,7 +6759,7 @@
       "From: 4k Portable Chemical Cell, 16k ME Storage Component"
      ],
      "description_it": [
-      "Crea 16k Portable Chemical Cell (crafting).",
+      "Crea 16k Portable Chemical Cell (fabbricazione).",
       "Ingredienti: 4k Portable Chemical Cell, Componente per immagazzinaggio da 16k ME"
      ],
      "depth": 25,
@@ -6799,7 +6799,7 @@
       "From: 4k Portable Chemical Cell, 64k ME Storage Component"
      ],
      "description_it": [
-      "Crea 64k Portable Chemical Cell (crafting).",
+      "Crea 64k Portable Chemical Cell (fabbricazione).",
       "Ingredienti: 4k Portable Chemical Cell, Componente per immagazzinaggio da 64k ME"
      ],
      "depth": 25,
@@ -6839,7 +6839,7 @@
       "From: Obsidian Heart, Void Thorn, Stick"
      ],
      "description_it": [
-      "Crea Earthdive Spear (crafting).",
+      "Crea Earthdive Spear (fabbricazione).",
       "Ingredienti: Obsidian Heart, Void Thorn, Bastone"
      ],
      "depth": 2,
@@ -6873,13 +6873,13 @@
      "ns": "bosses_of_mass_destruction",
      "item": "bosses_of_mass_destruction:void_lily",
      "title": "Craft: Void Lily",
-     "title_it": "Crea: Void Lily",
+     "title_it": "Crea: Vuoto Lily",
      "description": [
       "Make Void Lily (crafting).",
       "From: Lily of the Valley, Amethyst Shard"
      ],
      "description_it": [
-      "Crea Void Lily (crafting).",
+      "Crea Void Lily (fabbricazione).",
       "Ingredienti: Mughetto, Scheggia di ametista"
      ],
      "depth": 2,
@@ -6918,7 +6918,7 @@
       "From: Ancient Anima, Gold Ingot, Blazing Eye, Obsidian"
      ],
      "description_it": [
-      "Crea Table of Elevation (crafting).",
+      "Crea Table of Elevation (fabbricazione).",
       "Ingredienti: Ancient Anima, Lingotto d'oro, Blazing Eye, Ossidiana"
      ],
      "depth": 3,
@@ -6954,13 +6954,13 @@
      "ns": "bosses_of_mass_destruction",
      "item": "bosses_of_mass_destruction:mob_ward",
      "title": "Craft: Staff of Suppression",
-     "title_it": "Crea: Staff of Suppression",
+     "title_it": "Crea: Bastone of Suppression",
      "description": [
       "Make Staff of Suppression (crafting).",
       "From: Ancient Anima, Obsidian Heart, Obsidian"
      ],
      "description_it": [
-      "Crea Staff of Suppression (crafting).",
+      "Crea Staff of Suppression (fabbricazione).",
       "Ingredienti: Ancient Anima, Obsidian Heart, Ossidiana"
      ],
      "depth": 3,
@@ -7000,7 +7000,7 @@
       "From: Obsidian, Blazing Eye, Obsidian Heart"
      ],
      "description_it": [
-      "Crea Blast Amplifier (crafting).",
+      "Crea Blast Amplifier (fabbricazione).",
       "Ingredienti: Ossidiana, Blazing Eye, Obsidian Heart"
      ],
      "depth": 3,
@@ -7040,7 +7040,7 @@
       "From: Void Thorn, Ender Pearl, Ancient Anima"
      ],
      "description_it": [
-      "Crea Charged Ender Pearl (crafting).",
+      "Crea Charged Ender Pearl (fabbricazione).",
       "Ingredienti: Void Thorn, Perla di ender, Ancient Anima"
      ],
      "depth": 4,
@@ -7080,7 +7080,7 @@
       "From: Netherite Scrap, Dragon's Breath, Ghast Tear"
      ],
      "description_it": [
-      "Crea Brimstone Nectar (crafting).",
+      "Crea Brimstone Nectar (fabbricazione).",
       "Ingredienti: Frammento di netherite, Soffio di drago, Lacrima di ghast"
      ],
      "depth": 8,
@@ -7121,7 +7121,7 @@
       "From: ME Extended Interface"
      ],
      "description_it": [
-      "Crea ME Extended Interface (crafting).",
+      "Crea ME Extended Interface (fabbricazione).",
       "Ingredienti: ME Extended Interface"
      ],
      "depth": 1,
@@ -7159,7 +7159,7 @@
       "From: ME Oversize Interface"
      ],
      "description_it": [
-      "Crea ME Oversize Interface (crafting).",
+      "Crea ME Oversize Interface (fabbricazione).",
       "Ingredienti: ME Oversize Interface"
      ],
      "depth": 1,
@@ -7197,7 +7197,7 @@
       "From: ME Extended Interface"
      ],
      "description_it": [
-      "Crea ME Extended Interface (crafting).",
+      "Crea ME Extended Interface (fabbricazione).",
       "Ingredienti: ME Extended Interface"
      ],
      "depth": 2,
@@ -7235,7 +7235,7 @@
       "From: ME Oversize Interface"
      ],
      "description_it": [
-      "Crea ME Oversize Interface (crafting).",
+      "Crea ME Oversize Interface (fabbricazione).",
       "Ingredienti: ME Oversize Interface"
      ],
      "depth": 2,
@@ -7273,7 +7273,7 @@
       "From: Inscriber Concurrent Press, Entro Crystal"
      ],
      "description_it": [
-      "Crea Printed Concurrent Circuit (inscriber).",
+      "Crea Printed Concurrent Circuit (incisore).",
       "Ingredienti: Inscriber Concurrent Press, Entro Crystal"
      ],
      "depth": 3,
@@ -7312,7 +7312,7 @@
       "From: ME Extended Drive, Gold Ingot"
      ],
      "description_it": [
-      "Crea Drive Upgrade (crafting).",
+      "Crea Drive Upgrade (fabbricazione).",
       "Ingredienti: ME Extended Drive, Lingotto d'oro"
      ],
      "depth": 3,
@@ -7351,7 +7351,7 @@
       "From: ME Extended Interface, Gold Ingot"
      ],
      "description_it": [
-      "Crea Interface Upgrade (crafting).",
+      "Crea Interface Upgrade (fabbricazione).",
       "Ingredienti: ME Extended Interface, Lingotto d'oro"
      ],
      "depth": 3,
@@ -7391,7 +7391,7 @@
       "From: ME Extended Import Bus, Gold Ingot"
      ],
      "description_it": [
-      "Crea Import/Export Bus Upgrade (crafting).",
+      "Crea Import/Export Bus Upgrade (fabbricazione).",
       "Ingredienti: ME Extended Import Bus, Lingotto d'oro"
      ],
      "depth": 3,
@@ -7430,7 +7430,7 @@
       "From: Quartz Glass, Fluix Crystal, Entro Infused Ingot, Chiseled Quartz Block"
      ],
      "description_it": [
-      "Crea Assembler Matrix Glass (crafting).",
+      "Crea Assembler Matrix Glass (fabbricazione).",
       "Ingredienti: Vetro di quarzo, Cristallo di Fluix, Entro Infused Ingot, Blocco di quarzo cesellato"
      ],
      "depth": 9,
@@ -7473,7 +7473,7 @@
       "From: Printed Concurrent Circuit, Redstone Dust, Printed Silicon"
      ],
      "description_it": [
-      "Crea Concurrent Processor (inscriber).",
+      "Crea Concurrent Processor (incisore).",
       "Ingredienti: Printed Concurrent Circuit, Polvere di redstone, Silicone stampato"
      ],
      "depth": 17,
@@ -7515,7 +7515,7 @@
       "From: Wireless Receiver, ME Extended Pattern Access Terminal, Dense Energy Cell"
      ],
      "description_it": [
-      "Crea Wireless Extended Pattern Access Terminal (crafting).",
+      "Crea Wireless Extended Pattern Access Terminal (fabbricazione).",
       "Ingredienti: Ricevitore wireless, ME Extended Pattern Access Terminal, Cella densa di energia"
      ],
      "depth": 19,
@@ -7556,7 +7556,7 @@
       "From: Entro Infused Ingot, Copper Ingot, Iron Ingot, Quartz Glass"
      ],
      "description_it": [
-      "Crea Extended Machine Frame (crafting).",
+      "Crea Extended Machine Frame (fabbricazione).",
       "Ingredienti: Entro Infused Ingot, Lingotto di rame, Lingotto di ferro, Vetro di quarzo"
      ],
      "depth": 21,
@@ -7593,13 +7593,13 @@
      "ns": "extendedae",
      "item": "extendedae:void_cell",
      "title": "Craft: ME Void Cell",
-     "title_it": "Crea: ME Void Cell",
+     "title_it": "Crea: ME Vuoto Cell",
      "description": [
       "Make ME Void Cell (crafting).",
       "From: Quartz Glass, Matter Condenser, Overflow Destruction Card, 16k ME Storage Component, Amethyst Shard"
      ],
      "description_it": [
-      "Crea ME Void Cell (crafting).",
+      "Crea ME Void Cell (fabbricazione).",
       "Ingredienti: Vetro di quarzo, Condensatore di materia, Scheda di distruzione eccessi, Componente per immagazzinaggio da 16k ME, Scheggia di ametista"
      ],
      "depth": 21,
@@ -7643,7 +7643,7 @@
       "From: Nether Quartz, Lapis Lazuli, Extended Machine Frame"
      ],
      "description_it": [
-      "Crea Assembler Matrix Frame (crafting).",
+      "Crea Assembler Matrix Frame (fabbricazione).",
       "Ingredienti: Quarzo del Nether, Lapislazzuli, Extended Machine Frame"
      ],
      "depth": 22,
@@ -7679,13 +7679,13 @@
      "ns": "extendedae",
      "item": "extendedae:crystal_assembler",
      "title": "Craft: Crystal Assembler",
-     "title_it": "Crea: Crystal Assembler",
+     "title_it": "Crea: Cristallo Assembler",
      "description": [
       "Make Crystal Assembler (crafting).",
       "From: ME Crafting Terminal, Logic Processor, Extended Machine Frame, White ME Glass Cable, Sky Stone Tank"
      ],
      "description_it": [
-      "Crea Crystal Assembler (crafting).",
+      "Crea Crystal Assembler (fabbricazione).",
       "Ingredienti: Terminale con banco da lavoro ME, Processore logico, Extended Machine Frame, Bianco Cavo di vetro ME, Serbatoio di roccia del cielo"
      ],
      "depth": 22,
@@ -7729,7 +7729,7 @@
       "From: Diamond, Echo Shard, Amethyst Shard"
      ],
      "description_it": [
-      "Crea Cristallo quantico (crafting).",
+      "Crea Cristallo quantico (fabbricazione).",
       "Ingredienti: Diamante, Scheggia di risonanza, Scheggia di ametista"
      ],
      "depth": 17,
@@ -7771,7 +7771,7 @@
       "From: Quantum Crystal, Stick"
      ],
      "description_it": [
-      "Crea Ascia quantistica (crafting).",
+      "Crea Ascia quantistica (fabbricazione).",
       "Ingredienti: Cristallo quantico, Bastone"
      ],
      "depth": 18,
@@ -7811,7 +7811,7 @@
       "From: Quantum Crystal"
      ],
      "description_it": [
-      "Crea Stivali quantistici (crafting).",
+      "Crea Stivali quantistici (fabbricazione).",
       "Ingredienti: Cristallo quantico"
      ],
      "depth": 18,
@@ -7849,7 +7849,7 @@
       "From: Quantum Crystal, Stick"
      ],
      "description_it": [
-      "Crea Pugnale quantistico (crafting).",
+      "Crea Pugnale quantistico (fabbricazione).",
       "Ingredienti: Cristallo quantico, Bastone"
      ],
      "depth": 18,
@@ -7889,7 +7889,7 @@
       "From: Quantum Crystal, Stick"
      ],
      "description_it": [
-      "Crea Alabarda quantistica (crafting).",
+      "Crea Alabarda quantistica (fabbricazione).",
       "Ingredienti: Cristallo quantico, Bastone"
      ],
      "depth": 18,
@@ -7929,7 +7929,7 @@
       "From: Quantum Crystal"
      ],
      "description_it": [
-      "Crea Elmo quantistico (crafting).",
+      "Crea Elmo quantistico (fabbricazione).",
       "Ingredienti: Cristallo quantico"
      ],
      "depth": 18,
@@ -7967,7 +7967,7 @@
       "From: Quantum Crystal, Stick"
      ],
      "description_it": [
-      "Crea Zappa quantistica (crafting).",
+      "Crea Zappa quantistica (fabbricazione).",
       "Ingredienti: Cristallo quantico, Bastone"
      ],
      "depth": 18,
@@ -8007,7 +8007,7 @@
       "From: Quantum Crystal, Stick"
      ],
      "description_it": [
-      "Crea Pala quantistica (crafting).",
+      "Crea Pala quantistica (fabbricazione).",
       "Ingredienti: Cristallo quantico, Bastone"
      ],
      "depth": 18,
@@ -8047,7 +8047,7 @@
       "From: Quantum Crystal, Stick"
      ],
      "description_it": [
-      "Crea Lancia quantistica (crafting).",
+      "Crea Lancia quantistica (fabbricazione).",
       "Ingredienti: Cristallo quantico, Bastone"
      ],
      "depth": 18,
@@ -8087,7 +8087,7 @@
       "From: Quantum Crystal, Stick"
      ],
      "description_it": [
-      "Crea Spada quantistica (crafting).",
+      "Crea Spada quantistica (fabbricazione).",
       "Ingredienti: Cristallo quantico, Bastone"
      ],
      "depth": 18,
@@ -8191,7 +8191,7 @@
      "ns": "advanced_ae",
      "item": "advanced_ae:quantum_infused_dust",
      "title": "Gather: Quantum Infused Dust",
-     "title_it": "Raccogli: Quantum Infused Dust",
+     "title_it": "Raccogli: Quantum Infused Polvere",
      "description": [
       "Collect 8 Quantum Infused Dust.",
       "Raw materials feed every recipe of this Age."
@@ -8227,7 +8227,7 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:aethersent_ingot",
      "title": "Gather: Aethersent Ingot",
-     "title_it": "Raccogli: Aethersent Ingot",
+     "title_it": "Raccogli: Aethersent Lingotto",
      "description": [
       "Collect 8 Aethersent Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -8263,7 +8263,7 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:amaramber_ingot",
      "title": "Gather: Amaramber Ingot",
-     "title_it": "Raccogli: Amaramber Ingot",
+     "title_it": "Raccogli: Amaramber Lingotto",
      "description": [
       "Collect 8 Amaramber Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -8299,7 +8299,7 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:blue_starlight_crystal_shard",
      "title": "Gather: Blue Starlight Crystal Shard",
-     "title_it": "Raccogli: Blue Starlight Crystal Shard",
+     "title_it": "Raccogli: Blue Starlight Cristallo Frammento",
      "description": [
       "Collect 4 Blue Starlight Crystal Shard.",
       "Raw materials feed every recipe of this Age."
@@ -8335,7 +8335,7 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:deepsilver_ingot",
      "title": "Gather: Deepsilver Ingot",
-     "title_it": "Raccogli: Deepsilver Ingot",
+     "title_it": "Raccogli: Deepsilver Lingotto",
      "description": [
       "Collect 8 Deepsilver Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -8371,7 +8371,7 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:glacite_shard",
      "title": "Gather: Glacite Shard",
-     "title_it": "Raccogli: Glacite Shard",
+     "title_it": "Raccogli: Glacite Frammento",
      "description": [
       "Collect 4 Glacite Shard.",
       "Raw materials feed every recipe of this Age."
@@ -8407,7 +8407,7 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:golem_steel_ingot",
      "title": "Gather: Golem Steel Ingot",
-     "title_it": "Raccogli: Golem Steel Ingot",
+     "title_it": "Raccogli: Golem Acciaio Lingotto",
      "description": [
       "Collect 8 Golem Steel Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -8479,7 +8479,7 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:oxidized_golem_steel_ingot",
      "title": "Gather: Oxidized Golem Steel Ingot",
-     "title_it": "Raccogli: Oxidized Golem Steel Ingot",
+     "title_it": "Raccogli: Oxidized Golem Acciaio Lingotto",
      "description": [
       "Collect 8 Oxidized Golem Steel Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -8515,7 +8515,7 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:raw_aethersent",
      "title": "Gather: Raw Aethersent",
-     "title_it": "Raccogli: Raw Aethersent",
+     "title_it": "Raccogli: Grezzo Aethersent",
      "description": [
       "Collect 8 Raw Aethersent.",
       "Raw materials feed every recipe of this Age."
@@ -8551,7 +8551,7 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:raw_amaramber",
      "title": "Gather: Raw Amaramber",
-     "title_it": "Raccogli: Raw Amaramber",
+     "title_it": "Raccogli: Grezzo Amaramber",
      "description": [
       "Collect 8 Raw Amaramber.",
       "Raw materials feed every recipe of this Age."
@@ -8587,7 +8587,7 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:red_starlight_crystal_shard",
      "title": "Gather: Red Starlight Crystal Shard",
-     "title_it": "Raccogli: Red Starlight Crystal Shard",
+     "title_it": "Raccogli: Red Starlight Cristallo Frammento",
      "description": [
       "Collect 4 Red Starlight Crystal Shard.",
       "Raw materials feed every recipe of this Age."
@@ -8695,7 +8695,7 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:thermal_springstone_ingot",
      "title": "Gather: Thermal Springstone Ingot",
-     "title_it": "Raccogli: Thermal Springstone Ingot",
+     "title_it": "Raccogli: Thermal Springstone Lingotto",
      "description": [
       "Collect 8 Thermal Springstone Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -8767,7 +8767,7 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:thioquartz_shard",
      "title": "Gather: Thioquartz Shard",
-     "title_it": "Raccogli: Thioquartz Shard",
+     "title_it": "Raccogli: Thioquartz Frammento",
      "description": [
       "Collect 4 Thioquartz Shard.",
       "Raw materials feed every recipe of this Age."
@@ -8803,7 +8803,7 @@
      "ns": "eternal_starlight",
      "item": "eternal_starlight:unrealium_ingot",
      "title": "Gather: Unrealium Ingot",
-     "title_it": "Raccogli: Unrealium Ingot",
+     "title_it": "Raccogli: Unrealium Lingotto",
      "description": [
       "Collect 8 Unrealium Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -8839,7 +8839,7 @@
      "ns": "extendedae",
      "item": "extendedae:entro_crystal",
      "title": "Gather: Entro Crystal",
-     "title_it": "Raccogli: Entro Crystal",
+     "title_it": "Raccogli: Entro Cristallo",
      "description": [
       "Collect 4 Entro Crystal.",
       "Raw materials feed every recipe of this Age."
@@ -8875,7 +8875,7 @@
      "ns": "extendedae",
      "item": "extendedae:entro_dust",
      "title": "Gather: Entro Dust",
-     "title_it": "Raccogli: Entro Dust",
+     "title_it": "Raccogli: Entro Polvere",
      "description": [
       "Collect 8 Entro Dust.",
       "Raw materials feed every recipe of this Age."
@@ -8911,7 +8911,7 @@
      "ns": "extendedae",
      "item": "extendedae:entro_ingot",
      "title": "Gather: Entro Infused Ingot",
-     "title_it": "Raccogli: Entro Infused Ingot",
+     "title_it": "Raccogli: Entro Infused Lingotto",
      "description": [
       "Collect 8 Entro Infused Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -8983,7 +8983,7 @@
      "ns": "mekanism_extras",
      "item": "mekanism_extras:dust_naquadah",
      "title": "Gather: Naquadah Dust",
-     "title_it": "Raccogli: Naquadah Dust",
+     "title_it": "Raccogli: Naquadah Polvere",
      "description": [
       "Collect 8 Naquadah Dust.",
       "Raw materials feed every recipe of this Age."
@@ -9019,7 +9019,7 @@
      "ns": "mekanism_extras",
      "item": "mekanism_extras:dust_radiance",
      "title": "Gather: Radiance Dust",
-     "title_it": "Raccogli: Radiance Dust",
+     "title_it": "Raccogli: Radiance Polvere",
      "description": [
       "Collect 8 Radiance Dust.",
       "Raw materials feed every recipe of this Age."
@@ -9055,7 +9055,7 @@
      "ns": "mekanism_extras",
      "item": "mekanism_extras:ingot_naquadah",
      "title": "Gather: Naquadah Ingot",
-     "title_it": "Raccogli: Naquadah Ingot",
+     "title_it": "Raccogli: Naquadah Lingotto",
      "description": [
       "Collect 8 Naquadah Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -9091,7 +9091,7 @@
      "ns": "mekanism_extras",
      "item": "mekanism_extras:raw_naquadah",
      "title": "Gather: Raw Naquadah",
-     "title_it": "Raccogli: Raw Naquadah",
+     "title_it": "Raccogli: Grezzo Naquadah",
      "description": [
       "Collect 8 Raw Naquadah.",
       "Raw materials feed every recipe of this Age."
@@ -9273,7 +9273,7 @@
      "entity": "bosses_of_mass_destruction:void_blossom",
      "boss": true,
      "title": "Defeat Void Blossom",
-     "title_it": "Sconfiggi Void Blossom",
+     "title_it": "Sconfiggi Vuoto Blossom",
      "description": [
       "Defeat Void Blossom.",
       "Prepare armor and food before you go."
@@ -9458,7 +9458,7 @@
      "entity": "eternal_starlight:lonestar_skeleton",
      "boss": false,
      "title": "Hunt: Lonestar Skeleton",
-     "title_it": "Caccia: Lonestar Skeleton",
+     "title_it": "Caccia: Lonestar Scheletro",
      "description": [
       "Defeat 5 Lonestar Skeleton.",
       "Hostile creatures guard the best resources."
@@ -9495,7 +9495,7 @@
      "entity": "eternal_starlight:lunar_monstrosity",
      "boss": true,
      "title": "Defeat Lunar Monstrosity",
-     "title_it": "Sconfiggi Lunar Monstrosity",
+     "title_it": "Sconfiggi Lunare Monstrosity",
      "description": [
       "Defeat Lunar Monstrosity.",
       "Prepare armor and food before you go."
@@ -9532,7 +9532,7 @@
      "entity": "eternal_starlight:nightfall_spider",
      "boss": false,
      "title": "Hunt: Nightfall Spider",
-     "title_it": "Caccia: Nightfall Spider",
+     "title_it": "Caccia: Nightfall Ragno",
      "description": [
       "Defeat 5 Nightfall Spider.",
       "Hostile creatures guard the best resources."
@@ -9936,7 +9936,7 @@
      "biome": "ad_astra:glacio_ice_peaks",
      "dimension": "ad_astra:glacio",
      "title": "Discover: Glacio Ice Peaks",
-     "title_it": "Scopri: Glacio Ice Peaks",
+     "title_it": "Scopri: Glacio Ghiaccio Picchi",
      "description": [
       "Find the Glacio Ice Peaks biome (Glacio).",
       "Nature's Compass can point the way."
@@ -9972,7 +9972,7 @@
      "biome": "ad_astra:glacio_snowy_barrens",
      "dimension": "ad_astra:glacio",
      "title": "Discover: Glacio Snowy Barrens",
-     "title_it": "Scopri: Glacio Snowy Barrens",
+     "title_it": "Scopri: Glacio Innevato Barrens",
      "description": [
       "Find the Glacio Snowy Barrens biome (Glacio).",
       "Nature's Compass can point the way."
@@ -10007,14 +10007,14 @@
      "ns": "ad_astra",
      "biome": "ad_astra:orbit",
      "dimension": "ad_astra:glacio_orbit",
-     "title": "Discover: Space (Ad Astra)",
-     "title_it": "Scopri: Space (Ad Astra)",
+     "title": "Discover: Space (Glacio Orbit)",
+     "title_it": "Scopri: Spazio (Orbita di Glacio)",
      "description": [
       "Find the Space biome (Glacio Orbit).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Space (Glacio Orbit).",
+      "Trova il bioma Space (Orbita di Glacio).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10050,7 +10050,7 @@
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Martian Canyon Creek (Mars).",
+      "Trova il bioma Martian Canyon Creek (Marte).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10086,7 +10086,7 @@
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Martian Polar Caps (Mars).",
+      "Trova il bioma Martian Polar Caps (Marte).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10122,7 +10122,7 @@
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Martian Wastelands (Mars).",
+      "Trova il bioma Martian Wastelands (Marte).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10151,14 +10151,14 @@
      "ns": "ad_astra",
      "biome": "ad_astra:orbit",
      "dimension": "ad_astra:mars_orbit",
-     "title": "Discover: Space (Ad Astra)",
-     "title_it": "Scopri: Space (Ad Astra)",
+     "title": "Discover: Space (Mars Orbit)",
+     "title_it": "Scopri: Spazio (Orbita di Marte)",
      "description": [
       "Find the Space biome (Mars Orbit).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Space (Mars Orbit).",
+      "Trova il bioma Space (Orbita di Marte).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10194,7 +10194,7 @@
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Mercury Deltas (Mercury).",
+      "Trova il bioma Mercury Deltas (Mercurio).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10223,14 +10223,14 @@
      "ns": "ad_astra",
      "biome": "ad_astra:orbit",
      "dimension": "ad_astra:mercury_orbit",
-     "title": "Discover: Space (Ad Astra)",
-     "title_it": "Scopri: Space (Ad Astra)",
+     "title": "Discover: Space (Mercury Orbit)",
+     "title_it": "Scopri: Spazio (Orbita di Mercurio)",
      "description": [
       "Find the Space biome (Mercury Orbit).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Space (Mercury Orbit).",
+      "Trova il bioma Space (Orbita di Mercurio).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10266,7 +10266,7 @@
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Infernal Venus Barrens (Venus).",
+      "Trova il bioma Infernal Venus Barrens (Venere).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10302,7 +10302,7 @@
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Venus Wastelands (Venus).",
+      "Trova il bioma Venus Wastelands (Venere).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10331,14 +10331,14 @@
      "ns": "ad_astra",
      "biome": "ad_astra:orbit",
      "dimension": "ad_astra:venus_orbit",
-     "title": "Discover: Space (Ad Astra)",
-     "title_it": "Scopri: Space (Ad Astra)",
+     "title": "Discover: Space (Venus Orbit)",
+     "title_it": "Scopri: Spazio (Orbita di Venere)",
      "description": [
       "Find the Space biome (Venus Orbit).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Space (Venus Orbit).",
+      "Trova il bioma Space (Orbita di Venere).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -10368,7 +10368,7 @@
      "biome": "eternal_starlight:crystallized_desert",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Crystallized Desert",
-     "title_it": "Scopri: Crystallized Desert",
+     "title_it": "Scopri: Crystallized Deserto",
      "description": [
       "Find the Crystallized Desert biome (Starlight).",
       "Nature's Compass can point the way."
@@ -10404,7 +10404,7 @@
      "biome": "eternal_starlight:dark_swamp",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Dark Swamp",
-     "title_it": "Scopri: Dark Swamp",
+     "title_it": "Scopri: Oscuro Palude",
      "description": [
       "Find the Dark Swamp biome (Starlight).",
       "Nature's Compass can point the way."
@@ -10440,7 +10440,7 @@
      "biome": "eternal_starlight:ether_river",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Ether River",
-     "title_it": "Scopri: Ether River",
+     "title_it": "Scopri: Ether Fiume",
      "description": [
       "Find the Ether River biome (Starlight).",
       "Nature's Compass can point the way."
@@ -10512,7 +10512,7 @@
      "biome": "eternal_starlight:grim_shore",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Grim Shore",
-     "title_it": "Scopri: Grim Shore",
+     "title_it": "Scopri: Grim Riva",
      "description": [
       "Find the Grim Shore biome (Starlight).",
       "Nature's Compass can point the way."
@@ -10548,7 +10548,7 @@
      "biome": "eternal_starlight:icy_sea",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Icy Sea (Eternal Starlight)",
-     "title_it": "Scopri: Icy Sea (Eternal Starlight)",
+     "title_it": "Scopri: Ghiacciato Mare (Eternal Starlight)",
      "description": [
       "Find the Icy Sea biome (Starlight).",
       "Nature's Compass can point the way."
@@ -10620,7 +10620,7 @@
      "biome": "eternal_starlight:lush_shallow_sea",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Lush Shallow Sea",
-     "title_it": "Scopri: Lush Shallow Sea",
+     "title_it": "Scopri: Rigoglioso Shallow Mare",
      "description": [
       "Find the Lush Shallow Sea biome (Starlight).",
       "Nature's Compass can point the way."
@@ -10656,7 +10656,7 @@
      "biome": "eternal_starlight:permafrost_peaks",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Permafrost Peaks",
-     "title_it": "Scopri: Permafrost Peaks",
+     "title_it": "Scopri: Permafrost Picchi",
      "description": [
       "Find the Permafrost Peaks biome (Starlight).",
       "Nature's Compass can point the way."
@@ -10692,7 +10692,7 @@
      "biome": "eternal_starlight:scarlet_forest",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Scarlet Forest",
-     "title_it": "Scopri: Scarlet Forest",
+     "title_it": "Scopri: Scarlatto Foresta",
      "description": [
       "Find the Scarlet Forest biome (Starlight).",
       "Nature's Compass can point the way."
@@ -10728,7 +10728,7 @@
      "biome": "eternal_starlight:shimmer_river",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Shimmer River",
-     "title_it": "Scopri: Shimmer River",
+     "title_it": "Scopri: Shimmer Fiume",
      "description": [
       "Find the Shimmer River biome (Starlight).",
       "Nature's Compass can point the way."
@@ -10800,7 +10800,7 @@
      "biome": "eternal_starlight:spiral_kelp_forest",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Spiral Kelp Forest",
-     "title_it": "Scopri: Spiral Kelp Forest",
+     "title_it": "Scopri: Spiral Kelp Foresta",
      "description": [
       "Find the Spiral Kelp Forest biome (Starlight).",
       "Nature's Compass can point the way."
@@ -10836,7 +10836,7 @@
      "biome": "eternal_starlight:starlight_dense_forest",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Starlight Dense Forest",
-     "title_it": "Scopri: Starlight Dense Forest",
+     "title_it": "Scopri: Starlight Dense Foresta",
      "description": [
       "Find the Starlight Dense Forest biome (Starlight).",
       "Nature's Compass can point the way."
@@ -10872,7 +10872,7 @@
      "biome": "eternal_starlight:starlight_forest",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Starlight Forest",
-     "title_it": "Scopri: Starlight Forest",
+     "title_it": "Scopri: Starlight Foresta",
      "description": [
       "Find the Starlight Forest biome (Starlight).",
       "Nature's Compass can point the way."
@@ -10908,7 +10908,7 @@
      "biome": "eternal_starlight:starlight_permafrost_forest",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Starlight Permafrost Forest",
-     "title_it": "Scopri: Starlight Permafrost Forest",
+     "title_it": "Scopri: Starlight Permafrost Foresta",
      "description": [
       "Find the Starlight Permafrost Forest biome (Starlight).",
       "Nature's Compass can point the way."
@@ -10980,7 +10980,7 @@
      "biome": "eternal_starlight:starlit_sea",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Starlit Sea",
-     "title_it": "Scopri: Starlit Sea",
+     "title_it": "Scopri: Starlit Mare",
      "description": [
       "Find the Starlit Sea biome (Starlight).",
       "Nature's Compass can point the way."
@@ -11016,7 +11016,7 @@
      "biome": "eternal_starlight:starlit_sky",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Starlit Sky",
-     "title_it": "Scopri: Starlit Sky",
+     "title_it": "Scopri: Starlit Celeste",
      "description": [
       "Find the Starlit Sky biome (Starlight).",
       "Nature's Compass can point the way."
@@ -11088,7 +11088,7 @@
      "biome": "eternal_starlight:torreya_forest",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Torreya Forest",
-     "title_it": "Scopri: Torreya Forest",
+     "title_it": "Scopri: Torreya Foresta",
      "description": [
       "Find the Torreya Forest biome (Starlight).",
       "Nature's Compass can point the way."
@@ -11124,7 +11124,7 @@
      "biome": "eternal_starlight:umbral_plains",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Umbral Plains",
-     "title_it": "Scopri: Umbral Plains",
+     "title_it": "Scopri: Umbral Pianure",
      "description": [
       "Find the Umbral Plains biome (Starlight).",
       "Nature's Compass can point the way."
@@ -11160,7 +11160,7 @@
      "biome": "eternal_starlight:warm_shore",
      "dimension": "eternal_starlight:starlight",
      "title": "Discover: Warm Shore",
-     "title_it": "Scopri: Warm Shore",
+     "title_it": "Scopri: Warm Riva",
      "description": [
       "Find the Warm Shore biome (Starlight).",
       "Nature's Compass can point the way."
@@ -11229,7 +11229,7 @@
      "ns": "ad_astra",
      "structure": "ad_astra:mars_temple",
      "title": "Locate: Mars Temple",
-     "title_it": "Trova: Mars Temple",
+     "title_it": "Trova: Mars Tempio",
      "description": [
       "Find a Mars Temple (Ad Astra).",
       "Explorer's Compass can locate structures."
@@ -11264,7 +11264,7 @@
      "ns": "ad_astra",
      "structure": "ad_astra:pygro_tower",
      "title": "Locate: Pygro Tower",
-     "title_it": "Trova: Pygro Tower",
+     "title_it": "Trova: Pygro Torre",
      "description": [
       "Find a Pygro Tower (Ad Astra).",
       "Explorer's Compass can locate structures."
@@ -11299,7 +11299,7 @@
      "ns": "ad_astra",
      "structure": "ad_astra:pygro_village",
      "title": "Locate: Pygro Village",
-     "title_it": "Trova: Pygro Village",
+     "title_it": "Trova: Pygro Villaggio",
      "description": [
       "Find a Pygro Village (Ad Astra).",
       "Explorer's Compass can locate structures."
@@ -11439,7 +11439,7 @@
      "ns": "bosses_of_mass_destruction",
      "structure": "bosses_of_mass_destruction:void_blossom",
      "title": "Locate: Void Blossom",
-     "title_it": "Trova: Void Blossom",
+     "title_it": "Trova: Vuoto Blossom",
      "description": [
       "Find a Void Blossom (Bosses of Mass Destruction).",
       "Explorer's Compass can locate structures."
@@ -11474,7 +11474,7 @@
      "ns": "eternal_starlight",
      "structure": "eternal_starlight:cursed_garden",
      "title": "Locate: Cursed Garden",
-     "title_it": "Trova: Cursed Garden",
+     "title_it": "Trova: Maledetto Giardino",
      "description": [
       "Find a Cursed Garden (Eternal Starlight).",
       "Explorer's Compass can locate structures."
@@ -11509,7 +11509,7 @@
      "ns": "eternal_starlight",
      "structure": "eternal_starlight:golem_forge",
      "title": "Locate: Golem Forge",
-     "title_it": "Trova: Golem Forge",
+     "title_it": "Trova: Golem Fucina",
      "description": [
       "Find a Golem Forge (Eternal Starlight).",
       "Explorer's Compass can locate structures."
@@ -11544,7 +11544,7 @@
      "ns": "eternal_starlight",
      "structure": "eternal_starlight:portal_ruins_cold",
      "title": "Locate: Portal Ruins",
-     "title_it": "Trova: Portal Ruins",
+     "title_it": "Trova: Portale Rovine",
      "description": [
       "Find a Portal Ruins (Eternal Starlight).",
       "Explorer's Compass can locate structures."
@@ -11579,7 +11579,7 @@
      "ns": "eternal_starlight",
      "structure": "eternal_starlight:portal_ruins_common",
      "title": "Locate: Portal Ruins Common",
-     "title_it": "Trova: Portal Ruins Common",
+     "title_it": "Trova: Portale Rovine Common",
      "description": [
       "Find a Portal Ruins Common (Eternal Starlight).",
       "Explorer's Compass can locate structures."
@@ -11614,7 +11614,7 @@
      "ns": "eternal_starlight",
      "structure": "eternal_starlight:stranghoul_den",
      "title": "Locate: Stranghoul Den",
-     "title_it": "Trova: Stranghoul Den",
+     "title_it": "Trova: Stranghoul Tana",
      "description": [
       "Find a Stranghoul Den (Eternal Starlight).",
       "Explorer's Compass can locate structures."

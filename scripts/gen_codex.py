@@ -29,6 +29,7 @@ import collections
 import glob
 import hashlib
 import json
+import lzma
 import re
 from collections import defaultdict
 import sys
@@ -69,11 +70,22 @@ def stable_id(key: str) -> int:
     return raw or 1
 
 
+def _read_reg_text(name: str, root: Path = REG) -> str | None:
+    p = root / name
+    if p.is_file():
+        return p.read_text(encoding="utf-8")
+    xz = ROOT / "ci" / "registry" / (name + ".xz")
+    if xz.is_file():
+        with lzma.open(xz, "rt", encoding="utf-8") as fh:
+            return fh.read()
+    return None
+
+
 def tsv(name):
-    p = REG / name
-    if not p.exists():
-        raise SystemExit(f"missing {p} - run /oalgocraft dump on a server with the current pack")
-    rows = p.read_text(encoding="utf-8").splitlines()
+    text = _read_reg_text(name)
+    if text is None:
+        raise SystemExit(f"missing {REG / name} and ci/registry/{name}.xz - run /oalgocraft dump")
+    rows = text.splitlines()
     head = rows[0].split("\t")
     return [dict(zip(head, r.split("\t"))) for r in rows[1:] if r]
 
@@ -98,7 +110,7 @@ class Data:
         self.dim_biomes = collections.defaultdict(set)
         for r in tsv("dimension_biomes.tsv"):
             self.dim_biomes[r["dimension"]].add(r["biome"])
-        self.structures = [l.strip() for l in (REG / "structures.txt").read_text(encoding="utf-8").splitlines() if l.strip()]
+        self.structures = [l.strip() for l in (_read_reg_text("structures.txt") or "").splitlines() if l.strip()]
         self.structure_dims = structure_ages.load_registry() or {}
         self.structure_rules = structure_ages.StructureRules()
         self.en = json.loads((REG / "names_en_us.json").read_text(encoding="utf-8"))
@@ -137,6 +149,7 @@ def mod_display_names():
             name = re.search(r'displayName\s*=\s*"([^"]+)"', block)
             if mid and name and "${" not in name.group(1):
                 out.setdefault(mid.group(1), clean(name.group(1)))
+    out.update(MOD_DISPLAY_OVERRIDES)
     return out
 
 
@@ -224,9 +237,59 @@ LANDMARK_NOISE = re.compile(r"(^|_)(small|medium|large|big|huge|tiny|mini|normal
                             r"crimson|warped|basalt|soul|sand|red|variant|var|v|alt|type|style|ruined)(?=_|$)")
 
 
-# Creatures that only exist as someone's summon, clone or projectile cannot be hunted in the wild.
+# Creatures that only exist as someone's summon, clone, sub-part, or technical variant cannot be hunted normally.
 SUMMONED = re.compile(r"(servant|lackey|controlled|summoned|minion|_ally|^ally_|familiar|clone|illusion|"
-                      r"phantom_?spirit|spectral|_projectile|_bolt|_spell|tamed|companion|decoy|totem_)")
+                      r"phantom_?spirit|spectral|_projectile|_bolt|_spell|tamed|companion|decoy|totem_|"
+                      r"totemic_wall|totemic_bomb|guardian_wither|pile_of_bones|riding_felsteed|"
+                      r"lord_pumpkinhead_head|missionary_raider|_not_despawn|_copy$|_withouta?_horse|"
+                      r"_stage_2$|_head$|_part$|_tentacle$|_fireball$|_left$|_right$)")
+BESTIARY_EXCLUDE_EXACT = {
+    "goety:black_wolf",        # duplicate of goety:hostile_black_wolf
+    "goety:redstone_golem",    # duplicate of goety:hostile_redstone_golem
+}
+KNOWN_BOSSES = {
+    "draconicevolution:draconic_guardian",
+    "aquamirae:captain_cornelia",
+    "legendary_monsters:overgrown_colossus",
+    "legendary_monsters:ancient_guardian",
+    "legendary_monsters:withered_abomination",
+    "legendary_monsters:frostbitten_golem",
+    "bloxysstructures:inferno_hydra",
+    "bloxysstructures:mushroom_king",
+    "bloxysstructures:quantum_guardian",
+}
+ENTITY_AGE_OVERRIDES = {
+    "legendary_monsters:overgrown_colossus": 9,
+}
+MOD_DISPLAY_OVERRIDES = {
+    "cataclysm": "Cataclysm",
+    "mes": "Moog's End Structures",
+    "mvs": "Moog's Voyager Structures",
+    "trek": "Trek",
+    "nova_structures": "Nova Structures",
+    "towns_and_towers": "Towns and Towers",
+    "legendary_monsters": "Legendary Monsters",
+    "battle_towers": "Battle Towers",
+}
+UNPACK_SUFFIXES = ("_block", "_sack", "_crate", "_slab", "_wall", "_stairs", "_gear", "_bale")
+
+
+def _recipe_penalty(item: str, rtype: str, ing: list[str]) -> int:
+    """Penalize reverse block/slab/sack->base unpack recipes so forward crafting/smelting routes win."""
+    if len(ing) == 1:
+        src = ing[0].split(":", 1)[-1]
+        dst = item.split(":", 1)[-1]
+        if any(src.endswith(s) for s in UNPACK_SUFFIXES) and not any(dst.endswith(s) for s in UNPACK_SUFFIXES):
+            return 1
+    return 0
+
+
+def _age_chapter_icon(kind: str, age: int, default_icon: str) -> str:
+    if kind == "resources" and age < 5:
+        return {1: "minecraft:flint", 2: "minecraft:coal", 3: "minecraft:copper_ingot", 4: "mekanism:ingot_bronze"}[age]
+    if kind == "bestiary" and age < 5:
+        return "minecraft:wooden_sword" if age == 1 else "minecraft:stone_sword"
+    return default_icon
 DUNGEON_WORDS = re.compile(r"(dungeon|castle|fortress|keep|citadel|stronghold|catacomb|crypt|tomb|lair|sanctum|"
                            r"arena|labyrinth|maze|temple|monastery|cathedral|ziggurat|pyramid|mineshaft|prison|"
                            r"vault|bastion|outpost|fort|tower|blimp|airship)")
@@ -278,9 +341,11 @@ def build(d: Data):
         for rtype, ing in d.recipes.get(item, []):
             if not ing or item in ing:
                 continue
-            a = max([d.age.get(item, 16)] + [d.age.get(i, 16) for i in ing])
-            if best is None or a < best[0] or (a == best[0] and len(ing) < len(best[2])):
-                best = (a, rtype, ing)
+            m_age = recipe_machine_age(rtype, d.ns_age)
+            a = max([d.age.get(item, 16), m_age] + [d.age.get(i, 16) for i in ing])
+            pen = _recipe_penalty(item, rtype, ing)
+            if best is None or (a, pen, len(ing)) < (best[0], best[3], len(best[2])):
+                best = (a, rtype, ing, pen)
         if best and best[0] <= 16:
             craft_age[item], chosen[item] = best[0], (best[1], best[2])
 
@@ -340,21 +405,24 @@ def build(d: Data):
             if n and n[0]:
                 ing_names.append(n)
         station = rtype.split(":")[-1].replace("_", " ")
+        station_it = translate_station_it(station)
+        it_label = localize_noun_it(it, "workshop") if it == en else it
         en_d = [f"Make {en} ({station}).",
                 ("From: " + ", ".join(n[0] for n in ing_names[:6])) if ing_names else "Check the recipe viewer for the recipe."]
-        it_d = [f"Crea {it} ({station}).",
-                ("Ingredienti: " + ", ".join(n[1] for n in ing_names[:6])) if ing_names else "Controlla la ricetta nel visualizzatore."]
+        it_d = [f"Crea {it_label} ({station_it}).",
+                ("Ingredienti: " + ", ".join((localize_noun_it(n[1], "workshop") if n[1] == n[0] else n[1]) for n in ing_names[:6])) if ing_names else "Controlla la ricetta nel visualizzatore."]
         add({"kind": "workshop", "key": "cx_w_" + re.sub(r"[^a-z0-9]+", "_", item), "age": craft_age[item],
-             "ns": item.split(":")[0], "item": item, "title": f"Craft: {en}", "title_it": f"Crea: {it}",
+             "ns": item.split(":")[0], "item": item, "title": f"Craft: {en}", "title_it": f"Crea: {it_label}",
              "description": en_d, "description_it": it_d, "depth": depth.get(item, 1),
              "ingredients": list(dict.fromkeys(ing)), "tasks": [{"type": "item", "item": item, "count": 1}],
              "rewards": [{"type": "xp", "amount": 4 + 2 * craft_age[item]}]})
     for item, (age, count) in sorted(gather.items()):
         en, it = items_ok[item]
+        it_label = localize_noun_it(it, "resources") if it == en else it
         add({"kind": "resources", "key": "cx_g_" + re.sub(r"[^a-z0-9]+", "_", item), "age": age,
-             "ns": item.split(":")[0], "item": item, "title": f"Gather: {en}", "title_it": f"Raccogli: {it}",
+             "ns": item.split(":")[0], "item": item, "title": f"Gather: {en}", "title_it": f"Raccogli: {it_label}",
              "description": [f"Collect {count} {en}.", "Raw materials feed every recipe of this Age."],
-             "description_it": [f"Raccogli {count} {it}.", "Le materie prime alimentano le ricette di questa Età."],
+             "description_it": [f"Raccogli {count} {it_label}.", "Le materie prime alimentano le ricette di questa Età."],
              "depth": 0, "ingredients": [], "tasks": [{"type": "item", "item": item, "count": count}],
              "rewards": [{"type": "xp", "amount": 5 + 2 * age}]})
 
@@ -368,22 +436,30 @@ def build(d: Data):
         if e.get("category") != "monster" or e.get("summonable") != "true":
             continue
         en, it = d.name(("entity",), eid)
-        if not en or TECHNICAL.search(path) or SUMMONED.search(path):
+        if not en or TECHNICAL.search(path) or SUMMONED.search(path) or eid in BESTIARY_EXCLUDE_EXACT:
             continue
         tags = set(filter(None, e.get("tags", "").split(",")))
-        boss = "c:bosses" in tags or "forge:bosses" in tags or path in ("wither", "ender_dragon", "warden", "elder_guardian")
-        if ns == "minecraft":
+        boss = (
+            eid in KNOWN_BOSSES
+            or "c:bosses" in tags
+            or "forge:bosses" in tags
+            or path in ("wither", "ender_dragon", "warden", "elder_guardian")
+        )
+        if eid in ENTITY_AGE_OVERRIDES:
+            age = ENTITY_AGE_OVERRIDES[eid]
+        elif ns == "minecraft":
             age = MC_ENTITY_AGE.get(path, 1)
         else:
             age = max(int(d.ns_age.get(ns, 16)), d.ns_dim_age.get(ns, 0))
         age = max(1, min(age, 16))
         count = 1 if boss else 5
+        it_label = localize_noun_it(it, "bestiary") if it == en else it
         add({"kind": "bestiary", "key": "cx_k_" + re.sub(r"[^a-z0-9]+", "_", eid), "age": age, "ns": ns,
              "entity": eid, "boss": boss,
-             "title": (f"Defeat {en}" if boss else f"Hunt: {en}"), "title_it": (f"Sconfiggi {it}" if boss else f"Caccia: {it}"),
+             "title": (f"Defeat {en}" if boss else f"Hunt: {en}"), "title_it": (f"Sconfiggi {it_label}" if boss else f"Caccia: {it_label}"),
              "description": [(f"Defeat {en}." if boss else f"Defeat {count} {en}."),
                              "Prepare armor and food before you go." if boss else "Hostile creatures guard the best resources."],
-             "description_it": [(f"Sconfiggi {it}." if boss else f"Sconfiggi {count} {it}."),
+             "description_it": [(f"Sconfiggi {it_label}." if boss else f"Sconfiggi {count} {it_label}."),
                                 "Prepara armatura e cibo prima di partire." if boss else "Le creature ostili sorvegliano le risorse migliori."],
              "depth": 0, "ingredients": [], "tasks": [{"type": "kill", "entity": eid, "count": count}],
              "rewards": [{"type": "xp", "amount": (60 + 10 * age) if boss else (8 + 3 * age)}]})
@@ -393,15 +469,17 @@ def build(d: Data):
             continue
         age = d.dim_age[dim]
         dim_en = dim.split(":")[1].replace("_", " ").title()
+        dim_it = DIM_IT.get(dim_en.lower(), dim_en)
         for b in sorted(biomes):
             en, it = d.name(("biome",), b)
             if not en:
                 continue
+            it_label = localize_noun_it(it, "atlas") if it == en else it
             add({"kind": "atlas", "key": "cx_b_" + re.sub(r"[^a-z0-9]+", "_", dim + "_" + b), "age": age,
                  "ns": b.split(":")[0], "biome": b, "dimension": dim,
-                 "title": f"Discover: {en}", "title_it": f"Scopri: {it}",
+                 "title": f"Discover: {en}", "title_it": f"Scopri: {it_label}",
                  "description": [f"Find the {en} biome ({dim_en}).", "Nature's Compass can point the way."],
-                 "description_it": [f"Trova il bioma {it} ({dim_en}).", "La Bussola della Natura può indicarti la strada."],
+                 "description_it": [f"Trova il bioma {it_label} ({dim_it}).", "La Bussola della Natura può indicarti la strada."],
                  "depth": 0, "ingredients": [], "tasks": [{"type": "biome", "biome": b}],
                  "rewards": [{"type": "xp", "amount": 15 + 3 * age}]})
 
@@ -417,11 +495,12 @@ def build(d: Data):
         age = landmark_age(s, d.structure_rules, d.structure_dims.get(s), d.dim_age)
         words = lkey.split(":", 1)[1].split("_")
         en = clean(" ".join(w for i, w in enumerate(words) if i == 0 or w != words[i - 1]).title())
+        it_label = localize_noun_it(en, "landmarks")
         mod = d.mod_names.get(ns, ns)
         add({"kind": "landmarks", "key": "cx_s_" + re.sub(r"[^a-z0-9]+", "_", s), "age": age, "ns": ns, "structure": s,
-             "title": f"Locate: {en}", "title_it": f"Trova: {en}",
+             "title": f"Locate: {en}", "title_it": f"Trova: {it_label}",
              "description": [f"Find a {en} ({mod}).", "Explorer's Compass can locate structures."],
-             "description_it": [f"Trova la struttura {en} ({mod}).", "La Bussola dell'Esploratore può localizzarla."],
+             "description_it": [f"Trova la struttura {it_label} ({mod}).", "La Bussola dell'Esploratore può localizzarla."],
              "depth": 0, "ingredients": [], "tasks": [{"type": "structure", "structure": s}],
              "rewards": [{"type": "xp", "amount": 25 + 4 * age}]})
     titles = collections.Counter(q["title"] for q in quests)
@@ -466,10 +545,11 @@ def organise(quests, d: Data):
             chapters.append({"slug": f"w_misc_{n}", "title": f"Workshop: Miscellany {n}", "title_it": f"Officina: Varie {n}",
                              "icon": chunk[0]["item"], "quests": chunk})
         for kind in KIND_CHAPTERS:
-            chapters += kind_chapters(kind, [q for q in qs if q["kind"] == kind])
+            chapters += kind_chapters(kind, [q for q in qs if q["kind"] == kind], age=age)
         for ch in chapters:
             wire(age, ch, by_item)
         out[age] = chapters
+    out.update(MOD_DISPLAY_OVERRIDES)
     return out
 
 
@@ -479,9 +559,10 @@ KIND_CHAPTERS = {"resources": ("Resources", "Risorse", "minecraft:raw_iron"),
                  "landmarks": ("Landmarks", "Luoghi notevoli", "minecraft:map")}
 
 
-def kind_chapters(kind, quests):
+def kind_chapters(kind, quests, age: int = 5):
     """One Age's Resources/Bestiary/Atlas/Landmarks quests in chapters of at most WORKSHOP_CHAPTER."""
     en, it, icon = KIND_CHAPTERS[kind]
+    icon = _age_chapter_icon(kind, age, icon)
     lst = sorted(quests, key=lambda q: (q["ns"], q["key"]))
     chapters = []
     for part in range(0, len(lst), WORKSHOP_CHAPTER):
@@ -517,41 +598,407 @@ def wire(age, ch, by_item):
 
 
 # ----------------------------------------------------------------------------------------------------------------
-# Consolidated Codex emission (16 clean chapters across 4 Chapter Groups, zero spam files, zero crossings)
+# Machine-Age gating, Italian station & noun localization, and Age-safe Codex bonus rewards
+CREATE_MECHANICAL_STATIONS = {
+    "haunting", "splashing", "seething", "sanding", "sandpaper_polishing", "crushing", "milling",
+    "pressing", "deploying", "compacting", "hydraulic_compacting", "filling", "emptying",
+    "mechanical_crafting", "sequenced_assembly", "basin_fermenting", "item_application",
+}
+CREATE_NAMESPACES = {
+    "create", "createaddition", "dndesires", "createmetallurgy", "create_central_kitchen",
+    "createbigcannons", "create_connected", "vintageimprovements",
+}
+
+
+def recipe_machine_age(rtype: str, ns_age: dict[str, int]) -> int:
+    """Earliest Age at which the crafting station/machine for `rtype` is actually available."""
+    ns, rpath = rtype.split(":", 1) if ":" in rtype else ("minecraft", rtype)
+    if ns == "minecraft":
+        if rpath in ("smithing", "smithing_transform", "smithing_trim"):
+            return 4
+        if rpath in ("blasting", "smoking"):
+            return 2
+        return 1
+    base = int(ns_age.get(ns, 1))
+    if ns in CREATE_NAMESPACES or (rpath in CREATE_MECHANICAL_STATIONS and ns != "farmersdelight"):
+        base = max(base, 8)
+    return max(1, min(base, 16))
+
+
 STATION_IT = {
-    "crafting": "banco da lavoro",
-    "crafting shaped": "banco da lavoro",
-    "crafting shapeless": "banco da lavoro",
-    "smelting": "fornace",
-    "blasting": "altoforno",
-    "smoking": "affumicatore",
-    "campfire cooking": "falò",
+    "crafting": "fabbricazione",
+    "crafting shaped": "fabbricazione",
+    "crafting shapeless": "fabbricazione",
+    "crafting table recipe": "banco da lavoro",
+    "smelting": "fusione",
+    "blasting": "fusione in altoforno",
+    "smoking": "affumicatura",
+    "campfire cooking": "cottura sul falò",
     "stonecutting": "tagliapietre",
     "smithing": "forgiatura",
     "smithing transform": "forgiatura",
+    "extreme smithing recipe": "forgiatura estrema",
     "haunting": "infestazione",
-    "pressing": "pressa meccanica",
-    "mixing": "miscelatore",
-    "compacting": "compattatore",
-    "crushing": "frantoio",
-    "milling": "macina",
+    "pressing": "pressatura",
+    "mixing": "miscelazione",
+    "compacting": "compattazione",
+    "hydraulic compacting": "compattazione idraulica",
+    "crushing": "frantumazione",
+    "milling": "macinazione",
     "splashing": "lavaggio",
-    "deploying": "deployer",
-    "cutting": "sega meccanica",
-    "filling": "riempitore",
-    "emptying": "svuotatore",
+    "deploying": "assemblaggio",
+    "cutting": "taglio",
+    "cutting board": "tagliere",
+    "woodcutting": "falegnameria",
+    "wire cutting": "taglio cavi",
+    "filling": "riempimento",
+    "emptying": "svuotamento",
     "sequenced assembly": "assemblaggio sequenziale",
-    "mechanical crafting": "crafting meccanico",
-    "sandpaper polishing": "lucidatura",
+    "mechanical crafting": "fabbricazione meccanica",
+    "sandpaper polishing": "levigatura",
     "item application": "applicazione",
     "metallurgic infusing": "infusione metallurgica",
     "enriching": "arricchimento",
     "compressing": "compressione",
+    "compressor recipe": "compressore",
     "combining": "combinazione",
     "infusion": "infusione",
     "alloy smelting": "fusione lega",
     "energizing": "energizzazione",
+    "cooking": "cottura",
+    "pot cooking": "cottura in pentola",
+    "stove": "fornello",
+    "roaster": "tostatore",
+    "enchanting apparatus": "apparato di incantamento",
+    "enchanting": "incantamento",
+    "imbuement": "impregnazione",
+    "ritual": "rituale",
+    "fusion crafting": "fabbricazione a fusione",
+    "worktable": "tavolo da lavoro",
+    "mixingcauldron": "calderone alchemico",
+    "cauldron": "calderone",
+    "cauldron brewing": "distillazione in calderone",
+    "crucible": "crogiolo",
+    "cursed infuser": "infusore maledetto",
+    "freezing": "congelamento",
+    "inscriber": "incisore",
+    "wine fermentation": "fermentazione del vino",
+    "apple fermenting": "fermentazione delle mele",
+    "fermenting": "fermentazione",
+    "basin fermenting": "fermentazione in vasca",
+    "apple mashing": "pigiatura delle mele",
+    "keg pouring": "spillatura",
+    "cheese": "caseificazione",
+    "charging": "carica",
+    "sanding": "sabbiatura",
+    "hammering": "martellatura",
+    "rolling": "laminazione",
+    "vat": "vasca di reazione",
+    "spirit fire": "fuoco spirituale",
+    "spirit trade": "scambio spirituale",
+    "seething": "ebollizione",
+    "mincer": "tritacarne",
+    "poison recipe": "ricetta alchemica",
+    "crafting bowl": "ciotola da cucina",
+    "drying rack": "essiccatoio",
+    "pulverize": "polverizzazione",
+    "dragon breathing": "soffio di drago",
+    "ending": "infusione dell'End",
+    "palm bar mixing": "miscelazione",
+    "clibano combustion": "combustione nel Clibano",
+    "compression molding": "stampaggio a compressione",
+    "winding": "avvolgimento",
+    "painting": "verniciatura",
+    "magnetization": "magnetizzazione",
+    "reprocessor": "riprocessatore",
+    "soul extraction": "estrazione d'anima",
+    "awakening": "risveglio",
+    "amethyst bless": "benedizione d'ametista",
+    "miner": "estrazione",
+    "red dye blowing": "soffiatura colorata",
+    "blue dye blowing": "soffiatura colorata",
+    "light blue dye blowing": "soffiatura colorata",
+    "magenta dye blowing": "soffiatura colorata",
 }
+
+DIM_EN = {
+    "age07": "Arcane Realm",
+    "age09": "Voltaic Realm",
+    "age13": "Celestial Realm",
+    "age14": "Fractured Realm",
+    "age15": "Oblivion",
+    "age16": "Singularity",
+    "earth orbit": "Earth Orbit",
+    "moon orbit": "Moon Orbit",
+    "mars orbit": "Mars Orbit",
+    "venus orbit": "Venus Orbit",
+    "mercury orbit": "Mercury Orbit",
+    "glacio orbit": "Glacio Orbit",
+}
+
+DIM_IT = {
+    "overworld": "Overworld",
+    "the nether": "Nether",
+    "the end": "End",
+    "the aether": "Aether",
+    "the bumblezone": "Bumblezone",
+    "twilight forest": "Foresta del Crepuscolo",
+    "undergarden": "Undergarden",
+    "otherside": "Otherside",
+    "starlight": "Starlight",
+    "moon": "Luna",
+    "mars": "Marte",
+    "venus": "Venere",
+    "mercury": "Mercurio",
+    "glacio": "Glacio",
+    "adventure realm": "Reame dell'Avventura",
+    "pocket dimension": "Dimensione Tascabile",
+    "age07": "Regno Arcano",
+    "age09": "Regno Voltaico",
+    "age13": "Regno Celeste",
+    "age14": "Regno Fratturato",
+    "age15": "Oblio",
+    "age16": "Singolarità",
+    "earth orbit": "Orbita Terrestre",
+    "moon orbit": "Orbita Lunare",
+    "mars orbit": "Orbita di Marte",
+    "venus orbit": "Orbita di Venere",
+    "mercury orbit": "Orbita di Mercurio",
+    "glacio orbit": "Orbita di Glacio",
+}
+
+# Clean Italian noun glossary for common modded structure, biome, mob/boss, and material words
+# when a mod lacks an it_it translation (applied case-preserving on whole words outside parenthetical mod tags).
+IT_PHRASES = [
+    ("ancient city", "Città Antica"),
+    ("dark forest", "Foresta Oscura"),
+    ("flower forest", "Foresta Fiorita"),
+    ("bamboo jungle", "Giungla di Bambù"),
+    ("ice spikes", "Picchi di Ghiaccio"),
+    ("mushroom fields", "Campi di Funghi"),
+    ("soul sand valley", "Valle di Sabbia delle Anime"),
+    ("crimson forest", "Foresta Cremisi"),
+    ("warped forest", "Foresta Distorta"),
+    ("basalt deltas", "Delta di Basalto"),
+    ("end city", "Città dell'End"),
+    ("nether fortress", "Fortezza del Nether"),
+    ("bastion remnant", "Resti di Bastione"),
+    ("ocean monument", "Monumento Oceanico"),
+    ("woodland mansion", "Magione della Foresta"),
+    ("pillager outpost", "Avamposto dei Saccheggiatori"),
+    ("trial chambers", "Camere della Prova"),
+    ("desert pyramid", "Piramide del Deserto"),
+    ("jungle temple", "Tempio della Giungla"),
+    ("abandoned mineshaft", "Miniera Abbandonata"),
+    ("ruined portal", "Portale in Rovina"),
+    ("shipwreck", "Relitto"),
+    ("watch tower", "Torre di Guardia"),
+    ("watchtower", "Torre di Guardia"),
+    ("wizard tower", "Torre del Mago"),
+    ("mage tower", "Torre del Mago"),
+    ("battle tower", "Torre da Battaglia"),
+    ("lighthouse", "Faro"),
+    ("blacksmith", "Fucina"),
+    ("windmill", "Mulino a Vento"),
+    ("watermill", "Mulino ad Acqua"),
+    ("graveyard", "Cimitero"),
+    ("catacombs", "Catacombe"),
+    ("stronghold", "Roccaforte"),
+    ("mineshaft", "Miniera"),
+    ("wither skeleton", "Scheletro Wither"),
+    ("elder guardian", "Guardiano Antico"),
+    ("ender dragon", "Drago dell'End"),
+    ("iron golem", "Golem di Ferro"),
+    ("ice dragon", "Drago di Ghiaccio"),
+    ("fire dragon", "Drago di Fuoco"),
+    ("lightning dragon", "Drago del Fulmine"),
+    ("sea serpent", "Serpente Marino"),
+    ("dread knight", "Cavaliere del Terrore"),
+    ("raw ore", "Minerale Grezzo"),
+    ("cooked meat", "Carne Cotta"),
+]
+
+IT_WORDS = {
+    # Structures / landmarks
+    "village": "Villaggio", "town": "Cittadina", "city": "Città", "hamlet": "Borgo",
+    "castle": "Castello", "fortress": "Fortezza", "fort": "Forte", "keep": "Mastio",
+    "citadel": "Cittadella", "tower": "Torre", "dungeon": "Dungeon", "crypt": "Cripta",
+    "tomb": "Tomba", "temple": "Tempio", "shrine": "Santuario", "sanctuary": "Santuario",
+    "sanctum": "Sacrario", "monastery": "Monastero", "cathedral": "Cattedrale",
+    "abbey": "Abbazia", "church": "Chiesa", "chapel": "Cappella", "ruin": "Rovina",
+    "ruins": "Rovine", "pyramid": "Piramide", "ziggurat": "Ziggurat", "labyrinth": "Labirinto",
+    "maze": "Labirinto", "mansion": "Magione", "manor": "Maniero", "palace": "Palazzo",
+    "house": "Casa", "cabin": "Baita", "hut": "Capanna", "cottage": "Casetta",
+    "tavern": "Taverna", "inn": "Locanda", "market": "Mercato", "harbor": "Porto",
+    "port": "Porto", "dock": "Molo", "bridge": "Ponte", "camp": "Accampamento",
+    "outpost": "Avamposto", "bastion": "Bastione", "vault": "Camera Blindata",
+    "prison": "Prigione", "arena": "Arena", "lair": "Tana", "den": "Tana", "nest": "Nido",
+    "cave": "Grotta", "cavern": "Caverna", "grotto": "Grotta", "mine": "Miniera",
+    "quarry": "Cava", "foundry": "Fonderia", "forge": "Fucina", "library": "Biblioteca",
+    "observatory": "Osservatorio", "laboratory": "Laboratorio", "workshop": "Officina",
+    "factory": "Fabbrica", "ship": "Nave", "airship": "Dirigibile", "blimp": "Dirigibile",
+    "altar": "Altare", "statue": "Statua", "monument": "Monumento", "portal": "Portale",
+    "well": "Pozzo", "fountain": "Fontana", "garden": "Giardino", "greenhouse": "Serra",
+    "farm": "Fattoria", "barn": "Fienile", "mill": "Mulino", "bakery": "Panificio",
+    # Biomes / terrain
+    "forest": "Foresta", "woods": "Bosco", "woodland": "Bosco", "grove": "Boschetto",
+    "jungle": "Giungla", "plains": "Pianure", "meadow": "Prato", "field": "Campo",
+    "fields": "Campi", "valley": "Valle", "vale": "Valle", "canyon": "Canyon",
+    "gorge": "Gola", "mountain": "Montagna", "mountains": "Montagne", "peak": "Picco",
+    "peaks": "Picchi", "ridge": "Crinale", "cliff": "Scogliera", "cliffs": "Scogliere",
+    "hills": "Colline", "highlands": "Altopiani", "plateau": "Altopiano",
+    "desert": "Deserto", "dunes": "Dune", "oasis": "Oasi", "badlands": "Calanchi",
+    "wasteland": "Landa Desolata", "wastes": "Lande", "tundra": "Tundra",
+    "glacier": "Ghiacciaio", "swamp": "Palude", "marsh": "Acquitrino", "bog": "Torbiera",
+    "bayou": "Palude", "wetlands": "Zone Umide", "ocean": "Oceano", "sea": "Mare",
+    "river": "Fiume", "lake": "Lago", "lagoon": "Laguna", "beach": "Spiaggia",
+    "coast": "Costa", "shore": "Riva", "island": "Isola", "islands": "Isole",
+    "archipelago": "Arcipelago", "reef": "Barriera Corallina", "volcano": "Vulcano",
+    "crater": "Cratere", "orchard": "Frutteto", "steppe": "Steppa", "savanna": "Savana",
+    "prairie": "Prateria", "shrubland": "Boscaglia", "heath": "Brughiera", "moor": "Brughiera",
+    # Adjectives / themes
+    "ancient": "Antico", "abyssal": "Abissale", "arcane": "Arcano", "astral": "Astrale",
+    "frozen": "Ghiacciato", "icy": "Ghiacciato", "snowy": "Innevato", "frost": "Gelo",
+    "alpine": "Alpino", "volcanic": "Vulcanico", "molten": "Fuso", "burning": "Ardente",
+    "blazing": "Fiammeggiante", "scorched": "Bruciato", "ashen": "Cinerino",
+    "cursed": "Maledetto", "haunted": "Infestato", "corrupted": "Corrotto",
+    "withered": "Avvizzito", "decayed": "Decaduto", "rotten": "Marcio",
+    "sunken": "Sommerso", "submerged": "Sommerso", "flooded": "Allagato",
+    "floating": "Fluttuante", "sky": "Celeste", "celestial": "Celeste", "lunar": "Lunare",
+    "solar": "Solare", "stellar": "Stellare", "cosmic": "Cosmico", "void": "Vuoto",
+    "shadow": "Ombra", "dark": "Oscuro", "deep": "Profondo", "forgotten": "Dimenticato",
+    "lost": "Perduto", "hidden": "Nascosto", "secret": "Segreto", "sacred": "Sacro",
+    "holy": "Sacro", "golden": "Dorato", "crystal": "Cristallo", "crystalline": "Cristallino",
+    "emerald": "Smeraldo", "obsidian": "Ossidiana", "iron": "Ferro", "steel": "Acciaio",
+    "bronze": "Bronzo", "copper": "Rame", "silver": "Argento", "gold": "Oro",
+    "stone": "Pietra", "sand": "Sabbia", "snow": "Neve", "ice": "Ghiaccio",
+    "crimson": "Cremisi", "scarlet": "Scarlatto", "azure": "Azzurro", "verdant": "Verdeggiante",
+    "lush": "Rigoglioso", "wild": "Selvaggio", "toxic": "Tossico", "fungal": "Fungino",
+    "mystic": "Mistico", "enchanted": "Incantato", "magical": "Magico", "eternal": "Eterno",
+    "crimsonified": "Cremisi", "infested": "Infestato", "overgrown": "Invadente",
+    # Mobs / bosses
+    "knight": "Cavaliere", "warrior": "Guerriero", "guard": "Guardia", "guardian": "Guardiano",
+    "sentinel": "Sentinella", "warden": "Custode", "watcher": "Osservatore", "hunter": "Cacciatore",
+    "archer": "Arciere", "mage": "Mago", "wizard": "Mago", "warlock": "Stregone",
+    "necromancer": "Negromante", "cultist": "Cultista", "priest": "Sacerdote", "shaman": "Sciamano",
+    "king": "Re", "queen": "Regina", "lord": "Signore", "emperor": "Imperatore",
+    "champion": "Campione", "captain": "Capitano", "chief": "Capo", "brute": "Bruto",
+    "giant": "Gigante", "titan": "Titano", "colossus": "Colosso", "golem": "Golem",
+    "dragon": "Drago", "wyvern": "Viverna", "hydra": "Idra", "serpent": "Serpente",
+    "demon": "Demone", "fiend": "Demone", "devil": "Diavolo", "angel": "Angelo",
+    "spirit": "Spirito", "ghost": "Fantasma", "wraith": "Spettro", "specter": "Spettro",
+    "phantom": "Fantasma", "skeleton": "Scheletro", "zombie": "Zombi", "ghoul": "Ghoul",
+    "vampire": "Vampiro", "lich": "Lich", "mummy": "Mummia", "spider": "Ragno",
+    "scorpion": "Scorpione", "beetle": "Scarabeo", "wasp": "Vespa", "hornet": "Calabrone",
+    "worm": "Verme", "slime": "Slime", "troll": "Troll", "ogre": "Orco", "goblin": "Goblin",
+    "orc": "Orco", "cyclops": "Ciclope", "minotaur": "Minotauro", "gorgon": "Gorgone",
+    "harpy": "Arpia", "siren": "Sirena", "griffin": "Grifone", "wolf": "Lupo", "bear": "Orso",
+    "hound": "Segugio", "beast": "Bestia", "monster": "Mostro", "stalker": "Inseguitore",
+    "crawler": "Strisciante", "lurker": "Agguatatore", "reaper": "Mietitore", "slayer": "Cacciatore",
+    # Items / materials
+    "ingot": "Lingotto", "nugget": "Pepita", "ore": "Minerale", "dust": "Polvere",
+    "gem": "Gemma", "gemstone": "Gemma", "shard": "Frammento", "plate": "Piastra",
+    "rod": "Barra", "gear": "Ingranaggio", "wire": "Filo", "cable": "Cavo",
+    "block": "Blocco", "brick": "Mattone", "bricks": "Mattoni", "planks": "Assi",
+    "sword": "Spada", "axe": "Ascia", "pickaxe": "Piccone", "shovel": "Pala", "hoe": "Zappa",
+    "bow": "Arco", "crossbow": "Balestra", "shield": "Scudo", "helmet": "Elmo",
+    "chestplate": "Corazza", "leggings": "Gambali", "boots": "Stivali", "armor": "Armatura",
+    "ring": "Anello", "amulet": "Amuleto", "necklace": "Collana", "charm": "Talismano",
+    "belt": "Cintura", "cloak": "Mantello", "cape": "Mantello", "staff": "Bastone",
+    "wand": "Bacchetta", "book": "Libro", "scroll": "Pergamena", "potion": "Pozione",
+    "elixir": "Elisir", "core": "Nucleo", "engine": "Motore", "generator": "Generatore",
+    "furnace": "Fornace", "battery": "Batteria", "tank": "Serbatoio", "pump": "Pompa",
+    "drill": "Trivella", "hammer": "Martello", "wrench": "Chiave Inglese", "compass": "Bussola",
+    "cooked": "Cotto", "roasted": "Arrostito", "baked": "Al Forno", "raw": "Grezzo",
+    "meat": "Carne", "stew": "Stufato", "soup": "Zuppa", "pie": "Torta", "cake": "Torta",
+    "bread": "Pane", "cheese": "Formaggio", "wine": "Vino", "juice": "Succo", "tea": "Tè",
+    "seed": "Seme", "seeds": "Semi", "flower": "Fiore", "sapling": "Arboscello",
+}
+
+
+def translate_station_it(station: str) -> str:
+    s = station.strip().lower().replace("_", " ")
+    if s in STATION_IT:
+        return STATION_IT[s]
+    if s.endswith("dye blowing"):
+        return "soffiatura colorata"
+    return s
+
+
+def localize_noun_it(text: str, kind: str = "") -> str:
+    """Apply clean Italian glossary translations to untranslated English nouns (preserving parenthetical mod tags)."""
+    if not text:
+        return text
+    # Separate optional trailing " (ModName)" suffix so mod names stay untouched.
+    suffix = ""
+    m = re.search(r"(\s*\([^)]+\))$", text)
+    body = text
+    if m:
+        suffix = m.group(1)
+        body = text[:m.start()]
+    out = body
+    for eng, ita in IT_PHRASES:
+        out = re.sub(rf"\b{re.escape(eng)}\b", ita, out, flags=re.IGNORECASE)
+
+    def _repl(match: re.Match) -> str:
+        w = match.group(0)
+        ita = IT_WORDS.get(w.lower())
+        if not ita:
+            return w
+        if w.isupper():
+            return ita.upper()
+        if w[0].isupper():
+            return ita[0].upper() + ita[1:]
+        return ita.lower()
+
+    out = re.sub(r"\b[A-Za-z]+\b", _repl, out)
+    return _safe_text(out + suffix)
+
+
+# Curated Age-safe bonus item rewards per Age (every item verified in ci/registry/items.txt.xz with item_age <= age).
+# Format: {age: [(item_id, count), ...]}
+AGE_BONUS_REWARDS: dict[int, list[tuple[str, int]]] = {
+    1: [("minecraft:cooked_beef", 4), ("minecraft:torch", 8), ("minecraft:bread", 6), ("minecraft:coal", 6), ("minecraft:leather", 4)],
+    2: [("minecraft:golden_carrot", 4), ("minecraft:coal", 8), ("minecraft:cooked_beef", 6), ("minecraft:honey_bottle", 2), ("minecraft:emerald", 2)],
+    3: [("minecraft:copper_ingot", 6), ("minecraft:golden_carrot", 6), ("minecraft:prismarine_crystals", 4), ("minecraft:lapis_lazuli", 6), ("minecraft:emerald", 2)],
+    4: [("mekanism:ingot_bronze", 4), ("minecraft:ender_pearl", 2), ("minecraft:golden_apple", 1), ("minecraft:redstone", 8), ("minecraft:emerald", 3)],
+    5: [("minecraft:iron_ingot", 6), ("aether:ambrosium_shard", 6), ("oalgocraft:wrought_iron_ingot", 4), ("minecraft:diamond", 2), ("aether:zanite_gemstone", 2)],
+    6: [("minecraft:quartz", 8), ("minecraft:blaze_powder", 3), ("mekanism:ingot_steel", 4), ("minecraft:glowstone_dust", 8), ("minecraft:netherite_scrap", 1)],
+    7: [("ars_nouveau:source_gem", 4), ("minecraft:amethyst_shard", 6), ("minecraft:experience_bottle", 6), ("minecraft:golden_apple", 2), ("minecraft:emerald", 4)],
+    8: [("create:andesite_alloy", 6), ("create:brass_ingot", 4), ("mekanism:ingot_steel", 4), ("minecraft:redstone", 12), ("minecraft:golden_carrot", 8)],
+    9: [("mekanism:ingot_steel", 6), ("minecraft:redstone", 16), ("minecraft:diamond", 3), ("minecraft:experience_bottle", 8), ("minecraft:golden_apple", 2)],
+    10: [("mekanism:ingot_osmium", 6), ("mekanism:alloy_infused", 4), ("minecraft:echo_shard", 2), ("minecraft:chorus_fruit", 8), ("minecraft:shulker_shell", 1)],
+    11: [("ae2:certus_quartz_crystal", 6), ("ad_astra:desh_ingot", 4), ("ad_astra:ostrum_ingot", 3), ("minecraft:diamond", 4), ("minecraft:experience_bottle", 10)],
+    12: [("ad_astra:calorite_ingot", 4), ("ae2:certus_quartz_crystal", 8), ("mekanism:alloy_infused", 6), ("minecraft:netherite_scrap", 2), ("minecraft:enchanted_golden_apple", 1)],
+    13: [("oalgocraft:celestial_gold_ingot", 3), ("minecraft:nether_star", 1), ("minecraft:diamond", 6), ("minecraft:experience_bottle", 12), ("minecraft:enchanted_golden_apple", 1)],
+    14: [("oalgocraft:dimensional_alloy_ingot", 3), ("minecraft:nether_star", 1), ("minecraft:netherite_scrap", 3), ("minecraft:experience_bottle", 16), ("minecraft:enchanted_golden_apple", 1)],
+    15: [("oalgocraft:abyssal_ingot", 3), ("minecraft:nether_star", 1), ("minecraft:echo_shard", 4), ("minecraft:experience_bottle", 16), ("minecraft:enchanted_golden_apple", 1)],
+    16: [("oalgocraft:abyssal_ingot", 4), ("minecraft:nether_star", 2), ("minecraft:enchanted_golden_apple", 2), ("minecraft:experience_bottle", 24), ("minecraft:diamond", 8)],
+}
+
+
+def _codex_bonus_reward(q: dict[str, Any], idx: int, valid_items: set[str], ages_map: dict[str, int]) -> tuple[str, int] | None:
+    """Return a deterministic Age-safe bonus item reward for Codex milestones, bosses, exploration & resources."""
+    kind = q["kind"]
+    age = max(1, min(int(q["age"]), 16))
+    is_boss = kind == "bestiary" and bool(q.get("boss"))
+    qualifies = (
+        is_boss
+        or kind in ("landmarks", "atlas", "resources")
+        or (kind == "bestiary" and idx % 2 == 0)
+        or (kind == "workshop" and (int(q.get("depth", 0)) >= 2 or MACHINE_WORDS.search(q.get("item", "")) or idx % 2 == 0))
+    )
+    if not qualifies:
+        return None
+    pool = AGE_BONUS_REWARDS.get(age, AGE_BONUS_REWARDS[1])
+    h = stable_id("bonus:" + q["key"])
+    for offset in range(len(pool)):
+        item, cnt = pool[(h + offset) % len(pool)]
+        if item in valid_items and ages_map.get(item, 99) <= age:
+            if is_boss:
+                cnt = max(cnt, min(cnt * 2, 16))
+            return item, cnt
+    return None
 
 CODEX_GROUPS = [
     ("compendium", "Mod Compendium", "Compendio delle Mod"),
@@ -614,14 +1061,13 @@ CODEX_SPECS = [
 
 
 def _registry_sets() -> tuple[set[str], dict[str, int], set[str], set[str], set[str]]:
-    reg = ROOT / "_build" / "registry"
     def rlines(name: str) -> set[str]:
-        p = reg / name
-        return {l.strip() for l in p.read_text(encoding="utf-8").splitlines() if l.strip()} if p.is_file() else set()
+        text = _read_reg_text(name)
+        return {l.strip() for l in text.splitlines() if l.strip()} if text else set()
     ages_map: dict[str, int] = {}
-    p_ages = reg / "item_ages.tsv"
-    if p_ages.is_file():
-        for line in p_ages.read_text(encoding="utf-8").splitlines()[1:]:
+    ages_text = _read_reg_text("item_ages.tsv")
+    if ages_text:
+        for line in ages_text.splitlines()[1:]:
             parts = line.split("\t")
             if len(parts) >= 2 and parts[1].lstrip("-").isdigit():
                 ages_map[parts[0]] = int(parts[1])
@@ -799,17 +1245,44 @@ def _safe_text(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
+def _clean_labels(s: str, italian: bool = False) -> str:
+    s = s.replace("L_Ender's Cataclysm 1.21.1", "Cataclysm")
+    s = s.replace("Smithing_Template", "Modello di Forgiatura" if italian else "Smithing Template")
+    for raw, pretty in MOD_DISPLAY_OVERRIDES.items():
+        s = s.replace(f"({raw})", f"({pretty})")
+    dim_map = DIM_IT if italian else DIM_EN
+    for raw_d, pretty_d in dim_map.items():
+        s = re.sub(rf"\({re.escape(raw_d)}\)", f"({pretty_d})", s, flags=re.IGNORECASE)
+    return _safe_text(s)
+
+
 def _localize_desc_it(q: dict[str, Any]) -> list[str]:
-    lines = [_safe_text(x) for x in q.get("description_it", q.get("description", []))]
+    lines = [_clean_labels(x, italian=True) for x in q.get("description_it", q.get("description", []))]
     if q["kind"] == "workshop" and lines:
-        for eng, ita in sorted(STATION_IT.items(), key=lambda kv: -len(kv[0])):
-            lines[0] = lines[0].replace(f"({eng})", f"({ita})")
+        m = re.search(r"\(([^)]+)\)(\.?)$", lines[0])
+        if m:
+            st = m.group(1)
+            ita = translate_station_it(st)
+            lines[0] = lines[0][:m.start()] + f"({ita}){m.group(2)}"
     return lines or [f"Missione facoltativa del Codice ({AGE_TITLES_IT[q['age'] - 1]})."]
+
+
+def _localized_title_it(q: dict[str, Any]) -> str:
+    en_t = _safe_text(q["title"])
+    it_t = _safe_text(q.get("title_it", en_t))
+    for p_en, p_it in (("Craft: ", "Crea: "), ("Gather: ", "Raccogli: "), ("Hunt: ", "Caccia: "),
+                       ("Defeat ", "Sconfiggi "), ("Discover: ", "Scopri: "), ("Locate: ", "Trova: ")):
+        if en_t.startswith(p_en) and it_t.startswith(p_it):
+            en_body = en_t[len(p_en):]
+            it_body = it_t[len(p_it):]
+            if it_body == en_body:
+                return p_it + localize_noun_it(it_body, q.get("kind", ""))
+    return it_t
 
 
 def _task_titles(q: dict[str, Any]) -> tuple[str, str]:
     en_t = _safe_text(q["title"])
-    it_t = _safe_text(q.get("title_it", en_t))
+    it_t = _localized_title_it(q)
     t0 = q["tasks"][0]
     cnt = t0.get("count", 1)
     if q["kind"] == "resources" and cnt > 1:
@@ -1003,15 +1476,20 @@ def emit(main_ids: dict[str, int], chapter_dir: Path):
                             rewards_out.append({"id": rid, "type": "xp_levels", "xp_levels": max(2, 1 + age // 4)})
                         else:
                             rewards_out.append({"id": rid, "type": "xp", "xp": int(r.get("amount", 10 + 4 * age))})
-                    qo["rewards"] = rewards_out
                 else:
                     rid = hexid(stable_id("reward:" + q["key"] + ":0"))
-                    qo["rewards"] = [{"id": rid, "type": "xp", "xp": 10 + 4 * age}]
+                    rewards_out = [{"id": rid, "type": "xp", "xp": 10 + 4 * age}]
+                bonus = _codex_bonus_reward(q, idx, valid_items, ages_map)
+                if bonus is not None:
+                    b_item, b_cnt = bonus
+                    brid = hexid(stable_id("reward:" + q["key"] + f":{len(rewards_out)}"))
+                    rewards_out.append({"id": brid, "type": "item", "item": {"id": b_item, "count": b_cnt}})
+                qo["rewards"] = rewards_out
                 quests_out.append(qo)
                 en[f"quest.{qhex}.title"] = _safe_text(q["title"])
                 en[f"quest.{qhex}.subtitle"] = f"{t_en} · {age_en}"
                 en[f"quest.{qhex}.quest_desc"] = [_safe_text(x) for x in q.get("description", [])] or [f"Optional {age_en} Codex objective."]
-                it[f"quest.{qhex}.title"] = _safe_text(q.get("title_it", q["title"]))
+                it[f"quest.{qhex}.title"] = _localized_title_it(q)
                 it[f"quest.{qhex}.subtitle"] = f"{t_it} · {age_it}"
                 it[f"quest.{qhex}.quest_desc"] = _localize_desc_it(q)
 
@@ -1195,11 +1673,205 @@ def unify_codex():
     return 0
 
 
+def polish_codex():
+    """Polish existing quests/codex/codex_01..16.json in-place:
+    1. Fix misclassified bosses (Chaos Guardian, Cataclysm/Aquamirae/LegendaryMonsters/Bloxys) & move Overgrown Colossus -> Age 9.
+    2. Prune sub-entity/technical/duplicate bestiary quests matching SUMMONED / BESTIARY_EXCLUDE_EXACT.
+    3. Gate workshop recipe citations by machine Age & penalize reverse block/slab/sack unpack recipes.
+    4. Translate 100% of recipe stations in description_it, localize nouns/dims/mod labels, and fix Age 1-4 chapter icons.
+    """
+    codex = load_codex()
+    if not codex:
+        raise SystemExit("no quests/codex/codex_*.json found to polish")
+    cfg = json.loads(AGES_JSON.read_text(encoding="utf-8"))
+    ns_age = {k: int(v) for k, v in cfg.get("namespaces", {}).items()}
+    valid_items, ages_map, _, _, _ = _registry_sets()
+    recipes: dict[str, list[tuple[str, list[str]]]] = defaultdict(list)
+    rec_text = _read_reg_text("recipes.tsv")
+    if rec_text:
+        for line in rec_text.splitlines()[1:]:
+            parts = line.split("\t")
+            if len(parts) >= 5:
+                ing = [i for i in parts[4].split(",") if i and i != "minecraft:air"]
+                recipes[parts[2]].append((parts[1], ing))
+
+    gated = stations_fixed = titles_localized = bosses_fixed = pruned = icons_fixed = moved_entities = 0
+    relocated: dict[int, list[dict[str, Any]]] = defaultdict(list)
+
+    for age, chapters in sorted(codex.items()):
+        age_it = AGE_TITLES_IT[age - 1]
+        for ch in chapters:
+            # Fix Age-unsafe chapter icons (e.g. raw_iron / iron_sword / void_worm_effigy on Ages 1-4)
+            slug = ch.get("slug", "")
+            ch_kind = slug.split("_")[0]
+            ch_icon = ch.get("icon", "")
+            new_ch_icon = _age_chapter_icon(ch_kind, age, ch_icon)
+            if new_ch_icon == ch_icon and (ch_icon == "alexsmobs:void_worm_effigy" or (ch_icon in ages_map and ages_map[ch_icon] > age)):
+                safe_q = next(
+                    (q.get("item") for q in ch["quests"]
+                     if q.get("item") and q["item"] != "alexsmobs:void_worm_effigy" and ages_map.get(q["item"], 99) <= age),
+                    None,
+                )
+                new_ch_icon = safe_q or "minecraft:book"
+            if new_ch_icon != ch_icon:
+                ch["icon"] = new_ch_icon
+                icons_fixed += 1
+            ch["title"] = _clean_labels(ch.get("title", ""), italian=False)
+            ch["title_it"] = _clean_labels(ch.get("title_it", ch.get("title", "")), italian=True)
+            for raw_m, pretty_m in MOD_DISPLAY_OVERRIDES.items():
+                if ch["title"].endswith(f": {raw_m}"):
+                    ch["title"] = ch["title"][:-len(raw_m)] + pretty_m
+                if ch["title_it"].endswith(f": {raw_m}"):
+                    ch["title_it"] = ch["title_it"][:-len(raw_m)] + pretty_m
+
+            kept_quests = []
+            for q in ch["quests"]:
+                if q["kind"] == "entry":
+                    q["icon"] = ch["icon"]
+                    q["title"] = ch["title"]
+                    q["title_it"] = ch["title_it"]
+                    q["description"] = [_clean_labels(x, italian=False) for x in q.get("description", [])]
+                    q["description_it"] = [_clean_labels(x, italian=True) for x in q.get("description_it", [])]
+                    kept_quests.append(q)
+                    continue
+
+                # 1. Bestiary: prune sub-entities/dupes, fix misclassified bosses & entity Age overrides
+                if q["kind"] == "bestiary":
+                    eid = q.get("entity", "")
+                    epath = eid.split(":", 1)[-1]
+                    if eid in BESTIARY_EXCLUDE_EXACT or SUMMONED.search(epath) or TECHNICAL.search(epath):
+                        pruned += 1
+                        continue
+                    target_age = ENTITY_AGE_OVERRIDES.get(eid, age)
+                    if eid in KNOWN_BOSSES and not q.get("boss"):
+                        q["boss"] = True
+                        if q.get("tasks"):
+                            q["tasks"][0]["count"] = 1
+                        q["rewards"] = [{"type": "xp", "amount": 60 + 10 * target_age}]
+                        en_n = _clean_labels(q["title"].removeprefix("Hunt: ").removeprefix("Defeat "), italian=False)
+                        it_n = _clean_labels(q.get("title_it", en_n).removeprefix("Caccia: ").removeprefix("Sconfiggi "), italian=True)
+                        q["title"] = f"Defeat {en_n}"
+                        q["title_it"] = f"Sconfiggi {it_n}"
+                        q["description"] = [f"Defeat {en_n}.", "Prepare armor and food before you go."]
+                        q["description_it"] = [f"Sconfiggi {it_n}.", "Prepara armatura e cibo prima di partire."]
+                        bosses_fixed += 1
+                    if target_age != age:
+                        q["age"] = target_age
+                        q["rewards"] = [{"type": "xp", "amount": (60 + 10 * target_age) if q.get("boss") else (8 + 3 * target_age)}]
+                        relocated[target_age].append(q)
+                        moved_entities += 1
+                        continue
+
+                # 2. Machine-Age gating + unpack penalty on workshop quests
+                if q["kind"] == "workshop" and q.get("description"):
+                    m = re.search(r"\(([^)]+)\)\.?$", q["description"][0])
+                    item = q.get("item", "")
+                    if m and item and item in recipes:
+                        st = m.group(1)
+                        matching = [rt for rt, _ in recipes[item] if rt.split(":")[-1].replace("_", " ") == st]
+                        needs_machine_fix = bool(matching and min(recipe_machine_age(rt, ns_age) for rt in matching) > age)
+                        needs_unpack_fix = bool(len(q.get("ingredients", [])) == 1 and _recipe_penalty(item, st, q["ingredients"]) > 0)
+                        if needs_machine_fix or needs_unpack_fix:
+                            best = None
+                            for rt, ing in recipes[item]:
+                                if not ing or item in ing:
+                                    continue
+                                if recipe_machine_age(rt, ns_age) > age:
+                                    continue
+                                if any(ages_map.get(i, 16) > age for i in ing):
+                                    continue
+                                pen = _recipe_penalty(item, rt, ing)
+                                if best is None or (pen, len(ing)) < (best[2], len(best[1])):
+                                    best = (rt, ing, pen)
+                            en_name = _clean_labels(q["title"], italian=False).removeprefix("Craft: ")
+                            it_name = _localized_title_it(q).removeprefix("Crea: ")
+                            if best is not None and (needs_machine_fix or best[2] == 0):
+                                new_st = best[0].split(":")[-1].replace("_", " ")
+                                new_st_it = translate_station_it(new_st)
+                                new_d0 = f"Make {en_name} ({new_st})."
+                                new_d0_it = f"Crea {it_name} ({new_st_it})."
+                                new_ings = list(dict.fromkeys(best[1]))
+                                if new_d0 != q["description"][0] or new_ings != q.get("ingredients", []):
+                                    q["description"][0] = new_d0
+                                    q["description_it"][0] = new_d0_it
+                                    q["ingredients"] = new_ings
+                                    gated += 1
+                            elif needs_machine_fix:
+                                q["description"] = [
+                                    f"Obtain {en_name} for your Age {age} workshop.",
+                                    "Explore the world or check the recipe viewer for available routes.",
+                                ]
+                                q["description_it"] = [
+                                    f"Ottieni {it_name} per la tua officina dell'{age_it}.",
+                                    "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili.",
+                                ]
+                                gated += 1
+
+                # 3. Disambiguate Ad Astra "Space" biome titles with planet orbit name
+                if q["kind"] == "atlas" and q.get("dimension") and (
+                    q.get("biome") in ("ad_astra:space", "ad_astra:orbit")
+                    or q.get("title", "").startswith("Discover: Space")
+                ):
+                    dim_slug = q["dimension"].split(":", 1)[-1].replace("_", " ")
+                    dim_en = DIM_EN.get(dim_slug.lower(), dim_slug.title())
+                    dim_it = DIM_IT.get(dim_slug.lower(), dim_en)
+                    q["title"] = f"Discover: Space ({dim_en})"
+                    q["title_it"] = f"Scopri: Spazio ({dim_it})"
+
+                # 4. Clean mod/dim labels & translate recipe stations in description_it
+                q["title"] = _clean_labels(q["title"], italian=False)
+                q["description"] = [_clean_labels(x, italian=False) for x in q.get("description", [])]
+                old_desc_it = list(q.get("description_it", []))
+                new_desc_it = _localize_desc_it(q)
+                if new_desc_it != old_desc_it:
+                    q["description_it"] = new_desc_it
+                    stations_fixed += 1
+
+                # 5. Localize untranslated English nouns in title_it
+                old_t_it = q.get("title_it", "")
+                new_t_it = _clean_labels(_localized_title_it(q), italian=True)
+                if new_t_it != old_t_it:
+                    q["title_it"] = new_t_it
+                    titles_localized += 1
+
+                # Fix Age-unsafe quest icon on non-item quests (e.g. iron_sword on Ages 1-4)
+                if q["kind"] in ("bestiary", "resources") and q.get("icon"):
+                    new_qi = _age_chapter_icon(q["kind"], age, q["icon"])
+                    if new_qi != q["icon"]:
+                        q["icon"] = new_qi
+                        icons_fixed += 1
+                kept_quests.append(q)
+            ch["quests"] = kept_quests
+
+    # Place relocated bestiary bosses into their target Age's bestiary chapter
+    for target_age, qs in relocated.items():
+        chapters = codex.setdefault(target_age, [])
+        bch = next((c for c in chapters if c.get("slug", "").startswith("bestiary_")), None)
+        if bch is None:
+            bch = kind_chapters("bestiary", qs, age=target_age)[0]
+            wire(target_age, bch, {})
+            chapters.append(bch)
+        else:
+            root_key = next((x["key"] for x in bch["quests"] if x["kind"] == "entry"), f"a{target_age:02d}_start")
+            existing = {x["key"] for x in bch["quests"]}
+            for q in qs:
+                if q["key"] not in existing:
+                    q["depends_on"] = [root_key]
+                    bch["quests"].append(q)
+
+    write_codex(codex)
+    print(f"Codex polish: bosses={bosses_fixed}, moved={moved_entities}, pruned={pruned}, icons={icons_fixed}, "
+          f"machine/unpack={gated}, descriptions={stations_fixed}, titles={titles_localized}")
+    return 0
+
+
 def main():
     if "--reage-landmarks" in sys.argv[1:]:
         return reage_landmarks()
     if "--unify" in sys.argv[1:]:
         return unify_codex()
+    if "--polish" in sys.argv[1:] or not (REG / "names_en_us.json").is_file():
+        return polish_codex()
     d = Data()
     quests = build(d)
     codex = organise(quests, d)

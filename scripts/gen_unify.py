@@ -28,6 +28,7 @@ from __future__ import annotations
 import collections
 import glob
 import json
+import lzma
 import re
 import sys
 from pathlib import Path
@@ -69,7 +70,15 @@ MOD_ORDER = ["minecraft", "create", "bronze", "mekanism", "immersiveengineering"
 
 
 def read_tsv(name: str, root: Path = REG):
-    rows = (root / name).read_text(encoding="utf-8").splitlines()
+    p = root / name
+    if p.is_file():
+        rows = p.read_text(encoding="utf-8").splitlines()
+    else:
+        xz = ROOT / "ci" / "registry" / (name + ".xz")
+        if not xz.is_file():
+            raise FileNotFoundError(f"missing {p} and fallback {xz}")
+        with lzma.open(xz, "rt", encoding="utf-8") as fh:
+            rows = fh.read().splitlines()
     return [r.split("\t") for r in rows[1:] if r]
 
 

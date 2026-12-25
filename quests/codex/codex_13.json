@@ -46,7 +46,7 @@
       "Check the recipe viewer for the recipe."
      ],
      "description_it": [
-      "Crea Inferium Essence (reprocessor).",
+      "Crea Inferium Essence (riprocessatore).",
       "Controlla la ricetta nel visualizzatore."
      ],
      "depth": 1,
@@ -78,13 +78,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:soulium_dust",
      "title": "Craft: Soulium Dust",
-     "title_it": "Crea: Soulium Dust",
+     "title_it": "Crea: Soulium Polvere",
      "description": [
       "Make Soulium Dust (smelting).",
       "From: Soulium Ore"
      ],
      "description_it": [
-      "Crea Soulium Dust (smelting).",
+      "Crea Soulium Dust (fusione).",
       "Ingredienti: Soulium Ore"
      ],
      "depth": 1,
@@ -122,7 +122,7 @@
       "From: Cobbled Soulstone"
      ],
      "description_it": [
-      "Crea Soulstone (smelting).",
+      "Crea Soulstone (fusione).",
       "Ingredienti: Cobbled Soulstone"
      ],
      "depth": 1,
@@ -160,7 +160,7 @@
       "From: Awakened Supremium Block"
      ],
      "description_it": [
-      "Crea Awakened Supremium Essence (crafting).",
+      "Crea Awakened Supremium Essence (fabbricazione).",
       "Ingredienti: Awakened Supremium Block"
      ],
      "depth": 2,
@@ -192,13 +192,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:soulstone_bricks",
      "title": "Craft: Soulstone Bricks",
-     "title_it": "Crea: Soulstone Bricks",
+     "title_it": "Crea: Soulstone Mattoni",
      "description": [
       "Make Soulstone Bricks (stonecutting).",
       "From: Soulstone"
      ],
      "description_it": [
-      "Crea Soulstone Bricks (stonecutting).",
+      "Crea Soulstone Bricks (tagliapietre).",
       "Ingredienti: Soulstone"
      ],
      "depth": 2,
@@ -236,12 +236,12 @@
       "From: Tertium Block"
      ],
      "description_it": [
-      "Crea Tertium Essence (crafting).",
+      "Crea Tertium Essence (fabbricazione).",
       "Ingredienti: Tertium Block"
      ],
      "depth": 2,
      "ingredients": [
-      "mysticalagriculture:tertium_block"
+      "mysticalagriculture:imperium_essence"
      ],
      "tasks": [
       {
@@ -274,12 +274,12 @@
       "From: Imperium Block"
      ],
      "description_it": [
-      "Crea Imperium Essence (crafting).",
+      "Crea Imperium Essence (fabbricazione).",
       "Ingredienti: Imperium Block"
      ],
      "depth": 3,
      "ingredients": [
-      "mysticalagriculture:imperium_block"
+      "mysticalagriculture:supremium_essence"
      ],
      "tasks": [
       {
@@ -312,7 +312,7 @@
       "From: Glow Ink Sac"
      ],
      "description_it": [
-      "Crea Soul Jar (soul extraction).",
+      "Crea Soul Jar (estrazione d'anima).",
       "Ingredienti: Sacca d'inchiostro luminescente"
      ],
      "depth": 3,
@@ -350,7 +350,7 @@
       "From: Soul Dust, Bone Block"
      ],
      "description_it": [
-      "Crea Blank Skull (crafting).",
+      "Crea Blank Skull (fabbricazione).",
       "Ingredienti: Soul Dust, Blocco d'ossa"
      ],
      "depth": 4,
@@ -389,7 +389,7 @@
       "From: Soulium Dust, Soulium Ingot, Golden Sword"
      ],
      "description_it": [
-      "Crea Soulium Dagger (crafting).",
+      "Crea Soulium Dagger (fabbricazione).",
       "Ingredienti: Soulium Dust, Soulium Ingot, Spada d'oro"
      ],
      "depth": 4,
@@ -431,12 +431,12 @@
       "From: Supremium Block"
      ],
      "description_it": [
-      "Crea Supremium Essence (crafting).",
+      "Crea Supremium Essence (fabbricazione).",
       "Ingredienti: Supremium Block"
      ],
      "depth": 4,
      "ingredients": [
-      "mysticalagriculture:supremium_block"
+      "mysticalagradditions:insanium_essence"
      ],
      "tasks": [
       {
@@ -463,13 +463,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:inferium_bow",
      "title": "Craft: Inferium Bow",
-     "title_it": "Crea: Inferium Bow",
+     "title_it": "Crea: Inferium Arco",
      "description": [
       "Make Inferium Bow (crafting).",
       "From: Inferium Gemstone, Inferium Ingot, Bow"
      ],
      "description_it": [
-      "Crea Inferium Bow (crafting).",
+      "Crea Inferium Bow (fabbricazione).",
       "Ingredienti: Inferium Gemstone, Inferium Ingot, Arco"
      ],
      "depth": 5,
@@ -505,13 +505,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:prudentium_bow",
      "title": "Craft: Prudentium Bow",
-     "title_it": "Crea: Prudentium Bow",
+     "title_it": "Crea: Prudentium Arco",
      "description": [
       "Make Prudentium Bow (crafting).",
       "From: Prudentium Gemstone, Prudentium Ingot, Inferium Bow"
      ],
      "description_it": [
-      "Crea Prudentium Bow (crafting).",
+      "Crea Prudentium Bow (fabbricazione).",
       "Ingredienti: Prudentium Gemstone, Prudentium Ingot, Inferium Bow"
      ],
      "depth": 6,
@@ -547,13 +547,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:tertium_bow",
      "title": "Craft: Tertium Bow",
-     "title_it": "Crea: Tertium Bow",
+     "title_it": "Crea: Tertium Arco",
      "description": [
       "Make Tertium Bow (crafting).",
       "From: Tertium Gemstone, Tertium Ingot, Prudentium Bow"
      ],
      "description_it": [
-      "Crea Tertium Bow (crafting).",
+      "Crea Tertium Bow (fabbricazione).",
       "Ingredienti: Tertium Gemstone, Tertium Ingot, Prudentium Bow"
      ],
      "depth": 7,
@@ -589,13 +589,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:imperium_bow",
      "title": "Craft: Imperium Bow",
-     "title_it": "Crea: Imperium Bow",
+     "title_it": "Crea: Imperium Arco",
      "description": [
       "Make Imperium Bow (crafting).",
       "From: Imperium Gemstone, Imperium Ingot, Tertium Bow"
      ],
      "description_it": [
-      "Crea Imperium Bow (crafting).",
+      "Crea Imperium Bow (fabbricazione).",
       "Ingredienti: Imperium Gemstone, Imperium Ingot, Tertium Bow"
      ],
      "depth": 8,
@@ -637,7 +637,7 @@
       "From: Iron Ingot"
      ],
      "description_it": [
-      "Crea Blank Record (crafting).",
+      "Crea Blank Record (fabbricazione).",
       "Ingredienti: Lingotto di ferro"
      ],
      "depth": 17,
@@ -677,7 +677,7 @@
       "From: Diamond, Stick"
      ],
      "description_it": [
-      "Crea Diamond Scythe (crafting).",
+      "Crea Diamond Scythe (fabbricazione).",
       "Ingredienti: Diamante, Bastone"
      ],
      "depth": 17,
@@ -717,7 +717,7 @@
       "From: Diamond, Stick"
      ],
      "description_it": [
-      "Crea Diamond Sickle (crafting).",
+      "Crea Diamond Sickle (fabbricazione).",
       "Ingredienti: Diamante, Bastone"
      ],
      "depth": 17,
@@ -757,7 +757,7 @@
       "From: Iron Ingot, Redstone Dust, Andesite"
      ],
      "description_it": [
-      "Crea Machine Frame (crafting).",
+      "Crea Machine Frame (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Polvere di redstone, Andesite"
      ],
      "depth": 17,
@@ -798,7 +798,7 @@
       "From: Inferium Essence, Fertilized Essence, Diamond"
      ],
      "description_it": [
-      "Crea Mystical Fertilizer (crafting).",
+      "Crea Mystical Fertilizer (fabbricazione).",
       "Ingredienti: Inferium Essence, Fertilized Essence, Diamante"
      ],
      "depth": 17,
@@ -833,13 +833,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:inferium_axe",
      "title": "Craft: Inferium Axe",
-     "title_it": "Crea: Inferium Axe",
+     "title_it": "Crea: Inferium Ascia",
      "description": [
       "Make Inferium Axe (crafting).",
       "From: Inferium Gemstone, Inferium Ingot, Diamond Axe"
      ],
      "description_it": [
-      "Crea Inferium Axe (crafting).",
+      "Crea Inferium Axe (fabbricazione).",
       "Ingredienti: Inferium Gemstone, Inferium Ingot, Ascia di diamante"
      ],
      "depth": 18,
@@ -875,13 +875,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:inferium_boots",
      "title": "Craft: Inferium Boots",
-     "title_it": "Crea: Inferium Boots",
+     "title_it": "Crea: Inferium Stivali",
      "description": [
       "Make Inferium Boots (crafting).",
       "From: Inferium Gemstone, Inferium Ingot, Diamond Boots"
      ],
      "description_it": [
-      "Crea Inferium Boots (crafting).",
+      "Crea Inferium Boots (fabbricazione).",
       "Ingredienti: Inferium Gemstone, Inferium Ingot, Stivali di diamante"
      ],
      "depth": 18,
@@ -917,13 +917,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:inferium_helmet",
      "title": "Craft: Inferium Helmet",
-     "title_it": "Crea: Inferium Helmet",
+     "title_it": "Crea: Inferium Elmo",
      "description": [
       "Make Inferium Helmet (crafting).",
       "From: Inferium Gemstone, Inferium Ingot, Diamond Helmet"
      ],
      "description_it": [
-      "Crea Inferium Helmet (crafting).",
+      "Crea Inferium Helmet (fabbricazione).",
       "Ingredienti: Inferium Gemstone, Inferium Ingot, Elmo di diamante"
      ],
      "depth": 18,
@@ -959,13 +959,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:inferium_hoe",
      "title": "Craft: Inferium Hoe",
-     "title_it": "Crea: Inferium Hoe",
+     "title_it": "Crea: Inferium Zappa",
      "description": [
       "Make Inferium Hoe (crafting).",
       "From: Inferium Gemstone, Inferium Ingot, Diamond Hoe"
      ],
      "description_it": [
-      "Crea Inferium Hoe (crafting).",
+      "Crea Inferium Hoe (fabbricazione).",
       "Ingredienti: Inferium Gemstone, Inferium Ingot, Zappa di diamante"
      ],
      "depth": 18,
@@ -1001,13 +1001,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:inferium_leggings",
      "title": "Craft: Inferium Leggings",
-     "title_it": "Crea: Inferium Leggings",
+     "title_it": "Crea: Inferium Gambali",
      "description": [
       "Make Inferium Leggings (crafting).",
       "From: Inferium Gemstone, Inferium Ingot, Diamond Leggings"
      ],
      "description_it": [
-      "Crea Inferium Leggings (crafting).",
+      "Crea Inferium Leggings (fabbricazione).",
       "Ingredienti: Inferium Gemstone, Inferium Ingot, Gambiere di diamante"
      ],
      "depth": 18,
@@ -1043,13 +1043,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:inferium_pickaxe",
      "title": "Craft: Inferium Pickaxe",
-     "title_it": "Crea: Inferium Pickaxe",
+     "title_it": "Crea: Inferium Piccone",
      "description": [
       "Make Inferium Pickaxe (crafting).",
       "From: Inferium Gemstone, Inferium Ingot, Diamond Pickaxe"
      ],
      "description_it": [
-      "Crea Inferium Pickaxe (crafting).",
+      "Crea Inferium Pickaxe (fabbricazione).",
       "Ingredienti: Inferium Gemstone, Inferium Ingot, Piccone di diamante"
      ],
      "depth": 18,
@@ -1091,7 +1091,7 @@
       "From: Inferium Gemstone, Inferium Ingot, Diamond Scythe"
      ],
      "description_it": [
-      "Crea Inferium Scythe (crafting).",
+      "Crea Inferium Scythe (fabbricazione).",
       "Ingredienti: Inferium Gemstone, Inferium Ingot, Diamond Scythe"
      ],
      "depth": 18,
@@ -1133,7 +1133,7 @@
       "From: Inferium Gemstone, Inferium Ingot, Shears"
      ],
      "description_it": [
-      "Crea Inferium Shears (crafting).",
+      "Crea Inferium Shears (fabbricazione).",
       "Ingredienti: Inferium Gemstone, Inferium Ingot, Cesoie"
      ],
      "depth": 18,
@@ -1169,13 +1169,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:inferium_shovel",
      "title": "Craft: Inferium Shovel",
-     "title_it": "Crea: Inferium Shovel",
+     "title_it": "Crea: Inferium Pala",
      "description": [
       "Make Inferium Shovel (crafting).",
       "From: Inferium Gemstone, Inferium Ingot, Diamond Shovel"
      ],
      "description_it": [
-      "Crea Inferium Shovel (crafting).",
+      "Crea Inferium Shovel (fabbricazione).",
       "Ingredienti: Inferium Gemstone, Inferium Ingot, Pala di diamante"
      ],
      "depth": 18,
@@ -1217,7 +1217,7 @@
       "From: Inferium Gemstone, Inferium Ingot, Diamond Sickle"
      ],
      "description_it": [
-      "Crea Inferium Sickle (crafting).",
+      "Crea Inferium Sickle (fabbricazione).",
       "Ingredienti: Inferium Gemstone, Inferium Ingot, Diamond Sickle"
      ],
      "depth": 18,
@@ -1253,13 +1253,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:inferium_sword",
      "title": "Craft: Inferium Sword",
-     "title_it": "Crea: Inferium Sword",
+     "title_it": "Crea: Inferium Spada",
      "description": [
       "Make Inferium Sword (crafting).",
       "From: Inferium Gemstone, Inferium Ingot, Diamond Sword"
      ],
      "description_it": [
-      "Crea Inferium Sword (crafting).",
+      "Crea Inferium Sword (fabbricazione).",
       "Ingredienti: Inferium Gemstone, Inferium Ingot, Spada di diamante"
      ],
      "depth": 18,
@@ -1295,13 +1295,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:inferium_crossbow",
      "title": "Craft: Inferium Crossbow",
-     "title_it": "Crea: Inferium Crossbow",
+     "title_it": "Crea: Inferium Balestra",
      "description": [
       "Make Inferium Crossbow (crafting).",
       "From: Inferium Gemstone, Inferium Ingot, Crossbow"
      ],
      "description_it": [
-      "Crea Inferium Crossbow (crafting).",
+      "Crea Inferium Crossbow (fabbricazione).",
       "Ingredienti: Inferium Gemstone, Inferium Ingot, Balestra"
      ],
      "depth": 19,
@@ -1337,13 +1337,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:prudentium_axe",
      "title": "Craft: Prudentium Axe",
-     "title_it": "Crea: Prudentium Axe",
+     "title_it": "Crea: Prudentium Ascia",
      "description": [
       "Make Prudentium Axe (crafting).",
       "From: Prudentium Gemstone, Prudentium Ingot, Inferium Axe"
      ],
      "description_it": [
-      "Crea Prudentium Axe (crafting).",
+      "Crea Prudentium Axe (fabbricazione).",
       "Ingredienti: Prudentium Gemstone, Prudentium Ingot, Inferium Axe"
      ],
      "depth": 19,
@@ -1379,13 +1379,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:prudentium_boots",
      "title": "Craft: Prudentium Boots",
-     "title_it": "Crea: Prudentium Boots",
+     "title_it": "Crea: Prudentium Stivali",
      "description": [
       "Make Prudentium Boots (crafting).",
       "From: Prudentium Gemstone, Prudentium Ingot, Inferium Boots"
      ],
      "description_it": [
-      "Crea Prudentium Boots (crafting).",
+      "Crea Prudentium Boots (fabbricazione).",
       "Ingredienti: Prudentium Gemstone, Prudentium Ingot, Inferium Boots"
      ],
      "depth": 19,
@@ -1421,13 +1421,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:prudentium_helmet",
      "title": "Craft: Prudentium Helmet",
-     "title_it": "Crea: Prudentium Helmet",
+     "title_it": "Crea: Prudentium Elmo",
      "description": [
       "Make Prudentium Helmet (crafting).",
       "From: Prudentium Gemstone, Prudentium Ingot, Inferium Helmet"
      ],
      "description_it": [
-      "Crea Prudentium Helmet (crafting).",
+      "Crea Prudentium Helmet (fabbricazione).",
       "Ingredienti: Prudentium Gemstone, Prudentium Ingot, Inferium Helmet"
      ],
      "depth": 19,
@@ -1463,13 +1463,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:prudentium_hoe",
      "title": "Craft: Prudentium Hoe",
-     "title_it": "Crea: Prudentium Hoe",
+     "title_it": "Crea: Prudentium Zappa",
      "description": [
       "Make Prudentium Hoe (crafting).",
       "From: Prudentium Gemstone, Prudentium Ingot, Inferium Hoe"
      ],
      "description_it": [
-      "Crea Prudentium Hoe (crafting).",
+      "Crea Prudentium Hoe (fabbricazione).",
       "Ingredienti: Prudentium Gemstone, Prudentium Ingot, Inferium Hoe"
      ],
      "depth": 19,
@@ -1505,13 +1505,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:prudentium_pickaxe",
      "title": "Craft: Prudentium Pickaxe",
-     "title_it": "Crea: Prudentium Pickaxe",
+     "title_it": "Crea: Prudentium Piccone",
      "description": [
       "Make Prudentium Pickaxe (crafting).",
       "From: Prudentium Gemstone, Prudentium Ingot, Inferium Pickaxe"
      ],
      "description_it": [
-      "Crea Prudentium Pickaxe (crafting).",
+      "Crea Prudentium Pickaxe (fabbricazione).",
       "Ingredienti: Prudentium Gemstone, Prudentium Ingot, Inferium Pickaxe"
      ],
      "depth": 19,
@@ -1553,7 +1553,7 @@
       "From: Prudentium Gemstone, Prudentium Ingot, Inferium Scythe"
      ],
      "description_it": [
-      "Crea Prudentium Scythe (crafting).",
+      "Crea Prudentium Scythe (fabbricazione).",
       "Ingredienti: Prudentium Gemstone, Prudentium Ingot, Inferium Scythe"
      ],
      "depth": 19,
@@ -1595,7 +1595,7 @@
       "From: Prudentium Gemstone, Prudentium Ingot, Inferium Shears"
      ],
      "description_it": [
-      "Crea Prudentium Shears (crafting).",
+      "Crea Prudentium Shears (fabbricazione).",
       "Ingredienti: Prudentium Gemstone, Prudentium Ingot, Inferium Shears"
      ],
      "depth": 19,
@@ -1631,13 +1631,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:prudentium_shovel",
      "title": "Craft: Prudentium Shovel",
-     "title_it": "Crea: Prudentium Shovel",
+     "title_it": "Crea: Prudentium Pala",
      "description": [
       "Make Prudentium Shovel (crafting).",
       "From: Prudentium Gemstone, Prudentium Ingot, Inferium Shovel"
      ],
      "description_it": [
-      "Crea Prudentium Shovel (crafting).",
+      "Crea Prudentium Shovel (fabbricazione).",
       "Ingredienti: Prudentium Gemstone, Prudentium Ingot, Inferium Shovel"
      ],
      "depth": 19,
@@ -1679,7 +1679,7 @@
       "From: Prudentium Gemstone, Prudentium Ingot, Inferium Sickle"
      ],
      "description_it": [
-      "Crea Prudentium Sickle (crafting).",
+      "Crea Prudentium Sickle (fabbricazione).",
       "Ingredienti: Prudentium Gemstone, Prudentium Ingot, Inferium Sickle"
      ],
      "depth": 19,
@@ -1715,13 +1715,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:prudentium_sword",
      "title": "Craft: Prudentium Sword",
-     "title_it": "Crea: Prudentium Sword",
+     "title_it": "Crea: Prudentium Spada",
      "description": [
       "Make Prudentium Sword (crafting).",
       "From: Prudentium Gemstone, Prudentium Ingot, Inferium Sword"
      ],
      "description_it": [
-      "Crea Prudentium Sword (crafting).",
+      "Crea Prudentium Sword (fabbricazione).",
       "Ingredienti: Prudentium Gemstone, Prudentium Ingot, Inferium Sword"
      ],
      "depth": 19,
@@ -1757,13 +1757,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:tertium_axe",
      "title": "Craft: Tertium Axe",
-     "title_it": "Crea: Tertium Axe",
+     "title_it": "Crea: Tertium Ascia",
      "description": [
       "Make Tertium Axe (crafting).",
       "From: Tertium Gemstone, Tertium Ingot, Prudentium Axe"
      ],
      "description_it": [
-      "Crea Tertium Axe (crafting).",
+      "Crea Tertium Axe (fabbricazione).",
       "Ingredienti: Tertium Gemstone, Tertium Ingot, Prudentium Axe"
      ],
      "depth": 20,
@@ -1799,13 +1799,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:tertium_boots",
      "title": "Craft: Tertium Boots",
-     "title_it": "Crea: Tertium Boots",
+     "title_it": "Crea: Tertium Stivali",
      "description": [
       "Make Tertium Boots (crafting).",
       "From: Tertium Gemstone, Tertium Ingot, Prudentium Boots"
      ],
      "description_it": [
-      "Crea Tertium Boots (crafting).",
+      "Crea Tertium Boots (fabbricazione).",
       "Ingredienti: Tertium Gemstone, Tertium Ingot, Prudentium Boots"
      ],
      "depth": 20,
@@ -1841,13 +1841,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:tertium_chestplate",
      "title": "Craft: Tertium Chestplate",
-     "title_it": "Crea: Tertium Chestplate",
+     "title_it": "Crea: Tertium Corazza",
      "description": [
       "Make Tertium Chestplate (crafting).",
       "From: Tertium Gemstone, Tertium Ingot, Prudentium Chestplate"
      ],
      "description_it": [
-      "Crea Tertium Chestplate (crafting).",
+      "Crea Tertium Chestplate (fabbricazione).",
       "Ingredienti: Tertium Gemstone, Tertium Ingot, Prudentium Chestplate"
      ],
      "depth": 20,
@@ -1882,13 +1882,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:tertium_helmet",
      "title": "Craft: Tertium Helmet",
-     "title_it": "Crea: Tertium Helmet",
+     "title_it": "Crea: Tertium Elmo",
      "description": [
       "Make Tertium Helmet (crafting).",
       "From: Tertium Gemstone, Tertium Ingot, Prudentium Helmet"
      ],
      "description_it": [
-      "Crea Tertium Helmet (crafting).",
+      "Crea Tertium Helmet (fabbricazione).",
       "Ingredienti: Tertium Gemstone, Tertium Ingot, Prudentium Helmet"
      ],
      "depth": 20,
@@ -1924,13 +1924,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:tertium_hoe",
      "title": "Craft: Tertium Hoe",
-     "title_it": "Crea: Tertium Hoe",
+     "title_it": "Crea: Tertium Zappa",
      "description": [
       "Make Tertium Hoe (crafting).",
       "From: Tertium Gemstone, Tertium Ingot, Prudentium Hoe"
      ],
      "description_it": [
-      "Crea Tertium Hoe (crafting).",
+      "Crea Tertium Hoe (fabbricazione).",
       "Ingredienti: Tertium Gemstone, Tertium Ingot, Prudentium Hoe"
      ],
      "depth": 20,
@@ -1966,13 +1966,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:tertium_leggings",
      "title": "Craft: Tertium Leggings",
-     "title_it": "Crea: Tertium Leggings",
+     "title_it": "Crea: Tertium Gambali",
      "description": [
       "Make Tertium Leggings (crafting).",
       "From: Tertium Gemstone, Tertium Ingot, Prudentium Leggings"
      ],
      "description_it": [
-      "Crea Tertium Leggings (crafting).",
+      "Crea Tertium Leggings (fabbricazione).",
       "Ingredienti: Tertium Gemstone, Tertium Ingot, Prudentium Leggings"
      ],
      "depth": 20,
@@ -2007,13 +2007,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:tertium_pickaxe",
      "title": "Craft: Tertium Pickaxe",
-     "title_it": "Crea: Tertium Pickaxe",
+     "title_it": "Crea: Tertium Piccone",
      "description": [
       "Make Tertium Pickaxe (crafting).",
       "From: Tertium Gemstone, Tertium Ingot, Prudentium Pickaxe"
      ],
      "description_it": [
-      "Crea Tertium Pickaxe (crafting).",
+      "Crea Tertium Pickaxe (fabbricazione).",
       "Ingredienti: Tertium Gemstone, Tertium Ingot, Prudentium Pickaxe"
      ],
      "depth": 20,
@@ -2055,7 +2055,7 @@
       "From: Tertium Gemstone, Tertium Ingot, Prudentium Scythe"
      ],
      "description_it": [
-      "Crea Tertium Scythe (crafting).",
+      "Crea Tertium Scythe (fabbricazione).",
       "Ingredienti: Tertium Gemstone, Tertium Ingot, Prudentium Scythe"
      ],
      "depth": 20,
@@ -2097,7 +2097,7 @@
       "From: Tertium Gemstone, Tertium Ingot, Prudentium Shears"
      ],
      "description_it": [
-      "Crea Tertium Shears (crafting).",
+      "Crea Tertium Shears (fabbricazione).",
       "Ingredienti: Tertium Gemstone, Tertium Ingot, Prudentium Shears"
      ],
      "depth": 20,
@@ -2133,13 +2133,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:tertium_shovel",
      "title": "Craft: Tertium Shovel",
-     "title_it": "Crea: Tertium Shovel",
+     "title_it": "Crea: Tertium Pala",
      "description": [
       "Make Tertium Shovel (crafting).",
       "From: Tertium Gemstone, Tertium Ingot, Prudentium Shovel"
      ],
      "description_it": [
-      "Crea Tertium Shovel (crafting).",
+      "Crea Tertium Shovel (fabbricazione).",
       "Ingredienti: Tertium Gemstone, Tertium Ingot, Prudentium Shovel"
      ],
      "depth": 20,
@@ -2181,7 +2181,7 @@
       "From: Tertium Gemstone, Tertium Ingot, Prudentium Sickle"
      ],
      "description_it": [
-      "Crea Tertium Sickle (crafting).",
+      "Crea Tertium Sickle (fabbricazione).",
       "Ingredienti: Tertium Gemstone, Tertium Ingot, Prudentium Sickle"
      ],
      "depth": 20,
@@ -2217,13 +2217,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:tertium_sword",
      "title": "Craft: Tertium Sword",
-     "title_it": "Crea: Tertium Sword",
+     "title_it": "Crea: Tertium Spada",
      "description": [
       "Make Tertium Sword (crafting).",
       "From: Tertium Gemstone, Tertium Ingot, Prudentium Sword"
      ],
      "description_it": [
-      "Crea Tertium Sword (crafting).",
+      "Crea Tertium Sword (fabbricazione).",
       "Ingredienti: Tertium Gemstone, Tertium Ingot, Prudentium Sword"
      ],
      "depth": 20,
@@ -2259,13 +2259,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:imperium_axe",
      "title": "Craft: Imperium Axe",
-     "title_it": "Crea: Imperium Axe",
+     "title_it": "Crea: Imperium Ascia",
      "description": [
       "Make Imperium Axe (crafting).",
       "From: Imperium Gemstone, Imperium Ingot, Tertium Axe"
      ],
      "description_it": [
-      "Crea Imperium Axe (crafting).",
+      "Crea Imperium Axe (fabbricazione).",
       "Ingredienti: Imperium Gemstone, Imperium Ingot, Tertium Axe"
      ],
      "depth": 21,
@@ -2301,13 +2301,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:imperium_boots",
      "title": "Craft: Imperium Boots",
-     "title_it": "Crea: Imperium Boots",
+     "title_it": "Crea: Imperium Stivali",
      "description": [
       "Make Imperium Boots (crafting).",
       "From: Imperium Gemstone, Imperium Ingot, Tertium Boots"
      ],
      "description_it": [
-      "Crea Imperium Boots (crafting).",
+      "Crea Imperium Boots (fabbricazione).",
       "Ingredienti: Imperium Gemstone, Imperium Ingot, Tertium Boots"
      ],
      "depth": 21,
@@ -2343,13 +2343,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:imperium_chestplate",
      "title": "Craft: Imperium Chestplate",
-     "title_it": "Crea: Imperium Chestplate",
+     "title_it": "Crea: Imperium Corazza",
      "description": [
       "Make Imperium Chestplate (crafting).",
       "From: Imperium Gemstone, Imperium Ingot, Tertium Chestplate"
      ],
      "description_it": [
-      "Crea Imperium Chestplate (crafting).",
+      "Crea Imperium Chestplate (fabbricazione).",
       "Ingredienti: Imperium Gemstone, Imperium Ingot, Tertium Chestplate"
      ],
      "depth": 21,
@@ -2385,13 +2385,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:imperium_helmet",
      "title": "Craft: Imperium Helmet",
-     "title_it": "Crea: Imperium Helmet",
+     "title_it": "Crea: Imperium Elmo",
      "description": [
       "Make Imperium Helmet (crafting).",
       "From: Imperium Gemstone, Imperium Ingot, Tertium Helmet"
      ],
      "description_it": [
-      "Crea Imperium Helmet (crafting).",
+      "Crea Imperium Helmet (fabbricazione).",
       "Ingredienti: Imperium Gemstone, Imperium Ingot, Tertium Helmet"
      ],
      "depth": 21,
@@ -2427,13 +2427,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:imperium_hoe",
      "title": "Craft: Imperium Hoe",
-     "title_it": "Crea: Imperium Hoe",
+     "title_it": "Crea: Imperium Zappa",
      "description": [
       "Make Imperium Hoe (crafting).",
       "From: Imperium Gemstone, Imperium Ingot, Tertium Hoe"
      ],
      "description_it": [
-      "Crea Imperium Hoe (crafting).",
+      "Crea Imperium Hoe (fabbricazione).",
       "Ingredienti: Imperium Gemstone, Imperium Ingot, Tertium Hoe"
      ],
      "depth": 21,
@@ -2469,13 +2469,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:imperium_leggings",
      "title": "Craft: Imperium Leggings",
-     "title_it": "Crea: Imperium Leggings",
+     "title_it": "Crea: Imperium Gambali",
      "description": [
       "Make Imperium Leggings (crafting).",
       "From: Imperium Gemstone, Imperium Ingot, Tertium Leggings"
      ],
      "description_it": [
-      "Crea Imperium Leggings (crafting).",
+      "Crea Imperium Leggings (fabbricazione).",
       "Ingredienti: Imperium Gemstone, Imperium Ingot, Tertium Leggings"
      ],
      "depth": 21,
@@ -2511,13 +2511,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:imperium_pickaxe",
      "title": "Craft: Imperium Pickaxe",
-     "title_it": "Crea: Imperium Pickaxe",
+     "title_it": "Crea: Imperium Piccone",
      "description": [
       "Make Imperium Pickaxe (crafting).",
       "From: Imperium Gemstone, Imperium Ingot, Tertium Pickaxe"
      ],
      "description_it": [
-      "Crea Imperium Pickaxe (crafting).",
+      "Crea Imperium Pickaxe (fabbricazione).",
       "Ingredienti: Imperium Gemstone, Imperium Ingot, Tertium Pickaxe"
      ],
      "depth": 21,
@@ -2559,7 +2559,7 @@
       "From: Imperium Gemstone, Imperium Ingot, Tertium Scythe"
      ],
      "description_it": [
-      "Crea Imperium Scythe (crafting).",
+      "Crea Imperium Scythe (fabbricazione).",
       "Ingredienti: Imperium Gemstone, Imperium Ingot, Tertium Scythe"
      ],
      "depth": 21,
@@ -2601,7 +2601,7 @@
       "From: Imperium Gemstone, Imperium Ingot, Tertium Shears"
      ],
      "description_it": [
-      "Crea Imperium Shears (crafting).",
+      "Crea Imperium Shears (fabbricazione).",
       "Ingredienti: Imperium Gemstone, Imperium Ingot, Tertium Shears"
      ],
      "depth": 21,
@@ -2637,13 +2637,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:imperium_shovel",
      "title": "Craft: Imperium Shovel",
-     "title_it": "Crea: Imperium Shovel",
+     "title_it": "Crea: Imperium Pala",
      "description": [
       "Make Imperium Shovel (crafting).",
       "From: Imperium Gemstone, Imperium Ingot, Tertium Shovel"
      ],
      "description_it": [
-      "Crea Imperium Shovel (crafting).",
+      "Crea Imperium Shovel (fabbricazione).",
       "Ingredienti: Imperium Gemstone, Imperium Ingot, Tertium Shovel"
      ],
      "depth": 21,
@@ -2685,7 +2685,7 @@
       "From: Imperium Gemstone, Imperium Ingot, Tertium Sickle"
      ],
      "description_it": [
-      "Crea Imperium Sickle (crafting).",
+      "Crea Imperium Sickle (fabbricazione).",
       "Ingredienti: Imperium Gemstone, Imperium Ingot, Tertium Sickle"
      ],
      "depth": 21,
@@ -2721,13 +2721,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:imperium_sword",
      "title": "Craft: Imperium Sword",
-     "title_it": "Crea: Imperium Sword",
+     "title_it": "Crea: Imperium Spada",
      "description": [
       "Make Imperium Sword (crafting).",
       "From: Imperium Gemstone, Imperium Ingot, Tertium Sword"
      ],
      "description_it": [
-      "Crea Imperium Sword (crafting).",
+      "Crea Imperium Sword (fabbricazione).",
       "Ingredienti: Imperium Gemstone, Imperium Ingot, Tertium Sword"
      ],
      "depth": 21,
@@ -2763,13 +2763,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:prosperity_shard",
      "title": "Craft: Prosperity Shard",
-     "title_it": "Crea: Prosperity Shard",
+     "title_it": "Crea: Prosperity Frammento",
      "description": [
       "Make Prosperity Shard (smelting).",
       "From: Prosperity Ore"
      ],
      "description_it": [
-      "Crea Prosperity Shard (smelting).",
+      "Crea Prosperity Shard (fusione).",
       "Ingredienti: Prosperity Ore"
      ],
      "depth": 21,
@@ -2801,13 +2801,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:tertium_crossbow",
      "title": "Craft: Tertium Crossbow",
-     "title_it": "Crea: Tertium Crossbow",
+     "title_it": "Crea: Tertium Balestra",
      "description": [
       "Make Tertium Crossbow (crafting).",
       "From: Tertium Gemstone, Tertium Ingot, Prudentium Crossbow"
      ],
      "description_it": [
-      "Crea Tertium Crossbow (crafting).",
+      "Crea Tertium Crossbow (fabbricazione).",
       "Ingredienti: Tertium Gemstone, Tertium Ingot, Prudentium Crossbow"
      ],
      "depth": 21,
@@ -2842,13 +2842,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:imperium_crossbow",
      "title": "Craft: Imperium Crossbow",
-     "title_it": "Crea: Imperium Crossbow",
+     "title_it": "Crea: Imperium Balestra",
      "description": [
       "Make Imperium Crossbow (crafting).",
       "From: Imperium Gemstone, Imperium Ingot, Tertium Crossbow"
      ],
      "description_it": [
-      "Crea Imperium Crossbow (crafting).",
+      "Crea Imperium Crossbow (fabbricazione).",
       "Ingredienti: Imperium Gemstone, Imperium Ingot, Tertium Crossbow"
      ],
      "depth": 22,
@@ -2884,13 +2884,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:infusion_crystal",
      "title": "Craft: Infusion Crystal",
-     "title_it": "Crea: Infusion Crystal",
+     "title_it": "Crea: Infusion Cristallo",
      "description": [
       "Make Infusion Crystal (crafting).",
       "From: Inferium Essence, Prosperity Shard, Diamond"
      ],
      "description_it": [
-      "Crea Infusion Crystal (crafting).",
+      "Crea Infusion Crystal (fabbricazione).",
       "Ingredienti: Inferium Essence, Prosperity Shard, Diamante"
      ],
      "depth": 22,
@@ -2926,13 +2926,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:master_infusion_crystal",
      "title": "Craft: Master Infusion Crystal",
-     "title_it": "Crea: Master Infusion Crystal",
+     "title_it": "Crea: Master Infusion Cristallo",
      "description": [
       "Make Master Infusion Crystal (crafting).",
       "From: Supremium Essence, Prosperity Shard, Supremium Gemstone"
      ],
      "description_it": [
-      "Crea Master Infusion Crystal (crafting).",
+      "Crea Master Infusion Crystal (fabbricazione).",
       "Ingredienti: Supremium Essence, Prosperity Shard, Supremium Gemstone"
      ],
      "depth": 22,
@@ -2968,13 +2968,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:supremium_axe",
      "title": "Craft: Supremium Axe",
-     "title_it": "Crea: Supremium Axe",
+     "title_it": "Crea: Supremium Ascia",
      "description": [
       "Make Supremium Axe (crafting).",
       "From: Supremium Gemstone, Supremium Ingot, Imperium Axe"
      ],
      "description_it": [
-      "Crea Supremium Axe (crafting).",
+      "Crea Supremium Axe (fabbricazione).",
       "Ingredienti: Supremium Gemstone, Supremium Ingot, Imperium Axe"
      ],
      "depth": 22,
@@ -3010,13 +3010,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:supremium_pickaxe",
      "title": "Craft: Supremium Pickaxe",
-     "title_it": "Crea: Supremium Pickaxe",
+     "title_it": "Crea: Supremium Piccone",
      "description": [
       "Make Supremium Pickaxe (crafting).",
       "From: Supremium Gemstone, Supremium Ingot, Imperium Pickaxe"
      ],
      "description_it": [
-      "Crea Supremium Pickaxe (crafting).",
+      "Crea Supremium Pickaxe (fabbricazione).",
       "Ingredienti: Supremium Gemstone, Supremium Ingot, Imperium Pickaxe"
      ],
      "depth": 22,
@@ -3052,13 +3052,13 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:supremium_shovel",
      "title": "Craft: Supremium Shovel",
-     "title_it": "Crea: Supremium Shovel",
+     "title_it": "Crea: Supremium Pala",
      "description": [
       "Make Supremium Shovel (crafting).",
       "From: Supremium Gemstone, Supremium Ingot, Imperium Shovel"
      ],
      "description_it": [
-      "Crea Supremium Shovel (crafting).",
+      "Crea Supremium Shovel (fabbricazione).",
       "Ingredienti: Supremium Gemstone, Supremium Ingot, Imperium Shovel"
      ],
      "depth": 22,
@@ -3100,12 +3100,12 @@
       "From: Prudentium Block"
      ],
      "description_it": [
-      "Crea Prudentium Essence (crafting).",
+      "Crea Prudentium Essence (fabbricazione).",
       "Ingredienti: Prudentium Block"
      ],
      "depth": 24,
      "ingredients": [
-      "mysticalagriculture:prudentium_block"
+      "mysticalagriculture:tertium_essence"
      ],
      "tasks": [
       {
@@ -3166,13 +3166,13 @@
      "ns": "occultism",
      "item": "occultism:demons_dream_essence",
      "title": "Craft: Demon's Dream Essence",
-     "title_it": "Crea: Demon's Dream Essence",
+     "title_it": "Crea: Demone's Dream Essence",
      "description": [
       "Make Demon's Dream Essence (crafting).",
       "From: Demon's Dream Fruit"
      ],
      "description_it": [
-      "Crea Demon's Dream Essence (crafting).",
+      "Crea Demon's Dream Essence (fabbricazione).",
       "Ingredienti: Frutti di Sogno di demone"
      ],
      "depth": 1,
@@ -3210,7 +3210,7 @@
       "From: Otherworld Log"
      ],
      "description_it": [
-      "Crea Otherplanks (crafting).",
+      "Crea Otherplanks (fabbricazione).",
       "Ingredienti: Otherworld Log"
      ],
      "depth": 1,
@@ -3248,7 +3248,7 @@
       "From: Spirit Attuned Gem"
      ],
      "description_it": [
-      "Crea Cristallo in sintonia con lo spirito (crafting).",
+      "Crea Cristallo in sintonia con lo spirito (fabbricazione).",
       "Ingredienti: Gemmma in sintonia con lo Spirito"
      ],
      "depth": 1,
@@ -3286,7 +3286,7 @@
       "From: Demon's Dream Essence"
      ],
      "description_it": [
-      "Crea Otherworld Essence (spirit fire).",
+      "Crea Otherworld Essence (fuoco spirituale).",
       "Ingredienti: Demon's Dream Essence"
      ],
      "depth": 2,
@@ -3324,7 +3324,7 @@
       "From: Black Dye"
      ],
      "description_it": [
-      "Crea Inchiostro Purificato (spirit fire).",
+      "Crea Inchiostro Purificato (fuoco spirituale).",
       "Ingredienti: Colorante nero"
      ],
      "depth": 2,
@@ -3362,7 +3362,7 @@
       "From: Feather"
      ],
      "description_it": [
-      "Crea Awakened Feather (spirit fire).",
+      "Crea Awakened Feather (fuoco spirituale).",
       "Ingredienti: Piuma"
      ],
      "depth": 3,
@@ -3400,7 +3400,7 @@
       "From: Book of Binding: Djinni (Bound), Furnace"
      ],
      "description_it": [
-      "Crea Libro del Richiamo: Djinni Operatore di macchina (crafting).",
+      "Crea Libro del Richiamo: Djinni Operatore di macchina (fabbricazione).",
       "Ingredienti: Libro del legame: Djinni (Associato), Fornace"
      ],
      "depth": 3,
@@ -3439,7 +3439,7 @@
       "From: Andesite"
      ],
      "description_it": [
-      "Crea Otherrock (spirit trade).",
+      "Crea Otherrock (scambio spirituale).",
       "Ingredienti: Andesite"
      ],
      "depth": 3,
@@ -3477,7 +3477,7 @@
       "From: String, Tallow"
      ],
      "description_it": [
-      "Crea Large Candle (crafting).",
+      "Crea Large Candle (fabbricazione).",
       "Ingredienti: Cordicella, Tallow"
      ],
      "depth": 4,
@@ -3516,7 +3516,7 @@
       "From: Otherrock"
      ],
      "description_it": [
-      "Crea Othercobblerock (crushing).",
+      "Crea Othercobblerock (frantumazione).",
       "Ingredienti: Otherrock"
      ],
      "depth": 4,
@@ -3548,13 +3548,13 @@
      "ns": "occultism",
      "item": "occultism:otherrock_bricks",
      "title": "Craft: Otherrock Bricks",
-     "title_it": "Crea: Otherrock Bricks",
+     "title_it": "Crea: Otherrock Mattoni",
      "description": [
       "Make Otherrock Bricks (stonecutting).",
       "From: Otherrock"
      ],
      "description_it": [
-      "Crea Otherrock Bricks (stonecutting).",
+      "Crea Otherrock Bricks (tagliapietre).",
       "Ingredienti: Otherrock"
      ],
      "depth": 4,
@@ -3592,7 +3592,7 @@
       "From: Otherrock"
      ],
      "description_it": [
-      "Crea Polished Otherrock (smelting).",
+      "Crea Polished Otherrock (fusione).",
       "Ingredienti: Otherrock"
      ],
      "depth": 4,
@@ -3630,7 +3630,7 @@
       "From: Book of Calling: Foliot Lumberjack"
      ],
      "description_it": [
-      "Crea Libro del legame: Foliot (Associato) (crafting).",
+      "Crea Libro del legame: Foliot (Associato) (fabbricazione).",
       "Ingredienti: Libro del Richiamo: Foliot Boscaiolo"
      ],
      "depth": 5,
@@ -3662,13 +3662,13 @@
      "ns": "occultism",
      "item": "occultism:cursed_honey",
      "title": "Craft: Cursed Honey",
-     "title_it": "Crea: Cursed Honey",
+     "title_it": "Crea: Maledetto Honey",
      "description": [
       "Make Cursed Honey (ritual).",
       "From: Honeycomb, Honey Block, Honey Bottle, Honeycomb Block"
      ],
      "description_it": [
-      "Crea Cursed Honey (ritual).",
+      "Crea Cursed Honey (rituale).",
       "Ingredienti: Favo, Blocco di miele, Ampolla di miele, Blocco di favi"
      ],
      "depth": 5,
@@ -3711,7 +3711,7 @@
       "From: Otherrock Slab, Otherrock"
      ],
      "description_it": [
-      "Crea Otherrock Pedestal (crafting).",
+      "Crea Otherrock Pedestal (fabbricazione).",
       "Ingredienti: Otherrock Slab, Otherrock"
      ],
      "depth": 5,
@@ -3744,13 +3744,13 @@
      "ns": "occultism",
      "item": "occultism:stable_wormhole_dark",
      "title": "Craft: Dark Stable Wormhole",
-     "title_it": "Crea: Dark Stable Wormhole",
+     "title_it": "Crea: Oscuro Stable Wormhole",
      "description": [
       "Make Dark Stable Wormhole (ritual).",
       "From: Otherrock Frame, Ender Pearl, Nether Quartz, Gold Ingot"
      ],
      "description_it": [
-      "Crea Dark Stable Wormhole (ritual).",
+      "Crea Dark Stable Wormhole (rituale).",
       "Ingredienti: Otherrock Frame, Perla di ender, Quarzo del Nether, Lingotto d'oro"
      ],
      "depth": 5,
@@ -3792,7 +3792,7 @@
       "From: Ender Chest, Leather, String, Silver Ingot, Gold Ingot"
      ],
      "description_it": [
-      "Crea Ender Satchel (ritual).",
+      "Crea Ender Satchel (rituale).",
       "Ingredienti: Baule di ender, Cuoio, Cordicella, Silver Ingot, Lingotto d'oro"
      ],
      "depth": 6,
@@ -3836,7 +3836,7 @@
       "From: Chest, Leather, String, Silver Ingot"
      ],
      "description_it": [
-      "Crea Surprisingly Substantial Satchel (ritual).",
+      "Crea Surprisingly Substantial Satchel (rituale).",
       "Ingredienti: Baule, Cuoio, Cordicella, Silver Ingot"
      ],
      "depth": 6,
@@ -3878,7 +3878,7 @@
       "From: Gunpowder, Clay Ball, Phantom Membrane, Gray Dye"
      ],
      "description_it": [
-      "Crea Gray Paste (ritual).",
+      "Crea Gray Paste (rituale).",
       "Ingredienti: Polvere da sparo, Zolla di argilla, Membrana di fantasma, Colorante grigio"
      ],
      "depth": 7,
@@ -3921,7 +3921,7 @@
       "From: Conduit, Prismarine Crystals, Prismarine Shard, Ghast Tear"
      ],
      "description_it": [
-      "Crea Marid Essence (ritual).",
+      "Crea Marid Essence (rituale).",
       "Ingredienti: Condotto, Cristalli di prismarino, Scheggia di prismarino, Lacrima di ghast"
      ],
      "depth": 7,
@@ -3957,13 +3957,13 @@
      "ns": "occultism",
      "item": "occultism:taboo_book",
      "title": "Craft: Taboo Book",
-     "title_it": "Crea: Taboo Book",
+     "title_it": "Crea: Taboo Libro",
      "description": [
       "Make Taboo Book (spirit fire).",
       "From: Book"
      ],
      "description_it": [
-      "Crea Taboo Book (spirit fire).",
+      "Crea Taboo Book (fuoco spirituale).",
       "Ingredienti: Libro"
      ],
      "depth": 7,
@@ -3995,13 +3995,13 @@
      "ns": "occultism",
      "item": "occultism:book_of_binding_empty",
      "title": "Craft: Book of Binding: Empty",
-     "title_it": "Crea: Book of Binding: Empty",
+     "title_it": "Crea: Libro of Binding: Empty",
      "description": [
       "Make Book of Binding: Empty (spirit fire).",
       "From: Book and Quill"
      ],
      "description_it": [
-      "Crea Book of Binding: Empty (spirit fire).",
+      "Crea Book of Binding: Empty (fuoco spirituale).",
       "Ingredienti: Libro e penna"
      ],
      "depth": 8,
@@ -4039,7 +4039,7 @@
       "From: Deep Ore Miner Afrit, Iesnium Pickaxe, Spirit Attuned Crystal, Netherite Pickaxe, Dragon's Breath, Totem of Undying"
      ],
      "description_it": [
-      "Crea Master Miner Marid (ritual).",
+      "Crea Master Miner Marid (rituale).",
       "Ingredienti: Deep Ore Miner Afrit, Iesnium Pickaxe, Cristallo in sintonia con lo spirito, Piccone di netherite, Soffio di drago, Totem dell'immortalità"
      ],
      "depth": 8,
@@ -4080,13 +4080,13 @@
      "ns": "occultism",
      "item": "occultism:miner_ancient_eldritch",
      "title": "Craft: Eldritch Ancient Miner",
-     "title_it": "Crea: Eldritch Ancient Miner",
+     "title_it": "Crea: Eldritch Antico Miner",
      "description": [
       "Make Eldritch Ancient Miner (ritual).",
       "From: Master Miner Marid"
      ],
      "description_it": [
-      "Crea Eldritch Ancient Miner (ritual).",
+      "Crea Eldritch Ancient Miner (rituale).",
       "Ingredienti: Master Miner Marid"
      ],
      "depth": 9,
@@ -4118,13 +4118,13 @@
      "ns": "occultism",
      "item": "occultism:mining_dim_core",
      "title": "Craft: Mining Dimension Core Piece",
-     "title_it": "Crea: Mining Dimension Core Piece",
+     "title_it": "Crea: Mining Dimension Nucleo Piece",
      "description": [
       "Make Mining Dimension Core Piece (miner).",
       "From: Master Miner Marid"
      ],
      "description_it": [
-      "Crea Mining Dimension Core Piece (miner).",
+      "Crea Mining Dimension Core Piece (estrazione).",
       "Ingredienti: Master Miner Marid"
      ],
      "depth": 9,
@@ -4162,7 +4162,7 @@
       "From: Netherrack, Iesnium Ingot, Flint and Steel, Gunpowder"
      ],
      "description_it": [
-      "Crea Afrit Essence (ritual).",
+      "Crea Afrit Essence (rituale).",
       "Ingredienti: Netherrack, Lingotto di Iesnium, Acciarino, Polvere da sparo"
      ],
      "depth": 12,
@@ -4205,7 +4205,7 @@
       "From: Iesnium Ingot"
      ],
      "description_it": [
-      "Crea Blocco di Iesnium (crafting).",
+      "Crea Blocco di Iesnium (fabbricazione).",
       "Ingredienti: Lingotto di Iesnium"
      ],
      "depth": 12,
@@ -4237,13 +4237,13 @@
      "ns": "occultism",
      "item": "occultism:iesnium_pickaxe",
      "title": "Craft: Iesnium Pickaxe",
-     "title_it": "Crea: Iesnium Pickaxe",
+     "title_it": "Crea: Iesnium Piccone",
      "description": [
       "Make Iesnium Pickaxe (crafting).",
       "From: Iesnium Ingot, Stick"
      ],
      "description_it": [
-      "Crea Iesnium Pickaxe (crafting).",
+      "Crea Iesnium Pickaxe (fabbricazione).",
       "Ingredienti: Lingotto di Iesnium, Bastone"
      ],
      "depth": 12,
@@ -4277,13 +4277,13 @@
      "ns": "occultism",
      "item": "occultism:miner_afrit_deeps",
      "title": "Craft: Deep Ore Miner Afrit",
-     "title_it": "Crea: Deep Ore Miner Afrit",
+     "title_it": "Crea: Profondo Minerale Miner Afrit",
      "description": [
       "Make Deep Ore Miner Afrit (ritual).",
       "From: Ore Miner Djinni, Iesnium Pickaxe, Spirit Attuned Crystal, Afrit Essence, Echo Shard, Crying Obsidian"
      ],
      "description_it": [
-      "Crea Deep Ore Miner Afrit (ritual).",
+      "Crea Deep Ore Miner Afrit (rituale).",
       "Ingredienti: Djinni Minatore, Iesnium Pickaxe, Cristallo in sintonia con lo spirito, Afrit Essence, Scheggia di risonanza, Ossidiana piangente"
      ],
      "depth": 14,
@@ -4328,7 +4328,7 @@
       "From: Iron Ingot, Stick"
      ],
      "description_it": [
-      "Crea Mannaia (crafting).",
+      "Crea Mannaia (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Bastone"
      ],
      "depth": 17,
@@ -4368,7 +4368,7 @@
       "From: Butcher Knife, Iesnium Ingot, Afrit Essence, Netherite Dust"
      ],
      "description_it": [
-      "Crea Iesnium Butcher Knife (ritual).",
+      "Crea Iesnium Butcher Knife (rituale).",
       "Ingredienti: Mannaia, Lingotto di Iesnium, Afrit Essence, Polvere di Netherite"
      ],
      "depth": 18,
@@ -4411,7 +4411,7 @@
       "From: Anvil, Block of Iesnium, Marid Essence"
      ],
      "description_it": [
-      "Crea Iesnium Anvil (ritual).",
+      "Crea Iesnium Anvil (rituale).",
       "Ingredienti: Incudine, Blocco di Iesnium, Marid Essence"
      ],
      "depth": 19,
@@ -4447,13 +4447,13 @@
      "ns": "occultism",
      "item": "occultism:infused_pickaxe",
      "title": "Craft: Infused Pickaxe",
-     "title_it": "Crea: Infused Pickaxe",
+     "title_it": "Crea: Infused Piccone",
      "description": [
       "Make Infused Pickaxe (ritual).",
       "From: Stick, Spirit Attuned Pickaxe Head, Silver Ingot"
      ],
      "description_it": [
-      "Crea Infused Pickaxe (ritual).",
+      "Crea Infused Pickaxe (rituale).",
       "Ingredienti: Bastone, Testa di piccone in sintonia con lo spirito, Silver Ingot"
      ],
      "depth": 19,
@@ -4494,7 +4494,7 @@
       "From: Empty Magic Lamp, Iesnium Pickaxe, Iron Ingot, Gravel"
      ],
      "description_it": [
-      "Crea Foliot Minatore (ritual).",
+      "Crea Foliot Minatore (rituale).",
       "Ingredienti: Lampada magica vuota, Iesnium Pickaxe, Lingotto di ferro, Ghiaia"
      ],
      "depth": 19,
@@ -4536,7 +4536,7 @@
       "From: Miner Foliot"
      ],
      "description_it": [
-      "Crea Pietra dell'altro mondo (miner).",
+      "Crea Pietra dell'altro mondo (estrazione).",
       "Ingredienti: Foliot Minatore"
      ],
      "depth": 20,
@@ -4574,7 +4574,7 @@
       "From: Otherstone"
      ],
      "description_it": [
-      "Crea Othercobblestone (crushing).",
+      "Crea Othercobblestone (frantumazione).",
       "Ingredienti: Pietra dell'altro mondo"
      ],
      "depth": 21,
@@ -4606,13 +4606,13 @@
      "ns": "occultism",
      "item": "occultism:otherstone_bricks",
      "title": "Craft: Otherstone Bricks",
-     "title_it": "Crea: Otherstone Bricks",
+     "title_it": "Crea: Otherstone Mattoni",
      "description": [
       "Make Otherstone Bricks (stonecutting).",
       "From: Otherstone"
      ],
      "description_it": [
-      "Crea Otherstone Bricks (stonecutting).",
+      "Crea Otherstone Bricks (tagliapietre).",
       "Ingredienti: Pietra dell'altro mondo"
      ],
      "depth": 21,
@@ -4650,7 +4650,7 @@
       "From: Otherworld Ashes, Gold Ingot, Otherstone"
      ],
      "description_it": [
-      "Crea Otherworldly Tablet (crafting).",
+      "Crea Otherworldly Tablet (fabbricazione).",
       "Ingredienti: Ceneri dell'altro Mondo, Lingotto d'oro, Pietra dell'altro mondo"
      ],
      "depth": 21,
@@ -4692,7 +4692,7 @@
       "From: Otherstone"
      ],
      "description_it": [
-      "Crea Polished Otherstone (smelting).",
+      "Crea Polished Otherstone (fusione).",
       "Ingredienti: Pietra dell'altro mondo"
      ],
      "depth": 21,
@@ -4724,13 +4724,13 @@
      "ns": "occultism",
      "item": "occultism:storage_controller_base_dark",
      "title": "Craft: Dark Storage Actuator Base",
-     "title_it": "Crea: Dark Storage Actuator Base",
+     "title_it": "Crea: Oscuro Storage Actuator Base",
      "description": [
       "Make Dark Storage Actuator Base (ritual).",
       "From: Otherrock Pedestal, Copper Ingot, Gold Ingot"
      ],
      "description_it": [
-      "Crea Dark Storage Actuator Base (ritual).",
+      "Crea Dark Storage Actuator Base (rituale).",
       "Ingredienti: Otherrock Pedestal, Lingotto di rame, Lingotto d'oro"
      ],
      "depth": 21,
@@ -4766,13 +4766,13 @@
      "ns": "occultism",
      "item": "occultism:familiar_ring",
      "title": "Craft: Familiar Ring",
-     "title_it": "Crea: Familiar Ring",
+     "title_it": "Crea: Familiar Anello",
      "description": [
       "Make Familiar Ring (ritual).",
       "From: Soul Gem, Gold Ingot, Silver Ingot"
      ],
      "description_it": [
-      "Crea Familiar Ring (ritual).",
+      "Crea Familiar Ring (rituale).",
       "Ingredienti: Soul Gem, Lingotto d'oro, Silver Ingot"
      ],
      "depth": 22,
@@ -4813,7 +4813,7 @@
       "From: Otherworldly Tablet, Research Fragment Dust, Spirit Attuned Gem, Ender Pearl"
      ],
      "description_it": [
-      "Crea Knowledge Tablet (ritual).",
+      "Crea Knowledge Tablet (rituale).",
       "Ingredienti: Otherworldly Tablet, Research Fragment Dust, Gemmma in sintonia con lo Spirito, Perla di ender"
      ],
      "depth": 22,
@@ -4856,7 +4856,7 @@
       "From: Otherstone Slab, Otherstone"
      ],
      "description_it": [
-      "Crea Piedistallo di pietra dell'altro mondo (crafting).",
+      "Crea Piedistallo di pietra dell'altro mondo (fabbricazione).",
       "Ingredienti: Lastra di pietra dell'altro mondo, Pietra dell'altro mondo"
      ],
      "depth": 22,
@@ -4895,7 +4895,7 @@
       "From: Leather, Infused Lenses, Lens Frame"
      ],
      "description_it": [
-      "Crea Otherworld Goggles (crafting).",
+      "Crea Otherworld Goggles (fabbricazione).",
       "Ingredienti: Cuoio, Lenti infuse, Cornice per lenti"
      ],
      "depth": 22,
@@ -4935,7 +4935,7 @@
       "From: Otherstone Frame, Ender Pearl, Nether Quartz, Gold Ingot"
      ],
      "description_it": [
-      "Crea Wormhole stabile (ritual).",
+      "Crea Wormhole stabile (rituale).",
       "Ingredienti: Cornice di pietra dell'altro mondo, Perla di ender, Quarzo del Nether, Lingotto d'oro"
      ],
      "depth": 22,
@@ -4971,13 +4971,13 @@
      "ns": "occultism",
      "item": "occultism:storage_controller_dark",
      "title": "Craft: Dark Dimensional Storage Actuator",
-     "title_it": "Crea: Dark Dimensional Storage Actuator",
+     "title_it": "Crea: Oscuro Dimensional Storage Actuator",
      "description": [
       "Make Dark Dimensional Storage Actuator (crafting).",
       "From: Dimensional Crystal Matrix, Dark Storage Actuator Base"
      ],
      "description_it": [
-      "Crea Dark Dimensional Storage Actuator (crafting).",
+      "Crea Dark Dimensional Storage Actuator (fabbricazione).",
       "Ingredienti: Matrice di Cristallo Dimensionale, Dark Storage Actuator Base"
      ],
      "depth": 22,
@@ -5016,7 +5016,7 @@
       "From: Otherworld Ashes, Burnt Otherstone"
      ],
      "description_it": [
-      "Crea Gesso Impuro Bianco (crafting).",
+      "Crea Gesso Impuro Bianco (fabbricazione).",
       "Ingredienti: Ceneri dell'altro Mondo, Pietra dell'altro mondo Bruciata"
      ],
      "depth": 23,
@@ -5056,7 +5056,7 @@
       "From: Otherstone Pedestal, Copper Ingot, Gold Ingot"
      ],
      "description_it": [
-      "Crea Base dell'attuatore di stoccaggio (ritual).",
+      "Crea Base dell'attuatore di stoccaggio (rituale).",
       "Ingredienti: Piedistallo di pietra dell'altro mondo, Lingotto di rame, Lingotto d'oro"
      ],
      "depth": 23,
@@ -5092,13 +5092,13 @@
      "ns": "occultism",
      "item": "occultism:storage_controller_stabilized_dark",
      "title": "Craft: Dark Stabilized Dimensional Storage Actuator",
-     "title_it": "Crea: Dark Stabilized Dimensional Storage Actuator",
+     "title_it": "Crea: Oscuro Stabilized Dimensional Storage Actuator",
      "description": [
       "Make Dark Stabilized Dimensional Storage Actuator (ritual).",
       "From: Dark Dimensional Storage Actuator, Tier 5 Dimensional Storage Stabilizer, Echo Dust"
      ],
      "description_it": [
-      "Crea Dark Stabilized Dimensional Storage Actuator (ritual).",
+      "Crea Dark Stabilized Dimensional Storage Actuator (rituale).",
       "Ingredienti: Dark Dimensional Storage Actuator, Tier 5 Dimensional Storage Stabilizer, Echo Dust"
      ],
      "depth": 23,
@@ -5139,7 +5139,7 @@
       "From: Inert Storage Accessor, Ender Pearl, Nether Quartz"
      ],
      "description_it": [
-      "Crea Telecomando per il deposito (ritual).",
+      "Crea Telecomando per il deposito (rituale).",
       "Ingredienti: Telecomando spento per il deposito, Perla di ender, Quarzo del Nether"
      ],
      "depth": 23,
@@ -5173,13 +5173,13 @@
      "ns": "occultism",
      "item": "occultism:true_sight_staff",
      "title": "Craft: True Sight Staff",
-     "title_it": "Crea: True Sight Staff",
+     "title_it": "Crea: True Sight Bastone",
      "description": [
       "Make True Sight Staff (ritual).",
       "From: Netherite Ingot, Iesnium Pickaxe, Otherworld Goggles, Divination Rod, Otherworld Essence, Marid Essence"
      ],
      "description_it": [
-      "Crea True Sight Staff (ritual).",
+      "Crea True Sight Staff (rituale).",
       "Ingredienti: Lingotto di netherite, Iesnium Pickaxe, Otherworld Goggles, Divination Rod, Otherworld Essence, Marid Essence"
      ],
      "depth": 23,
@@ -5224,7 +5224,7 @@
       "From: Dimensional Crystal Matrix, Storage Actuator Base"
      ],
      "description_it": [
-      "Crea Attuatore di memoria dimensionale (crafting).",
+      "Crea Attuatore di memoria dimensionale (fabbricazione).",
       "Ingredienti: Matrice di Cristallo Dimensionale, Base dell'attuatore di stoccaggio"
      ],
      "depth": 24,
@@ -5263,7 +5263,7 @@
       "From: Dimensional Storage Actuator, Tier 5 Dimensional Storage Stabilizer, Echo Dust"
      ],
      "description_it": [
-      "Crea Stabilized Dimensional Storage Actuator (ritual).",
+      "Crea Stabilized Dimensional Storage Actuator (rituale).",
       "Ingredienti: Attuatore di memoria dimensionale, Tier 5 Dimensional Storage Stabilizer, Echo Dust"
      ],
      "depth": 25,
@@ -5332,13 +5332,13 @@
      "ns": "naturesaura",
      "item": "naturesaura:ancient_planks",
      "title": "Craft: Ancient Planks",
-     "title_it": "Crea: Ancient Planks",
+     "title_it": "Crea: Antico Assi",
      "description": [
       "Make Ancient Planks (cutting).",
       "From: Ancient Log"
      ],
      "description_it": [
-      "Crea Ancient Planks (cutting).",
+      "Crea Ancient Planks (taglio).",
       "Ingredienti: Ancient Log"
      ],
      "depth": 1,
@@ -5370,13 +5370,13 @@
      "ns": "naturesaura",
      "item": "naturesaura:infused_brick",
      "title": "Craft: Infused Brick",
-     "title_it": "Crea: Infused Brick",
+     "title_it": "Crea: Infused Mattone",
      "description": [
       "Make Infused Brick (crafting).",
       "From: Infused Rock"
      ],
      "description_it": [
-      "Crea Infused Brick (crafting).",
+      "Crea Infused Brick (fabbricazione).",
       "Ingredienti: Infused Rock"
      ],
      "depth": 1,
@@ -5408,13 +5408,13 @@
      "ns": "naturesaura",
      "item": "naturesaura:depth_pants",
      "title": "Craft: Soulstrider's Leggings",
-     "title_it": "Crea: Soulstrider's Leggings",
+     "title_it": "Crea: Soulstrider's Gambali",
      "description": [
       "Make Soulstrider's Leggings (crafting).",
       "From: Ingot of the Depths"
      ],
      "description_it": [
-      "Crea Soulstrider's Leggings (crafting).",
+      "Crea Soulstrider's Leggings (fabbricazione).",
       "Ingredienti: Ingot of the Depths"
      ],
      "depth": 2,
@@ -5452,7 +5452,7 @@
       "From: Ingot of the Depths"
      ],
      "description_it": [
-      "Crea Soulstrider's Shoes (crafting).",
+      "Crea Soulstrider's Shoes (fabbricazione).",
       "Ingredienti: Ingot of the Depths"
      ],
      "depth": 2,
@@ -5484,13 +5484,13 @@
      "ns": "naturesaura",
      "item": "naturesaura:tainted_gold",
      "title": "Craft: Tainted Gold Ingot",
-     "title_it": "Crea: Tainted Gold Ingot",
+     "title_it": "Crea: Tainted Oro Lingotto",
      "description": [
       "Make Tainted Gold Ingot (crafting).",
       "From: Tainted Gold Block"
      ],
      "description_it": [
-      "Crea Tainted Gold Ingot (crafting).",
+      "Crea Tainted Gold Ingot (fabbricazione).",
       "Ingredienti: Tainted Gold Block"
      ],
      "depth": 2,
@@ -5522,13 +5522,13 @@
      "ns": "naturesaura",
      "item": "naturesaura:ancient_stick",
      "title": "Craft: Ancient Wood Rod",
-     "title_it": "Crea: Ancient Wood Rod",
+     "title_it": "Crea: Antico Wood Barra",
      "description": [
       "Make Ancient Wood Rod (crafting).",
       "From: Ancient Wood Slab"
      ],
      "description_it": [
-      "Crea Ancient Wood Rod (crafting).",
+      "Crea Antico Wood Barra (fabbricazione).",
       "Ingredienti: Ancient Wood Slab"
      ],
      "depth": 3,
@@ -5566,7 +5566,7 @@
       "From: Infused Rock, Infused Iron Ingot, Bucket"
      ],
      "description_it": [
-      "Crea Aura Cache (crafting).",
+      "Crea Aura Cache (fabbricazione).",
       "Ingredienti: Infused Rock, Infused Iron Ingot, Secchio"
      ],
      "depth": 3,
@@ -5601,13 +5601,13 @@
      "ns": "naturesaura",
      "item": "naturesaura:death_ring",
      "title": "Craft: Ring of Last Chance",
-     "title_it": "Crea: Ring of Last Chance",
+     "title_it": "Crea: Anello of Last Chance",
      "description": [
       "Make Ring of Last Chance (crafting).",
       "From: Token of Terror, Wither Skeleton Skull, Token of Euphoria, Gold Ingot, Ingot of the Skies"
      ],
      "description_it": [
-      "Crea Ring of Last Chance (crafting).",
+      "Crea Ring of Last Chance (fabbricazione).",
       "Ingredienti: Token of Terror, Teschio di scheletro di Wither, Token of Euphoria, Lingotto d'oro, Ingot of the Skies"
      ],
      "depth": 3,
@@ -5645,13 +5645,13 @@
      "ns": "naturesaura",
      "item": "naturesaura:infused_iron_pants",
      "title": "Craft: Botanist's Leggings",
-     "title_it": "Crea: Botanist's Leggings",
+     "title_it": "Crea: Botanist's Gambali",
      "description": [
       "Make Botanist's Leggings (crafting).",
       "From: Infused Iron Ingot"
      ],
      "description_it": [
-      "Crea Botanist's Leggings (crafting).",
+      "Crea Botanist's Leggings (fabbricazione).",
       "Ingredienti: Infused Iron Ingot"
      ],
      "depth": 3,
@@ -5689,7 +5689,7 @@
       "From: Infused Iron Ingot"
      ],
      "description_it": [
-      "Crea Botanist's Shoes (crafting).",
+      "Crea Botanist's Shoes (fabbricazione).",
       "Ingredienti: Infused Iron Ingot"
      ],
      "depth": 3,
@@ -5721,13 +5721,13 @@
      "ns": "naturesaura",
      "item": "naturesaura:sky_pants",
      "title": "Craft: Skyseeker's Leggings",
-     "title_it": "Crea: Skyseeker's Leggings",
+     "title_it": "Crea: Skyseeker's Gambali",
      "description": [
       "Make Skyseeker's Leggings (crafting).",
       "From: Ingot of the Skies"
      ],
      "description_it": [
-      "Crea Skyseeker's Leggings (crafting).",
+      "Crea Skyseeker's Leggings (fabbricazione).",
       "Ingredienti: Ingot of the Skies"
      ],
      "depth": 3,
@@ -5765,7 +5765,7 @@
       "From: Ingot of the Skies"
      ],
      "description_it": [
-      "Crea Skyseeker's Shoes (crafting).",
+      "Crea Skyseeker's Shoes (fabbricazione).",
       "Ingredienti: Ingot of the Skies"
      ],
      "depth": 3,
@@ -5803,7 +5803,7 @@
       "From: Infused Rock, Ingot of the Skies, Aura Cache"
      ],
      "description_it": [
-      "Crea Aura Trove (crafting).",
+      "Crea Aura Trove (fabbricazione).",
       "Ingredienti: Infused Rock, Ingot of the Skies, Aura Cache"
      ],
      "depth": 4,
@@ -5844,7 +5844,7 @@
       "From: Ingot of the Depths, Ancient Wood Rod"
      ],
      "description_it": [
-      "Crea Soulstrider's Handaxe (crafting).",
+      "Crea Soulstrider's Handaxe (fabbricazione).",
       "Ingredienti: Ingot of the Depths, Ancient Wood Rod"
      ],
      "depth": 4,
@@ -5878,13 +5878,13 @@
      "ns": "naturesaura",
      "item": "naturesaura:depth_chest",
      "title": "Craft: Soulstrider's Chestplate",
-     "title_it": "Crea: Soulstrider's Chestplate",
+     "title_it": "Crea: Soulstrider's Corazza",
      "description": [
       "Make Soulstrider's Chestplate (crafting).",
       "From: Ingot of the Depths, Ancient Wood Rod"
      ],
      "description_it": [
-      "Crea Soulstrider's Chestplate (crafting).",
+      "Crea Soulstrider's Chestplate (fabbricazione).",
       "Ingredienti: Ingot of the Depths, Ancient Wood Rod"
      ],
      "depth": 4,
@@ -5924,7 +5924,7 @@
       "From: Ingot of the Depths, Ancient Wood Rod"
      ],
      "description_it": [
-      "Crea Soulstrider's Headwear (crafting).",
+      "Crea Soulstrider's Headwear (fabbricazione).",
       "Ingredienti: Ingot of the Depths, Ancient Wood Rod"
      ],
      "depth": 4,
@@ -5958,13 +5958,13 @@
      "ns": "naturesaura",
      "item": "naturesaura:depth_hoe",
      "title": "Craft: Soulstrider's Hoe",
-     "title_it": "Crea: Soulstrider's Hoe",
+     "title_it": "Crea: Soulstrider's Zappa",
      "description": [
       "Make Soulstrider's Hoe (crafting).",
       "From: Ingot of the Depths, Ancient Wood Rod"
      ],
      "description_it": [
-      "Crea Soulstrider's Hoe (crafting).",
+      "Crea Soulstrider's Hoe (fabbricazione).",
       "Ingredienti: Ingot of the Depths, Ancient Wood Rod"
      ],
      "depth": 4,
@@ -5998,13 +5998,13 @@
      "ns": "naturesaura",
      "item": "naturesaura:depth_pickaxe",
      "title": "Craft: Soulstrider's Pickaxe",
-     "title_it": "Crea: Soulstrider's Pickaxe",
+     "title_it": "Crea: Soulstrider's Piccone",
      "description": [
       "Make Soulstrider's Pickaxe (crafting).",
       "From: Ingot of the Depths, Ancient Wood Rod"
      ],
      "description_it": [
-      "Crea Soulstrider's Pickaxe (crafting).",
+      "Crea Soulstrider's Pickaxe (fabbricazione).",
       "Ingredienti: Ingot of the Depths, Ancient Wood Rod"
      ],
      "depth": 4,
@@ -6038,13 +6038,13 @@
      "ns": "naturesaura",
      "item": "naturesaura:depth_shovel",
      "title": "Craft: Soulstrider's Shovel",
-     "title_it": "Crea: Soulstrider's Shovel",
+     "title_it": "Crea: Soulstrider's Pala",
      "description": [
       "Make Soulstrider's Shovel (crafting).",
       "From: Ingot of the Depths, Ancient Wood Rod"
      ],
      "description_it": [
-      "Crea Soulstrider's Shovel (crafting).",
+      "Crea Soulstrider's Shovel (fabbricazione).",
       "Ingredienti: Ingot of the Depths, Ancient Wood Rod"
      ],
      "depth": 4,
@@ -6084,7 +6084,7 @@
       "From: Ingot of the Depths, Ancient Wood Rod"
      ],
      "description_it": [
-      "Crea Soulstrider's Blade (crafting).",
+      "Crea Soulstrider's Blade (fabbricazione).",
       "Ingredienti: Ingot of the Depths, Ancient Wood Rod"
      ],
      "depth": 4,
@@ -6124,7 +6124,7 @@
       "From: Infused Iron Ingot, Ancient Wood Rod"
      ],
      "description_it": [
-      "Crea Botanist's Handaxe (crafting).",
+      "Crea Botanist's Handaxe (fabbricazione).",
       "Ingredienti: Infused Iron Ingot, Ancient Wood Rod"
      ],
      "depth": 4,
@@ -6158,13 +6158,13 @@
      "ns": "naturesaura",
      "item": "naturesaura:infused_iron_chest",
      "title": "Craft: Botanist's Chestplate",
-     "title_it": "Crea: Botanist's Chestplate",
+     "title_it": "Crea: Botanist's Corazza",
      "description": [
       "Make Botanist's Chestplate (crafting).",
       "From: Infused Iron Ingot, Ancient Wood Rod"
      ],
      "description_it": [
-      "Crea Botanist's Chestplate (crafting).",
+      "Crea Botanist's Chestplate (fabbricazione).",
       "Ingredienti: Infused Iron Ingot, Ancient Wood Rod"
      ],
      "depth": 4,
@@ -6204,7 +6204,7 @@
       "From: Infused Iron Ingot, Ancient Wood Rod"
      ],
      "description_it": [
-      "Crea Botanist's Headwear (crafting).",
+      "Crea Botanist's Headwear (fabbricazione).",
       "Ingredienti: Infused Iron Ingot, Ancient Wood Rod"
      ],
      "depth": 4,
@@ -6238,13 +6238,13 @@
      "ns": "naturesaura",
      "item": "naturesaura:infused_iron_hoe",
      "title": "Craft: Botanist's Hoe",
-     "title_it": "Crea: Botanist's Hoe",
+     "title_it": "Crea: Botanist's Zappa",
      "description": [
       "Make Botanist's Hoe (crafting).",
       "From: Infused Iron Ingot, Ancient Wood Rod"
      ],
      "description_it": [
-      "Crea Botanist's Hoe (crafting).",
+      "Crea Botanist's Hoe (fabbricazione).",
       "Ingredienti: Infused Iron Ingot, Ancient Wood Rod"
      ],
      "depth": 4,
@@ -6278,13 +6278,13 @@
      "ns": "naturesaura",
      "item": "naturesaura:infused_iron_pickaxe",
      "title": "Craft: Botanist's Pickaxe",
-     "title_it": "Crea: Botanist's Pickaxe",
+     "title_it": "Crea: Botanist's Piccone",
      "description": [
       "Make Botanist's Pickaxe (crafting).",
       "From: Infused Iron Ingot, Ancient Wood Rod"
      ],
      "description_it": [
-      "Crea Botanist's Pickaxe (crafting).",
+      "Crea Botanist's Pickaxe (fabbricazione).",
       "Ingredienti: Infused Iron Ingot, Ancient Wood Rod"
      ],
      "depth": 4,
@@ -6318,13 +6318,13 @@
      "ns": "naturesaura",
      "item": "naturesaura:infused_iron_shovel",
      "title": "Craft: Botanist's Shovel",
-     "title_it": "Crea: Botanist's Shovel",
+     "title_it": "Crea: Botanist's Pala",
      "description": [
       "Make Botanist's Shovel (crafting).",
       "From: Infused Iron Ingot, Ancient Wood Rod"
      ],
      "description_it": [
-      "Crea Botanist's Shovel (crafting).",
+      "Crea Botanist's Shovel (fabbricazione).",
       "Ingredienti: Infused Iron Ingot, Ancient Wood Rod"
      ],
      "depth": 4,
@@ -6364,7 +6364,7 @@
       "From: Infused Iron Ingot, Ancient Wood Rod"
      ],
      "description_it": [
-      "Crea Botanist's Blade (crafting).",
+      "Crea Botanist's Blade (fabbricazione).",
       "Ingredienti: Infused Iron Ingot, Ancient Wood Rod"
      ],
      "depth": 4,
@@ -6398,13 +6398,13 @@
      "ns": "naturesaura",
      "item": "naturesaura:light_staff",
      "title": "Craft: Staff of Baldur",
-     "title_it": "Crea: Staff of Baldur",
+     "title_it": "Crea: Bastone of Baldur",
      "description": [
       "Make Staff of Baldur (crafting).",
       "From: Ingot of the Skies, Glowstone, Ancient Wood Rod, Token of Terror"
      ],
      "description_it": [
-      "Crea Staff of Baldur (crafting).",
+      "Crea Staff of Baldur (fabbricazione).",
       "Ingredienti: Ingot of the Skies, Luminite, Ancient Wood Rod, Token of Terror"
      ],
      "depth": 4,
@@ -6446,7 +6446,7 @@
       "From: Ingot of the Skies, Ancient Wood Rod"
      ],
      "description_it": [
-      "Crea Skyseeker's Handaxe (crafting).",
+      "Crea Skyseeker's Handaxe (fabbricazione).",
       "Ingredienti: Ingot of the Skies, Ancient Wood Rod"
      ],
      "depth": 4,
@@ -6480,13 +6480,13 @@
      "ns": "naturesaura",
      "item": "naturesaura:sky_chest",
      "title": "Craft: Skyseeker's Chestplate",
-     "title_it": "Crea: Skyseeker's Chestplate",
+     "title_it": "Crea: Skyseeker's Corazza",
      "description": [
       "Make Skyseeker's Chestplate (crafting).",
       "From: Ingot of the Skies, Ancient Wood Rod"
      ],
      "description_it": [
-      "Crea Skyseeker's Chestplate (crafting).",
+      "Crea Skyseeker's Chestplate (fabbricazione).",
       "Ingredienti: Ingot of the Skies, Ancient Wood Rod"
      ],
      "depth": 4,
@@ -6526,7 +6526,7 @@
       "From: Ingot of the Skies, Ancient Wood Rod"
      ],
      "description_it": [
-      "Crea Skyseeker's Headwear (crafting).",
+      "Crea Skyseeker's Headwear (fabbricazione).",
       "Ingredienti: Ingot of the Skies, Ancient Wood Rod"
      ],
      "depth": 4,
@@ -6560,13 +6560,13 @@
      "ns": "naturesaura",
      "item": "naturesaura:sky_hoe",
      "title": "Craft: Skyseeker's Hoe",
-     "title_it": "Crea: Skyseeker's Hoe",
+     "title_it": "Crea: Skyseeker's Zappa",
      "description": [
       "Make Skyseeker's Hoe (crafting).",
       "From: Ingot of the Skies, Ancient Wood Rod"
      ],
      "description_it": [
-      "Crea Skyseeker's Hoe (crafting).",
+      "Crea Skyseeker's Hoe (fabbricazione).",
       "Ingredienti: Ingot of the Skies, Ancient Wood Rod"
      ],
      "depth": 4,
@@ -6600,13 +6600,13 @@
      "ns": "naturesaura",
      "item": "naturesaura:sky_pickaxe",
      "title": "Craft: Skyseeker's Pickaxe",
-     "title_it": "Crea: Skyseeker's Pickaxe",
+     "title_it": "Crea: Skyseeker's Piccone",
      "description": [
       "Make Skyseeker's Pickaxe (crafting).",
       "From: Ingot of the Skies, Ancient Wood Rod"
      ],
      "description_it": [
-      "Crea Skyseeker's Pickaxe (crafting).",
+      "Crea Skyseeker's Pickaxe (fabbricazione).",
       "Ingredienti: Ingot of the Skies, Ancient Wood Rod"
      ],
      "depth": 4,
@@ -6640,13 +6640,13 @@
      "ns": "naturesaura",
      "item": "naturesaura:sky_shovel",
      "title": "Craft: Skyseeker's Shovel",
-     "title_it": "Crea: Skyseeker's Shovel",
+     "title_it": "Crea: Skyseeker's Pala",
      "description": [
       "Make Skyseeker's Shovel (crafting).",
       "From: Ingot of the Skies, Ancient Wood Rod"
      ],
      "description_it": [
-      "Crea Skyseeker's Shovel (crafting).",
+      "Crea Skyseeker's Shovel (fabbricazione).",
       "Ingredienti: Ingot of the Skies, Ancient Wood Rod"
      ],
      "depth": 4,
@@ -6686,7 +6686,7 @@
       "From: Ingot of the Skies, Ancient Wood Rod"
      ],
      "description_it": [
-      "Crea Skyseeker's Blade (crafting).",
+      "Crea Skyseeker's Blade (fabbricazione).",
       "Ingredienti: Ingot of the Skies, Ancient Wood Rod"
      ],
      "depth": 4,
@@ -6726,7 +6726,7 @@
       "From: Ancient Planks, Token of Joy, Crafting Table, Ingot of the Skies"
      ],
      "description_it": [
-      "Crea Automatic Constructor (crafting).",
+      "Crea Automatic Constructor (fabbricazione).",
       "Ingredienti: Ancient Planks, Token of Joy, Banco da fabbricazione, Ingot of the Skies"
      ],
      "depth": 5,
@@ -6769,7 +6769,7 @@
       "From: Stone Bricks, Water Bucket, Token of Euphoria"
      ],
      "description_it": [
-      "Crea Everlasting Spring (crafting).",
+      "Crea Everlasting Spring (fabbricazione).",
       "Ingredienti: Mattoni di pietra, Secchio d'acqua, Token of Euphoria"
      ],
      "depth": 6,
@@ -6803,13 +6803,13 @@
      "ns": "naturesaura",
      "item": "naturesaura:shockwave_creator",
      "title": "Craft: Amulet of Wrath",
-     "title_it": "Crea: Amulet of Wrath",
+     "title_it": "Crea: Amuleto of Wrath",
      "description": [
       "Make Amulet of Wrath (crafting).",
       "From: Token of Rage, Infused Rock, TNT, Tainted Gold Ingot, Diamond Boots"
      ],
      "description_it": [
-      "Crea Amulet of Wrath (crafting).",
+      "Crea Amulet of Wrath (fabbricazione).",
       "Ingredienti: Token of Rage, Infused Rock, TNT, Tainted Gold Ingot, Stivali di diamante"
      ],
      "depth": 18,
@@ -6887,7 +6887,7 @@
       "From: Block of Amethyst, Rabbit's Foot, Nether Star, Quantum Upgrade Base Card"
      ],
      "description_it": [
-      "Crea Luck Card (crafting).",
+      "Crea Luck Card (fabbricazione).",
       "Ingredienti: Blocco di ametista, Zampa di coniglio, Stella del Nether, Quantum Upgrade Base Card"
      ],
      "depth": 22,
@@ -6930,7 +6930,7 @@
       "From: Beacon, Glowstone Dust, Quantum Upgrade Base Card, Sea Lantern"
      ],
      "description_it": [
-      "Crea Night Vision Card (crafting).",
+      "Crea Night Vision Card (fabbricazione).",
       "Ingredienti: Faro, Polvere di luminite, Quantum Upgrade Base Card, Lanterna marina"
      ],
      "depth": 22,
@@ -6973,7 +6973,7 @@
       "From: End Automata Core, Nether Star"
      ],
      "description_it": [
-      "Crea Nucleo d'automa end potenziato (crafting).",
+      "Crea Nucleo d'automa end potenziato (fabbricazione).",
       "Ingredienti: Nucleo d'automa end, Stella del Nether"
      ],
      "depth": 3,
@@ -7012,7 +7012,7 @@
       "From: Husbandry Automata Core, Nether Star"
      ],
      "description_it": [
-      "Crea Nucleo d'automa agricolo potenziato (crafting).",
+      "Crea Nucleo d'automa agricolo potenziato (fabbricazione).",
       "Ingredienti: Nucleo d'automa agricolo, Stella del Nether"
      ],
      "depth": 3,
@@ -7051,7 +7051,7 @@
       "From: Weak Automata Core, Nether Star"
      ],
      "description_it": [
-      "Crea Nucleo d'automa debole potenziato (crafting).",
+      "Crea Nucleo d'automa debole potenziato (fabbricazione).",
       "Ingredienti: Nucleo d'automa debole, Stella del Nether"
      ],
      "depth": 21,
@@ -7091,7 +7091,7 @@
       "From: Gold Ingot"
      ],
      "description_it": [
-      "Crea Stampo di logica per incisore (crafting).",
+      "Crea Stampo di logica per incisore (fabbricazione).",
       "Ingredienti: Lingotto d'oro"
      ],
      "depth": 3,
@@ -7130,7 +7130,7 @@
       "From: Certus Quartz Crystal"
      ],
      "description_it": [
-      "Crea Stampo di calcolo per incisore (crafting).",
+      "Crea Stampo di calcolo per incisore (fabbricazione).",
       "Ingredienti: Cristallo di quarzo certus"
      ],
      "depth": 5,
@@ -7169,7 +7169,7 @@
       "From: Silicon"
      ],
      "description_it": [
-      "Crea Stampo di silicone per incisore (crafting).",
+      "Crea Stampo di silicone per incisore (fabbricazione).",
       "Ingredienti: Silicone"
      ],
      "depth": 7,
@@ -7208,7 +7208,7 @@
       "From: Diamond"
      ],
      "description_it": [
-      "Crea Stampo di ingegneria per incisore (crafting).",
+      "Crea Stampo di ingegneria per incisore (fabbricazione).",
       "Ingredienti: Diamante"
      ],
      "depth": 17,
@@ -7247,7 +7247,7 @@
       "From: Nether Star Shard"
      ],
      "description_it": [
-      "Crea Stella del Nether (crafting).",
+      "Crea Stella del Nether (fabbricazione).",
       "Ingredienti: Nether Star Shard"
      ],
      "depth": 2,
@@ -7285,7 +7285,7 @@
       "From: Glass, Nether Star, Obsidian"
      ],
      "description_it": [
-      "Crea Faro (crafting).",
+      "Crea Faro (fabbricazione).",
       "Ingredienti: Vetro, Stella del Nether, Ossidiana"
      ],
      "depth": 8,
@@ -7327,12 +7327,13 @@
       "From: Imperium Coal Block"
      ],
      "description_it": [
-      "Crea Imperium Coal (crafting).",
+      "Crea Imperium Coal (fabbricazione).",
       "Ingredienti: Imperium Coal Block"
      ],
      "depth": 1,
      "ingredients": [
-      "mysticalagradditions:imperium_coal_block"
+      "minecraft:coal",
+      "mysticalagriculture:imperium_essence"
      ],
      "tasks": [
       {
@@ -7365,12 +7366,13 @@
       "From: Inferium Coal Block"
      ],
      "description_it": [
-      "Crea Inferium Coal (crafting).",
+      "Crea Inferium Coal (fabbricazione).",
       "Ingredienti: Inferium Coal Block"
      ],
      "depth": 1,
      "ingredients": [
-      "mysticalagradditions:inferium_coal_block"
+      "minecraft:coal",
+      "mysticalagriculture:inferium_essence"
      ],
      "tasks": [
       {
@@ -7403,12 +7405,13 @@
       "From: Insanium Coal Block"
      ],
      "description_it": [
-      "Crea Insanium Coal (crafting).",
+      "Crea Insanium Coal (fabbricazione).",
       "Ingredienti: Insanium Coal Block"
      ],
      "depth": 1,
      "ingredients": [
-      "mysticalagradditions:insanium_coal_block"
+      "minecraft:coal",
+      "mysticalagradditions:insanium_essence"
      ],
      "tasks": [
       {
@@ -7441,12 +7444,13 @@
       "From: Supremium Coal Block"
      ],
      "description_it": [
-      "Crea Supremium Coal (crafting).",
+      "Crea Supremium Coal (fabbricazione).",
       "Ingredienti: Supremium Coal Block"
      ],
      "depth": 1,
      "ingredients": [
-      "mysticalagradditions:supremium_coal_block"
+      "minecraft:coal",
+      "mysticalagriculture:supremium_essence"
      ],
      "tasks": [
       {
@@ -7479,12 +7483,13 @@
       "From: Tertium Coal Block"
      ],
      "description_it": [
-      "Crea Tertium Coal (crafting).",
+      "Crea Tertium Coal (fabbricazione).",
       "Ingredienti: Tertium Coal Block"
      ],
      "depth": 1,
      "ingredients": [
-      "mysticalagradditions:tertium_coal_block"
+      "minecraft:coal",
+      "mysticalagriculture:tertium_essence"
      ],
      "tasks": [
       {
@@ -7517,7 +7522,7 @@
       "From: Awakened Supremium Gemstone, Awakened Supremium Ingot"
      ],
      "description_it": [
-      "Crea Awakened Supremium Paxel (awakening).",
+      "Crea Awakened Supremium Paxel (risveglio).",
       "Ingredienti: Awakened Supremium Gemstone, Awakened Supremium Ingot"
      ],
      "depth": 2,
@@ -7555,13 +7560,13 @@
      "ns": "mysticalagradditions",
      "item": "mysticalagradditions:insanium_nugget",
      "title": "Craft: Insanium Nugget",
-     "title_it": "Crea: Insanium Nugget",
+     "title_it": "Crea: Insanium Pepita",
      "description": [
       "Make Insanium Nugget (crafting).",
       "From: Insanium Ingot"
      ],
      "description_it": [
-      "Crea Insanium Nugget (crafting).",
+      "Crea Insanium Nugget (fabbricazione).",
       "Ingredienti: Insanium Ingot"
      ],
      "depth": 2,
@@ -7599,7 +7604,7 @@
       "From: Inferium Axe, Inferium Pickaxe, Inferium Shovel, Stick"
      ],
      "description_it": [
-      "Crea Inferium Paxel (crafting).",
+      "Crea Inferium Paxel (fabbricazione).",
       "Ingredienti: Inferium Axe, Inferium Pickaxe, Inferium Shovel, Bastone"
      ],
      "depth": 19,
@@ -7642,7 +7647,7 @@
       "From: Prudentium Axe, Prudentium Pickaxe, Prudentium Shovel, Stick"
      ],
      "description_it": [
-      "Crea Prudentium Paxel (crafting).",
+      "Crea Prudentium Paxel (fabbricazione).",
       "Ingredienti: Prudentium Axe, Prudentium Pickaxe, Prudentium Shovel, Bastone"
      ],
      "depth": 20,
@@ -7685,7 +7690,7 @@
       "From: Tertium Axe, Tertium Pickaxe, Tertium Shovel, Stick"
      ],
      "description_it": [
-      "Crea Tertium Paxel (crafting).",
+      "Crea Tertium Paxel (fabbricazione).",
       "Ingredienti: Tertium Axe, Tertium Pickaxe, Tertium Shovel, Bastone"
      ],
      "depth": 21,
@@ -7728,7 +7733,7 @@
       "From: Imperium Axe, Imperium Pickaxe, Imperium Shovel, Stick"
      ],
      "description_it": [
-      "Crea Imperium Paxel (crafting).",
+      "Crea Imperium Paxel (fabbricazione).",
       "Ingredienti: Imperium Axe, Imperium Pickaxe, Imperium Shovel, Bastone"
      ],
      "depth": 22,
@@ -7765,13 +7770,13 @@
      "ns": "mysticalagradditions",
      "item": "mysticalagradditions:insanium_block",
      "title": "Craft: Insanium Block",
-     "title_it": "Crea: Insanium Block",
+     "title_it": "Crea: Insanium Blocco",
      "description": [
       "Make Insanium Block (crafting).",
       "From: Supremium Block, Master Infusion Crystal"
      ],
      "description_it": [
-      "Crea Insanium Block (crafting).",
+      "Crea Insanium Block (fabbricazione).",
       "Ingredienti: Supremium Block, Master Infusion Crystal"
      ],
      "depth": 23,
@@ -7810,7 +7815,7 @@
       "From: Supremium Axe, Supremium Pickaxe, Supremium Shovel, Stick"
      ],
      "description_it": [
-      "Crea Supremium Paxel (crafting).",
+      "Crea Supremium Paxel (fabbricazione).",
       "Ingredienti: Supremium Axe, Supremium Pickaxe, Supremium Shovel, Bastone"
      ],
      "depth": 23,
@@ -7853,12 +7858,13 @@
       "From: Insanium Block"
      ],
      "description_it": [
-      "Crea Insanium Essence (crafting).",
+      "Crea Insanium Essence (fabbricazione).",
       "Ingredienti: Insanium Block"
      ],
      "depth": 24,
      "ingredients": [
-      "mysticalagradditions:insanium_block"
+      "mysticalagriculture:supremium_essence",
+      "mysticalagriculture:infusion_crystal"
      ],
      "tasks": [
       {
@@ -7891,7 +7897,7 @@
       "From: Gold Ingot, Nether Star"
      ],
      "description_it": [
-      "Crea Lingotto d'oro celeste (crafting).",
+      "Crea Lingotto d'oro celeste (fabbricazione).",
       "Ingredienti: Lingotto d'oro, Stella del Nether"
      ],
      "depth": 3,
@@ -7931,7 +7937,7 @@
       "From: Celestial Gold Ingot, Stick"
      ],
      "description_it": [
-      "Crea Ascia d'oro celeste (crafting).",
+      "Crea Ascia d'oro celeste (fabbricazione).",
       "Ingredienti: Lingotto d'oro celeste, Bastone"
      ],
      "depth": 4,
@@ -7971,7 +7977,7 @@
       "From: Celestial Gold Ingot"
      ],
      "description_it": [
-      "Crea Stivali d'oro celeste (crafting).",
+      "Crea Stivali d'oro celeste (fabbricazione).",
       "Ingredienti: Lingotto d'oro celeste"
      ],
      "depth": 4,
@@ -8009,7 +8015,7 @@
       "From: Celestial Gold Ingot, Stick"
      ],
      "description_it": [
-      "Crea Pugnale d'oro celeste (crafting).",
+      "Crea Pugnale d'oro celeste (fabbricazione).",
       "Ingredienti: Lingotto d'oro celeste, Bastone"
      ],
      "depth": 4,
@@ -8049,7 +8055,7 @@
       "From: Celestial Gold Ingot, Stick"
      ],
      "description_it": [
-      "Crea Alabarda d'oro celeste (crafting).",
+      "Crea Alabarda d'oro celeste (fabbricazione).",
       "Ingredienti: Lingotto d'oro celeste, Bastone"
      ],
      "depth": 4,
@@ -8089,7 +8095,7 @@
       "From: Celestial Gold Ingot"
      ],
      "description_it": [
-      "Crea Elmo d'oro celeste (crafting).",
+      "Crea Elmo d'oro celeste (fabbricazione).",
       "Ingredienti: Lingotto d'oro celeste"
      ],
      "depth": 4,
@@ -8127,7 +8133,7 @@
       "From: Celestial Gold Ingot, Stick"
      ],
      "description_it": [
-      "Crea Zappa d'oro celeste (crafting).",
+      "Crea Zappa d'oro celeste (fabbricazione).",
       "Ingredienti: Lingotto d'oro celeste, Bastone"
      ],
      "depth": 4,
@@ -8167,7 +8173,7 @@
       "From: Celestial Gold Ingot, Stick"
      ],
      "description_it": [
-      "Crea Pala d'oro celeste (crafting).",
+      "Crea Pala d'oro celeste (fabbricazione).",
       "Ingredienti: Lingotto d'oro celeste, Bastone"
      ],
      "depth": 4,
@@ -8207,7 +8213,7 @@
       "From: Celestial Gold Ingot, Stick"
      ],
      "description_it": [
-      "Crea Lancia d'oro celeste (crafting).",
+      "Crea Lancia d'oro celeste (fabbricazione).",
       "Ingredienti: Lingotto d'oro celeste, Bastone"
      ],
      "depth": 4,
@@ -8247,7 +8253,7 @@
       "From: Celestial Gold Ingot, Stick"
      ],
      "description_it": [
-      "Crea Spada d'oro celeste (crafting).",
+      "Crea Spada d'oro celeste (fabbricazione).",
       "Ingredienti: Lingotto d'oro celeste, Bastone"
      ],
      "depth": 4,
@@ -8315,7 +8321,7 @@
      "ns": "mysticalagradditions",
      "item": "mysticalagradditions:insanium_gemstone",
      "title": "Gather: Insanium Gemstone",
-     "title_it": "Raccogli: Insanium Gemstone",
+     "title_it": "Raccogli: Insanium Gemma",
      "description": [
       "Collect 4 Insanium Gemstone.",
       "Raw materials feed every recipe of this Age."
@@ -8351,7 +8357,7 @@
      "ns": "mysticalagradditions",
      "item": "mysticalagradditions:insanium_ingot",
      "title": "Gather: Insanium Ingot",
-     "title_it": "Raccogli: Insanium Ingot",
+     "title_it": "Raccogli: Insanium Lingotto",
      "description": [
       "Collect 8 Insanium Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -8387,7 +8393,7 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:awakened_supremium_gemstone",
      "title": "Gather: Awakened Supremium Gemstone",
-     "title_it": "Raccogli: Awakened Supremium Gemstone",
+     "title_it": "Raccogli: Awakened Supremium Gemma",
      "description": [
       "Collect 4 Awakened Supremium Gemstone.",
       "Raw materials feed every recipe of this Age."
@@ -8423,7 +8429,7 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:awakened_supremium_ingot",
      "title": "Gather: Awakened Supremium Ingot",
-     "title_it": "Raccogli: Awakened Supremium Ingot",
+     "title_it": "Raccogli: Awakened Supremium Lingotto",
      "description": [
       "Collect 8 Awakened Supremium Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -8459,7 +8465,7 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:imperium_gemstone",
      "title": "Gather: Imperium Gemstone",
-     "title_it": "Raccogli: Imperium Gemstone",
+     "title_it": "Raccogli: Imperium Gemma",
      "description": [
       "Collect 4 Imperium Gemstone.",
       "Raw materials feed every recipe of this Age."
@@ -8495,7 +8501,7 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:imperium_ingot",
      "title": "Gather: Imperium Ingot",
-     "title_it": "Raccogli: Imperium Ingot",
+     "title_it": "Raccogli: Imperium Lingotto",
      "description": [
       "Collect 8 Imperium Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -8531,7 +8537,7 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:inferium_gemstone",
      "title": "Gather: Inferium Gemstone",
-     "title_it": "Raccogli: Inferium Gemstone",
+     "title_it": "Raccogli: Inferium Gemma",
      "description": [
       "Collect 4 Inferium Gemstone.",
       "Raw materials feed every recipe of this Age."
@@ -8567,7 +8573,7 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:inferium_ingot",
      "title": "Gather: Inferium Ingot",
-     "title_it": "Raccogli: Inferium Ingot",
+     "title_it": "Raccogli: Inferium Lingotto",
      "description": [
       "Collect 8 Inferium Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -8603,7 +8609,7 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:prosperity_gemstone",
      "title": "Gather: Prosperity Gemstone",
-     "title_it": "Raccogli: Prosperity Gemstone",
+     "title_it": "Raccogli: Prosperity Gemma",
      "description": [
       "Collect 4 Prosperity Gemstone.",
       "Raw materials feed every recipe of this Age."
@@ -8639,7 +8645,7 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:prosperity_ingot",
      "title": "Gather: Prosperity Ingot",
-     "title_it": "Raccogli: Prosperity Ingot",
+     "title_it": "Raccogli: Prosperity Lingotto",
      "description": [
       "Collect 8 Prosperity Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -8675,7 +8681,7 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:prudentium_gemstone",
      "title": "Gather: Prudentium Gemstone",
-     "title_it": "Raccogli: Prudentium Gemstone",
+     "title_it": "Raccogli: Prudentium Gemma",
      "description": [
       "Collect 4 Prudentium Gemstone.",
       "Raw materials feed every recipe of this Age."
@@ -8711,7 +8717,7 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:prudentium_ingot",
      "title": "Gather: Prudentium Ingot",
-     "title_it": "Raccogli: Prudentium Ingot",
+     "title_it": "Raccogli: Prudentium Lingotto",
      "description": [
       "Collect 8 Prudentium Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -8747,7 +8753,7 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:soulium_gemstone",
      "title": "Gather: Soulium Gemstone",
-     "title_it": "Raccogli: Soulium Gemstone",
+     "title_it": "Raccogli: Soulium Gemma",
      "description": [
       "Collect 4 Soulium Gemstone.",
       "Raw materials feed every recipe of this Age."
@@ -8783,7 +8789,7 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:soulium_ingot",
      "title": "Gather: Soulium Ingot",
-     "title_it": "Raccogli: Soulium Ingot",
+     "title_it": "Raccogli: Soulium Lingotto",
      "description": [
       "Collect 8 Soulium Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -8819,7 +8825,7 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:supremium_gemstone",
      "title": "Gather: Supremium Gemstone",
-     "title_it": "Raccogli: Supremium Gemstone",
+     "title_it": "Raccogli: Supremium Gemma",
      "description": [
       "Collect 4 Supremium Gemstone.",
       "Raw materials feed every recipe of this Age."
@@ -8855,7 +8861,7 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:supremium_ingot",
      "title": "Gather: Supremium Ingot",
-     "title_it": "Raccogli: Supremium Ingot",
+     "title_it": "Raccogli: Supremium Lingotto",
      "description": [
       "Collect 8 Supremium Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -8891,7 +8897,7 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:tertium_gemstone",
      "title": "Gather: Tertium Gemstone",
-     "title_it": "Raccogli: Tertium Gemstone",
+     "title_it": "Raccogli: Tertium Gemma",
      "description": [
       "Collect 4 Tertium Gemstone.",
       "Raw materials feed every recipe of this Age."
@@ -8927,7 +8933,7 @@
      "ns": "mysticalagriculture",
      "item": "mysticalagriculture:tertium_ingot",
      "title": "Gather: Tertium Ingot",
-     "title_it": "Raccogli: Tertium Ingot",
+     "title_it": "Raccogli: Tertium Lingotto",
      "description": [
       "Collect 8 Tertium Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -8963,7 +8969,7 @@
      "ns": "naturesaura",
      "item": "naturesaura:depth_ingot",
      "title": "Gather: Ingot of the Depths",
-     "title_it": "Raccogli: Ingot of the Depths",
+     "title_it": "Raccogli: Lingotto of the Depths",
      "description": [
       "Collect 8 Ingot of the Depths.",
       "Raw materials feed every recipe of this Age."
@@ -8999,7 +9005,7 @@
      "ns": "naturesaura",
      "item": "naturesaura:infused_iron",
      "title": "Gather: Infused Iron Ingot",
-     "title_it": "Raccogli: Infused Iron Ingot",
+     "title_it": "Raccogli: Infused Ferro Lingotto",
      "description": [
       "Collect 8 Infused Iron Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -9035,7 +9041,7 @@
      "ns": "naturesaura",
      "item": "naturesaura:sky_ingot",
      "title": "Gather: Ingot of the Skies",
-     "title_it": "Raccogli: Ingot of the Skies",
+     "title_it": "Raccogli: Lingotto of the Skies",
      "description": [
       "Collect 8 Ingot of the Skies.",
       "Raw materials feed every recipe of this Age."
@@ -9179,7 +9185,7 @@
      "ns": "occultism",
      "item": "occultism:crushed_blue_ice",
      "title": "Gather: Crushed Blue Ice",
-     "title_it": "Raccogli: Crushed Blue Ice",
+     "title_it": "Raccogli: Crushed Blue Ghiaccio",
      "description": [
       "Collect 8 Crushed Blue Ice.",
       "Raw materials feed every recipe of this Age."
@@ -9287,7 +9293,7 @@
      "ns": "occultism",
      "item": "occultism:crushed_ice",
      "title": "Gather: Crushed Ice",
-     "title_it": "Raccogli: Crushed Ice",
+     "title_it": "Raccogli: Crushed Ghiaccio",
      "description": [
       "Collect 8 Crushed Ice.",
       "Raw materials feed every recipe of this Age."
@@ -9323,7 +9329,7 @@
      "ns": "occultism",
      "item": "occultism:crushed_packed_ice",
      "title": "Gather: Crushed Packed Ice",
-     "title_it": "Raccogli: Crushed Packed Ice",
+     "title_it": "Raccogli: Crushed Packed Ghiaccio",
      "description": [
       "Collect 8 Crushed Packed Ice.",
       "Raw materials feed every recipe of this Age."
@@ -9359,7 +9365,7 @@
      "ns": "occultism",
      "item": "occultism:dragonyst_dust",
      "title": "Gather: Dragonyst Dust",
-     "title_it": "Raccogli: Dragonyst Dust",
+     "title_it": "Raccogli: Dragonyst Polvere",
      "description": [
       "Collect 8 Dragonyst Dust.",
       "Raw materials feed every recipe of this Age."
@@ -9395,7 +9401,7 @@
      "ns": "occultism",
      "item": "occultism:echo_dust",
      "title": "Gather: Echo Dust",
-     "title_it": "Raccogli: Echo Dust",
+     "title_it": "Raccogli: Echo Polvere",
      "description": [
       "Collect 8 Echo Dust.",
       "Raw materials feed every recipe of this Age."
@@ -9503,7 +9509,7 @@
      "ns": "occultism",
      "item": "occultism:netherite_scrap_dust",
      "title": "Gather: Netherite Scrap Dust",
-     "title_it": "Raccogli: Netherite Scrap Dust",
+     "title_it": "Raccogli: Netherite Scrap Polvere",
      "description": [
       "Collect 8 Netherite Scrap Dust.",
       "Raw materials feed every recipe of this Age."
@@ -9611,7 +9617,7 @@
      "ns": "occultism",
      "item": "occultism:research_fragment_dust",
      "title": "Gather: Research Fragment Dust",
-     "title_it": "Raccogli: Research Fragment Dust",
+     "title_it": "Raccogli: Research Fragment Polvere",
      "description": [
       "Collect 8 Research Fragment Dust.",
       "Raw materials feed every recipe of this Age."
@@ -9683,7 +9689,7 @@
      "ns": "occultism",
      "item": "occultism:witherite_dust",
      "title": "Gather: Witherite Dust",
-     "title_it": "Raccogli: Witherite Dust",
+     "title_it": "Raccogli: Witherite Polvere",
      "description": [
       "Collect 8 Witherite Dust.",
       "Raw materials feed every recipe of this Age."
@@ -9828,7 +9834,7 @@
      "entity": "occultism:possessed_breeze",
      "boss": false,
      "title": "Hunt: Wild Breeze",
-     "title_it": "Caccia: Wild Breeze",
+     "title_it": "Caccia: Selvaggio Breeze",
      "description": [
       "Defeat 5 Wild Breeze.",
       "Hostile creatures guard the best resources."
@@ -9865,7 +9871,7 @@
      "entity": "occultism:possessed_elder_guardian",
      "boss": false,
      "title": "Hunt: Possessed Elder Guardian",
-     "title_it": "Caccia: Possessed Elder Guardian",
+     "title_it": "Caccia: Possessed Guardiano Antico",
      "description": [
       "Defeat 5 Possessed Elder Guardian.",
       "Hostile creatures guard the best resources."
@@ -9976,7 +9982,7 @@
      "entity": "occultism:possessed_evoker",
      "boss": false,
      "title": "Hunt: Wild Evoker",
-     "title_it": "Caccia: Wild Evoker",
+     "title_it": "Caccia: Selvaggio Evoker",
      "description": [
       "Defeat 5 Wild Evoker.",
       "Hostile creatures guard the best resources."
@@ -10050,7 +10056,7 @@
      "entity": "occultism:possessed_guardian",
      "boss": false,
      "title": "Hunt: Possessed Guardian",
-     "title_it": "Caccia: Possessed Guardian",
+     "title_it": "Caccia: Possessed Guardiano",
      "description": [
       "Defeat 5 Possessed Guardian.",
       "Hostile creatures guard the best resources."
@@ -10124,7 +10130,7 @@
      "entity": "occultism:possessed_phantom",
      "boss": false,
      "title": "Hunt: Possessed Phantom",
-     "title_it": "Caccia: Possessed Phantom",
+     "title_it": "Caccia: Possessed Fantasma",
      "description": [
       "Defeat 5 Possessed Phantom.",
       "Hostile creatures guard the best resources."
@@ -10198,7 +10204,7 @@
      "entity": "occultism:possessed_skeleton",
      "boss": false,
      "title": "Hunt: Possessed Skeleton",
-     "title_it": "Caccia: Possessed Skeleton",
+     "title_it": "Caccia: Possessed Scheletro",
      "description": [
       "Defeat 5 Possessed Skeleton.",
       "Hostile creatures guard the best resources."
@@ -10235,7 +10241,7 @@
      "entity": "occultism:possessed_strong_breeze",
      "boss": false,
      "title": "Hunt: Wild Strong Breeze",
-     "title_it": "Caccia: Wild Strong Breeze",
+     "title_it": "Caccia: Selvaggio Strong Breeze",
      "description": [
       "Defeat 5 Wild Strong Breeze.",
       "Hostile creatures guard the best resources."
@@ -10272,7 +10278,7 @@
      "entity": "occultism:possessed_warden",
      "boss": false,
      "title": "Hunt: Possessed Warden",
-     "title_it": "Caccia: Possessed Warden",
+     "title_it": "Caccia: Possessed Custode",
      "description": [
       "Defeat 5 Possessed Warden.",
       "Hostile creatures guard the best resources."
@@ -10309,7 +10315,7 @@
      "entity": "occultism:possessed_weak_breeze",
      "boss": false,
      "title": "Hunt: Wild Weak Breeze",
-     "title_it": "Caccia: Wild Weak Breeze",
+     "title_it": "Caccia: Selvaggio Weak Breeze",
      "description": [
       "Defeat 5 Wild Weak Breeze.",
       "Hostile creatures guard the best resources."
@@ -10457,7 +10463,7 @@
      "entity": "occultism:wild_bogged",
      "boss": false,
      "title": "Hunt: Wild Bogged",
-     "title_it": "Caccia: Wild Bogged",
+     "title_it": "Caccia: Selvaggio Bogged",
      "description": [
       "Defeat 5 Wild Bogged.",
       "Hostile creatures guard the best resources."
@@ -10494,7 +10500,7 @@
      "entity": "occultism:wild_cave_spider",
      "boss": false,
      "title": "Hunt: Wild Cave Spider",
-     "title_it": "Caccia: Wild Cave Spider",
+     "title_it": "Caccia: Selvaggio Grotta Ragno",
      "description": [
       "Defeat 5 Wild Cave Spider.",
       "Hostile creatures guard the best resources."
@@ -10531,7 +10537,7 @@
      "entity": "occultism:wild_horde_creeper",
      "boss": false,
      "title": "Hunt: Wild Horde Creeper",
-     "title_it": "Caccia: Wild Horde Creeper",
+     "title_it": "Caccia: Selvaggio Horde Creeper",
      "description": [
       "Defeat 5 Wild Horde Creeper.",
       "Hostile creatures guard the best resources."
@@ -10568,7 +10574,7 @@
      "entity": "occultism:wild_horde_drowned",
      "boss": false,
      "title": "Hunt: Wild Horde Drowned",
-     "title_it": "Caccia: Wild Horde Drowned",
+     "title_it": "Caccia: Selvaggio Horde Drowned",
      "description": [
       "Defeat 5 Wild Horde Drowned.",
       "Hostile creatures guard the best resources."
@@ -10605,7 +10611,7 @@
      "entity": "occultism:wild_horde_husk",
      "boss": false,
      "title": "Hunt: Wild Horde Husk",
-     "title_it": "Caccia: Wild Horde Husk",
+     "title_it": "Caccia: Selvaggio Horde Husk",
      "description": [
       "Defeat 5 Wild Horde Husk.",
       "Hostile creatures guard the best resources."
@@ -10642,7 +10648,7 @@
      "entity": "occultism:wild_horde_silverfish",
      "boss": false,
      "title": "Hunt: Wild Horde Silverfish",
-     "title_it": "Caccia: Wild Horde Silverfish",
+     "title_it": "Caccia: Selvaggio Horde Silverfish",
      "description": [
       "Defeat 5 Wild Horde Silverfish.",
       "Hostile creatures guard the best resources."
@@ -10753,7 +10759,7 @@
      "entity": "occultism:wild_husk",
      "boss": false,
      "title": "Hunt: Wild Husk",
-     "title_it": "Caccia: Wild Husk",
+     "title_it": "Caccia: Selvaggio Husk",
      "description": [
       "Defeat 5 Wild Husk.",
       "Hostile creatures guard the best resources."
@@ -10790,7 +10796,7 @@
      "entity": "occultism:wild_silverfish",
      "boss": false,
      "title": "Hunt: Wild Silverfish",
-     "title_it": "Caccia: Wild Silverfish",
+     "title_it": "Caccia: Selvaggio Silverfish",
      "description": [
       "Defeat 5 Wild Silverfish.",
       "Hostile creatures guard the best resources."
@@ -10827,7 +10833,7 @@
      "entity": "occultism:wild_skeleton",
      "boss": false,
      "title": "Hunt: Wild Skeleton",
-     "title_it": "Caccia: Wild Skeleton",
+     "title_it": "Caccia: Selvaggio Scheletro",
      "description": [
       "Defeat 5 Wild Skeleton.",
       "Hostile creatures guard the best resources."
@@ -10864,7 +10870,7 @@
      "entity": "occultism:wild_slime",
      "boss": false,
      "title": "Hunt: Wild Slime",
-     "title_it": "Caccia: Wild Slime",
+     "title_it": "Caccia: Selvaggio Slime",
      "description": [
       "Defeat 5 Wild Slime.",
       "Hostile creatures guard the best resources."
@@ -10901,7 +10907,7 @@
      "entity": "occultism:wild_spider",
      "boss": false,
      "title": "Hunt: Wild Spider",
-     "title_it": "Caccia: Wild Spider",
+     "title_it": "Caccia: Selvaggio Ragno",
      "description": [
       "Defeat 5 Wild Spider.",
       "Hostile creatures guard the best resources."
@@ -10938,7 +10944,7 @@
      "entity": "occultism:wild_stray",
      "boss": false,
      "title": "Hunt: Wild Stray",
-     "title_it": "Caccia: Wild Stray",
+     "title_it": "Caccia: Selvaggio Stray",
      "description": [
       "Defeat 5 Wild Stray.",
       "Hostile creatures guard the best resources."
@@ -10975,7 +10981,7 @@
      "entity": "occultism:wild_zombie",
      "boss": false,
      "title": "Hunt: Wild Zombie",
-     "title_it": "Caccia: Wild Zombie",
+     "title_it": "Caccia: Selvaggio Zombi",
      "description": [
       "Defeat 5 Wild Zombie.",
       "Hostile creatures guard the best resources."
@@ -11048,11 +11054,11 @@
      "title": "Discover: Radiant Sanctum",
      "title_it": "Scopri: Santuario Radioso",
      "description": [
-      "Find the Radiant Sanctum biome (Age13).",
+      "Find the Radiant Sanctum biome (Celestial Realm).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Santuario Radioso (Age13).",
+      "Trova il bioma Santuario Radioso (Regno Celeste).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -11084,11 +11090,11 @@
      "title": "Discover: Sunlit Archipelago",
      "title_it": "Scopri: Arcipelago Soleggiato",
      "description": [
-      "Find the Sunlit Archipelago biome (Age13).",
+      "Find the Sunlit Archipelago biome (Celestial Realm).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Arcipelago Soleggiato (Age13).",
+      "Trova il bioma Arcipelago Soleggiato (Regno Celeste).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -11151,7 +11157,7 @@
      "ns": "bosses_of_mass_destruction",
      "structure": "bosses_of_mass_destruction:lich_tower",
      "title": "Locate: Lich Tower",
-     "title_it": "Trova: Lich Tower",
+     "title_it": "Trova: Lich Torre",
      "description": [
       "Find a Lich Tower (Bosses of Mass Destruction).",
       "Explorer's Compass can locate structures."

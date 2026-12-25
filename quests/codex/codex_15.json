@@ -40,13 +40,13 @@
      "ns": "goety",
      "item": "goety:chorus_planks",
      "title": "Craft: Chorus Planks (Goety)",
-     "title_it": "Crea: Chorus Planks (Goety)",
+     "title_it": "Crea: Chorus Assi (Goety)",
      "description": [
       "Make Chorus Planks (crafting).",
       "From: Chorus Log"
      ],
      "description_it": [
-      "Crea Chorus Planks (crafting).",
+      "Crea Chorus Planks (fabbricazione).",
       "Ingredienti: Chorus Log"
      ],
      "depth": 1,
@@ -78,13 +78,13 @@
      "ns": "goety",
      "item": "goety:corrupt_chorus_planks",
      "title": "Craft: Corrupted Chorus Planks",
-     "title_it": "Crea: Corrupted Chorus Planks",
+     "title_it": "Crea: Corrotto Chorus Assi",
      "description": [
       "Make Corrupted Chorus Planks (cutting).",
       "From: Corrupted Chorus Log"
      ],
      "description_it": [
-      "Crea Corrupted Chorus Planks (cutting).",
+      "Crea Corrupted Chorus Planks (taglio).",
       "Ingredienti: Corrupted Chorus Log"
      ],
      "depth": 1,
@@ -116,13 +116,13 @@
      "ns": "goety",
      "item": "goety:dark_metal_block",
      "title": "Craft: Block of Dark Alloy",
-     "title_it": "Crea: Block of Dark Alloy",
+     "title_it": "Crea: Blocco of Oscuro Alloy",
      "description": [
       "Make Block of Dark Alloy (crafting).",
       "From: Dark Alloy Ingot"
      ],
      "description_it": [
-      "Crea Block of Dark Alloy (crafting).",
+      "Crea Block of Dark Alloy (fabbricazione).",
       "Ingredienti: Dark Alloy Ingot"
      ],
      "depth": 1,
@@ -160,7 +160,7 @@
       "From: Ethereal Spirit, Fire Light Dust"
      ],
      "description_it": [
-      "Crea Ectoplasm (crafting).",
+      "Crea Ectoplasm (fabbricazione).",
       "Ingredienti: Ethereal Spirit, Fire Light Dust"
      ],
      "depth": 1,
@@ -193,13 +193,13 @@
      "ns": "goety",
      "item": "goety:end_basalt_bricks",
      "title": "Craft: End Basalt Bricks",
-     "title_it": "Crea: End Basalt Bricks",
+     "title_it": "Crea: End Basalt Mattoni",
      "description": [
       "Make End Basalt Bricks (stonecutting).",
       "From: End Basalt"
      ],
      "description_it": [
-      "Crea End Basalt Bricks (stonecutting).",
+      "Crea End Basalt Bricks (tagliapietre).",
       "Ingredienti: End Basalt"
      ],
      "depth": 1,
@@ -231,13 +231,13 @@
      "ns": "goety",
      "item": "goety:end_rock_bricks",
      "title": "Craft: End Rock Bricks",
-     "title_it": "Crea: End Rock Bricks",
+     "title_it": "Crea: End Rock Mattoni",
      "description": [
       "Make End Rock Bricks (stonecutting).",
       "From: End Rock"
      ],
      "description_it": [
-      "Crea End Rock Bricks (stonecutting).",
+      "Crea End Rock Bricks (tagliapietre).",
       "Ingredienti: End Rock"
      ],
      "depth": 1,
@@ -275,7 +275,7 @@
       "From: End Soil"
      ],
      "description_it": [
-      "Crea End Soil Debris (crafting).",
+      "Crea End Soil Debris (fabbricazione).",
       "Ingredienti: End Soil"
      ],
      "depth": 1,
@@ -307,13 +307,13 @@
      "ns": "goety",
      "item": "goety:pine_planks",
      "title": "Craft: Pine Planks (Goety)",
-     "title_it": "Crea: Pine Planks (Goety)",
+     "title_it": "Crea: Pine Assi (Goety)",
      "description": [
       "Make Pine Planks (crafting).",
       "From: Pine Log"
      ],
      "description_it": [
-      "Crea Pine Planks (crafting).",
+      "Crea Pine Planks (fabbricazione).",
       "Ingredienti: Pine Log"
      ],
      "depth": 1,
@@ -351,7 +351,7 @@
       "From: Cobbled Siltstone"
      ],
      "description_it": [
-      "Crea Smooth Siltstone (smelting).",
+      "Crea Smooth Siltstone (fusione).",
       "Ingredienti: Cobbled Siltstone"
      ],
      "depth": 1,
@@ -383,13 +383,13 @@
      "ns": "goety",
      "item": "goety:snowy_highrock_bricks",
      "title": "Craft: Snowy Highrock Bricks",
-     "title_it": "Crea: Snowy Highrock Bricks",
+     "title_it": "Crea: Innevato Highrock Mattoni",
      "description": [
       "Make Snowy Highrock Bricks (crafting).",
       "From: Slight Snowy Highrock Bricks, Snowball"
      ],
      "description_it": [
-      "Crea Snowy Highrock Bricks (crafting).",
+      "Crea Snowy Highrock Bricks (fabbricazione).",
       "Ingredienti: Slight Snowy Highrock Bricks, Palla di neve"
      ],
      "depth": 1,
@@ -422,13 +422,13 @@
      "ns": "goety",
      "item": "goety:void_block",
      "title": "Craft: Void Block",
-     "title_it": "Crea: Void Block",
+     "title_it": "Crea: Vuoto Blocco",
      "description": [
       "Make Void Block (crafting).",
       "From: Bottle of Void"
      ],
      "description_it": [
-      "Crea Void Block (crafting).",
+      "Crea Void Block (fabbricazione).",
       "Ingredienti: Bottle of Void"
      ],
      "depth": 1,
@@ -460,13 +460,13 @@
      "ns": "goety",
      "item": "goety:windswept_planks",
      "title": "Craft: Windswept Planks",
-     "title_it": "Crea: Windswept Planks",
+     "title_it": "Crea: Windswept Assi",
      "description": [
       "Make Windswept Planks (crafting).",
       "From: Windswept Log"
      ],
      "description_it": [
-      "Crea Windswept Planks (crafting).",
+      "Crea Windswept Planks (fabbricazione).",
       "Ingredienti: Windswept Log"
      ],
      "depth": 1,
@@ -498,18 +498,20 @@
      "ns": "goety",
      "item": "goety:dark_ingot",
      "title": "Craft: Dark Alloy Ingot",
-     "title_it": "Crea: Dark Alloy Ingot",
+     "title_it": "Crea: Oscuro Alloy Lingotto",
      "description": [
-      "Make Dark Alloy Ingot (crafting).",
+      "Make Dark Alloy Ingot (brazier).",
       "From: Block of Dark Alloy"
      ],
      "description_it": [
-      "Crea Dark Alloy Ingot (crafting).",
+      "Crea Oscuro Alloy Lingotto (brazier).",
       "Ingredienti: Block of Dark Alloy"
      ],
      "depth": 2,
      "ingredients": [
-      "goety:dark_metal_block"
+      "minecraft:ghast_tear",
+      "minecraft:sculk",
+      "goety:cursed_ingot"
      ],
      "tasks": [
       {
@@ -536,13 +538,13 @@
      "ns": "goety",
      "item": "goety:dark_robe",
      "title": "Craft: Dark Robe",
-     "title_it": "Crea: Dark Robe",
+     "title_it": "Crea: Oscuro Robe",
      "description": [
       "Make Dark Robe (cursed infuser).",
       "From: Dark Robe"
      ],
      "description_it": [
-      "Crea Dark Robe (cursed infuser).",
+      "Crea Dark Robe (infusore maledetto).",
       "Ingredienti: Dark Robe"
      ],
      "depth": 2,
@@ -580,7 +582,7 @@
       "From: Amethyst Shard"
      ],
      "description_it": [
-      "Crea Empty Focus (cursed infuser).",
+      "Crea Empty Focus (infusore maledetto).",
       "Ingredienti: Scheggia di ametista"
      ],
      "depth": 2,
@@ -618,7 +620,7 @@
       "From: End Limestone Growth"
      ],
      "description_it": [
-      "Crea End Limestone (crafting).",
+      "Crea End Limestone (fabbricazione).",
       "Ingredienti: End Limestone Growth"
      ],
      "depth": 2,
@@ -656,7 +658,7 @@
       "From: Forbidden Fragment"
      ],
      "description_it": [
-      "Crea Forbidden Piece (crafting).",
+      "Crea Forbidden Piece (fabbricazione).",
       "Ingredienti: Forbidden Fragment"
      ],
      "depth": 2,
@@ -688,18 +690,21 @@
      "ns": "goety",
      "item": "goety:pale_steel_ingot",
      "title": "Craft: Pale Steel Ingot",
-     "title_it": "Crea: Pale Steel Ingot",
+     "title_it": "Crea: Pale Acciaio Lingotto",
      "description": [
       "Make Pale Steel Ingot (crafting).",
       "From: Block of Pale Steel"
      ],
      "description_it": [
-      "Crea Pale Steel Ingot (crafting).",
+      "Crea Pale Acciaio Lingotto (fabbricazione).",
       "Ingredienti: Block of Pale Steel"
      ],
      "depth": 2,
      "ingredients": [
-      "goety:pale_steel_block"
+      "goety:cursed_ingot",
+      "minecraft:iron_ingot",
+      "minecraft:lapis_lazuli",
+      "minecraft:coal"
      ],
      "tasks": [
       {
@@ -726,13 +731,13 @@
      "ns": "goety",
      "item": "goety:siltstone_bricks",
      "title": "Craft: Siltstone Bricks",
-     "title_it": "Crea: Siltstone Bricks",
+     "title_it": "Crea: Siltstone Mattoni",
      "description": [
       "Make Siltstone Bricks (crafting).",
       "From: Smooth Siltstone"
      ],
      "description_it": [
-      "Crea Siltstone Bricks (crafting).",
+      "Crea Siltstone Bricks (fabbricazione).",
       "Ingredienti: Smooth Siltstone"
      ],
      "depth": 2,
@@ -764,13 +769,13 @@
      "ns": "goety",
      "item": "goety:snowy_cobbled_siltstone",
      "title": "Craft: Snowy Cobbled Siltstone",
-     "title_it": "Crea: Snowy Cobbled Siltstone",
+     "title_it": "Crea: Innevato Cobbled Siltstone",
      "description": [
       "Make Snowy Cobbled Siltstone (crafting).",
       "From: Cobbled Siltstone, Snow Block"
      ],
      "description_it": [
-      "Crea Snowy Cobbled Siltstone (crafting).",
+      "Crea Snowy Cobbled Siltstone (fabbricazione).",
       "Ingredienti: Cobbled Siltstone, Blocco di neve"
      ],
      "depth": 2,
@@ -809,7 +814,7 @@
       "From: Witch Hat"
      ],
      "description_it": [
-      "Crea Witch Hat (cursed infuser).",
+      "Crea Witch Hat (infusore maledetto).",
       "Ingredienti: Witch Hat"
      ],
      "depth": 2,
@@ -841,13 +846,13 @@
      "ns": "goety",
      "item": "goety:crypt_stone",
      "title": "Craft: Crypt Stone",
-     "title_it": "Crea: Crypt Stone",
+     "title_it": "Crea: Cripta Pietra",
      "description": [
       "Make Crypt Stone (cursed infuser).",
       "From: Obsidian"
      ],
      "description_it": [
-      "Crea Crypt Stone (cursed infuser).",
+      "Crea Crypt Stone (infusore maledetto).",
       "Ingredienti: Ossidiana"
      ],
      "depth": 3,
@@ -879,13 +884,13 @@
      "ns": "goety",
      "item": "goety:haunted_planks",
      "title": "Craft: Haunted Planks",
-     "title_it": "Crea: Haunted Planks",
+     "title_it": "Crea: Infestato Assi",
      "description": [
       "Make Haunted Planks (cutting).",
       "From: Stripped Haunted Wood"
      ],
      "description_it": [
-      "Crea Haunted Planks (cutting).",
+      "Crea Haunted Planks (taglio).",
       "Ingredienti: Stripped Haunted Wood"
      ],
      "depth": 3,
@@ -917,13 +922,13 @@
      "ns": "goety",
      "item": "goety:marsh_planks",
      "title": "Craft: Marsh Planks",
-     "title_it": "Crea: Marsh Planks",
+     "title_it": "Crea: Acquitrino Assi",
      "description": [
       "Make Marsh Planks (cutting).",
       "From: Stripped Marsh Wood"
      ],
      "description_it": [
-      "Crea Marsh Planks (cutting).",
+      "Crea Marsh Planks (taglio).",
       "Ingredienti: Stripped Marsh Wood"
      ],
      "depth": 3,
@@ -955,13 +960,13 @@
      "ns": "goety",
      "item": "goety:rotten_planks",
      "title": "Craft: Rotten Planks",
-     "title_it": "Crea: Rotten Planks",
+     "title_it": "Crea: Marcio Assi",
      "description": [
       "Make Rotten Planks (cutting).",
       "From: Stripped Rotten Wood"
      ],
      "description_it": [
-      "Crea Rotten Planks (cutting).",
+      "Crea Rotten Planks (taglio).",
       "Ingredienti: Stripped Rotten Wood"
      ],
      "depth": 3,
@@ -995,16 +1000,17 @@
      "title": "Craft: Savage Tooth",
      "title_it": "Crea: Savage Tooth",
      "description": [
-      "Make Savage Tooth (cursed infuser).",
+      "Make Savage Tooth (crafting).",
       "From: Bone Block"
      ],
      "description_it": [
-      "Crea Savage Tooth (cursed infuser).",
+      "Crea Savage Tooth (fabbricazione).",
       "Ingredienti: Blocco d'ossa"
      ],
      "depth": 3,
      "ingredients": [
-      "minecraft:bone_block"
+      "minecraft:bone_block",
+      "goety:totem_of_roots"
      ],
      "tasks": [
       {
@@ -1031,13 +1037,13 @@
      "ns": "goety",
      "item": "goety:sea_amulet",
      "title": "Craft: Sea Amulet",
-     "title_it": "Crea: Sea Amulet",
+     "title_it": "Crea: Mare Amuleto",
      "description": [
       "Make Sea Amulet (ritual).",
       "From: Gold Ingot, Prismarine Crystals"
      ],
      "description_it": [
-      "Crea Sea Amulet (ritual).",
+      "Crea Sea Amulet (rituale).",
       "Ingredienti: Lingotto d'oro, Cristalli di prismarino"
      ],
      "depth": 3,
@@ -1071,13 +1077,13 @@
      "ns": "goety",
      "item": "goety:shade_stone",
      "title": "Craft: Shade Stone",
-     "title_it": "Crea: Shade Stone",
+     "title_it": "Crea: Shade Pietra",
      "description": [
       "Make Shade Stone (cursed infuser).",
       "From: Granite"
      ],
      "description_it": [
-      "Crea Shade Stone (cursed infuser).",
+      "Crea Shade Stone (infusore maledetto).",
       "Ingredienti: Granito"
      ],
      "depth": 3,
@@ -1115,7 +1121,7 @@
       "From: Siltstone Bricks"
      ],
      "description_it": [
-      "Crea Siltstone Tiles (crafting).",
+      "Crea Siltstone Tiles (fabbricazione).",
       "Ingredienti: Siltstone Bricks"
      ],
      "depth": 3,
@@ -1147,13 +1153,13 @@
      "ns": "goety",
      "item": "goety:snow_bricks",
      "title": "Craft: Snow Bricks (Goety)",
-     "title_it": "Crea: Snow Bricks (Goety)",
+     "title_it": "Crea: Neve Mattoni (Goety)",
      "description": [
       "Make Snow Bricks (crafting).",
       "From: Snow Block, Granite"
      ],
      "description_it": [
-      "Crea Snow Bricks (crafting).",
+      "Crea Snow Bricks (fabbricazione).",
       "Ingredienti: Blocco di neve, Granito"
      ],
      "depth": 3,
@@ -1186,13 +1192,13 @@
      "ns": "goety",
      "item": "goety:snowy_siltstone_bricks",
      "title": "Craft: Snowy Siltstone Bricks",
-     "title_it": "Crea: Snowy Siltstone Bricks",
+     "title_it": "Crea: Innevato Siltstone Mattoni",
      "description": [
       "Make Snowy Siltstone Bricks (crafting).",
       "From: Siltstone Bricks, Snow Block"
      ],
      "description_it": [
-      "Crea Snowy Siltstone Bricks (crafting).",
+      "Crea Snowy Siltstone Bricks (fabbricazione).",
       "Ingredienti: Siltstone Bricks, Blocco di neve"
      ],
      "depth": 3,
@@ -1232,7 +1238,7 @@
       "From: Lapis Lazuli, Stick, Ectoplasm"
      ],
      "description_it": [
-      "Crea Totem of Roots (crafting).",
+      "Crea Totem of Roots (fabbricazione).",
       "Ingredienti: Lapislazzuli, Bastone, Ectoplasm"
      ],
      "depth": 3,
@@ -1274,7 +1280,7 @@
       "From: Chorus Leaves, Bone Meal"
      ],
      "description_it": [
-      "Crea Chorus Growth (crafting).",
+      "Crea Chorus Growth (fabbricazione).",
       "Ingredienti: Chorus Leaves, Farina d'ossa"
      ],
      "depth": 4,
@@ -1307,13 +1313,13 @@
      "ns": "goety",
      "item": "goety:cobbled_ominous_stone",
      "title": "Craft: Cobbled Ominous Stone",
-     "title_it": "Crea: Cobbled Ominous Stone",
+     "title_it": "Crea: Cobbled Ominous Pietra",
      "description": [
       "Make Cobbled Ominous Stone (crafting).",
       "From: Cobblestone, Lapis Lazuli"
      ],
      "description_it": [
-      "Crea Cobbled Ominous Stone (crafting).",
+      "Crea Cobbled Ominous Stone (fabbricazione).",
       "Ingredienti: Pietrisco, Lapislazzuli"
      ],
      "depth": 4,
@@ -1346,13 +1352,13 @@
      "ns": "goety",
      "item": "goety:crypt_stone_polished",
      "title": "Craft: Polished Crypt Stone",
-     "title_it": "Crea: Polished Crypt Stone",
+     "title_it": "Crea: Polished Cripta Pietra",
      "description": [
       "Make Polished Crypt Stone (smelting).",
       "From: Crypt Stone"
      ],
      "description_it": [
-      "Crea Polished Crypt Stone (smelting).",
+      "Crea Polished Crypt Stone (fusione).",
       "Ingredienti: Crypt Stone"
      ],
      "depth": 4,
@@ -1384,13 +1390,13 @@
      "ns": "goety",
      "item": "goety:crypt_tiles",
      "title": "Craft: Crypt Tiles",
-     "title_it": "Crea: Crypt Tiles",
+     "title_it": "Crea: Cripta Tiles",
      "description": [
       "Make Crypt Tiles (stonecutting).",
       "From: Crypt Stone"
      ],
      "description_it": [
-      "Crea Crypt Tiles (stonecutting).",
+      "Crea Crypt Tiles (tagliapietre).",
       "Ingredienti: Crypt Stone"
      ],
      "depth": 4,
@@ -1422,13 +1428,13 @@
      "ns": "goety",
      "item": "goety:dark_fabric",
      "title": "Craft: Dark Fabric",
-     "title_it": "Crea: Dark Fabric",
+     "title_it": "Crea: Oscuro Fabric",
      "description": [
       "Make Dark Fabric (crafting).",
       "From: String, Lapis Lazuli, Amethyst Shard"
      ],
      "description_it": [
-      "Crea Dark Fabric (crafting).",
+      "Crea Dark Fabric (fabbricazione).",
       "Ingredienti: Cordicella, Lapislazzuli, Scheggia di ametista"
      ],
      "depth": 4,
@@ -1463,13 +1469,13 @@
      "ns": "goety",
      "item": "goety:hunger_core",
      "title": "Craft: Hunger Core",
-     "title_it": "Crea: Hunger Core",
+     "title_it": "Crea: Hunger Nucleo",
      "description": [
       "Make Hunger Core (ritual).",
       "From: Savage Tooth, Rotten Flesh, Soul Sand, Raw Beef"
      ],
      "description_it": [
-      "Crea Hunger Core (ritual).",
+      "Crea Hunger Core (rituale).",
       "Ingredienti: Savage Tooth, Carne marcia, Sabbia delle anime, Manzo crudo"
      ],
      "depth": 4,
@@ -1512,7 +1518,7 @@
       "From: String, Lapis Lazuli, Gold Ingot"
      ],
      "description_it": [
-      "Crea Magic Fabric (crafting).",
+      "Crea Magic Fabric (fabbricazione).",
       "Ingredienti: Cordicella, Lapislazzuli, Lingotto d'oro"
      ],
      "depth": 4,
@@ -1553,7 +1559,7 @@
       "From: Calcite"
      ],
      "description_it": [
-      "Crea Marble (cursed infuser).",
+      "Crea Marble (infusore maledetto).",
       "Ingredienti: Calcite"
      ],
      "depth": 4,
@@ -1591,7 +1597,7 @@
       "From: Windswept Leaves, Bone Meal"
      ],
      "description_it": [
-      "Crea Red Moss Growth (crafting).",
+      "Crea Red Moss Growth (fabbricazione).",
       "Ingredienti: Windswept Leaves, Farina d'ossa"
      ],
      "depth": 4,
@@ -1624,13 +1630,13 @@
      "ns": "goety",
      "item": "goety:shade_stone_polished",
      "title": "Craft: Polished Shade Stone",
-     "title_it": "Crea: Polished Shade Stone",
+     "title_it": "Crea: Polished Shade Pietra",
      "description": [
       "Make Polished Shade Stone (stonecutting).",
       "From: Shade Stone"
      ],
      "description_it": [
-      "Crea Polished Shade Stone (stonecutting).",
+      "Crea Polished Shade Stone (tagliapietre).",
       "Ingredienti: Shade Stone"
      ],
      "depth": 4,
@@ -1668,7 +1674,7 @@
       "From: Shade Stone"
      ],
      "description_it": [
-      "Crea Shade Tiles (stonecutting).",
+      "Crea Shade Tiles (tagliapietre).",
       "Ingredienti: Shade Stone"
      ],
      "depth": 4,
@@ -1706,7 +1712,7 @@
       "From: Siltstone Tiles"
      ],
      "description_it": [
-      "Crea Siltstone Pavement (crafting).",
+      "Crea Siltstone Pavement (fabbricazione).",
       "Ingredienti: Siltstone Tiles"
      ],
      "depth": 4,
@@ -1744,7 +1750,7 @@
       "From: Siltstone Tiles"
      ],
      "description_it": [
-      "Crea Siltstone Pillar (stonecutting).",
+      "Crea Siltstone Pillar (tagliapietre).",
       "Ingredienti: Siltstone Tiles"
      ],
      "depth": 4,
@@ -1776,13 +1782,13 @@
      "ns": "goety",
      "item": "goety:spirit_fabric",
      "title": "Craft: Spirit Fabric",
-     "title_it": "Crea: Spirit Fabric",
+     "title_it": "Crea: Spirito Fabric",
      "description": [
       "Make Spirit Fabric (crafting).",
       "From: String, Lapis Lazuli, Ectoplasm"
      ],
      "description_it": [
-      "Crea Spirit Fabric (crafting).",
+      "Crea Spirit Fabric (fabbricazione).",
       "Ingredienti: Cordicella, Lapislazzuli, Ectoplasm"
      ],
      "depth": 4,
@@ -1817,13 +1823,13 @@
      "ns": "goety",
      "item": "goety:star_amulet",
      "title": "Craft: Soul Shield Amulet",
-     "title_it": "Crea: Soul Shield Amulet",
+     "title_it": "Crea: Soul Scudo Amuleto",
      "description": [
       "Make Soul Shield Amulet (ritual).",
       "From: String, Lapis Lazuli"
      ],
      "description_it": [
-      "Crea Soul Shield Amulet (ritual).",
+      "Crea Soul Shield Amulet (rituale).",
       "Ingredienti: Cordicella, Lapislazzuli"
      ],
      "depth": 4,
@@ -1856,18 +1862,18 @@
      "ns": "goety",
      "item": "goety:steep_planks",
      "title": "Craft: Steep Planks",
-     "title_it": "Crea: Steep Planks",
+     "title_it": "Crea: Steep Assi",
      "description": [
-      "Make Steep Planks (cutting).",
+      "Make Steep Planks (crafting).",
       "From: Steep Wood Slab"
      ],
      "description_it": [
-      "Crea Steep Planks (cutting).",
+      "Crea Steep Assi (fabbricazione).",
       "Ingredienti: Steep Wood Slab"
      ],
      "depth": 4,
      "ingredients": [
-      "goety:steep_wood_slab"
+      "goety:steep_wood"
      ],
      "tasks": [
       {
@@ -1900,7 +1906,7 @@
       "From: Spore Blossom"
      ],
      "description_it": [
-      "Crea Corpse Blossom (cursed infuser).",
+      "Crea Corpse Blossom (infusore maledetto).",
       "Ingredienti: Fiore sporifero"
      ],
      "depth": 5,
@@ -1932,13 +1938,13 @@
      "ns": "goety",
      "item": "goety:crypt_bricks",
      "title": "Craft: Crypt Bricks",
-     "title_it": "Crea: Crypt Bricks",
+     "title_it": "Crea: Cripta Mattoni",
      "description": [
       "Make Crypt Bricks (stonecutting).",
       "From: Polished Crypt Stone"
      ],
      "description_it": [
-      "Crea Crypt Bricks (stonecutting).",
+      "Crea Crypt Bricks (tagliapietre).",
       "Ingredienti: Polished Crypt Stone"
      ],
      "depth": 5,
@@ -1970,13 +1976,13 @@
      "ns": "goety",
      "item": "goety:cursed_metal_block",
      "title": "Craft: Block of Cursed Metal",
-     "title_it": "Crea: Block of Cursed Metal",
+     "title_it": "Crea: Blocco of Maledetto Metal",
      "description": [
       "Make Block of Cursed Metal (cursed infuser).",
       "From: Block of Iron"
      ],
      "description_it": [
-      "Crea Block of Cursed Metal (cursed infuser).",
+      "Crea Block of Cursed Metal (infusore maledetto).",
       "Ingredienti: Blocco di ferro"
      ],
      "depth": 5,
@@ -2008,13 +2014,13 @@
      "ns": "goety",
      "item": "goety:end_stone_tiles",
      "title": "Craft: End Stone Tiles",
-     "title_it": "Crea: End Stone Tiles",
+     "title_it": "Crea: End Pietra Tiles",
      "description": [
       "Make End Stone Tiles (stonecutting).",
       "From: End Stone"
      ],
      "description_it": [
-      "Crea End Stone Tiles (stonecutting).",
+      "Crea End Stone Tiles (tagliapietre).",
       "Ingredienti: Pietra dell'End"
      ],
      "depth": 5,
@@ -2046,13 +2052,13 @@
      "ns": "goety",
      "item": "goety:feline_amulet",
      "title": "Craft: Feline Amulet",
-     "title_it": "Crea: Feline Amulet",
+     "title_it": "Crea: Feline Amuleto",
      "description": [
       "Make Feline Amulet (ritual).",
       "From: Lead, Lapis Lazuli"
      ],
      "description_it": [
-      "Crea Feline Amulet (ritual).",
+      "Crea Feline Amulet (rituale).",
       "Ingredienti: Guinzaglio, Lapislazzuli"
      ],
      "depth": 5,
@@ -2086,13 +2092,13 @@
      "ns": "goety",
      "item": "goety:gold_candlestick",
      "title": "Craft: Gold Candlestick",
-     "title_it": "Crea: Gold Candlestick",
+     "title_it": "Crea: Oro Candlestick",
      "description": [
       "Make Gold Candlestick (crafting).",
       "From: Candle, Gold Nugget, Gold Ingot"
      ],
      "description_it": [
-      "Crea Gold Candlestick (crafting).",
+      "Crea Gold Candlestick (fabbricazione).",
       "Ingredienti: Candela, Pepita d'oro, Lingotto d'oro"
      ],
      "depth": 5,
@@ -2134,7 +2140,7 @@
       "From: Andesite, Stone"
      ],
      "description_it": [
-      "Crea Highrock (crafting).",
+      "Crea Highrock (fabbricazione).",
       "Ingredienti: Andesite, Pietra"
      ],
      "depth": 5,
@@ -2173,7 +2179,7 @@
       "From: String, Lapis Lazuli, Fermented Spider Eye"
      ],
      "description_it": [
-      "Crea Occult Fabric (crafting).",
+      "Crea Occult Fabric (fabbricazione).",
       "Ingredienti: Cordicella, Lapislazzuli, Occhio di ragno fermentato"
      ],
      "depth": 5,
@@ -2208,13 +2214,13 @@
      "ns": "goety",
      "item": "goety:ominous_stone",
      "title": "Craft: Ominous Stone",
-     "title_it": "Crea: Ominous Stone",
+     "title_it": "Crea: Ominous Pietra",
      "description": [
       "Make Ominous Stone (smelting).",
       "From: Cobbled Ominous Stone"
      ],
      "description_it": [
-      "Crea Ominous Stone (smelting).",
+      "Crea Ominous Stone (fusione).",
       "Ingredienti: Cobbled Ominous Stone"
      ],
      "depth": 5,
@@ -2246,13 +2252,13 @@
      "ns": "goety",
      "item": "goety:overgrown_roots",
      "title": "Craft: Overgrown Roots",
-     "title_it": "Crea: Overgrown Roots",
+     "title_it": "Crea: Invadente Roots",
      "description": [
       "Make Overgrown Roots (crafting).",
       "From: Oak Sapling, Quick Growing Seed, Bone Meal"
      ],
      "description_it": [
-      "Crea Overgrown Roots (crafting).",
+      "Crea Overgrown Roots (fabbricazione).",
       "Ingredienti: Arboscello di quercia, Quick Growing Seed, Farina d'ossa"
      ],
      "depth": 5,
@@ -2292,7 +2298,7 @@
       "From: Shade Stone Slab, Shade Stone"
      ],
      "description_it": [
-      "Crea Pedestal (crafting).",
+      "Crea Pedestal (fabbricazione).",
       "Ingredienti: Shade Stone Slab, Shade Stone"
      ],
      "depth": 5,
@@ -2325,13 +2331,13 @@
      "ns": "goety",
      "item": "goety:shade_stone_bricks",
      "title": "Craft: Shade Stone Bricks",
-     "title_it": "Crea: Shade Stone Bricks",
+     "title_it": "Crea: Shade Pietra Mattoni",
      "description": [
       "Make Shade Stone Bricks (stonecutting).",
       "From: Polished Shade Stone"
      ],
      "description_it": [
-      "Crea Shade Stone Bricks (stonecutting).",
+      "Crea Shade Stone Bricks (tagliapietre).",
       "Ingredienti: Polished Shade Stone"
      ],
      "depth": 5,
@@ -2369,7 +2375,7 @@
       "From: Marble, Lapis Lazuli"
      ],
      "description_it": [
-      "Crea Slate Marble (crafting).",
+      "Crea Slate Marble (fabbricazione).",
       "Ingredienti: Marble, Lapislazzuli"
      ],
      "depth": 5,
@@ -2403,13 +2409,13 @@
      "ns": "goety",
      "item": "goety:smooth_end_stone",
      "title": "Craft: Smooth End Stone",
-     "title_it": "Crea: Smooth End Stone",
+     "title_it": "Crea: Smooth End Pietra",
      "description": [
       "Make Smooth End Stone (smelting).",
       "From: End Stone"
      ],
      "description_it": [
-      "Crea Smooth End Stone (smelting).",
+      "Crea Smooth End Stone (fusione).",
       "Ingredienti: Pietra dell'End"
      ],
      "depth": 5,
@@ -2441,13 +2447,13 @@
      "ns": "goety",
      "item": "goety:wind_core",
      "title": "Craft: Wind Core",
-     "title_it": "Crea: Wind Core",
+     "title_it": "Crea: Wind Nucleo",
      "description": [
       "Make Wind Core (ritual).",
       "From: Feather, Glowstone Dust, Wind Charge, Sugar Cane, Short Grass"
      ],
      "description_it": [
-      "Crea Wind Core (ritual).",
+      "Crea Wind Core (rituale).",
       "Ingredienti: Piuma, Polvere di luminite, Raffica di vento, Canna da zucchero, Erba bassa"
      ],
      "depth": 5,
@@ -2490,7 +2496,7 @@
       "From: Gravel, Highrock"
      ],
      "description_it": [
-      "Crea Cragrocks (crafting).",
+      "Crea Cragrocks (fabbricazione).",
       "Ingredienti: Ghiaia, Highrock"
      ],
      "depth": 6,
@@ -2529,7 +2535,7 @@
       "From: Leather, Gold Ingot, Empty Focus"
      ],
      "description_it": [
-      "Crea Focus Bag (crafting).",
+      "Crea Focus Bag (fabbricazione).",
       "Ingredienti: Cuoio, Lingotto d'oro, Empty Focus"
      ],
      "depth": 6,
@@ -2570,7 +2576,7 @@
       "From: Occult Fabric, Spirit Fabric, Bone, Ectoplasm"
      ],
      "description_it": [
-      "Crea Necro Crown (ritual).",
+      "Crea Necro Crown (rituale).",
       "Ingredienti: Occult Fabric, Spirit Fabric, Osso, Ectoplasm"
      ],
      "depth": 6,
@@ -2607,13 +2613,13 @@
      "ns": "goety",
      "item": "goety:ominous_stone_pavement",
      "title": "Craft: Ominous Stone Pavement",
-     "title_it": "Crea: Ominous Stone Pavement",
+     "title_it": "Crea: Ominous Pietra Pavement",
      "description": [
       "Make Ominous Stone Pavement (stonecutting).",
       "From: Ominous Stone"
      ],
      "description_it": [
-      "Crea Ominous Stone Pavement (stonecutting).",
+      "Crea Ominous Stone Pavement (tagliapietre).",
       "Ingredienti: Ominous Stone"
      ],
      "depth": 6,
@@ -2645,13 +2651,13 @@
      "ns": "goety",
      "item": "goety:ominous_stone_tiles",
      "title": "Craft: Ominous Stone Tiles",
-     "title_it": "Crea: Ominous Stone Tiles",
+     "title_it": "Crea: Ominous Pietra Tiles",
      "description": [
       "Make Ominous Stone Tiles (stonecutting).",
       "From: Ominous Stone"
      ],
      "description_it": [
-      "Crea Ominous Stone Tiles (stonecutting).",
+      "Crea Ominous Stone Tiles (tagliapietre).",
       "Ingredienti: Ominous Stone"
      ],
      "depth": 6,
@@ -2689,7 +2695,7 @@
       "From: Highrock"
      ],
      "description_it": [
-      "Crea Polished Highrock (stonecutting).",
+      "Crea Polished Highrock (tagliapietre).",
       "Ingredienti: Highrock"
      ],
      "depth": 6,
@@ -2721,13 +2727,13 @@
      "ns": "goety",
      "item": "goety:polished_ominous_stone",
      "title": "Craft: Polished Ominous Stone",
-     "title_it": "Crea: Polished Ominous Stone",
+     "title_it": "Crea: Polished Ominous Pietra",
      "description": [
       "Make Polished Ominous Stone (sandpaper polishing).",
       "From: Ominous Stone"
      ],
      "description_it": [
-      "Crea Polished Ominous Stone (sandpaper polishing).",
+      "Crea Polished Ominous Stone (levigatura).",
       "Ingredienti: Ominous Stone"
      ],
      "depth": 6,
@@ -2759,13 +2765,13 @@
      "ns": "goety",
      "item": "goety:shade_bricks",
      "title": "Craft: Shade Bricks",
-     "title_it": "Crea: Shade Bricks",
+     "title_it": "Crea: Shade Mattoni",
      "description": [
       "Make Shade Bricks (stonecutting).",
       "From: Shade Stone Bricks"
      ],
      "description_it": [
-      "Crea Shade Bricks (stonecutting).",
+      "Crea Shade Bricks (tagliapietre).",
       "Ingredienti: Shade Stone Bricks"
      ],
      "depth": 6,
@@ -2803,7 +2809,7 @@
       "From: String, Lapis Lazuli, Blue Ice"
      ],
      "description_it": [
-      "Crea Chill Fabric (crafting).",
+      "Crea Chill Fabric (fabbricazione).",
       "Ingredienti: Cordicella, Lapislazzuli, Ghiaccio azzurro"
      ],
      "depth": 7,
@@ -2837,13 +2843,13 @@
      "ns": "goety",
      "item": "goety:crag_bricks",
      "title": "Craft: Crag Bricks",
-     "title_it": "Crea: Crag Bricks",
+     "title_it": "Crea: Crag Mattoni",
      "description": [
       "Make Crag Bricks (stonecutting).",
       "From: Cragrocks"
      ],
      "description_it": [
-      "Crea Crag Bricks (stonecutting).",
+      "Crea Crag Bricks (tagliapietre).",
       "Ingredienti: Cragrocks"
      ],
      "depth": 7,
@@ -2881,7 +2887,7 @@
       "From: Cragrocks"
      ],
      "description_it": [
-      "Crea Crag Pavement (smelting).",
+      "Crea Crag Pavement (fusione).",
       "Ingredienti: Cragrocks"
      ],
      "depth": 7,
@@ -2919,7 +2925,7 @@
       "From: Cragrocks"
      ],
      "description_it": [
-      "Crea Crag Tiles (stonecutting).",
+      "Crea Crag Tiles (tagliapietre).",
       "Ingredienti: Cragrocks"
      ],
      "depth": 7,
@@ -2957,7 +2963,7 @@
       "From: Leather, Focus Bag"
      ],
      "description_it": [
-      "Crea Focus Pack (crafting).",
+      "Crea Focus Pack (fabbricazione).",
       "Ingredienti: Cuoio, Focus Bag"
      ],
      "depth": 7,
@@ -2990,13 +2996,13 @@
      "ns": "goety",
      "item": "goety:highrock_bricks",
      "title": "Craft: Highrock Bricks",
-     "title_it": "Crea: Highrock Bricks",
+     "title_it": "Crea: Highrock Mattoni",
      "description": [
       "Make Highrock Bricks (stonecutting).",
       "From: Polished Highrock"
      ],
      "description_it": [
-      "Crea Highrock Bricks (stonecutting).",
+      "Crea Highrock Bricks (tagliapietre).",
       "Ingredienti: Polished Highrock"
      ],
      "depth": 7,
@@ -3028,13 +3034,13 @@
      "ns": "goety",
      "item": "goety:ominous_stone_bricks",
      "title": "Craft: Ominous Stone Bricks",
-     "title_it": "Crea: Ominous Stone Bricks",
+     "title_it": "Crea: Ominous Pietra Mattoni",
      "description": [
       "Make Ominous Stone Bricks (stonecutting).",
       "From: Polished Ominous Stone"
      ],
      "description_it": [
-      "Crea Ominous Stone Bricks (stonecutting).",
+      "Crea Ominous Stone Bricks (tagliapietre).",
       "Ingredienti: Polished Ominous Stone"
      ],
      "depth": 7,
@@ -3066,13 +3072,13 @@
      "ns": "goety",
      "item": "goety:ring_of_force",
      "title": "Craft: Ring of Force",
-     "title_it": "Crea: Ring of Force",
+     "title_it": "Crea: Anello of Force",
      "description": [
       "Make Ring of Force (ritual).",
       "From: Gold Ingot, Sand, Piston, Ender Pearl, Lapis Lazuli"
      ],
      "description_it": [
-      "Crea Ring of Force (ritual).",
+      "Crea Ring of Force (rituale).",
       "Ingredienti: Lingotto d'oro, Sabbia, Pistone, Perla di ender, Lapislazzuli"
      ],
      "depth": 7,
@@ -3116,7 +3122,7 @@
       "From: Flint, Empty Map, Bone"
      ],
      "description_it": [
-      "Crea Waystone (crafting).",
+      "Crea Waystone (fabbricazione).",
       "Ingredienti: Selce, Mappa vuota, Osso"
      ],
      "depth": 7,
@@ -3157,7 +3163,7 @@
       "From: Dirt, Bottle of Void"
      ],
      "description_it": [
-      "Crea End Dirt (crafting).",
+      "Crea End Dirt (fabbricazione).",
       "Ingredienti: Terra, Bottle of Void"
      ],
      "depth": 8,
@@ -3196,7 +3202,7 @@
       "From: Sandstone"
      ],
      "description_it": [
-      "Crea Siltstone (cursed infuser).",
+      "Crea Siltstone (infusore maledetto).",
       "Ingredienti: Arenaria"
      ],
      "depth": 8,
@@ -3228,13 +3234,13 @@
      "ns": "goety",
      "item": "goety:snowy_crag_bricks",
      "title": "Craft: Snowy Crag Bricks",
-     "title_it": "Crea: Snowy Crag Bricks",
+     "title_it": "Crea: Innevato Crag Mattoni",
      "description": [
       "Make Snowy Crag Bricks (crafting).",
       "From: Crag Bricks, Snowball"
      ],
      "description_it": [
-      "Crea Snowy Crag Bricks (crafting).",
+      "Crea Snowy Crag Bricks (fabbricazione).",
       "Ingredienti: Crag Bricks, Palla di neve"
      ],
      "depth": 8,
@@ -3269,16 +3275,16 @@
      "title": "Craft: Jade",
      "title_it": "Crea: Jade",
      "description": [
-      "Make Jade (crafting).",
+      "Make Jade (smelting).",
       "From: Block of Jade"
      ],
      "description_it": [
-      "Crea Jade (crafting).",
+      "Crea Jade (fusione).",
       "Ingredienti: Block of Jade"
      ],
      "depth": 11,
      "ingredients": [
-      "goety:jade_block"
+      "goety:jade_ore"
      ],
      "tasks": [
       {
@@ -3311,7 +3317,7 @@
       "From: String, Lapis Lazuli, Jade"
      ],
      "description_it": [
-      "Crea Gale Fabric (crafting).",
+      "Crea Gale Fabric (fabbricazione).",
       "Ingredienti: Cordicella, Lapislazzuli, Jade"
      ],
      "depth": 12,
@@ -3352,7 +3358,7 @@
       "From: Jade"
      ],
      "description_it": [
-      "Crea Jade Tiles (crafting).",
+      "Crea Jade Tiles (fabbricazione).",
       "Ingredienti: Jade"
      ],
      "depth": 12,
@@ -3390,7 +3396,7 @@
       "From: Siltstone, Jade Tiles"
      ],
      "description_it": [
-      "Crea Silt Jade Tiles (crafting).",
+      "Crea Silt Jade Tiles (fabbricazione).",
       "Ingredienti: Siltstone, Jade Tiles"
      ],
      "depth": 13,
@@ -3424,13 +3430,13 @@
      "ns": "goety",
      "item": "goety:snowy_jade_tiles",
      "title": "Craft: Snowy Jade Tiles",
-     "title_it": "Crea: Snowy Jade Tiles",
+     "title_it": "Crea: Innevato Jade Tiles",
      "description": [
       "Make Snowy Jade Tiles (crafting).",
       "From: Jade Tiles, Snowball"
      ],
      "description_it": [
-      "Crea Snowy Jade Tiles (crafting).",
+      "Crea Snowy Jade Tiles (fabbricazione).",
       "Ingredienti: Jade Tiles, Palla di neve"
      ],
      "depth": 13,
@@ -3463,13 +3469,13 @@
      "ns": "goety",
      "item": "goety:alarming_charm",
      "title": "Craft: Alarming Charm",
-     "title_it": "Crea: Alarming Charm",
+     "title_it": "Crea: Alarming Talismano",
      "description": [
       "Make Alarming Charm (ritual).",
       "From: Bell, Emerald, Goat Horn"
      ],
      "description_it": [
-      "Crea Alarming Charm (ritual).",
+      "Crea Alarming Charm (rituale).",
       "Ingredienti: Campana, Smeraldo, Corno di capra"
      ],
      "depth": 17,
@@ -3503,13 +3509,13 @@
      "ns": "goety",
      "item": "goety:cursed_ingot",
      "title": "Craft: Cursed Metal Ingot",
-     "title_it": "Crea: Cursed Metal Ingot",
+     "title_it": "Crea: Maledetto Metal Lingotto",
      "description": [
       "Make Cursed Metal Ingot (cursed infuser).",
       "From: Iron Ingot"
      ],
      "description_it": [
-      "Crea Cursed Metal Ingot (cursed infuser).",
+      "Crea Cursed Metal Ingot (infusore maledetto).",
       "Ingredienti: Lingotto di ferro"
      ],
      "depth": 17,
@@ -3575,13 +3581,13 @@
      "ns": "goety",
      "item": "goety:mystic_core",
      "title": "Craft: Mystic Core",
-     "title_it": "Crea: Mystic Core",
+     "title_it": "Crea: Mistico Nucleo",
      "description": [
       "Make Mystic Core (ritual).",
       "From: Gunpowder, Amethyst Shard, Ender Pearl, Redstone Dust, Glowstone Dust"
      ],
      "description_it": [
-      "Crea Mystic Core (ritual).",
+      "Crea Mystic Core (rituale).",
       "Ingredienti: Polvere da sparo, Scheggia di ametista, Perla di ender, Polvere di redstone, Polvere di luminite"
      ],
      "depth": 17,
@@ -3619,13 +3625,13 @@
      "ns": "goety",
      "item": "goety:ominous_charm",
      "title": "Craft: Ominous Charm",
-     "title_it": "Crea: Ominous Charm",
+     "title_it": "Crea: Ominous Talismano",
      "description": [
       "Make Ominous Charm (ritual).",
       "From: Soul Sand, Emerald, Sculk Catalyst"
      ],
      "description_it": [
-      "Crea Ominous Charm (ritual).",
+      "Crea Ominous Charm (rituale).",
       "Ingredienti: Sabbia delle anime, Smeraldo, Catalizzatore di sculk"
      ],
      "depth": 17,
@@ -3661,13 +3667,13 @@
      "ns": "goety",
      "item": "goety:polished_dark_ominous_stone",
      "title": "Craft: Polished Dark Ominous Stone",
-     "title_it": "Crea: Polished Dark Ominous Stone",
+     "title_it": "Crea: Polished Oscuro Ominous Pietra",
      "description": [
       "Make Polished Dark Ominous Stone (crafting).",
       "From: Polished Ominous Stone, Coal"
      ],
      "description_it": [
-      "Crea Polished Dark Ominous Stone (crafting).",
+      "Crea Polished Dark Ominous Stone (fabbricazione).",
       "Ingredienti: Polished Ominous Stone, Carbone"
      ],
      "depth": 17,
@@ -3701,13 +3707,13 @@
      "ns": "goety",
      "item": "goety:cursed_bars",
      "title": "Craft: Cursed Metal Bars",
-     "title_it": "Crea: Cursed Metal Bars",
+     "title_it": "Crea: Maledetto Metal Bars",
      "description": [
       "Make Cursed Metal Bars (crafting).",
       "From: Cursed Metal Ingot"
      ],
      "description_it": [
-      "Crea Cursed Metal Bars (crafting).",
+      "Crea Cursed Metal Bars (fabbricazione).",
       "Ingredienti: Cursed Metal Ingot"
      ],
      "depth": 18,
@@ -3739,13 +3745,13 @@
      "ns": "goety",
      "item": "goety:detritus_dust",
      "title": "Craft: Detritus Dust",
-     "title_it": "Crea: Detritus Dust",
+     "title_it": "Crea: Detritus Polvere",
      "description": [
       "Make Detritus Dust (crafting).",
       "From: Detritus"
      ],
      "description_it": [
-      "Crea Detritus Dust (crafting).",
+      "Crea Detritus Dust (fabbricazione).",
       "Ingredienti: Detritus"
      ],
      "depth": 18,
@@ -3777,13 +3783,13 @@
      "ns": "goety",
      "item": "goety:soul_emerald",
      "title": "Craft: Concentrated Emerald",
-     "title_it": "Crea: Concentrated Emerald",
+     "title_it": "Crea: Concentrated Smeraldo",
      "description": [
       "Make Concentrated Emerald (crafting).",
       "From: Awakened Emerald, Empty Focus"
      ],
      "description_it": [
-      "Crea Concentrated Emerald (crafting).",
+      "Crea Concentrated Emerald (fabbricazione).",
       "Ingredienti: Awakened Emerald, Empty Focus"
      ],
      "depth": 18,
@@ -3817,13 +3823,13 @@
      "ns": "goety",
      "item": "goety:animation_core",
      "title": "Craft: Animation Core",
-     "title_it": "Crea: Animation Core",
+     "title_it": "Crea: Animation Nucleo",
      "description": [
       "Make Animation Core (ritual).",
       "From: Minecart, Oak Boat, Leather, Feather"
      ],
      "description_it": [
-      "Crea Animation Core (ritual).",
+      "Crea Animation Core (rituale).",
       "Ingredienti: Vagonetto, Barca di quercia, Cuoio, Piuma"
      ],
      "depth": 19,
@@ -3859,13 +3865,13 @@
      "ns": "goety",
      "item": "goety:cursed_cage",
      "title": "Craft: Cursed Cage",
-     "title_it": "Crea: Cursed Cage",
+     "title_it": "Crea: Maledetto Cage",
      "description": [
       "Make Cursed Cage (crafting).",
       "From: Cursed Metal Bars"
      ],
      "description_it": [
-      "Crea Cursed Cage (crafting).",
+      "Crea Cursed Cage (fabbricazione).",
       "Ingredienti: Cursed Metal Bars"
      ],
      "depth": 19,
@@ -3903,7 +3909,7 @@
       "From: Blaze Rod, Dispenser, Gunpowder, Block of Coal, Ignite Focus"
      ],
      "description_it": [
-      "Crea Fireball Focus (crafting).",
+      "Crea Fireball Focus (fabbricazione).",
       "Ingredienti: Verga di blaze, Distributore, Polvere da sparo, Blocco di carbone, Ignite Focus"
      ],
      "depth": 19,
@@ -3941,13 +3947,13 @@
      "ns": "goety",
      "item": "goety:indented_gold",
      "title": "Craft: Indented Gold Block",
-     "title_it": "Crea: Indented Gold Block",
+     "title_it": "Crea: Indented Oro Blocco",
      "description": [
       "Make Indented Gold Block (stonecutting).",
       "From: Block of Gold"
      ],
      "description_it": [
-      "Crea Indented Gold Block (stonecutting).",
+      "Crea Indented Gold Block (tagliapietre).",
       "Ingredienti: Blocco d'oro"
      ],
      "depth": 19,
@@ -3979,13 +3985,13 @@
      "ns": "goety",
      "item": "goety:ring_of_the_dragon",
      "title": "Craft: Ring of the Dragon",
-     "title_it": "Crea: Ring of the Dragon",
+     "title_it": "Crea: Anello of the Drago",
      "description": [
       "Make Ring of the Dragon (ritual).",
       "From: Iron Ingot, Dragon's Breath, Concentrated Emerald"
      ],
      "description_it": [
-      "Crea Ring of the Dragon (ritual).",
+      "Crea Ring of the Dragon (rituale).",
       "Ingredienti: Lingotto di ferro, Soffio di drago, Concentrated Emerald"
      ],
      "depth": 19,
@@ -4021,13 +4027,13 @@
      "ns": "goety",
      "item": "goety:ring_of_the_forge",
      "title": "Craft: Ring of the Forge",
-     "title_it": "Crea: Ring of the Forge",
+     "title_it": "Crea: Anello of the Fucina",
      "description": [
       "Make Ring of the Forge (ritual).",
       "From: Leather, Anvil, Ectoplasm, Essence of Shadow, Concentrated Emerald"
      ],
      "description_it": [
-      "Crea Ring of the Forge (ritual).",
+      "Crea Ring of the Forge (rituale).",
       "Ingredienti: Cuoio, Incudine, Ectoplasm, Essence of Shadow, Concentrated Emerald"
      ],
      "depth": 19,
@@ -4065,13 +4071,13 @@
      "ns": "goety",
      "item": "goety:ring_of_thirst",
      "title": "Craft: Ring of Thirst",
-     "title_it": "Crea: Ring of Thirst",
+     "title_it": "Crea: Anello of Thirst",
      "description": [
       "Make Ring of Thirst (ritual).",
       "From: Sculk Catalyst, Lapis Lazuli, Ender Pearl, Ectoplasm, Concentrated Emerald"
      ],
      "description_it": [
-      "Crea Ring of Thirst (ritual).",
+      "Crea Ring of Thirst (rituale).",
       "Ingredienti: Catalizzatore di sculk, Lapislazzuli, Perla di ender, Ectoplasm, Concentrated Emerald"
      ],
      "depth": 19,
@@ -4109,13 +4115,13 @@
      "ns": "goety",
      "item": "goety:ring_of_want",
      "title": "Craft: Ring of Want",
-     "title_it": "Crea: Ring of Want",
+     "title_it": "Crea: Anello of Want",
      "description": [
       "Make Ring of Want (ritual).",
       "From: Gold Ingot, Lapis Lazuli, Concentrated Emerald"
      ],
      "description_it": [
-      "Crea Ring of Want (ritual).",
+      "Crea Ring of Want (rituale).",
       "Ingredienti: Lingotto d'oro, Lapislazzuli, Concentrated Emerald"
      ],
      "depth": 19,
@@ -4151,13 +4157,13 @@
      "ns": "goety",
      "item": "goety:ring_of_wrecking",
      "title": "Craft: Ring of Wrecking",
-     "title_it": "Crea: Ring of Wrecking",
+     "title_it": "Crea: Anello of Wrecking",
      "description": [
       "Make Ring of Wrecking (ritual).",
       "From: Block of Iron, Cactus, Fire Charge, Lava Bucket, Concentrated Emerald"
      ],
      "description_it": [
-      "Crea Ring of Wrecking (ritual).",
+      "Crea Ring of Wrecking (rituale).",
       "Ingredienti: Blocco di ferro, Cactus, Carica di fuoco, Secchio di lava, Concentrated Emerald"
      ],
      "depth": 19,
@@ -4191,22 +4197,22 @@
   },
   {
    "slug": "w_cataclysm_0",
-   "title": "Workshop: L_Ender's Cataclysm 1.21.1",
-   "title_it": "Officina: L_Ender's Cataclysm 1.21.1",
+   "title": "Workshop: Cataclysm",
+   "title_it": "Officina: Cataclysm",
    "icon": "cataclysm:mechanical_fusion_anvil",
    "quests": [
     {
      "kind": "entry",
      "key": "cx_a15_w_cataclysm_0_entry",
      "age": 15,
-     "title": "Workshop: L_Ender's Cataclysm 1.21.1",
-     "title_it": "Officina: L_Ender's Cataclysm 1.21.1",
+     "title": "Workshop: Cataclysm",
+     "title_it": "Officina: Cataclysm",
      "description": [
-      "Age of Oblivion Codex: Workshop: L_Ender's Cataclysm 1.21.1.",
+      "Age of Oblivion Codex: Workshop: Cataclysm.",
       "Every quest here is optional and gives experience."
      ],
      "description_it": [
-      "Codice dell'Età dell'Oblio: Officina: L_Ender's Cataclysm 1.21.1.",
+      "Codice dell'Età dell'Oblio: Officina: Cataclysm.",
       "Ogni missione qui è facoltativa e dà esperienza."
      ],
      "tasks": [
@@ -4234,7 +4240,7 @@
       "From: Khopesh"
      ],
      "description_it": [
-      "Crea Pepita di Metallo Antico (blasting).",
+      "Crea Pepita di Metallo Antico (fusione in altoforno).",
       "Ingredienti: Khopesh"
      ],
      "depth": 1,
@@ -4272,7 +4278,7 @@
       "From: Essence of the Storm, Lacrima"
      ],
      "description_it": [
-      "Crea Astrape (crafting).",
+      "Crea Astrape (fabbricazione).",
       "Ingredienti: Essence of the Storm, Lacrima"
      ],
      "depth": 1,
@@ -4311,12 +4317,12 @@
       "From: Black Steel Block"
      ],
      "description_it": [
-      "Crea Lingotto di Acciaio Nero (crafting).",
+      "Crea Lingotto di Acciaio Nero (fabbricazione).",
       "Ingredienti: Blocco di acciaio scuro"
      ],
      "depth": 1,
      "ingredients": [
-      "cataclysm:black_steel_block"
+      "cataclysm:black_steel_nugget"
      ],
      "tasks": [
       {
@@ -4349,7 +4355,7 @@
       "From: Amethyst Crab Shell"
      ],
      "description_it": [
-      "Crea Spallacci di Pietra Germogliante (crafting).",
+      "Crea Spallacci di Pietra Germogliante (fabbricazione).",
       "Ingredienti: Guscio di Granchio di Ametista"
      ],
      "depth": 1,
@@ -4387,7 +4393,7 @@
       "From: Essence of the Storm, Lacrima"
      ],
      "description_it": [
-      "Crea Ceraunus (crafting).",
+      "Crea Ceraunus (fabbricazione).",
       "Ingredienti: Essence of the Storm, Lacrima"
      ],
      "depth": 1,
@@ -4426,7 +4432,7 @@
       "From: Crystallized Coral Fragments"
      ],
      "description_it": [
-      "Crea Corallo Cristallizzato (crafting).",
+      "Crea Corallo Cristallizzato (fabbricazione).",
       "Ingredienti: Frammento di Corallo Cristallizzato"
      ],
      "depth": 1,
@@ -4464,7 +4470,7 @@
       "From: Block of Cursium"
      ],
      "description_it": [
-      "Crea Lingotto di Cursium (crafting).",
+      "Crea Lingotto di Cursium (fabbricazione).",
       "Ingredienti: Blocco di Cursium"
      ],
      "depth": 1,
@@ -4502,7 +4508,7 @@
       "From: Block of Ignitium"
      ],
      "description_it": [
-      "Crea Lingotto di Ignitium (crafting).",
+      "Crea Lingotto di Ignitium (fabbricazione).",
       "Ingredienti: Blocco di Ignitium"
      ],
      "depth": 1,
@@ -4540,7 +4546,7 @@
       "From: Block of Witherite"
      ],
      "description_it": [
-      "Crea Lingotto di Witherite (crafting).",
+      "Crea Lingotto di Witherite (fabbricazione).",
       "Ingredienti: Blocco di Witherite"
      ],
      "depth": 1,
@@ -4578,12 +4584,12 @@
       "From: Block of Ancient Metal"
      ],
      "description_it": [
-      "Crea Lingotto di Metallo Antico (crafting).",
+      "Crea Lingotto di Metallo Antico (fabbricazione).",
       "Ingredienti: Blocco di Metallo Antico"
      ],
      "depth": 2,
      "ingredients": [
-      "cataclysm:ancient_metal_block"
+      "cataclysm:ancient_metal_nugget"
      ],
      "tasks": [
       {
@@ -4616,7 +4622,7 @@
       "From: Black Steel Ingot, Stick"
      ],
      "description_it": [
-      "Crea Ascia di Acciaio Nero (crafting).",
+      "Crea Ascia di Acciaio Nero (fabbricazione).",
       "Ingredienti: Lingotto di Acciaio Nero, Bastone"
      ],
      "depth": 2,
@@ -4656,7 +4662,7 @@
       "From: Black Steel Ingot"
      ],
      "description_it": [
-      "Crea Blocco di acciaio scuro (crafting).",
+      "Crea Blocco di acciaio scuro (fabbricazione).",
       "Ingredienti: Lingotto di Acciaio Nero"
      ],
      "depth": 2,
@@ -4694,7 +4700,7 @@
       "From: Black Steel Ingot, Stick"
      ],
      "description_it": [
-      "Crea Zappa di Acciaio Nero (crafting).",
+      "Crea Zappa di Acciaio Nero (fabbricazione).",
       "Ingredienti: Lingotto di Acciaio Nero, Bastone"
      ],
      "depth": 2,
@@ -4734,7 +4740,7 @@
       "From: Black Steel Ingot"
      ],
      "description_it": [
-      "Crea Pepita di Acciaio Nero (crafting).",
+      "Crea Pepita di Acciaio Nero (fabbricazione).",
       "Ingredienti: Lingotto di Acciaio Nero"
      ],
      "depth": 2,
@@ -4772,7 +4778,7 @@
       "From: Black Steel Ingot, Stick"
      ],
      "description_it": [
-      "Crea Piccozza di Acciaio Nero (crafting).",
+      "Crea Piccozza di Acciaio Nero (fabbricazione).",
       "Ingredienti: Lingotto di Acciaio Nero, Bastone"
      ],
      "depth": 2,
@@ -4812,7 +4818,7 @@
       "From: Black Steel Ingot, Stick"
      ],
      "description_it": [
-      "Crea Pala di Acciaio Nero (crafting).",
+      "Crea Pala di Acciaio Nero (fabbricazione).",
       "Ingredienti: Lingotto di Acciaio Nero, Bastone"
      ],
      "depth": 2,
@@ -4852,7 +4858,7 @@
       "From: Black Steel Ingot, Stick"
      ],
      "description_it": [
-      "Crea Spada di Acciaio Nero (crafting).",
+      "Crea Spada di Acciaio Nero (fabbricazione).",
       "Ingredienti: Lingotto di Acciaio Nero, Bastone"
      ],
      "depth": 2,
@@ -4892,7 +4898,7 @@
       "From: Cursium Ingot"
      ],
      "description_it": [
-      "Crea Blocco di Cursium (crafting).",
+      "Crea Blocco di Cursium (fabbricazione).",
       "Ingredienti: Lingotto di Cursium"
      ],
      "depth": 2,
@@ -4930,7 +4936,7 @@
       "From: Ignitium Ingot"
      ],
      "description_it": [
-      "Crea Blocco di Ignitium (crafting).",
+      "Crea Blocco di Ignitium (fabbricazione).",
       "Ingredienti: Lingotto di Ignitium"
      ],
      "depth": 2,
@@ -4968,7 +4974,7 @@
       "From: Cursium Ingot, Black Steel Ingot"
      ],
      "description_it": [
-      "Crea Alabarda delle Anime (crafting).",
+      "Crea Alabarda delle Anime (fabbricazione).",
       "Ingredienti: Lingotto di Cursium, Lingotto di Acciaio Nero"
      ],
      "depth": 2,
@@ -5008,7 +5014,7 @@
       "From: Cursium Ingot, Black Steel Ingot"
      ],
      "description_it": [
-      "Crea L'Annientatore (crafting).",
+      "Crea L'Annientatore (fabbricazione).",
       "Ingredienti: Lingotto di Cursium, Lingotto di Acciaio Nero"
      ],
      "depth": 2,
@@ -5048,7 +5054,7 @@
       "From: Witherite Ingot"
      ],
      "description_it": [
-      "Crea Blocco di Witherite (crafting).",
+      "Crea Blocco di Witherite (fabbricazione).",
       "Ingredienti: Lingotto di Witherite"
      ],
      "depth": 2,
@@ -5086,7 +5092,7 @@
       "From: Ancient Metal Ingot"
      ],
      "description_it": [
-      "Crea Lancia Antica (crafting).",
+      "Crea Lancia Antica (fabbricazione).",
       "Ingredienti: Lingotto di Metallo Antico"
      ],
      "depth": 3,
@@ -5118,13 +5124,13 @@
      "ns": "cataclysm",
      "item": "cataclysm:blazing_grips",
      "title": "Craft: Blazing Grips",
-     "title_it": "Crea: Blazing Grips",
+     "title_it": "Crea: Fiammeggiante Grips",
      "description": [
       "Make Blazing Grips (crafting).",
       "From: Nether Brick, Ignitium Ingot"
      ],
      "description_it": [
-      "Crea Blazing Grips (crafting).",
+      "Crea Blazing Grips (fabbricazione).",
       "Ingredienti: Mattone del Nether, Lingotto di Ignitium"
      ],
      "depth": 3,
@@ -5164,7 +5170,7 @@
       "From: Ancient Metal Ingot, Koboleton Bone"
      ],
      "description_it": [
-      "Crea Corpetto di ossa rettili (crafting).",
+      "Crea Corpetto di ossa rettili (fabbricazione).",
       "Ingredienti: Lingotto di Metallo Antico, Osso di Koboleton"
      ],
      "depth": 3,
@@ -5203,7 +5209,7 @@
       "From: Ancient Metal Ingot, Koboleton Bone, Kobolediator Skull"
      ],
      "description_it": [
-      "Crea Elmo di ossa rettili (crafting).",
+      "Crea Elmo di ossa rettili (fabbricazione).",
       "Ingredienti: Lingotto di Metallo Antico, Osso di Koboleton, Teschio del Koboladiatore"
      ],
      "depth": 3,
@@ -5243,7 +5249,7 @@
       "From: Obsidian"
      ],
      "description_it": [
-      "Crea Mattoni di ossidiana (stonecutting).",
+      "Crea Mattoni di ossidiana (tagliapietre).",
       "Ingredienti: Ossidiana"
      ],
      "depth": 3,
@@ -5275,13 +5281,13 @@
      "ns": "cataclysm",
      "item": "cataclysm:polished_obsidian",
      "title": "Craft: Polished Obsidian",
-     "title_it": "Crea: Polished Obsidian",
+     "title_it": "Crea: Polished Ossidiana",
      "description": [
       "Make Polished Obsidian (stonecutting).",
       "From: Obsidian"
      ],
      "description_it": [
-      "Crea Polished Obsidian (stonecutting).",
+      "Crea Polished Obsidian (tagliapietre).",
       "Ingredienti: Ossidiana"
      ],
      "depth": 3,
@@ -5319,7 +5325,7 @@
       "From: Blaze Rod, Ignitium Ingot, Netherite Sword"
      ],
      "description_it": [
-      "Crea L'Inceneritore (crafting).",
+      "Crea L'Inceneritore (fabbricazione).",
       "Ingredienti: Verga di blaze, Lingotto di Ignitium, Spada di netherite"
      ],
      "depth": 3,
@@ -5360,7 +5366,7 @@
       "From: Chorus Fruit"
      ],
      "description_it": [
-      "Crea Gambo di Chorus (crafting).",
+      "Crea Gambo di Chorus (fabbricazione).",
       "Ingredienti: Coro"
      ],
      "depth": 4,
@@ -5398,7 +5404,7 @@
       "From: Cursium Ingot, String, Black Steel Ingot"
      ],
      "description_it": [
-      "Crea Arco Maledetto (crafting).",
+      "Crea Arco Maledetto (fabbricazione).",
       "Ingredienti: Lingotto di Cursium, Cordicella, Lingotto di Acciaio Nero"
      ],
      "depth": 4,
@@ -5433,13 +5439,13 @@
      "ns": "cataclysm",
      "item": "cataclysm:ignitium_upgrade_smithing_template",
      "title": "Craft: Smithing Template",
-     "title_it": "Crea: Smithing_Template",
+     "title_it": "Crea: Modello di Forgiatura",
      "description": [
       "Make Smithing Template (crafting).",
       "From: Nether Bricks, Blaze Powder, Smithing Template"
      ],
      "description_it": [
-      "Crea Smithing_Template (crafting).",
+      "Crea Modello di Forgiatura (fabbricazione).",
       "Ingredienti: Mattoni del Nether, Polvere di blaze, Schema di forgiatura"
      ],
      "depth": 4,
@@ -5474,13 +5480,13 @@
      "ns": "cataclysm",
      "item": "cataclysm:azure_seastone",
      "title": "Craft: Azure Seastone",
-     "title_it": "Crea: Azure Seastone",
+     "title_it": "Crea: Azzurro Seastone",
      "description": [
       "Make Azure Seastone (crafting).",
       "From: Stone, Lacrima"
      ],
      "description_it": [
-      "Crea Azure Seastone (crafting).",
+      "Crea Azure Seastone (fabbricazione).",
       "Ingredienti: Pietra, Lacrima"
      ],
      "depth": 5,
@@ -5512,14 +5518,14 @@
      "age": 15,
      "ns": "cataclysm",
      "item": "cataclysm:chorus_planks",
-     "title": "Craft: Chorus Planks (L_Ender's Cataclysm 1.21.1)",
-     "title_it": "Crea: Assi di Chorus (L_Ender's Cataclysm 1.21.1)",
+     "title": "Craft: Chorus Planks (Cataclysm)",
+     "title_it": "Crea: Assi di Chorus (Cataclysm)",
      "description": [
       "Make Chorus Planks (crafting).",
       "From: Chorus Stem"
      ],
      "description_it": [
-      "Crea Assi di Chorus (crafting).",
+      "Crea Assi di Chorus (fabbricazione).",
       "Ingredienti: Gambo di Chorus"
      ],
      "depth": 5,
@@ -5551,13 +5557,13 @@
      "ns": "cataclysm",
      "item": "cataclysm:azure_seastone_bricks",
      "title": "Craft: Azure Seastone Bricks",
-     "title_it": "Crea: Azure Seastone Bricks",
+     "title_it": "Crea: Azzurro Seastone Mattoni",
      "description": [
       "Make Azure Seastone Bricks (stonecutting).",
       "From: Azure Seastone"
      ],
      "description_it": [
-      "Crea Azure Seastone Bricks (stonecutting).",
+      "Crea Azure Seastone Bricks (tagliapietre).",
       "Ingredienti: Azure Seastone"
      ],
      "depth": 6,
@@ -5595,7 +5601,7 @@
       "From: Stone Bricks, Snow Block"
      ],
      "description_it": [
-      "Crea Mattoni di pietra congelati (crafting).",
+      "Crea Mattoni di pietra congelati (fabbricazione).",
       "Ingredienti: Mattoni di pietra, Blocco di neve"
      ],
      "depth": 6,
@@ -5629,13 +5635,13 @@
      "ns": "cataclysm",
      "item": "cataclysm:polished_azure_seastone",
      "title": "Craft: Polished Azure Seastone",
-     "title_it": "Crea: Polished Azure Seastone",
+     "title_it": "Crea: Polished Azzurro Seastone",
      "description": [
       "Make Polished Azure Seastone (stonecutting).",
       "From: Azure Seastone"
      ],
      "description_it": [
-      "Crea Polished Azure Seastone (stonecutting).",
+      "Crea Polished Azure Seastone (tagliapietre).",
       "Ingredienti: Azure Seastone"
      ],
      "depth": 6,
@@ -5666,14 +5672,14 @@
      "age": 15,
      "ns": "cataclysm",
      "item": "cataclysm:purpur_tiles",
-     "title": "Craft: Purpur Tiles (L_Ender's Cataclysm 1.21.1)",
-     "title_it": "Crea: Purpur Tiles (L_Ender's Cataclysm 1.21.1)",
+     "title": "Craft: Purpur Tiles (Cataclysm)",
+     "title_it": "Crea: Purpur Tiles (Cataclysm)",
      "description": [
-      "Make Purpur Tiles (stonecutting).",
+      "Make Purpur Tiles (Cataclysm) (crafting).",
       "From: Purpur Block"
      ],
      "description_it": [
-      "Crea Purpur Tiles (stonecutting).",
+      "Crea Purpur Tiles (Cataclysm) (fabbricazione).",
       "Ingredienti: Blocco di purpura"
      ],
      "depth": 6,
@@ -5711,7 +5717,7 @@
       "From: String, Leather, Slimeball, Rabbit Hide"
      ],
      "description_it": [
-      "Crea Guanti Appiccicosi (crafting).",
+      "Crea Guanti Appiccicosi (fabbricazione).",
       "Ingredienti: Cordicella, Cuoio, Palla di gelatina, Pelle di coniglio"
      ],
      "depth": 6,
@@ -5746,13 +5752,13 @@
      "ns": "cataclysm",
      "item": "cataclysm:belt_of_beginner",
      "title": "Craft: Belt of Beginner",
-     "title_it": "Crea: Belt of Beginner",
+     "title_it": "Crea: Cintura of Beginner",
      "description": [
       "Make Belt of Beginner (crafting).",
       "From: Leather, Iron Ingot"
      ],
      "description_it": [
-      "Crea Belt of Beginner (crafting).",
+      "Crea Belt of Beginner (fabbricazione).",
       "Ingredienti: Cuoio, Lingotto di ferro"
      ],
      "depth": 17,
@@ -5791,7 +5797,7 @@
       "From: Redstone Dust, Block of Iron, Witherite Ingot"
      ],
      "description_it": [
-      "Crea Trituratore di Carne (crafting).",
+      "Crea Trituratore di Carne (fabbricazione).",
       "Ingredienti: Polvere di redstone, Blocco di ferro, Lingotto di Witherite"
      ],
      "depth": 17,
@@ -5833,7 +5839,7 @@
       "From: Witherite Ingot, Block of Redstone, Anvil"
      ],
      "description_it": [
-      "Crea Incudine della Fusione Meccanica (crafting).",
+      "Crea Incudine della Fusione Meccanica (fabbricazione).",
       "Ingredienti: Lingotto di Witherite, Blocco di redstone, Incudine"
      ],
      "depth": 19,
@@ -5903,13 +5909,13 @@
      "ns": "cataclysm_spellbooks",
      "item": "cataclysm_spellbooks:abyss_spell_book",
      "title": "Craft: Book o' R'lyeh",
-     "title_it": "Crea: Book o' R'lyeh",
+     "title_it": "Crea: Libro o' R'lyeh",
      "description": [
       "Make Book o' R'lyeh (amethyst bless).",
       "From: Ruined Book"
      ],
      "description_it": [
-      "Crea Book o' R'lyeh (amethyst bless).",
+      "Crea Book o' R'lyeh (benedizione d'ametista).",
       "Ingredienti: Libro rovinato"
      ],
      "depth": 1,
@@ -5941,13 +5947,13 @@
      "ns": "cataclysm_spellbooks",
      "item": "cataclysm_spellbooks:abyssal_rune",
      "title": "Craft: Abyssal Rune",
-     "title_it": "Crea: Abyssal Rune",
+     "title_it": "Crea: Abissale Rune",
      "description": [
       "Make Abyssal Rune (crafting).",
       "From: Crystallized Coral, Blank Runestone"
      ],
      "description_it": [
-      "Crea Abyssal Rune (crafting).",
+      "Crea Abyssal Rune (fabbricazione).",
       "Ingredienti: Corallo Cristallizzato, Pietra runica vuota"
      ],
      "depth": 5,
@@ -5981,13 +5987,13 @@
      "ns": "cataclysm_spellbooks",
      "item": "cataclysm_spellbooks:bloom_stone_staff",
      "title": "Craft: Bloom Stone Staff",
-     "title_it": "Crea: Bloom Stone Staff",
+     "title_it": "Crea: Bloom Pietra Bastone",
      "description": [
       "Make Bloom Stone Staff (crafting).",
       "From: Amethyst Crab Shell, Amethyst Shard, Stone"
      ],
      "description_it": [
-      "Crea Bloom Stone Staff (crafting).",
+      "Crea Bloom Stone Staff (fabbricazione).",
       "Ingredienti: Guscio di Granchio di Ametista, Scheggia di ametista, Pietra"
      ],
      "depth": 5,
@@ -6021,13 +6027,13 @@
      "ns": "cataclysm_spellbooks",
      "item": "cataclysm_spellbooks:coral_staff",
      "title": "Craft: Coral Staff",
-     "title_it": "Crea: Coral Staff",
+     "title_it": "Crea: Coral Bastone",
      "description": [
       "Make Coral Staff (crafting).",
       "From: Crystallized Coral, Crimson Planks"
      ],
      "description_it": [
-      "Crea Coral Staff (crafting).",
+      "Crea Coral Staff (fabbricazione).",
       "Ingredienti: Corallo Cristallizzato, Assi cremisi"
      ],
      "depth": 5,
@@ -6060,13 +6066,13 @@
      "ns": "cataclysm_spellbooks",
      "item": "cataclysm_spellbooks:abyssal_upgrade_orb",
      "title": "Craft: Abyssal Upgrade Orb",
-     "title_it": "Crea: Abyssal Upgrade Orb",
+     "title_it": "Crea: Abissale Upgrade Orb",
      "description": [
       "Make Abyssal Upgrade Orb (crafting).",
       "From: Abyssal Rune, Empty Upgrade Orb"
      ],
      "description_it": [
-      "Crea Abyssal Upgrade Orb (crafting).",
+      "Crea Abyssal Upgrade Orb (fabbricazione).",
       "Ingredienti: Abyssal Rune, Sfera di potenziamento vuota"
      ],
      "depth": 6,
@@ -6100,13 +6106,13 @@
      "ns": "cataclysm_spellbooks",
      "item": "cataclysm_spellbooks:abyssal_warlock_helmet",
      "title": "Craft: Abyssal Warlock Hood",
-     "title_it": "Crea: Abyssal Warlock Hood",
+     "title_it": "Crea: Abissale Stregone Hood",
      "description": [
       "Make Abyssal Warlock Hood (crafting).",
       "From: Arcane Cloth, Abyssal Rune"
      ],
      "description_it": [
-      "Crea Abyssal Warlock Hood (crafting).",
+      "Crea Abyssal Warlock Hood (fabbricazione).",
       "Ingredienti: Tela Arcana, Abyssal Rune"
      ],
      "depth": 6,
@@ -6140,13 +6146,13 @@
      "ns": "cataclysm_spellbooks",
      "item": "cataclysm_spellbooks:pharaoh_chestplate",
      "title": "Craft: Pharaoh Sacred Hauberk",
-     "title_it": "Crea: Pharaoh Sacred Hauberk",
+     "title_it": "Crea: Pharaoh Sacro Hauberk",
      "description": [
       "Make Pharaoh Sacred Hauberk (crafting).",
       "From: Ancient Metal Ingot, Nature Rune, Koboleton Bone, Arcane Cloth"
      ],
      "description_it": [
-      "Crea Pharaoh Sacred Hauberk (crafting).",
+      "Crea Pharaoh Sacred Hauberk (fabbricazione).",
       "Ingredienti: Lingotto di Metallo Antico, Runa della natura, Osso di Koboleton, Tela Arcana"
      ],
      "depth": 6,
@@ -6183,13 +6189,13 @@
      "ns": "cataclysm_spellbooks",
      "item": "cataclysm_spellbooks:pharaoh_greaves",
      "title": "Craft: Pharaoh Sacred Greaves",
-     "title_it": "Crea: Pharaoh Sacred Greaves",
+     "title_it": "Crea: Pharaoh Sacro Greaves",
      "description": [
       "Make Pharaoh Sacred Greaves (crafting).",
       "From: Arcane Cloth, Ancient Metal Ingot, Nature Rune"
      ],
      "description_it": [
-      "Crea Pharaoh Sacred Greaves (crafting).",
+      "Crea Pharaoh Sacred Greaves (fabbricazione).",
       "Ingredienti: Tela Arcana, Lingotto di Metallo Antico, Runa della natura"
      ],
      "depth": 6,
@@ -6225,13 +6231,13 @@
      "ns": "cataclysm_spellbooks",
      "item": "cataclysm_spellbooks:pharaoh_helmet",
      "title": "Craft: Pharaoh Sacred Head Dress",
-     "title_it": "Crea: Pharaoh Sacred Head Dress",
+     "title_it": "Crea: Pharaoh Sacro Head Dress",
      "description": [
       "Make Pharaoh Sacred Head Dress (crafting).",
       "From: Arcane Cloth, Kobolediator Skull, Nature Rune"
      ],
      "description_it": [
-      "Crea Pharaoh Sacred Head Dress (crafting).",
+      "Crea Pharaoh Sacred Head Dress (fabbricazione).",
       "Ingredienti: Tela Arcana, Teschio del Koboladiatore, Runa della natura"
      ],
      "depth": 6,
@@ -6266,13 +6272,13 @@
      "ns": "cataclysm_spellbooks",
      "item": "cataclysm_spellbooks:pharaoh_leggings",
      "title": "Craft: Pharaoh Sacred Skirt",
-     "title_it": "Crea: Pharaoh Sacred Skirt",
+     "title_it": "Crea: Pharaoh Sacro Skirt",
      "description": [
       "Make Pharaoh Sacred Skirt (crafting).",
       "From: Arcane Cloth, Nature Rune, Koboleton Bone"
      ],
      "description_it": [
-      "Crea Pharaoh Sacred Skirt (crafting).",
+      "Crea Pharaoh Sacred Skirt (fabbricazione).",
       "Ingredienti: Tela Arcana, Runa della natura, Osso di Koboleton"
      ],
      "depth": 6,
@@ -6313,7 +6319,7 @@
       "From: Netherite Scrap, Soul Sand, Wither Skeleton Skull"
      ],
      "description_it": [
-      "Crea Lingotto abissale (crafting).",
+      "Crea Lingotto abissale (fabbricazione).",
       "Ingredienti: Frammento di netherite, Sabbia delle anime, Teschio di scheletro di Wither"
      ],
      "depth": 3,
@@ -6354,7 +6360,7 @@
       "From: Abyssal Ingot, Stick"
      ],
      "description_it": [
-      "Crea Ascia abissale (crafting).",
+      "Crea Ascia abissale (fabbricazione).",
       "Ingredienti: Lingotto abissale, Bastone"
      ],
      "depth": 4,
@@ -6394,7 +6400,7 @@
       "From: Abyssal Ingot"
      ],
      "description_it": [
-      "Crea Stivali abissali (crafting).",
+      "Crea Stivali abissali (fabbricazione).",
       "Ingredienti: Lingotto abissale"
      ],
      "depth": 4,
@@ -6432,7 +6438,7 @@
       "From: Abyssal Ingot, Stick"
      ],
      "description_it": [
-      "Crea Pugnale abissale (crafting).",
+      "Crea Pugnale abissale (fabbricazione).",
       "Ingredienti: Lingotto abissale, Bastone"
      ],
      "depth": 4,
@@ -6472,7 +6478,7 @@
       "From: Abyssal Ingot, Stick"
      ],
      "description_it": [
-      "Crea Alabarda abissale (crafting).",
+      "Crea Alabarda abissale (fabbricazione).",
       "Ingredienti: Lingotto abissale, Bastone"
      ],
      "depth": 4,
@@ -6512,7 +6518,7 @@
       "From: Abyssal Ingot"
      ],
      "description_it": [
-      "Crea Elmo abissale (crafting).",
+      "Crea Elmo abissale (fabbricazione).",
       "Ingredienti: Lingotto abissale"
      ],
      "depth": 4,
@@ -6550,7 +6556,7 @@
       "From: Abyssal Ingot, Stick"
      ],
      "description_it": [
-      "Crea Zappa abissale (crafting).",
+      "Crea Zappa abissale (fabbricazione).",
       "Ingredienti: Lingotto abissale, Bastone"
      ],
      "depth": 4,
@@ -6590,7 +6596,7 @@
       "From: Abyssal Ingot, Stick"
      ],
      "description_it": [
-      "Crea Pala abissale (crafting).",
+      "Crea Pala abissale (fabbricazione).",
       "Ingredienti: Lingotto abissale, Bastone"
      ],
      "depth": 4,
@@ -6630,7 +6636,7 @@
       "From: Abyssal Ingot, Stick"
      ],
      "description_it": [
-      "Crea Lancia abissale (crafting).",
+      "Crea Lancia abissale (fabbricazione).",
       "Ingredienti: Lingotto abissale, Bastone"
      ],
      "depth": 4,
@@ -6670,7 +6676,7 @@
       "From: Abyssal Ingot, Stick"
      ],
      "description_it": [
-      "Crea Spada abissale (crafting).",
+      "Crea Spada abissale (fabbricazione).",
       "Ingredienti: Lingotto abissale, Bastone"
      ],
      "depth": 4,
@@ -6710,7 +6716,7 @@
       "From: Dark Oak Log, Bone"
      ],
      "description_it": [
-      "Crea Coffin (crafting).",
+      "Crea Coffin (fabbricazione).",
       "Ingredienti: Tronco di quercia scura, Osso"
      ],
      "depth": 3,
@@ -6749,7 +6755,7 @@
       "From: Blackstone, String, Stick"
      ],
      "description_it": [
-      "Crea Chisel (crafting).",
+      "Crea Chisel (fabbricazione).",
       "Ingredienti: Pietranera, Cordicella, Bastone"
      ],
      "depth": 4,
@@ -6790,7 +6796,7 @@
       "From: Stone, Smooth Stone, Quartz Pillar"
      ],
      "description_it": [
-      "Crea Plinth (crafting).",
+      "Crea Plinth (fabbricazione).",
       "Ingredienti: Pietra, Pietra liscia, Pilastro di quarzo"
      ],
      "depth": 6,
@@ -6824,13 +6830,13 @@
      "ns": "weeping_angels",
      "item": "weeping_angels:statue",
      "title": "Craft: Statue",
-     "title_it": "Crea: Statue",
+     "title_it": "Crea: Statua",
      "description": [
       "Make Statue (crafting).",
       "From: Stone, Smooth Stone"
      ],
      "description_it": [
-      "Crea Statue (crafting).",
+      "Crea Statue (fabbricazione).",
       "Ingredienti: Pietra, Pietra liscia"
      ],
      "depth": 6,
@@ -6869,7 +6875,7 @@
       "From: Redstone Repeater, Redstone Torch, Clock, Oak Planks, Redstone Dust, Bricks"
      ],
      "description_it": [
-      "Crea Timey Wimey Detector (crafting).",
+      "Crea Timey Wimey Detector (fabbricazione).",
       "Ingredienti: Ripetitore di redstone, Torcia di redstone, Orologio, Assi di quercia, Polvere di redstone, Mattoni"
      ],
      "depth": 19,
@@ -6942,7 +6948,7 @@
      "ns": "goety",
      "item": "goety:magic_emerald",
      "title": "Gather: Awakened Emerald",
-     "title_it": "Raccogli: Awakened Emerald",
+     "title_it": "Raccogli: Awakened Smeraldo",
      "description": [
       "Collect 4 Awakened Emerald.",
       "Raw materials feed every recipe of this Age."
@@ -8345,7 +8351,7 @@
      "entity": "cataclysm_spellbooks:phantom_ancient_remnant",
      "boss": false,
      "title": "Hunt: Phantom Remnant",
-     "title_it": "Caccia: Phantom Remnant",
+     "title_it": "Caccia: Fantasma Remnant",
      "description": [
       "Defeat 5 Phantom Remnant.",
       "Hostile creatures guard the best resources."
@@ -8456,7 +8462,7 @@
      "entity": "goety:black_beast",
      "boss": false,
      "title": "Hunt: Black Beast",
-     "title_it": "Caccia: Black Beast",
+     "title_it": "Caccia: Black Bestia",
      "description": [
       "Defeat 5 Black Beast.",
       "Hostile creatures guard the best resources."
@@ -8471,43 +8477,6 @@
       {
        "type": "kill",
        "entity": "goety:black_beast",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 53
-      }
-     ],
-     "depends_on": [
-      "cx_a15_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_goety_black_wolf",
-     "age": 15,
-     "ns": "goety",
-     "entity": "goety:black_wolf",
-     "boss": false,
-     "title": "Hunt: Black Wolf (Goety)",
-     "title_it": "Caccia: Black Wolf (Goety)",
-     "description": [
-      "Defeat 5 Black Wolf.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Black Wolf.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "goety:black_wolf",
        "count": 5
       }
      ],
@@ -8567,7 +8536,7 @@
      "entity": "goety:bone_lord",
      "boss": false,
      "title": "Hunt: Bone Lord",
-     "title_it": "Caccia: Bone Lord",
+     "title_it": "Caccia: Bone Signore",
      "description": [
       "Defeat 5 Bone Lord.",
       "Hostile creatures guard the best resources."
@@ -8604,7 +8573,7 @@
      "entity": "goety:bone_spider",
      "boss": false,
      "title": "Hunt: Bone Spider",
-     "title_it": "Caccia: Bone Spider",
+     "title_it": "Caccia: Bone Ragno",
      "description": [
       "Defeat 5 Bone Spider.",
       "Hostile creatures guard the best resources."
@@ -8641,7 +8610,7 @@
      "entity": "goety:border_wraith",
      "boss": false,
      "title": "Hunt: Border Wraith",
-     "title_it": "Caccia: Border Wraith",
+     "title_it": "Caccia: Border Spettro",
      "description": [
       "Defeat 5 Border Wraith.",
       "Hostile creatures guard the best resources."
@@ -8937,7 +8906,7 @@
      "entity": "goety:burning_hoglin",
      "boss": false,
      "title": "Hunt: Burning Hoglin",
-     "title_it": "Caccia: Burning Hoglin",
+     "title_it": "Caccia: Ardente Hoglin",
      "description": [
       "Defeat 5 Burning Hoglin.",
       "Hostile creatures guard the best resources."
@@ -8974,7 +8943,7 @@
      "entity": "goety:cairn_necromancer",
      "boss": false,
      "title": "Hunt: Cairn Necromancer",
-     "title_it": "Caccia: Cairn Necromancer",
+     "title_it": "Caccia: Cairn Negromante",
      "description": [
       "Defeat 5 Cairn Necromancer.",
       "Hostile creatures guard the best resources."
@@ -9270,7 +9239,7 @@
      "entity": "goety:crypt_slime",
      "boss": false,
      "title": "Hunt: Crypt Slime",
-     "title_it": "Caccia: Crypt Slime",
+     "title_it": "Caccia: Cripta Slime",
      "description": [
       "Defeat 5 Crypt Slime.",
       "Hostile creatures guard the best resources."
@@ -9751,7 +9720,7 @@
      "entity": "goety:haunted_armor",
      "boss": false,
      "title": "Hunt: Haunted Armor",
-     "title_it": "Caccia: Haunted Armor",
+     "title_it": "Caccia: Infestato Armatura",
      "description": [
       "Defeat 5 Haunted Armor.",
       "Hostile creatures guard the best resources."
@@ -9788,7 +9757,7 @@
      "entity": "goety:haunted_skull",
      "boss": false,
      "title": "Hunt: Haunted Skull",
-     "title_it": "Caccia: Haunted Skull",
+     "title_it": "Caccia: Infestato Skull",
      "description": [
       "Defeat 5 Haunted Skull.",
       "Hostile creatures guard the best resources."
@@ -9936,7 +9905,7 @@
      "entity": "goety:hostile_black_wolf",
      "boss": false,
      "title": "Hunt: Black Wolf (Goety)",
-     "title_it": "Caccia: Black Wolf (Goety)",
+     "title_it": "Caccia: Black Lupo (Goety)",
      "description": [
       "Defeat 5 Black Wolf.",
       "Hostile creatures guard the best resources."
@@ -10047,7 +10016,7 @@
      "entity": "goety:hostile_skeleton_pillager",
      "boss": false,
      "title": "Hunt: Skeleton Pillager",
-     "title_it": "Caccia: Skeleton Pillager",
+     "title_it": "Caccia: Scheletro Pillager",
      "description": [
       "Defeat 5 Skeleton Pillager.",
       "Hostile creatures guard the best resources."
@@ -10084,7 +10053,7 @@
      "entity": "goety:hostile_zombie_vindicator",
      "boss": false,
      "title": "Hunt: Zombie Vindicator",
-     "title_it": "Caccia: Zombie Vindicator",
+     "title_it": "Caccia: Zombi Vindicator",
      "description": [
       "Defeat 5 Zombie Vindicator.",
       "Hostile creatures guard the best resources."
@@ -10158,7 +10127,7 @@
      "entity": "goety:ice_golem",
      "boss": false,
      "title": "Hunt: Ice Golem",
-     "title_it": "Caccia: Ice Golem",
+     "title_it": "Caccia: Ghiaccio Golem",
      "description": [
       "Defeat 5 Ice Golem.",
       "Hostile creatures guard the best resources."
@@ -10195,7 +10164,7 @@
      "entity": "goety:icy_spider",
      "boss": false,
      "title": "Hunt: Icy Spider",
-     "title_it": "Caccia: Icy Spider",
+     "title_it": "Caccia: Ghiacciato Ragno",
      "description": [
       "Defeat 5 Icy Spider.",
       "Hostile creatures guard the best resources."
@@ -10599,7 +10568,7 @@
      "entity": "goety:mossy_necromancer",
      "boss": false,
      "title": "Hunt: Mossy Necromancer",
-     "title_it": "Caccia: Mossy Necromancer",
+     "title_it": "Caccia: Mossy Negromante",
      "description": [
       "Defeat 5 Mossy Necromancer.",
       "Hostile creatures guard the best resources."
@@ -10636,7 +10605,7 @@
      "entity": "goety:muck_wraith",
      "boss": false,
      "title": "Hunt: Muck Wraith",
-     "title_it": "Caccia: Muck Wraith",
+     "title_it": "Caccia: Muck Spettro",
      "description": [
       "Defeat 5 Muck Wraith.",
       "Hostile creatures guard the best resources."
@@ -10673,7 +10642,7 @@
      "entity": "goety:necromancer",
      "boss": false,
      "title": "Hunt: Necromancer (Goety)",
-     "title_it": "Caccia: Necromancer (Goety)",
+     "title_it": "Caccia: Negromante (Goety)",
      "description": [
       "Defeat 5 Necromancer.",
       "Hostile creatures guard the best resources."
@@ -10747,7 +10716,7 @@
      "entity": "goety:obsidian_monolith",
      "boss": false,
      "title": "Hunt: Obsidian Monolith",
-     "title_it": "Caccia: Obsidian Monolith",
+     "title_it": "Caccia: Ossidiana Monolith",
      "description": [
       "Defeat 5 Obsidian Monolith.",
       "Hostile creatures guard the best resources."
@@ -11117,7 +11086,7 @@
      "entity": "goety:reaper",
      "boss": false,
      "title": "Hunt: Reaper",
-     "title_it": "Caccia: Reaper",
+     "title_it": "Caccia: Mietitore",
      "description": [
       "Defeat 5 Reaper.",
       "Hostile creatures guard the best resources."
@@ -11169,43 +11138,6 @@
       {
        "type": "kill",
        "entity": "goety:redstone_cube",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 53
-      }
-     ],
-     "depends_on": [
-      "cx_a15_bestiary_1_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_goety_redstone_golem",
-     "age": 15,
-     "ns": "goety",
-     "entity": "goety:redstone_golem",
-     "boss": false,
-     "title": "Hunt: Redstone Golem (Goety)",
-     "title_it": "Caccia: Redstone Golem (Goety)",
-     "description": [
-      "Defeat 5 Redstone Golem.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Redstone Golem.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "goety:redstone_golem",
        "count": 5
       }
      ],
@@ -11413,7 +11345,7 @@
      "entity": "goety:skeleton_pillager",
      "boss": false,
      "title": "Hunt: Skeleton Pillager Servant",
-     "title_it": "Caccia: Skeleton Pillager Servant",
+     "title_it": "Caccia: Scheletro Pillager Servant",
      "description": [
       "Defeat 5 Skeleton Pillager Servant.",
       "Hostile creatures guard the best resources."
@@ -11450,7 +11382,7 @@
      "entity": "goety:skeleton_wolf",
      "boss": false,
      "title": "Hunt: Skeleton Wolf",
-     "title_it": "Caccia: Skeleton Wolf",
+     "title_it": "Caccia: Scheletro Lupo",
      "description": [
       "Defeat 5 Skeleton Wolf.",
       "Hostile creatures guard the best resources."
@@ -11487,7 +11419,7 @@
      "entity": "goety:skull_lord",
      "boss": false,
      "title": "Hunt: Skull Lord",
-     "title_it": "Caccia: Skull Lord",
+     "title_it": "Caccia: Skull Signore",
      "description": [
       "Defeat 5 Skull Lord.",
       "Hostile creatures guard the best resources."
@@ -11635,7 +11567,7 @@
      "entity": "goety:spider_egg",
      "boss": false,
      "title": "Hunt: Spider Egg",
-     "title_it": "Caccia: Spider Egg",
+     "title_it": "Caccia: Ragno Egg",
      "description": [
       "Defeat 5 Spider Egg.",
       "Hostile creatures guard the best resources."
@@ -11746,7 +11678,7 @@
      "entity": "goety:stone_ministrosity",
      "boss": false,
      "title": "Hunt: Stone Ministrosity",
-     "title_it": "Caccia: Stone Ministrosity",
+     "title_it": "Caccia: Pietra Ministrosity",
      "description": [
       "Defeat 5 Stone Ministrosity.",
       "Hostile creatures guard the best resources."
@@ -11888,80 +11820,6 @@
     },
     {
      "kind": "bestiary",
-     "key": "cx_k_goety_totemic_bomb",
-     "age": 15,
-     "ns": "goety",
-     "entity": "goety:totemic_bomb",
-     "boss": false,
-     "title": "Hunt: Totemic Bomb",
-     "title_it": "Caccia: Totemic Bomb",
-     "description": [
-      "Defeat 5 Totemic Bomb.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Totemic Bomb.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "goety:totemic_bomb",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 53
-      }
-     ],
-     "depends_on": [
-      "cx_a15_bestiary_1_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_goety_totemic_wall",
-     "age": 15,
-     "ns": "goety",
-     "entity": "goety:totemic_wall",
-     "boss": false,
-     "title": "Hunt: Totemic Wall",
-     "title_it": "Caccia: Totemic Wall",
-     "description": [
-      "Defeat 5 Totemic Wall.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Totemic Wall.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "goety:totemic_wall",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 53
-      }
-     ],
-     "depends_on": [
-      "cx_a15_bestiary_1_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
      "key": "cx_k_goety_trampler",
      "age": 15,
      "ns": "goety",
@@ -12042,7 +11900,7 @@
      "entity": "goety:vampire_bat",
      "boss": false,
      "title": "Hunt: Vampire Bat",
-     "title_it": "Caccia: Vampire Bat",
+     "title_it": "Caccia: Vampiro Bat",
      "description": [
       "Defeat 5 Vampire Bat.",
       "Hostile creatures guard the best resources."
@@ -12153,7 +12011,7 @@
      "entity": "goety:warlock",
      "boss": false,
      "title": "Hunt: Warlock",
-     "title_it": "Caccia: Warlock",
+     "title_it": "Caccia: Stregone",
      "description": [
       "Defeat 5 Warlock.",
       "Hostile creatures guard the best resources."
@@ -12301,7 +12159,7 @@
      "entity": "goety:web_spider",
      "boss": false,
      "title": "Hunt: Web Spider",
-     "title_it": "Caccia: Web Spider",
+     "title_it": "Caccia: Web Ragno",
      "description": [
       "Defeat 5 Web Spider.",
       "Hostile creatures guard the best resources."
@@ -12449,7 +12307,7 @@
      "entity": "goety:winter_wolf",
      "boss": false,
      "title": "Hunt: Winter Wolf",
-     "title_it": "Caccia: Winter Wolf",
+     "title_it": "Caccia: Winter Lupo",
      "description": [
       "Defeat 5 Winter Wolf.",
       "Hostile creatures guard the best resources."
@@ -12486,7 +12344,7 @@
      "entity": "goety:wither_necromancer",
      "boss": false,
      "title": "Hunt: Wither Necromancer",
-     "title_it": "Caccia: Wither Necromancer",
+     "title_it": "Caccia: Wither Negromante",
      "description": [
       "Defeat 5 Wither Necromancer.",
       "Hostile creatures guard the best resources."
@@ -12523,7 +12381,7 @@
      "entity": "goety:wraith",
      "boss": false,
      "title": "Hunt: Wraith (Goety)",
-     "title_it": "Caccia: Wraith (Goety)",
+     "title_it": "Caccia: Spettro (Goety)",
      "description": [
       "Defeat 5 Wraith.",
       "Hostile creatures guard the best resources."
@@ -12560,7 +12418,7 @@
      "entity": "goety:zombie_ravager",
      "boss": false,
      "title": "Hunt: Zombie Ravager",
-     "title_it": "Caccia: Zombie Ravager",
+     "title_it": "Caccia: Zombi Ravager",
      "description": [
       "Defeat 5 Zombie Ravager.",
       "Hostile creatures guard the best resources."
@@ -12597,7 +12455,7 @@
      "entity": "goety:zombie_vindicator",
      "boss": false,
      "title": "Hunt: Zombie Vindicator Servant",
-     "title_it": "Caccia: Zombie Vindicator Servant",
+     "title_it": "Caccia: Zombi Vindicator Servant",
      "description": [
       "Defeat 5 Zombie Vindicator Servant.",
       "Hostile creatures guard the best resources."
@@ -12670,11 +12528,11 @@
      "title": "Discover: Abyssal Wastes",
      "title_it": "Scopri: Distese Abissali",
      "description": [
-      "Find the Abyssal Wastes biome (Age15).",
+      "Find the Abyssal Wastes biome (Oblivion).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Distese Abissali (Age15).",
+      "Trova il bioma Distese Abissali (Oblio).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -12706,11 +12564,11 @@
      "title": "Discover: Void Corruption",
      "title_it": "Scopri: Corruzione del Vuoto",
      "description": [
-      "Find the Void Corruption biome (Age15).",
+      "Find the Void Corruption biome (Oblivion).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Corruzione del Vuoto (Age15).",
+      "Trova il bioma Corruzione del Vuoto (Oblio).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -12775,11 +12633,11 @@
      "title": "Locate: Abandoned Spire",
      "title_it": "Trova: Abandoned Spire",
      "description": [
-      "Find a Abandoned Spire (L_Ender's Cataclysm 1.21.1).",
+      "Find a Abandoned Spire (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Abandoned Spire (L_Ender's Cataclysm 1.21.1).",
+      "Trova la struttura Abandoned Spire (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12807,14 +12665,14 @@
      "age": 15,
      "ns": "cataclysm",
      "structure": "cataclysm:abandoned_temple",
-     "title": "Locate: Abandoned Temple (L_Ender's Cataclysm 1.21.1)",
-     "title_it": "Trova: Abandoned Temple (L_Ender's Cataclysm 1.21.1)",
+     "title": "Locate: Abandoned Temple (Cataclysm)",
+     "title_it": "Trova: Abandoned Tempio (Cataclysm)",
      "description": [
-      "Find a Abandoned Temple (L_Ender's Cataclysm 1.21.1).",
+      "Find a Abandoned Temple (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Abandoned Temple (L_Ender's Cataclysm 1.21.1).",
+      "Trova la struttura Abandoned Temple (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12843,13 +12701,13 @@
      "ns": "cataclysm",
      "structure": "cataclysm:abandoned_village",
      "title": "Locate: Abandoned Village",
-     "title_it": "Trova: Abandoned Village",
+     "title_it": "Trova: Abandoned Villaggio",
      "description": [
-      "Find a Abandoned Village (L_Ender's Cataclysm 1.21.1).",
+      "Find a Abandoned Village (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Abandoned Village (L_Ender's Cataclysm 1.21.1).",
+      "Trova la struttura Abandoned Village (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12880,11 +12738,11 @@
      "title": "Locate: Acropolis",
      "title_it": "Trova: Acropolis",
      "description": [
-      "Find a Acropolis (L_Ender's Cataclysm 1.21.1).",
+      "Find a Acropolis (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Acropolis (L_Ender's Cataclysm 1.21.1).",
+      "Trova la struttura Acropolis (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12913,13 +12771,13 @@
      "ns": "cataclysm",
      "structure": "cataclysm:amethyst_nest",
      "title": "Locate: Amethyst Nest",
-     "title_it": "Trova: Amethyst Nest",
+     "title_it": "Trova: Amethyst Nido",
      "description": [
-      "Find a Amethyst Nest (L_Ender's Cataclysm 1.21.1).",
+      "Find a Amethyst Nest (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Amethyst Nest (L_Ender's Cataclysm 1.21.1).",
+      "Trova la struttura Amethyst Nest (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12948,13 +12806,13 @@
      "ns": "cataclysm",
      "structure": "cataclysm:ancient_factory",
      "title": "Locate: Ancient Factory",
-     "title_it": "Trova: Ancient Factory",
+     "title_it": "Trova: Antico Fabbrica",
      "description": [
-      "Find a Ancient Factory (L_Ender's Cataclysm 1.21.1).",
+      "Find a Ancient Factory (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Ancient Factory (L_Ender's Cataclysm 1.21.1).",
+      "Trova la struttura Ancient Factory (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12983,13 +12841,13 @@
      "ns": "cataclysm",
      "structure": "cataclysm:burning_arena",
      "title": "Locate: Burning Arena",
-     "title_it": "Trova: Burning Arena",
+     "title_it": "Trova: Ardente Arena",
      "description": [
-      "Find a Burning Arena (L_Ender's Cataclysm 1.21.1).",
+      "Find a Burning Arena (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Burning Arena (L_Ender's Cataclysm 1.21.1).",
+      "Trova la struttura Burning Arena (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13018,13 +12876,13 @@
      "ns": "cataclysm",
      "structure": "cataclysm:cursed_pyramid",
      "title": "Locate: Cursed Pyramid",
-     "title_it": "Trova: Cursed Pyramid",
+     "title_it": "Trova: Maledetto Piramide",
      "description": [
-      "Find a Cursed Pyramid (L_Ender's Cataclysm 1.21.1).",
+      "Find a Cursed Pyramid (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Cursed Pyramid (L_Ender's Cataclysm 1.21.1).",
+      "Trova la struttura Cursed Pyramid (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13053,13 +12911,13 @@
      "ns": "cataclysm",
      "structure": "cataclysm:desert_occupied_village",
      "title": "Locate: Occupied Village",
-     "title_it": "Trova: Occupied Village",
+     "title_it": "Trova: Occupied Villaggio",
      "description": [
-      "Find a Occupied Village (L_Ender's Cataclysm 1.21.1).",
+      "Find a Occupied Village (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Occupied Village (L_Ender's Cataclysm 1.21.1).",
+      "Trova la struttura Occupied Village (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13090,11 +12948,11 @@
      "title": "Locate: Site",
      "title_it": "Trova: Site",
      "description": [
-      "Find a Site (L_Ender's Cataclysm 1.21.1).",
+      "Find a Site (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Site (L_Ender's Cataclysm 1.21.1).",
+      "Trova la struttura Site (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13122,14 +12980,14 @@
      "age": 15,
      "ns": "cataclysm",
      "structure": "cataclysm:desert_temple",
-     "title": "Locate: Temple (L_Ender's Cataclysm 1.21.1)",
-     "title_it": "Trova: Temple (L_Ender's Cataclysm 1.21.1)",
+     "title": "Locate: Temple (Cataclysm)",
+     "title_it": "Trova: Tempio (Cataclysm)",
      "description": [
-      "Find a Temple (L_Ender's Cataclysm 1.21.1).",
+      "Find a Temple (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Temple (L_Ender's Cataclysm 1.21.1).",
+      "Trova la struttura Temple (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13158,13 +13016,13 @@
      "ns": "cataclysm",
      "structure": "cataclysm:frosted_prison",
      "title": "Locate: Frosted Prison",
-     "title_it": "Trova: Frosted Prison",
+     "title_it": "Trova: Frosted Prigione",
      "description": [
-      "Find a Frosted Prison (L_Ender's Cataclysm 1.21.1).",
+      "Find a Frosted Prison (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Frosted Prison (L_Ender's Cataclysm 1.21.1).",
+      "Trova la struttura Frosted Prison (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13192,14 +13050,14 @@
      "age": 15,
      "ns": "cataclysm",
      "structure": "cataclysm:ruined_citadel",
-     "title": "Locate: Citadel (L_Ender's Cataclysm 1.21.1)",
-     "title_it": "Trova: Citadel (L_Ender's Cataclysm 1.21.1)",
+     "title": "Locate: Citadel (Cataclysm)",
+     "title_it": "Trova: Cittadella (Cataclysm)",
      "description": [
-      "Find a Citadel (L_Ender's Cataclysm 1.21.1).",
+      "Find a Citadel (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Citadel (L_Ender's Cataclysm 1.21.1).",
+      "Trova la struttura Citadel (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13230,11 +13088,11 @@
      "title": "Locate: Black Smith",
      "title_it": "Trova: Black Smith",
      "description": [
-      "Find a Black Smith (L_Ender's Cataclysm 1.21.1).",
+      "Find a Black Smith (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Black Smith (L_Ender's Cataclysm 1.21.1).",
+      "Trova la struttura Black Smith (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13263,13 +13121,13 @@
      "ns": "cataclysm",
      "structure": "cataclysm:sunken_city",
      "title": "Locate: Sunken City",
-     "title_it": "Trova: Sunken City",
+     "title_it": "Trova: Sommerso Città",
      "description": [
-      "Find a Sunken City (L_Ender's Cataclysm 1.21.1).",
+      "Find a Sunken City (Cataclysm).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Sunken City (L_Ender's Cataclysm 1.21.1).",
+      "Trova la struttura Sunken City (Cataclysm).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13403,7 +13261,7 @@
      "ns": "goety",
      "structure": "goety:crypt",
      "title": "Locate: Crypt",
-     "title_it": "Trova: Crypt",
+     "title_it": "Trova: Cripta",
      "description": [
       "Find a Crypt (Goety).",
       "Explorer's Compass can locate structures."
@@ -13438,7 +13296,7 @@
      "ns": "goety",
      "structure": "goety:crypt_boss",
      "title": "Locate: Crypt Boss",
-     "title_it": "Trova: Crypt Boss",
+     "title_it": "Trova: Cripta Boss",
      "description": [
       "Find a Crypt Boss (Goety).",
       "Explorer's Compass can locate structures."
@@ -13473,7 +13331,7 @@
      "ns": "goety",
      "structure": "goety:crypt_vault",
      "title": "Locate: Crypt Vault",
-     "title_it": "Trova: Crypt Vault",
+     "title_it": "Trova: Cripta Camera Blindata",
      "description": [
       "Find a Crypt Vault (Goety).",
       "Explorer's Compass can locate structures."
@@ -13508,7 +13366,7 @@
      "ns": "goety",
      "structure": "goety:crypt_wing_a",
      "title": "Locate: Crypt Wing A",
-     "title_it": "Trova: Crypt Wing A",
+     "title_it": "Trova: Cripta Wing A",
      "description": [
       "Find a Crypt Wing A (Goety).",
       "Explorer's Compass can locate structures."
@@ -13543,7 +13401,7 @@
      "ns": "goety",
      "structure": "goety:crypt_wing_b",
      "title": "Locate: Crypt Wing B",
-     "title_it": "Trova: Crypt Wing B",
+     "title_it": "Trova: Cripta Wing B",
      "description": [
       "Find a Crypt Wing B (Goety).",
       "Explorer's Compass can locate structures."
@@ -13578,7 +13436,7 @@
      "ns": "goety",
      "structure": "goety:crypt_wing_c",
      "title": "Locate: Crypt Wing C",
-     "title_it": "Trova: Crypt Wing C",
+     "title_it": "Trova: Cripta Wing C",
      "description": [
       "Find a Crypt Wing C (Goety).",
       "Explorer's Compass can locate structures."
@@ -13613,7 +13471,7 @@
      "ns": "goety",
      "structure": "goety:crypt_wing_d",
      "title": "Locate: Crypt Wing D",
-     "title_it": "Trova: Crypt Wing D",
+     "title_it": "Trova: Cripta Wing D",
      "description": [
       "Find a Crypt Wing D (Goety).",
       "Explorer's Compass can locate structures."
@@ -13648,7 +13506,7 @@
      "ns": "goety",
      "structure": "goety:crypt_wing_e",
      "title": "Locate: Crypt Wing E",
-     "title_it": "Trova: Crypt Wing E",
+     "title_it": "Trova: Cripta Wing E",
      "description": [
       "Find a Crypt Wing E (Goety).",
       "Explorer's Compass can locate structures."
@@ -13683,7 +13541,7 @@
      "ns": "goety",
      "structure": "goety:crypt_wing_f",
      "title": "Locate: Crypt Wing F",
-     "title_it": "Trova: Crypt Wing F",
+     "title_it": "Trova: Cripta Wing F",
      "description": [
       "Find a Crypt Wing F (Goety).",
       "Explorer's Compass can locate structures."
@@ -13718,7 +13576,7 @@
      "ns": "goety",
      "structure": "goety:dark_manor",
      "title": "Locate: Manor (Goety)",
-     "title_it": "Trova: Manor (Goety)",
+     "title_it": "Trova: Maniero (Goety)",
      "description": [
       "Find a Manor (Goety).",
       "Explorer's Compass can locate structures."
@@ -13788,7 +13646,7 @@
      "ns": "goety",
      "structure": "goety:graveyard",
      "title": "Locate: Graveyard (Goety)",
-     "title_it": "Trova: Graveyard (Goety)",
+     "title_it": "Trova: Cimitero (Goety)",
      "description": [
       "Find a Graveyard (Goety).",
       "Explorer's Compass can locate structures."
@@ -13823,7 +13681,7 @@
      "ns": "goety",
      "structure": "goety:mangrove_tower",
      "title": "Locate: Tower (Goety)",
-     "title_it": "Trova: Tower (Goety)",
+     "title_it": "Trova: Torre (Goety)",
      "description": [
       "Find a Tower (Goety).",
       "Explorer's Compass can locate structures."
@@ -13858,7 +13716,7 @@
      "ns": "goety",
      "structure": "goety:ominous_blacksmith",
      "title": "Locate: Ominous Blacksmith",
-     "title_it": "Trova: Ominous Blacksmith",
+     "title_it": "Trova: Ominous Fucina",
      "description": [
       "Find a Ominous Blacksmith (Goety).",
       "Explorer's Compass can locate structures."
@@ -13928,7 +13786,7 @@
      "ns": "goety",
      "structure": "goety:ruined_monastery",
      "title": "Locate: Monastery (Goety)",
-     "title_it": "Trova: Monastery (Goety)",
+     "title_it": "Trova: Monastero (Goety)",
      "description": [
       "Find a Monastery (Goety).",
       "Explorer's Compass can locate structures."
@@ -13998,7 +13856,7 @@
      "ns": "goety",
      "structure": "goety:sorcerous_keep",
      "title": "Locate: Sorcerous Keep",
-     "title_it": "Trova: Sorcerous Keep",
+     "title_it": "Trova: Sorcerous Mastio",
      "description": [
       "Find a Sorcerous Keep (Goety).",
       "Explorer's Compass can locate structures."
@@ -14033,7 +13891,7 @@
      "ns": "goety",
      "structure": "goety:spider_den",
      "title": "Locate: Spider Den (Goety)",
-     "title_it": "Trova: Spider Den (Goety)",
+     "title_it": "Trova: Ragno Tana (Goety)",
      "description": [
       "Find a Spider Den (Goety).",
       "Explorer's Compass can locate structures."
@@ -14068,7 +13926,7 @@
      "ns": "goety",
      "structure": "goety:wind_shrine",
      "title": "Locate: Wind Shrine",
-     "title_it": "Trova: Wind Shrine",
+     "title_it": "Trova: Wind Santuario",
      "description": [
       "Find a Wind Shrine (Goety).",
       "Explorer's Compass can locate structures."
@@ -14103,7 +13961,7 @@
      "ns": "goety",
      "structure": "goety:wind_shrine_expansion_a",
      "title": "Locate: Wind Shrine Expansion A",
-     "title_it": "Trova: Wind Shrine Expansion A",
+     "title_it": "Trova: Wind Santuario Expansion A",
      "description": [
       "Find a Wind Shrine Expansion A (Goety).",
       "Explorer's Compass can locate structures."
@@ -14138,7 +13996,7 @@
      "ns": "goety",
      "structure": "goety:wind_shrine_expansion_b",
      "title": "Locate: Wind Shrine Expansion B",
-     "title_it": "Trova: Wind Shrine Expansion B",
+     "title_it": "Trova: Wind Santuario Expansion B",
      "description": [
       "Find a Wind Shrine Expansion B (Goety).",
       "Explorer's Compass can locate structures."
@@ -14173,7 +14031,7 @@
      "ns": "goety",
      "structure": "goety:wind_shrine_expansion_c",
      "title": "Locate: Wind Shrine Expansion C",
-     "title_it": "Trova: Wind Shrine Expansion C",
+     "title_it": "Trova: Wind Santuario Expansion C",
      "description": [
       "Find a Wind Shrine Expansion C (Goety).",
       "Explorer's Compass can locate structures."
@@ -14208,7 +14066,7 @@
      "ns": "goety",
      "structure": "goety:wind_shrine_expansion_d",
      "title": "Locate: Wind Shrine Expansion D",
-     "title_it": "Trova: Wind Shrine Expansion D",
+     "title_it": "Trova: Wind Santuario Expansion D",
      "description": [
       "Find a Wind Shrine Expansion D (Goety).",
       "Explorer's Compass can locate structures."
@@ -14243,7 +14101,7 @@
      "ns": "goety",
      "structure": "goety:wind_shrine_expansion_e",
      "title": "Locate: Wind Shrine Expansion E",
-     "title_it": "Trova: Wind Shrine Expansion E",
+     "title_it": "Trova: Wind Santuario Expansion E",
      "description": [
       "Find a Wind Shrine Expansion E (Goety).",
       "Explorer's Compass can locate structures."
@@ -14278,7 +14136,7 @@
      "ns": "goety",
      "structure": "goety:wind_shrine_expansion_f",
      "title": "Locate: Wind Shrine Expansion F",
-     "title_it": "Trova: Wind Shrine Expansion F",
+     "title_it": "Trova: Wind Santuario Expansion F",
      "description": [
       "Find a Wind Shrine Expansion F (Goety).",
       "Explorer's Compass can locate structures."
@@ -14313,7 +14171,7 @@
      "ns": "goety",
      "structure": "goety:wind_shrine_expansion_g",
      "title": "Locate: Wind Shrine Expansion G",
-     "title_it": "Trova: Wind Shrine Expansion G",
+     "title_it": "Trova: Wind Santuario Expansion G",
      "description": [
       "Find a Wind Shrine Expansion G (Goety).",
       "Explorer's Compass can locate structures."
@@ -14348,7 +14206,7 @@
      "ns": "goety",
      "structure": "goety:wind_shrine_expansion_h",
      "title": "Locate: Wind Shrine Expansion H",
-     "title_it": "Trova: Wind Shrine Expansion H",
+     "title_it": "Trova: Wind Santuario Expansion H",
      "description": [
       "Find a Wind Shrine Expansion H (Goety).",
       "Explorer's Compass can locate structures."
@@ -14383,7 +14241,7 @@
      "ns": "goety",
      "structure": "goety:wrecked_mansion",
      "title": "Locate: Wrecked Mansion",
-     "title_it": "Trova: Wrecked Mansion",
+     "title_it": "Trova: Wrecked Magione",
      "description": [
       "Find a Wrecked Mansion (Goety).",
       "Explorer's Compass can locate structures."
@@ -14418,7 +14276,7 @@
      "ns": "weeping_angels",
      "structure": "weeping_angels:catacombs",
      "title": "Locate: Catacombs (Weeping Angels)",
-     "title_it": "Trova: Catacombs (Weeping Angels)",
+     "title_it": "Trova: Catacombe (Weeping Angels)",
      "description": [
       "Find a Catacombs (Weeping Angels).",
       "Explorer's Compass can locate structures."

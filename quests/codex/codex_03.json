@@ -40,13 +40,13 @@
      "ns": "hybrid_aquatic",
      "item": "hybrid_aquatic:cooked_crayfish",
      "title": "Craft: Cooked Crayfish",
-     "title_it": "Crea: Cooked Crayfish",
+     "title_it": "Crea: Cotto Crayfish",
      "description": [
       "Make Cooked Crayfish (smoking).",
       "From: Raw Crayfish"
      ],
      "description_it": [
-      "Crea Cooked Crayfish (smoking).",
+      "Crea Cooked Crayfish (affumicatura).",
       "Ingredienti: Raw Crayfish"
      ],
      "depth": 1,
@@ -78,13 +78,13 @@
      "ns": "hybrid_aquatic",
      "item": "hybrid_aquatic:cooked_lobster_tail",
      "title": "Craft: Cooked Lobster Tail",
-     "title_it": "Crea: Cooked Lobster Tail",
+     "title_it": "Crea: Cotto Lobster Tail",
      "description": [
       "Make Cooked Lobster Tail (smoking).",
       "From: Raw Lobster Tail"
      ],
      "description_it": [
-      "Crea Cooked Lobster Tail (smoking).",
+      "Crea Cooked Lobster Tail (affumicatura).",
       "Ingredienti: Raw Lobster Tail"
      ],
      "depth": 1,
@@ -116,13 +116,13 @@
      "ns": "hybrid_aquatic",
      "item": "hybrid_aquatic:cooked_shrimp",
      "title": "Craft: Cooked Shrimp",
-     "title_it": "Crea: Cooked Shrimp",
+     "title_it": "Crea: Cotto Shrimp",
      "description": [
       "Make Cooked Shrimp (smelting).",
       "From: Raw Shrimp"
      ],
      "description_it": [
-      "Crea Cooked Shrimp (smelting).",
+      "Crea Cooked Shrimp (fusione).",
       "Ingredienti: Raw Shrimp"
      ],
      "depth": 1,
@@ -154,13 +154,13 @@
      "ns": "hybrid_aquatic",
      "item": "hybrid_aquatic:cooked_tentacle",
      "title": "Craft: Cooked Tentacle",
-     "title_it": "Crea: Cooked Tentacle",
+     "title_it": "Crea: Cotto Tentacle",
      "description": [
       "Make Cooked Tentacle (smelting).",
       "From: Raw Tentacle"
      ],
      "description_it": [
-      "Crea Cooked Tentacle (smelting).",
+      "Crea Cooked Tentacle (fusione).",
       "Ingredienti: Raw Tentacle"
      ],
      "depth": 1,
@@ -198,7 +198,7 @@
       "From: White Sandstone"
      ],
      "description_it": [
-      "Crea Cut White Sandstone (stonecutting).",
+      "Crea Cut White Sandstone (tagliapietre).",
       "Ingredienti: White Sandstone"
      ],
      "depth": 1,
@@ -236,7 +236,7 @@
       "From: Pearl Block"
      ],
      "description_it": [
-      "Crea Pearl (crafting).",
+      "Crea Pearl (fabbricazione).",
       "Ingredienti: Pearl Block"
      ],
      "depth": 1,
@@ -274,7 +274,7 @@
       "From: Schist"
      ],
      "description_it": [
-      "Crea Polished Schist (stonecutting).",
+      "Crea Polished Schist (tagliapietre).",
       "Ingredienti: Schist"
      ],
      "depth": 1,
@@ -306,13 +306,13 @@
      "ns": "hybrid_aquatic",
      "item": "hybrid_aquatic:raw_crab",
      "title": "Craft: Raw Crab",
-     "title_it": "Crea: Raw Crab",
+     "title_it": "Crea: Grezzo Crab",
      "description": [
       "Make Raw Crab (crafting).",
       "From: Coconut Crab Claw"
      ],
      "description_it": [
-      "Crea Raw Crab (crafting).",
+      "Crea Raw Crab (fabbricazione).",
       "Ingredienti: Coconut Crab Claw"
      ],
      "depth": 1,
@@ -344,13 +344,13 @@
      "ns": "hybrid_aquatic",
      "item": "hybrid_aquatic:raw_fish_meat",
      "title": "Craft: Raw Fish Meat",
-     "title_it": "Crea: Raw Fish Meat",
+     "title_it": "Crea: Grezzo Fish Carne",
      "description": [
       "Make Raw Fish Meat (crafting).",
       "From: Blobfish"
      ],
      "description_it": [
-      "Crea Raw Fish Meat (crafting).",
+      "Crea Raw Fish Meat (fabbricazione).",
       "Ingredienti: Blobfish"
      ],
      "depth": 1,
@@ -388,7 +388,7 @@
       "From: Ocean Sunfish"
      ],
      "description_it": [
-      "Crea Fish Steak (crafting).",
+      "Crea Fish Steak (fabbricazione).",
       "Ingredienti: Ocean Sunfish"
      ],
      "depth": 1,
@@ -420,13 +420,13 @@
      "ns": "hybrid_aquatic",
      "item": "hybrid_aquatic:raw_lobster",
      "title": "Craft: Raw Lobster",
-     "title_it": "Crea: Raw Lobster",
+     "title_it": "Crea: Grezzo Lobster",
      "description": [
       "Make Raw Lobster (crafting).",
       "From: Lobster Claw"
      ],
      "description_it": [
-      "Crea Raw Lobster (crafting).",
+      "Crea Raw Lobster (fabbricazione).",
       "Ingredienti: Lobster Claw"
      ],
      "depth": 1,
@@ -464,7 +464,7 @@
       "From: White Sandstone"
      ],
      "description_it": [
-      "Crea Smooth White Sandstone (stonecutting).",
+      "Crea Smooth White Sandstone (tagliapietre).",
       "Ingredienti: White Sandstone"
      ],
      "depth": 1,
@@ -502,7 +502,7 @@
       "From: Crystalline Sulfur"
      ],
      "description_it": [
-      "Crea Sulfur (crafting).",
+      "Crea Sulfur (fabbricazione).",
       "Ingredienti: Crystalline Sulfur"
      ],
      "depth": 1,
@@ -534,13 +534,13 @@
      "ns": "hybrid_aquatic",
      "item": "hybrid_aquatic:cooked_crab",
      "title": "Craft: Cooked Crab",
-     "title_it": "Crea: Cooked Crab",
+     "title_it": "Crea: Cotto Crab",
      "description": [
       "Make Cooked Crab (smoking).",
       "From: Raw Crab"
      ],
      "description_it": [
-      "Crea Cooked Crab (smoking).",
+      "Crea Cooked Crab (affumicatura).",
       "Ingredienti: Raw Crab"
      ],
      "depth": 2,
@@ -572,13 +572,13 @@
      "ns": "hybrid_aquatic",
      "item": "hybrid_aquatic:cooked_fish_meat",
      "title": "Craft: Cooked Fish Meat",
-     "title_it": "Crea: Cooked Fish Meat",
+     "title_it": "Crea: Cotto Fish Carne",
      "description": [
       "Make Cooked Fish Meat (smelting).",
       "From: Raw Fish Meat"
      ],
      "description_it": [
-      "Crea Cooked Fish Meat (smelting).",
+      "Crea Cooked Fish Meat (fusione).",
       "Ingredienti: Raw Fish Meat"
      ],
      "depth": 2,
@@ -610,13 +610,13 @@
      "ns": "hybrid_aquatic",
      "item": "hybrid_aquatic:cooked_fish_steak",
      "title": "Craft: Cooked Fish Steak",
-     "title_it": "Crea: Cooked Fish Steak",
+     "title_it": "Crea: Cotto Fish Steak",
      "description": [
       "Make Cooked Fish Steak (smoking).",
       "From: Fish Steak"
      ],
      "description_it": [
-      "Crea Cooked Fish Steak (smoking).",
+      "Crea Cooked Fish Steak (affumicatura).",
       "Ingredienti: Fish Steak"
      ],
      "depth": 2,
@@ -648,13 +648,13 @@
      "ns": "hybrid_aquatic",
      "item": "hybrid_aquatic:cooked_lobster",
      "title": "Craft: Cooked Lobster",
-     "title_it": "Crea: Cooked Lobster",
+     "title_it": "Crea: Cotto Lobster",
      "description": [
       "Make Cooked Lobster (smelting).",
       "From: Raw Lobster"
      ],
      "description_it": [
-      "Crea Cooked Lobster (smelting).",
+      "Crea Cooked Lobster (fusione).",
       "Ingredienti: Raw Lobster"
      ],
      "depth": 2,
@@ -686,13 +686,13 @@
      "ns": "hybrid_aquatic",
      "item": "hybrid_aquatic:coral_axe",
      "title": "Craft: Coral Axe",
-     "title_it": "Crea: Coral Axe",
+     "title_it": "Crea: Coral Ascia",
      "description": [
       "Make Coral Axe (crafting).",
       "From: Coral Chunk, Stick"
      ],
      "description_it": [
-      "Crea Coral Axe (crafting).",
+      "Crea Coral Axe (fabbricazione).",
       "Ingredienti: Coral Chunk, Bastone"
      ],
      "depth": 2,
@@ -731,7 +731,7 @@
       "From: Coral Chunk, Stick"
      ],
      "description_it": [
-      "Crea Coral Blade (crafting).",
+      "Crea Coral Blade (fabbricazione).",
       "Ingredienti: Coral Chunk, Bastone"
      ],
      "depth": 2,
@@ -764,13 +764,13 @@
      "ns": "hybrid_aquatic",
      "item": "hybrid_aquatic:coral_hoe",
      "title": "Craft: Coral Hoe",
-     "title_it": "Crea: Coral Hoe",
+     "title_it": "Crea: Coral Zappa",
      "description": [
       "Make Coral Hoe (crafting).",
       "From: Coral Chunk, Stick"
      ],
      "description_it": [
-      "Crea Coral Hoe (crafting).",
+      "Crea Coral Hoe (fabbricazione).",
       "Ingredienti: Coral Chunk, Bastone"
      ],
      "depth": 2,
@@ -803,13 +803,13 @@
      "ns": "hybrid_aquatic",
      "item": "hybrid_aquatic:coral_pickaxe",
      "title": "Craft: Coral Pickaxe",
-     "title_it": "Crea: Coral Pickaxe",
+     "title_it": "Crea: Coral Piccone",
      "description": [
       "Make Coral Pickaxe (crafting).",
       "From: Coral Chunk, Stick"
      ],
      "description_it": [
-      "Crea Coral Pickaxe (crafting).",
+      "Crea Coral Pickaxe (fabbricazione).",
       "Ingredienti: Coral Chunk, Bastone"
      ],
      "depth": 2,
@@ -842,13 +842,13 @@
      "ns": "hybrid_aquatic",
      "item": "hybrid_aquatic:coral_shovel",
      "title": "Craft: Coral Shovel",
-     "title_it": "Crea: Coral Shovel",
+     "title_it": "Crea: Coral Pala",
      "description": [
       "Make Coral Shovel (crafting).",
       "From: Coral Chunk, Stick"
      ],
      "description_it": [
-      "Crea Coral Shovel (crafting).",
+      "Crea Coral Shovel (fabbricazione).",
       "Ingredienti: Coral Chunk, Bastone"
      ],
      "depth": 2,
@@ -881,13 +881,13 @@
      "ns": "hybrid_aquatic",
      "item": "hybrid_aquatic:driftwood_planks",
      "title": "Craft: Driftwood Planks (Hybrid Aquatic)",
-     "title_it": "Crea: Driftwood Planks (Hybrid Aquatic)",
+     "title_it": "Crea: Driftwood Assi (Hybrid Aquatic)",
      "description": [
-      "Make Driftwood Planks (cutting).",
+      "Make Driftwood Planks (Hybrid Aquatic) (crafting).",
       "From: Stripped Driftwood Log"
      ],
      "description_it": [
-      "Crea Driftwood Planks (cutting).",
+      "Crea Driftwood Assi (Hybrid Aquatic) (fabbricazione).",
       "Ingredienti: Stripped Driftwood Log"
      ],
      "depth": 2,
@@ -925,12 +925,13 @@
       "From: Glowslime Block"
      ],
      "description_it": [
-      "Crea Glowslime (crafting).",
+      "Crea Glowslime (fabbricazione).",
       "Ingredienti: Glowslime Block"
      ],
      "depth": 2,
      "ingredients": [
-      "hybrid_aquatic:glowslime_block"
+      "minecraft:slime_ball",
+      "minecraft:glow_ink_sac"
      ],
      "tasks": [
       {
@@ -957,13 +958,13 @@
      "ns": "hybrid_aquatic",
      "item": "hybrid_aquatic:nautilus_helmet",
      "title": "Craft: Nautilus Helmet",
-     "title_it": "Crea: Nautilus Helmet",
+     "title_it": "Crea: Nautilus Elmo",
      "description": [
       "Make Nautilus Helmet (crafting).",
       "From: Nautilus Shell"
      ],
      "description_it": [
-      "Crea Nautilus Helmet (crafting).",
+      "Crea Nautilus Helmet (fabbricazione).",
       "Ingredienti: Conchiglia di nautilo"
      ],
      "depth": 2,
@@ -1001,7 +1002,7 @@
       "From: Nautilus Shell"
      ],
      "description_it": [
-      "Crea Nautilus Pauldrons (crafting).",
+      "Crea Nautilus Pauldrons (fabbricazione).",
       "Ingredienti: Conchiglia di nautilo"
      ],
      "depth": 2,
@@ -1033,13 +1034,13 @@
      "ns": "hybrid_aquatic",
      "item": "hybrid_aquatic:schist_bricks",
      "title": "Craft: Schist Bricks",
-     "title_it": "Crea: Schist Bricks",
+     "title_it": "Crea: Schist Mattoni",
      "description": [
       "Make Schist Bricks (stonecutting).",
       "From: Polished Schist"
      ],
      "description_it": [
-      "Crea Schist Bricks (stonecutting).",
+      "Crea Schist Bricks (tagliapietre).",
       "Ingredienti: Polished Schist"
      ],
      "depth": 2,
@@ -1071,13 +1072,13 @@
      "ns": "hybrid_aquatic",
      "item": "hybrid_aquatic:seashell_axe",
      "title": "Craft: Seashell Axe",
-     "title_it": "Crea: Seashell Axe",
+     "title_it": "Crea: Seashell Ascia",
      "description": [
       "Make Seashell Axe (crafting).",
       "From: Nautilus Shell, Stick"
      ],
      "description_it": [
-      "Crea Seashell Axe (crafting).",
+      "Crea Seashell Axe (fabbricazione).",
       "Ingredienti: Conchiglia di nautilo, Bastone"
      ],
      "depth": 2,
@@ -1111,13 +1112,13 @@
      "ns": "hybrid_aquatic",
      "item": "hybrid_aquatic:seashell_hoe",
      "title": "Craft: Seashell Hoe",
-     "title_it": "Crea: Seashell Hoe",
+     "title_it": "Crea: Seashell Zappa",
      "description": [
       "Make Seashell Hoe (crafting).",
       "From: Nautilus Shell, Stick"
      ],
      "description_it": [
-      "Crea Seashell Hoe (crafting).",
+      "Crea Seashell Hoe (fabbricazione).",
       "Ingredienti: Conchiglia di nautilo, Bastone"
      ],
      "depth": 2,
@@ -1151,13 +1152,13 @@
      "ns": "hybrid_aquatic",
      "item": "hybrid_aquatic:seashell_pickaxe",
      "title": "Craft: Seashell Pickaxe",
-     "title_it": "Crea: Seashell Pickaxe",
+     "title_it": "Crea: Seashell Piccone",
      "description": [
       "Make Seashell Pickaxe (crafting).",
       "From: Nautilus Shell, Stick"
      ],
      "description_it": [
-      "Crea Seashell Pickaxe (crafting).",
+      "Crea Seashell Pickaxe (fabbricazione).",
       "Ingredienti: Conchiglia di nautilo, Bastone"
      ],
      "depth": 2,
@@ -1191,13 +1192,13 @@
      "ns": "hybrid_aquatic",
      "item": "hybrid_aquatic:seashell_shovel",
      "title": "Craft: Seashell Shovel",
-     "title_it": "Crea: Seashell Shovel",
+     "title_it": "Crea: Seashell Pala",
      "description": [
       "Make Seashell Shovel (crafting).",
       "From: Nautilus Shell, Stick"
      ],
      "description_it": [
-      "Crea Seashell Shovel (crafting).",
+      "Crea Seashell Shovel (fabbricazione).",
       "Ingredienti: Conchiglia di nautilo, Bastone"
      ],
      "depth": 2,
@@ -1237,7 +1238,7 @@
       "From: Nautilus Shell, Stick"
      ],
      "description_it": [
-      "Crea Seashell Spear (crafting).",
+      "Crea Seashell Spear (fabbricazione).",
       "Ingredienti: Conchiglia di nautilo, Bastone"
      ],
      "depth": 2,
@@ -1277,7 +1278,7 @@
       "From: Dripstone Block, Sulfur"
      ],
      "description_it": [
-      "Crea Chimneystone (crafting).",
+      "Crea Chimneystone (fabbricazione).",
       "Ingredienti: Blocco di speleotema, Sulfur"
      ],
      "depth": 3,
@@ -1311,13 +1312,13 @@
      "ns": "hybrid_aquatic",
      "item": "hybrid_aquatic:turtle_chestplate",
      "title": "Craft: Turtle Chestplate",
-     "title_it": "Crea: Turtle Chestplate",
+     "title_it": "Crea: Turtle Corazza",
      "description": [
       "Make Turtle Chestplate (crafting).",
       "From: Turtle Scute"
      ],
      "description_it": [
-      "Crea Turtle Chestplate (crafting).",
+      "Crea Turtle Chestplate (fabbricazione).",
       "Ingredienti: Scuto di tartaruga"
      ],
      "depth": 3,
@@ -1351,11 +1352,11 @@
      "title": "Craft: Polished Chimneystone",
      "title_it": "Crea: Polished Chimneystone",
      "description": [
-      "Make Polished Chimneystone (sandpaper polishing).",
+      "Make Polished Chimneystone (stonecutting).",
       "From: Chimneystone"
      ],
      "description_it": [
-      "Crea Polished Chimneystone (sandpaper polishing).",
+      "Crea Polished Chimneystone (tagliapietre).",
       "Ingredienti: Chimneystone"
      ],
      "depth": 4,
@@ -1387,13 +1388,13 @@
      "ns": "hybrid_aquatic",
      "item": "hybrid_aquatic:chimneystone_bricks",
      "title": "Craft: Chimneystone Bricks",
-     "title_it": "Crea: Chimneystone Bricks",
+     "title_it": "Crea: Chimneystone Mattoni",
      "description": [
       "Make Chimneystone Bricks (stonecutting).",
       "From: Polished Chimneystone"
      ],
      "description_it": [
-      "Crea Chimneystone Bricks (stonecutting).",
+      "Crea Chimneystone Bricks (tagliapietre).",
       "Ingredienti: Polished Chimneystone"
      ],
      "depth": 5,
@@ -1431,7 +1432,7 @@
       "From: Red Terracotta, Brine Bucket"
      ],
      "description_it": [
-      "Crea Red Brinestone (crafting).",
+      "Crea Red Brinestone (fabbricazione).",
       "Ingredienti: Terracotta rossa, Brine Bucket"
      ],
      "depth": 5,
@@ -1470,7 +1471,7 @@
       "From: Red Brinestone"
      ],
      "description_it": [
-      "Crea Polished Red Brinestone (stonecutting).",
+      "Crea Polished Red Brinestone (tagliapietre).",
       "Ingredienti: Red Brinestone"
      ],
      "depth": 6,
@@ -1502,13 +1503,13 @@
      "ns": "hybrid_aquatic",
      "item": "hybrid_aquatic:red_brinestone_bricks",
      "title": "Craft: Red Brinestone Bricks",
-     "title_it": "Crea: Red Brinestone Bricks",
+     "title_it": "Crea: Red Brinestone Mattoni",
      "description": [
       "Make Red Brinestone Bricks (stonecutting).",
       "From: Polished Red Brinestone"
      ],
      "description_it": [
-      "Crea Red Brinestone Bricks (stonecutting).",
+      "Crea Red Brinestone Bricks (tagliapietre).",
       "Ingredienti: Polished Red Brinestone"
      ],
      "depth": 7,
@@ -1540,13 +1541,13 @@
      "ns": "hybrid_aquatic",
      "item": "hybrid_aquatic:diving_boots",
      "title": "Craft: Diving Boots",
-     "title_it": "Crea: Diving Boots",
+     "title_it": "Crea: Diving Stivali",
      "description": [
       "Make Diving Boots (crafting).",
       "From: Copper Ingot"
      ],
      "description_it": [
-      "Crea Diving Boots (crafting).",
+      "Crea Diving Boots (fabbricazione).",
       "Ingredienti: Lingotto di rame"
      ],
      "depth": 21,
@@ -1578,13 +1579,13 @@
      "ns": "hybrid_aquatic",
      "item": "hybrid_aquatic:diving_helmet",
      "title": "Craft: Diving Helmet",
-     "title_it": "Crea: Diving Helmet",
+     "title_it": "Crea: Diving Elmo",
      "description": [
       "Make Diving Helmet (crafting).",
       "From: Copper Ingot, Glass Pane"
      ],
      "description_it": [
-      "Crea Diving Helmet (crafting).",
+      "Crea Diving Helmet (fabbricazione).",
       "Ingredienti: Lingotto di rame, Pannello di vetro"
      ],
      "depth": 21,
@@ -1617,13 +1618,13 @@
      "ns": "hybrid_aquatic",
      "item": "hybrid_aquatic:diving_leggings",
      "title": "Craft: Diving Leggings",
-     "title_it": "Crea: Diving Leggings",
+     "title_it": "Crea: Diving Gambali",
      "description": [
       "Make Diving Leggings (crafting).",
       "From: Copper Ingot, Leather"
      ],
      "description_it": [
-      "Crea Diving Leggings (crafting).",
+      "Crea Diving Leggings (fabbricazione).",
       "Ingredienti: Lingotto di rame, Cuoio"
      ],
      "depth": 21,
@@ -1662,7 +1663,7 @@
       "From: Copper Ingot, Leather"
      ],
      "description_it": [
-      "Crea Diving Suit (crafting).",
+      "Crea Diving Suit (fabbricazione).",
       "Ingredienti: Lingotto di rame, Cuoio"
      ],
      "depth": 21,
@@ -1729,13 +1730,13 @@
      "ns": "botanypotstiers",
      "item": "botanypotstiers:elite_bricks_waxed_botany_pot",
      "title": "Craft: Elite Brick Waxed Botany Pot",
-     "title_it": "Crea: Elite Brick Waxed Botany Pot",
+     "title_it": "Crea: Elite Mattone Waxed Botany Pot",
      "description": [
       "Make Elite Brick Waxed Botany Pot (crafting).",
       "From: Honeycomb, Elite Brick Botany Pot"
      ],
      "description_it": [
-      "Crea Elite Brick Waxed Botany Pot (crafting).",
+      "Crea Elite Brick Waxed Botany Pot (fabbricazione).",
       "Ingredienti: Favo, Elite Brick Botany Pot"
      ],
      "depth": 6,
@@ -1768,13 +1769,13 @@
      "ns": "botanypotstiers",
      "item": "botanypotstiers:elite_bricks_hopper_botany_pot",
      "title": "Craft: Elite Brick Hopper Botany Pot",
-     "title_it": "Crea: Elite Brick Hopper Botany Pot",
+     "title_it": "Crea: Elite Mattone Hopper Botany Pot",
      "description": [
       "Make Elite Brick Hopper Botany Pot (crafting).",
       "From: Hopper, Elite Brick Botany Pot"
      ],
      "description_it": [
-      "Crea Elite Brick Hopper Botany Pot (crafting).",
+      "Crea Elite Brick Hopper Botany Pot (fabbricazione).",
       "Ingredienti: Tramoggia, Elite Brick Botany Pot"
      ],
      "depth": 18,
@@ -1807,13 +1808,13 @@
      "ns": "botanypotstiers",
      "item": "botanypotstiers:elite_deepslate_bricks_hopper_botany_pot",
      "title": "Craft: Elite Deepslate Brick Hopper Botany Pot",
-     "title_it": "Crea: Elite Deepslate Brick Hopper Botany Pot",
+     "title_it": "Crea: Elite Deepslate Mattone Hopper Botany Pot",
      "description": [
       "Make Elite Deepslate Brick Hopper Botany Pot (crafting).",
       "From: Hopper, Elite Deepslate Brick Botany Pot"
      ],
      "description_it": [
-      "Crea Elite Deepslate Brick Hopper Botany Pot (crafting).",
+      "Crea Elite Deepslate Brick Hopper Botany Pot (fabbricazione).",
       "Ingredienti: Tramoggia, Elite Deepslate Brick Botany Pot"
      ],
      "depth": 18,
@@ -1846,13 +1847,13 @@
      "ns": "botanypotstiers",
      "item": "botanypotstiers:elite_end_stone_bricks_hopper_botany_pot",
      "title": "Craft: Elite End Stone Brick Hopper Botany Pot",
-     "title_it": "Crea: Elite End Stone Brick Hopper Botany Pot",
+     "title_it": "Crea: Elite End Pietra Mattone Hopper Botany Pot",
      "description": [
       "Make Elite End Stone Brick Hopper Botany Pot (crafting).",
       "From: Hopper, Elite End Stone Brick Botany Pot"
      ],
      "description_it": [
-      "Crea Elite End Stone Brick Hopper Botany Pot (crafting).",
+      "Crea Elite End Stone Brick Hopper Botany Pot (fabbricazione).",
       "Ingredienti: Tramoggia, Elite End Stone Brick Botany Pot"
      ],
      "depth": 18,
@@ -1885,13 +1886,13 @@
      "ns": "botanypotstiers",
      "item": "botanypotstiers:elite_mossy_stone_bricks_hopper_botany_pot",
      "title": "Craft: Elite Mossy Stone Brick Hopper Botany Pot",
-     "title_it": "Crea: Elite Mossy Stone Brick Hopper Botany Pot",
+     "title_it": "Crea: Elite Mossy Pietra Mattone Hopper Botany Pot",
      "description": [
       "Make Elite Mossy Stone Brick Hopper Botany Pot (crafting).",
       "From: Hopper, Elite Mossy Stone Brick Botany Pot"
      ],
      "description_it": [
-      "Crea Elite Mossy Stone Brick Hopper Botany Pot (crafting).",
+      "Crea Elite Mossy Stone Brick Hopper Botany Pot (fabbricazione).",
       "Ingredienti: Tramoggia, Elite Mossy Stone Brick Botany Pot"
      ],
      "depth": 18,
@@ -1924,13 +1925,13 @@
      "ns": "botanypotstiers",
      "item": "botanypotstiers:elite_mud_bricks_hopper_botany_pot",
      "title": "Craft: Elite Mud Brick Hopper Botany Pot",
-     "title_it": "Crea: Elite Mud Brick Hopper Botany Pot",
+     "title_it": "Crea: Elite Mud Mattone Hopper Botany Pot",
      "description": [
       "Make Elite Mud Brick Hopper Botany Pot (crafting).",
       "From: Hopper, Elite Mud Brick Botany Pot"
      ],
      "description_it": [
-      "Crea Elite Mud Brick Hopper Botany Pot (crafting).",
+      "Crea Elite Mud Brick Hopper Botany Pot (fabbricazione).",
       "Ingredienti: Tramoggia, Elite Mud Brick Botany Pot"
      ],
      "depth": 18,
@@ -1963,13 +1964,13 @@
      "ns": "botanypotstiers",
      "item": "botanypotstiers:elite_nether_bricks_hopper_botany_pot",
      "title": "Craft: Elite Nether Brick Hopper Botany Pot",
-     "title_it": "Crea: Elite Nether Brick Hopper Botany Pot",
+     "title_it": "Crea: Elite Nether Mattone Hopper Botany Pot",
      "description": [
       "Make Elite Nether Brick Hopper Botany Pot (crafting).",
       "From: Hopper, Elite Nether Brick Botany Pot"
      ],
      "description_it": [
-      "Crea Elite Nether Brick Hopper Botany Pot (crafting).",
+      "Crea Elite Nether Brick Hopper Botany Pot (fabbricazione).",
       "Ingredienti: Tramoggia, Elite Nether Brick Botany Pot"
      ],
      "depth": 18,
@@ -2002,13 +2003,13 @@
      "ns": "botanypotstiers",
      "item": "botanypotstiers:elite_polished_blackstone_bricks_hopper_botany_pot",
      "title": "Craft: Elite Polished Blackstone Brick Hopper Botany Pot",
-     "title_it": "Crea: Elite Polished Blackstone Brick Hopper Botany Pot",
+     "title_it": "Crea: Elite Polished Blackstone Mattone Hopper Botany Pot",
      "description": [
       "Make Elite Polished Blackstone Brick Hopper Botany Pot (crafting).",
       "From: Hopper, Elite Polished Blackstone Brick Botany Pot"
      ],
      "description_it": [
-      "Crea Elite Polished Blackstone Brick Hopper Botany Pot (crafting).",
+      "Crea Elite Polished Blackstone Brick Hopper Botany Pot (fabbricazione).",
       "Ingredienti: Tramoggia, Elite Polished Blackstone Brick Botany Pot"
      ],
      "depth": 18,
@@ -2041,13 +2042,13 @@
      "ns": "botanypotstiers",
      "item": "botanypotstiers:elite_prismarine_bricks_hopper_botany_pot",
      "title": "Craft: Elite Prismarine Brick Hopper Botany Pot",
-     "title_it": "Crea: Elite Prismarine Brick Hopper Botany Pot",
+     "title_it": "Crea: Elite Prismarine Mattone Hopper Botany Pot",
      "description": [
       "Make Elite Prismarine Brick Hopper Botany Pot (crafting).",
       "From: Hopper, Elite Prismarine Brick Botany Pot"
      ],
      "description_it": [
-      "Crea Elite Prismarine Brick Hopper Botany Pot (crafting).",
+      "Crea Elite Prismarine Brick Hopper Botany Pot (fabbricazione).",
       "Ingredienti: Tramoggia, Elite Prismarine Brick Botany Pot"
      ],
      "depth": 18,
@@ -2080,13 +2081,13 @@
      "ns": "botanypotstiers",
      "item": "botanypotstiers:elite_quartz_bricks_hopper_botany_pot",
      "title": "Craft: Elite Quartz Brick Hopper Botany Pot",
-     "title_it": "Crea: Elite Quartz Brick Hopper Botany Pot",
+     "title_it": "Crea: Elite Quartz Mattone Hopper Botany Pot",
      "description": [
       "Make Elite Quartz Brick Hopper Botany Pot (crafting).",
       "From: Hopper, Elite Quartz Brick Botany Pot"
      ],
      "description_it": [
-      "Crea Elite Quartz Brick Hopper Botany Pot (crafting).",
+      "Crea Elite Quartz Brick Hopper Botany Pot (fabbricazione).",
       "Ingredienti: Tramoggia, Elite Quartz Brick Botany Pot"
      ],
      "depth": 18,
@@ -2125,7 +2126,7 @@
       "From: Hopper, Elite Red Concrete Botany Pot"
      ],
      "description_it": [
-      "Crea Elite Red Concrete Hopper Botany Pot (crafting).",
+      "Crea Elite Red Concrete Hopper Botany Pot (fabbricazione).",
       "Ingredienti: Tramoggia, Elite Red Concrete Botany Pot"
      ],
      "depth": 18,
@@ -2164,7 +2165,7 @@
       "From: Hopper, Elite Red Glazed Botany Pot"
      ],
      "description_it": [
-      "Crea Elite Red Glazed Hopper Botany Pot (crafting).",
+      "Crea Elite Red Glazed Hopper Botany Pot (fabbricazione).",
       "Ingredienti: Tramoggia, Elite Red Glazed Botany Pot"
      ],
      "depth": 18,
@@ -2197,13 +2198,13 @@
      "ns": "botanypotstiers",
      "item": "botanypotstiers:elite_stone_bricks_hopper_botany_pot",
      "title": "Craft: Elite Stone Brick Hopper Botany Pot",
-     "title_it": "Crea: Elite Stone Brick Hopper Botany Pot",
+     "title_it": "Crea: Elite Pietra Mattone Hopper Botany Pot",
      "description": [
       "Make Elite Stone Brick Hopper Botany Pot (crafting).",
       "From: Hopper, Elite Stone Brick Botany Pot"
      ],
      "description_it": [
-      "Crea Elite Stone Brick Hopper Botany Pot (crafting).",
+      "Crea Elite Stone Brick Hopper Botany Pot (fabbricazione).",
       "Ingredienti: Tramoggia, Elite Stone Brick Botany Pot"
      ],
      "depth": 18,
@@ -2242,7 +2243,7 @@
       "From: Hopper, Elite Botany Pot"
      ],
      "description_it": [
-      "Crea Elite Hopper Botany Pot (crafting).",
+      "Crea Elite Hopper Botany Pot (fabbricazione).",
       "Ingredienti: Tramoggia, Elite Botany Pot"
      ],
      "depth": 18,
@@ -2275,13 +2276,13 @@
      "ns": "botanypotstiers",
      "item": "botanypotstiers:elite_tuff_bricks_hopper_botany_pot",
      "title": "Craft: Elite Tuff Brick Hopper Botany Pot",
-     "title_it": "Crea: Elite Tuff Brick Hopper Botany Pot",
+     "title_it": "Crea: Elite Tuff Mattone Hopper Botany Pot",
      "description": [
       "Make Elite Tuff Brick Hopper Botany Pot (crafting).",
       "From: Hopper, Elite Tuff Brick Botany Pot"
      ],
      "description_it": [
-      "Crea Elite Tuff Brick Hopper Botany Pot (crafting).",
+      "Crea Elite Tuff Brick Hopper Botany Pot (fabbricazione).",
       "Ingredienti: Tramoggia, Elite Tuff Brick Botany Pot"
      ],
      "depth": 18,
@@ -2314,13 +2315,13 @@
      "ns": "botanypotstiers",
      "item": "botanypotstiers:ultra_bricks_hopper_botany_pot",
      "title": "Craft: Ultra Brick Hopper Botany Pot",
-     "title_it": "Crea: Ultra Brick Hopper Botany Pot",
+     "title_it": "Crea: Ultra Mattone Hopper Botany Pot",
      "description": [
       "Make Ultra Brick Hopper Botany Pot (crafting).",
       "From: Hopper, Ultra Brick Botany Pot"
      ],
      "description_it": [
-      "Crea Ultra Brick Hopper Botany Pot (crafting).",
+      "Crea Ultra Brick Hopper Botany Pot (fabbricazione).",
       "Ingredienti: Tramoggia, Ultra Brick Botany Pot"
      ],
      "depth": 19,
@@ -2353,13 +2354,13 @@
      "ns": "botanypotstiers",
      "item": "botanypotstiers:ultra_bricks_waxed_botany_pot",
      "title": "Craft: Ultra Brick Waxed Botany Pot",
-     "title_it": "Crea: Ultra Brick Waxed Botany Pot",
+     "title_it": "Crea: Ultra Mattone Waxed Botany Pot",
      "description": [
       "Make Ultra Brick Waxed Botany Pot (crafting).",
       "From: Honeycomb, Ultra Brick Botany Pot"
      ],
      "description_it": [
-      "Crea Ultra Brick Waxed Botany Pot (crafting).",
+      "Crea Ultra Brick Waxed Botany Pot (fabbricazione).",
       "Ingredienti: Favo, Ultra Brick Botany Pot"
      ],
      "depth": 19,
@@ -2392,13 +2393,13 @@
      "ns": "botanypotstiers",
      "item": "botanypotstiers:ultra_deepslate_bricks_hopper_botany_pot",
      "title": "Craft: Ultra Deepslate Brick Hopper Botany Pot",
-     "title_it": "Crea: Ultra Deepslate Brick Hopper Botany Pot",
+     "title_it": "Crea: Ultra Deepslate Mattone Hopper Botany Pot",
      "description": [
       "Make Ultra Deepslate Brick Hopper Botany Pot (crafting).",
       "From: Hopper, Ultra Deepslate Brick Botany Pot"
      ],
      "description_it": [
-      "Crea Ultra Deepslate Brick Hopper Botany Pot (crafting).",
+      "Crea Ultra Deepslate Brick Hopper Botany Pot (fabbricazione).",
       "Ingredienti: Tramoggia, Ultra Deepslate Brick Botany Pot"
      ],
      "depth": 19,
@@ -2431,13 +2432,13 @@
      "ns": "botanypotstiers",
      "item": "botanypotstiers:ultra_end_stone_bricks_hopper_botany_pot",
      "title": "Craft: Ultra End Stone Brick Hopper Botany Pot",
-     "title_it": "Crea: Ultra End Stone Brick Hopper Botany Pot",
+     "title_it": "Crea: Ultra End Pietra Mattone Hopper Botany Pot",
      "description": [
       "Make Ultra End Stone Brick Hopper Botany Pot (crafting).",
       "From: Hopper, Ultra End Stone Brick Botany Pot"
      ],
      "description_it": [
-      "Crea Ultra End Stone Brick Hopper Botany Pot (crafting).",
+      "Crea Ultra End Stone Brick Hopper Botany Pot (fabbricazione).",
       "Ingredienti: Tramoggia, Ultra End Stone Brick Botany Pot"
      ],
      "depth": 19,
@@ -2470,13 +2471,13 @@
      "ns": "botanypotstiers",
      "item": "botanypotstiers:ultra_mossy_stone_bricks_hopper_botany_pot",
      "title": "Craft: Ultra Mossy Stone Brick Hopper Botany Pot",
-     "title_it": "Crea: Ultra Mossy Stone Brick Hopper Botany Pot",
+     "title_it": "Crea: Ultra Mossy Pietra Mattone Hopper Botany Pot",
      "description": [
       "Make Ultra Mossy Stone Brick Hopper Botany Pot (crafting).",
       "From: Hopper, Ultra Mossy Stone Brick Botany Pot"
      ],
      "description_it": [
-      "Crea Ultra Mossy Stone Brick Hopper Botany Pot (crafting).",
+      "Crea Ultra Mossy Stone Brick Hopper Botany Pot (fabbricazione).",
       "Ingredienti: Tramoggia, Ultra Mossy Stone Brick Botany Pot"
      ],
      "depth": 19,
@@ -2509,13 +2510,13 @@
      "ns": "botanypotstiers",
      "item": "botanypotstiers:ultra_mud_bricks_hopper_botany_pot",
      "title": "Craft: Ultra Mud Brick Hopper Botany Pot",
-     "title_it": "Crea: Ultra Mud Brick Hopper Botany Pot",
+     "title_it": "Crea: Ultra Mud Mattone Hopper Botany Pot",
      "description": [
       "Make Ultra Mud Brick Hopper Botany Pot (crafting).",
       "From: Hopper, Ultra Mud Brick Botany Pot"
      ],
      "description_it": [
-      "Crea Ultra Mud Brick Hopper Botany Pot (crafting).",
+      "Crea Ultra Mud Brick Hopper Botany Pot (fabbricazione).",
       "Ingredienti: Tramoggia, Ultra Mud Brick Botany Pot"
      ],
      "depth": 19,
@@ -2548,13 +2549,13 @@
      "ns": "botanypotstiers",
      "item": "botanypotstiers:ultra_nether_bricks_hopper_botany_pot",
      "title": "Craft: Ultra Nether Brick Hopper Botany Pot",
-     "title_it": "Crea: Ultra Nether Brick Hopper Botany Pot",
+     "title_it": "Crea: Ultra Nether Mattone Hopper Botany Pot",
      "description": [
       "Make Ultra Nether Brick Hopper Botany Pot (crafting).",
       "From: Hopper, Ultra Nether Brick Botany Pot"
      ],
      "description_it": [
-      "Crea Ultra Nether Brick Hopper Botany Pot (crafting).",
+      "Crea Ultra Nether Brick Hopper Botany Pot (fabbricazione).",
       "Ingredienti: Tramoggia, Ultra Nether Brick Botany Pot"
      ],
      "depth": 19,
@@ -2587,13 +2588,13 @@
      "ns": "botanypotstiers",
      "item": "botanypotstiers:ultra_polished_blackstone_bricks_hopper_botany_pot",
      "title": "Craft: Ultra Polished Blackstone Brick Hopper Botany Pot",
-     "title_it": "Crea: Ultra Polished Blackstone Brick Hopper Botany Pot",
+     "title_it": "Crea: Ultra Polished Blackstone Mattone Hopper Botany Pot",
      "description": [
       "Make Ultra Polished Blackstone Brick Hopper Botany Pot (crafting).",
       "From: Hopper, Ultra Polished Blackstone Brick Botany Pot"
      ],
      "description_it": [
-      "Crea Ultra Polished Blackstone Brick Hopper Botany Pot (crafting).",
+      "Crea Ultra Polished Blackstone Brick Hopper Botany Pot (fabbricazione).",
       "Ingredienti: Tramoggia, Ultra Polished Blackstone Brick Botany Pot"
      ],
      "depth": 19,
@@ -2626,13 +2627,13 @@
      "ns": "botanypotstiers",
      "item": "botanypotstiers:ultra_prismarine_bricks_hopper_botany_pot",
      "title": "Craft: Ultra Prismarine Brick Hopper Botany Pot",
-     "title_it": "Crea: Ultra Prismarine Brick Hopper Botany Pot",
+     "title_it": "Crea: Ultra Prismarine Mattone Hopper Botany Pot",
      "description": [
       "Make Ultra Prismarine Brick Hopper Botany Pot (crafting).",
       "From: Hopper, Ultra Prismarine Brick Botany Pot"
      ],
      "description_it": [
-      "Crea Ultra Prismarine Brick Hopper Botany Pot (crafting).",
+      "Crea Ultra Prismarine Brick Hopper Botany Pot (fabbricazione).",
       "Ingredienti: Tramoggia, Ultra Prismarine Brick Botany Pot"
      ],
      "depth": 19,
@@ -2665,13 +2666,13 @@
      "ns": "botanypotstiers",
      "item": "botanypotstiers:ultra_quartz_bricks_hopper_botany_pot",
      "title": "Craft: Ultra Quartz Brick Hopper Botany Pot",
-     "title_it": "Crea: Ultra Quartz Brick Hopper Botany Pot",
+     "title_it": "Crea: Ultra Quartz Mattone Hopper Botany Pot",
      "description": [
       "Make Ultra Quartz Brick Hopper Botany Pot (crafting).",
       "From: Hopper, Ultra Quartz Brick Botany Pot"
      ],
      "description_it": [
-      "Crea Ultra Quartz Brick Hopper Botany Pot (crafting).",
+      "Crea Ultra Quartz Brick Hopper Botany Pot (fabbricazione).",
       "Ingredienti: Tramoggia, Ultra Quartz Brick Botany Pot"
      ],
      "depth": 19,
@@ -2710,7 +2711,7 @@
       "From: Hopper, Ultra Red Concrete Botany Pot"
      ],
      "description_it": [
-      "Crea Ultra Red Concrete Hopper Botany Pot (crafting).",
+      "Crea Ultra Red Concrete Hopper Botany Pot (fabbricazione).",
       "Ingredienti: Tramoggia, Ultra Red Concrete Botany Pot"
      ],
      "depth": 19,
@@ -2749,7 +2750,7 @@
       "From: Hopper, Ultra Red Glazed Botany Pot"
      ],
      "description_it": [
-      "Crea Ultra Red Glazed Hopper Botany Pot (crafting).",
+      "Crea Ultra Red Glazed Hopper Botany Pot (fabbricazione).",
       "Ingredienti: Tramoggia, Ultra Red Glazed Botany Pot"
      ],
      "depth": 19,
@@ -2782,13 +2783,13 @@
      "ns": "botanypotstiers",
      "item": "botanypotstiers:ultra_stone_bricks_hopper_botany_pot",
      "title": "Craft: Ultra Stone Brick Hopper Botany Pot",
-     "title_it": "Crea: Ultra Stone Brick Hopper Botany Pot",
+     "title_it": "Crea: Ultra Pietra Mattone Hopper Botany Pot",
      "description": [
       "Make Ultra Stone Brick Hopper Botany Pot (crafting).",
       "From: Hopper, Ultra Stone Brick Botany Pot"
      ],
      "description_it": [
-      "Crea Ultra Stone Brick Hopper Botany Pot (crafting).",
+      "Crea Ultra Stone Brick Hopper Botany Pot (fabbricazione).",
       "Ingredienti: Tramoggia, Ultra Stone Brick Botany Pot"
      ],
      "depth": 19,
@@ -2827,7 +2828,7 @@
       "From: Hopper, Ultra Botany Pot"
      ],
      "description_it": [
-      "Crea Ultra Hopper Botany Pot (crafting).",
+      "Crea Ultra Hopper Botany Pot (fabbricazione).",
       "Ingredienti: Tramoggia, Ultra Botany Pot"
      ],
      "depth": 19,
@@ -2860,13 +2861,13 @@
      "ns": "botanypotstiers",
      "item": "botanypotstiers:ultra_tuff_bricks_hopper_botany_pot",
      "title": "Craft: Ultra Tuff Brick Hopper Botany Pot",
-     "title_it": "Crea: Ultra Tuff Brick Hopper Botany Pot",
+     "title_it": "Crea: Ultra Tuff Mattone Hopper Botany Pot",
      "description": [
       "Make Ultra Tuff Brick Hopper Botany Pot (crafting).",
       "From: Hopper, Ultra Tuff Brick Botany Pot"
      ],
      "description_it": [
-      "Crea Ultra Tuff Brick Hopper Botany Pot (crafting).",
+      "Crea Ultra Tuff Brick Hopper Botany Pot (fabbricazione).",
       "Ingredienti: Tramoggia, Ultra Tuff Brick Botany Pot"
      ],
      "depth": 19,
@@ -2899,13 +2900,13 @@
      "ns": "botanypotstiers",
      "item": "botanypotstiers:mega_bricks_hopper_botany_pot",
      "title": "Craft: Mega Brick Hopper Botany Pot",
-     "title_it": "Crea: Mega Brick Hopper Botany Pot",
+     "title_it": "Crea: Mega Mattone Hopper Botany Pot",
      "description": [
       "Make Mega Brick Hopper Botany Pot (crafting).",
       "From: Hopper, Mega Brick Botany Pot"
      ],
      "description_it": [
-      "Crea Mega Brick Hopper Botany Pot (crafting).",
+      "Crea Mega Brick Hopper Botany Pot (fabbricazione).",
       "Ingredienti: Tramoggia, Mega Brick Botany Pot"
      ],
      "depth": 20,
@@ -2938,13 +2939,13 @@
      "ns": "botanypotstiers",
      "item": "botanypotstiers:mega_bricks_waxed_botany_pot",
      "title": "Craft: Mega Brick Waxed Botany Pot",
-     "title_it": "Crea: Mega Brick Waxed Botany Pot",
+     "title_it": "Crea: Mega Mattone Waxed Botany Pot",
      "description": [
       "Make Mega Brick Waxed Botany Pot (crafting).",
       "From: Honeycomb, Mega Brick Botany Pot"
      ],
      "description_it": [
-      "Crea Mega Brick Waxed Botany Pot (crafting).",
+      "Crea Mega Brick Waxed Botany Pot (fabbricazione).",
       "Ingredienti: Favo, Mega Brick Botany Pot"
      ],
      "depth": 20,
@@ -2977,13 +2978,13 @@
      "ns": "botanypotstiers",
      "item": "botanypotstiers:mega_mud_bricks_waxed_botany_pot",
      "title": "Craft: Mega Mud Brick Waxed Botany Pot",
-     "title_it": "Crea: Mega Mud Brick Waxed Botany Pot",
+     "title_it": "Crea: Mega Mud Mattone Waxed Botany Pot",
      "description": [
       "Make Mega Mud Brick Waxed Botany Pot (crafting).",
       "From: Honeycomb, Mega Mud Brick Botany Pot"
      ],
      "description_it": [
-      "Crea Mega Mud Brick Waxed Botany Pot (crafting).",
+      "Crea Mega Mud Brick Waxed Botany Pot (fabbricazione).",
       "Ingredienti: Favo, Mega Mud Brick Botany Pot"
      ],
      "depth": 20,
@@ -3022,7 +3023,7 @@
       "From: Honeycomb, Mega Botany Pot"
      ],
      "description_it": [
-      "Crea Mega Waxed Botany Pot (crafting).",
+      "Crea Mega Waxed Botany Pot (fabbricazione).",
       "Ingredienti: Favo, Mega Botany Pot"
      ],
      "depth": 20,
@@ -3095,7 +3096,7 @@
       "From: Beachgrass"
      ],
      "description_it": [
-      "Crea Paglia di erba della spiaggia (crafting).",
+      "Crea Paglia di erba della spiaggia (fabbricazione).",
       "Ingredienti: Erba della spiaggia"
      ],
      "depth": 1,
@@ -3133,7 +3134,7 @@
       "From: Raw Lionfish"
      ],
      "description_it": [
-      "Crea Pesce leone cotto (campfire cooking).",
+      "Crea Pesce leone cotto (cottura sul falò).",
       "Ingredienti: Pesce leone crudo"
      ],
      "depth": 1,
@@ -3171,7 +3172,7 @@
       "From: Raw Perch"
      ],
      "description_it": [
-      "Crea Perca cotta (smoking).",
+      "Crea Perca cotta (affumicatura).",
       "Ingredienti: Perca cruda"
      ],
      "depth": 1,
@@ -3209,7 +3210,7 @@
       "From: Raw Pike"
      ],
      "description_it": [
-      "Crea Luccio cotto (campfire cooking).",
+      "Crea Luccio cotto (cottura sul falò).",
       "Ingredienti: Luccio crudo"
      ],
      "depth": 1,
@@ -3247,7 +3248,7 @@
       "From: Kelp"
      ],
      "description_it": [
-      "Crea Blocco di alghe (crafting).",
+      "Crea Blocco di alghe (fabbricazione).",
       "Ingredienti: Alga"
      ],
      "depth": 1,
@@ -3285,7 +3286,7 @@
       "From: Pickerelweed"
      ],
      "description_it": [
-      "Crea Blocco di pontederia blu (crafting).",
+      "Crea Blocco di pontederia blu (fabbricazione).",
       "Ingredienti: Pontederia blu"
      ],
      "depth": 1,
@@ -3323,7 +3324,7 @@
       "From: Prismarine Rod Bundle"
      ],
      "description_it": [
-      "Crea Bastone di prismarino (crafting).",
+      "Crea Bastone di prismarino (fabbricazione).",
       "Ingredienti: Fascio di bastoni di prismarino"
      ],
      "depth": 1,
@@ -3361,7 +3362,7 @@
       "From: Turtle Scute"
      ],
      "description_it": [
-      "Crea Blocco di scuto (crafting).",
+      "Crea Blocco di scuto (fabbricazione).",
       "Ingredienti: Scuto di tartaruga"
      ],
      "depth": 1,
@@ -3399,7 +3400,7 @@
       "From: Thrasher Tooth"
      ],
      "description_it": [
-      "Crea Blocco di zanne (crafting).",
+      "Crea Blocco di zanne (fabbricazione).",
       "Ingredienti: Zanna di divoratore del mare"
      ],
      "depth": 1,
@@ -3437,7 +3438,7 @@
       "From: Pickerelweed Block"
      ],
      "description_it": [
-      "Crea Pontederia blu (crafting).",
+      "Crea Pontederia blu (fabbricazione).",
       "Ingredienti: Blocco di pontederia blu"
      ],
      "depth": 2,
@@ -3475,7 +3476,7 @@
       "From: Prismarine Rod"
      ],
      "description_it": [
-      "Crea Fascio di bastoni di prismarino (crafting).",
+      "Crea Fascio di bastoni di prismarino (fabbricazione).",
       "Ingredienti: Bastone di prismarino"
      ],
      "depth": 2,
@@ -3509,11 +3510,11 @@
      "title": "Craft: River Planks",
      "title_it": "Crea: Assi del fiume",
      "description": [
-      "Make River Planks (cutting).",
+      "Make River Planks (crafting).",
       "From: Stripped River Log"
      ],
      "description_it": [
-      "Crea Assi del fiume (cutting).",
+      "Crea Assi del fiume (fabbricazione).",
       "Ingredienti: Tronco del fiume scortecciato"
      ],
      "depth": 2,
@@ -3551,7 +3552,7 @@
       "From: Tooth Block"
      ],
      "description_it": [
-      "Crea Zanna di divoratore del mare (crafting).",
+      "Crea Zanna di divoratore del mare (fabbricazione).",
       "Ingredienti: Blocco di zanne"
      ],
      "depth": 2,
@@ -3589,7 +3590,7 @@
       "From: Pickerelweed"
      ],
      "description_it": [
-      "Crea Pontederia blu bollita (smelting).",
+      "Crea Pontederia blu bollita (fusione).",
       "Ingredienti: Pontederia blu"
      ],
      "depth": 3,
@@ -3623,11 +3624,11 @@
      "title": "Craft: Driftwood Planks (Upgrade Aquatic)",
      "title_it": "Crea: Assi di legno alla deriva (Upgrade Aquatic)",
      "description": [
-      "Make Driftwood Planks (cutting).",
+      "Make Driftwood Planks (Upgrade Aquatic) (crafting).",
       "From: Stripped Driftwood"
      ],
      "description_it": [
-      "Crea Assi di legno alla deriva (cutting).",
+      "Crea Assi di legno alla deriva (Upgrade Aquatic) (fabbricazione).",
       "Ingredienti: Legno alla deriva scortecciato"
      ],
      "depth": 3,
@@ -3665,7 +3666,7 @@
       "From: River Planks"
      ],
      "description_it": [
-      "Crea Barca del fiume (crafting).",
+      "Crea Barca del fiume (fabbricazione).",
       "Ingredienti: Assi del fiume"
      ],
      "depth": 3,
@@ -3699,11 +3700,11 @@
      "title": "Craft: River Door",
      "title_it": "Crea: Porta del fiume",
      "description": [
-      "Make River Door (cutting).",
+      "Make River Door (crafting).",
       "From: River Planks"
      ],
      "description_it": [
-      "Crea Porta del fiume (cutting).",
+      "Crea Porta del fiume (fabbricazione).",
       "Ingredienti: Assi del fiume"
      ],
      "depth": 3,
@@ -3737,11 +3738,11 @@
      "title": "Craft: River Sign",
      "title_it": "Crea: Cartello del fiume",
      "description": [
-      "Make River Sign (cutting).",
+      "Make River Sign (crafting).",
       "From: River Planks"
      ],
      "description_it": [
-      "Crea Cartello del fiume (cutting).",
+      "Crea Cartello del fiume (fabbricazione).",
       "Ingredienti: Assi del fiume"
      ],
      "depth": 3,
@@ -3779,7 +3780,7 @@
       "From: Thrasher Tooth"
      ],
      "description_it": [
-      "Crea Porta di zanne (crafting).",
+      "Crea Porta di zanne (fabbricazione).",
       "Ingredienti: Zanna di divoratore del mare"
      ],
      "depth": 3,
@@ -3817,7 +3818,7 @@
       "From: Driftwood Planks"
      ],
      "description_it": [
-      "Crea Barca di legno alla deriva (crafting).",
+      "Crea Barca di legno alla deriva (fabbricazione).",
       "Ingredienti: Assi di legno alla deriva"
      ],
      "depth": 4,
@@ -3851,11 +3852,11 @@
      "title": "Craft: Driftwood Door",
      "title_it": "Crea: Porta di legno alla deriva",
      "description": [
-      "Make Driftwood Door (cutting).",
+      "Make Driftwood Door (crafting).",
       "From: Driftwood Planks"
      ],
      "description_it": [
-      "Crea Porta di legno alla deriva (cutting).",
+      "Crea Porta di legno alla deriva (fabbricazione).",
       "Ingredienti: Assi di legno alla deriva"
      ],
      "depth": 4,
@@ -3889,11 +3890,11 @@
      "title": "Craft: Driftwood Sign",
      "title_it": "Crea: Cartello di legno alla deriva",
      "description": [
-      "Make Driftwood Sign (cutting).",
+      "Make Driftwood Sign (crafting).",
       "From: Driftwood Planks"
      ],
      "description_it": [
-      "Crea Cartello di legno alla deriva (cutting).",
+      "Crea Cartello di legno alla deriva (fabbricazione).",
       "Ingredienti: Assi di legno alla deriva"
      ],
      "depth": 4,
@@ -3931,7 +3932,7 @@
       "From: Cobblestone, Kelp"
      ],
      "description_it": [
-      "Crea Pietrisco algale (crafting).",
+      "Crea Pietrisco algale (fabbricazione).",
       "Ingredienti: Pietrisco, Alga"
      ],
      "depth": 4,
@@ -3970,7 +3971,7 @@
       "From: Prismarine Shard, Glow Ink Sac"
      ],
      "description_it": [
-      "Crea Prismarino luminoso (crafting).",
+      "Crea Prismarino luminoso (fabbricazione).",
       "Ingredienti: Scheggia di prismarino, Sacca d'inchiostro luminescente"
      ],
      "depth": 4,
@@ -4010,7 +4011,7 @@
       "From: Mulberry, Sugar, Glass Bottle"
      ],
      "description_it": [
-      "Crea Ampolla di marmellata di mora (crafting).",
+      "Crea Ampolla di marmellata di mora (fabbricazione).",
       "Ingredienti: Mora, Zucchero, Ampolla"
      ],
      "depth": 4,
@@ -4051,7 +4052,7 @@
       "From: Mulberry, Sugar, Egg"
      ],
      "description_it": [
-      "Crea Torta di more (crafting).",
+      "Crea Torta di more (fabbricazione).",
       "Ingredienti: Mora, Zucchero, Uovo"
      ],
      "depth": 4,
@@ -4091,7 +4092,7 @@
       "From: Bread, Mulberry Jam Bottle"
      ],
      "description_it": [
-      "Crea Pane alla mora (crafting).",
+      "Crea Pane alla mora (fabbricazione).",
       "Ingredienti: Pane, Ampolla di marmellata di mora"
      ],
      "depth": 5,
@@ -4131,7 +4132,7 @@
       "From: Mulberry Jam Bottle"
      ],
      "description_it": [
-      "Crea Blocco di marmellata di more (crafting).",
+      "Crea Blocco di marmellata di more (fabbricazione).",
       "Ingredienti: Ampolla di marmellata di mora"
      ],
      "depth": 5,
@@ -4169,7 +4170,7 @@
       "From: Stone Bricks, Nautilus Shell"
      ],
      "description_it": [
-      "Crea Pietra corallo (crafting).",
+      "Crea Pietra corallo (fabbricazione).",
       "Ingredienti: Mattoni di pietra, Conchiglia di nautilo"
      ],
      "depth": 6,
@@ -4209,7 +4210,7 @@
       "From: Stone Bricks, Kelp"
      ],
      "description_it": [
-      "Crea Mattoni di pietra algali (crafting).",
+      "Crea Mattoni di pietra algali (fabbricazione).",
       "Ingredienti: Mattoni di pietra, Alga"
      ],
      "depth": 6,
@@ -4249,7 +4250,7 @@
       "From: Stone Bricks, Turtle Scute"
      ],
      "description_it": [
-      "Crea Scandole di scuto (crafting).",
+      "Crea Scandole di scuto (fabbricazione).",
       "Ingredienti: Mattoni di pietra, Scuto di tartaruga"
      ],
      "depth": 6,
@@ -4289,7 +4290,7 @@
       "From: Stone Bricks, Thrasher Tooth"
      ],
      "description_it": [
-      "Crea Mattoni di zanne (crafting).",
+      "Crea Mattoni di zanne (fabbricazione).",
       "Ingredienti: Mattoni di pietra, Zanna di divoratore del mare"
      ],
      "depth": 6,
@@ -4329,7 +4330,7 @@
       "From: Turtle Scute Shingles"
      ],
      "description_it": [
-      "Crea Pavimento di scuto (stonecutting).",
+      "Crea Pavimento di scuto (tagliapietre).",
       "Ingredienti: Scandole di scuto"
      ],
      "depth": 7,
@@ -4367,7 +4368,7 @@
       "From: Tooth Bricks"
      ],
      "description_it": [
-      "Crea Piastrelle di zanne (stonecutting).",
+      "Crea Piastrelle di zanne (tagliapietre).",
       "Ingredienti: Mattoni di zanne"
      ],
      "depth": 7,
@@ -4433,13 +4434,13 @@
      "ns": "galosphere",
      "item": "galosphere:allurite_block",
      "title": "Craft: Allurite Block",
-     "title_it": "Crea: Allurite Block",
+     "title_it": "Crea: Allurite Blocco",
      "description": [
       "Make Allurite Block (crafting).",
       "From: Allurite Shard"
      ],
      "description_it": [
-      "Crea Allurite Block (crafting).",
+      "Crea Allurite Block (fabbricazione).",
       "Ingredienti: Allurite Shard"
      ],
      "depth": 1,
@@ -4471,13 +4472,13 @@
      "ns": "galosphere",
      "item": "galosphere:lumiere_block",
      "title": "Craft: Lumiere Block",
-     "title_it": "Crea: Lumiere Block",
+     "title_it": "Crea: Lumiere Blocco",
      "description": [
       "Make Lumiere Block (crafting).",
       "From: Lumiere Shard"
      ],
      "description_it": [
-      "Crea Lumiere Block (crafting).",
+      "Crea Lumiere Block (fabbricazione).",
       "Ingredienti: Lumiere Shard"
      ],
      "depth": 1,
@@ -4509,13 +4510,13 @@
      "ns": "galosphere",
      "item": "galosphere:opal_block",
      "title": "Craft: Opal Block",
-     "title_it": "Crea: Opal Block",
+     "title_it": "Crea: Opal Blocco",
      "description": [
       "Make Opal Block (crafting).",
       "From: Opal"
      ],
      "description_it": [
-      "Crea Opal Block (crafting).",
+      "Crea Opal Block (fabbricazione).",
       "Ingredienti: Opal"
      ],
      "depth": 1,
@@ -4553,7 +4554,7 @@
       "From: Pink Salt Straw"
      ],
      "description_it": [
-      "Crea Pink Salt (crafting).",
+      "Crea Pink Salt (fabbricazione).",
       "Ingredienti: Pink Salt Straw"
      ],
      "depth": 1,
@@ -4587,11 +4588,11 @@
      "title": "Craft: Polished Pastel Pink Salt",
      "title_it": "Crea: Polished Pastel Pink Salt",
      "description": [
-      "Make Polished Pastel Pink Salt (sandpaper polishing).",
+      "Make Polished Pastel Pink Salt (stonecutting).",
       "From: Pastel Pink Salt"
      ],
      "description_it": [
-      "Crea Polished Pastel Pink Salt (sandpaper polishing).",
+      "Crea Polished Pastel Pink Salt (tagliapietre).",
       "Ingredienti: Pastel Pink Salt"
      ],
      "depth": 1,
@@ -4629,7 +4630,7 @@
       "From: Rose Pink Salt"
      ],
      "description_it": [
-      "Crea Polished Rose Pink Salt (stonecutting).",
+      "Crea Polished Rose Pink Salt (tagliapietre).",
       "Ingredienti: Rose Pink Salt"
      ],
      "depth": 1,
@@ -4661,13 +4662,13 @@
      "ns": "galosphere",
      "item": "galosphere:rose_pink_salt_bricks",
      "title": "Craft: Rose Pink Salt Bricks",
-     "title_it": "Crea: Rose Pink Salt Bricks",
+     "title_it": "Crea: Rose Pink Salt Mattoni",
      "description": [
       "Make Rose Pink Salt Bricks (stonecutting).",
       "From: Rose Pink Salt"
      ],
      "description_it": [
-      "Crea Rose Pink Salt Bricks (stonecutting).",
+      "Crea Rose Pink Salt Bricks (tagliapietre).",
       "Ingredienti: Rose Pink Salt"
      ],
      "depth": 1,
@@ -4699,18 +4700,18 @@
      "ns": "galosphere",
      "item": "galosphere:allurite_bricks",
      "title": "Craft: Allurite Bricks",
-     "title_it": "Crea: Allurite Bricks",
+     "title_it": "Crea: Allurite Mattoni",
      "description": [
       "Make Allurite Bricks (stonecutting).",
       "From: Allurite Block"
      ],
      "description_it": [
-      "Crea Allurite Bricks (stonecutting).",
+      "Crea Allurite Mattoni (tagliapietre).",
       "Ingredienti: Allurite Block"
      ],
      "depth": 2,
      "ingredients": [
-      "galosphere:allurite_block"
+      "galosphere:smooth_allurite"
      ],
      "tasks": [
       {
@@ -4737,14 +4738,14 @@
      "ns": "galosphere",
      "item": "galosphere:allurite_shard",
      "title": "Craft: Allurite Shard",
-     "title_it": "Crea: Allurite Shard",
+     "title_it": "Crea: Allurite Frammento",
      "description": [
-      "Make Allurite Shard (crushing).",
-      "From: Allurite Block"
+      "Obtain Allurite Shard for your Age 3 workshop.",
+      "Explore the world or check the recipe viewer for available routes."
      ],
      "description_it": [
-      "Crea Allurite Shard (crushing).",
-      "Ingredienti: Allurite Block"
+      "Ottieni Allurite Frammento per la tua officina dell'Età del Rame.",
+      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
      ],
      "depth": 2,
      "ingredients": [
@@ -4775,13 +4776,13 @@
      "ns": "galosphere",
      "item": "galosphere:opal_bricks",
      "title": "Craft: Opal Bricks",
-     "title_it": "Crea: Opal Bricks",
+     "title_it": "Crea: Opal Mattoni",
      "description": [
-      "Make Opal Bricks (stonecutting).",
+      "Make Opal Bricks (crafting).",
       "From: Opal Block"
      ],
      "description_it": [
-      "Crea Opal Bricks (stonecutting).",
+      "Crea Opal Mattoni (fabbricazione).",
       "Ingredienti: Opal Block"
      ],
      "depth": 2,
@@ -4813,13 +4814,13 @@
      "ns": "galosphere",
      "item": "galosphere:palladium_block",
      "title": "Craft: Palladium Block",
-     "title_it": "Crea: Palladium Block",
+     "title_it": "Crea: Palladium Blocco",
      "description": [
       "Make Palladium Block (crafting).",
       "From: Palladium Ingot"
      ],
      "description_it": [
-      "Crea Palladium Block (crafting).",
+      "Crea Palladium Block (fabbricazione).",
       "Ingredienti: Palladium Ingot"
      ],
      "depth": 2,
@@ -4851,13 +4852,13 @@
      "ns": "galosphere",
      "item": "galosphere:pastel_pink_salt_bricks",
      "title": "Craft: Pastel Pink Salt Bricks",
-     "title_it": "Crea: Pastel Pink Salt Bricks",
+     "title_it": "Crea: Pastel Pink Salt Mattoni",
      "description": [
       "Make Pastel Pink Salt Bricks (stonecutting).",
       "From: Polished Pastel Pink Salt"
      ],
      "description_it": [
-      "Crea Pastel Pink Salt Bricks (stonecutting).",
+      "Crea Pastel Pink Salt Bricks (tagliapietre).",
       "Ingredienti: Polished Pastel Pink Salt"
      ],
      "depth": 2,
@@ -4895,7 +4896,7 @@
       "From: Pink Salt"
      ],
      "description_it": [
-      "Crea Polished Pink Salt (stonecutting).",
+      "Crea Polished Pink Salt (tagliapietre).",
       "Ingredienti: Pink Salt"
      ],
      "depth": 2,
@@ -4933,7 +4934,7 @@
       "From: Pink Salt Shard, Rotten Flesh"
      ],
      "description_it": [
-      "Crea Salted Jerky (crafting).",
+      "Crea Salted Jerky (fabbricazione).",
       "Ingredienti: Pink Salt Shard, Carne marcia"
      ],
      "depth": 2,
@@ -4968,11 +4969,11 @@
      "title": "Craft: Smooth Allurite",
      "title_it": "Crea: Smooth Allurite",
      "description": [
-      "Make Smooth Allurite (stonecutting).",
+      "Make Smooth Allurite (crafting).",
       "From: Allurite Block"
      ],
      "description_it": [
-      "Crea Smooth Allurite (stonecutting).",
+      "Crea Smooth Allurite (fabbricazione).",
       "Ingredienti: Allurite Block"
      ],
      "depth": 2,
@@ -5006,11 +5007,11 @@
      "title": "Craft: Smooth Lumiere",
      "title_it": "Crea: Smooth Lumiere",
      "description": [
-      "Make Smooth Lumiere (stonecutting).",
+      "Make Smooth Lumiere (crafting).",
       "From: Lumiere Block"
      ],
      "description_it": [
-      "Crea Smooth Lumiere (stonecutting).",
+      "Crea Smooth Lumiere (fabbricazione).",
       "Ingredienti: Lumiere Block"
      ],
      "depth": 2,
@@ -5042,13 +5043,13 @@
      "ns": "galosphere",
      "item": "galosphere:lumiere_bricks",
      "title": "Craft: Lumiere Bricks",
-     "title_it": "Crea: Lumiere Bricks",
+     "title_it": "Crea: Lumiere Mattoni",
      "description": [
       "Make Lumiere Bricks (stonecutting).",
       "From: Smooth Lumiere"
      ],
      "description_it": [
-      "Crea Lumiere Bricks (stonecutting).",
+      "Crea Lumiere Bricks (tagliapietre).",
       "Ingredienti: Smooth Lumiere"
      ],
      "depth": 3,
@@ -5082,11 +5083,11 @@
      "title": "Craft: Palladium Panel",
      "title_it": "Crea: Palladium Panel",
      "description": [
-      "Make Palladium Panel (stonecutting).",
+      "Make Palladium Panel (crafting).",
       "From: Palladium Block"
      ],
      "description_it": [
-      "Crea Palladium Panel (stonecutting).",
+      "Crea Palladium Panel (fabbricazione).",
       "Ingredienti: Palladium Block"
      ],
      "depth": 3,
@@ -5124,12 +5125,12 @@
       "From: Palladium Block"
      ],
      "description_it": [
-      "Crea Palladium Tiles (stonecutting).",
+      "Crea Palladium Tiles (tagliapietre).",
       "Ingredienti: Palladium Block"
      ],
      "depth": 3,
      "ingredients": [
-      "galosphere:palladium_block"
+      "galosphere:palladium_panel"
      ],
      "tasks": [
       {
@@ -5156,13 +5157,13 @@
      "ns": "galosphere",
      "item": "galosphere:pink_salt_bricks",
      "title": "Craft: Pink Salt Bricks",
-     "title_it": "Crea: Pink Salt Bricks",
+     "title_it": "Crea: Pink Salt Mattoni",
      "description": [
       "Make Pink Salt Bricks (stonecutting).",
       "From: Polished Pink Salt"
      ],
      "description_it": [
-      "Crea Pink Salt Bricks (stonecutting).",
+      "Crea Pink Salt Bricks (tagliapietre).",
       "Ingredienti: Polished Pink Salt"
      ],
      "depth": 3,
@@ -5194,13 +5195,13 @@
      "ns": "galosphere",
      "item": "galosphere:amethyst_bricks",
      "title": "Craft: Amethyst Bricks",
-     "title_it": "Crea: Amethyst Bricks",
+     "title_it": "Crea: Amethyst Mattoni",
      "description": [
       "Make Amethyst Bricks (stonecutting).",
       "From: Smooth Amethyst"
      ],
      "description_it": [
-      "Crea Amethyst Bricks (stonecutting).",
+      "Crea Amethyst Bricks (tagliapietre).",
       "Ingredienti: Smooth Amethyst"
      ],
      "depth": 4,
@@ -5232,13 +5233,13 @@
      "ns": "galosphere",
      "item": "galosphere:golden_lichen_cordyceps",
      "title": "Craft: Golden Lichen Cordyceps",
-     "title_it": "Crea: Golden Lichen Cordyceps",
+     "title_it": "Crea: Dorato Lichen Cordyceps",
      "description": [
       "Make Golden Lichen Cordyceps (crafting).",
       "From: Gold Nugget, Lichen Cordyceps"
      ],
      "description_it": [
-      "Crea Golden Lichen Cordyceps (crafting).",
+      "Crea Golden Lichen Cordyceps (fabbricazione).",
       "Ingredienti: Pepita d'oro, Lichen Cordyceps"
      ],
      "depth": 5,
@@ -5271,13 +5272,13 @@
      "ns": "galosphere",
      "item": "galosphere:sterling_boots",
      "title": "Craft: Sterling Boots",
-     "title_it": "Crea: Sterling Boots",
+     "title_it": "Crea: Sterling Stivali",
      "description": [
       "Make Sterling Boots (crafting).",
       "From: Palladium Ingot, Leather"
      ],
      "description_it": [
-      "Crea Sterling Boots (crafting).",
+      "Crea Sterling Boots (fabbricazione).",
       "Ingredienti: Palladium Ingot, Cuoio"
      ],
      "depth": 6,
@@ -5310,13 +5311,13 @@
      "ns": "galosphere",
      "item": "galosphere:sterling_chestplate",
      "title": "Craft: Sterling Chestplate",
-     "title_it": "Crea: Sterling Chestplate",
+     "title_it": "Crea: Sterling Corazza",
      "description": [
       "Make Sterling Chestplate (crafting).",
       "From: Palladium Ingot, Leather"
      ],
      "description_it": [
-      "Crea Sterling Chestplate (crafting).",
+      "Crea Sterling Chestplate (fabbricazione).",
       "Ingredienti: Palladium Ingot, Cuoio"
      ],
      "depth": 6,
@@ -5349,13 +5350,13 @@
      "ns": "galosphere",
      "item": "galosphere:sterling_helmet",
      "title": "Craft: Sterling Helmet",
-     "title_it": "Crea: Sterling Helmet",
+     "title_it": "Crea: Sterling Elmo",
      "description": [
       "Make Sterling Helmet (crafting).",
       "From: Leather, Palladium Ingot"
      ],
      "description_it": [
-      "Crea Sterling Helmet (crafting).",
+      "Crea Sterling Helmet (fabbricazione).",
       "Ingredienti: Cuoio, Palladium Ingot"
      ],
      "depth": 6,
@@ -5388,13 +5389,13 @@
      "ns": "galosphere",
      "item": "galosphere:sterling_leggings",
      "title": "Craft: Sterling Leggings",
-     "title_it": "Crea: Sterling Leggings",
+     "title_it": "Crea: Sterling Gambali",
      "description": [
       "Make Sterling Leggings (crafting).",
       "From: Leather, Palladium Ingot"
      ],
      "description_it": [
-      "Crea Sterling Leggings (crafting).",
+      "Crea Sterling Leggings (fabbricazione).",
       "Ingredienti: Cuoio, Palladium Ingot"
      ],
      "depth": 6,
@@ -5467,12 +5468,12 @@
       "From: Block of Cinnabar"
      ],
      "description_it": [
-      "Crea Cinnabar (crafting).",
+      "Crea Cinnabar (fabbricazione).",
       "Ingredienti: Block of Cinnabar"
      ],
      "depth": 1,
      "ingredients": [
-      "spelunkery:cinnabar_block"
+      "spelunkery:cinnabar_shard"
      ],
      "tasks": [
       {
@@ -5505,7 +5506,7 @@
       "From: Raw Nephrite"
      ],
      "description_it": [
-      "Crea Nephrite (stonecutting).",
+      "Crea Nephrite (tagliapietre).",
       "Ingredienti: Raw Nephrite"
      ],
      "depth": 1,
@@ -5537,13 +5538,13 @@
      "ns": "spelunkery",
      "item": "spelunkery:salt_block",
      "title": "Craft: Block of Salt",
-     "title_it": "Crea: Block of Salt",
+     "title_it": "Crea: Blocco of Salt",
      "description": [
       "Make Block of Salt (crafting).",
       "From: Salt"
      ],
      "description_it": [
-      "Crea Block of Salt (crafting).",
+      "Crea Block of Salt (fabbricazione).",
       "Ingredienti: Salt"
      ],
      "depth": 1,
@@ -5575,13 +5576,13 @@
      "ns": "spelunkery",
      "item": "spelunkery:cinnabar_block",
      "title": "Craft: Block of Cinnabar",
-     "title_it": "Crea: Block of Cinnabar",
+     "title_it": "Crea: Blocco of Cinnabar",
      "description": [
       "Make Block of Cinnabar (crafting).",
       "From: Cinnabar"
      ],
      "description_it": [
-      "Crea Block of Cinnabar (crafting).",
+      "Crea Block of Cinnabar (fabbricazione).",
       "Ingredienti: Cinnabar"
      ],
      "depth": 2,
@@ -5613,13 +5614,13 @@
      "ns": "spelunkery",
      "item": "spelunkery:dust_block",
      "title": "Craft: Block of Dust",
-     "title_it": "Crea: Block of Dust",
+     "title_it": "Crea: Blocco of Polvere",
      "description": [
       "Make Block of Dust (crafting).",
       "From: Dust"
      ],
      "description_it": [
-      "Crea Block of Dust (crafting).",
+      "Crea Block of Dust (fabbricazione).",
       "Ingredienti: Dust"
      ],
      "depth": 2,
@@ -5657,7 +5658,7 @@
       "From: Magma Block"
      ],
      "description_it": [
-      "Crea Magma Pebble (crafting).",
+      "Crea Magma Pebble (fabbricazione).",
       "Ingredienti: Blocco di magma"
      ],
      "depth": 2,
@@ -5691,11 +5692,11 @@
      "title": "Craft: Polished Nephrite",
      "title_it": "Crea: Polished Nephrite",
      "description": [
-      "Make Polished Nephrite (sandpaper polishing).",
+      "Make Polished Nephrite (stonecutting).",
       "From: Nephrite"
      ],
      "description_it": [
-      "Crea Polished Nephrite (sandpaper polishing).",
+      "Crea Polished Nephrite (tagliapietre).",
       "Ingredienti: Nephrite"
      ],
      "depth": 2,
@@ -5727,13 +5728,13 @@
      "ns": "spelunkery",
      "item": "spelunkery:polished_nephrite_bricks",
      "title": "Craft: Polished Nephrite Bricks",
-     "title_it": "Crea: Polished Nephrite Bricks",
+     "title_it": "Crea: Polished Nephrite Mattoni",
      "description": [
       "Make Polished Nephrite Bricks (stonecutting).",
       "From: Nephrite"
      ],
      "description_it": [
-      "Crea Polished Nephrite Bricks (stonecutting).",
+      "Crea Polished Nephrite Bricks (tagliapietre).",
       "Ingredienti: Nephrite"
      ],
      "depth": 2,
@@ -5765,13 +5766,13 @@
      "ns": "spelunkery",
      "item": "spelunkery:raw_gold_nugget",
      "title": "Craft: Raw Gold Nugget",
-     "title_it": "Crea: Raw Gold Nugget",
+     "title_it": "Crea: Grezzo Oro Pepita",
      "description": [
-      "Make Raw Gold Nugget (crushing).",
+      "Make Raw Gold Nugget (crafting).",
       "From: Nether Gold Ore"
      ],
      "description_it": [
-      "Crea Raw Gold Nugget (crushing).",
+      "Crea Grezzo Oro Pepita (fabbricazione).",
       "Ingredienti: Minerale d'oro del Nether"
      ],
      "depth": 2,
@@ -5803,13 +5804,13 @@
      "ns": "spelunkery",
      "item": "spelunkery:sulfur_block",
      "title": "Craft: Block of Sulfur",
-     "title_it": "Crea: Block of Sulfur",
+     "title_it": "Crea: Blocco of Sulfur",
      "description": [
       "Make Block of Sulfur (crafting).",
       "From: Sulfur"
      ],
      "description_it": [
-      "Crea Block of Sulfur (crafting).",
+      "Crea Block of Sulfur (fabbricazione).",
       "Ingredienti: Sulfur"
      ],
      "depth": 2,
@@ -5847,7 +5848,7 @@
       "From: Bramble of Tangle Roots"
      ],
      "description_it": [
-      "Crea Tangle Roots (crafting).",
+      "Crea Tangle Roots (fabbricazione).",
       "Ingredienti: Bramble of Tangle Roots"
      ],
      "depth": 2,
@@ -5885,7 +5886,7 @@
       "From: Polished Nephrite, Sculk"
      ],
      "description_it": [
-      "Crea Carved Nephrite (crafting).",
+      "Crea Carved Nephrite (fabbricazione).",
       "Ingredienti: Polished Nephrite, Sculk"
      ],
      "depth": 3,
@@ -5924,7 +5925,7 @@
       "From: Carrot"
      ],
      "description_it": [
-      "Crea Charcoal Briquette (blasting).",
+      "Crea Charcoal Briquette (fusione in altoforno).",
       "Ingredienti: Carota"
      ],
      "depth": 3,
@@ -5962,7 +5963,7 @@
       "From: Slimeball, Glow Ink Sac, Stick"
      ],
      "description_it": [
-      "Crea Glowstick (crafting).",
+      "Crea Glowstick (fabbricazione).",
       "Ingredienti: Palla di gelatina, Sacca d'inchiostro luminescente, Bastone"
      ],
      "depth": 3,
@@ -5999,12 +6000,12 @@
      "title": "Craft: Rock Salt",
      "title_it": "Crea: Rock Salt",
      "description": [
-      "Make Rock Salt (mixing).",
-      "From: Salt"
+      "Obtain Rock Salt for your Age 3 workshop.",
+      "Explore the world or check the recipe viewer for available routes."
      ],
      "description_it": [
-      "Crea Rock Salt (mixing).",
-      "Ingredienti: Salt"
+      "Ottieni Rock Salt per la tua officina dell'Età del Rame.",
+      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
      ],
      "depth": 3,
      "ingredients": [
@@ -6041,7 +6042,7 @@
       "From: Smooth Basalt"
      ],
      "description_it": [
-      "Crea Basalt Pebble (crafting).",
+      "Crea Basalt Pebble (fabbricazione).",
       "Ingredienti: Basalto liscio"
      ],
      "depth": 4,
@@ -6079,7 +6080,7 @@
       "From: Cinnabar, Carved Nephrite, Nephrite"
      ],
      "description_it": [
-      "Crea Nephrite Siphon (crafting).",
+      "Crea Nephrite Siphon (fabbricazione).",
       "Ingredienti: Cinnabar, Carved Nephrite, Nephrite"
      ],
      "depth": 4,
@@ -6115,13 +6116,13 @@
      "ns": "spelunkery",
      "item": "spelunkery:rock_salt_block",
      "title": "Craft: Rock Salt Block",
-     "title_it": "Crea: Rock Salt Block",
+     "title_it": "Crea: Rock Salt Blocco",
      "description": [
       "Make Rock Salt Block (crafting).",
       "From: Rock Salt"
      ],
      "description_it": [
-      "Crea Rock Salt Block (crafting).",
+      "Crea Rock Salt Block (fabbricazione).",
       "Ingredienti: Rock Salt"
      ],
      "depth": 4,
@@ -6153,13 +6154,13 @@
      "ns": "spelunkery",
      "item": "spelunkery:stone_pebble",
      "title": "Craft: Stone Pebble",
-     "title_it": "Crea: Stone Pebble",
+     "title_it": "Crea: Pietra Pebble",
      "description": [
       "Make Stone Pebble (crafting).",
       "From: Cobblestone"
      ],
      "description_it": [
-      "Crea Stone Pebble (crafting).",
+      "Crea Stone Pebble (fabbricazione).",
       "Ingredienti: Pietrisco"
      ],
      "depth": 4,
@@ -6193,11 +6194,11 @@
      "title": "Craft: Polished Rock Salt",
      "title_it": "Crea: Polished Rock Salt",
      "description": [
-      "Make Polished Rock Salt (stonecutting).",
+      "Make Polished Rock Salt (crafting).",
       "From: Rock Salt Block"
      ],
      "description_it": [
-      "Crea Polished Rock Salt (stonecutting).",
+      "Crea Polished Rock Salt (fabbricazione).",
       "Ingredienti: Rock Salt Block"
      ],
      "depth": 5,
@@ -6229,13 +6230,13 @@
      "ns": "spelunkery",
      "item": "spelunkery:rock_salt_bricks",
      "title": "Craft: Rock Salt Bricks",
-     "title_it": "Crea: Rock Salt Bricks",
+     "title_it": "Crea: Rock Salt Mattoni",
      "description": [
       "Make Rock Salt Bricks (stonecutting).",
       "From: Polished Rock Salt"
      ],
      "description_it": [
-      "Crea Rock Salt Bricks (stonecutting).",
+      "Crea Rock Salt Bricks (tagliapietre).",
       "Ingredienti: Polished Rock Salt"
      ],
      "depth": 6,
@@ -6273,7 +6274,7 @@
       "From: Coal"
      ],
      "description_it": [
-      "Crea Lump of Coal (crafting).",
+      "Crea Lump of Coal (fabbricazione).",
       "Ingredienti: Carbone"
      ],
      "depth": 17,
@@ -6305,13 +6306,13 @@
      "ns": "spelunkery",
      "item": "spelunkery:raw_copper_nugget",
      "title": "Craft: Raw Copper Nugget",
-     "title_it": "Crea: Raw Copper Nugget",
+     "title_it": "Crea: Grezzo Rame Pepita",
      "description": [
       "Make Raw Copper Nugget (crafting).",
       "From: Raw Copper"
      ],
      "description_it": [
-      "Crea Raw Copper Nugget (crafting).",
+      "Crea Raw Copper Nugget (fabbricazione).",
       "Ingredienti: Rame grezzo"
      ],
      "depth": 17,
@@ -6383,7 +6384,7 @@
       "From: Copper Ingot, Glass Bottle, Sunflower"
      ],
      "description_it": [
-      "Crea Mangiatoria per colibrì (crafting).",
+      "Crea Mangiatoria per colibrì (fabbricazione).",
       "Ingredienti: Lingotto di rame, Ampolla, Girasole"
      ],
      "depth": 21,
@@ -6418,13 +6419,13 @@
      "ns": "botanypots",
      "item": "botanypots:bricks_botany_pot",
      "title": "Craft: Brick Botany Pot",
-     "title_it": "Crea: Brick Botany Pot",
+     "title_it": "Crea: Mattone Botany Pot",
      "description": [
       "Make Brick Botany Pot (crafting).",
       "From: Bricks, Flower Pot"
      ],
      "description_it": [
-      "Crea Brick Botany Pot (crafting).",
+      "Crea Brick Botany Pot (fabbricazione).",
       "Ingredienti: Mattoni, Vaso da fiori"
      ],
      "depth": 3,
@@ -6458,13 +6459,13 @@
      "ns": "botanypots",
      "item": "botanypots:deepslate_bricks_botany_pot",
      "title": "Craft: Deepslate Brick Botany Pot",
-     "title_it": "Crea: Deepslate Brick Botany Pot",
+     "title_it": "Crea: Deepslate Mattone Botany Pot",
      "description": [
       "Make Deepslate Brick Botany Pot (crafting).",
       "From: Deepslate Bricks, Flower Pot"
      ],
      "description_it": [
-      "Crea Deepslate Brick Botany Pot (crafting).",
+      "Crea Deepslate Brick Botany Pot (fabbricazione).",
       "Ingredienti: Mattoni di ardesia profonda, Vaso da fiori"
      ],
      "depth": 4,
@@ -6498,13 +6499,13 @@
      "ns": "botanypots",
      "item": "botanypots:nether_bricks_botany_pot",
      "title": "Craft: Nether Brick Botany Pot",
-     "title_it": "Crea: Nether Brick Botany Pot",
+     "title_it": "Crea: Nether Mattone Botany Pot",
      "description": [
       "Make Nether Brick Botany Pot (crafting).",
       "From: Nether Bricks, Flower Pot"
      ],
      "description_it": [
-      "Crea Nether Brick Botany Pot (crafting).",
+      "Crea Nether Brick Botany Pot (fabbricazione).",
       "Ingredienti: Mattoni del Nether, Vaso da fiori"
      ],
      "depth": 4,
@@ -6538,13 +6539,13 @@
      "ns": "botanypots",
      "item": "botanypots:polished_blackstone_bricks_botany_pot",
      "title": "Craft: Polished Blackstone Brick Botany Pot",
-     "title_it": "Crea: Polished Blackstone Brick Botany Pot",
+     "title_it": "Crea: Polished Blackstone Mattone Botany Pot",
      "description": [
       "Make Polished Blackstone Brick Botany Pot (crafting).",
       "From: Polished Blackstone Bricks, Flower Pot"
      ],
      "description_it": [
-      "Crea Polished Blackstone Brick Botany Pot (crafting).",
+      "Crea Polished Blackstone Brick Botany Pot (fabbricazione).",
       "Ingredienti: Mattoni di pietranera levigata, Vaso da fiori"
      ],
      "depth": 4,
@@ -6584,7 +6585,7 @@
       "From: Terracotta, Flower Pot"
      ],
      "description_it": [
-      "Crea Botany Pot (crafting).",
+      "Crea Botany Pot (fabbricazione).",
       "Ingredienti: Terracotta, Vaso da fiori"
      ],
      "depth": 4,
@@ -6618,13 +6619,13 @@
      "ns": "botanypots",
      "item": "botanypots:prismarine_bricks_botany_pot",
      "title": "Craft: Prismarine Brick Botany Pot",
-     "title_it": "Crea: Prismarine Brick Botany Pot",
+     "title_it": "Crea: Prismarine Mattone Botany Pot",
      "description": [
       "Make Prismarine Brick Botany Pot (crafting).",
       "From: Prismarine Bricks, Flower Pot"
      ],
      "description_it": [
-      "Crea Prismarine Brick Botany Pot (crafting).",
+      "Crea Prismarine Brick Botany Pot (fabbricazione).",
       "Ingredienti: Mattoni di prismarino, Vaso da fiori"
      ],
      "depth": 5,
@@ -6658,13 +6659,13 @@
      "ns": "botanypots",
      "item": "botanypots:end_stone_bricks_botany_pot",
      "title": "Craft: End Stone Brick Botany Pot",
-     "title_it": "Crea: End Stone Brick Botany Pot",
+     "title_it": "Crea: End Pietra Mattone Botany Pot",
      "description": [
       "Make End Stone Brick Botany Pot (crafting).",
       "From: End Stone Bricks, Flower Pot"
      ],
      "description_it": [
-      "Crea End Stone Brick Botany Pot (crafting).",
+      "Crea End Stone Brick Botany Pot (fabbricazione).",
       "Ingredienti: Mattoni di pietra dell'End, Vaso da fiori"
      ],
      "depth": 6,
@@ -6698,13 +6699,13 @@
      "ns": "botanypots",
      "item": "botanypots:quartz_bricks_botany_pot",
      "title": "Craft: Quartz Brick Botany Pot",
-     "title_it": "Crea: Quartz Brick Botany Pot",
+     "title_it": "Crea: Quartz Mattone Botany Pot",
      "description": [
       "Make Quartz Brick Botany Pot (crafting).",
       "From: Quartz Bricks, Flower Pot"
      ],
      "description_it": [
-      "Crea Quartz Brick Botany Pot (crafting).",
+      "Crea Quartz Brick Botany Pot (fabbricazione).",
       "Ingredienti: Mattoni di quarzo, Vaso da fiori"
      ],
      "depth": 6,
@@ -6738,13 +6739,13 @@
      "ns": "botanypots",
      "item": "botanypots:stone_bricks_botany_pot",
      "title": "Craft: Stone Brick Botany Pot",
-     "title_it": "Crea: Stone Brick Botany Pot",
+     "title_it": "Crea: Pietra Mattone Botany Pot",
      "description": [
       "Make Stone Brick Botany Pot (crafting).",
       "From: Stone Bricks, Flower Pot"
      ],
      "description_it": [
-      "Crea Stone Brick Botany Pot (crafting).",
+      "Crea Stone Brick Botany Pot (fabbricazione).",
       "Ingredienti: Mattoni di pietra, Vaso da fiori"
      ],
      "depth": 6,
@@ -6778,13 +6779,13 @@
      "ns": "botanypots",
      "item": "botanypots:mossy_stone_bricks_botany_pot",
      "title": "Craft: Mossy Stone Brick Botany Pot",
-     "title_it": "Crea: Mossy Stone Brick Botany Pot",
+     "title_it": "Crea: Mossy Pietra Mattone Botany Pot",
      "description": [
       "Make Mossy Stone Brick Botany Pot (crafting).",
       "From: Mossy Stone Bricks, Flower Pot"
      ],
      "description_it": [
-      "Crea Mossy Stone Brick Botany Pot (crafting).",
+      "Crea Mossy Stone Brick Botany Pot (fabbricazione).",
       "Ingredienti: Mattoni di pietra muschiosi, Vaso da fiori"
      ],
      "depth": 7,
@@ -6824,7 +6825,7 @@
       "From: Red Glazed Terracotta, Flower Pot"
      ],
      "description_it": [
-      "Crea Red Glazed Botany Pot (crafting).",
+      "Crea Red Glazed Botany Pot (fabbricazione).",
       "Ingredienti: Terracotta smaltata rossa, Vaso da fiori"
      ],
      "depth": 7,
@@ -6863,7 +6864,7 @@
       "From: Red Concrete, Flower Pot"
      ],
      "description_it": [
-      "Crea Red Concrete Botany Pot (crafting).",
+      "Crea Red Concrete Botany Pot (fabbricazione).",
       "Ingredienti: Calcestruzzo rosso, Vaso da fiori"
      ],
      "depth": 9,
@@ -6897,13 +6898,13 @@
      "ns": "botanypots",
      "item": "botanypots:tuff_bricks_botany_pot",
      "title": "Craft: Tuff Brick Botany Pot",
-     "title_it": "Crea: Tuff Brick Botany Pot",
+     "title_it": "Crea: Tuff Mattone Botany Pot",
      "description": [
       "Make Tuff Brick Botany Pot (crafting).",
       "From: Tuff Bricks, Flower Pot"
      ],
      "description_it": [
-      "Crea Tuff Brick Botany Pot (crafting).",
+      "Crea Tuff Brick Botany Pot (fabbricazione).",
       "Ingredienti: Mattoni di tufo, Vaso da fiori"
      ],
      "depth": 9,
@@ -6937,13 +6938,13 @@
      "ns": "botanypots",
      "item": "botanypots:mud_bricks_botany_pot",
      "title": "Craft: Mud Brick Botany Pot",
-     "title_it": "Crea: Mud Brick Botany Pot",
+     "title_it": "Crea: Mud Mattone Botany Pot",
      "description": [
       "Make Mud Brick Botany Pot (crafting).",
       "From: Mud Bricks, Flower Pot"
      ],
      "description_it": [
-      "Crea Mud Brick Botany Pot (crafting).",
+      "Crea Mud Brick Botany Pot (fabbricazione).",
       "Ingredienti: Mattoni di fango, Vaso da fiori"
      ],
      "depth": 11,
@@ -6977,13 +6978,13 @@
      "ns": "botanypots",
      "item": "botanypots:bricks_hopper_botany_pot",
      "title": "Craft: Brick Hopper Botany Pot",
-     "title_it": "Crea: Brick Hopper Botany Pot",
+     "title_it": "Crea: Mattone Hopper Botany Pot",
      "description": [
       "Make Brick Hopper Botany Pot (crafting).",
       "From: Hopper, Brick Botany Pot"
      ],
      "description_it": [
-      "Crea Brick Hopper Botany Pot (crafting).",
+      "Crea Brick Hopper Botany Pot (fabbricazione).",
       "Ingredienti: Tramoggia, Brick Botany Pot"
      ],
      "depth": 18,
@@ -7017,13 +7018,13 @@
      "ns": "botanypots",
      "item": "botanypots:mud_bricks_hopper_botany_pot",
      "title": "Craft: Mud Brick Hopper Botany Pot",
-     "title_it": "Crea: Mud Brick Hopper Botany Pot",
+     "title_it": "Crea: Mud Mattone Hopper Botany Pot",
      "description": [
       "Make Mud Brick Hopper Botany Pot (crafting).",
       "From: Hopper, Mud Brick Botany Pot"
      ],
      "description_it": [
-      "Crea Mud Brick Hopper Botany Pot (crafting).",
+      "Crea Mud Brick Hopper Botany Pot (fabbricazione).",
       "Ingredienti: Tramoggia, Mud Brick Botany Pot"
      ],
      "depth": 18,
@@ -7063,7 +7064,7 @@
       "From: Hopper, Botany Pot"
      ],
      "description_it": [
-      "Crea Hopper Botany Pot (crafting).",
+      "Crea Hopper Botany Pot (fabbricazione).",
       "Ingredienti: Tramoggia, Botany Pot"
      ],
      "depth": 18,
@@ -7097,13 +7098,13 @@
      "ns": "bronze",
      "item": "bronze:raw_tin_block",
      "title": "Craft: Block of Raw Tin",
-     "title_it": "Crea: Block of Raw Tin",
+     "title_it": "Crea: Blocco of Grezzo Tin",
      "description": [
       "Make Block of Raw Tin (crafting).",
       "From: Raw Tin"
      ],
      "description_it": [
-      "Crea Block of Raw Tin (crafting).",
+      "Crea Block of Raw Tin (fabbricazione).",
       "Ingredienti: Raw Tin"
      ],
      "depth": 1,
@@ -7135,13 +7136,13 @@
      "ns": "bronze",
      "item": "bronze:tin_block",
      "title": "Craft: Block of Tin",
-     "title_it": "Crea: Block of Tin",
+     "title_it": "Crea: Blocco of Tin",
      "description": [
       "Make Block of Tin (crafting).",
       "From: Tin Ingot"
      ],
      "description_it": [
-      "Crea Block of Tin (crafting).",
+      "Crea Block of Tin (fabbricazione).",
       "Ingredienti: Tin Ingot"
      ],
      "depth": 22,
@@ -7179,7 +7180,7 @@
       "From: Glass, Tin Ingot"
      ],
      "description_it": [
-      "Crea Tin Framed Glass (crafting).",
+      "Crea Tin Framed Glass (fabbricazione).",
       "Ingredienti: Vetro, Tin Ingot"
      ],
      "depth": 22,
@@ -7213,13 +7214,13 @@
      "ns": "bronze",
      "item": "bronze:tin_nugget",
      "title": "Craft: Tin Nugget (Bronze)",
-     "title_it": "Crea: Tin Nugget (Bronze)",
+     "title_it": "Crea: Tin Pepita (Bronze)",
      "description": [
       "Make Tin Nugget (crafting).",
       "From: Tin Ingot"
      ],
      "description_it": [
-      "Crea Tin Nugget (crafting).",
+      "Crea Tin Nugget (fabbricazione).",
       "Ingredienti: Tin Ingot"
      ],
      "depth": 22,
@@ -7257,12 +7258,12 @@
       "From: Block of Tin"
      ],
      "description_it": [
-      "Crea Chiseled Tin (stonecutting).",
+      "Crea Chiseled Tin (tagliapietre).",
       "Ingredienti: Block of Tin"
      ],
      "depth": 23,
      "ingredients": [
-      "bronze:tin_block"
+      "bronze:cut_tin"
      ],
      "tasks": [
       {
@@ -7291,16 +7292,16 @@
      "title": "Craft: Cut Tin",
      "title_it": "Crea: Cut Tin",
      "description": [
-      "Make Cut Tin (stonecutting).",
+      "Make Cut Tin (crafting).",
       "From: Block of Tin"
      ],
      "description_it": [
-      "Crea Cut Tin (stonecutting).",
+      "Crea Cut Tin (fabbricazione).",
       "Ingredienti: Block of Tin"
      ],
      "depth": 23,
      "ingredients": [
-      "bronze:tin_block"
+      "bronze:tin_ingot"
      ],
      "tasks": [
       {
@@ -7333,7 +7334,7 @@
       "From: Cut Tin"
      ],
      "description_it": [
-      "Crea Tin Tiles (stonecutting).",
+      "Crea Tin Tiles (tagliapietre).",
       "Ingredienti: Cut Tin"
      ],
      "depth": 24,
@@ -7371,7 +7372,7 @@
       "From: Warped Planks, Copper Ingot"
      ],
      "description_it": [
-      "Crea Dynasty Door (crafting).",
+      "Crea Dynasty Door (fabbricazione).",
       "Ingredienti: Assi distorte, Lingotto di rame"
      ],
      "depth": 21,
@@ -7410,7 +7411,7 @@
       "From: Paper, Copper Ingot"
      ],
      "description_it": [
-      "Crea Filing Box (crafting).",
+      "Crea Filing Box (fabbricazione).",
       "Ingredienti: Carta, Lingotto di rame"
      ],
      "depth": 21,
@@ -7450,7 +7451,7 @@
       "From: Heart of the Sea, Copper Ingot"
      ],
      "description_it": [
-      "Crea Mermaid Pearl (crafting).",
+      "Crea Mermaid Pearl (fabbricazione).",
       "Ingredienti: Cuore del mare, Lingotto di rame"
      ],
      "depth": 21,
@@ -7489,7 +7490,7 @@
       "From: Copper Ingot, Soul Lantern"
      ],
      "description_it": [
-      "Crea Steampunk Lamp (crafting).",
+      "Crea Steampunk Lamp (fabbricazione).",
       "Ingredienti: Lingotto di rame, Lanterna delle anime"
      ],
      "depth": 21,
@@ -7523,13 +7524,13 @@
      "ns": "cluttered",
      "item": "cluttered:watering_can_copper",
      "title": "Craft: Copper Watering Can",
-     "title_it": "Crea: Copper Watering Can",
+     "title_it": "Crea: Rame Watering Can",
      "description": [
       "Make Copper Watering Can (crafting).",
       "From: Copper Ingot, Bowl"
      ],
      "description_it": [
-      "Crea Copper Watering Can (crafting).",
+      "Crea Copper Watering Can (fabbricazione).",
       "Ingredienti: Lingotto di rame, Ciotola"
      ],
      "depth": 21,
@@ -7569,7 +7570,7 @@
       "From: Lightning Rod, Red Mushroom Cap, Tinted Glass, Redstone Dust"
      ],
      "description_it": [
-      "Crea Red Mushroom TV (crafting).",
+      "Crea Red Mushroom TV (fabbricazione).",
       "Ingredienti: Parafulmine, Red Mushroom Cap, Vetro oscurato, Polvere di redstone"
      ],
      "depth": 22,
@@ -7606,13 +7607,13 @@
      "ns": "constructionstick",
      "item": "constructionstick:copper_stick",
      "title": "Craft: Copper Stick",
-     "title_it": "Crea: Copper Stick",
+     "title_it": "Crea: Rame Stick",
      "description": [
       "Make Copper Stick (crafting).",
       "From: Copper Ingot, Stick"
      ],
      "description_it": [
-      "Crea Copper Stick (crafting).",
+      "Crea Copper Stick (fabbricazione).",
       "Ingredienti: Lingotto di rame, Bastone"
      ],
      "depth": 21,
@@ -7652,7 +7653,7 @@
       "From: Copper Ingot, Compass"
      ],
      "description_it": [
-      "Crea Fluid Gauge (crafting).",
+      "Crea Fluid Gauge (fabbricazione).",
       "Ingredienti: Lingotto di rame, Bussola"
      ],
      "depth": 21,
@@ -7685,13 +7686,13 @@
      "ns": "dramaticdoors",
      "item": "dramaticdoors:short_river_door",
      "title": "Craft: Short River Door",
-     "title_it": "Crea: Short River Door",
+     "title_it": "Crea: Short Fiume Door",
      "description": [
       "Make Short River Door (stonecutting).",
       "From: River Door"
      ],
      "description_it": [
-      "Crea Short River Door (stonecutting).",
+      "Crea Short River Door (tagliapietre).",
       "Ingredienti: Porta del fiume"
      ],
      "depth": 4,
@@ -7729,7 +7730,7 @@
       "From: Tooth Door"
      ],
      "description_it": [
-      "Crea Short Tooth Door (stonecutting).",
+      "Crea Short Tooth Door (tagliapietre).",
       "Ingredienti: Porta di zanne"
      ],
      "depth": 4,
@@ -7761,13 +7762,13 @@
      "ns": "dramaticdoors",
      "item": "dramaticdoors:tall_river_door",
      "title": "Craft: Tall River Door",
-     "title_it": "Crea: Tall River Door",
+     "title_it": "Crea: Tall Fiume Door",
      "description": [
       "Make Tall River Door (crafting).",
       "From: River Door"
      ],
      "description_it": [
-      "Crea Tall River Door (crafting).",
+      "Crea Tall River Door (fabbricazione).",
       "Ingredienti: Porta del fiume"
      ],
      "depth": 4,
@@ -7805,7 +7806,7 @@
       "From: Tooth Door"
      ],
      "description_it": [
-      "Crea Tall Tooth Door (crafting).",
+      "Crea Tall Tooth Door (fabbricazione).",
       "Ingredienti: Porta di zanne"
      ],
      "depth": 4,
@@ -7843,7 +7844,7 @@
       "From: Driftwood Door"
      ],
      "description_it": [
-      "Crea Short Driftwood Door (stonecutting).",
+      "Crea Short Driftwood Door (tagliapietre).",
       "Ingredienti: Porta di legno alla deriva"
      ],
      "depth": 5,
@@ -7881,7 +7882,7 @@
       "From: Driftwood Door"
      ],
      "description_it": [
-      "Crea Tall Driftwood Door (crafting).",
+      "Crea Tall Driftwood Door (fabbricazione).",
       "Ingredienti: Porta di legno alla deriva"
      ],
      "depth": 5,
@@ -7919,7 +7920,7 @@
       "From: Copper Ingot, Wooden Silo"
      ],
      "description_it": [
-      "Crea Silo di rame (crafting).",
+      "Crea Silo di rame (fabbricazione).",
       "Ingredienti: Lingotto di rame, Silo di legno"
      ],
      "depth": 21,
@@ -7952,13 +7953,13 @@
      "ns": "framedblocks",
      "item": "framedblocks:framed_collapsible_copycat_block",
      "title": "Craft: Framed Collapsible Copycat Block",
-     "title_it": "Crea: Framed Collapsible Copycat Block",
+     "title_it": "Crea: Framed Collapsible Copycat Blocco",
      "description": [
       "Make Framed Collapsible Copycat Block (crafting).",
       "From: Framed Cube, Copper Ingot"
      ],
      "description_it": [
-      "Crea Framed Collapsible Copycat Block (crafting).",
+      "Crea Framed Collapsible Copycat Block (fabbricazione).",
       "Ingredienti: Framed Cube, Lingotto di rame"
      ],
      "depth": 21,
@@ -7992,13 +7993,13 @@
      "ns": "friendsandfoes",
      "item": "friendsandfoes:waxed_lightning_rod",
      "title": "Craft: Waxed Lightning Rod",
-     "title_it": "Crea: Waxed Lightning Rod",
+     "title_it": "Crea: Waxed Lightning Barra",
      "description": [
       "Make Waxed Lightning Rod (crafting).",
       "From: Lightning Rod, Honeycomb"
      ],
      "description_it": [
-      "Crea Waxed Lightning Rod (crafting).",
+      "Crea Waxed Lightning Rod (fabbricazione).",
       "Ingredienti: Parafulmine, Favo"
      ],
      "depth": 22,
@@ -8038,7 +8039,7 @@
       "From: Stick, Copper Ingot"
      ],
      "description_it": [
-      "Crea Bollitore da tè in rame (crafting).",
+      "Crea Bollitore da tè in rame (fabbricazione).",
       "Ingredienti: Bastone, Lingotto di rame"
      ],
      "depth": 21,
@@ -8072,13 +8073,13 @@
      "ns": "ironfurnaces",
      "item": "ironfurnaces:upgrade_unobtainium",
      "title": "Craft: Vibranium to Unobtainium Furnace Upgrade",
-     "title_it": "Crea: Vibranium to Unobtainium Furnace Upgrade",
+     "title_it": "Crea: Vibranium to Unobtainium Fornace Upgrade",
      "description": [
       "Make Vibranium to Unobtainium Furnace Upgrade (crafting).",
       "From: Barrier"
      ],
      "description_it": [
-      "Crea Vibranium to Unobtainium Furnace Upgrade (crafting).",
+      "Crea Vibranium to Unobtainium Furnace Upgrade (fabbricazione).",
       "Ingredienti: Barriera"
      ],
      "depth": 1,
@@ -8110,13 +8111,13 @@
      "ns": "ironfurnaces",
      "item": "ironfurnaces:upgrade_vibranium",
      "title": "Craft: Allthemodium to Vibranium Furnace Upgrade",
-     "title_it": "Crea: Allthemodium to Vibranium Furnace Upgrade",
+     "title_it": "Crea: Allthemodium to Vibranium Fornace Upgrade",
      "description": [
       "Make Allthemodium to Vibranium Furnace Upgrade (crafting).",
       "From: Barrier"
      ],
      "description_it": [
-      "Crea Allthemodium to Vibranium Furnace Upgrade (crafting).",
+      "Crea Allthemodium to Vibranium Furnace Upgrade (fabbricazione).",
       "Ingredienti: Barriera"
      ],
      "depth": 1,
@@ -8148,13 +8149,13 @@
      "ns": "ironfurnaces",
      "item": "ironfurnaces:augment_factory",
      "title": "Craft: Augment: Factory",
-     "title_it": "Crea: Augment: Factory",
+     "title_it": "Crea: Augment: Fabbrica",
      "description": [
       "Make Augment: Factory (crafting).",
       "From: Andesite, Redstone Dust, Paper, Piston"
      ],
      "description_it": [
-      "Crea Augment: Factory (crafting).",
+      "Crea Augment: Factory (fabbricazione).",
       "Ingredienti: Andesite, Polvere di redstone, Carta, Pistone"
      ],
      "depth": 17,
@@ -8191,13 +8192,13 @@
      "ns": "ironfurnaces",
      "item": "ironfurnaces:augment_generator",
      "title": "Craft: Augment: Generator",
-     "title_it": "Crea: Augment: Generator",
+     "title_it": "Crea: Augment: Generatore",
      "description": [
       "Make Augment: Generator (crafting).",
       "From: Andesite, Redstone Dust, Paper, Redstone Repeater"
      ],
      "description_it": [
-      "Crea Augment: Generator (crafting).",
+      "Crea Augment: Generator (fabbricazione).",
       "Ingredienti: Andesite, Polvere di redstone, Carta, Ripetitore di redstone"
      ],
      "depth": 19,
@@ -8234,13 +8235,13 @@
      "ns": "ironfurnaces",
      "item": "ironfurnaces:gold_furnace",
      "title": "Craft: Golden Furnace",
-     "title_it": "Crea: Golden Furnace",
+     "title_it": "Crea: Dorato Fornace",
      "description": [
       "Make Golden Furnace (crafting).",
       "From: Gold Ingot, Iron Furnace, Block of Gold"
      ],
      "description_it": [
-      "Crea Golden Furnace (crafting).",
+      "Crea Golden Furnace (fabbricazione).",
       "Ingredienti: Lingotto d'oro, Iron Furnace, Blocco d'oro"
      ],
      "depth": 19,
@@ -8275,13 +8276,13 @@
      "ns": "ironfurnaces",
      "item": "ironfurnaces:copper_furnace",
      "title": "Craft: Copper Furnace",
-     "title_it": "Crea: Copper Furnace",
+     "title_it": "Crea: Rame Fornace",
      "description": [
       "Make Copper Furnace (crafting).",
       "From: Copper Ingot, Furnace"
      ],
      "description_it": [
-      "Crea Copper Furnace (crafting).",
+      "Crea Copper Furnace (fabbricazione).",
       "Ingredienti: Lingotto di rame, Fornace"
      ],
      "depth": 21,
@@ -8315,13 +8316,13 @@
      "ns": "ironfurnaces",
      "item": "ironfurnaces:emerald_furnace",
      "title": "Craft: Emerald Furnace",
-     "title_it": "Crea: Emerald Furnace",
+     "title_it": "Crea: Smeraldo Fornace",
      "description": [
       "Make Emerald Furnace (crafting).",
       "From: Emerald, Diamond Furnace"
      ],
      "description_it": [
-      "Crea Emerald Furnace (crafting).",
+      "Crea Emerald Furnace (fabbricazione).",
       "Ingredienti: Smeraldo, Diamond Furnace"
      ],
      "depth": 21,
@@ -8354,13 +8355,13 @@
      "ns": "ironfurnaces",
      "item": "ironfurnaces:upgrade_copper",
      "title": "Craft: Stone to Copper Furnace Upgrade",
-     "title_it": "Crea: Stone to Copper Furnace Upgrade",
+     "title_it": "Crea: Pietra to Rame Fornace Upgrade",
      "description": [
       "Make Stone to Copper Furnace Upgrade (crafting).",
       "From: Copper Ingot, Blackstone"
      ],
      "description_it": [
-      "Crea Stone to Copper Furnace Upgrade (crafting).",
+      "Crea Stone to Copper Furnace Upgrade (fabbricazione).",
       "Ingredienti: Lingotto di rame, Pietranera"
      ],
      "depth": 21,
@@ -8394,13 +8395,13 @@
      "ns": "ironfurnaces",
      "item": "ironfurnaces:rainbow_core",
      "title": "Craft: Rainbow Core",
-     "title_it": "Crea: Rainbow Core",
+     "title_it": "Crea: Rainbow Nucleo",
      "description": [
       "Make Rainbow Core (crafting).",
       "From: Red Stained Glass, Orange Stained Glass, Yellow Stained Glass, Netherite Furnace, Green Stained Glass, Blue Stained Glass"
      ],
      "description_it": [
-      "Crea Rainbow Core (crafting).",
+      "Crea Rainbow Core (fabbricazione).",
       "Ingredienti: Vetro rosso, Vetro arancione, Vetro giallo, Netherite Furnace, Vetro verde, Vetro blu"
      ],
      "depth": 24,
@@ -8439,13 +8440,13 @@
      "ns": "ironfurnaces",
      "item": "ironfurnaces:million_furnace",
      "title": "Craft: Rainbow Furnace",
-     "title_it": "Crea: Rainbow Furnace",
+     "title_it": "Crea: Rainbow Fornace",
      "description": [
       "Make Rainbow Furnace (crafting).",
       "From: Rainbow Plating, Rainbow Core"
      ],
      "description_it": [
-      "Crea Rainbow Furnace (crafting).",
+      "Crea Rainbow Furnace (fabbricazione).",
       "Ingredienti: Rainbow Plating, Rainbow Core"
      ],
      "depth": 25,
@@ -8478,13 +8479,13 @@
      "ns": "mcwlights",
      "item": "mcwlights:copper_candle_holder",
      "title": "Craft: Copper Candle Holder",
-     "title_it": "Crea: Copper Candle Holder",
+     "title_it": "Crea: Rame Candle Holder",
      "description": [
       "Make Copper Candle Holder (crafting).",
       "From: String, Copper Ingot, Honeycomb"
      ],
      "description_it": [
-      "Crea Copper Candle Holder (crafting).",
+      "Crea Copper Candle Holder (fabbricazione).",
       "Ingredienti: Cordicella, Lingotto di rame, Favo"
      ],
      "depth": 21,
@@ -8519,13 +8520,13 @@
      "ns": "mcwlights",
      "item": "mcwlights:copper_chain",
      "title": "Craft: Copper Chain",
-     "title_it": "Crea: Copper Chain",
+     "title_it": "Crea: Rame Chain",
      "description": [
       "Make Copper Chain (crafting).",
       "From: Copper Ingot"
      ],
      "description_it": [
-      "Crea Copper Chain (crafting).",
+      "Crea Copper Chain (fabbricazione).",
       "Ingredienti: Lingotto di rame"
      ],
      "depth": 21,
@@ -8557,13 +8558,13 @@
      "ns": "mcwlights",
      "item": "mcwlights:copper_chandelier",
      "title": "Craft: Copper Chandelier",
-     "title_it": "Crea: Copper Chandelier",
+     "title_it": "Crea: Rame Chandelier",
      "description": [
       "Make Copper Chandelier (crafting).",
       "From: String, Copper Ingot, Honeycomb"
      ],
      "description_it": [
-      "Crea Copper Chandelier (crafting).",
+      "Crea Copper Chandelier (fabbricazione).",
       "Ingredienti: Cordicella, Lingotto di rame, Favo"
      ],
      "depth": 21,
@@ -8598,13 +8599,13 @@
      "ns": "mcwlights",
      "item": "mcwlights:copper_low_candle_holder",
      "title": "Craft: Copper Low Candle Holder",
-     "title_it": "Crea: Copper Low Candle Holder",
+     "title_it": "Crea: Rame Low Candle Holder",
      "description": [
       "Make Copper Low Candle Holder (crafting).",
       "From: String, Honeycomb, Copper Ingot"
      ],
      "description_it": [
-      "Crea Copper Low Candle Holder (crafting).",
+      "Crea Copper Low Candle Holder (fabbricazione).",
       "Ingredienti: Cordicella, Favo, Lingotto di rame"
      ],
      "depth": 21,
@@ -8639,13 +8640,13 @@
      "ns": "mcwlights",
      "item": "mcwlights:copper_small_chandelier",
      "title": "Craft: Copper Small Chandelier",
-     "title_it": "Crea: Copper Small Chandelier",
+     "title_it": "Crea: Rame Small Chandelier",
      "description": [
       "Make Copper Small Chandelier (crafting).",
       "From: String, Copper Ingot, Honeycomb"
      ],
      "description_it": [
-      "Crea Copper Small Chandelier (crafting).",
+      "Crea Copper Small Chandelier (fabbricazione).",
       "Ingredienti: Cordicella, Lingotto di rame, Favo"
      ],
      "depth": 21,
@@ -8680,13 +8681,13 @@
      "ns": "mcwlights",
      "item": "mcwlights:copper_wall_candle_holder",
      "title": "Craft: Copper Wall Candle Holder",
-     "title_it": "Crea: Copper Wall Candle Holder",
+     "title_it": "Crea: Rame Wall Candle Holder",
      "description": [
       "Make Copper Wall Candle Holder (crafting).",
       "From: String, Honeycomb, Copper Ingot"
      ],
      "description_it": [
-      "Crea Copper Wall Candle Holder (crafting).",
+      "Crea Copper Wall Candle Holder (fabbricazione).",
       "Ingredienti: Cordicella, Favo, Lingotto di rame"
      ],
      "depth": 21,
@@ -8727,7 +8728,7 @@
       "From: Embedded Ammonite"
      ],
      "description_it": [
-      "Crea Conchiglia di nautilo (smelting).",
+      "Crea Conchiglia di nautilo (fusione).",
       "Ingredienti: Fossile di ammonite"
      ],
      "depth": 1,
@@ -8765,7 +8766,7 @@
       "From: Kelp Block"
      ],
      "description_it": [
-      "Crea Alga (crafting).",
+      "Crea Alga (fabbricazione).",
       "Ingredienti: Blocco di alghe"
      ],
      "depth": 2,
@@ -8803,7 +8804,7 @@
       "From: Turtle Scute Block"
      ],
      "description_it": [
-      "Crea Scuto di tartaruga (crafting).",
+      "Crea Scuto di tartaruga (fabbricazione).",
       "Ingredienti: Blocco di scuto"
      ],
      "depth": 2,
@@ -8837,11 +8838,11 @@
      "title": "Craft: Waxed Copper Door",
      "title_it": "Crea: Porta di rame cerato",
      "description": [
-      "Make Waxed Copper Door (deploying).",
+      "Make Waxed Copper Door (crafting).",
       "From: Copper Door, Honeycomb Block"
      ],
      "description_it": [
-      "Crea Porta di rame cerato (deploying).",
+      "Crea Porta di rame cerato (fabbricazione).",
       "Ingredienti: Porta di rame, Blocco di favi"
      ],
      "depth": 2,
@@ -8876,11 +8877,11 @@
      "title": "Craft: Copper Door",
      "title_it": "Crea: Porta di rame",
      "description": [
-      "Make Copper Door (sandpaper polishing).",
+      "Make Copper Door (crafting).",
       "From: Waxed Copper Door"
      ],
      "description_it": [
-      "Crea Porta di rame (sandpaper polishing).",
+      "Crea Porta di rame (fabbricazione).",
       "Ingredienti: Porta di rame cerato"
      ],
      "depth": 3,
@@ -8914,12 +8915,12 @@
      "title": "Craft: Copper Bulb",
      "title_it": "Crea: Lampada di rame",
      "description": [
-      "Make Copper Bulb (charging).",
-      "From: Exposed Copper Bulb"
+      "Obtain Copper Bulb for your Age 3 workshop.",
+      "Explore the world or check the recipe viewer for available routes."
      ],
      "description_it": [
-      "Crea Lampada di rame (charging).",
-      "Ingredienti: Lampada di rame esposto"
+      "Ottieni Lampada di rame per la tua officina dell'Età del Rame.",
+      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
      ],
      "depth": 4,
      "ingredients": [
@@ -8956,7 +8957,7 @@
       "From: Raw Copper"
      ],
      "description_it": [
-      "Crea Blocco di rame grezzo (crafting).",
+      "Crea Blocco di rame grezzo (fabbricazione).",
       "Ingredienti: Rame grezzo"
      ],
      "depth": 17,
@@ -8994,7 +8995,7 @@
       "From: Raw Copper Bricks"
      ],
      "description_it": [
-      "Crea Blocco di rame (blasting).",
+      "Crea Blocco di rame (fusione in altoforno).",
       "Ingredienti: Mattoni di rame grezzo"
      ],
      "depth": 19,
@@ -9028,11 +9029,11 @@
      "title": "Craft: Waxed Block of Copper",
      "title_it": "Crea: Blocco di rame cerato",
      "description": [
-      "Make Waxed Block of Copper (deploying).",
+      "Make Waxed Block of Copper (crafting).",
       "From: Block of Copper, Honeycomb Block"
      ],
      "description_it": [
-      "Crea Blocco di rame cerato (deploying).",
+      "Crea Blocco di rame cerato (fabbricazione).",
       "Ingredienti: Blocco di rame, Blocco di favi"
      ],
      "depth": 20,
@@ -9072,7 +9073,7 @@
       "From: Feather, Copper Ingot, Stick"
      ],
      "description_it": [
-      "Crea Spazzola (crafting).",
+      "Crea Spazzola (fabbricazione).",
       "Ingredienti: Piuma, Lingotto di rame, Bastone"
      ],
      "depth": 21,
@@ -9113,7 +9114,7 @@
       "From: Copper Ingot"
      ],
      "description_it": [
-      "Crea Parafulmine (crafting).",
+      "Crea Parafulmine (fabbricazione).",
       "Ingredienti: Lingotto di rame"
      ],
      "depth": 21,
@@ -9145,13 +9146,13 @@
      "ns": "minersdelight",
      "item": "minersdelight:copper_carrot",
      "title": "Craft: Copper Carrot",
-     "title_it": "Crea: Copper Carrot",
+     "title_it": "Crea: Rame Carrot",
      "description": [
       "Make Copper Carrot (crafting).",
       "From: Copper Ingot, Cave Carrot"
      ],
      "description_it": [
-      "Crea Copper Carrot (crafting).",
+      "Crea Copper Carrot (fabbricazione).",
       "Ingredienti: Lingotto di rame, Cave Carrot"
      ],
      "depth": 21,
@@ -9184,13 +9185,13 @@
      "ns": "minersdelight",
      "item": "minersdelight:copper_cup",
      "title": "Craft: Copper Cup",
-     "title_it": "Crea: Copper Cup",
+     "title_it": "Crea: Rame Cup",
      "description": [
       "Make Copper Cup (crafting).",
       "From: Copper Ingot"
      ],
      "description_it": [
-      "Crea Copper Cup (crafting).",
+      "Crea Copper Cup (fabbricazione).",
       "Ingredienti: Lingotto di rame"
      ],
      "depth": 21,
@@ -9222,13 +9223,13 @@
      "ns": "minersdelight",
      "item": "minersdelight:copper_pot",
      "title": "Craft: Copper Pot",
-     "title_it": "Crea: Copper Pot",
+     "title_it": "Crea: Rame Pot",
      "description": [
       "Make Copper Pot (crafting).",
       "From: Wooden Shovel, Copper Ingot, Water Bucket"
      ],
      "description_it": [
-      "Crea Copper Pot (crafting).",
+      "Crea Copper Pot (fabbricazione).",
       "Ingredienti: Pala di legno, Lingotto di rame, Secchio d'acqua"
      ],
      "depth": 21,
@@ -9268,7 +9269,7 @@
       "From: Copper Ingot, String"
      ],
      "description_it": [
-      "Crea Whistle (crafting).",
+      "Crea Whistle (fabbricazione).",
       "Ingredienti: Lingotto di rame, Cordicella"
      ],
      "depth": 21,
@@ -9307,7 +9308,7 @@
       "From: Oak Sapling, Dark Oak Log, Compass"
      ],
      "description_it": [
-      "Crea Bussola della Natura (crafting).",
+      "Crea Bussola della Natura (fabbricazione).",
       "Ingredienti: Arboscello di quercia, Tronco di quercia scura, Bussola"
      ],
      "depth": 18,
@@ -9341,13 +9342,13 @@
      "ns": "notreepunchingremastered",
      "item": "notreepunchingremastered:copper_axe",
      "title": "Craft: Copper Axe (No Tree Punching Remastered)",
-     "title_it": "Crea: Copper Axe (No Tree Punching Remastered)",
+     "title_it": "Crea: Rame Ascia (No Tree Punching Remastered)",
      "description": [
       "Make Copper Axe (crafting).",
       "From: Copper Ingot, Stick"
      ],
      "description_it": [
-      "Crea Copper Axe (crafting).",
+      "Crea Copper Axe (fabbricazione).",
       "Ingredienti: Lingotto di rame, Bastone"
      ],
      "depth": 21,
@@ -9381,13 +9382,13 @@
      "ns": "notreepunchingremastered",
      "item": "notreepunchingremastered:copper_hoe",
      "title": "Craft: Copper Hoe (No Tree Punching Remastered)",
-     "title_it": "Crea: Copper Hoe (No Tree Punching Remastered)",
+     "title_it": "Crea: Rame Zappa (No Tree Punching Remastered)",
      "description": [
       "Make Copper Hoe (crafting).",
       "From: Copper Ingot, Stick"
      ],
      "description_it": [
-      "Crea Copper Hoe (crafting).",
+      "Crea Copper Hoe (fabbricazione).",
       "Ingredienti: Lingotto di rame, Bastone"
      ],
      "depth": 21,
@@ -9421,13 +9422,13 @@
      "ns": "notreepunchingremastered",
      "item": "notreepunchingremastered:copper_knife",
      "title": "Craft: Copper Knife (No Tree Punching Remastered)",
-     "title_it": "Crea: Copper Knife (No Tree Punching Remastered)",
+     "title_it": "Crea: Rame Knife (No Tree Punching Remastered)",
      "description": [
       "Make Copper Knife (crafting).",
       "From: Copper Ingot, Stick"
      ],
      "description_it": [
-      "Crea Copper Knife (crafting).",
+      "Crea Copper Knife (fabbricazione).",
       "Ingredienti: Lingotto di rame, Bastone"
      ],
      "depth": 21,
@@ -9461,13 +9462,13 @@
      "ns": "notreepunchingremastered",
      "item": "notreepunchingremastered:copper_pickaxe",
      "title": "Craft: Copper Pickaxe (No Tree Punching Remastered)",
-     "title_it": "Crea: Copper Pickaxe (No Tree Punching Remastered)",
+     "title_it": "Crea: Rame Piccone (No Tree Punching Remastered)",
      "description": [
       "Make Copper Pickaxe (crafting).",
       "From: Copper Ingot, Stick"
      ],
      "description_it": [
-      "Crea Copper Pickaxe (crafting).",
+      "Crea Copper Pickaxe (fabbricazione).",
       "Ingredienti: Lingotto di rame, Bastone"
      ],
      "depth": 21,
@@ -9501,13 +9502,13 @@
      "ns": "notreepunchingremastered",
      "item": "notreepunchingremastered:copper_saw",
      "title": "Craft: Copper Saw",
-     "title_it": "Crea: Copper Saw",
+     "title_it": "Crea: Rame Saw",
      "description": [
       "Make Copper Saw (crafting).",
       "From: Stick, Copper Ingot"
      ],
      "description_it": [
-      "Crea Copper Saw (crafting).",
+      "Crea Copper Saw (fabbricazione).",
       "Ingredienti: Bastone, Lingotto di rame"
      ],
      "depth": 21,
@@ -9541,13 +9542,13 @@
      "ns": "notreepunchingremastered",
      "item": "notreepunchingremastered:copper_shovel",
      "title": "Craft: Copper Shovel (No Tree Punching Remastered)",
-     "title_it": "Crea: Copper Shovel (No Tree Punching Remastered)",
+     "title_it": "Crea: Rame Pala (No Tree Punching Remastered)",
      "description": [
       "Make Copper Shovel (crafting).",
       "From: Copper Ingot, Stick"
      ],
      "description_it": [
-      "Crea Copper Shovel (crafting).",
+      "Crea Copper Shovel (fabbricazione).",
       "Ingredienti: Lingotto di rame, Bastone"
      ],
      "depth": 21,
@@ -9581,13 +9582,13 @@
      "ns": "notreepunchingremastered",
      "item": "notreepunchingremastered:copper_sword",
      "title": "Craft: Copper Sword (No Tree Punching Remastered)",
-     "title_it": "Crea: Copper Sword (No Tree Punching Remastered)",
+     "title_it": "Crea: Rame Spada (No Tree Punching Remastered)",
      "description": [
       "Make Copper Sword (crafting).",
       "From: Copper Ingot, Stick"
      ],
      "description_it": [
-      "Crea Copper Sword (crafting).",
+      "Crea Copper Sword (fabbricazione).",
       "Ingredienti: Lingotto di rame, Bastone"
      ],
      "depth": 21,
@@ -9627,7 +9628,7 @@
       "From: Copper Ingot, Stick"
      ],
      "description_it": [
-      "Crea Ascia di rame (crafting).",
+      "Crea Ascia di rame (fabbricazione).",
       "Ingredienti: Lingotto di rame, Bastone"
      ],
      "depth": 21,
@@ -9667,7 +9668,7 @@
       "From: Copper Ingot"
      ],
      "description_it": [
-      "Crea Stivali di rame (crafting).",
+      "Crea Stivali di rame (fabbricazione).",
       "Ingredienti: Lingotto di rame"
      ],
      "depth": 21,
@@ -9705,7 +9706,7 @@
       "From: Copper Ingot, Stick"
      ],
      "description_it": [
-      "Crea Pugnale di rame (crafting).",
+      "Crea Pugnale di rame (fabbricazione).",
       "Ingredienti: Lingotto di rame, Bastone"
      ],
      "depth": 21,
@@ -9745,7 +9746,7 @@
       "From: Copper Ingot, Stick"
      ],
      "description_it": [
-      "Crea Alabarda di rame (crafting).",
+      "Crea Alabarda di rame (fabbricazione).",
       "Ingredienti: Lingotto di rame, Bastone"
      ],
      "depth": 21,
@@ -9785,7 +9786,7 @@
       "From: Copper Ingot"
      ],
      "description_it": [
-      "Crea Elmo di rame (crafting).",
+      "Crea Elmo di rame (fabbricazione).",
       "Ingredienti: Lingotto di rame"
      ],
      "depth": 21,
@@ -9823,7 +9824,7 @@
       "From: Copper Ingot, Stick"
      ],
      "description_it": [
-      "Crea Zappa di rame (crafting).",
+      "Crea Zappa di rame (fabbricazione).",
       "Ingredienti: Lingotto di rame, Bastone"
      ],
      "depth": 21,
@@ -9863,7 +9864,7 @@
       "From: Copper Ingot, Stick"
      ],
      "description_it": [
-      "Crea Piccone di rame (crafting).",
+      "Crea Piccone di rame (fabbricazione).",
       "Ingredienti: Lingotto di rame, Bastone"
      ],
      "depth": 21,
@@ -9903,7 +9904,7 @@
       "From: Copper Ingot, Stick"
      ],
      "description_it": [
-      "Crea Pala di rame (crafting).",
+      "Crea Pala di rame (fabbricazione).",
       "Ingredienti: Lingotto di rame, Bastone"
      ],
      "depth": 21,
@@ -9977,7 +9978,7 @@
       "From: Copper Ingot, Stick"
      ],
      "description_it": [
-      "Crea Lancia di rame (crafting).",
+      "Crea Lancia di rame (fabbricazione).",
       "Ingredienti: Lingotto di rame, Bastone"
      ],
      "depth": 21,
@@ -10017,7 +10018,7 @@
       "From: Copper Ingot, Stick"
      ],
      "description_it": [
-      "Crea Spada di rame (crafting).",
+      "Crea Spada di rame (fabbricazione).",
       "Ingredienti: Lingotto di rame, Bastone"
      ],
      "depth": 21,
@@ -10057,7 +10058,7 @@
       "From: Dark Oak Log, Smelting Upgrade"
      ],
      "description_it": [
-      "Crea Smoking Upgrade (crafting).",
+      "Crea Smoking Upgrade (fabbricazione).",
       "Ingredienti: Tronco di quercia scura, Smelting Upgrade"
      ],
      "depth": 19,
@@ -10096,7 +10097,7 @@
       "From: Block of Copper, Upgrade Base"
      ],
      "description_it": [
-      "Crea Stack Upgrade Starter Tier (crafting).",
+      "Crea Stack Upgrade Starter Tier (fabbricazione).",
       "Ingredienti: Blocco di rame, Upgrade Base"
      ],
      "depth": 20,
@@ -10129,13 +10130,13 @@
      "ns": "sophisticatedbackpacks",
      "item": "sophisticatedbackpacks:copper_backpack",
      "title": "Craft: Copper Backpack",
-     "title_it": "Crea: Copper Backpack",
+     "title_it": "Crea: Rame Backpack",
      "description": [
       "Make Copper Backpack (crafting).",
       "From: Copper Ingot, Backpack"
      ],
      "description_it": [
-      "Crea Copper Backpack (crafting).",
+      "Crea Copper Backpack (fabbricazione).",
       "Ingredienti: Lingotto di rame, Backpack"
      ],
      "depth": 21,
@@ -10175,7 +10176,7 @@
       "From: Tripwire Hook, Coil, Copper Ingot"
      ],
      "description_it": [
-      "Crea Arpione (crafting).",
+      "Crea Arpione (fabbricazione).",
       "Ingredienti: Gancio per filo d'inciampo, Corda, Lingotto di rame"
      ],
      "depth": 21,
@@ -10215,7 +10216,7 @@
       "From: Copper Ingot, Redstone Dust"
      ],
      "description_it": [
-      "Crea Altimeter (crafting).",
+      "Crea Altimeter (fabbricazione).",
       "Ingredienti: Lingotto di rame, Polvere di redstone"
      ],
      "depth": 21,
@@ -10255,7 +10256,7 @@
       "From: Copper Ingot, Block of Redstone"
      ],
      "description_it": [
-      "Crea Blocco di ingranaggi (crafting).",
+      "Crea Blocco di ingranaggi (fabbricazione).",
       "Ingredienti: Lingotto di rame, Blocco di redstone"
      ],
      "depth": 21,
@@ -10295,7 +10296,7 @@
       "From: Copper Ingot, Lumisene Bottle"
      ],
      "description_it": [
-      "Crea Fire Pit (crafting).",
+      "Crea Fire Pit (fabbricazione).",
       "Ingredienti: Lingotto di rame, Lumisene Bottle"
      ],
      "depth": 21,
@@ -10334,7 +10335,7 @@
       "From: Oak Planks, Cobblestone, Copper Ingot, Redstone Dust"
      ],
      "description_it": [
-      "Crea Piattaforma girevole (crafting).",
+      "Crea Piattaforma girevole (fabbricazione).",
       "Ingredienti: Assi di quercia, Pietrisco, Lingotto di rame, Polvere di redstone"
      ],
      "depth": 21,
@@ -10377,7 +10378,7 @@
       "From: Copper Ingot"
      ],
      "description_it": [
-      "Crea Chiave inglese (crafting).",
+      "Crea Chiave inglese (fabbricazione).",
       "Ingredienti: Lingotto di rame"
      ],
      "depth": 21,
@@ -10409,13 +10410,13 @@
      "ns": "suppsquared",
      "item": "suppsquared:copper_lantern",
      "title": "Craft: Copper Lantern",
-     "title_it": "Crea: Copper Lantern",
+     "title_it": "Crea: Rame Lantern",
      "description": [
       "Make Copper Lantern (crafting).",
       "From: Copper Ingot, Fish Oil"
      ],
      "description_it": [
-      "Crea Copper Lantern (crafting).",
+      "Crea Copper Lantern (fabbricazione).",
       "Ingredienti: Lingotto di rame, Olio di pesce"
      ],
      "depth": 21,
@@ -10449,13 +10450,13 @@
      "ns": "suppsquared",
      "item": "suppsquared:copper_plaque",
      "title": "Craft: Copper Plaque",
-     "title_it": "Crea: Copper Plaque",
+     "title_it": "Crea: Rame Plaque",
      "description": [
       "Make Copper Plaque (crafting).",
       "From: Copper Ingot"
      ],
      "description_it": [
-      "Crea Copper Plaque (crafting).",
+      "Crea Copper Plaque (fabbricazione).",
       "Ingredienti: Lingotto di rame"
      ],
      "depth": 21,
@@ -10493,7 +10494,7 @@
       "From: Obsidian, Glass Pane, Glowstone, Black Dye"
      ],
      "description_it": [
-      "Crea Lampada Terrorizzata (crafting).",
+      "Crea Lampada Terrorizzata (fabbricazione).",
       "Ingredienti: Ossidiana, Pannello di vetro, Luminite, Colorante nero"
      ],
      "depth": 9,
@@ -10528,13 +10529,13 @@
      "ns": "toughasnails",
      "item": "toughasnails:empty_copper_canteen",
      "title": "Craft: Empty Copper Canteen",
-     "title_it": "Crea: Empty Copper Canteen",
+     "title_it": "Crea: Empty Rame Canteen",
      "description": [
       "Make Empty Copper Canteen (crafting).",
       "From: Copper Ingot"
      ],
      "description_it": [
-      "Crea Empty Copper Canteen (crafting).",
+      "Crea Empty Copper Canteen (fabbricazione).",
       "Ingredienti: Lingotto di rame"
      ],
      "depth": 21,
@@ -10572,7 +10573,7 @@
       "From: Copper Ingot, Redstone Dust"
      ],
      "description_it": [
-      "Crea Thermometer (crafting).",
+      "Crea Thermometer (fabbricazione).",
       "Ingredienti: Lingotto di rame, Polvere di redstone"
      ],
      "depth": 21,
@@ -10612,7 +10613,7 @@
       "From: Glass, Copper Ingot, Oak Planks"
      ],
      "description_it": [
-      "Crea Purificatore d'acqua (crafting).",
+      "Crea Purificatore d'acqua (fabbricazione).",
       "Ingredienti: Vetro, Lingotto di rame, Assi di quercia"
      ],
      "depth": 21,
@@ -10647,7 +10648,7 @@
    "slug": "resources_0",
    "title": "Resources",
    "title_it": "Risorse",
-   "icon": "minecraft:raw_iron",
+   "icon": "minecraft:copper_ingot",
    "quests": [
     {
      "kind": "entry",
@@ -10672,7 +10673,7 @@
      "depends_on": [
       "a03_start"
      ],
-     "icon": "minecraft:raw_iron",
+     "icon": "minecraft:copper_ingot",
      "depth": -1
     },
     {
@@ -10682,7 +10683,7 @@
      "ns": "bronze",
      "item": "bronze:raw_tin",
      "title": "Gather: Raw Tin (Bronze)",
-     "title_it": "Raccogli: Raw Tin (Bronze)",
+     "title_it": "Raccogli: Grezzo Tin (Bronze)",
      "description": [
       "Collect 8 Raw Tin.",
       "Raw materials feed every recipe of this Age."
@@ -10709,7 +10710,7 @@
      "depends_on": [
       "cx_a03_resources_0_entry"
      ],
-     "icon": "bronze:raw_tin"
+     "icon": "minecraft:copper_ingot"
     },
     {
      "kind": "resources",
@@ -10718,7 +10719,7 @@
      "ns": "bronze",
      "item": "bronze:tin_ingot",
      "title": "Gather: Tin Ingot (Bronze)",
-     "title_it": "Raccogli: Tin Ingot (Bronze)",
+     "title_it": "Raccogli: Tin Lingotto (Bronze)",
      "description": [
       "Collect 8 Tin Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -10745,7 +10746,7 @@
      "depends_on": [
       "cx_a03_resources_0_entry"
      ],
-     "icon": "bronze:tin_ingot"
+     "icon": "minecraft:copper_ingot"
     },
     {
      "kind": "resources",
@@ -10754,7 +10755,7 @@
      "ns": "galosphere",
      "item": "galosphere:palladium_ingot",
      "title": "Gather: Palladium Ingot",
-     "title_it": "Raccogli: Palladium Ingot",
+     "title_it": "Raccogli: Palladium Lingotto",
      "description": [
       "Collect 8 Palladium Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -10781,7 +10782,7 @@
      "depends_on": [
       "cx_a03_resources_0_entry"
      ],
-     "icon": "galosphere:palladium_ingot"
+     "icon": "minecraft:copper_ingot"
     },
     {
      "kind": "resources",
@@ -10790,7 +10791,7 @@
      "ns": "galosphere",
      "item": "galosphere:raw_palladium",
      "title": "Gather: Raw Palladium",
-     "title_it": "Raccogli: Raw Palladium",
+     "title_it": "Raccogli: Grezzo Palladium",
      "description": [
       "Collect 8 Raw Palladium.",
       "Raw materials feed every recipe of this Age."
@@ -10817,7 +10818,7 @@
      "depends_on": [
       "cx_a03_resources_0_entry"
      ],
-     "icon": "galosphere:raw_palladium"
+     "icon": "minecraft:copper_ingot"
     },
     {
      "kind": "resources",
@@ -10889,7 +10890,7 @@
      "depends_on": [
       "cx_a03_resources_0_entry"
      ],
-     "icon": "minecraft:raw_copper"
+     "icon": "minecraft:copper_ingot"
     },
     {
      "kind": "resources",
@@ -10898,7 +10899,7 @@
      "ns": "spelunkery",
      "item": "spelunkery:dust",
      "title": "Gather: Dust",
-     "title_it": "Raccogli: Dust",
+     "title_it": "Raccogli: Polvere",
      "description": [
       "Collect 8 Dust.",
       "Raw materials feed every recipe of this Age."
@@ -10925,7 +10926,7 @@
      "depends_on": [
       "cx_a03_resources_0_entry"
      ],
-     "icon": "spelunkery:dust"
+     "icon": "minecraft:copper_ingot"
     },
     {
      "kind": "resources",
@@ -10934,7 +10935,7 @@
      "ns": "spelunkery",
      "item": "spelunkery:raw_magnetite",
      "title": "Gather: Raw Magnetite",
-     "title_it": "Raccogli: Raw Magnetite",
+     "title_it": "Raccogli: Grezzo Magnetite",
      "description": [
       "Collect 8 Raw Magnetite.",
       "Raw materials feed every recipe of this Age."
@@ -10961,7 +10962,7 @@
      "depends_on": [
       "cx_a03_resources_0_entry"
      ],
-     "icon": "spelunkery:raw_magnetite"
+     "icon": "minecraft:copper_ingot"
     },
     {
      "kind": "resources",
@@ -10997,7 +10998,7 @@
      "depends_on": [
       "cx_a03_resources_0_entry"
      ],
-     "icon": "spelunkery:rough_cinnabar"
+     "icon": "minecraft:copper_ingot"
     },
     {
      "kind": "resources",
@@ -11033,7 +11034,7 @@
      "depends_on": [
       "cx_a03_resources_0_entry"
      ],
-     "icon": "spelunkery:rough_diamond"
+     "icon": "minecraft:copper_ingot"
     },
     {
      "kind": "resources",
@@ -11042,7 +11043,7 @@
      "ns": "spelunkery",
      "item": "spelunkery:rough_emerald",
      "title": "Gather: Rough Emerald",
-     "title_it": "Raccogli: Rough Emerald",
+     "title_it": "Raccogli: Rough Smeraldo",
      "description": [
       "Collect 8 Rough Emerald.",
       "Raw materials feed every recipe of this Age."
@@ -11069,7 +11070,7 @@
      "depends_on": [
       "cx_a03_resources_0_entry"
      ],
-     "icon": "spelunkery:rough_emerald"
+     "icon": "minecraft:copper_ingot"
     },
     {
      "kind": "resources",
@@ -11105,7 +11106,7 @@
      "depends_on": [
       "cx_a03_resources_0_entry"
      ],
-     "icon": "spelunkery:rough_lazurite"
+     "icon": "minecraft:copper_ingot"
     },
     {
      "kind": "resources",
@@ -11141,7 +11142,7 @@
      "depends_on": [
       "cx_a03_resources_0_entry"
      ],
-     "icon": "spelunkery:saltpeter"
+     "icon": "minecraft:copper_ingot"
     },
     {
      "kind": "resources",
@@ -11177,7 +11178,7 @@
      "depends_on": [
       "cx_a03_resources_0_entry"
      ],
-     "icon": "spelunkery:sulfur"
+     "icon": "minecraft:copper_ingot"
     }
    ]
   },
@@ -11185,7 +11186,7 @@
    "slug": "bestiary_0",
    "title": "Bestiary",
    "title_it": "Bestiario",
-   "icon": "minecraft:iron_sword",
+   "icon": "minecraft:stone_sword",
    "quests": [
     {
      "kind": "entry",
@@ -11210,7 +11211,7 @@
      "depends_on": [
       "a03_start"
      ],
-     "icon": "minecraft:iron_sword",
+     "icon": "minecraft:stone_sword",
      "depth": -1
     },
     {
@@ -11248,7 +11249,7 @@
      "depends_on": [
       "cx_a03_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -11285,7 +11286,7 @@
      "depends_on": [
       "cx_a03_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -11322,7 +11323,7 @@
      "depends_on": [
       "cx_a03_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -11359,7 +11360,7 @@
      "depends_on": [
       "cx_a03_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -11396,7 +11397,7 @@
      "depends_on": [
       "cx_a03_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     },
     {
      "kind": "bestiary",
@@ -11433,7 +11434,7 @@
      "depends_on": [
       "cx_a03_bestiary_0_entry"
      ],
-     "icon": "minecraft:iron_sword"
+     "icon": "minecraft:stone_sword"
     }
    ]
   },
@@ -11476,7 +11477,7 @@
      "ns": "additionalstructures",
      "structure": "additionalstructures:maya_temple",
      "title": "Locate: Maya Temple",
-     "title_it": "Trova: Maya Temple",
+     "title_it": "Trova: Maya Tempio",
      "description": [
       "Find a Maya Temple (Additional Structures).",
       "Explorer's Compass can locate structures."
@@ -11511,7 +11512,7 @@
      "ns": "additionalstructures",
      "structure": "additionalstructures:pyramid_1",
      "title": "Locate: Pyramid (Additional Structures)",
-     "title_it": "Trova: Pyramid (Additional Structures)",
+     "title_it": "Trova: Piramide (Additional Structures)",
      "description": [
       "Find a Pyramid (Additional Structures).",
       "Explorer's Compass can locate structures."
@@ -11546,7 +11547,7 @@
      "ns": "additionalstructures",
      "structure": "additionalstructures:pyramid_dungeon",
      "title": "Locate: Pyramid Dungeon",
-     "title_it": "Trova: Pyramid Dungeon",
+     "title_it": "Trova: Piramide Dungeon",
      "description": [
       "Find a Pyramid Dungeon (Additional Structures).",
       "Explorer's Compass can locate structures."
@@ -11616,7 +11617,7 @@
      "ns": "additionalstructures",
      "structure": "additionalstructures:temple_1",
      "title": "Locate: Temple (Additional Structures)",
-     "title_it": "Trova: Temple (Additional Structures)",
+     "title_it": "Trova: Tempio (Additional Structures)",
      "description": [
       "Find a Temple (Additional Structures).",
       "Explorer's Compass can locate structures."
@@ -11651,7 +11652,7 @@
      "ns": "additionalstructures",
      "structure": "additionalstructures:tomb_1",
      "title": "Locate: Tomb",
-     "title_it": "Trova: Tomb",
+     "title_it": "Trova: Tomba",
      "description": [
       "Find a Tomb (Additional Structures).",
       "Explorer's Compass can locate structures."
@@ -11756,7 +11757,7 @@
      "ns": "adorabuild_structures",
      "structure": "adorabuild_structures:sand_castle_tiny_1",
      "title": "Locate: Castle (AdoraBuild: Structures)",
-     "title_it": "Trova: Castle (AdoraBuild: Structures)",
+     "title_it": "Trova: Castello (AdoraBuild: Structures)",
      "description": [
       "Find a Castle (AdoraBuild: Structures).",
       "Explorer's Compass can locate structures."
@@ -11791,7 +11792,7 @@
      "ns": "adorabuild_structures",
      "structure": "adorabuild_structures:sand_underground_castle_1",
      "title": "Locate: Underground Castle",
-     "title_it": "Trova: Underground Castle",
+     "title_it": "Trova: Underground Castello",
      "description": [
       "Find a Underground Castle (AdoraBuild: Structures).",
       "Explorer's Compass can locate structures."
@@ -11896,7 +11897,7 @@
      "ns": "awesomedungeonocean",
      "structure": "awesomedungeonocean:ocean_ruin_pillager",
      "title": "Locate: Ruin Pillager",
-     "title_it": "Trova: Ruin Pillager",
+     "title_it": "Trova: Rovina Pillager",
      "description": [
       "Find a Ruin Pillager (Awesome dungeon edition ocean).",
       "Explorer's Compass can locate structures."
@@ -11931,7 +11932,7 @@
      "ns": "awesomedungeonocean",
      "structure": "awesomedungeonocean:ocean_ruin_vanilla_temple",
      "title": "Locate: Ruin Vanilla Temple",
-     "title_it": "Trova: Ruin Vanilla Temple",
+     "title_it": "Trova: Rovina Vanilla Tempio",
      "description": [
       "Find a Ruin Vanilla Temple (Awesome dungeon edition ocean).",
       "Explorer's Compass can locate structures."
@@ -11966,7 +11967,7 @@
      "ns": "awesomedungeonocean",
      "structure": "awesomedungeonocean:ocean_temple_quad",
      "title": "Locate: Temple Quad",
-     "title_it": "Trova: Temple Quad",
+     "title_it": "Trova: Tempio Quad",
      "description": [
       "Find a Temple Quad (Awesome dungeon edition ocean).",
       "Explorer's Compass can locate structures."
@@ -12001,7 +12002,7 @@
      "ns": "awesomedungeonocean",
      "structure": "awesomedungeonocean:ocean_the_column_temple",
      "title": "Locate: The Column Temple",
-     "title_it": "Trova: The Column Temple",
+     "title_it": "Trova: The Column Tempio",
      "description": [
       "Find a The Column Temple (Awesome dungeon edition ocean).",
       "Explorer's Compass can locate structures."
@@ -12036,7 +12037,7 @@
      "ns": "awesomedungeonocean",
      "structure": "awesomedungeonocean:ocean_warn_temple",
      "title": "Locate: Warn Temple",
-     "title_it": "Trova: Warn Temple",
+     "title_it": "Trova: Warn Tempio",
      "description": [
       "Find a Warn Temple (Awesome dungeon edition ocean).",
       "Explorer's Compass can locate structures."
@@ -12071,7 +12072,7 @@
      "ns": "betteroceanmonuments",
      "structure": "betteroceanmonuments:ocean_monument",
      "title": "Locate: Monument (YUNG's Better Ocean Monuments)",
-     "title_it": "Trova: Monument (YUNG's Better Ocean Monuments)",
+     "title_it": "Trova: Monumento (YUNG's Better Ocean Monuments)",
      "description": [
       "Find a Monument (YUNG's Better Ocean Monuments).",
       "Explorer's Compass can locate structures."
@@ -12106,7 +12107,7 @@
      "ns": "galosphere",
      "structure": "galosphere:forgotten_ruins",
      "title": "Locate: Forgotten Ruins",
-     "title_it": "Trova: Forgotten Ruins",
+     "title_it": "Trova: Dimenticato Rovine",
      "description": [
       "Find a Forgotten Ruins (Galosphere).",
       "Explorer's Compass can locate structures."
@@ -12141,7 +12142,7 @@
      "ns": "galosphere",
      "structure": "galosphere:pink_salt_shrine",
      "title": "Locate: Pink Salt Shrine",
-     "title_it": "Trova: Pink Salt Shrine",
+     "title_it": "Trova: Pink Salt Santuario",
      "description": [
       "Find a Pink Salt Shrine (Galosphere).",
       "Explorer's Compass can locate structures."
@@ -12176,7 +12177,7 @@
      "ns": "hopo",
      "structure": "hopo:underwater/underwater_city",
      "title": "Locate: Underwater City",
-     "title_it": "Trova: Underwater City",
+     "title_it": "Trova: Underwater Città",
      "description": [
       "Find a Underwater City (HopoBetterMineshaft).",
       "Explorer's Compass can locate structures."
@@ -12211,7 +12212,7 @@
      "ns": "minecraft",
      "structure": "minecraft:monument",
      "title": "Locate: Monument (Minecraft)",
-     "title_it": "Trova: Monument (Minecraft)",
+     "title_it": "Trova: Monumento (Minecraft)",
      "description": [
       "Find a Monument (Minecraft).",
       "Explorer's Compass can locate structures."
@@ -12246,7 +12247,7 @@
      "ns": "minecraft",
      "structure": "minecraft:trial_chambers",
      "title": "Locate: Trial Chambers",
-     "title_it": "Trova: Trial Chambers",
+     "title_it": "Trova: Camere della Prova",
      "description": [
       "Find a Trial Chambers (Minecraft).",
       "Explorer's Compass can locate structures."
@@ -12281,13 +12282,13 @@
      "ns": "nova_structures",
      "structure": "nova_structures:conduit_ruin",
      "title": "Locate: Conduit Ruin",
-     "title_it": "Trova: Conduit Ruin",
+     "title_it": "Trova: Conduit Rovina",
      "description": [
-      "Find a Conduit Ruin (nova_structures).",
+      "Find a Conduit Ruin (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Conduit Ruin (nova_structures).",
+      "Trova la struttura Conduit Ruin (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12316,13 +12317,13 @@
      "ns": "nova_structures",
      "structure": "nova_structures:creeping_crypt",
      "title": "Locate: Creeping Crypt",
-     "title_it": "Trova: Creeping Crypt",
+     "title_it": "Trova: Creeping Cripta",
      "description": [
-      "Find a Creeping Crypt (nova_structures).",
+      "Find a Creeping Crypt (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Creeping Crypt (nova_structures).",
+      "Trova la struttura Creeping Crypt (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12351,13 +12352,13 @@
      "ns": "nova_structures",
      "structure": "nova_structures:stray_fort",
      "title": "Locate: Stray Fort",
-     "title_it": "Trova: Stray Fort",
+     "title_it": "Trova: Stray Forte",
      "description": [
-      "Find a Stray Fort (nova_structures).",
+      "Find a Stray Fort (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Stray Fort (nova_structures).",
+      "Trova la struttura Stray Fort (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12386,13 +12387,13 @@
      "ns": "nova_structures",
      "structure": "nova_structures:toxic_lair",
      "title": "Locate: Toxic Lair",
-     "title_it": "Trova: Toxic Lair",
+     "title_it": "Trova: Tossico Tana",
      "description": [
-      "Find a Toxic Lair (nova_structures).",
+      "Find a Toxic Lair (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Toxic Lair (nova_structures).",
+      "Trova la struttura Toxic Lair (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12421,13 +12422,13 @@
      "ns": "nova_structures",
      "structure": "nova_structures:trident_trial_monument",
      "title": "Locate: Trident Trial Monument",
-     "title_it": "Trova: Trident Trial Monument",
+     "title_it": "Trova: Trident Trial Monumento",
      "description": [
-      "Find a Trident Trial Monument (nova_structures).",
+      "Find a Trident Trial Monument (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Trident Trial Monument (nova_structures).",
+      "Trova la struttura Trident Trial Monument (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12456,13 +12457,13 @@
      "ns": "nova_structures",
      "structure": "nova_structures:undead_crypt",
      "title": "Locate: Undead Crypt",
-     "title_it": "Trova: Undead Crypt",
+     "title_it": "Trova: Undead Cripta",
      "description": [
-      "Find a Undead Crypt (nova_structures).",
+      "Find a Undead Crypt (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Undead Crypt (nova_structures).",
+      "Trova la struttura Undead Crypt (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12491,7 +12492,7 @@
      "ns": "philipsruins",
      "structure": "philipsruins:ancient_crypt",
      "title": "Locate: Ancient Crypt",
-     "title_it": "Trova: Ancient Crypt",
+     "title_it": "Trova: Antico Cripta",
      "description": [
       "Find a Ancient Crypt (Philip's Ruins).",
       "Explorer's Compass can locate structures."
@@ -12526,7 +12527,7 @@
      "ns": "philipsruins",
      "structure": "philipsruins:ancient_dungeon",
      "title": "Locate: Ancient Dungeon",
-     "title_it": "Trova: Ancient Dungeon",
+     "title_it": "Trova: Antico Dungeon",
      "description": [
       "Find a Ancient Dungeon (Philip's Ruins).",
       "Explorer's Compass can locate structures."
@@ -12561,7 +12562,7 @@
      "ns": "philipsruins",
      "structure": "philipsruins:lost_soul_dungeon",
      "title": "Locate: Lost Dungeon",
-     "title_it": "Trova: Lost Dungeon",
+     "title_it": "Trova: Perduto Dungeon",
      "description": [
       "Find a Lost Dungeon (Philip's Ruins).",
       "Explorer's Compass can locate structures."
@@ -12596,7 +12597,7 @@
      "ns": "philipsruins",
      "structure": "philipsruins:ocean_fortress",
      "title": "Locate: Fortress (Philip's Ruins)",
-     "title_it": "Trova: Fortress (Philip's Ruins)",
+     "title_it": "Trova: Fortezza (Philip's Ruins)",
      "description": [
       "Find a Fortress (Philip's Ruins).",
       "Explorer's Compass can locate structures."
@@ -12631,7 +12632,7 @@
      "ns": "repurposed_structures",
      "structure": "repurposed_structures:monument_icy",
      "title": "Locate: Monument (Repurposed Structures)",
-     "title_it": "Trova: Monument (Repurposed Structures)",
+     "title_it": "Trova: Monumento (Repurposed Structures)",
      "description": [
       "Find a Monument (Repurposed Structures).",
       "Explorer's Compass can locate structures."
@@ -12666,7 +12667,7 @@
      "ns": "repurposed_structures",
      "structure": "repurposed_structures:temple_ocean",
      "title": "Locate: Temple (Repurposed Structures)",
-     "title_it": "Trova: Temple (Repurposed Structures)",
+     "title_it": "Trova: Tempio (Repurposed Structures)",
      "description": [
       "Find a Temple (Repurposed Structures).",
       "Explorer's Compass can locate structures."
@@ -12701,7 +12702,7 @@
      "ns": "spelunkery",
      "structure": "spelunkery:cinnabar_wire",
      "title": "Locate: Cinnabar Wire",
-     "title_it": "Trova: Cinnabar Wire",
+     "title_it": "Trova: Cinnabar Filo",
      "description": [
       "Find a Cinnabar Wire (Spelunkery).",
       "Explorer's Compass can locate structures."
@@ -12736,13 +12737,13 @@
      "ns": "trek",
      "structure": "trek:overworld/rare/abandoned_castle_pillager",
      "title": "Locate: Rare Abandoned Castle Pillager",
-     "title_it": "Trova: Rare Abandoned Castle Pillager",
+     "title_it": "Trova: Rare Abandoned Castello Pillager",
      "description": [
-      "Find a Rare Abandoned Castle Pillager (trek).",
+      "Find a Rare Abandoned Castle Pillager (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Rare Abandoned Castle Pillager (trek).",
+      "Trova la struttura Rare Abandoned Castle Pillager (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12771,13 +12772,13 @@
      "ns": "trek",
      "structure": "trek:overworld/rare/castle",
      "title": "Locate: Rare Castle",
-     "title_it": "Trova: Rare Castle",
+     "title_it": "Trova: Rare Castello",
      "description": [
-      "Find a Rare Castle (trek).",
+      "Find a Rare Castle (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Rare Castle (trek).",
+      "Trova la struttura Rare Castle (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12806,13 +12807,13 @@
      "ns": "trek",
      "structure": "trek:overworld/rare/cottage_island",
      "title": "Locate: Rare Cottage Island",
-     "title_it": "Trova: Rare Cottage Island",
+     "title_it": "Trova: Rare Casetta Isola",
      "description": [
-      "Find a Rare Cottage Island (trek).",
+      "Find a Rare Cottage Island (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Rare Cottage Island (trek).",
+      "Trova la struttura Rare Cottage Island (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12843,11 +12844,11 @@
      "title": "Locate: Rare Elven Tree",
      "title_it": "Trova: Rare Elven Tree",
      "description": [
-      "Find a Rare Elven Tree (trek).",
+      "Find a Rare Elven Tree (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Rare Elven Tree (trek).",
+      "Trova la struttura Rare Elven Tree (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12878,11 +12879,11 @@
      "title": "Locate: Rare Maya",
      "title_it": "Trova: Rare Maya",
      "description": [
-      "Find a Rare Maya (trek).",
+      "Find a Rare Maya (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Rare Maya (trek).",
+      "Trova la struttura Rare Maya (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12911,13 +12912,13 @@
      "ns": "trek",
      "structure": "trek:overworld/rare/mushroom_island",
      "title": "Locate: Rare Island",
-     "title_it": "Trova: Rare Island",
+     "title_it": "Trova: Rare Isola",
      "description": [
-      "Find a Rare Island (trek).",
+      "Find a Rare Island (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Rare Island (trek).",
+      "Trova la struttura Rare Island (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12946,13 +12947,13 @@
      "ns": "trek",
      "structure": "trek:overworld/rare/pillager_mansion",
      "title": "Locate: Rare Pillager Mansion",
-     "title_it": "Trova: Rare Pillager Mansion",
+     "title_it": "Trova: Rare Pillager Magione",
      "description": [
-      "Find a Rare Pillager Mansion (trek).",
+      "Find a Rare Pillager Mansion (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Rare Pillager Mansion (trek).",
+      "Trova la struttura Rare Pillager Mansion (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -12981,13 +12982,13 @@
      "ns": "trek",
      "structure": "trek:overworld/rare/portal_sword",
      "title": "Locate: Rare Portal Sword",
-     "title_it": "Trova: Rare Portal Sword",
+     "title_it": "Trova: Rare Portale Spada",
      "description": [
-      "Find a Rare Portal Sword (trek).",
+      "Find a Rare Portal Sword (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Rare Portal Sword (trek).",
+      "Trova la struttura Rare Portal Sword (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13018,11 +13019,11 @@
      "title": "Locate: Rare Pyramide Of Anubis",
      "title_it": "Trova: Rare Pyramide Of Anubis",
      "description": [
-      "Find a Rare Pyramide Of Anubis (trek).",
+      "Find a Rare Pyramide Of Anubis (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Rare Pyramide Of Anubis (trek).",
+      "Trova la struttura Rare Pyramide Of Anubis (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13051,13 +13052,13 @@
      "ns": "trek",
      "structure": "trek:overworld/rare/sleepy_island",
      "title": "Locate: Rare Sleepy Island",
-     "title_it": "Trova: Rare Sleepy Island",
+     "title_it": "Trova: Rare Sleepy Isola",
      "description": [
-      "Find a Rare Sleepy Island (trek).",
+      "Find a Rare Sleepy Island (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Rare Sleepy Island (trek).",
+      "Trova la struttura Rare Sleepy Island (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13086,13 +13087,13 @@
      "ns": "trek",
      "structure": "trek:overworld/rare/sunken_city",
      "title": "Locate: Rare Sunken City",
-     "title_it": "Trova: Rare Sunken City",
+     "title_it": "Trova: Rare Sommerso Città",
      "description": [
-      "Find a Rare Sunken City (trek).",
+      "Find a Rare Sunken City (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Rare Sunken City (trek).",
+      "Trova la struttura Rare Sunken City (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13121,13 +13122,13 @@
      "ns": "trek",
      "structure": "trek:overworld/rare/tower_island",
      "title": "Locate: Rare Tower Island",
-     "title_it": "Trova: Rare Tower Island",
+     "title_it": "Trova: Rare Torre Isola",
      "description": [
-      "Find a Rare Tower Island (trek).",
+      "Find a Rare Tower Island (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Rare Tower Island (trek).",
+      "Trova la struttura Rare Tower Island (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13156,13 +13157,13 @@
      "ns": "trek",
      "structure": "trek:overworld/rare/villager_castle",
      "title": "Locate: Rare Villager Castle",
-     "title_it": "Trova: Rare Villager Castle",
+     "title_it": "Trova: Rare Villager Castello",
      "description": [
-      "Find a Rare Villager Castle (trek).",
+      "Find a Rare Villager Castle (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Rare Villager Castle (trek).",
+      "Trova la struttura Rare Villager Castle (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13191,13 +13192,13 @@
      "ns": "trek",
      "structure": "trek:overworld/rare/villager_fortress",
      "title": "Locate: Rare Villager Fortress",
-     "title_it": "Trova: Rare Villager Fortress",
+     "title_it": "Trova: Rare Villager Fortezza",
      "description": [
-      "Find a Rare Villager Fortress (trek).",
+      "Find a Rare Villager Fortress (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Rare Villager Fortress (trek).",
+      "Trova la struttura Rare Villager Fortress (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13226,13 +13227,13 @@
      "ns": "trek",
      "structure": "trek:overworld/rare/villager_island",
      "title": "Locate: Rare Villager Island",
-     "title_it": "Trova: Rare Villager Island",
+     "title_it": "Trova: Rare Villager Isola",
      "description": [
-      "Find a Rare Villager Island (trek).",
+      "Find a Rare Villager Island (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Rare Villager Island (trek).",
+      "Trova la struttura Rare Villager Island (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13261,13 +13262,13 @@
      "ns": "trek",
      "structure": "trek:overworld/rare/wooden_manor",
      "title": "Locate: Rare Wooden Manor",
-     "title_it": "Trova: Rare Wooden Manor",
+     "title_it": "Trova: Rare Wooden Maniero",
      "description": [
-      "Find a Rare Wooden Manor (trek).",
+      "Find a Rare Wooden Manor (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Rare Wooden Manor (trek).",
+      "Trova la struttura Rare Wooden Manor (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13298,11 +13299,11 @@
      "title": "Locate: Very Rare Coves",
      "title_it": "Trova: Very Rare Coves",
      "description": [
-      "Find a Very Rare Coves (trek).",
+      "Find a Very Rare Coves (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Very Rare Coves (trek).",
+      "Trova la struttura Very Rare Coves (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13331,13 +13332,13 @@
      "ns": "trek",
      "structure": "trek:overworld/very_rare/farm_island",
      "title": "Locate: Very Rare Farm Island",
-     "title_it": "Trova: Very Rare Farm Island",
+     "title_it": "Trova: Very Rare Fattoria Isola",
      "description": [
-      "Find a Very Rare Farm Island (trek).",
+      "Find a Very Rare Farm Island (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Very Rare Farm Island (trek).",
+      "Trova la struttura Very Rare Farm Island (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -13366,13 +13367,13 @@
      "ns": "trek",
      "structure": "trek:overworld/very_rare/floating_farm_large",
      "title": "Locate: Very Rare Floating Farm",
-     "title_it": "Trova: Very Rare Floating Farm",
+     "title_it": "Trova: Very Rare Fluttuante Fattoria",
      "description": [
-      "Find a Very Rare Floating Farm (trek).",
+      "Find a Very Rare Floating Farm (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Very Rare Floating Farm (trek).",
+      "Trova la struttura Very Rare Floating Farm (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,

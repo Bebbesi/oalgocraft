@@ -46,7 +46,7 @@
       "From: Infused Alloy, Basic Control Circuit"
      ],
      "description_it": [
-      "Crea Circuito di Controllo Avanzato (crafting).",
+      "Crea Circuito di Controllo Avanzato (fabbricazione).",
       "Ingredienti: Lega Infuse, Circuito di Controllo Base"
      ],
      "depth": 1,
@@ -85,7 +85,7 @@
       "From: Reinforced Alloy, Advanced Control Circuit"
      ],
      "description_it": [
-      "Crea Circuito di Controllo Élite (crafting).",
+      "Crea Circuito di Controllo Élite (fabbricazione).",
       "Ingredienti: Lega Rinforzata, Circuito di Controllo Avanzato"
      ],
      "depth": 2,
@@ -124,7 +124,7 @@
       "From: HDPE Rod"
      ],
      "description_it": [
-      "Crea Barra di Plastica (crafting).",
+      "Crea Barra di Plastica (fabbricazione).",
       "Ingredienti: Barra di HDPE"
      ],
      "depth": 2,
@@ -162,7 +162,7 @@
       "From: Atomic Alloy, Elite Control Circuit"
      ],
      "description_it": [
-      "Crea Circuito di Controllo Definitivo (crafting).",
+      "Crea Circuito di Controllo Definitivo (fabbricazione).",
       "Ingredienti: Lega Atomica, Circuito di Controllo Élite"
      ],
      "depth": 3,
@@ -201,7 +201,7 @@
       "From: Lead Ingot, Black Dye"
      ],
      "description_it": [
-      "Crea Stivali Anti-Radiazioni (crafting).",
+      "Crea Stivali Anti-Radiazioni (fabbricazione).",
       "Ingredienti: Lingotto di Piombo, Colorante nero"
      ],
      "depth": 4,
@@ -240,7 +240,7 @@
       "From: Lead Ingot, Orange Dye"
      ],
      "description_it": [
-      "Crea Tunica Anti-Radiazioni (crafting).",
+      "Crea Tunica Anti-Radiazioni (fabbricazione).",
       "Ingredienti: Lingotto di Piombo, Colorante arancione"
      ],
      "depth": 4,
@@ -279,7 +279,7 @@
       "From: Lead Ingot, Orange Dye"
      ],
      "description_it": [
-      "Crea Maschera Anti-Radiazioni (crafting).",
+      "Crea Maschera Anti-Radiazioni (fabbricazione).",
       "Ingredienti: Lingotto di Piombo, Colorante arancione"
      ],
      "depth": 4,
@@ -318,7 +318,7 @@
       "From: Lead Ingot, Orange Dye"
      ],
      "description_it": [
-      "Crea Pantaloni Anti-Radiazioni (crafting).",
+      "Crea Pantaloni Anti-Radiazioni (fabbricazione).",
       "Ingredienti: Lingotto di Piombo, Colorante arancione"
      ],
      "depth": 4,
@@ -357,7 +357,7 @@
       "From: Lead Ingot, Ultimate Control Circuit, Ender Pearl"
      ],
      "description_it": [
-      "Crea Disco OQI (crafting).",
+      "Crea Disco OQI (fabbricazione).",
       "Ingredienti: Lingotto di Piombo, Circuito di Controllo Definitivo, Perla di ender"
      ],
      "depth": 4,
@@ -398,7 +398,7 @@
       "From: Steel Ingot, Glass"
      ],
      "description_it": [
-      "Crea Tubo pressurizzato base (crafting).",
+      "Crea Tubo pressurizzato base (fabbricazione).",
       "Ingredienti: Steel Ingot, Vetro"
      ],
      "depth": 11,
@@ -438,7 +438,7 @@
       "From: Steel Ingot, Bucket"
      ],
      "description_it": [
-      "Crea Cisterna dinamica (crafting).",
+      "Crea Cisterna dinamica (fabbricazione).",
       "Ingredienti: Steel Ingot, Secchio"
      ],
      "depth": 11,
@@ -478,7 +478,7 @@
       "From: Steel Ingot, Glass, Barrel, Basic Control Circuit"
      ],
      "description_it": [
-      "Crea Barile personale (crafting).",
+      "Crea Barile personale (fabbricazione).",
       "Ingredienti: Steel Ingot, Vetro, Barile, Circuito di Controllo Base"
      ],
      "depth": 11,
@@ -521,7 +521,7 @@
       "From: Basic Pressurized Tube, Infused Alloy"
      ],
      "description_it": [
-      "Crea Tubo pressurizzato avanzato (crafting).",
+      "Crea Tubo pressurizzato avanzato (fabbricazione).",
       "Ingredienti: Tubo pressurizzato base, Lega Infuse"
      ],
      "depth": 12,
@@ -560,7 +560,7 @@
       "From: Advanced Pressurized Tube, Reinforced Alloy"
      ],
      "description_it": [
-      "Crea Tubo pressurizzato élite (crafting).",
+      "Crea Tubo pressurizzato élite (fabbricazione).",
       "Ingredienti: Tubo pressurizzato avanzato, Lega Rinforzata"
      ],
      "depth": 13,
@@ -599,7 +599,7 @@
       "From: Redstone Dust, Iron Ingot"
      ],
      "description_it": [
-      "Crea Tanica base (crafting).",
+      "Crea Tanica base (fabbricazione).",
       "Ingredienti: Polvere di redstone, Lingotto di ferro"
      ],
      "depth": 17,
@@ -639,7 +639,7 @@
       "From: Redstone Dust, Gold Ingot, Infused Alloy"
      ],
      "description_it": [
-      "Crea Tavoletta Energetica (crafting).",
+      "Crea Tavoletta Energetica (fabbricazione).",
       "Ingredienti: Polvere di redstone, Lingotto d'oro, Lega Infuse"
      ],
      "depth": 17,
@@ -680,7 +680,7 @@
       "From: Ender Pearl, Atomic Alloy, Gold Ingot, Diamond"
      ],
      "description_it": [
-      "Crea Nucleo di Teletrasporto (crafting).",
+      "Crea Nucleo di Teletrasporto (fabbricazione).",
       "Ingredienti: Perla di ender, Lega Atomica, Lingotto d'oro, Diamante"
      ],
      "depth": 17,
@@ -722,7 +722,7 @@
       "From: Infused Alloy, Iron Ingot, Basic Fluid Tank"
      ],
      "description_it": [
-      "Crea Tanica avanzata (crafting).",
+      "Crea Tanica avanzata (fabbricazione).",
       "Ingredienti: Lega Infuse, Lingotto di ferro, Tanica base"
      ],
      "depth": 18,
@@ -763,7 +763,7 @@
       "From: Infused Alloy, Energy Tablet, Atomic Alloy, Refined Obsidian Ingot"
      ],
      "description_it": [
-      "Crea Disassemblatore Atomico (crafting).",
+      "Crea Disassemblatore Atomico (fabbricazione).",
       "Ingredienti: Lega Infuse, Tavoletta Energetica, Lega Atomica, Lingotto di Ossidiana Raffinata"
      ],
      "depth": 18,
@@ -805,7 +805,7 @@
       "From: String, Infused Alloy, Energy Tablet"
      ],
      "description_it": [
-      "Crea Arco Elettrico (crafting).",
+      "Crea Arco Elettrico (fabbricazione).",
       "Ingredienti: Cordicella, Lega Infuse, Tavoletta Energetica"
      ],
      "depth": 18,
@@ -845,7 +845,7 @@
       "From: Energy Tablet, Basic Control Circuit, Teleportation Core"
      ],
      "description_it": [
-      "Crea Teletrasportatore Portatile (crafting).",
+      "Crea Teletrasportatore Portatile (fabbricazione).",
       "Ingredienti: Tavoletta Energetica, Circuito di Controllo Base, Nucleo di Teletrasporto"
      ],
      "depth": 18,
@@ -886,7 +886,7 @@
       "From: Plutonium Pellet, QIO Drive, Teleportation Core"
      ],
      "description_it": [
-      "Crea Disco OQI Iperdenso (crafting).",
+      "Crea Disco OQI Iperdenso (fabbricazione).",
       "Ingredienti: Pellet di Plutonio, Disco OQI, Nucleo di Teletrasporto"
      ],
      "depth": 18,
@@ -927,7 +927,7 @@
       "From: Reinforced Alloy, Iron Ingot, Advanced Fluid Tank"
      ],
      "description_it": [
-      "Crea Tanica élite (crafting).",
+      "Crea Tanica élite (fabbricazione).",
       "Ingredienti: Lega Rinforzata, Lingotto di ferro, Tanica avanzata"
      ],
      "depth": 19,
@@ -968,7 +968,7 @@
       "From: Polonium Pellet, QIO Dashboard, Teleportation Core"
      ],
      "description_it": [
-      "Crea Pannello Portatile OQI (crafting).",
+      "Crea Pannello Portatile OQI (fabbricazione).",
       "Ingredienti: Pellet di Polonio, Pannello di controllo OQI, Nucleo di Teletrasporto"
      ],
      "depth": 19,
@@ -1008,7 +1008,7 @@
       "From: Polonium Pellet, Time-Dilating QIO Drive, Antimatter Pellet"
      ],
      "description_it": [
-      "Crea Disco OQI Supermassiccio (crafting).",
+      "Crea Disco OQI Supermassiccio (fabbricazione).",
       "Ingredienti: Pellet di Polonio, Disco OQI Dilatatore temporale, Pellet di Antimateria"
      ],
      "depth": 20,
@@ -1048,7 +1048,7 @@
       "From: Atomic Alloy, Iron Ingot, Elite Fluid Tank"
      ],
      "description_it": [
-      "Crea Tanica definitiva (crafting).",
+      "Crea Tanica definitiva (fabbricazione).",
       "Ingredienti: Lega Atomica, Lingotto di ferro, Tanica élite"
      ],
      "depth": 20,
@@ -1089,7 +1089,7 @@
       "From: Redstone Dust, Osmium Ingot"
      ],
      "description_it": [
-      "Crea Serbatoio chimico base (crafting).",
+      "Crea Serbatoio chimico base (fabbricazione).",
       "Ingredienti: Polvere di redstone, Lingotto di Osmio"
      ],
      "depth": 22,
@@ -1129,7 +1129,7 @@
       "From: Iron Ingot, Osmium Ingot, Steel Ingot"
      ],
      "description_it": [
-      "Crea Configuratore (crafting).",
+      "Crea Configuratore (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Lingotto di Osmio, Steel Ingot"
      ],
      "depth": 22,
@@ -1171,7 +1171,7 @@
       "From: Infused Alloy, Osmium Dust, Iron Grit, Gold Grit"
      ],
      "description_it": [
-      "Crea Nucleo Elettrolitico (crafting).",
+      "Crea Nucleo Elettrolitico (fabbricazione).",
       "Ingredienti: Lega Infuse, Polvere di Osmio, Polvere di ferro, Polvere d'oro"
      ],
      "depth": 22,
@@ -1214,7 +1214,7 @@
       "From: Iron Ingot, Furnace, Redstone Dust, Osmium Ingot"
      ],
      "description_it": [
-      "Crea Infusore metallurgico (crafting).",
+      "Crea Infusore metallurgico (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Fornace, Polvere di redstone, Lingotto di Osmio"
      ],
      "depth": 22,
@@ -1257,7 +1257,7 @@
       "From: Steel Ingot, Glass, Osmium Ingot"
      ],
      "description_it": [
-      "Crea Telaio in acciaio (crafting).",
+      "Crea Telaio in acciaio (fabbricazione).",
       "Ingredienti: Steel Ingot, Vetro, Lingotto di Osmio"
      ],
      "depth": 22,
@@ -1299,7 +1299,7 @@
       "From: Infused Alloy, Osmium Ingot, Basic Chemical Tank"
      ],
      "description_it": [
-      "Crea Serbatoio chimico avanzato (crafting).",
+      "Crea Serbatoio chimico avanzato (fabbricazione).",
       "Ingredienti: Lega Infuse, Lingotto di Osmio, Serbatoio chimico base"
      ],
      "depth": 23,
@@ -1340,7 +1340,7 @@
       "From: Redstone Dust, Energy Tablet, Iron Ingot, Steel Casing"
      ],
      "description_it": [
-      "Crea Cubo di energia base (crafting).",
+      "Crea Cubo di energia base (fabbricazione).",
       "Ingredienti: Polvere di redstone, Tavoletta Energetica, Lingotto di ferro, Telaio in acciaio"
      ],
      "depth": 23,
@@ -1383,7 +1383,7 @@
       "From: Redstone Dust, Basic Control Circuit, Iron Ingot, Metallurgic Infuser"
      ],
      "description_it": [
-      "Crea Fabbrica di infusione base (crafting).",
+      "Crea Fabbrica di infusione base (fabbricazione).",
       "Ingredienti: Polvere di redstone, Circuito di Controllo Base, Lingotto di ferro, Infusore metallurgico"
      ],
      "depth": 23,
@@ -1426,7 +1426,7 @@
       "From: Redstone Dust, Basic Control Circuit, Lava Bucket, Steel Casing"
      ],
      "description_it": [
-      "Crea Polverizzatore (crafting).",
+      "Crea Polverizzatore (fabbricazione).",
       "Ingredienti: Polvere di redstone, Circuito di Controllo Base, Secchio di lava, Telaio in acciaio"
      ],
      "depth": 23,
@@ -1468,7 +1468,7 @@
       "From: Bucket, Infused Alloy, Steel Casing, Osmium Ingot"
      ],
      "description_it": [
-      "Crea Pompa elettrica (crafting).",
+      "Crea Pompa elettrica (fabbricazione).",
       "Ingredienti: Secchio, Lega Infuse, Telaio in acciaio, Lingotto di Osmio"
      ],
      "depth": 23,
@@ -1511,7 +1511,7 @@
       "From: Redstone Dust, Basic Control Circuit, Glass, Steel Casing"
      ],
      "description_it": [
-      "Crea Fonderia elettrica (crafting).",
+      "Crea Fonderia elettrica (fabbricazione).",
       "Ingredienti: Polvere di redstone, Circuito di Controllo Base, Vetro, Telaio in acciaio"
      ],
      "depth": 23,
@@ -1554,7 +1554,7 @@
       "From: Steel Ingot, Basic Control Circuit, Tin Ingot, Basic Chemical Tank"
      ],
      "description_it": [
-      "Crea Jetpack (crafting).",
+      "Crea Jetpack (fabbricazione).",
       "Ingredienti: Steel Ingot, Circuito di Controllo Base, Tin Ingot, Serbatoio chimico base"
      ],
      "depth": 23,
@@ -1597,7 +1597,7 @@
       "From: Infused Alloy, Advanced Control Circuit, Bucket, Steel Casing"
      ],
      "description_it": [
-      "Crea Compressore di osmio (crafting).",
+      "Crea Compressore di osmio (fabbricazione).",
       "Ingredienti: Lega Infuse, Circuito di Controllo Avanzato, Secchio, Telaio in acciaio"
      ],
      "depth": 23,
@@ -1640,7 +1640,7 @@
       "From: Infused Alloy, Advanced Control Circuit, Dye Base, Steel Casing"
      ],
      "description_it": [
-      "Crea Verniciatrice (crafting).",
+      "Crea Verniciatrice (fabbricazione).",
       "Ingredienti: Lega Infuse, Circuito di Controllo Avanzato, Tintura Base, Telaio in acciaio"
      ],
      "depth": 23,
@@ -1682,7 +1682,7 @@
       "From: Reinforced Alloy, Elite Control Circuit, HDPE Rod, Steel Casing"
      ],
      "description_it": [
-      "Crea Miscelatore di pigmenti (crafting).",
+      "Crea Miscelatore di pigmenti (fabbricazione).",
       "Ingredienti: Lega Rinforzata, Circuito di Controllo Élite, Barra di HDPE, Telaio in acciaio"
      ],
      "depth": 23,
@@ -1724,7 +1724,7 @@
       "From: Iron Ingot, Basic Control Circuit, Infused Alloy, Steel Casing"
      ],
      "description_it": [
-      "Crea Segheria di precisione (crafting).",
+      "Crea Segheria di precisione (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Circuito di Controllo Base, Lega Infuse, Telaio in acciaio"
      ],
      "depth": 23,
@@ -1766,7 +1766,7 @@
       "From: Redstone Dust, Basic Control Circuit, Iron Ingot, Combiner"
      ],
      "description_it": [
-      "Crea Fabbrica di combinazione base (crafting).",
+      "Crea Fabbrica di combinazione base (fabbricazione).",
       "Ingredienti: Polvere di redstone, Circuito di Controllo Base, Lingotto di ferro, Combinatore"
      ],
      "depth": 24,
@@ -1808,7 +1808,7 @@
       "From: Redstone Dust, Basic Control Circuit, Iron Ingot, Crusher"
      ],
      "description_it": [
-      "Crea Fabbrica di polverizzazione base (crafting).",
+      "Crea Fabbrica di polverizzazione base (fabbricazione).",
       "Ingredienti: Polvere di redstone, Circuito di Controllo Base, Lingotto di ferro, Polverizzatore"
      ],
      "depth": 24,
@@ -1851,7 +1851,7 @@
       "From: Redstone Dust, Basic Control Circuit, Iron Ingot, Enrichment Chamber"
      ],
      "description_it": [
-      "Crea Camera di arricchimento base (crafting).",
+      "Crea Camera di arricchimento base (fabbricazione).",
       "Ingredienti: Polvere di redstone, Circuito di Controllo Base, Lingotto di ferro, Camera di arricchimento"
      ],
      "depth": 24,
@@ -1893,7 +1893,7 @@
       "From: Lithium Dust, Energy Tablet, Basic Energy Cube"
      ],
      "description_it": [
-      "Crea Nucleo di induzione base (crafting).",
+      "Crea Nucleo di induzione base (fabbricazione).",
       "Ingredienti: Polvere di Litio, Tavoletta Energetica, Cubo di energia base"
      ],
      "depth": 24,
@@ -1935,7 +1935,7 @@
       "From: Redstone Dust, Basic Control Circuit, Iron Ingot, Precision Sawmill"
      ],
      "description_it": [
-      "Crea Segheria base (crafting).",
+      "Crea Segheria base (fabbricazione).",
       "Ingredienti: Polvere di redstone, Circuito di Controllo Base, Lingotto di ferro, Segheria di precisione"
      ],
      "depth": 24,
@@ -1978,7 +1978,7 @@
       "From: Redstone Dust, Basic Control Circuit, Iron Ingot, Energized Smelter"
      ],
      "description_it": [
-      "Crea Fabbrica di fusione base (crafting).",
+      "Crea Fabbrica di fusione base (fabbricazione).",
       "Ingredienti: Polvere di redstone, Circuito di Controllo Base, Lingotto di ferro, Fonderia elettrica"
      ],
      "depth": 24,
@@ -2021,7 +2021,7 @@
       "From: Reinforced Alloy, Osmium Ingot, Advanced Chemical Tank"
      ],
      "description_it": [
-      "Crea Serbatoio chimico élite (crafting).",
+      "Crea Serbatoio chimico élite (fabbricazione).",
       "Ingredienti: Lega Rinforzata, Lingotto di Osmio, Serbatoio chimico avanzato"
      ],
      "depth": 24,
@@ -2062,7 +2062,7 @@
       "From: Diamond Grit, Bronze Ingot, Block of Steel, Jetpack"
      ],
      "description_it": [
-      "Crea Jetpack Rinforzato (crafting).",
+      "Crea Jetpack Rinforzato (fabbricazione).",
       "Ingredienti: Grana di diamante, Bronze Ingot, Block of Steel, Jetpack"
      ],
      "depth": 24,
@@ -2105,7 +2105,7 @@
       "From: Bronze Scrap, Tin Ingot, HDPE Sheet"
      ],
      "description_it": [
-      "Crea Modulo Base (crafting).",
+      "Crea Modulo Base (fabbricazione).",
       "Ingredienti: Bronze Scrap, Tin Ingot, Foglio di HDPE"
      ],
      "depth": 24,
@@ -2146,7 +2146,7 @@
       "From: Energy Tablet, Basic Induction Cell, Advanced Energy Cube"
      ],
      "description_it": [
-      "Crea Cella di induzione avanzata (crafting).",
+      "Crea Cella di induzione avanzata (fabbricazione).",
       "Ingredienti: Tavoletta Energetica, Nucleo di induzione base, Cubo di energia avanzato"
      ],
      "depth": 25,
@@ -2187,7 +2187,7 @@
       "From: Infused Alloy, Advanced Control Circuit, Osmium Ingot, Basic Sawing Factory"
      ],
      "description_it": [
-      "Crea Segheria avanzata (crafting).",
+      "Crea Segheria avanzata (fabbricazione).",
       "Ingredienti: Lega Infuse, Circuito di Controllo Avanzato, Lingotto di Osmio, Segheria base"
      ],
      "depth": 25,
@@ -2230,7 +2230,7 @@
       "From: Redstone Dust, Basic Control Circuit, Iron Ingot, Purification Chamber"
      ],
      "description_it": [
-      "Crea Fabbrica di purificazione base (crafting).",
+      "Crea Fabbrica di purificazione base (fabbricazione).",
       "Ingredienti: Polvere di redstone, Circuito di Controllo Base, Lingotto di ferro, Camera di purificazione"
      ],
      "depth": 25,
@@ -2272,7 +2272,7 @@
       "From: Reinforced Alloy, Elite Control Circuit, Gold Ingot, Advanced Infusing Factory"
      ],
      "description_it": [
-      "Crea Fabbrica di infusione élite (crafting).",
+      "Crea Fabbrica di infusione élite (fabbricazione).",
       "Ingredienti: Lega Rinforzata, Circuito di Controllo Élite, Lingotto d'oro, Fabbrica di infusione avanzata"
      ],
      "depth": 25,
@@ -2314,7 +2314,7 @@
       "From: Ultimate Control Circuit, Configurator, HDPE Sheet, Atomic Disassembler, Polonium Pellet, Basic Induction Cell"
      ],
      "description_it": [
-      "Crea Meka-Tool (crafting).",
+      "Crea Meka-Tool (fabbricazione).",
       "Ingredienti: Circuito di Controllo Definitivo, Configuratore, Foglio di HDPE, Disassemblatore Atomico, Pellet di Polonio, Nucleo di induzione base"
      ],
      "depth": 25,
@@ -2359,7 +2359,7 @@
       "From: HDPE Sheet, Ultimate Control Circuit, Netherite Chestplate, Polonium Pellet, Basic Induction Cell"
      ],
      "description_it": [
-      "Crea Corpetto MekaSuit (crafting).",
+      "Crea Corpetto MekaSuit (fabbricazione).",
       "Ingredienti: Foglio di HDPE, Circuito di Controllo Definitivo, Corazza di netherite, Pellet di Polonio, Nucleo di induzione base"
      ],
      "depth": 25,
@@ -2402,7 +2402,7 @@
       "From: HDPE Sheet, Ultimate Control Circuit, Netherite Boots, Polonium Pellet, Basic Induction Cell"
      ],
      "description_it": [
-      "Crea Stivali MekaSuit (crafting).",
+      "Crea Stivali MekaSuit (fabbricazione).",
       "Ingredienti: Foglio di HDPE, Circuito di Controllo Definitivo, Stivali di netherite, Pellet di Polonio, Nucleo di induzione base"
      ],
      "depth": 25,
@@ -2445,7 +2445,7 @@
       "From: HDPE Sheet, Ultimate Control Circuit, Netherite Helmet, Polonium Pellet, Basic Induction Cell"
      ],
      "description_it": [
-      "Crea Elmetto MekaSuit (crafting).",
+      "Crea Elmetto MekaSuit (fabbricazione).",
       "Ingredienti: Foglio di HDPE, Circuito di Controllo Definitivo, Elmo di netherite, Pellet di Polonio, Nucleo di induzione base"
      ],
      "depth": 25,
@@ -2488,7 +2488,7 @@
       "From: HDPE Sheet, Ultimate Control Circuit, Netherite Leggings, Polonium Pellet, Basic Induction Cell"
      ],
      "description_it": [
-      "Crea Gambali MekaSuit (crafting).",
+      "Crea Gambali MekaSuit (fabbricazione).",
       "Ingredienti: Foglio di HDPE, Circuito di Controllo Definitivo, Gambiere di netherite, Pellet di Polonio, Nucleo di induzione base"
      ],
      "depth": 25,
@@ -2531,7 +2531,7 @@
       "From: Atomic Alloy, Osmium Ingot, Elite Chemical Tank"
      ],
      "description_it": [
-      "Crea Serbatoio chimico definitivo (crafting).",
+      "Crea Serbatoio chimico definitivo (fabbricazione).",
       "Ingredienti: Lega Atomica, Lingotto di Osmio, Serbatoio chimico élite"
      ],
      "depth": 25,
@@ -2572,7 +2572,7 @@
       "From: Redstone Dust, Basic Control Circuit, Iron Ingot, Chemical Injection Chamber"
      ],
      "description_it": [
-      "Crea Fabbrica di iniezione base (crafting).",
+      "Crea Fabbrica di iniezione base (fabbricazione).",
       "Ingredienti: Polvere di redstone, Circuito di Controllo Base, Lingotto di ferro, Camera di iniezione chimica"
      ],
      "depth": 26,
@@ -2614,7 +2614,7 @@
       "From: Reinforced Alloy, Elite Control Circuit, Gold Ingot, Advanced Combining Factory"
      ],
      "description_it": [
-      "Crea Fabbrica di combinazione élite (crafting).",
+      "Crea Fabbrica di combinazione élite (fabbricazione).",
       "Ingredienti: Lega Rinforzata, Circuito di Controllo Élite, Lingotto d'oro, Fabbrica di combinazione avanzata"
      ],
      "depth": 26,
@@ -2656,7 +2656,7 @@
       "From: Reinforced Alloy, Elite Control Circuit, Gold Ingot, Advanced Crushing Factory"
      ],
      "description_it": [
-      "Crea Fabbrica di polverizzazione élite (crafting).",
+      "Crea Fabbrica di polverizzazione élite (fabbricazione).",
       "Ingredienti: Lega Rinforzata, Circuito di Controllo Élite, Lingotto d'oro, Fabbrica di polverizzazione avanzata"
      ],
      "depth": 26,
@@ -2698,7 +2698,7 @@
       "From: Reinforced Alloy, Elite Control Circuit, Gold Ingot, Advanced Enriching Factory"
      ],
      "description_it": [
-      "Crea Camera di erricchimento élite (crafting).",
+      "Crea Camera di erricchimento élite (fabbricazione).",
       "Ingredienti: Lega Rinforzata, Circuito di Controllo Élite, Lingotto d'oro, Fabbrica di arricchimento avanzata"
      ],
      "depth": 26,
@@ -2740,7 +2740,7 @@
       "From: Energy Tablet, Advanced Induction Cell, Elite Energy Cube"
      ],
      "description_it": [
-      "Crea Cella di induzione élite (crafting).",
+      "Crea Cella di induzione élite (fabbricazione).",
       "Ingredienti: Tavoletta Energetica, Cella di induzione avanzata, Cubo di energia élite"
      ],
      "depth": 26,
@@ -2781,7 +2781,7 @@
       "From: Reinforced Alloy, Elite Control Circuit, Gold Ingot, Advanced Sawing Factory"
      ],
      "description_it": [
-      "Crea Segheria élite (crafting).",
+      "Crea Segheria élite (fabbricazione).",
       "Ingredienti: Lega Rinforzata, Circuito di Controllo Élite, Lingotto d'oro, Segheria avanzata"
      ],
      "depth": 26,
@@ -2824,7 +2824,7 @@
       "From: Reinforced Alloy, Elite Control Circuit, Gold Ingot, Advanced Smelting Factory"
      ],
      "description_it": [
-      "Crea Fabbrica di fusione élite (crafting).",
+      "Crea Fabbrica di fusione élite (fabbricazione).",
       "Ingredienti: Lega Rinforzata, Circuito di Controllo Élite, Lingotto d'oro, Fabbrica di fusione avanzata"
      ],
      "depth": 26,
@@ -2866,7 +2866,7 @@
       "From: Atomic Alloy, Energy Tablet, Diamond, Elite Energy Cube"
      ],
      "description_it": [
-      "Crea Cubo di energia definitivo (crafting).",
+      "Crea Cubo di energia definitivo (fabbricazione).",
       "Ingredienti: Lega Atomica, Tavoletta Energetica, Diamante, Cubo di energia élite"
      ],
      "depth": 26,
@@ -2908,7 +2908,7 @@
       "From: Reinforced Alloy, Elite Control Circuit, Gold Ingot, Advanced Purifying Factory"
      ],
      "description_it": [
-      "Crea Fabbrica di purificazione élite (crafting).",
+      "Crea Fabbrica di purificazione élite (fabbricazione).",
       "Ingredienti: Lega Rinforzata, Circuito di Controllo Élite, Lingotto d'oro, Fabbrica di purificazione avanzata"
      ],
      "depth": 27,
@@ -2950,7 +2950,7 @@
       "From: Energy Tablet, Elite Induction Cell, Ultimate Energy Cube"
      ],
      "description_it": [
-      "Crea Cella di induzione definitiva (crafting).",
+      "Crea Cella di induzione definitiva (fabbricazione).",
       "Ingredienti: Tavoletta Energetica, Cella di induzione élite, Cubo di energia definitivo"
      ],
      "depth": 27,
@@ -2992,7 +2992,7 @@
       "From: Reinforced Alloy, Elite Control Circuit, Gold Ingot, Advanced Injecting Factory"
      ],
      "description_it": [
-      "Crea Fabbrica di iniezione élite (crafting).",
+      "Crea Fabbrica di iniezione élite (fabbricazione).",
       "Ingredienti: Lega Rinforzata, Circuito di Controllo Élite, Lingotto d'oro, Fabbrica di iniezione avanzata"
      ],
      "depth": 28,
@@ -3062,13 +3062,13 @@
      "ns": "born_in_chaos_v1",
      "item": "born_in_chaos_v1:smoked_monster_flesh",
      "title": "Craft: Smoked Monster Flesh",
-     "title_it": "Crea: Smoked Monster Flesh",
+     "title_it": "Crea: Smoked Mostro Flesh",
      "description": [
       "Make Smoked Monster Flesh (smoking).",
       "From: Monster Flesh"
      ],
      "description_it": [
-      "Crea Smoked Monster Flesh (smoking).",
+      "Crea Smoked Monster Flesh (affumicatura).",
       "Ingredienti: Monster Flesh"
      ],
      "depth": 1,
@@ -3100,13 +3100,13 @@
      "ns": "born_in_chaos_v1",
      "item": "born_in_chaos_v1:spiny_shell_armor_chestplate",
      "title": "Craft: Spiny Shell Chestplate",
-     "title_it": "Crea: Spiny Shell Chestplate",
+     "title_it": "Crea: Spiny Shell Corazza",
      "description": [
       "Make Spiny Shell Chestplate (crafting).",
       "From: Spiny Shell"
      ],
      "description_it": [
-      "Crea Spiny Shell Chestplate (crafting).",
+      "Crea Spiny Shell Chestplate (fabbricazione).",
       "Ingredienti: Spiny Shell"
      ],
      "depth": 1,
@@ -3138,13 +3138,13 @@
      "ns": "born_in_chaos_v1",
      "item": "born_in_chaos_v1:spiny_shell_armor_helmet",
      "title": "Craft: Spiny Shell Helmet",
-     "title_it": "Crea: Spiny Shell Helmet",
+     "title_it": "Crea: Spiny Shell Elmo",
      "description": [
       "Make Spiny Shell Helmet (crafting).",
       "From: Spiny Shell"
      ],
      "description_it": [
-      "Crea Spiny Shell Helmet (crafting).",
+      "Crea Spiny Shell Helmet (fabbricazione).",
       "Ingredienti: Spiny Shell"
      ],
      "depth": 1,
@@ -3176,18 +3176,18 @@
      "ns": "born_in_chaos_v1",
      "item": "born_in_chaos_v1:dark_metal_ingot",
      "title": "Craft: Dark Metal Ingot",
-     "title_it": "Crea: Dark Metal Ingot",
+     "title_it": "Crea: Oscuro Metal Lingotto",
      "description": [
-      "Make Dark Metal Ingot (crafting).",
+      "Make Dark Metal Ingot (blasting).",
       "From: Dark Metal Block"
      ],
      "description_it": [
-      "Crea Dark Metal Ingot (crafting).",
+      "Crea Oscuro Metal Lingotto (fusione in altoforno).",
       "Ingredienti: Dark Metal Block"
      ],
      "depth": 2,
      "ingredients": [
-      "born_in_chaos_v1:dark_metal_block"
+      "born_in_chaos_v1:pileof_dark_metal"
      ],
      "tasks": [
       {
@@ -3220,7 +3220,7 @@
       "From: Pile of Skulls"
      ],
      "description_it": [
-      "Crea Shattered Skull (crafting).",
+      "Crea Shattered Skull (fabbricazione).",
       "Ingredienti: Pile of Skulls"
      ],
      "depth": 2,
@@ -3252,13 +3252,13 @@
      "ns": "born_in_chaos_v1",
      "item": "born_in_chaos_v1:dark_metal_nugget",
      "title": "Craft: Dark Metal Nugget",
-     "title_it": "Crea: Dark Metal Nugget",
+     "title_it": "Crea: Oscuro Metal Pepita",
      "description": [
       "Make Dark Metal Nugget (blasting).",
       "From: Piece of Dark Metal"
      ],
      "description_it": [
-      "Crea Dark Metal Nugget (blasting).",
+      "Crea Dark Metal Nugget (fusione in altoforno).",
       "Ingredienti: Piece of Dark Metal"
      ],
      "depth": 3,
@@ -3296,7 +3296,7 @@
       "From: Dark Metal Ingot, Monster Skin"
      ],
      "description_it": [
-      "Crea Nightmare Robe (crafting).",
+      "Crea Nightmare Robe (fabbricazione).",
       "Ingredienti: Dark Metal Ingot, Monster Skin"
      ],
      "depth": 3,
@@ -3335,7 +3335,7 @@
       "From: Monster Skin, Dark Metal Ingot"
      ],
      "description_it": [
-      "Crea Nightmare Pants (crafting).",
+      "Crea Nightmare Pants (fabbricazione).",
       "Ingredienti: Monster Skin, Dark Metal Ingot"
      ],
      "depth": 3,
@@ -3374,7 +3374,7 @@
       "From: Nether Quartz, Cobbled Deepslate, Clay"
      ],
      "description_it": [
-      "Crea Black Argillite (crafting).",
+      "Crea Black Argillite (fabbricazione).",
       "Ingredienti: Quarzo del Nether, Pietrisco di ardesia profonda, Argilla"
      ],
      "depth": 4,
@@ -3415,7 +3415,7 @@
       "From: Dark Rod, Dark Metal Nugget, Bone"
      ],
      "description_it": [
-      "Crea Bone Handle (crafting).",
+      "Crea Bone Handle (fabbricazione).",
       "Ingredienti: Dark Rod, Dark Metal Nugget, Osso"
      ],
      "depth": 4,
@@ -3455,7 +3455,7 @@
       "From: Pumpkin, Bone Meal"
      ],
      "description_it": [
-      "Crea Cultivated Pumpkin (crafting).",
+      "Crea Cultivated Pumpkin (fabbricazione).",
       "Ingredienti: Zucca, Farina d'ossa"
      ],
      "depth": 4,
@@ -3494,7 +3494,7 @@
       "From: Evil Carved Pumpkin, Candle"
      ],
      "description_it": [
-      "Crea Flaming Evil Pumpkin (crafting).",
+      "Crea Flaming Evil Pumpkin (fabbricazione).",
       "Ingredienti: Evil Carved Pumpkin, Candela"
      ],
      "depth": 4,
@@ -3527,13 +3527,13 @@
      "ns": "born_in_chaos_v1",
      "item": "born_in_chaos_v1:nightmare_mantleofthe_night_boots",
      "title": "Craft: Nightmare Boots",
-     "title_it": "Crea: Nightmare Boots",
+     "title_it": "Crea: Nightmare Stivali",
      "description": [
       "Make Nightmare Boots (crafting).",
       "From: Dark Metal Nugget, Monster Skin"
      ],
      "description_it": [
-      "Crea Nightmare Boots (crafting).",
+      "Crea Nightmare Boots (fabbricazione).",
       "Ingredienti: Dark Metal Nugget, Monster Skin"
      ],
      "depth": 4,
@@ -3572,7 +3572,7 @@
       "From: Monster Skin, Nightmare Stalker Skull, Dark Metal Nugget"
      ],
      "description_it": [
-      "Crea Nightmare Mask (crafting).",
+      "Crea Nightmare Mask (fabbricazione).",
       "Ingredienti: Monster Skin, Nightmare Stalker Skull, Dark Metal Nugget"
      ],
      "depth": 4,
@@ -3606,13 +3606,13 @@
      "ns": "born_in_chaos_v1",
      "item": "born_in_chaos_v1:nut_hammer",
      "title": "Craft: Nut Hammer",
-     "title_it": "Crea: Nut Hammer",
+     "title_it": "Crea: Nut Martello",
      "description": [
       "Make Nut Hammer (crafting).",
       "From: Dark Oak Log, Dark Metal Nugget, Stick"
      ],
      "description_it": [
-      "Crea Nut Hammer (crafting).",
+      "Crea Nut Hammer (fabbricazione).",
       "Ingredienti: Tronco di quercia scura, Dark Metal Nugget, Bastone"
      ],
      "depth": 4,
@@ -3647,13 +3647,13 @@
      "ns": "born_in_chaos_v1",
      "item": "born_in_chaos_v1:bonescaller_staff",
      "title": "Craft: Bonescaller Staff",
-     "title_it": "Crea: Bonescaller Staff",
+     "title_it": "Crea: Bonescaller Bastone",
      "description": [
       "Make Bonescaller Staff (crafting).",
       "From: Dark Metal Nugget, Orb of the Summoner, Bone, Shattered Skull, Bone Handle"
      ],
      "description_it": [
-      "Crea Bonescaller Staff (crafting).",
+      "Crea Bonescaller Staff (fabbricazione).",
       "Ingredienti: Dark Metal Nugget, Orb of the Summoner, Osso, Shattered Skull, Bone Handle"
      ],
      "depth": 5,
@@ -3691,13 +3691,13 @@
      "ns": "born_in_chaos_v1",
      "item": "born_in_chaos_v1:dark_ritual_dagger",
      "title": "Craft: Dark Ritual Dagger",
-     "title_it": "Crea: Dark Ritual Dagger",
+     "title_it": "Crea: Oscuro Ritual Dagger",
      "description": [
       "Make Dark Ritual Dagger (crafting).",
       "From: Nightmare Claw, Dark Metal Nugget, Seed of Chaos, Bone Handle"
      ],
      "description_it": [
-      "Crea Dark Ritual Dagger (crafting).",
+      "Crea Dark Ritual Dagger (fabbricazione).",
       "Ingredienti: Nightmare Claw, Dark Metal Nugget, Seed of Chaos, Bone Handle"
      ],
      "depth": 5,
@@ -3733,13 +3733,13 @@
      "ns": "born_in_chaos_v1",
      "item": "born_in_chaos_v1:darkwarblade",
      "title": "Craft: Dark Warblade",
-     "title_it": "Crea: Dark Warblade",
+     "title_it": "Crea: Oscuro Warblade",
      "description": [
       "Make Dark Warblade (crafting).",
       "From: Dark Metal Block, Bone Handle"
      ],
      "description_it": [
-      "Crea Dark Warblade (crafting).",
+      "Crea Dark Warblade (fabbricazione).",
       "Ingredienti: Dark Metal Block, Bone Handle"
      ],
      "depth": 5,
@@ -3778,7 +3778,7 @@
       "From: Black Argillite"
      ],
      "description_it": [
-      "Crea Fired Black Argillite (smelting).",
+      "Crea Fired Black Argillite (fusione).",
       "Ingredienti: Black Argillite"
      ],
      "depth": 5,
@@ -3816,7 +3816,7 @@
       "From: Permafrost Shard, Dark Metal Ingot, Bone Handle"
      ],
      "description_it": [
-      "Crea Frostbitten Blade (crafting).",
+      "Crea Frostbitten Blade (fabbricazione).",
       "Ingredienti: Permafrost Shard, Dark Metal Ingot, Bone Handle"
      ],
      "depth": 5,
@@ -3851,13 +3851,13 @@
      "ns": "born_in_chaos_v1",
      "item": "born_in_chaos_v1:great_reaper_axe",
      "title": "Craft: Great Reaper Axe",
-     "title_it": "Crea: Great Reaper Axe",
+     "title_it": "Crea: Great Mietitore Ascia",
      "description": [
       "Make Great Reaper Axe (crafting).",
       "From: Dark Metal Ingot, Bone Handle"
      ],
      "description_it": [
-      "Crea Great Reaper Axe (crafting).",
+      "Crea Great Reaper Axe (fabbricazione).",
       "Ingredienti: Dark Metal Ingot, Bone Handle"
      ],
      "depth": 5,
@@ -3897,7 +3897,7 @@
       "From: Flaming Evil Pumpkin, Smoldering Infernal Ember"
      ],
      "description_it": [
-      "Crea Infernal Evil Pumpkin (crafting).",
+      "Crea Infernal Evil Pumpkin (fabbricazione).",
       "Ingredienti: Flaming Evil Pumpkin, Smoldering Infernal Ember"
      ],
      "depth": 5,
@@ -3936,7 +3936,7 @@
       "From: Intoxicating Decoction, Dark Metal Ingot, Bone Handle"
      ],
      "description_it": [
-      "Crea Intoxicating Dagger (crafting).",
+      "Crea Intoxicating Dagger (fabbricazione).",
       "Ingredienti: Intoxicating Decoction, Dark Metal Ingot, Bone Handle"
      ],
      "depth": 5,
@@ -3977,7 +3977,7 @@
       "From: Nightmare Claw, Dark Metal Ingot, Bone Handle"
      ],
      "description_it": [
-      "Crea Nightmare Scythe (crafting).",
+      "Crea Nightmare Scythe (fabbricazione).",
       "Ingredienti: Nightmare Claw, Dark Metal Ingot, Bone Handle"
      ],
      "depth": 5,
@@ -4018,7 +4018,7 @@
       "From: Cultivated Pumpkin, Gunpowder"
      ],
      "description_it": [
-      "Crea Pumpkin Bullet (crafting).",
+      "Crea Pumpkin Bullet (fabbricazione).",
       "Ingredienti: Cultivated Pumpkin, Polvere da sparo"
      ],
      "depth": 5,
@@ -4052,13 +4052,13 @@
      "ns": "born_in_chaos_v1",
      "item": "born_in_chaos_v1:scorched_planks",
      "title": "Craft: Scorched Planks",
-     "title_it": "Crea: Scorched Planks",
+     "title_it": "Crea: Bruciato Assi",
      "description": [
       "Make Scorched Planks (cutting).",
       "From: Stripped Scorched Wood"
      ],
      "description_it": [
-      "Crea Scorched Planks (cutting).",
+      "Crea Scorched Planks (taglio).",
       "Ingredienti: Stripped Scorched Wood"
      ],
      "depth": 5,
@@ -4090,13 +4090,13 @@
      "ns": "born_in_chaos_v1",
      "item": "born_in_chaos_v1:sharpened_dark_metal_sword",
      "title": "Craft: Sharpened Dark Metal Sword",
-     "title_it": "Crea: Sharpened Dark Metal Sword",
+     "title_it": "Crea: Sharpened Oscuro Metal Spada",
      "description": [
       "Make Sharpened Dark Metal Sword (crafting).",
       "From: Dark Metal Ingot, Bone Handle"
      ],
      "description_it": [
-      "Crea Sharpened Dark Metal Sword (crafting).",
+      "Crea Sharpened Dark Metal Sword (fabbricazione).",
       "Ingredienti: Dark Metal Ingot, Bone Handle"
      ],
      "depth": 5,
@@ -4136,7 +4136,7 @@
       "From: Spiny Shell, Bone Handle"
      ],
      "description_it": [
-      "Crea Shell Mace (crafting).",
+      "Crea Shell Mace (fabbricazione).",
       "Ingredienti: Spiny Shell, Bone Handle"
      ],
      "depth": 5,
@@ -4169,13 +4169,13 @@
      "ns": "born_in_chaos_v1",
      "item": "born_in_chaos_v1:skullbreaker_hammer",
      "title": "Craft: Skullbreaker Hammer",
-     "title_it": "Crea: Skullbreaker Hammer",
+     "title_it": "Crea: Skullbreaker Martello",
      "description": [
       "Make Skullbreaker Hammer (crafting).",
       "From: Dark Metal Block, Bone Handle"
      ],
      "description_it": [
-      "Crea Skullbreaker Hammer (crafting).",
+      "Crea Skullbreaker Hammer (fabbricazione).",
       "Ingredienti: Dark Metal Block, Bone Handle"
      ],
      "depth": 5,
@@ -4214,7 +4214,7 @@
       "From: Nightmare Claw, Dark Metal Nugget, Dark Metal Ingot, Bone Handle"
      ],
      "description_it": [
-      "Crea Soul Saber (crafting).",
+      "Crea Soul Saber (fabbricazione).",
       "Ingredienti: Nightmare Claw, Dark Metal Nugget, Dark Metal Ingot, Bone Handle"
      ],
      "depth": 5,
@@ -4251,13 +4251,13 @@
      "ns": "born_in_chaos_v1",
      "item": "born_in_chaos_v1:spider_bite_sword",
      "title": "Craft: Spider Bite",
-     "title_it": "Crea: Spider Bite",
+     "title_it": "Crea: Ragno Bite",
      "description": [
       "Make Spider Bite (crafting).",
       "From: Spider Mandible, Dark Metal Ingot, Bone Handle"
      ],
      "description_it": [
-      "Crea Spider Bite (crafting).",
+      "Crea Spider Bite (fabbricazione).",
       "Ingredienti: Spider Mandible, Dark Metal Ingot, Bone Handle"
      ],
      "depth": 5,
@@ -4292,13 +4292,13 @@
      "ns": "born_in_chaos_v1",
      "item": "born_in_chaos_v1:spiritual_sword",
      "title": "Craft: Spirit Divider",
-     "title_it": "Crea: Spirit Divider",
+     "title_it": "Crea: Spirito Divider",
      "description": [
       "Make Spirit Divider (crafting).",
       "From: Seed of Chaos, Dark Metal Nugget, Bone Handle"
      ],
      "description_it": [
-      "Crea Spirit Divider (crafting).",
+      "Crea Spirit Divider (fabbricazione).",
       "Ingredienti: Seed of Chaos, Dark Metal Nugget, Bone Handle"
      ],
      "depth": 5,
@@ -4333,13 +4333,13 @@
      "ns": "born_in_chaos_v1",
      "item": "born_in_chaos_v1:staff_of_magic_arrows",
      "title": "Craft: Staff of Magic Arrows",
-     "title_it": "Crea: Staff of Magic Arrows",
+     "title_it": "Crea: Bastone of Magic Arrows",
      "description": [
       "Make Staff of Magic Arrows (crafting).",
       "From: Shattered Skull, Seed of Chaos, Bone Handle"
      ],
      "description_it": [
-      "Crea Staff of Magic Arrows (crafting).",
+      "Crea Staff of Magic Arrows (fabbricazione).",
       "Ingredienti: Shattered Skull, Seed of Chaos, Bone Handle"
      ],
      "depth": 5,
@@ -4374,13 +4374,13 @@
      "ns": "born_in_chaos_v1",
      "item": "born_in_chaos_v1:sweet_axe",
      "title": "Craft: Sweet Axe",
-     "title_it": "Crea: Sweet Axe",
+     "title_it": "Crea: Sweet Ascia",
      "description": [
       "Make Sweet Axe (crafting).",
       "From: Holiday Candy, Cultivated Pumpkin, Stick"
      ],
      "description_it": [
-      "Crea Sweet Axe (crafting).",
+      "Crea Sweet Axe (fabbricazione).",
       "Ingredienti: Holiday Candy, Cultivated Pumpkin, Bastone"
      ],
      "depth": 5,
@@ -4415,13 +4415,13 @@
      "ns": "born_in_chaos_v1",
      "item": "born_in_chaos_v1:sweet_sword",
      "title": "Craft: Sweet Sword",
-     "title_it": "Crea: Sweet Sword",
+     "title_it": "Crea: Sweet Spada",
      "description": [
       "Make Sweet Sword (crafting).",
       "From: Holiday Candy, Cultivated Pumpkin, Stick"
      ],
      "description_it": [
-      "Crea Sweet Sword (crafting).",
+      "Crea Sweet Sword (fabbricazione).",
       "Ingredienti: Holiday Candy, Cultivated Pumpkin, Bastone"
      ],
      "depth": 5,
@@ -4456,13 +4456,13 @@
      "ns": "born_in_chaos_v1",
      "item": "born_in_chaos_v1:black_argillite_brick",
      "title": "Craft: Black Argillite Brick",
-     "title_it": "Crea: Black Argillite Brick",
+     "title_it": "Crea: Black Argillite Mattone",
      "description": [
       "Make Black Argillite Brick (stonecutting).",
       "From: Fired Black Argillite"
      ],
      "description_it": [
-      "Crea Black Argillite Brick (stonecutting).",
+      "Crea Black Argillite Brick (tagliapietre).",
       "Ingredienti: Fired Black Argillite"
      ],
      "depth": 6,
@@ -4528,13 +4528,13 @@
      "ns": "industrialforegoing",
      "item": "industrialforegoing:pink_slime_block",
      "title": "Craft: Pink Slime Block",
-     "title_it": "Crea: Pink Slime Block",
+     "title_it": "Crea: Pink Slime Blocco",
      "description": [
       "Make Pink Slime Block (crafting).",
       "From: Pink Slime"
      ],
      "description_it": [
-      "Crea Pink Slime Block (crafting).",
+      "Crea Pink Slime Block (fabbricazione).",
       "Ingredienti: Pink Slime"
      ],
      "depth": 1,
@@ -4572,7 +4572,7 @@
       "From: Dry Rubber"
      ],
      "description_it": [
-      "Crea Plastic (smelting).",
+      "Crea Plastic (fusione).",
       "Ingredienti: Dry Rubber"
      ],
      "depth": 1,
@@ -4604,13 +4604,13 @@
      "ns": "industrialforegoing",
      "item": "industrialforegoing:gold_gear",
      "title": "Craft: Gold Gear",
-     "title_it": "Crea: Gold Gear",
+     "title_it": "Crea: Oro Ingranaggio",
      "description": [
       "Make Gold Gear (crafting).",
       "From: Gold Ingot"
      ],
      "description_it": [
-      "Crea Gold Gear (crafting).",
+      "Crea Gold Gear (fabbricazione).",
       "Ingredienti: Lingotto d'oro"
      ],
      "depth": 3,
@@ -4648,7 +4648,7 @@
       "From: Plastic Sheet"
      ],
      "description_it": [
-      "Crea Straw (crafting).",
+      "Crea Straw (fabbricazione).",
       "Ingredienti: Lamiera Di Plastica"
      ],
      "depth": 9,
@@ -4680,13 +4680,13 @@
      "ns": "industrialforegoing",
      "item": "industrialforegoing:conveyor",
      "title": "Craft: Conveyor Belt (Industrial Foregoing)",
-     "title_it": "Crea: Conveyor Belt (Industrial Foregoing)",
+     "title_it": "Crea: Conveyor Cintura (Industrial Foregoing)",
      "description": [
       "Make Conveyor Belt (crafting).",
       "From: Plastic Sheet, Iron Ingot, Redstone Dust"
      ],
      "description_it": [
-      "Crea Conveyor Belt (crafting).",
+      "Crea Conveyor Belt (fabbricazione).",
       "Ingredienti: Lamiera Di Plastica, Lingotto di ferro, Polvere di redstone"
      ],
      "depth": 17,
@@ -4722,13 +4722,13 @@
      "ns": "industrialforegoing",
      "item": "industrialforegoing:diamond_gear",
      "title": "Craft: Diamond Gear",
-     "title_it": "Crea: Diamond Gear",
+     "title_it": "Crea: Diamond Ingranaggio",
      "description": [
       "Make Diamond Gear (crafting).",
       "From: Diamond"
      ],
      "description_it": [
-      "Crea Diamond Gear (crafting).",
+      "Crea Diamond Gear (fabbricazione).",
       "Ingredienti: Diamante"
      ],
      "depth": 17,
@@ -4760,13 +4760,13 @@
      "ns": "industrialforegoing",
      "item": "industrialforegoing:enchantment_factory",
      "title": "Craft: Enchantment Factory",
-     "title_it": "Crea: Enchantment Factory",
+     "title_it": "Crea: Enchantment Fabbrica",
      "description": [
       "Make Enchantment Factory (crafting).",
       "From: Plastic Sheet, Book, Diamond, Advanced Machine Frame, Obsidian"
      ],
      "description_it": [
-      "Crea Enchantment Factory (crafting).",
+      "Crea Enchantment Factory (fabbricazione).",
       "Ingredienti: Lamiera Di Plastica, Libro, Diamante, Advanced Machine Frame, Ossidiana"
      ],
      "depth": 17,
@@ -4810,7 +4810,7 @@
       "From: Paper, Plastic Sheet, Redstone Dust"
      ],
      "description_it": [
-      "Crea Machine Settings Copier (crafting).",
+      "Crea Machine Settings Copier (fabbricazione).",
       "Ingredienti: Carta, Lamiera Di Plastica, Polvere di redstone"
      ],
      "depth": 17,
@@ -4846,13 +4846,13 @@
      "ns": "industrialforegoing",
      "item": "industrialforegoing:meat_feeder",
      "title": "Craft: Meat Feeder",
-     "title_it": "Crea: Meat Feeder",
+     "title_it": "Crea: Carne Feeder",
      "description": [
       "Make Meat Feeder (crafting).",
       "From: Plastic, Iron Ingot, Glass Bottle"
      ],
      "description_it": [
-      "Crea Meat Feeder (crafting).",
+      "Crea Meat Feeder (fabbricazione).",
       "Ingredienti: Plastic, Lingotto di ferro, Ampolla"
      ],
      "depth": 17,
@@ -4894,7 +4894,7 @@
       "From: Plastic Sheet, Pink Slime, Iron Bars, Gold Gear, Advanced Machine Frame"
      ],
      "description_it": [
-      "Crea Fluid Sieving Machine (crafting).",
+      "Crea Fluid Sieving Machine (fabbricazione).",
       "Ingredienti: Lamiera Di Plastica, Pink Slime, Sbarre di ferro, Gold Gear, Advanced Machine Frame"
      ],
      "depth": 18,
@@ -4938,7 +4938,7 @@
       "From: Chest, Diamond Gear, Bucket, Ender Pearl, Gold Gear"
      ],
      "description_it": [
-      "Crea Infinity Backpack (crafting).",
+      "Crea Infinity Backpack (fabbricazione).",
       "Ingredienti: Baule, Diamond Gear, Secchio, Perla di ender, Gold Gear"
      ],
      "depth": 18,
@@ -4976,13 +4976,13 @@
      "ns": "industrialforegoing",
      "item": "industrialforegoing:laser_drill",
      "title": "Craft: Laser Drill",
-     "title_it": "Crea: Laser Drill",
+     "title_it": "Crea: Laser Trivella",
      "description": [
       "Make Laser Drill (crafting).",
       "From: Plastic Sheet, Diamond Gear, Piston, Simple Machine Frame, Gold Gear, Redstone Dust"
      ],
      "description_it": [
-      "Crea Laser Drill (crafting).",
+      "Crea Laser Drill (fabbricazione).",
       "Ingredienti: Lamiera Di Plastica, Diamond Gear, Pistone, Simple Machine Frame, Gold Gear, Polvere di redstone"
      ],
      "depth": 18,
@@ -5027,7 +5027,7 @@
       "From: Dark Oak Log, Iron Ingot, Block of Redstone"
      ],
      "description_it": [
-      "Crea Pity Machine Frame (crafting).",
+      "Crea Pity Machine Frame (fabbricazione).",
       "Ingredienti: Tronco di quercia scura, Lingotto di ferro, Blocco di redstone"
      ],
      "depth": 18,
@@ -5062,13 +5062,13 @@
      "ns": "industrialforegoing",
      "item": "industrialforegoing:material_stonework_factory",
      "title": "Craft: Material StoneWork Factory",
-     "title_it": "Crea: Material StoneWork Factory",
+     "title_it": "Crea: Material StoneWork Fabbrica",
      "description": [
       "Make Material StoneWork Factory (crafting).",
       "From: Plastic Sheet, Crafting Table, Diamond Pickaxe, Advanced Machine Frame, Furnace, Gold Gear"
      ],
      "description_it": [
-      "Crea Material StoneWork Factory (crafting).",
+      "Crea Material StoneWork Factory (fabbricazione).",
       "Ingredienti: Lamiera Di Plastica, Banco da fabbricazione, Piccone di diamante, Advanced Machine Frame, Fornace, Gold Gear"
      ],
      "depth": 18,
@@ -5114,7 +5114,7 @@
       "From: Plastic Sheet, Iron Sword, Book, Advanced Machine Frame, Gold Gear, Redstone Dust"
      ],
      "description_it": [
-      "Crea Mob Crusher (crafting).",
+      "Crea Mob Crusher (fabbricazione).",
       "Ingredienti: Lamiera Di Plastica, Spada di ferro, Libro, Advanced Machine Frame, Gold Gear, Polvere di redstone"
      ],
      "depth": 18,
@@ -5153,13 +5153,13 @@
      "ns": "industrialforegoing",
      "item": "industrialforegoing:mycelial_furnace",
      "title": "Craft: Furnace Mycelial Generator",
-     "title_it": "Crea: Furnace Mycelial Generator",
+     "title_it": "Crea: Fornace Mycelial Generatore",
      "description": [
       "Make Furnace Mycelial Generator (crafting).",
       "From: Block of Coal, Furnace, Redstone Dust, Simple Machine Frame"
      ],
      "description_it": [
-      "Crea Furnace Mycelial Generator (crafting).",
+      "Crea Furnace Mycelial Generator (fabbricazione).",
       "Ingredienti: Blocco di carbone, Fornace, Polvere di redstone, Simple Machine Frame"
      ],
      "depth": 18,
@@ -5196,13 +5196,13 @@
      "ns": "industrialforegoing",
      "item": "industrialforegoing:washing_factory",
      "title": "Craft: Washing Factory",
-     "title_it": "Crea: Washing Factory",
+     "title_it": "Crea: Washing Fabbrica",
      "description": [
       "Make Washing Factory (crafting).",
       "From: Pink Slime Ingot, Meat Feeder, Plastic Sheet, Advanced Machine Frame, Diamond Gear, Furnace"
      ],
      "description_it": [
-      "Crea Washing Factory (crafting).",
+      "Crea Washing Factory (fabbricazione).",
       "Ingredienti: Pink Slime Ingot, Meat Feeder, Lamiera Di Plastica, Advanced Machine Frame, Diamond Gear, Fornace"
      ],
      "depth": 18,
@@ -5247,7 +5247,7 @@
       "From: Plastic Sheet, Golden Carrot, Wheat, Pity Machine Frame, Purple Dye, Gold Gear"
      ],
      "description_it": [
-      "Crea Animal Baby Separator (crafting).",
+      "Crea Animal Baby Separator (fabbricazione).",
       "Ingredienti: Lamiera Di Plastica, Carota d'oro, Grano, Pity Machine Frame, Colorante viola, Gold Gear"
      ],
      "depth": 19,
@@ -5286,13 +5286,13 @@
      "ns": "industrialforegoing",
      "item": "industrialforegoing:biofuel_generator",
      "title": "Craft: Biofuel Generator",
-     "title_it": "Crea: Biofuel Generator",
+     "title_it": "Crea: Biofuel Generatore",
      "description": [
       "Make Biofuel Generator (crafting).",
       "From: Plastic Sheet, Furnace, Piston, Pity Machine Frame, Gold Gear"
      ],
      "description_it": [
-      "Crea Biofuel Generator (crafting).",
+      "Crea Biofuel Generator (fabbricazione).",
       "Ingredienti: Lamiera Di Plastica, Fornace, Pistone, Pity Machine Frame, Gold Gear"
      ],
      "depth": 19,
@@ -5336,7 +5336,7 @@
       "From: Plastic Sheet, Diamond Gear, Slimeball, Pity Machine Frame, Brick, Sugar"
      ],
      "description_it": [
-      "Crea Bioreactor (crafting).",
+      "Crea Bioreactor (fabbricazione).",
       "Ingredienti: Lamiera Di Plastica, Diamond Gear, Palla di gelatina, Pity Machine Frame, Mattone, Zucchero"
      ],
      "depth": 19,
@@ -5375,13 +5375,13 @@
      "ns": "industrialforegoing",
      "item": "industrialforegoing:block_placer",
      "title": "Craft: Block Placer",
-     "title_it": "Crea: Block Placer",
+     "title_it": "Crea: Blocco Placer",
      "description": [
       "Make Block Placer (crafting).",
       "From: Plastic Sheet, Dropper, Pity Machine Frame, Redstone Dust"
      ],
      "description_it": [
-      "Crea Block Placer (crafting).",
+      "Crea Block Placer (fabbricazione).",
       "Ingredienti: Lamiera Di Plastica, Gettatore, Pity Machine Frame, Polvere di redstone"
      ],
      "depth": 19,
@@ -5424,7 +5424,7 @@
       "From: Plastic Sheet, White Dye, Pity Machine Frame, Gold Gear"
      ],
      "description_it": [
-      "Crea Dye Mixer (crafting).",
+      "Crea Dye Mixer (fabbricazione).",
       "Ingredienti: Lamiera Di Plastica, Colorante bianco, Pity Machine Frame, Gold Gear"
      ],
      "depth": 19,
@@ -5467,7 +5467,7 @@
       "From: Plastic Sheet, Water Bucket, Pity Machine Frame, Infinity Bimetal Gear, Redstone Dust"
      ],
      "description_it": [
-      "Crea Fluid Placer (crafting).",
+      "Crea Fluid Placer (fabbricazione).",
       "Ingredienti: Lamiera Di Plastica, Secchio d'acqua, Pity Machine Frame, Ingranaggio bimetallico dell'infinito, Polvere di redstone"
      ],
      "depth": 19,
@@ -5511,7 +5511,7 @@
       "From: Plastic Sheet, Redstone Comparator, Observer, Redstone Repeater, Diamond Gear"
      ],
      "description_it": [
-      "Crea Hydroponic Simulation Processor (crafting).",
+      "Crea Hydroponic Simulation Processor (fabbricazione).",
       "Ingredienti: Lamiera Di Plastica, Comparatore di redstone, Osservatore, Ripetitore di redstone, Diamond Gear"
      ],
      "depth": 19,
@@ -5549,13 +5549,13 @@
      "ns": "industrialforegoing",
      "item": "industrialforegoing:mob_slaughter_factory",
      "title": "Craft: Mob Slaughter Factory",
-     "title_it": "Crea: Mob Slaughter Factory",
+     "title_it": "Crea: Mob Slaughter Fabbrica",
      "description": [
       "Make Mob Slaughter Factory (crafting).",
       "From: Plastic Sheet, Gold Gear, Iron Sword, Pity Machine Frame, Iron Axe, Redstone Dust"
      ],
      "description_it": [
-      "Crea Mob Slaughter Factory (crafting).",
+      "Crea Mob Slaughter Factory (fabbricazione).",
       "Ingredienti: Lamiera Di Plastica, Gold Gear, Spada di ferro, Pity Machine Frame, Ascia di ferro, Polvere di redstone"
      ],
      "depth": 19,
@@ -5594,13 +5594,13 @@
      "ns": "industrialforegoing",
      "item": "industrialforegoing:pitiful_generator",
      "title": "Craft: Pitiful Generator",
-     "title_it": "Crea: Pitiful Generator",
+     "title_it": "Crea: Pitiful Generatore",
      "description": [
       "Make Pitiful Generator (crafting).",
       "From: Cobblestone, Gold Ingot, Iron Bars, Pity Machine Frame, Furnace"
      ],
      "description_it": [
-      "Crea Pitiful Generator (crafting).",
+      "Crea Pitiful Generator (fabbricazione).",
       "Ingredienti: Pietrisco, Lingotto d'oro, Sbarre di ferro, Pity Machine Frame, Fornace"
      ],
      "depth": 19,
@@ -5644,7 +5644,7 @@
       "From: Plastic Sheet, Flower Pot, Piston, Pity Machine Frame, Infinity Bimetal Gear, Redstone Dust"
      ],
      "description_it": [
-      "Crea Plant Sower (crafting).",
+      "Crea Plant Sower (fabbricazione).",
       "Ingredienti: Lamiera Di Plastica, Vaso da fiori, Pistone, Pity Machine Frame, Ingranaggio bimetallico dell'infinito, Polvere di redstone"
      ],
      "depth": 19,
@@ -5683,13 +5683,13 @@
      "ns": "industrialforegoing",
      "item": "industrialforegoing:resourceful_furnace",
      "title": "Craft: Resourceful Furnace",
-     "title_it": "Crea: Resourceful Furnace",
+     "title_it": "Crea: Resourceful Fornace",
      "description": [
       "Make Resourceful Furnace (crafting).",
       "From: Plastic Sheet, Bucket, Furnace, Pity Machine Frame, Gold Gear"
      ],
      "description_it": [
-      "Crea Resourceful Furnace (crafting).",
+      "Crea Resourceful Furnace (fabbricazione).",
       "Ingredienti: Lamiera Di Plastica, Secchio, Fornace, Pity Machine Frame, Gold Gear"
      ],
      "depth": 19,
@@ -5733,7 +5733,7 @@
       "From: Plastic Sheet, Bucket, Brick, Pity Machine Frame, Infinity Bimetal Gear"
      ],
      "description_it": [
-      "Crea Sewer (crafting).",
+      "Crea Sewer (fabbricazione).",
       "Ingredienti: Lamiera Di Plastica, Secchio, Mattone, Pity Machine Frame, Ingranaggio bimetallico dell'infinito"
      ],
      "depth": 19,
@@ -5811,7 +5811,7 @@
       "From: Lapis Lazuli, Stick"
      ],
      "description_it": [
-      "Crea Ascia di Lapislazzuli (crafting).",
+      "Crea Ascia di Lapislazzuli (fabbricazione).",
       "Ingredienti: Lapislazzuli, Bastone"
      ],
      "depth": 3,
@@ -5851,7 +5851,7 @@
       "From: Lapis Lazuli, Stick"
      ],
      "description_it": [
-      "Crea Piccone di Lapislazzuli (crafting).",
+      "Crea Piccone di Lapislazzuli (fabbricazione).",
       "Ingredienti: Lapislazzuli, Bastone"
      ],
      "depth": 3,
@@ -5891,7 +5891,7 @@
       "From: Lapis Lazuli, Stick"
      ],
      "description_it": [
-      "Crea Pala di Lapislazzuli (crafting).",
+      "Crea Pala di Lapislazzuli (fabbricazione).",
       "Ingredienti: Lapislazzuli, Bastone"
      ],
      "depth": 3,
@@ -5931,7 +5931,7 @@
       "From: Refined Glowstone Ingot, Stick"
      ],
      "description_it": [
-      "Crea Ascia di Luminite Raffinata (crafting).",
+      "Crea Ascia di Luminite Raffinata (fabbricazione).",
       "Ingredienti: Lingotto di Luminite Raffinata, Bastone"
      ],
      "depth": 3,
@@ -5971,7 +5971,7 @@
       "From: Refined Glowstone Ingot"
      ],
      "description_it": [
-      "Crea Elmo di Luminite Raffinata (crafting).",
+      "Crea Elmo di Luminite Raffinata (fabbricazione).",
       "Ingredienti: Lingotto di Luminite Raffinata"
      ],
      "depth": 3,
@@ -6009,7 +6009,7 @@
       "From: Refined Glowstone Ingot, Stick"
      ],
      "description_it": [
-      "Crea Piccone di Luminite Raffinata (crafting).",
+      "Crea Piccone di Luminite Raffinata (fabbricazione).",
       "Ingredienti: Lingotto di Luminite Raffinata, Bastone"
      ],
      "depth": 3,
@@ -6049,7 +6049,7 @@
       "From: Refined Glowstone Ingot, Stick"
      ],
      "description_it": [
-      "Crea Pala di Luminite Raffinata (crafting).",
+      "Crea Pala di Luminite Raffinata (fabbricazione).",
       "Ingredienti: Lingotto di Luminite Raffinata, Bastone"
      ],
      "depth": 3,
@@ -6089,7 +6089,7 @@
       "From: Refined Obsidian Ingot, Stick"
      ],
      "description_it": [
-      "Crea Ascia di Ossidiana Raffinata (crafting).",
+      "Crea Ascia di Ossidiana Raffinata (fabbricazione).",
       "Ingredienti: Lingotto di Ossidiana Raffinata, Bastone"
      ],
      "depth": 3,
@@ -6129,7 +6129,7 @@
       "From: Refined Obsidian Ingot"
      ],
      "description_it": [
-      "Crea Elmo di Ossidiana Raffinata (crafting).",
+      "Crea Elmo di Ossidiana Raffinata (fabbricazione).",
       "Ingredienti: Lingotto di Ossidiana Raffinata"
      ],
      "depth": 3,
@@ -6167,7 +6167,7 @@
       "From: Refined Obsidian Ingot, Stick"
      ],
      "description_it": [
-      "Crea Piccone di Ossidiana Raffinata (crafting).",
+      "Crea Piccone di Ossidiana Raffinata (fabbricazione).",
       "Ingredienti: Lingotto di Ossidiana Raffinata, Bastone"
      ],
      "depth": 3,
@@ -6207,7 +6207,7 @@
       "From: Refined Obsidian Ingot, Stick"
      ],
      "description_it": [
-      "Crea Pala di Ossidiana Raffinata (crafting).",
+      "Crea Pala di Ossidiana Raffinata (fabbricazione).",
       "Ingredienti: Lingotto di Ossidiana Raffinata, Bastone"
      ],
      "depth": 3,
@@ -6247,7 +6247,7 @@
       "From: Bronze Ingot, Stick"
      ],
      "description_it": [
-      "Crea Ascia di Bronzo (crafting).",
+      "Crea Ascia di Bronzo (fabbricazione).",
       "Ingredienti: Bronze Ingot, Bastone"
      ],
      "depth": 4,
@@ -6287,7 +6287,7 @@
       "From: Bronze Ingot"
      ],
      "description_it": [
-      "Crea Elmo di Bronzo (crafting).",
+      "Crea Elmo di Bronzo (fabbricazione).",
       "Ingredienti: Bronze Ingot"
      ],
      "depth": 4,
@@ -6325,7 +6325,7 @@
       "From: Bronze Ingot, Stick"
      ],
      "description_it": [
-      "Crea Zappa di Bronzo (crafting).",
+      "Crea Zappa di Bronzo (fabbricazione).",
       "Ingredienti: Bronze Ingot, Bastone"
      ],
      "depth": 4,
@@ -6365,7 +6365,7 @@
       "From: Bronze Ingot, Stick"
      ],
      "description_it": [
-      "Crea Piccone di Bronzo (crafting).",
+      "Crea Piccone di Bronzo (fabbricazione).",
       "Ingredienti: Bronze Ingot, Bastone"
      ],
      "depth": 4,
@@ -6405,7 +6405,7 @@
       "From: Bronze Ingot, Stick"
      ],
      "description_it": [
-      "Crea Pala di Bronzo (crafting).",
+      "Crea Pala di Bronzo (fabbricazione).",
       "Ingredienti: Bronze Ingot, Bastone"
      ],
      "depth": 4,
@@ -6445,7 +6445,7 @@
       "From: Golden Axe, Golden Pickaxe, Golden Shovel, Stick"
      ],
      "description_it": [
-      "Crea Paxel d'Oro (crafting).",
+      "Crea Paxel d'Oro (fabbricazione).",
       "Ingredienti: Ascia d'oro, Piccone d'oro, Pala d'oro, Bastone"
      ],
      "depth": 4,
@@ -6488,7 +6488,7 @@
       "From: Steel Ingot"
      ],
      "description_it": [
-      "Crea Elmo d'Acciaio (crafting).",
+      "Crea Elmo d'Acciaio (fabbricazione).",
       "Ingredienti: Steel Ingot"
      ],
      "depth": 11,
@@ -6526,7 +6526,7 @@
       "From: Steel Ingot, Iron Ingot"
      ],
      "description_it": [
-      "Crea Ascia d'Acciaio (crafting).",
+      "Crea Ascia d'Acciaio (fabbricazione).",
       "Ingredienti: Steel Ingot, Lingotto di ferro"
      ],
      "depth": 17,
@@ -6566,7 +6566,7 @@
       "From: Steel Ingot, Iron Ingot"
      ],
      "description_it": [
-      "Crea Zappa d'Acciaio (crafting).",
+      "Crea Zappa d'Acciaio (fabbricazione).",
       "Ingredienti: Steel Ingot, Lingotto di ferro"
      ],
      "depth": 17,
@@ -6606,7 +6606,7 @@
       "From: Steel Ingot, Iron Ingot"
      ],
      "description_it": [
-      "Crea Piccone d'Acciaio (crafting).",
+      "Crea Piccone d'Acciaio (fabbricazione).",
       "Ingredienti: Steel Ingot, Lingotto di ferro"
      ],
      "depth": 17,
@@ -6646,7 +6646,7 @@
       "From: Steel Ingot, Iron Ingot"
      ],
      "description_it": [
-      "Crea Pala d'Acciaio (crafting).",
+      "Crea Pala d'Acciaio (fabbricazione).",
       "Ingredienti: Steel Ingot, Lingotto di ferro"
      ],
      "depth": 17,
@@ -6686,7 +6686,7 @@
       "From: Iron Axe, Iron Pickaxe, Iron Shovel, Stick"
      ],
      "description_it": [
-      "Crea Paxel di Ferro (crafting).",
+      "Crea Paxel di Ferro (fabbricazione).",
       "Ingredienti: Ascia di ferro, Piccone di ferro, Pala di ferro, Bastone"
      ],
      "depth": 18,
@@ -6729,7 +6729,7 @@
       "From: Osmium Ingot, Stick"
      ],
      "description_it": [
-      "Crea Ascia di Osmio (crafting).",
+      "Crea Ascia di Osmio (fabbricazione).",
       "Ingredienti: Lingotto di Osmio, Bastone"
      ],
      "depth": 22,
@@ -6769,7 +6769,7 @@
       "From: Osmium Ingot"
      ],
      "description_it": [
-      "Crea Elmo di Osmio (crafting).",
+      "Crea Elmo di Osmio (fabbricazione).",
       "Ingredienti: Lingotto di Osmio"
      ],
      "depth": 22,
@@ -6807,7 +6807,7 @@
       "From: Osmium Ingot, Stick"
      ],
      "description_it": [
-      "Crea Zappa di Osmio (crafting).",
+      "Crea Zappa di Osmio (fabbricazione).",
       "Ingredienti: Lingotto di Osmio, Bastone"
      ],
      "depth": 22,
@@ -6847,7 +6847,7 @@
       "From: Osmium Ingot, Stick"
      ],
      "description_it": [
-      "Crea Piccone di Osmio (crafting).",
+      "Crea Piccone di Osmio (fabbricazione).",
       "Ingredienti: Lingotto di Osmio, Bastone"
      ],
      "depth": 22,
@@ -6887,7 +6887,7 @@
       "From: Osmium Ingot, Stick"
      ],
      "description_it": [
-      "Crea Pala di Osmio (crafting).",
+      "Crea Pala di Osmio (fabbricazione).",
       "Ingredienti: Lingotto di Osmio, Bastone"
      ],
      "depth": 22,
@@ -6955,13 +6955,13 @@
      "ns": "enderscape",
      "item": "enderscape:celestial_bricks",
      "title": "Craft: Celestial Bricks",
-     "title_it": "Crea: Celestial Bricks",
+     "title_it": "Crea: Celeste Mattoni",
      "description": [
       "Make Celestial Bricks (crafting).",
       "From: Celestial Growth, Celestial Cap"
      ],
      "description_it": [
-      "Crea Celestial Bricks (crafting).",
+      "Crea Celestial Bricks (fabbricazione).",
       "Ingredienti: Celestial Growth, Celestial Cap"
      ],
      "depth": 1,
@@ -6994,13 +6994,13 @@
      "ns": "enderscape",
      "item": "enderscape:murublight_bricks",
      "title": "Craft: Murublight Bricks",
-     "title_it": "Crea: Murublight Bricks",
+     "title_it": "Crea: Murublight Mattoni",
      "description": [
       "Make Murublight Bricks (crafting).",
       "From: Corrupt Growth, Murublight Cap"
      ],
      "description_it": [
-      "Crea Murublight Bricks (crafting).",
+      "Crea Murublight Bricks (fabbricazione).",
       "Ingredienti: Corrupt Growth, Murublight Cap"
      ],
      "depth": 1,
@@ -7033,13 +7033,13 @@
      "ns": "enderscape",
      "item": "enderscape:murublight_planks",
      "title": "Craft: Murublight Planks",
-     "title_it": "Crea: Murublight Planks",
+     "title_it": "Crea: Murublight Assi",
      "description": [
       "Make Murublight Planks (crafting).",
       "From: Murublight Stem"
      ],
      "description_it": [
-      "Crea Murublight Planks (crafting).",
+      "Crea Murublight Planks (fabbricazione).",
       "Ingredienti: Murublight Stem"
      ],
      "depth": 1,
@@ -7077,7 +7077,7 @@
       "From: Kurodite"
      ],
      "description_it": [
-      "Crea Polished Kurodite (sandpaper polishing).",
+      "Crea Polished Kurodite (levigatura).",
       "Ingredienti: Kurodite"
      ],
      "depth": 1,
@@ -7115,7 +7115,7 @@
       "From: Mirestone"
      ],
      "description_it": [
-      "Crea Polished Mirestone (stonecutting).",
+      "Crea Polished Mirestone (tagliapietre).",
       "Ingredienti: Mirestone"
      ],
      "depth": 1,
@@ -7153,7 +7153,7 @@
       "From: Veradite"
      ],
      "description_it": [
-      "Crea Polished Veradite (sandpaper polishing).",
+      "Crea Polished Veradite (levigatura).",
       "Ingredienti: Veradite"
      ],
      "depth": 1,
@@ -7185,13 +7185,13 @@
      "ns": "enderscape",
      "item": "enderscape:celestial_planks",
      "title": "Craft: Celestial Planks",
-     "title_it": "Crea: Celestial Planks",
+     "title_it": "Crea: Celeste Assi",
      "description": [
       "Make Celestial Planks (cutting).",
       "From: Stripped Celestial Hyphae"
      ],
      "description_it": [
-      "Crea Celestial Planks (cutting).",
+      "Crea Celestial Planks (taglio).",
       "Ingredienti: Stripped Celestial Hyphae"
      ],
      "depth": 2,
@@ -7223,13 +7223,13 @@
      "ns": "enderscape",
      "item": "enderscape:kurodite_bricks",
      "title": "Craft: Kurodite Bricks",
-     "title_it": "Crea: Kurodite Bricks",
+     "title_it": "Crea: Kurodite Mattoni",
      "description": [
       "Make Kurodite Bricks (stonecutting).",
       "From: Polished Kurodite"
      ],
      "description_it": [
-      "Crea Kurodite Bricks (stonecutting).",
+      "Crea Kurodite Bricks (tagliapietre).",
       "Ingredienti: Polished Kurodite"
      ],
      "depth": 2,
@@ -7261,13 +7261,13 @@
      "ns": "enderscape",
      "item": "enderscape:mirestone_bricks",
      "title": "Craft: Mirestone Bricks",
-     "title_it": "Crea: Mirestone Bricks",
+     "title_it": "Crea: Mirestone Mattoni",
      "description": [
       "Make Mirestone Bricks (stonecutting).",
       "From: Polished Mirestone"
      ],
      "description_it": [
-      "Crea Mirestone Bricks (stonecutting).",
+      "Crea Mirestone Bricks (tagliapietre).",
       "Ingredienti: Polished Mirestone"
      ],
      "depth": 2,
@@ -7299,13 +7299,13 @@
      "ns": "enderscape",
      "item": "enderscape:veiled_planks",
      "title": "Craft: Veiled Planks",
-     "title_it": "Crea: Veiled Planks",
+     "title_it": "Crea: Veiled Assi",
      "description": [
       "Make Veiled Planks (cutting).",
       "From: Stripped Veiled Log"
      ],
      "description_it": [
-      "Crea Veiled Planks (cutting).",
+      "Crea Veiled Planks (taglio).",
       "Ingredienti: Stripped Veiled Log"
      ],
      "depth": 2,
@@ -7337,13 +7337,13 @@
      "ns": "enderscape",
      "item": "enderscape:veradite_bricks",
      "title": "Craft: Veradite Bricks",
-     "title_it": "Crea: Veradite Bricks",
+     "title_it": "Crea: Veradite Mattoni",
      "description": [
       "Make Veradite Bricks (stonecutting).",
       "From: Polished Veradite"
      ],
      "description_it": [
-      "Crea Veradite Bricks (stonecutting).",
+      "Crea Veradite Bricks (tagliapietre).",
       "Ingredienti: Polished Veradite"
      ],
      "depth": 2,
@@ -7381,7 +7381,7 @@
       "From: Drift Jelly Block, Glass Bottle"
      ],
      "description_it": [
-      "Crea Drift Jelly Bottle (crafting).",
+      "Crea Drift Jelly Bottle (fabbricazione).",
       "Ingredienti: Drift Jelly Block, Ampolla"
      ],
      "depth": 3,
@@ -7414,13 +7414,13 @@
      "ns": "enderscape",
      "item": "enderscape:chorus_cake_roll",
      "title": "Craft: Chorus Cake Roll",
-     "title_it": "Crea: Chorus Cake Roll",
+     "title_it": "Crea: Chorus Torta Roll",
      "description": [
       "Make Chorus Cake Roll (crafting).",
       "From: Chorus Fruit, Sugar, Drift Jelly Bottle"
      ],
      "description_it": [
-      "Crea Chorus Cake Roll (crafting).",
+      "Crea Chorus Cake Roll (fabbricazione).",
       "Ingredienti: Coro, Zucchero, Drift Jelly Bottle"
      ],
      "depth": 4,
@@ -7456,13 +7456,13 @@
      "ns": "enderscape",
      "item": "enderscape:drift_leggings",
      "title": "Craft: Drift Leggings",
-     "title_it": "Crea: Drift Leggings",
+     "title_it": "Crea: Drift Gambali",
      "description": [
       "Make Drift Leggings (crafting).",
       "From: Nebulite, Drift Jelly Bottle"
      ],
      "description_it": [
-      "Crea Drift Leggings (crafting).",
+      "Crea Drift Leggings (fabbricazione).",
       "Ingredienti: Nebulite, Drift Jelly Bottle"
      ],
      "depth": 4,
@@ -7496,13 +7496,13 @@
      "ns": "enderscape",
      "item": "enderscape:kurodite_rubble_shield",
      "title": "Craft: Rubble Shield (Enderscape)",
-     "title_it": "Crea: Rubble Shield (Enderscape)",
+     "title_it": "Crea: Rubble Scudo (Enderscape)",
      "description": [
       "Make Rubble Shield (crafting).",
       "From: Rubble Chitin, Shadoline Ingot, Kurodite"
      ],
      "description_it": [
-      "Crea Rubble Shield (crafting).",
+      "Crea Rubble Shield (fabbricazione).",
       "Ingredienti: Rubble Chitin, Shadoline Ingot, Kurodite"
      ],
      "depth": 4,
@@ -7542,7 +7542,7 @@
       "From: Alluring Magnia Sprout, Repulsive Magnia Sprout, Shadoline Ingot"
      ],
      "description_it": [
-      "Crea Magnia Attractor (crafting).",
+      "Crea Magnia Attractor (fabbricazione).",
       "Ingredienti: Alluring Magnia Sprout, Repulsive Magnia Sprout, Shadoline Ingot"
      ],
      "depth": 4,
@@ -7576,13 +7576,13 @@
      "ns": "enderscape",
      "item": "enderscape:shadoline_block",
      "title": "Craft: Block of Shadoline",
-     "title_it": "Crea: Block of Shadoline",
+     "title_it": "Crea: Blocco of Shadoline",
      "description": [
       "Make Block of Shadoline (crafting).",
       "From: Shadoline Ingot"
      ],
      "description_it": [
-      "Crea Block of Shadoline (crafting).",
+      "Crea Block of Shadoline (fabbricazione).",
       "Ingredienti: Shadoline Ingot"
      ],
      "depth": 4,
@@ -7614,13 +7614,13 @@
      "ns": "enderscape",
      "item": "enderscape:veradite_rubble_shield",
      "title": "Craft: Rubble Shield (Enderscape)",
-     "title_it": "Crea: Rubble Shield (Enderscape)",
+     "title_it": "Crea: Rubble Scudo (Enderscape)",
      "description": [
       "Make Rubble Shield (crafting).",
       "From: Rubble Chitin, Shadoline Ingot, Veradite"
      ],
      "description_it": [
-      "Crea Rubble Shield (crafting).",
+      "Crea Rubble Shield (fabbricazione).",
       "Ingredienti: Rubble Chitin, Shadoline Ingot, Veradite"
      ],
      "depth": 4,
@@ -7656,11 +7656,11 @@
      "title": "Craft: Cut Shadoline",
      "title_it": "Crea: Cut Shadoline",
      "description": [
-      "Make Cut Shadoline (stonecutting).",
+      "Make Cut Shadoline (crafting).",
       "From: Block of Shadoline"
      ],
      "description_it": [
-      "Crea Cut Shadoline (stonecutting).",
+      "Crea Cut Shadoline (fabbricazione).",
       "Ingredienti: Block of Shadoline"
      ],
      "depth": 5,
@@ -7692,13 +7692,13 @@
      "ns": "enderscape",
      "item": "enderscape:dusk_purpur_block",
      "title": "Craft: Dusk Purpur Block",
-     "title_it": "Crea: Dusk Purpur Block",
+     "title_it": "Crea: Dusk Purpur Blocco",
      "description": [
       "Make Dusk Purpur Block (crafting).",
       "From: Popped Chorus Fruit, Shadoline Ingot"
      ],
      "description_it": [
-      "Crea Dusk Purpur Block (crafting).",
+      "Crea Dusk Purpur Block (fabbricazione).",
       "Ingredienti: Coro scoppiato, Shadoline Ingot"
      ],
      "depth": 5,
@@ -7732,13 +7732,13 @@
      "ns": "enderscape",
      "item": "enderscape:polished_end_stone",
      "title": "Craft: Polished End Stone",
-     "title_it": "Crea: Polished End Stone",
+     "title_it": "Crea: Polished End Pietra",
      "description": [
       "Make Polished End Stone (stonecutting).",
       "From: End Stone"
      ],
      "description_it": [
-      "Crea Polished End Stone (stonecutting).",
+      "Crea Polished End Stone (tagliapietre).",
       "Ingredienti: Pietra dell'End"
      ],
      "depth": 5,
@@ -7776,7 +7776,7 @@
       "From: Dusk Purpur Block, Purpur Block"
      ],
      "description_it": [
-      "Crea Purpur Tiles (crafting).",
+      "Crea Purpur Tiles (fabbricazione).",
       "Ingredienti: Dusk Purpur Block, Blocco di purpura"
      ],
      "depth": 6,
@@ -7850,7 +7850,7 @@
       "From: Empty Fan Catalyst, Enriched Soul Soil"
      ],
      "description_it": [
-      "Crea Fan Enriched Catalyst (item application).",
+      "Crea Fan Enriched Catalyst (applicazione).",
       "Ingredienti: Catalizzatore Di Ventilatori Vuoto, Suolo dell'Anima Arricchito"
      ],
      "depth": 5,
@@ -7883,13 +7883,13 @@
      "ns": "create_connected",
      "item": "create_connected:fan_ending_catalyst_dragon_head",
      "title": "Craft: Fan Ending Catalyst with Dragon Head",
-     "title_it": "Crea: Fan Ending Catalyst with Dragon Head",
+     "title_it": "Crea: Fan Ending Catalyst with Drago Head",
      "description": [
       "Make Fan Ending Catalyst with Dragon Head (item application).",
       "From: Empty Fan Catalyst, Dragon Head"
      ],
      "description_it": [
-      "Crea Fan Ending Catalyst with Dragon Head (item application).",
+      "Crea Fan Ending Catalyst with Dragon Head (applicazione).",
       "Ingredienti: Catalizzatore Di Ventilatori Vuoto, Testa di drago"
      ],
      "depth": 10,
@@ -7929,7 +7929,7 @@
       "From: Brass Sheet, Shaft, Precision Mechanism, Netherite Backtank, Chute, Elytra"
      ],
      "description_it": [
-      "Crea Netherite Jetpack (mechanical crafting).",
+      "Crea Netherite Jetpack (fabbricazione meccanica).",
       "Ingredienti: Lamiera di ottone, Asta, Meccanismo di precisione, Zaino serbatoio di netherite, Scivolo, Elitre"
      ],
      "depth": 20,
@@ -7974,7 +7974,7 @@
       "From: Brass Sheet, Shaft, Precision Mechanism, Copper Backtank, Chute, Elytra"
      ],
      "description_it": [
-      "Crea Jetpack (mechanical crafting).",
+      "Crea Jetpack (fabbricazione meccanica).",
       "Ingredienti: Lamiera di ottone, Asta, Meccanismo di precisione, Zaino serbatoio di rame, Scivolo, Elitre"
      ],
      "depth": 22,
@@ -8019,7 +8019,7 @@
       "From: Cut Autunite Slab"
      ],
      "description_it": [
-      "Crea Cut Autunite (crafting).",
+      "Crea Cut Autunite (fabbricazione).",
       "Ingredienti: Cut Autunite Slab"
      ],
      "depth": 2,
@@ -8057,7 +8057,7 @@
       "From: Orange Cloth, White Dye"
      ],
      "description_it": [
-      "Crea White Cloth (crafting).",
+      "Crea White Cloth (fabbricazione).",
       "Ingredienti: Orange Cloth, Colorante bianco"
      ],
      "depth": 3,
@@ -8090,13 +8090,13 @@
      "ns": "createnuclear",
      "item": "createnuclear:default_anti_radiation_boots",
      "title": "Craft: Anti Radiation Boots",
-     "title_it": "Crea: Anti Radiation Boots",
+     "title_it": "Crea: Anti Radiation Stivali",
      "description": [
       "Make Anti Radiation Boots (crafting).",
       "From: Brass Ingot, Lead Ingot"
      ],
      "description_it": [
-      "Crea Anti Radiation Boots (crafting).",
+      "Crea Anti Radiation Boots (fabbricazione).",
       "Ingredienti: Lingotto di ottone, Lingotto di Piombo"
      ],
      "depth": 4,
@@ -8130,13 +8130,13 @@
      "ns": "createnuclear",
      "item": "createnuclear:default_anti_radiation_leggings",
      "title": "Craft: Anti Radiation Leggings",
-     "title_it": "Crea: Anti Radiation Leggings",
+     "title_it": "Crea: Anti Radiation Gambali",
      "description": [
       "Make Anti Radiation Leggings (crafting).",
       "From: Brass Ingot, Lead Ingot"
      ],
      "description_it": [
-      "Crea Anti Radiation Leggings (crafting).",
+      "Crea Anti Radiation Leggings (fabbricazione).",
       "Ingredienti: Lingotto di ottone, Lingotto di Piombo"
      ],
      "depth": 4,
@@ -8176,7 +8176,7 @@
       "From: Lead Ingot, Glass"
      ],
      "description_it": [
-      "Crea Vetro Rinforzato (crafting).",
+      "Crea Vetro Rinforzato (fabbricazione).",
       "Ingredienti: Lingotto di Piombo, Vetro"
      ],
      "depth": 8,
@@ -8210,13 +8210,13 @@
      "ns": "createnuclear",
      "item": "createnuclear:default_anti_radiation_helmet",
      "title": "Craft: Anti Radiation Helmet",
-     "title_it": "Crea: Anti Radiation Helmet",
+     "title_it": "Crea: Anti Radiation Elmo",
      "description": [
       "Make Anti Radiation Helmet (crafting).",
       "From: Brass Ingot, Lead Ingot, Reinforced Glass"
      ],
      "description_it": [
-      "Crea Anti Radiation Helmet (crafting).",
+      "Crea Anti Radiation Helmet (fabbricazione).",
       "Ingredienti: Lingotto di ottone, Lingotto di Piombo, Vetro Rinforzato"
      ],
      "depth": 9,
@@ -8258,7 +8258,7 @@
       "From: Brass Casing, Steel Ingot"
      ],
      "description_it": [
-      "Crea Rivestimento del Reattore (item application).",
+      "Crea Rivestimento del Reattore (applicazione).",
       "Ingredienti: Rivestimento di ottone, Steel Ingot"
      ],
      "depth": 11,
@@ -8298,7 +8298,7 @@
       "From: Reactor Casing, Steel Ingot, Reinforced Glass, Blue Ice"
      ],
      "description_it": [
-      "Crea Raffreddatore Del Reattore (mechanical crafting).",
+      "Crea Raffreddatore Del Reattore (fabbricazione meccanica).",
       "Ingredienti: Rivestimento del Reattore, Steel Ingot, Vetro Rinforzato, Ghiaccio azzurro"
      ],
      "depth": 12,
@@ -8341,7 +8341,7 @@
       "From: Reactor Casing, Precision Mechanism, Steel Ingot, Uranium Bucket"
      ],
      "description_it": [
-      "Crea Nucleo del Reattore (mechanical crafting).",
+      "Crea Nucleo del Reattore (fabbricazione meccanica).",
       "Ingredienti: Rivestimento del Reattore, Meccanismo di precisione, Steel Ingot, Secchio di Uranio"
      ],
      "depth": 12,
@@ -8383,7 +8383,7 @@
       "From: Reactor Casing, Steel Ingot, Reinforced Glass, Bucket"
      ],
      "description_it": [
-      "Crea Telaio del reattore (mechanical crafting).",
+      "Crea Telaio del reattore (fabbricazione meccanica).",
       "Ingredienti: Rivestimento del Reattore, Steel Ingot, Vetro Rinforzato, Secchio"
      ],
      "depth": 12,
@@ -8426,7 +8426,7 @@
       "From: Reactor Casing, Shaft"
      ],
      "description_it": [
-      "Crea Uscita del Reattore (deploying).",
+      "Crea Uscita del Reattore (assemblaggio).",
       "Ingredienti: Rivestimento del Reattore, Asta"
      ],
      "depth": 12,
@@ -8460,13 +8460,13 @@
      "ns": "createnuclear",
      "item": "createnuclear:reactor_rod_input",
      "title": "Craft: Reactor Rod Input",
-     "title_it": "Crea: Reactor Rod Input",
+     "title_it": "Crea: Reactor Barra Input",
      "description": [
       "Make Reactor Rod Input (deploying).",
       "From: Reactor Casing, Hopper"
      ],
      "description_it": [
-      "Crea Reactor Rod Input (deploying).",
+      "Crea Reactor Rod Input (assemblaggio).",
       "Ingredienti: Rivestimento del Reattore, Tramoggia"
      ],
      "depth": 18,
@@ -8506,7 +8506,7 @@
       "From: Reactor Casing, Note Block, Redstone Repeater, Clock"
      ],
      "description_it": [
-      "Crea Reactor Alarm (mechanical crafting).",
+      "Crea Reactor Alarm (fabbricazione meccanica).",
       "Ingredienti: Rivestimento del Reattore, Blocco sonoro, Ripetitore di redstone, Orologio"
      ],
      "depth": 19,
@@ -8543,13 +8543,13 @@
      "ns": "createnuclear",
      "item": "createnuclear:default_anti_radiation_chestplate",
      "title": "Craft: Anti Radiation Chestplate",
-     "title_it": "Crea: Anti Radiation Chestplate",
+     "title_it": "Crea: Anti Radiation Corazza",
      "description": [
       "Make Anti Radiation Chestplate (crafting).",
       "From: Brass Ingot, Lead Ingot, Graphite Rod"
      ],
      "description_it": [
-      "Crea Anti Radiation Chestplate (crafting).",
+      "Crea Anti Radiation Chestplate (fabbricazione).",
       "Ingredienti: Lingotto di ottone, Lingotto di Piombo, Barra di Grafite"
      ],
      "depth": 20,
@@ -8590,7 +8590,7 @@
       "From: Steel Ingot, Display Board, Precision Mechanism, Empty Schematic"
      ],
      "description_it": [
-      "Crea Progetto del Reattore (crafting).",
+      "Crea Progetto del Reattore (fabbricazione).",
       "Ingredienti: Steel Ingot, Tabellone, Meccanismo di precisione, Progetto vuoto"
      ],
      "depth": 21,
@@ -8633,7 +8633,7 @@
       "From: Reactor Casing, Fluid Pipe"
      ],
      "description_it": [
-      "Crea Reactor Fluid Input (deploying).",
+      "Crea Reactor Fluid Input (assemblaggio).",
       "Ingredienti: Rivestimento del Reattore, Tubo per fluidi"
      ],
      "depth": 23,
@@ -8673,7 +8673,7 @@
       "From: Eye of Ender, Amethyst Shard, Redstone Ore, Stick"
      ],
      "description_it": [
-      "Crea Rilevatore di vene minerarie (crafting).",
+      "Crea Rilevatore di vene minerarie (fabbricazione).",
       "Ingredienti: Occhio di ender, Scheggia di ametista, Minerale di redstone, Bastone"
      ],
      "depth": 21,
@@ -8716,7 +8716,7 @@
       "From: Train Casing, Eye of Ender"
      ],
      "description_it": [
-      "Crea Penalty Anchor (crafting).",
+      "Crea Penalty Anchor (fabbricazione).",
       "Ingredienti: Rivestimento di treno, Occhio di ender"
      ],
      "depth": 6,
@@ -8750,13 +8750,13 @@
      "ns": "deeperdarker",
      "item": "deeperdarker:cooked_angler_fish",
      "title": "Craft: Cooked Angler Fish",
-     "title_it": "Crea: Cooked Angler Fish",
+     "title_it": "Crea: Cotto Angler Fish",
      "description": [
       "Make Cooked Angler Fish (smelting).",
       "From: Raw Angler Fish"
      ],
      "description_it": [
-      "Crea Cooked Angler Fish (smelting).",
+      "Crea Cooked Angler Fish (fusione).",
       "Ingredienti: Raw Angler Fish"
      ],
      "depth": 1,
@@ -8794,7 +8794,7 @@
       "From: Cobbled Gloomslate"
      ],
      "description_it": [
-      "Crea Mattoni di ardesia tenebrosa (stonecutting).",
+      "Crea Mattoni di ardesia tenebrosa (tagliapietre).",
       "Ingredienti: Pietrisco di ardesia tenebrosa"
      ],
      "depth": 1,
@@ -8832,7 +8832,7 @@
       "From: Cobbled Gloomslate"
      ],
      "description_it": [
-      "Crea Ardesia tenebrosa levigata (stonecutting).",
+      "Crea Ardesia tenebrosa levigata (tagliapietre).",
       "Ingredienti: Pietrisco di ardesia tenebrosa"
      ],
      "depth": 1,
@@ -8864,13 +8864,13 @@
      "ns": "deeperdarker",
      "item": "deeperdarker:polished_sculk_stone",
      "title": "Craft: Polished Sculk Stone",
-     "title_it": "Crea: Polished Sculk Stone",
+     "title_it": "Crea: Polished Sculk Pietra",
      "description": [
       "Make Polished Sculk Stone (stonecutting).",
       "From: Cobbled Sculk Stone"
      ],
      "description_it": [
-      "Crea Polished Sculk Stone (stonecutting).",
+      "Crea Polished Sculk Stone (tagliapietre).",
       "Ingredienti: Cobbled Sculk Stone"
      ],
      "depth": 1,
@@ -8902,13 +8902,13 @@
      "ns": "deeperdarker",
      "item": "deeperdarker:sculk_stone_bricks",
      "title": "Craft: Sculk Stone Bricks",
-     "title_it": "Crea: Sculk Stone Bricks",
+     "title_it": "Crea: Sculk Pietra Mattoni",
      "description": [
       "Make Sculk Stone Bricks (stonecutting).",
       "From: Cobbled Sculk Stone"
      ],
      "description_it": [
-      "Crea Sculk Stone Bricks (stonecutting).",
+      "Crea Sculk Stone Bricks (tagliapietre).",
       "Ingredienti: Cobbled Sculk Stone"
      ],
      "depth": 1,
@@ -8946,7 +8946,7 @@
       "From: Cobbled Sculk Stone"
      ],
      "description_it": [
-      "Crea Piastrelle di pietra di sculk (stonecutting).",
+      "Crea Piastrelle di pietra di sculk (tagliapietre).",
       "Ingredienti: Cobbled Sculk Stone"
      ],
      "depth": 1,
@@ -8978,13 +8978,13 @@
      "ns": "deeperdarker",
      "item": "deeperdarker:sonorous_staff",
      "title": "Craft: Sonorous Staff",
-     "title_it": "Crea: Sonorous Staff",
+     "title_it": "Crea: Sonorous Bastone",
      "description": [
       "Make Sonorous Staff (crafting).",
       "From: Soul Crystal, Heart of the Deep, Sculk Bone"
      ],
      "description_it": [
-      "Crea Sonorous Staff (crafting).",
+      "Crea Sonorous Staff (fabbricazione).",
       "Ingredienti: Cristallo delle anime, Heart of the Deep, Osso di sculk"
      ],
      "depth": 1,
@@ -9018,13 +9018,13 @@
      "ns": "deeperdarker",
      "item": "deeperdarker:bloom_planks",
      "title": "Craft: Bloom Planks",
-     "title_it": "Crea: Bloom Planks",
+     "title_it": "Crea: Bloom Assi",
      "description": [
       "Make Bloom Planks (cutting).",
       "From: Stripped Blooming Stem"
      ],
      "description_it": [
-      "Crea Bloom Planks (cutting).",
+      "Crea Bloom Planks (taglio).",
       "Ingredienti: Stripped Blooming Stem"
      ],
      "depth": 2,
@@ -9062,7 +9062,7 @@
       "From: Polished Gloomslate"
      ],
      "description_it": [
-      "Crea Piastrelle di ardesia tenebrosa (stonecutting).",
+      "Crea Piastrelle di ardesia tenebrosa (tagliapietre).",
       "Ingredienti: Ardesia tenebrosa levigata"
      ],
      "depth": 2,
@@ -9094,13 +9094,13 @@
      "ns": "deeperdarker",
      "item": "deeperdarker:sculk_grime_bricks",
      "title": "Craft: Sculk Grime Bricks",
-     "title_it": "Crea: Sculk Grime Bricks",
+     "title_it": "Crea: Sculk Grime Mattoni",
      "description": [
       "Make Sculk Grime Bricks (crafting).",
       "From: Grime Brick"
      ],
      "description_it": [
-      "Crea Sculk Grime Bricks (crafting).",
+      "Crea Sculk Grime Bricks (fabbricazione).",
       "Ingredienti: Grime Brick"
      ],
      "depth": 2,
@@ -9138,7 +9138,7 @@
       "From: Gloomslate"
      ],
      "description_it": [
-      "Crea Ardesia tenebrosa liscia (smelting).",
+      "Crea Ardesia tenebrosa liscia (fusione).",
       "Ingredienti: Ardesia tenebrosa"
      ],
      "depth": 2,
@@ -9176,7 +9176,7 @@
       "From: Sculk Stone"
      ],
      "description_it": [
-      "Crea Pietra di sculk liscia (smelting).",
+      "Crea Pietra di sculk liscia (fusione).",
       "Ingredienti: Sculk Stone"
      ],
      "depth": 2,
@@ -9214,7 +9214,7 @@
       "From: Smooth Gloomslate"
      ],
      "description_it": [
-      "Crea Ardesia tenebrosa incisa (crafting).",
+      "Crea Ardesia tenebrosa incisa (fabbricazione).",
       "Ingredienti: Ardesia tenebrosa liscia"
      ],
      "depth": 3,
@@ -9246,13 +9246,13 @@
      "ns": "deeperdarker",
      "item": "deeperdarker:cut_sculk_stone",
      "title": "Craft: Cut Sculk Stone",
-     "title_it": "Crea: Cut Sculk Stone",
+     "title_it": "Crea: Cut Sculk Pietra",
      "description": [
       "Make Cut Sculk Stone (crafting).",
       "From: Smooth Sculk Stone"
      ],
      "description_it": [
-      "Crea Cut Sculk Stone (crafting).",
+      "Crea Cut Sculk Stone (fabbricazione).",
       "Ingredienti: Pietra di sculk liscia"
      ],
      "depth": 3,
@@ -9284,13 +9284,13 @@
      "ns": "deeperdarker",
      "item": "deeperdarker:echo_planks",
      "title": "Craft: Echo Planks",
-     "title_it": "Crea: Echo Planks",
+     "title_it": "Crea: Echo Assi",
      "description": [
       "Make Echo Planks (cutting).",
       "From: Echo Hanging Sign"
      ],
      "description_it": [
-      "Crea Echo Planks (cutting).",
+      "Crea Echo Planks (taglio).",
       "Ingredienti: Echo Hanging Sign"
      ],
      "depth": 3,
@@ -9328,7 +9328,7 @@
       "From: Echo Planks"
      ],
      "description_it": [
-      "Crea Echo Door (cutting).",
+      "Crea Echo Door (taglio).",
       "Ingredienti: Echo Planks"
      ],
      "depth": 4,
@@ -9366,7 +9366,7 @@
       "From: Enderman Tooth, Stick"
      ],
      "description_it": [
-      "Crea Lama Corotta (crafting).",
+      "Crea Lama Corotta (fabbricazione).",
       "Ingredienti: Dente di Enderman dell'End, Bastone"
      ],
      "depth": 2,
@@ -9405,7 +9405,7 @@
       "From: Enderman Tooth, Iron Ingot, Oak Planks"
      ],
      "description_it": [
-      "Crea Scudo Corrotto (crafting).",
+      "Crea Scudo Corrotto (fabbricazione).",
       "Ingredienti: Dente di Enderman dell'End, Lingotto di ferro, Assi di quercia"
      ],
      "depth": 17,
@@ -9446,7 +9446,7 @@
       "From: Oak Planks, Oak Drawer (2x2), Ender Chest"
      ],
      "description_it": [
-      "Crea Cassettierda di ender (crafting).",
+      "Crea Cassettierda di ender (fabbricazione).",
       "Ingredienti: Assi di quercia, Cassettiera di quercia (2x2), Baule di ender"
      ],
      "depth": 6,
@@ -9488,7 +9488,7 @@
       "From: Uranium Ingot"
      ],
      "description_it": [
-      "Crea Piastra di uranio (hammering).",
+      "Crea Piastra di uranio (martellatura).",
       "Ingredienti: Lingotto di Uranio"
      ],
      "depth": 3,
@@ -9520,13 +9520,13 @@
      "ns": "immersiveengineering",
      "item": "immersiveengineering:resonanz_engineering",
      "title": "Craft: Resonanz Engineering Block",
-     "title_it": "Crea: Resonanz Engineering Block",
+     "title_it": "Crea: Resonanz Engineering Blocco",
      "description": [
       "Make Resonanz Engineering Block (crafting).",
       "From: Lead Sheetmetal, Advanced Electronic Component, Echo Shard"
      ],
      "description_it": [
-      "Crea Resonanz Engineering Block (crafting).",
+      "Crea Resonanz Engineering Block (fabbricazione).",
       "Ingredienti: Lamiera di piombo, Advanced Electronic Component, Scheggia di risonanza"
      ],
      "depth": 3,
@@ -9566,7 +9566,7 @@
       "From: Lead Ingot"
      ],
      "description_it": [
-      "Crea Piastra di piombo (pressing).",
+      "Crea Piastra di piombo (pressatura).",
       "Ingredienti: Lingotto di Piombo"
      ],
      "depth": 4,
@@ -9604,7 +9604,7 @@
       "From: Aqua Plastic Slab"
      ],
      "description_it": [
-      "Crea Blocco di Plastica Verde Acqua (crafting).",
+      "Crea Blocco di Plastica Verde Acqua (fabbricazione).",
       "Ingredienti: Lastra di Plastica Verde Acqua"
      ],
      "depth": 2,
@@ -9642,7 +9642,7 @@
       "From: Black Plastic Slab"
      ],
      "description_it": [
-      "Crea Blocco di Plastica Nero (crafting).",
+      "Crea Blocco di Plastica Nero (fabbricazione).",
       "Ingredienti: Lastra di Plastica Nera"
      ],
      "depth": 2,
@@ -9680,7 +9680,7 @@
       "From: Black Glow Plastic Slab"
      ],
      "description_it": [
-      "Crea Blocco di Plastica Nero Risplendente (crafting).",
+      "Crea Blocco di Plastica Nero Risplendente (fabbricazione).",
       "Ingredienti: Lastra di Plastica Nera Risplendente"
      ],
      "depth": 2,
@@ -9718,7 +9718,7 @@
       "From: Black Transparent Plastic Slab"
      ],
      "description_it": [
-      "Crea Blocco Di Plastica Nera Trasparente (crafting).",
+      "Crea Blocco Di Plastica Nera Trasparente (fabbricazione).",
       "Ingredienti: Lastra Di Plastica Nera Trasparente"
      ],
      "depth": 2,
@@ -9756,7 +9756,7 @@
       "From: Dark Red Plastic Slab"
      ],
      "description_it": [
-      "Crea Blocco di Plastica Rosso Scuro (crafting).",
+      "Crea Blocco di Plastica Rosso Scuro (fabbricazione).",
       "Ingredienti: Lastra di Plastica Rosso Scuro"
      ],
      "depth": 2,
@@ -9794,7 +9794,7 @@
       "From: Blue Balloon, Black Dye"
      ],
      "description_it": [
-      "Crea Palloncino Nero (crafting).",
+      "Crea Palloncino Nero (fabbricazione).",
       "Ingredienti: Palloncino Blu, Colorante nero"
      ],
      "depth": 3,
@@ -9833,7 +9833,7 @@
       "From: Blue Glow Panel, Black Dye"
      ],
      "description_it": [
-      "Crea Pannello Nero Risplendente (crafting).",
+      "Crea Pannello Nero Risplendente (fabbricazione).",
       "Ingredienti: Pannello Blu Risplendente, Colorante nero"
      ],
      "depth": 3,
@@ -9872,7 +9872,7 @@
       "From: Blue Plastic Road, Black Dye"
      ],
      "description_it": [
-      "Crea Strada di Plastica Nera (crafting).",
+      "Crea Strada di Plastica Nera (fabbricazione).",
       "Ingredienti: Strada di Plastica Blu, Colorante nero"
      ],
      "depth": 3,
@@ -9911,7 +9911,7 @@
       "From: Black Plastic Block, Slimeball"
      ],
      "description_it": [
-      "Crea Blocco Nero di Plastica Scivoloso (crafting).",
+      "Crea Blocco Nero di Plastica Scivoloso (fabbricazione).",
       "Ingredienti: Blocco di Plastica Nero, Palla di gelatina"
      ],
      "depth": 3,
@@ -9950,7 +9950,7 @@
       "From: Black Plastic Block, Osmium Dust"
      ],
      "description_it": [
-      "Crea Blocco di Plastica Nero Rinforzato (crafting).",
+      "Crea Blocco di Plastica Nero Rinforzato (fabbricazione).",
       "Ingredienti: Blocco di Plastica Nero, Polvere di Osmio"
      ],
      "depth": 4,
@@ -9990,7 +9990,7 @@
       "From: Enriched Iron, Lead Ingot, Glass"
      ],
      "description_it": [
-      "Crea Vetro del Reattore (crafting).",
+      "Crea Vetro del Reattore (fabbricazione).",
       "Ingredienti: Ferro Arricchito, Lingotto di Piombo, Vetro"
      ],
      "depth": 8,
@@ -10031,7 +10031,7 @@
       "From: Steel Ingot, Infused Alloy"
      ],
      "description_it": [
-      "Crea Lama della Turbina (crafting).",
+      "Crea Lama della Turbina (fabbricazione).",
       "Ingredienti: Steel Ingot, Lega Infuse"
      ],
      "depth": 11,
@@ -10070,7 +10070,7 @@
       "From: Redstone Dust, Infused Alloy, Biomass, Basic Control Circuit, Iron Ingot"
      ],
      "description_it": [
-      "Crea Bio-Generatore (crafting).",
+      "Crea Bio-Generatore (fabbricazione).",
       "Ingredienti: Polvere di redstone, Lega Infuse, Biomassa, Circuito di Controllo Base, Lingotto di ferro"
      ],
      "depth": 17,
@@ -10114,7 +10114,7 @@
       "From: Iron Ingot, Oak Planks, Osmium Ingot, Copper Ingot, Furnace"
      ],
      "description_it": [
-      "Crea Generatore Termico (crafting).",
+      "Crea Generatore Termico (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Assi di quercia, Lingotto di Osmio, Lingotto di rame, Fornace"
      ],
      "depth": 22,
@@ -10158,7 +10158,7 @@
       "From: Steel Ingot, Osmium Ingot"
      ],
      "description_it": [
-      "Crea Telaio della Turbina (crafting).",
+      "Crea Telaio della Turbina (fabbricazione).",
       "Ingredienti: Steel Ingot, Lingotto di Osmio"
      ],
      "depth": 22,
@@ -10198,7 +10198,7 @@
       "From: Lead Ingot, Steel Casing"
      ],
      "description_it": [
-      "Crea Telaio del Reattore a Fissione (crafting).",
+      "Crea Telaio del Reattore a Fissione (fabbricazione).",
       "Ingredienti: Lingotto di Piombo, Telaio in acciaio"
      ],
      "depth": 23,
@@ -10238,7 +10238,7 @@
       "From: Atomic Alloy, Polonium Pellet, Steel Casing"
      ],
      "description_it": [
-      "Crea Struttura del Reattore a Fusione (crafting).",
+      "Crea Struttura del Reattore a Fusione (fabbricazione).",
       "Ingredienti: Lega Atomica, Pellet di Polonio, Telaio in acciaio"
      ],
      "depth": 23,
@@ -10278,7 +10278,7 @@
       "From: Solar Panel, Infused Alloy, Iron Ingot, Osmium Ingot, Energy Tablet"
      ],
      "description_it": [
-      "Crea Pannello Solare (crafting).",
+      "Crea Pannello Solare (fabbricazione).",
       "Ingredienti: Pannello Solare, Lega Infuse, Lingotto di ferro, Lingotto di Osmio, Tavoletta Energetica"
      ],
      "depth": 23,
@@ -10322,7 +10322,7 @@
       "From: Turbine Casing, Iron Bars"
      ],
      "description_it": [
-      "Crea Ventola della Turbina (crafting).",
+      "Crea Ventola della Turbina (fabbricazione).",
       "Ingredienti: Telaio della Turbina, Sbarre di ferro"
      ],
      "depth": 23,
@@ -10362,7 +10362,7 @@
       "From: Solar Generator, Infused Alloy, Iron Ingot"
      ],
      "description_it": [
-      "Crea Generatore Solare Avanzato (crafting).",
+      "Crea Generatore Solare Avanzato (fabbricazione).",
       "Ingredienti: Pannello Solare, Lega Infuse, Lingotto di ferro"
      ],
      "depth": 24,
@@ -10399,12 +10399,12 @@
      "title": "Craft: Echo Shard",
      "title_it": "Crea: Scheggia di risonanza",
      "description": [
-      "Make Echo Shard (crafting table recipe).",
-      "From: Sculk"
+      "Obtain Echo Shard for your Age 10 workshop.",
+      "Explore the world or check the recipe viewer for available routes."
      ],
      "description_it": [
-      "Crea Scheggia di risonanza (crafting table recipe).",
-      "Ingredienti: Sculk"
+      "Ottieni Scheggia di risonanza per la tua officina dell'Età Atomica.",
+      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
      ],
      "depth": 2,
      "ingredients": [
@@ -10437,12 +10437,12 @@
      "title": "Craft: Sculk Catalyst",
      "title_it": "Crea: Catalizzatore di sculk",
      "description": [
-      "Make Sculk Catalyst (crafting table recipe).",
-      "From: Sculk, Bone Block"
+      "Obtain Sculk Catalyst for your Age 10 workshop.",
+      "Explore the world or check the recipe viewer for available routes."
      ],
      "description_it": [
-      "Crea Catalizzatore di sculk (crafting table recipe).",
-      "Ingredienti: Sculk, Blocco d'ossa"
+      "Ottieni Catalizzatore di sculk per la tua officina dell'Età Atomica.",
+      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
      ],
      "depth": 3,
      "ingredients": [
@@ -10476,12 +10476,12 @@
      "title": "Craft: Sculk Sensor",
      "title_it": "Crea: Sensore di sculk",
      "description": [
-      "Make Sculk Sensor (crafting table recipe).",
-      "From: Echo Shard"
+      "Obtain Sculk Sensor for your Age 10 workshop.",
+      "Explore the world or check the recipe viewer for available routes."
      ],
      "description_it": [
-      "Crea Sensore di sculk (crafting table recipe).",
-      "Ingredienti: Scheggia di risonanza"
+      "Ottieni Sensore di sculk per la tua officina dell'Età Atomica.",
+      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
      ],
      "depth": 3,
      "ingredients": [
@@ -10518,7 +10518,7 @@
       "From: Ender Pearl"
      ],
      "description_it": [
-      "Crea Occhio di ender (seething).",
+      "Crea Occhio di ender (ebollizione).",
       "Ingredienti: Perla di ender"
      ],
      "depth": 4,
@@ -10552,12 +10552,12 @@
      "title": "Craft: Sculk Shrieker",
      "title_it": "Crea: Sculk urlatore",
      "description": [
-      "Make Sculk Shrieker (crafting table recipe).",
-      "From: Bone Block, Sculk Catalyst, Sculk Sensor"
+      "Obtain Sculk Shrieker for your Age 10 workshop.",
+      "Explore the world or check the recipe viewer for available routes."
      ],
      "description_it": [
-      "Crea Sculk urlatore (crafting table recipe).",
-      "Ingredienti: Blocco d'ossa, Catalizzatore di sculk, Sensore di sculk"
+      "Ottieni Sculk urlatore per la tua officina dell'Età Atomica.",
+      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
      ],
      "depth": 4,
      "ingredients": [
@@ -10598,7 +10598,7 @@
       "From: Obsidian, Eye of Ender"
      ],
      "description_it": [
-      "Crea Baule di ender (crafting).",
+      "Crea Baule di ender (fabbricazione).",
       "Ingredienti: Ossidiana, Occhio di ender"
      ],
      "depth": 5,
@@ -10638,7 +10638,7 @@
       "From: Bottle of Crestfallen Flora"
      ],
      "description_it": [
-      "Crea Soffio di drago (haunting).",
+      "Crea Soffio di drago (infestazione).",
       "Ingredienti: Bottle of Crestfallen Flora"
      ],
      "depth": 7,
@@ -10672,12 +10672,12 @@
      "title": "Craft: Dragon Head",
      "title_it": "Crea: Testa di drago",
      "description": [
-      "Make Dragon Head (crafting table recipe).",
-      "From: Wither Skeleton Skull, End Crystal, Dragon Egg"
+      "Obtain Dragon Head for your Age 10 workshop.",
+      "Explore the world or check the recipe viewer for available routes."
      ],
      "description_it": [
-      "Crea Testa di drago (crafting table recipe).",
-      "Ingredienti: Teschio di scheletro di Wither, Cristallo dell'End, Uovo di drago"
+      "Ottieni Testa di drago per la tua officina dell'Età Atomica.",
+      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
      ],
      "depth": 9,
      "ingredients": [
@@ -10716,7 +10716,7 @@
       "From: Lead Ingot, Uranium Ingot, Glowstone Dust"
      ],
      "description_it": [
-      "Crea Lingotto di lega irradiata (crafting).",
+      "Crea Lingotto di lega irradiata (fabbricazione).",
       "Ingredienti: Lingotto di Piombo, Lingotto di Uranio, Polvere di luminite"
      ],
      "depth": 4,
@@ -10758,7 +10758,7 @@
       "From: Irradiated Alloy Ingot, Stick"
      ],
      "description_it": [
-      "Crea Ascia in lega irradiata (crafting).",
+      "Crea Ascia in lega irradiata (fabbricazione).",
       "Ingredienti: Lingotto di lega irradiata, Bastone"
      ],
      "depth": 5,
@@ -10798,7 +10798,7 @@
       "From: Irradiated Alloy Ingot"
      ],
      "description_it": [
-      "Crea Stivali in lega irradiata (crafting).",
+      "Crea Stivali in lega irradiata (fabbricazione).",
       "Ingredienti: Lingotto di lega irradiata"
      ],
      "depth": 5,
@@ -10836,7 +10836,7 @@
       "From: Irradiated Alloy Ingot, Stick"
      ],
      "description_it": [
-      "Crea Pugnale in lega irradiata (crafting).",
+      "Crea Pugnale in lega irradiata (fabbricazione).",
       "Ingredienti: Lingotto di lega irradiata, Bastone"
      ],
      "depth": 5,
@@ -10876,7 +10876,7 @@
       "From: Irradiated Alloy Ingot, Stick"
      ],
      "description_it": [
-      "Crea Alabarda in lega irradiata (crafting).",
+      "Crea Alabarda in lega irradiata (fabbricazione).",
       "Ingredienti: Lingotto di lega irradiata, Bastone"
      ],
      "depth": 5,
@@ -10916,7 +10916,7 @@
       "From: Irradiated Alloy Ingot"
      ],
      "description_it": [
-      "Crea Elmo in lega irradiata (crafting).",
+      "Crea Elmo in lega irradiata (fabbricazione).",
       "Ingredienti: Lingotto di lega irradiata"
      ],
      "depth": 5,
@@ -10954,7 +10954,7 @@
       "From: Irradiated Alloy Ingot, Stick"
      ],
      "description_it": [
-      "Crea Zappa in lega irradiata (crafting).",
+      "Crea Zappa in lega irradiata (fabbricazione).",
       "Ingredienti: Lingotto di lega irradiata, Bastone"
      ],
      "depth": 5,
@@ -10994,7 +10994,7 @@
       "From: Irradiated Alloy Ingot, Stick"
      ],
      "description_it": [
-      "Crea Pala in lega irradiata (crafting).",
+      "Crea Pala in lega irradiata (fabbricazione).",
       "Ingredienti: Lingotto di lega irradiata, Bastone"
      ],
      "depth": 5,
@@ -11034,7 +11034,7 @@
       "From: Irradiated Alloy Ingot, Stick"
      ],
      "description_it": [
-      "Crea Lancia in lega irradiata (crafting).",
+      "Crea Lancia in lega irradiata (fabbricazione).",
       "Ingredienti: Lingotto di lega irradiata, Bastone"
      ],
      "depth": 5,
@@ -11074,7 +11074,7 @@
       "From: Irradiated Alloy Ingot, Stick"
      ],
      "description_it": [
-      "Crea Spada in lega irradiata (crafting).",
+      "Crea Spada in lega irradiata (fabbricazione).",
       "Ingredienti: Lingotto di lega irradiata, Bastone"
      ],
      "depth": 5,
@@ -11114,7 +11114,7 @@
       "From: Gunpowder, Jetpack, Processing Unit, Elytra"
      ],
      "description_it": [
-      "Crea Elytra Potenziata (crafting).",
+      "Crea Elytra Potenziata (fabbricazione).",
       "Ingredienti: Polvere da sparo, Jetpack, Unità Di Elaborazione, Elitre"
      ],
      "depth": 19,
@@ -11150,13 +11150,13 @@
      "ns": "oritech",
      "item": "oritech:arcane_augment_station",
      "title": "Craft: Arcane Research Station",
-     "title_it": "Crea: Arcane Research Station",
+     "title_it": "Crea: Arcano Research Station",
      "description": [
       "Make Arcane Research Station (crafting).",
       "From: Overcharged Crystal, Enderic Lens, Copper Reinforced Plating, Eye of Ender"
      ],
      "description_it": [
-      "Crea Arcane Research Station (crafting).",
+      "Crea Arcane Research Station (fabbricazione).",
       "Ingredienti: Cristallo Sovraccaricato, Lente Enderica, Rivestimento Rinforzato in Rame, Occhio di ender"
      ],
      "depth": 25,
@@ -11198,7 +11198,7 @@
       "From: Lapis Lazuli, Compressed Iron Ingot"
      ],
      "description_it": [
-      "Crea Radiation Shielding Upgrade (crafting).",
+      "Crea Radiation Shielding Upgrade (fabbricazione).",
       "Ingredienti: Lapislazzuli, Compressed Iron Ingot"
      ],
      "depth": 3,
@@ -11239,7 +11239,7 @@
       "From: Lapis Lazuli, Finished PCB, Eye of Ender"
      ],
      "description_it": [
-      "Crea Chunkloader Upgrade (crafting).",
+      "Crea Chunkloader Upgrade (fabbricazione).",
       "Ingredienti: Lapislazzuli, Finished PCB, Occhio di ender"
      ],
      "depth": 5,
@@ -11281,7 +11281,7 @@
       "From: Lapis Lazuli, End Rod, Elytra"
      ],
      "description_it": [
-      "Crea Elytra Upgrade (crafting).",
+      "Crea Elytra Upgrade (fabbricazione).",
       "Ingredienti: Lapislazzuli, Barra dell'End, Elitre"
      ],
      "depth": 6,
@@ -11321,7 +11321,7 @@
       "From: Lapis Lazuli, Eye of Ender, Golden Carrot"
      ],
      "description_it": [
-      "Crea Item Search Upgrade (crafting).",
+      "Crea Item Search Upgrade (fabbricazione).",
       "Ingredienti: Lapislazzuli, Occhio di ender, Carota d'oro"
      ],
      "depth": 6,
@@ -11363,7 +11363,7 @@
       "From: Compressed Iron Ingot, Iron Trapdoor, Reinforced Brick Wall, Eye of Ender, Pressure Tube, Reinforced Stone Slab"
      ],
      "description_it": [
-      "Crea Vacuum Trap (crafting).",
+      "Crea Vacuum Trap (fabbricazione).",
       "Ingredienti: Compressed Iron Ingot, Botola di ferro, Reinforced Brick Wall, Occhio di ender, Pressure Tube, Reinforced Stone Slab"
      ],
      "depth": 18,
@@ -11436,13 +11436,13 @@
      "ns": "pneumaticcraft",
      "item": "pneumaticcraft:jet_boots_upgrade_5",
      "title": "Craft: Jet Boots Upgrade: Tier V",
-     "title_it": "Crea: Jet Boots Upgrade: Tier V",
+     "title_it": "Crea: Jet Stivali Upgrade: Tier V",
      "description": [
       "Make Jet Boots Upgrade: Tier V (crafting).",
       "From: End Rod, Elytra, Vortex Cannon, Jet Boots Upgrade: Tier IV, Dragon's Breath"
      ],
      "description_it": [
-      "Crea Jet Boots Upgrade: Tier V (crafting).",
+      "Crea Jet Boots Upgrade: Tier V (fabbricazione).",
       "Ingredienti: Barra dell'End, Elitre, Vortex Cannon, Jet Boots Upgrade: Tier IV, Soffio di drago"
      ],
      "depth": 23,
@@ -11479,13 +11479,13 @@
      "ns": "powah",
      "item": "powah:ender_core",
      "title": "Craft: Ender Core",
-     "title_it": "Crea: Ender Core",
+     "title_it": "Crea: Ender Nucleo",
      "description": [
       "Make Ender Core (energizing).",
       "From: Eye of Ender, Dielectric Casing, Basic Capacitor (Tiny)"
      ],
      "description_it": [
-      "Crea Ender Core (energizing).",
+      "Crea Ender Core (energizzazione).",
       "Ingredienti: Occhio di ender, Dielectric Casing, Basic Capacitor (Tiny)"
      ],
      "depth": 20,
@@ -11527,7 +11527,7 @@
       "From: Precision Mechanism, Eye of Ender, Brass Sheet"
      ],
      "description_it": [
-      "Crea Remote Lens (crafting).",
+      "Crea Remote Lens (fabbricazione).",
       "Ingredienti: Meccanismo di precisione, Occhio di ender, Lamiera di ottone"
      ],
      "depth": 5,
@@ -11568,7 +11568,7 @@
       "From: Silicon, Osmium Ingot, Glass, Redstone Dust"
      ],
      "description_it": [
-      "Crea 64B Chemical Storage Part (crafting).",
+      "Crea 64B Chemical Storage Part (fabbricazione).",
       "Ingredienti: Silicon, Lingotto di Osmio, Vetro, Polvere di redstone"
      ],
      "depth": 22,
@@ -11611,7 +11611,7 @@
       "From: Basic Processor, Osmium Ingot, 64B Chemical Storage Part, Infused Alloy"
      ],
      "description_it": [
-      "Crea 256B Chemical Storage Part (crafting).",
+      "Crea 256B Chemical Storage Part (fabbricazione).",
       "Ingredienti: Basic Processor, Lingotto di Osmio, 64B Chemical Storage Part, Lega Infuse"
      ],
      "depth": 23,
@@ -11648,13 +11648,13 @@
      "ns": "refinedstorage_mekanism_integration",
      "item": "refinedstorage_mekanism_integration:64b_chemical_storage_block",
      "title": "Craft: 64B Chemical Storage Block",
-     "title_it": "Crea: 64B Chemical Storage Block",
+     "title_it": "Crea: 64B Chemical Storage Blocco",
      "description": [
       "Make 64B Chemical Storage Block (crafting).",
       "From: Osmium Ingot, 64B Chemical Storage Part, Machine Casing, Redstone Dust"
      ],
      "description_it": [
-      "Crea 64B Chemical Storage Block (crafting).",
+      "Crea 64B Chemical Storage Block (fabbricazione).",
       "Ingredienti: Lingotto di Osmio, 64B Chemical Storage Part, Involucro della Macchina, Polvere di redstone"
      ],
      "depth": 23,
@@ -11697,7 +11697,7 @@
       "From: Storage Housing, 64B Chemical Storage Part"
      ],
      "description_it": [
-      "Crea 64B Chemical Storage Disk (crafting).",
+      "Crea 64B Chemical Storage Disk (fabbricazione).",
       "Ingredienti: Storage Housing, 64B Chemical Storage Part"
      ],
      "depth": 23,
@@ -11737,7 +11737,7 @@
       "From: Improved Processor, Osmium Ingot, 256B Chemical Storage Part, Reinforced Alloy"
      ],
      "description_it": [
-      "Crea 1024B Chemical Storage Part (crafting).",
+      "Crea 1024B Chemical Storage Part (fabbricazione).",
       "Ingredienti: Improved Processor, Lingotto di Osmio, 256B Chemical Storage Part, Lega Rinforzata"
      ],
      "depth": 24,
@@ -11774,13 +11774,13 @@
      "ns": "refinedstorage_mekanism_integration",
      "item": "refinedstorage_mekanism_integration:256b_chemical_storage_block",
      "title": "Craft: 256B Chemical Storage Block",
-     "title_it": "Crea: 256B Chemical Storage Block",
+     "title_it": "Crea: 256B Chemical Storage Blocco",
      "description": [
       "Make 256B Chemical Storage Block (crafting).",
       "From: 64B Chemical Storage Block, 256B Chemical Storage Part"
      ],
      "description_it": [
-      "Crea 256B Chemical Storage Block (crafting).",
+      "Crea 256B Chemical Storage Block (fabbricazione).",
       "Ingredienti: 64B Chemical Storage Block, 256B Chemical Storage Part"
      ],
      "depth": 24,
@@ -11820,7 +11820,7 @@
       "From: 64B Chemical Storage Disk, 256B Chemical Storage Part"
      ],
      "description_it": [
-      "Crea 256B Chemical Storage Disk (crafting).",
+      "Crea 256B Chemical Storage Disk (fabbricazione).",
       "Ingredienti: 64B Chemical Storage Disk, 256B Chemical Storage Part"
      ],
      "depth": 24,
@@ -11854,13 +11854,13 @@
      "ns": "refinedstorage_mekanism_integration",
      "item": "refinedstorage_mekanism_integration:1024b_chemical_storage_block",
      "title": "Craft: 1024B Chemical Storage Block",
-     "title_it": "Crea: 1024B Chemical Storage Block",
+     "title_it": "Crea: 1024B Chemical Storage Blocco",
      "description": [
       "Make 1024B Chemical Storage Block (crafting).",
       "From: 64B Chemical Storage Block, 1024B Chemical Storage Part"
      ],
      "description_it": [
-      "Crea 1024B Chemical Storage Block (crafting).",
+      "Crea 1024B Chemical Storage Block (fabbricazione).",
       "Ingredienti: 64B Chemical Storage Block, 1024B Chemical Storage Part"
      ],
      "depth": 25,
@@ -11900,7 +11900,7 @@
       "From: Storage Housing, 1024B Chemical Storage Part"
      ],
      "description_it": [
-      "Crea 1024B Chemical Storage Disk (crafting).",
+      "Crea 1024B Chemical Storage Disk (fabbricazione).",
       "Ingredienti: Storage Housing, 1024B Chemical Storage Part"
      ],
      "depth": 25,
@@ -11940,7 +11940,7 @@
       "From: Advanced Processor, Osmium Ingot, 1024B Chemical Storage Part, Atomic Alloy"
      ],
      "description_it": [
-      "Crea 8192B Chemical Storage Part (crafting).",
+      "Crea 8192B Chemical Storage Part (fabbricazione).",
       "Ingredienti: Advanced Processor, Lingotto di Osmio, 1024B Chemical Storage Part, Lega Atomica"
      ],
      "depth": 25,
@@ -11977,13 +11977,13 @@
      "ns": "sophisticatedstorage",
      "item": "sophisticatedstorage:xp_pump_upgrade",
      "title": "Craft: Experience Pump Upgrade",
-     "title_it": "Crea: Experience Pump Upgrade",
+     "title_it": "Crea: Experience Pompa Upgrade",
      "description": [
       "Make Experience Pump Upgrade (crafting).",
       "From: Redstone Dust, Eye of Ender, Bottle o' Enchanting, Advanced Pump Upgrade"
      ],
      "description_it": [
-      "Crea Experience Pump Upgrade (crafting).",
+      "Crea Experience Pump Upgrade (fabbricazione).",
       "Ingredienti: Polvere di redstone, Occhio di ender, Ampolla d'esperienza, Advanced Pump Upgrade"
      ],
      "depth": 20,
@@ -12026,7 +12026,7 @@
       "From: Drawer Key, Eye of Ender"
      ],
      "description_it": [
-      "Crea Concealment Key (crafting).",
+      "Crea Concealment Key (fabbricazione).",
       "Ingredienti: Drawer Key, Occhio di ender"
      ],
      "depth": 6,
@@ -12066,7 +12066,7 @@
       "From: Sea Lantern, Ender Chest, Block of Gold, Storage Network Root"
      ],
      "description_it": [
-      "Crea Telecomando di fabbricazione (crafting).",
+      "Crea Telecomando di fabbricazione (fabbricazione).",
       "Ingredienti: Lanterna marina, Baule di ender, Blocco d'oro, Radice della rete di archiviazione"
      ],
      "depth": 19,
@@ -12109,7 +12109,7 @@
       "From: Block of Copper, Stack Upgrade, Eye of Ender, Operation Upgrade, Speed Upgrade"
      ],
      "description_it": [
-      "Crea Expanded Request Table (crafting).",
+      "Crea Expanded Request Table (fabbricazione).",
       "Ingredienti: Blocco di rame, Potenziamento stack, Occhio di ender, Potenziamento dell'operazione, Potenziamento velocità"
      ],
      "depth": 20,
@@ -12153,7 +12153,7 @@
       "From: Copper Ingot, Network Cable, Eye of Ender"
      ],
      "description_it": [
-      "Crea Sub-Network Receiver (crafting).",
+      "Crea Sub-Network Receiver (fabbricazione).",
       "Ingredienti: Lingotto di rame, Cavo di rete, Occhio di ender"
      ],
      "depth": 21,
@@ -12189,13 +12189,13 @@
      "ns": "tfmg",
      "item": "tfmg:lead_axe",
      "title": "Craft: Lead Axe",
-     "title_it": "Crea: Lead Axe",
+     "title_it": "Crea: Lead Ascia",
      "description": [
       "Make Lead Axe (crafting).",
       "From: Lead Ingot, Stick"
      ],
      "description_it": [
-      "Crea Lead Axe (crafting).",
+      "Crea Lead Axe (fabbricazione).",
       "Ingredienti: Lingotto di Piombo, Bastone"
      ],
      "depth": 4,
@@ -12235,7 +12235,7 @@
       "From: Lead Ingot"
      ],
      "description_it": [
-      "Crea Lead Bars (stonecutting).",
+      "Crea Lead Bars (tagliapietre).",
       "Ingredienti: Lingotto di Piombo"
      ],
      "depth": 4,
@@ -12273,7 +12273,7 @@
       "From: Lead Ingot, Shaft"
      ],
      "description_it": [
-      "Crea Lead Flywheel (crafting).",
+      "Crea Lead Flywheel (fabbricazione).",
       "Ingredienti: Lingotto di Piombo, Asta"
      ],
      "depth": 4,
@@ -12307,13 +12307,13 @@
      "ns": "tfmg",
      "item": "tfmg:lead_hoe",
      "title": "Craft: Lead Hoe",
-     "title_it": "Crea: Lead Hoe",
+     "title_it": "Crea: Lead Zappa",
      "description": [
       "Make Lead Hoe (crafting).",
       "From: Lead Ingot, Stick"
      ],
      "description_it": [
-      "Crea Lead Hoe (crafting).",
+      "Crea Lead Hoe (fabbricazione).",
       "Ingredienti: Lingotto di Piombo, Bastone"
      ],
      "depth": 4,
@@ -12353,7 +12353,7 @@
       "From: Lead Ingot"
      ],
      "description_it": [
-      "Crea Leadder (stonecutting).",
+      "Crea Leadder (tagliapietre).",
       "Ingredienti: Lingotto di Piombo"
      ],
      "depth": 4,
@@ -12385,13 +12385,13 @@
      "ns": "tfmg",
      "item": "tfmg:lead_pickaxe",
      "title": "Craft: Lead Pickaxe",
-     "title_it": "Crea: Lead Pickaxe",
+     "title_it": "Crea: Lead Piccone",
      "description": [
       "Make Lead Pickaxe (crafting).",
       "From: Lead Ingot, Stick"
      ],
      "description_it": [
-      "Crea Lead Pickaxe (crafting).",
+      "Crea Lead Pickaxe (fabbricazione).",
       "Ingredienti: Lingotto di Piombo, Bastone"
      ],
      "depth": 4,
@@ -12425,13 +12425,13 @@
      "ns": "tfmg",
      "item": "tfmg:lead_shovel",
      "title": "Craft: Lead Shovel",
-     "title_it": "Crea: Lead Shovel",
+     "title_it": "Crea: Lead Pala",
      "description": [
       "Make Lead Shovel (crafting).",
       "From: Lead Ingot, Stick"
      ],
      "description_it": [
-      "Crea Lead Shovel (crafting).",
+      "Crea Lead Shovel (fabbricazione).",
       "Ingredienti: Lingotto di Piombo, Bastone"
      ],
      "depth": 4,
@@ -12465,13 +12465,13 @@
      "ns": "tfmg",
      "item": "tfmg:lead_sword",
      "title": "Craft: Lead Sword",
-     "title_it": "Crea: Lead Sword",
+     "title_it": "Crea: Lead Spada",
      "description": [
       "Make Lead Sword (crafting).",
       "From: Lead Ingot, Stick"
      ],
      "description_it": [
-      "Crea Lead Sword (crafting).",
+      "Crea Lead Sword (fabbricazione).",
       "Ingredienti: Lingotto di Piombo, Bastone"
      ],
      "depth": 4,
@@ -12539,7 +12539,7 @@
      "ns": "createnuclear",
      "item": "createnuclear:raw_thorium",
      "title": "Gather: Raw Thorium",
-     "title_it": "Raccogli: Raw Thorium",
+     "title_it": "Raccogli: Grezzo Thorium",
      "description": [
       "Collect 8 Raw Thorium.",
       "Raw materials feed every recipe of this Age."
@@ -12575,7 +12575,7 @@
      "ns": "createnuclear",
      "item": "createnuclear:thorium_dust",
      "title": "Gather: Thorium Dust",
-     "title_it": "Raccogli: Thorium Dust",
+     "title_it": "Raccogli: Thorium Polvere",
      "description": [
       "Collect 8 Thorium Dust.",
       "Raw materials feed every recipe of this Age."
@@ -12611,7 +12611,7 @@
      "ns": "createnuclear",
      "item": "createnuclear:thorium_ingot",
      "title": "Gather: Thorium Ingot",
-     "title_it": "Raccogli: Thorium Ingot",
+     "title_it": "Raccogli: Thorium Lingotto",
      "description": [
       "Collect 8 Thorium Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -12683,7 +12683,7 @@
      "ns": "enderscape",
      "item": "enderscape:shadoline_ingot",
      "title": "Gather: Shadoline Ingot",
-     "title_it": "Raccogli: Shadoline Ingot",
+     "title_it": "Raccogli: Shadoline Lingotto",
      "description": [
       "Collect 8 Shadoline Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -12719,7 +12719,7 @@
      "ns": "industrialforegoing",
      "item": "industrialforegoing:pink_slime_ingot",
      "title": "Gather: Pink Slime Ingot",
-     "title_it": "Raccogli: Pink Slime Ingot",
+     "title_it": "Raccogli: Pink Slime Lingotto",
      "description": [
       "Collect 8 Pink Slime Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -13294,7 +13294,7 @@
      "entity": "born_in_chaos_v1:baby_skeleton",
      "boss": false,
      "title": "Hunt: Baby Skeleton (Born in Chaos)",
-     "title_it": "Caccia: Baby Skeleton (Born in Chaos)",
+     "title_it": "Caccia: Baby Scheletro (Born in Chaos)",
      "description": [
       "Defeat 5 Baby Skeleton.",
       "Hostile creatures guard the best resources."
@@ -13331,7 +13331,7 @@
      "entity": "born_in_chaos_v1:baby_spider",
      "boss": false,
      "title": "Hunt: Baby Spider",
-     "title_it": "Caccia: Baby Spider",
+     "title_it": "Caccia: Baby Ragno",
      "description": [
       "Defeat 5 Baby Spider.",
       "Hostile creatures guard the best resources."
@@ -13368,7 +13368,7 @@
      "entity": "born_in_chaos_v1:barrel_zombie",
      "boss": false,
      "title": "Hunt: Barrel Zombie",
-     "title_it": "Caccia: Barrel Zombie",
+     "title_it": "Caccia: Barrel Zombi",
      "description": [
       "Defeat 5 Barrel Zombie.",
       "Hostile creatures guard the best resources."
@@ -13510,43 +13510,6 @@
     },
     {
      "kind": "bestiary",
-     "key": "cx_k_born_in_chaos_v1_bonescaller_not_despawn",
-     "age": 10,
-     "ns": "born_in_chaos_v1",
-     "entity": "born_in_chaos_v1:bonescaller_not_despawn",
-     "boss": false,
-     "title": "Hunt: Bonescaller (Born in Chaos)",
-     "title_it": "Caccia: Bonescaller (Born in Chaos)",
-     "description": [
-      "Defeat 5 Bonescaller.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Bonescaller.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "born_in_chaos_v1:bonescaller_not_despawn",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 38
-      }
-     ],
-     "depends_on": [
-      "cx_a10_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
      "key": "cx_k_born_in_chaos_v1_corpse_fly",
      "age": 10,
      "ns": "born_in_chaos_v1",
@@ -13590,7 +13553,7 @@
      "entity": "born_in_chaos_v1:dark_vortex",
      "boss": false,
      "title": "Hunt: Dark Vortex",
-     "title_it": "Caccia: Dark Vortex",
+     "title_it": "Caccia: Oscuro Vortex",
      "description": [
       "Defeat 5 Dark Vortex.",
       "Hostile creatures guard the best resources."
@@ -13627,7 +13590,7 @@
      "entity": "born_in_chaos_v1:decaying_zombie",
      "boss": false,
      "title": "Hunt: Decaying Zombie (Born in Chaos)",
-     "title_it": "Caccia: Decaying Zombie (Born in Chaos)",
+     "title_it": "Caccia: Decaying Zombi (Born in Chaos)",
      "description": [
       "Defeat 5 Decaying Zombie.",
       "Hostile creatures guard the best resources."
@@ -13658,50 +13621,13 @@
     },
     {
      "kind": "bestiary",
-     "key": "cx_k_born_in_chaos_v1_decaying_zombie_not_despawn",
-     "age": 10,
-     "ns": "born_in_chaos_v1",
-     "entity": "born_in_chaos_v1:decaying_zombie_not_despawn",
-     "boss": false,
-     "title": "Hunt: Decaying Zombie (Born in Chaos)",
-     "title_it": "Caccia: Decaying Zombie (Born in Chaos)",
-     "description": [
-      "Defeat 5 Decaying Zombie.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Decaying Zombie.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "born_in_chaos_v1:decaying_zombie_not_despawn",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 38
-      }
-     ],
-     "depends_on": [
-      "cx_a10_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
      "key": "cx_k_born_in_chaos_v1_decrepit_skeleton",
      "age": 10,
      "ns": "born_in_chaos_v1",
      "entity": "born_in_chaos_v1:decrepit_skeleton",
      "boss": false,
      "title": "Hunt: Decrepit Skeleton",
-     "title_it": "Caccia: Decrepit Skeleton",
+     "title_it": "Caccia: Decrepit Scheletro",
      "description": [
       "Defeat 5 Decrepit Skeleton.",
       "Hostile creatures guard the best resources."
@@ -13775,7 +13701,7 @@
      "entity": "born_in_chaos_v1:dire_hound_leader",
      "boss": false,
      "title": "Hunt: Dire Hound Leader",
-     "title_it": "Caccia: Dire Hound Leader",
+     "title_it": "Caccia: Dire Segugio Leader",
      "description": [
       "Defeat 5 Dire Hound Leader.",
       "Hostile creatures guard the best resources."
@@ -13812,7 +13738,7 @@
      "entity": "born_in_chaos_v1:door_knight",
      "boss": false,
      "title": "Hunt: Door Knight (Born in Chaos)",
-     "title_it": "Caccia: Door Knight (Born in Chaos)",
+     "title_it": "Caccia: Door Cavaliere (Born in Chaos)",
      "description": [
       "Defeat 5 Door Knight.",
       "Hostile creatures guard the best resources."
@@ -13843,50 +13769,13 @@
     },
     {
      "kind": "bestiary",
-     "key": "cx_k_born_in_chaos_v1_door_knight_not_despawn",
-     "age": 10,
-     "ns": "born_in_chaos_v1",
-     "entity": "born_in_chaos_v1:door_knight_not_despawn",
-     "boss": false,
-     "title": "Hunt: Door Knight (Born in Chaos)",
-     "title_it": "Caccia: Door Knight (Born in Chaos)",
-     "description": [
-      "Defeat 5 Door Knight.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Door Knight.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "born_in_chaos_v1:door_knight_not_despawn",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 38
-      }
-     ],
-     "depends_on": [
-      "cx_a10_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
      "key": "cx_k_born_in_chaos_v1_dread_hound",
      "age": 10,
      "ns": "born_in_chaos_v1",
      "entity": "born_in_chaos_v1:dread_hound",
      "boss": false,
      "title": "Hunt: Dread Hound (Born in Chaos)",
-     "title_it": "Caccia: Dread Hound (Born in Chaos)",
+     "title_it": "Caccia: Dread Segugio (Born in Chaos)",
      "description": [
       "Defeat 5 Dread Hound.",
       "Hostile creatures guard the best resources."
@@ -13917,50 +13806,13 @@
     },
     {
      "kind": "bestiary",
-     "key": "cx_k_born_in_chaos_v1_dread_hound_not_despawn",
-     "age": 10,
-     "ns": "born_in_chaos_v1",
-     "entity": "born_in_chaos_v1:dread_hound_not_despawn",
-     "boss": false,
-     "title": "Hunt: Dread Hound (Born in Chaos)",
-     "title_it": "Caccia: Dread Hound (Born in Chaos)",
-     "description": [
-      "Defeat 5 Dread Hound.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Dread Hound.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "born_in_chaos_v1:dread_hound_not_despawn",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 38
-      }
-     ],
-     "depends_on": [
-      "cx_a10_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
      "key": "cx_k_born_in_chaos_v1_fallen_chaos_knight",
      "age": 10,
      "ns": "born_in_chaos_v1",
      "entity": "born_in_chaos_v1:fallen_chaos_knight",
      "boss": false,
      "title": "Hunt: Fallen Chaos Knight",
-     "title_it": "Caccia: Fallen Chaos Knight",
+     "title_it": "Caccia: Fallen Chaos Cavaliere",
      "description": [
       "Defeat 5 Fallen Chaos Knight.",
       "Hostile creatures guard the best resources."
@@ -14028,50 +13880,13 @@
     },
     {
      "kind": "bestiary",
-     "key": "cx_k_born_in_chaos_v1_firelight_not_despawn",
-     "age": 10,
-     "ns": "born_in_chaos_v1",
-     "entity": "born_in_chaos_v1:firelight_not_despawn",
-     "boss": false,
-     "title": "Hunt: Firelight",
-     "title_it": "Caccia: Firelight",
-     "description": [
-      "Defeat 5 Firelight.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Firelight.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "born_in_chaos_v1:firelight_not_despawn",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 38
-      }
-     ],
-     "depends_on": [
-      "cx_a10_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
      "key": "cx_k_born_in_chaos_v1_infernal_spirit",
      "age": 10,
      "ns": "born_in_chaos_v1",
      "entity": "born_in_chaos_v1:infernal_spirit",
      "boss": false,
      "title": "Hunt: Infernal Spirit",
-     "title_it": "Caccia: Infernal Spirit",
+     "title_it": "Caccia: Infernal Spirito",
      "description": [
       "Defeat 5 Infernal Spirit.",
       "Hostile creatures guard the best resources."
@@ -14256,7 +14071,7 @@
      "entity": "born_in_chaos_v1:lord_pumpkinhead",
      "boss": false,
      "title": "Hunt: Lord Pumpkinhead (Born in Chaos)",
-     "title_it": "Caccia: Lord Pumpkinhead (Born in Chaos)",
+     "title_it": "Caccia: Signore Pumpkinhead (Born in Chaos)",
      "description": [
       "Defeat 5 Lord Pumpkinhead.",
       "Hostile creatures guard the best resources."
@@ -14287,87 +14102,13 @@
     },
     {
      "kind": "bestiary",
-     "key": "cx_k_born_in_chaos_v1_lord_pumpkinhead_head",
-     "age": 10,
-     "ns": "born_in_chaos_v1",
-     "entity": "born_in_chaos_v1:lord_pumpkinhead_head",
-     "boss": false,
-     "title": "Hunt: Lord Pumpkinhead (Born in Chaos)",
-     "title_it": "Caccia: Lord Pumpkinhead (Born in Chaos)",
-     "description": [
-      "Defeat 5 Lord Pumpkinhead.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Lord Pumpkinhead.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "born_in_chaos_v1:lord_pumpkinhead_head",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 38
-      }
-     ],
-     "depends_on": [
-      "cx_a10_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_born_in_chaos_v1_lord_pumpkinhead_withouta_horse",
-     "age": 10,
-     "ns": "born_in_chaos_v1",
-     "entity": "born_in_chaos_v1:lord_pumpkinhead_withouta_horse",
-     "boss": false,
-     "title": "Hunt: Lord Pumpkinhead (Born in Chaos)",
-     "title_it": "Caccia: Lord Pumpkinhead (Born in Chaos)",
-     "description": [
-      "Defeat 5 Lord Pumpkinhead.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Lord Pumpkinhead.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "born_in_chaos_v1:lord_pumpkinhead_withouta_horse",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 38
-      }
-     ],
-     "depends_on": [
-      "cx_a10_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
      "key": "cx_k_born_in_chaos_v1_lord_the_headless",
      "age": 10,
      "ns": "born_in_chaos_v1",
      "entity": "born_in_chaos_v1:lord_the_headless",
      "boss": false,
      "title": "Hunt: Lord The Headless",
-     "title_it": "Caccia: Lord The Headless",
+     "title_it": "Caccia: Signore The Headless",
      "description": [
       "Defeat 5 Lord The Headless.",
       "Hostile creatures guard the best resources."
@@ -14404,7 +14145,7 @@
      "entity": "born_in_chaos_v1:lords_felsteed",
      "boss": false,
      "title": "Hunt: Lord's Felsteed",
-     "title_it": "Caccia: Lord's Felsteed",
+     "title_it": "Caccia: Signore's Felsteed",
      "description": [
       "Defeat 5 Lord's Felsteed.",
       "Hostile creatures guard the best resources."
@@ -14456,43 +14197,6 @@
       {
        "type": "kill",
        "entity": "born_in_chaos_v1:maggot",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 38
-      }
-     ],
-     "depends_on": [
-      "cx_a10_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_born_in_chaos_v1_missionary_raider",
-     "age": 10,
-     "ns": "born_in_chaos_v1",
-     "entity": "born_in_chaos_v1:missionary_raider",
-     "boss": false,
-     "title": "Hunt: Missionary (Born in Chaos)",
-     "title_it": "Caccia: Missionary (Born in Chaos)",
-     "description": [
-      "Defeat 5 Missionary.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Missionary.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "born_in_chaos_v1:missionary_raider",
        "count": 5
       }
      ],
@@ -14663,7 +14367,7 @@
      "entity": "born_in_chaos_v1:nightmare_stalker",
      "boss": false,
      "title": "Hunt: Nightmare Stalker",
-     "title_it": "Caccia: Nightmare Stalker",
+     "title_it": "Caccia: Nightmare Inseguitore",
      "description": [
       "Defeat 5 Nightmare Stalker.",
       "Hostile creatures guard the best resources."
@@ -14700,7 +14404,7 @@
      "entity": "born_in_chaos_v1:phantom_bomb_entity",
      "boss": false,
      "title": "Hunt: Phantom Bomb",
-     "title_it": "Caccia: Phantom Bomb",
+     "title_it": "Caccia: Fantasma Bomb",
      "description": [
       "Defeat 5 Phantom Bomb.",
       "Hostile creatures guard the best resources."
@@ -14737,7 +14441,7 @@
      "entity": "born_in_chaos_v1:phantom_creeper",
      "boss": false,
      "title": "Hunt: Phantom Creeper (Born in Chaos)",
-     "title_it": "Caccia: Phantom Creeper (Born in Chaos)",
+     "title_it": "Caccia: Fantasma Creeper (Born in Chaos)",
      "description": [
       "Defeat 5 Phantom Creeper.",
       "Hostile creatures guard the best resources."
@@ -14752,43 +14456,6 @@
       {
        "type": "kill",
        "entity": "born_in_chaos_v1:phantom_creeper",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 38
-      }
-     ],
-     "depends_on": [
-      "cx_a10_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_born_in_chaos_v1_phantom_creeper_copy",
-     "age": 10,
-     "ns": "born_in_chaos_v1",
-     "entity": "born_in_chaos_v1:phantom_creeper_copy",
-     "boss": false,
-     "title": "Hunt: Phantom Creeper (Born in Chaos)",
-     "title_it": "Caccia: Phantom Creeper (Born in Chaos)",
-     "description": [
-      "Defeat 5 Phantom Creeper.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Phantom Creeper.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "born_in_chaos_v1:phantom_creeper_copy",
        "count": 5
       }
      ],
@@ -14922,7 +14589,7 @@
      "entity": "born_in_chaos_v1:pumpkin_spirit",
      "boss": false,
      "title": "Hunt: Pumpkin Spirit",
-     "title_it": "Caccia: Pumpkin Spirit",
+     "title_it": "Caccia: Pumpkin Spirito",
      "description": [
       "Defeat 5 Pumpkin Spirit.",
       "Hostile creatures guard the best resources."
@@ -14996,7 +14663,7 @@
      "entity": "born_in_chaos_v1:restless_spirit",
      "boss": false,
      "title": "Hunt: Restless Spirit",
-     "title_it": "Caccia: Restless Spirit",
+     "title_it": "Caccia: Restless Spirito",
      "description": [
       "Defeat 5 Restless Spirit.",
       "Hostile creatures guard the best resources."
@@ -15011,43 +14678,6 @@
       {
        "type": "kill",
        "entity": "born_in_chaos_v1:restless_spirit",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 38
-      }
-     ],
-     "depends_on": [
-      "cx_a10_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_born_in_chaos_v1_riding_felsteed",
-     "age": 10,
-     "ns": "born_in_chaos_v1",
-     "entity": "born_in_chaos_v1:riding_felsteed",
-     "boss": false,
-     "title": "Hunt: Felsteed (Born in Chaos)",
-     "title_it": "Caccia: Felsteed (Born in Chaos)",
-     "description": [
-      "Defeat 5 Felsteed.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Felsteed.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "born_in_chaos_v1:riding_felsteed",
        "count": 5
       }
      ],
@@ -15107,7 +14737,7 @@
      "entity": "born_in_chaos_v1:scarlet_persecutor",
      "boss": false,
      "title": "Hunt: Scarlet Persecutor",
-     "title_it": "Caccia: Scarlet Persecutor",
+     "title_it": "Caccia: Scarlatto Persecutor",
      "description": [
       "Defeat 5 Scarlet Persecutor.",
       "Hostile creatures guard the best resources."
@@ -15144,7 +14774,7 @@
      "entity": "born_in_chaos_v1:seared_spirit",
      "boss": false,
      "title": "Hunt: Seared Spirit (Born in Chaos)",
-     "title_it": "Caccia: Seared Spirit (Born in Chaos)",
+     "title_it": "Caccia: Seared Spirito (Born in Chaos)",
      "description": [
       "Defeat 5 Seared Spirit.",
       "Hostile creatures guard the best resources."
@@ -15159,43 +14789,6 @@
       {
        "type": "kill",
        "entity": "born_in_chaos_v1:seared_spirit",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 38
-      }
-     ],
-     "depends_on": [
-      "cx_a10_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_born_in_chaos_v1_seared_spirit_not_despawn",
-     "age": 10,
-     "ns": "born_in_chaos_v1",
-     "entity": "born_in_chaos_v1:seared_spirit_not_despawn",
-     "boss": false,
-     "title": "Hunt: Seared Spirit (Born in Chaos)",
-     "title_it": "Caccia: Seared Spirit (Born in Chaos)",
-     "description": [
-      "Defeat 5 Seared Spirit.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Seared Spirit.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "born_in_chaos_v1:seared_spirit_not_despawn",
        "count": 5
       }
      ],
@@ -15292,7 +14885,7 @@
      "entity": "born_in_chaos_v1:siamese_skeletonsleft",
      "boss": false,
      "title": "Hunt: Siamese Skeleton (Born in Chaos)",
-     "title_it": "Caccia: Siamese Skeleton (Born in Chaos)",
+     "title_it": "Caccia: Siamese Scheletro (Born in Chaos)",
      "description": [
       "Defeat 5 Siamese Skeleton.",
       "Hostile creatures guard the best resources."
@@ -15329,7 +14922,7 @@
      "entity": "born_in_chaos_v1:siamese_skeletonsright",
      "boss": false,
      "title": "Hunt: Siamese Skeleton (Born in Chaos)",
-     "title_it": "Caccia: Siamese Skeleton (Born in Chaos)",
+     "title_it": "Caccia: Siamese Scheletro (Born in Chaos)",
      "description": [
       "Defeat 5 Siamese Skeleton.",
       "Hostile creatures guard the best resources."
@@ -15397,43 +14990,6 @@
     },
     {
      "kind": "bestiary",
-     "key": "cx_k_born_in_chaos_v1_sir_pumpkinhead_without_horse",
-     "age": 10,
-     "ns": "born_in_chaos_v1",
-     "entity": "born_in_chaos_v1:sir_pumpkinhead_without_horse",
-     "boss": false,
-     "title": "Hunt: Sir Pumpkinhead (Born in Chaos)",
-     "title_it": "Caccia: Sir Pumpkinhead (Born in Chaos)",
-     "description": [
-      "Defeat 5 Sir Pumpkinhead.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Sir Pumpkinhead.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "born_in_chaos_v1:sir_pumpkinhead_without_horse",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 38
-      }
-     ],
-     "depends_on": [
-      "cx_a10_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
      "key": "cx_k_born_in_chaos_v1_sir_the_headless",
      "age": 10,
      "ns": "born_in_chaos_v1",
@@ -15477,7 +15033,7 @@
      "entity": "born_in_chaos_v1:skeleton_demoman",
      "boss": false,
      "title": "Hunt: Skeleton Demoman",
-     "title_it": "Caccia: Skeleton Demoman",
+     "title_it": "Caccia: Scheletro Demoman",
      "description": [
       "Defeat 5 Skeleton Demoman.",
       "Hostile creatures guard the best resources."
@@ -15514,7 +15070,7 @@
      "entity": "born_in_chaos_v1:skeleton_thrasher",
      "boss": false,
      "title": "Hunt: Skeleton Thrasher (Born in Chaos)",
-     "title_it": "Caccia: Skeleton Thrasher (Born in Chaos)",
+     "title_it": "Caccia: Scheletro Thrasher (Born in Chaos)",
      "description": [
       "Defeat 5 Skeleton Thrasher.",
       "Hostile creatures guard the best resources."
@@ -15545,50 +15101,13 @@
     },
     {
      "kind": "bestiary",
-     "key": "cx_k_born_in_chaos_v1_skeleton_thrasher_not_despawn",
-     "age": 10,
-     "ns": "born_in_chaos_v1",
-     "entity": "born_in_chaos_v1:skeleton_thrasher_not_despawn",
-     "boss": false,
-     "title": "Hunt: Skeleton Thrasher (Born in Chaos)",
-     "title_it": "Caccia: Skeleton Thrasher (Born in Chaos)",
-     "description": [
-      "Defeat 5 Skeleton Thrasher.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Skeleton Thrasher.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "born_in_chaos_v1:skeleton_thrasher_not_despawn",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 38
-      }
-     ],
-     "depends_on": [
-      "cx_a10_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
      "key": "cx_k_born_in_chaos_v1_spirit_guide",
      "age": 10,
      "ns": "born_in_chaos_v1",
      "entity": "born_in_chaos_v1:spirit_guide",
      "boss": false,
      "title": "Hunt: Spirit Guide",
-     "title_it": "Caccia: Spirit Guide",
+     "title_it": "Caccia: Spirito Guide",
      "description": [
       "Defeat 5 Spirit Guide.",
       "Hostile creatures guard the best resources."
@@ -15625,7 +15144,7 @@
      "entity": "born_in_chaos_v1:spirit_guide_assistant",
      "boss": false,
      "title": "Hunt: Spirit Guide Assistant",
-     "title_it": "Caccia: Spirit Guide Assistant",
+     "title_it": "Caccia: Spirito Guide Assistant",
      "description": [
       "Defeat 5 Spirit Guide Assistant.",
       "Hostile creatures guard the best resources."
@@ -15662,7 +15181,7 @@
      "entity": "born_in_chaos_v1:spiritof_chaos",
      "boss": false,
      "title": "Hunt: Spirit of Chaos",
-     "title_it": "Caccia: Spirit of Chaos",
+     "title_it": "Caccia: Spirito of Chaos",
      "description": [
       "Defeat 5 Spirit of Chaos.",
       "Hostile creatures guard the best resources."
@@ -15730,80 +15249,6 @@
     },
     {
      "kind": "bestiary",
-     "key": "cx_k_born_in_chaos_v1_supreme_bonescaller_not_despawn",
-     "age": 10,
-     "ns": "born_in_chaos_v1",
-     "entity": "born_in_chaos_v1:supreme_bonescaller_not_despawn",
-     "boss": false,
-     "title": "Hunt: Supreme Bonescaller (Born in Chaos)",
-     "title_it": "Caccia: Supreme Bonescaller (Born in Chaos)",
-     "description": [
-      "Defeat 5 Supreme Bonescaller.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Supreme Bonescaller.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "born_in_chaos_v1:supreme_bonescaller_not_despawn",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 38
-      }
-     ],
-     "depends_on": [
-      "cx_a10_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_born_in_chaos_v1_supreme_bonescaller_stage_2",
-     "age": 10,
-     "ns": "born_in_chaos_v1",
-     "entity": "born_in_chaos_v1:supreme_bonescaller_stage_2",
-     "boss": false,
-     "title": "Hunt: Supreme Bonescaller (Born in Chaos)",
-     "title_it": "Caccia: Supreme Bonescaller (Born in Chaos)",
-     "description": [
-      "Defeat 5 Supreme Bonescaller.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Supreme Bonescaller.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "born_in_chaos_v1:supreme_bonescaller_stage_2",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 38
-      }
-     ],
-     "depends_on": [
-      "cx_a10_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
      "key": "cx_k_born_in_chaos_v1_swarmer",
      "age": 10,
      "ns": "born_in_chaos_v1",
@@ -15847,7 +15292,7 @@
      "entity": "born_in_chaos_v1:zombie_bruiser",
      "boss": false,
      "title": "Hunt: Zombie Bruiser",
-     "title_it": "Caccia: Zombie Bruiser",
+     "title_it": "Caccia: Zombi Bruiser",
      "description": [
       "Defeat 5 Zombie Bruiser.",
       "Hostile creatures guard the best resources."
@@ -15884,7 +15329,7 @@
      "entity": "born_in_chaos_v1:zombie_clown",
      "boss": false,
      "title": "Hunt: Zombie Clown (Born in Chaos)",
-     "title_it": "Caccia: Zombie Clown (Born in Chaos)",
+     "title_it": "Caccia: Zombi Clown (Born in Chaos)",
      "description": [
       "Defeat 5 Zombie Clown.",
       "Hostile creatures guard the best resources."
@@ -15915,50 +15360,13 @@
     },
     {
      "kind": "bestiary",
-     "key": "cx_k_born_in_chaos_v1_zombie_clown_not_despawn",
-     "age": 10,
-     "ns": "born_in_chaos_v1",
-     "entity": "born_in_chaos_v1:zombie_clown_not_despawn",
-     "boss": false,
-     "title": "Hunt: Zombie Clown (Born in Chaos)",
-     "title_it": "Caccia: Zombie Clown (Born in Chaos)",
-     "description": [
-      "Defeat 5 Zombie Clown.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Zombie Clown.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "born_in_chaos_v1:zombie_clown_not_despawn",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 38
-      }
-     ],
-     "depends_on": [
-      "cx_a10_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
      "key": "cx_k_born_in_chaos_v1_zombie_fisherman",
      "age": 10,
      "ns": "born_in_chaos_v1",
      "entity": "born_in_chaos_v1:zombie_fisherman",
      "boss": false,
      "title": "Hunt: Zombie Fisherman",
-     "title_it": "Caccia: Zombie Fisherman",
+     "title_it": "Caccia: Zombi Fisherman",
      "description": [
       "Defeat 5 Zombie Fisherman.",
       "Hostile creatures guard the best resources."
@@ -15995,7 +15403,7 @@
      "entity": "born_in_chaos_v1:zombie_lumberjack",
      "boss": false,
      "title": "Hunt: Zombie Lumberjack",
-     "title_it": "Caccia: Zombie Lumberjack",
+     "title_it": "Caccia: Zombi Lumberjack",
      "description": [
       "Defeat 5 Zombie Lumberjack.",
       "Hostile creatures guard the best resources."
@@ -17136,13 +16544,13 @@
      "biome": "enderscape:celestial_grove",
      "dimension": "minecraft:the_end",
      "title": "Discover: Celestial Grove",
-     "title_it": "Scopri: Celestial Grove",
+     "title_it": "Scopri: Celeste Boschetto",
      "description": [
       "Find the Celestial Grove biome (The End).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Celestial Grove (The End).",
+      "Trova il bioma Celestial Grove (End).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -17178,7 +16586,7 @@
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Corrupt Barrens (The End).",
+      "Trova il bioma Corrupt Barrens (End).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -17214,7 +16622,7 @@
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Magnia Crags (The End).",
+      "Trova il bioma Magnia Crags (End).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -17250,7 +16658,7 @@
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Veiled Woodlands (The End).",
+      "Trova il bioma Veiled Woodlands (End).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -17280,13 +16688,13 @@
      "biome": "enderscape:void_depths",
      "dimension": "minecraft:the_end",
      "title": "Discover: Void Depths",
-     "title_it": "Scopri: Void Depths",
+     "title_it": "Scopri: Vuoto Depths",
      "description": [
       "Find the Void Depths biome (The End).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Void Depths (The End).",
+      "Trova il bioma Void Depths (End).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -17316,13 +16724,13 @@
      "biome": "enderscape:void_skies",
      "dimension": "minecraft:the_end",
      "title": "Discover: Void Skies",
-     "title_it": "Scopri: Void Skies",
+     "title_it": "Scopri: Vuoto Skies",
      "description": [
       "Find the Void Skies biome (The End).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Void Skies (The End).",
+      "Trova il bioma Void Skies (End).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -17352,13 +16760,13 @@
      "biome": "enderscape:void_sky_islands",
      "dimension": "minecraft:the_end",
      "title": "Discover: Void Sky Islands",
-     "title_it": "Scopri: Void Sky Islands",
+     "title_it": "Scopri: Vuoto Celeste Isole",
      "description": [
       "Find the Void Sky Islands biome (The End).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Void Sky Islands (The End).",
+      "Trova il bioma Void Sky Islands (End).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -17394,7 +16802,7 @@
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Zona elevata dell'End (The End).",
+      "Trova il bioma Zona elevata dell'End (End).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -17430,7 +16838,7 @@
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Zona media dell'End (The End).",
+      "Trova il bioma Zona media dell'End (End).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -17466,7 +16874,7 @@
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Piccole isole dell'End (The End).",
+      "Trova il bioma Piccole isole dell'End (End).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -17502,7 +16910,7 @@
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma L'End (The End).",
+      "Trova il bioma L'End (End).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -17600,7 +17008,7 @@
      "ns": "additionalstructures",
      "structure": "additionalstructures:end_crystal",
      "title": "Locate: Crystal (Additional Structures)",
-     "title_it": "Trova: Crystal (Additional Structures)",
+     "title_it": "Trova: Cristallo (Additional Structures)",
      "description": [
       "Find a Crystal (Additional Structures).",
       "Explorer's Compass can locate structures."
@@ -17670,7 +17078,7 @@
      "ns": "additionalstructures",
      "structure": "additionalstructures:obsidian_tree_1",
      "title": "Locate: Obsidian Tree",
-     "title_it": "Trova: Obsidian Tree",
+     "title_it": "Trova: Ossidiana Tree",
      "description": [
       "Find a Obsidian Tree (Additional Structures).",
       "Explorer's Compass can locate structures."
@@ -17775,7 +17183,7 @@
      "ns": "adorabuild_structures",
      "structure": "adorabuild_structures:ancient_palace_1",
      "title": "Locate: Ancient Palace",
-     "title_it": "Trova: Ancient Palace",
+     "title_it": "Trova: Antico Palazzo",
      "description": [
       "Find a Ancient Palace (AdoraBuild: Structures).",
       "Explorer's Compass can locate structures."
@@ -17845,7 +17253,7 @@
      "ns": "adorabuild_structures",
      "structure": "adorabuild_structures:end_house_small_1",
      "title": "Locate: House (AdoraBuild: Structures)",
-     "title_it": "Trova: House (AdoraBuild: Structures)",
+     "title_it": "Trova: Casa (AdoraBuild: Structures)",
      "description": [
       "Find a House (AdoraBuild: Structures).",
       "Explorer's Compass can locate structures."
@@ -17880,7 +17288,7 @@
      "ns": "adorabuild_structures",
      "structure": "adorabuild_structures:end_temple_large_1",
      "title": "Locate: Temple (AdoraBuild: Structures)",
-     "title_it": "Trova: Temple (AdoraBuild: Structures)",
+     "title_it": "Trova: Tempio (AdoraBuild: Structures)",
      "description": [
       "Find a Temple (AdoraBuild: Structures).",
       "Explorer's Compass can locate structures."
@@ -17950,7 +17358,7 @@
      "ns": "born_in_chaos_v1",
      "structure": "born_in_chaos_v1:dark_tower_plain",
      "title": "Locate: Tower Plain",
-     "title_it": "Trova: Tower Plain",
+     "title_it": "Trova: Torre Plain",
      "description": [
       "Find a Tower Plain (Born in Chaos).",
       "Explorer's Compass can locate structures."
@@ -17985,7 +17393,7 @@
      "ns": "born_in_chaos_v1",
      "structure": "born_in_chaos_v1:dark_tower_taiga",
      "title": "Locate: Tower (Born in Chaos)",
-     "title_it": "Trova: Tower (Born in Chaos)",
+     "title_it": "Trova: Torre (Born in Chaos)",
      "description": [
       "Find a Tower (Born in Chaos).",
       "Explorer's Compass can locate structures."
@@ -18020,7 +17428,7 @@
      "ns": "born_in_chaos_v1",
      "structure": "born_in_chaos_v1:farm",
      "title": "Locate: Farm (Born in Chaos)",
-     "title_it": "Trova: Farm (Born in Chaos)",
+     "title_it": "Trova: Fattoria (Born in Chaos)",
      "description": [
       "Find a Farm (Born in Chaos).",
       "Explorer's Compass can locate structures."
@@ -18195,7 +17603,7 @@
      "ns": "born_in_chaos_v1",
      "structure": "born_in_chaos_v1:observation_tower_forest",
      "title": "Locate: Observation Tower",
-     "title_it": "Trova: Observation Tower",
+     "title_it": "Trova: Observation Torre",
      "description": [
       "Find a Observation Tower (Born in Chaos).",
       "Explorer's Compass can locate structures."
@@ -18370,7 +17778,7 @@
      "ns": "enderscape",
      "structure": "enderscape:end_city",
      "title": "Locate: City (Enderscape)",
-     "title_it": "Trova: City (Enderscape)",
+     "title_it": "Trova: Città (Enderscape)",
      "description": [
       "Find a City (Enderscape).",
       "Explorer's Compass can locate structures."
@@ -18405,7 +17813,7 @@
      "ns": "enderscape",
      "structure": "enderscape:mirestone_ruins",
      "title": "Locate: Mirestone Ruins",
-     "title_it": "Trova: Mirestone Ruins",
+     "title_it": "Trova: Mirestone Rovine",
      "description": [
       "Find a Mirestone Ruins (Enderscape).",
       "Explorer's Compass can locate structures."
@@ -18440,7 +17848,7 @@
      "ns": "explorify",
      "structure": "explorify:end_shipwreck",
      "title": "Locate: Shipwreck (Explorify)",
-     "title_it": "Trova: Shipwreck (Explorify)",
+     "title_it": "Trova: Relitto (Explorify)",
      "description": [
       "Find a Shipwreck (Explorify).",
       "Explorer's Compass can locate structures."
@@ -18475,13 +17883,13 @@
      "ns": "legendary_monsters",
      "structure": "legendary_monsters:ancient_tower_remains",
      "title": "Locate: Ancient Tower Remains",
-     "title_it": "Trova: Ancient Tower Remains",
+     "title_it": "Trova: Antico Torre Remains",
      "description": [
-      "Find a Ancient Tower Remains (legendary_monsters).",
+      "Find a Ancient Tower Remains (Legendary Monsters).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Ancient Tower Remains (legendary_monsters).",
+      "Trova la struttura Ancient Tower Remains (Legendary Monsters).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -18510,13 +17918,13 @@
      "ns": "legendary_monsters",
      "structure": "legendary_monsters:shulker_tower",
      "title": "Locate: Shulker Tower",
-     "title_it": "Trova: Shulker Tower",
+     "title_it": "Trova: Shulker Torre",
      "description": [
-      "Find a Shulker Tower (legendary_monsters).",
+      "Find a Shulker Tower (Legendary Monsters).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Shulker Tower (legendary_monsters).",
+      "Trova la struttura Shulker Tower (Legendary Monsters).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -18547,11 +17955,11 @@
      "title": "Locate: Space Station",
      "title_it": "Trova: Space Station",
      "description": [
-      "Find a Space Station (legendary_monsters).",
+      "Find a Space Station (Legendary Monsters).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Space Station (legendary_monsters).",
+      "Trova la struttura Space Station (Legendary Monsters).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -18580,7 +17988,7 @@
      "ns": "medievalend",
      "structure": "medievalend:castle",
      "title": "Locate: Castle (Medieval Buildings [The End Edition])",
-     "title_it": "Trova: Castle (Medieval Buildings [The End Edition])",
+     "title_it": "Trova: Castello (Medieval Buildings [The End Edition])",
      "description": [
       "Find a Castle (Medieval Buildings [The End Edition]).",
       "Explorer's Compass can locate structures."
@@ -18615,7 +18023,7 @@
      "ns": "medievalend",
      "structure": "medievalend:house",
      "title": "Locate: House (Medieval Buildings [The End Edition])",
-     "title_it": "Trova: House (Medieval Buildings [The End Edition])",
+     "title_it": "Trova: Casa (Medieval Buildings [The End Edition])",
      "description": [
       "Find a House (Medieval Buildings [The End Edition]).",
       "Explorer's Compass can locate structures."
@@ -18650,7 +18058,7 @@
      "ns": "medievalend",
      "structure": "medievalend:pyramid",
      "title": "Locate: Pyramid (Medieval Buildings [The End Edition])",
-     "title_it": "Trova: Pyramid (Medieval Buildings [The End Edition])",
+     "title_it": "Trova: Piramide (Medieval Buildings [The End Edition])",
      "description": [
       "Find a Pyramid (Medieval Buildings [The End Edition]).",
       "Explorer's Compass can locate structures."
@@ -18685,7 +18093,7 @@
      "ns": "medievalend",
      "structure": "medievalend:ship",
      "title": "Locate: Ship (Medieval Buildings [The End Edition])",
-     "title_it": "Trova: Ship (Medieval Buildings [The End Edition])",
+     "title_it": "Trova: Nave (Medieval Buildings [The End Edition])",
      "description": [
       "Find a Ship (Medieval Buildings [The End Edition]).",
       "Explorer's Compass can locate structures."
@@ -18720,7 +18128,7 @@
      "ns": "medievalend",
      "structure": "medievalend:shrine",
      "title": "Locate: Shrine (Medieval Buildings [The End Edition])",
-     "title_it": "Trova: Shrine (Medieval Buildings [The End Edition])",
+     "title_it": "Trova: Santuario (Medieval Buildings [The End Edition])",
      "description": [
       "Find a Shrine (Medieval Buildings [The End Edition]).",
       "Explorer's Compass can locate structures."
@@ -18755,13 +18163,13 @@
      "ns": "mes",
      "structure": "mes:astral_hideaway",
      "title": "Locate: Astral Hideaway",
-     "title_it": "Trova: Astral Hideaway",
+     "title_it": "Trova: Astrale Hideaway",
      "description": [
-      "Find a Astral Hideaway (mes).",
+      "Find a Astral Hideaway (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Astral Hideaway (mes).",
+      "Trova la struttura Astral Hideaway (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -18790,13 +18198,13 @@
      "ns": "mes",
      "structure": "mes:astral_meteorite",
      "title": "Locate: Astral Meteorite",
-     "title_it": "Trova: Astral Meteorite",
+     "title_it": "Trova: Astrale Meteorite",
      "description": [
-      "Find a Astral Meteorite (mes).",
+      "Find a Astral Meteorite (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Astral Meteorite (mes).",
+      "Trova la struttura Astral Meteorite (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -18827,11 +18235,11 @@
      "title": "Locate: Bloody Mary",
      "title_it": "Trova: Bloody Mary",
      "description": [
-      "Find a Bloody Mary (mes).",
+      "Find a Bloody Mary (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Bloody Mary (mes).",
+      "Trova la struttura Bloody Mary (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -18862,11 +18270,11 @@
      "title": "Locate: Ender Spire",
      "title_it": "Trova: Ender Spire",
      "description": [
-      "Find a Ender Spire (mes).",
+      "Find a Ender Spire (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Ender Spire (mes).",
+      "Trova la struttura Ender Spire (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -18897,11 +18305,11 @@
      "title": "Locate: Enderbloom",
      "title_it": "Trova: Enderbloom",
      "description": [
-      "Find a Enderbloom (mes).",
+      "Find a Enderbloom (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Enderbloom (mes).",
+      "Trova la struttura Enderbloom (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -18932,11 +18340,11 @@
      "title": "Locate: Enderkeep Courtyard",
      "title_it": "Trova: Enderkeep Courtyard",
      "description": [
-      "Find a Enderkeep Courtyard (mes).",
+      "Find a Enderkeep Courtyard (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Enderkeep Courtyard (mes).",
+      "Trova la struttura Enderkeep Courtyard (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -18967,11 +18375,11 @@
      "title": "Locate: Enderpin Spikes",
      "title_it": "Trova: Enderpin Spikes",
      "description": [
-      "Find a Enderpin Spikes (mes).",
+      "Find a Enderpin Spikes (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Enderpin Spikes (mes).",
+      "Trova la struttura Enderpin Spikes (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19002,11 +18410,11 @@
      "title": "Locate: Enderskog",
      "title_it": "Trova: Enderskog",
      "description": [
-      "Find a Enderskog (mes).",
+      "Find a Enderskog (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Enderskog (mes).",
+      "Trova la struttura Enderskog (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19035,13 +18443,13 @@
      "ns": "mes",
      "structure": "mes:enderwatch_tower",
      "title": "Locate: Enderwatch Tower",
-     "title_it": "Trova: Enderwatch Tower",
+     "title_it": "Trova: Enderwatch Torre",
      "description": [
-      "Find a Enderwatch Tower (mes).",
+      "Find a Enderwatch Tower (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Enderwatch Tower (mes).",
+      "Trova la struttura Enderwatch Tower (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19072,11 +18480,11 @@
      "title": "Locate: Endscraps",
      "title_it": "Trova: Endscraps",
      "description": [
-      "Find a Endscraps (mes).",
+      "Find a Endscraps (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Endscraps (mes).",
+      "Trova la struttura Endscraps (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19105,13 +18513,13 @@
      "ns": "mes",
      "structure": "mes:manuscript_shrine",
      "title": "Locate: Manuscript Shrine",
-     "title_it": "Trova: Manuscript Shrine",
+     "title_it": "Trova: Manuscript Santuario",
      "description": [
-      "Find a Manuscript Shrine (mes).",
+      "Find a Manuscript Shrine (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Manuscript Shrine (mes).",
+      "Trova la struttura Manuscript Shrine (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19140,13 +18548,13 @@
      "ns": "mes",
      "structure": "mes:mega_ship",
      "title": "Locate: Mega Ship",
-     "title_it": "Trova: Mega Ship",
+     "title_it": "Trova: Mega Nave",
      "description": [
-      "Find a Mega Ship (mes).",
+      "Find a Mega Ship (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Mega Ship (mes).",
+      "Trova la struttura Mega Ship (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19175,13 +18583,13 @@
      "ns": "mes",
      "structure": "mes:mega_ship_basic",
      "title": "Locate: Mega Ship Basic",
-     "title_it": "Trova: Mega Ship Basic",
+     "title_it": "Trova: Mega Nave Basic",
      "description": [
-      "Find a Mega Ship Basic (mes).",
+      "Find a Mega Ship Basic (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Mega Ship Basic (mes).",
+      "Trova la struttura Mega Ship Basic (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19210,13 +18618,13 @@
      "ns": "mes",
      "structure": "mes:mega_ship_crashed",
      "title": "Locate: Mega Ship Crashed",
-     "title_it": "Trova: Mega Ship Crashed",
+     "title_it": "Trova: Mega Nave Crashed",
      "description": [
-      "Find a Mega Ship Crashed (mes).",
+      "Find a Mega Ship Crashed (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Mega Ship Crashed (mes).",
+      "Trova la struttura Mega Ship Crashed (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19245,13 +18653,13 @@
      "ns": "mes",
      "structure": "mes:mega_ship_crashed_deepslate",
      "title": "Locate: Mega Ship Crashed Deepslate",
-     "title_it": "Trova: Mega Ship Crashed Deepslate",
+     "title_it": "Trova: Mega Nave Crashed Deepslate",
      "description": [
-      "Find a Mega Ship Crashed Deepslate (mes).",
+      "Find a Mega Ship Crashed Deepslate (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Mega Ship Crashed Deepslate (mes).",
+      "Trova la struttura Mega Ship Crashed Deepslate (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19280,13 +18688,13 @@
      "ns": "mes",
      "structure": "mes:mega_ship_deepslate",
      "title": "Locate: Mega Ship Deepslate",
-     "title_it": "Trova: Mega Ship Deepslate",
+     "title_it": "Trova: Mega Nave Deepslate",
      "description": [
-      "Find a Mega Ship Deepslate (mes).",
+      "Find a Mega Ship Deepslate (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Mega Ship Deepslate (mes).",
+      "Trova la struttura Mega Ship Deepslate (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19314,14 +18722,14 @@
      "age": 10,
      "ns": "mes",
      "structure": "mes:monolith",
-     "title": "Locate: Monolith (mes)",
-     "title_it": "Trova: Monolith (mes)",
+     "title": "Locate: Monolith (Moog's End Structures)",
+     "title_it": "Trova: Monolith (Moog's End Structures)",
      "description": [
-      "Find a Monolith (mes).",
+      "Find a Monolith (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Monolith (mes).",
+      "Trova la struttura Monolith (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19352,11 +18760,11 @@
      "title": "Locate: Mystical Archway",
      "title_it": "Trova: Mystical Archway",
      "description": [
-      "Find a Mystical Archway (mes).",
+      "Find a Mystical Archway (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Mystical Archway (mes).",
+      "Trova la struttura Mystical Archway (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19385,13 +18793,13 @@
      "ns": "mes",
      "structure": "mes:mythic_garden",
      "title": "Locate: Mythic Garden",
-     "title_it": "Trova: Mythic Garden",
+     "title_it": "Trova: Mythic Giardino",
      "description": [
-      "Find a Mythic Garden (mes).",
+      "Find a Mythic Garden (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Mythic Garden (mes).",
+      "Trova la struttura Mythic Garden (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19420,13 +18828,13 @@
      "ns": "mes",
      "structure": "mes:phantom_citadel",
      "title": "Locate: Phantom Citadel",
-     "title_it": "Trova: Phantom Citadel",
+     "title_it": "Trova: Fantasma Cittadella",
      "description": [
-      "Find a Phantom Citadel (mes).",
+      "Find a Phantom Citadel (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Phantom Citadel (mes).",
+      "Trova la struttura Phantom Citadel (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19455,13 +18863,13 @@
      "ns": "mes",
      "structure": "mes:placid_prairie",
      "title": "Locate: Placid Prairie",
-     "title_it": "Trova: Placid Prairie",
+     "title_it": "Trova: Placid Prateria",
      "description": [
-      "Find a Placid Prairie (mes).",
+      "Find a Placid Prairie (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Placid Prairie (mes).",
+      "Trova la struttura Placid Prairie (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19490,13 +18898,13 @@
      "ns": "mes",
      "structure": "mes:royalty_mega_ship",
      "title": "Locate: Royalty Mega Ship",
-     "title_it": "Trova: Royalty Mega Ship",
+     "title_it": "Trova: Royalty Mega Nave",
      "description": [
-      "Find a Royalty Mega Ship (mes).",
+      "Find a Royalty Mega Ship (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Royalty Mega Ship (mes).",
+      "Trova la struttura Royalty Mega Ship (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19525,13 +18933,13 @@
      "ns": "mes",
      "structure": "mes:royalty_mega_ship_crashed",
      "title": "Locate: Royalty Mega Ship Crashed",
-     "title_it": "Trova: Royalty Mega Ship Crashed",
+     "title_it": "Trova: Royalty Mega Nave Crashed",
      "description": [
-      "Find a Royalty Mega Ship Crashed (mes).",
+      "Find a Royalty Mega Ship Crashed (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Royalty Mega Ship Crashed (mes).",
+      "Trova la struttura Royalty Mega Ship Crashed (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19562,11 +18970,11 @@
      "title": "Locate: Starlight Voyager",
      "title_it": "Trova: Starlight Voyager",
      "description": [
-      "Find a Starlight Voyager (mes).",
+      "Find a Starlight Voyager (Moog's End Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Starlight Voyager (mes).",
+      "Trova la struttura Starlight Voyager (Moog's End Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19595,7 +19003,7 @@
      "ns": "minecraft",
      "structure": "minecraft:end_city",
      "title": "Locate: City (Minecraft)",
-     "title_it": "Trova: City (Minecraft)",
+     "title_it": "Trova: Città (Minecraft)",
      "description": [
       "Find a City (Minecraft).",
       "Explorer's Compass can locate structures."
@@ -19629,14 +19037,14 @@
      "age": 10,
      "ns": "nova_structures",
      "structure": "nova_structures:end_castle",
-     "title": "Locate: Castle (nova_structures)",
-     "title_it": "Trova: Castle (nova_structures)",
+     "title": "Locate: Castle (Nova Structures)",
+     "title_it": "Trova: Castello (Nova Structures)",
      "description": [
-      "Find a Castle (nova_structures).",
+      "Find a Castle (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Castle (nova_structures).",
+      "Trova la struttura Castle (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19664,14 +19072,14 @@
      "age": 10,
      "ns": "nova_structures",
      "structure": "nova_structures:end_lighthouse",
-     "title": "Locate: Lighthouse (nova_structures)",
-     "title_it": "Trova: Lighthouse (nova_structures)",
+     "title": "Locate: Lighthouse (Nova Structures)",
+     "title_it": "Trova: Faro (Nova Structures)",
      "description": [
-      "Find a Lighthouse (nova_structures).",
+      "Find a Lighthouse (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Lighthouse (nova_structures).",
+      "Trova la struttura Lighthouse (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19699,14 +19107,14 @@
      "age": 10,
      "ns": "nova_structures",
      "structure": "nova_structures:end_ship",
-     "title": "Locate: Ship (nova_structures)",
-     "title_it": "Trova: Ship (nova_structures)",
+     "title": "Locate: Ship (Nova Structures)",
+     "title_it": "Trova: Nave (Nova Structures)",
      "description": [
-      "Find a Ship (nova_structures).",
+      "Find a Ship (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Ship (nova_structures).",
+      "Trova la struttura Ship (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -19735,7 +19143,7 @@
      "ns": "nullscape",
      "structure": "nullscape:dragon_skeleton",
      "title": "Locate: Dragon Skeleton",
-     "title_it": "Trova: Dragon Skeleton",
+     "title_it": "Trova: Drago Scheletro",
      "description": [
       "Find a Dragon Skeleton (Nullscape).",
       "Explorer's Compass can locate structures."
@@ -19805,7 +19213,7 @@
      "ns": "repurposed_structures",
      "structure": "repurposed_structures:mineshaft_end",
      "title": "Locate: Mineshaft (Repurposed Structures)",
-     "title_it": "Trova: Mineshaft (Repurposed Structures)",
+     "title_it": "Trova: Miniera (Repurposed Structures)",
      "description": [
       "Find a Mineshaft (Repurposed Structures).",
       "Explorer's Compass can locate structures."
@@ -19840,7 +19248,7 @@
      "ns": "repurposed_structures",
      "structure": "repurposed_structures:outpost_end",
      "title": "Locate: Outpost (Repurposed Structures)",
-     "title_it": "Trova: Outpost (Repurposed Structures)",
+     "title_it": "Trova: Avamposto (Repurposed Structures)",
      "description": [
       "Find a Outpost (Repurposed Structures).",
       "Explorer's Compass can locate structures."
@@ -19875,7 +19283,7 @@
      "ns": "repurposed_structures",
      "structure": "repurposed_structures:pyramid_end",
      "title": "Locate: Pyramid (Repurposed Structures)",
-     "title_it": "Trova: Pyramid (Repurposed Structures)",
+     "title_it": "Trova: Piramide (Repurposed Structures)",
      "description": [
       "Find a Pyramid (Repurposed Structures).",
       "Explorer's Compass can locate structures."
@@ -19910,7 +19318,7 @@
      "ns": "repurposed_structures",
      "structure": "repurposed_structures:ruined_portal_end",
      "title": "Locate: Portal (Repurposed Structures)",
-     "title_it": "Trova: Portal (Repurposed Structures)",
+     "title_it": "Trova: Portale (Repurposed Structures)",
      "description": [
       "Find a Portal (Repurposed Structures).",
       "Explorer's Compass can locate structures."
@@ -19945,7 +19353,7 @@
      "ns": "repurposed_structures",
      "structure": "repurposed_structures:shipwreck_end",
      "title": "Locate: Shipwreck (Repurposed Structures)",
-     "title_it": "Trova: Shipwreck (Repurposed Structures)",
+     "title_it": "Trova: Relitto (Repurposed Structures)",
      "description": [
       "Find a Shipwreck (Repurposed Structures).",
       "Explorer's Compass can locate structures."
@@ -19980,7 +19388,7 @@
      "ns": "repurposed_structures",
      "structure": "repurposed_structures:stronghold_end",
      "title": "Locate: Stronghold (Repurposed Structures)",
-     "title_it": "Trova: Stronghold (Repurposed Structures)",
+     "title_it": "Trova: Roccaforte (Repurposed Structures)",
      "description": [
       "Find a Stronghold (Repurposed Structures).",
       "Explorer's Compass can locate structures."
@@ -20014,14 +19422,14 @@
      "age": 10,
      "ns": "trek",
      "structure": "trek:end/medium/end_city",
-     "title": "Locate: City (trek)",
-     "title_it": "Trova: City (trek)",
+     "title": "Locate: City (Trek)",
+     "title_it": "Trova: Città (Trek)",
      "description": [
-      "Find a City (trek).",
+      "Find a City (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura City (trek).",
+      "Trova la struttura City (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,

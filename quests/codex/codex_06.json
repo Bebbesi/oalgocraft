@@ -46,7 +46,7 @@
       "From: White Wool"
      ],
      "description_it": [
-      "Crea Woolen Fabric (crafting).",
+      "Crea Woolen Fabric (fabbricazione).",
       "Ingredienti: Lana bianca"
      ],
      "depth": 3,
@@ -84,7 +84,7 @@
       "From: Woolen Fabric"
      ],
      "description_it": [
-      "Crea Quilted Coif (crafting).",
+      "Crea Quilted Coif (fabbricazione).",
       "Ingredienti: Woolen Fabric"
      ],
      "depth": 4,
@@ -122,7 +122,7 @@
       "From: Woolen Fabric"
      ],
      "description_it": [
-      "Crea Pantyhose (crafting).",
+      "Crea Pantyhose (fabbricazione).",
       "Ingredienti: Woolen Fabric"
      ],
      "depth": 4,
@@ -160,7 +160,7 @@
       "From: Leather"
      ],
      "description_it": [
-      "Crea Leather Strip (crafting).",
+      "Crea Leather Strip (fabbricazione).",
       "Ingredienti: Cuoio"
      ],
      "depth": 6,
@@ -198,7 +198,7 @@
       "From: Stick, Leather Strip"
      ],
      "description_it": [
-      "Crea Hilt (crafting).",
+      "Crea Hilt (fabbricazione).",
       "Ingredienti: Bastone, Leather Strip"
      ],
      "depth": 7,
@@ -232,13 +232,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:bronze_shortsword",
      "title": "Craft: Bronze Short Sword",
-     "title_it": "Crea: Bronze Short Sword",
+     "title_it": "Crea: Bronzo Short Spada",
      "description": [
       "Make Bronze Short Sword (crafting).",
       "From: Bronze Ingot, Hilt"
      ],
      "description_it": [
-      "Crea Bronze Short Sword (crafting).",
+      "Crea Bronze Short Sword (fabbricazione).",
       "Ingredienti: Bronze Ingot, Hilt"
      ],
      "depth": 8,
@@ -272,13 +272,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:gold_shortsword",
      "title": "Craft: Golden Short Sword",
-     "title_it": "Crea: Golden Short Sword",
+     "title_it": "Crea: Dorato Short Spada",
      "description": [
       "Make Golden Short Sword (crafting).",
       "From: Gold Ingot, Hilt"
      ],
      "description_it": [
-      "Crea Golden Short Sword (crafting).",
+      "Crea Golden Short Sword (fabbricazione).",
       "Ingredienti: Lingotto d'oro, Hilt"
      ],
      "depth": 8,
@@ -312,13 +312,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:gold_stylet",
      "title": "Craft: Golden Stiletto",
-     "title_it": "Crea: Golden Stiletto",
+     "title_it": "Crea: Dorato Stiletto",
      "description": [
       "Make Golden Stiletto (crafting).",
       "From: Gold Ingot, Hilt"
      ],
      "description_it": [
-      "Crea Golden Stiletto (crafting).",
+      "Crea Golden Stiletto (fabbricazione).",
       "Ingredienti: Lingotto d'oro, Hilt"
      ],
      "depth": 8,
@@ -358,7 +358,7 @@
       "From: Hilt"
      ],
      "description_it": [
-      "Crea Pole (crafting).",
+      "Crea Pole (fabbricazione).",
       "Ingredienti: Hilt"
      ],
      "depth": 8,
@@ -390,13 +390,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:steel_stylet",
      "title": "Craft: Steel Stiletto",
-     "title_it": "Crea: Steel Stiletto",
+     "title_it": "Crea: Acciaio Stiletto",
      "description": [
       "Make Steel Stiletto (crafting).",
       "From: Steel Ingot, Hilt"
      ],
      "description_it": [
-      "Crea Steel Stiletto (crafting).",
+      "Crea Steel Stiletto (fabbricazione).",
       "Ingredienti: Steel Ingot, Hilt"
      ],
      "depth": 8,
@@ -430,13 +430,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:stone_shortsword",
      "title": "Craft: Stone Short Sword",
-     "title_it": "Crea: Stone Short Sword",
+     "title_it": "Crea: Pietra Short Spada",
      "description": [
       "Make Stone Short Sword (crafting).",
       "From: Cobbled Travertin, Hilt"
      ],
      "description_it": [
-      "Crea Stone Short Sword (crafting).",
+      "Crea Stone Short Sword (fabbricazione).",
       "Ingredienti: Pietrisco di travertino, Hilt"
      ],
      "depth": 8,
@@ -469,13 +469,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:wood_shortsword",
      "title": "Craft: Wooden Short Sword",
-     "title_it": "Crea: Wooden Short Sword",
+     "title_it": "Crea: Wooden Short Spada",
      "description": [
       "Make Wooden Short Sword (crafting).",
       "From: Oak Planks, Hilt"
      ],
      "description_it": [
-      "Crea Wooden Short Sword (crafting).",
+      "Crea Wooden Short Sword (fabbricazione).",
       "Ingredienti: Assi di quercia, Hilt"
      ],
      "depth": 8,
@@ -515,7 +515,7 @@
       "From: Oak Planks, Hilt"
      ],
      "description_it": [
-      "Crea Wooden Stiletto (crafting).",
+      "Crea Wooden Stiletto (fabbricazione).",
       "Ingredienti: Assi di quercia, Hilt"
      ],
      "depth": 8,
@@ -549,13 +549,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:bronze_estoc",
      "title": "Craft: Bronze Estoc",
-     "title_it": "Crea: Bronze Estoc",
+     "title_it": "Crea: Bronzo Estoc",
      "description": [
       "Make Bronze Estoc (crafting).",
       "From: Bronze Ingot, Bronze Short Sword"
      ],
      "description_it": [
-      "Crea Bronze Estoc (crafting).",
+      "Crea Bronze Estoc (fabbricazione).",
       "Ingredienti: Bronze Ingot, Bronze Short Sword"
      ],
      "depth": 9,
@@ -589,13 +589,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:bronze_pike",
      "title": "Craft: Bronze Pike",
-     "title_it": "Crea: Bronze Pike",
+     "title_it": "Crea: Bronzo Pike",
      "description": [
       "Make Bronze Pike (crafting).",
       "From: Bronze Ingot, Stick, Pole"
      ],
      "description_it": [
-      "Crea Bronze Pike (crafting).",
+      "Crea Bronze Pike (fabbricazione).",
       "Ingredienti: Bronze Ingot, Bastone, Pole"
      ],
      "depth": 9,
@@ -631,13 +631,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:gold_estoc",
      "title": "Craft: Golden Estoc",
-     "title_it": "Crea: Golden Estoc",
+     "title_it": "Crea: Dorato Estoc",
      "description": [
       "Make Golden Estoc (crafting).",
       "From: Gold Ingot, Golden Short Sword"
      ],
      "description_it": [
-      "Crea Golden Estoc (crafting).",
+      "Crea Golden Estoc (fabbricazione).",
       "Ingredienti: Lingotto d'oro, Golden Short Sword"
      ],
      "depth": 9,
@@ -671,13 +671,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:gold_pike",
      "title": "Craft: Golden Pike",
-     "title_it": "Crea: Golden Pike",
+     "title_it": "Crea: Dorato Pike",
      "description": [
       "Make Golden Pike (crafting).",
       "From: Gold Ingot, Stick, Pole"
      ],
      "description_it": [
-      "Crea Golden Pike (crafting).",
+      "Crea Golden Pike (fabbricazione).",
       "Ingredienti: Lingotto d'oro, Bastone, Pole"
      ],
      "depth": 9,
@@ -713,13 +713,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:gold_ranseur",
      "title": "Craft: Golden Ranseur",
-     "title_it": "Crea: Golden Ranseur",
+     "title_it": "Crea: Dorato Ranseur",
      "description": [
       "Make Golden Ranseur (crafting).",
       "From: Golden Short Sword, Pole"
      ],
      "description_it": [
-      "Crea Golden Ranseur (crafting).",
+      "Crea Golden Ranseur (fabbricazione).",
       "Ingredienti: Golden Short Sword, Pole"
      ],
      "depth": 9,
@@ -753,13 +753,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:steel_nugget",
      "title": "Craft: Steel Nugget",
-     "title_it": "Crea: Steel Nugget",
+     "title_it": "Crea: Acciaio Pepita",
      "description": [
       "Make Steel Nugget (blasting).",
       "From: Steel Stiletto"
      ],
      "description_it": [
-      "Crea Steel Nugget (blasting).",
+      "Crea Steel Nugget (fusione in altoforno).",
       "Ingredienti: Steel Stiletto"
      ],
      "depth": 9,
@@ -791,13 +791,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:stone_estoc",
      "title": "Craft: Stone Estoc",
-     "title_it": "Crea: Stone Estoc",
+     "title_it": "Crea: Pietra Estoc",
      "description": [
       "Make Stone Estoc (crafting).",
       "From: Cobbled Travertin, Stone Short Sword"
      ],
      "description_it": [
-      "Crea Stone Estoc (crafting).",
+      "Crea Stone Estoc (fabbricazione).",
       "Ingredienti: Pietrisco di travertino, Stone Short Sword"
      ],
      "depth": 9,
@@ -830,13 +830,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:stone_pike",
      "title": "Craft: Stone Pike",
-     "title_it": "Crea: Stone Pike",
+     "title_it": "Crea: Pietra Pike",
      "description": [
       "Make Stone Pike (crafting).",
       "From: Cobbled Travertin, Stick, Pole"
      ],
      "description_it": [
-      "Crea Stone Pike (crafting).",
+      "Crea Stone Pike (fabbricazione).",
       "Ingredienti: Pietrisco di travertino, Bastone, Pole"
      ],
      "depth": 9,
@@ -877,7 +877,7 @@
       "From: Oak Planks, Wooden Short Sword"
      ],
      "description_it": [
-      "Crea Wooden Estoc (crafting).",
+      "Crea Wooden Estoc (fabbricazione).",
       "Ingredienti: Assi di quercia, Wooden Short Sword"
      ],
      "depth": 9,
@@ -917,7 +917,7 @@
       "From: Oak Planks, Stick, Pole"
      ],
      "description_it": [
-      "Crea Wooden Pike (crafting).",
+      "Crea Wooden Pike (fabbricazione).",
       "Ingredienti: Assi di quercia, Bastone, Pole"
      ],
      "depth": 9,
@@ -953,13 +953,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:small_steel_plate",
      "title": "Craft: Small Steel Plate",
-     "title_it": "Crea: Small Steel Plate",
+     "title_it": "Crea: Small Acciaio Piastra",
      "description": [
       "Make Small Steel Plate (crafting).",
       "From: Steel Nugget"
      ],
      "description_it": [
-      "Crea Small Steel Plate (crafting).",
+      "Crea Small Steel Plate (fabbricazione).",
       "Ingredienti: Steel Nugget"
      ],
      "depth": 10,
@@ -991,13 +991,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:steel_ring",
      "title": "Craft: Steel Ring",
-     "title_it": "Crea: Steel Ring",
+     "title_it": "Crea: Acciaio Anello",
      "description": [
       "Make Steel Ring (crafting).",
       "From: Steel Nugget"
      ],
      "description_it": [
-      "Crea Steel Ring (crafting).",
+      "Crea Steel Ring (fabbricazione).",
       "Ingredienti: Steel Nugget"
      ],
      "depth": 10,
@@ -1035,7 +1035,7 @@
       "From: Steel Nugget, Steel Ingot, Stick"
      ],
      "description_it": [
-      "Crea Barbed Club (crafting).",
+      "Crea Barbed Club (fabbricazione).",
       "Ingredienti: Steel Nugget, Steel Ingot, Bastone"
      ],
      "depth": 11,
@@ -1077,7 +1077,7 @@
       "From: Steel Ingot, Stick"
      ],
      "description_it": [
-      "Crea Pitchfork (crafting).",
+      "Crea Pitchfork (fabbricazione).",
       "Ingredienti: Steel Ingot, Bastone"
      ],
      "depth": 11,
@@ -1111,13 +1111,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:steel_chain",
      "title": "Craft: Steel Chain",
-     "title_it": "Crea: Steel Chain",
+     "title_it": "Crea: Acciaio Chain",
      "description": [
       "Make Steel Chain (crafting).",
       "From: Steel Ring"
      ],
      "description_it": [
-      "Crea Steel Chain (crafting).",
+      "Crea Steel Chain (fabbricazione).",
       "Ingredienti: Steel Ring"
      ],
      "depth": 11,
@@ -1149,13 +1149,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:steel_chainmail",
      "title": "Craft: Steel Chainmail",
-     "title_it": "Crea: Steel Chainmail",
+     "title_it": "Crea: Acciaio Chainmail",
      "description": [
       "Make Steel Chainmail (crafting).",
       "From: Steel Ring"
      ],
      "description_it": [
-      "Crea Steel Chainmail (crafting).",
+      "Crea Steel Chainmail (fabbricazione).",
       "Ingredienti: Steel Ring"
      ],
      "depth": 11,
@@ -1187,13 +1187,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:steel_pike",
      "title": "Craft: Steel Pike",
-     "title_it": "Crea: Steel Pike",
+     "title_it": "Crea: Acciaio Pike",
      "description": [
       "Make Steel Pike (crafting).",
       "From: Steel Ingot, Stick, Pole"
      ],
      "description_it": [
-      "Crea Steel Pike (crafting).",
+      "Crea Steel Pike (fabbricazione).",
       "Ingredienti: Steel Ingot, Bastone, Pole"
      ],
      "depth": 11,
@@ -1229,13 +1229,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:steel_plate",
      "title": "Craft: Steel Plate",
-     "title_it": "Crea: Steel Plate",
+     "title_it": "Crea: Acciaio Piastra",
      "description": [
       "Make Steel Plate (crafting).",
       "From: Steel Ingot"
      ],
      "description_it": [
-      "Crea Steel Plate (crafting).",
+      "Crea Steel Plate (fabbricazione).",
       "Ingredienti: Steel Ingot"
      ],
      "depth": 11,
@@ -1267,13 +1267,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:steel_shortsword",
      "title": "Craft: Steel Short Sword",
-     "title_it": "Crea: Steel Short Sword",
+     "title_it": "Crea: Acciaio Short Spada",
      "description": [
       "Make Steel Short Sword (crafting).",
       "From: Steel Ingot, Hilt"
      ],
      "description_it": [
-      "Crea Steel Short Sword (crafting).",
+      "Crea Steel Short Sword (fabbricazione).",
       "Ingredienti: Steel Ingot, Hilt"
      ],
      "depth": 11,
@@ -1307,13 +1307,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:wood_ellipticalshield",
      "title": "Craft: Wooden Elliptical Shield",
-     "title_it": "Crea: Wooden Elliptical Shield",
+     "title_it": "Crea: Wooden Elliptical Scudo",
      "description": [
       "Make Wooden Elliptical Shield (crafting).",
       "From: Oak Planks, Steel Ingot"
      ],
      "description_it": [
-      "Crea Wooden Elliptical Shield (crafting).",
+      "Crea Wooden Elliptical Shield (fabbricazione).",
       "Ingredienti: Assi di quercia, Steel Ingot"
      ],
      "depth": 11,
@@ -1347,13 +1347,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:wood_heatershield",
      "title": "Craft: Wooden Heater Shield",
-     "title_it": "Crea: Wooden Heater Shield",
+     "title_it": "Crea: Wooden Heater Scudo",
      "description": [
       "Make Wooden Heater Shield (crafting).",
       "From: Oak Planks, Steel Ingot"
      ],
      "description_it": [
-      "Crea Wooden Heater Shield (crafting).",
+      "Crea Wooden Heater Shield (fabbricazione).",
       "Ingredienti: Assi di quercia, Steel Ingot"
      ],
      "depth": 11,
@@ -1387,13 +1387,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:wood_kiteshield",
      "title": "Craft: Wooden Kite Shield",
-     "title_it": "Crea: Wooden Kite Shield",
+     "title_it": "Crea: Wooden Kite Scudo",
      "description": [
       "Make Wooden Kite Shield (crafting).",
       "From: Oak Planks, Steel Ingot"
      ],
      "description_it": [
-      "Crea Wooden Kite Shield (crafting).",
+      "Crea Wooden Kite Shield (fabbricazione).",
       "Ingredienti: Assi di quercia, Steel Ingot"
      ],
      "depth": 11,
@@ -1433,7 +1433,7 @@
       "From: Oak Planks, Steel Ingot"
      ],
      "description_it": [
-      "Crea Wooden Pavise (crafting).",
+      "Crea Wooden Pavise (fabbricazione).",
       "Ingredienti: Assi di quercia, Steel Ingot"
      ],
      "depth": 11,
@@ -1467,13 +1467,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:wood_roundshield",
      "title": "Craft: Wooden Round Shield",
-     "title_it": "Crea: Wooden Round Shield",
+     "title_it": "Crea: Wooden Round Scudo",
      "description": [
       "Make Wooden Round Shield (crafting).",
       "From: Oak Planks, Steel Ingot"
      ],
      "description_it": [
-      "Crea Wooden Round Shield (crafting).",
+      "Crea Wooden Round Shield (fabbricazione).",
       "Ingredienti: Assi di quercia, Steel Ingot"
      ],
      "depth": 11,
@@ -1513,7 +1513,7 @@
       "From: Oak Planks, Steel Ingot"
      ],
      "description_it": [
-      "Crea Wooden Tartsche (crafting).",
+      "Crea Wooden Tartsche (fabbricazione).",
       "Ingredienti: Assi di quercia, Steel Ingot"
      ],
      "depth": 11,
@@ -1553,7 +1553,7 @@
       "From: Steel Ingot, Steel Plate"
      ],
      "description_it": [
-      "Crea Barbute (crafting).",
+      "Crea Barbute (fabbricazione).",
       "Ingredienti: Steel Ingot, Steel Plate"
      ],
      "depth": 12,
@@ -1587,13 +1587,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:gothic_boots",
      "title": "Craft: Gothic Boots",
-     "title_it": "Crea: Gothic Boots",
+     "title_it": "Crea: Gothic Stivali",
      "description": [
       "Make Gothic Boots (crafting).",
       "From: Steel Plate, Steel Nugget"
      ],
      "description_it": [
-      "Crea Gothic Boots (crafting).",
+      "Crea Gothic Boots (fabbricazione).",
       "Ingredienti: Steel Plate, Steel Nugget"
      ],
      "depth": 12,
@@ -1633,7 +1633,7 @@
       "From: Steel Ingot, Steel Chainmail"
      ],
      "description_it": [
-      "Crea Greathelm (crafting).",
+      "Crea Greathelm (fabbricazione).",
       "Ingredienti: Steel Ingot, Steel Chainmail"
      ],
      "depth": 12,
@@ -1667,13 +1667,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:halfarmor_chestplate",
      "title": "Craft: Half-Armor",
-     "title_it": "Crea: Half-Armor",
+     "title_it": "Crea: Half-Armatura",
      "description": [
       "Make Half-Armor (crafting).",
       "From: Steel Ingot, Steel Plate"
      ],
      "description_it": [
-      "Crea Half-Armor (crafting).",
+      "Crea Half-Armor (fabbricazione).",
       "Ingredienti: Steel Ingot, Steel Plate"
      ],
      "depth": 12,
@@ -1713,7 +1713,7 @@
       "From: Steel Ingot, Steel Plate, Steel Chainmail"
      ],
      "description_it": [
-      "Crea Kettle Hat (crafting).",
+      "Crea Kettle Hat (fabbricazione).",
       "Ingredienti: Steel Ingot, Steel Plate, Steel Chainmail"
      ],
      "depth": 12,
@@ -1749,13 +1749,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:knight_boots",
      "title": "Craft: Knight Boots",
-     "title_it": "Crea: Knight Boots",
+     "title_it": "Crea: Cavaliere Stivali",
      "description": [
       "Make Knight Boots (crafting).",
       "From: Steel Plate"
      ],
      "description_it": [
-      "Crea Knight Boots (crafting).",
+      "Crea Knight Boots (fabbricazione).",
       "Ingredienti: Steel Plate"
      ],
      "depth": 12,
@@ -1787,13 +1787,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:knight_leggings",
      "title": "Craft: Knight Leggings",
-     "title_it": "Crea: Knight Leggings",
+     "title_it": "Crea: Cavaliere Gambali",
      "description": [
       "Make Knight Leggings (crafting).",
       "From: Steel Plate"
      ],
      "description_it": [
-      "Crea Knight Leggings (crafting).",
+      "Crea Knight Leggings (fabbricazione).",
       "Ingredienti: Steel Plate"
      ],
      "depth": 12,
@@ -1825,13 +1825,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:norman_helmet",
      "title": "Craft: Norman Helmet",
-     "title_it": "Crea: Norman Helmet",
+     "title_it": "Crea: Norman Elmo",
      "description": [
       "Make Norman Helmet (crafting).",
       "From: Steel Ingot, Steel Chainmail"
      ],
      "description_it": [
-      "Crea Norman Helmet (crafting).",
+      "Crea Norman Helmet (fabbricazione).",
       "Ingredienti: Steel Ingot, Steel Chainmail"
      ],
      "depth": 12,
@@ -1865,13 +1865,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:platemail_chestplate",
      "title": "Craft: Reinforced Chainmail Armor",
-     "title_it": "Crea: Reinforced Chainmail Armor",
+     "title_it": "Crea: Reinforced Chainmail Armatura",
      "description": [
       "Make Reinforced Chainmail Armor (crafting).",
       "From: Steel Ingot, Steel Chainmail"
      ],
      "description_it": [
-      "Crea Reinforced Chainmail Armor (crafting).",
+      "Crea Reinforced Chainmail Armor (fabbricazione).",
       "Ingredienti: Steel Ingot, Steel Chainmail"
      ],
      "depth": 12,
@@ -1911,7 +1911,7 @@
       "From: Steel Ingot, Steel Nugget, Steel Chainmail"
      ],
      "description_it": [
-      "Crea Shishak (crafting).",
+      "Crea Shishak (fabbricazione).",
       "Ingredienti: Steel Ingot, Steel Nugget, Steel Chainmail"
      ],
      "depth": 12,
@@ -1947,13 +1947,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:steel_estoc",
      "title": "Craft: Steel Estoc",
-     "title_it": "Crea: Steel Estoc",
+     "title_it": "Crea: Acciaio Estoc",
      "description": [
       "Make Steel Estoc (crafting).",
       "From: Steel Ingot, Steel Short Sword"
      ],
      "description_it": [
-      "Crea Steel Estoc (crafting).",
+      "Crea Steel Estoc (fabbricazione).",
       "Ingredienti: Steel Ingot, Steel Short Sword"
      ],
      "depth": 12,
@@ -1993,7 +1993,7 @@
       "From: Steel Plate, Barbute"
      ],
      "description_it": [
-      "Crea Armet (crafting).",
+      "Crea Armet (fabbricazione).",
       "Ingredienti: Steel Plate, Barbute"
      ],
      "depth": 13,
@@ -2033,7 +2033,7 @@
       "From: Steel Plate, Norman Helmet"
      ],
      "description_it": [
-      "Crea Bascinet (crafting).",
+      "Crea Bascinet (fabbricazione).",
       "Ingredienti: Steel Plate, Norman Helmet"
      ],
      "depth": 13,
@@ -2067,13 +2067,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:face_helmet",
      "title": "Craft: Face Helmet",
-     "title_it": "Crea: Face Helmet",
+     "title_it": "Crea: Face Elmo",
      "description": [
       "Make Face Helmet (crafting).",
       "From: Small Steel Plate, Shishak"
      ],
      "description_it": [
-      "Crea Face Helmet (crafting).",
+      "Crea Face Helmet (fabbricazione).",
       "Ingredienti: Small Steel Plate, Shishak"
      ],
      "depth": 13,
@@ -2107,13 +2107,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:knight_chestplate",
      "title": "Craft: Knight Armor",
-     "title_it": "Crea: Knight Armor",
+     "title_it": "Crea: Cavaliere Armatura",
      "description": [
       "Make Knight Armor (crafting).",
       "From: Steel Plate, Half-Armor"
      ],
      "description_it": [
-      "Crea Knight Armor (crafting).",
+      "Crea Knight Armor (fabbricazione).",
       "Ingredienti: Steel Plate, Half-Armor"
      ],
      "depth": 13,
@@ -2153,7 +2153,7 @@
       "From: Barbute, Steel Plate"
      ],
      "description_it": [
-      "Crea Sallet (crafting).",
+      "Crea Sallet (fabbricazione).",
       "Ingredienti: Barbute, Steel Plate"
      ],
      "depth": 13,
@@ -2193,7 +2193,7 @@
       "From: Steel Plate, Barbute"
      ],
      "description_it": [
-      "Crea Frog-Mouth Helm (crafting).",
+      "Crea Frog-Mouth Helm (fabbricazione).",
       "Ingredienti: Steel Plate, Barbute"
      ],
      "depth": 13,
@@ -2233,7 +2233,7 @@
       "From: Diamond, Stick, Pole"
      ],
      "description_it": [
-      "Crea Diamond Pike (crafting).",
+      "Crea Diamond Pike (fabbricazione).",
       "Ingredienti: Diamante, Bastone, Pole"
      ],
      "depth": 17,
@@ -2269,13 +2269,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:diamond_shortsword",
      "title": "Craft: Diamond Short Sword",
-     "title_it": "Crea: Diamond Short Sword",
+     "title_it": "Crea: Diamond Short Spada",
      "description": [
       "Make Diamond Short Sword (crafting).",
       "From: Diamond, Hilt"
      ],
      "description_it": [
-      "Crea Diamond Short Sword (crafting).",
+      "Crea Diamond Short Sword (fabbricazione).",
       "Ingredienti: Diamante, Hilt"
      ],
      "depth": 17,
@@ -2309,13 +2309,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:iron_pike",
      "title": "Craft: Iron Pike",
-     "title_it": "Crea: Iron Pike",
+     "title_it": "Crea: Ferro Pike",
      "description": [
       "Make Iron Pike (crafting).",
       "From: Iron Ingot, Stick, Pole"
      ],
      "description_it": [
-      "Crea Iron Pike (crafting).",
+      "Crea Iron Pike (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Bastone, Pole"
      ],
      "depth": 17,
@@ -2351,13 +2351,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:iron_shortsword",
      "title": "Craft: Iron Short Sword",
-     "title_it": "Crea: Iron Short Sword",
+     "title_it": "Crea: Ferro Short Spada",
      "description": [
       "Make Iron Short Sword (crafting).",
       "From: Iron Ingot, Hilt"
      ],
      "description_it": [
-      "Crea Iron Short Sword (crafting).",
+      "Crea Iron Short Sword (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Hilt"
      ],
      "depth": 17,
@@ -2391,13 +2391,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:iron_stylet",
      "title": "Craft: Iron Stiletto",
-     "title_it": "Crea: Iron Stiletto",
+     "title_it": "Crea: Ferro Stiletto",
      "description": [
       "Make Iron Stiletto (crafting).",
       "From: Iron Ingot, Hilt"
      ],
      "description_it": [
-      "Crea Iron Stiletto (crafting).",
+      "Crea Iron Stiletto (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Hilt"
      ],
      "depth": 17,
@@ -2431,13 +2431,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:iron_estoc",
      "title": "Craft: Iron Estoc",
-     "title_it": "Crea: Iron Estoc",
+     "title_it": "Crea: Ferro Estoc",
      "description": [
       "Make Iron Estoc (crafting).",
       "From: Iron Ingot, Iron Short Sword"
      ],
      "description_it": [
-      "Crea Iron Estoc (crafting).",
+      "Crea Iron Estoc (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Iron Short Sword"
      ],
      "depth": 18,
@@ -2471,13 +2471,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:iron_ranseur",
      "title": "Craft: Iron Ranseur",
-     "title_it": "Crea: Iron Ranseur",
+     "title_it": "Crea: Ferro Ranseur",
      "description": [
       "Make Iron Ranseur (crafting).",
       "From: Iron Short Sword, Pole"
      ],
      "description_it": [
-      "Crea Iron Ranseur (crafting).",
+      "Crea Iron Ranseur (fabbricazione).",
       "Ingredienti: Iron Short Sword, Pole"
      ],
      "depth": 18,
@@ -2511,13 +2511,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:copper_pike",
      "title": "Craft: Copper Pike",
-     "title_it": "Crea: Copper Pike",
+     "title_it": "Crea: Rame Pike",
      "description": [
       "Make Copper Pike (crafting).",
       "From: Copper Ingot, Stick, Pole"
      ],
      "description_it": [
-      "Crea Copper Pike (crafting).",
+      "Crea Copper Pike (fabbricazione).",
       "Ingredienti: Lingotto di rame, Bastone, Pole"
      ],
      "depth": 21,
@@ -2553,13 +2553,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:copper_shortsword",
      "title": "Craft: Copper Short Sword",
-     "title_it": "Crea: Copper Short Sword",
+     "title_it": "Crea: Rame Short Spada",
      "description": [
       "Make Copper Short Sword (crafting).",
       "From: Copper Ingot, Hilt"
      ],
      "description_it": [
-      "Crea Copper Short Sword (crafting).",
+      "Crea Copper Short Sword (fabbricazione).",
       "Ingredienti: Lingotto di rame, Hilt"
      ],
      "depth": 21,
@@ -2593,13 +2593,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:copper_estoc",
      "title": "Craft: Copper Estoc",
-     "title_it": "Crea: Copper Estoc",
+     "title_it": "Crea: Rame Estoc",
      "description": [
       "Make Copper Estoc (crafting).",
       "From: Copper Ingot, Copper Short Sword"
      ],
      "description_it": [
-      "Crea Copper Estoc (crafting).",
+      "Crea Copper Estoc (fabbricazione).",
       "Ingredienti: Lingotto di rame, Copper Short Sword"
      ],
      "depth": 22,
@@ -2639,7 +2639,7 @@
       "From: Tin Ingot, Stick, Pole"
      ],
      "description_it": [
-      "Crea Tin Pike (crafting).",
+      "Crea Tin Pike (fabbricazione).",
       "Ingredienti: Tin Ingot, Bastone, Pole"
      ],
      "depth": 22,
@@ -2675,13 +2675,13 @@
      "ns": "magistuarmory",
      "item": "magistuarmory:tin_shortsword",
      "title": "Craft: Tin Short Sword",
-     "title_it": "Crea: Tin Short Sword",
+     "title_it": "Crea: Tin Short Spada",
      "description": [
       "Make Tin Short Sword (crafting).",
       "From: Tin Ingot, Hilt"
      ],
      "description_it": [
-      "Crea Tin Short Sword (crafting).",
+      "Crea Tin Short Sword (fabbricazione).",
       "Ingredienti: Tin Ingot, Hilt"
      ],
      "depth": 22,
@@ -2721,7 +2721,7 @@
       "From: Tin Ingot, Hilt"
      ],
      "description_it": [
-      "Crea Tin Stiletto (crafting).",
+      "Crea Tin Stiletto (fabbricazione).",
       "Ingredienti: Tin Ingot, Hilt"
      ],
      "depth": 22,
@@ -2761,7 +2761,7 @@
       "From: Tin Ingot, Tin Short Sword"
      ],
      "description_it": [
-      "Crea Tin Estoc (crafting).",
+      "Crea Tin Estoc (fabbricazione).",
       "Ingredienti: Tin Ingot, Tin Short Sword"
      ],
      "depth": 23,
@@ -2801,7 +2801,7 @@
       "From: Tin Short Sword, Pole"
      ],
      "description_it": [
-      "Crea Tin Ranseur (crafting).",
+      "Crea Tin Ranseur (fabbricazione).",
       "Ingredienti: Tin Short Sword, Pole"
      ],
      "depth": 23,
@@ -2869,13 +2869,13 @@
      "ns": "undergarden",
      "item": "undergarden:ancient_root_planks",
      "title": "Craft: Ancient Root Planks",
-     "title_it": "Crea: Ancient Root Planks",
+     "title_it": "Crea: Antico Root Assi",
      "description": [
       "Make Ancient Root Planks (crafting).",
       "From: Ancient Root"
      ],
      "description_it": [
-      "Crea Ancient Root Planks (crafting).",
+      "Crea Ancient Root Planks (fabbricazione).",
       "Ingredienti: Ancient Root"
      ],
      "depth": 1,
@@ -2907,13 +2907,13 @@
      "ns": "undergarden",
      "item": "undergarden:cooked_gwibling",
      "title": "Craft: Cooked Gwibling",
-     "title_it": "Crea: Cooked Gwibling",
+     "title_it": "Crea: Cotto Gwibling",
      "description": [
       "Make Cooked Gwibling (campfire cooking).",
       "From: Raw Gwibling"
      ],
      "description_it": [
-      "Crea Cooked Gwibling (campfire cooking).",
+      "Crea Cooked Gwibling (cottura sul falò).",
       "Ingredienti: Raw Gwibling"
      ],
      "depth": 1,
@@ -2945,13 +2945,13 @@
      "ns": "undergarden",
      "item": "undergarden:dreadrock_bricks",
      "title": "Craft: Dreadrock Bricks",
-     "title_it": "Crea: Dreadrock Bricks",
+     "title_it": "Crea: Dreadrock Mattoni",
      "description": [
       "Make Dreadrock Bricks (stonecutting).",
       "From: Dreadrock"
      ],
      "description_it": [
-      "Crea Dreadrock Bricks (stonecutting).",
+      "Crea Dreadrock Bricks (tagliapietre).",
       "Ingredienti: Dreadrock"
      ],
      "depth": 1,
@@ -2989,7 +2989,7 @@
       "From: Raw Dweller Meat"
      ],
      "description_it": [
-      "Crea Dweller Steak (campfire cooking).",
+      "Crea Dweller Steak (cottura sul falò).",
       "Ingredienti: Raw Dweller Meat"
      ],
      "depth": 1,
@@ -3021,13 +3021,13 @@
      "ns": "undergarden",
      "item": "undergarden:gloomgourd_pie",
      "title": "Craft: Gloomgourd Pie",
-     "title_it": "Crea: Gloomgourd Pie",
+     "title_it": "Crea: Gloomgourd Torta",
      "description": [
       "Make Gloomgourd Pie (crafting).",
       "From: Ink Mushroom, Gloomgourd, Glitterkelp"
      ],
      "description_it": [
-      "Crea Gloomgourd Pie (crafting).",
+      "Crea Gloomgourd Pie (fabbricazione).",
       "Ingredienti: Ink Mushroom, Gloomgourd, Glitterkelp"
      ],
      "depth": 1,
@@ -3067,7 +3067,7 @@
       "From: Raw Gloomper Leg"
      ],
      "description_it": [
-      "Crea Gloomper Leg (campfire cooking).",
+      "Crea Gloomper Leg (cottura sul falò).",
       "Ingredienti: Raw Gloomper Leg"
      ],
      "depth": 1,
@@ -3099,13 +3099,13 @@
      "ns": "undergarden",
      "item": "undergarden:roasted_underbeans",
      "title": "Craft: Roasted Underbeans",
-     "title_it": "Crea: Roasted Underbeans",
+     "title_it": "Crea: Arrostito Underbeans",
      "description": [
       "Make Roasted Underbeans (smelting).",
       "From: Underbeans"
      ],
      "description_it": [
-      "Crea Roasted Underbeans (smelting).",
+      "Crea Roasted Underbeans (fusione).",
       "Ingredienti: Underbeans"
      ],
      "depth": 1,
@@ -3137,13 +3137,13 @@
      "ns": "undergarden",
      "item": "undergarden:shiverstone_bricks",
      "title": "Craft: Shiverstone Bricks",
-     "title_it": "Crea: Shiverstone Bricks",
+     "title_it": "Crea: Shiverstone Mattoni",
      "description": [
       "Make Shiverstone Bricks (stonecutting).",
       "From: Shiverstone"
      ],
      "description_it": [
-      "Crea Shiverstone Bricks (stonecutting).",
+      "Crea Shiverstone Bricks (tagliapietre).",
       "Ingredienti: Shiverstone"
      ],
      "depth": 1,
@@ -3175,13 +3175,13 @@
      "ns": "undergarden",
      "item": "undergarden:tremblecrust_bricks",
      "title": "Craft: Tremblecrust Bricks",
-     "title_it": "Crea: Tremblecrust Bricks",
+     "title_it": "Crea: Tremblecrust Mattoni",
      "description": [
       "Make Tremblecrust Bricks (stonecutting).",
       "From: Tremblecrust"
      ],
      "description_it": [
-      "Crea Tremblecrust Bricks (stonecutting).",
+      "Crea Tremblecrust Bricks (tagliapietre).",
       "Ingredienti: Tremblecrust"
      ],
      "depth": 1,
@@ -3213,13 +3213,13 @@
      "ns": "undergarden",
      "item": "undergarden:bloody_stew",
      "title": "Craft: Bloody Stew",
-     "title_it": "Crea: Bloody Stew",
+     "title_it": "Crea: Bloody Stufato",
      "description": [
       "Make Bloody Stew (crafting).",
       "From: Bowl, Blood Mushroom"
      ],
      "description_it": [
-      "Crea Bloody Stew (crafting).",
+      "Crea Bloody Stew (fabbricazione).",
       "Ingredienti: Ciotola, Blood Mushroom"
      ],
      "depth": 2,
@@ -3252,13 +3252,13 @@
      "ns": "undergarden",
      "item": "undergarden:depthrock_bricks",
      "title": "Craft: Depthrock Bricks",
-     "title_it": "Crea: Depthrock Bricks",
+     "title_it": "Crea: Depthrock Mattoni",
      "description": [
       "Make Depthrock Bricks (stonecutting).",
       "From: Depthrock"
      ],
      "description_it": [
-      "Crea Depthrock Bricks (stonecutting).",
+      "Crea Depthrock Bricks (tagliapietre).",
       "Ingredienti: Depthrock"
      ],
      "depth": 2,
@@ -3296,7 +3296,7 @@
       "From: Depthrock"
      ],
      "description_it": [
-      "Crea Depthrock Tiles (stonecutting).",
+      "Crea Depthrock Tiles (tagliapietre).",
       "Ingredienti: Depthrock"
      ],
      "depth": 2,
@@ -3328,13 +3328,13 @@
      "ns": "undergarden",
      "item": "undergarden:froststeel_sword",
      "title": "Craft: Froststeel Sword",
-     "title_it": "Crea: Froststeel Sword",
+     "title_it": "Crea: Froststeel Spada",
      "description": [
       "Make Froststeel Sword (crafting).",
       "From: Froststeel Ingot, Stick"
      ],
      "description_it": [
-      "Crea Froststeel Sword (crafting).",
+      "Crea Froststeel Sword (fabbricazione).",
       "Ingredienti: Froststeel Ingot, Bastone"
      ],
      "depth": 2,
@@ -3368,13 +3368,13 @@
      "ns": "undergarden",
      "item": "undergarden:grongle_planks",
      "title": "Craft: Grongle Planks",
-     "title_it": "Crea: Grongle Planks",
+     "title_it": "Crea: Grongle Assi",
      "description": [
-      "Make Grongle Planks (cutting).",
+      "Make Grongle Planks (crafting).",
       "From: Stripped Grongle Log"
      ],
      "description_it": [
-      "Crea Grongle Planks (cutting).",
+      "Crea Grongle Assi (fabbricazione).",
       "Ingredienti: Stripped Grongle Log"
      ],
      "depth": 2,
@@ -3406,13 +3406,13 @@
      "ns": "undergarden",
      "item": "undergarden:indigo_stew",
      "title": "Craft: Indigo Stew",
-     "title_it": "Crea: Indigo Stew",
+     "title_it": "Crea: Indigo Stufato",
      "description": [
       "Make Indigo Stew (crafting).",
       "From: Bowl, Indigo Mushroom"
      ],
      "description_it": [
-      "Crea Indigo Stew (crafting).",
+      "Crea Indigo Stew (fabbricazione).",
       "Ingredienti: Ciotola, Indigo Mushroom"
      ],
      "depth": 2,
@@ -3445,13 +3445,13 @@
      "ns": "undergarden",
      "item": "undergarden:inky_stew",
      "title": "Craft: Inky Stew",
-     "title_it": "Crea: Inky Stew",
+     "title_it": "Crea: Inky Stufato",
      "description": [
       "Make Inky Stew (crafting).",
       "From: Bowl, Ink Mushroom"
      ],
      "description_it": [
-      "Crea Inky Stew (crafting).",
+      "Crea Inky Stew (fabbricazione).",
       "Ingredienti: Ciotola, Ink Mushroom"
      ],
      "depth": 2,
@@ -3486,11 +3486,11 @@
      "title": "Craft: Polished Depthrock",
      "title_it": "Crea: Polished Depthrock",
      "description": [
-      "Make Polished Depthrock (sandpaper polishing).",
+      "Make Polished Depthrock (stonecutting).",
       "From: Depthrock"
      ],
      "description_it": [
-      "Crea Polished Depthrock (sandpaper polishing).",
+      "Crea Polished Depthrock (tagliapietre).",
       "Ingredienti: Depthrock"
      ],
      "depth": 2,
@@ -3528,7 +3528,7 @@
       "From: Bowl, Underbeans, Mogmoss"
      ],
      "description_it": [
-      "Crea Slop Bowl (crafting).",
+      "Crea Slop Bowl (fabbricazione).",
       "Ingredienti: Ciotola, Underbeans, Mogmoss"
      ],
      "depth": 2,
@@ -3562,13 +3562,13 @@
      "ns": "undergarden",
      "item": "undergarden:smogstem_planks",
      "title": "Craft: Smogstem Planks",
-     "title_it": "Crea: Smogstem Planks",
+     "title_it": "Crea: Smogstem Assi",
      "description": [
-      "Make Smogstem Planks (cutting).",
+      "Make Smogstem Planks (crafting).",
       "From: Stripped Smogstem Log"
      ],
      "description_it": [
-      "Crea Smogstem Planks (cutting).",
+      "Crea Smogstem Assi (fabbricazione).",
       "Ingredienti: Stripped Smogstem Log"
      ],
      "depth": 2,
@@ -3600,13 +3600,13 @@
      "ns": "undergarden",
      "item": "undergarden:utherium_sword",
      "title": "Craft: Utherium Sword",
-     "title_it": "Crea: Utherium Sword",
+     "title_it": "Crea: Utherium Spada",
      "description": [
       "Make Utherium Sword (crafting).",
       "From: Utherium Crystal, Stick"
      ],
      "description_it": [
-      "Crea Utherium Sword (crafting).",
+      "Crea Utherium Sword (fabbricazione).",
       "Ingredienti: Utherium Crystal, Bastone"
      ],
      "depth": 2,
@@ -3640,13 +3640,13 @@
      "ns": "undergarden",
      "item": "undergarden:veiled_stew",
      "title": "Craft: Veiled Stew",
-     "title_it": "Crea: Veiled Stew",
+     "title_it": "Crea: Veiled Stufato",
      "description": [
       "Make Veiled Stew (crafting).",
       "From: Bowl, Veiled Mushroom"
      ],
      "description_it": [
-      "Crea Veiled Stew (crafting).",
+      "Crea Veiled Stew (fabbricazione).",
       "Ingredienti: Ciotola, Veiled Mushroom"
      ],
      "depth": 2,
@@ -3679,13 +3679,13 @@
      "ns": "undergarden",
      "item": "undergarden:cloggrum_axe",
      "title": "Craft: Cloggrum Axe",
-     "title_it": "Crea: Cloggrum Axe",
+     "title_it": "Crea: Cloggrum Ascia",
      "description": [
       "Make Cloggrum Axe (crafting).",
       "From: Cloggrum Ingot, Stick"
      ],
      "description_it": [
-      "Crea Cloggrum Axe (crafting).",
+      "Crea Cloggrum Axe (fabbricazione).",
       "Ingredienti: Cloggrum Ingot, Bastone"
      ],
      "depth": 3,
@@ -3719,13 +3719,13 @@
      "ns": "undergarden",
      "item": "undergarden:cloggrum_boots",
      "title": "Craft: Cloggrum Boots",
-     "title_it": "Crea: Cloggrum Boots",
+     "title_it": "Crea: Cloggrum Stivali",
      "description": [
       "Make Cloggrum Boots (crafting).",
       "From: Cloggrum Ingot"
      ],
      "description_it": [
-      "Crea Cloggrum Boots (crafting).",
+      "Crea Cloggrum Boots (fabbricazione).",
       "Ingredienti: Cloggrum Ingot"
      ],
      "depth": 3,
@@ -3757,13 +3757,13 @@
      "ns": "undergarden",
      "item": "undergarden:cloggrum_chestplate",
      "title": "Craft: Cloggrum Chestplate",
-     "title_it": "Crea: Cloggrum Chestplate",
+     "title_it": "Crea: Cloggrum Corazza",
      "description": [
       "Make Cloggrum Chestplate (crafting).",
       "From: Cloggrum Ingot"
      ],
      "description_it": [
-      "Crea Cloggrum Chestplate (crafting).",
+      "Crea Cloggrum Chestplate (fabbricazione).",
       "Ingredienti: Cloggrum Ingot"
      ],
      "depth": 3,
@@ -3795,13 +3795,13 @@
      "ns": "undergarden",
      "item": "undergarden:cloggrum_helmet",
      "title": "Craft: Cloggrum Helmet",
-     "title_it": "Crea: Cloggrum Helmet",
+     "title_it": "Crea: Cloggrum Elmo",
      "description": [
       "Make Cloggrum Helmet (crafting).",
       "From: Cloggrum Ingot"
      ],
      "description_it": [
-      "Crea Cloggrum Helmet (crafting).",
+      "Crea Cloggrum Helmet (fabbricazione).",
       "Ingredienti: Cloggrum Ingot"
      ],
      "depth": 3,
@@ -3833,13 +3833,13 @@
      "ns": "undergarden",
      "item": "undergarden:cloggrum_hoe",
      "title": "Craft: Cloggrum Hoe",
-     "title_it": "Crea: Cloggrum Hoe",
+     "title_it": "Crea: Cloggrum Zappa",
      "description": [
       "Make Cloggrum Hoe (crafting).",
       "From: Cloggrum Ingot, Stick"
      ],
      "description_it": [
-      "Crea Cloggrum Hoe (crafting).",
+      "Crea Cloggrum Hoe (fabbricazione).",
       "Ingredienti: Cloggrum Ingot, Bastone"
      ],
      "depth": 3,
@@ -3873,13 +3873,13 @@
      "ns": "undergarden",
      "item": "undergarden:cloggrum_leggings",
      "title": "Craft: Cloggrum Leggings",
-     "title_it": "Crea: Cloggrum Leggings",
+     "title_it": "Crea: Cloggrum Gambali",
      "description": [
       "Make Cloggrum Leggings (crafting).",
       "From: Cloggrum Ingot"
      ],
      "description_it": [
-      "Crea Cloggrum Leggings (crafting).",
+      "Crea Cloggrum Leggings (fabbricazione).",
       "Ingredienti: Cloggrum Ingot"
      ],
      "depth": 3,
@@ -3911,13 +3911,13 @@
      "ns": "undergarden",
      "item": "undergarden:cloggrum_pickaxe",
      "title": "Craft: Cloggrum Pickaxe",
-     "title_it": "Crea: Cloggrum Pickaxe",
+     "title_it": "Crea: Cloggrum Piccone",
      "description": [
       "Make Cloggrum Pickaxe (crafting).",
       "From: Cloggrum Ingot, Stick"
      ],
      "description_it": [
-      "Crea Cloggrum Pickaxe (crafting).",
+      "Crea Cloggrum Pickaxe (fabbricazione).",
       "Ingredienti: Cloggrum Ingot, Bastone"
      ],
      "depth": 3,
@@ -3951,13 +3951,13 @@
      "ns": "undergarden",
      "item": "undergarden:cloggrum_shovel",
      "title": "Craft: Cloggrum Shovel",
-     "title_it": "Crea: Cloggrum Shovel",
+     "title_it": "Crea: Cloggrum Pala",
      "description": [
       "Make Cloggrum Shovel (crafting).",
       "From: Cloggrum Ingot, Stick"
      ],
      "description_it": [
-      "Crea Cloggrum Shovel (crafting).",
+      "Crea Cloggrum Shovel (fabbricazione).",
       "Ingredienti: Cloggrum Ingot, Bastone"
      ],
      "depth": 3,
@@ -3991,13 +3991,13 @@
      "ns": "undergarden",
      "item": "undergarden:cloggrum_sword",
      "title": "Craft: Cloggrum Sword",
-     "title_it": "Crea: Cloggrum Sword",
+     "title_it": "Crea: Cloggrum Spada",
      "description": [
       "Make Cloggrum Sword (crafting).",
       "From: Cloggrum Ingot, Stick"
      ],
      "description_it": [
-      "Crea Cloggrum Sword (crafting).",
+      "Crea Cloggrum Sword (fabbricazione).",
       "Ingredienti: Cloggrum Ingot, Bastone"
      ],
      "depth": 3,
@@ -4031,13 +4031,13 @@
      "ns": "undergarden",
      "item": "undergarden:wigglewood_planks",
      "title": "Craft: Wigglewood Planks",
-     "title_it": "Crea: Wigglewood Planks",
+     "title_it": "Crea: Wigglewood Assi",
      "description": [
-      "Make Wigglewood Planks (cutting).",
+      "Make Wigglewood Planks (crafting).",
       "From: Stripped Wigglewood Wood"
      ],
      "description_it": [
-      "Crea Wigglewood Planks (cutting).",
+      "Crea Wigglewood Assi (fabbricazione).",
       "Ingredienti: Stripped Wigglewood Wood"
      ],
      "depth": 3,
@@ -4069,13 +4069,13 @@
      "ns": "undergarden",
      "item": "undergarden:cloggrum_shield",
      "title": "Craft: Cloggrum Shield",
-     "title_it": "Crea: Cloggrum Shield",
+     "title_it": "Crea: Cloggrum Scudo",
      "description": [
       "Make Cloggrum Shield (crafting).",
       "From: Cloggrum Ingot, Oak Planks"
      ],
      "description_it": [
-      "Crea Cloggrum Shield (crafting).",
+      "Crea Cloggrum Shield (fabbricazione).",
       "Ingredienti: Cloggrum Ingot, Assi di quercia"
      ],
      "depth": 4,
@@ -4109,13 +4109,13 @@
      "ns": "undergarden",
      "item": "undergarden:froststeel_axe",
      "title": "Craft: Froststeel Axe",
-     "title_it": "Crea: Froststeel Axe",
+     "title_it": "Crea: Froststeel Ascia",
      "description": [
       "Make Froststeel Axe (crafting).",
       "From: Froststeel Ingot, Stick"
      ],
      "description_it": [
-      "Crea Froststeel Axe (crafting).",
+      "Crea Froststeel Axe (fabbricazione).",
       "Ingredienti: Froststeel Ingot, Bastone"
      ],
      "depth": 4,
@@ -4149,13 +4149,13 @@
      "ns": "undergarden",
      "item": "undergarden:froststeel_boots",
      "title": "Craft: Froststeel Boots",
-     "title_it": "Crea: Froststeel Boots",
+     "title_it": "Crea: Froststeel Stivali",
      "description": [
       "Make Froststeel Boots (crafting).",
       "From: Froststeel Ingot"
      ],
      "description_it": [
-      "Crea Froststeel Boots (crafting).",
+      "Crea Froststeel Boots (fabbricazione).",
       "Ingredienti: Froststeel Ingot"
      ],
      "depth": 4,
@@ -4187,13 +4187,13 @@
      "ns": "undergarden",
      "item": "undergarden:froststeel_helmet",
      "title": "Craft: Froststeel Helmet",
-     "title_it": "Crea: Froststeel Helmet",
+     "title_it": "Crea: Froststeel Elmo",
      "description": [
       "Make Froststeel Helmet (crafting).",
       "From: Froststeel Ingot"
      ],
      "description_it": [
-      "Crea Froststeel Helmet (crafting).",
+      "Crea Froststeel Helmet (fabbricazione).",
       "Ingredienti: Froststeel Ingot"
      ],
      "depth": 4,
@@ -4225,13 +4225,13 @@
      "ns": "undergarden",
      "item": "undergarden:froststeel_hoe",
      "title": "Craft: Froststeel Hoe",
-     "title_it": "Crea: Froststeel Hoe",
+     "title_it": "Crea: Froststeel Zappa",
      "description": [
       "Make Froststeel Hoe (crafting).",
       "From: Froststeel Ingot, Stick"
      ],
      "description_it": [
-      "Crea Froststeel Hoe (crafting).",
+      "Crea Froststeel Hoe (fabbricazione).",
       "Ingredienti: Froststeel Ingot, Bastone"
      ],
      "depth": 4,
@@ -4265,13 +4265,13 @@
      "ns": "undergarden",
      "item": "undergarden:froststeel_leggings",
      "title": "Craft: Froststeel Leggings",
-     "title_it": "Crea: Froststeel Leggings",
+     "title_it": "Crea: Froststeel Gambali",
      "description": [
       "Make Froststeel Leggings (crafting).",
       "From: Froststeel Ingot"
      ],
      "description_it": [
-      "Crea Froststeel Leggings (crafting).",
+      "Crea Froststeel Leggings (fabbricazione).",
       "Ingredienti: Froststeel Ingot"
      ],
      "depth": 4,
@@ -4303,13 +4303,13 @@
      "ns": "undergarden",
      "item": "undergarden:froststeel_pickaxe",
      "title": "Craft: Froststeel Pickaxe",
-     "title_it": "Crea: Froststeel Pickaxe",
+     "title_it": "Crea: Froststeel Piccone",
      "description": [
       "Make Froststeel Pickaxe (crafting).",
       "From: Froststeel Ingot, Stick"
      ],
      "description_it": [
-      "Crea Froststeel Pickaxe (crafting).",
+      "Crea Froststeel Pickaxe (fabbricazione).",
       "Ingredienti: Froststeel Ingot, Bastone"
      ],
      "depth": 4,
@@ -4343,13 +4343,13 @@
      "ns": "undergarden",
      "item": "undergarden:froststeel_shovel",
      "title": "Craft: Froststeel Shovel",
-     "title_it": "Crea: Froststeel Shovel",
+     "title_it": "Crea: Froststeel Pala",
      "description": [
       "Make Froststeel Shovel (crafting).",
       "From: Froststeel Ingot, Stick"
      ],
      "description_it": [
-      "Crea Froststeel Shovel (crafting).",
+      "Crea Froststeel Shovel (fabbricazione).",
       "Ingredienti: Froststeel Ingot, Bastone"
      ],
      "depth": 4,
@@ -4383,13 +4383,13 @@
      "ns": "undergarden",
      "item": "undergarden:utherium_axe",
      "title": "Craft: Utherium Axe",
-     "title_it": "Crea: Utherium Axe",
+     "title_it": "Crea: Utherium Ascia",
      "description": [
       "Make Utherium Axe (crafting).",
       "From: Utherium Crystal, Stick"
      ],
      "description_it": [
-      "Crea Utherium Axe (crafting).",
+      "Crea Utherium Axe (fabbricazione).",
       "Ingredienti: Utherium Crystal, Bastone"
      ],
      "depth": 4,
@@ -4423,13 +4423,13 @@
      "ns": "undergarden",
      "item": "undergarden:utherium_boots",
      "title": "Craft: Utherium Boots",
-     "title_it": "Crea: Utherium Boots",
+     "title_it": "Crea: Utherium Stivali",
      "description": [
       "Make Utherium Boots (crafting).",
       "From: Utherium Crystal"
      ],
      "description_it": [
-      "Crea Utherium Boots (crafting).",
+      "Crea Utherium Boots (fabbricazione).",
       "Ingredienti: Utherium Crystal"
      ],
      "depth": 4,
@@ -4461,13 +4461,13 @@
      "ns": "undergarden",
      "item": "undergarden:utherium_helmet",
      "title": "Craft: Utherium Helmet",
-     "title_it": "Crea: Utherium Helmet",
+     "title_it": "Crea: Utherium Elmo",
      "description": [
       "Make Utherium Helmet (crafting).",
       "From: Utherium Crystal"
      ],
      "description_it": [
-      "Crea Utherium Helmet (crafting).",
+      "Crea Utherium Helmet (fabbricazione).",
       "Ingredienti: Utherium Crystal"
      ],
      "depth": 4,
@@ -4499,13 +4499,13 @@
      "ns": "undergarden",
      "item": "undergarden:utherium_hoe",
      "title": "Craft: Utherium Hoe",
-     "title_it": "Crea: Utherium Hoe",
+     "title_it": "Crea: Utherium Zappa",
      "description": [
       "Make Utherium Hoe (crafting).",
       "From: Utherium Crystal, Stick"
      ],
      "description_it": [
-      "Crea Utherium Hoe (crafting).",
+      "Crea Utherium Hoe (fabbricazione).",
       "Ingredienti: Utherium Crystal, Bastone"
      ],
      "depth": 4,
@@ -4539,13 +4539,13 @@
      "ns": "undergarden",
      "item": "undergarden:utherium_leggings",
      "title": "Craft: Utherium Leggings",
-     "title_it": "Crea: Utherium Leggings",
+     "title_it": "Crea: Utherium Gambali",
      "description": [
       "Make Utherium Leggings (crafting).",
       "From: Utherium Crystal"
      ],
      "description_it": [
-      "Crea Utherium Leggings (crafting).",
+      "Crea Utherium Leggings (fabbricazione).",
       "Ingredienti: Utherium Crystal"
      ],
      "depth": 4,
@@ -4577,13 +4577,13 @@
      "ns": "undergarden",
      "item": "undergarden:utherium_pickaxe",
      "title": "Craft: Utherium Pickaxe",
-     "title_it": "Crea: Utherium Pickaxe",
+     "title_it": "Crea: Utherium Piccone",
      "description": [
       "Make Utherium Pickaxe (crafting).",
       "From: Utherium Crystal, Stick"
      ],
      "description_it": [
-      "Crea Utherium Pickaxe (crafting).",
+      "Crea Utherium Pickaxe (fabbricazione).",
       "Ingredienti: Utherium Crystal, Bastone"
      ],
      "depth": 4,
@@ -4617,13 +4617,13 @@
      "ns": "undergarden",
      "item": "undergarden:utherium_shovel",
      "title": "Craft: Utherium Shovel",
-     "title_it": "Crea: Utherium Shovel",
+     "title_it": "Crea: Utherium Pala",
      "description": [
       "Make Utherium Shovel (crafting).",
       "From: Utherium Crystal, Stick"
      ],
      "description_it": [
-      "Crea Utherium Shovel (crafting).",
+      "Crea Utherium Shovel (fabbricazione).",
       "Ingredienti: Utherium Crystal, Bastone"
      ],
      "depth": 4,
@@ -4697,7 +4697,7 @@
       "From: Bullet Pepper Crate"
      ],
      "description_it": [
-      "Crea Bullet Pepper (crafting).",
+      "Crea Bullet Pepper (fabbricazione).",
       "Ingredienti: Bullet Pepper Crate"
      ],
      "depth": 1,
@@ -4729,13 +4729,13 @@
      "ns": "mynethersdelight",
      "item": "mynethersdelight:cooked_loin",
      "title": "Craft: Cooked Loin",
-     "title_it": "Crea: Cooked Loin",
+     "title_it": "Crea: Cotto Loin",
      "description": [
       "Make Cooked Loin (smoking).",
       "From: Hoglin Loin"
      ],
      "description_it": [
-      "Crea Cooked Loin (smoking).",
+      "Crea Cooked Loin (affumicatura).",
       "Ingredienti: Hoglin Loin"
      ],
      "depth": 1,
@@ -4773,7 +4773,7 @@
       "From: Hoglin Loin"
      ],
      "description_it": [
-      "Crea Hoglin Sausage (cutting).",
+      "Crea Hoglin Sausage (taglio).",
       "Ingredienti: Hoglin Loin"
      ],
      "depth": 1,
@@ -4805,13 +4805,13 @@
      "ns": "mynethersdelight",
      "item": "mynethersdelight:magma_cake_slice",
      "title": "Craft: Magma Cake Slice",
-     "title_it": "Crea: Magma Cake Slice",
+     "title_it": "Crea: Magma Torta Slice",
      "description": [
       "Make Magma Cake Slice (cutting).",
       "From: Magma Cake"
      ],
      "description_it": [
-      "Crea Magma Cake Slice (cutting).",
+      "Crea Magma Cake Slice (taglio).",
       "Ingredienti: Magma Cake"
      ],
      "depth": 1,
@@ -4849,7 +4849,7 @@
       "From: Strider Slice"
      ],
      "description_it": [
-      "Crea Minced Strider (cutting).",
+      "Crea Minced Strider (taglio).",
       "Ingredienti: Strider Slice"
      ],
      "depth": 1,
@@ -4881,13 +4881,13 @@
      "ns": "mynethersdelight",
      "item": "mynethersdelight:powdery_block",
      "title": "Craft: Block of Powdery Cannon",
-     "title_it": "Crea: Block of Powdery Cannon",
+     "title_it": "Crea: Blocco of Powdery Cannon",
      "description": [
       "Make Block of Powdery Cannon (crafting).",
       "Check the recipe viewer for the recipe."
      ],
      "description_it": [
-      "Crea Block of Powdery Cannon (crafting).",
+      "Crea Block of Powdery Cannon (fabbricazione).",
       "Controlla la ricetta nel visualizzatore."
      ],
      "depth": 1,
@@ -4919,13 +4919,13 @@
      "ns": "mynethersdelight",
      "item": "mynethersdelight:slices_of_bread",
      "title": "Craft: Slices of Bread",
-     "title_it": "Crea: Slices of Bread",
+     "title_it": "Crea: Slices of Pane",
      "description": [
       "Make Slices of Bread (cutting).",
       "Check the recipe viewer for the recipe."
      ],
      "description_it": [
-      "Crea Slices of Bread (cutting).",
+      "Crea Slices of Bread (taglio).",
       "Controlla la ricetta nel visualizzatore."
      ],
      "depth": 1,
@@ -4963,7 +4963,7 @@
       "From: Strider Egg"
      ],
      "description_it": [
-      "Crea Boiled Egg (smoking).",
+      "Crea Boiled Egg (affumicatura).",
       "Ingredienti: Strider Egg"
      ],
      "depth": 2,
@@ -5001,7 +5001,7 @@
       "From: Ghast Dough, Ghasmati"
      ],
      "description_it": [
-      "Crea Ghast Sourdough (fermenting).",
+      "Crea Ghast Sourdough (fermentazione).",
       "Ingredienti: Ghast Dough, Ghasmati"
      ],
      "depth": 2,
@@ -5034,13 +5034,13 @@
      "ns": "mynethersdelight",
      "item": "mynethersdelight:magma_cake_block",
      "title": "Craft: Magma Cake",
-     "title_it": "Crea: Magma Cake",
+     "title_it": "Crea: Magma Torta",
      "description": [
       "Make Magma Cake (crafting).",
       "From: Magma Cake Slice"
      ],
      "description_it": [
-      "Crea Magma Cake (crafting).",
+      "Crea Magma Cake (fabbricazione).",
       "Ingredienti: Magma Cake Slice"
      ],
      "depth": 2,
@@ -5078,7 +5078,7 @@
       "From: Bullet Pepper"
      ],
      "description_it": [
-      "Crea Pepper Powder (cutting).",
+      "Crea Pepper Powder (taglio).",
       "Ingredienti: Bullet Pepper"
      ],
      "depth": 2,
@@ -5110,13 +5110,13 @@
      "ns": "mynethersdelight",
      "item": "mynethersdelight:roasted_sausage",
      "title": "Craft: Roasted Sausage",
-     "title_it": "Crea: Roasted Sausage",
+     "title_it": "Crea: Arrostito Sausage",
      "description": [
       "Make Roasted Sausage (campfire cooking).",
       "From: Hoglin Sausage"
      ],
      "description_it": [
-      "Crea Roasted Sausage (campfire cooking).",
+      "Crea Roasted Sausage (cottura sul falò).",
       "Ingredienti: Hoglin Sausage"
      ],
      "depth": 2,
@@ -5148,13 +5148,13 @@
      "ns": "mynethersdelight",
      "item": "mynethersdelight:stripped_powdery_block",
      "title": "Craft: Block of Stripped Powdery Cannon",
-     "title_it": "Crea: Block of Stripped Powdery Cannon",
+     "title_it": "Crea: Blocco of Stripped Powdery Cannon",
      "description": [
       "Make Block of Stripped Powdery Cannon (cutting).",
       "From: Block of Powdery Cannon"
      ],
      "description_it": [
-      "Crea Block of Stripped Powdery Cannon (cutting).",
+      "Crea Block of Stripped Powdery Cannon (taglio).",
       "Ingredienti: Block of Powdery Cannon"
      ],
      "depth": 2,
@@ -5192,7 +5192,7 @@
       "From: Slices of Bread"
      ],
      "description_it": [
-      "Crea Toasts (smoking).",
+      "Crea Toasts (affumicatura).",
       "Ingredienti: Slices of Bread"
      ],
      "depth": 2,
@@ -5230,7 +5230,7 @@
       "From: Magma Cream, Raw Beef"
      ],
      "description_it": [
-      "Crea Burnt Roll (crafting).",
+      "Crea Burnt Roll (fabbricazione).",
       "Ingredienti: Crema di magma, Manzo crudo"
      ],
      "depth": 3,
@@ -5263,13 +5263,13 @@
      "ns": "mynethersdelight",
      "item": "mynethersdelight:egg_soup",
      "title": "Craft: Egg Soup",
-     "title_it": "Crea: Egg Soup",
+     "title_it": "Crea: Egg Zuppa",
      "description": [
       "Make Egg Soup (cooking).",
       "From: Boiled Egg, Fried Egg, Onion"
      ],
      "description_it": [
-      "Crea Egg Soup (cooking).",
+      "Crea Egg Soup (cottura).",
       "Ingredienti: Boiled Egg, Uovo fritto, Cipolle"
      ],
      "depth": 3,
@@ -5310,7 +5310,7 @@
       "From: Ghast Sourdough"
      ],
      "description_it": [
-      "Crea Ghast Dough (cutting).",
+      "Crea Ghast Dough (taglio).",
       "Ingredienti: Ghast Sourdough"
      ],
      "depth": 3,
@@ -5342,13 +5342,13 @@
      "ns": "mynethersdelight",
      "item": "mynethersdelight:golden_egg",
      "title": "Craft: Golden Egg",
-     "title_it": "Crea: Golden Egg",
+     "title_it": "Crea: Dorato Egg",
      "description": [
       "Make Golden Egg (crafting).",
       "From: Gold Ingot, Boiled Egg"
      ],
      "description_it": [
-      "Crea Golden Egg (crafting).",
+      "Crea Golden Egg (fabbricazione).",
       "Ingredienti: Lingotto d'oro, Boiled Egg"
      ],
      "depth": 3,
@@ -5388,7 +5388,7 @@
       "From: Bucket, Hot Cream Cone"
      ],
      "description_it": [
-      "Crea Hot Cream (crafting).",
+      "Crea Hot Cream (fabbricazione).",
       "Ingredienti: Secchio, Hot Cream Cone"
      ],
      "depth": 3,
@@ -5427,7 +5427,7 @@
       "From: Roasted Sausage, Bread"
      ],
      "description_it": [
-      "Crea Hotdog (crafting).",
+      "Crea Hotdog (fabbricazione).",
       "Ingredienti: Roasted Sausage, Pane"
      ],
      "depth": 3,
@@ -5461,18 +5461,18 @@
      "ns": "mynethersdelight",
      "item": "mynethersdelight:powdery_planks",
      "title": "Craft: Powdery Planks",
-     "title_it": "Crea: Powdery Planks",
+     "title_it": "Crea: Powdery Assi",
      "description": [
       "Make Powdery Planks (cutting).",
       "From: Block of Stripped Powdery Cannon"
      ],
      "description_it": [
-      "Crea Powdery Planks (cutting).",
+      "Crea Powdery Assi (taglio).",
       "Ingredienti: Block of Stripped Powdery Cannon"
      ],
      "depth": 3,
      "ingredients": [
-      "mynethersdelight:stripped_powdery_block"
+      "mynethersdelight:powdery_door"
      ],
      "tasks": [
       {
@@ -5499,13 +5499,13 @@
      "ns": "mynethersdelight",
      "item": "mynethersdelight:rock_soup",
      "title": "Craft: Rock Soup",
-     "title_it": "Crea: Rock Soup",
+     "title_it": "Crea: Rock Zuppa",
      "description": [
       "Make Rock Soup (cooking).",
       "From: Magma Cream, Strider Rock"
      ],
      "description_it": [
-      "Crea Rock Soup (cooking).",
+      "Crea Rock Soup (cottura).",
       "Ingredienti: Crema di magma, Strider Rock"
      ],
      "depth": 3,
@@ -5538,13 +5538,13 @@
      "ns": "mynethersdelight",
      "item": "mynethersdelight:spicy_noodle_soup",
      "title": "Craft: Spicy Noodle Soup",
-     "title_it": "Crea: Spicy Noodle Soup",
+     "title_it": "Crea: Spicy Noodle Zuppa",
      "description": [
       "Make Spicy Noodle Soup (cooking).",
       "From: Ghasta, Fried Egg, Bullet Pepper, Hoglin Loin"
      ],
      "description_it": [
-      "Crea Spicy Noodle Soup (cooking).",
+      "Crea Spicy Noodle Soup (cottura).",
       "Ingredienti: Ghasta, Uovo fritto, Bullet Pepper, Hoglin Loin"
      ],
      "depth": 3,
@@ -5586,7 +5586,7 @@
       "From: Waxed Hoglin Trophy"
      ],
      "description_it": [
-      "Crea Hoglin Trophy (cutting).",
+      "Crea Hoglin Trophy (taglio).",
       "Ingredienti: Waxed Hoglin Trophy"
      ],
      "depth": 4,
@@ -5620,11 +5620,11 @@
      "title": "Craft: Powdery Door",
      "title_it": "Crea: Powdery Door",
      "description": [
-      "Make Powdery Door (cutting).",
+      "Make Powdery Door (crafting).",
       "From: Powdery Planks"
      ],
      "description_it": [
-      "Crea Powdery Door (cutting).",
+      "Crea Powdery Door (fabbricazione).",
       "Ingredienti: Powdery Planks"
      ],
      "depth": 4,
@@ -5662,7 +5662,7 @@
       "From: Powdery Slab"
      ],
      "description_it": [
-      "Crea Powdery Mosaic (crafting).",
+      "Crea Powdery Mosaic (fabbricazione).",
       "Ingredienti: Powdery Slab"
      ],
      "depth": 5,
@@ -5700,7 +5700,7 @@
       "From: Hoglin Trophy"
      ],
      "description_it": [
-      "Crea Skoglin Trophy (cutting).",
+      "Crea Skoglin Trophy (taglio).",
       "Ingredienti: Hoglin Trophy"
      ],
      "depth": 5,
@@ -5738,7 +5738,7 @@
       "From: Warped Fungus, Rotten Flesh, Hoglin Trophy"
      ],
      "description_it": [
-      "Crea Zoglin Trophy (crafting).",
+      "Crea Zoglin Trophy (fabbricazione).",
       "Ingredienti: Fungo distorto, Carne marcia, Hoglin Trophy"
      ],
      "depth": 5,
@@ -5771,16 +5771,16 @@
   },
   {
    "slug": "w_legendary_monsters_0",
-   "title": "Workshop: legendary_monsters",
-   "title_it": "Officina: legendary_monsters",
+   "title": "Workshop: Legendary Monsters",
+   "title_it": "Officina: Legendary Monsters",
    "icon": "legendary_monsters:withered_scythe",
    "quests": [
     {
      "kind": "entry",
      "key": "cx_a06_w_legendary_monsters_0_entry",
      "age": 6,
-     "title": "Workshop: legendary_monsters",
-     "title_it": "Officina: legendary_monsters",
+     "title": "Workshop: Legendary Monsters",
+     "title_it": "Officina: Legendary Monsters",
      "description": [
       "Medieval Age Codex: Workshop: legendary_monsters.",
       "Every quest here is optional and gives experience."
@@ -5808,13 +5808,13 @@
      "ns": "legendary_monsters",
      "item": "legendary_monsters:enderstone_bricks",
      "title": "Craft: Enderstone Bricks",
-     "title_it": "Crea: Enderstone Bricks",
+     "title_it": "Crea: Enderstone Mattoni",
      "description": [
       "Make Enderstone Bricks (stonecutting).",
       "From: Enderstone"
      ],
      "description_it": [
-      "Crea Enderstone Bricks (stonecutting).",
+      "Crea Enderstone Bricks (tagliapietre).",
       "Ingredienti: Enderstone"
      ],
      "depth": 1,
@@ -5852,7 +5852,7 @@
       "From: Enderstone"
      ],
      "description_it": [
-      "Crea Smooth Enderstone (smelting).",
+      "Crea Smooth Enderstone (fusione).",
       "Ingredienti: Enderstone"
      ],
      "depth": 1,
@@ -5890,7 +5890,7 @@
       "From: Somber Key Blade, Somber Key Ring"
      ],
      "description_it": [
-      "Crea Somber Key (crafting).",
+      "Crea Somber Key (fabbricazione).",
       "Ingredienti: Somber Key Blade, Somber Key Ring"
      ],
      "depth": 1,
@@ -5923,13 +5923,13 @@
      "ns": "legendary_monsters",
      "item": "legendary_monsters:withered_ribcage",
      "title": "Craft: Withered Ribcage",
-     "title_it": "Crea: Withered Ribcage",
+     "title_it": "Crea: Avvizzito Ribcage",
      "description": [
       "Make Withered Ribcage (crafting).",
       "From: Withered Horn, Withered Bone"
      ],
      "description_it": [
-      "Crea Withered Ribcage (crafting).",
+      "Crea Withered Ribcage (fabbricazione).",
       "Ingredienti: Withered Horn, Withered Bone"
      ],
      "depth": 1,
@@ -5968,7 +5968,7 @@
       "From: Dinosaur Bone, Stick"
      ],
      "description_it": [
-      "Crea Dinosaur Bone Club (crafting).",
+      "Crea Dinosaur Bone Club (fabbricazione).",
       "Ingredienti: Dinosaur Bone, Bastone"
      ],
      "depth": 2,
@@ -6001,18 +6001,18 @@
      "ns": "legendary_monsters",
      "item": "legendary_monsters:enderitium_ingot",
      "title": "Craft: Enderitium Ingot",
-     "title_it": "Crea: Enderitium Ingot",
+     "title_it": "Crea: Enderitium Lingotto",
      "description": [
       "Make Enderitium Ingot (crafting).",
       "From: Enderitium Block"
      ],
      "description_it": [
-      "Crea Enderitium Ingot (crafting).",
+      "Crea Enderitium Lingotto (fabbricazione).",
       "Ingredienti: Enderitium Block"
      ],
      "depth": 2,
      "ingredients": [
-      "legendary_monsters:enderitium_block"
+      "legendary_monsters:enderitium_gem"
      ],
      "tasks": [
       {
@@ -6039,13 +6039,13 @@
      "ns": "legendary_monsters",
      "item": "legendary_monsters:knights_sword",
      "title": "Craft: Knight's Sword",
-     "title_it": "Crea: Knight's Sword",
+     "title_it": "Crea: Cavaliere's Spada",
      "description": [
       "Make Knight's Sword (crafting).",
       "From: Knight's Sword Blade Half, Stick"
      ],
      "description_it": [
-      "Crea Knight's Sword (crafting).",
+      "Crea Knight's Sword (fabbricazione).",
       "Ingredienti: Knight's Sword Blade Half, Bastone"
      ],
      "depth": 2,
@@ -6084,7 +6084,7 @@
       "From: Metal Debris, Iron Nugget, Stick"
      ],
      "description_it": [
-      "Crea Shattered Greatsword (crafting).",
+      "Crea Shattered Greatsword (fabbricazione).",
       "Ingredienti: Metal Debris, Pepita di ferro, Bastone"
      ],
      "depth": 2,
@@ -6119,13 +6119,13 @@
      "ns": "legendary_monsters",
      "item": "legendary_monsters:ancient_dripstone_block",
      "title": "Craft: Ancient Dripstone Block",
-     "title_it": "Crea: Ancient Dripstone Block",
+     "title_it": "Crea: Antico Dripstone Blocco",
      "description": [
       "Make Ancient Dripstone Block (crafting).",
       "From: Dripstone Block"
      ],
      "description_it": [
-      "Crea Ancient Dripstone Block (crafting).",
+      "Crea Ancient Dripstone Block (fabbricazione).",
       "Ingredienti: Blocco di speleotema"
      ],
      "depth": 3,
@@ -6157,13 +6157,13 @@
      "ns": "legendary_monsters",
      "item": "legendary_monsters:fiery_boots",
      "title": "Craft: Fiery Boots",
-     "title_it": "Crea: Fiery Boots",
+     "title_it": "Crea: Fiery Stivali",
      "description": [
       "Make Fiery Boots (crafting).",
       "From: Lava Eater's Skin, Magma Cream"
      ],
      "description_it": [
-      "Crea Fiery Boots (crafting).",
+      "Crea Fiery Boots (fabbricazione).",
       "Ingredienti: Lava Eater's Skin, Crema di magma"
      ],
      "depth": 3,
@@ -6196,13 +6196,13 @@
      "ns": "legendary_monsters",
      "item": "legendary_monsters:ancient_dripstone_bricks",
      "title": "Craft: Ancient Dripstone Bricks",
-     "title_it": "Crea: Ancient Dripstone Bricks",
+     "title_it": "Crea: Antico Dripstone Mattoni",
      "description": [
-      "Make Ancient Dripstone Bricks (stonecutting).",
+      "Make Ancient Dripstone Bricks (crafting).",
       "From: Ancient Dripstone Block"
      ],
      "description_it": [
-      "Crea Ancient Dripstone Bricks (stonecutting).",
+      "Crea Antico Dripstone Mattoni (fabbricazione).",
       "Ingredienti: Ancient Dripstone Block"
      ],
      "depth": 4,
@@ -6240,7 +6240,7 @@
       "From: Chorus Fruit, Infected Chorus Fruit, Chorus Crystal"
      ],
      "description_it": [
-      "Crea Chorus Mask (crafting).",
+      "Crea Chorus Mask (fabbricazione).",
       "Ingredienti: Coro, Infected Chorus Fruit, Chorus Crystal"
      ],
      "depth": 4,
@@ -6274,13 +6274,13 @@
      "ns": "legendary_monsters",
      "item": "legendary_monsters:ancient_dripstone_tiles",
      "title": "Craft: Ancient Dripstone Tiles",
-     "title_it": "Crea: Ancient Dripstone Tiles",
+     "title_it": "Crea: Antico Dripstone Tiles",
      "description": [
       "Make Ancient Dripstone Tiles (stonecutting).",
       "From: Ancient Dripstone Bricks"
      ],
      "description_it": [
-      "Crea Ancient Dripstone Tiles (stonecutting).",
+      "Crea Ancient Dripstone Tiles (tagliapietre).",
       "Ingredienti: Ancient Dripstone Bricks"
      ],
      "depth": 5,
@@ -6312,13 +6312,13 @@
      "ns": "legendary_monsters",
      "item": "legendary_monsters:blastproof_helmet",
      "title": "Craft: Blastproof Helmet",
-     "title_it": "Crea: Blastproof Helmet",
+     "title_it": "Crea: Blastproof Elmo",
      "description": [
       "Make Blastproof Helmet (crafting).",
       "From: Ancient Sandstone Shard, Crystal Of Sandstorm, Gold Nugget"
      ],
      "description_it": [
-      "Crea Blastproof Helmet (crafting).",
+      "Crea Blastproof Helmet (fabbricazione).",
       "Ingredienti: Ancient Sandstone Shard, Crystal Of Sandstorm, Pepita d'oro"
      ],
      "depth": 5,
@@ -6352,13 +6352,13 @@
      "ns": "legendary_monsters",
      "item": "legendary_monsters:mossy_chestplate",
      "title": "Craft: Mossy Chestplate",
-     "title_it": "Crea: Mossy Chestplate",
+     "title_it": "Crea: Mossy Corazza",
      "description": [
       "Make Mossy Chestplate (crafting).",
       "From: Moss Block, Chiseled Stone Bricks, Nature Crystal, Block of Iron"
      ],
      "description_it": [
-      "Crea Mossy Chestplate (crafting).",
+      "Crea Mossy Chestplate (fabbricazione).",
       "Ingredienti: Blocco di muschio, Mattoni di pietra cesellati, Nature Crystal, Blocco di ferro"
      ],
      "depth": 6,
@@ -6394,13 +6394,13 @@
      "ns": "legendary_monsters",
      "item": "legendary_monsters:mossy_hammer",
      "title": "Craft: Mossy Hammer",
-     "title_it": "Crea: Mossy Hammer",
+     "title_it": "Crea: Mossy Martello",
      "description": [
       "Make Mossy Hammer (crafting).",
       "From: Chiseled Stone Bricks, Moss Block, Nature Crystal, Stick"
      ],
      "description_it": [
-      "Crea Mossy Hammer (crafting).",
+      "Crea Mossy Hammer (fabbricazione).",
       "Ingredienti: Mattoni di pietra cesellati, Blocco di muschio, Nature Crystal, Bastone"
      ],
      "depth": 6,
@@ -6442,7 +6442,7 @@
       "From: Bottle Of Annihilation, Portal Shard, Enderitium Ingot"
      ],
      "description_it": [
-      "Crea The Tesseract (crafting).",
+      "Crea The Tesseract (fabbricazione).",
       "Ingredienti: Bottle Of Annihilation, Portal Shard, Enderitium Ingot"
      ],
      "depth": 6,
@@ -6476,13 +6476,13 @@
      "ns": "legendary_monsters",
      "item": "legendary_monsters:atmospheric_boots",
      "title": "Craft: Atmospheric Boots",
-     "title_it": "Crea: Atmospheric Boots",
+     "title_it": "Crea: Atmospheric Stivali",
      "description": [
       "Make Atmospheric Boots (crafting).",
       "From: Diamond, Air Rune, Cloud Rod"
      ],
      "description_it": [
-      "Crea Atmospheric Boots (crafting).",
+      "Crea Atmospheric Boots (fabbricazione).",
       "Ingredienti: Diamante, Air Rune, Cloud Rod"
      ],
      "depth": 17,
@@ -6516,13 +6516,13 @@
      "ns": "legendary_monsters",
      "item": "legendary_monsters:axe_of_lightning",
      "title": "Craft: Axe Of Lightning",
-     "title_it": "Crea: Axe Of Lightning",
+     "title_it": "Crea: Ascia Of Lightning",
      "description": [
       "Make Axe Of Lightning (crafting).",
       "From: Iron Ingot, Air Rune, Stick"
      ],
      "description_it": [
-      "Crea Axe Of Lightning (crafting).",
+      "Crea Axe Of Lightning (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Air Rune, Bastone"
      ],
      "depth": 17,
@@ -6563,7 +6563,7 @@
       "From: Blackstone, Lava Eater's Skin, Iron Ingot, Magma Block"
      ],
      "description_it": [
-      "Crea Fiery Jaw (crafting).",
+      "Crea Fiery Jaw (fabbricazione).",
       "Ingredienti: Pietranera, Lava Eater's Skin, Lingotto di ferro, Blocco di magma"
      ],
      "depth": 17,
@@ -6606,7 +6606,7 @@
       "From: Iron Ingot, Block of Iron, Anchor Handle"
      ],
      "description_it": [
-      "Crea Monstrous Anchor (crafting).",
+      "Crea Monstrous Anchor (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Blocco di ferro, Anchor Handle"
      ],
      "depth": 17,
@@ -6641,13 +6641,13 @@
      "ns": "legendary_monsters",
      "item": "legendary_monsters:shulker_helmet",
      "title": "Craft: Shulker Helmet",
-     "title_it": "Crea: Shulker Helmet",
+     "title_it": "Crea: Shulker Elmo",
      "description": [
       "Make Shulker Helmet (crafting).",
       "From: Diamond, Large Shulker Shell"
      ],
      "description_it": [
-      "Crea Shulker Helmet (crafting).",
+      "Crea Shulker Helmet (fabbricazione).",
       "Ingredienti: Diamante, Large Shulker Shell"
      ],
      "depth": 17,
@@ -6686,7 +6686,7 @@
       "From: Chorus Crystal, Infected Chorus Fruit, Iron Sword"
      ],
      "description_it": [
-      "Crea Chorus Blade (crafting).",
+      "Crea Chorus Blade (fabbricazione).",
       "Ingredienti: Chorus Crystal, Infected Chorus Fruit, Spada di ferro"
      ],
      "depth": 18,
@@ -6720,13 +6720,13 @@
      "ns": "legendary_monsters",
      "item": "legendary_monsters:the_great_frost",
      "title": "Craft: The Great Frost",
-     "title_it": "Crea: The Great Frost",
+     "title_it": "Crea: The Great Gelo",
      "description": [
       "Make The Great Frost (crafting).",
       "From: Frozen Rune, Primal Ice Shard, Iron Sword"
      ],
      "description_it": [
-      "Crea The Great Frost (crafting).",
+      "Crea The Great Frost (fabbricazione).",
       "Ingredienti: Frozen Rune, Primal Ice Shard, Spada di ferro"
      ],
      "depth": 18,
@@ -6760,13 +6760,13 @@
      "ns": "legendary_monsters",
      "item": "legendary_monsters:golden_halbert",
      "title": "Craft: Golden Halberd",
-     "title_it": "Crea: Golden Halberd",
+     "title_it": "Crea: Dorato Halberd",
      "description": [
       "Make Golden Halberd (crafting).",
       "From: Block of Gold, Gold Ingot, Long Stick Half"
      ],
      "description_it": [
-      "Crea Golden Halberd (crafting).",
+      "Crea Golden Halberd (fabbricazione).",
       "Ingredienti: Blocco d'oro, Lingotto d'oro, Long Stick Half"
      ],
      "depth": 19,
@@ -6801,13 +6801,13 @@
      "ns": "legendary_monsters",
      "item": "legendary_monsters:withered_scythe",
      "title": "Craft: Withered Scythe",
-     "title_it": "Crea: Withered Scythe",
+     "title_it": "Crea: Avvizzito Scythe",
      "description": [
       "Make Withered Scythe (crafting).",
       "From: Withered Horn, Block of Gold, Withered Bone"
      ],
      "description_it": [
-      "Crea Withered Scythe (crafting).",
+      "Crea Withered Scythe (fabbricazione).",
       "Ingredienti: Withered Horn, Blocco d'oro, Withered Bone"
      ],
      "depth": 19,
@@ -6881,7 +6881,7 @@
       "From: Raw Endermite Meat"
      ],
      "description_it": [
-      "Crea Carne di Endermite essiccata (smelting).",
+      "Crea Carne di Endermite essiccata (fusione).",
       "Ingredienti: Carne Cruda Di Endermite"
      ],
      "depth": 1,
@@ -6919,7 +6919,7 @@
       "From: Dragon Leg"
      ],
      "description_it": [
-      "Crea Carne Di Drago Cruda (cutting).",
+      "Crea Carne Di Drago Cruda (taglio).",
       "Ingredienti: Gamba del Drago"
      ],
      "depth": 1,
@@ -6957,7 +6957,7 @@
       "From: Shulker Meat"
      ],
      "description_it": [
-      "Crea Carne Di Shulker Arrosto (campfire cooking).",
+      "Crea Carne Di Shulker Arrosto (cottura sul falò).",
       "Ingredienti: Carne di Shulker"
      ],
      "depth": 1,
@@ -6995,7 +6995,7 @@
       "From: Shulker Meat"
      ],
      "description_it": [
-      "Crea Fetta Di Carne Di Shulker (cutting).",
+      "Crea Fetta Di Carne Di Shulker (taglio).",
       "Ingredienti: Carne di Shulker"
      ],
      "depth": 1,
@@ -7033,7 +7033,7 @@
       "From: Dragon Leg"
      ],
      "description_it": [
-      "Crea Gamba di drago affumicata (smoking).",
+      "Crea Gamba di drago affumicata (affumicatura).",
       "Ingredienti: Gamba del Drago"
      ],
      "depth": 1,
@@ -7071,7 +7071,7 @@
       "From: Slice of Chorus Fruit Pie"
      ],
      "description_it": [
-      "Crea Torta di frutta di Chorus (crafting).",
+      "Crea Torta di frutta di Chorus (fabbricazione).",
       "Ingredienti: Fetta di torta di frutta di Chorus"
      ],
      "depth": 2,
@@ -7109,7 +7109,7 @@
       "From: Chorus Flower"
      ],
      "description_it": [
-      "Crea Fiore di Chorus essiccato (campfire cooking).",
+      "Crea Fiore di Chorus essiccato (cottura sul falò).",
       "Ingredienti: Fiore di coro"
      ],
      "depth": 2,
@@ -7147,7 +7147,7 @@
       "From: Raw Dragon Meat"
      ],
      "description_it": [
-      "Crea Tagli Di Carne Di Drago Cruda (cutting).",
+      "Crea Tagli Di Carne Di Drago Cruda (taglio).",
       "Ingredienti: Carne Di Drago Cruda"
      ],
      "depth": 2,
@@ -7185,7 +7185,7 @@
       "From: Raw Dragon Meat"
      ],
      "description_it": [
-      "Crea Carne di drago arrostita (smelting).",
+      "Crea Carne di drago arrostita (fusione).",
       "Ingredienti: Carne Di Drago Cruda"
      ],
      "depth": 2,
@@ -7223,7 +7223,7 @@
       "From: Roasted Shulker Meat"
      ],
      "description_it": [
-      "Crea Fetta Di Carne Di Shulker Arrosto (cutting).",
+      "Crea Fetta Di Carne Di Shulker Arrosto (taglio).",
       "Ingredienti: Carne Di Shulker Arrosto"
      ],
      "depth": 2,
@@ -7261,7 +7261,7 @@
       "From: Egg, Shulker Meat, Onion"
      ],
      "description_it": [
-      "Crea Shulker Omelette Mixture (crafting).",
+      "Crea Shulker Omelette Mixture (fabbricazione).",
       "Ingredienti: Uovo, Carne di Shulker, Cipolle"
      ],
      "depth": 2,
@@ -7301,7 +7301,7 @@
       "From: Raw Dragon Meat Cuts"
      ],
      "description_it": [
-      "Crea Tagli di carne di drago arrostiti (smoking).",
+      "Crea Tagli di carne di drago arrostiti (affumicatura).",
       "Ingredienti: Tagli Di Carne Di Drago Cruda"
      ],
      "depth": 3,
@@ -7339,7 +7339,7 @@
       "From: Chorus Fruit"
      ],
      "description_it": [
-      "Crea Grano di frutta di Chorus (cutting).",
+      "Crea Grano di frutta di Chorus (taglio).",
       "Ingredienti: Coro"
      ],
      "depth": 4,
@@ -7377,7 +7377,7 @@
       "From: Chorus Succulent, Chorus Fruit"
      ],
      "description_it": [
-      "Crea Salsa Ender (cooking).",
+      "Crea Salsa Ender (cottura).",
       "Ingredienti: Chorus Succulento, Coro"
      ],
      "depth": 4,
@@ -7416,7 +7416,7 @@
       "From: Ender Pearl"
      ],
      "description_it": [
-      "Crea Grano perla di ender (cutting).",
+      "Crea Grano perla di ender (taglio).",
       "Ingredienti: Perla di ender"
      ],
      "depth": 4,
@@ -7454,7 +7454,7 @@
       "From: Dragon Egg Shell, Popped Chorus Fruit"
      ],
      "description_it": [
-      "Crea Coltello a guscio d'uovo di drago (crafting).",
+      "Crea Coltello a guscio d'uovo di drago (fabbricazione).",
       "Ingredienti: Mezzo guscio d'uovo di drago, Coro scoppiato"
      ],
      "depth": 5,
@@ -7493,7 +7493,7 @@
       "From: End Stone, Popped Chorus Fruit"
      ],
      "description_it": [
-      "Crea Coltello di pietra dell'end (crafting).",
+      "Crea Coltello di pietra dell'end (fabbricazione).",
       "Ingredienti: Pietra dell'End, Coro scoppiato"
      ],
      "depth": 5,
@@ -7533,7 +7533,7 @@
       "From: Popped Chorus Fruit"
      ],
      "description_it": [
-      "Crea Coltello Viola (crafting).",
+      "Crea Coltello Viola (fabbricazione).",
       "Ingredienti: Coro scoppiato"
      ],
      "depth": 5,
@@ -7565,13 +7565,13 @@
      "ns": "ends_delight",
      "item": "ends_delight:raw_ender_sausage",
      "title": "Craft: Raw Ender Sausage",
-     "title_it": "Crea: Raw Ender Sausage",
+     "title_it": "Crea: Grezzo Ender Sausage",
      "description": [
       "Make Raw Ender Sausage (crafting).",
       "From: Raw Dragon Meat Cuts, Enderman Gristle, Chorus Sauce"
      ],
      "description_it": [
-      "Crea Raw Ender Sausage (crafting).",
+      "Crea Raw Ender Sausage (fabbricazione).",
       "Ingredienti: Tagli Di Carne Di Drago Cruda, Enderman Gristle, Salsa Ender"
      ],
      "depth": 5,
@@ -7612,7 +7612,7 @@
       "From: Non Hatchable Dragon Egg"
      ],
      "description_it": [
-      "Crea Uovo di drago liquido (cutting).",
+      "Crea Uovo di drago liquido (taglio).",
       "Ingredienti: Uovo di drago non covabile"
      ],
      "depth": 10,
@@ -7684,7 +7684,7 @@
       "From: The Watcher"
      ],
      "description_it": [
-      "Crea Empowered Remnant (smelting).",
+      "Crea Empowered Remnant (fusione).",
       "Ingredienti: The Watcher"
      ],
      "depth": 1,
@@ -7716,13 +7716,13 @@
      "ns": "simplyswords",
      "item": "simplyswords:gold_chakram",
      "title": "Craft: Gold Chakram",
-     "title_it": "Crea: Gold Chakram",
+     "title_it": "Crea: Oro Chakram",
      "description": [
       "Make Gold Chakram (crafting).",
       "From: Iron Nugget, Gold Ingot, Stick"
      ],
      "description_it": [
-      "Crea Gold Chakram (crafting).",
+      "Crea Gold Chakram (fabbricazione).",
       "Ingredienti: Pepita di ferro, Lingotto d'oro, Bastone"
      ],
      "depth": 3,
@@ -7758,13 +7758,13 @@
      "ns": "simplyswords",
      "item": "simplyswords:gold_cutlass",
      "title": "Craft: Gold Cutlass",
-     "title_it": "Crea: Gold Cutlass",
+     "title_it": "Crea: Oro Cutlass",
      "description": [
       "Make Gold Cutlass (crafting).",
       "From: Iron Nugget, Gold Ingot, Stick"
      ],
      "description_it": [
-      "Crea Gold Cutlass (crafting).",
+      "Crea Gold Cutlass (fabbricazione).",
       "Ingredienti: Pepita di ferro, Lingotto d'oro, Bastone"
      ],
      "depth": 3,
@@ -7800,13 +7800,13 @@
      "ns": "simplyswords",
      "item": "simplyswords:gold_glaive",
      "title": "Craft: Gold Glaive",
-     "title_it": "Crea: Gold Glaive",
+     "title_it": "Crea: Oro Glaive",
      "description": [
       "Make Gold Glaive (crafting).",
       "From: Gold Ingot, Stick"
      ],
      "description_it": [
-      "Crea Gold Glaive (crafting).",
+      "Crea Gold Glaive (fabbricazione).",
       "Ingredienti: Lingotto d'oro, Bastone"
      ],
      "depth": 3,
@@ -7840,13 +7840,13 @@
      "ns": "simplyswords",
      "item": "simplyswords:gold_halberd",
      "title": "Craft: Gold Halberd",
-     "title_it": "Crea: Gold Halberd",
+     "title_it": "Crea: Oro Halberd",
      "description": [
       "Make Gold Halberd (crafting).",
       "From: Gold Ingot, Iron Nugget, Stick"
      ],
      "description_it": [
-      "Crea Gold Halberd (crafting).",
+      "Crea Gold Halberd (fabbricazione).",
       "Ingredienti: Lingotto d'oro, Pepita di ferro, Bastone"
      ],
      "depth": 3,
@@ -7882,13 +7882,13 @@
      "ns": "simplyswords",
      "item": "simplyswords:gold_katana",
      "title": "Craft: Gold Katana",
-     "title_it": "Crea: Gold Katana",
+     "title_it": "Crea: Oro Katana",
      "description": [
       "Make Gold Katana (crafting).",
       "From: Stick, Gold Ingot"
      ],
      "description_it": [
-      "Crea Gold Katana (crafting).",
+      "Crea Gold Katana (fabbricazione).",
       "Ingredienti: Bastone, Lingotto d'oro"
      ],
      "depth": 3,
@@ -7922,13 +7922,13 @@
      "ns": "simplyswords",
      "item": "simplyswords:gold_rapier",
      "title": "Craft: Gold Rapier",
-     "title_it": "Crea: Gold Rapier",
+     "title_it": "Crea: Oro Rapier",
      "description": [
       "Make Gold Rapier (crafting).",
       "From: Gold Ingot, Stick"
      ],
      "description_it": [
-      "Crea Gold Rapier (crafting).",
+      "Crea Gold Rapier (fabbricazione).",
       "Ingredienti: Lingotto d'oro, Bastone"
      ],
      "depth": 3,
@@ -7962,13 +7962,13 @@
      "ns": "simplyswords",
      "item": "simplyswords:gold_sai",
      "title": "Craft: Gold Sai",
-     "title_it": "Crea: Gold Sai",
+     "title_it": "Crea: Oro Sai",
      "description": [
       "Make Gold Sai (crafting).",
       "From: Gold Ingot, Stick"
      ],
      "description_it": [
-      "Crea Gold Sai (crafting).",
+      "Crea Gold Sai (fabbricazione).",
       "Ingredienti: Lingotto d'oro, Bastone"
      ],
      "depth": 3,
@@ -8002,13 +8002,13 @@
      "ns": "simplyswords",
      "item": "simplyswords:gold_scythe",
      "title": "Craft: Gold Scythe",
-     "title_it": "Crea: Gold Scythe",
+     "title_it": "Crea: Oro Scythe",
      "description": [
       "Make Gold Scythe (crafting).",
       "From: Gold Ingot, Stick"
      ],
      "description_it": [
-      "Crea Gold Scythe (crafting).",
+      "Crea Gold Scythe (fabbricazione).",
       "Ingredienti: Lingotto d'oro, Bastone"
      ],
      "depth": 3,
@@ -8042,13 +8042,13 @@
      "ns": "simplyswords",
      "item": "simplyswords:gold_spear",
      "title": "Craft: Gold Spear",
-     "title_it": "Crea: Gold Spear",
+     "title_it": "Crea: Oro Spear",
      "description": [
       "Make Gold Spear (crafting).",
       "From: Gold Ingot, Stick"
      ],
      "description_it": [
-      "Crea Gold Spear (crafting).",
+      "Crea Gold Spear (fabbricazione).",
       "Ingredienti: Lingotto d'oro, Bastone"
      ],
      "depth": 3,
@@ -8088,7 +8088,7 @@
       "From: Diamond, Stick"
      ],
      "description_it": [
-      "Crea Diamond Sai (crafting).",
+      "Crea Diamond Sai (fabbricazione).",
       "Ingredienti: Diamante, Bastone"
      ],
      "depth": 17,
@@ -8122,13 +8122,13 @@
      "ns": "simplyswords",
      "item": "simplyswords:iron_chakram",
      "title": "Craft: Iron Chakram",
-     "title_it": "Crea: Iron Chakram",
+     "title_it": "Crea: Ferro Chakram",
      "description": [
       "Make Iron Chakram (crafting).",
       "From: Iron Nugget, Iron Ingot, Stick"
      ],
      "description_it": [
-      "Crea Iron Chakram (crafting).",
+      "Crea Iron Chakram (fabbricazione).",
       "Ingredienti: Pepita di ferro, Lingotto di ferro, Bastone"
      ],
      "depth": 17,
@@ -8164,13 +8164,13 @@
      "ns": "simplyswords",
      "item": "simplyswords:iron_glaive",
      "title": "Craft: Iron Glaive",
-     "title_it": "Crea: Iron Glaive",
+     "title_it": "Crea: Ferro Glaive",
      "description": [
       "Make Iron Glaive (crafting).",
       "From: Iron Ingot, Stick"
      ],
      "description_it": [
-      "Crea Iron Glaive (crafting).",
+      "Crea Iron Glaive (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Bastone"
      ],
      "depth": 17,
@@ -8204,13 +8204,13 @@
      "ns": "simplyswords",
      "item": "simplyswords:iron_katana",
      "title": "Craft: Iron Katana",
-     "title_it": "Crea: Iron Katana",
+     "title_it": "Crea: Ferro Katana",
      "description": [
       "Make Iron Katana (crafting).",
       "From: Stick, Iron Ingot"
      ],
      "description_it": [
-      "Crea Iron Katana (crafting).",
+      "Crea Iron Katana (fabbricazione).",
       "Ingredienti: Bastone, Lingotto di ferro"
      ],
      "depth": 17,
@@ -8244,13 +8244,13 @@
      "ns": "simplyswords",
      "item": "simplyswords:iron_longsword",
      "title": "Craft: Iron Longsword",
-     "title_it": "Crea: Iron Longsword",
+     "title_it": "Crea: Ferro Longsword",
      "description": [
       "Make Iron Longsword (crafting).",
       "From: Stick, Iron Ingot"
      ],
      "description_it": [
-      "Crea Iron Longsword (crafting).",
+      "Crea Iron Longsword (fabbricazione).",
       "Ingredienti: Bastone, Lingotto di ferro"
      ],
      "depth": 17,
@@ -8284,13 +8284,13 @@
      "ns": "simplyswords",
      "item": "simplyswords:iron_rapier",
      "title": "Craft: Iron Rapier",
-     "title_it": "Crea: Iron Rapier",
+     "title_it": "Crea: Ferro Rapier",
      "description": [
       "Make Iron Rapier (crafting).",
       "From: Iron Ingot, Stick"
      ],
      "description_it": [
-      "Crea Iron Rapier (crafting).",
+      "Crea Iron Rapier (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Bastone"
      ],
      "depth": 17,
@@ -8324,13 +8324,13 @@
      "ns": "simplyswords",
      "item": "simplyswords:iron_sai",
      "title": "Craft: Iron Sai",
-     "title_it": "Crea: Iron Sai",
+     "title_it": "Crea: Ferro Sai",
      "description": [
       "Make Iron Sai (crafting).",
       "From: Iron Ingot, Stick"
      ],
      "description_it": [
-      "Crea Iron Sai (crafting).",
+      "Crea Iron Sai (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Bastone"
      ],
      "depth": 17,
@@ -8364,13 +8364,13 @@
      "ns": "simplyswords",
      "item": "simplyswords:iron_scythe",
      "title": "Craft: Iron Scythe",
-     "title_it": "Crea: Iron Scythe",
+     "title_it": "Crea: Ferro Scythe",
      "description": [
       "Make Iron Scythe (crafting).",
       "From: Iron Ingot, Stick"
      ],
      "description_it": [
-      "Crea Iron Scythe (crafting).",
+      "Crea Iron Scythe (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Bastone"
      ],
      "depth": 17,
@@ -8404,13 +8404,13 @@
      "ns": "simplyswords",
      "item": "simplyswords:iron_spear",
      "title": "Craft: Iron Spear",
-     "title_it": "Crea: Iron Spear",
+     "title_it": "Crea: Ferro Spear",
      "description": [
       "Make Iron Spear (crafting).",
       "From: Iron Ingot, Stick"
      ],
      "description_it": [
-      "Crea Iron Spear (crafting).",
+      "Crea Iron Spear (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Bastone"
      ],
      "depth": 17,
@@ -8484,7 +8484,7 @@
       "From: Abyssal Amethyst, Totem of Undying"
      ],
      "description_it": [
-      "Crea Diadema Abissale (crafting).",
+      "Crea Diadema Abissale (fabbricazione).",
       "Ingredienti: Ametista Abissale, Totem dell'immortalità"
      ],
      "depth": 1,
@@ -8523,7 +8523,7 @@
       "From: Ship Graveyard Echo, Abyssal Amethyst, Maelstrom Vestige, Stick"
      ],
      "description_it": [
-      "Crea Dreadwake (crafting).",
+      "Crea Dreadwake (fabbricazione).",
       "Ingredienti: Eco del Cimitero delle Navi, Ametista Abissale, Maelstrom Vestige, Bastone"
      ],
      "depth": 2,
@@ -8564,7 +8564,7 @@
       "From: Sharp Bones, String, Stick"
      ],
      "description_it": [
-      "Crea Sciabola del Superstite (crafting).",
+      "Crea Sciabola del Superstite (fabbricazione).",
       "Ingredienti: Ossa Affilate, Cordicella, Bastone"
      ],
      "depth": 4,
@@ -8604,7 +8604,7 @@
       "From: Iron Ingot, Ship Graveyard Echo"
      ],
      "description_it": [
-      "Crea Stivali da Recuperatore (crafting).",
+      "Crea Stivali da Recuperatore (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Eco del Cimitero delle Navi"
      ],
      "depth": 17,
@@ -8643,7 +8643,7 @@
       "From: Leather, Iron Ingot, Ship Graveyard Echo"
      ],
      "description_it": [
-      "Crea Tuta da Recuperatore (crafting).",
+      "Crea Tuta da Recuperatore (fabbricazione).",
       "Ingredienti: Cuoio, Lingotto di ferro, Eco del Cimitero delle Navi"
      ],
      "depth": 17,
@@ -8683,7 +8683,7 @@
       "From: Ship Graveyard Echo, Leather, Iron Ingot"
      ],
      "description_it": [
-      "Crea Pantaloni da Recuperatore (crafting).",
+      "Crea Pantaloni da Recuperatore (fabbricazione).",
       "Ingredienti: Eco del Cimitero delle Navi, Cuoio, Lingotto di ferro"
      ],
      "depth": 17,
@@ -8723,7 +8723,7 @@
       "From: Ship Graveyard Echo, Abyssal Amethyst, Diamond, Stick"
      ],
      "description_it": [
-      "Crea Lama della Frattura (crafting).",
+      "Crea Lama della Frattura (fabbricazione).",
       "Ingredienti: Eco del Cimitero delle Navi, Ametista Abissale, Diamante, Bastone"
      ],
      "depth": 17,
@@ -8765,7 +8765,7 @@
       "From: Abyssal Amethyst, Diamond, Ship Graveyard Echo, Stick"
      ],
      "description_it": [
-      "Crea Spuntone della Frattura (crafting).",
+      "Crea Spuntone della Frattura (fabbricazione).",
       "Ingredienti: Ametista Abissale, Diamante, Eco del Cimitero delle Navi, Bastone"
      ],
      "depth": 17,
@@ -8807,7 +8807,7 @@
       "From: Esca, Iron Ingot, Fin, Stick"
      ],
      "description_it": [
-      "Crea Lama Terribile (crafting).",
+      "Crea Lama Terribile (fabbricazione).",
       "Ingredienti: Esca, Lingotto di ferro, Pinna, Bastone"
      ],
      "depth": 17,
@@ -8849,7 +8849,7 @@
       "From: Angler Fang, Iron Ingot, Fin, Stick"
      ],
      "description_it": [
-      "Crea Zanna Terribile (crafting).",
+      "Crea Zanna Terribile (fabbricazione).",
       "Ingredienti: Zanna di Rana Pescatrice, Lingotto di ferro, Pinna, Bastone"
      ],
      "depth": 17,
@@ -8891,7 +8891,7 @@
       "From: Red Dye, Netherite Leggings, String"
      ],
      "description_it": [
-      "Crea Pantaloni di Raijin (crafting).",
+      "Crea Pantaloni di Raijin (fabbricazione).",
       "Ingredienti: Colorante rosso, Gambiere di netherite, Cordicella"
      ],
      "depth": 4,
@@ -8931,7 +8931,7 @@
       "From: Block of Iron, Netherite Boots, Iron Ingot"
      ],
      "description_it": [
-      "Crea Stivali Sacri (crafting).",
+      "Crea Stivali Sacri (fabbricazione).",
       "Ingredienti: Blocco di ferro, Stivali di netherite, Lingotto di ferro"
      ],
      "depth": 17,
@@ -8972,7 +8972,7 @@
       "From: Block of Coal, Iron Boots, Iron Ingot"
      ],
      "description_it": [
-      "Crea Stivali O-Yoroi (crafting).",
+      "Crea Stivali O-Yoroi (fabbricazione).",
       "Ingredienti: Blocco di carbone, Stivali di ferro, Lingotto di ferro"
      ],
      "depth": 18,
@@ -9014,7 +9014,7 @@
       "From: Block of Coal, Iron Leggings, Block of Redstone"
      ],
      "description_it": [
-      "Crea Gambali O-Yoroi (crafting).",
+      "Crea Gambali O-Yoroi (fabbricazione).",
       "Ingredienti: Blocco di carbone, Gambiere di ferro, Blocco di redstone"
      ],
      "depth": 18,
@@ -9056,7 +9056,7 @@
       "From: Block of Lapis Lazuli, Block of Gold, Netherite Chestplate"
      ],
      "description_it": [
-      "Crea Corazza di Anubi (crafting).",
+      "Crea Corazza di Anubi (fabbricazione).",
       "Ingredienti: Blocco di lapislazzuli, Blocco d'oro, Corazza di netherite"
      ],
      "depth": 19,
@@ -9097,7 +9097,7 @@
       "From: Block of Gold, Netherite Boots, Block of Lapis Lazuli"
      ],
      "description_it": [
-      "Crea Bracciali alla Caviglia di Anubi (crafting).",
+      "Crea Bracciali alla Caviglia di Anubi (fabbricazione).",
       "Ingredienti: Blocco d'oro, Stivali di netherite, Blocco di lapislazzuli"
      ],
      "depth": 19,
@@ -9138,7 +9138,7 @@
       "From: Block of Gold, Block of Coal, Block of Lapis Lazuli, Netherite Helmet"
      ],
      "description_it": [
-      "Crea Copricapo di Anubi (crafting).",
+      "Crea Copricapo di Anubi (fabbricazione).",
       "Ingredienti: Blocco d'oro, Blocco di carbone, Blocco di lapislazzuli, Elmo di netherite"
      ],
      "depth": 19,
@@ -9181,7 +9181,7 @@
       "From: Block of Lapis Lazuli, Netherite Leggings, Block of Gold"
      ],
      "description_it": [
-      "Crea Shendyts di Anubi (crafting).",
+      "Crea Shendyts di Anubi (fabbricazione).",
       "Ingredienti: Blocco di lapislazzuli, Gambiere di netherite, Blocco d'oro"
      ],
      "depth": 19,
@@ -9222,7 +9222,7 @@
       "From: Block of Gold, Block of Iron, Netherite Chestplate"
      ],
      "description_it": [
-      "Crea Corazza Sacra (crafting).",
+      "Crea Corazza Sacra (fabbricazione).",
       "Ingredienti: Blocco d'oro, Blocco di ferro, Corazza di netherite"
      ],
      "depth": 19,
@@ -9263,7 +9263,7 @@
       "From: White Wool, Netherite Helmet, Block of Gold"
      ],
      "description_it": [
-      "Crea Elmo Sacro (crafting).",
+      "Crea Elmo Sacro (fabbricazione).",
       "Ingredienti: Lana bianca, Elmo di netherite, Blocco d'oro"
      ],
      "depth": 19,
@@ -9304,7 +9304,7 @@
       "From: Block of Iron, Netherite Leggings, Block of Gold"
      ],
      "description_it": [
-      "Crea Gambali Sacri (crafting).",
+      "Crea Gambali Sacri (fabbricazione).",
       "Ingredienti: Blocco di ferro, Gambiere di netherite, Blocco d'oro"
      ],
      "depth": 19,
@@ -9345,7 +9345,7 @@
       "From: Block of Gold, Iron Helmet, Block of Iron"
      ],
      "description_it": [
-      "Crea Elmo O-Yoroi (crafting).",
+      "Crea Elmo O-Yoroi (fabbricazione).",
       "Ingredienti: Blocco d'oro, Elmo di ferro, Blocco di ferro"
      ],
      "depth": 19,
@@ -9387,7 +9387,7 @@
       "From: Block of Gold, Diamond Boots, Gold Ingot"
      ],
      "description_it": [
-      "Crea Sandali di Faraone (crafting).",
+      "Crea Sandali di Faraone (fabbricazione).",
       "Ingredienti: Blocco d'oro, Stivali di diamante, Lingotto d'oro"
      ],
      "depth": 19,
@@ -9429,7 +9429,7 @@
       "From: Block of Lapis Lazuli, Diamond Helmet, Block of Gold"
      ],
      "description_it": [
-      "Crea Nemes di Faraone (crafting).",
+      "Crea Nemes di Faraone (fabbricazione).",
       "Ingredienti: Blocco di lapislazzuli, Elmo di diamante, Blocco d'oro"
      ],
      "depth": 19,
@@ -9471,7 +9471,7 @@
       "From: Block of Gold, Netherite Boots"
      ],
      "description_it": [
-      "Crea Sandali di Raijin (crafting).",
+      "Crea Sandali di Raijin (fabbricazione).",
       "Ingredienti: Blocco d'oro, Stivali di netherite"
      ],
      "depth": 19,
@@ -9510,7 +9510,7 @@
       "From: Gold Ingot, Block of Gold, Netherite Helmet"
      ],
      "description_it": [
-      "Crea Corni di Raijin (crafting).",
+      "Crea Corni di Raijin (fabbricazione).",
       "Ingredienti: Lingotto d'oro, Blocco d'oro, Elmo di netherite"
      ],
      "depth": 19,
@@ -9545,13 +9545,13 @@
      "ns": "block_factorys_bosses",
      "item": "block_factorys_bosses:ship_lantern",
      "title": "Craft: Ship Lantern",
-     "title_it": "Crea: Ship Lantern",
+     "title_it": "Crea: Nave Lantern",
      "description": [
       "Make Ship Lantern (crafting).",
       "From: Iron Ingot, Iron Nugget, Blaze Powder"
      ],
      "description_it": [
-      "Crea Ship Lantern (crafting).",
+      "Crea Ship Lantern (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Pepita di ferro, Polvere di blaze"
      ],
      "depth": 17,
@@ -9593,7 +9593,7 @@
       "From: String, Nether Quartz, Stick"
      ],
      "description_it": [
-      "Crea Nether Quartz Hatchet (crafting).",
+      "Crea Nether Quartz Hatchet (fabbricazione).",
       "Ingredienti: Cordicella, Quarzo del Nether, Bastone"
      ],
      "depth": 4,
@@ -9628,13 +9628,13 @@
      "ns": "garnished",
      "item": "garnished:molten_stew",
      "title": "Craft: Molten Stew",
-     "title_it": "Crea: Molten Stew",
+     "title_it": "Crea: Fuso Stufato",
      "description": [
       "Make Molten Stew (cooking).",
       "From: Torrid Blend, Molten Remnant, Magma Cream, Blaze Powder"
      ],
      "description_it": [
-      "Crea Molten Stew (cooking).",
+      "Crea Molten Stew (cottura).",
       "Ingredienti: Torrid Blend, Molten Remnant, Crema di magma, Polvere di blaze"
      ],
      "depth": 6,
@@ -9677,7 +9677,7 @@
       "From: Slimeball"
      ],
      "description_it": [
-      "Crea Stivali di slime (crafting).",
+      "Crea Stivali di slime (fabbricazione).",
       "Ingredienti: Palla di gelatina"
      ],
      "depth": 2,
@@ -9715,7 +9715,7 @@
       "From: Slimeball"
      ],
      "description_it": [
-      "Crea Elmo di slime (crafting).",
+      "Crea Elmo di slime (fabbricazione).",
       "Ingredienti: Palla di gelatina"
      ],
      "depth": 2,
@@ -9753,7 +9753,7 @@
       "From: Dark Oak Log"
      ],
      "description_it": [
-      "Crea Stivali di legno (crafting).",
+      "Crea Stivali di legno (fabbricazione).",
       "Ingredienti: Tronco di quercia scura"
      ],
      "depth": 2,
@@ -9791,7 +9791,7 @@
       "From: Bone"
      ],
      "description_it": [
-      "Crea Stivali d'ossa (crafting).",
+      "Crea Stivali d'ossa (fabbricazione).",
       "Ingredienti: Osso"
      ],
      "depth": 3,
@@ -9829,7 +9829,7 @@
       "From: Bone"
      ],
      "description_it": [
-      "Crea Corazza d'ossa (crafting).",
+      "Crea Corazza d'ossa (fabbricazione).",
       "Ingredienti: Osso"
      ],
      "depth": 3,
@@ -9867,7 +9867,7 @@
       "From: Bone"
      ],
      "description_it": [
-      "Crea Elmo d'ossa (crafting).",
+      "Crea Elmo d'ossa (fabbricazione).",
       "Ingredienti: Osso"
      ],
      "depth": 3,
@@ -9905,7 +9905,7 @@
       "From: Bone"
      ],
      "description_it": [
-      "Crea Gambali d'ossa (crafting).",
+      "Crea Gambali d'ossa (fabbricazione).",
       "Ingredienti: Osso"
      ],
      "depth": 3,
@@ -9943,7 +9943,7 @@
       "From: Blaze Powder, White Wool"
      ],
      "description_it": [
-      "Crea Stivali della veste (crafting).",
+      "Crea Stivali della veste (fabbricazione).",
       "Ingredienti: Polvere di blaze, Lana bianca"
      ],
      "depth": 3,
@@ -9983,7 +9983,7 @@
       "From: White Wool, Blaze Powder"
      ],
      "description_it": [
-      "Crea Tunica della veste (crafting).",
+      "Crea Tunica della veste (fabbricazione).",
       "Ingredienti: Lana bianca, Polvere di blaze"
      ],
      "depth": 3,
@@ -10023,7 +10023,7 @@
       "From: White Wool, Blaze Powder"
      ],
      "description_it": [
-      "Crea Cappuccio della veste (crafting).",
+      "Crea Cappuccio della veste (fabbricazione).",
       "Ingredienti: Lana bianca, Polvere di blaze"
      ],
      "depth": 3,
@@ -10063,7 +10063,7 @@
       "From: White Wool, Blaze Powder"
      ],
      "description_it": [
-      "Crea Pantaloni della veste (crafting).",
+      "Crea Pantaloni della veste (fabbricazione).",
       "Ingredienti: Lana bianca, Polvere di blaze"
      ],
      "depth": 3,
@@ -10103,7 +10103,7 @@
       "From: Gold Ingot, Robe Boots"
      ],
      "description_it": [
-      "Crea Stivali divini (crafting).",
+      "Crea Stivali divini (fabbricazione).",
       "Ingredienti: Lingotto d'oro, Stivali della veste"
      ],
      "depth": 4,
@@ -10143,7 +10143,7 @@
       "From: Nether Brick, Bone Boots"
      ],
      "description_it": [
-      "Crea Stivali di Wither (crafting).",
+      "Crea Stivali di Wither (fabbricazione).",
       "Ingredienti: Mattone del Nether, Stivali d'ossa"
      ],
      "depth": 4,
@@ -10183,7 +10183,7 @@
       "From: Gold Ingot, Emerald, Robe Helmet"
      ],
      "description_it": [
-      "Crea Elmo divino (crafting).",
+      "Crea Elmo divino (fabbricazione).",
       "Ingredienti: Lingotto d'oro, Smeraldo, Cappuccio della veste"
      ],
      "depth": 17,
@@ -10225,7 +10225,7 @@
       "From: Iron Ingot, Block of Iron"
      ],
      "description_it": [
-      "Crea Stivali pesanti (crafting).",
+      "Crea Stivali pesanti (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Blocco di ferro"
      ],
      "depth": 17,
@@ -10265,7 +10265,7 @@
       "From: Block of Iron, Iron Ingot"
      ],
      "description_it": [
-      "Crea Elmo pesante (crafting).",
+      "Crea Elmo pesante (fabbricazione).",
       "Ingredienti: Blocco di ferro, Lingotto di ferro"
      ],
      "depth": 17,
@@ -10301,11 +10301,11 @@
      "title": "Craft: Blaze Powder",
      "title_it": "Crea: Polvere di blaze",
      "description": [
-      "Make Blaze Powder (crushing).",
+      "Make Blaze Powder (cutting).",
       "From: Blaze Rod"
      ],
      "description_it": [
-      "Crea Polvere di blaze (crushing).",
+      "Crea Polvere di blaze (taglio).",
       "Ingredienti: Verga di blaze"
      ],
      "depth": 1,
@@ -10339,11 +10339,11 @@
      "title": "Craft: Netherite Scrap",
      "title_it": "Crea: Frammento di netherite",
      "description": [
-      "Make Netherite Scrap (clibano combustion).",
+      "Make Netherite Scrap (blasting).",
       "From: Ancient Debris"
      ],
      "description_it": [
-      "Crea Frammento di netherite (clibano combustion).",
+      "Crea Frammento di netherite (fusione in altoforno).",
       "Ingredienti: Detriti antichi"
      ],
      "depth": 1,
@@ -10377,12 +10377,12 @@
      "title": "Craft: Blaze Rod",
      "title_it": "Crea: Verga di blaze",
      "description": [
-      "Make Blaze Rod (compression molding).",
-      "From: Blaze Powder"
+      "Obtain Blaze Rod for your Age 6 workshop.",
+      "Explore the world or check the recipe viewer for available routes."
      ],
      "description_it": [
-      "Crea Verga di blaze (compression molding).",
-      "Ingredienti: Polvere di blaze"
+      "Ottieni Verga di blaze per la tua officina dell'Età Medievale.",
+      "Esplora il mondo o controlla il visualizzatore ricette per i metodi disponibili."
      ],
      "depth": 2,
      "ingredients": [
@@ -10419,7 +10419,7 @@
       "From: Netherite Ingot"
      ],
      "description_it": [
-      "Crea Blocco di netherite (crafting).",
+      "Crea Blocco di netherite (fabbricazione).",
       "Ingredienti: Lingotto di netherite"
      ],
      "depth": 2,
@@ -10451,13 +10451,13 @@
      "ns": "mutantmonsters",
      "item": "mutantmonsters:mutant_skeleton_arms",
      "title": "Craft: Mutant Skeleton Arms",
-     "title_it": "Crea: Mutant Skeleton Arms",
+     "title_it": "Crea: Mutant Scheletro Arms",
      "description": [
       "Make Mutant Skeleton Arms (crafting).",
       "From: Mutant Skeleton Shoulder Pad, Mutant Skeleton Limb"
      ],
      "description_it": [
-      "Crea Mutant Skeleton Arms (crafting).",
+      "Crea Mutant Skeleton Arms (fabbricazione).",
       "Ingredienti: Mutant Skeleton Shoulder Pad, Mutant Skeleton Limb"
      ],
      "depth": 1,
@@ -10490,13 +10490,13 @@
      "ns": "mutantmonsters",
      "item": "mutantmonsters:mutant_skeleton_boots",
      "title": "Craft: Mutant Skeleton Boots",
-     "title_it": "Crea: Mutant Skeleton Boots",
+     "title_it": "Crea: Mutant Scheletro Stivali",
      "description": [
       "Make Mutant Skeleton Boots (crafting).",
       "From: Mutant Skeleton Limb"
      ],
      "description_it": [
-      "Crea Mutant Skeleton Boots (crafting).",
+      "Crea Mutant Skeleton Boots (fabbricazione).",
       "Ingredienti: Mutant Skeleton Limb"
      ],
      "depth": 1,
@@ -10528,13 +10528,13 @@
      "ns": "mutantmonsters",
      "item": "mutantmonsters:mutant_skeleton_leggings",
      "title": "Craft: Mutant Skeleton Leggings",
-     "title_it": "Crea: Mutant Skeleton Leggings",
+     "title_it": "Crea: Mutant Scheletro Gambali",
      "description": [
       "Make Mutant Skeleton Leggings (crafting).",
       "From: Mutant Skeleton Pelvis, Mutant Skeleton Limb"
      ],
      "description_it": [
-      "Crea Mutant Skeleton Leggings (crafting).",
+      "Crea Mutant Skeleton Leggings (fabbricazione).",
       "Ingredienti: Mutant Skeleton Pelvis, Mutant Skeleton Limb"
      ],
      "depth": 1,
@@ -10567,13 +10567,13 @@
      "ns": "mutantmonsters",
      "item": "mutantmonsters:mutant_skeleton_rib_cage",
      "title": "Craft: Mutant Skeleton Rib Cage",
-     "title_it": "Crea: Mutant Skeleton Rib Cage",
+     "title_it": "Crea: Mutant Scheletro Rib Cage",
      "description": [
       "Make Mutant Skeleton Rib Cage (crafting).",
       "From: Mutant Skeleton Rib"
      ],
      "description_it": [
-      "Crea Mutant Skeleton Rib Cage (crafting).",
+      "Crea Mutant Skeleton Rib Cage (fabbricazione).",
       "Ingredienti: Mutant Skeleton Rib"
      ],
      "depth": 1,
@@ -10605,13 +10605,13 @@
      "ns": "mutantmonsters",
      "item": "mutantmonsters:mutant_skeleton_chestplate",
      "title": "Craft: Mutant Skeleton Chestplate",
-     "title_it": "Crea: Mutant Skeleton Chestplate",
+     "title_it": "Crea: Mutant Scheletro Corazza",
      "description": [
       "Make Mutant Skeleton Chestplate (crafting).",
       "From: Mutant Skeleton Arms, Mutant Skeleton Rib Cage"
      ],
      "description_it": [
-      "Crea Mutant Skeleton Chestplate (crafting).",
+      "Crea Mutant Skeleton Chestplate (fabbricazione).",
       "Ingredienti: Mutant Skeleton Arms, Mutant Skeleton Rib Cage"
      ],
      "depth": 2,
@@ -10651,7 +10651,7 @@
       "From: Iron Ingot, Creeper Shard"
      ],
      "description_it": [
-      "Crea Creeper Minion Tracker (crafting).",
+      "Crea Creeper Minion Tracker (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Creeper Shard"
      ],
      "depth": 17,
@@ -10690,7 +10690,7 @@
       "From: Steel Ingot, Stick"
      ],
      "description_it": [
-      "Crea Ascia d'acciaio medievale (crafting).",
+      "Crea Ascia d'acciaio medievale (fabbricazione).",
       "Ingredienti: Steel Ingot, Bastone"
      ],
      "depth": 11,
@@ -10730,7 +10730,7 @@
       "From: Steel Ingot"
      ],
      "description_it": [
-      "Crea Stivali d'acciaio medievale (crafting).",
+      "Crea Stivali d'acciaio medievale (fabbricazione).",
       "Ingredienti: Steel Ingot"
      ],
      "depth": 11,
@@ -10768,7 +10768,7 @@
       "From: Steel Ingot, Stick"
      ],
      "description_it": [
-      "Crea Pugnale d'acciaio medievale (crafting).",
+      "Crea Pugnale d'acciaio medievale (fabbricazione).",
       "Ingredienti: Steel Ingot, Bastone"
      ],
      "depth": 11,
@@ -10808,7 +10808,7 @@
       "From: Steel Ingot, Stick"
      ],
      "description_it": [
-      "Crea Alabarda d'acciaio medievale (crafting).",
+      "Crea Alabarda d'acciaio medievale (fabbricazione).",
       "Ingredienti: Steel Ingot, Bastone"
      ],
      "depth": 11,
@@ -10848,7 +10848,7 @@
       "From: Steel Ingot"
      ],
      "description_it": [
-      "Crea Elmo d'acciaio medievale (crafting).",
+      "Crea Elmo d'acciaio medievale (fabbricazione).",
       "Ingredienti: Steel Ingot"
      ],
      "depth": 11,
@@ -10886,7 +10886,7 @@
       "From: Steel Ingot, Stick"
      ],
      "description_it": [
-      "Crea Zappa d'acciaio medievale (crafting).",
+      "Crea Zappa d'acciaio medievale (fabbricazione).",
       "Ingredienti: Steel Ingot, Bastone"
      ],
      "depth": 11,
@@ -10926,7 +10926,7 @@
       "From: Steel Ingot, Stick"
      ],
      "description_it": [
-      "Crea Piccone d'acciaio medievale (crafting).",
+      "Crea Piccone d'acciaio medievale (fabbricazione).",
       "Ingredienti: Steel Ingot, Bastone"
      ],
      "depth": 11,
@@ -10966,7 +10966,7 @@
       "From: Steel Ingot, Stick"
      ],
      "description_it": [
-      "Crea Pala d'acciaio medievale (crafting).",
+      "Crea Pala d'acciaio medievale (fabbricazione).",
       "Ingredienti: Steel Ingot, Bastone"
      ],
      "depth": 11,
@@ -11006,7 +11006,7 @@
       "From: Steel Ingot, Stick"
      ],
      "description_it": [
-      "Crea Lancia d'acciaio medievale (crafting).",
+      "Crea Lancia d'acciaio medievale (fabbricazione).",
       "Ingredienti: Steel Ingot, Bastone"
      ],
      "depth": 11,
@@ -11046,7 +11046,7 @@
       "From: Steel Ingot, Stick"
      ],
      "description_it": [
-      "Crea Spada d'acciaio medievale (crafting).",
+      "Crea Spada d'acciaio medievale (fabbricazione).",
       "Ingredienti: Steel Ingot, Bastone"
      ],
      "depth": 11,
@@ -11086,7 +11086,7 @@
       "From: Nether Quartz, Netherrack"
      ],
      "description_it": [
-      "Crea Netherrack con Quarzo (crafting).",
+      "Crea Netherrack con Quarzo (fabbricazione).",
       "Ingredienti: Quarzo del Nether, Netherrack"
      ],
      "depth": 4,
@@ -11126,7 +11126,7 @@
       "From: Ghast Tear, Glass Bottle, Fermented Spider Eye, Iron Ingot, Upgrade Base, Blaze Rod"
      ],
      "description_it": [
-      "Crea Alchemy Upgrade (crafting).",
+      "Crea Alchemy Upgrade (fabbricazione).",
       "Ingredienti: Lacrima di ghast, Ampolla, Occhio di ragno fermentato, Lingotto di ferro, Upgrade Base, Verga di blaze"
      ],
      "depth": 18,
@@ -11172,7 +11172,7 @@
       "From: Ender Pearl, Iron Ingot, Upgrade Base, Lead"
      ],
      "description_it": [
-      "Crea Mob Catcher Upgrade (crafting).",
+      "Crea Mob Catcher Upgrade (fabbricazione).",
       "Ingredienti: Perla di ender, Lingotto di ferro, Upgrade Base, Guinzaglio"
      ],
      "depth": 18,
@@ -11214,7 +11214,7 @@
       "From: Block of Diamond, Leather"
      ],
      "description_it": [
-      "Crea Stack Upgrade Conversion: Tier 2 to Tier 3 (crafting).",
+      "Crea Stack Upgrade Conversion: Tier 2 to Tier 3 (fabbricazione).",
       "Ingredienti: Blocco di diamante, Cuoio"
      ],
      "depth": 18,
@@ -11253,7 +11253,7 @@
       "From: Diamond, Gold Ingot, Alchemy Upgrade, Redstone Dust"
      ],
      "description_it": [
-      "Crea Advanced Alchemy Upgrade (crafting).",
+      "Crea Advanced Alchemy Upgrade (fabbricazione).",
       "Ingredienti: Diamante, Lingotto d'oro, Alchemy Upgrade, Polvere di redstone"
      ],
      "depth": 19,
@@ -11290,13 +11290,13 @@
      "ns": "sophisticatedbackpacks",
      "item": "sophisticatedbackpacks:advanced_pump_upgrade",
      "title": "Craft: Advanced Pump Upgrade (Sophisticated Backpacks)",
-     "title_it": "Crea: Advanced Pump Upgrade (Sophisticated Backpacks)",
+     "title_it": "Crea: Advanced Pompa Upgrade (Sophisticated Backpacks)",
      "description": [
       "Make Advanced Pump Upgrade (crafting).",
       "From: Diamond, Dispenser, Gold Ingot, Pump Upgrade, Redstone Dust"
      ],
      "description_it": [
-      "Crea Advanced Pump Upgrade (crafting).",
+      "Crea Advanced Pump Upgrade (fabbricazione).",
       "Ingredienti: Diamante, Distributore, Lingotto d'oro, Pump Upgrade, Polvere di redstone"
      ],
      "depth": 19,
@@ -11340,7 +11340,7 @@
       "From: Block of Diamond, Stack Upgrade Conversion: Starter Tier to Tier 2"
      ],
      "description_it": [
-      "Crea Stack Upgrade Conversion: Starter Tier to Tier 3 (crafting).",
+      "Crea Stack Upgrade Conversion: Starter Tier to Tier 3 (fabbricazione).",
       "Ingredienti: Blocco di diamante, Stack Upgrade Conversion: Starter Tier to Tier 2"
      ],
      "depth": 20,
@@ -11373,13 +11373,13 @@
      "ns": "sophisticatedbackpacks",
      "item": "sophisticatedbackpacks:gold_backpack",
      "title": "Craft: Gold Backpack",
-     "title_it": "Crea: Gold Backpack",
+     "title_it": "Crea: Oro Backpack",
      "description": [
       "Make Gold Backpack (crafting).",
       "From: Gold Ingot, Iron Backpack"
      ],
      "description_it": [
-      "Crea Gold Backpack (crafting).",
+      "Crea Gold Backpack (fabbricazione).",
       "Ingredienti: Lingotto d'oro, Iron Backpack"
      ],
      "depth": 23,
@@ -11419,7 +11419,7 @@
       "From: Block of Diamond, Stack Upgrade Tier 2"
      ],
      "description_it": [
-      "Crea Stack Upgrade Tier 3 (crafting).",
+      "Crea Stack Upgrade Tier 3 (fabbricazione).",
       "Ingredienti: Blocco di diamante, Stack Upgrade Tier 2"
      ],
      "depth": 23,
@@ -11453,13 +11453,13 @@
      "ns": "waystones",
      "item": "waystones:blank_scroll",
      "title": "Craft: Blank Scroll",
-     "title_it": "Crea: Blank Scroll",
+     "title_it": "Crea: Blank Pergamena",
      "description": [
       "Make Blank Scroll (crafting).",
       "From: Gold Nugget, Feather, Paper"
      ],
      "description_it": [
-      "Crea Blank Scroll (crafting).",
+      "Crea Blank Scroll (fabbricazione).",
       "Ingredienti: Pepita d'oro, Piuma, Carta"
      ],
      "depth": 5,
@@ -11500,7 +11500,7 @@
       "From: Gold Nugget, Ink Sac, Paper"
      ],
      "description_it": [
-      "Crea Pergamena del ritorno (crafting).",
+      "Crea Pergamena del ritorno (fabbricazione).",
       "Ingredienti: Pepita d'oro, Sacca d'inchiostro, Carta"
      ],
      "depth": 5,
@@ -11541,7 +11541,7 @@
       "From: Gold Nugget, Ink Sac, Ender Pearl, Paper"
      ],
      "description_it": [
-      "Crea Pergamena del teletrasporto (crafting).",
+      "Crea Pergamena del teletrasporto (fabbricazione).",
       "Ingredienti: Pepita d'oro, Sacca d'inchiostro, Perla di ender, Carta"
      ],
      "depth": 5,
@@ -11577,13 +11577,13 @@
      "ns": "waystones",
      "item": "waystones:dormant_shard",
      "title": "Craft: Dormant Shard",
-     "title_it": "Crea: Dormant Shard",
+     "title_it": "Crea: Dormant Frammento",
      "description": [
       "Make Dormant Shard (crafting).",
       "From: Warp Dust, Flint"
      ],
      "description_it": [
-      "Crea Dormant Shard (crafting).",
+      "Crea Dormant Shard (fabbricazione).",
       "Ingredienti: Polvere del teletrasporto, Selce"
      ],
      "depth": 7,
@@ -11622,7 +11622,7 @@
       "From: Stone Bricks, Warp Dust, Dormant Shard"
      ],
      "description_it": [
-      "Crea Placca del teletrasporto (crafting).",
+      "Crea Placca del teletrasporto (fabbricazione).",
       "Ingredienti: Mattoni di pietra, Polvere del teletrasporto, Dormant Shard"
      ],
      "depth": 8,
@@ -11663,7 +11663,7 @@
       "From: Red Dye, Stone Bricks, Warp Stone, Polished Andesite"
      ],
      "description_it": [
-      "Crea Red Portstone (crafting).",
+      "Crea Red Portstone (fabbricazione).",
       "Ingredienti: Colorante rosso, Mattoni di pietra, Pietra del viaggio rapido, Andesite levigata"
      ],
      "depth": 18,
@@ -11704,7 +11704,7 @@
       "From: Stone Bricks, Red Dye, Warp Stone, Obsidian"
      ],
      "description_it": [
-      "Crea Pietra miliare condivisa rossa (crafting).",
+      "Crea Pietra miliare condivisa rossa (fabbricazione).",
       "Ingredienti: Mattoni di pietra, Colorante rosso, Pietra del viaggio rapido, Ossidiana"
      ],
      "depth": 18,
@@ -11746,7 +11746,7 @@
       "From: Chiseled Sandstone, Warp Stone, Obsidian"
      ],
      "description_it": [
-      "Crea Pietra miliare desertica (crafting).",
+      "Crea Pietra miliare desertica (fabbricazione).",
       "Ingredienti: Arenaria cesellata, Pietra del viaggio rapido, Ossidiana"
      ],
      "depth": 18,
@@ -11786,7 +11786,7 @@
       "From: Stone Bricks, Warp Stone, Obsidian"
      ],
      "description_it": [
-      "Crea Pietra miliare (crafting).",
+      "Crea Pietra miliare (fabbricazione).",
       "Ingredienti: Mattoni di pietra, Pietra del viaggio rapido, Ossidiana"
      ],
      "depth": 18,
@@ -11827,7 +11827,7 @@
       "From: Waystone, Vines"
      ],
      "description_it": [
-      "Crea Pietra miliare muschiosa (crafting).",
+      "Crea Pietra miliare muschiosa (fabbricazione).",
       "Ingredienti: Pietra miliare, Rampicante"
      ],
      "depth": 19,
@@ -12038,7 +12038,7 @@
      "ns": "undergarden",
      "item": "undergarden:cloggrum_ingot",
      "title": "Gather: Cloggrum Ingot",
-     "title_it": "Raccogli: Cloggrum Ingot",
+     "title_it": "Raccogli: Cloggrum Lingotto",
      "description": [
       "Collect 8 Cloggrum Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -12074,7 +12074,7 @@
      "ns": "undergarden",
      "item": "undergarden:forgotten_ingot",
      "title": "Gather: Forgotten Ingot",
-     "title_it": "Raccogli: Forgotten Ingot",
+     "title_it": "Raccogli: Dimenticato Lingotto",
      "description": [
       "Collect 8 Forgotten Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -12110,7 +12110,7 @@
      "ns": "undergarden",
      "item": "undergarden:froststeel_ingot",
      "title": "Gather: Froststeel Ingot",
-     "title_it": "Raccogli: Froststeel Ingot",
+     "title_it": "Raccogli: Froststeel Lingotto",
      "description": [
       "Collect 8 Froststeel Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -12146,7 +12146,7 @@
      "ns": "undergarden",
      "item": "undergarden:raw_cloggrum",
      "title": "Gather: Raw Cloggrum",
-     "title_it": "Raccogli: Raw Cloggrum",
+     "title_it": "Raccogli: Grezzo Cloggrum",
      "description": [
       "Collect 8 Raw Cloggrum.",
       "Raw materials feed every recipe of this Age."
@@ -12182,7 +12182,7 @@
      "ns": "undergarden",
      "item": "undergarden:raw_froststeel",
      "title": "Gather: Raw Froststeel",
-     "title_it": "Raccogli: Raw Froststeel",
+     "title_it": "Raccogli: Grezzo Froststeel",
      "description": [
       "Collect 8 Raw Froststeel.",
       "Raw materials feed every recipe of this Age."
@@ -12218,7 +12218,7 @@
      "ns": "undergarden",
      "item": "undergarden:regalium_crystal",
      "title": "Gather: Regalium Crystal",
-     "title_it": "Raccogli: Regalium Crystal",
+     "title_it": "Raccogli: Regalium Cristallo",
      "description": [
       "Collect 4 Regalium Crystal.",
       "Raw materials feed every recipe of this Age."
@@ -12290,7 +12290,7 @@
      "ns": "undergarden",
      "item": "undergarden:utherium_crystal",
      "title": "Gather: Utherium Crystal",
-     "title_it": "Raccogli: Utherium Crystal",
+     "title_it": "Raccogli: Utherium Cristallo",
      "description": [
       "Collect 4 Utherium Crystal.",
       "Raw materials feed every recipe of this Age."
@@ -12396,16 +12396,16 @@
      "age": 6,
      "ns": "aquamirae",
      "entity": "aquamirae:captain_cornelia",
-     "boss": false,
-     "title": "Hunt: Ghost of Captain Cornelia",
-     "title_it": "Caccia: Fantasma di Capitan Cornelia",
+     "boss": true,
+     "title": "Defeat Ghost of Captain Cornelia",
+     "title_it": "Sconfiggi Fantasma di Capitan Cornelia",
      "description": [
-      "Defeat 5 Ghost of Captain Cornelia.",
-      "Hostile creatures guard the best resources."
+      "Defeat Ghost of Captain Cornelia.",
+      "Prepare armor and food before you go."
      ],
      "description_it": [
-      "Sconfiggi 5 Fantasma di Capitan Cornelia.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Sconfiggi Fantasma di Capitan Cornelia.",
+      "Prepara armatura e cibo prima di partire."
      ],
      "depth": 0,
      "ingredients": [],
@@ -12413,13 +12413,13 @@
       {
        "type": "kill",
        "entity": "aquamirae:captain_cornelia",
-       "count": 5
+       "count": 1
       }
      ],
      "rewards": [
       {
        "type": "xp",
-       "amount": 26
+       "amount": 120
       }
      ],
      "depends_on": [
@@ -12618,16 +12618,16 @@
      "age": 6,
      "ns": "legendary_monsters",
      "entity": "legendary_monsters:ancient_guardian",
-     "boss": false,
-     "title": "Hunt: Ancient Guardian",
-     "title_it": "Caccia: Ancient Guardian",
+     "boss": true,
+     "title": "Defeat Ancient Guardian",
+     "title_it": "Sconfiggi Antico Guardiano",
      "description": [
-      "Defeat 5 Ancient Guardian.",
-      "Hostile creatures guard the best resources."
+      "Defeat Ancient Guardian.",
+      "Prepare armor and food before you go."
      ],
      "description_it": [
-      "Sconfiggi 5 Ancient Guardian.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Sconfiggi Antico Guardiano.",
+      "Prepara armatura e cibo prima di partire."
      ],
      "depth": 0,
      "ingredients": [],
@@ -12635,13 +12635,13 @@
       {
        "type": "kill",
        "entity": "legendary_monsters:ancient_guardian",
-       "count": 5
+       "count": 1
       }
      ],
      "rewards": [
       {
        "type": "xp",
-       "amount": 26
+       "amount": 120
       }
      ],
      "depends_on": [
@@ -12694,7 +12694,7 @@
      "entity": "legendary_monsters:beheaded_knight",
      "boss": false,
      "title": "Hunt: Beheaded Knight",
-     "title_it": "Caccia: Beheaded Knight",
+     "title_it": "Caccia: Beheaded Cavaliere",
      "description": [
       "Defeat 5 Beheaded Knight.",
       "Hostile creatures guard the best resources."
@@ -12916,7 +12916,7 @@
      "entity": "legendary_monsters:flameborn_guard",
      "boss": false,
      "title": "Hunt: Flameborn Guard",
-     "title_it": "Caccia: Flameborn Guard",
+     "title_it": "Caccia: Flameborn Guardia",
      "description": [
       "Defeat 5 Flameborn Guard.",
       "Hostile creatures guard the best resources."
@@ -12953,7 +12953,7 @@
      "entity": "legendary_monsters:flameborn_warrior",
      "boss": false,
      "title": "Hunt: Flameborn Warrior",
-     "title_it": "Caccia: Flameborn Warrior",
+     "title_it": "Caccia: Flameborn Guerriero",
      "description": [
       "Defeat 5 Flameborn Warrior.",
       "Hostile creatures guard the best resources."
@@ -13062,16 +13062,16 @@
      "age": 6,
      "ns": "legendary_monsters",
      "entity": "legendary_monsters:frostbitten_golem",
-     "boss": false,
-     "title": "Hunt: Frostbitten Golem",
-     "title_it": "Caccia: Frostbitten Golem",
+     "boss": true,
+     "title": "Defeat Frostbitten Golem",
+     "title_it": "Sconfiggi Frostbitten Golem",
      "description": [
-      "Defeat 5 Frostbitten Golem.",
-      "Hostile creatures guard the best resources."
+      "Defeat Frostbitten Golem.",
+      "Prepare armor and food before you go."
      ],
      "description_it": [
-      "Sconfiggi 5 Frostbitten Golem.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Sconfiggi Frostbitten Golem.",
+      "Prepara armatura e cibo prima di partire."
      ],
      "depth": 0,
      "ingredients": [],
@@ -13079,13 +13079,13 @@
       {
        "type": "kill",
        "entity": "legendary_monsters:frostbitten_golem",
-       "count": 5
+       "count": 1
       }
      ],
      "rewards": [
       {
        "type": "xp",
-       "amount": 26
+       "amount": 120
       }
      ],
      "depends_on": [
@@ -13101,7 +13101,7 @@
      "entity": "legendary_monsters:guard",
      "boss": false,
      "title": "Hunt: Guard",
-     "title_it": "Caccia: Guard",
+     "title_it": "Caccia: Guardia",
      "description": [
       "Defeat 5 Guard.",
       "Hostile creatures guard the best resources."
@@ -13138,7 +13138,7 @@
      "entity": "legendary_monsters:haunted_guard",
      "boss": false,
      "title": "Hunt: Haunted Guard",
-     "title_it": "Caccia: Haunted Guard",
+     "title_it": "Caccia: Infestato Guardia",
      "description": [
       "Defeat 5 Haunted Guard.",
       "Hostile creatures guard the best resources."
@@ -13175,7 +13175,7 @@
      "entity": "legendary_monsters:haunted_knight",
      "boss": false,
      "title": "Hunt: Haunted Knight",
-     "title_it": "Caccia: Haunted Knight",
+     "title_it": "Caccia: Infestato Cavaliere",
      "description": [
       "Defeat 5 Haunted Knight.",
       "Hostile creatures guard the best resources."
@@ -13249,7 +13249,7 @@
      "entity": "legendary_monsters:knights_armor",
      "boss": false,
      "title": "Hunt: Knight",
-     "title_it": "Caccia: Knight",
+     "title_it": "Caccia: Cavaliere",
      "description": [
       "Defeat 5 Knight.",
       "Hostile creatures guard the best resources."
@@ -13354,43 +13354,6 @@
     },
     {
      "kind": "bestiary",
-     "key": "cx_k_legendary_monsters_overgrown_colossus",
-     "age": 6,
-     "ns": "legendary_monsters",
-     "entity": "legendary_monsters:overgrown_colossus",
-     "boss": false,
-     "title": "Hunt: Overgrown Colossus",
-     "title_it": "Caccia: Overgrown Colossus",
-     "description": [
-      "Defeat 5 Overgrown Colossus.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Overgrown Colossus.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "legendary_monsters:overgrown_colossus",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 26
-      }
-     ],
-     "depends_on": [
-      "cx_a06_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
      "key": "cx_k_legendary_monsters_posessed_paladin",
      "age": 6,
      "ns": "legendary_monsters",
@@ -13434,7 +13397,7 @@
      "entity": "legendary_monsters:resurrected_knight",
      "boss": false,
      "title": "Hunt: Resurrected Knight",
-     "title_it": "Caccia: Resurrected Knight",
+     "title_it": "Caccia: Resurrected Cavaliere",
      "description": [
       "Defeat 5 Resurrected Knight.",
       "Hostile creatures guard the best resources."
@@ -13545,7 +13508,7 @@
      "entity": "legendary_monsters:spiky_bug",
      "boss": false,
      "title": "Hunt: Spiky Worm",
-     "title_it": "Caccia: Spiky Worm",
+     "title_it": "Caccia: Spiky Verme",
      "description": [
       "Defeat 5 Spiky Worm.",
       "Hostile creatures guard the best resources."
@@ -13728,16 +13691,16 @@
      "age": 6,
      "ns": "legendary_monsters",
      "entity": "legendary_monsters:withered_abomination",
-     "boss": false,
-     "title": "Hunt: Withered Abomination",
-     "title_it": "Caccia: Withered Abomination",
+     "boss": true,
+     "title": "Defeat Withered Abomination",
+     "title_it": "Sconfiggi Avvizzito Abomination",
      "description": [
-      "Defeat 5 Withered Abomination.",
-      "Hostile creatures guard the best resources."
+      "Defeat Withered Abomination.",
+      "Prepare armor and food before you go."
      ],
      "description_it": [
-      "Sconfiggi 5 Withered Abomination.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Sconfiggi Avvizzito Abomination.",
+      "Prepara armatura e cibo prima di partire."
      ],
      "depth": 0,
      "ingredients": [],
@@ -13745,13 +13708,13 @@
       {
        "type": "kill",
        "entity": "legendary_monsters:withered_abomination",
-       "count": 5
+       "count": 1
       }
      ],
      "rewards": [
       {
        "type": "xp",
-       "amount": 26
+       "amount": 120
       }
      ],
      "depends_on": [
@@ -14211,7 +14174,7 @@
      "entity": "mutantmonsters:mutant_skeleton",
      "boss": false,
      "title": "Hunt: Mutant Skeleton",
-     "title_it": "Caccia: Mutant Skeleton",
+     "title_it": "Caccia: Mutant Scheletro",
      "description": [
       "Defeat 5 Mutant Skeleton.",
       "Hostile creatures guard the best resources."
@@ -14248,7 +14211,7 @@
      "entity": "mutantmonsters:mutant_zombie",
      "boss": false,
      "title": "Hunt: Mutant Zombie",
-     "title_it": "Caccia: Mutant Zombie",
+     "title_it": "Caccia: Mutant Zombi",
      "description": [
       "Defeat 5 Mutant Zombie.",
       "Hostile creatures guard the best resources."
@@ -14433,7 +14396,7 @@
      "entity": "undergarden:forgotten",
      "boss": false,
      "title": "Hunt: Forgotten (The Undergarden)",
-     "title_it": "Caccia: Forgotten (The Undergarden)",
+     "title_it": "Caccia: Dimenticato (The Undergarden)",
      "description": [
       "Defeat 5 Forgotten.",
       "Hostile creatures guard the best resources."
@@ -14470,7 +14433,7 @@
      "entity": "undergarden:forgotten_guardian",
      "boss": true,
      "title": "Defeat Forgotten Guardian",
-     "title_it": "Sconfiggi Forgotten Guardian",
+     "title_it": "Sconfiggi Dimenticato Guardiano",
      "description": [
       "Defeat Forgotten Guardian.",
       "Prepare armor and food before you go."
@@ -14843,7 +14806,7 @@
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Abisso Cristallino (The Nether).",
+      "Trova il bioma Abisso Cristallino (Nether).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -14879,7 +14842,7 @@
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Erupting Inferno (The Nether).",
+      "Trova il bioma Erupting Inferno (Nether).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -14915,7 +14878,7 @@
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Sottobosco (The Nether).",
+      "Trova il bioma Sottobosco (Nether).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -14951,7 +14914,7 @@
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Mucchio Viscerale (The Nether).",
+      "Trova il bioma Mucchio Viscerale (Nether).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -14981,13 +14944,13 @@
      "biome": "biomesoplenty:withered_abyss",
      "dimension": "minecraft:the_nether",
      "title": "Discover: Withered Abyss",
-     "title_it": "Scopri: Withered Abyss",
+     "title_it": "Scopri: Avvizzito Abyss",
      "description": [
       "Find the Withered Abyss biome (The Nether).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Withered Abyss (The Nether).",
+      "Trova il bioma Withered Abyss (Nether).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -15023,7 +14986,7 @@
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Ash Barrens (The Nether).",
+      "Trova il bioma Ash Barrens (Nether).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -15053,13 +15016,13 @@
      "biome": "incendium:infernal_dunes",
      "dimension": "minecraft:the_nether",
      "title": "Discover: Infernal Dunes",
-     "title_it": "Scopri: Infernal Dunes",
+     "title_it": "Scopri: Infernal Dune",
      "description": [
       "Find the Infernal Dunes biome (The Nether).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Infernal Dunes (The Nether).",
+      "Trova il bioma Infernal Dunes (Nether).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -15089,13 +15052,13 @@
      "biome": "incendium:inverted_forest",
      "dimension": "minecraft:the_nether",
      "title": "Discover: Inverted Forest",
-     "title_it": "Scopri: Inverted Forest",
+     "title_it": "Scopri: Inverted Foresta",
      "description": [
       "Find the Inverted Forest biome (The Nether).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Inverted Forest (The Nether).",
+      "Trova il bioma Inverted Forest (Nether).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -15131,7 +15094,7 @@
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Quartz Flats (The Nether).",
+      "Trova il bioma Quartz Flats (Nether).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -15161,13 +15124,13 @@
      "biome": "incendium:toxic_heap",
      "dimension": "minecraft:the_nether",
      "title": "Discover: Toxic Heap",
-     "title_it": "Scopri: Toxic Heap",
+     "title_it": "Scopri: Tossico Heap",
      "description": [
       "Find the Toxic Heap biome (The Nether).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Toxic Heap (The Nether).",
+      "Trova il bioma Toxic Heap (Nether).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -15197,13 +15160,13 @@
      "biome": "incendium:volcanic_deltas",
      "dimension": "minecraft:the_nether",
      "title": "Discover: Volcanic Deltas",
-     "title_it": "Scopri: Volcanic Deltas",
+     "title_it": "Scopri: Vulcanico Deltas",
      "description": [
       "Find the Volcanic Deltas biome (The Nether).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Volcanic Deltas (The Nether).",
+      "Trova il bioma Volcanic Deltas (Nether).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -15233,13 +15196,13 @@
      "biome": "incendium:weeping_valley",
      "dimension": "minecraft:the_nether",
      "title": "Discover: Weeping Valley",
-     "title_it": "Scopri: Weeping Valley",
+     "title_it": "Scopri: Weeping Valle",
      "description": [
       "Find the Weeping Valley biome (The Nether).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Weeping Valley (The Nether).",
+      "Trova il bioma Weeping Valley (Nether).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -15269,13 +15232,13 @@
      "biome": "incendium:withered_forest",
      "dimension": "minecraft:the_nether",
      "title": "Discover: Withered Forest",
-     "title_it": "Scopri: Withered Forest",
+     "title_it": "Scopri: Avvizzito Foresta",
      "description": [
       "Find the Withered Forest biome (The Nether).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Withered Forest (The Nether).",
+      "Trova il bioma Withered Forest (Nether).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -15311,7 +15274,7 @@
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Delta di basalto (The Nether).",
+      "Trova il bioma Delta di basalto (Nether).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -15347,7 +15310,7 @@
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Foresta cremisi (The Nether).",
+      "Trova il bioma Foresta cremisi (Nether).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -15383,7 +15346,7 @@
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Distese del Nether (The Nether).",
+      "Trova il bioma Distese del Nether (Nether).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -15419,7 +15382,7 @@
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Valle delle anime (The Nether).",
+      "Trova il bioma Valle delle anime (Nether).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -15455,7 +15418,7 @@
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Foresta distorta (The Nether).",
+      "Trova il bioma Foresta distorta (Nether).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -15485,7 +15448,7 @@
      "biome": "undergarden:ancient_sea",
      "dimension": "undergarden:undergarden",
      "title": "Discover: Ancient Sea",
-     "title_it": "Scopri: Ancient Sea",
+     "title_it": "Scopri: Antico Mare",
      "description": [
       "Find the Ancient Sea biome (Undergarden).",
       "Nature's Compass can point the way."
@@ -15557,7 +15520,7 @@
      "biome": "undergarden:blood_mushroom_bog",
      "dimension": "undergarden:undergarden",
      "title": "Discover: Blood Mushroom Bog",
-     "title_it": "Scopri: Blood Mushroom Bog",
+     "title_it": "Scopri: Blood Mushroom Torbiera",
      "description": [
       "Find the Blood Mushroom Bog biome (Undergarden).",
       "Nature's Compass can point the way."
@@ -15593,7 +15556,7 @@
      "biome": "undergarden:dead_sea",
      "dimension": "undergarden:undergarden",
      "title": "Discover: Dead Sea",
-     "title_it": "Scopri: Dead Sea",
+     "title_it": "Scopri: Dead Mare",
      "description": [
       "Find the Dead Sea biome (Undergarden).",
       "Nature's Compass can point the way."
@@ -15629,7 +15592,7 @@
      "biome": "undergarden:dense_forest",
      "dimension": "undergarden:undergarden",
      "title": "Discover: Dense Forest",
-     "title_it": "Scopri: Dense Forest",
+     "title_it": "Scopri: Dense Foresta",
      "description": [
       "Find the Dense Forest biome (Undergarden).",
       "Nature's Compass can point the way."
@@ -15701,7 +15664,7 @@
      "biome": "undergarden:forgotten_field",
      "dimension": "undergarden:undergarden",
      "title": "Discover: Forgotten Field",
-     "title_it": "Scopri: Forgotten Field",
+     "title_it": "Scopri: Dimenticato Campo",
      "description": [
       "Find the Forgotten Field biome (Undergarden).",
       "Nature's Compass can point the way."
@@ -15773,7 +15736,7 @@
      "biome": "undergarden:frosty_smogstem_forest",
      "dimension": "undergarden:undergarden",
      "title": "Discover: Frosty Smogstem Forest",
-     "title_it": "Scopri: Frosty Smogstem Forest",
+     "title_it": "Scopri: Frosty Smogstem Foresta",
      "description": [
       "Find the Frosty Smogstem Forest biome (Undergarden).",
       "Nature's Compass can point the way."
@@ -15845,7 +15808,7 @@
      "biome": "undergarden:icy_sea",
      "dimension": "undergarden:undergarden",
      "title": "Discover: Icy Sea (The Undergarden)",
-     "title_it": "Scopri: Icy Sea (The Undergarden)",
+     "title_it": "Scopri: Ghiacciato Mare (The Undergarden)",
      "description": [
       "Find the Icy Sea biome (Undergarden).",
       "Nature's Compass can point the way."
@@ -15881,7 +15844,7 @@
      "biome": "undergarden:indigo_mushroom_bog",
      "dimension": "undergarden:undergarden",
      "title": "Discover: Indigo Mushroom Bog",
-     "title_it": "Scopri: Indigo Mushroom Bog",
+     "title_it": "Scopri: Indigo Mushroom Torbiera",
      "description": [
       "Find the Indigo Mushroom Bog biome (Undergarden).",
       "Nature's Compass can point the way."
@@ -15953,7 +15916,7 @@
      "biome": "undergarden:ink_mushroom_bog",
      "dimension": "undergarden:undergarden",
      "title": "Discover: Ink Mushroom Bog",
-     "title_it": "Scopri: Ink Mushroom Bog",
+     "title_it": "Scopri: Ink Mushroom Torbiera",
      "description": [
       "Find the Ink Mushroom Bog biome (Undergarden).",
       "Nature's Compass can point the way."
@@ -15989,7 +15952,7 @@
      "biome": "undergarden:puff_mushroom_forest",
      "dimension": "undergarden:undergarden",
      "title": "Discover: Puff Mushroom Forest",
-     "title_it": "Scopri: Puff Mushroom Forest",
+     "title_it": "Scopri: Puff Mushroom Foresta",
      "description": [
       "Find the Puff Mushroom Forest biome (Undergarden).",
       "Nature's Compass can point the way."
@@ -16061,7 +16024,7 @@
      "biome": "undergarden:smogstem_forest",
      "dimension": "undergarden:undergarden",
      "title": "Discover: Smogstem Forest",
-     "title_it": "Scopri: Smogstem Forest",
+     "title_it": "Scopri: Smogstem Foresta",
      "description": [
       "Find the Smogstem Forest biome (Undergarden).",
       "Nature's Compass can point the way."
@@ -16097,7 +16060,7 @@
      "biome": "undergarden:veil_mushroom_bog",
      "dimension": "undergarden:undergarden",
      "title": "Discover: Veil Mushroom Bog",
-     "title_it": "Scopri: Veil Mushroom Bog",
+     "title_it": "Scopri: Veil Mushroom Torbiera",
      "description": [
       "Find the Veil Mushroom Bog biome (Undergarden).",
       "Nature's Compass can point the way."
@@ -16133,7 +16096,7 @@
      "biome": "undergarden:wigglewood_forest",
      "dimension": "undergarden:undergarden",
      "title": "Discover: Wigglewood Forest",
-     "title_it": "Scopri: Wigglewood Forest",
+     "title_it": "Scopri: Wigglewood Foresta",
      "description": [
       "Find the Wigglewood Forest biome (Undergarden).",
       "Nature's Compass can point the way."
@@ -16237,7 +16200,7 @@
      "ns": "adorabuild_structures",
      "structure": "adorabuild_structures:blackstone_bastion_small_1",
      "title": "Locate: Blackstone Bastion",
-     "title_it": "Trova: Blackstone Bastion",
+     "title_it": "Trova: Blackstone Bastione",
      "description": [
       "Find a Blackstone Bastion (AdoraBuild: Structures).",
       "Explorer's Compass can locate structures."
@@ -16272,7 +16235,7 @@
      "ns": "adorabuild_structures",
      "structure": "adorabuild_structures:blackstone_temple_small_1",
      "title": "Locate: Blackstone Temple",
-     "title_it": "Trova: Blackstone Temple",
+     "title_it": "Trova: Blackstone Tempio",
      "description": [
       "Find a Blackstone Temple (AdoraBuild: Structures).",
       "Explorer's Compass can locate structures."
@@ -16307,7 +16270,7 @@
      "ns": "adorabuild_structures",
      "structure": "adorabuild_structures:nether_fortress_large_1",
      "title": "Locate: Fortress (AdoraBuild: Structures)",
-     "title_it": "Trova: Fortress (AdoraBuild: Structures)",
+     "title_it": "Trova: Fortezza (AdoraBuild: Structures)",
      "description": [
       "Find a Fortress (AdoraBuild: Structures).",
       "Explorer's Compass can locate structures."
@@ -16342,7 +16305,7 @@
      "ns": "adorabuild_structures",
      "structure": "adorabuild_structures:nether_portal_small_1",
      "title": "Locate: Portal (AdoraBuild: Structures)",
-     "title_it": "Trova: Portal (AdoraBuild: Structures)",
+     "title_it": "Trova: Portale (AdoraBuild: Structures)",
      "description": [
       "Find a Portal (AdoraBuild: Structures).",
       "Explorer's Compass can locate structures."
@@ -16377,7 +16340,7 @@
      "ns": "adorabuild_structures",
      "structure": "adorabuild_structures:oak_ship_1",
      "title": "Locate: Ship (AdoraBuild: Structures)",
-     "title_it": "Trova: Ship (AdoraBuild: Structures)",
+     "title_it": "Trova: Nave (AdoraBuild: Structures)",
      "description": [
       "Find a Ship (AdoraBuild: Structures).",
       "Explorer's Compass can locate structures."
@@ -16412,7 +16375,7 @@
      "ns": "aquamirae",
      "structure": "aquamirae:pirate_outpost",
      "title": "Locate: Pirate Outpost",
-     "title_it": "Trova: Pirate Outpost",
+     "title_it": "Trova: Pirate Avamposto",
      "description": [
       "Find a Pirate Outpost (Aquamirae).",
       "Explorer's Compass can locate structures."
@@ -16482,7 +16445,7 @@
      "ns": "aquamirae",
      "structure": "aquamirae:pirate_ship",
      "title": "Locate: Pirate Ship (Aquamirae)",
-     "title_it": "Trova: Pirate Ship (Aquamirae)",
+     "title_it": "Trova: Pirate Nave (Aquamirae)",
      "description": [
       "Find a Pirate Ship (Aquamirae).",
       "Explorer's Compass can locate structures."
@@ -16517,7 +16480,7 @@
      "ns": "aquamirae",
      "structure": "aquamirae:shipwreck",
      "title": "Locate: Shipwreck (Aquamirae)",
-     "title_it": "Trova: Shipwreck (Aquamirae)",
+     "title_it": "Trova: Relitto (Aquamirae)",
      "description": [
       "Find a Shipwreck (Aquamirae).",
       "Explorer's Compass can locate structures."
@@ -16692,7 +16655,7 @@
      "ns": "betterfortresses",
      "structure": "betterfortresses:fortress",
      "title": "Locate: Fortress (YUNG's Better Nether Fortresses)",
-     "title_it": "Trova: Fortress (YUNG's Better Nether Fortresses)",
+     "title_it": "Trova: Fortezza (YUNG's Better Nether Fortresses)",
      "description": [
       "Find a Fortress (YUNG's Better Nether Fortresses).",
       "Explorer's Compass can locate structures."
@@ -16727,7 +16690,7 @@
      "ns": "betterstrongholds",
      "structure": "betterstrongholds:stronghold",
      "title": "Locate: Stronghold (YUNG's Better Strongholds)",
-     "title_it": "Trova: Stronghold (YUNG's Better Strongholds)",
+     "title_it": "Trova: Roccaforte (YUNG's Better Strongholds)",
      "description": [
       "Find a Stronghold (YUNG's Better Strongholds).",
       "Explorer's Compass can locate structures."
@@ -16762,7 +16725,7 @@
      "ns": "block_factorys_bosses",
      "structure": "block_factorys_bosses:kraken_ship",
      "title": "Locate: Kraken Ship",
-     "title_it": "Trova: Kraken Ship",
+     "title_it": "Trova: Kraken Nave",
      "description": [
       "Find a Kraken Ship (Bosses'Rise).",
       "Explorer's Compass can locate structures."
@@ -16937,7 +16900,7 @@
      "ns": "dungeons_arise",
      "structure": "dungeons_arise:scorched_mines",
      "title": "Locate: Scorched Mines",
-     "title_it": "Trova: Scorched Mines",
+     "title_it": "Trova: Bruciato Mines",
      "description": [
       "Find a Scorched Mines (When Dungeons Arise).",
       "Explorer's Compass can locate structures."
@@ -16972,7 +16935,7 @@
      "ns": "dungeons_arise",
      "structure": "dungeons_arise:undead_pirate_ship",
      "title": "Locate: Undead Pirate Ship",
-     "title_it": "Trova: Undead Pirate Ship",
+     "title_it": "Trova: Undead Pirate Nave",
      "description": [
       "Find a Undead Pirate Ship (When Dungeons Arise).",
       "Explorer's Compass can locate structures."
@@ -17182,7 +17145,7 @@
      "ns": "explore_ruins_aether",
      "structure": "explore_ruins_aether:valkyrie_ship",
      "title": "Locate: Valkyrie Ship",
-     "title_it": "Trova: Valkyrie Ship",
+     "title_it": "Trova: Valkyrie Nave",
      "description": [
       "Find a Valkyrie Ship (Explore Ruins Aether).",
       "Explorer's Compass can locate structures."
@@ -17252,7 +17215,7 @@
      "ns": "formationsnether",
      "structure": "formationsnether:basalt_hut",
      "title": "Locate: Hut (Formations Nether)",
-     "title_it": "Trova: Hut (Formations Nether)",
+     "title_it": "Trova: Capanna (Formations Nether)",
      "description": [
       "Find a Hut (Formations Nether).",
       "Explorer's Compass can locate structures."
@@ -17287,7 +17250,7 @@
      "ns": "formationsnether",
      "structure": "formationsnether:blackstone_castle",
      "title": "Locate: Blackstone Castle",
-     "title_it": "Trova: Blackstone Castle",
+     "title_it": "Trova: Blackstone Castello",
      "description": [
       "Find a Blackstone Castle (Formations Nether).",
       "Explorer's Compass can locate structures."
@@ -17392,7 +17355,7 @@
      "ns": "formationsnether",
      "structure": "formationsnether:checkerboard_temple",
      "title": "Locate: Checkerboard Temple",
-     "title_it": "Trova: Checkerboard Temple",
+     "title_it": "Trova: Checkerboard Tempio",
      "description": [
       "Find a Checkerboard Temple (Formations Nether).",
       "Explorer's Compass can locate structures."
@@ -17427,7 +17390,7 @@
      "ns": "formationsnether",
      "structure": "formationsnether:large_house",
      "title": "Locate: House (Formations Nether)",
-     "title_it": "Trova: House (Formations Nether)",
+     "title_it": "Trova: Casa (Formations Nether)",
      "description": [
       "Find a House (Formations Nether).",
       "Explorer's Compass can locate structures."
@@ -17532,7 +17495,7 @@
      "ns": "formationsnether",
      "structure": "formationsnether:nether_wart_field",
      "title": "Locate: Wart Field",
-     "title_it": "Trova: Wart Field",
+     "title_it": "Trova: Wart Campo",
      "description": [
       "Find a Wart Field (Formations Nether).",
       "Explorer's Compass can locate structures."
@@ -17567,7 +17530,7 @@
      "ns": "formationsnether",
      "structure": "formationsnether:ore_shard",
      "title": "Locate: Ore Shard",
-     "title_it": "Trova: Ore Shard",
+     "title_it": "Trova: Minerale Frammento",
      "description": [
       "Find a Ore Shard (Formations Nether).",
       "Explorer's Compass can locate structures."
@@ -17672,7 +17635,7 @@
      "ns": "formationsnether",
      "structure": "formationsnether:respawn_anchor_altar",
      "title": "Locate: Respawn Anchor Altar",
-     "title_it": "Trova: Respawn Anchor Altar",
+     "title_it": "Trova: Respawn Anchor Altare",
      "description": [
       "Find a Respawn Anchor Altar (Formations Nether).",
       "Explorer's Compass can locate structures."
@@ -17812,7 +17775,7 @@
      "ns": "formationsnether",
      "structure": "formationsnether:small_lava_shrine",
      "title": "Locate: Lava Shrine",
-     "title_it": "Trova: Lava Shrine",
+     "title_it": "Trova: Lava Santuario",
      "description": [
       "Find a Lava Shrine (Formations Nether).",
       "Explorer's Compass can locate structures."
@@ -17882,7 +17845,7 @@
      "ns": "friendsandfoes",
      "structure": "friendsandfoes:citadel",
      "title": "Locate: Citadel (Friends and Foes)",
-     "title_it": "Trova: Citadel (Friends and Foes)",
+     "title_it": "Trova: Cittadella (Friends and Foes)",
      "description": [
       "Find a Citadel (Friends and Foes).",
       "Explorer's Compass can locate structures."
@@ -17917,7 +17880,7 @@
      "ns": "hopo",
      "structure": "hopo:portal/nether/piglin_ruin",
      "title": "Locate: Portal Piglin Ruin",
-     "title_it": "Trova: Portal Piglin Ruin",
+     "title_it": "Trova: Portale Piglin Rovina",
      "description": [
       "Find a Portal Piglin Ruin (HopoBetterMineshaft).",
       "Explorer's Compass can locate structures."
@@ -17952,7 +17915,7 @@
      "ns": "incendium",
      "structure": "incendium:abandoned_tower",
      "title": "Locate: Abandoned Tower",
-     "title_it": "Trova: Abandoned Tower",
+     "title_it": "Trova: Abandoned Torre",
      "description": [
       "Find a Abandoned Tower (Incendium).",
       "Explorer's Compass can locate structures."
@@ -17987,7 +17950,7 @@
      "ns": "incendium",
      "structure": "incendium:forbidden_castle",
      "title": "Locate: Forbidden Castle",
-     "title_it": "Trova: Forbidden Castle",
+     "title_it": "Trova: Forbidden Castello",
      "description": [
       "Find a Forbidden Castle (Incendium).",
       "Explorer's Compass can locate structures."
@@ -18022,7 +17985,7 @@
      "ns": "incendium",
      "structure": "incendium:infernal_altar",
      "title": "Locate: Infernal Altar",
-     "title_it": "Trova: Infernal Altar",
+     "title_it": "Trova: Infernal Altare",
      "description": [
       "Find a Infernal Altar (Incendium).",
       "Explorer's Compass can locate structures."
@@ -18092,7 +18055,7 @@
      "ns": "incendium",
      "structure": "incendium:piglin_village",
      "title": "Locate: Piglin Village",
-     "title_it": "Trova: Piglin Village",
+     "title_it": "Trova: Piglin Villaggio",
      "description": [
       "Find a Piglin Village (Incendium).",
       "Explorer's Compass can locate structures."
@@ -18232,7 +18195,7 @@
      "ns": "incendium",
      "structure": "incendium:sanctum",
      "title": "Locate: Sanctum",
-     "title_it": "Trova: Sanctum",
+     "title_it": "Trova: Sacrario",
      "description": [
       "Find a Sanctum (Incendium).",
       "Explorer's Compass can locate structures."
@@ -18267,13 +18230,13 @@
      "ns": "legendary_monsters",
      "structure": "legendary_monsters:ancient_stronghold",
      "title": "Locate: Ancient Stronghold",
-     "title_it": "Trova: Ancient Stronghold",
+     "title_it": "Trova: Antico Roccaforte",
      "description": [
-      "Find a Ancient Stronghold (legendary_monsters).",
+      "Find a Ancient Stronghold (Legendary Monsters).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Ancient Stronghold (legendary_monsters).",
+      "Trova la struttura Ancient Stronghold (Legendary Monsters).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -18302,13 +18265,13 @@
      "ns": "legendary_monsters",
      "structure": "legendary_monsters:cloudy_temple",
      "title": "Locate: Cloudy Temple",
-     "title_it": "Trova: Cloudy Temple",
+     "title_it": "Trova: Cloudy Tempio",
      "description": [
-      "Find a Cloudy Temple (legendary_monsters).",
+      "Find a Cloudy Temple (Legendary Monsters).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Cloudy Temple (legendary_monsters).",
+      "Trova la struttura Cloudy Temple (Legendary Monsters).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -18339,11 +18302,11 @@
      "title": "Locate: Collapsed Kingdom",
      "title_it": "Trova: Collapsed Kingdom",
      "description": [
-      "Find a Collapsed Kingdom (legendary_monsters).",
+      "Find a Collapsed Kingdom (Legendary Monsters).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Collapsed Kingdom (legendary_monsters).",
+      "Trova la struttura Collapsed Kingdom (Legendary Monsters).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -18372,13 +18335,13 @@
      "ns": "legendary_monsters",
      "structure": "legendary_monsters:frostbitten_temple",
      "title": "Locate: Frostbitten Temple",
-     "title_it": "Trova: Frostbitten Temple",
+     "title_it": "Trova: Frostbitten Tempio",
      "description": [
-      "Find a Frostbitten Temple (legendary_monsters).",
+      "Find a Frostbitten Temple (Legendary Monsters).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Frostbitten Temple (legendary_monsters).",
+      "Trova la struttura Frostbitten Temple (Legendary Monsters).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -18409,11 +18372,11 @@
      "title": "Locate: Lava Eater Spawn",
      "title_it": "Trova: Lava Eater Spawn",
      "description": [
-      "Find a Lava Eater Spawn (legendary_monsters).",
+      "Find a Lava Eater Spawn (Legendary Monsters).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Lava Eater Spawn (legendary_monsters).",
+      "Trova la struttura Lava Eater Spawn (Legendary Monsters).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -18441,14 +18404,14 @@
      "age": 6,
      "ns": "legendary_monsters",
      "structure": "legendary_monsters:ruined_pyramid",
-     "title": "Locate: Pyramid (legendary_monsters)",
-     "title_it": "Trova: Pyramid (legendary_monsters)",
+     "title": "Locate: Pyramid (Legendary Monsters)",
+     "title_it": "Trova: Piramide (Legendary Monsters)",
      "description": [
-      "Find a Pyramid (legendary_monsters).",
+      "Find a Pyramid (Legendary Monsters).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Pyramid (legendary_monsters).",
+      "Trova la struttura Pyramid (Legendary Monsters).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -18477,13 +18440,13 @@
      "ns": "legendary_monsters",
      "structure": "legendary_monsters:skeletosaurus_nest",
      "title": "Locate: Skeletosaurus Nest",
-     "title_it": "Trova: Skeletosaurus Nest",
+     "title_it": "Trova: Skeletosaurus Nido",
      "description": [
-      "Find a Skeletosaurus Nest (legendary_monsters).",
+      "Find a Skeletosaurus Nest (Legendary Monsters).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Skeletosaurus Nest (legendary_monsters).",
+      "Trova la struttura Skeletosaurus Nest (Legendary Monsters).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -18512,13 +18475,13 @@
      "ns": "legendary_monsters",
      "structure": "legendary_monsters:soul_fortress_remains",
      "title": "Locate: Fortress Remains",
-     "title_it": "Trova: Fortress Remains",
+     "title_it": "Trova: Fortezza Remains",
      "description": [
-      "Find a Fortress Remains (legendary_monsters).",
+      "Find a Fortress Remains (Legendary Monsters).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Fortress Remains (legendary_monsters).",
+      "Trova la struttura Fortress Remains (Legendary Monsters).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -18547,13 +18510,13 @@
      "ns": "legendary_monsters",
      "structure": "legendary_monsters:warped_fungussus_nest",
      "title": "Locate: Fungussus Nest",
-     "title_it": "Trova: Fungussus Nest",
+     "title_it": "Trova: Fungussus Nido",
      "description": [
-      "Find a Fungussus Nest (legendary_monsters).",
+      "Find a Fungussus Nest (Legendary Monsters).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Fungussus Nest (legendary_monsters).",
+      "Trova la struttura Fungussus Nest (Legendary Monsters).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -18582,7 +18545,7 @@
      "ns": "medieval_nether",
      "structure": "medieval_nether:castle",
      "title": "Locate: Castle (Medieval Buildings [The Nether Edition])",
-     "title_it": "Trova: Castle (Medieval Buildings [The Nether Edition])",
+     "title_it": "Trova: Castello (Medieval Buildings [The Nether Edition])",
      "description": [
       "Find a Castle (Medieval Buildings [The Nether Edition]).",
       "Explorer's Compass can locate structures."
@@ -18652,7 +18615,7 @@
      "ns": "medieval_nether",
      "structure": "medieval_nether:house",
      "title": "Locate: House (Medieval Buildings [The Nether Edition])",
-     "title_it": "Trova: House (Medieval Buildings [The Nether Edition])",
+     "title_it": "Trova: Casa (Medieval Buildings [The Nether Edition])",
      "description": [
       "Find a House (Medieval Buildings [The Nether Edition]).",
       "Explorer's Compass can locate structures."
@@ -18687,7 +18650,7 @@
      "ns": "medieval_nether",
      "structure": "medieval_nether:ship",
      "title": "Locate: Ship (Medieval Buildings [The Nether Edition])",
-     "title_it": "Trova: Ship (Medieval Buildings [The Nether Edition])",
+     "title_it": "Trova: Nave (Medieval Buildings [The Nether Edition])",
      "description": [
       "Find a Ship (Medieval Buildings [The Nether Edition]).",
       "Explorer's Compass can locate structures."
@@ -18722,7 +18685,7 @@
      "ns": "medieval_nether",
      "structure": "medieval_nether:shrine",
      "title": "Locate: Shrine (Medieval Buildings [The Nether Edition])",
-     "title_it": "Trova: Shrine (Medieval Buildings [The Nether Edition])",
+     "title_it": "Trova: Santuario (Medieval Buildings [The Nether Edition])",
      "description": [
       "Find a Shrine (Medieval Buildings [The Nether Edition]).",
       "Explorer's Compass can locate structures."
@@ -18757,7 +18720,7 @@
      "ns": "minecraft",
      "structure": "minecraft:bastion_remnant",
      "title": "Locate: Bastion Remnant",
-     "title_it": "Trova: Bastion Remnant",
+     "title_it": "Trova: Resti di Bastione",
      "description": [
       "Find a Bastion Remnant (Minecraft).",
       "Explorer's Compass can locate structures."
@@ -18792,7 +18755,7 @@
      "ns": "minecraft",
      "structure": "minecraft:fortress",
      "title": "Locate: Fortress (Minecraft)",
-     "title_it": "Trova: Fortress (Minecraft)",
+     "title_it": "Trova: Fortezza (Minecraft)",
      "description": [
       "Find a Fortress (Minecraft).",
       "Explorer's Compass can locate structures."
@@ -18827,7 +18790,7 @@
      "ns": "minecraft",
      "structure": "minecraft:stronghold",
      "title": "Locate: Stronghold (Minecraft)",
-     "title_it": "Trova: Stronghold (Minecraft)",
+     "title_it": "Trova: Roccaforte (Minecraft)",
      "description": [
       "Find a Stronghold (Minecraft).",
       "Explorer's Compass can locate structures."
@@ -18862,7 +18825,7 @@
      "ns": "mns",
      "structure": "mns:bridge_1",
      "title": "Locate: Bridge",
-     "title_it": "Trova: Bridge",
+     "title_it": "Trova: Ponte",
      "description": [
       "Find a Bridge (mns).",
       "Explorer's Compass can locate structures."
@@ -18932,7 +18895,7 @@
      "ns": "mns",
      "structure": "mns:circle_nether_brick",
      "title": "Locate: Circle Brick",
-     "title_it": "Trova: Circle Brick",
+     "title_it": "Trova: Circle Mattone",
      "description": [
       "Find a Circle Brick (mns).",
       "Explorer's Compass can locate structures."
@@ -18967,7 +18930,7 @@
      "ns": "mns",
      "structure": "mns:copper_tower",
      "title": "Locate: Copper Tower",
-     "title_it": "Trova: Copper Tower",
+     "title_it": "Trova: Rame Torre",
      "description": [
       "Find a Copper Tower (mns).",
       "Explorer's Compass can locate structures."
@@ -19002,7 +18965,7 @@
      "ns": "mns",
      "structure": "mns:crimson_forge",
      "title": "Locate: Forge",
-     "title_it": "Trova: Forge",
+     "title_it": "Trova: Fucina",
      "description": [
       "Find a Forge (mns).",
       "Explorer's Compass can locate structures."
@@ -19037,7 +19000,7 @@
      "ns": "mns",
      "structure": "mns:crimson_library",
      "title": "Locate: Library (mns)",
-     "title_it": "Trova: Library (mns)",
+     "title_it": "Trova: Biblioteca (mns)",
      "description": [
       "Find a Library (mns).",
       "Explorer's Compass can locate structures."
@@ -19072,7 +19035,7 @@
      "ns": "mns",
      "structure": "mns:crimson_manor",
      "title": "Locate: Manor (mns)",
-     "title_it": "Trova: Manor (mns)",
+     "title_it": "Trova: Maniero (mns)",
      "description": [
       "Find a Manor (mns).",
       "Explorer's Compass can locate structures."
@@ -19107,7 +19070,7 @@
      "ns": "mns",
      "structure": "mns:dragon_arena",
      "title": "Locate: Dragon Arena",
-     "title_it": "Trova: Dragon Arena",
+     "title_it": "Trova: Drago Arena",
      "description": [
       "Find a Dragon Arena (mns).",
       "Explorer's Compass can locate structures."
@@ -19142,7 +19105,7 @@
      "ns": "mns",
      "structure": "mns:giant_ribcage",
      "title": "Locate: Giant Ribcage",
-     "title_it": "Trova: Giant Ribcage",
+     "title_it": "Trova: Gigante Ribcage",
      "description": [
       "Find a Giant Ribcage (mns).",
       "Explorer's Compass can locate structures."
@@ -19177,7 +19140,7 @@
      "ns": "mns",
      "structure": "mns:giant_skull",
      "title": "Locate: Giant Skull",
-     "title_it": "Trova: Giant Skull",
+     "title_it": "Trova: Gigante Skull",
      "description": [
       "Find a Giant Skull (mns).",
       "Explorer's Compass can locate structures."
@@ -19386,7 +19349,7 @@
      "ns": "mns",
      "structure": "mns:large_nether_brick",
      "title": "Locate: Brick",
-     "title_it": "Trova: Brick",
+     "title_it": "Trova: Mattone",
      "description": [
       "Find a Brick (mns).",
       "Explorer's Compass can locate structures."
@@ -19526,7 +19489,7 @@
      "ns": "mns",
      "structure": "mns:medium_house",
      "title": "Locate: House (mns)",
-     "title_it": "Trova: House (mns)",
+     "title_it": "Trova: Casa (mns)",
      "description": [
       "Find a House (mns).",
       "Explorer's Compass can locate structures."
@@ -19596,7 +19559,7 @@
      "ns": "mns",
      "structure": "mns:mega_fortress",
      "title": "Locate: Mega Fortress",
-     "title_it": "Trova: Mega Fortress",
+     "title_it": "Trova: Mega Fortezza",
      "description": [
       "Find a Mega Fortress (mns).",
       "Explorer's Compass can locate structures."
@@ -19631,7 +19594,7 @@
      "ns": "mns",
      "structure": "mns:nether_tower",
      "title": "Locate: Tower (mns)",
-     "title_it": "Trova: Tower (mns)",
+     "title_it": "Trova: Torre (mns)",
      "description": [
       "Find a Tower (mns).",
       "Explorer's Compass can locate structures."
@@ -19666,7 +19629,7 @@
      "ns": "mns",
      "structure": "mns:nether_wart_farm",
      "title": "Locate: Wart Farm",
-     "title_it": "Trova: Wart Farm",
+     "title_it": "Trova: Wart Fattoria",
      "description": [
       "Find a Wart Farm (mns).",
       "Explorer's Compass can locate structures."
@@ -19701,7 +19664,7 @@
      "ns": "mns",
      "structure": "mns:ruined_portal",
      "title": "Locate: Portal (mns)",
-     "title_it": "Trova: Portal (mns)",
+     "title_it": "Trova: Portale (mns)",
      "description": [
       "Find a Portal (mns).",
       "Explorer's Compass can locate structures."
@@ -19771,7 +19734,7 @@
      "ns": "mns",
      "structure": "mns:shrine",
      "title": "Locate: Shrine (mns)",
-     "title_it": "Trova: Shrine (mns)",
+     "title_it": "Trova: Santuario (mns)",
      "description": [
       "Find a Shrine (mns).",
       "Explorer's Compass can locate structures."
@@ -19806,7 +19769,7 @@
      "ns": "mns",
      "structure": "mns:smoking_shrine",
      "title": "Locate: Smoking Shrine",
-     "title_it": "Trova: Smoking Shrine",
+     "title_it": "Trova: Smoking Santuario",
      "description": [
       "Find a Smoking Shrine (mns).",
       "Explorer's Compass can locate structures."
@@ -19876,7 +19839,7 @@
      "ns": "mns",
      "structure": "mns:sword",
      "title": "Locate: Sword",
-     "title_it": "Trova: Sword",
+     "title_it": "Trova: Spada",
      "description": [
       "Find a Sword (mns).",
       "Explorer's Compass can locate structures."
@@ -19981,7 +19944,7 @@
      "ns": "mns",
      "structure": "mns:very_small_nether_brick",
      "title": "Locate: Very Brick",
-     "title_it": "Trova: Very Brick",
+     "title_it": "Trova: Very Mattone",
      "description": [
       "Find a Very Brick (mns).",
       "Explorer's Compass can locate structures."
@@ -20016,7 +19979,7 @@
      "ns": "mns",
      "structure": "mns:warped_citadel",
      "title": "Locate: Citadel (mns)",
-     "title_it": "Trova: Citadel (mns)",
+     "title_it": "Trova: Cittadella (mns)",
      "description": [
       "Find a Citadel (mns).",
       "Explorer's Compass can locate structures."
@@ -20123,11 +20086,11 @@
      "title": "Locate: Enchanting Table",
      "title_it": "Trova: Enchanting Table",
      "description": [
-      "Find a Enchanting Table (mvs).",
+      "Find a Enchanting Table (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Enchanting Table (mvs).",
+      "Trova la struttura Enchanting Table (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -20156,13 +20119,13 @@
      "ns": "mvs",
      "structure": "mvs:nether_devil",
      "title": "Locate: Devil",
-     "title_it": "Trova: Devil",
+     "title_it": "Trova: Diavolo",
      "description": [
-      "Find a Devil (mvs).",
+      "Find a Devil (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Devil (mvs).",
+      "Trova la struttura Devil (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -20190,14 +20153,14 @@
      "age": 6,
      "ns": "mvs",
      "structure": "mvs:small_ship",
-     "title": "Locate: Ship (mvs)",
-     "title_it": "Trova: Ship (mvs)",
+     "title": "Locate: Ship (Moog's Voyager Structures)",
+     "title_it": "Trova: Nave (Moog's Voyager Structures)",
      "description": [
-      "Find a Ship (mvs).",
+      "Find a Ship (Moog's Voyager Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Ship (mvs).",
+      "Trova la struttura Ship (Moog's Voyager Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -20226,13 +20189,13 @@
      "ns": "nova_structures",
      "structure": "nova_structures:hamlet",
      "title": "Locate: Hamlet",
-     "title_it": "Trova: Hamlet",
+     "title_it": "Trova: Borgo",
      "description": [
-      "Find a Hamlet (nova_structures).",
+      "Find a Hamlet (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Hamlet (nova_structures).",
+      "Trova la struttura Hamlet (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -20261,13 +20224,13 @@
      "ns": "nova_structures",
      "structure": "nova_structures:nether_keep",
      "title": "Locate: Keep",
-     "title_it": "Trova: Keep",
+     "title_it": "Trova: Mastio",
      "description": [
-      "Find a Keep (nova_structures).",
+      "Find a Keep (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Keep (nova_structures).",
+      "Trova la struttura Keep (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -20296,13 +20259,13 @@
      "ns": "nova_structures",
      "structure": "nova_structures:nether_port",
      "title": "Locate: Port",
-     "title_it": "Trova: Port",
+     "title_it": "Trova: Porto",
      "description": [
-      "Find a Port (nova_structures).",
+      "Find a Port (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Port (nova_structures).",
+      "Trova la struttura Port (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -20331,13 +20294,13 @@
      "ns": "nova_structures",
      "structure": "nova_structures:nether_skeleton_tower_soul",
      "title": "Locate: Skeleton Tower",
-     "title_it": "Trova: Skeleton Tower",
+     "title_it": "Trova: Scheletro Torre",
      "description": [
-      "Find a Skeleton Tower (nova_structures).",
+      "Find a Skeleton Tower (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Skeleton Tower (nova_structures).",
+      "Trova la struttura Skeleton Tower (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -20366,13 +20329,13 @@
      "ns": "nova_structures",
      "structure": "nova_structures:nether_skeleton_tower_waste",
      "title": "Locate: Skeleton Tower Waste",
-     "title_it": "Trova: Skeleton Tower Waste",
+     "title_it": "Trova: Scheletro Torre Waste",
      "description": [
-      "Find a Skeleton Tower Waste (nova_structures).",
+      "Find a Skeleton Tower Waste (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Skeleton Tower Waste (nova_structures).",
+      "Trova la struttura Skeleton Tower Waste (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -20401,13 +20364,13 @@
      "ns": "nova_structures",
      "structure": "nova_structures:piglin_camp",
      "title": "Locate: Piglin Camp",
-     "title_it": "Trova: Piglin Camp",
+     "title_it": "Trova: Piglin Accampamento",
      "description": [
-      "Find a Piglin Camp (nova_structures).",
+      "Find a Piglin Camp (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Piglin Camp (nova_structures).",
+      "Trova la struttura Piglin Camp (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -20438,11 +20401,11 @@
      "title": "Locate: Piglin Donjon",
      "title_it": "Trova: Piglin Donjon",
      "description": [
-      "Find a Piglin Donjon (nova_structures).",
+      "Find a Piglin Donjon (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Piglin Donjon (nova_structures).",
+      "Trova la struttura Piglin Donjon (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -20473,11 +20436,11 @@
      "title": "Locate: Piglin Outstation",
      "title_it": "Trova: Piglin Outstation",
      "description": [
-      "Find a Piglin Outstation (nova_structures).",
+      "Find a Piglin Outstation (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Piglin Outstation (nova_structures).",
+      "Trova la struttura Piglin Outstation (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -20506,13 +20469,13 @@
      "ns": "nova_structures",
      "structure": "nova_structures:skeleton_camp_soul",
      "title": "Locate: Skeleton Camp",
-     "title_it": "Trova: Skeleton Camp",
+     "title_it": "Trova: Scheletro Accampamento",
      "description": [
-      "Find a Skeleton Camp (nova_structures).",
+      "Find a Skeleton Camp (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Skeleton Camp (nova_structures).",
+      "Trova la struttura Skeleton Camp (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -20541,13 +20504,13 @@
      "ns": "nova_structures",
      "structure": "nova_structures:skeleton_camp_waste",
      "title": "Locate: Skeleton Camp Waste",
-     "title_it": "Trova: Skeleton Camp Waste",
+     "title_it": "Trova: Scheletro Accampamento Waste",
      "description": [
-      "Find a Skeleton Camp Waste (nova_structures).",
+      "Find a Skeleton Camp Waste (Nova Structures).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Skeleton Camp Waste (nova_structures).",
+      "Trova la struttura Skeleton Camp Waste (Nova Structures).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -20576,7 +20539,7 @@
      "ns": "repurposed_structures",
      "structure": "repurposed_structures:bastion_underground",
      "title": "Locate: Bastion Underground",
-     "title_it": "Trova: Bastion Underground",
+     "title_it": "Trova: Bastione Underground",
      "description": [
       "Find a Bastion Underground (Repurposed Structures).",
       "Explorer's Compass can locate structures."
@@ -20611,7 +20574,7 @@
      "ns": "repurposed_structures",
      "structure": "repurposed_structures:city_nether",
      "title": "Locate: City (Repurposed Structures)",
-     "title_it": "Trova: City (Repurposed Structures)",
+     "title_it": "Trova: Città (Repurposed Structures)",
      "description": [
       "Find a City (Repurposed Structures).",
       "Explorer's Compass can locate structures."
@@ -20646,7 +20609,7 @@
      "ns": "repurposed_structures",
      "structure": "repurposed_structures:fortress_jungle",
      "title": "Locate: Fortress (Repurposed Structures)",
-     "title_it": "Trova: Fortress (Repurposed Structures)",
+     "title_it": "Trova: Fortezza (Repurposed Structures)",
      "description": [
       "Find a Fortress (Repurposed Structures).",
       "Explorer's Compass can locate structures."
@@ -20681,7 +20644,7 @@
      "ns": "repurposed_structures",
      "structure": "repurposed_structures:outpost_nether_brick",
      "title": "Locate: Outpost Brick",
-     "title_it": "Trova: Outpost Brick",
+     "title_it": "Trova: Avamposto Mattone",
      "description": [
       "Find a Outpost Brick (Repurposed Structures).",
       "Explorer's Compass can locate structures."
@@ -20716,7 +20679,7 @@
      "ns": "repurposed_structures",
      "structure": "repurposed_structures:ruins_nether",
      "title": "Locate: Ruins (Repurposed Structures)",
-     "title_it": "Trova: Ruins (Repurposed Structures)",
+     "title_it": "Trova: Rovine (Repurposed Structures)",
      "description": [
       "Find a Ruins (Repurposed Structures).",
       "Explorer's Compass can locate structures."
@@ -20751,7 +20714,7 @@
      "ns": "repurposed_structures",
      "structure": "repurposed_structures:shipwreck_nether_bricks",
      "title": "Locate: Shipwreck Bricks",
-     "title_it": "Trova: Shipwreck Bricks",
+     "title_it": "Trova: Relitto Mattoni",
      "description": [
       "Find a Shipwreck Bricks (Repurposed Structures).",
       "Explorer's Compass can locate structures."
@@ -20786,7 +20749,7 @@
      "ns": "repurposed_structures",
      "structure": "repurposed_structures:temple_nether_wasteland",
      "title": "Locate: Temple Wasteland",
-     "title_it": "Trova: Temple Wasteland",
+     "title_it": "Trova: Tempio Landa Desolata",
      "description": [
       "Find a Temple Wasteland (Repurposed Structures).",
       "Explorer's Compass can locate structures."
@@ -20891,13 +20854,13 @@
      "ns": "the_bumblezone",
      "structure": "the_bumblezone:pirate_ship",
      "title": "Locate: Pirate Ship (The Bumblezone)",
-     "title_it": "Trova: Pirate Ship (The Bumblezone)",
+     "title_it": "Trova: Pirate Nave (Bumblezone)",
      "description": [
       "Find a Pirate Ship (The Bumblezone).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Pirate Ship (The Bumblezone).",
+      "Trova la struttura Pirate Ship (Bumblezone).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -20928,11 +20891,11 @@
      "title": "Locate: Leak",
      "title_it": "Trova: Leak",
      "description": [
-      "Find a Leak (trek).",
+      "Find a Leak (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Leak (trek).",
+      "Trova la struttura Leak (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -20961,13 +20924,13 @@
      "ns": "trek",
      "structure": "trek:overworld/medium/ship_pillager",
      "title": "Locate: Ship Pillager",
-     "title_it": "Trova: Ship Pillager",
+     "title_it": "Trova: Nave Pillager",
      "description": [
-      "Find a Ship Pillager (trek).",
+      "Find a Ship Pillager (Trek).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Ship Pillager (trek).",
+      "Trova la struttura Ship Pillager (Trek).",
       "La Bussola dell'Esploratore può localizzarla."
      ],
      "depth": 0,
@@ -20996,7 +20959,7 @@
      "ns": "undergarden",
      "structure": "undergarden:catacombs",
      "title": "Locate: Catacombs (The Undergarden)",
-     "title_it": "Trova: Catacombs (The Undergarden)",
+     "title_it": "Trova: Catacombe (The Undergarden)",
      "description": [
       "Find a Catacombs (The Undergarden).",
       "Explorer's Compass can locate structures."
@@ -21031,7 +20994,7 @@
      "ns": "undergarden",
      "structure": "undergarden:denizen_camp",
      "title": "Locate: Denizen Camp",
-     "title_it": "Trova: Denizen Camp",
+     "title_it": "Trova: Denizen Accampamento",
      "description": [
       "Find a Denizen Camp (The Undergarden).",
       "Explorer's Compass can locate structures."
@@ -21066,7 +21029,7 @@
      "ns": "undergarden",
      "structure": "undergarden:depleted_mine",
      "title": "Locate: Depleted Mine",
-     "title_it": "Trova: Depleted Mine",
+     "title_it": "Trova: Depleted Miniera",
      "description": [
       "Find a Depleted Mine (The Undergarden).",
       "Explorer's Compass can locate structures."
@@ -21101,7 +21064,7 @@
      "ns": "undergarden",
      "structure": "undergarden:forgotten_vestige",
      "title": "Locate: Forgotten Vestige",
-     "title_it": "Trova: Forgotten Vestige",
+     "title_it": "Trova: Dimenticato Vestige",
      "description": [
       "Find a Forgotten Vestige (The Undergarden).",
       "Explorer's Compass can locate structures."

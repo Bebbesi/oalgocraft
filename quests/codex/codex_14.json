@@ -40,13 +40,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:draconic_relay_crystal",
      "title": "Craft: Draconic Energy Relay Crystal",
-     "title_it": "Crea: Draconic Energy Relay Crystal",
+     "title_it": "Crea: Draconic Energy Relay Cristallo",
      "description": [
       "Make Draconic Energy Relay Crystal (crafting).",
       "From: Draconic Energy I/O Crystal"
      ],
      "description_it": [
-      "Crea Draconic Energy Relay Crystal (crafting).",
+      "Crea Draconic Energy Relay Crystal (fabbricazione).",
       "Ingredienti: Draconic Energy I/O Crystal"
      ],
      "depth": 1,
@@ -78,13 +78,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:wyvern_relay_crystal",
      "title": "Craft: Wyvern Energy Relay Crystal",
-     "title_it": "Crea: Wyvern Energy Relay Crystal",
+     "title_it": "Crea: Viverna Energy Relay Cristallo",
      "description": [
       "Make Wyvern Energy Relay Crystal (crafting).",
       "From: Wyvern Energy I/O Crystal"
      ],
      "description_it": [
-      "Crea Wyvern Energy Relay Crystal (crafting).",
+      "Crea Wyvern Energy Relay Crystal (fabbricazione).",
       "Ingredienti: Wyvern Energy I/O Crystal"
      ],
      "depth": 1,
@@ -116,13 +116,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:awakened_draconium_nugget",
      "title": "Craft: Awakened Draconium Nugget",
-     "title_it": "Crea: Awakened Draconium Nugget",
+     "title_it": "Crea: Awakened Draconium Pepita",
      "description": [
       "Make Awakened Draconium Nugget (crafting).",
       "From: Awakened Draconium Ingot"
      ],
      "description_it": [
-      "Crea Awakened Draconium Nugget (crafting).",
+      "Crea Awakened Draconium Nugget (fabbricazione).",
       "Ingredienti: Awakened Draconium Ingot"
      ],
      "depth": 2,
@@ -154,13 +154,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:basic_relay_crystal",
      "title": "Craft: Basic Energy Relay Crystal",
-     "title_it": "Crea: Basic Energy Relay Crystal",
+     "title_it": "Crea: Basic Energy Relay Cristallo",
      "description": [
       "Make Basic Energy Relay Crystal (crafting).",
       "From: Basic Energy I/O Crystal"
      ],
      "description_it": [
-      "Crea Basic Energy Relay Crystal (crafting).",
+      "Crea Basic Energy Relay Crystal (fabbricazione).",
       "Ingredienti: Basic Energy I/O Crystal"
      ],
      "depth": 2,
@@ -198,7 +198,7 @@
       "From: Chaos Shard"
      ],
      "description_it": [
-      "Crea Large Chaos Fragment (crafting).",
+      "Crea Large Chaos Fragment (fabbricazione).",
       "Ingredienti: Chaos Shard"
      ],
      "depth": 2,
@@ -236,7 +236,7 @@
       "From: Large Chaos Fragment"
      ],
      "description_it": [
-      "Crea Small Chaos Fragment (crafting).",
+      "Crea Small Chaos Fragment (fabbricazione).",
       "Ingredienti: Large Chaos Fragment"
      ],
      "depth": 3,
@@ -274,7 +274,7 @@
       "From: Blaze Powder, Draconium Dust, Eye of Ender"
      ],
      "description_it": [
-      "Crea Dislocator (crafting).",
+      "Crea Dislocator (fabbricazione).",
       "Ingredienti: Polvere di blaze, Draconium Dust, Occhio di ender"
      ],
      "depth": 5,
@@ -316,7 +316,7 @@
       "From: Stone Pressure Plate, Andesite, Stone Slab, Blaze Powder"
      ],
      "description_it": [
-      "Crea Dislocator Pedestal (crafting).",
+      "Crea Dislocator Pedestal (fabbricazione).",
       "Ingredienti: Pedana a pressione di pietra, Andesite, Lastra di pietra, Polvere di blaze"
      ],
      "depth": 6,
@@ -357,7 +357,7 @@
       "From: Oak Planks, Redstone Dust, Draconium Dust, Stone Slab"
      ],
      "description_it": [
-      "Crea Potentiometer (crafting).",
+      "Crea Potentiometer (fabbricazione).",
       "Ingredienti: Assi di quercia, Polvere di redstone, Draconium Dust, Lastra di pietra"
      ],
      "depth": 17,
@@ -394,13 +394,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:draconium_block",
      "title": "Craft: Draconium Block",
-     "title_it": "Crea: Draconium Block",
+     "title_it": "Crea: Draconium Blocco",
      "description": [
       "Make Draconium Block (crafting).",
       "From: Draconium Ingot"
      ],
      "description_it": [
-      "Crea Draconium Block (crafting).",
+      "Crea Draconium Block (fabbricazione).",
       "Ingredienti: Draconium Ingot"
      ],
      "depth": 22,
@@ -432,13 +432,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:draconium_core",
      "title": "Craft: Draconium Core",
-     "title_it": "Crea: Draconium Core",
+     "title_it": "Crea: Draconium Nucleo",
      "description": [
       "Make Draconium Core (crafting).",
       "From: Draconium Ingot, Gold Ingot, Diamond"
      ],
      "description_it": [
-      "Crea Draconium Core (crafting).",
+      "Crea Draconium Core (fabbricazione).",
       "Ingredienti: Draconium Ingot, Lingotto d'oro, Diamante"
      ],
      "depth": 22,
@@ -474,13 +474,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:draconium_nugget",
      "title": "Craft: Draconium Nugget",
-     "title_it": "Crea: Draconium Nugget",
+     "title_it": "Crea: Draconium Pepita",
      "description": [
       "Make Draconium Nugget (crafting).",
       "From: Draconium Ingot"
      ],
      "description_it": [
-      "Crea Draconium Nugget (crafting).",
+      "Crea Draconium Nugget (fabbricazione).",
       "Ingredienti: Draconium Ingot"
      ],
      "depth": 22,
@@ -518,7 +518,7 @@
       "From: Redstone Dust, Draconium Ingot, Iron Ingot, Dislocator"
      ],
      "description_it": [
-      "Crea Item Dislocator (crafting).",
+      "Crea Item Dislocator (fabbricazione).",
       "Ingredienti: Polvere di redstone, Draconium Ingot, Lingotto di ferro, Dislocator"
      ],
      "depth": 22,
@@ -555,13 +555,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:module_core",
      "title": "Craft: Module Core",
-     "title_it": "Crea: Module Core",
+     "title_it": "Crea: Module Nucleo",
      "description": [
       "Make Module Core (crafting).",
       "From: Iron Ingot, Redstone Dust, Gold Ingot, Draconium Ingot"
      ],
      "description_it": [
-      "Crea Module Core (crafting).",
+      "Crea Module Core (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Polvere di redstone, Lingotto d'oro, Draconium Ingot"
      ],
      "depth": 22,
@@ -598,13 +598,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:reactor_core",
      "title": "Craft: Draconic Reactor Core",
-     "title_it": "Crea: Draconic Reactor Core",
+     "title_it": "Crea: Draconic Reactor Nucleo",
      "description": [
       "Make Draconic Reactor Core (fusion crafting).",
       "From: Awakened Draconium Ingot, Draconium Ingot, Large Chaos Fragment"
      ],
      "description_it": [
-      "Crea Draconic Reactor Core (fusion crafting).",
+      "Crea Draconic Reactor Core (fabbricazione a fusione).",
       "Ingredienti: Awakened Draconium Ingot, Draconium Ingot, Large Chaos Fragment"
      ],
      "depth": 22,
@@ -646,7 +646,7 @@
       "From: Draconium Ingot, Redstone Dust, Awakened Draconium Ingot, Item Dislocator"
      ],
      "description_it": [
-      "Crea Awakened Item Dislocator (crafting).",
+      "Crea Awakened Item Dislocator (fabbricazione).",
       "Ingredienti: Draconium Ingot, Polvere di redstone, Awakened Draconium Ingot, Item Dislocator"
      ],
      "depth": 23,
@@ -683,13 +683,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:awakened_draconium_block",
      "title": "Craft: Awakened Draconium Block",
-     "title_it": "Crea: Awakened Draconium Block",
+     "title_it": "Crea: Awakened Draconium Blocco",
      "description": [
       "Make Awakened Draconium Block (fusion crafting).",
       "From: Draconium Core, Dragon Heart"
      ],
      "description_it": [
-      "Crea Awakened Draconium Block (fusion crafting).",
+      "Crea Awakened Draconium Block (fabbricazione a fusione).",
       "Ingredienti: Draconium Core, Dragon Heart"
      ],
      "depth": 23,
@@ -722,13 +722,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:crafting_core",
      "title": "Craft: Fusion Crafting Core",
-     "title_it": "Crea: Fusion Crafting Core",
+     "title_it": "Crea: Fusion Crafting Nucleo",
      "description": [
       "Make Fusion Crafting Core (crafting).",
       "From: Block of Lapis Lazuli, Diamond, Draconium Core"
      ],
      "description_it": [
-      "Crea Fusion Crafting Core (crafting).",
+      "Crea Fusion Crafting Core (fabbricazione).",
       "Ingredienti: Blocco di lapislazzuli, Diamante, Draconium Core"
      ],
      "depth": 23,
@@ -770,7 +770,7 @@
       "From: Emerald, Draconium Core, Enchanted Book, Enchanting Table, Bookshelf"
      ],
      "description_it": [
-      "Crea Disenchanter (crafting).",
+      "Crea Disenchanter (fabbricazione).",
       "Ingredienti: Smeraldo, Draconium Core, Libro incantato, Tavolo per incantesimi, Libreria"
      ],
      "depth": 23,
@@ -808,13 +808,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:generator",
      "title": "Craft: Generator",
-     "title_it": "Crea: Generator",
+     "title_it": "Crea: Generatore",
      "description": [
       "Make Generator (crafting).",
       "From: Nether Brick, Iron Ingot, Furnace, Draconium Core"
      ],
      "description_it": [
-      "Crea Generator (crafting).",
+      "Crea Generator (fabbricazione).",
       "Ingredienti: Mattone del Nether, Lingotto di ferro, Fornace, Draconium Core"
      ],
      "depth": 23,
@@ -851,13 +851,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:particle_generator",
      "title": "Craft: Particle Generator",
-     "title_it": "Crea: Particle Generator",
+     "title_it": "Crea: Particle Generatore",
      "description": [
       "Make Particle Generator (crafting).",
       "From: Block of Redstone, Blaze Rod, Draconium Core"
      ],
      "description_it": [
-      "Crea Particle Generator (crafting).",
+      "Crea Particle Generator (fabbricazione).",
       "Ingredienti: Blocco di redstone, Verga di blaze, Draconium Core"
      ],
      "depth": 23,
@@ -899,7 +899,7 @@
       "From: Awakened Draconium Ingot, Draconium Core, Draconium Ingot"
      ],
      "description_it": [
-      "Crea Reactor Stabilizer Inner Rotor (crafting).",
+      "Crea Reactor Stabilizer Inner Rotor (fabbricazione).",
       "Ingredienti: Awakened Draconium Ingot, Draconium Core, Draconium Ingot"
      ],
      "depth": 23,
@@ -941,7 +941,7 @@
       "From: Diamond, Draconium Core, Draconium Ingot"
      ],
      "description_it": [
-      "Crea Reactor Stabilizer Outer Rotor (crafting).",
+      "Crea Reactor Stabilizer Outer Rotor (fabbricazione).",
       "Ingredienti: Diamante, Draconium Core, Draconium Ingot"
      ],
      "depth": 23,
@@ -977,13 +977,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:wyvern_core",
      "title": "Craft: Wyvern Core",
-     "title_it": "Crea: Wyvern Core",
+     "title_it": "Crea: Viverna Nucleo",
      "description": [
       "Make Wyvern Core (crafting).",
       "From: Draconium Ingot, Draconium Core, Nether Star"
      ],
      "description_it": [
-      "Crea Wyvern Core (crafting).",
+      "Crea Wyvern Core (fabbricazione).",
       "Ingredienti: Draconium Ingot, Draconium Core, Stella del Nether"
      ],
      "depth": 23,
@@ -1019,13 +1019,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:wyvern_energy_core",
      "title": "Craft: Wyvern Energy Controller",
-     "title_it": "Crea: Wyvern Energy Controller",
+     "title_it": "Crea: Viverna Energy Controller",
      "description": [
       "Make Wyvern Energy Controller (crafting).",
       "From: Draconium Ingot, Block of Redstone, Draconium Core"
      ],
      "description_it": [
-      "Crea Wyvern Energy Controller (crafting).",
+      "Crea Wyvern Energy Controller (fabbricazione).",
       "Ingredienti: Draconium Ingot, Blocco di redstone, Draconium Core"
      ],
      "depth": 23,
@@ -1067,7 +1067,7 @@
       "From: Ender Pearl, Draconium Ingot, Wyvern Core"
      ],
      "description_it": [
-      "Crea Advanced Dislocator (fusion crafting).",
+      "Crea Advanced Dislocator (fabbricazione a fusione).",
       "Ingredienti: Perla di ender, Draconium Ingot, Wyvern Core"
      ],
      "depth": 24,
@@ -1102,13 +1102,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:awakened_core",
      "title": "Craft: Draconic Core",
-     "title_it": "Crea: Draconic Core",
+     "title_it": "Crea: Draconic Nucleo",
      "description": [
       "Make Draconic Core (fusion crafting).",
       "From: Wyvern Core, Awakened Draconium Ingot"
      ],
      "description_it": [
-      "Crea Draconic Core (fusion crafting).",
+      "Crea Draconic Core (fabbricazione a fusione).",
       "Ingredienti: Wyvern Core, Awakened Draconium Ingot"
      ],
      "depth": 24,
@@ -1148,7 +1148,7 @@
       "From: Awakened Draconium Ingot, Wyvern Energy Controller, Wyvern Core"
      ],
      "description_it": [
-      "Crea Draconic Energy Controller (crafting).",
+      "Crea Draconic Energy Controller (fabbricazione).",
       "Ingredienti: Awakened Draconium Ingot, Wyvern Energy Controller, Wyvern Core"
      ],
      "depth": 24,
@@ -1184,13 +1184,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:energy_core",
      "title": "Craft: Energy Core",
-     "title_it": "Crea: Energy Core",
+     "title_it": "Crea: Energy Nucleo",
      "description": [
       "Make Energy Core (crafting).",
       "From: Draconium Ingot, Wyvern Energy Controller, Wyvern Core"
      ],
      "description_it": [
-      "Crea Energy Core (crafting).",
+      "Crea Energy Core (fabbricazione).",
       "Ingredienti: Draconium Ingot, Wyvern Energy Controller, Wyvern Core"
      ],
      "depth": 24,
@@ -1226,13 +1226,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:energy_core_stabilizer",
      "title": "Craft: Energy Core Stabilizer",
-     "title_it": "Crea: Energy Core Stabilizer",
+     "title_it": "Crea: Energy Nucleo Stabilizer",
      "description": [
       "Make Energy Core Stabilizer (crafting).",
       "From: Diamond, Particle Generator"
      ],
      "description_it": [
-      "Crea Energy Core Stabilizer (crafting).",
+      "Crea Energy Core Stabilizer (fabbricazione).",
       "Ingredienti: Diamante, Particle Generator"
      ],
      "depth": 24,
@@ -1272,7 +1272,7 @@
       "From: Iron Ingot, Draconium Ingot, Diamond Sword, Wyvern Energy Controller, Player Head"
      ],
      "description_it": [
-      "Crea Mob Grinder (crafting).",
+      "Crea Mob Grinder (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Draconium Ingot, Spada di diamante, Wyvern Energy Controller, Testa di giocatore"
      ],
      "depth": 24,
@@ -1310,13 +1310,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:item_chaotic_shield_capacity",
      "title": "Craft: Chaotic Shield Capacity Module",
-     "title_it": "Crea: Chaotic Shield Capacity Module",
+     "title_it": "Crea: Chaotic Scudo Capacity Module",
      "description": [
       "Make Chaotic Shield Capacity Module (crafting).",
       "From: Chaotic Large Shield Capacity Module"
      ],
      "description_it": [
-      "Crea Chaotic Shield Capacity Module (crafting).",
+      "Crea Chaotic Shield Capacity Module (fabbricazione).",
       "Ingredienti: Chaotic Large Shield Capacity Module"
      ],
      "depth": 24,
@@ -1348,13 +1348,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:item_draconic_shield_capacity",
      "title": "Craft: Draconic Shield Capacity Module",
-     "title_it": "Crea: Draconic Shield Capacity Module",
+     "title_it": "Crea: Draconic Scudo Capacity Module",
      "description": [
       "Make Draconic Shield Capacity Module (crafting).",
       "From: Draconic Large Shield Capacity Module"
      ],
      "description_it": [
-      "Crea Draconic Shield Capacity Module (crafting).",
+      "Crea Draconic Shield Capacity Module (fabbricazione).",
       "Ingredienti: Draconic Large Shield Capacity Module"
      ],
      "depth": 24,
@@ -1386,13 +1386,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:item_wyvern_shield_capacity",
      "title": "Craft: Wyvern Shield Capacity Module",
-     "title_it": "Crea: Wyvern Shield Capacity Module",
+     "title_it": "Crea: Viverna Scudo Capacity Module",
      "description": [
       "Make Wyvern Shield Capacity Module (crafting).",
       "From: Wyvern Large Shield Capacity Module"
      ],
      "description_it": [
-      "Crea Wyvern Shield Capacity Module (crafting).",
+      "Crea Wyvern Shield Capacity Module (fabbricazione).",
       "Ingredienti: Wyvern Large Shield Capacity Module"
      ],
      "depth": 24,
@@ -1430,7 +1430,7 @@
       "From: Draconium Ingot, Reactor Stabilizer Inner Rotor, Iron Ingot"
      ],
      "description_it": [
-      "Crea Reactor Energy Injector (fusion crafting).",
+      "Crea Reactor Energy Injector (fabbricazione a fusione).",
       "Ingredienti: Draconium Ingot, Reactor Stabilizer Inner Rotor, Lingotto di ferro"
      ],
      "depth": 24,
@@ -1466,13 +1466,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:reactor_prt_focus_ring",
      "title": "Craft: Reactor Stabilizer Focus Ring",
-     "title_it": "Crea: Reactor Stabilizer Focus Ring",
+     "title_it": "Crea: Reactor Stabilizer Focus Anello",
      "description": [
       "Make Reactor Stabilizer Focus Ring (crafting).",
       "From: Gold Ingot, Diamond, Wyvern Core"
      ],
      "description_it": [
-      "Crea Reactor Stabilizer Focus Ring (crafting).",
+      "Crea Reactor Stabilizer Focus Ring (fabbricazione).",
       "Ingredienti: Lingotto d'oro, Diamante, Wyvern Core"
      ],
      "depth": 24,
@@ -1514,7 +1514,7 @@
       "From: Reactor Stabilizer Inner Rotor, Reactor Stabilizer Outer Rotor, Wyvern Core, Draconium Ingot"
      ],
      "description_it": [
-      "Crea Reactor Stabilizer Rotor Assembly (crafting).",
+      "Crea Reactor Stabilizer Rotor Assembly (fabbricazione).",
       "Ingredienti: Reactor Stabilizer Inner Rotor, Reactor Stabilizer Outer Rotor, Wyvern Core, Draconium Ingot"
      ],
      "depth": 24,
@@ -1557,7 +1557,7 @@
       "From: Iron Ingot, Wyvern Core, Awakened Draconium Ingot"
      ],
      "description_it": [
-      "Crea Reactor Stabilizer Frame (crafting).",
+      "Crea Reactor Stabilizer Frame (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Wyvern Core, Awakened Draconium Ingot"
      ],
      "depth": 24,
@@ -1593,13 +1593,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:wyvern_axe",
      "title": "Craft: Wyvern Axe",
-     "title_it": "Crea: Wyvern Axe",
+     "title_it": "Crea: Viverna Ascia",
      "description": [
       "Make Wyvern Axe (fusion crafting).",
       "From: Draconium Core, Draconium Ingot, Basic Energy Relay Crystal, Wyvern Energy Controller"
      ],
      "description_it": [
-      "Crea Wyvern Axe (fusion crafting).",
+      "Crea Wyvern Axe (fabbricazione a fusione).",
       "Ingredienti: Draconium Core, Draconium Ingot, Basic Energy Relay Crystal, Wyvern Energy Controller"
      ],
      "depth": 24,
@@ -1636,13 +1636,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:wyvern_capacitor",
      "title": "Craft: Wyvern Capacitor",
-     "title_it": "Crea: Wyvern Capacitor",
+     "title_it": "Crea: Viverna Capacitor",
      "description": [
       "Make Wyvern Capacitor (fusion crafting).",
       "From: Draconium Ingot, Wyvern Energy Controller"
      ],
      "description_it": [
-      "Crea Wyvern Capacitor (fusion crafting).",
+      "Crea Wyvern Capacitor (fabbricazione a fusione).",
       "Ingredienti: Draconium Ingot, Wyvern Energy Controller"
      ],
      "depth": 24,
@@ -1676,13 +1676,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:wyvern_chestpiece",
      "title": "Craft: Wyvern Chestpiece",
-     "title_it": "Crea: Wyvern Chestpiece",
+     "title_it": "Crea: Viverna Chestpiece",
      "description": [
       "Make Wyvern Chestpiece (fusion crafting).",
       "From: Draconium Core, Draconium Ingot, Basic Energy Relay Crystal, Wyvern Energy Controller"
      ],
      "description_it": [
-      "Crea Wyvern Chestpiece (fusion crafting).",
+      "Crea Wyvern Chestpiece (fabbricazione a fusione).",
       "Ingredienti: Draconium Core, Draconium Ingot, Basic Energy Relay Crystal, Wyvern Energy Controller"
      ],
      "depth": 24,
@@ -1719,13 +1719,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:wyvern_hoe",
      "title": "Craft: Wyvern Hoe",
-     "title_it": "Crea: Wyvern Hoe",
+     "title_it": "Crea: Viverna Zappa",
      "description": [
       "Make Wyvern Hoe (fusion crafting).",
       "From: Draconium Core, Draconium Ingot, Basic Energy Relay Crystal, Wyvern Energy Controller"
      ],
      "description_it": [
-      "Crea Wyvern Hoe (fusion crafting).",
+      "Crea Wyvern Hoe (fabbricazione a fusione).",
       "Ingredienti: Draconium Core, Draconium Ingot, Basic Energy Relay Crystal, Wyvern Energy Controller"
      ],
      "depth": 24,
@@ -1762,13 +1762,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:wyvern_pickaxe",
      "title": "Craft: Wyvern Pickaxe",
-     "title_it": "Crea: Wyvern Pickaxe",
+     "title_it": "Crea: Viverna Piccone",
      "description": [
       "Make Wyvern Pickaxe (fusion crafting).",
       "From: Draconium Core, Draconium Ingot, Basic Energy Relay Crystal, Wyvern Energy Controller"
      ],
      "description_it": [
-      "Crea Wyvern Pickaxe (fusion crafting).",
+      "Crea Wyvern Pickaxe (fabbricazione a fusione).",
       "Ingredienti: Draconium Core, Draconium Ingot, Basic Energy Relay Crystal, Wyvern Energy Controller"
      ],
      "depth": 24,
@@ -1805,13 +1805,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:wyvern_shovel",
      "title": "Craft: Wyvern Shovel",
-     "title_it": "Crea: Wyvern Shovel",
+     "title_it": "Crea: Viverna Pala",
      "description": [
       "Make Wyvern Shovel (fusion crafting).",
       "From: Draconium Core, Draconium Ingot, Basic Energy Relay Crystal, Wyvern Energy Controller"
      ],
      "description_it": [
-      "Crea Wyvern Shovel (fusion crafting).",
+      "Crea Wyvern Shovel (fabbricazione a fusione).",
       "Ingredienti: Draconium Core, Draconium Ingot, Basic Energy Relay Crystal, Wyvern Energy Controller"
      ],
      "depth": 24,
@@ -1848,13 +1848,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:wyvern_sword",
      "title": "Craft: Wyvern Sword",
-     "title_it": "Crea: Wyvern Sword",
+     "title_it": "Crea: Viverna Spada",
      "description": [
       "Make Wyvern Sword (fusion crafting).",
       "From: Draconium Core, Draconium Ingot, Basic Energy Relay Crystal, Wyvern Energy Controller"
      ],
      "description_it": [
-      "Crea Wyvern Sword (fusion crafting).",
+      "Crea Wyvern Sword (fabbricazione a fusione).",
       "Ingredienti: Draconium Core, Draconium Ingot, Basic Energy Relay Crystal, Wyvern Energy Controller"
      ],
      "depth": 24,
@@ -1891,13 +1891,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:chaotic_core",
      "title": "Craft: Chaotic Core",
-     "title_it": "Crea: Chaotic Core",
+     "title_it": "Crea: Chaotic Nucleo",
      "description": [
       "Make Chaotic Core (fusion crafting).",
       "From: Awakened Draconium Ingot, Draconic Core, Large Chaos Fragment"
      ],
      "description_it": [
-      "Crea Chaotic Core (fusion crafting).",
+      "Crea Chaotic Core (fabbricazione a fusione).",
       "Ingredienti: Awakened Draconium Ingot, Draconic Core, Large Chaos Fragment"
      ],
      "depth": 25,
@@ -1939,7 +1939,7 @@
       "From: Small Chaos Fragment, Draconic Energy Controller, Draconic Core"
      ],
      "description_it": [
-      "Crea Chaotic Energy Controller (crafting).",
+      "Crea Chaotic Energy Controller (fabbricazione).",
       "Ingredienti: Small Chaos Fragment, Draconic Energy Controller, Draconic Core"
      ],
      "depth": 25,
@@ -1975,13 +1975,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:draconic_axe",
      "title": "Craft: Draconic Axe",
-     "title_it": "Crea: Draconic Axe",
+     "title_it": "Crea: Draconic Ascia",
      "description": [
       "Make Draconic Axe (fusion crafting).",
       "From: Netherite Ingot, Wyvern Core, Awakened Draconium Ingot, Draconic Energy Controller"
      ],
      "description_it": [
-      "Crea Draconic Axe (fusion crafting).",
+      "Crea Draconic Axe (fabbricazione a fusione).",
       "Ingredienti: Lingotto di netherite, Wyvern Core, Awakened Draconium Ingot, Draconic Energy Controller"
      ],
      "depth": 25,
@@ -2024,7 +2024,7 @@
       "From: Awakened Draconium Ingot, Draconic Core, Draconic Energy Controller"
      ],
      "description_it": [
-      "Crea Draconic Capacitor (fusion crafting).",
+      "Crea Draconic Capacitor (fabbricazione a fusione).",
       "Ingredienti: Awakened Draconium Ingot, Draconic Core, Draconic Energy Controller"
      ],
      "depth": 25,
@@ -2066,7 +2066,7 @@
       "From: Netherite Ingot, Wyvern Core, Awakened Draconium Ingot, Draconic Energy Controller"
      ],
      "description_it": [
-      "Crea Draconic Chestpiece (fusion crafting).",
+      "Crea Draconic Chestpiece (fabbricazione a fusione).",
       "Ingredienti: Lingotto di netherite, Wyvern Core, Awakened Draconium Ingot, Draconic Energy Controller"
      ],
      "depth": 25,
@@ -2103,13 +2103,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:draconic_hoe",
      "title": "Craft: Draconic Hoe",
-     "title_it": "Crea: Draconic Hoe",
+     "title_it": "Crea: Draconic Zappa",
      "description": [
       "Make Draconic Hoe (fusion crafting).",
       "From: Netherite Ingot, Wyvern Core, Awakened Draconium Ingot, Draconic Energy Controller"
      ],
      "description_it": [
-      "Crea Draconic Hoe (fusion crafting).",
+      "Crea Draconic Hoe (fabbricazione a fusione).",
       "Ingredienti: Lingotto di netherite, Wyvern Core, Awakened Draconium Ingot, Draconic Energy Controller"
      ],
      "depth": 25,
@@ -2146,13 +2146,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:draconic_pickaxe",
      "title": "Craft: Draconic Pickaxe",
-     "title_it": "Crea: Draconic Pickaxe",
+     "title_it": "Crea: Draconic Piccone",
      "description": [
       "Make Draconic Pickaxe (fusion crafting).",
       "From: Netherite Ingot, Wyvern Core, Awakened Draconium Ingot, Draconic Energy Controller"
      ],
      "description_it": [
-      "Crea Draconic Pickaxe (fusion crafting).",
+      "Crea Draconic Pickaxe (fabbricazione a fusione).",
       "Ingredienti: Lingotto di netherite, Wyvern Core, Awakened Draconium Ingot, Draconic Energy Controller"
      ],
      "depth": 25,
@@ -2189,13 +2189,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:draconic_shovel",
      "title": "Craft: Draconic Shovel",
-     "title_it": "Crea: Draconic Shovel",
+     "title_it": "Crea: Draconic Pala",
      "description": [
       "Make Draconic Shovel (fusion crafting).",
       "From: Netherite Ingot, Wyvern Core, Awakened Draconium Ingot, Draconic Energy Controller"
      ],
      "description_it": [
-      "Crea Draconic Shovel (fusion crafting).",
+      "Crea Draconic Shovel (fabbricazione a fusione).",
       "Ingredienti: Lingotto di netherite, Wyvern Core, Awakened Draconium Ingot, Draconic Energy Controller"
      ],
      "depth": 25,
@@ -2232,13 +2232,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:draconic_sword",
      "title": "Craft: Draconic Sword",
-     "title_it": "Crea: Draconic Sword",
+     "title_it": "Crea: Draconic Spada",
      "description": [
       "Make Draconic Sword (fusion crafting).",
       "From: Netherite Ingot, Wyvern Core, Awakened Draconium Ingot, Draconic Energy Controller"
      ],
      "description_it": [
-      "Crea Draconic Sword (fusion crafting).",
+      "Crea Draconic Sword (fabbricazione a fusione).",
       "Ingredienti: Lingotto di netherite, Wyvern Core, Awakened Draconium Ingot, Draconic Energy Controller"
      ],
      "depth": 25,
@@ -2275,13 +2275,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:chaotic_axe",
      "title": "Craft: Chaotic Axe",
-     "title_it": "Crea: Chaotic Axe",
+     "title_it": "Crea: Chaotic Ascia",
      "description": [
       "Make Chaotic Axe (fusion crafting).",
       "From: Awakened Draconium Ingot, Chaotic Core, Chaotic Energy Controller"
      ],
      "description_it": [
-      "Crea Chaotic Axe (fusion crafting).",
+      "Crea Chaotic Axe (fabbricazione a fusione).",
       "Ingredienti: Awakened Draconium Ingot, Chaotic Core, Chaotic Energy Controller"
      ],
      "depth": 26,
@@ -2323,7 +2323,7 @@
       "From: Awakened Draconium Ingot, Chaotic Core, Chaotic Energy Controller"
      ],
      "description_it": [
-      "Crea Chaotic Capacitor (fusion crafting).",
+      "Crea Chaotic Capacitor (fabbricazione a fusione).",
       "Ingredienti: Awakened Draconium Ingot, Chaotic Core, Chaotic Energy Controller"
      ],
      "depth": 26,
@@ -2365,7 +2365,7 @@
       "From: Awakened Draconium Ingot, Chaotic Core, Chaotic Energy Controller"
      ],
      "description_it": [
-      "Crea Chaotic Chestpiece (fusion crafting).",
+      "Crea Chaotic Chestpiece (fabbricazione a fusione).",
       "Ingredienti: Awakened Draconium Ingot, Chaotic Core, Chaotic Energy Controller"
      ],
      "depth": 26,
@@ -2401,13 +2401,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:chaotic_hoe",
      "title": "Craft: Chaotic Hoe",
-     "title_it": "Crea: Chaotic Hoe",
+     "title_it": "Crea: Chaotic Zappa",
      "description": [
       "Make Chaotic Hoe (fusion crafting).",
       "From: Awakened Draconium Ingot, Chaotic Core, Chaotic Energy Controller"
      ],
      "description_it": [
-      "Crea Chaotic Hoe (fusion crafting).",
+      "Crea Chaotic Hoe (fabbricazione a fusione).",
       "Ingredienti: Awakened Draconium Ingot, Chaotic Core, Chaotic Energy Controller"
      ],
      "depth": 26,
@@ -2443,13 +2443,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:chaotic_pickaxe",
      "title": "Craft: Chaotic Pickaxe",
-     "title_it": "Crea: Chaotic Pickaxe",
+     "title_it": "Crea: Chaotic Piccone",
      "description": [
       "Make Chaotic Pickaxe (fusion crafting).",
       "From: Awakened Draconium Ingot, Chaotic Core, Chaotic Energy Controller"
      ],
      "description_it": [
-      "Crea Chaotic Pickaxe (fusion crafting).",
+      "Crea Chaotic Pickaxe (fabbricazione a fusione).",
       "Ingredienti: Awakened Draconium Ingot, Chaotic Core, Chaotic Energy Controller"
      ],
      "depth": 26,
@@ -2485,13 +2485,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:chaotic_shovel",
      "title": "Craft: Chaotic Shovel",
-     "title_it": "Crea: Chaotic Shovel",
+     "title_it": "Crea: Chaotic Pala",
      "description": [
       "Make Chaotic Shovel (fusion crafting).",
       "From: Awakened Draconium Ingot, Chaotic Core, Chaotic Energy Controller"
      ],
      "description_it": [
-      "Crea Chaotic Shovel (fusion crafting).",
+      "Crea Chaotic Shovel (fabbricazione a fusione).",
       "Ingredienti: Awakened Draconium Ingot, Chaotic Core, Chaotic Energy Controller"
      ],
      "depth": 26,
@@ -2527,13 +2527,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:chaotic_sword",
      "title": "Craft: Chaotic Sword",
-     "title_it": "Crea: Chaotic Sword",
+     "title_it": "Crea: Chaotic Spada",
      "description": [
       "Make Chaotic Sword (fusion crafting).",
       "From: Awakened Draconium Ingot, Chaotic Core, Chaotic Energy Controller"
      ],
      "description_it": [
-      "Crea Chaotic Sword (fusion crafting).",
+      "Crea Chaotic Sword (fabbricazione a fusione).",
       "Ingredienti: Awakened Draconium Ingot, Chaotic Core, Chaotic Energy Controller"
      ],
      "depth": 26,
@@ -2569,13 +2569,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:draconic_staff",
      "title": "Craft: Draconic Staff of Power",
-     "title_it": "Crea: Draconic Staff of Power",
+     "title_it": "Crea: Draconic Bastone of Power",
      "description": [
       "Make Draconic Staff of Power (fusion crafting).",
       "From: Awakened Draconium Ingot, Draconic Pickaxe, Draconic Sword, Draconic Shovel, Draconic Energy Controller"
      ],
      "description_it": [
-      "Crea Draconic Staff of Power (fusion crafting).",
+      "Crea Draconic Staff of Power (fabbricazione a fusione).",
       "Ingredienti: Awakened Draconium Ingot, Draconic Pickaxe, Draconic Sword, Draconic Shovel, Draconic Energy Controller"
      ],
      "depth": 26,
@@ -2619,7 +2619,7 @@
       "From: Draconic Energy Controller, Reactor Stabilizer Rotor Assembly, Reactor Stabilizer Focus Ring, Awakened Draconium Ingot, Chaotic Core, Large Chaos Fragment"
      ],
      "description_it": [
-      "Crea Reactor Stabilizer (fusion crafting).",
+      "Crea Reactor Stabilizer (fabbricazione a fusione).",
       "Ingredienti: Draconic Energy Controller, Reactor Stabilizer Rotor Assembly, Reactor Stabilizer Focus Ring, Awakened Draconium Ingot, Chaotic Core, Large Chaos Fragment"
      ],
      "depth": 26,
@@ -2658,13 +2658,13 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:chaotic_staff",
      "title": "Craft: Chaotic Staff of Power",
-     "title_it": "Crea: Chaotic Staff of Power",
+     "title_it": "Crea: Chaotic Bastone of Power",
      "description": [
       "Make Chaotic Staff of Power (fusion crafting).",
       "From: Small Chaos Fragment, Chaotic Pickaxe, Chaotic Sword, Chaotic Shovel, Chaotic Energy Controller"
      ],
      "description_it": [
-      "Crea Chaotic Staff of Power (fusion crafting).",
+      "Crea Chaotic Staff of Power (fabbricazione a fusione).",
       "Ingredienti: Small Chaos Fragment, Chaotic Pickaxe, Chaotic Sword, Chaotic Shovel, Chaotic Energy Controller"
      ],
      "depth": 27,
@@ -2742,7 +2742,7 @@
       "From: Stone Button, Redstone Dust, Iron Ingot, Black Dye"
      ],
      "description_it": [
-      "Crea Button Screen Module (crafting).",
+      "Crea Button Screen Module (fabbricazione).",
       "Ingredienti: Pulsante di pietra, Polvere di redstone, Lingotto di ferro, Colorante nero"
      ],
      "depth": 17,
@@ -2784,7 +2784,7 @@
       "From: Redstone Dust, Iron Ingot, Black Dye"
      ],
      "description_it": [
-      "Crea Energy Screen Module (crafting).",
+      "Crea Energy Screen Module (fabbricazione).",
       "Ingredienti: Polvere di redstone, Lingotto di ferro, Colorante nero"
      ],
      "depth": 17,
@@ -2825,7 +2825,7 @@
       "From: Bucket, Redstone Dust, Iron Ingot, Black Dye"
      ],
      "description_it": [
-      "Crea Fluid Screen Module (crafting).",
+      "Crea Fluid Screen Module (fabbricazione).",
       "Ingredienti: Secchio, Polvere di redstone, Lingotto di ferro, Colorante nero"
      ],
      "depth": 17,
@@ -2868,7 +2868,7 @@
       "From: Iron Ingot, Glass Bottle"
      ],
      "description_it": [
-      "Crea Syringe (crafting).",
+      "Crea Syringe (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Ampolla"
      ],
      "depth": 17,
@@ -2908,7 +2908,7 @@
       "From: Paper, Redstone Dust, Iron Ingot, Black Dye"
      ],
      "description_it": [
-      "Crea Text Screen Module (crafting).",
+      "Crea Text Screen Module (fabbricazione).",
       "Ingredienti: Carta, Polvere di redstone, Lingotto di ferro, Colorante nero"
      ],
      "depth": 17,
@@ -2951,7 +2951,7 @@
       "From: Clock, Redstone Dust, Iron Ingot, Black Dye"
      ],
      "description_it": [
-      "Crea Clock Screen Module (crafting).",
+      "Crea Clock Screen Module (fabbricazione).",
       "Ingredienti: Orologio, Polvere di redstone, Lingotto di ferro, Colorante nero"
      ],
      "depth": 18,
@@ -2994,7 +2994,7 @@
       "From: Redstone Torch, Crafting Table, Machine Frame"
      ],
      "description_it": [
-      "Crea Crafter Tier 1 (crafting).",
+      "Crea Crafter Tier 1 (fabbricazione).",
       "Ingredienti: Torcia di redstone, Banco da fabbricazione, Machine Frame"
      ],
      "depth": 18,
@@ -3030,13 +3030,13 @@
      "ns": "rftoolsutility",
      "item": "rftoolsutility:tank",
      "title": "Craft: Tank (RFToolsUtility)",
-     "title_it": "Crea: Tank (RFToolsUtility)",
+     "title_it": "Crea: Serbatoio (RFToolsUtility)",
      "description": [
       "Make Tank (crafting).",
       "From: Glass, Bucket, Machine Frame, Iron Ingot"
      ],
      "description_it": [
-      "Crea Tank (crafting).",
+      "Crea Tank (fabbricazione).",
       "Ingredienti: Vetro, Secchio, Machine Frame, Lingotto di ferro"
      ],
      "depth": 18,
@@ -3079,7 +3079,7 @@
       "From: Redstone Comparator, Redstone Dust, Iron Ingot, Black Dye"
      ],
      "description_it": [
-      "Crea Counter Screen Module (crafting).",
+      "Crea Counter Screen Module (fabbricazione).",
       "Ingredienti: Comparatore di redstone, Polvere di redstone, Lingotto di ferro, Colorante nero"
      ],
      "depth": 19,
@@ -3121,7 +3121,7 @@
       "From: Redstone Torch, Crafting Table, Crafter Tier 1"
      ],
      "description_it": [
-      "Crea Crafter Tier 2 (crafting).",
+      "Crea Crafter Tier 2 (fabbricazione).",
       "Ingredienti: Torcia di redstone, Banco da fabbricazione, Crafter Tier 1"
      ],
      "depth": 19,
@@ -3163,7 +3163,7 @@
       "From: Trapped Chest, Redstone Dust, Iron Ingot, Black Dye"
      ],
      "description_it": [
-      "Crea Inventory Screen Module (crafting).",
+      "Crea Inventory Screen Module (fabbricazione).",
       "Ingredienti: Baule trappola, Polvere di redstone, Lingotto di ferro, Colorante nero"
      ],
      "depth": 19,
@@ -3206,7 +3206,7 @@
       "From: Dimensional Shard, Iron Ingot, Infused Diamond"
      ],
      "description_it": [
-      "Crea Module Template (crafting).",
+      "Crea Module Template (fabbricazione).",
       "Ingredienti: Dimensional Shard, Lingotto di ferro, Infused Diamond"
      ],
      "depth": 19,
@@ -3248,7 +3248,7 @@
       "From: Redstone Repeater, Redstone Dust, Iron Ingot, Black Dye"
      ],
      "description_it": [
-      "Crea Redstone Screen Module (crafting).",
+      "Crea Redstone Screen Module (fabbricazione).",
       "Ingredienti: Ripetitore di redstone, Polvere di redstone, Lingotto di ferro, Colorante nero"
      ],
      "depth": 19,
@@ -3291,7 +3291,7 @@
       "From: Redstone Torch, Crafting Table, Crafter Tier 2"
      ],
      "description_it": [
-      "Crea Crafter Tier 3 (crafting).",
+      "Crea Crafter Tier 3 (fabbricazione).",
       "Ingredienti: Torcia di redstone, Banco da fabbricazione, Crafter Tier 2"
      ],
      "depth": 20,
@@ -3333,7 +3333,7 @@
       "From: Feather, Syringe, Module Template"
      ],
      "description_it": [
-      "Crea Featherfalling Module (crafting).",
+      "Crea Featherfalling Module (fabbricazione).",
       "Ingredienti: Piuma, Syringe, Module Template"
      ],
      "depth": 20,
@@ -3374,7 +3374,7 @@
       "From: Glowstone, Syringe, Module Template"
      ],
      "description_it": [
-      "Crea Glowing Module (crafting).",
+      "Crea Glowing Module (fabbricazione).",
       "Ingredienti: Luminite, Syringe, Module Template"
      ],
      "depth": 20,
@@ -3415,7 +3415,7 @@
       "From: Redstone Dust, Syringe, Module Template"
      ],
      "description_it": [
-      "Crea Haste Module (crafting).",
+      "Crea Haste Module (fabbricazione).",
       "Ingredienti: Polvere di redstone, Syringe, Module Template"
      ],
      "depth": 20,
@@ -3457,7 +3457,7 @@
       "From: Nether Quartz, Syringe, Module Template"
      ],
      "description_it": [
-      "Crea Luck Module (crafting).",
+      "Crea Luck Module (fabbricazione).",
       "Ingredienti: Quarzo del Nether, Syringe, Module Template"
      ],
      "depth": 20,
@@ -3499,7 +3499,7 @@
       "From: Infused Enderpearl, Infused Diamond, Module Template"
      ],
      "description_it": [
-      "Crea ModulePlus Template (crafting).",
+      "Crea ModulePlus Template (fabbricazione).",
       "Ingredienti: Infused Enderpearl, Infused Diamond, Module Template"
      ],
      "depth": 20,
@@ -3541,7 +3541,7 @@
       "From: Poisonous Potato, Syringe, Module Template"
      ],
      "description_it": [
-      "Crea Poison Module (crafting).",
+      "Crea Poison Module (fabbricazione).",
       "Ingredienti: Patata velenosa, Syringe, Module Template"
      ],
      "depth": 20,
@@ -3583,7 +3583,7 @@
       "From: Golden Apple, Syringe, Module Template"
      ],
      "description_it": [
-      "Crea Regeneration Module (crafting).",
+      "Crea Regeneration Module (fabbricazione).",
       "Ingredienti: Mela d'oro, Syringe, Module Template"
      ],
      "depth": 20,
@@ -3625,7 +3625,7 @@
       "From: Rotten Flesh, Syringe, Module Template"
      ],
      "description_it": [
-      "Crea Saturation Module (crafting).",
+      "Crea Saturation Module (fabbricazione).",
       "Ingredienti: Carne marcia, Syringe, Module Template"
      ],
      "depth": 20,
@@ -3667,7 +3667,7 @@
       "From: String, Syringe, Module Template"
      ],
      "description_it": [
-      "Crea Slowness Module (crafting).",
+      "Crea Slowness Module (fabbricazione).",
       "Ingredienti: Cordicella, Syringe, Module Template"
      ],
      "depth": 20,
@@ -3708,7 +3708,7 @@
       "From: Powered Rail, Syringe, Module Template"
      ],
      "description_it": [
-      "Crea Speed Module (crafting).",
+      "Crea Speed Module (fabbricazione).",
       "Ingredienti: Binario alimentato, Syringe, Module Template"
      ],
      "depth": 20,
@@ -3750,7 +3750,7 @@
       "From: Cactus, Syringe, Module Template"
      ],
      "description_it": [
-      "Crea Weakness Module (crafting).",
+      "Crea Weakness Module (fabbricazione).",
       "Ingredienti: Cactus, Syringe, Module Template"
      ],
      "depth": 20,
@@ -3791,7 +3791,7 @@
       "From: Ghast Tear, Syringe, ModulePlus Template, Infused Enderpearl"
      ],
      "description_it": [
-      "Crea Flight Module (crafting).",
+      "Crea Flight Module (fabbricazione).",
       "Ingredienti: Lacrima di ghast, Syringe, ModulePlus Template, Infused Enderpearl"
      ],
      "depth": 21,
@@ -3834,7 +3834,7 @@
       "From: Block of Iron, Syringe, Infused Enderpearl, ModulePlus Template"
      ],
      "description_it": [
-      "Crea Peaceful Module (crafting).",
+      "Crea Peaceful Module (fabbricazione).",
       "Ingredienti: Blocco di ferro, Syringe, Infused Enderpearl, ModulePlus Template"
      ],
      "depth": 21,
@@ -3911,7 +3911,7 @@
       "From: Netherite-Diamond Ingot"
      ],
      "description_it": [
-      "Crea Blocco di diamante in netherite (crafting).",
+      "Crea Blocco di diamante in netherite (fabbricazione).",
       "Ingredienti: Lingotto di diamante in netherite"
      ],
      "depth": 1,
@@ -3949,7 +3949,7 @@
       "From: Netherite-Emerald Ingot"
      ],
      "description_it": [
-      "Crea Blocco di smerlado in netherite (crafting).",
+      "Crea Blocco di smerlado in netherite (fabbricazione).",
       "Ingredienti: Lingotto di smeraldo in netherite"
      ],
      "depth": 1,
@@ -3987,7 +3987,7 @@
       "From: Netherite-Gold Ingot"
      ],
      "description_it": [
-      "Crea Blocco d'oro in netherite (crafting).",
+      "Crea Blocco d'oro in netherite (fabbricazione).",
       "Ingredienti: Lingotto d'oro in netherite"
      ],
      "depth": 1,
@@ -4025,7 +4025,7 @@
       "From: Netherite-Iron Ingot"
      ],
      "description_it": [
-      "Crea Blocco di ferro in netherite (crafting).",
+      "Crea Blocco di ferro in netherite (fabbricazione).",
       "Ingredienti: Lingotto di ferro in netherite"
      ],
      "depth": 1,
@@ -4063,12 +4063,13 @@
       "From: Block of Netherite-Diamond"
      ],
      "description_it": [
-      "Crea Lingotto di diamante in netherite (crafting).",
+      "Crea Lingotto di diamante in netherite (fabbricazione).",
       "Ingredienti: Blocco di diamante in netherite"
      ],
      "depth": 2,
      "ingredients": [
-      "advancednetherite:netherite_diamond_block"
+      "advancednetherite:netherite_emerald_ingot",
+      "minecraft:diamond"
      ],
      "tasks": [
       {
@@ -4101,12 +4102,13 @@
       "From: Block of Netherite-Emerald"
      ],
      "description_it": [
-      "Crea Lingotto di smeraldo in netherite (crafting).",
+      "Crea Lingotto di smeraldo in netherite (fabbricazione).",
       "Ingredienti: Blocco di smerlado in netherite"
      ],
      "depth": 2,
      "ingredients": [
-      "advancednetherite:netherite_emerald_block"
+      "advancednetherite:netherite_gold_ingot",
+      "minecraft:emerald"
      ],
      "tasks": [
       {
@@ -4139,12 +4141,13 @@
       "From: Block of Netherite-Gold"
      ],
      "description_it": [
-      "Crea Lingotto d'oro in netherite (crafting).",
+      "Crea Lingotto d'oro in netherite (fabbricazione).",
       "Ingredienti: Blocco d'oro in netherite"
      ],
      "depth": 2,
      "ingredients": [
-      "advancednetherite:netherite_gold_block"
+      "advancednetherite:netherite_iron_ingot",
+      "minecraft:gold_ingot"
      ],
      "tasks": [
       {
@@ -4177,12 +4180,13 @@
       "From: Block of Netherite-Iron"
      ],
      "description_it": [
-      "Crea Lingotto di ferro in netherite (crafting).",
+      "Crea Lingotto di ferro in netherite (fabbricazione).",
       "Ingredienti: Blocco di ferro in netherite"
      ],
      "depth": 2,
      "ingredients": [
-      "advancednetherite:netherite_iron_block"
+      "minecraft:netherite_ingot",
+      "minecraft:iron_ingot"
      ],
      "tasks": [
       {
@@ -4215,7 +4219,7 @@
       "From: Insanium Essence, Dragon Heart, Awakened Draconium Block, Block of Diamond"
      ],
      "description_it": [
-      "Crea Awakened Draconium Crux (crafting).",
+      "Crea Awakened Draconium Crux (fabbricazione).",
       "Ingredienti: Insanium Essence, Dragon Heart, Awakened Draconium Block, Blocco di diamante"
      ],
      "depth": 25,
@@ -4258,7 +4262,7 @@
       "From: Netherite Scrap, Ender Pearl, Amethyst Shard"
      ],
      "description_it": [
-      "Crea Lingotto di lega dimensionale (crafting).",
+      "Crea Lingotto di lega dimensionale (fabbricazione).",
       "Ingredienti: Frammento di netherite, Perla di ender, Scheggia di ametista"
      ],
      "depth": 4,
@@ -4299,7 +4303,7 @@
       "From: Dimensional Alloy Ingot, Stick"
      ],
      "description_it": [
-      "Crea Ascia dimensionale (crafting).",
+      "Crea Ascia dimensionale (fabbricazione).",
       "Ingredienti: Lingotto di lega dimensionale, Bastone"
      ],
      "depth": 5,
@@ -4339,7 +4343,7 @@
       "From: Dimensional Alloy Ingot"
      ],
      "description_it": [
-      "Crea Stivali dimensionali (crafting).",
+      "Crea Stivali dimensionali (fabbricazione).",
       "Ingredienti: Lingotto di lega dimensionale"
      ],
      "depth": 5,
@@ -4377,7 +4381,7 @@
       "From: Dimensional Alloy Ingot, Stick"
      ],
      "description_it": [
-      "Crea Pugnale dimensionale (crafting).",
+      "Crea Pugnale dimensionale (fabbricazione).",
       "Ingredienti: Lingotto di lega dimensionale, Bastone"
      ],
      "depth": 5,
@@ -4417,7 +4421,7 @@
       "From: Dimensional Alloy Ingot, Stick"
      ],
      "description_it": [
-      "Crea Alabarda dimensionale (crafting).",
+      "Crea Alabarda dimensionale (fabbricazione).",
       "Ingredienti: Lingotto di lega dimensionale, Bastone"
      ],
      "depth": 5,
@@ -4457,7 +4461,7 @@
       "From: Dimensional Alloy Ingot"
      ],
      "description_it": [
-      "Crea Elmo dimensionale (crafting).",
+      "Crea Elmo dimensionale (fabbricazione).",
       "Ingredienti: Lingotto di lega dimensionale"
      ],
      "depth": 5,
@@ -4495,7 +4499,7 @@
       "From: Dimensional Alloy Ingot, Stick"
      ],
      "description_it": [
-      "Crea Zappa dimensionale (crafting).",
+      "Crea Zappa dimensionale (fabbricazione).",
       "Ingredienti: Lingotto di lega dimensionale, Bastone"
      ],
      "depth": 5,
@@ -4535,7 +4539,7 @@
       "From: Dimensional Alloy Ingot, Stick"
      ],
      "description_it": [
-      "Crea Pala dimensionale (crafting).",
+      "Crea Pala dimensionale (fabbricazione).",
       "Ingredienti: Lingotto di lega dimensionale, Bastone"
      ],
      "depth": 5,
@@ -4575,7 +4579,7 @@
       "From: Dimensional Alloy Ingot, Stick"
      ],
      "description_it": [
-      "Crea Lancia dimensionale (crafting).",
+      "Crea Lancia dimensionale (fabbricazione).",
       "Ingredienti: Lingotto di lega dimensionale, Bastone"
      ],
      "depth": 5,
@@ -4615,7 +4619,7 @@
       "From: Dimensional Alloy Ingot, Stick"
      ],
      "description_it": [
-      "Crea Spada dimensionale (crafting).",
+      "Crea Spada dimensionale (fabbricazione).",
       "Ingredienti: Lingotto di lega dimensionale, Bastone"
      ],
      "depth": 5,
@@ -4655,7 +4659,7 @@
       "From: Gold Nugget, Andesite"
      ],
      "description_it": [
-      "Crea Machine Base (crafting).",
+      "Crea Machine Base (fabbricazione).",
       "Ingredienti: Pepita d'oro, Andesite"
      ],
      "depth": 5,
@@ -4694,7 +4698,7 @@
       "From: Paper, Crafting Table, Redstone Dust"
      ],
      "description_it": [
-      "Crea Crafting Card (crafting).",
+      "Crea Crafting Card (fabbricazione).",
       "Ingredienti: Carta, Banco da fabbricazione, Polvere di redstone"
      ],
      "depth": 17,
@@ -4736,7 +4740,7 @@
       "From: Glass Pane, Redstone Dust, Machine Base"
      ],
      "description_it": [
-      "Crea Information Screen (crafting).",
+      "Crea Information Screen (fabbricazione).",
       "Ingredienti: Pannello di vetro, Polvere di redstone, Machine Base"
      ],
      "depth": 17,
@@ -4777,7 +4781,7 @@
       "From: Iron Ingot, Blue Dye, Gold Nugget"
      ],
      "description_it": [
-      "Crea Machine Frame (crafting).",
+      "Crea Machine Frame (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Colorante blu, Pepita d'oro"
      ],
      "depth": 17,
@@ -4812,13 +4816,13 @@
      "ns": "rftoolsbase",
      "item": "rftoolsbase:smartwrench",
      "title": "Craft: Smart Wrench",
-     "title_it": "Crea: Smart Wrench",
+     "title_it": "Crea: Smart Chiave Inglese",
      "description": [
       "Make Smart Wrench (crafting).",
       "From: Iron Ingot, Blue Dye"
      ],
      "description_it": [
-      "Crea Smart Wrench (crafting).",
+      "Crea Smart Wrench (fabbricazione).",
       "Ingredienti: Lingotto di ferro, Colorante blu"
      ],
      "depth": 17,
@@ -4857,7 +4861,7 @@
       "From: Hopper, Redstone Dust, Iron Ingot, Paper"
      ],
      "description_it": [
-      "Crea Filter Module (crafting).",
+      "Crea Filter Module (fabbricazione).",
       "Ingredienti: Tramoggia, Polvere di redstone, Lingotto di ferro, Carta"
      ],
      "depth": 18,
@@ -4900,7 +4904,7 @@
       "From: Dimensional Shard, Diamond"
      ],
      "description_it": [
-      "Crea Infused Diamond (crafting).",
+      "Crea Infused Diamond (fabbricazione).",
       "Ingredienti: Dimensional Shard, Diamante"
      ],
      "depth": 18,
@@ -4940,7 +4944,7 @@
       "From: Dimensional Shard, Ender Pearl"
      ],
      "description_it": [
-      "Crea Infused Enderpearl (crafting).",
+      "Crea Infused Enderpearl (fabbricazione).",
       "Ingredienti: Dimensional Shard, Perla di ender"
      ],
      "depth": 18,
@@ -4979,7 +4983,7 @@
       "From: Dimensional Shard, Redstone Dust, Diamond, Machine Frame"
      ],
      "description_it": [
-      "Crea Machine Infuser (crafting).",
+      "Crea Machine Infuser (fabbricazione).",
       "Ingredienti: Dimensional Shard, Polvere di redstone, Diamante, Machine Frame"
      ],
      "depth": 18,
@@ -5022,7 +5026,7 @@
       "From: Gold Nugget, Emerald, Block of Redstone, Block of Quartz"
      ],
      "description_it": [
-      "Crea Tablet (empty) (crafting).",
+      "Crea Tablet (empty) (fabbricazione).",
       "Ingredienti: Pepita d'oro, Smeraldo, Blocco di redstone, Blocco di quarzo"
      ],
      "depth": 18,
@@ -5065,7 +5069,7 @@
       "From: Paper, White Wool, Glass"
      ],
      "description_it": [
-      "Crea Facade (crafting).",
+      "Crea Facade (fabbricazione).",
       "Ingredienti: Carta, Lana bianca, Vetro"
      ],
      "depth": 8,
@@ -5107,7 +5111,7 @@
       "From: Paper, Ender Pearl, Diamond, Redstone Dust"
      ],
      "description_it": [
-      "Crea Connector Upgrade Kit (crafting).",
+      "Crea Connector Upgrade Kit (fabbricazione).",
       "Ingredienti: Carta, Perla di ender, Diamante, Polvere di redstone"
      ],
      "depth": 17,
@@ -5144,13 +5148,13 @@
      "ns": "xnet",
      "item": "xnet:netcable_blue",
      "title": "Craft: Blue Network Cable",
-     "title_it": "Crea: Blue Network Cable",
+     "title_it": "Crea: Blue Network Cavo",
      "description": [
       "Make Blue Network Cable (crafting).",
       "From: String, Blue Dye, Redstone Dust, Gold Nugget"
      ],
      "description_it": [
-      "Crea Blue Network Cable (crafting).",
+      "Crea Blue Network Cable (fabbricazione).",
       "Ingredienti: Cordicella, Colorante blu, Polvere di redstone, Pepita d'oro"
      ],
      "depth": 17,
@@ -5192,7 +5196,7 @@
       "From: Iron Bars, Iron Ingot"
      ],
      "description_it": [
-      "Crea Antenna (crafting).",
+      "Crea Antenna (fabbricazione).",
       "Ingredienti: Sbarre di ferro, Lingotto di ferro"
      ],
      "depth": 18,
@@ -5232,7 +5236,7 @@
       "From: Redstone Dust, Machine Frame"
      ],
      "description_it": [
-      "Crea Redstone Proxy (crafting).",
+      "Crea Redstone Proxy (fabbricazione).",
       "Ingredienti: Polvere di redstone, Machine Frame"
      ],
      "depth": 18,
@@ -5272,7 +5276,7 @@
       "From: Blue Dye, Trapped Chest, Redstone Dust, Gold Ingot"
      ],
      "description_it": [
-      "Crea Blue Connector (crafting).",
+      "Crea Blue Connector (fabbricazione).",
       "Ingredienti: Colorante blu, Baule trappola, Polvere di redstone, Lingotto d'oro"
      ],
      "depth": 19,
@@ -5315,7 +5319,7 @@
       "From: Redstone Repeater, Redstone Comparator, Redstone Dust, Machine Frame, Iron Ingot, Gold Ingot"
      ],
      "description_it": [
-      "Crea Controller (crafting).",
+      "Crea Controller (fabbricazione).",
       "Ingredienti: Ripetitore di redstone, Comparatore di redstone, Polvere di redstone, Machine Frame, Lingotto di ferro, Lingotto d'oro"
      ],
      "depth": 19,
@@ -5360,7 +5364,7 @@
       "From: Powered Rail, Redstone Comparator, Redstone Dust, Machine Frame, Iron Ingot, Ender Pearl"
      ],
      "description_it": [
-      "Crea Router (crafting).",
+      "Crea Router (fabbricazione).",
       "Ingredienti: Binario alimentato, Comparatore di redstone, Polvere di redstone, Machine Frame, Lingotto di ferro, Perla di ender"
      ],
      "depth": 19,
@@ -5405,7 +5409,7 @@
       "From: Blue Connector, Ender Pearl, Diamond, Redstone Dust"
      ],
      "description_it": [
-      "Crea Advanced Blue Connector (crafting).",
+      "Crea Advanced Blue Connector (fabbricazione).",
       "Ingredienti: Blue Connector, Perla di ender, Diamante, Polvere di redstone"
      ],
      "depth": 20,
@@ -5448,7 +5452,7 @@
       "From: Redstone Dust, Gold Nugget, Blue Connector"
      ],
      "description_it": [
-      "Crea Routing Connector (crafting).",
+      "Crea Routing Connector (fabbricazione).",
       "Ingredienti: Polvere di redstone, Pepita d'oro, Blue Connector"
      ],
      "depth": 20,
@@ -5518,7 +5522,7 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:awakened_draconium_dust",
      "title": "Gather: Awakened Draconium Dust",
-     "title_it": "Raccogli: Awakened Draconium Dust",
+     "title_it": "Raccogli: Awakened Draconium Polvere",
      "description": [
       "Collect 8 Awakened Draconium Dust.",
       "Raw materials feed every recipe of this Age."
@@ -5554,7 +5558,7 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:awakened_draconium_ingot",
      "title": "Gather: Awakened Draconium Ingot",
-     "title_it": "Raccogli: Awakened Draconium Ingot",
+     "title_it": "Raccogli: Awakened Draconium Lingotto",
      "description": [
       "Collect 8 Awakened Draconium Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -5590,7 +5594,7 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:draconium_dust",
      "title": "Gather: Draconium Dust",
-     "title_it": "Raccogli: Draconium Dust",
+     "title_it": "Raccogli: Draconium Polvere",
      "description": [
       "Collect 8 Draconium Dust.",
       "Raw materials feed every recipe of this Age."
@@ -5626,7 +5630,7 @@
      "ns": "draconicevolution",
      "item": "draconicevolution:draconium_ingot",
      "title": "Gather: Draconium Ingot",
-     "title_it": "Raccogli: Draconium Ingot",
+     "title_it": "Raccogli: Draconium Lingotto",
      "description": [
       "Collect 8 Draconium Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -5662,7 +5666,7 @@
      "ns": "rftoolsbase",
      "item": "rftoolsbase:dimensionalshard",
      "title": "Gather: Dimensional Shard",
-     "title_it": "Raccogli: Dimensional Shard",
+     "title_it": "Raccogli: Dimensional Frammento",
      "description": [
       "Collect 8 Dimensional Shard.",
       "Raw materials feed every recipe of this Age."
@@ -5731,16 +5735,16 @@
      "age": 14,
      "ns": "draconicevolution",
      "entity": "draconicevolution:draconic_guardian",
-     "boss": false,
-     "title": "Hunt: Chaos Guardian",
-     "title_it": "Caccia: Chaos Guardian",
+     "boss": true,
+     "title": "Defeat Chaos Guardian",
+     "title_it": "Sconfiggi Chaos Guardiano",
      "description": [
-      "Defeat 5 Chaos Guardian.",
-      "Hostile creatures guard the best resources."
+      "Defeat Chaos Guardian.",
+      "Prepare armor and food before you go."
      ],
      "description_it": [
-      "Sconfiggi 5 Chaos Guardian.",
-      "Le creature ostili sorvegliano le risorse migliori."
+      "Sconfiggi Chaos Guardiano.",
+      "Prepara armatura e cibo prima di partire."
      ],
      "depth": 0,
      "ingredients": [],
@@ -5748,50 +5752,13 @@
       {
        "type": "kill",
        "entity": "draconicevolution:draconic_guardian",
-       "count": 5
+       "count": 1
       }
      ],
      "rewards": [
       {
        "type": "xp",
-       "amount": 50
-      }
-     ],
-     "depends_on": [
-      "cx_a14_bestiary_0_entry"
-     ],
-     "icon": "minecraft:iron_sword"
-    },
-    {
-     "kind": "bestiary",
-     "key": "cx_k_draconicevolution_guardian_wither",
-     "age": 14,
-     "ns": "draconicevolution",
-     "entity": "draconicevolution:guardian_wither",
-     "boss": false,
-     "title": "Hunt: Guardian Wither",
-     "title_it": "Caccia: Guardian Wither",
-     "description": [
-      "Defeat 5 Guardian Wither.",
-      "Hostile creatures guard the best resources."
-     ],
-     "description_it": [
-      "Sconfiggi 5 Guardian Wither.",
-      "Le creature ostili sorvegliano le risorse migliori."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "kill",
-       "entity": "draconicevolution:guardian_wither",
-       "count": 5
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 50
+       "amount": 200
       }
      ],
      "depends_on": [
@@ -5843,11 +5810,11 @@
      "title": "Discover: Prismatic Chaos",
      "title_it": "Scopri: Caos Prismatico",
      "description": [
-      "Find the Prismatic Chaos biome (Age14).",
+      "Find the Prismatic Chaos biome (Fractured Realm).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Caos Prismatico (Age14).",
+      "Trova il bioma Caos Prismatico (Regno Fratturato).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
@@ -5879,11 +5846,11 @@
      "title": "Discover: Shattered Rifts",
      "title_it": "Scopri: Fratture Infrante",
      "description": [
-      "Find the Shattered Rifts biome (Age14).",
+      "Find the Shattered Rifts biome (Fractured Realm).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Fratture Infrante (Age14).",
+      "Trova il bioma Fratture Infrante (Regno Fratturato).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,

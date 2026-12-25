@@ -40,13 +40,13 @@
      "ns": "avaritia",
      "item": "avaritia:blaze_cube_block",
      "title": "Craft: Blaze Cube Block",
-     "title_it": "Crea: Blaze Cube Block",
+     "title_it": "Crea: Blaze Cube Blocco",
      "description": [
       "Make Blaze Cube Block (crafting).",
       "From: Blaze Cube"
      ],
      "description_it": [
-      "Crea Blaze Cube Block (crafting).",
+      "Crea Blaze Cube Block (fabbricazione).",
       "Ingredienti: Blaze Cube"
      ],
      "depth": 1,
@@ -80,16 +80,17 @@
      "title": "Craft: Diamond Lattice",
      "title_it": "Crea: Diamond Lattice",
      "description": [
-      "Make Diamond Lattice (crafting).",
+      "Make Diamond Lattice (crafting table recipe).",
       "From: Diamond Lattice Block"
      ],
      "description_it": [
-      "Crea Diamond Lattice (crafting).",
+      "Crea Diamond Lattice (banco da lavoro).",
       "Ingredienti: Diamond Lattice Block"
      ],
      "depth": 1,
      "ingredients": [
-      "avaritia:diamond_lattice_block"
+      "minecraft:diamond",
+      "minecraft:netherite_scrap"
      ],
      "tasks": [
       {
@@ -122,7 +123,7 @@
       "From: Compressed Crafting Table"
      ],
      "description_it": [
-      "Crea Double Compressed Crafting Table (crafting).",
+      "Crea Double Compressed Crafting Table (fabbricazione).",
       "Ingredienti: Compressed Crafting Table"
      ],
      "depth": 1,
@@ -154,13 +155,13 @@
      "ns": "avaritia",
      "item": "avaritia:infinity",
      "title": "Craft: Infinity Block",
-     "title_it": "Crea: Infinity Block",
+     "title_it": "Crea: Infinity Blocco",
      "description": [
       "Make Infinity Block (crafting).",
       "From: Infinity Ingot"
      ],
      "description_it": [
-      "Crea Infinity Block (crafting).",
+      "Crea Infinity Block (fabbricazione).",
       "Ingredienti: Infinity Ingot"
      ],
      "depth": 1,
@@ -192,13 +193,13 @@
      "ns": "avaritia",
      "item": "avaritia:neutron",
      "title": "Craft: Neutronium Block",
-     "title_it": "Crea: Neutronium Block",
+     "title_it": "Crea: Neutronium Blocco",
      "description": [
       "Make Neutronium Block (crafting).",
       "From: Neutronium Ingot"
      ],
      "description_it": [
-      "Crea Neutronium Block (crafting).",
+      "Crea Neutronium Block (fabbricazione).",
       "Ingredienti: Neutronium Ingot"
      ],
      "depth": 1,
@@ -232,16 +233,20 @@
      "title": "Craft: Blaze Cube",
      "title_it": "Crea: Blaze Cube",
      "description": [
-      "Make Blaze Cube (crafting).",
+      "Make Blaze Cube (crafting table recipe).",
       "From: Blaze Cube Block"
      ],
      "description_it": [
-      "Crea Blaze Cube (crafting).",
+      "Crea Blaze Cube (banco da lavoro).",
       "Ingredienti: Blaze Cube Block"
      ],
      "depth": 2,
      "ingredients": [
-      "avaritia:blaze_cube_block"
+      "minecraft:blaze_powder",
+      "minecraft:fire_charge",
+      "minecraft:bone",
+      "minecraft:blaze_rod",
+      "minecraft:ancient_debris"
      ],
      "tasks": [
       {
@@ -268,13 +273,13 @@
      "ns": "avaritia",
      "item": "avaritia:blaze_axe",
      "title": "Craft: Blaze Bush Axe",
-     "title_it": "Crea: Blaze Bush Axe",
+     "title_it": "Crea: Blaze Bush Ascia",
      "description": [
       "Make Blaze Bush Axe (crafting table recipe).",
       "From: Blaze Powder, Bone Block, Blaze Cube, Soul Soil, Diamond Lattice"
      ],
      "description_it": [
-      "Crea Blaze Bush Axe (crafting table recipe).",
+      "Crea Blaze Bush Axe (banco da lavoro).",
       "Ingredienti: Polvere di blaze, Blocco d'ossa, Blaze Cube, Terra delle anime, Diamond Lattice"
      ],
      "depth": 3,
@@ -312,13 +317,13 @@
      "ns": "avaritia",
      "item": "avaritia:blaze_hoe",
      "title": "Craft: Blaze Soul Hoe",
-     "title_it": "Crea: Blaze Soul Hoe",
+     "title_it": "Crea: Blaze Soul Zappa",
      "description": [
       "Make Blaze Soul Hoe (crafting table recipe).",
       "From: Blaze Powder, Blaze Cube, Bone Block, Soul Soil, Diamond Lattice"
      ],
      "description_it": [
-      "Crea Blaze Soul Hoe (crafting table recipe).",
+      "Crea Blaze Soul Hoe (banco da lavoro).",
       "Ingredienti: Polvere di blaze, Blaze Cube, Blocco d'ossa, Terra delle anime, Diamond Lattice"
      ],
      "depth": 3,
@@ -356,13 +361,13 @@
      "ns": "avaritia",
      "item": "avaritia:blaze_pickaxe",
      "title": "Craft: Blaze Lava Pickaxe",
-     "title_it": "Crea: Blaze Lava Pickaxe",
+     "title_it": "Crea: Blaze Lava Piccone",
      "description": [
       "Make Blaze Lava Pickaxe (crafting table recipe).",
       "From: Blaze Powder, Blaze Cube, Bone Block, Soul Soil, Diamond Lattice"
      ],
      "description_it": [
-      "Crea Blaze Lava Pickaxe (crafting table recipe).",
+      "Crea Blaze Lava Pickaxe (banco da lavoro).",
       "Ingredienti: Polvere di blaze, Blaze Cube, Blocco d'ossa, Terra delle anime, Diamond Lattice"
      ],
      "depth": 3,
@@ -400,13 +405,13 @@
      "ns": "avaritia",
      "item": "avaritia:blaze_shovel",
      "title": "Craft: Blaze Fire Shovel",
-     "title_it": "Crea: Blaze Fire Shovel",
+     "title_it": "Crea: Blaze Fire Pala",
      "description": [
       "Make Blaze Fire Shovel (crafting table recipe).",
       "From: Blaze Powder, Blaze Cube, Bone Block, Soul Soil, Diamond Lattice"
      ],
      "description_it": [
-      "Crea Blaze Fire Shovel (crafting table recipe).",
+      "Crea Blaze Fire Shovel (banco da lavoro).",
       "Ingredienti: Polvere di blaze, Blaze Cube, Blocco d'ossa, Terra delle anime, Diamond Lattice"
      ],
      "depth": 3,
@@ -444,13 +449,13 @@
      "ns": "avaritia",
      "item": "avaritia:blaze_sword",
      "title": "Craft: Blaze Skull Sword",
-     "title_it": "Crea: Blaze Skull Sword",
+     "title_it": "Crea: Blaze Skull Spada",
      "description": [
       "Make Blaze Skull Sword (crafting table recipe).",
       "From: Blaze Powder, Blaze Cube, Bone Block, Soul Soil, Diamond Lattice"
      ],
      "description_it": [
-      "Crea Blaze Skull Sword (crafting table recipe).",
+      "Crea Blaze Skull Sword (banco da lavoro).",
       "Ingredienti: Polvere di blaze, Blaze Cube, Blocco d'ossa, Terra delle anime, Diamond Lattice"
      ],
      "depth": 3,
@@ -488,13 +493,13 @@
      "ns": "avaritia",
      "item": "avaritia:crystal_axe",
      "title": "Craft: Crystal Axe",
-     "title_it": "Crea: Crystal Axe",
+     "title_it": "Crea: Cristallo Ascia",
      "description": [
       "Make Crystal Axe (crafting table recipe).",
       "From: Crystal Matrix Ingot, Crystal Matrix, Neutronium Block, Neutronium Ingot"
      ],
      "description_it": [
-      "Crea Crystal Axe (crafting table recipe).",
+      "Crea Crystal Axe (banco da lavoro).",
       "Ingredienti: Crystal Matrix Ingot, Crystal Matrix, Neutronium Block, Neutronium Ingot"
      ],
      "depth": 3,
@@ -531,13 +536,13 @@
      "ns": "avaritia",
      "item": "avaritia:crystal_hoe",
      "title": "Craft: Crystal Hoe",
-     "title_it": "Crea: Crystal Hoe",
+     "title_it": "Crea: Cristallo Zappa",
      "description": [
       "Make Crystal Hoe (crafting table recipe).",
       "From: Crystal Matrix Ingot, Crystal Matrix, Neutronium Ingot"
      ],
      "description_it": [
-      "Crea Crystal Hoe (crafting table recipe).",
+      "Crea Crystal Hoe (banco da lavoro).",
       "Ingredienti: Crystal Matrix Ingot, Crystal Matrix, Neutronium Ingot"
      ],
      "depth": 3,
@@ -573,13 +578,13 @@
      "ns": "avaritia",
      "item": "avaritia:crystal_pickaxe",
      "title": "Craft: Crystal Pickaxe",
-     "title_it": "Crea: Crystal Pickaxe",
+     "title_it": "Crea: Cristallo Piccone",
      "description": [
       "Make Crystal Pickaxe (crafting table recipe).",
       "From: Crystal Matrix Ingot, Crystal Matrix, Neutronium Block, Neutronium Ingot"
      ],
      "description_it": [
-      "Crea Crystal Pickaxe (crafting table recipe).",
+      "Crea Crystal Pickaxe (banco da lavoro).",
       "Ingredienti: Crystal Matrix Ingot, Crystal Matrix, Neutronium Block, Neutronium Ingot"
      ],
      "depth": 3,
@@ -616,13 +621,13 @@
      "ns": "avaritia",
      "item": "avaritia:crystal_shovel",
      "title": "Craft: Crystal Shovel",
-     "title_it": "Crea: Crystal Shovel",
+     "title_it": "Crea: Cristallo Pala",
      "description": [
       "Make Crystal Shovel (crafting table recipe).",
       "From: Crystal Matrix Ingot, Neutronium Ingot, Crystal Matrix"
      ],
      "description_it": [
-      "Crea Crystal Shovel (crafting table recipe).",
+      "Crea Crystal Shovel (banco da lavoro).",
       "Ingredienti: Crystal Matrix Ingot, Neutronium Ingot, Crystal Matrix"
      ],
      "depth": 3,
@@ -658,13 +663,13 @@
      "ns": "avaritia",
      "item": "avaritia:crystal_sword",
      "title": "Craft: Crystal Sword",
-     "title_it": "Crea: Crystal Sword",
+     "title_it": "Crea: Cristallo Spada",
      "description": [
       "Make Crystal Sword (crafting table recipe).",
       "From: Crystal Matrix Ingot, Crystal Matrix, Neutronium Block"
      ],
      "description_it": [
-      "Crea Crystal Sword (crafting table recipe).",
+      "Crea Crystal Sword (banco da lavoro).",
       "Ingredienti: Crystal Matrix Ingot, Crystal Matrix, Neutronium Block"
      ],
      "depth": 3,
@@ -700,13 +705,13 @@
      "ns": "avaritia",
      "item": "avaritia:infinity_nugget",
      "title": "Craft: Infinity Nugget",
-     "title_it": "Crea: Infinity Nugget",
+     "title_it": "Crea: Infinity Pepita",
      "description": [
       "Make Infinity Nugget (crafting).",
       "From: Infinity Ingot"
      ],
      "description_it": [
-      "Crea Infinity Nugget (crafting).",
+      "Crea Infinity Nugget (fabbricazione).",
       "Ingredienti: Infinity Ingot"
      ],
      "depth": 3,
@@ -738,13 +743,13 @@
      "ns": "avaritia",
      "item": "avaritia:neutron_gear",
      "title": "Craft: Neutronium Gear",
-     "title_it": "Crea: Neutronium Gear",
+     "title_it": "Crea: Neutronium Ingranaggio",
      "description": [
       "Make Neutronium Gear (crafting).",
       "From: Neutronium Ingot, Crystal Matrix Ingot"
      ],
      "description_it": [
-      "Crea Neutronium Gear (crafting).",
+      "Crea Neutronium Gear (fabbricazione).",
       "Ingredienti: Neutronium Ingot, Crystal Matrix Ingot"
      ],
      "depth": 3,
@@ -778,13 +783,13 @@
      "ns": "avaritia",
      "item": "avaritia:neutron_nugget",
      "title": "Craft: Neutronium Nugget",
-     "title_it": "Crea: Neutronium Nugget",
+     "title_it": "Crea: Neutronium Pepita",
      "description": [
       "Make Neutronium Nugget (crafting).",
       "From: Neutronium Ingot"
      ],
      "description_it": [
-      "Crea Neutronium Nugget (crafting).",
+      "Crea Neutronium Nugget (fabbricazione).",
       "Ingredienti: Neutronium Ingot"
      ],
      "depth": 3,
@@ -822,7 +827,7 @@
       "From: Gold Ingot"
      ],
      "description_it": [
-      "Crea %s Singularity (compressor recipe).",
+      "Crea %s Singularity (compressore).",
       "Ingredienti: Lingotto d'oro"
      ],
      "depth": 3,
@@ -854,13 +859,13 @@
      "ns": "avaritia",
      "item": "avaritia:eternal_singularity",
      "title": "Craft: Eternal Singularity",
-     "title_it": "Crea: Eternal Singularity",
+     "title_it": "Crea: Eterno Singularity",
      "description": [
       "Make Eternal Singularity (crafting table recipe).",
       "From: %s Singularity"
      ],
      "description_it": [
-      "Crea Eternal Singularity (crafting table recipe).",
+      "Crea Eternal Singularity (banco da lavoro).",
       "Ingredienti: %s Singularity"
      ],
      "depth": 4,
@@ -898,7 +903,7 @@
       "From: Neutronium Nugget"
      ],
      "description_it": [
-      "Crea Pile of Neutrons (crafting).",
+      "Crea Pile of Neutrons (fabbricazione).",
       "Ingredienti: Neutronium Nugget"
      ],
      "depth": 4,
@@ -936,7 +941,7 @@
       "From: End Stone, Ender Pearl, Neutronium Ingot, Nether Star"
      ],
      "description_it": [
-      "Crea Endest Pearl (crafting table recipe).",
+      "Crea Endest Pearl (banco da lavoro).",
       "Ingredienti: Pietra dell'End, Perla di ender, Neutronium Ingot, Stella del Nether"
      ],
      "depth": 5,
@@ -979,7 +984,7 @@
       "From: Block of Iron, Hopper, Crystal Matrix Ingot, Neutronium Ingot, Block of Redstone, Neutronium Block"
      ],
      "description_it": [
-      "Crea Neutronium Compressor (crafting table recipe).",
+      "Crea Neutronium Compressor (banco da lavoro).",
       "Ingredienti: Blocco di ferro, Tramoggia, Crystal Matrix Ingot, Neutronium Ingot, Blocco di redstone, Neutronium Block"
      ],
      "depth": 18,
@@ -1024,7 +1029,7 @@
       "From: Pile of Neutrons, Music Disc"
      ],
      "description_it": [
-      "Crea Record Fragment (crafting table recipe).",
+      "Crea Record Fragment (banco da lavoro).",
       "Ingredienti: Pile of Neutrons, Disco musicale"
      ],
      "depth": 19,
@@ -1063,7 +1068,7 @@
       "From: Bedrock, Crystal Matrix Ingot, Neutronium Ingot, Cosmic Meatballs, Ultimate Stew, Endest Pearl"
      ],
      "description_it": [
-      "Crea Infinity Catalyst (crafting table recipe).",
+      "Crea Infinity Catalyst (banco da lavoro).",
       "Ingredienti: Roccia di fondo, Crystal Matrix Ingot, Neutronium Ingot, Cosmic Meatballs, Ultimate Stew, Endest Pearl"
      ],
      "depth": 20,
@@ -1104,13 +1109,13 @@
      "ns": "avaritia",
      "item": "avaritia:enhancement_core",
      "title": "Craft: Enhancement Core",
-     "title_it": "Crea: Enhancement Core",
+     "title_it": "Crea: Enhancement Nucleo",
      "description": [
       "Make Enhancement Core (crafting table recipe).",
       "From: Pile of Neutrons, Neutronium Ingot, Crystal Matrix Ingot, Crystal Matrix, Infinity Nugget, Infinity Catalyst"
      ],
      "description_it": [
-      "Crea Enhancement Core (crafting table recipe).",
+      "Crea Enhancement Core (banco da lavoro).",
       "Ingredienti: Pile of Neutrons, Neutronium Ingot, Crystal Matrix Ingot, Crystal Matrix, Infinity Nugget, Infinity Catalyst"
      ],
      "depth": 21,
@@ -1150,13 +1155,13 @@
      "ns": "avaritia",
      "item": "avaritia:infinity_axe",
      "title": "Craft: Nature's Ruin",
-     "title_it": "Crea: Nature's Ruin",
+     "title_it": "Crea: Nature's Rovina",
      "description": [
       "Make Nature's Ruin (crafting table recipe).",
       "From: Infinity Ingot, Neutronium Block, Crystal Matrix, Infinity Catalyst, Neutronium Ingot"
      ],
      "description_it": [
-      "Crea Nature's Ruin (crafting table recipe).",
+      "Crea Nature's Ruin (banco da lavoro).",
       "Ingredienti: Infinity Ingot, Neutronium Block, Crystal Matrix, Infinity Catalyst, Neutronium Ingot"
      ],
      "depth": 21,
@@ -1194,13 +1199,13 @@
      "ns": "avaritia",
      "item": "avaritia:infinity_hoe",
      "title": "Craft: Eternal Fertility",
-     "title_it": "Crea: Eternal Fertility",
+     "title_it": "Crea: Eterno Fertility",
      "description": [
       "Make Eternal Fertility (crafting table recipe).",
       "From: Infinity Ingot, Crystal Matrix, Infinity Catalyst, Neutronium Ingot"
      ],
      "description_it": [
-      "Crea Eternal Fertility (crafting table recipe).",
+      "Crea Eternal Fertility (banco da lavoro).",
       "Ingredienti: Infinity Ingot, Crystal Matrix, Infinity Catalyst, Neutronium Ingot"
      ],
      "depth": 21,
@@ -1243,7 +1248,7 @@
       "From: Infinity Ingot, Crystal Matrix Ingot, Crystal Matrix, Infinity Catalyst, Neutronium Ingot"
      ],
      "description_it": [
-      "Crea Planet Eater (crafting table recipe).",
+      "Crea Planet Eater (banco da lavoro).",
       "Ingredienti: Infinity Ingot, Crystal Matrix Ingot, Crystal Matrix, Infinity Catalyst, Neutronium Ingot"
      ],
      "depth": 21,
@@ -1281,13 +1286,13 @@
      "ns": "avaritia",
      "item": "avaritia:infinity_sword",
      "title": "Craft: Sword of the Cosmos",
-     "title_it": "Crea: Sword of the Cosmos",
+     "title_it": "Crea: Spada of the Cosmos",
      "description": [
       "Make Sword of the Cosmos (crafting table recipe).",
       "From: Infinity Ingot, Crystal Matrix Ingot, Crystal Matrix, Infinity Catalyst, Neutronium Ingot"
      ],
      "description_it": [
-      "Crea Sword of the Cosmos (crafting table recipe).",
+      "Crea Sword of the Cosmos (banco da lavoro).",
       "Ingredienti: Infinity Ingot, Crystal Matrix Ingot, Crystal Matrix, Infinity Catalyst, Neutronium Ingot"
      ],
      "depth": 21,
@@ -1325,13 +1330,13 @@
      "ns": "avaritia",
      "item": "avaritia:neutron_ring",
      "title": "Craft: Neutronium Ring",
-     "title_it": "Crea: Neutronium Ring",
+     "title_it": "Crea: Neutronium Anello",
      "description": [
       "Make Neutronium Ring (crafting table recipe).",
       "From: Neutronium Ingot, Diamond Lattice Block, Crystal Matrix Ingot, Endest Pearl, Infinity Catalyst"
      ],
      "description_it": [
-      "Crea Neutronium Ring (crafting table recipe).",
+      "Crea Neutronium Ring (banco da lavoro).",
       "Ingredienti: Neutronium Ingot, Diamond Lattice Block, Crystal Matrix Ingot, Endest Pearl, Infinity Catalyst"
      ],
      "depth": 21,
@@ -1375,7 +1380,7 @@
       "From: Crystal Matrix Ingot, Crystal Matrix, Neutronium Ingot, Infinity Nugget, Infinity Ingot, Pile of Neutrons"
      ],
      "description_it": [
-      "Crea Upgrade Smithing Template (crafting table recipe).",
+      "Crea Upgrade Smithing Template (banco da lavoro).",
       "Ingredienti: Crystal Matrix Ingot, Crystal Matrix, Neutronium Ingot, Infinity Nugget, Infinity Ingot, Pile of Neutrons"
      ],
      "depth": 21,
@@ -1432,13 +1437,13 @@
      "ns": "avaritia",
      "item": "avaritia:infinity_ring",
      "title": "Craft: Infinity Ring",
-     "title_it": "Crea: Infinity Ring",
+     "title_it": "Crea: Infinity Anello",
      "description": [
       "Make Infinity Ring (crafting table recipe).",
       "From: Infinity Ingot, Crystal Matrix Ingot, Neutronium Ingot, Endest Pearl, Neutronium Ring"
      ],
      "description_it": [
-      "Crea Infinity Ring (crafting table recipe).",
+      "Crea Infinity Ring (banco da lavoro).",
       "Ingredienti: Infinity Ingot, Crystal Matrix Ingot, Neutronium Ingot, Endest Pearl, Neutronium Ring"
      ],
      "depth": 22,
@@ -1482,7 +1487,7 @@
       "From: Upgrade Smithing Template, Totem of Undying, Bottle o' Enchanting, Enhancement Core, Beacon"
      ],
      "description_it": [
-      "Crea Infinity Totem (extreme smithing recipe).",
+      "Crea Infinity Totem (forgiatura estrema).",
       "Ingredienti: Upgrade Smithing Template, Totem dell'immortalità, Ampolla d'esperienza, Enhancement Core, Faro"
      ],
      "depth": 22,
@@ -1560,7 +1565,7 @@
       "From: Netherite Ingot, Dragon's Breath, Nether Star"
      ],
      "description_it": [
-      "Crea Nucleo di singolarità (crafting).",
+      "Crea Nucleo di singolarità (fabbricazione).",
       "Ingredienti: Lingotto di netherite, Soffio di drago, Stella del Nether"
      ],
      "depth": 8,
@@ -1602,7 +1607,7 @@
       "From: Singularity Core, Stick"
      ],
      "description_it": [
-      "Crea Ascia della singolarità (crafting).",
+      "Crea Ascia della singolarità (fabbricazione).",
       "Ingredienti: Nucleo di singolarità, Bastone"
      ],
      "depth": 9,
@@ -1642,7 +1647,7 @@
       "From: Singularity Core"
      ],
      "description_it": [
-      "Crea Stivali della singolarità (crafting).",
+      "Crea Stivali della singolarità (fabbricazione).",
       "Ingredienti: Nucleo di singolarità"
      ],
      "depth": 9,
@@ -1680,7 +1685,7 @@
       "From: Singularity Core, Stick"
      ],
      "description_it": [
-      "Crea Pugnale della singolarità (crafting).",
+      "Crea Pugnale della singolarità (fabbricazione).",
       "Ingredienti: Nucleo di singolarità, Bastone"
      ],
      "depth": 9,
@@ -1720,7 +1725,7 @@
       "From: Singularity Core, Stick"
      ],
      "description_it": [
-      "Crea Alabarda della singolarità (crafting).",
+      "Crea Alabarda della singolarità (fabbricazione).",
       "Ingredienti: Nucleo di singolarità, Bastone"
      ],
      "depth": 9,
@@ -1760,7 +1765,7 @@
       "From: Singularity Core"
      ],
      "description_it": [
-      "Crea Elmo della singolarità (crafting).",
+      "Crea Elmo della singolarità (fabbricazione).",
       "Ingredienti: Nucleo di singolarità"
      ],
      "depth": 9,
@@ -1798,7 +1803,7 @@
       "From: Singularity Core, Stick"
      ],
      "description_it": [
-      "Crea Zappa della singolarità (crafting).",
+      "Crea Zappa della singolarità (fabbricazione).",
       "Ingredienti: Nucleo di singolarità, Bastone"
      ],
      "depth": 9,
@@ -1838,7 +1843,7 @@
       "From: Singularity Core, Stick"
      ],
      "description_it": [
-      "Crea Pala della singolarità (crafting).",
+      "Crea Pala della singolarità (fabbricazione).",
       "Ingredienti: Nucleo di singolarità, Bastone"
      ],
      "depth": 9,
@@ -1878,7 +1883,7 @@
       "From: Singularity Core, Stick"
      ],
      "description_it": [
-      "Crea Lancia della singolarità (crafting).",
+      "Crea Lancia della singolarità (fabbricazione).",
       "Ingredienti: Nucleo di singolarità, Bastone"
      ],
      "depth": 9,
@@ -1918,7 +1923,7 @@
       "From: Singularity Core, Stick"
      ],
      "description_it": [
-      "Crea Spada della singolarità (crafting).",
+      "Crea Spada della singolarità (fabbricazione).",
       "Ingredienti: Nucleo di singolarità, Bastone"
      ],
      "depth": 9,
@@ -1958,7 +1963,7 @@
       "From: String, Stack Upgrade Omega Tier, Leather"
      ],
      "description_it": [
-      "Crea Stack Upgrade Omega Tier (crafting).",
+      "Crea Stack Upgrade Omega Tier (fabbricazione).",
       "Ingredienti: Cordicella, Stack Upgrade Omega Tier, Cuoio"
      ],
      "depth": 27,
@@ -2026,7 +2031,7 @@
      "ns": "avaritia",
      "item": "avaritia:crystal_matrix",
      "title": "Gather: Crystal Matrix",
-     "title_it": "Raccogli: Crystal Matrix",
+     "title_it": "Raccogli: Cristallo Matrix",
      "description": [
       "Collect 4 Crystal Matrix.",
       "Raw materials feed every recipe of this Age."
@@ -2062,7 +2067,7 @@
      "ns": "avaritia",
      "item": "avaritia:crystal_matrix_ingot",
      "title": "Gather: Crystal Matrix Ingot",
-     "title_it": "Raccogli: Crystal Matrix Ingot",
+     "title_it": "Raccogli: Cristallo Matrix Lingotto",
      "description": [
       "Collect 8 Crystal Matrix Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -2098,7 +2103,7 @@
      "ns": "avaritia",
      "item": "avaritia:infinity_ingot",
      "title": "Gather: Infinity Ingot",
-     "title_it": "Raccogli: Infinity Ingot",
+     "title_it": "Raccogli: Infinity Lingotto",
      "description": [
       "Collect 8 Infinity Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -2134,7 +2139,7 @@
      "ns": "avaritia",
      "item": "avaritia:neutron_ingot",
      "title": "Gather: Neutronium Ingot",
-     "title_it": "Raccogli: Neutronium Ingot",
+     "title_it": "Raccogli: Neutronium Lingotto",
      "description": [
       "Collect 8 Neutronium Ingot.",
       "Raw materials feed every recipe of this Age."
@@ -2207,11 +2212,11 @@
      "title": "Discover: Singularity Core",
      "title_it": "Scopri: Nucleo della Singolarità",
      "description": [
-      "Find the Singularity Core biome (Age16).",
+      "Find the Singularity Core biome (Singularity).",
       "Nature's Compass can point the way."
      ],
      "description_it": [
-      "Trova il bioma Nucleo della Singolarità (Age16).",
+      "Trova il bioma Nucleo della Singolarità (Singolarità).",
       "La Bussola della Natura può indicarti la strada."
      ],
      "depth": 0,
