@@ -80,7 +80,7 @@
 	cooldown = 0
 	#Whether this item can be found in structures or drop from entities
 	#Allowed Values: true, false
-	generateAsLoot = true
+	generateAsLoot = false
 	#The amount of health points that are restored after the Chorus Totem activates
 	#Range: > 0
 	healthRestored = 9
@@ -133,7 +133,7 @@
 	generateAsLoot = true
 	#The amount of extra health points that are granted by the Crystal Heart
 	#Range: -Infinity ~ Infinity
-	healthBonus = 10.0
+	healthBonus = 4.0
 
 [digging_claws]
 	#How much the Digging Claws increase the wearer's mining speed
@@ -155,7 +155,7 @@
 	enabled = true
 	#Whether this item can be found in structures or drop from entities
 	#Allowed Values: true, false
-	generateAsLoot = true
+	generateAsLoot = false
 
 [everlasting_beef]
 	#The duration in seconds the Everlasting Beef goes on cooldown for after being eaten
@@ -169,7 +169,7 @@
 	enabled = true
 	#Whether this item can be found in structures or drop from entities
 	#Allowed Values: true, false
-	generateAsLoot = true
+	generateAsLoot = false
 
 [feral_claws]
 	#How much the Feral Claws increase the wearer's attack speed
@@ -229,7 +229,7 @@
 	flightDuration = 8
 	#Whether this item can be found in structures or drop from entities
 	#Allowed Values: true, false
-	generateAsLoot = true
+	generateAsLoot = false
 	#The amount of time in seconds it takes for the Helium Flamingo to recharge
 	#Range: 0 ~ 72000
 	rechargeDuration = 15
@@ -317,7 +317,7 @@
 	enabled = true
 	#Whether this item can be found in structures or drop from entities
 	#Allowed Values: true, false
-	generateAsLoot = true
+	generateAsLoot = false
 
 [plastic_drinking_hat]
 	#How much the Plastic Drinking Hat increases the wearer's drinking speed
@@ -341,7 +341,7 @@
 [power_glove]
 	#The amount of extra damage that is dealt by melee attacks from players wearing the Power Glove
 	#Range: -Infinity ~ Infinity
-	attackDamageBonus = 4.0
+	attackDamageBonus = 2.0
 	#Whether this item can be found in structures or drop from entities
 	#Allowed Values: true, false
 	generateAsLoot = true
@@ -493,13 +493,13 @@
 	absorptionChance = 1.0
 	#The proportion of melee damage dealt that is absorbed by the Vampiric Gloves
 	#Range: > 0.0
-	absorptionRatio = 0.2
+	absorptionRatio = 0.1
 	#Whether this item can be found in structures or drop from entities
 	#Allowed Values: true, false
 	generateAsLoot = true
 	#The maximum amount of healing that can be absorbed in a single hit when attacking an entity while wearing the Vampiric Glove
 	#Range: > 0
-	maxHealingPerHit = 6
+	maxHealingPerHit = 3
 
 [villager_hat]
 	#Whether this item can be found in structures or drop from entities
