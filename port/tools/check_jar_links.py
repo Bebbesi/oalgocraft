@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Find calls in patched jars to methods, fields and classes that do not exist.
+"""Find calls in patched jars to missing methods, fields and classes, and classes that Java refuses to load.
 
 A patch that writes a call with a wrong owner, type or interface flag compiles, and its own --check passes. The game
 stops only when a player reaches that code. This tool compares the jars before and after a patch, and looks up every
-call of every changed class in the Minecraft, NeoForge and mod jars. Run it before a release and after each new patch:
+call of every changed class in the Minecraft, NeoForge and mod jars. It also loads each changed class without running
+it, so that a wrong stack frame shows up here and not as a VerifyError in the game. Run it before a release and after
+each new patch:
 
   python port/tools/check_jar_links.py --before <old mods> --after <new mods> --libraries <client libraries>
 
 <client libraries> is the "libraries" folder of an installed client: it holds the patched Minecraft jar and NeoForge.
-Ends with 0 when the changed classes have no new broken call, else with 1. Calls that were broken before the change are
+Ends with 0 when the changed classes have no new problem, else with 1. Problems from before the change are
 not reported: many mods have code for other mods that are not installed. Mixin classes are checked too, but not calls
 that only exist after Mixin has merged a class into its target. Needs Java 25 and the ASM 9 jars; OALGO_ASM_DIR names the folder with them.
 """
@@ -91,10 +93,24 @@ public class CheckLinks {
         }
     }
 
+    /** Lets Java verify the class. Other errors are left alone: a missing class, or a final method an access transformer opens. */
+    static void verify(String name, ClassLoader loader, Set<String> out) {
+        try {
+            Class.forName(name.substring(0, name.length() - 6).replace('/', '.'), false, loader).getDeclaredMethods();
+        } catch (VerifyError | ClassFormatError e) {
+            List<String> lines = String.valueOf(e.getMessage()).lines().map(String::strip).toList();
+            int place = lines.indexOf("Location:") + 1;
+            out.add("refused: " + name + " -> " + lines.getFirst() + (place > 0 ? " at " + lines.get(place) : ""));
+        } catch (Throwable e) {
+            // Not something the patch can be blamed for.
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         List<URL> urls = new ArrayList<>();
         for (String line : Files.readAllLines(Path.of(args[0]))) urls.add(Path.of(line).toUri().toURL());
         jars = new URLClassLoader(urls.toArray(new URL[0]), null);
+        URLClassLoader loader = new URLClassLoader(jars.getURLs(), ClassLoader.getPlatformClassLoader());
         Set<String> out = new TreeSet<>();
         for (String name : Files.readAllLines(Path.of(args[1]))) {
             try (InputStream in = jars.getResourceAsStream(name)) {
@@ -103,6 +119,7 @@ public class CheckLinks {
                 new ClassReader(in.readAllBytes()).accept(node, ClassReader.SKIP_FRAMES | ClassReader.SKIP_DEBUG);
                 check(node, out);
             }
+            verify(name, loader, out);
         }
         out.forEach(System.out::println);
     }
@@ -180,7 +197,7 @@ def main():
                 sys.exit(done.stderr)
             problems.append(set(done.stdout.splitlines()))
     new = sorted(problems[1] - problems[0])
-    print("\n".join(new + [f"{len(changed)} changed classes, {len(new)} new broken calls"]))
+    print("\n".join(new + [f"{len(changed)} changed classes, {len(new)} new problems"]))
     return 1 if new else 0
 
 

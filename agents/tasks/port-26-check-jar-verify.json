@@ -1,0 +1,11 @@
+{
+  "id": "port-26-check-jar-verify",
+  "block": "port-26",
+  "priority": 2,
+  "status": "done",
+  "title": "Find patched classes that Java refuses to load",
+  "description": "port/tools/check_jar_links.py now also loads every changed class without running it. A patch of Pipez passed its own check and the link check, but wrote a wrong stack frame, so Java refused the class. The tool now lists such classes.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Classes that override a final method are left out, because access transformers open those methods when the game starts."
+}
