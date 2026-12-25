@@ -4537,6 +4537,12 @@
       "apply": ["--apply", "--jar", "{mods}/RefinedStorage-Suite-26.4.jar"]
     },
     {
+      "script": "patch_w3_iris_toggle_key_26_4.py",
+      "jars": ["iris-neoforge-1.12.5+mc26.4.1.jar"],
+      "check": ["--check", "{mods}/iris-neoforge-1.12.5+mc26.4.1.jar"],
+      "apply": ["--apply", "{mods}/iris-neoforge-1.12.5+mc26.4.1.jar"]
+    },
+    {
       "script": "patch_w3_sky_aesthetics_key_26_4.py",
       "jars": ["SkyAesthetics-Suite-26.4.jar"],
       "check": ["--check", "{mods}/SkyAesthetics-Suite-26.4.jar"],
