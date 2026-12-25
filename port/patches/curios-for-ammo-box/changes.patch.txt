@@ -1,0 +1,602 @@
+diff --git a/build.gradle b/build.gradle
+index 59e5c00..3dc1ee1 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -2,7 +2,7 @@ plugins {
+     id 'java-library'
+     id 'maven-publish'
+     id 'idea'
+-    id 'net.neoforged.moddev' version '2.0.88'
++    id 'net.neoforged.moddev' version '2.0.150'
+ }
+ 
+ tasks.withType(JavaCompile) {
+@@ -38,17 +38,12 @@ base {
+     archivesName = "${mod_id}-${minecraft_version}"
+ }
+ 
+-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
++java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+ 
+ neoForge {
+     // Specify the version of NeoForge to use.
+     version = project.neo_version
+ 
+-    parchment {
+-        mappingsVersion = project.parchment_mappings_version
+-        minecraftVersion = project.parchment_minecraft_version
+-    }
+-
+     accessTransformers = [
+             file('src/main/templates/META-INF/accesstransformer.cfg')
+     ]
+@@ -122,12 +117,8 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
+ 
+ 
+ dependencies {
+-    implementation "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+-
+-    runtimeOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}"
+-    compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
+-
+-    implementation "maven.modrinth:SzzJttH8:ynVt8gti" // tacz 1.2.0-hotfix2 https://modrinth.com/mod/timeless-and-classics-zero/version/ynVt8gti
++    implementation files("C:/Users/User/Desktop/oalgo/ceramics-test/game/mods/Curios-Suite-26.4.jar")
++    implementation files("C:/Users/User/Desktop/oalgo/ceramics-test/game/mods/tacz-neoforge-26.4-1.2.0-hotfix2.jar")
+ }
+ 
+ // This block of code expands all declared replace properties in the specified resource targets.
+diff --git a/gradle.properties b/gradle.properties
+index 77b1dca..1511427 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -3,14 +3,12 @@ org.gradle.daemon=true
+ org.gradle.parallel=true
+ org.gradle.caching=true
+ org.gradle.configuration-cache=true
+-minecraft_version=1.21.1
+-minecraft_version_range=[1.21.1,1.22)
+-neo_version=21.1.207
+-neo_version_range=[21,)
++minecraft_version=26.4
++minecraft_version_range=[26.4,26.5)
++neo_version=26.4.0.32-beta
++neo_version_range=[26.4.0.32-beta,)
+ loader_version_range=[4,)
+-parchment_minecraft_version=1.21.8
+-parchment_mappings_version=2025.07.20
+-mod_license=GNU GPL 3.0
++mod_license=GPL-3.0-only
+ 
+ mod_id=curios_for_ammo_box
+ 
+diff --git a/gradle/wrapper/gradle-wrapper.properties b/gradle/wrapper/gradle-wrapper.properties
+index a441313..23449a2 100644
+--- a/gradle/wrapper/gradle-wrapper.properties
++++ b/gradle/wrapper/gradle-wrapper.properties
+@@ -1,6 +1,6 @@
+ distributionBase=GRADLE_USER_HOME
+ distributionPath=wrapper/dists
+-distributionUrl=https\://services.gradle.org/distributions/gradle-8.8-bin.zip
++distributionUrl=https\://services.gradle.org/distributions/gradle-9.2.1-bin.zip
+ networkTimeout=10000
+ validateDistributionUrl=true
+ zipStoreBase=GRADLE_USER_HOME
+diff --git a/src/main/java/com/nanaios/curios_for_ammo_box/CuriosForAmmoBox.java b/src/main/java/com/nanaios/curios_for_ammo_box/CuriosForAmmoBox.java
+index 8bdb4dc..1c03c20 100644
+--- a/src/main/java/com/nanaios/curios_for_ammo_box/CuriosForAmmoBox.java
++++ b/src/main/java/com/nanaios/curios_for_ammo_box/CuriosForAmmoBox.java
+@@ -9,6 +9,6 @@ import net.neoforged.fml.common.Mod;
+ public class CuriosForAmmoBox {
+     public static final String MODID = "curios_for_ammo_box";
+     public CuriosForAmmoBox(FMLModContainer container) {
+-        container.registerConfig(ModConfig.Type.COMMON, CuriosForAmmoBoxCommonConfig.SPEC);
++        container.registerConfig(ModConfig.Type.LOCAL, CuriosForAmmoBoxCommonConfig.SPEC);
+     }
+ }
+diff --git a/src/main/java/com/nanaios/curios_for_ammo_box/CuriosForAmmoBoxEventHandler.java b/src/main/java/com/nanaios/curios_for_ammo_box/CuriosForAmmoBoxEventHandler.java
+index 776252d..e928eb8 100644
+--- a/src/main/java/com/nanaios/curios_for_ammo_box/CuriosForAmmoBoxEventHandler.java
++++ b/src/main/java/com/nanaios/curios_for_ammo_box/CuriosForAmmoBoxEventHandler.java
+@@ -1,7 +1,7 @@
+ package com.nanaios.curios_for_ammo_box;
+ 
+ import com.nanaios.curios_for_ammo_box.config.CuriosForAmmoBoxCommonConfig;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+ import net.minecraft.world.entity.player.Player;
+ import net.neoforged.bus.api.SubscribeEvent;
+@@ -13,12 +13,12 @@ import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
+ @EventBusSubscriber(modid = CuriosForAmmoBox.MODID)
+ public class CuriosForAmmoBoxEventHandler {
+     private static final String CURIO_SLOT_ID = "ammo_box";
+-    private static final ResourceLocation ATTRIBUTE_MODIFIER_ID = ResourceLocation.fromNamespaceAndPath(CuriosForAmmoBox.MODID, "curio_slot_modifier");
++    private static final Identifier ATTRIBUTE_MODIFIER_ID = Identifier.fromNamespaceAndPath(CuriosForAmmoBox.MODID, "curio_slot_modifier");
+ 
+     @SubscribeEvent
+     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+         Player player = event.getEntity();
+-        if (player.level().isClientSide) return;
++        if (player.level().isClientSide()) return;
+ 
+         CuriosApi.getCuriosInventory(player).ifPresent(handler -> {
+             ICurioStacksHandler stacksHandler = handler.getCurios().get(CURIO_SLOT_ID);
+diff --git a/src/main/java/com/nanaios/curios_for_ammo_box/mixin/common/MixinAbstractGunItem.java b/src/main/java/com/nanaios/curios_for_ammo_box/mixin/common/MixinAbstractGunItem.java
+index 281f518..f640518 100644
+--- a/src/main/java/com/nanaios/curios_for_ammo_box/mixin/common/MixinAbstractGunItem.java
++++ b/src/main/java/com/nanaios/curios_for_ammo_box/mixin/common/MixinAbstractGunItem.java
+@@ -2,40 +2,42 @@ package com.nanaios.curios_for_ammo_box.mixin.common;
+ 
+ import com.nanaios.curios_for_ammo_box.util.ItemHandlerWithCurios;
+ import com.tacz.guns.api.item.gun.AbstractGunItem;
+-import net.neoforged.neoforge.items.IItemHandler;
++import net.neoforged.neoforge.transfer.ResourceHandler;
++import net.neoforged.neoforge.transfer.item.ItemResource;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.injection.At;
+ import org.spongepowered.asm.mixin.injection.ModifyVariable;
+ 
+-@Mixin(value = AbstractGunItem.class,remap = false)
++@Mixin(value = AbstractGunItem.class, remap = false)
+ public class MixinAbstractGunItem {
+ 
+     @ModifyVariable(
+-            method = "lambda$canReload$2",
++            method = "lambda$canReload$0",
+             at = @At("HEAD"),
+             argsOnly = true,
+-            name = "arg1"
++            ordinal = 0
+     )
+-    private static IItemHandler mixinAbstractGunItem$lambda$canReload$1(IItemHandler itemHandler) {
++    private static ResourceHandler<ItemResource> mixinAbstractGunItem$lambda$canReload$0(ResourceHandler<ItemResource> itemHandler) {
+         return ItemHandlerWithCurios.create(itemHandler);
+     }
++
+     @ModifyVariable(
+             method = "findAndExtractInventoryAmmo",
+             at = @At("HEAD"),
+             argsOnly = true,
+-            name = "arg1"
++            ordinal = 0
+     )
+-    private IItemHandler MixinAbstractGunItem$findAndExtractInventoryAmmo(IItemHandler itemHandler) {
++    private ResourceHandler<ItemResource> MixinAbstractGunItem$findAndExtractInventoryAmmo(ResourceHandler<ItemResource> itemHandler) {
+         return ItemHandlerWithCurios.create(itemHandler);
+     }
+ 
+     @ModifyVariable(
+-            method = "lambda$hasInventoryAmmo$7",
++            method = "lambda$hasInventoryAmmo$0",
+             at = @At("HEAD"),
+             argsOnly = true,
+-            name = "arg1"
++            ordinal = 0
+     )
+-    private static IItemHandler MixinAbstractGunItem$lambda$hasInventoryAmmo$6(IItemHandler itemHandler) {
++    private static ResourceHandler<ItemResource> MixinAbstractGunItem$lambda$hasInventoryAmmo$0(ResourceHandler<ItemResource> itemHandler) {
+         return ItemHandlerWithCurios.create(itemHandler);
+     }
+ }
+diff --git a/src/main/java/com/nanaios/curios_for_ammo_box/mixin/common/MixinCombinedInvWrapper.java b/src/main/java/com/nanaios/curios_for_ammo_box/mixin/common/MixinCombinedInvWrapper.java
+index 74716fc..c085d14 100644
+--- a/src/main/java/com/nanaios/curios_for_ammo_box/mixin/common/MixinCombinedInvWrapper.java
++++ b/src/main/java/com/nanaios/curios_for_ammo_box/mixin/common/MixinCombinedInvWrapper.java
+@@ -1,14 +1,14 @@
+ package com.nanaios.curios_for_ammo_box.mixin.common;
+ 
+-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+-import net.neoforged.neoforge.items.wrapper.CombinedInvWrapper;
++import net.minecraft.world.Container;
++import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
+ import org.spongepowered.asm.mixin.Final;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.gen.Accessor;
+ 
+-@Mixin(value = CombinedInvWrapper.class,remap = false)
++@Mixin(value = VanillaContainerWrapper.class, remap = false)
+ public interface MixinCombinedInvWrapper {
+     @Final
+-    @Accessor(value = "itemHandler")
+-    IItemHandlerModifiable[] mixinCFAB$getItemHandler();
++    @Accessor(value = "container")
++    Container mixinCFAB$getContainer();
+ }
+diff --git a/src/main/java/com/nanaios/curios_for_ammo_box/mixin/common/MixinGunAmmoUnloadHelper.java b/src/main/java/com/nanaios/curios_for_ammo_box/mixin/common/MixinGunAmmoUnloadHelper.java
+index 64af1fc..e3502b3 100644
+--- a/src/main/java/com/nanaios/curios_for_ammo_box/mixin/common/MixinGunAmmoUnloadHelper.java
++++ b/src/main/java/com/nanaios/curios_for_ammo_box/mixin/common/MixinGunAmmoUnloadHelper.java
+@@ -2,18 +2,17 @@ package com.nanaios.curios_for_ammo_box.mixin.common;
+ 
+ import com.nanaios.curios_for_ammo_box.util.ItemHandlerWithCurios;
+ import com.tacz.guns.util.GunAmmoUnloadHelper;
+-import net.neoforged.neoforge.items.IItemHandler;
++import net.neoforged.neoforge.transfer.ResourceHandler;
++import net.neoforged.neoforge.transfer.item.ItemResource;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.injection.At;
+ import org.spongepowered.asm.mixin.injection.ModifyVariable;
+ 
+-/// tacz 1.2.0 で追加された「銃から弾薬を取り出す」機能で、
+-/// 取り出した弾薬を curios スロットの弾薬箱にも戻せるようにする
+ @Mixin(value = GunAmmoUnloadHelper.class, remap = false)
+ public class MixinGunAmmoUnloadHelper {
+ 
+-    @ModifyVariable(method = "returnToAmmoBoxes", at = @At("HEAD"), argsOnly = true)
+-    private static IItemHandler wrapItemHandlerForReturnToAmmoBoxes(IItemHandler itemHandler) {
++    @ModifyVariable(method = "returnToAmmoBoxes", at = @At("HEAD"), argsOnly = true, ordinal = 0)
++    private static ResourceHandler<ItemResource> wrapItemHandlerForReturnToAmmoBoxes(ResourceHandler<ItemResource> itemHandler) {
+         return ItemHandlerWithCurios.create(itemHandler);
+     }
+ }
+diff --git a/src/main/java/com/nanaios/curios_for_ammo_box/mixin/common/MixinGunAnimationStateContext.java b/src/main/java/com/nanaios/curios_for_ammo_box/mixin/common/MixinGunAnimationStateContext.java
+index 43f4753..f59f99f 100644
+--- a/src/main/java/com/nanaios/curios_for_ammo_box/mixin/common/MixinGunAnimationStateContext.java
++++ b/src/main/java/com/nanaios/curios_for_ammo_box/mixin/common/MixinGunAnimationStateContext.java
+@@ -2,15 +2,16 @@ package com.nanaios.curios_for_ammo_box.mixin.common;
+ 
+ import com.nanaios.curios_for_ammo_box.util.ItemHandlerWithCurios;
+ import com.tacz.guns.client.animation.statemachine.GunAnimationStateContext;
+-import net.neoforged.neoforge.items.IItemHandler;
++import net.neoforged.neoforge.transfer.ResourceHandler;
++import net.neoforged.neoforge.transfer.item.ItemResource;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.injection.At;
+ import org.spongepowered.asm.mixin.injection.ModifyVariable;
+ 
+-@Mixin(value = GunAnimationStateContext.class,remap = false)
++@Mixin(value = GunAnimationStateContext.class, remap = false)
+ public class MixinGunAnimationStateContext {
+-    @ModifyVariable(method = "lambda$hasAmmoToConsume$7", at = @At("HEAD"), argsOnly = true, name = "arg1")
+-    private IItemHandler MixinGunAnimationStateContext$lambda$hasAmmoToConsume$7(IItemHandler itemHandler) {
++    @ModifyVariable(method = "lambda$hasAmmoToConsume$1", at = @At("HEAD"), argsOnly = true, ordinal = 0)
++    private ResourceHandler<ItemResource> MixinGunAnimationStateContext$lambda$hasAmmoToConsume$1(ResourceHandler<ItemResource> itemHandler) {
+         return ItemHandlerWithCurios.create(itemHandler);
+     }
+ }
+diff --git a/src/main/java/com/nanaios/curios_for_ammo_box/mixin/common/MixinModernKineticGunScriptAPI.java b/src/main/java/com/nanaios/curios_for_ammo_box/mixin/common/MixinModernKineticGunScriptAPI.java
+index 856ce95..b7f0e99 100644
+--- a/src/main/java/com/nanaios/curios_for_ammo_box/mixin/common/MixinModernKineticGunScriptAPI.java
++++ b/src/main/java/com/nanaios/curios_for_ammo_box/mixin/common/MixinModernKineticGunScriptAPI.java
+@@ -2,15 +2,16 @@ package com.nanaios.curios_for_ammo_box.mixin.common;
+ 
+ import com.nanaios.curios_for_ammo_box.util.ItemHandlerWithCurios;
+ import com.tacz.guns.item.ModernKineticGunScriptAPI;
+-import net.neoforged.neoforge.items.IItemHandler;
++import net.neoforged.neoforge.transfer.ResourceHandler;
++import net.neoforged.neoforge.transfer.item.ItemResource;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.injection.At;
+ import org.spongepowered.asm.mixin.injection.ModifyVariable;
+ 
+-@Mixin(value = ModernKineticGunScriptAPI.class,remap = false)
++@Mixin(value = ModernKineticGunScriptAPI.class, remap = false)
+ public class MixinModernKineticGunScriptAPI {
+-    @ModifyVariable(method = "lambda$hasAmmoToConsume$6", at = @At("HEAD"), argsOnly = true, name = "arg1")
+-    private IItemHandler MixinModernKineticGunScriptAPI$lambda$hasAmmoToConsume$5(IItemHandler itemHandler) {
++    @ModifyVariable(method = "lambda$hasAmmoToConsume$0", at = @At("HEAD"), argsOnly = true, ordinal = 0)
++    private ResourceHandler<ItemResource> MixinModernKineticGunScriptAPI$lambda$hasAmmoToConsume$0(ResourceHandler<ItemResource> itemHandler) {
+         return ItemHandlerWithCurios.create(itemHandler);
+     }
+ }
+diff --git a/src/main/java/com/nanaios/curios_for_ammo_box/util/EmptyCuriosItemHandler.java b/src/main/java/com/nanaios/curios_for_ammo_box/util/EmptyCuriosItemHandler.java
+index 402a27f..05b54e5 100644
+--- a/src/main/java/com/nanaios/curios_for_ammo_box/util/EmptyCuriosItemHandler.java
++++ b/src/main/java/com/nanaios/curios_for_ammo_box/util/EmptyCuriosItemHandler.java
+@@ -2,13 +2,15 @@ package com.nanaios.curios_for_ammo_box.util;
+ 
+ import com.google.common.collect.Multimap;
+ import net.minecraft.nbt.ListTag;
+-import net.minecraft.nbt.Tag;
++import net.neoforged.neoforge.transfer.ResourceHandler;
++import net.neoforged.neoforge.transfer.item.ItemResource;
++import net.minecraft.world.level.storage.ValueInput;
++import net.minecraft.world.level.storage.ValueOutput;
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.level.storage.loot.LootContext;
+-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+ import org.jetbrains.annotations.Nullable;
+ import top.theillusivec4.curios.api.SlotResult;
+ import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
+@@ -47,7 +49,7 @@ public class EmptyCuriosItemHandler implements ICuriosItemHandler {
+     }
+ 
+     @Override
+-    public IItemHandlerModifiable getEquippedCurios() {
++    public ResourceHandler<ItemResource> getEquippedCurios() {
+         return null;
+     }
+ 
+@@ -157,29 +159,22 @@ public class EmptyCuriosItemHandler implements ICuriosItemHandler {
+     }
+ 
+     @Override
+-    public Tag writeTag() {
+-        return null;
+-    }
+-
+-    @Override
+-    public void readTag(Tag tag) {
++    public void serialize(ValueOutput output) {
+ 
+     }
+ 
+     @Override
+-    public void clearCachedSlotModifiers() {
++    public void deserialize(ValueInput input) {
+ 
+     }
+ 
+     @Override
+-    @SuppressWarnings("removal")
+-    public void growSlotType(String identifier, int amount) {
++    public void loadDatapacks() {
+ 
+     }
+ 
+     @Override
+-    @SuppressWarnings("removal")
+-    public void shrinkSlotType(String identifier, int amount) {
++    public void clearCachedSlotModifiers() {
+ 
+     }
+ }
+diff --git a/src/main/java/com/nanaios/curios_for_ammo_box/util/InventoryWithCurios.java b/src/main/java/com/nanaios/curios_for_ammo_box/util/InventoryWithCurios.java
+index 4d15e77..bfa4fce 100644
+--- a/src/main/java/com/nanaios/curios_for_ammo_box/util/InventoryWithCurios.java
++++ b/src/main/java/com/nanaios/curios_for_ammo_box/util/InventoryWithCurios.java
+@@ -1,24 +1,31 @@
+ package com.nanaios.curios_for_ammo_box.util;
+ 
++import net.minecraft.world.entity.EntityEquipment;
+ import net.minecraft.world.entity.player.Inventory;
+ import net.minecraft.world.item.ItemStack;
+-import net.neoforged.neoforge.items.wrapper.InvWrapper;
++import net.neoforged.neoforge.transfer.item.ItemResource;
++import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
+ import org.jetbrains.annotations.NotNull;
+ 
+ public class InventoryWithCurios extends Inventory {
+     final ItemHandlerWithCurios handler;
++
+     public InventoryWithCurios(Inventory inventory) {
+-        super(inventory.player);
+-        this.handler = new ItemHandlerWithCurios(new InvWrapper(inventory),inventory.player);
++        super(inventory.player, new EntityEquipment());
++        this.handler = new ItemHandlerWithCurios(VanillaContainerWrapper.of(inventory), inventory.player);
+     }
+ 
+     @Override
+     public int getContainerSize() {
+-        return handler.getSlots();
++        return handler.size();
+     }
+ 
+     @Override
+     public @NotNull ItemStack getItem(int index) {
+-        return handler.getStackInSlot(index);
++        ItemResource resource = handler.getResource(index);
++        if (resource.isEmpty()) {
++            return ItemStack.EMPTY;
++        }
++        return resource.toStack(handler.getAmountAsInt(index));
+     }
+ }
+diff --git a/src/main/java/com/nanaios/curios_for_ammo_box/util/ItemHandlerWithCurios.java b/src/main/java/com/nanaios/curios_for_ammo_box/util/ItemHandlerWithCurios.java
+index b9f05bf..fa2e9d0 100644
+--- a/src/main/java/com/nanaios/curios_for_ammo_box/util/ItemHandlerWithCurios.java
++++ b/src/main/java/com/nanaios/curios_for_ammo_box/util/ItemHandlerWithCurios.java
+@@ -1,13 +1,12 @@
+ package com.nanaios.curios_for_ammo_box.util;
+ 
+ import com.nanaios.curios_for_ammo_box.mixin.common.MixinCombinedInvWrapper;
++import net.minecraft.world.entity.player.Inventory;
+ import net.minecraft.world.entity.player.Player;
+-import net.minecraft.world.item.ItemStack;
+-import net.neoforged.neoforge.items.IItemHandler;
+-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+-import net.neoforged.neoforge.items.wrapper.PlayerInvWrapper;
+-import net.neoforged.neoforge.items.wrapper.PlayerMainInvWrapper;
+-import org.jetbrains.annotations.NotNull;
++import net.neoforged.neoforge.transfer.ResourceHandler;
++import net.neoforged.neoforge.transfer.item.ItemResource;
++import net.neoforged.neoforge.transfer.item.PlayerInventoryWrapper;
++import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+ import top.theillusivec4.curios.api.CuriosApi;
+ import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
+ import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
+@@ -16,103 +15,111 @@ import java.util.ArrayList;
+ import java.util.List;
+ import java.util.Map;
+ 
+-public class ItemHandlerWithCurios implements IItemHandler {
++public class ItemHandlerWithCurios implements ResourceHandler<ItemResource> {
+     final Player player;
+-    final IItemHandler source;
++    final ResourceHandler<ItemResource> source;
+     final ICuriosItemHandler curiosHandler;
+ 
+-    public ItemHandlerWithCurios(IItemHandler source, Player player) {
++    public ItemHandlerWithCurios(ResourceHandler<ItemResource> source, Player player) {
+         this.player = player;
+         this.source = source;
+-        this.curiosHandler = CuriosApi.getCuriosInventory(player).orElse(new EmptyCuriosItemHandler());
++        this.curiosHandler = CuriosApi.getCuriosInventory(player).orElse(null);
+     }
+ 
+-    public List<IItemHandler> getHandlers() {
+-        List<IItemHandler> handlers = new ArrayList<>();
++    public List<ResourceHandler<ItemResource>> getHandlers() {
++        List<ResourceHandler<ItemResource>> handlers = new ArrayList<>();
+         handlers.add(source);
+ 
+-        for(Map.Entry<String, ICurioStacksHandler> curiosEntry: curiosHandler.getCurios().entrySet()){
+-            handlers.add(curiosEntry.getValue().getStacks());
++        if (curiosHandler != null) {
++            for (Map.Entry<String, ICurioStacksHandler> curiosEntry : curiosHandler.getCurios().entrySet()) {
++                handlers.add(curiosEntry.getValue().getStacks());
++            }
+         }
+ 
+         return handlers;
+     }
+ 
+     @Override
+-    public int getSlots() {
+-        return source.getSlots() + curiosHandler.getSlots();
++    public int size() {
++        return source.size() + (curiosHandler != null ? curiosHandler.getSlots() : 0);
++    }
++
++    @Override
++    public ItemResource getResource(int slot) {
++        for (ResourceHandler<ItemResource> handler : getHandlers()) {
++            if (slot < handler.size()) {
++                return handler.getResource(slot);
++            } else {
++                slot -= handler.size();
++            }
++        }
++        return ItemResource.EMPTY;
+     }
+ 
+     @Override
+-    public @NotNull ItemStack getStackInSlot(int slot) {
+-        List<IItemHandler> handlers = getHandlers();
+-        for(IItemHandler handler: handlers) {
+-            if(slot < handler.getSlots()) {
+-                return handler.getStackInSlot(slot);
++    public long getAmountAsLong(int slot) {
++        for (ResourceHandler<ItemResource> handler : getHandlers()) {
++            if (slot < handler.size()) {
++                return handler.getAmountAsLong(slot);
+             } else {
+-                slot -= handler.getSlots();
++                slot -= handler.size();
+             }
+         }
+-        return ItemStack.EMPTY;
++        return 0L;
+     }
+ 
+     @Override
+-    public @NotNull ItemStack insertItem(int slot, @NotNull ItemStack stack, boolean simulate) {
+-        List<IItemHandler> handlers = getHandlers();
+-        for(IItemHandler handler: handlers) {
+-            if(slot < handler.getSlots()) {
+-                return handler.insertItem(slot, stack, simulate);
++    public long getCapacityAsLong(int slot, ItemResource resource) {
++        for (ResourceHandler<ItemResource> handler : getHandlers()) {
++            if (slot < handler.size()) {
++                return handler.getCapacityAsLong(slot, resource);
+             } else {
+-                slot -= handler.getSlots();
++                slot -= handler.size();
+             }
+         }
+-        return ItemStack.EMPTY;
++        return 0L;
+     }
+ 
+     @Override
+-    public @NotNull ItemStack extractItem(int slot, int amount, boolean simulate) {
+-        List<IItemHandler> handlers = getHandlers();
+-        for(IItemHandler handler: handlers) {
+-            if(slot < handler.getSlots()) {
+-                return handler.extractItem(slot, amount, simulate);
++    public boolean isValid(int slot, ItemResource resource) {
++        for (ResourceHandler<ItemResource> handler : getHandlers()) {
++            if (slot < handler.size()) {
++                return handler.isValid(slot, resource);
+             } else {
+-                slot -= handler.getSlots();
++                slot -= handler.size();
+             }
+         }
+-        return ItemStack.EMPTY;
++        return false;
+     }
+ 
+     @Override
+-    public int getSlotLimit(int slot) {
+-        List<IItemHandler> handlers = getHandlers();
+-        for(IItemHandler handler: handlers) {
+-            if(slot < handler.getSlots()) {
+-                return handler.getSlotLimit(slot);
++    public int insert(int slot, ItemResource resource, int amount, TransactionContext transaction) {
++        for (ResourceHandler<ItemResource> handler : getHandlers()) {
++            if (slot < handler.size()) {
++                return handler.insert(slot, resource, amount, transaction);
+             } else {
+-                slot -= handler.getSlots();
++                slot -= handler.size();
+             }
+         }
+         return 0;
+     }
+ 
+     @Override
+-    public boolean isItemValid(int slot, @NotNull ItemStack stack) {
+-        List<IItemHandler> handlers = getHandlers();
+-        for(IItemHandler handler: handlers) {
+-            if(slot < handler.getSlots()) {
+-                return handler.isItemValid(slot, stack);
++    public int extract(int slot, ItemResource resource, int amount, TransactionContext transaction) {
++        for (ResourceHandler<ItemResource> handler : getHandlers()) {
++            if (slot < handler.size()) {
++                return handler.extract(slot, resource, amount, transaction);
+             } else {
+-                slot -= handler.getSlots();
++                slot -= handler.size();
+             }
+         }
+-        return false;
++        return 0;
+     }
+ 
+-    public static IItemHandler create(IItemHandler itemHandler) {
+-        if(itemHandler instanceof PlayerInvWrapper playerWap) {
+-            IItemHandlerModifiable[] handlers = ((MixinCombinedInvWrapper)playerWap).mixinCFAB$getItemHandler();
+-            if(handlers[0] instanceof PlayerMainInvWrapper mainWap) {
+-                return new ItemHandlerWithCurios(itemHandler, mainWap.getInventoryPlayer().player);
++    public static ResourceHandler<ItemResource> create(ResourceHandler<ItemResource> itemHandler) {
++        if (itemHandler instanceof PlayerInventoryWrapper playerWap) {
++            if (((MixinCombinedInvWrapper) (Object) playerWap).mixinCFAB$getContainer() instanceof Inventory inv) {
++                return new ItemHandlerWithCurios(itemHandler, inv.player);
+             }
+         }
+         return itemHandler;
+diff --git a/src/main/resources/curios_for_ammo_box.mixins.json b/src/main/resources/curios_for_ammo_box.mixins.json
+index e3491ef..ce61838 100644
+--- a/src/main/resources/curios_for_ammo_box.mixins.json
++++ b/src/main/resources/curios_for_ammo_box.mixins.json
+@@ -2,7 +2,7 @@
+   "required": true,
+   "minVersion": "0.8",
+   "package": "com.nanaios.curios_for_ammo_box.mixin.common",
+-  "compatibilityLevel": "JAVA_21",
++  "compatibilityLevel": "JAVA_25",
+   "refmap": "curiosable_ammo_box.refmap.json",
+   "mixins": [
+     "MixinAbstractGunItem",
+diff --git a/src/main/templates/META-INF/neoforge.mods.toml b/src/main/templates/META-INF/neoforge.mods.toml
+index 9c45a1e..eb51023 100644
+--- a/src/main/templates/META-INF/neoforge.mods.toml
++++ b/src/main/templates/META-INF/neoforge.mods.toml
+@@ -80,6 +80,13 @@ versionRange = "[1.2.0,)"
+ ordering = "NONE"
+ side = "BOTH"
+ 
++[[dependencies."${mod_id}"]]
++modId = "curios"
++type = "required"
++versionRange = "[18.0.0-alpha,)"
++ordering = "NONE"
++side = "BOTH"
++
+ # Features are specific properties of the game environment, that you may want to declare you require. This example declares
+ # that your mod requires GL version 3.2 or higher. Other features will be added. They are side aware so declaring this won't
+ # stop your mod loading on the server for example.
