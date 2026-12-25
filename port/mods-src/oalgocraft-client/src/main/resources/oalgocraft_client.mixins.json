@@ -15,6 +15,7 @@
     "LetsDoArmorMixin",
     "LetsDoArmorModelMixin",
     "RenderTargetMixin",
+    "RenderPipelinesMixin",
     "RenderSetupAccessor",
     "RenderTypeMixin",
     "SubmitNodeCollectionMixin",

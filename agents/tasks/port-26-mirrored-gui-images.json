@@ -1,0 +1,11 @@
+{
+  "id": "port-26-mirrored-gui-images",
+  "block": "port-26",
+  "priority": 2,
+  "status": "done",
+  "title": "Draw mirrored images in screens",
+  "description": "Some mods flip an image with a negative scale. Minecraft 26.4 leaves such images out of screens. The right pages of the Book of Shadows of Hexerei had no paper, so their dark text was hard to read on the brown cover. Tinkers' Construct, PneumaticCraft and Moonlight flip images the same way. OalgoCraft Client turns off the rule for all screens.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Not fixed: the frame on the first page of the Book of Shadows covers its title."
+}
