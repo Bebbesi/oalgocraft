@@ -93,6 +93,11 @@ CUSTOM_DIMENSIONS: tuple[str, ...] = (
     "eternal_starlight:starlight",
     "the_bumblezone:the_bumblezone",
     "bloxysstructures:adventure_realm",
+    "arphex:the_webrooms",
+    "arphex:the_crawling",
+    "macabre:the_pit",
+    "macabre:limbo",
+    "crimson_curse:drill",
     "minecraft:the_nether",
     "minecraft:the_end",
     "oalgocraft:age07",
@@ -420,12 +425,15 @@ class NonTechQA:
         try:
             lr = self.c.rpc("logs.recent", {"sinceSeq": before["logSeq"], "minLevel": "ERROR", "limit": 50})
             for entry in lr.get("entries", lr.get("logs", [])) or []:
+                seq = int(entry.get("seq", 0) or 0)
+                if seq <= before["logSeq"]:
+                    continue
                 if entry.get("noiseTag") == "offline_auth":
                     continue
                 lvl = str(entry.get("level", "")).upper()
                 if lvl in ("ERROR", "FATAL"):
                     new_logs.append({
-                        "seq": entry.get("seq"),
+                        "seq": seq,
                         "level": lvl,
                         "logger": entry.get("logger"),
                         "message": str(entry.get("message", ""))[:260],
@@ -436,8 +444,11 @@ class NonTechQA:
         try:
             er = self.c.rpc("errors.recent", {"sinceSeq": before["errSeq"], "limit": 50})
             for entry in er.get("entries", er.get("errors", [])) or []:
+                seq = int(entry.get("seq", 0) or 0)
+                if seq <= before["errSeq"]:
+                    continue
                 new_cs.append({
-                    "seq": entry.get("seq"),
+                    "seq": seq,
                     "mod": entry.get("mod"),
                     "method": entry.get("method"),
                     "exception": str(entry.get("exception", entry.get("message", "")))[:260],
@@ -909,7 +920,7 @@ class NonTechQA:
         log("=== PHASE 4: COMBAT, FIREARMS, ARMOR & SPECIAL UIS ===")
         firearms_res: list[dict[str, Any]] = []
         for mod_id in FIREARM_MODS:
-            if mod_id not in self.all_mods_map:
+            if mod_id not in self.all_mods_map or mod_id in self.excluded_mods:
                 continue
             self.tested_mods.add(mod_id)
             cur = self.error_cursor()
