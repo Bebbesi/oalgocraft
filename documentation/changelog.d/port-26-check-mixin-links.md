@@ -1,0 +1,1 @@
+- **port-26:** `port/tools/check_jar_links.py` checks the calls in mixin classes too.

@@ -9,8 +9,8 @@ call of every changed class in the Minecraft, NeoForge and mod jars. Run it befo
 
 <client libraries> is the "libraries" folder of an installed client: it holds the patched Minecraft jar and NeoForge.
 Ends with 0 when the changed classes have no new broken call, else with 1. Calls that were broken before the change are
-not reported: many mods have code for other mods that are not installed. Mixin classes are not checked, because their
-calls are resolved in the target class. Needs Java 25 and the ASM 9 jars; OALGO_ASM_DIR names the folder with them.
+not reported: many mods have code for other mods that are not installed. Mixin classes are checked too, but not calls
+that only exist after Mixin has merged a class into its target. Needs Java 25 and the ASM 9 jars; OALGO_ASM_DIR names the folder with them.
 """
 
 import argparse
@@ -139,7 +139,7 @@ def scan(archive, classes, nested):
                 path.write_bytes(data)
             with zipfile.ZipFile(io.BytesIO(data)) as inner:
                 scan(inner, classes, nested)
-        elif name.endswith(".class") and "mixin" not in name.lower() and not name.startswith("META-INF/"):
+        elif name.endswith(".class") and not name.startswith("META-INF/"):
             classes[name] = info.CRC
 
 
