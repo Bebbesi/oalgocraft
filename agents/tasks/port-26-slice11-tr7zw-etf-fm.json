@@ -1,0 +1,11 @@
+{
+  "id": "port-26-slice11-tr7zw-etf-fm",
+  "block": "port-26",
+  "priority": 2,
+  "status": "done",
+  "title": "Fix Slice 11 bugs in TR7ZW-Suite, ETF-EMF-Suite, and FancyMenu-Suite",
+  "description": "port/tools/patch_swarm_v25_slice11_26_4.py fixes: (1) TR7ZW-Suite CullTask null guards, SkinUtil stream close, and nested TRender SDL3 WText button==1, WText/WLabel ClickableStyleFinder, WScrollPanel horizontal scrollbar field, WTextField caret scrollOffset, and Scissors enableScissor/disableScissor + peekFirst; (2) ETF-EMF-Suite MixinIdentifier thread-safe ConcurrentHashMap.newKeySet(); (3) FancyMenu-Suite Melody SimpleAudioFactory and Konkrete WebUtils HTTP connect/read timeouts, plus remapping missing org.apache.commons.compress.archivers.zip.{ZipFile,ZipArchiveEntry} to java.util.zip.{ZipFile,ZipEntry} in ReleasableZipFile, AfmaDecoder, and FmaDecoder.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Redirected-Suite-26.4.jar audited clean. jar-patches.json intentionally untouched for batch registration."
+}
