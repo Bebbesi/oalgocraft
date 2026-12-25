@@ -4079,6 +4079,48 @@
       "jars": ["Draconic-Suite-26.4.jar"],
       "check": ["--check", "{mods}/Draconic-Suite-26.4.jar"],
       "apply": ["--apply", "{mods}/Draconic-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_w2_create_recording_vc_26_4.py",
+      "jars": ["Create-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/Create-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/Create-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_w2_spelunkery_smelting_cond_26_4.py",
+      "jars": ["Supplementaries-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/Supplementaries-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/Supplementaries-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_w2_jei_async_lifecycle_26_4.py",
+      "jars": ["JEI-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/JEI-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/JEI-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_w2_jade_progress_26_4.py",
+      "jars": ["Jade-mc26.4-NeoForge-26.4.1.jar"],
+      "check": ["--check", "{mods}/Jade-mc26.4-NeoForge-26.4.1.jar"],
+      "apply": ["--apply", "{mods}/Jade-mc26.4-NeoForge-26.4.1.jar"]
+    },
+    {
+      "script": "patch_swarm_v25_s12_supp_barnacles_26_4.py",
+      "jars": ["Supplementaries-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/Supplementaries-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/Supplementaries-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_swarm_w2_mekanism_tile_packet_26_4.py",
+      "jars": ["Mekanism-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/Mekanism-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/Mekanism-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_tcon_jei_errors_26_4.py",
+      "jars": ["Tinkers-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/Tinkers-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/Tinkers-Suite-26.4.jar"]
     }
   ],
   "old": [
