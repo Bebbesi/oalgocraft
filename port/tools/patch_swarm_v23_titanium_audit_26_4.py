@@ -2112,7 +2112,7 @@ public class PatchTitaniumAudit {
         mn.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, cn.name, "currentRecipe", "L" + R + ";"));
         mn.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
         mn.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, cn.name, "input", "Lcom/hrznstudio/titanium/component/bundle/LockableInventoryBundle;"));
-        mn.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "com/hrznstudio/titanium/component/bundle/LockableInventoryBundle", "getInventory", "()Lcom/hrznstudio/titanium/component/inventory/SidedInventoryComponent;", false));
+        mn.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "com/hrznstudio/titanium/component/bundle/LockableInventoryBundle", "getInventory", "()Lcom/hrznstudio/titanium/component/inventory/InventoryComponent;", false));
         mn.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
         mn.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, cn.name, "inputFluid", "Lcom/hrznstudio/titanium/component/fluid/SidedFluidTankComponent;"));
         mn.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, R, "matches", "(Lnet/neoforged/neoforge/transfer/ResourceHandler;Lcom/hrznstudio/titanium/component/fluid/FluidTankComponent;)Z", false));
@@ -2145,7 +2145,7 @@ public class PatchTitaniumAudit {
         mn.instructions.add(new VarInsnNode(Opcodes.ALOAD, 4));
         mn.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
         mn.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, cn.name, "input", "Lcom/hrznstudio/titanium/component/bundle/LockableInventoryBundle;"));
-        mn.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "com/hrznstudio/titanium/component/bundle/LockableInventoryBundle", "getInventory", "()Lcom/hrznstudio/titanium/component/inventory/SidedInventoryComponent;", false));
+        mn.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "com/hrznstudio/titanium/component/bundle/LockableInventoryBundle", "getInventory", "()Lcom/hrznstudio/titanium/component/inventory/InventoryComponent;", false));
         mn.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
         mn.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, cn.name, "inputFluid", "Lcom/hrznstudio/titanium/component/fluid/SidedFluidTankComponent;"));
         mn.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, R, "matches", "(Lnet/neoforged/neoforge/transfer/ResourceHandler;Lcom/hrznstudio/titanium/component/fluid/FluidTankComponent;)Z", false));
@@ -2379,14 +2379,14 @@ public class PatchTitaniumAudit {
         work.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, cn.name, "meat", "Lcom/hrznstudio/titanium/component/fluid/SidedFluidTankComponent;"));
         work.instructions.add(new TypeInsnNode(Opcodes.NEW, "net/neoforged/neoforge/fluids/FluidStack"));
         work.instructions.add(new InsnNode(Opcodes.DUP));
-        work.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, "com/buuz135/industrial/module/ModuleCore", "MEAT", "Lcom/hrznstudio/titanium/module/deferred/fluid/DeferredFluid;"));
-        work.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "com/hrznstudio/titanium/module/deferred/fluid/DeferredFluid", "getSourceFluid", "()Lnet/neoforged/neoforge/registries/DeferredHolder;", false));
+        work.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, "com/buuz135/industrial/module/ModuleCore", "MEAT", "Lcom/hrznstudio/titanium/fluid/TitaniumFluidInstance;"));
+        work.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "com/hrznstudio/titanium/fluid/TitaniumFluidInstance", "getSourceFluid", "()Lnet/neoforged/neoforge/registries/DeferredHolder;", false));
         work.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/neoforged/neoforge/registries/DeferredHolder", "get", "()Ljava/lang/Object;", false));
         work.instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, "net/minecraft/world/level/material/Fluid"));
         work.instructions.add(new VarInsnNode(Opcodes.ILOAD, 3));
         work.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "net/neoforged/neoforge/fluids/FluidStack", "<init>", "(Lnet/minecraft/world/level/material/Fluid;I)V", false));
         work.instructions.add(new InsnNode(Opcodes.ICONST_0));
-        work.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "com/buuz135/industrial/utils/FluidUtils", "insertForced", "(Lnet/neoforged/neoforge/transfer/ResourceHandler;Lnet/neoforged/neoforge/fluids/FluidStack;Z)I", false));
+        work.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "com/buuz135/industrial/utils/FluidUtils", "insertForced", "(Lcom/hrznstudio/titanium/component/fluid/FluidTankComponent;Lnet/neoforged/neoforge/fluids/FluidStack;Z)I", false));
         work.instructions.add(new InsnNode(Opcodes.POP));
         // pink slime fluid
         work.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
@@ -2409,14 +2409,14 @@ public class PatchTitaniumAudit {
         work.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, cn.name, "pinkSlime", "Lcom/hrznstudio/titanium/component/fluid/SidedFluidTankComponent;"));
         work.instructions.add(new TypeInsnNode(Opcodes.NEW, "net/neoforged/neoforge/fluids/FluidStack"));
         work.instructions.add(new InsnNode(Opcodes.DUP));
-        work.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, "com/buuz135/industrial/module/ModuleCore", "PINK_SLIME", "Lcom/hrznstudio/titanium/module/deferred/fluid/DeferredFluid;"));
-        work.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "com/hrznstudio/titanium/module/deferred/fluid/DeferredFluid", "getSourceFluid", "()Lnet/neoforged/neoforge/registries/DeferredHolder;", false));
+        work.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, "com/buuz135/industrial/module/ModuleCore", "PINK_SLIME", "Lcom/hrznstudio/titanium/fluid/TitaniumFluidInstance;"));
+        work.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "com/hrznstudio/titanium/fluid/TitaniumFluidInstance", "getSourceFluid", "()Lnet/neoforged/neoforge/registries/DeferredHolder;", false));
         work.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/neoforged/neoforge/registries/DeferredHolder", "get", "()Ljava/lang/Object;", false));
         work.instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, "net/minecraft/world/level/material/Fluid"));
         work.instructions.add(new VarInsnNode(Opcodes.ILOAD, 3));
         work.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "net/neoforged/neoforge/fluids/FluidStack", "<init>", "(Lnet/minecraft/world/level/material/Fluid;I)V", false));
         work.instructions.add(new InsnNode(Opcodes.ICONST_0));
-        work.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "com/buuz135/industrial/utils/FluidUtils", "insertForced", "(Lnet/neoforged/neoforge/transfer/ResourceHandler;Lnet/neoforged/neoforge/fluids/FluidStack;Z)I", false));
+        work.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "com/buuz135/industrial/utils/FluidUtils", "insertForced", "(Lcom/hrznstudio/titanium/component/fluid/FluidTankComponent;Lnet/neoforged/neoforge/fluids/FluidStack;Z)I", false));
         work.instructions.add(new InsnNode(Opcodes.POP));
         work.instructions.add(new TypeInsnNode(Opcodes.NEW, "com/buuz135/industrial/block/tile/IndustrialWorkingTile$WorkAction"));
         work.instructions.add(new InsnNode(Opcodes.DUP));
@@ -2980,7 +2980,18 @@ public class PatchTitaniumAudit {
             if (!Files.exists(p)) fail("Missing class " + rel);
             ClassNode cn = readClass(p);
             if (hasMarker(cn)) {
-                already++;
+                boolean abiFixed = fixStaleAbi(cn);
+                if (abiFixed) {
+                    pending++;
+                    if (!checkOnly) {
+                        byte[] bytes = writeAndVerify(cn);
+                        Path out = outDir.resolve(rel);
+                        Files.createDirectories(out.getParent());
+                        Files.write(out, bytes);
+                    }
+                } else {
+                    already++;
+                }
                 continue;
             }
             boolean changed = switch (rel) {
@@ -3025,6 +3036,39 @@ public class PatchTitaniumAudit {
             }
         }
         System.out.println("SUMMARY pending=" + pending + " already=" + already);
+    }
+
+    static boolean fixStaleAbi(ClassNode cn) {
+        boolean changed = false;
+        for (MethodNode mn : cn.methods) {
+            for (AbstractInsnNode n : mn.instructions) {
+                if (n instanceof MethodInsnNode mi) {
+                    if (mi.owner.equals("com/hrznstudio/titanium/component/bundle/LockableInventoryBundle")
+                            && mi.name.equals("getInventory")
+                            && mi.desc.equals("()Lcom/hrznstudio/titanium/component/inventory/SidedInventoryComponent;")) {
+                        mi.desc = "()Lcom/hrznstudio/titanium/component/inventory/InventoryComponent;";
+                        changed = true;
+                    } else if (mi.owner.equals("com/hrznstudio/titanium/module/deferred/fluid/DeferredFluid")
+                            && mi.name.equals("getSourceFluid")) {
+                        mi.owner = "com/hrznstudio/titanium/fluid/TitaniumFluidInstance";
+                        changed = true;
+                    } else if (mi.owner.equals("com/buuz135/industrial/utils/FluidUtils")
+                            && mi.name.equals("insertForced")
+                            && mi.desc.equals("(Lnet/neoforged/neoforge/transfer/ResourceHandler;Lnet/neoforged/neoforge/fluids/FluidStack;Z)I")) {
+                        mi.desc = "(Lcom/hrznstudio/titanium/component/fluid/FluidTankComponent;Lnet/neoforged/neoforge/fluids/FluidStack;Z)I";
+                        changed = true;
+                    }
+                } else if (n instanceof FieldInsnNode fi) {
+                    if (fi.owner.equals("com/buuz135/industrial/module/ModuleCore")
+                            && (fi.name.equals("MEAT") || fi.name.equals("PINK_SLIME"))
+                            && fi.desc.equals("Lcom/hrznstudio/titanium/module/deferred/fluid/DeferredFluid;")) {
+                        fi.desc = "Lcom/hrznstudio/titanium/fluid/TitaniumFluidInstance;";
+                        changed = true;
+                    }
+                }
+            }
+        }
+        return changed;
     }
 }
 """
