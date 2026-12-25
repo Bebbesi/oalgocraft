@@ -42,6 +42,7 @@
     "GenerationChunkHolderAccessor",
     "GenericPacketSplitterMixin",
     "IdentifierMixin",
+    "EssenceVesselColorsMixin",
     "ImmersiveVehiclesEarlyDamageMixin",
     "IFluidExtensionMixin",
     "JarContentsPackResourcesMixin",

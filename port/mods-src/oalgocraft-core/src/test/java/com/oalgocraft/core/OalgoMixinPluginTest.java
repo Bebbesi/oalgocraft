@@ -10,6 +10,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class OalgoMixinPluginTest {
     private static final String[][] GATED_TARGETS = {
+            {"com.blakebr0.mysticalagriculture.crafting.EssenceVesselColorManager",
+                    "com.oalgocraft.core.mixin.EssenceVesselColorsMixin"},
             {"com.magistuarmory.block.PaviseBlockEntity", "com.oalgocraft.core.mixin.PaviseBlockEntityMixin"},
             {"mcinterface261.BuilderEntityExisting", "com.oalgocraft.core.mixin.ImmersiveVehiclesEarlyDamageMixin"},
             {"dev.propulsionteam.propulsionsimulated.content.thruster.rcs_thruster.RcsThrusterBlockEntity",

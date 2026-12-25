@@ -4,7 +4,7 @@
   "priority": 3,
   "status": "done",
   "title": "Draw the contents of the Essence Vessel",
-  "description": "The port of Mystical Agriculture to 26.4 left the drawing of the essence empty, so a full Essence Vessel looked like an empty one. A mixin in oalgocraft-client draws the contents again, with the colour of the essence and the height of the fill level.",
+  "description": "The port of Mystical Agriculture to 26.4 left the drawing of the essence empty, so a full Essence Vessel looked like an empty one. A mixin in oalgocraft-client draws the contents again, with the colour of the essence and the height of the fill level. A second mixin in oalgocraft-core lets the mod find its colour file, which it asked for as a directory.",
   "depends_on": [],
   "touches": [],
   "notes": ""
