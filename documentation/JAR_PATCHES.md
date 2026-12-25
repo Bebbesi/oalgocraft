@@ -42,6 +42,13 @@ or crash back without any error message.
 
 `--jar <text>` limits `verify` and `apply` to some jars. The scripts need Java 25 and the ASM 9 jars.
 
+A patch can write a call to a method that does not exist: it compiles, its `--check` passes, and the game stops when a
+player reaches that code. After new patches and before a release, compare the jars with the previous ones:
+
+    python port/tools/check_jar_links.py --before <old mods> --after <new mods> --libraries <client libraries>
+
+It lists the calls in the changed classes that do not work any more. The list has to be empty.
+
 ## How we get there
 
 The change comes in steps, so that work in progress can go on.

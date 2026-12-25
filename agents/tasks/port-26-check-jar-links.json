@@ -1,0 +1,11 @@
+{
+  "id": "port-26-check-jar-links",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Add a tool that finds broken calls in patched jars",
+  "description": "A patch that writes a call with a wrong owner, type or interface flag compiles, and its own check passes. The game stops only when a player reaches that code. The new tool compares the jars before and after a patch and looks up every call of every changed class in the Minecraft, NeoForge and mod jars. On the patches of 25 December it found 78 broken calls in 1,572 changed classes, and needs less than half a minute.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Needs the mod jars, so it does not run in CI. Run it before a release and after new jar patches."
+}
