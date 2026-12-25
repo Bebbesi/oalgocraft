@@ -1,0 +1,13 @@
+{
+  "id": "port-26-drawer-screen-carry-on",
+  "block": "port-26",
+  "priority": 2,
+  "status": "done",
+  "title": "Open the screen of storage drawers again",
+  "description": "Sneaking and right-clicking a storage drawer with an empty hand should open its screen, where the upgrades go. Carry On uses the same click to pick blocks up, so the player lifted the drawer and never saw the screen. Carry On already leaves Functional Storage and Extended Drawers alone; now it leaves Storage Drawers alone too.",
+  "depends_on": [],
+  "touches": [
+    "config/carryon-common.toml"
+  ],
+  "notes": "The file is the default Carry On config with one entry changed: storagedrawers:framingtable became storagedrawers:*. Broken drawers still keep their contents."
+}
