@@ -18,6 +18,8 @@ class OalgoMixinPluginTest {
                     "com.oalgocraft.core.mixin.TfmgEngineBlockStatesMixin"},
             {"com.drmangotea.tfmg.content.engines.types.turbine_engine.TurbineEngineBlockEntity",
                     "com.oalgocraft.core.mixin.TfmgEngineBlockStatesMixin"},
+            {"earth.terrarium.adastra.compat264.FluidCompat$Still", "com.oalgocraft.core.mixin.SourceFluidMixin"},
+            {"com.hrznstudio.titanium.fluid.TitaniumFluid", "com.oalgocraft.core.mixin.TitaniumFluidMixin"},
             {"com.ninni.species.server.block.SpringlingEggBlock",
                     "com.oalgocraft.core.mixin.SpringlingEggBlockMixin"},
             {"earth.terrarium.adastra.common.utils.ModUtils", "com.oalgocraft.core.mixin.AdAstraPlanetAgeMixin"},
