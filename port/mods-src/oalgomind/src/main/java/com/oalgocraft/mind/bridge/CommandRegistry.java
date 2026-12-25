@@ -1,0 +1,502 @@
+package com.oalgocraft.mind.bridge;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.oalgocraft.mind.api.JsonUtil;
+import com.oalgocraft.mind.api.MindContext;
+import com.oalgocraft.mind.api.RpcHandler;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.concurrent.ConcurrentSkipListMap;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Function;
+import java.util.function.Supplier;
+
+/**
+ * Centralized RPC meta-registration and dynamic discovery catalog for OalgoMind.
+ *
+ * <p>Registers only core meta RPCs ({@code ping}, {@code rpc.methods}, {@code rpc.stats},
+ * {@code rpc.catalog}, {@code session.info}, {@code events.recent}) without ever overwriting an
+ * existing handler registered by a real subsystem. Documents the full 60+ RPC namespace contract
+ * across all subsystems so {@code /console} and the MCP server can discover capabilities at runtime.
+ */
+public final class CommandRegistry {
+    public static final String MOD_ID = "oalgomind";
+    public static final String MOD_VERSION = "1.0.0-mc26.4";
+    public static final String MC_VERSION = "26.4";
+
+    private final MindContext context;
+    private final JsonRpcDispatcher dispatcher;
+    private final long startedAtMs = System.currentTimeMillis();
+    private final Object registerLock = new Object();
+
+    private final ConcurrentSkipListMap<String, MethodDescriptor> catalog = new ConcurrentSkipListMap<>();
+    private final AtomicReference<Supplier<JsonObject>> sessionInfoSupplier = new AtomicReference<>();
+    private final AtomicReference<Function<JsonObject, JsonObject>> eventsFallbackSupplier = new AtomicReference<>();
+
+    public CommandRegistry() {
+        this(MindContext.get());
+    }
+
+    public CommandRegistry(MindContext context) {
+        this(context, context.findService(JsonRpcDispatcher.class).orElseGet(() -> new JsonRpcDispatcher(context)));
+    }
+
+    public CommandRegistry(MindContext context, JsonRpcDispatcher dispatcher) {
+        this.context = Objects.requireNonNull(context, "context");
+        this.dispatcher = Objects.requireNonNull(dispatcher, "dispatcher");
+        this.context.registerService(CommandRegistry.class, this);
+        registerAllSafe();
+    }
+
+    /**
+     * Registers a descriptor for a method in the discovery catalog (does not register a stub handler).
+     */
+    public void describeMethod(String name, String description, String schemaHint) {
+        if (name == null || name.isBlank()) {
+            return;
+        }
+        String cleanName = name.trim();
+        catalog.put(cleanName, new MethodDescriptor(
+                cleanName,
+                extractNamespace(cleanName),
+                description != null ? description : "",
+                schemaHint != null ? schemaHint : "{}"
+        ));
+    }
+
+    public Optional<MethodDescriptor> getDescriptor(String name) {
+        return name == null ? Optional.empty() : Optional.ofNullable(catalog.get(name));
+    }
+
+    public List<MethodDescriptor> listDescriptors() {
+        return List.copyOf(catalog.values());
+    }
+
+    public List<MethodDescriptor> listByNamespace(String namespace) {
+        if (namespace == null || namespace.isBlank()) {
+            return listDescriptors();
+        }
+        String target = namespace.trim();
+        List<MethodDescriptor> out = new ArrayList<>();
+        for (MethodDescriptor d : catalog.values()) {
+            if (target.equals(d.namespace())) {
+                out.add(d);
+            }
+        }
+        return out;
+    }
+
+    public void setSessionInfoSupplier(Supplier<JsonObject> supplier) {
+        sessionInfoSupplier.set(supplier);
+    }
+
+    public void setEventsFallbackSupplier(Function<JsonObject, JsonObject> supplier) {
+        eventsFallbackSupplier.set(supplier);
+    }
+
+    /**
+     * Registers an RPC handler only if no handler is currently bound to {@code method}.
+     *
+     * @return {@code true} if installed, {@code false} if an existing handler was preserved.
+     */
+    public boolean registerIfAbsent(String method, RpcHandler handler) {
+        if (method == null || method.isBlank() || handler == null) {
+            return false;
+        }
+        synchronized (registerLock) {
+            if (context.getRpc(method).isPresent()) {
+                return false;
+            }
+            context.registerRpc(method, handler);
+            return true;
+        }
+    }
+
+    /**
+     * Safely populates the full 60+ RPC contract catalog and registers core meta RPCs
+     * ({@code ping}, {@code rpc.methods}, {@code rpc.stats}, {@code rpc.catalog},
+     * {@code session.info}, {@code events.recent}) without overwriting any existing handler.
+     */
+    public CommandRegistry registerAllSafe() {
+        describeAllNamespaces();
+        registerCoreMetaRpcs();
+        return this;
+    }
+
+    private void registerCoreMetaRpcs() {
+        registerIfAbsent("ping", this::handlePing);
+        registerIfAbsent("rpc.methods", dispatcher::methodsJson);
+        registerIfAbsent("rpc.stats", params -> dispatcher.statsJson());
+        registerIfAbsent("rpc.catalog", this::catalogJson);
+        registerIfAbsent("session.info", this::handleSessionInfo);
+        registerIfAbsent("events.recent", this::handleEventsRecentFallback);
+    }
+
+    private JsonObject handlePing(JsonObject params) {
+        JsonObject o = JsonUtil.ok();
+        o.addProperty("mod", MOD_ID);
+        o.addProperty("version", MOD_VERSION);
+        o.addProperty("mcVersion", MC_VERSION);
+        o.addProperty("ts", System.currentTimeMillis());
+        o.addProperty("uptimeMs", Math.max(0L, System.currentTimeMillis() - startedAtMs));
+        o.addProperty("rpcCount", context.listRpcMethods().size());
+        return o;
+    }
+
+    private JsonObject handleSessionInfo(JsonObject params) {
+        Supplier<JsonObject> supplier = sessionInfoSupplier.get();
+        if (supplier != null) {
+            JsonObject custom = supplier.get();
+            if (custom != null) {
+                return custom;
+            }
+        }
+        JsonObject o = JsonUtil.ok();
+        o.addProperty("mod", MOD_ID);
+        o.addProperty("version", MOD_VERSION);
+        o.addProperty("mcVersion", MC_VERSION);
+        o.addProperty("pid", ProcessHandle.current().pid());
+        o.addProperty("javaVersion", System.getProperty("java.version", "unknown"));
+        o.addProperty("startedAtMs", startedAtMs);
+        o.addProperty("uptimeMs", Math.max(0L, System.currentTimeMillis() - startedAtMs));
+        o.addProperty("httpPort", readPortProp("oalgomind.httpPort", 28765));
+        o.addProperty("tcpPort", readPortProp("oalgomind.tcpPort", 28766));
+        o.addProperty("rpcCount", context.listRpcMethods().size());
+        o.addProperty("catalogCount", catalog.size());
+        return o;
+    }
+
+    private JsonObject handleEventsRecentFallback(JsonObject params) {
+        Function<JsonObject, JsonObject> supplier = eventsFallbackSupplier.get();
+        if (supplier != null) {
+            JsonObject result = supplier.apply(params != null ? params : new JsonObject());
+            if (result != null) {
+                return result;
+            }
+        }
+        JsonObject o = JsonUtil.ok();
+        o.add("events", new JsonArray());
+        o.addProperty("count", 0);
+        o.addProperty("lastSeq", 0L);
+        o.addProperty("since", JsonUtil.getLong(params, "since", 0L));
+        o.addProperty("note", "EventBusStream not attached");
+        return o;
+    }
+
+    /**
+     * Builds the full dynamic discovery catalog combining static schema descriptors with live
+     * registration state from {@link MindContext}.
+     */
+    public JsonObject catalogJson() {
+        return catalogJson(null);
+    }
+
+    /**
+     * Builds the dynamic discovery catalog with optional filters ({@code namespace},
+     * {@code registeredOnly}).
+     */
+    public JsonObject catalogJson(JsonObject params) {
+        String namespaceFilter = JsonUtil.getString(params, "namespace", null);
+        boolean registeredOnly = JsonUtil.getBool(params, "registeredOnly", false);
+
+        Set<String> liveMethods = context.listRpcMethods();
+        Map<String, int[]> nsCounts = new TreeMap<>();
+        JsonArray methodsArr = new JsonArray();
+        int registeredInCatalog = 0;
+
+        for (MethodDescriptor d : catalog.values()) {
+            boolean isRegistered = liveMethods.contains(d.name());
+            if (isRegistered) {
+                registeredInCatalog++;
+            }
+            int[] counts = nsCounts.computeIfAbsent(d.namespace(), k -> new int[2]);
+            counts[0]++;
+            if (isRegistered) {
+                counts[1]++;
+            }
+
+            if (namespaceFilter != null && !namespaceFilter.isBlank() && !namespaceFilter.equals(d.namespace())) {
+                continue;
+            }
+            if (registeredOnly && !isRegistered) {
+                continue;
+            }
+            methodsArr.add(d.toJson(isRegistered));
+        }
+
+        Set<String> undocumented = new TreeSet<>();
+        for (String live : liveMethods) {
+            if (!catalog.containsKey(live)) {
+                undocumented.add(live);
+                String ns = extractNamespace(live);
+                int[] counts = nsCounts.computeIfAbsent(ns, k -> new int[2]);
+                counts[1]++;
+            }
+        }
+
+        JsonObject nsSummary = new JsonObject();
+        for (Map.Entry<String, int[]> e : nsCounts.entrySet()) {
+            JsonObject c = new JsonObject();
+            c.addProperty("described", e.getValue()[0]);
+            c.addProperty("registered", e.getValue()[1]);
+            nsSummary.add(e.getKey(), c);
+        }
+
+        JsonArray undocArr = new JsonArray();
+        for (String name : undocumented) {
+            undocArr.add(name);
+        }
+
+        JsonObject out = JsonUtil.ok();
+        out.addProperty("count", catalog.size());
+        out.addProperty("returned", methodsArr.size());
+        out.addProperty("registeredCount", liveMethods.size());
+        out.addProperty("catalogRegisteredCount", registeredInCatalog);
+        out.add("namespaces", nsSummary);
+        out.add("methods", methodsArr);
+        out.add("undocumentedRegistered", undocArr);
+        return out;
+    }
+
+    public JsonRpcDispatcher dispatcher() {
+        return dispatcher;
+    }
+
+    public MindContext context() {
+        return context;
+    }
+
+    private void describeAllNamespaces() {
+        // core / meta / events / state / perf
+        describeMethod("ping", "Health and version probe", "{}");
+        describeMethod("rpc.methods", "List registered RPC method names (optional catalog details)", "{details?:bool, describe?:bool}");
+        describeMethod("rpc.stats", "Return global RPC counts and per-method latency metrics", "{}");
+        describeMethod("rpc.catalog", "Return full RPC descriptor catalog with live registration state", "{namespace?:string, registeredOnly?:bool}");
+        describeMethod("session.info", "Return active session metadata (ports, pid, versions; never secrets)", "{}");
+        describeMethod("events.recent", "Read recent events from the real-time event ring buffer", "{since?:long, topics?:string[], limit?:int}");
+        describeMethod("events.stats", "Return event bus ring buffer counts and subscriber statistics", "{}");
+        describeMethod("state.snapshot", "Unified compact snapshot of player, world, UI, perf, threats, and alerts", "{includeInventory?:bool}");
+        describeMethod("perf.stats", "Return FPS, frame time, JVM heap, and integrated server TPS/MSPT", "{}");
+
+        // vision.*
+        describeMethod("vision.capture", "Capture current frame (base64 PNG/JPEG) with optional overlay metadata", "{format?:string, maxWidth?:int, maxHeight?:int, quality?:float, downscale?:int, overlay?:bool}");
+        describeMethod("vision.save", "Capture current frame and save directly to disk", "{path:string, format?:string, maxWidth?:int, maxHeight?:int, quality?:float, downscale?:int}");
+        describeMethod("vision.info", "Return render target dimensions, FOV, camera pose, and capture capabilities", "{}");
+        describeMethod("vision.panorama", "Sweep camera across cardinal/octant angles and capture multi-view contact sheet", "{angles?:int, pitches?:double[], settleFrames?:int, downscale?:int}");
+
+        // spatial.*
+        describeMethod("spatial.scan", "Scan palette-compressed 3D voxel grid with semantic flags and light levels", "{rx?:int, ry?:int, rz?:int, cx?:int, cy?:int, cz?:int, compact?:bool}");
+        describeMethod("spatial.find_blocks", "Search nearby blocks by substring, tag, or category sorted by distance", "{query?:string, category?:string, rx?:int, ry?:int, rz?:int, limit?:int}");
+        describeMethod("spatial.heightmap", "Compute 2D top-down walkable elevation and hazard map around player", "{radius?:int, cx?:int, cz?:int}");
+        describeMethod("spatial.block_at", "Inspect exact BlockState ID, properties, and light levels at coordinates", "{x:int, y:int, z:int}");
+
+        // hazard.*
+        describeMethod("hazard.scan", "Scan surrounding area for lava, fire, falling blocks, drops, suffocation, and explosives", "{radius?:int}");
+        describeMethod("hazard.check_block", "Evaluate safety risk of breaking or standing near a specific block", "{x:int, y:int, z:int}");
+
+        // entity.*
+        describeMethod("entity.scan", "Scan nearby entities, vehicles, projectiles, items, and players with bearing/elevation", "{radius?:double, filter?:string, limit?:int}");
+        describeMethod("entity.nearest", "Find nearest entity matching optional type or category filter", "{type?:string, category?:string, radius?:double}");
+        describeMethod("entity.threats", "List hostile entities and incoming projectiles sorted by urgency/ETA", "{radius?:double}");
+        describeMethod("entity.interact", "Right-click interact with or attack a target entity", "{uuid?:string, entityId?:int, action?:string, hand?:string}");
+
+        // player.*
+        describeMethod("player.vitals", "Return position, velocity, orientation, health, hunger, air, XP, and mob effects", "{}");
+        describeMethod("player.inventory", "Return hotbar, main inventory, armor, offhand, and optional modded slots", "{includeTooltips?:bool}");
+
+        // audio.*
+        describeMethod("audio.recent", "Read recent spatialized audio events with bearing, elevation, and category", "{since?:long, limit?:int, category?:string, minVolume?:float}");
+        describeMethod("audio.stats", "Return audio sense ring buffer and category statistics", "{}");
+        describeMethod("audio.clear", "Clear captured audio ring buffer", "{}");
+
+        // chat.* + toasts/hud
+        describeMethod("chat.recent", "Read recent incoming and outgoing chat/system messages", "{since?:long, limit?:int}");
+        describeMethod("chat.send", "Send a chat message or slash command from the client player", "{message:string}");
+        describeMethod("chat.clear", "Clear captured chat ring buffer", "{}");
+        describeMethod("toasts.recent", "Read recent advancement, recipe, and system toasts", "{since?:long, limit?:int}");
+        describeMethod("hud.messages", "Return current title, subtitle, and actionbar HUD text", "{}");
+
+        // logs.*
+        describeMethod("logs.recent", "Read recent Log4j2 log lines with optional level/logger/substring filters", "{since?:long, limit?:int, level?:string, search?:string, logger?:string}");
+        describeMethod("logs.stats", "Return captured log counts grouped by severity", "{}");
+        describeMethod("logs.clear", "Clear captured log ring buffer", "{}");
+
+        // ui.*
+        describeMethod("ui.inspect", "Deeply inspect active Screen widgets, container slots, and mod machine gauges", "{includeTooltips?:bool, includeHidden?:bool}");
+        describeMethod("ui.widgets", "Enumerate interactive widgets on the active Screen", "{includeHidden?:bool}");
+        describeMethod("ui.slots", "Enumerate container menu slots and held/carried item stack", "{includeTooltips?:bool}");
+        describeMethod("ui.summary", "Compact token-efficient text outline of the active GUI", "{}");
+        describeMethod("ui.mod_state", "Extract soft-reflection machine energy/fluid/pressure/JEI/quest data for active UI", "{}");
+        describeMethod("ui.click", "Click active Screen by coordinates, widget index, text substring, or class name", "{x?:double, y?:double, widgetIndex?:int, text?:string, classContains?:string, button?:int, doubleClick?:bool}");
+        describeMethod("ui.drag", "Drag mouse on active Screen between two coordinates", "{x1:double, y1:double, x2:double, y2:double, button?:int, steps?:int}");
+        describeMethod("ui.scroll", "Scroll mouse wheel on active Screen", "{x?:double, y?:double, deltaX?:double, deltaY:double}");
+        describeMethod("ui.hover", "Move cursor over coordinates or widget on active Screen", "{x?:double, y?:double, widgetIndex?:int, text?:string}");
+        describeMethod("ui.type", "Type text into focused or targeted EditBox with optional clear and Enter", "{text:string, widgetIndex?:int, targetText?:string, clear?:bool, submit?:bool}");
+        describeMethod("ui.key", "Send keyboard press, release, or tap event with modifiers", "{key:string, action?:string, shift?:bool, ctrl?:bool, alt?:bool}");
+        describeMethod("ui.slot", "Perform ContainerInput action on a container slot", "{slotIndex:int, action?:string, button?:int, waitTicks?:int}");
+        describeMethod("ui.close", "Close active container or Screen", "{}");
+        describeMethod("ui.open_inventory", "Open player inventory screen", "{}");
+        describeMethod("ui.list_keys", "List all registered KeyMappings, bound keys, and categories", "{category?:string, search?:string}");
+        describeMethod("ui.press_keybind", "Tap or hold a KeyMapping by name", "{name:string, holdTicks?:int}");
+        describeMethod("ui.jei_search", "Set JEI overlay search filter text", "{query:string}");
+
+        // input.*
+        describeMethod("input.set", "Set virtual movement/key override flags for a duration in ticks", "{forward?:bool, back?:bool, left?:bool, right?:bool, jump?:bool, sneak?:bool, sprint?:bool, durationTicks?:int}");
+        describeMethod("input.move", "Convenience directional movement override for N ticks", "{forward?:bool, back?:bool, left?:bool, right?:bool, jump?:bool, sneak?:bool, sprint?:bool, ticks?:int}");
+        describeMethod("input.stop", "Clear all active virtual movement and button overrides", "{}");
+        describeMethod("input.hotbar", "Select hotbar slot 0-8", "{slot:int}");
+        describeMethod("input.action", "Trigger player action (attack, use, jump, drop, swap_offhand)", "{action:string, holdTicks?:int}");
+
+        // aim.*
+        describeMethod("aim.look", "Smoothly rotate or snap camera to yaw/pitch", "{yaw:float, pitch:float, speedDegPerTick?:double, instant?:bool}");
+        describeMethod("aim.look_at", "Aim camera toward world coordinates", "{x:double, y:double, z:double, speedDegPerTick?:double, instant?:bool}");
+        describeMethod("aim.look_entity", "Aim camera at entity with optional velocity lead prediction", "{uuid?:string, entityId?:int, lead?:bool, part?:string, speedDegPerTick?:double}");
+        describeMethod("aim.stop", "Cancel ongoing smooth aim interpolation", "{}");
+
+        // nav.*
+        describeMethod("nav.plan", "Compute bounded 3D A* path without moving", "{x:double, y:double, z:double, tolerance?:double, allowDig?:bool, allowPlace?:bool, allowFly?:bool, avoidHazards?:bool, maxNodes?:int}");
+        describeMethod("nav.goto", "Start autonomous navigation task to target coordinates", "{x:double, y:double, z:double, tolerance?:double, allowDig?:bool, allowPlace?:bool, allowFly?:bool, avoidHazards?:bool}");
+        describeMethod("nav.follow_entity", "Continuously navigate to follow a target entity", "{uuid?:string, entityId?:int, distance?:double}");
+        describeMethod("nav.stop", "Cancel active navigation task and release virtual inputs", "{}");
+
+        // mine.*
+        describeMethod("mine.block", "Safely mine a single block with hazard gating and best-tool selection", "{x:int, y:int, z:int, force?:bool}");
+        describeMethod("mine.vein", "Flood-fill and safely mine connected matching ore/block vein", "{x:int, y:int, z:int, maxBlocks?:int, force?:bool}");
+        describeMethod("mine.tunnel", "Safely excavate a 1x2 or 3x3 tunnel in a direction with optional torches", "{length:int, width?:int, height?:int, direction?:string, torches?:bool, force?:bool}");
+        describeMethod("mine.quarry", "Safely excavate a rectangular quarry region", "{x0:int, y0:int, z0:int, x1:int, y1:int, z1:int, force?:bool}");
+        describeMethod("mine.check_safety", "Run pre-break hazard safety check on target block without breaking", "{x:int, y:int, z:int}");
+        describeMethod("mine.stop", "Cancel active mining task and stop digging", "{}");
+
+        // survival.*
+        describeMethod("survival.status", "Return survival reflex daemon state and active emergency triggers", "{}");
+        describeMethod("survival.configure", "Enable/disable individual survival reflexes and tune thresholds", "{autoEat?:bool, eatThreshold?:int, autoArmor?:bool, autoOffhand?:bool, lavaRescue?:bool, mlgFall?:bool, drowningRescue?:bool, creeperReflex?:bool, autoTorch?:bool}");
+        describeMethod("survival.eat_now", "Immediately eat best available food from hotbar/inventory", "{}");
+        describeMethod("survival.equip_best", "Equip highest-protection armor and defensive offhand item", "{}");
+
+        // combat.*
+        describeMethod("combat.engage", "Engage target entity or nearest hostile using melee, bow, or modded firearm", "{uuid?:string, entityId?:int, weaponMode?:string, maxTicks?:int}");
+        describeMethod("combat.shoot", "Aim and fire vanilla ranged weapon or modded firearm (TaCZ/PointBlank/JEG/NTGL)", "{uuid?:string, entityId?:int, x?:double, y?:double, z?:double, rounds?:int, ads?:bool}");
+        describeMethod("combat.reload", "Trigger reload keybind for held modded firearm and monitor completion", "{wait?:bool}");
+        describeMethod("combat.weapon_info", "Inspect held weapon classification, DPS hints, ammo, fire mode, and reload state", "{}");
+        describeMethod("combat.stop", "Stop active combat task and release attack/ADS inputs", "{}");
+
+        // craft.*
+        describeMethod("craft.plan", "Compute cycle-safe recursive crafting dependency tree and missing materials", "{item:string, count?:int}");
+        describeMethod("craft.execute", "Execute 2x2 inventory or 3x3 crafting table recipe autonomously", "{item:string, count?:int, tablePos?:int[]}");
+        describeMethod("craft.smelt", "Automate furnace/smoker/blast_furnace input, fuel, wait, and output collection", "{item:string, count?:int, fuel?:string, x?:int, y?:int, z?:int}");
+        describeMethod("craft.machine_run", "Load inputs into container slots, wait for output increase, and collect", "{x:int, y:int, z:int, inputSlots?:int[], outputSlots?:int[], timeoutTicks?:int}");
+
+        // block.*
+        describeMethod("block.place", "Select and reach-checked place a block against a support face", "{x:int, y:int, z:int, item:string, face?:string, sneak?:bool}");
+        describeMethod("block.interact", "Right-click a block/machine with optional multi-click assembly and UI wait", "{x:int, y:int, z:int, face?:string, hand?:string, assembleClicks?:int, waitScreenTicks?:int}");
+        describeMethod("block.break", "Break block at coordinates in creative or survival mode", "{x:int, y:int, z:int, face?:string}");
+        describeMethod("block.use_item", "Use currently held item (bucket, wrench, food, spawn egg)", "{item?:string, hand?:string, holdTicks?:int}");
+
+        // schematic.*
+        describeMethod("schematic.list", "List available schematic blueprints (.nbt, .schem, .litematic, .json)", "{dirs?:string[]}");
+        describeMethod("schematic.inspect", "Parse and inspect schematic size, palette, block count, and metadata", "{path:string}");
+        describeMethod("schematic.bom", "Compute sorted bill of materials for a schematic blueprint", "{path:string}");
+        describeMethod("schematic.build", "Build schematic in player survival mode or accelerated test mode", "{path?:string, name?:string, originX:int, originY:int, originZ:int, mode?:string, postPlaceCmds?:string[]}");
+        describeMethod("schematic.verify_placed", "Verify placed world blocks against schematic origin block-by-block", "{path?:string, name?:string, originX:int, originY:int, originZ:int}");
+        describeMethod("schematic.clear_region", "Clear region occupied by schematic", "{path?:string, name?:string, originX:int, originY:int, originZ:int}");
+
+        // factory.*
+        describeMethod("factory.snapshot", "Capture BlockEntity NBT and Transfer API capabilities (item/fluid/energy) at coordinates", "{x:int, y:int, z:int}");
+        describeMethod("factory.verify", "Run strict before/after delta proof checks and optional GUI verification", "{specs:object[], waitTicks?:int, guiTargets?:object[]}");
+        describeMethod("factory.load_manifest", "Load manifest_part1.json and manifest_part2.json definitions for all 49 factories", "{dir?:string}");
+
+        // knowledge.*
+        describeMethod("knowledge.mods", "List loaded mods with modId, displayName, version, and description", "{query?:string, limit?:int}");
+        describeMethod("knowledge.search", "Search indexed modpack mods, blocks, items, fluids, entities, menus, and tags", "{q:string, type?:string, modId?:string, limit?:int}");
+        describeMethod("knowledge.describe", "Return detailed indexed metadata for a registry ID and kind", "{id:string, kind?:string}");
+        describeMethod("knowledge.tags", "List or query registry tags", "{query?:string, kind?:string, limit?:int}");
+        describeMethod("knowledge.stats", "Return knowledge index counts and build status", "{}");
+        describeMethod("knowledge.reindex", "Rebuild live runtime registry knowledge index", "{}");
+        describeMethod("knowledge.recipes", "List recipes producing a given item ID", "{item:string, type?:string, limit?:int}");
+        describeMethod("knowledge.uses", "List recipes consuming a given item ID as ingredient", "{item:string, limit?:int}");
+        describeMethod("knowledge.recipe_tree", "Resolve cycle-safe recursive crafting dependency tree", "{item:string, depth?:int}");
+        describeMethod("knowledge.recipe_types", "List indexed recipe types with counts and sample outputs", "{}");
+        describeMethod("knowledge.ages", "Read OalgoCraft Ages progression unlocks and gated content", "{}");
+        describeMethod("knowledge.quests", "Search FTB Quests chapters, tasks, and rewards", "{query?:string, chapter?:string, limit?:int}");
+        describeMethod("knowledge.guides", "Search Patchouli, GuideME, Modonomicon, and modpack markdown guides", "{query?:string, modId?:string, limit?:int}");
+        describeMethod("knowledge.kubejs", "Search KubeJS script filenames and custom/removed recipes", "{query?:string, limit?:int}");
+        describeMethod("knowledge.pack_summary", "Return summarized modpack Ages, quests, guides, and KubeJS counts", "{}");
+        describeMethod("knowledge.playbook", "Fetch structured Minecraft/OalgoCraft operational playbook entry or search", "{topic?:string, query?:string}");
+        describeMethod("knowledge.topics", "List available playbook topics across vanilla and major mods", "{}");
+
+        // world.*
+        describeMethod("world.status", "Return session state (title/connecting/in_world), world, pos, time, weather", "{}");
+        describeMethod("world.list_saves", "List singleplayer save folders with level.dat presence and timestamp", "{}");
+        describeMethod("world.open", "Open a singleplayer save world cleanly (disconnecting first if needed)", "{name:string}");
+        describeMethod("world.create_flat", "Create and load a fresh superflat creative QA world", "{name?:string, seed?:long}");
+        describeMethod("world.join_server", "Connect to a multiplayer server host:port", "{address:string}");
+        describeMethod("world.disconnect", "Disconnect cleanly to TitleScreen", "{}");
+        describeMethod("world.command", "Execute a slash command via client player connection", "{command:string, waitTicks?:int}");
+        describeMethod("world.set_state", "Configure gamemode, time, weather, difficulty, gamerule, or teleport", "{gameMode?:string, time?:string, weather?:string, difficulty?:string, tp?:double[], gamerules?:object}");
+        describeMethod("world.reset_arena", "Clear and regenerate a flat testing arena via chunked /fill", "{x0:int, y0:int, z0:int, x1:int, y1:int, z1:int, floorBlock?:string}");
+        describeMethod("world.respawn", "Respawn player if dead", "{}");
+        describeMethod("world.dismiss_pause", "Dismiss pause or modal screen so automation continues", "{}");
+
+        // task.*
+        describeMethod("task.list", "List active tasks and optionally completed task history", "{includeDone?:bool}");
+        describeMethod("task.status", "Inspect status, progress, and result of a specific task ID", "{id:string}");
+        describeMethod("task.cancel", "Cancel a running task by ID", "{id:string}");
+        describeMethod("task.cancel_all", "Cancel all currently running tasks", "{}");
+        describeMethod("task.clear_history", "Clear finished task history buffer", "{}");
+
+        // macro.*
+        describeMethod("macro.run", "Start a declarative JSON macro action sequence as a cancellable task", "{name?:string, steps:object[], vars?:object}");
+        describeMethod("macro.status", "Inspect progress and step-by-step results of a running macro", "{id:string}");
+        describeMethod("macro.cancel", "Cancel a running macro script by ID", "{id:string}");
+
+        // errors.*
+        describeMethod("errors.recent", "Read recent CrashShield-caught UI/BER/mod exceptions", "{since?:long, limit?:int}");
+        describeMethod("errors.stats", "Return deduplicated CrashShield exception counts and mod hints", "{}");
+        describeMethod("errors.clear", "Clear CrashShield exception ring buffer", "{}");
+
+        // raycast.*
+        describeMethod("raycast.probe", "Cast multi-distance ray against blocks and entities from eye or explicit angles", "{yaw?:float, pitch?:float, distance?:double}");
+        describeMethod("raycast.block_entity", "Dump authoritative BlockEntity NBT metadata at coordinates", "{x:int, y:int, z:int}");
+        describeMethod("raycast.capabilities", "Query NeoForge Transfer API item/fluid/energy capabilities on all 6 faces", "{x:int, y:int, z:int}");
+    }
+
+    private static String extractNamespace(String methodName) {
+        int dot = methodName.indexOf('.');
+        return dot > 0 ? methodName.substring(0, dot) : "core";
+    }
+
+    private static int readPortProp(String key, int fallback) {
+        try {
+            String raw = System.getProperty(key);
+            if (raw == null || raw.isBlank()) {
+                return fallback;
+            }
+            int parsed = Integer.parseInt(raw.trim());
+            return (parsed > 0 && parsed <= 65535) ? parsed : fallback;
+        } catch (NumberFormatException ignored) {
+            return fallback;
+        }
+    }
+
+    /**
+     * Immutable catalog entry describing an OalgoMind RPC method.
+     */
+    public record MethodDescriptor(String name, String namespace, String description, String schemaHint) {
+        public JsonObject toJson(boolean registered) {
+            JsonObject o = new JsonObject();
+            o.addProperty("name", name);
+            o.addProperty("namespace", namespace);
+            o.addProperty("description", description);
+            o.addProperty("schemaHint", schemaHint);
+            o.addProperty("registered", registered);
+            return o;
+        }
+    }
+}

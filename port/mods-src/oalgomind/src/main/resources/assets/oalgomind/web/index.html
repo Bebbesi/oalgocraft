@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>OalgoMind · Live AI Control &amp; QA Console</title>
+  <link rel="stylesheet" href="console.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 1. HEADER BAR + VITALS STRIP -->
+    <header class="topbar">
+      <div class="topbar-main">
+        <div class="brand">
+          <svg class="brand-logo" viewBox="0 0 28 28" aria-hidden="true">
+            <rect x="2" y="2" width="24" height="24" rx="6" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M8 14 L14 8 L20 14 L14 20 Z" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <circle cx="14" cy="14" r="2.6" fill="currentColor"/>
+          </svg>
+          <div class="brand-text">
+            <span class="brand-title">OalgoMind</span>
+            <span class="brand-sub">AI Control &amp; QA Console</span>
+          </div>
+        </div>
+
+        <div class="conn-group">
+          <span id="connBadge" class="badge badge-offline" title="Bridge connection state">
+            <span class="status-dot"></span>
+            <span id="connLabel">OFFLINE</span>
+          </span>
+          <span id="healthMeta" class="mono muted tiny">—</span>
+        </div>
+
+        <form id="authForm" class="auth-bar" autocomplete="off">
+          <label for="tokenInput" class="sr-only">Bearer token</label>
+          <input id="tokenInput" type="password" class="input input-sm mono" placeholder="Bearer token (?token=…)" spellcheck="false">
+          <button type="submit" class="btn btn-sm btn-primary">Connect</button>
+          <button type="button" id="btnClearToken" class="btn btn-sm btn-ghost" title="Clear saved token">Clear</button>
+        </form>
+
+        <div class="header-actions">
+          <button type="button" id="btnSurvivalToggle" class="btn btn-sm btn-toggle" title="Toggle autonomous Survival Reflex Engine">
+            <span class="toggle-dot"></span>
+            <span>Reflex: <strong id="survivalStateLabel">?</strong></span>
+          </button>
+          <button type="button" id="btnDismissPause" class="btn btn-sm btn-ghost" title="Dismiss pause / modal screens (world.dismiss_pause)">Resume</button>
+          <button type="button" id="btnWorldsModal" class="btn btn-sm btn-secondary" title="Open zero-restart World / Server switcher">Worlds</button>
+          <button type="button" id="btnRespawn" class="btn btn-sm btn-ghost" title="Respawn player if dead">Respawn</button>
+          <button type="button" id="btnDisconnect" class="btn btn-sm btn-danger" title="Disconnect to TitleScreen without restarting MC">Disconnect</button>
+        </div>
+      </div>
+
+      <div id="authNotice" class="auth-notice hidden" role="alert">
+        <span id="authNoticeText">Authentication required. Enter your OalgoMind bearer token above or open <code>/console?token=&lt;TOKEN&gt;</code>.</span>
+      </div>
+
+      <div class="vitals-strip" aria-label="Player telemetry and performance">
+        <div class="vital-meter">
+          <span class="vital-label">HP</span>
+          <div class="meter-track"><div id="hpBar" class="meter-fill meter-hp" style="width:0%"></div><div id="absBar" class="meter-fill meter-abs" style="width:0%"></div></div>
+          <span id="hpVal" class="vital-val mono">—</span>
+        </div>
+        <div class="vital-meter">
+          <span class="vital-label">FOOD</span>
+          <div class="meter-track"><div id="foodBar" class="meter-fill meter-food" style="width:0%"></div></div>
+          <span id="foodVal" class="vital-val mono">—</span>
+        </div>
+        <div class="vital-meter">
+          <span class="vital-label">AIR</span>
+          <div class="meter-track"><div id="airBar" class="meter-fill meter-air" style="width:0%"></div></div>
+          <span id="airVal" class="vital-val mono">—</span>
+        </div>
+        <div class="vital-divider"></div>
+        <div class="vital-pill"><span class="vital-k">XYZ</span><span id="posVal" class="mono">—</span></div>
+        <div class="vital-pill"><span class="vital-k">DIM</span><span id="dimVal" class="mono">—</span></div>
+        <div class="vital-pill"><span class="vital-k">MODE</span><span id="modeVal" class="mono">—</span></div>
+        <div class="vital-pill"><span class="vital-k">FPS</span><span id="fpsVal" class="mono">—</span></div>
+        <div class="vital-pill"><span class="vital-k">TPS</span><span id="tpsVal" class="mono">—</span></div>
+        <div class="vital-pill"><span class="vital-k">HEAP</span><span id="heapVal" class="mono">—</span></div>
+        <div class="vital-pill"><span class="vital-k">WORLD</span><span id="worldVal" class="mono">—</span></div>
+      </div>
+    </header>
+
+    <!-- MAIN RESPONSIVE GRID -->
+    <main class="workspace">
+      <!-- 2A. LIVE VIEWPORT -->
+      <section class="panel panel-viewport" aria-label="Live Viewport">
+        <div class="panel-head">
+          <div class="panel-title">
+            <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="4" width="16" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+            <h2>Live Viewport</h2>
+            <span id="frameStats" class="tiny muted mono">idle</span>
+          </div>
+          <div class="panel-controls">
+            <label for="frameRateSelect" class="sr-only">Frame rate</label>
+            <select id="frameRateSelect" class="select select-sm" title="Live viewport auto-refresh rate">
+              <option value="0">Manual</option>
+              <option value="2000">0.5 FPS</option>
+              <option value="1000" selected>1 FPS</option>
+              <option value="500">2 FPS</option>
+              <option value="250">4 FPS</option>
+              <option value="166">6 FPS</option>
+            </select>
+            <button type="button" id="btnSnap" class="btn btn-sm btn-secondary">Snap</button>
+            <button type="button" id="btnSaveFrame" class="btn btn-sm btn-ghost" title="Save full-res PNG via vision.save">Save PNG</button>
+            <button type="button" id="btnPanorama" class="btn btn-sm btn-primary" title="Capture 4-direction cardinal panorama (vision.panorama)">Panorama</button>
+          </div>
+        </div>
+        <div class="viewport-stage">
+          <img id="liveFrameImg" class="viewport-img hidden" alt="Live Minecraft viewport frame">
+          <div id="viewportPlaceholder" class="viewport-placeholder">
+            <div class="placeholder-title">No frame captured yet</div>
+            <div class="tiny muted">Connect with a valid bearer token and click Snap or enable live FPS.</div>
+          </div>
+          <div class="viewport-overlay">
+            <span id="vpOverlayLeft" class="overlay-chip mono">—</span>
+            <span id="vpOverlayRight" class="overlay-chip mono">—</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2B. INTERACTIVE SPATIAL CANVAS RADAR -->
+      <section class="panel panel-radar" aria-label="Interactive Spatial Radar">
+        <div class="panel-head">
+          <div class="panel-title">
+            <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="10" r="4" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M10 10 L15.5 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <h2>Spatial Radar</h2>
+            <span id="radarMeta" class="tiny muted mono">r=16</span>
+          </div>
+          <div class="panel-controls">
+            <label for="radarRadius" class="sr-only">Radar radius</label>
+            <select id="radarRadius" class="select select-sm" title="Scan radius (blocks)">
+              <option value="8">r=8</option>
+              <option value="12">r=12</option>
+              <option value="16" selected>r=16</option>
+              <option value="24">r=24</option>
+            </select>
+            <button type="button" id="btnRadarRefresh" class="btn btn-sm btn-secondary">Scan</button>
+            <div class="chip-toggles" role="group" aria-label="Radar layers">
+              <button type="button" class="chip active" data-layer="map">Map</button>
+              <button type="button" class="chip active" data-layer="entities">Ent</button>
+              <button type="button" class="chip active" data-layer="hazards">Haz</button>
+              <button type="button" class="chip active" data-layer="audio">Aud</button>
+            </div>
+          </div>
+        </div>
+        <div id="radarCanvasWrap" class="radar-canvas-wrap">
+          <canvas id="radarCanvas"></canvas>
+          <div id="radarTooltip" class="radar-tooltip hidden mono"></div>
+        </div>
+        <div class="radar-legend tiny">
+          <span><i class="swatch sw-walk"></i>Walk</span>
+          <span><i class="swatch sw-water"></i>Water</span>
+          <span><i class="swatch sw-lava"></i>Lava/Fire</span>
+          <span><i class="swatch sw-void"></i>Void</span>
+          <span><i class="swatch sw-machine"></i>Machine</span>
+          <span><i class="swatch sw-ore"></i>Ore</span>
+          <span><i class="swatch sw-hostile"></i>Hostile</span>
+          <span><i class="swatch sw-audio"></i>Audio Blip</span>
+          <span class="muted ml-auto">Click map: nav.goto target</span>
+        </div>
+      </section>
+
+      <!-- 3. LIVE EVENT CONSOLE (SSE) + REPL -->
+      <section class="panel panel-console" aria-label="Live Event Console">
+        <div class="panel-head">
+          <div class="panel-title">
+            <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5l5 5-5 5M10 15h7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <h2>Live Event Console</h2>
+            <span id="sseStatus" class="tiny muted mono">sse: off</span>
+          </div>
+          <div class="panel-controls">
+            <label for="logLevelFilter" class="sr-only">Severity filter</label>
+            <select id="logLevelFilter" class="select select-sm" title="Minimum severity">
+              <option value="ALL">ALL Levels</option>
+              <option value="DEBUG">DEBUG+</option>
+              <option value="INFO">INFO+</option>
+              <option value="WARN">WARN+</option>
+              <option value="ERROR">ERROR+</option>
+              <option value="FATAL">FATAL</option>
+            </select>
+            <input id="logSearchInput" type="search" class="input input-sm" placeholder="Filter keyword…" spellcheck="false">
+            <button type="button" id="btnAutoScroll" class="btn btn-sm btn-toggle active" title="Auto-scroll to latest event">Scroll</button>
+            <button type="button" id="btnSsePause" class="btn btn-sm btn-ghost" title="Pause visual stream updates">Pause</button>
+            <button type="button" id="btnSseReconnect" class="btn btn-sm btn-secondary" title="Reconnect SSE /events stream">Sync</button>
+            <button type="button" id="btnClearConsole" class="btn btn-sm btn-ghost">Clear</button>
+          </div>
+        </div>
+
+        <div class="tab-bar" role="tablist" aria-label="Event streams">
+          <button type="button" class="tab active" data-stream="ALL">ALL <span class="tab-count" id="cnt-ALL">0</span></button>
+          <button type="button" class="tab" data-stream="LOG">LOG <span class="tab-count" id="cnt-LOG">0</span></button>
+          <button type="button" class="tab" data-stream="CHAT">CHAT <span class="tab-count" id="cnt-CHAT">0</span></button>
+          <button type="button" class="tab" data-stream="AUDIO">AUDIO <span class="tab-count" id="cnt-AUDIO">0</span></button>
+          <button type="button" class="tab" data-stream="ERRORS">ERRORS <span class="tab-count tab-count-err" id="cnt-ERRORS">0</span></button>
+          <button type="button" class="tab" data-stream="TASK">TASK <span class="tab-count" id="cnt-TASK">0</span></button>
+        </div>
+
+        <div id="consoleFeed" class="console-feed mono" role="log" aria-live="off"></div>
+
+        <form id="replForm" class="repl-bar" autocomplete="off">
+          <span class="repl-prompt mono">&gt;</span>
+          <div class="repl-input-wrap">
+            <input id="replInput" type="text" class="input input-repl mono" placeholder="/command  |  chat message  |  rpc method {&quot;k&quot;:&quot;v&quot;}" list="rpcMethodsList" spellcheck="false">
+            <datalist id="rpcMethodsList"></datalist>
+          </div>
+          <button type="submit" class="btn btn-sm btn-primary">Send</button>
+        </form>
+        <div class="repl-hints tiny muted">
+          <span><code class="hint-chip" data-fill="/time set day">/time set day</code></span>
+          <span><code class="hint-chip" data-fill="rpc state.snapshot {}">rpc state.snapshot {}</code></span>
+          <span><code class="hint-chip" data-fill="rpc audio.recent {&quot;limit&quot;:20}">rpc audio.recent</code></span>
+          <span><code class="hint-chip" data-fill="rpc errors.recent {&quot;limit&quot;:20}">rpc errors.recent</code></span>
+          <span><code class="hint-chip" data-fill="Hello from OalgoMind console!">chat</code></span>
+          <span id="rpcMethodsCount" class="ml-auto mono">0 RPCs</span>
+        </div>
+      </section>
+
+      <!-- 4. UNIVERSAL UI INSPECTOR & CONTROLLER -->
+      <section class="panel panel-ui" aria-label="Universal UI Inspector">
+        <div class="panel-head">
+          <div class="panel-title">
+            <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3" width="15" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 7h15M7 7v10" stroke="currentColor" stroke-width="1.4"/></svg>
+            <h2>UI Inspector &amp; Controller</h2>
+            <span id="uiStatusBadge" class="tiny badge-inline muted mono">closed</span>
+          </div>
+          <div class="panel-controls">
+            <button type="button" id="btnUiRefresh" class="btn btn-sm btn-secondary">Inspect</button>
+            <button type="button" id="btnUiOpenInv" class="btn btn-sm btn-ghost">Inv</button>
+            <button type="button" id="btnUiClose" class="btn btn-sm btn-ghost">Close</button>
+          </div>
+        </div>
+
+        <div class="ui-meta">
+          <div class="ui-screen-line">
+            <strong id="uiScreenTitle">No active screen</strong>
+            <span id="uiScreenClass" class="tiny muted mono"></span>
+          </div>
+          <div id="uiScreenDims" class="tiny muted mono">—</div>
+        </div>
+
+        <div class="keybind-bar">
+          <span class="tiny muted">Keys:</span>
+          <button type="button" class="kbd-btn" data-key="E">E</button>
+          <button type="button" class="kbd-btn" data-key="Escape">Esc</button>
+          <button type="button" class="kbd-btn" data-key="J">J</button>
+          <button type="button" class="kbd-btn" data-key="R">R</button>
+          <button type="button" class="kbd-btn" data-key="U">U</button>
+          <button type="button" class="kbd-btn" data-key="F10">F10</button>
+          <form id="jeiSearchForm" class="jei-form" autocomplete="off">
+            <input id="jeiSearchInput" type="text" class="input input-sm" placeholder="JEI search…" spellcheck="false">
+            <button type="submit" class="btn btn-sm btn-ghost">JEI</button>
+          </form>
+        </div>
+
+        <div class="ui-subtabs">
+          <button type="button" class="subtab active" data-uitab="widgets">Widgets <span id="uiWidgetCount" class="tab-count">0</span></button>
+          <button type="button" class="subtab" data-uitab="slots">Slots <span id="uiSlotCount" class="tab-count">0</span></button>
+          <button type="button" class="subtab" data-uitab="extras">Mod Extras</button>
+        </div>
+
+        <div class="ui-body">
+          <!-- Widgets pane -->
+          <div id="uiPaneWidgets" class="ui-pane">
+            <form id="uiTypeForm" class="ui-type-bar" autocomplete="off">
+              <label for="uiEditTarget" class="sr-only">Target EditBox</label>
+              <select id="uiEditTarget" class="select select-sm mono" title="Target EditBox widget index">
+                <option value="">Focused box</option>
+              </select>
+              <input id="uiTypeText" type="text" class="input input-sm" placeholder="Text to type into EditBox…">
+              <label class="tiny muted inline-check"><input type="checkbox" id="uiTypeClear" checked>Clr</label>
+              <label class="tiny muted inline-check"><input type="checkbox" id="uiTypeEnter">↵</label>
+              <button type="submit" class="btn btn-sm btn-primary">Type</button>
+            </form>
+            <div id="uiWidgetsList" class="ui-list">
+              <div class="empty-state tiny muted">Open any vanilla or modded screen and click Inspect.</div>
+            </div>
+          </div>
+
+          <!-- Container Slots pane -->
+          <div id="uiPaneSlots" class="ui-pane hidden">
+            <div class="slot-toolbar">
+              <span id="uiCarriedLabel" class="tiny muted mono">Carried: empty</span>
+              <div class="slot-actions">
+                <span class="tiny muted">Action:</span>
+                <select id="slotActionSelect" class="select select-sm">
+                  <option value="pickup">Pickup (LMB)</option>
+                  <option value="right_click">Right-Click</option>
+                  <option value="quick_move">Quick Move (Shift)</option>
+                  <option value="swap">Swap Hotbar 0</option>
+                  <option value="throw">Throw</option>
+                  <option value="pickup_all">Pickup All</option>
+                </select>
+              </div>
+            </div>
+            <div id="uiSlotHover" class="slot-hover tiny mono muted">Hover a slot to inspect item &amp; tooltip.</div>
+            <div id="uiSlotsGrid" class="slots-grid">
+              <div class="empty-state tiny muted">No container menu open.</div>
+            </div>
+          </div>
+
+          <!-- Mod Extras pane -->
+          <div id="uiPaneExtras" class="ui-pane hidden">
+            <pre id="uiExtrasPre" class="json-pre mono">{}</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. KNOWLEDGE, 14-DISTRICT FACTORY QA (49) & TASKS PANEL -->
+      <section class="panel panel-bottom" aria-label="Knowledge and Factory QA">
+        <div class="panel-head">
+          <div class="panel-title">
+            <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 16V7l5 3V7l5 3V4h4v12H3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+            <h2>Knowledge &amp; 14-District Factory QA</h2>
+            <div class="bottom-tabs" role="tablist">
+              <button type="button" class="subtab active" data-btab="factories">Factories <span id="factoryTotalBadge" class="tab-count">0</span></button>
+              <button type="button" class="subtab" data-btab="knowledge">Knowledge</button>
+              <button type="button" class="subtab" data-btab="tasks">Tasks <span id="taskActiveBadge" class="tab-count">0</span></button>
+            </div>
+          </div>
+          <div id="bottomSummary" class="tiny muted mono">Ready</div>
+        </div>
+
+        <!-- Factories Tab -->
+        <div id="btabFactories" class="btab-pane">
+          <div class="toolbar">
+            <input id="factorySearchInput" type="search" class="input input-sm" placeholder="Search factory name / mod…">
+            <div id="districtFilterBar" class="district-chips"></div>
+            <div class="toolbar-right">
+              <span id="factoryStatsBar" class="tiny mono muted">PASS: 0 · FAIL: 0 · Pending: 0</span>
+              <button type="button" id="btnLoadManifest" class="btn btn-sm btn-secondary">Load Manifest</button>
+            </div>
+          </div>
+          <div id="factoriesGrid" class="factories-grid">
+            <div class="empty-state tiny muted">Click Load Manifest to inspect all 49 Mega-Tech factories across Districts D1–D14.</div>
+          </div>
+        </div>
+
+        <!-- Knowledge Tab -->
+        <div id="btabKnowledge" class="btab-pane hidden">
+          <form id="knowledgeForm" class="toolbar" autocomplete="off">
+            <label for="knowledgeMode" class="sr-only">Knowledge query type</label>
+            <select id="knowledgeMode" class="select select-sm">
+              <option value="all">Search: All Registries</option>
+              <option value="mod">Search: Mods</option>
+              <option value="item">Search: Items</option>
+              <option value="block">Search: Blocks</option>
+              <option value="fluid">Search: Fluids</option>
+              <option value="entity">Search: Entities</option>
+              <option value="recipe">Recipes (by output item)</option>
+              <option value="uses">Uses (by ingredient item)</option>
+              <option value="tree">Recipe Tree (item)</option>
+              <option value="playbook">Playbook (topic/query)</option>
+              <option value="quests">FTB Quests</option>
+              <option value="guides">Guidebooks</option>
+              <option value="kubejs">KubeJS Scripts</option>
+              <option value="ages">Ages Progression</option>
+            </select>
+            <input id="knowledgeQuery" type="search" class="input input-sm input-grow" placeholder="Query e.g. mekanism, create, minecraft:iron_pickaxe, oritech…" spellcheck="false">
+            <button type="submit" class="btn btn-sm btn-primary">Search</button>
+            <button type="button" id="btnKnowledgeStats" class="btn btn-sm btn-ghost">Stats</button>
+            <button type="button" id="btnPlaybookTopics" class="btn btn-sm btn-ghost">Topics</button>
+          </form>
+          <div id="knowledgeResults" class="knowledge-results">
+            <div class="empty-state tiny muted">Search mods, items, blocks, recipes, FTB quests, KubeJS overrides, Ages progression, or the 14-district playbook.</div>
+          </div>
+        </div>
+
+        <!-- Tasks Tab -->
+        <div id="btabTasks" class="btab-pane hidden">
+          <div class="toolbar">
+            <button type="button" id="btnTasksRefresh" class="btn btn-sm btn-secondary">Refresh Tasks</button>
+            <button type="button" id="btnTasksCancelAll" class="btn btn-sm btn-danger">Cancel All</button>
+            <button type="button" id="btnTasksClearHistory" class="btn btn-sm btn-ghost">Clear History</button>
+            <label class="tiny muted inline-check ml-auto"><input type="checkbox" id="tasksIncludeDone" checked>Show finished</label>
+          </div>
+          <div id="tasksList" class="tasks-list">
+            <div class="empty-state tiny muted">No tasks reported.</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- WORLDS / SERVER SWITCHER MODAL -->
+  <div id="worldsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="worldsModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="worldsModalTitle">Zero-Restart World &amp; Server Manager</h3>
+        <button type="button" class="btn btn-sm btn-ghost modal-close" data-close="worldsModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-section">
+          <div class="modal-label">Singleplayer Saves</div>
+          <div id="savesList" class="saves-list"><div class="tiny muted">Loading…</div></div>
+        </div>
+        <div class="modal-section">
+          <div class="modal-label">Create Fresh Superflat QA World</div>
+          <form id="createFlatForm" class="inline-form" autocomplete="off">
+            <input id="flatWorldName" type="text" class="input input-sm input-grow" value="OalgoMind_QA_Arena" placeholder="World name">
+            <button type="submit" class="btn btn-sm btn-primary">Create &amp; Open</button>
+          </form>
+        </div>
+        <div class="modal-section">
+          <div class="modal-label">Join Multiplayer Server</div>
+          <form id="joinServerForm" class="inline-form" autocomplete="off">
+            <input id="serverAddrInput" type="text" class="input input-sm input-grow mono" placeholder="127.0.0.1:25565">
+            <button type="submit" class="btn btn-sm btn-secondary">Join</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANORAMA MODAL -->
+  <div id="panoramaModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="panoramaModalTitle">
+    <div class="modal-card modal-wide">
+      <div class="modal-head">
+        <h3 id="panoramaModalTitle">Cardinal Panorama Capture</h3>
+        <button type="button" class="btn btn-sm btn-ghost modal-close" data-close="panoramaModal">✕</button>
+      </div>
+      <div id="panoramaBody" class="modal-body panorama-grid">
+        <div class="tiny muted">Capturing…</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastRack" class="toast-rack" aria-live="polite"></div>
+
+  <script src="console.js"></script>
+</body>
+</html>

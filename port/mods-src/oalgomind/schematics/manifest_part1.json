@@ -1,0 +1,845 @@
+{
+  "part": 1,
+  "floor_y": -60,
+  "schematics": [
+    {
+      "name": "d1_create_core_factory",
+      "district": "D1",
+      "mod": "create",
+      "grid_x": 0,
+      "grid_z": 0,
+      "size": [
+        24,
+        5,
+        12
+      ],
+      "post_place_cmds": [
+        "setblock {x+3} {y+4} {z+4} create:creative_motor[facing=west]{ScrollValue:256} replace",
+        "data merge block {x+8} {y+0} {z+4} {fuelLevel:2,burnTimeRemaining:120000}"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "Create Crushing Wheels Output (gravel)",
+          "dx": 16,
+          "dy": 0,
+          "dz": 4,
+          "proof_type": "item_delta",
+          "nbt_path": "Items",
+          "note": "Cobblestone -> Gravel via Crushing Wheels"
+        },
+        {
+          "label": "Create Mechanical Press Output (iron_sheet)",
+          "dx": 2,
+          "dy": 0,
+          "dz": 4,
+          "proof_type": "item_delta",
+          "nbt_path": "Items",
+          "note": "Iron Ingot -> Iron Sheet"
+        },
+        {
+          "label": "Create Mechanical Mixer Output (brass_ingot)",
+          "dx": 9,
+          "dy": 0,
+          "dz": 4,
+          "proof_type": "item_delta",
+          "nbt_path": "",
+          "note": "Copper + Zinc -> Brass Ingot on Basin output Depot"
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "Create Schematic Table",
+          "dx": 12,
+          "dy": 0,
+          "dz": 11,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+X",
+            "-X",
+            "+Y"
+          ],
+          "expected_screen": [
+            "SchematicTableScreen",
+            "create"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "d1_create_addons_energy",
+      "district": "D1",
+      "mod": "createaddition+diesel+new_age+nuclear+connected+sliceanddice",
+      "grid_x": 48,
+      "grid_z": 0,
+      "size": [
+        20,
+        5,
+        17
+      ],
+      "post_place_cmds": [],
+      "machines_to_verify": [
+        {
+          "label": "C&A Alternator FE Sink",
+          "dx": 5,
+          "dy": 0,
+          "dz": 4,
+          "proof_type": "energy_delta",
+          "nbt_path": "",
+          "note": "Alternator generating FE into Nitro Cell"
+        },
+        {
+          "label": "C&A Rolling Mill Output (brass_rod)",
+          "dx": 2,
+          "dy": 0,
+          "dz": 9,
+          "proof_type": "item_delta",
+          "nbt_path": "Items",
+          "note": "Brass Ingot -> Brass Rod"
+        }
+      ],
+      "gui_targets": []
+    },
+    {
+      "name": "d1_create_addons_extra",
+      "district": "D1",
+      "mod": "create_enchantment_industry+extruder+sifter+power_loader+utilities",
+      "grid_x": 96,
+      "grid_z": 0,
+      "size": [
+        25,
+        2,
+        5
+      ],
+      "post_place_cmds": [
+        "setblock {x+5} {y+0} {z+3} create:creative_motor[facing=south]{ScrollValue:128} replace"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "Mechanical Extruder Spinning",
+          "dx": 5,
+          "dy": 0,
+          "dz": 4,
+          "proof_type": "kinetic",
+          "nbt_path": "",
+          "note": "Extruder powered & active"
+        }
+      ],
+      "gui_targets": []
+    },
+    {
+      "name": "d2_mekanism_core_factory",
+      "district": "D2",
+      "mod": "mekanism+mekanismgenerators",
+      "grid_x": 0,
+      "grid_z": 48,
+      "size": [
+        30,
+        3,
+        13
+      ],
+      "post_place_cmds": [
+        "data merge block {x+5} {y+1} {z+5} {component_config:{energy:{eject:0b,config:[I;1,1,1,1,1,1]},chemicals:{eject:0b,config:[I;1,1,1,1,1,1]},items:{eject:1b,config:[I;4,1,0,1,9,1]}}}",
+        "data merge block {x+9} {y+1} {z+5} {component_config:{energy:{eject:0b,config:[I;1,1,1,1,1,1]},items:{eject:1b,config:[I;4,1,0,1,1,1]}}}",
+        "data merge block {x+13} {y+1} {z+5} {component_config:{energy:{eject:0b,config:[I;1,1,1,1,1,1]},items:{eject:1b,config:[I;4,1,0,1,1,1]}}}",
+        "data merge block {x+17} {y+1} {z+5} {component_config:{energy:{eject:0b,config:[I;1,1,1,1,1,1]},chemicals:{eject:0b,config:[I;1,1,1,1,1,1]},items:{eject:1b,config:[I;4,1,0,1,9,1]}}}",
+        "data merge block {x+21} {y+1} {z+5} {component_config:{energy:{eject:0b,config:[I;1,1,1,1,1,1]},items:{eject:1b,config:[I;4,1,0,1,1,1]}}}",
+        "data merge block {x+4} {y+0} {z+11} {component_config:{energy:{eject:0b,config:[I;1,1,1,1,1,1]},fluids:{eject:0b,config:[I;1,1,1,1,1,1]},chemicals:{eject:1b,config:[I;0,0,0,0,4,4]}},FluidTanks:[{Tank:0b,stored:{id:\"minecraft:water\",amount:24000}}]}",
+        "data merge block {x+8} {y+0} {z+11} {ChemicalTanks:[{Tank:0b,stored:{id:\"mekanism:hydrogen\",amount:18000}}]}"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "Mekanism Crusher Progress",
+          "dx": 13,
+          "dy": 0,
+          "dz": 5,
+          "proof_type": "item_delta",
+          "nbt_path": "Items",
+          "note": "Crusher auto-ejects gravel into output barrel below"
+        },
+        {
+          "label": "Mekanism Gas-Burning + Solar/Wind FE Sink",
+          "dx": 10,
+          "dy": 0,
+          "dz": 11,
+          "proof_type": "energy_delta",
+          "nbt_path": "",
+          "note": "Gas-burning + Solar + Wind FE delta"
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "Mekanism Enrichment Chamber",
+          "dx": 9,
+          "dy": 1,
+          "dz": 5,
+          "approach_faces": [
+            "+Z",
+            "+X",
+            "-X"
+          ],
+          "expected_screen": [
+            "mekanism",
+            "GuiElectricMachine",
+            "GuiMekanism"
+          ]
+        },
+        {
+          "label": "Mekanism Metallurgic Infuser",
+          "dx": 5,
+          "dy": 1,
+          "dz": 5,
+          "approach_faces": [
+            "+Z",
+            "-X"
+          ],
+          "expected_screen": [
+            "mekanism",
+            "GuiMetallurgicInfuser",
+            "GuiMekanism"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "d2_mekanism_extras_endgame",
+      "district": "D2",
+      "mod": "mekanism_extras+compactmekanismmachinesplus",
+      "grid_x": 48,
+      "grid_z": 48,
+      "size": [
+        20,
+        3,
+        11
+      ],
+      "post_place_cmds": [
+        "data merge block {x+3} {y+0} {z+4} {component_config:{energy:{eject:0b,config:[I;1,1,1,1,1,1]}}}"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "Mekanism Extras Absolute Energy Cube FE",
+          "dx": 3,
+          "dy": 0,
+          "dz": 4,
+          "proof_type": "energy_delta",
+          "nbt_path": "",
+          "note": "Absolute Energy Cube charging",
+          "allow_equilibrated_min": 1000000
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "Mekanism Extras Absolute Cube",
+          "dx": 3,
+          "dy": 0,
+          "dz": 4,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+Y",
+            "+X"
+          ],
+          "expected_screen": [
+            "mekextras",
+            "GuiExtraEnergyCube"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "d3_ae2_core_automation",
+      "district": "D3",
+      "mod": "ae2",
+      "grid_x": 0,
+      "grid_z": 96,
+      "size": [
+        20,
+        5,
+        13
+      ],
+      "post_place_cmds": [
+        "data merge block {x+5} {y+0} {z+4} {inv:[{Slot:0b,id:\"ae2:item_storage_cell_64k\",count:1},{Slot:1b,id:\"ae2:item_storage_cell_64k\",count:1}]}",
+        "data merge block {x+19} {y+2} {z+4} {inv:{item0:{id:\"ae2:silicon_press\",count:1}},auto_export:\"YES\"}"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "AE2 Charger Output (charged_certus)",
+          "dx": 10,
+          "dy": 0,
+          "dz": 4,
+          "proof_type": "item_delta",
+          "nbt_path": "Items",
+          "note": "Certus -> Charged Certus"
+        },
+        {
+          "label": "AE2 Inscriber Output (printed_silicon)",
+          "dx": 19,
+          "dy": 0,
+          "dz": 4,
+          "proof_type": "item_delta",
+          "nbt_path": "Items",
+          "note": "Silicon -> Printed Silicon"
+        },
+        {
+          "label": "AE2 Controller Online",
+          "dx": 3,
+          "dy": 0,
+          "dz": 4,
+          "proof_type": "me_online",
+          "nbt_path": "",
+          "note": "ME Controller online state",
+          "blockstate_check": "ae2:controller[state=online]"
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "AE2 Drive",
+          "dx": 5,
+          "dy": 0,
+          "dz": 4,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+Y"
+          ],
+          "expected_screen": [
+            "appeng",
+            "DriveScreen"
+          ]
+        },
+        {
+          "label": "AE2 Inscriber",
+          "dx": 19,
+          "dy": 2,
+          "dz": 4,
+          "approach_faces": [
+            "+Z",
+            "+X",
+            "+Y"
+          ],
+          "expected_screen": [
+            "appeng",
+            "InscriberScreen"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "d3_ae2_addons_showcase",
+      "district": "D3",
+      "mod": "extendedae+advanced_ae+megacells",
+      "grid_x": 48,
+      "grid_z": 96,
+      "size": [
+        15,
+        1,
+        5
+      ],
+      "post_place_cmds": [],
+      "machines_to_verify": [
+        {
+          "label": "AE2 Addons Controller Online",
+          "dx": 3,
+          "dy": 0,
+          "dz": 4,
+          "proof_type": "me_online",
+          "nbt_path": "",
+          "note": "ExtendedAE/AdvancedAE/MEGACells network",
+          "blockstate_check": "ae2:controller[state=online]"
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "ExtendedAE Crystal Assembler",
+          "dx": 4,
+          "dy": 0,
+          "dz": 4,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+Y"
+          ],
+          "expected_screen": [
+            "extendedae",
+            "GuiCrystalAssembler"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "d4_refined_storage_factory",
+      "district": "D4",
+      "mod": "refinedstorage+refinedstorage_mekanism_integration",
+      "grid_x": 0,
+      "grid_z": 144,
+      "size": [
+        13,
+        1,
+        9
+      ],
+      "post_place_cmds": [
+        "setblock {x+2} {y+0} {z+6} refinedstorage:creative_controller replace",
+        "setblock {x+3} {y+0} {z+6} refinedstorage:64k_storage_block replace",
+        "setblock {x+4} {y+0} {z+4} refinedstorage:importer[direction=north] replace",
+        "setblock {x+8} {y+0} {z+4} refinedstorage:importer[direction=north] replace",
+        "setblock {x+12} {y+0} {z+4} refinedstorage:importer[direction=north] replace",
+        "data merge block {x+4} {y+0} {z+6} {inv:[{slot:0,item:{id:\"refinedstorage:64k_storage_disk\",count:1}}]}"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "RS Importer Input Chest Draining",
+          "dx": 4,
+          "dy": 0,
+          "dz": 3,
+          "proof_type": "item_delta",
+          "direction": "drain",
+          "nbt_path": "Items",
+          "note": "RS Importer ingesting iron_ingot into 64k storage"
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "RS Disk Drive",
+          "dx": 4,
+          "dy": 0,
+          "dz": 6,
+          "approach_faces": [
+            "+Z",
+            "+Y"
+          ],
+          "expected_screen": [
+            "refinedstorage",
+            "DiskDriveScreen"
+          ]
+        },
+        {
+          "label": "RS Crafting Grid",
+          "dx": 7,
+          "dy": 0,
+          "dz": 6,
+          "approach_faces": [
+            "+Z",
+            "+Y"
+          ],
+          "expected_screen": [
+            "refinedstorage",
+            "CraftingGridScreen"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "d5_immersive_engineering_factory",
+      "district": "D5",
+      "mod": "immersiveengineering",
+      "grid_x": 48,
+      "grid_z": 144,
+      "size": [
+        23,
+        4,
+        15
+      ],
+      "post_place_cmds": [],
+      "machines_to_verify": [
+        {
+          "label": "IE 4x Thermoelectric FE Sink",
+          "dx": 13,
+          "dy": 0,
+          "dz": 4,
+          "proof_type": "energy_delta",
+          "nbt_path": "",
+          "note": "Thermoelectric generating FE"
+        },
+        {
+          "label": "IE Conveyor Output Barrel",
+          "dx": 12,
+          "dy": 0,
+          "dz": 14,
+          "proof_type": "item_delta",
+          "nbt_path": "Items",
+          "note": "Conveyor moving iron_ingot into barrel"
+        }
+      ],
+      "gui_targets": []
+    },
+    {
+      "name": "d5_immersive_addons_formed",
+      "district": "D5",
+      "mod": "immersiveengineering+petroleum+tech",
+      "grid_x": 96,
+      "grid_z": 144,
+      "size": [
+        13,
+        4,
+        7
+      ],
+      "post_place_cmds": [],
+      "machines_to_verify": [
+        {
+          "label": "IE Formed Metal Press Multiblock",
+          "dx": 3,
+          "dy": 1,
+          "dz": 4,
+          "proof_type": "multiblock",
+          "nbt_path": "",
+          "note": "Formed IE Metal Press"
+        }
+      ],
+      "gui_targets": []
+    },
+    {
+      "name": "d6_industrial_foregoing_factory",
+      "district": "D6",
+      "mod": "industrialforegoing",
+      "grid_x": 96,
+      "grid_z": 96,
+      "size": [
+        27,
+        3,
+        13
+      ],
+      "post_place_cmds": [
+        "data merge block {x+2} {y+1} {z+6} {ExtractingSides:[0b,0b,1b,0b,0b,0b]}"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "IF Pitiful Generator FE Sink",
+          "dx": 11,
+          "dy": 0,
+          "dz": 5,
+          "proof_type": "energy_delta",
+          "nbt_path": "",
+          "note": "Pitiful Generator charging Starter Cell"
+        },
+        {
+          "label": "IF Fluid Extractor Latex",
+          "dx": 2,
+          "dy": 1,
+          "dz": 5,
+          "proof_type": "fluid_delta",
+          "nbt_path": "",
+          "note": "Latex fluid extraction from oak_log"
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "IF Dissolution Chamber",
+          "dx": 2,
+          "dy": 1,
+          "dz": 12,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+X",
+            "-X",
+            "+Y"
+          ],
+          "expected_screen": [
+            "titanium",
+            "industrialforegoing",
+            "BasicAddonScreen"
+          ]
+        },
+        {
+          "label": "IF Fluid Extractor",
+          "dx": 2,
+          "dy": 1,
+          "dz": 5,
+          "approach_faces": [
+            "+X",
+            "-X",
+            "+Y"
+          ],
+          "expected_screen": [
+            "titanium",
+            "industrialforegoing",
+            "BasicAddonScreen"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "d1_comm_anaxios_steam_engine_9",
+      "district": "D1_COMM",
+      "mod": "create_community",
+      "grid_x": 160,
+      "grid_z": 0,
+      "size": [
+        8,
+        9,
+        13
+      ],
+      "post_place_cmds": [
+        "data merge block {x+1} {y+1} {z+1} {fuelLevel:2,burnTimeRemaining:120000}",
+        "data merge block {x+1} {y+1} {z+2} {fuelLevel:2,burnTimeRemaining:120000}",
+        "data merge block {x+1} {y+1} {z+3} {fuelLevel:2,burnTimeRemaining:120000}",
+        "data merge block {x+2} {y+1} {z+1} {fuelLevel:2,burnTimeRemaining:120000}",
+        "data merge block {x+2} {y+1} {z+2} {fuelLevel:2,burnTimeRemaining:120000}",
+        "data merge block {x+2} {y+1} {z+3} {fuelLevel:2,burnTimeRemaining:120000}",
+        "data merge block {x+3} {y+1} {z+1} {fuelLevel:2,burnTimeRemaining:120000}",
+        "data merge block {x+3} {y+1} {z+2} {fuelLevel:2,burnTimeRemaining:120000}",
+        "data merge block {x+3} {y+1} {z+3} {fuelLevel:2,burnTimeRemaining:120000}",
+        "setblock {x+3} {y+9} {z+4} create:creative_motor[facing=down]{ScrollValue:64} replace"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "Anaxios Level-9 Steam Engine Kinetic Shaft/BE",
+          "dx": 2,
+          "dy": 1,
+          "dz": 4,
+          "proof_type": "kinetic",
+          "nbt_path": "",
+          "note": "Community schematic anaxios_steam_engine_9.nbt |Speed|>0.01"
+        }
+      ],
+      "gui_targets": []
+    },
+    {
+      "name": "d1_comm_tebukuro_steam_engine",
+      "district": "D1_COMM",
+      "mod": "create_community",
+      "grid_x": 208,
+      "grid_z": 0,
+      "size": [
+        14,
+        12,
+        23
+      ],
+      "post_place_cmds": [
+        "setblock {x+4} {y+1} {z+8} create:creative_motor[facing=south]{ScrollValue:64} replace"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "Tebukuro Steam Engine Powerhouse Kinetic Shaft/BE",
+          "dx": 3,
+          "dy": 1,
+          "dz": 9,
+          "proof_type": "kinetic",
+          "nbt_path": "",
+          "note": "Community schematic tebukuro_steam_engine.nbt |Speed|>0.01"
+        }
+      ],
+      "gui_targets": []
+    },
+    {
+      "name": "d1_comm_vf3d_irongen_1500hr",
+      "district": "D1_COMM",
+      "mod": "create_community",
+      "grid_x": 256,
+      "grid_z": 0,
+      "size": [
+        14,
+        19,
+        19
+      ],
+      "post_place_cmds": [
+        "setblock {x+2} {y+5} {z+7} create:creative_motor[facing=east]{ScrollValue:128} replace"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "VF3D 1500/hr Iron Generator Kinetic Shaft/BE",
+          "dx": 3,
+          "dy": 5,
+          "dz": 7,
+          "proof_type": "kinetic",
+          "nbt_path": "",
+          "note": "Community schematic vf3d_irongen_1500hr.nbt |Speed|>0.01"
+        }
+      ],
+      "gui_targets": []
+    },
+    {
+      "name": "d1_comm_vf3d_compact_ore_proc",
+      "district": "D1_COMM",
+      "mod": "create_community",
+      "grid_x": 304,
+      "grid_z": 0,
+      "size": [
+        8,
+        9,
+        8
+      ],
+      "post_place_cmds": [],
+      "machines_to_verify": [
+        {
+          "label": "VF3D Compact Ore Processor Kinetic Shaft/BE",
+          "dx": 2,
+          "dy": 0,
+          "dz": 6,
+          "proof_type": "kinetic",
+          "nbt_path": "",
+          "note": "Community schematic vf3d_compact_ore_processor.nbt |Speed|>0.01"
+        }
+      ],
+      "gui_targets": []
+    },
+    {
+      "name": "d1_comm_zwer_goldgen7",
+      "district": "D1_COMM",
+      "mod": "create_community",
+      "grid_x": 160,
+      "grid_z": 48,
+      "size": [
+        13,
+        8,
+        17
+      ],
+      "post_place_cmds": [
+        "setblock {x+1} {y+1} {z+15} create:creative_motor[facing=east]{ScrollValue:128} replace"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "Zwer Gold Generator v7 Kinetic Shaft/BE",
+          "dx": 2,
+          "dy": 1,
+          "dz": 15,
+          "proof_type": "kinetic",
+          "nbt_path": "",
+          "note": "Community schematic zwer_goldgen7_v1.nbt |Speed|>0.01"
+        }
+      ],
+      "gui_targets": []
+    },
+    {
+      "name": "d1_comm_zwer_cog_factory",
+      "district": "D1_COMM",
+      "mod": "create_community",
+      "grid_x": 208,
+      "grid_z": 48,
+      "size": [
+        14,
+        8,
+        20
+      ],
+      "post_place_cmds": [],
+      "machines_to_verify": [],
+      "gui_targets": []
+    },
+    {
+      "name": "d1_comm_zwer_bread_factory",
+      "district": "D1_COMM",
+      "mod": "create_community",
+      "grid_x": 256,
+      "grid_z": 48,
+      "size": [
+        5,
+        7,
+        7
+      ],
+      "post_place_cmds": [],
+      "machines_to_verify": [],
+      "gui_targets": []
+    },
+    {
+      "name": "d1_comm_anaxios_andesite_farm",
+      "district": "D1_COMM",
+      "mod": "create_community",
+      "grid_x": 304,
+      "grid_z": 48,
+      "size": [
+        4,
+        6,
+        3
+      ],
+      "post_place_cmds": [],
+      "machines_to_verify": [],
+      "gui_targets": []
+    },
+    {
+      "name": "d1_comm_anaxios_lava_prod",
+      "district": "D1_COMM",
+      "mod": "create_community",
+      "grid_x": 160,
+      "grid_z": 96,
+      "size": [
+        8,
+        4,
+        3
+      ],
+      "post_place_cmds": [],
+      "machines_to_verify": [],
+      "gui_targets": []
+    },
+    {
+      "name": "d1_comm_gustoon_sorter",
+      "district": "D1_COMM",
+      "mod": "create_community",
+      "grid_x": 208,
+      "grid_z": 96,
+      "size": [
+        6,
+        7,
+        8
+      ],
+      "post_place_cmds": [
+        "setblock {x+3} {y+1} {z+0} create:creative_motor[facing=south]{ScrollValue:64} replace"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "Gustoon Item Sorting Machine Kinetic Shaft/BE",
+          "dx": 3,
+          "dy": 1,
+          "dz": 1,
+          "proof_type": "kinetic",
+          "nbt_path": "",
+          "note": "Community schematic gustoon_sorting_machine.nbt |Speed|>0.01"
+        }
+      ],
+      "gui_targets": []
+    },
+    {
+      "name": "d1_comm_sora_crusher_max",
+      "district": "D1_COMM",
+      "mod": "create_community",
+      "grid_x": 256,
+      "grid_z": 96,
+      "size": [
+        14,
+        5,
+        3
+      ],
+      "post_place_cmds": [
+        "setblock {x+0} {y+0} {z+2} minecraft:air",
+        "setblock {x+0} {y+1} {z+2} create:clutch[axis=z,powered=false] replace",
+        "setblock {x+0} {y+1} {z+3} create:creative_motor[facing=north]{ScrollValue:128} replace"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "Sora Max-Speed Crushing Array Kinetic Shaft/BE",
+          "dx": 0,
+          "dy": 1,
+          "dz": 2,
+          "proof_type": "kinetic",
+          "nbt_path": "",
+          "note": "Community schematic sora_crusher_max.nbt |Speed|>0.01"
+        }
+      ],
+      "gui_targets": []
+    },
+    {
+      "name": "d1_comm_zwer_sand_gen",
+      "district": "D1_COMM",
+      "mod": "create_community",
+      "grid_x": 304,
+      "grid_z": 96,
+      "size": [
+        5,
+        5,
+        5
+      ],
+      "post_place_cmds": [],
+      "machines_to_verify": [
+        {
+          "label": "Zwer Sand Generator Kinetic Shaft/BE",
+          "dx": 1,
+          "dy": 0,
+          "dz": 2,
+          "proof_type": "kinetic",
+          "nbt_path": "",
+          "note": "Community schematic zwer_sand_generator.nbt |Speed|>0.01"
+        }
+      ],
+      "gui_targets": []
+    }
+  ]
+}

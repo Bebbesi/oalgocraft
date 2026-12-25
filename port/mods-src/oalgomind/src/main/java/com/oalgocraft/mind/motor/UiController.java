@@ -1,0 +1,1988 @@
+package com.oalgocraft.mind.motor;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.Window;
+import com.oalgocraft.mind.api.JsonUtil;
+import com.oalgocraft.mind.api.MindContext;
+import com.oalgocraft.mind.core.MindMainThreadExecutor;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.MouseHandler;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Renderable;
+import net.minecraft.client.gui.components.events.ContainerEventHandler;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.client.ClientHooks;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.common.NeoForge;
+
+/**
+ * Synthetic UI, mouse, keyboard, container slot, keybind, and JEI interaction controller for MC 26.4.
+ *
+ * <p>Uses verified MC 26.4 SDL3-backed input APIs ({@link InputConstants}, {@link MouseButtonEvent},
+ * {@link MouseButtonInfo}, {@link KeyEvent}, {@link CharacterEvent}, {@link ContainerInput}, and
+ * {@code mc.gui.screen()}/{@code setScreen(Screen)}), dispatches through {@link ClientHooks} so
+ * overlays such as JEI/EMI/REI intercept synthetic events identically to real input, and runs all
+ * live client interactions on the Minecraft render thread via {@link MindMainThreadExecutor}.
+ */
+public final class UiController {
+    private static final int MAX_WIDGET_WALK_DEPTH = 8;
+    private static final int MAX_DRAG_STEPS = 64;
+    private static final int MAX_WAIT_TICKS = 200;
+    private static final int MAX_HOLD_TICKS = 6000;
+    private static final int SDL_KEYCODE_SCANCODE_MASK = 1 << 30;
+    private static final long TICK_WAIT_MARGIN_MS = 3000L;
+
+    private static final Map<String, KeySpec> KEY_NAME_MAP = buildKeyNameMap();
+    private static final Map<Integer, KeySpec> GLFW_KEY_MAP = buildGlfwKeyMap();
+
+    private final MindContext context;
+    private final AtomicBoolean tickRegistered = new AtomicBoolean(false);
+    private final AtomicBoolean registered = new AtomicBoolean(false);
+    private final ConcurrentHashMap<String, HeldKeybind> heldKeybinds = new ConcurrentHashMap<>();
+    private final CopyOnWriteArrayList<PendingTickWait> pendingWaits = new CopyOnWriteArrayList<>();
+
+    private volatile MindMainThreadExecutor fallbackExecutor;
+    private Consumer<ClientTickEvent.Post> tickListener;
+
+    public UiController() {
+        this(MindContext.get(), true);
+    }
+
+    public UiController(MindContext context, boolean registerInContext) {
+        this.context = Objects.requireNonNull(context, "context");
+        if (registerInContext) {
+            register();
+        }
+    }
+
+    /** Convenience installer for {@code OalgoMindMod} bootstrap. */
+    public static UiController install() {
+        return MindContext.get()
+                .findService(UiController.class)
+                .orElseGet(UiController::new);
+    }
+
+    /** Registers this controller service, all {@code ui.*} RPCs, and the client tick hook. */
+    public void register() {
+        if (!registered.compareAndSet(false, true)) {
+            return;
+        }
+        context.registerService(UiController.class, this);
+        context.registerRpc("ui.click", this::rpcClick);
+        context.registerRpc("ui.drag", this::rpcDrag);
+        context.registerRpc("ui.scroll", this::rpcScroll);
+        context.registerRpc("ui.hover", this::rpcHover);
+        context.registerRpc("ui.type", this::rpcType);
+        context.registerRpc("ui.key", this::rpcKey);
+        context.registerRpc("ui.slot", this::rpcSlot);
+        context.registerRpc("ui.close", this::rpcClose);
+        context.registerRpc("ui.open_inventory", this::rpcOpenInventory);
+        context.registerRpc("ui.list_keys", this::rpcListKeys);
+        context.registerRpc("ui.press_keybind", this::rpcPressKeybind);
+        context.registerRpc("ui.jei_search", this::rpcJeiSearch);
+        registerTickListener();
+    }
+
+    /** Releases all held keybinds and fails any waiting tick futures during client shutdown. */
+    public void shutdown() {
+        for (PendingTickWait wait : pendingWaits) {
+            wait.future.completeExceptionally(new IllegalStateException("UiController is shutting down"));
+        }
+        pendingWaits.clear();
+
+        if (!heldKeybinds.isEmpty()) {
+            List<HeldKeybind> toRelease = new ArrayList<>(heldKeybinds.values());
+            heldKeybinds.clear();
+            try {
+                executor().submit(() -> {
+                    for (HeldKeybind hk : toRelease) {
+                        releaseKeyMapping(hk.mapping);
+                    }
+                });
+            } catch (Throwable ignored) {
+                for (HeldKeybind hk : toRelease) {
+                    try {
+                        releaseKeyMapping(hk.mapping);
+                    } catch (Throwable ignored2) {
+                        // Best-effort release on shutdown.
+                    }
+                }
+            }
+        }
+    }
+
+    private void registerTickListener() {
+        if (!tickRegistered.compareAndSet(false, true)) {
+            return;
+        }
+        try {
+            Consumer<ClientTickEvent.Post> listener = this::onClientTickPost;
+            this.tickListener = listener;
+            NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, listener);
+        } catch (LinkageError | RuntimeException ignored) {
+            // Allows pure JVM unit tests or non-client environments to construct UiController safely.
+            tickRegistered.set(false);
+        }
+    }
+
+    private void onClientTickPost(ClientTickEvent.Post event) {
+        if (!heldKeybinds.isEmpty()) {
+            for (var it = heldKeybinds.entrySet().iterator(); it.hasNext(); ) {
+                var entry = it.next();
+                HeldKeybind hk = entry.getValue();
+                if (hk.remainingTicks < 0) {
+                    // Held indefinitely until explicit release or shutdown.
+                    continue;
+                }
+                int next = --hk.remainingTicks;
+                if (next <= 0) {
+                    it.remove();
+                    try {
+                        releaseKeyMapping(hk.mapping);
+                    } catch (Throwable ignored) {
+                        // Never break client tick loop.
+                    }
+                }
+            }
+        }
+
+        if (!pendingWaits.isEmpty()) {
+            List<PendingTickWait> completed = null;
+            for (PendingTickWait wait : pendingWaits) {
+                if (wait.future.isDone()) {
+                    if (completed == null) {
+                        completed = new ArrayList<>();
+                    }
+                    completed.add(wait);
+                    continue;
+                }
+                if (--wait.remainingTicks <= 0) {
+                    if (completed == null) {
+                        completed = new ArrayList<>();
+                    }
+                    completed.add(wait);
+                    try {
+                        Minecraft mc = Minecraft.getInstance();
+                        wait.future.complete(wait.callback.apply(mc));
+                    } catch (Throwable t) {
+                        wait.future.completeExceptionally(t);
+                    }
+                }
+            }
+            if (completed != null) {
+                pendingWaits.removeAll(completed);
+            }
+        }
+    }
+
+    private MindMainThreadExecutor executor() {
+        Optional<MindMainThreadExecutor> found = context.findService(MindMainThreadExecutor.class);
+        if (found.isPresent()) {
+            return found.get();
+        }
+        MindMainThreadExecutor local = fallbackExecutor;
+        if (local == null) {
+            synchronized (this) {
+                local = fallbackExecutor;
+                if (local == null) {
+                    local = new MindMainThreadExecutor();
+                    fallbackExecutor = local;
+                }
+            }
+        }
+        return local;
+    }
+
+    // -------------------------------------------------------------------------
+    // RPC Handlers
+    // -------------------------------------------------------------------------
+
+    private JsonObject rpcClick(JsonObject params) throws Exception {
+        boolean doubleClick = JsonUtil.getBool(params, "doubleClick", false);
+        boolean release = JsonUtil.getBool(params, "release", true);
+        int sdlButton = resolveMouseButtonFromParams(params);
+        int modifiers = parseModifiers(params, 0);
+
+        return executor().call(() -> {
+            Minecraft mc = requireClient();
+            Screen screen = activeScreen(mc);
+            if (screen == null) {
+                return JsonUtil.err("NO_SCREEN", "No active screen to click");
+            }
+
+            ResolvedPoint target = resolvePoint(mc, screen, params, false);
+            if (target.error != null) {
+                return JsonUtil.err("TARGET_NOT_FOUND", target.error);
+            }
+
+            updateCursorPosition(mc, target.x, target.y);
+            safeMouseMoved(screen, target.x, target.y);
+
+            MouseButtonEvent ev = new MouseButtonEvent(
+                    target.x, target.y, new MouseButtonInfo(sdlButton, modifiers));
+            boolean clickHandled = dispatchMouseClick(screen, ev, doubleClick);
+
+            boolean releaseHandled = false;
+            if (release && activeScreen(mc) == screen) {
+                releaseHandled = dispatchMouseRelease(screen, ev);
+            }
+            if (activeScreen(mc) == screen) {
+                safeAfterMouseAction(screen);
+            }
+
+            Screen after = activeScreen(mc);
+            JsonObject out = JsonUtil.ok();
+            out.addProperty("x", target.x);
+            out.addProperty("y", target.y);
+            out.addProperty("button", sdlToLogicalButton(sdlButton));
+            out.addProperty("sdlButton", sdlButton);
+            out.addProperty("modifiers", modifiers);
+            out.addProperty("doubleClick", doubleClick);
+            out.addProperty("handled", clickHandled);
+            out.addProperty("releaseHandled", releaseHandled);
+            out.addProperty("screenClassBefore", screen.getClass().getName());
+            out.addProperty("screenClassAfter", after != null ? after.getClass().getName() : "");
+            out.addProperty("screenChanged", after != screen);
+            if (target.widget != null) {
+                out.add("widget", target.widget.toJson());
+            }
+            return out;
+        });
+    }
+
+    private JsonObject rpcDrag(JsonObject params) throws Exception {
+        if (params == null || !hasNumber(params, "x1") || !hasNumber(params, "y1")
+                || !hasNumber(params, "x2") || !hasNumber(params, "y2")) {
+            return JsonUtil.err("INVALID_PARAMS", "ui.drag requires numeric x1, y1, x2, y2");
+        }
+        double x1 = JsonUtil.getDouble(params, "x1", 0.0);
+        double y1 = JsonUtil.getDouble(params, "y1", 0.0);
+        double x2 = JsonUtil.getDouble(params, "x2", 0.0);
+        double y2 = JsonUtil.getDouble(params, "y2", 0.0);
+        int steps = Math.max(1, Math.min(MAX_DRAG_STEPS, JsonUtil.getInt(params, "steps", 8)));
+        boolean sendClick = JsonUtil.getBool(params, "sendClick", true);
+        boolean release = JsonUtil.getBool(params, "release", true);
+        int sdlButton = resolveMouseButtonFromParams(params);
+        int modifiers = parseModifiers(params, 0);
+
+        return executor().call(() -> {
+            Minecraft mc = requireClient();
+            Screen screen = activeScreen(mc);
+            if (screen == null) {
+                return JsonUtil.err("NO_SCREEN", "No active screen to drag on");
+            }
+
+            MouseButtonInfo info = new MouseButtonInfo(sdlButton, modifiers);
+            updateCursorPosition(mc, x1, y1);
+            safeMouseMoved(screen, x1, y1);
+
+            boolean clickHandled = false;
+            if (sendClick) {
+                clickHandled = dispatchMouseClick(screen, new MouseButtonEvent(x1, y1, info), false);
+            }
+
+            int dragEvents = 0;
+            boolean anyDragHandled = false;
+            double prevX = x1;
+            double prevY = y1;
+            for (int i = 1; i <= steps; i++) {
+                if (activeScreen(mc) != screen) {
+                    break;
+                }
+                double t = (double) i / (double) steps;
+                double cx = x1 + (x2 - x1) * t;
+                double cy = y1 + (y2 - y1) * t;
+                double dx = cx - prevX;
+                double dy = cy - prevY;
+                prevX = cx;
+                prevY = cy;
+
+                updateCursorPosition(mc, cx, cy);
+                MouseButtonEvent dragEv = new MouseButtonEvent(cx, cy, info);
+                boolean handled = dispatchMouseDrag(screen, dragEv, dx, dy);
+                anyDragHandled |= handled;
+                dragEvents++;
+            }
+
+            boolean releaseHandled = false;
+            if (release && activeScreen(mc) == screen) {
+                updateCursorPosition(mc, x2, y2);
+                releaseHandled = dispatchMouseRelease(screen, new MouseButtonEvent(x2, y2, info));
+            }
+            if (activeScreen(mc) == screen) {
+                safeAfterMouseAction(screen);
+            }
+
+            JsonObject out = JsonUtil.ok();
+            out.addProperty("x1", x1);
+            out.addProperty("y1", y1);
+            out.addProperty("x2", x2);
+            out.addProperty("y2", y2);
+            out.addProperty("button", sdlToLogicalButton(sdlButton));
+            out.addProperty("sdlButton", sdlButton);
+            out.addProperty("steps", dragEvents);
+            out.addProperty("clickHandled", clickHandled);
+            out.addProperty("dragHandled", anyDragHandled);
+            out.addProperty("releaseHandled", releaseHandled);
+            return out;
+        });
+    }
+
+    private JsonObject rpcScroll(JsonObject params) throws Exception {
+        double sx = hasNumber(params, "deltaX")
+                ? JsonUtil.getDouble(params, "deltaX", 0.0)
+                : JsonUtil.getDouble(params, "sx", 0.0);
+        double sy = hasNumber(params, "deltaY")
+                ? JsonUtil.getDouble(params, "deltaY", 0.0)
+                : JsonUtil.getDouble(params, "sy", 0.0);
+
+        return executor().call(() -> {
+            Minecraft mc = requireClient();
+            Screen screen = activeScreen(mc);
+            if (screen == null) {
+                return JsonUtil.err("NO_SCREEN", "No active screen to scroll");
+            }
+
+            double x;
+            double y;
+            if (hasNumber(params, "x") && hasNumber(params, "y")) {
+                x = JsonUtil.getDouble(params, "x", screen.width / 2.0);
+                y = JsonUtil.getDouble(params, "y", screen.height / 2.0);
+            } else if (hasInt(params, "widgetIndex") || !JsonUtil.getString(params, "text", "").isEmpty()
+                    || !JsonUtil.getString(params, "classContains", "").isEmpty()) {
+                ResolvedPoint target = resolvePoint(mc, screen, params, false);
+                if (target.error != null) {
+                    return JsonUtil.err("TARGET_NOT_FOUND", target.error);
+                }
+                x = target.x;
+                y = target.y;
+            } else {
+                x = currentScaledMouseX(mc, screen);
+                y = currentScaledMouseY(mc, screen);
+            }
+
+            updateCursorPosition(mc, x, y);
+            safeMouseMoved(screen, x, y);
+
+            boolean handled = false;
+            boolean preCancelled = ClientHooks.onScreenMouseScrollPre(mc.mouseHandler, screen, sx, sy);
+            if (!preCancelled) {
+                handled = screen.mouseScrolled(x, y, sx, sy);
+                if (!handled) {
+                    ClientHooks.onScreenMouseScrollPost(mc.mouseHandler, screen, sx, sy);
+                }
+            } else {
+                handled = true;
+            }
+            if (activeScreen(mc) == screen) {
+                safeAfterMouseAction(screen);
+            }
+
+            JsonObject out = JsonUtil.ok();
+            out.addProperty("x", x);
+            out.addProperty("y", y);
+            out.addProperty("scrollX", sx);
+            out.addProperty("scrollY", sy);
+            out.addProperty("handled", handled);
+            out.addProperty("preCancelled", preCancelled);
+            return out;
+        });
+    }
+
+    private JsonObject rpcHover(JsonObject params) throws Exception {
+        return executor().call(() -> {
+            Minecraft mc = requireClient();
+            Screen screen = activeScreen(mc);
+            if (screen == null) {
+                return JsonUtil.err("NO_SCREEN", "No active screen to hover");
+            }
+
+            ResolvedPoint target = resolvePoint(mc, screen, params, false);
+            if (target.error != null) {
+                return JsonUtil.err("TARGET_NOT_FOUND", target.error);
+            }
+
+            updateCursorPosition(mc, target.x, target.y);
+            safeMouseMoved(screen, target.x, target.y);
+            screen.afterMouseMove();
+
+            JsonObject out = JsonUtil.ok();
+            out.addProperty("x", target.x);
+            out.addProperty("y", target.y);
+            if (target.widget != null) {
+                out.add("widget", target.widget.toJson());
+            }
+            if (screen instanceof AbstractContainerScreen<?> cs) {
+                Slot hovered = cs.getRawHoveredSlot();
+                if (hovered != null) {
+                    out.add("hoveredSlot", serializeSlot(hovered));
+                }
+            }
+            return out;
+        });
+    }
+
+    private JsonObject rpcType(JsonObject params) throws Exception {
+        String textToType = JsonUtil.getString(params, "text", "");
+        boolean clear = JsonUtil.getBool(params, "clear", false);
+        boolean submit = JsonUtil.getBool(params, "submit", JsonUtil.getBool(params, "enter", false));
+        String mode = JsonUtil.getString(params, "mode", "auto").trim().toLowerCase(Locale.ROOT);
+        boolean hasTarget = hasInt(params, "widgetIndex")
+                || !JsonUtil.getString(params, "targetText", "").isEmpty()
+                || !JsonUtil.getString(params, "widgetText", "").isEmpty()
+                || !JsonUtil.getString(params, "classContains", "").isEmpty();
+
+        return executor().call(() -> {
+            Minecraft mc = requireClient();
+            Screen screen = activeScreen(mc);
+            if (screen == null) {
+                return JsonUtil.err("NO_SCREEN", "No active screen to type into");
+            }
+
+            List<WidgetEntry> widgets = collectWidgets(screen);
+            WidgetEntry targetWidget = null;
+            if (hasTarget) {
+                String matchText = !JsonUtil.getString(params, "targetText", "").isEmpty()
+                        ? JsonUtil.getString(params, "targetText", "")
+                        : JsonUtil.getString(params, "widgetText", "");
+                String classContains = JsonUtil.getString(params, "classContains", "");
+                Integer widgetIndex = hasInt(params, "widgetIndex") ? JsonUtil.getInt(params, "widgetIndex", -1) : null;
+                targetWidget = findWidget(widgets, widgetIndex, matchText, classContains, true);
+                if (targetWidget == null) {
+                    return JsonUtil.err("TARGET_NOT_FOUND", "No matching input widget found on " + screen.getClass().getSimpleName());
+                }
+                focusWidget(mc, screen, targetWidget);
+            }
+
+            EditBox editBox = resolveEditBox(screen, widgets, targetWidget);
+            String appliedMode;
+            int charsTyped = 0;
+
+            boolean useSetValue = "set".equals(mode) || ("auto".equals(mode) && editBox != null);
+            if (useSetValue && editBox != null) {
+                appliedMode = "set_value";
+                focusGuiListener(screen, editBox);
+                String nextVal = clear ? textToType : editBox.getValue() + textToType;
+                editBox.setValue(nextVal);
+                editBox.moveCursorToEnd(false);
+                charsTyped = textToType.codePointCount(0, textToType.length());
+            } else {
+                appliedMode = "char_typed";
+                if (editBox != null) {
+                    focusGuiListener(screen, editBox);
+                }
+                if (clear) {
+                    if (editBox != null) {
+                        editBox.setValue("");
+                    } else {
+                        dispatchKeyPress(screen, new KeyEvent(InputConstants.KEY_A, InputConstants.KEYCODE_A, InputConstants.MOD_CONTROL, false));
+                        dispatchKeyRelease(screen, new KeyEvent(InputConstants.KEY_A, InputConstants.KEYCODE_A, InputConstants.MOD_CONTROL, false));
+                        dispatchKeyPress(screen, new KeyEvent(InputConstants.KEY_BACKSPACE, InputConstants.KEYCODE_BACKSPACE, 0, false));
+                        dispatchKeyRelease(screen, new KeyEvent(InputConstants.KEY_BACKSPACE, InputConstants.KEYCODE_BACKSPACE, 0, false));
+                    }
+                }
+                for (int i = 0; i < textToType.length(); ) {
+                    int cp = textToType.codePointAt(i);
+                    i += Character.charCount(cp);
+                    CharacterEvent charEv = new CharacterEvent(cp);
+                    boolean handled = dispatchCharTyped(screen, charEv);
+                    if (handled || editBox != null) {
+                        charsTyped++;
+                    }
+                }
+            }
+
+            boolean enterHandled = false;
+            if (submit && activeScreen(mc) == screen) {
+                KeyEvent enterEv = new KeyEvent(InputConstants.KEY_RETURN, InputConstants.KEYCODE_RETURN, 0, false);
+                enterHandled = dispatchKeyPress(screen, enterEv);
+                if (activeScreen(mc) == screen) {
+                    dispatchKeyRelease(screen, enterEv);
+                }
+            }
+
+            JsonObject out = JsonUtil.ok();
+            out.addProperty("mode", appliedMode);
+            out.addProperty("typed", textToType);
+            out.addProperty("charsTyped", charsTyped);
+            out.addProperty("cleared", clear);
+            out.addProperty("submitted", submit);
+            out.addProperty("enterHandled", enterHandled);
+            out.addProperty("screenClass", screen.getClass().getName());
+            out.addProperty("hasEditBox", editBox != null);
+            if (editBox != null) {
+                out.addProperty("value", editBox.getValue());
+                out.addProperty("editBoxClass", editBox.getClass().getName());
+            }
+            if (targetWidget != null) {
+                out.add("widget", targetWidget.toJson());
+            }
+            return out;
+        });
+    }
+
+    private JsonObject rpcKey(JsonObject params) throws Exception {
+        String action = JsonUtil.getString(params, "action", "tap").trim().toLowerCase(Locale.ROOT);
+        boolean repeat = JsonUtil.getBool(params, "repeat", false);
+        KeySpec resolved = resolveKeyFromParams(params);
+        if (resolved == null) {
+            return JsonUtil.err("INVALID_PARAMS", "Unknown or missing key parameter");
+        }
+        int modifiers = parseModifiers(params, resolved.inferredModifiers);
+        KeyEvent keyEv = new KeyEvent(resolved.scancode, resolved.keycode, modifiers, repeat);
+
+        return executor().call(() -> {
+            Minecraft mc = requireClient();
+            Screen screen = activeScreen(mc);
+            if (screen == null) {
+                return JsonUtil.err("NO_SCREEN", "No active screen to receive key event (use ui.press_keybind for in-world keys)");
+            }
+
+            boolean pressHandled = false;
+            boolean releaseHandled = false;
+            switch (action) {
+                case "press", "down" -> pressHandled = dispatchKeyPress(screen, keyEv);
+                case "release", "up" -> releaseHandled = dispatchKeyRelease(screen, keyEv);
+                case "tap", "click" -> {
+                    pressHandled = dispatchKeyPress(screen, keyEv);
+                    if (activeScreen(mc) == screen) {
+                        releaseHandled = dispatchKeyRelease(screen, keyEv);
+                    }
+                }
+                default -> {
+                    return JsonUtil.err("INVALID_PARAMS", "Invalid key action: " + action + " (expected tap|press|release)");
+                }
+            }
+
+            Screen after = activeScreen(mc);
+            JsonObject out = JsonUtil.ok();
+            out.addProperty("key", resolved.canonicalName);
+            out.addProperty("scancode", resolved.scancode);
+            out.addProperty("keycode", resolved.keycode);
+            out.addProperty("modifiers", modifiers);
+            out.addProperty("action", action);
+            out.addProperty("repeat", repeat);
+            out.addProperty("pressHandled", pressHandled);
+            out.addProperty("releaseHandled", releaseHandled);
+            out.addProperty("screenClassBefore", screen.getClass().getName());
+            out.addProperty("screenClassAfter", after != null ? after.getClass().getName() : "");
+            out.addProperty("screenChanged", after != screen);
+            return out;
+        });
+    }
+
+    private JsonObject rpcSlot(JsonObject params) throws Exception {
+        if (params == null || !hasInt(params, "slotIndex")) {
+            return JsonUtil.err("INVALID_PARAMS", "ui.slot requires integer slotIndex");
+        }
+        int slotIndex = JsonUtil.getInt(params, "slotIndex", -1);
+        String actionName = JsonUtil.getString(params, "action", "pickup");
+        int requestedButton = hasInt(params, "button") ? JsonUtil.getInt(params, "button", 0) : -1;
+        int waitTicks = Math.max(0, Math.min(MAX_WAIT_TICKS, JsonUtil.getInt(params, "waitTicks", 0)));
+
+        SlotActionSpec actionSpec = parseContainerInput(actionName, requestedButton);
+        if (actionSpec == null) {
+            return JsonUtil.err("INVALID_PARAMS", "Unknown slot action: " + actionName
+                    + " (expected pickup|right_click|quick_move|swap|clone|throw|quick_craft|pickup_all)");
+        }
+
+        MindMainThreadExecutor exec = executor();
+        JsonObject immediate = exec.call(() -> {
+            Minecraft mc = requireClient();
+            if (mc.player == null || mc.gameMode == null) {
+                return JsonUtil.err("NOT_IN_WORLD", "Player or gameMode is not available");
+            }
+            AbstractContainerMenu menu = mc.player.containerMenu;
+            if (menu == null) {
+                return JsonUtil.err("NO_CONTAINER", "No active container menu");
+            }
+            if (slotIndex != -999 && (slotIndex < 0 || slotIndex >= menu.slots.size())) {
+                return JsonUtil.err("INVALID_SLOT", "slotIndex out of range: " + slotIndex + " (size=" + menu.slots.size() + ")");
+            }
+
+            int containerId = menu.containerId;
+            JsonObject beforeSlot = slotIndex >= 0 ? serializeSlot(menu.slots.get(slotIndex)) : null;
+            JsonObject beforeCarried = serializeItemStack(menu.getCarried());
+
+            mc.gameMode.handleContainerInput(containerId, slotIndex, actionSpec.button, actionSpec.input, mc.player);
+
+            JsonObject res = JsonUtil.ok();
+            res.addProperty("containerId", containerId);
+            res.addProperty("slotIndex", slotIndex);
+            res.addProperty("action", actionSpec.input.name().toLowerCase(Locale.ROOT));
+            res.addProperty("button", actionSpec.button);
+            res.addProperty("waitTicks", waitTicks);
+            if (beforeSlot != null) {
+                res.add("beforeSlot", beforeSlot);
+            }
+            res.add("beforeCarried", beforeCarried);
+            if (waitTicks == 0 || exec.isOnMainThread()) {
+                if (slotIndex >= 0 && slotIndex < menu.slots.size()) {
+                    res.add("afterSlot", serializeSlot(menu.slots.get(slotIndex)));
+                }
+                res.add("afterCarried", serializeItemStack(menu.getCarried()));
+                res.addProperty("waitedTicks", 0);
+                if (waitTicks > 0) {
+                    res.addProperty("note", "Skipped blocking waitTicks because caller is on main thread");
+                }
+            }
+            return res;
+        });
+
+        if (!JsonUtil.getBool(immediate, "ok", false) || waitTicks <= 0 || exec.isOnMainThread()) {
+            return immediate;
+        }
+
+        int expectedContainerId = JsonUtil.getInt(immediate, "containerId", -1);
+        CompletableFuture<JsonObject> waited = scheduleTickWait(waitTicks, mc -> {
+            JsonObject after = immediate.deepCopy();
+            after.addProperty("waitedTicks", waitTicks);
+            if (mc.player != null && mc.player.containerMenu != null) {
+                AbstractContainerMenu menu = mc.player.containerMenu;
+                after.addProperty("containerStillOpen", menu.containerId == expectedContainerId);
+                if (menu.containerId == expectedContainerId && slotIndex >= 0 && slotIndex < menu.slots.size()) {
+                    after.add("afterSlot", serializeSlot(menu.slots.get(slotIndex)));
+                }
+                after.add("afterCarried", serializeItemStack(menu.getCarried()));
+            } else {
+                after.addProperty("containerStillOpen", false);
+            }
+            return after;
+        });
+
+        long timeoutMs = Math.max(exec.defaultTimeoutMs(), waitTicks * 100L + TICK_WAIT_MARGIN_MS);
+        try {
+            return waited.get(timeoutMs, TimeUnit.MILLISECONDS);
+        } catch (TimeoutException e) {
+            waited.cancel(false);
+            immediate.addProperty("waitedTicks", 0);
+            immediate.addProperty("waitTimedOut", true);
+            return immediate;
+        } catch (InterruptedException e) {
+            waited.cancel(false);
+            Thread.currentThread().interrupt();
+            immediate.addProperty("waitedTicks", 0);
+            immediate.addProperty("waitInterrupted", true);
+            return immediate;
+        }
+    }
+
+    private JsonObject rpcClose(JsonObject params) throws Exception {
+        return executor().call(() -> {
+            Minecraft mc = requireClient();
+            if (mc.gui == null) {
+                return JsonUtil.err("NO_SCREEN", "GUI is not initialized");
+            }
+            Screen before = activeScreen(mc);
+            boolean closedContainer = false;
+            if (mc.player != null && (before instanceof AbstractContainerScreen<?>
+                    || mc.player.containerMenu != mc.player.inventoryMenu)) {
+                mc.player.closeContainer();
+                closedContainer = true;
+            }
+            if (activeScreen(mc) != null) {
+                mc.gui.setScreen(null);
+            }
+            Screen after = activeScreen(mc);
+            JsonObject out = JsonUtil.ok();
+            out.addProperty("wasOpen", before != null);
+            out.addProperty("closedScreen", before != null ? before.getClass().getName() : "");
+            out.addProperty("closedContainer", closedContainer);
+            out.addProperty("isOpen", after != null);
+            return out;
+        });
+    }
+
+    private JsonObject rpcOpenInventory(JsonObject params) throws Exception {
+        boolean useKeybind = JsonUtil.getBool(params, "useKeybind", false);
+        return executor().call(() -> {
+            Minecraft mc = requireClient();
+            if (mc.player == null) {
+                return JsonUtil.err("NOT_IN_WORLD", "Cannot open inventory without an active player");
+            }
+            if (mc.gui == null) {
+                return JsonUtil.err("NO_SCREEN", "GUI is not initialized");
+            }
+            if (useKeybind) {
+                if (mc.options == null || mc.options.keyInventory == null) {
+                    return JsonUtil.err("KEYBIND_UNBOUND", "keyInventory is unavailable");
+                }
+                KeyMapping invKey = mc.options.keyInventory;
+                if (invKey.isUnbound()) {
+                    return JsonUtil.err("KEYBIND_UNBOUND", "keyInventory is unbound");
+                }
+                KeyMapping.click(invKey.getKey());
+            } else {
+                mc.gui.setScreen(new InventoryScreen(mc.player));
+            }
+            Screen after = activeScreen(mc);
+            JsonObject out = JsonUtil.ok();
+            out.addProperty("usedKeybind", useKeybind);
+            out.addProperty("screenClass", after != null ? after.getClass().getName() : "");
+            out.addProperty("isOpen", after != null);
+            return out;
+        });
+    }
+
+    private JsonObject rpcListKeys(JsonObject params) throws Exception {
+        String categoryFilter = JsonUtil.getString(params, "category", "").trim().toLowerCase(Locale.ROOT);
+        String searchFilter = JsonUtil.getString(params, "search", "").trim().toLowerCase(Locale.ROOT);
+
+        return executor().call(() -> {
+            Minecraft mc = requireClient();
+            KeyMapping[] mappings = mc.options.keyMappings;
+            JsonArray arr = new JsonArray();
+            if (mappings != null) {
+                for (KeyMapping km : mappings) {
+                    if (km == null) {
+                        continue;
+                    }
+                    String name = safeString(km.getName());
+                    KeyMapping.Category cat = km.getCategory();
+                    String catId = cat != null && cat.id() != null ? cat.id().toString() : "";
+                    String catLabel = cat != null && cat.label() != null ? cat.label().getString() : "";
+                    if (!categoryFilter.isEmpty()
+                            && !catId.toLowerCase(Locale.ROOT).contains(categoryFilter)
+                            && !catLabel.toLowerCase(Locale.ROOT).contains(categoryFilter)) {
+                        continue;
+                    }
+                    InputConstants.Key key = km.getKey();
+                    String keyName = key != null ? safeString(key.getName()) : "";
+                    String display = km.getTranslatedKeyMessage() != null ? km.getTranslatedKeyMessage().getString() : "";
+                    if (!searchFilter.isEmpty()
+                            && !name.toLowerCase(Locale.ROOT).contains(searchFilter)
+                            && !keyName.toLowerCase(Locale.ROOT).contains(searchFilter)
+                            && !display.toLowerCase(Locale.ROOT).contains(searchFilter)) {
+                        continue;
+                    }
+                    JsonObject entry = new JsonObject();
+                    entry.addProperty("name", name);
+                    entry.addProperty("category", catId);
+                    entry.addProperty("categoryLabel", catLabel);
+                    entry.addProperty("keyName", keyName);
+                    entry.addProperty("keyValue", key != null ? key.getValue() : -1);
+                    entry.addProperty("keyType", key != null && key.getType() != null ? key.getType().name() : "");
+                    entry.addProperty("displayName", display);
+                    entry.addProperty("modifier", km.getKeyModifier() != null ? km.getKeyModifier().name() : "NONE");
+                    entry.addProperty("defaultKeyName", km.getDefaultKey() != null ? safeString(km.getDefaultKey().getName()) : "");
+                    entry.addProperty("saveString", safeString(km.saveString()));
+                    entry.addProperty("isDefault", km.isDefault());
+                    entry.addProperty("isUnbound", km.isUnbound());
+                    entry.addProperty("isDown", km.isDown());
+                    arr.add(entry);
+                }
+            }
+            JsonObject out = JsonUtil.ok();
+            out.addProperty("count", arr.size());
+            out.add("keys", arr);
+            return out;
+        });
+    }
+
+    private JsonObject rpcPressKeybind(JsonObject params) throws Exception {
+        String name = JsonUtil.getString(params, "name", "").trim();
+        if (name.isEmpty()) {
+            return JsonUtil.err("INVALID_PARAMS", "ui.press_keybind requires name");
+        }
+        int holdTicks = Math.max(0, Math.min(MAX_HOLD_TICKS, JsonUtil.getInt(params, "holdTicks", 0)));
+        String action = JsonUtil.getString(params, "action", holdTicks > 0 ? "hold" : "tap")
+                .trim().toLowerCase(Locale.ROOT);
+
+        return executor().call(() -> {
+            Minecraft mc = requireClient();
+            KeyMapping km = findKeyMapping(mc.options.keyMappings, name);
+            if (km == null) {
+                return JsonUtil.err("KEYBIND_NOT_FOUND", "No KeyMapping matched: " + name);
+            }
+            if (km.isUnbound()) {
+                return JsonUtil.err("KEYBIND_UNBOUND", "KeyMapping is unbound: " + km.getName());
+            }
+
+            InputConstants.Key key = km.getKey();
+            String resolvedName = safeString(km.getName());
+            switch (action) {
+                case "tap", "click" -> {
+                    if (holdTicks > 0) {
+                        pressKeyMapping(km);
+                        heldKeybinds.put(resolvedName, new HeldKeybind(km, holdTicks));
+                    } else {
+                        KeyMapping.click(key);
+                    }
+                }
+                case "hold" -> {
+                    int ticks = Math.max(1, holdTicks);
+                    pressKeyMapping(km);
+                    heldKeybinds.put(resolvedName, new HeldKeybind(km, ticks));
+                }
+                case "down", "press" -> {
+                    pressKeyMapping(km);
+                    heldKeybinds.put(resolvedName, new HeldKeybind(km, -1));
+                }
+                case "up", "release" -> {
+                    heldKeybinds.remove(resolvedName);
+                    releaseKeyMapping(km);
+                }
+                default -> {
+                    return JsonUtil.err("INVALID_PARAMS", "Invalid keybind action: " + action
+                            + " (expected tap|hold|down|up)");
+                }
+            }
+
+            JsonObject out = JsonUtil.ok();
+            out.addProperty("name", resolvedName);
+            out.addProperty("keyName", key != null ? safeString(key.getName()) : "");
+            out.addProperty("keyValue", key != null ? key.getValue() : -1);
+            out.addProperty("action", action);
+            out.addProperty("holdTicks", holdTicks);
+            out.addProperty("isDown", km.isDown());
+            return out;
+        });
+    }
+
+    private JsonObject rpcJeiSearch(JsonObject params) throws Exception {
+        String query = JsonUtil.getString(params, "query", "");
+        boolean openInventory = JsonUtil.getBool(params, "openInventory", true);
+
+        return executor().call(() -> {
+            Minecraft mc = requireClient();
+
+            // 1. Soft reflection directly into JEI runtime filter (works with or without screen focus).
+            JeiReflectResult reflectResult = trySetJeiFilterViaReflection(query);
+            if (reflectResult.applied) {
+                JsonObject out = JsonUtil.ok();
+                out.addProperty("method", "jei_runtime");
+                out.addProperty("query", query);
+                out.addProperty("previousFilter", reflectResult.previousFilter);
+                return out;
+            }
+
+            // 2. Fallback: ensure a container screen is open if requested, then type into JEI/search EditBox.
+            boolean openedInventory = false;
+            Screen screen = activeScreen(mc);
+            if (screen == null && openInventory && mc.player != null && mc.gui != null) {
+                mc.gui.setScreen(new InventoryScreen(mc.player));
+                screen = activeScreen(mc);
+                openedInventory = screen != null;
+            }
+
+            if (screen != null) {
+                List<WidgetEntry> widgets = collectWidgets(screen);
+                WidgetEntry searchWidget = findJeiOrSearchEditBox(widgets);
+                if (searchWidget != null && searchWidget.instance instanceof EditBox editBox) {
+                    String prev = editBox.getValue();
+                    focusGuiListener(screen, editBox);
+                    editBox.setValue(query);
+                    editBox.moveCursorToEnd(false);
+                    JsonObject out = JsonUtil.ok();
+                    out.addProperty("method", "widget_editbox");
+                    out.addProperty("query", query);
+                    out.addProperty("previousFilter", prev);
+                    out.addProperty("value", editBox.getValue());
+                    out.addProperty("openedInventory", openedInventory);
+                    out.addProperty("widgetClass", editBox.getClass().getName());
+                    return out;
+                }
+            }
+
+            JsonObject err = JsonUtil.err("JEI_UNAVAILABLE",
+                    reflectResult.reason != null ? reflectResult.reason
+                            : "JEI runtime not detected and no search EditBox found");
+            err.addProperty("openedInventory", openedInventory);
+            err.addProperty("query", query);
+            return err;
+        });
+    }
+
+    // -------------------------------------------------------------------------
+    // Event Dispatch Helpers (MC 26.4 / NeoForge 26.4)
+    // -------------------------------------------------------------------------
+
+    private static boolean dispatchMouseClick(Screen screen, MouseButtonEvent ev, boolean doubleClick) {
+        if (ClientHooks.onScreenMouseClickedPre(screen, ev, doubleClick)) {
+            return true;
+        }
+        boolean handled = screen.mouseClicked(ev, doubleClick);
+        return ClientHooks.onScreenMouseClickedPost(screen, ev, doubleClick, handled);
+    }
+
+    private static boolean dispatchMouseRelease(Screen screen, MouseButtonEvent ev) {
+        if (ClientHooks.onScreenMouseReleasedPre(screen, ev)) {
+            return true;
+        }
+        boolean handled = screen.mouseReleased(ev);
+        return ClientHooks.onScreenMouseReleasedPost(screen, ev, handled);
+    }
+
+    private static boolean dispatchMouseDrag(Screen screen, MouseButtonEvent ev, double dx, double dy) {
+        if (ClientHooks.onScreenMouseDragPre(screen, ev, dx, dy)) {
+            return true;
+        }
+        boolean handled = screen.mouseDragged(ev, dx, dy);
+        ClientHooks.onScreenMouseDragPost(screen, ev, dx, dy);
+        return handled;
+    }
+
+    private static boolean dispatchKeyPress(Screen screen, KeyEvent ev) {
+        if (ClientHooks.onScreenKeyPressedPre(screen, ev)) {
+            return true;
+        }
+        boolean handled = screen.keyPressed(ev);
+        if (!handled) {
+            handled = ClientHooks.onScreenKeyPressedPost(screen, ev);
+        }
+        return handled;
+    }
+
+    private static boolean dispatchKeyRelease(Screen screen, KeyEvent ev) {
+        if (ClientHooks.onScreenKeyReleasedPre(screen, ev)) {
+            return true;
+        }
+        boolean handled = screen.keyReleased(ev);
+        if (!handled) {
+            handled = ClientHooks.onScreenKeyReleasedPost(screen, ev);
+        }
+        return handled;
+    }
+
+    private static boolean dispatchCharTyped(Screen screen, CharacterEvent ev) {
+        if (ClientHooks.onScreenCharTypedPre(screen, ev)) {
+            return true;
+        }
+        boolean handled = screen.charTyped(ev);
+        if (!handled) {
+            ClientHooks.onScreenCharTypedPost(screen, ev);
+        }
+        return handled;
+    }
+
+    private static void safeMouseMoved(Screen screen, double x, double y) {
+        try {
+            screen.mouseMoved(x, y);
+        } catch (Throwable ignored) {
+            // Custom modded screens occasionally assume render state exists on hover.
+        }
+    }
+
+    private static void safeAfterMouseAction(Screen screen) {
+        try {
+            screen.afterMouseAction();
+        } catch (Throwable ignored) {
+            // Safe cleanup guard.
+        }
+    }
+
+    private static void updateCursorPosition(Minecraft mc, double guiX, double guiY) {
+        Window window = mc.getWindow();
+        MouseHandler mh = mc.mouseHandler;
+        if (window == null || mh == null) {
+            return;
+        }
+        int scaledW = Math.max(1, window.getGuiScaledWidth());
+        int scaledH = Math.max(1, window.getGuiScaledHeight());
+        double rawX = guiX * window.getScreenWidth() / (double) scaledW;
+        double rawY = guiY * window.getScreenHeight() / (double) scaledH;
+        MouseCursorReflect.set(mh, rawX, rawY);
+    }
+
+    private static double currentScaledMouseX(Minecraft mc, Screen screen) {
+        Window window = mc.getWindow();
+        if (window == null || mc.mouseHandler == null) {
+            return screen.width / 2.0;
+        }
+        double x = mc.mouseHandler.getScaledXPos(window);
+        return Double.isFinite(x) ? x : screen.width / 2.0;
+    }
+
+    private static double currentScaledMouseY(Minecraft mc, Screen screen) {
+        Window window = mc.getWindow();
+        if (window == null || mc.mouseHandler == null) {
+            return screen.height / 2.0;
+        }
+        double y = mc.mouseHandler.getScaledYPos(window);
+        return Double.isFinite(y) ? y : screen.height / 2.0;
+    }
+
+    private static void pressKeyMapping(KeyMapping km) {
+        InputConstants.Key key = km.getKey();
+        if (key != null && key != InputConstants.UNKNOWN) {
+            KeyMapping.set(key, true);
+            KeyMapping.click(key);
+        }
+        km.setDown(true);
+    }
+
+    private static void releaseKeyMapping(KeyMapping km) {
+        km.setDown(false);
+        InputConstants.Key key = km.getKey();
+        if (key != null && key != InputConstants.UNKNOWN) {
+            KeyMapping.set(key, false);
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Widget Discovery & Targeting
+    // -------------------------------------------------------------------------
+
+    private static ResolvedPoint resolvePoint(Minecraft mc, Screen screen, JsonObject params, boolean preferEditBox) {
+        if (hasNumber(params, "x") && hasNumber(params, "y")) {
+            return new ResolvedPoint(
+                    JsonUtil.getDouble(params, "x", 0.0),
+                    JsonUtil.getDouble(params, "y", 0.0),
+                    null,
+                    null);
+        }
+
+        List<WidgetEntry> widgets = collectWidgets(screen);
+        Integer widgetIndex = hasInt(params, "widgetIndex") ? JsonUtil.getInt(params, "widgetIndex", -1) : null;
+        String text = JsonUtil.getString(params, "text", "");
+        String classContains = JsonUtil.getString(params, "classContains", "");
+
+        if (widgetIndex == null && text.isEmpty() && classContains.isEmpty()) {
+            return new ResolvedPoint(0.0, 0.0, null,
+                    "Specify (x,y), widgetIndex, text, or classContains");
+        }
+
+        WidgetEntry match = findWidget(widgets, widgetIndex, text, classContains, preferEditBox);
+        if (match == null) {
+            return new ResolvedPoint(0.0, 0.0, null,
+                    "No widget matched (widgetIndex=" + widgetIndex + ", text=" + text + ", classContains=" + classContains + ")");
+        }
+        return new ResolvedPoint(match.centerX(), match.centerY(), match, null);
+    }
+
+    private static List<WidgetEntry> collectWidgets(Screen screen) {
+        List<WidgetEntry> out = new ArrayList<>();
+        IdentityHashMap<Object, Boolean> visited = new IdentityHashMap<>();
+        walkListeners(screen.children(), visited, out, 0);
+        for (Renderable r : screen.renderables) {
+            if (r != null && !visited.containsKey(r)) {
+                visited.put(r, Boolean.TRUE);
+                WidgetEntry entry = extractWidgetEntry(out.size(), r);
+                if (entry != null) {
+                    out.add(entry);
+                }
+            }
+        }
+        return out;
+    }
+
+    private static void walkListeners(
+            List<? extends GuiEventListener> listeners,
+            IdentityHashMap<Object, Boolean> visited,
+            List<WidgetEntry> out,
+            int depth) {
+        if (listeners == null || depth > MAX_WIDGET_WALK_DEPTH) {
+            return;
+        }
+        for (GuiEventListener child : listeners) {
+            if (child == null || visited.containsKey(child)) {
+                continue;
+            }
+            visited.put(child, Boolean.TRUE);
+            WidgetEntry entry = extractWidgetEntry(out.size(), child);
+            if (entry != null) {
+                out.add(entry);
+            }
+            if (child instanceof ContainerEventHandler container) {
+                walkListeners(container.children(), visited, out, depth + 1);
+            }
+        }
+    }
+
+    private static WidgetEntry extractWidgetEntry(int index, Object obj) {
+        if (obj instanceof AbstractWidget aw) {
+            String msg = aw.getMessage() != null ? aw.getMessage().getString() : "";
+            String val = obj instanceof EditBox eb ? safeString(eb.getValue()) : "";
+            return new WidgetEntry(index, obj, aw.getX(), aw.getY(), aw.getWidth(), aw.getHeight(),
+                    msg, val, aw.isVisible(), aw.isActive(), aw.isFocused());
+        }
+        if (obj instanceof GuiEventListener gel) {
+            ScreenRectangle rect = gel.getRectangle();
+            int x = rect != null && rect.position() != null ? rect.left() : 0;
+            int y = rect != null && rect.position() != null ? rect.top() : 0;
+            int w = rect != null ? rect.width() : 0;
+            int h = rect != null ? rect.height() : 0;
+            String msg = readReflectString(obj, "getMessage", "message", "text", "label");
+            if (w <= 0 || h <= 0) {
+                x = readReflectInt(obj, x, "getX", "x", "left");
+                y = readReflectInt(obj, y, "getY", "y", "top");
+                w = readReflectInt(obj, w, "getWidth", "width", "w");
+                h = readReflectInt(obj, h, "getHeight", "height", "h");
+            }
+            return new WidgetEntry(index, obj, x, y, w, h, msg, "", true, true, gel.isFocused());
+        }
+        return null;
+    }
+
+    private static WidgetEntry findWidget(
+            List<WidgetEntry> widgets,
+            Integer widgetIndex,
+            String text,
+            String classContains,
+            boolean preferEditBox) {
+        if (widgetIndex != null) {
+            int idx = widgetIndex;
+            return (idx >= 0 && idx < widgets.size()) ? widgets.get(idx) : null;
+        }
+
+        String textNeedle = text != null ? text.trim().toLowerCase(Locale.ROOT) : "";
+        String classNeedle = classContains != null ? classContains.trim().toLowerCase(Locale.ROOT) : "";
+
+        WidgetEntry best = null;
+        int bestScore = Integer.MIN_VALUE;
+        for (WidgetEntry w : widgets) {
+            String fullClass = w.instance.getClass().getName().toLowerCase(Locale.ROOT);
+            if (!classNeedle.isEmpty() && !fullClass.contains(classNeedle)) {
+                continue;
+            }
+            String label = w.text.toLowerCase(Locale.ROOT);
+            String val = w.value.toLowerCase(Locale.ROOT);
+            if (!textNeedle.isEmpty() && !label.contains(textNeedle) && !val.contains(textNeedle)) {
+                continue;
+            }
+            int score = 0;
+            if (preferEditBox && w.instance instanceof EditBox) {
+                score += 100;
+            }
+            if (w.visible) {
+                score += 20;
+            }
+            if (w.active) {
+                score += 10;
+            }
+            if (!textNeedle.isEmpty() && (label.equals(textNeedle) || val.equals(textNeedle))) {
+                score += 50;
+            }
+            if (w.width > 0 && w.height > 0) {
+                score += 5;
+            }
+            if (score > bestScore) {
+                bestScore = score;
+                best = w;
+            }
+        }
+        return best;
+    }
+
+    private static void focusWidget(Minecraft mc, Screen screen, WidgetEntry target) {
+        if (target.width > 0 && target.height > 0) {
+            updateCursorPosition(mc, target.centerX(), target.centerY());
+            MouseButtonEvent clickEv = new MouseButtonEvent(
+                    target.centerX(), target.centerY(), new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0));
+            dispatchMouseClick(screen, clickEv, false);
+            if (activeScreen(mc) == screen) {
+                dispatchMouseRelease(screen, clickEv);
+            }
+        }
+        if (target.instance instanceof GuiEventListener gel) {
+            focusGuiListener(screen, gel);
+        }
+    }
+
+    private static void focusGuiListener(Screen screen, GuiEventListener listener) {
+        GuiEventListener prev = screen.getFocused();
+        if (prev != null && prev != listener) {
+            prev.setFocused(false);
+        }
+        screen.setFocused(listener);
+        listener.setFocused(true);
+    }
+
+    private static EditBox resolveEditBox(Screen screen, List<WidgetEntry> widgets, WidgetEntry target) {
+        if (target != null && target.instance instanceof EditBox eb) {
+            return eb;
+        }
+        GuiEventListener focused = screen.getFocused();
+        if (focused instanceof EditBox eb) {
+            return eb;
+        }
+        EditBox nestedFocused = findFocusedEditBox(focused, 0);
+        if (nestedFocused != null) {
+            return nestedFocused;
+        }
+        for (WidgetEntry w : widgets) {
+            if (w.instance instanceof EditBox eb && w.focused && w.visible) {
+                return eb;
+            }
+        }
+        for (WidgetEntry w : widgets) {
+            if (w.instance instanceof EditBox eb && w.visible && w.active) {
+                return eb;
+            }
+        }
+        return null;
+    }
+
+    private static EditBox findFocusedEditBox(GuiEventListener listener, int depth) {
+        if (listener == null || depth > MAX_WIDGET_WALK_DEPTH) {
+            return null;
+        }
+        if (listener instanceof EditBox eb) {
+            return eb;
+        }
+        if (listener instanceof ContainerEventHandler ceh) {
+            return findFocusedEditBox(ceh.getFocused(), depth + 1);
+        }
+        return null;
+    }
+
+    private static WidgetEntry findJeiOrSearchEditBox(List<WidgetEntry> widgets) {
+        WidgetEntry best = null;
+        int bestScore = Integer.MIN_VALUE;
+        for (WidgetEntry w : widgets) {
+            if (!(w.instance instanceof EditBox)) {
+                continue;
+            }
+            String cls = w.instance.getClass().getName().toLowerCase(Locale.ROOT);
+            int score = 0;
+            if (cls.contains("jei")) {
+                score += 200;
+            } else if (cls.contains("emi") || cls.contains("rei")) {
+                score += 150;
+            }
+            if (cls.contains("filter") || cls.contains("search")) {
+                score += 80;
+            }
+            if (w.visible) {
+                score += 20;
+            }
+            if (w.active) {
+                score += 10;
+            }
+            if (score > bestScore && score >= 80) {
+                bestScore = score;
+                best = w;
+            }
+        }
+        return best;
+    }
+
+    // -------------------------------------------------------------------------
+    // Soft Reflection for JEI & MouseHandler cursor coordinates
+    // -------------------------------------------------------------------------
+
+    private static JeiReflectResult trySetJeiFilterViaReflection(String query) {
+        String[] runtimeOwners = {
+                "mezz.jei.common.Internal",
+                "mezz.jei.library.runtime.JeiRuntime"
+        };
+        for (String ownerName : runtimeOwners) {
+            try {
+                Class<?> cls = Class.forName(ownerName);
+                Object runtime = null;
+                for (String getter : new String[]{"getOptionalJeiRuntime", "getJeiRuntime", "getInstance"}) {
+                    try {
+                        Method m = cls.getMethod(getter);
+                        Object raw = m.invoke(null);
+                        if (raw instanceof Optional<?> opt) {
+                            runtime = opt.orElse(null);
+                        } else {
+                            runtime = raw;
+                        }
+                        if (runtime != null) {
+                            break;
+                        }
+                    } catch (NoSuchMethodException ignored) {
+                        // Try next factory method.
+                    }
+                }
+                if (runtime == null) {
+                    continue;
+                }
+                Method getFilter = runtime.getClass().getMethod("getIngredientFilter");
+                Object filter = getFilter.invoke(runtime);
+                if (filter == null) {
+                    continue;
+                }
+                String prev = "";
+                try {
+                    Method getText = filter.getClass().getMethod("getFilterText");
+                    Object val = getText.invoke(filter);
+                    prev = val != null ? val.toString() : "";
+                } catch (Throwable ignored) {
+                    // Optional read.
+                }
+                Method setText = filter.getClass().getMethod("setFilterText", String.class);
+                setText.invoke(filter, query);
+                return new JeiReflectResult(true, prev, null);
+            } catch (ClassNotFoundException ignored) {
+                // JEI not installed or class relocated.
+            } catch (Throwable t) {
+                return new JeiReflectResult(false, "", "JEI reflection failed: " + t.getClass().getSimpleName() + ": " + t.getMessage());
+            }
+        }
+        return new JeiReflectResult(false, "", null);
+    }
+
+    // -------------------------------------------------------------------------
+    // Keybind Lookup & Serialization
+    // -------------------------------------------------------------------------
+
+    private static KeyMapping findKeyMapping(KeyMapping[] mappings, String query) {
+        if (mappings == null || query == null || query.isBlank()) {
+            return null;
+        }
+        String qLower = query.trim().toLowerCase(Locale.ROOT);
+        KeyMapping ciExact = null;
+        KeyMapping subMatch = null;
+        for (KeyMapping km : mappings) {
+            if (km == null) {
+                continue;
+            }
+            String name = safeString(km.getName());
+            if (name.equals(query)) {
+                return km;
+            }
+            String nameLower = name.toLowerCase(Locale.ROOT);
+            if (ciExact == null && nameLower.equals(qLower)) {
+                ciExact = km;
+            }
+            if (subMatch == null && nameLower.contains(qLower)) {
+                subMatch = km;
+            }
+        }
+        return ciExact != null ? ciExact : subMatch;
+    }
+
+    private static JsonObject serializeSlot(Slot slot) {
+        JsonObject o = new JsonObject();
+        o.addProperty("index", slot.index);
+        o.addProperty("x", slot.x);
+        o.addProperty("y", slot.y);
+        o.addProperty("active", slot.isActive());
+        o.add("item", serializeItemStack(slot.getItem()));
+        return o;
+    }
+
+    private static JsonObject serializeItemStack(ItemStack stack) {
+        JsonObject o = new JsonObject();
+        if (stack == null || stack.isEmpty()) {
+            o.addProperty("empty", true);
+            o.addProperty("id", "minecraft:air");
+            o.addProperty("count", 0);
+            return o;
+        }
+        Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        Component hover = stack.getHoverName();
+        o.addProperty("empty", false);
+        o.addProperty("id", id != null ? id.toString() : "minecraft:air");
+        o.addProperty("count", stack.getCount());
+        o.addProperty("displayName", hover != null ? hover.getString() : "");
+        return o;
+    }
+
+    private CompletableFuture<JsonObject> scheduleTickWait(int ticks, java.util.function.Function<Minecraft, JsonObject> callback) {
+        CompletableFuture<JsonObject> future = new CompletableFuture<>();
+        if (!tickRegistered.get()) {
+            registerTickListener();
+        }
+        pendingWaits.add(new PendingTickWait(Math.max(1, ticks), future, callback));
+        return future;
+    }
+
+    // -------------------------------------------------------------------------
+    // Pure Static Parsing & Normalization Helpers (testable without MC runtime)
+    // -------------------------------------------------------------------------
+
+    /**
+     * Resolves mouse button parameter into MC 26.4 SDL3 button ID
+     * ({@code MOUSE_BUTTON_LEFT=1}, {@code MOUSE_BUTTON_MIDDLE=2}, {@code MOUSE_BUTTON_RIGHT=3}).
+     *
+     * <p>In default {@code "logical"} scheme, {@code 0}=left, {@code 1}=right, {@code 2}=middle.
+     * In {@code "sdl"} scheme, {@code 1}=left, {@code 2}=middle, {@code 3}=right directly.
+     */
+    public static int resolveMouseButton(int buttonValue, String buttonName, String scheme) {
+        if (buttonName != null && !buttonName.isBlank()) {
+            return switch (buttonName.trim().toLowerCase(Locale.ROOT)) {
+                case "left", "lmb", "primary" -> InputConstants.MOUSE_BUTTON_LEFT;
+                case "right", "rmb", "secondary" -> InputConstants.MOUSE_BUTTON_RIGHT;
+                case "middle", "mmb" -> InputConstants.MOUSE_BUTTON_MIDDLE;
+                case "mouse4", "x1", "back" -> InputConstants.MOUSE_BUTTON_4;
+                case "mouse5", "x2", "forward" -> InputConstants.MOUSE_BUTTON_5;
+                default -> InputConstants.MOUSE_BUTTON_LEFT;
+            };
+        }
+        if ("sdl".equalsIgnoreCase(scheme)) {
+            return (buttonValue >= 1 && buttonValue <= 8) ? buttonValue : InputConstants.MOUSE_BUTTON_LEFT;
+        }
+        return switch (buttonValue) {
+            case 0 -> InputConstants.MOUSE_BUTTON_LEFT;
+            case 1 -> InputConstants.MOUSE_BUTTON_RIGHT;
+            case 2 -> InputConstants.MOUSE_BUTTON_MIDDLE;
+            case 3 -> InputConstants.MOUSE_BUTTON_RIGHT;
+            case 4 -> InputConstants.MOUSE_BUTTON_4;
+            case 5 -> InputConstants.MOUSE_BUTTON_5;
+            default -> InputConstants.MOUSE_BUTTON_LEFT;
+        };
+    }
+
+    private static int resolveMouseButtonFromParams(JsonObject params) {
+        String scheme = JsonUtil.getString(params, "buttonScheme", "logical");
+        if (params != null && params.has("button") && !params.get("button").isJsonNull()) {
+            JsonElement el = params.get("button");
+            if (el.isJsonPrimitive()) {
+                JsonPrimitive p = el.getAsJsonPrimitive();
+                if (p.isString()) {
+                    return resolveMouseButton(0, p.getAsString(), scheme);
+                }
+                if (p.isNumber()) {
+                    return resolveMouseButton(p.getAsInt(), null, scheme);
+                }
+            }
+        }
+        return InputConstants.MOUSE_BUTTON_LEFT;
+    }
+
+    private static int sdlToLogicalButton(int sdlButton) {
+        return switch (sdlButton) {
+            case InputConstants.MOUSE_BUTTON_LEFT -> 0;
+            case InputConstants.MOUSE_BUTTON_RIGHT -> 1;
+            case InputConstants.MOUSE_BUTTON_MIDDLE -> 2;
+            default -> sdlButton;
+        };
+    }
+
+    /** Parses modifier booleans ({@code shift}, {@code ctrl}, {@code alt}, {@code super}) into MC 26.4 SDL3 flags. */
+    public static int parseModifiers(JsonObject params, int baseModifiers) {
+        int mods = baseModifiers;
+        if (params == null) {
+            return mods;
+        }
+        if (hasInt(params, "modifiers")) {
+            mods |= JsonUtil.getInt(params, "modifiers", 0);
+        }
+        if (JsonUtil.getBool(params, "shift", false)) {
+            mods |= InputConstants.MOD_SHIFT;
+        }
+        if (JsonUtil.getBool(params, "ctrl", false) || JsonUtil.getBool(params, "control", false)) {
+            mods |= InputConstants.MOD_CONTROL;
+        }
+        if (JsonUtil.getBool(params, "alt", false)) {
+            mods |= InputConstants.MOD_ALT;
+        }
+        if (JsonUtil.getBool(params, "super", false) || JsonUtil.getBool(params, "meta", false)) {
+            mods |= InputConstants.MOD_SUPER;
+        }
+        return mods;
+    }
+
+    /** Parses a container slot action name into MC 26.4 {@link ContainerInput} + button number. */
+    public static SlotActionSpec parseContainerInput(String action, int requestedButton) {
+        String normalized = action != null ? action.trim().toLowerCase(Locale.ROOT) : "pickup";
+        return switch (normalized) {
+            case "pickup", "left_click", "left", "click" ->
+                    new SlotActionSpec(ContainerInput.PICKUP, requestedButton >= 0 ? requestedButton : 0);
+            case "right_click", "right", "half" ->
+                    new SlotActionSpec(ContainerInput.PICKUP, 1);
+            case "quick_move", "shift_click", "shift_left", "shift" ->
+                    new SlotActionSpec(ContainerInput.QUICK_MOVE, requestedButton >= 0 ? requestedButton : 0);
+            case "swap", "hotbar" ->
+                    new SlotActionSpec(ContainerInput.SWAP, requestedButton >= 0 ? requestedButton : 0);
+            case "clone", "middle", "pick" ->
+                    new SlotActionSpec(ContainerInput.CLONE, requestedButton >= 0 ? requestedButton : 2);
+            case "throw", "drop" ->
+                    new SlotActionSpec(ContainerInput.THROW, requestedButton >= 0 ? requestedButton : 0);
+            case "throw_stack", "drop_stack" ->
+                    new SlotActionSpec(ContainerInput.THROW, 1);
+            case "quick_craft", "drag" ->
+                    new SlotActionSpec(ContainerInput.QUICK_CRAFT, requestedButton >= 0 ? requestedButton : 0);
+            case "pickup_all", "double_click", "collect" ->
+                    new SlotActionSpec(ContainerInput.PICKUP_ALL, requestedButton >= 0 ? requestedButton : 0);
+            default -> null;
+        };
+    }
+
+    /**
+     * Resolves a key name (e.g. {@code "Escape"}, {@code "Enter"}, {@code "E"}, {@code "F10"},
+     * {@code "key.keyboard.r"}) to its MC 26.4 SDL3 scancode and keycode pair.
+     */
+    public static KeySpec resolveKeySpec(String keyName, String scheme) {
+        if (keyName == null || keyName.isBlank()) {
+            return null;
+        }
+        String trimmed = keyName.trim();
+        if (trimmed.matches("-?\\d+")) {
+            int numeric = Integer.parseInt(trimmed);
+            return resolveNumericKey(numeric, -1, scheme);
+        }
+
+        String lower = trimmed.toLowerCase(Locale.ROOT);
+        KeySpec direct = KEY_NAME_MAP.get(lower);
+        if (direct != null) {
+            return direct;
+        }
+
+        // Normalize prefixed forms like "key.keyboard.left.control" or "ctrl+a" simple names.
+        String compact = lower.replace(" ", "").replace("-", "").replace("_", "");
+        direct = KEY_NAME_MAP.get(compact);
+        if (direct != null) {
+            return direct;
+        }
+
+        // Support "key.keyboard.*" via direct InputConstants lookup if known.
+        if (lower.startsWith("key.keyboard.")) {
+            String suffix = lower.substring("key.keyboard.".length());
+            direct = KEY_NAME_MAP.get(suffix);
+            if (direct != null) {
+                return direct;
+            }
+            InputConstants.Key ic = InputConstants.getKey(lower);
+            if (ic != null && ic != InputConstants.UNKNOWN && ic.getType() == InputConstants.Type.KEYBOARD) {
+                int sc = ic.getValue();
+                return new KeySpec(sc, scancodeToSdlKeycode(sc), 0, lower);
+            }
+        }
+        return null;
+    }
+
+    private static KeySpec resolveKeyFromParams(JsonObject params) {
+        if (params == null) {
+            return null;
+        }
+        String scheme = JsonUtil.getString(params, "keyScheme", "sdl");
+        int explicitKeycode = hasInt(params, "keycode")
+                ? JsonUtil.getInt(params, "keycode", -1)
+                : JsonUtil.getInt(params, "keyCode", -1);
+
+        if (params.has("key") && !params.get("key").isJsonNull()) {
+            JsonElement el = params.get("key");
+            if (el.isJsonPrimitive()) {
+                JsonPrimitive p = el.getAsJsonPrimitive();
+                if (p.isNumber()) {
+                    return resolveNumericKey(p.getAsInt(), explicitKeycode, scheme);
+                }
+                if (p.isString()) {
+                    KeySpec spec = resolveKeySpec(p.getAsString(), scheme);
+                    if (spec != null && explicitKeycode >= 0) {
+                        return new KeySpec(spec.scancode, explicitKeycode, spec.inferredModifiers, spec.canonicalName);
+                    }
+                    return spec;
+                }
+            }
+        }
+        if (explicitKeycode >= 0) {
+            return resolveNumericKey(explicitKeycode, explicitKeycode, scheme);
+        }
+        return null;
+    }
+
+    private static KeySpec resolveNumericKey(int code, int explicitKeycode, String scheme) {
+        if ("glfw".equalsIgnoreCase(scheme)) {
+            KeySpec mapped = GLFW_KEY_MAP.get(code);
+            if (mapped != null) {
+                int kc = explicitKeycode >= 0 ? explicitKeycode : mapped.keycode;
+                return new KeySpec(mapped.scancode, kc, mapped.inferredModifiers, mapped.canonicalName);
+            }
+        }
+        int kc = explicitKeycode >= 0 ? explicitKeycode : scancodeToSdlKeycode(code);
+        return new KeySpec(code, kc, 0, "sdl:" + code);
+    }
+
+    private static int scancodeToSdlKeycode(int scancode) {
+        if (scancode >= InputConstants.KEY_A && scancode <= InputConstants.KEY_Z) {
+            return 'a' + (scancode - InputConstants.KEY_A);
+        }
+        if (scancode >= InputConstants.KEY_1 && scancode <= InputConstants.KEY_9) {
+            return '1' + (scancode - InputConstants.KEY_1);
+        }
+        return switch (scancode) {
+            case InputConstants.KEY_0 -> '0';
+            case InputConstants.KEY_RETURN -> InputConstants.KEYCODE_RETURN;
+            case InputConstants.KEY_ESCAPE -> 27;
+            case InputConstants.KEY_BACKSPACE -> InputConstants.KEYCODE_BACKSPACE;
+            case InputConstants.KEY_TAB -> InputConstants.KEYCODE_TAB;
+            case InputConstants.KEY_SPACE -> InputConstants.KEYCODE_SPACE;
+            case InputConstants.KEY_DELETE -> InputConstants.KEYCODE_DELETE;
+            case InputConstants.KEY_MINUS -> '-';
+            case InputConstants.KEY_EQUALS -> '=';
+            case InputConstants.KEY_LBRACKET -> '[';
+            case InputConstants.KEY_RBRACKET -> ']';
+            case InputConstants.KEY_BACKSLASH -> '\\';
+            case InputConstants.KEY_SEMICOLON -> ';';
+            case InputConstants.KEY_APOSTROPHE -> '\'';
+            case InputConstants.KEY_GRAVE -> '`';
+            case InputConstants.KEY_COMMA -> ',';
+            case InputConstants.KEY_PERIOD -> '.';
+            case InputConstants.KEY_SLASH -> '/';
+            default -> SDL_KEYCODE_SCANCODE_MASK | scancode;
+        };
+    }
+
+    private static Map<String, KeySpec> buildKeyNameMap() {
+        Map<String, KeySpec> map = new LinkedHashMap<>();
+        // Letters A-Z
+        int[] letterScans = {
+                InputConstants.KEY_A, InputConstants.KEY_B, InputConstants.KEY_C, InputConstants.KEY_D,
+                InputConstants.KEY_E, InputConstants.KEY_F, InputConstants.KEY_G, InputConstants.KEY_H,
+                InputConstants.KEY_I, InputConstants.KEY_J, InputConstants.KEY_K, InputConstants.KEY_L,
+                InputConstants.KEY_M, InputConstants.KEY_N, InputConstants.KEY_O, InputConstants.KEY_P,
+                InputConstants.KEY_Q, InputConstants.KEY_R, InputConstants.KEY_S, InputConstants.KEY_T,
+                InputConstants.KEY_U, InputConstants.KEY_V, InputConstants.KEY_W, InputConstants.KEY_X,
+                InputConstants.KEY_Y, InputConstants.KEY_Z
+        };
+        for (int i = 0; i < 26; i++) {
+            String ch = String.valueOf((char) ('a' + i));
+            KeySpec spec = new KeySpec(letterScans[i], 'a' + i, 0, ch);
+            map.put(ch, spec);
+            map.put("key" + ch, spec);
+        }
+        // Digits 0-9
+        int[] digitScans = {
+                InputConstants.KEY_0, InputConstants.KEY_1, InputConstants.KEY_2, InputConstants.KEY_3,
+                InputConstants.KEY_4, InputConstants.KEY_5, InputConstants.KEY_6, InputConstants.KEY_7,
+                InputConstants.KEY_8, InputConstants.KEY_9
+        };
+        for (int i = 0; i < 10; i++) {
+            String d = String.valueOf(i);
+            map.put(d, new KeySpec(digitScans[i], '0' + i, 0, d));
+        }
+        // Function keys F1-F24
+        int[] fnScans = {
+                InputConstants.KEY_F1, InputConstants.KEY_F2, InputConstants.KEY_F3, InputConstants.KEY_F4,
+                InputConstants.KEY_F5, InputConstants.KEY_F6, InputConstants.KEY_F7, InputConstants.KEY_F8,
+                InputConstants.KEY_F9, InputConstants.KEY_F10, InputConstants.KEY_F11, InputConstants.KEY_F12,
+                InputConstants.KEY_F13, InputConstants.KEY_F14, InputConstants.KEY_F15, InputConstants.KEY_F16,
+                InputConstants.KEY_F17, InputConstants.KEY_F18, InputConstants.KEY_F19, InputConstants.KEY_F20,
+                InputConstants.KEY_F21, InputConstants.KEY_F22, InputConstants.KEY_F23, InputConstants.KEY_F24
+        };
+        for (int i = 0; i < fnScans.length; i++) {
+            String name = "f" + (i + 1);
+            map.put(name, new KeySpec(fnScans[i], SDL_KEYCODE_SCANCODE_MASK | fnScans[i], 0, name));
+        }
+        // Core navigation & control keys
+        putKey(map, new KeySpec(InputConstants.KEY_ESCAPE, 27, 0, "escape"), "escape", "esc");
+        putKey(map, new KeySpec(InputConstants.KEY_RETURN, InputConstants.KEYCODE_RETURN, 0, "enter"), "enter", "return");
+        putKey(map, new KeySpec(InputConstants.KEY_TAB, InputConstants.KEYCODE_TAB, 0, "tab"), "tab");
+        putKey(map, new KeySpec(InputConstants.KEY_SPACE, InputConstants.KEYCODE_SPACE, 0, "space"), "space", " ");
+        putKey(map, new KeySpec(InputConstants.KEY_BACKSPACE, InputConstants.KEYCODE_BACKSPACE, 0, "backspace"), "backspace", "bksp");
+        putKey(map, new KeySpec(InputConstants.KEY_DELETE, InputConstants.KEYCODE_DELETE, 0, "delete"), "delete", "del");
+        putKey(map, new KeySpec(InputConstants.KEY_INSERT, SDL_KEYCODE_SCANCODE_MASK | InputConstants.KEY_INSERT, 0, "insert"), "insert", "ins");
+        putKey(map, new KeySpec(InputConstants.KEY_HOME, InputConstants.KEYCODE_HOME, 0, "home"), "home");
+        putKey(map, new KeySpec(InputConstants.KEY_END, InputConstants.KEYCODE_END, 0, "end"), "end");
+        putKey(map, new KeySpec(InputConstants.KEY_PAGEUP, InputConstants.KEYCODE_PAGEUP, 0, "page_up"), "pageup", "pgup", "page.up");
+        putKey(map, new KeySpec(InputConstants.KEY_PAGEDOWN, InputConstants.KEYCODE_PAGEDOWN, 0, "page_down"), "pagedown", "pgdn", "page.down");
+        putKey(map, new KeySpec(InputConstants.KEY_UP, InputConstants.KEYCODE_UP, 0, "up"), "up", "arrowup");
+        putKey(map, new KeySpec(InputConstants.KEY_DOWN, InputConstants.KEYCODE_DOWN, 0, "down"), "down", "arrowdown");
+        putKey(map, new KeySpec(InputConstants.KEY_LEFT, InputConstants.KEYCODE_LEFT, 0, "left"), "left", "arrowleft");
+        putKey(map, new KeySpec(InputConstants.KEY_RIGHT, InputConstants.KEYCODE_RIGHT, 0, "right"), "right", "arrowright");
+        putKey(map, new KeySpec(InputConstants.KEY_NUMPADENTER, InputConstants.KEYCODE_NUMPADENTER, 0, "numpad_enter"), "numpadenter", "kpenter");
+        // Modifiers
+        putKey(map, new KeySpec(InputConstants.KEY_LSHIFT, SDL_KEYCODE_SCANCODE_MASK | InputConstants.KEY_LSHIFT, InputConstants.MOD_SHIFT, "left_shift"), "lshift", "leftshift", "shift", "left.shift");
+        putKey(map, new KeySpec(InputConstants.KEY_RSHIFT, SDL_KEYCODE_SCANCODE_MASK | InputConstants.KEY_RSHIFT, InputConstants.MOD_SHIFT, "right_shift"), "rshift", "rightshift", "right.shift");
+        putKey(map, new KeySpec(InputConstants.KEY_LCONTROL, InputConstants.KEYCODE_LCONTROL, InputConstants.MOD_CONTROL, "left_control"), "lctrl", "leftctrl", "leftcontrol", "ctrl", "control", "left.control");
+        putKey(map, new KeySpec(InputConstants.KEY_RCONTROL, InputConstants.KEYCODE_RCONTROL, InputConstants.MOD_CONTROL, "right_control"), "rctrl", "rightctrl", "rightcontrol", "right.control");
+        putKey(map, new KeySpec(InputConstants.KEY_LALT, SDL_KEYCODE_SCANCODE_MASK | InputConstants.KEY_LALT, InputConstants.MOD_ALT, "left_alt"), "lalt", "leftalt", "alt", "left.alt");
+        putKey(map, new KeySpec(InputConstants.KEY_RALT, SDL_KEYCODE_SCANCODE_MASK | InputConstants.KEY_RALT, InputConstants.MOD_ALT, "right_alt"), "ralt", "rightalt", "right.alt");
+        putKey(map, new KeySpec(InputConstants.KEY_CAPSLOCK, SDL_KEYCODE_SCANCODE_MASK | InputConstants.KEY_CAPSLOCK, 0, "caps_lock"), "capslock", "caps.lock");
+        // Punctuation
+        putKey(map, new KeySpec(InputConstants.KEY_MINUS, '-', 0, "minus"), "minus", "-");
+        putKey(map, new KeySpec(InputConstants.KEY_EQUALS, '=', 0, "equals"), "equals", "equal", "=");
+        putKey(map, new KeySpec(InputConstants.KEY_LBRACKET, '[', 0, "left_bracket"), "leftbracket", "lbracket", "[", "left.bracket");
+        putKey(map, new KeySpec(InputConstants.KEY_RBRACKET, ']', 0, "right_bracket"), "rightbracket", "rbracket", "]", "right.bracket");
+        putKey(map, new KeySpec(InputConstants.KEY_BACKSLASH, '\\', 0, "backslash"), "backslash", "\\");
+        putKey(map, new KeySpec(InputConstants.KEY_SEMICOLON, ';', 0, "semicolon"), "semicolon", ";");
+        putKey(map, new KeySpec(InputConstants.KEY_APOSTROPHE, '\'', 0, "apostrophe"), "apostrophe", "'");
+        putKey(map, new KeySpec(InputConstants.KEY_GRAVE, '`', 0, "grave"), "grave", "`", "tilde", "graveaccent");
+        putKey(map, new KeySpec(InputConstants.KEY_COMMA, ',', 0, "comma"), "comma", ",");
+        putKey(map, new KeySpec(InputConstants.KEY_PERIOD, '.', 0, "period"), "period", ".");
+        putKey(map, new KeySpec(InputConstants.KEY_SLASH, '/', 0, "slash"), "slash", "/");
+        return Collections.unmodifiableMap(map);
+    }
+
+    private static Map<Integer, KeySpec> buildGlfwKeyMap() {
+        Map<Integer, KeySpec> map = new LinkedHashMap<>();
+        // ASCII letters A-Z (65..90)
+        for (int i = 0; i < 26; i++) {
+            int scan = InputConstants.KEY_A + i;
+            map.put(65 + i, new KeySpec(scan, 'a' + i, 0, String.valueOf((char) ('a' + i))));
+        }
+        // Digits 0-9 (48..57)
+        map.put(48, new KeySpec(InputConstants.KEY_0, '0', 0, "0"));
+        for (int i = 1; i <= 9; i++) {
+            map.put(48 + i, new KeySpec(InputConstants.KEY_1 + (i - 1), '0' + i, 0, String.valueOf(i)));
+        }
+        map.put(32, new KeySpec(InputConstants.KEY_SPACE, InputConstants.KEYCODE_SPACE, 0, "space"));
+        map.put(256, new KeySpec(InputConstants.KEY_ESCAPE, 27, 0, "escape"));
+        map.put(257, new KeySpec(InputConstants.KEY_RETURN, InputConstants.KEYCODE_RETURN, 0, "enter"));
+        map.put(258, new KeySpec(InputConstants.KEY_TAB, InputConstants.KEYCODE_TAB, 0, "tab"));
+        map.put(259, new KeySpec(InputConstants.KEY_BACKSPACE, InputConstants.KEYCODE_BACKSPACE, 0, "backspace"));
+        map.put(260, new KeySpec(InputConstants.KEY_INSERT, SDL_KEYCODE_SCANCODE_MASK | InputConstants.KEY_INSERT, 0, "insert"));
+        map.put(261, new KeySpec(InputConstants.KEY_DELETE, InputConstants.KEYCODE_DELETE, 0, "delete"));
+        map.put(262, new KeySpec(InputConstants.KEY_RIGHT, InputConstants.KEYCODE_RIGHT, 0, "right"));
+        map.put(263, new KeySpec(InputConstants.KEY_LEFT, InputConstants.KEYCODE_LEFT, 0, "left"));
+        map.put(264, new KeySpec(InputConstants.KEY_DOWN, InputConstants.KEYCODE_DOWN, 0, "down"));
+        map.put(265, new KeySpec(InputConstants.KEY_UP, InputConstants.KEYCODE_UP, 0, "up"));
+        map.put(266, new KeySpec(InputConstants.KEY_PAGEUP, InputConstants.KEYCODE_PAGEUP, 0, "page_up"));
+        map.put(267, new KeySpec(InputConstants.KEY_PAGEDOWN, InputConstants.KEYCODE_PAGEDOWN, 0, "page_down"));
+        map.put(268, new KeySpec(InputConstants.KEY_HOME, InputConstants.KEYCODE_HOME, 0, "home"));
+        map.put(269, new KeySpec(InputConstants.KEY_END, InputConstants.KEYCODE_END, 0, "end"));
+        for (int i = 0; i < 12; i++) {
+            int scan = InputConstants.KEY_F1 + i;
+            map.put(290 + i, new KeySpec(scan, SDL_KEYCODE_SCANCODE_MASK | scan, 0, "f" + (i + 1)));
+        }
+        map.put(335, new KeySpec(InputConstants.KEY_NUMPADENTER, InputConstants.KEYCODE_NUMPADENTER, 0, "numpad_enter"));
+        map.put(340, new KeySpec(InputConstants.KEY_LSHIFT, SDL_KEYCODE_SCANCODE_MASK | InputConstants.KEY_LSHIFT, InputConstants.MOD_SHIFT, "left_shift"));
+        map.put(341, new KeySpec(InputConstants.KEY_LCONTROL, InputConstants.KEYCODE_LCONTROL, InputConstants.MOD_CONTROL, "left_control"));
+        map.put(342, new KeySpec(InputConstants.KEY_LALT, SDL_KEYCODE_SCANCODE_MASK | InputConstants.KEY_LALT, InputConstants.MOD_ALT, "left_alt"));
+        map.put(344, new KeySpec(InputConstants.KEY_RSHIFT, SDL_KEYCODE_SCANCODE_MASK | InputConstants.KEY_RSHIFT, InputConstants.MOD_SHIFT, "right_shift"));
+        map.put(345, new KeySpec(InputConstants.KEY_RCONTROL, InputConstants.KEYCODE_RCONTROL, InputConstants.MOD_CONTROL, "right_control"));
+        map.put(346, new KeySpec(InputConstants.KEY_RALT, SDL_KEYCODE_SCANCODE_MASK | InputConstants.KEY_RALT, InputConstants.MOD_ALT, "right_alt"));
+        return Collections.unmodifiableMap(map);
+    }
+
+    private static void putKey(Map<String, KeySpec> map, KeySpec spec, String... aliases) {
+        for (String alias : aliases) {
+            map.put(alias, spec);
+        }
+    }
+
+    private static Screen activeScreen(Minecraft mc) {
+        return mc != null && mc.gui != null ? mc.gui.screen() : null;
+    }
+
+    private static Minecraft requireClient() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc == null) {
+            throw new IllegalStateException("Minecraft client instance is not available");
+        }
+        return mc;
+    }
+
+    private static boolean hasNumber(JsonObject obj, String key) {
+        return obj != null && obj.has(key) && obj.get(key).isJsonPrimitive()
+                && obj.get(key).getAsJsonPrimitive().isNumber();
+    }
+
+    private static boolean hasInt(JsonObject obj, String key) {
+        return hasNumber(obj, key);
+    }
+
+    private static String safeString(String s) {
+        return s != null ? s : "";
+    }
+
+    private static String readReflectString(Object obj, String methodName, String... fieldNames) {
+        try {
+            Method m = obj.getClass().getMethod(methodName);
+            Object v = m.invoke(obj);
+            if (v instanceof Component c) {
+                return c.getString();
+            }
+            if (v instanceof String s) {
+                return s;
+            }
+        } catch (Throwable ignored) {
+            // Fall through to fields.
+        }
+        for (String fName : fieldNames) {
+            try {
+                Field f = findField(obj.getClass(), fName);
+                if (f != null) {
+                    f.setAccessible(true);
+                    Object v = f.get(obj);
+                    if (v instanceof Component c) {
+                        return c.getString();
+                    }
+                    if (v instanceof String s) {
+                        return s;
+                    }
+                }
+            } catch (Throwable ignored) {
+                // Keep trying.
+            }
+        }
+        return "";
+    }
+
+    private static int readReflectInt(Object obj, int fallback, String methodName, String... fieldNames) {
+        try {
+            Method m = obj.getClass().getMethod(methodName);
+            Object v = m.invoke(obj);
+            if (v instanceof Number n) {
+                return n.intValue();
+            }
+        } catch (Throwable ignored) {
+            // Fall through to fields.
+        }
+        for (String fName : fieldNames) {
+            try {
+                Field f = findField(obj.getClass(), fName);
+                if (f != null) {
+                    f.setAccessible(true);
+                    Object v = f.get(obj);
+                    if (v instanceof Number n) {
+                        return n.intValue();
+                    }
+                }
+            } catch (Throwable ignored) {
+                // Keep trying.
+            }
+        }
+        return fallback;
+    }
+
+    private static Field findField(Class<?> cls, String name) {
+        Class<?> cur = cls;
+        while (cur != null && cur != Object.class) {
+            try {
+                return cur.getDeclaredField(name);
+            } catch (NoSuchFieldException ignored) {
+                cur = cur.getSuperclass();
+            }
+        }
+        return null;
+    }
+
+    // -------------------------------------------------------------------------
+    // Inner Types
+    // -------------------------------------------------------------------------
+
+    /** Resolved MC 26.4 SDL3 scancode + keycode + inferred modifier bitmask. */
+    public record KeySpec(int scancode, int keycode, int inferredModifiers, String canonicalName) {
+    }
+
+    /** Resolved MC 26.4 {@link ContainerInput} + button number. */
+    public record SlotActionSpec(ContainerInput input, int button) {
+    }
+
+    private record ResolvedPoint(double x, double y, WidgetEntry widget, String error) {
+    }
+
+    private record JeiReflectResult(boolean applied, String previousFilter, String reason) {
+    }
+
+    private static final class HeldKeybind {
+        final KeyMapping mapping;
+        int remainingTicks;
+
+        HeldKeybind(KeyMapping mapping, int remainingTicks) {
+            this.mapping = mapping;
+            this.remainingTicks = remainingTicks;
+        }
+    }
+
+    private static final class PendingTickWait {
+        int remainingTicks;
+        final CompletableFuture<JsonObject> future;
+        final java.util.function.Function<Minecraft, JsonObject> callback;
+
+        PendingTickWait(
+                int remainingTicks,
+                CompletableFuture<JsonObject> future,
+                java.util.function.Function<Minecraft, JsonObject> callback) {
+            this.remainingTicks = remainingTicks;
+            this.future = future;
+            this.callback = callback;
+        }
+    }
+
+    private record WidgetEntry(
+            int index,
+            Object instance,
+            int x,
+            int y,
+            int width,
+            int height,
+            String text,
+            String value,
+            boolean visible,
+            boolean active,
+            boolean focused) {
+        double centerX() {
+            return x + width / 2.0;
+        }
+
+        double centerY() {
+            return y + height / 2.0;
+        }
+
+        JsonObject toJson() {
+            JsonObject o = new JsonObject();
+            o.addProperty("index", index);
+            o.addProperty("class", instance.getClass().getName());
+            o.addProperty("x", x);
+            o.addProperty("y", y);
+            o.addProperty("width", width);
+            o.addProperty("height", height);
+            o.addProperty("text", text);
+            if (!value.isEmpty()) {
+                o.addProperty("value", value);
+            }
+            o.addProperty("visible", visible);
+            o.addProperty("active", active);
+            o.addProperty("focused", focused);
+            return o;
+        }
+    }
+
+    /** Lazy reflection holder for {@link MouseHandler} private cursor coordinates. */
+    private static final class MouseCursorReflect {
+        private static final Field XPOS = initField("xpos");
+        private static final Field YPOS = initField("ypos");
+
+        private MouseCursorReflect() {
+        }
+
+        private static Field initField(String name) {
+            try {
+                Field f = MouseHandler.class.getDeclaredField(name);
+                f.setAccessible(true);
+                return f;
+            } catch (Throwable ignored) {
+                return null;
+            }
+        }
+
+        static void set(MouseHandler mh, double rawX, double rawY) {
+            try {
+                if (XPOS != null) {
+                    XPOS.setDouble(mh, rawX);
+                }
+                if (YPOS != null) {
+                    YPOS.setDouble(mh, rawY);
+                }
+            } catch (Throwable ignored) {
+                // Non-fatal; synthetic MouseButtonEvent still carries exact GUI coordinates.
+            }
+        }
+    }
+}

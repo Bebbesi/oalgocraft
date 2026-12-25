@@ -1,0 +1,2295 @@
+{
+  "schema_version": 1,
+  "pack": "OalgoCraft MC 26.4",
+  "minecraft_version": "26.4",
+  "loader": "NeoForge 26.4.0.32-beta",
+  "title": "Minecraft + OalgoCraft 14-District Modpack Playbook",
+  "description": "Structured operational knowledge covering vanilla Minecraft survival/mechanics, OalgoCraft 16-Age progression, the 14-District tech/factory layout (D1-D14), firearms, vehicles, diet/quests/JEI, and every major mod with exact namespaces, key blocks, power/transport rules, multiblock assembly clicks, GUI workflows, and common pitfalls.",
+  "rpc_usage": {
+    "knowledge.topics": "Lists available vanilla, mod, addon, and district topic keys.",
+    "knowledge.playbook": "Pass {topic} for exact lookup (supports aliases like 'vs2', 'pnc', 'ie', 'rs', 'cc', 'de', 'createaddition', 'vanilla.mining'), {query} for weighted keyword search, or both to scope search inside a topic. Optional {limit} (1-50, default 10)."
+  },
+  "vanilla": {
+    "survival_priorities": {
+      "title": "Day-1 Survival Priorities",
+      "category": "vanilla",
+      "summary": "Secure wood, stone tools, shelter, light, food, bed, and iron before nightfall. Never waste daylight fighting unarmored.",
+      "steps": [
+        "1. Punch 4-6 logs -> craft crafting table, sticks, wooden pickaxe ONLY (skip wooden sword/axe if trees are near stone).",
+        "2. Mine 16-24 cobblestone -> craft stone pickaxe, stone axe (higher single-hit damage & cuts trees fast), stone sword, and furnace.",
+        "3. Collect food from surface animals (cooked meat gives high saturation) and kill 3 sheep for wool -> craft bed to skip nights and set spawn.",
+        "4. Gather coal or smelt logs into charcoal for torches; light shelter interior and perimeter so block light > 0.",
+        "5. Smelt raw iron into ingot -> prioritize shield (1 iron + 6 planks), iron pickaxe, bucket (water MLG & lava safety), then full iron armor.",
+        "6. In OalgoCraft early game, open FTB Quests (ftbquests:book) and Age Guide (oalgocraft:age_guide), and track Nourished diet with J to avoid penalties."
+      ],
+      "pitfalls": [
+        "Leaving a wooden base dark lets mobs spawn inside at block light 0 (MC 1.18+/26.4 rule).",
+        "Eating raw pork/beef/chicken wastes saturation and risks Hunger/poison effects; smelt meat first.",
+        "Ignoring beds spawns Phantoms after 3 in-game days without sleep."
+      ]
+    },
+    "progression": {
+      "title": "Vanilla Tool & Armor Progression (Wood -> Stone -> Iron -> Diamond -> Netherite)",
+      "category": "vanilla",
+      "summary": "Canonical mining-tier ladder. Note that OalgoCraft layers 16 Age gates on top of modded content; vanilla progression remains core.",
+      "tiers": [
+        {
+          "tier": "wood",
+          "mines": "stone, coal_ore, netherrack",
+          "goal": "Mine 3-20 cobblestone immediately, then retire wooden tools (use as furnace fuel)."
+        },
+        {
+          "tier": "stone",
+          "mines": "iron_ore, copper_ore, lapis_ore",
+          "goal": "Smelt first iron for shield, pickaxe, bucket, flint-and-steel, shears, armor."
+        },
+        {
+          "tier": "iron",
+          "mines": "gold_ore, redstone_ore, diamond_ore, emerald_ore",
+          "goal": "Full iron armor + water bucket -> cave/strip mine at Y=-59 for diamonds; craft diamond pickaxe (obsidian) + enchanting table."
+        },
+        {
+          "tier": "diamond",
+          "mines": "obsidian, crying_obsidian, ancient_debris",
+          "goal": "Enchant Fortune III / Efficiency V / Unbreaking III / Mending + Protection IV; enter Nether with 1 gold armor piece."
+        },
+        {
+          "tier": "netherite",
+          "mines": "all vanilla blocks (highest speed/durability + lava/fire immunity + knockback resistance)",
+          "goal": "Mine Ancient Debris in Nether around Y=15 (beds/TNT or strip mine), smelt to scraps, combine 4 scraps + 4 gold -> Netherite Ingot, loot Netherite Upgrade Smithing Template from Bastion Remnants (duplicate with 7 diamonds + 1 netherrack), apply in Smithing Table."
+        }
+      ],
+      "pitfalls": [
+        "Attempting to mine Ancient Debris with an iron pickaxe destroys the block with zero drop.",
+        "Forgetting to duplicate a Bastion Netherite Upgrade Smithing Template before spending your last one."
+      ]
+    },
+    "mining": {
+      "title": "Safe Mining Rules & MC 1.18+/26.4 Ore Distribution",
+      "category": "vanilla",
+      "summary": "Target peak ore Y-levels, bring water + torches + blocks + spare pickaxe, and follow strict vertical-dig safety.",
+      "ore_peaks_y": {
+        "coal": "Y=95 (mountain peaks) and Y=45-48; none below Y=0",
+        "copper": "Y=48 (dripstone caves yield huge veins)",
+        "iron": "Y=232 (stony mountains), Y=16 (underground peak), Y=-24 (rare deepslate veins)",
+        "lapis": "Y=0 (reduced air exposure at deep layers)",
+        "gold": "Y=-16 (badlands surface bonus at Y=32-256)",
+        "redstone": "Y=-59 (increases deeper toward bedrock)",
+        "diamond": "Y=-59 (strip/branch mine at Y=-58 or -59 just above bedrock/lava lakes at Y=-54; avoid air-exposed decay)",
+        "emerald": "Y=236 (mountain biomes only)",
+        "ancient_debris": "Nether Y=15 (blast-resistant; immune to lava/explosion)"
+      },
+      "safe_rules": [
+        "Never dig straight down (use 2-block staircase or stand across the border of two blocks while mining alternating sides).",
+        "Never dig straight up without a torch/slab below your feet to catch falling gravel/sand and keep solid blocks ready for ceiling lava.",
+        "Always carry a water bucket on hotbar to extinguish fire, obsidianize lava pools, descend safely, and stop cave falls.",
+        "Branch mining spacing: 1x2 tunnels separated by 2 solid blocks (3-block pitch) maximizes ore exposure per block broken.",
+        "Use torches systematically on one side (e.g., right wall going in) so following left-wall torches always returns you to base.",
+        "Prefer Fortune III on coal/copper/iron/gold raw ores, diamonds, lapis, redstone, emerald; use Silk Touch for ice, glass, ender chests, sculk, spawner-adjacent ore storage."
+      ],
+      "pitfalls": [
+        "Mining diamond ore at Y=-59 directly into an unseen lava lake at Y=-54 without a water bucket.",
+        "Using Fortune on Ancient Debris (no bonus; debris drops as block).",
+        "Triggering Sculk Shriekers in Deep Dark (3-4 warnings summon the Warden; sneak or place wool around sensors)."
+      ]
+    },
+    "food_hunger_healing": {
+      "title": "Food, Hunger, Saturation & Healing",
+      "category": "vanilla",
+      "summary": "Hunger has 20 half-shanks plus hidden saturation (max 20). High-saturation food drives rapid natural healing.",
+      "mechanics": [
+        "Natural regeneration (fast): hunger >= 18 and saturation > 0 heals 1 HP every 0.5s (costs saturation quickly).",
+        "Natural regeneration (slow): hunger == 20 with saturation == 0 heals 1 HP every 4s.",
+        "Sprinting requires hunger > 6 (> 3 full shanks).",
+        "Best vanilla foods: Golden Carrot (saturation 14.4, villager Farmer trade), Steak / Cooked Porkchop (hunger 8, saturation 12.8), Cooked Mutton (6/9.6), Bread (5/6).",
+        "Exhaustion rises fastest from sprinting, jumping, swimming, mining, attacking, and healing.",
+        "In OalgoCraft, Nourished adds 5 nutrient bars (Fruit, Vegetable, Protein, Grain, Dairy) — rotate diverse meals (Farmer's Delight, Croptopia/Expanded Delight, etc.) to stay above 0.25 and push toward 0.75 for Health Boost + Regeneration!"
+      ],
+      "pitfalls": [
+        "Relying exclusively on steak or bread in OalgoCraft triggers Nourished deficiency debuffs (Mining Fatigue, Weakness, Unluck, Slowness).",
+        "Sprinting/jumping everywhere on Day 1 burns hunger before a food supply exists."
+      ]
+    },
+    "combat": {
+      "title": "Combat, Attack Cooldown, Shield & Critical Hit Timing",
+      "category": "vanilla",
+      "summary": "MC 1.9+/26.4 combat relies on full attack-bar cooldown, shield blocking, axe shield-disable, and falling crits.",
+      "mechanics": [
+        "Wait for the attack cooldown indicator to reach 100% before swinging — spam-clicking cuts damage massively and prevents sweep/crit.",
+        "Critical hit (1.5x damage): attack while descending (vy < 0), NOT sprinting, NOT on ground/ladder/water/blinded. Jump -> fall -> swing right after apex.",
+        "Sword vs Axe: Sword swings faster and performs Sweeping Edge AoE on standing/walk hits; Axe deals higher single-target burst damage and disables shields for 5s (even without sprint).",
+        "Shield (offhand, hold right-click): blocks 100% of frontal melee/arrow/creeper/ghast-fireball damage within front arc (small 0.25s raise delay in Java).",
+        "Sprint-hit knockback: sprinting on the first hit deals high knockback (good vs creepers); jump-crit deals max DPS without extra knockback.",
+        "Creeper rule: hit once -> immediately sprint back or hold shield angled at creeper; never stand still charging attacks inside hiss range.",
+        "Water/pillars: place 2-block-high ceiling vs Endermen (3 blocks tall) and look at legs; use shields vs Skeletons while strafing.",
+        "Armor toughness + Protection IV reduce damage after armor points; Feather Falling IV + Blast Protection/Fire Protection cover fall/Nether hazards."
+      ],
+      "pitfalls": [
+        "Spam-clicking lowers DPS below wooden sword levels and wastes weapon durability.",
+        "Sprinting while attempting a jump-crit cancels the critical hit in Java Edition.",
+        "Facing away by >90 deg while holding shield lets arrows/creepers bypass the guard."
+      ]
+    },
+    "enchanting": {
+      "title": "Enchanting, Anvil Mechanics & Priority Enchants",
+      "category": "vanilla",
+      "summary": "15 bookshelves at a 1-block air gap give level-30 enchants. Combine books in binary pairs to minimize anvil prior-work cost.",
+      "setup": [
+        "Place 15 bookshelves around the enchanting table at the same Y or Y+1 with a 1-block air ring — NO torches, carpets, or snow inside the air gap (they block bookshelf power).",
+        "Use Lapis Lazuli + 1/2/3 levels for Enchanting Table; cycle junk rolls with a cheap lvl-1 enchant on a wooden tool or book.",
+        "Grindstone removes non-curse enchants and refunds partial XP.",
+        "Anvil prior-work penalty doubles each combine (1, 3, 7, 15, 31...); above 39 levels shows 'Too Expensive!' in Survival. Pair items/books in a balanced binary tree (max 4 combines per item) and put highest-cost target on the left slot."
+      ],
+      "core_enchants": {
+        "pickaxe": "Efficiency V, Unbreaking III, Mending, Fortune III (main) or Silk Touch (utility)",
+        "sword": "Sharpness V (or Smite V vs Undead/Wither), Looting III, Sweeping Edge III, Unbreaking III, Mending, Fire Aspect II (skip if Enderman-hunting)",
+        "armor": "Protection IV (all 4 pieces), Unbreaking III, Mending; Helmet: Respiration III, Aqua Affinity; Boots: Feather Falling IV, Depth Strider III, Soul Speed III",
+        "bow": "Power V, Infinity (exclusive with Mending), Flame, Punch II, Unbreaking III",
+        "elytra": "Unbreaking III, Mending"
+      },
+      "pitfalls": [
+        "Placing torches or slabs in the 1-block gap between enchanting table and bookshelves silently drops max level below 30.",
+        "Combining Mending with Infinity on a bow (mutually exclusive) or Fortune with Silk Touch."
+      ]
+    },
+    "nether_end": {
+      "title": "Nether & End Navigation, Portals & Bosses",
+      "category": "vanilla",
+      "summary": "Nether coordinates scale 1:8 relative to Overworld. In OalgoCraft, check dimension Age gates first (Nether Age 6, End Age 10).",
+      "nether": [
+        "Portal linking: divide Overworld (X, Z) by 8 to build the matching Nether portal (match Y reasonably) so portals never cross-link.",
+        "Wear at least 1 piece of gold armor to prevent Piglins from aggroing (they still aggro if you open chests/barrels or mine gold ore near them).",
+        "Bring fire resistance potion or cobble blocks (Ghast-proof), flint-and-steel (re-light portal), bow/shield, and bed-safe awareness (NEVER sleep in Nether — explodes!).",
+        "Fortress (usually east-west bias) yields Blaze Rods (6-8 minimum for brewing + Eye of Ender) and Wither Skeleton Skulls.",
+        "Bastion Remnants yield Netherite Upgrade Smithing Template, Pigstep, gilded loot, and Piglin Brutes (high melee damage, ignore gold armor — use bow/lava/shield)."
+      ],
+      "end": [
+        "Stronghold triangulation: throw 1 Eye of Ender, record direction, walk ~300 blocks laterally, throw again, follow intersection.",
+        "Pre-gear for Ender Dragon: slow-falling potions (huge safety net), water bucket (push Endermen back / negate fall), carved pumpkin optional, bow + arrows (or snowballs) for End Crystals, iron/diamond pickaxe for caged crystals.",
+        "Destroy ALL End Crystals (shoot uncaged; pillar/dig out iron-barred cages) before DPSing Dragon; melee head during center bedrock perch (or careful bed-explosions standing behind a block).",
+        "End Cities / End Ships: use Outer End Gateway pearl throw, bridge cautiously or bring chorus fruit + blocks; grab Elytra inside Ship frame and loot Shulker Shells for Shulker Boxes."
+      ],
+      "pitfalls": [
+        "Trying to sleep in Nether or End (lethal 5-power explosion).",
+        "Not recording Nether portal Overworld coordinates and losing the return path.",
+        "Opening containers near Piglins (even hoppers/barrels trigger aggro)."
+      ]
+    },
+    "villagers": {
+      "title": "Villager Trading, Breeding, Curing & Iron Farms",
+      "category": "vanilla",
+      "summary": "Lock trades carefully, use lecterns for Mending/Efficiency books, and cure zombie villagers for massive emerald discounts.",
+      "mechanics": [
+        "Workstation binding: Librarian (Lectern), Farmer (Composter), Fletcher (Fletching Table — 32 sticks -> 1 emerald!), Toolsmith/Weaponsmith/Armorer (Smithing Table/Grindstone/Blast Furnace), Cleric (Brewing Stand), Mason (Stonecutter).",
+        "Reroll loop: place/break workstation near an UNTRADED villager until desired trade appears (e.g. Mending <= 18 emeralds). Once traded once, profession and trades lock permanently.",
+        "Breeding: 2 villagers + 3 beds (1 spare with 2 air blocks above) + food (12 carrots/potatoes/beetroots or 3 bread each).",
+        "Curing discount: on Hard difficulty 100% of killed villagers convert to Zombie Villagers (Normal 50%, Easy 0%). Splash Weakness potion + right-click Golden Apple -> wait 3-5 min for huge permanent discount.",
+        "Restocking: villagers need access to their linked workstation and restock up to twice per MC day.",
+        "OalgoCraft bonus: easy_villagers adds compact Iron Farm and Auto Trader blocks (Age gated; check JEI)."
+      ],
+      "pitfalls": [
+        "Attempting villager zombie-conversion on Easy difficulty (villager dies 100%).",
+        "Breaking beds or leaving no torches around trading hall (zombies or bad spawns wipe stock)."
+      ]
+    },
+    "redstone": {
+      "title": "Redstone Basics & Automation Logic",
+      "category": "vanilla",
+      "summary": "Digital/analog signal levels 0-15 power blocks, doors, droppers, hoppers, and farms. Essential even in modded factories.",
+      "concepts": [
+        "Signal strength: 0 (off) to 15 (full). Redstone dust loses 1 strength per block. Use Repeaters (boost back to 15 + 1-4 redstone-tick delay = 2-8 game ticks) to extend and isolate one-way flow.",
+        "Hard vs Soft power: Repeaters/Comparators/Levers/Torches HARD-power opaque blocks (can drive adjacent dust); Redstone dust only SOFT-powers opaque blocks (drives adjacent components/repeaters, not dust).",
+        "Transparent blocks (glass, slabs, glowstone) prevent cutting circuits diagonally when going up; dust travels up onto glass/slabs but NOT downward.",
+        "Comparator: Compare mode (front torch off, passes back if back >= side) vs Subtract mode (front torch on, outputs max(0, back - max(left, right))); also reads container fullness (1-15).",
+        "Observer: emits a 1-redstone-tick (2 game tick) pulse on any block-state update on its face.",
+        "Quasi-connectivity (Java): Pistons, Sticky Pistons, Droppers, Dispensers activate if powered like the top half of a door (space 1 above) once they receive a block update.",
+        "Standard Impulse Item Sorter: Comparator out of sideways Hopper -> 3 dust -> Repeater into block holding Redstone Torch locking Hopper below. Put 41 target items + 4 renamed filler items (1 each) in sorter hopper (overflow-safe)."
+      ],
+      "pitfalls": [
+        "Putting un-renamed filler items in a hopper sorter lets stray items break the filter.",
+        "Placing redstone dust next to powered hoppers accidentally locks them permanently.",
+        "Forgetting a chunk loader causes long-distance redstone clocks to stall when player leaves."
+      ]
+    }
+  },
+  "districts": {
+    "D1": {
+      "title": "Create Core, Addons & Community Contraptions",
+      "mods": [
+        "create",
+        "createaddition",
+        "createdieselgenerators",
+        "createnuclear",
+        "create_new_age",
+        "create_connected",
+        "sliceanddice",
+        "create_enchantment_industry",
+        "create_mechanical_extruder",
+        "createsifter",
+        "create_power_loader",
+        "createutilities"
+      ],
+      "schematics": [
+        "d1_create_core_factory",
+        "d1_create_addons_energy",
+        "d1_create_addons_extra",
+        "d1_comm_anaxios_steam_engine_9",
+        "d1_comm_tebukuro_steam_engine",
+        "d1_comm_vf3d_irongen_1500hr",
+        "d1_comm_vf3d_compact_ore_proc",
+        "d1_comm_zwer_goldgen7",
+        "d1_comm_zwer_cog_factory",
+        "d1_comm_zwer_bread_factory",
+        "d1_comm_anaxios_andesite_farm",
+        "d1_comm_anaxios_lava_prod",
+        "d1_comm_gustoon_sorter",
+        "d1_comm_sora_crusher_max",
+        "d1_comm_zwer_sand_gen"
+      ],
+      "primary_proof": [
+        "kinetic",
+        "item_delta",
+        "energy_delta"
+      ]
+    },
+    "D2": {
+      "title": "Mekanism Core, Generators, Extras & Compact Mekanism",
+      "mods": [
+        "mekanism",
+        "mekanismgenerators",
+        "mekanism_extras",
+        "compactmekanismmachinesplus"
+      ],
+      "schematics": [
+        "d2_mekanism_core_factory",
+        "d2_mekanism_extras_endgame"
+      ],
+      "primary_proof": [
+        "item_delta",
+        "energy_delta"
+      ]
+    },
+    "D3": {
+      "title": "Applied Energistics 2 & Addons",
+      "mods": [
+        "ae2",
+        "extendedae",
+        "advanced_ae",
+        "megacells"
+      ],
+      "schematics": [
+        "d3_ae2_core_automation",
+        "d3_ae2_addons_showcase"
+      ],
+      "primary_proof": [
+        "me_online",
+        "item_delta"
+      ]
+    },
+    "D4": {
+      "title": "Refined Storage & Mekanism Integration",
+      "mods": [
+        "refinedstorage",
+        "refinedstorage_mekanism_integration"
+      ],
+      "schematics": [
+        "d4_refined_storage_factory"
+      ],
+      "primary_proof": [
+        "item_delta"
+      ]
+    },
+    "D5": {
+      "title": "Immersive Engineering, Petroleum & Tech",
+      "mods": [
+        "immersiveengineering",
+        "immersivepetroleum",
+        "immersivetech"
+      ],
+      "schematics": [
+        "d5_immersive_engineering_factory",
+        "d5_immersive_addons_formed"
+      ],
+      "primary_proof": [
+        "energy_delta",
+        "item_delta",
+        "multiblock"
+      ]
+    },
+    "D6": {
+      "title": "Industrial Foregoing",
+      "mods": [
+        "industrialforegoing"
+      ],
+      "schematics": [
+        "d6_industrial_foregoing_factory"
+      ],
+      "primary_proof": [
+        "energy_delta",
+        "fluid_delta"
+      ]
+    },
+    "D7": {
+      "title": "Oritech",
+      "mods": [
+        "oritech"
+      ],
+      "schematics": [
+        "d7_oritech_ore_processing",
+        "d7_oritech_foundry_assembler",
+        "d7_oritech_power_plant"
+      ],
+      "primary_proof": [
+        "item_delta",
+        "energy_delta"
+      ],
+      "note": "Oritech machines require 1-2 right-clicks on core block to assemble multiblock frames!"
+    },
+    "D8": {
+      "title": "Ender IO",
+      "mods": [
+        "enderio"
+      ],
+      "schematics": [
+        "d8_enderio_power_station",
+        "d8_enderio_smelter_sagmill",
+        "d8_enderio_machines_lineup"
+      ],
+      "primary_proof": [
+        "energy_delta",
+        "item_delta"
+      ]
+    },
+    "D9": {
+      "title": "Powah!",
+      "mods": [
+        "powah"
+      ],
+      "schematics": [
+        "d9_powah_nitro_reactor",
+        "d9_powah_thermo_furnator_solar",
+        "d9_powah_energizing_setup"
+      ],
+      "primary_proof": [
+        "energy_delta"
+      ]
+    },
+    "D10": {
+      "title": "PneumaticCraft: Repressurized",
+      "mods": [
+        "pneumaticcraft"
+      ],
+      "schematics": [
+        "d10_pnc_pressure_chamber",
+        "d10_pnc_compressors_charging",
+        "d10_pnc_refinery_thermo"
+      ],
+      "primary_proof": [
+        "pressure"
+      ]
+    },
+    "D11": {
+      "title": "Extreme Reactors (BigReactors)",
+      "mods": [
+        "bigreactors"
+      ],
+      "schematics": [
+        "d11_bigreactors_basic_reactor",
+        "d11_bigreactors_basic_turbine"
+      ],
+      "primary_proof": [
+        "multiblock",
+        "energy_delta"
+      ]
+    },
+    "D12": {
+      "title": "Logistics: SFM, Flux Networks, Pipez, XNet & Modular Routers",
+      "mods": [
+        "sfm",
+        "fluxnetworks",
+        "pipez",
+        "xnet",
+        "modularrouters"
+      ],
+      "schematics": [
+        "d12_sfm_smelting_factory",
+        "d12_fluxnetworks_pipez_hub",
+        "d12_xnet_routers_utilities"
+      ],
+      "primary_proof": [
+        "item_delta",
+        "energy_delta"
+      ]
+    },
+    "D13": {
+      "title": "Resource Farming: Iron Furnaces, Botany Pots, Mystical Agriculture, Productive Bees & Storage",
+      "mods": [
+        "ironfurnaces",
+        "botanypots",
+        "botanypotstiers",
+        "mysticalagriculture",
+        "mysticalagradditions",
+        "productivebees",
+        "compactmachines",
+        "sophisticatedstorage",
+        "functionalstorage",
+        "storagedrawers",
+        "easy_mob_farm",
+        "easy_villagers"
+      ],
+      "schematics": [
+        "d13_ironfurnaces_storage_vault",
+        "d13_botanypots_tiered_farm",
+        "d13_mystical_agriculture_farm",
+        "d13_bees_mobfarm_compact"
+      ],
+      "primary_proof": [
+        "item_delta"
+      ]
+    },
+    "D14": {
+      "title": "Computing, Utilities & Endgame (CC:Tweaked, RFTools, Draconic, Avaritia, Tinkers)",
+      "mods": [
+        "computercraft",
+        "advancedperipherals",
+        "cccbridge",
+        "rftoolsutility",
+        "rftoolsbase",
+        "rftoolsbuilder",
+        "draconicevolution",
+        "avaritia",
+        "extendedcrafting",
+        "tconstruct"
+      ],
+      "schematics": [
+        "d14_computercraft_peripherals",
+        "d14_rftools_storage_networks",
+        "d14_draconic_evolution_core",
+        "d14_avaritia_extended_tinkers"
+      ],
+      "primary_proof": [
+        "energy_delta",
+        "item_delta",
+        "multiblock"
+      ]
+    }
+  },
+  "mods": {
+    "create": {
+      "title": "Create (+ Major Addons)",
+      "category": "tech",
+      "district": "D1",
+      "age": 8,
+      "namespaces": [
+        "create",
+        "createaddition",
+        "createdieselgenerators",
+        "createnuclear",
+        "create_new_age",
+        "create_connected",
+        "sliceanddice",
+        "create_enchantment_industry",
+        "create_mechanical_extruder",
+        "createsifter",
+        "create_power_loader",
+        "createutilities"
+      ],
+      "aliases": [
+        "create_mod",
+        "kinetic",
+        "create_addons"
+      ],
+      "summary": "Rotational-power kinetic automation: Stress Units (SU) capacity vs RPM speed. Drives crushing, pressing, mixing, washing/haunting/smelting via encased fans, trains, contraptions, and steam boilers.",
+      "power_system": "Rotational kinetic power (RPM speed, SU capacity). Overstressing halts the whole connected network until SU capacity rises (Water Wheels, Windmills, Steam Boilers, or Creative Motor) or speed drops via Gear Ratio / Rotation Speed Controller.",
+      "transport": "Belts, Chutes/Smart Chutes, Andesite/Brass Funnels & Tunnels, Mechanical Arms, Fluid Pipes + Mechanical Pumps (arrow direction!), Depot, Trains/Vaults.",
+      "key_blocks": [
+        "create:shaft",
+        "create:cogwheel",
+        "create:large_cogwheel",
+        "create:gearbox",
+        "create:clutch",
+        "create:gearshift",
+        "create:rotation_speed_controller",
+        "create:mechanical_press",
+        "create:mechanical_mixer",
+        "create:basin",
+        "create:crushing_wheel",
+        "create:encased_fan",
+        "create:depot",
+        "create:belt",
+        "create:spout",
+        "create:deployer",
+        "create:mechanical_arm",
+        "create:andesite_funnel",
+        "create:brass_funnel",
+        "create:andesite_tunnel",
+        "create:brass_tunnel",
+        "create:fluid_tank",
+        "create:fluid_pipe",
+        "create:mechanical_pump",
+        "create:blaze_burner",
+        "create:steam_engine",
+        "create:item_vault",
+        "create:stressometer",
+        "create:speedometer",
+        "create:schematic_table",
+        "create:schematicannon",
+        "create:andesite_casing",
+        "create:brass_casing"
+      ],
+      "multiblocks": [
+        "Steam Boiler: Fluid Tank grid (1x1 to 3x3 base, tall stack) + Blaze Burners underneath (heated/superheated fuelLevel 1-2) + Mechanical Pump pushing water + Steam Engine(s) on side wall + Shaft out of engine. Up to level 9+ (see d1_comm_anaxios_steam_engine_9).",
+        "Crushing Wheels: Pair of opposing crushing wheels with 1-block gap rotating INWARD toward center; feed top, collect bottom.",
+        "Blaze Burner Mixing: Mechanical Mixer positioned 2 blocks above a Basin with Blaze Burner immediately below the Basin."
+      ],
+      "gui_workflow": [
+        "Most Create tuning is diegetic (hold Wrench to rotate/pickup, scroll filter slots on Brass Funnels/Smart Chutes/Tunnels/Rotation Speed Controller, hold Goggles to see SU/RPM/fluid levels).",
+        "Schematic Table writes/reads .nbt blueprints from schematics/ folder onto Empty Schematics; Schematicannon prints them using gunpowder + chests of BOM materials."
+      ],
+      "progression_steps": [
+        "Andesite Alloy (andesite + iron/zinc nuggets) -> Water Wheels -> Mechanical Press (Iron/Brass/Copper Sheets) -> Mixer + Basin (Andesite Alloy cheaper + Brass).",
+        "Deployer + Brass Funnel + Precision Mechanism -> Brass age -> Crushing Wheels, Rotation Speed Controller, Steam Boiler, Mechanical Arm, Smart Logistics."
+      ],
+      "pitfalls": [
+        "One wrong cog ratio or un-reversed Gearbox causes the entire line to freeze with 'Overstressed' or spin backwards (Crushing Wheels eject upward instead of down!).",
+        "Mechanical Pump has a directional arrow and limited pipe range (16 blocks per pump).",
+        "Brass/Andesite Funnels filter only on Brass tier; Andesite Funnels move whole stacks/unfiltered.",
+        "In Basin recipes (e.g., Brass Ingot), ensure Blaze Burner is actually heated (coal/blaze cake) — empty burners don't trigger heated recipes.",
+        "When verifying Create contraptions, check 'kinetic' (non-zero RPM/BE) or output 'item_delta' on Depot/Barrel."
+      ],
+      "addons": {
+        "createaddition": {
+          "title": "Create Crafts & Additions",
+          "age": 9,
+          "namespaces": [
+            "createaddition"
+          ],
+          "key_blocks": [
+            "createaddition:alternator",
+            "createaddition:electric_motor",
+            "createaddition:rolling_mill"
+          ],
+          "notes": "Bridges Create SU <-> Forge Energy (FE). Alternator converts RPM into FE; Electric Motor converts FE into RPM; Rolling Mill produces wires and rods (e.g., brass_rod). Connectors/wires transfer FE between poles."
+        },
+        "createdieselgenerators": {
+          "title": "Create: Diesel Generators",
+          "age": 8,
+          "namespaces": [
+            "createdieselgenerators"
+          ],
+          "key_blocks": [
+            "createdieselgenerators:diesel_engine",
+            "createdieselgenerators:basin_lid"
+          ],
+          "notes": "Ferment plants with Basin Lid to make ethanol/plant oil, refine crude oil to biodiesel/diesel/gasoline, burn in Modular/Huge/Normal Diesel Engines for high SU kinetic power."
+        },
+        "createnuclear": {
+          "title": "Create: Nuclear",
+          "age": 10,
+          "namespaces": [
+            "createnuclear"
+          ],
+          "key_blocks": [
+            "createnuclear:reactor_casing",
+            "createnuclear:reactor_controller",
+            "createnuclear:reactor_core"
+          ],
+          "notes": "Fission reactor multiblock driven by uranium/graphite patterns and water cooling; produces massive SU for late industrial/atomic factories. Watch heat/radiation telemetry."
+        },
+        "create_new_age": {
+          "title": "Create: New Age",
+          "age": 9,
+          "namespaces": [
+            "create_new_age"
+          ],
+          "key_blocks": [
+            "create_new_age:generator_coil",
+            "create_new_age:carbon_brushes",
+            "create_new_age:netherite_magnet"
+          ],
+          "notes": "Electromagnetic generator: surround spinning Generator Coil with Magnet blocks (tiered Iron -> Redstone -> Fluxuated -> Netherite), attach Carbon Brushes on axis to extract FE."
+        },
+        "create_connected": {
+          "title": "Create: Connected",
+          "age": 8,
+          "namespaces": [
+            "create_connected"
+          ],
+          "key_blocks": [
+            "create_connected:overstress_clutch",
+            "create_connected:parallel_gearbox",
+            "create_connected:six_way_gearbox"
+          ],
+          "notes": "Adds compact kinetic routing (6-way/parallel gearboxes), Overstress Clutch (auto-disconnects overloaded branches instead of halting main boiler), Linked Transmitter/Freewheel/Sequenced Pulse Gearshift."
+        },
+        "sliceanddice": {
+          "title": "Create: Slice & Dice",
+          "age": 8,
+          "namespaces": [
+            "sliceanddice"
+          ],
+          "key_blocks": [
+            "sliceanddice:slicer"
+          ],
+          "notes": "Bridges Create and Farmer's Delight: Slicer cuts crops/food automatically using knife/cutting-board logic; Sprinkler automates irrigation."
+        },
+        "create_enchantment_industry": {
+          "title": "Create: Enchantment Industry",
+          "age": 8,
+          "namespaces": [
+            "create_enchantment_industry"
+          ],
+          "key_blocks": [
+            "create_enchantment_industry:blaze_enchanter",
+            "create_enchantment_industry:blaze_forger",
+            "create_enchantment_industry:mechanical_grindstone"
+          ],
+          "notes": "Automates liquid XP (Experience Nuggets/Disenchanter/Grindstone), Blaze Enchanter (superheated hyper-enchanting above max vanilla levels!), Blaze Forger (combines enchanted items/books), and Printer for book copying."
+        },
+        "extra_create_utilities": {
+          "title": "Extruder, Sifter, Power Loader & Utilities",
+          "age": 8,
+          "namespaces": [
+            "create_mechanical_extruder",
+            "createsifter",
+            "create_power_loader",
+            "createutilities"
+          ],
+          "key_blocks": [
+            "create_mechanical_extruder:mechanical_extruder",
+            "createsifter:brass_sifter",
+            "create_power_loader:brass_chunk_loader",
+            "createutilities:void_motor",
+            "createutilities:void_chest",
+            "createutilities:void_battery"
+          ],
+          "notes": "Mechanical Extruder generates infinite stone/cobble/basalt/obsidian when flanked by fluid blocks. Brass Sifter sifts gravel/sand/dust into ores. Brass Chunk Loader keeps spinning contraptions loaded. Void Motor/Chest/Battery transmit kinetics/items/FE wirelessly by frequency."
+        }
+      }
+    },
+    "mekanism": {
+      "title": "Mekanism (+ Generators, Extras & Compact Mekanism)",
+      "category": "tech",
+      "district": "D2",
+      "age": 10,
+      "namespaces": [
+        "mekanism",
+        "mekanismgenerators",
+        "mekanism_extras",
+        "compactmekanismmachinesplus"
+      ],
+      "aliases": [
+        "mek",
+        "mekgenerators",
+        "mekextras",
+        "mekanism_extras",
+        "compactmekanism"
+      ],
+      "summary": "Core Atomic-Age tech pillar: FE power, chemical/gas networks, up to 5x ore processing, Digital Miner, MekaSuit, Fission/Fusion/SPS, and Naquadah Reactors (Extras).",
+      "power_system": "FE (internally Joules; auto-converts at Universal Cable / Energy Cube). Early power: Heat/Solar/Wind -> Bio -> Gas-Burning Generator (Ethylene!). Mid/late: Fission Reactor + Turbine -> Fusion Reactor -> Naquadah Reactor.",
+      "transport": "Tiered Pipes (Basic -> Advanced -> Elite -> Ultimate): Universal Cables (FE), Mechanical Pipes (fluids), Pressurized Tubes (chemicals/gases — MC 26.4 unified chemical API!), Logistical Transporters (items), Thermodynamic Conductors (heat). Configure colors/push-pull with Configurator (Shift+Scroll mode).",
+      "key_blocks": [
+        "mekanism:metallurgic_infuser",
+        "mekanism:enrichment_chamber",
+        "mekanism:crusher",
+        "mekanism:energized_smelter",
+        "mekanism:electrolytic_separator",
+        "mekanism:chemical_infuser",
+        "mekanism:chemical_dissolution_chamber",
+        "mekanism:combiner",
+        "mekanism:digital_miner",
+        "mekanism:creative_energy_cube",
+        "mekanismgenerators:gas_burning_generator",
+        "mekanismgenerators:solar_generator",
+        "mekanismgenerators:wind_generator",
+        "mekanism_extras:absolute_energy_cube",
+        "mekanism_extras:supreme_energy_cube",
+        "mekanism_extras:cosmic_energy_cube",
+        "mekanism_extras:infinite_energy_cube",
+        "mekanism_extras:naquadah_reactor_controller",
+        "mekanism_extras:naquadah_reactor_casing",
+        "mekanism_extras:naquadah_reactor_port",
+        "compactmekanismmachinesplus:compact_thermoelectric_boiler",
+        "compactmekanismmachinesplus:compact_sps",
+        "compactmekanismmachinesplus:compact_fusion_reactor"
+      ],
+      "gui_workflow": [
+        "EVERY Mekanism machine has Side Config (top-left button in GUI) separately for Items, Energy, Fluids, and Chemicals (Input=Red, Output=Blue, Input/Output=Purple, Extra=Yellow, None=Grey) PLUS Auto-Eject toggle!",
+        "Slot colors in GUI match Side Config colors; machines will NOT accept/eject items unless the touching face color matches and Auto-Eject is enabled (if outputting directly into chests/barrels)."
+      ],
+      "progression_steps": [
+        "Metallurgic Infuser (Coal + Iron -> Steel Dust -> Steel Casing; Redstone + Iron -> Infused Alloy; Diamond/Obsidian -> Reinforced/Atomic Alloys).",
+        "Enrichment Chamber (2x ore + enriched redstone/carbon/diamond = 8x infusion efficiency!).",
+        "Ore multiplication: 2x (Enrichment) -> 3x (Purification + Oxygen) -> 4x (Chemical Injection + Hydrogen Chloride) -> 5x (Chemical Dissolution + Sulfuric Acid + Washer + Crystallizer).",
+        "Energy ladder: Wind/Solar -> Electrolytic Separator (Hydrogen) -> PRC (Ethylene -> Gas-Burning Gen) -> Fission -> Industrial Turbine -> SPS (Antimatter) -> MekaSuit -> Fusion -> Mekanism Extras (Absolute/Supreme/Cosmic/Infinite cubes & Naquadah Reactor)."
+      ],
+      "pitfalls": [
+        "Forgetting Side Config + Auto-Eject = ON (machines sit full and never output into adjacent barrel).",
+        "Note in Mekanism NBT/MC 26.4: `component_config` uses `chemicals` (unified gas/infuse/pigment/slurry) and `ChemicalTanks` rather than legacy separate GasTanks.",
+        "Fission Reactor running dry of water/sodium coolant melts down and irradiates chunks (keep Geiger Counter / Hazmat Suit and automatic redstone cutoff via Logic Adapter!).",
+        "Enriching Redstone/Carbon/Diamond before putting in Metallurgic Infuser multiplies yield 8x — never feed raw dust late-game."
+      ],
+      "addons": {
+        "mekanismgenerators": {
+          "title": "Mekanism Generators",
+          "age": 10,
+          "namespaces": [
+            "mekanismgenerators"
+          ],
+          "notes": "Solar, Advanced Solar, Wind, Heat, Bio, Gas-Burning Generator (Ethylene), Fission Reactor, Industrial Turbine, Fusion Reactor."
+        },
+        "mekanism_extras": {
+          "title": "Mekanism Extras",
+          "age": 12,
+          "namespaces": [
+            "mekanism_extras"
+          ],
+          "notes": "Tiers above Ultimate: Absolute -> Supreme -> Cosmic -> Infinite energy cubes/cables/tiers, plus Naquadah Reactor multiblock."
+        },
+        "compactmekanismmachinesplus": {
+          "title": "Compact Mekanism Machines Plus",
+          "age": 12,
+          "namespaces": [
+            "compactmekanismmachinesplus"
+          ],
+          "notes": "Single-block lag-free equivalents of Thermoelectric Boiler, SPS, and Fusion Reactor — huge FPS/TPS win!"
+        }
+      }
+    },
+    "ae2": {
+      "title": "Applied Energistics 2 (+ ExtendedAE, AdvancedAE, MEGA Cells)",
+      "category": "tech",
+      "district": "D3",
+      "age": 11,
+      "namespaces": [
+        "ae2",
+        "extendedae",
+        "advanced_ae",
+        "megacells"
+      ],
+      "aliases": [
+        "applied_energistics",
+        "me_network",
+        "extendedae",
+        "advanced_ae",
+        "megacells"
+      ],
+      "summary": "Channel-based digital storage and recursive autocrafting backbone for Futuristic/Cosmic Age. Supports items, fluids, chemicals (via AppMek), and massive parallel crafting.",
+      "power_system": "AE units (1 FE = 0.5 AE; plug FE into ae2:energy_acceptor or directly into ae2:controller). Add Energy Cells / MEGA Energy Cells to handle burst crafting power spikes.",
+      "transport": "Fluix/Colored Smart/Dense Cables. Regular cables carry 8 channels, Dense cables carry 32 channels (directly off Controller face). Use P2P Tunnels (ME/FE/Fluid/Item) to multiplex 32 channels down 1 dense line. Note: colored cables do NOT connect to differently colored cables (Fluix connects to all).",
+      "key_blocks": [
+        "ae2:controller",
+        "ae2:drive",
+        "ae2:energy_acceptor",
+        "ae2:inscriber",
+        "ae2:charger",
+        "ae2:growth_accelerator",
+        "ae2:flawless_budding_quartz",
+        "ae2:64k_crafting_storage",
+        "ae2:crafting_accelerator",
+        "extendedae:ex_drive",
+        "extendedae:ex_pattern_provider",
+        "extendedae:ex_molecular_assembler",
+        "extendedae:ex_charger",
+        "extendedae:crystal_assembler",
+        "advanced_ae:adv_pattern_provider",
+        "advanced_ae:quantum_core",
+        "advanced_ae:reaction_chamber",
+        "megacells:256m_crafting_storage",
+        "megacells:mega_crafting_unit",
+        "megacells:mega_energy_cell"
+      ],
+      "multiblocks": [
+        "ME Controller: connected cube/frame max 7x7x7 (each face yields 32 channels; online blockstate is ae2:controller[state=online]). NEVER form two separate Controller multiblocks touching each other.",
+        "Crafting CPU: solid cuboid of Crafting Storage + Crafting Co-Processing Units (+ MEGA Crafting Unit). No air gaps inside.",
+        "Molecular Assembler matrix: checkerboard Pattern Providers touching Molecular Assemblers for max throughput."
+      ],
+      "gui_workflow": [
+        "Inscriber: place press in top/bottom slot (e.g., ae2:silicon_press) + input in center; enable Auto-Export ('YES') to eject printed circuits.",
+        "ME Drive: insert Item/Fluid/Chemical Storage Cells (watch BYTE AND TYPE limits — 63 distinct types max on standard AE2 cells! Store bulk singles in Functional Storage Drawers via Storage Bus!).",
+        "Autocrafting: encode Processing/Crafting Patterns at Pattern Encoding Terminal -> insert into Pattern Provider facing Molecular Assembler (crafting) or machine input (processing). Middle-click in Terminal to request craft."
+      ],
+      "progression_steps": [
+        "Find Meteorites -> collect all 4 Inscriber Presses (Logic, Calculation, Engineering, Silicon) + Flawless Budding Certus Quartz (silk-touch? No, move with Spatial IO/Cardboard Box!).",
+        "Grow Certus + Charger (Charged Certus) -> Fluix Crystal -> Inscriber processors -> Energy Acceptor + Drive + Crafting Terminal -> ME Controller -> Autocrafting CPUs -> ExtendedAE / AdvancedAE / MEGA Cells."
+      ],
+      "pitfalls": [
+        "Exceeded 8 channels on regular cable or 32 on dense cable -> devices silently go 'Device Missing Channel' (use Smart Cables to visually count active channel stripes!).",
+        "Forgetting quartz fiber to power a subnetwork without merging channels.",
+        "Filling 64k cells with 63 unique NBT-tagged mob drops wastes bytes — always route unstackables/NBT gear to an external Armory/Chest or high-priority Storage Bus, and bulk items to Drawers.",
+        "Two touching controllers outside 7x7x7 or branching loops turn controller red ('Conflicting' / offline).",
+        "In MC 26.4 JEI, ae2:core plugin may log a non-fatal StackItemAccess warning — AE2 crafting itself works normally."
+      ],
+      "addons": {
+        "extendedae": {
+          "title": "ExtendedAE",
+          "age": 12,
+          "namespaces": [
+            "extendedae"
+          ],
+          "notes": "Higher-capacity drives (ex_drive), pattern providers (ex_pattern_provider), parallel assemblers (ex_molecular_assembler), ex_charger, crystal_assembler. Keybind: viewpattern."
+        },
+        "advanced_ae": {
+          "title": "AdvancedAE",
+          "age": 12,
+          "namespaces": [
+            "advanced_ae"
+          ],
+          "notes": "Directional Adv Pattern Provider (routes ingredients to exact machine sides!), Reaction Chamber, Quantum Core/Armor."
+        },
+        "megacells": {
+          "title": "MEGA Cells",
+          "age": 12,
+          "namespaces": [
+            "megacells"
+          ],
+          "notes": "1M-256M storage/crafting cells (e.g., megacells:256m_crafting_storage), MEGA Crafting Unit, MEGA Energy Cell."
+        }
+      }
+    },
+    "refinedstorage": {
+      "title": "Refined Storage (+ Mekanism Integration)",
+      "category": "tech",
+      "district": "D4",
+      "age": 9,
+      "namespaces": [
+        "refinedstorage",
+        "refinedstorage_mekanism_integration"
+      ],
+      "aliases": [
+        "rs",
+        "rs2",
+        "refined_storage"
+      ],
+      "summary": "Channel-free digital storage alternative to AE2 (unlocks earlier at Age 9 Electrical!). Simple cable graph, zero type limits per disk, easy autocrafting.",
+      "power_system": "FE directly into refinedstorage:controller (or creative_controller). Every connected block adds small continuous FE/t drain.",
+      "transport": "refinedstorage:cable links everything (no channel limit!). Importer pulls into network, Exporter pushes out, External Storage bridges chests/drawers/barrels.",
+      "key_blocks": [
+        "refinedstorage:creative_controller",
+        "refinedstorage:disk_drive",
+        "refinedstorage:64k_storage_block",
+        "refinedstorage:cable",
+        "refinedstorage:grid",
+        "refinedstorage:crafting_grid",
+        "refinedstorage:importer",
+        "refinedstorage:interface",
+        "refinedstorage:external_storage",
+        "refinedstorage:autocrafter",
+        "refinedstorage_mekanism_integration:creative_chemical_storage_block"
+      ],
+      "gui_workflow": [
+        "Insert Storage Disks into Disk Drive; use Storage Blocks (e.g., 64k_storage_block) directly on cables without a drive if preferred.",
+        "Patterns created in Pattern Grid -> place in Autocrafter pointing at machine face (for processing) or standalone (for crafting); Speed + Stack upgrades dramatically accelerate Importer/Exporter."
+      ],
+      "pitfalls": [
+        "No channel limit does NOT mean infinite free storage — NBT-heavy items still bloat chunk/disk save files; filter weapons/armor out.",
+        "Forgetting to set Priority higher on External Storage connected to Drawer Controller causes new items to dump into disks instead of drawers.",
+        "Two Controllers on the same cable line conflict; use exactly one Controller per network."
+      ]
+    },
+    "immersiveengineering": {
+      "title": "Immersive Engineering (+ Petroleum & Tech)",
+      "category": "tech",
+      "district": "D5",
+      "age": 8,
+      "namespaces": [
+        "immersiveengineering",
+        "immersivepetroleum",
+        "immersivetech"
+      ],
+      "aliases": [
+        "ie",
+        "immersive",
+        "immersivepetroleum",
+        "immersivetech",
+        "ip",
+        "it"
+      ],
+      "summary": "Dieselpunk realistic-scale multiblock engineering: overhead wire networks (LV/MV/HV), Coke Oven, Blast Furnace, Metal Press, Crusher, Excavator, and oil refining.",
+      "power_system": "IF/FE via hanging copper/electrum/steel wires strung between Wire Connectors (transfer I/O) and Wire Relays (junctions). Tier limits: LV (256 FE/t), MV (1024 FE/t), HV (4096 FE/t). Early gen: Water Wheel, Windmill, Thermoelectric Generator (hot+cold sides e.g. lava/uranium + ice/water), Diesel Generator.",
+      "transport": "Conveyor Belts (items; dropping/extracting), Fluid Pipes (pressurized by Pump), Item Routers, Overhead Wires (power).",
+      "key_blocks": [
+        "immersiveengineering:cokebrick",
+        "immersiveengineering:blastbrick_reinforced",
+        "immersiveengineering:alloybrick",
+        "immersiveengineering:connector_lv",
+        "immersiveengineering:connector_lv_relay",
+        "immersiveengineering:connector_mv",
+        "immersiveengineering:connector_mv_relay",
+        "immersiveengineering:connector_hv",
+        "immersiveengineering:connector_hv_relay",
+        "immersiveengineering:capacitor_creative"
+      ],
+      "multiblocks": [
+        "Build exact 3D pattern from Engineer's Manual (manual right-click or holographic projector!), then RIGHT-CLICK the designated trigger block with Engineer's Hammer to FORM the multiblock (verified via proof_type 'multiblock').",
+        "Alloy Kiln: 2x2x2 Alloy Bricks -> hammer center face.",
+        "Coke Oven: 3x3x3 Coke Bricks -> hammer center face (makes Coal Coke + Creosote Oil for Treated Wood).",
+        "Improved Blast Furnace: 3x3x3 Reinforced Blast Bricks + Hopper top -> hammer front center (makes Steel!).",
+        "Metal Press: Steel Scaffolding + Piston + Conveyor Belts + Redstone Engineering Block -> hammer Piston (d5_immersive_addons_formed)."
+      ],
+      "gui_workflow": [
+        "Always check the Engineer's Manual for exact multiblock trigger block face and hammer-formation layer.",
+        "Connectors go ON machine energy ports; Relays hang wires across distances (never connect wire directly to a non-connector)."
+      ],
+      "pitfalls": [
+        "Uninsulated LV/MV/HV wires electrocute players who walk through them (use Insulated Wires or string high overhead!).",
+        "Right-clicking the wrong block or facing with Engineer's Hammer won't form the multiblock — rotate structure or double-check scaffolding/engineering block variants.",
+        "Mixing LV connector on an MV/HV wire destroys/caps or refuses connection.",
+        "IE Keybind in OalgoCraft: Alt+S equips IE Magnet."
+      ],
+      "addons": {
+        "immersivepetroleum": {
+          "title": "Immersive Petroleum",
+          "age": 8,
+          "namespaces": [
+            "immersivepetroleum"
+          ],
+          "notes": "Core Sample Drill finds oil reservoirs -> Pumpjack extracts crude oil -> Distillation Tower cracks crude into Diesel, Gasoline, Naphtha, Bitumen -> Portable/Diesel Generators."
+        },
+        "immersivetech": {
+          "title": "Immersive Tech",
+          "age": 8,
+          "namespaces": [
+            "immersivetech"
+          ],
+          "notes": "High-output Solar Tower, Boiler, Steam Turbine, Alternator, Distiller — scales IE mid-game FE generation."
+        }
+      }
+    },
+    "industrialforegoing": {
+      "title": "Industrial Foregoing",
+      "category": "tech",
+      "district": "D6",
+      "age": 10,
+      "namespaces": [
+        "industrialforegoing"
+      ],
+      "aliases": [
+        "if",
+        "foregoing",
+        "latex",
+        "plastic"
+      ],
+      "summary": "Atomic-Age utility & farming automation: Latex -> Plastic machine frames, Dissolution Chamber, Laser Drill ore/ether mining, Mob Crusher/Slaughter Factory, Hydroponic Beds.",
+      "power_system": "FE directly into machines. Early gen: Pitiful Generator, Biofuel Generator, Mycelial Generators (Culinary, etc.).",
+      "transport": "External pipes/cables (Pipez, Mekanism, AE2, XNet, EnderIO). Configure I/O faces inside each machine's Side Config tab (Push/Pull/None).",
+      "key_blocks": [
+        "industrialforegoing:fluid_extractor",
+        "industrialforegoing:latex_processing_unit",
+        "industrialforegoing:dissolution_chamber",
+        "industrialforegoing:biofuel_generator",
+        "industrialforegoing:mycelial_culinary",
+        "industrialforegoing:mob_crusher",
+        "industrialforegoing:mob_slaughter_factory",
+        "industrialforegoing:hydroponic_bed",
+        "industrialforegoing:laser_drill",
+        "industrialforegoing:fluid_laser_base"
+      ],
+      "progression_steps": [
+        "Place Fluid Extractor facing a Log (Acacia gives most latex!) -> pipe Latex + Water + FE into Latex Processing Unit -> Tiny Dry Rubber -> Dry Rubber -> smelt into Plastic.",
+        "Craft Pity Machine Frame -> Dissolution Chamber (makes Simple/Advanced/Supreme frames using Latex/Pink Slime/Liquid Meat/Ether Gas!).",
+        "Mob Slaughter Factory makes Liquid Meat + Pink Slime; Mob Crusher makes Essence + mob drops.",
+        "Laser Drill pointing at Ore Laser Base (with colored Lens) generates infinite ores; Fluid Laser Base above a Wither in Stasis Chamber extracts Ether Gas."
+      ],
+      "pitfalls": [
+        "Fluid Extractor drains logs without needing power (faster with power); must be replenished with logs (use Block Placer or auto-tree system).",
+        "Dissolution Chamber locks up if the wrong fluid fills its internal tank — pump excess fluid out or dedicate separate chambers per fluid.",
+        "Machine range starts at 1x1x1 directly in front — insert Range Addon (+N radius) and Speed/Efficiency Addons inside Upgrade slots."
+      ]
+    },
+    "oritech": {
+      "title": "Oritech",
+      "category": "tech",
+      "district": "D7",
+      "age": 9,
+      "namespaces": [
+        "oritech"
+      ],
+      "aliases": [
+        "ori"
+      ],
+      "summary": "Industrial sci-fi tech mod featuring modular multiblock frame/addon machines, ore quadrupling, particle/atomic forging, ender lasers, and delivery drones.",
+      "power_system": "FE via oritech:energy_pipe. Generators: Basic Generator, Bio Generator, Fuel Generator, Lava Generator, Steam Engine, Solar/Reactor.",
+      "transport": "Oritech Energy/Item/Fluid pipes or any universal pipe (Pipez, Mekanism, XNet, SFM). Drone Port handles wireless point-to-point item/fluid delivery.",
+      "key_blocks": [
+        "oritech:pulverizer",
+        "oritech:centrifuge",
+        "oritech:foundry",
+        "oritech:assembler",
+        "oritech:atomic_forge",
+        "oritech:enderic_laser",
+        "oritech:drone_port",
+        "oritech:equipment_charger",
+        "oritech:basic_generator",
+        "oritech:bio_generator",
+        "oritech:fuel_generator",
+        "oritech:lava_generator",
+        "oritech:energy_pipe",
+        "oritech:creative_storage"
+      ],
+      "multiblocks": [
+        "CRITICAL MULTIBLOCK ASSEMBLY RULE: After placing an Oritech machine core and its surrounding machine core/frame blocks, you MUST RIGHT-CLICK THE MACHINE CORE BLOCK 1-2 TIMES (empty hand or wrench) to trigger multiblock assembly! Without these assembly clicks, the machine remains unformed and refuses to open its GUI or process items.",
+        "Verified schematic examples (d7_oritech_*): Pulverizer, Centrifuge, Fragment Forge, Foundry (alloys diamond + nickel), Assembler, Atomic Forge, Enderic Laser, Drone Port, Equipment Charger, Basic/Bio/Fuel/Lava Generators — ALL require assemble clicks (typically 1-2 right-clicks on core block; Foundry/Assembler face -X in D7)."
+      ],
+      "gui_workflow": [
+        "1. First right-click (sometimes 2) assembles the multiblock core + frame slots (particle/sound cue).",
+        "2. Subsequent right-click opens the machine GUI where addons, redstone mode, I/O faces, energy bar, and progress are visible.",
+        "3. Add Machine Extenders / Speed / Efficiency / Energy / Processing addons directly onto marked addon attachment slots around the frame."
+      ],
+      "pitfalls": [
+        "Skipping the 1-2 assembly right-clicks after placing/loading schematics — machine appears placed but sits inert forever.",
+        "Mismatching addon slot adjacency (extender blocks must connect orthogonally to a machine core or extender).",
+        "Keybind in OalgoCraft: key.oritech.augment_screen (unbound by default; bind if using cybernetic augmentations)."
+      ]
+    },
+    "enderio": {
+      "title": "Ender IO",
+      "category": "tech",
+      "district": "D8",
+      "age": 9,
+      "namespaces": [
+        "enderio"
+      ],
+      "aliases": [
+        "eio",
+        "ender_io"
+      ],
+      "summary": "Compact machines with tiered Capacitors, Alloy Smelter/SAG Mill, Slice'n'Splice, Soul Binder, and iconic multi-type Conduits fitting inside a single block space.",
+      "power_system": "FE via Capacitor Banks (Basic -> Double -> Vibrant) and Energy Conduits. Early gen: Stirling Generator (burns solid fuel), Photovoltaic Modules (solar).",
+      "transport": "Item, Fluid, Energy, and Redstone Conduits share the SAME block space! Configure Insert/Extract/Round-Robin/Channels (16 colors) on each face with Yeta Wrench.",
+      "key_blocks": [
+        "enderio:stirling_generator",
+        "enderio:vibrant_photovoltaic_module",
+        "enderio:vibrant_capacitor_bank",
+        "enderio:alloy_smelter",
+        "enderio:sag_mill",
+        "enderio:slice_and_splice",
+        "enderio:soul_binder",
+        "enderio:wired_charger",
+        "enderio:impulse_hopper"
+      ],
+      "gui_workflow": [
+        "Install a Capacitor (Basic / Double-Layer / Octadic) inside the bottom-left slot of EVERY machine — without a Capacitor, Ender IO machines refuse to operate!",
+        "Use the face-config gear button to toggle Push/Pull/Push-Pull/Disabled per side; Yeta Wrench toggles conduit visibility layers."
+      ],
+      "pitfalls": [
+        "Forgetting to put a Capacitor in a newly placed Alloy Smelter, SAG Mill, Stirling Gen, or Wired Charger (stays completely dead with zero error popup).",
+        "Forgetting Grinding Balls (flint / dark steel / end steel) in SAG Mill cuts ore yield and output bonuses.",
+        "In MC 26.4 JEI, EnderIOJEIRecipes.RECIPE_MAP may log a non-fatal warning; crafting works in-machine.",
+        "Keybinds in OalgoCraft: travel_staff, toggle_magnet (unbound by default)."
+      ]
+    },
+    "powah": {
+      "title": "Powah!",
+      "category": "tech",
+      "district": "D9",
+      "age": 9,
+      "namespaces": [
+        "powah"
+      ],
+      "aliases": [
+        "energizing",
+        "magmator",
+        "nitro_reactor"
+      ],
+      "summary": "Tiered FE generation, wireless Ender Cells/Gates, Energizing Orb crafting, and zero-explosion Reactor multiblocks across tiers: Starter -> Basic -> Hardened -> Blazing -> Niotic -> Spirited -> Nitro.",
+      "power_system": "FE directly. Generators: Solar Panel, Furnator (solid fuel), Magmator (lava!), Thermo Generator (heat block underneath like lava/blazing crystal block + water piped in = free passive FE!), Reactor (uraninite + coal + redstone + dry ice/water).",
+      "transport": "Energy Cables (tiered), Ender Cell + Ender Gate (wireless channel network across dimensions; insert Energy Cells into Ender Cell to increase wireless buffer!).",
+      "key_blocks": [
+        "powah:energizing_orb",
+        "powah:energizing_rod_nitro",
+        "powah:energy_cable_nitro",
+        "powah:energy_cell_starter",
+        "powah:energy_cell_nitro",
+        "powah:energy_cell_creative",
+        "powah:ender_cell_nitro",
+        "powah:furnator_nitro",
+        "powah:magmator_nitro",
+        "powah:blazing_crystal_block"
+      ],
+      "multiblocks": [
+        "Reactor: craft 36 Reactor blocks of one tier, hold right-click to auto-build a 3x4x3 Reactor multiblock! Feed Uraninite (fuel), water/coolant, optional Redstone/Coal/Dry Ice modifiers.",
+        "Energizing Setup: place 1 Energizing Orb + surround with 1-6 Energizing Rods facing the orb (rods powered by FE cables/cells; more rods = faster charging). Watch d9_powah_energizing_setup."
+      ],
+      "gui_workflow": [
+        "Thermo Generator gives huge passive FE when placed directly over powah:blazing_crystal_block (or magma/lava source) and supplied with water.",
+        "Wrench links/rotates cables and rods; Energy Cell GUI configures per-side I/O."
+      ],
+      "pitfalls": [
+        "Dropping multiple crafts worth of ingredients into an Energizing Orb at once stalls the orb — use comparator/redstone lock or AE2/RS blocking mode so only 1 recipe enters at a time!",
+        "Placing Energizing Rods >4 blocks from the Orb leaves them unlinked (use Wrench to verify link beam).",
+        "Putting zero Energy Cells inside an Ender Cell leaves wireless channel capacity at 0 FE."
+      ]
+    },
+    "pneumaticcraft": {
+      "title": "PneumaticCraft: Repressurized",
+      "category": "tech",
+      "district": "D10",
+      "age": 8,
+      "namespaces": [
+        "pneumaticcraft"
+      ],
+      "aliases": [
+        "pnc",
+        "pncr",
+        "pressure"
+      ],
+      "summary": "Compressed-air & thermodynamic engineering: Pressure Chamber (compressed iron/transistors/capacitors), Plastic refining via Refinery + Thermopneumatic Processing Plant, Amadron drones, and Pneumatic Armor.",
+      "power_system": "Air Pressure in BAR (NOT FE!). Tier 1 tubes burst above 5 bar (danger!), Tier 2 reinforced tubes handle up to 20 bar. Compressors: Air Compressor (fuel), Flux Compressor (FE), Liquid Compressor, Solar, Thermal.",
+      "transport": "Pressure Tubes (Tier 1 / Reinforced / Advanced), Safety Tube Module (auto-vents before explosion!), Pressure Gauge Tube (outputs redstone signal proportional to bar!).",
+      "key_blocks": [
+        "pneumaticcraft:air_compressor",
+        "pneumaticcraft:charging_station",
+        "pneumaticcraft:creative_compressor",
+        "pneumaticcraft:creative_compressed_iron_block",
+        "pneumaticcraft:pressure_tube",
+        "pneumaticcraft:pressure_chamber_wall",
+        "pneumaticcraft:pressure_chamber_glass",
+        "pneumaticcraft:pressure_chamber_valve",
+        "pneumaticcraft:pressure_chamber_interface",
+        "pneumaticcraft:refinery"
+      ],
+      "multiblocks": [
+        "Pressure Chamber: hollow 3x3x3, 4x4x4, or 5x5x5 cube made of Pressure Chamber Wall / Glass + at least 1 Valve (connect pressure tube) + optional pair of Interfaces (one 'I' input facing out, one 'O' output facing out) for automation.",
+        "Refinery: Refinery Controller at bottom + 2-4 Refinery Outputs stacked vertically above (heat bottom to >100C to crack oil into Diesel/Kerosene/Gasoline/LPG)."
+      ],
+      "gui_workflow": [
+        "Check pressure bar meter (safe green vs yellow vs red danger!) and Heat temperature on Refinery / Thermopneumatic Processing Plant (insulate walls so heat doesn't bleed into air!).",
+        "Pressure Chamber recipes require minimum pressure threshold (e.g., 2.0 bar for Compressed Iron, negative -0.75 bar via Vacuum Pump for special recipes)."
+      ],
+      "pitfalls": [
+        "Over-pressurizing tubes/compressors/chambers causes them to EXPLODE violently! Always attach a Safety Tube Module (vents at 4.9/19.9 bar) or Pressure Gauge + Redstone cutoff.",
+        "Placing Pressure Chamber Interfaces with BOTH facing inward or outward stops items from passing (input mouth faces OUT, output mouth faces OUT on separate blocks).",
+        "Leaving heat blocks un-insulated bleeds temperature into air; surround with Compressed Iron / insulated walls.",
+        "Verify PNC setups with proof_type 'pressure' (delta in bar). OalgoCraft keybinds: Alt+P (helmet hack), Ctrl+U (armor options), Alt+Y (drone debug)."
+      ]
+    },
+    "bigreactors": {
+      "title": "Extreme Reactors (BigReactors)",
+      "category": "tech",
+      "district": "D11",
+      "age": 10,
+      "namespaces": [
+        "bigreactors"
+      ],
+      "aliases": [
+        "extreme_reactors",
+        "extremereactors",
+        "reactor",
+        "turbine"
+      ],
+      "summary": "Scalable passive/active fission Reactor + Steam Turbine multiblocks yielding massive steady FE from Yellorium/Uranium fuel and Cyanite waste reprocessing.",
+      "power_system": "Passive Reactor outputs FE directly via Active Power Tap; Active Reactor boils water into Steam piped into Turbine to generate dramatically more FE.",
+      "transport": "FE cables on powertapfe_active, fluid pipes for steam/coolant, item pipes on solidaccessport (input fuel / output cyanite).",
+      "key_blocks": [
+        "bigreactors:basic_reactorcasing",
+        "bigreactors:basic_reactorcontroller",
+        "bigreactors:basic_reactorcontrolrod",
+        "bigreactors:basic_reactorfuelrod",
+        "bigreactors:basic_reactorpowertapfe_active",
+        "bigreactors:basic_reactorredstoneport",
+        "bigreactors:basic_reactorsolidaccessport",
+        "bigreactors:basic_turbinecasing",
+        "bigreactors:basic_turbinecontroller",
+        "bigreactors:basic_turbinecreativesteamgenerator"
+      ],
+      "multiblocks": [
+        "Basic Reactor (min 3x3x3 hollow frame): corners & edges MUST be basic_reactorcasing; walls may be casing/glass/ports; Controller + Power Tap + Solid Access Port(s) on walls; vertical Fuel Rod column(s) inside capped with Control Rod on the top face.",
+        "Basic Turbine: Rotor Shaft spine + Rotor Blades + Coil ring (iron/gold/enderium/etc.) inside Turbine Casing/Glass shell + Controller + Fluid Ports (steam in, water out) + Power Tap."
+      ],
+      "gui_workflow": [
+        "Right-click Controller to check multiblock formation message (lists exact invalid block coords if unformed!), insert fuel, toggle ON, and lower Control Rod insertion % to throttle burn rate/heat.",
+        "Use solidaccessport blue/orange toggle to separate Fuel Input vs Cyanite Waste Output."
+      ],
+      "pitfalls": [
+        "Forgetting to cap EVERY vertical column of Fuel Rods with a Control Rod on top prevents assembly.",
+        "No meltdown explosions in standard config, but overheating wastes huge amounts of fuel (keep moderator cool with liquid/blocks between rods and lower rod insertion).",
+        "Verify with proof_type 'multiblock' and 'energy_delta'."
+      ]
+    },
+    "sfm": {
+      "title": "Super Factory Manager (SFM)",
+      "category": "logistics",
+      "district": "D12",
+      "age": 11,
+      "namespaces": [
+        "sfm"
+      ],
+      "aliases": [
+        "super_factory_manager",
+        "factory_manager"
+      ],
+      "summary": "Text-programmable lag-free logistics engine. One Manager + Inventory Cables can move unlimited items, fluids, gases, and FE across hundreds of inventories in a single tick burst.",
+      "power_system": "No power required for Manager/Cables! Can also route FE itself.",
+      "transport": "sfm:cable connects touching inventories directly to sfm:manager. Assign labels using Label Gun (right-click block to tag, shift+right-click to rename).",
+      "key_blocks": [
+        "sfm:manager",
+        "sfm:cable",
+        "sfm:buffer",
+        "sfm:water_tank"
+      ],
+      "gui_workflow": [
+        "1. Craft Label Gun, link to sfm:manager (right-click manager), then paint inventories with labels like `in`, `furnace`, `out`.",
+        "2. Open sfm:manager GUI, insert a Program Disk, and write a clean SFML program, e.g.:\n   NAME \"Auto Smelt\"\n   EVERY 20 TICKS DO\n     INPUT FROM in\n     OUTPUT TO furnace\n   END\n   EVERY 20 TICKS DO\n     INPUT FROM furnace\n     OUTPUT TO out\n   END",
+        "3. Use `SLOTS`, `TOP/BOTTOM/NORTH/SOUTH/EAST/WEST SIDE`, `EXCEPT`, `RETAIN`, `EACH`, `LIMIT`, `FE::`, `FLUID::`, `GAS::` for precision control."
+      ],
+      "pitfalls": [
+        "Minimum interval for item/fluid transfers without lag/rejection is typically 20 ticks (`EVERY 20 TICKS DO`); FE supports `EVERY 1 TICKS DO`.",
+        "Forgetting to click `Apply` or missing the Program Disk inside the Manager leaves edits unsaved.",
+        "Inventories MUST touch a continuous `sfm:cable` path connected to the Manager (label alone is not wireless!)."
+      ]
+    },
+    "fluxnetworks": {
+      "title": "Flux Networks",
+      "category": "logistics",
+      "district": "D12",
+      "age": 9,
+      "namespaces": [
+        "fluxnetworks"
+      ],
+      "aliases": [
+        "fn",
+        "flux",
+        "flux_networks"
+      ],
+      "summary": "Endgame wireless cross-dimensional FE network with unlimited throughput (no loss, no cable lag, optional wireless player inventory charging!).",
+      "power_system": "FE wireless transport (does not generate FE).",
+      "transport": "Flux Plug (pulls FE INTO network from generators), Flux Point (pushes FE OUT to machines), Flux Storage (Basic/Herculean/Gargantuan buffers), Flux Controller (required for wireless inventory/armor charging!).",
+      "key_blocks": [
+        "fluxnetworks:flux_plug",
+        "fluxnetworks:flux_point",
+        "fluxnetworks:flux_controller",
+        "fluxnetworks:basic_flux_storage",
+        "fluxnetworks:herculean_flux_storage",
+        "fluxnetworks:gargantuan_flux_storage"
+      ],
+      "gui_workflow": [
+        "Create a named network (with color + optional password) inside any Flux block GUI, then assign Plugs and Points to that network.",
+        "Enable 'Bypass Limit' if a single machine needs >800,000 FE/t, and enable Wireless Charging in Flux Controller (Inventory / Armor / Hotbar / Curios)."
+      ],
+      "pitfalls": [
+        "Confusing Plug (input into cloud) vs Point (output from cloud) — swapping them moves 0 FE!",
+        "Chunk containing the generator + Flux Plug must stay chunk-loaded (use Flux Network chunk-load toggle if enabled or Chunk Loaders mod) when powering bases in other dimensions.",
+        "Forgetting to select the network in a freshly placed Point/Plug leaves it unconnected."
+      ]
+    },
+    "pipez": {
+      "title": "Pipez",
+      "category": "logistics",
+      "district": "D12",
+      "age": 8,
+      "namespaces": [
+        "pipez"
+      ],
+      "aliases": [
+        "pipes"
+      ],
+      "summary": "Simple, TPS-friendly tiered pipes for Items, Fluids, Energy, and Gases/Chemicals with built-in upgrades and NBT/tag filtering.",
+      "power_system": "None (transfers FE via pipez:energy_pipe).",
+      "transport": "pipez:item_pipe, pipez:fluid_pipe, pipez:energy_pipe (plus gas/universal pipes where enabled). Shift+Right-Click pipe end with Pipez Wrench to switch connection to EXTRACT mode!",
+      "key_blocks": [
+        "pipez:item_pipe",
+        "pipez:fluid_pipe",
+        "pipez:energy_pipe"
+      ],
+      "gui_workflow": [
+        "Pipez pipes ONLY open a GUI on an EXTRACTING face (after wrench Shift+Right-Click). Insert Basic -> Improved -> Advanced -> Ultimate Upgrade to unlock higher speed, Round Robin, and Blacklist/Whitelist filters (exact item, #tag, NBT)."
+      ],
+      "pitfalls": [
+        "Pipes placed between two blocks do NOTHING until you Shift+Right-Click the source end with the Pipez Wrench to set it to Extract.",
+        "Do NOT connect two pipes side-by-side when routing separate lines — wrench the side to disconnect them."
+      ]
+    },
+    "xnet": {
+      "title": "XNet",
+      "category": "logistics",
+      "district": "D12",
+      "age": 14,
+      "namespaces": [
+        "xnet"
+      ],
+      "aliases": [
+        "xnet_router"
+      ],
+      "summary": "Channel-based precision cable networking (8 channels per Controller across Items, Fluids, FE, Logic) with optional inter-network Routers and Wireless Antennas.",
+      "power_system": "Minimal FE required on xnet:controller.",
+      "transport": "xnet:netcable + xnet:connector / xnet:advanced_connector (faster + side access override!). Up to 8 independent channels sharing ONE single cable. xnet:router connects multiple controllers; xnet:wireless_router + antenna_base + antenna + antenna_dish bridge networks wirelessly.",
+      "key_blocks": [
+        "xnet:controller",
+        "xnet:netcable",
+        "xnet:connector",
+        "xnet:advanced_connector",
+        "xnet:router",
+        "xnet:wireless_router",
+        "xnet:antenna_base",
+        "xnet:antenna",
+        "xnet:antenna_dish"
+      ],
+      "gui_workflow": [
+        "Open xnet:controller -> pick channel 1-8 -> set channel type (`item`, `fluid`, `energy`, `logic`) -> click each connected machine face icon to configure `Ins` / `Ext` (priority, rate, filter, redstone condition)."
+      ],
+      "pitfalls": [
+        "Channel stays disabled unless you explicitly enable the channel toggle in the Controller.",
+        "A normal Connector can only access the face it physically touches; use Advanced Connector to inject into a block's virtual TOP/BOTTOM/SIDE from any face.",
+        "Wireless Router needs antenna_base -> antenna (1-2) -> antenna_dish stacked vertically directly above it and powered."
+      ]
+    },
+    "modularrouters": {
+      "title": "Modular Routers",
+      "category": "logistics",
+      "district": "D12",
+      "age": 9,
+      "namespaces": [
+        "modularrouters"
+      ],
+      "aliases": [
+        "mr",
+        "routers",
+        "modular_routers"
+      ],
+      "summary": "Single-block programmable wireless/local item/fluid/energy routing via installable Modules (Puller, Sender Mk1/2/3, Vacuum, Placer, Breaker, Activator, Dropper).",
+      "power_system": "No power needed for base routing; Energy Distributor/Output modules transfer FE when paired with Energy Upgrade.",
+      "transport": "1-item internal buffer moved sequentially left-to-right across up to 9 installed Modules.",
+      "key_blocks": [
+        "modularrouters:modular_router"
+      ],
+      "gui_workflow": [
+        "Bind Sender/Puller Mk2 modules to target block/face by Shift+Right-Clicking the target with the module in hand (range 12 blocks, Mk3 is cross-dimensional!).",
+        "Install Modules left-to-right in execution order (e.g., Puller -> Sender Mk2) plus Speed/Stack/Security/Muffler Upgrades."
+      ],
+      "pitfalls": [
+        "Placing Sender before Puller does nothing on the first pass (order is strictly left-to-right).",
+        "Mk2 Sender/Puller unbound or >12 blocks away fails silently without Range Upgrades.",
+        "Router holds only 1 stack in buffer — a blocked Sender stalls upstream Pullers."
+      ]
+    },
+    "ironfurnaces": {
+      "title": "Iron Furnaces",
+      "category": "utility",
+      "district": "D13",
+      "age": 3,
+      "namespaces": [
+        "ironfurnaces"
+      ],
+      "aliases": [
+        "furnaces",
+        "rainbow_furnace"
+      ],
+      "summary": "Fast tiered smelting upgrades (Copper -> Iron -> Gold -> Diamond -> Emerald -> Obsidian -> Netherite -> Allthemodium/Rainbow) with Augments (Factory FE smelting, Speed, Fuel, Smoking, Blasting).",
+      "power_system": "Solid fuel by default, or FE when fitted with Factory Augment (or wireless via ironfurnaces:heater).",
+      "transport": "Vanilla/modded hopper/pipe I/O with full per-side auto-input/auto-output GUI config (like Mekanism!).",
+      "key_blocks": [
+        "ironfurnaces:iron_furnace",
+        "ironfurnaces:diamond_furnace",
+        "ironfurnaces:obsidian_furnace",
+        "ironfurnaces:netherite_furnace",
+        "ironfurnaces:heater"
+      ],
+      "gui_workflow": [
+        "Insert Augments into the Augment slot (Factory turns it into an FE electric smelter with 6 parallel slots at high tiers!). Enable Auto-Input / Auto-Output in the side-config gear tab."
+      ],
+      "pitfalls": [
+        "Upgrading a furnace with pipes attached resets or requires checking side config.",
+        "Netherite furnace blasts through fuel instantly if Speed Augment is used without Factory Augment."
+      ]
+    },
+    "botanypots": {
+      "title": "Botany Pots (+ Tiers)",
+      "category": "farming",
+      "district": "D13",
+      "age": 3,
+      "namespaces": [
+        "botanypots",
+        "botanypotstiers"
+      ],
+      "aliases": [
+        "bp",
+        "hopper_botany_pot",
+        "botanypotstiers"
+      ],
+      "summary": "Zero-lag single-block crop/tree/sapling automation. Hopper Botany Pots auto-eject harvests directly into inventories underneath; Tiers mod multiplies speed and drop multiplier (Elite -> Ultra -> Mega).",
+      "power_system": "Zero power required.",
+      "transport": "Place Hopper Botany Pot directly ON TOP of a Barrel, Chest, Drawer, or Hopper.",
+      "key_blocks": [
+        "botanypots:black_terracotta_hopper_botany_pot",
+        "botanypots:bricks_hopper_botany_pot",
+        "botanypotstiers:elite_black_terracotta_hopper_botany_pot",
+        "botanypotstiers:mega_black_terracotta_hopper_botany_pot",
+        "botanypotstiers:ultra_black_terracotta_hopper_botany_pot"
+      ],
+      "gui_workflow": [
+        "Right-click pot with compatible Soil (Dirt, Farmland, Soul Sand, Inferium..Supremium Farmland for Mystical Ag!) then Seed/Sapling."
+      ],
+      "pitfalls": [
+        "Non-hopper Botany Pots require manual right-click harvesting — always craft the Hopper variant for automation.",
+        "Mystical Agriculture seeds require matching tier farmland/soil (higher tier soil speeds growth drastically!)."
+      ]
+    },
+    "mysticalagriculture": {
+      "title": "Mystical Agriculture (+ Mystical Agradditions)",
+      "category": "farming",
+      "district": "D13",
+      "age": 13,
+      "namespaces": [
+        "mysticalagriculture",
+        "mysticalagradditions"
+      ],
+      "aliases": [
+        "ma",
+        "mystical",
+        "inferium",
+        "supremium"
+      ],
+      "summary": "Divine-Age resource farming: grow almost every ore, mob drop, alloy, and modded crystal as crops. Tiered essences: Inferium -> Prudentium -> Tertium -> Imperium -> Supremium -> Awakened Supremium.",
+      "power_system": "Growth Accelerators are passive (no power, stack up to tier height underneath farmland!). Harvester / Seed Reprocessor use FE.",
+      "transport": "Harvester outputs to adjacent chest/pipe; or grow inside Botany Pots Tiers / IF Hydroponic Beds.",
+      "key_blocks": [
+        "mysticalagriculture:inferium_crop",
+        "mysticalagriculture:supremium_farmland",
+        "mysticalagriculture:awakened_supremium_growth_accelerator",
+        "mysticalagriculture:harvester",
+        "mysticalagriculture:seed_reprocessor",
+        "mysticalagriculture:furnace",
+        "mysticalagradditions:nether_star_crux"
+      ],
+      "gui_workflow": [
+        "Infusion Altar (1 Altar + 8 Pedestals around it) crafts seeds: place ingredients on pedestals, seed base on center altar, trigger with redstone pulse.",
+        "Endgame crux crops (e.g., Nether Star, Dragon Egg) require placing the matching Crux block (e.g., mysticalagradditions:nether_star_crux) directly beneath the farmland!"
+      ],
+      "pitfalls": [
+        "Forgetting the Crux block below high-tier seeds (crop refuses to grow even with accelerators).",
+        "Mismatching Infusion Altar pedestal spacing or forgetting the redstone pulse to kick off crafting."
+      ]
+    },
+    "productivebees": {
+      "title": "Productive Bees",
+      "category": "farming",
+      "district": "D13",
+      "age": 4,
+      "namespaces": [
+        "productivebees"
+      ],
+      "aliases": [
+        "pb",
+        "bees",
+        "advanced_beehive"
+      ],
+      "summary": "Early-to-endgame passive resource generation via bred/captured bees producing specialty combs (metals, gems, quartz, uranium, etc.).",
+      "power_system": "Powered Centrifuge & Heated Centrifuge use FE (Bottler is passive).",
+      "transport": "Pipe combs out of Advanced Beehive into Powered/Heated Centrifuge -> outputs raw nuggets/dust/honey/wax.",
+      "key_blocks": [
+        "productivebees:advanced_oak_beehive",
+        "productivebees:expansion_box_oak",
+        "productivebees:feeder",
+        "productivebees:powered_centrifuge",
+        "productivebees:heated_centrifuge",
+        "productivebees:bottler"
+      ],
+      "gui_workflow": [
+        "Stack an Expansion Box directly on top of an Advanced Beehive to house 5 bees AND unlock Upgrade slots (Simulation Upgrade keeps bees safely inside the hive — zero lag & zero lost bees!; Productivity Omega multiplies output!).",
+        "Place a Feeding Slab (productivebees:feeder) 1 block in front and 1 down from the hive entrance with the bee's required flowering block/item (check JEI 'Bee Flowering'!)."
+      ],
+      "pitfalls": [
+        "Putting the Feeding Slab in the wrong position or missing the required block inside it stops bees from pollinating/producing combs.",
+        "Letting valuable bees roam outdoors without a Simulation Upgrade risks them drowning, wandering, or lagging TPS.",
+        "Note in MC 26.4: Bee breeding/comb recipes are viewable in JEI (patched in #80)."
+      ]
+    },
+    "compactmachines": {
+      "title": "Compact Machines",
+      "category": "utility",
+      "district": "D13",
+      "age": 10,
+      "namespaces": [
+        "compactmachines"
+      ],
+      "aliases": [
+        "cm",
+        "compact_machines"
+      ],
+      "summary": "Build whole factories inside miniature pocket rooms (3x3x3 to 13x13x13) folded into a single block to save base space and isolate rendering.",
+      "power_system": "Pass FE/items/fluids through wall Tunnels matching the 6 outer faces (N/S/E/W/U/D).",
+      "transport": "Craft Personal Shrinking Device to enter/exit a machine block; place Tunnels on interior walls to bridge outside faces.",
+      "key_blocks": [
+        "compactmachines:machine"
+      ],
+      "pitfalls": [
+        "Entering a Compact Machine without keeping the Personal Shrinking Device on your hotbar (remember you need it to exit cleanly).",
+        "Leaving machines inside un-chunkloaded when leaving the Overworld."
+      ]
+    },
+    "computercraft": {
+      "title": "CC:Tweaked (ComputerCraft + Advanced Peripherals + CCC Bridge)",
+      "category": "computing",
+      "district": "D14",
+      "age": 11,
+      "namespaces": [
+        "computercraft",
+        "advancedperipherals",
+        "cccbridge"
+      ],
+      "aliases": [
+        "cc",
+        "cctweaked",
+        "cc_tweaked",
+        "lua",
+        "turtle",
+        "advancedperipherals",
+        "cccbridge"
+      ],
+      "summary": "Programmable Lua computers, Monitors, Mining/Crafting Turtles, and factory automation bridges to AE2, RS, Create, and inventories.",
+      "power_system": "Computers run free (zero FE). Turtles consume burnable fuel (coal/charcoal/lava; call `turtle.refuel()` or set unlimited in config).",
+      "transport": "Wired Modems + Networking Cable (`computercraft:cable` + `wired_modem_full`) expose remote peripherals by name (`peripheral.wrap('name')`).",
+      "key_blocks": [
+        "computercraft:computer_advanced",
+        "computercraft:turtle_advanced",
+        "computercraft:monitor_advanced",
+        "computercraft:disk_drive",
+        "computercraft:cable",
+        "computercraft:wired_modem_full",
+        "advancedperipherals:me_bridge",
+        "advancedperipherals:rs_bridge",
+        "advancedperipherals:inventory_manager",
+        "advancedperipherals:geo_scanner",
+        "cccbridge:redrouter_block",
+        "cccbridge:source_block",
+        "cccbridge:target_block",
+        "cccbridge:scroller_block"
+      ],
+      "gui_workflow": [
+        "Create `startup.lua` on a computer/turtle so scripts run automatically on chunk reload.",
+        "Right-click a Wired Modem to turn its ring RED (peripheral active on network; chat prints its exact peripheral name)."
+      ],
+      "pitfalls": [
+        "Forgetting to activate Wired Modem (ring must glow red) so `peripheral.find()` returns nil.",
+        "Lua scripts yielding error 'Too long without yielding' — add `sleep(0.05)` inside infinite `while true do` loops.",
+        "Chunk unload terminates running Lua coroutines until chunk reloads (rely on `startup.lua` + persistent state files)."
+      ]
+    },
+    "rftoolsutility": {
+      "title": "RFTools (Utility, Base & Builder)",
+      "category": "tech",
+      "district": "D14",
+      "age": 14,
+      "namespaces": [
+        "rftoolsutility",
+        "rftoolsbase",
+        "rftoolsbuilder"
+      ],
+      "aliases": [
+        "rftools",
+        "rftools_utility",
+        "builder",
+        "crafter"
+      ],
+      "summary": "Dimensional-Age compact utility tech: lightning-fast 8-recipe Crafters (Tier 1-3), Environmental Controller (buff beacons), Timer/Counter redstone logic, and Builder quarry/copy-paste.",
+      "power_system": "FE directly into machines (boost efficiency/speed in `rftoolsbase:machine_infuser` using Dimensional Shards!).",
+      "transport": "Hoppers/pipes/XNet. Crafters have `Int` (internal) vs `Ext` (output) recipe routing!",
+      "key_blocks": [
+        "rftoolsbase:machine_infuser",
+        "rftoolsbuilder:builder",
+        "rftoolsutility:crafter1",
+        "rftoolsutility:crafter2",
+        "rftoolsutility:crafter3",
+        "rftoolsutility:environmental_controller",
+        "rftoolsutility:timer",
+        "rftoolsutility:counter"
+      ],
+      "gui_workflow": [
+        "Crafter1/2/3: select recipe slot, map grid + result, click `Apply`, switch mode (`Int` keeps intermediates inside Crafter — ideal for Mystical Ag essence tiering!; `Ext` pushes result to output buffer).",
+        "Builder: insert Shape Card (Clearing Quarry / Silk Quarry / Void / Space Chamber copy), set bounding box, power heavily, trigger with lever."
+      ],
+      "pitfalls": [
+        "Forgetting `Int` mode on chained Crafter recipes fills the output buffer with intermediate essence instead of final Supremium.",
+        "Running Builder Quarry without a high-capacity chest/drawer/trash filter directly on top immediately stops it.",
+        "Environmental Controller drains substantial FE/t per active module (Flight, Saturation, Regeneration)."
+      ]
+    },
+    "draconicevolution": {
+      "title": "Draconic Evolution",
+      "category": "endgame",
+      "district": "D14",
+      "age": 14,
+      "namespaces": [
+        "draconicevolution"
+      ],
+      "aliases": [
+        "de",
+        "draconic",
+        "op"
+      ],
+      "summary": "Dimensional-Age ultra-high-energy OP power storage (Energy Core Tiers 1-8), Fusion Crafting (Crafting Core + Injectors), Wyvern/Draconic/Chaotic modular gear, and Chaos Guardian boss.",
+      "power_system": "OP (1 OP = 1 FE). Energy Core stores billions-to-near-infinite FE via Energy Pylons (glass orb above/below pylon toggles In/Out).",
+      "transport": "Draconic Energy Relays/Crystals (wireless crystal links) or Flux Networks.",
+      "key_blocks": [
+        "draconicevolution:generator",
+        "draconicevolution:energy_core",
+        "draconicevolution:energy_core_stabilizer",
+        "draconicevolution:energy_pylon",
+        "draconicevolution:crafting_core",
+        "draconicevolution:wyvern_crafting_injector",
+        "draconicevolution:creative_op_capacitor"
+      ],
+      "multiblocks": [
+        "Energy Core Tier 1: place Energy Core + 4 Energy Core Stabilizers orthogonally facing it (2-block+ gap; right-click Core / Stabilizer UI to activate! — d14_draconic_evolution_core requires 1 post-place right-click). Higher tiers surround Core with Redstone/Draconium blocks.",
+        "Fusion Crafting: central Crafting Core flanked 2+ blocks away by Injectors (Basic -> Wyvern -> Draconic -> Chaotic) ALL facing the core and powered with FE; place center item in Core, catalysts in Injectors, press `Start`."
+      ],
+      "pitfalls": [
+        "Energy Pylons placed without putting a Glass block on the Core-facing side won't connect (sphere toggles orange=input, blue=output).",
+        "Injectors facing sideways or placed closer than 2 blocks from Crafting Core won't register.",
+        "Draconic Reactor (if built) can obliterate a huge radius if allowed to hit zero containment — treat as isolated dimension-only endgame!",
+        "OalgoCraft keybinds: tool_config, tool_modules, place_item (unbound by default)."
+      ]
+    },
+    "avaritia": {
+      "title": "Avaritia (+ Extended Crafting)",
+      "category": "endgame",
+      "district": "D14",
+      "age": 16,
+      "namespaces": [
+        "avaritia",
+        "extendedcrafting"
+      ],
+      "aliases": [
+        "extendedcrafting",
+        "infinity",
+        "singularity"
+      ],
+      "summary": "Age of Singularity ultimate endgame: 9x9 Extreme Crafting Table, Neutron Collectors -> Piles -> Nuggets -> Ingots, Singularities via Neutron Compressor, Infinity armor/sword.",
+      "power_system": "Neutron Collectors are passive (zero power; Densest tier crafts fast!). Extended Crafting Flux/Combination altars consume massive FE.",
+      "transport": "Pipe out of Neutron Collectors into Neutron Compressor / ME Network.",
+      "key_blocks": [
+        "avaritia:densest_neutron_collector",
+        "avaritia:neutron_compressor",
+        "avaritia:extreme_crafting_table",
+        "extendedcrafting:basic_auto_table",
+        "extendedcrafting:compressor",
+        "extendedcrafting:crafting_core",
+        "extendedcrafting:pedestal",
+        "extendedcrafting:flux_alternator",
+        "extendedcrafting:flux_crafter"
+      ],
+      "gui_workflow": [
+        "Craft/place Densest Neutron Collector (passive accumulation of Neutron Piles -> craft into Nuggets -> Ingots -> Catalysts).",
+        "Extended Crafting Combination Crafting: Crafting Core + Pedestals within 3 blocks + FE into Core."
+      ],
+      "pitfalls": [
+        "Base Neutron Collectors are agonizingly slow — scale up immediately or upgrade to Densest tier.",
+        "OalgoCraft keybinds: avaritia.filter, avaritia.neutron_ring, avaritia.config (unbound by default)."
+      ]
+    },
+    "tconstruct": {
+      "title": "Tinkers' Construct",
+      "category": "tech",
+      "district": "D14",
+      "age": 4,
+      "namespaces": [
+        "tconstruct"
+      ],
+      "aliases": [
+        "tinkers",
+        "tcon",
+        "smeltery"
+      ],
+      "summary": "Modular forged tools/weapons and molten-alloy Smeltery multiblock (early doubling + alloying brass/manyullyn/bronze/cobalt/etc. + casting parts).",
+      "power_system": "Molten Fuel in Seared Fuel Tank (Lava = 1000C; Blazing Blood = 1500C for high-temp alloys).",
+      "transport": "Seared Drain + Seared Faucet pouring into Casting Table (ingots/tool-part casts) or Casting Basin (blocks).",
+      "key_blocks": [
+        "tconstruct:smeltery_controller",
+        "tconstruct:seared_bricks",
+        "tconstruct:seared_fuel_tank",
+        "tconstruct:seared_drain",
+        "tconstruct:seared_faucet",
+        "tconstruct:seared_table",
+        "tconstruct:seared_basin"
+      ],
+      "multiblocks": [
+        "Smeltery: hollow rectangular floor of Seared Bricks (min 1x1 interior, commonly 3x3) + 1+ high walls of Seared Bricks (corners NOT strictly required in modern TCon!) + 1 Smeltery Controller + 1 Seared Fuel Tank (filled with lava) + 1+ Seared Drain (with Faucet -> Table/Basin below)."
+      ],
+      "gui_workflow": [
+        "Open Smeltery Controller to drop raw ores/ingots; click a molten layer in GUI to move it to the BOTTOM so Seared Faucet pours that exact fluid first!",
+        "Put a blank Sand Cast or reusable Gold Cast on Casting Table before right-clicking Faucet."
+      ],
+      "pitfalls": [
+        "Accidental alloying: putting Copper + Zinc or Copper + Tin simultaneously creates Brass/Bronze instead of pure ingots!",
+        "Smeltery won't melt Cobalt/Debris with regular lava — needs Blazing Blood (melt Blazes/Blaze Rods inside a running Smeltery).",
+        "MC 26.4 fixed AtlasIds.ITEMS icon rendering in TinkersConstruct/Mantle (#85)."
+      ]
+    },
+    "tacz": {
+      "title": "Timeless and Classics Zero (TaCZ)",
+      "category": "weapons",
+      "district": "Combat",
+      "age": 8,
+      "namespaces": [
+        "tacz"
+      ],
+      "aliases": [
+        "timeless_and_classics",
+        "guns_tacz",
+        "firearms"
+      ],
+      "summary": "Modern tactical 3D firearms mod: custom ammo, gun smithing bench, attachments (scopes, muzzles, grips, stocks, lasers, mags), recoil patterns, ADS, fire modes, reload animations.",
+      "key_items": [
+        "tacz:modern_kinetic_gun",
+        "tacz:ammo",
+        "tacz:attachment",
+        "tacz:gun_smith_table"
+      ],
+      "controls": {
+        "fire": "Left Click (LMB)",
+        "ads_aim": "Right Click (RMB — hold or toggle in client config)",
+        "reload": "R",
+        "fire_mode": "B (auto / burst / semi)",
+        "attachments_menu": "Z",
+        "inspect": "H",
+        "melee_bash": "V",
+        "crawl_prone": "C (if enabled)"
+      },
+      "gui_workflow": [
+        "Craft Gun Smith Table to assemble firearms, ammo packs, and compatible attachments (matches gun calibre & rail type).",
+        "Keep loose matching calibre ammo in inventory before pressing R to reload."
+      ],
+      "pitfalls": [
+        "Check ammo calibre mismatch (e.g., 5.56x45 vs 7.62x39 vs 9mm) — pressing R does nothing if inventory only holds wrong calibre.",
+        "Shooting without ADS applies large hip-fire spread; crouch + ADS stabilizes long shots.",
+        "In OalgoCraft NPCs are configured without guns (cfg-no-npc-guns), so firearms are player-facing.",
+        "Check exact current keybinds in Options -> Controls if rebound."
+      ]
+    },
+    "pointblank": {
+      "title": "Vic's Point Blank",
+      "category": "weapons",
+      "district": "Combat",
+      "age": 8,
+      "namespaces": [
+        "pointblank"
+      ],
+      "aliases": [
+        "vics_point_blank",
+        "point_blank",
+        "pointblack"
+      ],
+      "summary": "Tactical firearms suite (Age 8 Industrial in OalgoCraft) with weapon printer, attachments, dual-sight scope switching, and burst/auto fire modes.",
+      "controls": {
+        "fire": "Left Click (LMB)",
+        "ads_aim": "Right Click (RMB)",
+        "reload": "R",
+        "fire_mode": "Comma `,` (OalgoCraft keybindings.txt: `key.pointblack.firemode:key.keyboard.comma`)",
+        "scope_switch": "Period `.` (OalgoCraft keybindings.txt: `key.pointblack.scope_switch:key.keyboard.period`)",
+        "attachments": "Unbound by default (`key.pointblack.attachments` — check Controls)",
+        "inspect": "Unbound by default (`key.pointblack.inspect`)",
+        "interact": "Unbound by default (`key.pointblack.interact`)"
+      },
+      "gui_workflow": [
+        "Print weapons, ammo, and attachments at the Point Blank Worktable / Printer using metal/gunpowder/Gunmetal resources."
+      ],
+      "pitfalls": [
+        "Note the upstream mod typo in OalgoCraft keybindings.txt: internal IDs spell `pointblack` instead of `pointblank`.",
+        "Bind `key.pointblack.attachments` if switching scopes/muzzles/grips frequently."
+      ]
+    },
+    "jeg": {
+      "title": "Just Enough Guns (JEG)",
+      "category": "weapons",
+      "district": "Combat",
+      "age": 8,
+      "namespaces": [
+        "jeg"
+      ],
+      "aliases": [
+        "just_enough_guns"
+      ],
+      "summary": "Minecraft-styled balanced firearms mod with scrap metal progression, Gunmetal Workbench, ammo boxes, silencers/scopes, and turret/mob support.",
+      "controls": {
+        "fire": "Left Click (LMB) or RMB depending on gun/config (check Controls — classic MrCrayfish fork defaults: RMB shoot, LMB/hold ADS or reversed in NeoForge ports)",
+        "ads_aim": "Hold aim key (typically RMB or shift-bound)",
+        "reload": "R",
+        "attachments": "Z (default attachments screen)"
+      },
+      "gui_workflow": [
+        "Craft Gunmetal Workbench (Scrap + Iron/Copper) to print guns, bullets, and attachments."
+      ],
+      "pitfalls": [
+        "Confirm LMB/RMB fire vs ADS binding in Controls on first use because JEG/MrCrayfish derivatives swap fire/aim relative to TaCZ/Point Blank.",
+        "Reloading from an Ammo Pouch saves inventory slots."
+      ]
+    },
+    "ntgl": {
+      "title": "NTGL (NeoTech Gun Library / Guns)",
+      "category": "weapons",
+      "district": "Combat",
+      "age": 8,
+      "namespaces": [
+        "ntgl"
+      ],
+      "aliases": [
+        "neotech_guns",
+        "ntg"
+      ],
+      "summary": "Modular gun framework (Age 8 Industrial in OalgoCraft) providing firearms, magazines/ammo, ADS aiming, reload mechanics, and attachment slots.",
+      "controls": {
+        "fire": "Primary Fire (LMB / check Controls)",
+        "ads_aim": "ADS Aim (RMB / check Controls)",
+        "reload": "R",
+        "attachments": "Attachments Menu (check Controls under NTGL)"
+      },
+      "pitfalls": [
+        "Ensure matching ammo type + loaded magazine before engaging mobs; verify gun binding doesn't clash with TaCZ/Point Blank/JEG on `R`/`Z`."
+      ]
+    },
+    "vs2": {
+      "title": "Valkyrien Skies 2 (VS2)",
+      "category": "vehicles",
+      "district": "Vehicles",
+      "age": 8,
+      "namespaces": [
+        "valkyrienskies"
+      ],
+      "aliases": [
+        "valkyrienskies",
+        "valkyrien_skies",
+        "vs"
+      ],
+      "summary": "Real-time physics ship/airship engine letting assembled block structures move, rotate, collide, and carry working machines/chests as dynamic physics contraptions.",
+      "power_system": "Uses paired addons (Eureka Ship Helm, Create Propulsion, Man of Many Planes / Aeronautics) for lift & thrust.",
+      "key_blocks": [
+        "valkyrienskies:test_hinge",
+        "valkyrienskies:test_flap"
+      ],
+      "pitfalls": [
+        "Do NOT assemble physics ships touching terrain bedrock/huge cliffs — keep clean air/water clearance around the hull before assembly so the ship doesn't glue half the landscape!",
+        "Unloading chunks mid-flight or teleporting away far from active contraptions can freeze/desync physics until returned.",
+        "MC 26.4 port verified via #81 (`valkyrienskies-26.4-ported.jar`); note non-boot leftover `ShipArgumentParser`."
+      ]
+    },
+    "eureka": {
+      "title": "VS: Eureka! Ships",
+      "category": "vehicles",
+      "district": "Vehicles",
+      "age": 8,
+      "namespaces": [
+        "vs_eureka",
+        "eureka"
+      ],
+      "aliases": [
+        "vs_eureka",
+        "eureka_ships",
+        "ship_helm"
+      ],
+      "summary": "Accessible ship & airship builder on top of Valkyrien Skies 2: place a Ship Helm + Floaters (ships) or Balloons (airships) + Engines (boost) to assemble and pilot voxel vessels.",
+      "key_blocks": [
+        "vs_eureka:oak_ship_helm",
+        "vs_eureka:floater",
+        "vs_eureka:balloon",
+        "vs_eureka:engine",
+        "vs_eureka:anchor"
+      ],
+      "gui_workflow": [
+        "1. Build hull completely detached from ground (water or floating pillar support), include Floaters for buoyancy or Balloons for airship lift + Engine (burns coal) for speed.",
+        "2. Right-click Ship Helm -> click `Assemble` -> right-click Helm again to take control (WASD steer, Space ascend, C/Shift descend, Disassemble reverts to aligned world grid if aligned)."
+      ],
+      "pitfalls": [
+        "If hull touches dirt/grass/stone docks when hitting Assemble, Eureka fuses the connected land mass into the ship! Leave a 1-block gap from terrain.",
+        "Insufficient Balloons keeps an airship grounded — aim for enough balloon lift vs heavy block mass (avoid obsidian/anvil hulls!).",
+        "Anchor stops drifting vessels cleanly. MC 26.4 port verified via #81 (`eureka-26.4-ported.jar`)."
+      ]
+    },
+    "immersive_vehicles": {
+      "title": "Immersive Vehicles (MTS)",
+      "category": "vehicles",
+      "district": "Vehicles",
+      "age": 8,
+      "namespaces": [
+        "mts",
+        "immersive_vehicles"
+      ],
+      "aliases": [
+        "mts",
+        "minecraft_transport_simulator"
+      ],
+      "summary": "Realistic wheeled cars, trucks, and aircraft powered by fuel + installed engines, wheels, propellers, and seats using modular vehicle packs.",
+      "gui_workflow": [
+        "Craft/buy Vehicle + required parts (Engine, Wheels/Propellers, Fuel Tank/Seats) -> place Vehicle -> right-click with wrench/parts to install -> fuel with jerrycan/fuel pump -> enter seat -> press controls to start engine, accelerate, brake, throttle/pitch."
+      ],
+      "pitfalls": [
+        "Engine won't start if missing ANY mandatory part (wheel/engine/fuel) or out of fuel.",
+        "Check Controls for vehicle throttle/brake/yaw/pitch/lights/engine-start keys before taking off in aircraft."
+      ]
+    },
+    "nourished": {
+      "title": "Nourished (Diet & Deficiency System)",
+      "category": "pack",
+      "district": "Pack",
+      "age": 1,
+      "namespaces": [
+        "nourished"
+      ],
+      "aliases": [
+        "diet",
+        "nutrition",
+        "marieslib"
+      ],
+      "summary": "Active 5-group nutrition system in OalgoCraft balancing beneficial buffs and deficiency penalties. Verified live on MC 26.4 (magenta UI bug fixed in #84 marieslib!).",
+      "nutrients": [
+        {
+          "key": "fruits",
+          "display": "Fruit",
+          "icon": "minecraft:apple",
+          "penalty_below_0_25": "minecraft:unluck"
+        },
+        {
+          "key": "vegetables",
+          "display": "Vegetable",
+          "icon": "minecraft:carrot",
+          "penalty_below_0_25": "minecraft:slowness"
+        },
+        {
+          "key": "proteins",
+          "display": "Protein",
+          "icon": "minecraft:cooked_beef",
+          "penalty_below_0_25": "minecraft:mining_fatigue"
+        },
+        {
+          "key": "grains",
+          "display": "Grain",
+          "icon": "minecraft:bread",
+          "penalty_below_0_25": "minecraft:weakness"
+        },
+        {
+          "key": "dairy",
+          "display": "Dairy",
+          "icon": "minecraft:milk_bucket",
+          "penalty_below_0_25": "no direct effects.json penalty listed; still needed for all_above 0.75 bonus!"
+        }
+      ],
+      "mechanics": [
+        "Keep ALL 5 nutrients >= 0.75 -> grants `minecraft:health_boost` AND `minecraft:regeneration`!",
+        "Falling below 0.25 applies penalty status effects every 80 ticks (duration 140 ticks).",
+        "Deficiency config: enabled=true, buffer_minutes=20, recovery_speed=2.0, reset_on_death=false (deficiencies persist through death!), calories.enabled=false.",
+        "Open Diet Screen: press `J` (OalgoCraft keybindings.txt: `key.nourished.openDietScreen:key.keyboard.j`). Edit Diet Screen: `Alt+J`. Press `J` again to close."
+      ],
+      "pitfalls": [
+        "Dying does NOT reset low nutrients (`reset_on_death: false`) — eat balanced meals to recover.",
+        "Eating only steak/bread triggers Weakness/Slowness/Unluck/Mining Fatigue even at full hunger bars."
+      ]
+    },
+    "ftbquests": {
+      "title": "FTB Quests",
+      "category": "pack",
+      "district": "Pack",
+      "age": 1,
+      "namespaces": [
+        "ftbquests",
+        "ftblibrary"
+      ],
+      "aliases": [
+        "quests",
+        "questbook"
+      ],
+      "summary": "Core OalgoCraft progression guide & reward hub (`2604.0.10`, migrated from `.snbt` to `.json5` in #89 — 187 files, 17 chapter groups, 183 chapters, 7,474 quests!).",
+      "key_items": [
+        "ftbquests:book"
+      ],
+      "gui_workflow": [
+        "Right-click `ftbquests:book` (Age-1 exempt item — ALWAYS usable!) or open via Quest hotkey.",
+        "Completing the designated milestone quest unlocks the next OalgoCraft Age (mapped in `config/oalgocraft/age_unlock_quests.json` for Ages 2-16)."
+      ],
+      "pitfalls": [
+        "Quest data in MC 26.4 lives in `.json5` (NOT legacy `.snbt`).",
+        "Check `permission_level: 2` notes if editing/reloading quests as operator."
+      ]
+    },
+    "jei": {
+      "title": "JEI (Just Enough Items)",
+      "category": "pack",
+      "district": "Pack",
+      "age": 1,
+      "namespaces": [
+        "jei"
+      ],
+      "aliases": [
+        "recipes",
+        "uses"
+      ],
+      "summary": "Universal item/recipe/use lookup overlay on the right side of every inventory/container GUI.",
+      "controls": {
+        "recipe": "R (hover item -> show how to craft it)",
+        "uses": "U (hover item -> show what recipes use it)",
+        "bookmark": "A (pin item to left bookmark sidebar)",
+        "search_mod": "@modid (e.g., `@create`, `@mekanism`, `@ae2`)",
+        "search_tag": "#tagname (e.g., `#c:ingots/steel`)",
+        "toggle_overlay": "Ctrl+O"
+      },
+      "pitfalls": [
+        "In MC 26.4 some optional JEI plugins log non-fatal warnings (`ae2:core`/`create:jei_plugin` StackItemAccess, `EnderIOJEIRecipes.RECIPE_MAP`) — use live `knowledge.recipes` / `knowledge.uses` RPCs and machine tests as ground truth.",
+        "Viewing a recipe in JEI does NOT bypass OalgoCraft Age locks — check item tooltip for its required Age."
+      ]
+    },
+    "oalgocraft": {
+      "title": "OalgoCraft 16-Age Progression & Pack Rules",
+      "category": "pack",
+      "district": "Pack",
+      "age": 1,
+      "namespaces": [
+        "oalgocraft"
+      ],
+      "aliases": [
+        "ages",
+        "progression",
+        "pack_rules",
+        "keybinds"
+      ],
+      "summary": "16-Age progression modpack (Primitive -> Singularity) on MC 26.4 / NeoForge 26.4.0.32-beta (`331` server jars, `332` client jars). Uses strict item, tag, pattern, namespace, and dimension Age gating plus Nourished diet and 14 tech districts.",
+      "resolution_order": "exempt_items -> items -> patterns (first match in order) -> tags -> namespaces -> fallback_age (16)",
+      "exempt_items": [
+        "ftbquests:book",
+        "oalgocraft:age_guide"
+      ],
+      "exempt_creative": true,
+      "ages": [
+        {
+          "id": 1,
+          "key": "primitive",
+          "name": "Primitive Age",
+          "color": "#8B5A2B",
+          "unlocks": "Overworld, Nourished, FTB Quests, Comforts, Antique Atlas, Ecologics"
+        },
+        {
+          "id": 2,
+          "key": "stone",
+          "name": "Stone Age",
+          "color": "#8E8E8E",
+          "unlocks": "Farmer's Delight, Brewin' and Chewin', Cooking/Farming for Blockheads, Alex's Mobs, Construction Stick, Effortless Building"
+        },
+        {
+          "id": 3,
+          "key": "copper",
+          "name": "Copper Age",
+          "color": "#C8723A",
+          "unlocks": "Iron Furnaces, Botany Pots (+Tiers), Item Collectors, Galosphere, Hybrid Aquatic",
+          "quest_id": "7538E49A0E823B7B"
+        },
+        {
+          "id": 4,
+          "key": "bronze",
+          "name": "Bronze Age",
+          "color": "#B08D57",
+          "unlocks": "Productive Bees, Tinkers' Construct, Bronze, Bumblezone dimension, Biomes O' Plenty",
+          "quest_id": "592957F72F957DA5"
+        },
+        {
+          "id": 5,
+          "key": "iron",
+          "name": "Iron Age",
+          "color": "#D8D8D8",
+          "unlocks": "Aether & Deep Aether, Artifacts, Explorer's Compass, Garnished, Adventure Realm",
+          "quest_id": "4270FF2D7EA4EC8B"
+        },
+        {
+          "id": 6,
+          "key": "medieval",
+          "name": "Medieval Age",
+          "color": "#7A2E2E",
+          "unlocks": "The Nether, Undergarden, Guard Villagers, Immersive Armors, Aquamirae, Armor of the Ages, Legendary Monsters",
+          "quest_id": "4F8FEE1289605C09"
+        },
+        {
+          "id": 7,
+          "key": "renaissance",
+          "name": "Renaissance Age",
+          "color": "#C9A227",
+          "unlocks": "oalgocraft:age07, Ars Nouveau, Iron's Spells, Forbidden & Arcanus, Eidolon, Hexerei",
+          "quest_id": "03CFDBEAED01536E"
+        },
+        {
+          "id": 8,
+          "key": "industrial",
+          "name": "Industrial Age",
+          "color": "#5B4636",
+          "unlocks": "Create (+Diesel/Connected/Slice&Dice/Enchantment Industry/Extruder/Sifter/Power Loader/Utilities), Immersive Engineering (+Petroleum/Tech), PneumaticCraft, Sophisticated Storage, Point Blank, NTGL, TaCZ/JEG firearms, VS2/Eureka/Immersive Vehicles",
+          "quest_id": "3F80B0AD0B3D2990"
+        },
+        {
+          "id": 9,
+          "key": "electrical",
+          "name": "Electrical Age",
+          "color": "#F2D43A",
+          "unlocks": "oalgocraft:age09, Create C&A/New Age, Refined Storage, Oritech, Ender IO, Powah!, Functional Storage, Chunk Loaders, Flux Networks, Modular Routers",
+          "quest_id": "431E9D15220F6974"
+        },
+        {
+          "id": 10,
+          "key": "atomic",
+          "name": "Atomic Age",
+          "color": "#6BE04A",
+          "unlocks": "The End, Mekanism (+Generators), Industrial Foregoing, Create Nuclear, Extreme Reactors (BigReactors), Deeper Darker, Enderscape, Born in Chaos",
+          "quest_id": "1A605C0C5308B4EF"
+        },
+        {
+          "id": 11,
+          "key": "futuristic",
+          "name": "Futuristic Age",
+          "color": "#3AC8F2",
+          "unlocks": "AE2, CC:Tweaked (+Advanced Peripherals/CCCBridge), Super Factory Manager (SFM), Deeper Darker Otherside, Iron Jetpacks",
+          "quest_id": "5A0E6BE7C8AC59FC"
+        },
+        {
+          "id": 12,
+          "key": "cosmic",
+          "name": "Cosmic Age",
+          "color": "#6A3AF2",
+          "unlocks": "ExtendedAE, AdvancedAE, MEGA Cells, Mekanism Extras, AppMek, Eternal Starlight, Bosses of Mass Destruction",
+          "quest_id": "2652B47108916206"
+        },
+        {
+          "id": 13,
+          "key": "divine",
+          "name": "Divine Age",
+          "color": "#FFF2A8",
+          "unlocks": "oalgocraft:age13, Mystical Agriculture (+Agradditions)",
+          "quest_id": "75468DEAD31CB89B"
+        },
+        {
+          "id": 14,
+          "key": "dimensional",
+          "name": "Dimensional Age",
+          "color": "#B23AF2",
+          "unlocks": "oalgocraft:age14, Draconic Evolution, RFTools Utility, XNet, Advanced Netherite",
+          "quest_id": "64AAA3EAEFB59898"
+        },
+        {
+          "id": 15,
+          "key": "oblivion",
+          "name": "Age of Oblivion",
+          "color": "#2A0F3A",
+          "unlocks": "oalgocraft:age15, Cataclysm, Goety, Ace's Spell Utils",
+          "quest_id": "3028B26511698791"
+        },
+        {
+          "id": 16,
+          "key": "singularity",
+          "name": "Age of Singularity",
+          "color": "#FFFFFF",
+          "unlocks": "oalgocraft:age16, Avaritia, oalgocraft endgame, fallback_age for unmapped items",
+          "quest_id": "4CA6B54F0C98100E"
+        }
+      ],
+      "dimension_ages": {
+        "minecraft:overworld": 1,
+        "the_bumblezone:the_bumblezone": 4,
+        "aether:the_aether": 5,
+        "bloxysstructures:adventure_realm": 5,
+        "minecraft:the_nether": 6,
+        "undergarden:undergarden": 6,
+        "irons_spellbooks:pocket_dimension": 7,
+        "oalgocraft:age07": 7,
+        "oalgocraft:age09": 9,
+        "minecraft:the_end": 10,
+        "deeperdarker:otherside": 11,
+        "eternal_starlight:starlight": 12,
+        "oalgocraft:age13": 13,
+        "oalgocraft:age14": 14,
+        "oalgocraft:age15": 15,
+        "oalgocraft:age16": 16
+      },
+      "default_keybinds": {
+        "open_backpack": "B (sophisticatedbackpacks)",
+        "nourished_diet": "J (Alt+J edit)",
+        "pointblank_firemode": "Comma `,`",
+        "pointblank_scope_switch": "Period `.`",
+        "xaero_new_waypoint": "Alt+N",
+        "xaero_party_screen": "Alt+G",
+        "xaero_settings": "Alt+]",
+        "ie_equip_magnet": "Alt+S",
+        "irons_spell_wheel": "Alt+R",
+        "mekanism_hud": "Alt+H",
+        "ironjetpacks_engine": "Alt+E",
+        "ironjetpacks_hover": "Alt+O",
+        "pnc_helmet_hack": "Alt+P",
+        "pnc_armor_options": "Ctrl+U",
+        "pnc_drone_debug": "Alt+Y",
+        "simplemagnets_toggle": "Alt+M",
+        "chunkloaders_screen": "Alt+L",
+        "open_manual": "Alt+F1",
+        "voice_chat_ptt": "Alt+V",
+        "effortlessbuilding_radial": "Right Ctrl"
+      },
+      "pitfalls": [
+        "Always check an item's effective Age (knowledge.ages) before planning a survival craft — unmapped items fall back to Age 16 (Singularity)!",
+        "Dimension entry is Age-gated too (e.g., Nether requires Age 6, End requires Age 10, Otherside requires Age 11).",
+        "Always respect creative-exempt testing mode vs survival Age progression rules."
+      ]
+    },
+    "storage_utilities": {
+      "title": "Storage & Base Utilities (Sophisticated, Functional, Drawers, Tom's, Easy Villagers/Mob Farm, Torchmaster, Waystones, Trash Cans)",
+      "category": "utility",
+      "district": "D12/D13",
+      "age": 8,
+      "namespaces": [
+        "sophisticatedstorage",
+        "sophisticatedbackpacks",
+        "functionalstorage",
+        "storagedrawers",
+        "toms_storage",
+        "storagenetwork",
+        "easy_villagers",
+        "easy_mob_farm",
+        "trashcans",
+        "torchmaster",
+        "waystones",
+        "chunkloaders"
+      ],
+      "aliases": [
+        "storage",
+        "drawers",
+        "sophisticatedstorage",
+        "functionalstorage",
+        "storagedrawers",
+        "toms_storage",
+        "easy_villagers",
+        "easy_mob_farm",
+        "trashcans",
+        "torchmaster",
+        "waystones",
+        "chunkloaders"
+      ],
+      "summary": "Core storage, mob-spawning control, teleporters, voiding, and chunk-loading companions found across D12/D13 schematics.",
+      "key_blocks": [
+        "sophisticatedstorage:controller",
+        "sophisticatedstorage:diamond_barrel",
+        "sophisticatedstorage:netherite_barrel",
+        "sophisticatedbackpacks:diamond_backpack",
+        "functionalstorage:storage_controller",
+        "functionalstorage:oak_4",
+        "functionalstorage:compacting_drawer",
+        "storagedrawers:controller",
+        "storagedrawers:oak_full_drawers_4",
+        "storagedrawers:compacting_drawers_3",
+        "toms_storage:inventory_connector",
+        "toms_storage:storage_terminal",
+        "toms_storage:inventory_cable",
+        "storagenetwork:master",
+        "storagenetwork:request",
+        "storagenetwork:kabel",
+        "easy_villagers:auto_trader",
+        "easy_villagers:iron_farm",
+        "easy_mob_farm:animal_plains_farm",
+        "easy_mob_farm:iron_golem_farm",
+        "trashcans:item_trash_can",
+        "trashcans:liquid_trash_can",
+        "trashcans:energy_trash_can",
+        "trashcans:ultimate_trash_can",
+        "torchmaster:megatorch",
+        "torchmaster:dreadlamp",
+        "torchmaster:feral_flare_lantern",
+        "waystones:andesite_waystone",
+        "chunkloaders:advanced_chunk_loader"
+      ],
+      "pitfalls": [
+        "Always link Drawer Controllers (Functional Storage / Storage Drawers) to AE2/RS via high-priority Storage Bus / External Storage so bulk items never fill digital cells.",
+        "Mega Torch blocks natural hostile spawning in a 64-block radius (does NOT stop spawners/raids); Dreadlamp blocks passive mobs."
+      ]
+    }
+  }
+}

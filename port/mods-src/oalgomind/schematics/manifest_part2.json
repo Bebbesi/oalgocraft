@@ -1,0 +1,2107 @@
+{
+  "part": 2,
+  "floor_y": -60,
+  "data_version": 5136,
+  "schematics": [
+    {
+      "name": "d7_oritech_ore_processing",
+      "district": "D7",
+      "mod": "oritech",
+      "grid_x": 0,
+      "grid_z": 200,
+      "size": [
+        13,
+        5,
+        2
+      ],
+      "post_place_cmds": [],
+      "machines_to_verify": [
+        {
+          "label": "Oritech Pulverizer output",
+          "dx": 2,
+          "dy": 0,
+          "dz": 1,
+          "proof_type": "item_delta",
+          "nbt_path": "Items",
+          "note": "Pulverizer crushes raw_iron/cobble via hopper into output barrel"
+        },
+        {
+          "label": "Oritech Centrifuge output",
+          "dx": 6,
+          "dy": 0,
+          "dz": 1,
+          "proof_type": "item_delta",
+          "nbt_path": "Items",
+          "note": "Centrifuge processes coal_dust/gravel via hopper into output barrel"
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "Oritech Pulverizer",
+          "dx": 2,
+          "dy": 2,
+          "dz": 1,
+          "approach_faces": [
+            "+Z",
+            "+X",
+            "-X"
+          ],
+          "expected_screen": [
+            "oritech"
+          ],
+          "assemble_clicks": 2
+        },
+        {
+          "label": "Oritech Centrifuge",
+          "dx": 6,
+          "dy": 2,
+          "dz": 1,
+          "approach_faces": [
+            "+Z",
+            "+X",
+            "-X"
+          ],
+          "expected_screen": [
+            "oritech"
+          ],
+          "assemble_clicks": 2
+        },
+        {
+          "label": "Oritech Fragment Forge",
+          "dx": 10,
+          "dy": 0,
+          "dz": 1,
+          "approach_faces": [
+            "+Z",
+            "+X",
+            "-X"
+          ],
+          "expected_screen": [
+            "oritech"
+          ],
+          "assemble_clicks": 2
+        }
+      ]
+    },
+    {
+      "name": "d7_oritech_foundry_assembler",
+      "district": "D7",
+      "mod": "oritech",
+      "grid_x": 32,
+      "grid_z": 200,
+      "size": [
+        20,
+        5,
+        3
+      ],
+      "post_place_cmds": [],
+      "machines_to_verify": [
+        {
+          "label": "Oritech Foundry output",
+          "dx": 2,
+          "dy": 0,
+          "dz": 1,
+          "proof_type": "item_delta",
+          "nbt_path": "Items",
+          "note": "Foundry alloys diamond + nickel_ingot into output barrel"
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "Oritech Foundry",
+          "dx": 2,
+          "dy": 2,
+          "dz": 1,
+          "approach_faces": [
+            "+X",
+            "-X"
+          ],
+          "expected_screen": [
+            "oritech"
+          ],
+          "assemble_clicks": 2
+        },
+        {
+          "label": "Oritech Assembler",
+          "dx": 6,
+          "dy": 0,
+          "dz": 1,
+          "approach_faces": [
+            "+X",
+            "-X"
+          ],
+          "expected_screen": [
+            "oritech"
+          ],
+          "assemble_clicks": 2
+        },
+        {
+          "label": "Oritech Atomic Forge",
+          "dx": 10,
+          "dy": 0,
+          "dz": 1,
+          "approach_faces": [
+            "+Z",
+            "+X",
+            "-X",
+            "+Y"
+          ],
+          "expected_screen": [
+            "oritech"
+          ],
+          "assemble_clicks": 2
+        },
+        {
+          "label": "Oritech Enderic Laser",
+          "dx": 13,
+          "dy": 0,
+          "dz": 1,
+          "approach_faces": [
+            "+Z",
+            "+X",
+            "-X",
+            "+Y"
+          ],
+          "expected_screen": [
+            "oritech"
+          ],
+          "assemble_clicks": 2
+        },
+        {
+          "label": "Oritech Drone Port",
+          "dx": 16,
+          "dy": 0,
+          "dz": 1,
+          "approach_faces": [
+            "+Z",
+            "+X",
+            "-X",
+            "+Y"
+          ],
+          "expected_screen": [
+            "oritech"
+          ],
+          "assemble_clicks": 2
+        },
+        {
+          "label": "Oritech Equipment Charger",
+          "dx": 19,
+          "dy": 0,
+          "dz": 1,
+          "approach_faces": [
+            "+Z",
+            "+X",
+            "-X",
+            "+Y"
+          ],
+          "expected_screen": [
+            "oritech"
+          ],
+          "assemble_clicks": 2
+        }
+      ],
+      "post_place_right_clicks": [
+        {
+          "dx": 2,
+          "dy": 2,
+          "dz": 1,
+          "face": "-X",
+          "clicks": 1,
+          "note": "Assemble Oritech Foundry multiblock"
+        },
+        {
+          "dx": 6,
+          "dy": 0,
+          "dz": 1,
+          "face": "-X",
+          "clicks": 1,
+          "note": "Assemble Oritech Assembler multiblock"
+        }
+      ]
+    },
+    {
+      "name": "d7_oritech_power_plant",
+      "district": "D7",
+      "mod": "oritech",
+      "grid_x": 64,
+      "grid_z": 200,
+      "size": [
+        16,
+        2,
+        2
+      ],
+      "post_place_cmds": [],
+      "machines_to_verify": [
+        {
+          "label": "Oritech Basic Generator FE",
+          "dx": 3,
+          "dy": 0,
+          "dz": 1,
+          "proof_type": "energy_delta",
+          "nbt_path": "",
+          "note": "Basic Generator burns coal_block into Nitro Energy Cell"
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "Oritech Basic Generator",
+          "dx": 1,
+          "dy": 0,
+          "dz": 1,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "-X"
+          ],
+          "expected_screen": [
+            "oritech"
+          ],
+          "assemble_clicks": 2
+        },
+        {
+          "label": "Oritech Bio Generator",
+          "dx": 6,
+          "dy": 0,
+          "dz": 1,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+X",
+            "-X",
+            "+Y"
+          ],
+          "expected_screen": [
+            "oritech"
+          ],
+          "assemble_clicks": 2
+        },
+        {
+          "label": "Oritech Fuel Generator",
+          "dx": 9,
+          "dy": 0,
+          "dz": 1,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+X",
+            "-X",
+            "+Y"
+          ],
+          "expected_screen": [
+            "oritech"
+          ],
+          "assemble_clicks": 2
+        },
+        {
+          "label": "Oritech Lava Generator",
+          "dx": 12,
+          "dy": 0,
+          "dz": 1,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+X",
+            "-X",
+            "+Y"
+          ],
+          "expected_screen": [
+            "oritech"
+          ],
+          "assemble_clicks": 2
+        },
+        {
+          "label": "Oritech Steam Engine",
+          "dx": 15,
+          "dy": 0,
+          "dz": 1,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+X",
+            "-X",
+            "+Y"
+          ],
+          "expected_screen": [
+            "oritech"
+          ],
+          "assemble_clicks": 2
+        }
+      ]
+    },
+    {
+      "name": "d8_enderio_power_station",
+      "district": "D8",
+      "mod": "enderio",
+      "grid_x": 0,
+      "grid_z": 240,
+      "size": [
+        10,
+        2,
+        4
+      ],
+      "post_place_cmds": [
+        "time set 1000",
+        "data merge block 5 -60 242 {IOConfig:{Modes:{east:\"push\"}},Items:{Contents:[{Stack:{id:\"minecraft:coal_block\",count:64},Index:0},{Stack:{id:\"enderio:octadic_capacitor\",count:1},Index:1}]}}"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "EnderIO Stirling + PV FE",
+          "dx": 6,
+          "dy": 0,
+          "dz": 2,
+          "proof_type": "energy_delta",
+          "nbt_path": "",
+          "note": "Stirling Generator + 3x3 PV charges Nitro Energy Cell"
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "EnderIO Vibrant Capacitor Bank",
+          "dx": 2,
+          "dy": 0,
+          "dz": 2,
+          "approach_faces": [
+            "+Z",
+            "-Z"
+          ],
+          "expected_screen": [
+            "enderio",
+            "CapacitorBankScreen"
+          ]
+        },
+        {
+          "label": "EnderIO Stirling Generator",
+          "dx": 5,
+          "dy": 0,
+          "dz": 2,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "-X"
+          ],
+          "expected_screen": [
+            "enderio",
+            "StirlingGeneratorScreen"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "d8_enderio_smelter_sagmill",
+      "district": "D8",
+      "mod": "enderio",
+      "grid_x": 32,
+      "grid_z": 240,
+      "size": [
+        7,
+        5,
+        2
+      ],
+      "post_place_cmds": [
+        "data merge block 34 -58 241 {IOConfig:{Modes:{down:\"push\"}},Items:{Contents:[{Stack:{id:\"minecraft:cobblestone\",count:64},Index:0},{Stack:{id:\"enderio:octadic_capacitor\",count:1},Index:4}]}}",
+        "data merge block 38 -58 241 {IOConfig:{Modes:{down:\"push\"}},Items:{Contents:[{Stack:{id:\"minecraft:cobblestone\",count:64},Index:0},{Stack:{id:\"enderio:octadic_capacitor\",count:1},Index:6}]}}"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "EnderIO Alloy Smelter output",
+          "dx": 2,
+          "dy": 0,
+          "dz": 1,
+          "proof_type": "item_delta",
+          "nbt_path": "Items",
+          "note": "Alloy Smelter smelts cobblestone into stone in output barrel"
+        },
+        {
+          "label": "EnderIO SAG Mill output",
+          "dx": 6,
+          "dy": 0,
+          "dz": 1,
+          "proof_type": "item_delta",
+          "nbt_path": "Items",
+          "note": "SAG Mill grinds cobblestone into gravel/sand in output barrel"
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "EnderIO Alloy Smelter",
+          "dx": 2,
+          "dy": 2,
+          "dz": 1,
+          "approach_faces": [
+            "+Z",
+            "+X",
+            "-X"
+          ],
+          "expected_screen": [
+            "enderio",
+            "AlloySmelterScreen"
+          ]
+        },
+        {
+          "label": "EnderIO SAG Mill",
+          "dx": 6,
+          "dy": 2,
+          "dz": 1,
+          "approach_faces": [
+            "+Z",
+            "+X",
+            "-X"
+          ],
+          "expected_screen": [
+            "enderio",
+            "SagMillScreen"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "d8_enderio_machines_lineup",
+      "district": "D8",
+      "mod": "enderio",
+      "grid_x": 64,
+      "grid_z": 240,
+      "size": [
+        11,
+        1,
+        2
+      ],
+      "post_place_cmds": [],
+      "machines_to_verify": [],
+      "gui_targets": [
+        {
+          "label": "EnderIO Slice'N'Splice",
+          "dx": 1,
+          "dy": 0,
+          "dz": 1,
+          "approach_faces": [
+            "+Z",
+            "+X",
+            "-X",
+            "+Y"
+          ],
+          "expected_screen": [
+            "enderio",
+            "SlicerScreen"
+          ]
+        },
+        {
+          "label": "EnderIO Soul Binder",
+          "dx": 4,
+          "dy": 0,
+          "dz": 1,
+          "approach_faces": [
+            "+Z",
+            "+X",
+            "-X",
+            "+Y"
+          ],
+          "expected_screen": [
+            "enderio",
+            "SoulBinderScreen"
+          ]
+        },
+        {
+          "label": "EnderIO Impulse Hopper",
+          "dx": 7,
+          "dy": 0,
+          "dz": 1,
+          "approach_faces": [
+            "+Z",
+            "+X",
+            "-X",
+            "+Y"
+          ],
+          "expected_screen": [
+            "enderio",
+            "ImpulseHopperScreen"
+          ]
+        },
+        {
+          "label": "EnderIO Wired Charger",
+          "dx": 10,
+          "dy": 0,
+          "dz": 1,
+          "approach_faces": [
+            "+Z",
+            "+X",
+            "-X",
+            "+Y"
+          ],
+          "expected_screen": [
+            "enderio",
+            "WiredChargerScreen"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "d9_powah_nitro_reactor",
+      "district": "D9",
+      "mod": "powah",
+      "grid_x": 0,
+      "grid_z": 280,
+      "size": [
+        8,
+        4,
+        4
+      ],
+      "post_place_cmds": [
+        "data merge block 5 -60 282 {tank:{stacks:[{id:\"minecraft:lava\",amount:40000}]}}"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "Powah Magmator Nitro FE",
+          "dx": 7,
+          "dy": 0,
+          "dz": 2,
+          "proof_type": "energy_delta",
+          "nbt_path": "",
+          "note": "Magmator Nitro burns lava into Nitro Energy Cell",
+          "allow_equilibrated_min": 100000
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "Powah Nitro Reactor",
+          "dx": 2,
+          "dy": 1,
+          "dz": 1,
+          "approach_faces": [
+            "-Z"
+          ],
+          "expected_screen": [
+            "powah",
+            "ReactorScreen"
+          ]
+        },
+        {
+          "label": "Powah Magmator Nitro",
+          "dx": 5,
+          "dy": 0,
+          "dz": 2,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+Y",
+            "-X"
+          ],
+          "expected_screen": [
+            "powah",
+            "MagmatorScreen"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "d9_powah_thermo_furnator_solar",
+      "district": "D9",
+      "mod": "powah",
+      "grid_x": 32,
+      "grid_z": 280,
+      "size": [
+        12,
+        3,
+        6
+      ],
+      "post_place_cmds": [
+        "data merge block 32 -59 281 {tank:{stacks:[{id:\"minecraft:water\",amount:4000}]}}",
+        "data merge block 34 -59 281 {tank:{stacks:[{id:\"minecraft:water\",amount:4000}]}}",
+        "data merge block 36 -59 281 {tank:{stacks:[{id:\"minecraft:water\",amount:4000}]}}",
+        "data merge block 38 -59 281 {tank:{stacks:[{id:\"minecraft:water\",amount:4000}]}}"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "Powah Thermo Gen FE",
+          "dx": 8,
+          "dy": 1,
+          "dz": 1,
+          "proof_type": "energy_delta",
+          "nbt_path": "",
+          "note": "4x Thermo Generator Nitro charges Nitro Energy Cell"
+        },
+        {
+          "label": "Powah Furnator + Solar FE",
+          "dx": 2,
+          "dy": 0,
+          "dz": 5,
+          "proof_type": "energy_delta",
+          "nbt_path": "",
+          "note": "Furnator + 3x Solar Panel Nitro charges Nitro Energy Cell"
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "Powah Thermo Generator Nitro",
+          "dx": 0,
+          "dy": 1,
+          "dz": 1,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "-X",
+            "+X"
+          ],
+          "expected_screen": [
+            "powah",
+            "ThermoScreen"
+          ]
+        },
+        {
+          "label": "Powah Furnator Nitro",
+          "dx": 0,
+          "dy": 0,
+          "dz": 5,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "-X"
+          ],
+          "expected_screen": [
+            "powah",
+            "FurnatorScreen"
+          ]
+        },
+        {
+          "label": "Powah Magmator Nitro",
+          "dx": 7,
+          "dy": 0,
+          "dz": 5,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+Y",
+            "+X",
+            "-X"
+          ],
+          "expected_screen": [
+            "powah",
+            "MagmatorScreen"
+          ]
+        },
+        {
+          "label": "Powah Ender Cell Nitro",
+          "dx": 9,
+          "dy": 0,
+          "dz": 5,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+Y",
+            "+X",
+            "-X"
+          ],
+          "expected_screen": [
+            "powah",
+            "EnderCellScreen"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "d9_powah_energizing_setup",
+      "district": "D9",
+      "mod": "powah",
+      "grid_x": 64,
+      "grid_z": 280,
+      "size": [
+        5,
+        3,
+        5
+      ],
+      "post_place_cmds": [
+        "data merge block 66 -58 282 {stacks:[{},{id:\"minecraft:iron_ingot\",count:1},{id:\"minecraft:gold_ingot\",count:1}]}"
+      ],
+      "machines_to_verify": [],
+      "gui_targets": [
+        {
+          "label": "Powah Energizing Orb",
+          "dx": 2,
+          "dy": 2,
+          "dz": 2,
+          "approach_faces": [
+            "+Y",
+            "+Z",
+            "-Z",
+            "+X",
+            "-X"
+          ],
+          "expected_screen": [
+            "powah"
+          ],
+          "no_gui_block": true
+        }
+      ]
+    },
+    {
+      "name": "d10_pnc_pressure_chamber",
+      "district": "D10",
+      "mod": "pneumaticcraft",
+      "grid_x": 0,
+      "grid_z": 320,
+      "size": [
+        6,
+        3,
+        5
+      ],
+      "post_place_cmds": [
+        "data merge block 3 -60 320 {setpoint:4.5f}",
+        "summon minecraft:item 3.5 -58.7 323.5 {Item:{id:\"minecraft:iron_block\",count:8}}"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "PNC Pressure Chamber pressure",
+          "dx": 3,
+          "dy": 1,
+          "dz": 2,
+          "proof_type": "pressure",
+          "nbt_path": "",
+          "note": "Creative Compressor pressurizes 3x3x3 Pressure Chamber valve",
+          "allow_equilibrated_min": 10000
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "PNC Pressure Chamber Valve",
+          "dx": 3,
+          "dy": 1,
+          "dz": 2,
+          "approach_faces": [
+            "+Z"
+          ],
+          "expected_screen": [
+            "pneumaticcraft",
+            "PressureChamberScreen"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "d10_pnc_compressors_charging",
+      "district": "D10",
+      "mod": "pneumaticcraft",
+      "grid_x": 32,
+      "grid_z": 320,
+      "size": [
+        6,
+        2,
+        3
+      ],
+      "post_place_cmds": [
+        "fill {x+2} {y+0} {z+2} {x+5} {y+0} {z+2} minecraft:air"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "PNC Air Compressor pressure",
+          "dx": 1,
+          "dy": 0,
+          "dz": 2,
+          "proof_type": "pressure",
+          "nbt_path": "",
+          "note": "Coal Air Compressor builds live air pressure"
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "PNC Air Compressor",
+          "dx": 1,
+          "dy": 0,
+          "dz": 2,
+          "approach_faces": [
+            "+Z",
+            "+X",
+            "-X"
+          ],
+          "expected_screen": [
+            "pneumaticcraft",
+            "AirCompressorScreen"
+          ]
+        },
+        {
+          "label": "PNC Charging Station",
+          "dx": 1,
+          "dy": 0,
+          "dz": 1,
+          "approach_faces": [
+            "-Z",
+            "+X",
+            "-X",
+            "+Y"
+          ],
+          "expected_screen": [
+            "pneumaticcraft",
+            "ChargingStationScreen"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "d10_pnc_refinery_thermo",
+      "district": "D10",
+      "mod": "pneumaticcraft",
+      "grid_x": 64,
+      "grid_z": 320,
+      "size": [
+        8,
+        4,
+        3
+      ],
+      "post_place_cmds": [
+        "data merge block 65 -59 322 {TankContent:{id:\"pneumaticcraft:oil\",amount:8000}}",
+        "data merge block 68 -59 322 {setpoint:4.5f}",
+        "setblock 69 -59 322 pneumaticcraft:pressure_tube replace",
+        "data merge block 71 -59 322 {TankContent:{id:\"pneumaticcraft:oil\",amount:8000}}"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "PNC Thermo Plant pressure",
+          "dx": 6,
+          "dy": 1,
+          "dz": 2,
+          "proof_type": "pressure",
+          "nbt_path": "",
+          "note": "Thermopneumatic Processing Plant pressurized on west port & heated",
+          "allow_equilibrated_min": 5000
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "PNC Refinery",
+          "dx": 2,
+          "dy": 1,
+          "dz": 2,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+X"
+          ],
+          "expected_screen": [
+            "pneumaticcraft",
+            "RefineryScreen"
+          ]
+        },
+        {
+          "label": "PNC Thermopneumatic Plant",
+          "dx": 6,
+          "dy": 1,
+          "dz": 2,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+Y"
+          ],
+          "expected_screen": [
+            "pneumaticcraft",
+            "ThermopneumaticProcessingPlantScreen"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "d11_bigreactors_basic_reactor",
+      "district": "D11",
+      "mod": "bigreactors",
+      "grid_x": 0,
+      "grid_z": 360,
+      "size": [
+        6,
+        3,
+        5
+      ],
+      "post_place_cmds": [
+        "setblock 3 -58 363 minecraft:air",
+        "setblock 3 -58 363 bigreactors:basic_reactorcasing",
+        "data merge block 2 -59 363 {zcvase_version:-1,zcvase_payload:{setting:{sensor:\"inputActive\",behavior:\"SetFromSignal\",v1:0,v2:0}}}"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "ExtremeReactors Basic Reactor multiblock",
+          "dx": 2,
+          "dy": 1,
+          "dz": 1,
+          "proof_type": "multiblock",
+          "nbt_path": "",
+          "note": "3x3x3 Basic Reactor assembled & active",
+          "blockstate_check": "bigreactors:basic_reactorcontroller[assembled=true]"
+        },
+        {
+          "label": "ExtremeReactors Basic Reactor FE",
+          "dx": 5,
+          "dy": 1,
+          "dz": 2,
+          "proof_type": "energy_delta",
+          "nbt_path": "",
+          "note": "Active Basic Reactor generates FE into Nitro Energy Cell"
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "ExtremeReactors Reactor Controller",
+          "dx": 2,
+          "dy": 1,
+          "dz": 1,
+          "approach_faces": [
+            "-Z"
+          ],
+          "expected_screen": [
+            "bigreactors",
+            "ReactorController",
+            "zerocore"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "d11_bigreactors_basic_turbine",
+      "district": "D11",
+      "mod": "bigreactors",
+      "grid_x": 32,
+      "grid_z": 360,
+      "size": [
+        5,
+        5,
+        7
+      ],
+      "post_place_cmds": [
+        "setblock 36 -56 366 minecraft:air",
+        "setblock 36 -56 366 bigreactors:basic_turbinecasing",
+        "data merge block 34 -58 362 {zcvase_version:-1,zcvase_payload:{setting:{sensor:\"inputActive\",behavior:\"SetFromSignal\",v1:0,v2:0}}}",
+        "data merge block 33 -58 362 {zcvase_version:-1,zcvase_payload:{setting:{sensor:\"inputEngageCoils\",behavior:\"SetFromSignal\",v1:0,v2:0}}}",
+        "setblock {x+2} {y+1} {z+1} minecraft:air"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "ExtremeReactors Basic Turbine multiblock",
+          "dx": 2,
+          "dy": 1,
+          "dz": 2,
+          "proof_type": "multiblock",
+          "nbt_path": "",
+          "note": "5x5x5 Basic Turbine assembled & spinning",
+          "blockstate_check": "bigreactors:basic_turbinecontroller[assembled=true]"
+        },
+        {
+          "label": "ExtremeReactors Basic Turbine FE",
+          "dx": 3,
+          "dy": 1,
+          "dz": 0,
+          "proof_type": "energy_delta",
+          "nbt_path": "",
+          "note": "Active Basic Turbine generates FE into Nitro Energy Cell"
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "ExtremeReactors Turbine Controller",
+          "dx": 2,
+          "dy": 1,
+          "dz": 2,
+          "approach_faces": [
+            "-Z"
+          ],
+          "expected_screen": [
+            "bigreactors",
+            "TurbineController",
+            "zerocore"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "d12_sfm_smelting_factory",
+      "district": "D12",
+      "mod": "sfm",
+      "grid_x": 0,
+      "grid_z": 400,
+      "size": [
+        15,
+        2,
+        7
+      ],
+      "post_place_cmds": [
+        "item replace block 0 -59 401 container.0 with sfm:disk[sfm:program='NAME \"mega_d12_sfm\"\\nEVERY 20 TICKS DO\\n  INPUT minecraft:raw_copper FROM src\\n  OUTPUT TO furnace TOP SIDE\\nEND\\nEVERY 20 TICKS DO\\n  INPUT minecraft:coal FROM fuel\\n  OUTPUT TO furnace NORTH SIDE\\nEND\\nEVERY 20 TICKS DO\\n  INPUT FROM furnace BOTTOM SIDE\\n  OUTPUT TO dst\\nEND\\nEVERY 20 TICKS DO\\n  INPUT 4 minecraft:cobblestone FROM src\\n  OUTPUT TO dst\\nEND',sfm:labels={labels:{src:[[I;2,-59,401]],fuel:[[I;4,-59,401]],furnace:[[I;6,-59,401],[I;7,-59,401],[I;8,-59,401],[I;9,-59,401]],dst:[[I;12,-59,401]]}}] 1"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "SFM Output Chest items",
+          "dx": 12,
+          "dy": 1,
+          "dz": 1,
+          "proof_type": "item_delta",
+          "nbt_path": "Items",
+          "note": "SFM routes raw_copper+coal to 4x blast furnaces and outputs copper_ingot+cobble"
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "SFM Manager",
+          "dx": 0,
+          "dy": 1,
+          "dz": 1,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "-X",
+            "+Y",
+            "+X"
+          ],
+          "expected_screen": [
+            "sfm",
+            "ManagerScreen"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "d12_fluxnetworks_pipez_hub",
+      "district": "D12",
+      "mod": "fluxnetworks",
+      "grid_x": 32,
+      "grid_z": 400,
+      "size": [
+        11,
+        2,
+        6
+      ],
+      "post_place_cmds": [
+        "setblock 33 -60 405 pipez:item_pipe[east=true,west=true,has_data=true]{ExtractingSides:[0b,0b,0b,0b,1b,0b]} replace",
+        "setblock 39 -60 405 pipez:energy_pipe[east=true,west=true,has_data=true]{ExtractingSides:[0b,0b,0b,0b,1b,0b]} replace"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "Pipez Item Transfer",
+          "dx": 4,
+          "dy": 0,
+          "dz": 5,
+          "proof_type": "item_delta",
+          "nbt_path": "Items",
+          "note": "Pipez item_pipe[has_data=true] actively extracts iron_nugget into destination chest"
+        },
+        {
+          "label": "Pipez Energy Transfer",
+          "dx": 8,
+          "dy": 0,
+          "dz": 5,
+          "proof_type": "energy_delta",
+          "nbt_path": "",
+          "note": "Pipez energy_pipe[has_data=true] transfers FE into Nitro Energy Cell"
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "FluxNetworks Plug",
+          "dx": 1,
+          "dy": 0,
+          "dz": 1,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+Y",
+            "+X"
+          ],
+          "expected_screen": [
+            "fluxnetworks",
+            "GuiFlux"
+          ]
+        },
+        {
+          "label": "FluxNetworks Controller",
+          "dx": 3,
+          "dy": 0,
+          "dz": 1,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+Y",
+            "+X",
+            "-X"
+          ],
+          "expected_screen": [
+            "fluxnetworks",
+            "GuiFlux"
+          ]
+        },
+        {
+          "label": "FluxNetworks Point",
+          "dx": 9,
+          "dy": 0,
+          "dz": 1,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+Y",
+            "-X"
+          ],
+          "expected_screen": [
+            "fluxnetworks",
+            "GuiFlux"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "d12_xnet_routers_utilities",
+      "district": "D12",
+      "mod": "xnet",
+      "grid_x": 64,
+      "grid_z": 400,
+      "size": [
+        16,
+        4,
+        6
+      ],
+      "post_place_cmds": [],
+      "machines_to_verify": [],
+      "gui_targets": [
+        {
+          "label": "XNet Controller",
+          "dx": 0,
+          "dy": 1,
+          "dz": 2,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "-X",
+            "+Y"
+          ],
+          "expected_screen": [
+            "xnet",
+            "GuiController"
+          ]
+        },
+        {
+          "label": "XNet Router",
+          "dx": 8,
+          "dy": 1,
+          "dz": 2,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+Y"
+          ],
+          "expected_screen": [
+            "xnet",
+            "GuiRouter"
+          ]
+        },
+        {
+          "label": "Modular Router",
+          "dx": 0,
+          "dy": 0,
+          "dz": 5,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "-X",
+            "+Y",
+            "+X"
+          ],
+          "expected_screen": [
+            "modularrouters",
+            "ModularRouterScreen"
+          ]
+        },
+        {
+          "label": "Ultimate Trash Can",
+          "dx": 5,
+          "dy": 0,
+          "dz": 5,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+Y",
+            "+X"
+          ],
+          "expected_screen": [
+            "trashcans",
+            "TrashCan"
+          ]
+        },
+        {
+          "label": "Waystone",
+          "dx": 11,
+          "dy": 0,
+          "dz": 5,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+X",
+            "-X"
+          ],
+          "expected_screen": [
+            "waystones"
+          ],
+          "assemble_clicks": 2
+        },
+        {
+          "label": "Advanced Chunk Loader",
+          "dx": 14,
+          "dy": 0,
+          "dz": 5,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+Y"
+          ],
+          "expected_screen": [
+            "chunkloaders"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "d13_ironfurnaces_storage_vault",
+      "district": "D13",
+      "mod": "ironfurnaces",
+      "grid_x": 0,
+      "grid_z": 440,
+      "size": [
+        11,
+        2,
+        9
+      ],
+      "post_place_cmds": [
+        "setblock 1 -60 445 pipez:item_pipe[east=true,west=true,has_data=true]{ExtractingSides:[0b,0b,0b,0b,1b,0b]} replace",
+        "item replace block 0 -60 445 container.0 with minecraft:cobblestone 64",
+        "item replace block 0 -60 445 container.1 with minecraft:iron_ingot 64",
+        "item replace block 0 -60 445 container.2 with minecraft:gold_ingot 64",
+        "item replace block 0 -60 445 container.3 with minecraft:diamond 64"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "Storage Vault Pipez Feed",
+          "dx": 4,
+          "dy": 0,
+          "dz": 4,
+          "proof_type": "item_delta",
+          "nbt_path": "Items",
+          "note": "Pipez[has_data=true] feeds StorageDrawers + Sophisticated Barrel + verification chest"
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "IronFurnaces Netherite",
+          "dx": 0,
+          "dy": 1,
+          "dz": 0,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "-X",
+            "+Y",
+            "+X"
+          ],
+          "expected_screen": [
+            "ironfurnaces"
+          ]
+        },
+        {
+          "label": "IronFurnaces Diamond",
+          "dx": 2,
+          "dy": 1,
+          "dz": 0,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+Y",
+            "+X",
+            "-X"
+          ],
+          "expected_screen": [
+            "ironfurnaces"
+          ]
+        },
+        {
+          "label": "IronFurnaces Obsidian",
+          "dx": 4,
+          "dy": 1,
+          "dz": 0,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+Y",
+            "+X",
+            "-X"
+          ],
+          "expected_screen": [
+            "ironfurnaces"
+          ]
+        },
+        {
+          "label": "IronFurnaces Iron",
+          "dx": 6,
+          "dy": 1,
+          "dz": 0,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+Y",
+            "+X",
+            "-X"
+          ],
+          "expected_screen": [
+            "ironfurnaces"
+          ]
+        },
+        {
+          "label": "IronFurnaces Wireless Heater",
+          "dx": 8,
+          "dy": 1,
+          "dz": 0,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+X",
+            "+Y",
+            "-X"
+          ],
+          "expected_screen": [
+            "ironfurnaces"
+          ]
+        },
+        {
+          "label": "Sophisticated Netherite Barrel",
+          "dx": 3,
+          "dy": 0,
+          "dz": 4,
+          "approach_faces": [
+            "-Z",
+            "+Y"
+          ],
+          "expected_screen": [
+            "sophisticatedstorage",
+            "StorageScreen"
+          ]
+        },
+        {
+          "label": "Sophisticated Backpack",
+          "dx": 10,
+          "dy": 0,
+          "dz": 8,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+X",
+            "+Y",
+            "-X"
+          ],
+          "expected_screen": [
+            "sophisticatedbackpacks",
+            "BackpackScreen"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "d13_botanypots_tiered_farm",
+      "district": "D13",
+      "mod": "botanypots",
+      "grid_x": 32,
+      "grid_z": 440,
+      "size": [
+        13,
+        2,
+        2
+      ],
+      "post_place_cmds": [
+        "item replace block 32 -59 441 container.0 with minecraft:dirt 1",
+        "item replace block 32 -59 441 container.1 with minecraft:wheat_seeds 1",
+        "item replace block 34 -59 441 container.0 with minecraft:dirt 1",
+        "item replace block 34 -59 441 container.1 with minecraft:wheat_seeds 1",
+        "item replace block 36 -59 441 container.0 with minecraft:dirt 1",
+        "item replace block 36 -59 441 container.1 with minecraft:carrot 1",
+        "item replace block 38 -59 441 container.0 with minecraft:dirt 1",
+        "item replace block 38 -59 441 container.1 with minecraft:potato 1",
+        "item replace block 40 -59 441 container.0 with minecraft:dirt 1",
+        "item replace block 40 -59 441 container.1 with minecraft:wheat_seeds 1",
+        "item replace block 42 -59 441 container.0 with minecraft:dirt 1",
+        "item replace block 42 -59 441 container.1 with minecraft:carrot 1",
+        "item replace block 44 -59 441 container.0 with minecraft:dirt 1",
+        "item replace block 44 -59 441 container.1 with minecraft:potato 1"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "BotanyPotsTiers Ultra Harvest",
+          "dx": 10,
+          "dy": 0,
+          "dz": 1,
+          "proof_type": "item_delta",
+          "nbt_path": "Items",
+          "note": "Ultra Hopper Botany Pot auto-harvests carrot into chest below"
+        },
+        {
+          "label": "BotanyPotsTiers Mega Harvest",
+          "dx": 12,
+          "dy": 0,
+          "dz": 1,
+          "proof_type": "item_delta",
+          "nbt_path": "Items",
+          "note": "Mega Hopper Botany Pot auto-harvests potato into chest below"
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "BotanyPots Hopper Pot",
+          "dx": 0,
+          "dy": 1,
+          "dz": 1,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "-X",
+            "+Y",
+            "+X"
+          ],
+          "expected_screen": [
+            "botanypots"
+          ]
+        },
+        {
+          "label": "BotanyPotsTiers Mega Pot",
+          "dx": 12,
+          "dy": 1,
+          "dz": 1,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+X",
+            "+Y",
+            "-X"
+          ],
+          "expected_screen": [
+            "botanypots"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "d13_mystical_agriculture_farm",
+      "district": "D13",
+      "mod": "mysticalagriculture",
+      "grid_x": 64,
+      "grid_z": 440,
+      "size": [
+        13,
+        5,
+        4
+      ],
+      "post_place_cmds": [],
+      "machines_to_verify": [
+        {
+          "label": "Mystical Furnace gold output",
+          "dx": 1,
+          "dy": 0,
+          "dz": 2,
+          "proof_type": "item_delta",
+          "nbt_path": "Items",
+          "note": "Mystical Furnace smelts raw_gold into gold_ingot"
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "Mystical Agriculture Furnace",
+          "dx": 1,
+          "dy": 2,
+          "dz": 2,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+X"
+          ],
+          "expected_screen": [
+            "mysticalagriculture"
+          ]
+        },
+        {
+          "label": "Mystical Harvester",
+          "dx": 8,
+          "dy": 1,
+          "dz": 2,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+Y",
+            "+X",
+            "-X"
+          ],
+          "expected_screen": [
+            "mysticalagriculture"
+          ]
+        },
+        {
+          "label": "Mystical Seed Reprocessor",
+          "dx": 10,
+          "dy": 1,
+          "dz": 2,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+X",
+            "+Y",
+            "-X"
+          ],
+          "expected_screen": [
+            "mysticalagriculture"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "d13_bees_mobfarm_compact",
+      "district": "D13",
+      "mod": "productivebees",
+      "grid_x": 96,
+      "grid_z": 440,
+      "size": [
+        14,
+        5,
+        6
+      ],
+      "post_place_cmds": [],
+      "machines_to_verify": [
+        {
+          "label": "ProductiveBees Powered Centrifuge output",
+          "dx": 1,
+          "dy": 0,
+          "dz": 1,
+          "proof_type": "item_delta",
+          "nbt_path": "Items",
+          "note": "ProductiveBees Powered Centrifuge processes honeycomb into wax/honey"
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "ProductiveBees Powered Centrifuge",
+          "dx": 1,
+          "dy": 2,
+          "dz": 1,
+          "approach_faces": [
+            "+Z",
+            "+X",
+            "-X"
+          ],
+          "expected_screen": [
+            "productivebees",
+            "CentrifugeScreen"
+          ]
+        },
+        {
+          "label": "ProductiveBees Heated Centrifuge",
+          "dx": 5,
+          "dy": 2,
+          "dz": 1,
+          "approach_faces": [
+            "+Z",
+            "+X",
+            "-X"
+          ],
+          "expected_screen": [
+            "productivebees",
+            "CentrifugeScreen"
+          ]
+        },
+        {
+          "label": "Easy Mob Farm Tier 3",
+          "dx": 3,
+          "dy": 0,
+          "dz": 5,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+Y",
+            "+X",
+            "-X"
+          ],
+          "expected_screen": [
+            "easymobfarm",
+            "MobFarmScreen"
+          ]
+        },
+        {
+          "label": "Easy Villagers Auto Trader",
+          "dx": 11,
+          "dy": 0,
+          "dz": 5,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+Y",
+            "+X",
+            "-X"
+          ],
+          "expected_screen": [
+            "easyvillagers",
+            "AutoTraderScreen"
+          ]
+        },
+        {
+          "label": "BuildingGadgets2 Template Manager",
+          "dx": 13,
+          "dy": 0,
+          "dz": 5,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+X",
+            "+Y",
+            "-X"
+          ],
+          "expected_screen": [
+            "buildinggadgets2",
+            "TemplateManager"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "d14_computercraft_peripherals",
+      "district": "D14",
+      "mod": "computercraft",
+      "grid_x": 32,
+      "grid_z": 480,
+      "size": [
+        13,
+        3,
+        3
+      ],
+      "post_place_cmds": [],
+      "machines_to_verify": [],
+      "gui_targets": [
+        {
+          "label": "ComputerCraft Advanced Computer",
+          "dx": 2,
+          "dy": 0,
+          "dz": 2,
+          "approach_faces": [
+            "+Z"
+          ],
+          "expected_screen": [
+            "computercraft",
+            "ComputerScreen"
+          ]
+        },
+        {
+          "label": "ComputerCraft Advanced Turtle",
+          "dx": 6,
+          "dy": 1,
+          "dz": 2,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+X",
+            "-X"
+          ],
+          "expected_screen": [
+            "computercraft",
+            "TurtleScreen"
+          ]
+        },
+        {
+          "label": "AdvancedPeripherals Inventory Manager",
+          "dx": 5,
+          "dy": 0,
+          "dz": 1,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+Y"
+          ],
+          "expected_screen": [
+            "advancedperipherals",
+            "InventoryManagerScreen"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "d14_rftools_storage_networks",
+      "district": "D14",
+      "mod": "rftoolsutility",
+      "grid_x": 64,
+      "grid_z": 480,
+      "size": [
+        12,
+        2,
+        10
+      ],
+      "post_place_cmds": [
+        "data merge block 67 -60 481 {counter:100}"
+      ],
+      "machines_to_verify": [
+        {
+          "label": "RFTools Timer->Dropper #1 output",
+          "dx": 1,
+          "dy": 0,
+          "dz": 2,
+          "proof_type": "item_delta",
+          "nbt_path": "Items",
+          "note": "RFTools Timer #1 pulses dropper every second into output chest"
+        },
+        {
+          "label": "RFTools Timer->Dropper #2 output",
+          "dx": 5,
+          "dy": 0,
+          "dz": 2,
+          "proof_type": "item_delta",
+          "nbt_path": "Items",
+          "note": "RFTools Timer #2 pulses dropper every second into output chest"
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "RFTools Crafter T1",
+          "dx": 1,
+          "dy": 1,
+          "dz": 5,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "-X",
+            "+Y",
+            "+X"
+          ],
+          "expected_screen": [
+            "rftools",
+            "GuiCrafter"
+          ]
+        },
+        {
+          "label": "RFTools Crafter T2",
+          "dx": 3,
+          "dy": 1,
+          "dz": 5,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+Y",
+            "+X",
+            "-X"
+          ],
+          "expected_screen": [
+            "rftools",
+            "GuiCrafter"
+          ]
+        },
+        {
+          "label": "RFTools Crafter T3",
+          "dx": 5,
+          "dy": 1,
+          "dz": 5,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+Y",
+            "+X",
+            "-X"
+          ],
+          "expected_screen": [
+            "rftools",
+            "GuiCrafter"
+          ]
+        },
+        {
+          "label": "RFTools Builder",
+          "dx": 7,
+          "dy": 1,
+          "dz": 5,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+Y",
+            "+X",
+            "-X"
+          ],
+          "expected_screen": [
+            "rftools",
+            "GuiBuilder"
+          ]
+        },
+        {
+          "label": "RFTools Env Controller",
+          "dx": 9,
+          "dy": 1,
+          "dz": 5,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+Y",
+            "+X",
+            "-X"
+          ],
+          "expected_screen": [
+            "rftools",
+            "GuiEnvironmentalController"
+          ]
+        },
+        {
+          "label": "RFTools Machine Infuser",
+          "dx": 11,
+          "dy": 1,
+          "dz": 5,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+X",
+            "+Y",
+            "-X"
+          ],
+          "expected_screen": [
+            "rftools",
+            "GuiMachineInfuser"
+          ]
+        },
+        {
+          "label": "Tom's Storage Terminal",
+          "dx": 2,
+          "dy": 0,
+          "dz": 9,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+X",
+            "+Y"
+          ],
+          "expected_screen": [
+            "storagemod",
+            "StorageTerminalScreen"
+          ]
+        },
+        {
+          "label": "StorageNetwork Request Table",
+          "dx": 8,
+          "dy": 0,
+          "dz": 9,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+X",
+            "+Y"
+          ],
+          "expected_screen": [
+            "storagenetwork",
+            "ScreenNetworkTable"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "d14_draconic_evolution_core",
+      "district": "D14",
+      "mod": "draconicevolution",
+      "grid_x": 96,
+      "grid_z": 480,
+      "size": [
+        9,
+        3,
+        15
+      ],
+      "post_place_cmds": [],
+      "machines_to_verify": [
+        {
+          "label": "Draconic Generator OP/FE",
+          "dx": 1,
+          "dy": 0,
+          "dz": 0,
+          "proof_type": "energy_delta",
+          "nbt_path": "",
+          "note": "Draconic Generator burns coal_block into Nitro Energy Cell"
+        },
+        {
+          "label": "Draconic Energy Core Tier 1",
+          "dx": 4,
+          "dy": 2,
+          "dz": 10,
+          "proof_type": "multiblock",
+          "nbt_path": "",
+          "note": "Tier 1 Draconic Energy Core + 4 Stabilizers + Pylon"
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "Draconic Generator",
+          "dx": 0,
+          "dy": 0,
+          "dz": 0,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "-X"
+          ],
+          "expected_screen": [
+            "draconicevolution",
+            "GeneratorGui"
+          ]
+        },
+        {
+          "label": "Draconic Fusion Crafting Core",
+          "dx": 6,
+          "dy": 1,
+          "dz": 2,
+          "approach_faces": [
+            "+Y",
+            "+Z",
+            "-Z",
+            "+X",
+            "-X"
+          ],
+          "expected_screen": [
+            "draconicevolution",
+            "FusionCraftingCoreGui"
+          ]
+        },
+        {
+          "label": "Draconic Energy Core",
+          "dx": 4,
+          "dy": 2,
+          "dz": 10,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+X",
+            "-X",
+            "+Y"
+          ],
+          "expected_screen": [
+            "draconicevolution",
+            "EnergyCoreGui"
+          ]
+        }
+      ],
+      "post_place_right_clicks": [
+        {
+          "dx": 4,
+          "dy": 2,
+          "dz": 14,
+          "face": "+Z",
+          "clicks": 1,
+          "note": "Activate Draconic Energy Core via Stabilizer"
+        }
+      ]
+    },
+    {
+      "name": "d14_avaritia_extended_tinkers",
+      "district": "D14",
+      "mod": "avaritia",
+      "grid_x": 128,
+      "grid_z": 480,
+      "size": [
+        11,
+        3,
+        13
+      ],
+      "post_place_cmds": [],
+      "machines_to_verify": [
+        {
+          "label": "Avaritia Neutron Collector progress",
+          "dx": 0,
+          "dy": 2,
+          "dz": 0,
+          "proof_type": "item_delta",
+          "nbt_path": "",
+          "note": "Densest Neutron Collector continuously increments progress"
+        },
+        {
+          "label": "Avaritia Neutron Pile output",
+          "dx": 0,
+          "dy": 0,
+          "dz": 0,
+          "proof_type": "item_delta",
+          "nbt_path": "Items",
+          "note": "Densest Neutron Collector outputs neutron_pile into chest"
+        },
+        {
+          "label": "Tinkers Smeltery multiblock",
+          "dx": 2,
+          "dy": 1,
+          "dz": 8,
+          "proof_type": "multiblock",
+          "nbt_path": "",
+          "note": "5x3x5 Tinkers Construct Seared Smeltery forms cleanly"
+        }
+      ],
+      "gui_targets": [
+        {
+          "label": "Avaritia Densest Neutron Collector",
+          "dx": 0,
+          "dy": 2,
+          "dz": 0,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "-X",
+            "+Y",
+            "+X"
+          ],
+          "expected_screen": [
+            "avaritia",
+            "NeutronCollectorScreen"
+          ]
+        },
+        {
+          "label": "Avaritia Extreme Crafting Table",
+          "dx": 10,
+          "dy": 0,
+          "dz": 0,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+X",
+            "+Y",
+            "-X"
+          ],
+          "expected_screen": [
+            "avaritia",
+            "ExtremeCraftScreen"
+          ]
+        },
+        {
+          "label": "ExtendedCrafting Compressor",
+          "dx": 4,
+          "dy": 1,
+          "dz": 4,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "-X",
+            "+Y",
+            "+X"
+          ],
+          "expected_screen": [
+            "extendedcrafting",
+            "CompressorScreen"
+          ]
+        },
+        {
+          "label": "ExtendedCrafting Auto Table",
+          "dx": 6,
+          "dy": 1,
+          "dz": 4,
+          "approach_faces": [
+            "+Z",
+            "-Z",
+            "+Y",
+            "+X",
+            "-X"
+          ],
+          "expected_screen": [
+            "extendedcrafting",
+            "BasicAutoTableScreen"
+          ]
+        },
+        {
+          "label": "Tinkers Smeltery Controller",
+          "dx": 2,
+          "dy": 1,
+          "dz": 8,
+          "approach_faces": [
+            "+Z",
+            "-Z"
+          ],
+          "expected_screen": [
+            "tconstruct",
+            "HeatingStructureScreen"
+          ]
+        }
+      ]
+    }
+  ]
+}
