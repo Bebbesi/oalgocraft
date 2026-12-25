@@ -1433,7 +1433,25 @@ public class PatchS18GlitchCore {
     static byte[] patchAlgalEndStone(byte[] data, boolean checkOnly) {
         ClassNode cn = new ClassNode();
         new ClassReader(data).accept(cn, ClassReader.EXPAND_FRAMES);
-        if (hasField(cn, "oalgo$S18_PATCHED")) return null;
+        if (hasField(cn, "oalgo$S18_PATCHED")) {
+            MethodNode chk = findMethodByName(cn, "performBonemeal");
+            boolean bad = false;
+            for (AbstractInsnNode n = chk.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode mi && mi.owner.equals(BLOCK_STATE)
+                    && mi.name.equals("is") && mi.desc.equals("(L" + BLOCK + ";)Z")) {
+                    bad = true;
+                }
+            }
+            if (!bad) return null;
+            if (checkOnly) return new byte[0];
+            for (AbstractInsnNode n = chk.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode mi && mi.owner.equals(BLOCK_STATE)
+                    && mi.name.equals("is") && mi.desc.equals("(L" + BLOCK + ";)Z")) {
+                    mi.desc = "(Ljava/lang/Object;)Z";
+                }
+            }
+            return emitVerified(cn);
+        }
         if (checkOnly) return new byte[0];
 
         MethodNode m = findMethodByName(cn, "performBonemeal");
@@ -1545,7 +1563,7 @@ public class PatchS18GlitchCore {
         insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, SERVER_LEVEL, "getBlockState",
             "(L" + BLOCK_POS + ";)L" + BLOCK_STATE + ";", false));
         insns.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, BLOCK_STATE, "is", "(L" + BLOCK + ";)Z", false));
+        insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, BLOCK_STATE, "is", "(Ljava/lang/Object;)Z", false));
         insns.add(new JumpInsnNode(Opcodes.IFEQ, lNextIter));
 
         insns.add(new VarInsnNode(Opcodes.ALOAD, 1));

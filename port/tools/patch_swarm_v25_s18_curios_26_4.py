@@ -963,7 +963,27 @@ public class PatchS18Curios {
     static byte[] patchDamageOverTime(byte[] data, boolean checkOnly) {
         ClassNode cn = new ClassNode();
         new ClassReader(data).accept(cn, ClassReader.EXPAND_FRAMES);
-        if (hasField(cn, MARKER)) return null;
+        if (hasField(cn, MARKER)) {
+            MethodNode chk = findMethod(cn, "lambda$onLivingUpdate$0",
+                "(Lnet/minecraft/world/entity/LivingEntity;Lartifacts/component/itemdamage/DamageOverTime;Lartifacts/equipment/EquipmentSlotAccess;)V");
+            boolean bad = false;
+            for (AbstractInsnNode n = chk.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode mi && mi.owner.equals("artifacts/equipment/EquipmentSlotAccess")
+                    && mi.name.equals("hurtAndBreak") && mi.getOpcode() != Opcodes.INVOKEINTERFACE) {
+                    bad = true;
+                }
+            }
+            if (!bad) return null;
+            if (checkOnly) return new byte[0];
+            for (AbstractInsnNode n = chk.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode mi && mi.owner.equals("artifacts/equipment/EquipmentSlotAccess")
+                    && mi.name.equals("hurtAndBreak") && mi.getOpcode() != Opcodes.INVOKEINTERFACE) {
+                    mi.setOpcode(Opcodes.INVOKEINTERFACE);
+                    mi.itf = true;
+                }
+            }
+            return emitVerified(cn);
+        }
         if (checkOnly) return new byte[0];
 
         MethodNode m = findMethod(cn, "lambda$onLivingUpdate$0",
@@ -1004,8 +1024,8 @@ public class PatchS18Curios {
         il.add(new JumpInsnNode(Opcodes.IFLT, lSubOne));
         il.add(new VarInsnNode(Opcodes.ALOAD, 2));
         il.add(new VarInsnNode(Opcodes.DLOAD, 3));
-        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "artifacts/equipment/EquipmentSlotAccess",
-            "hurtAndBreak", "(D)V", false));
+        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "artifacts/equipment/EquipmentSlotAccess",
+            "hurtAndBreak", "(D)V", true));
         il.add(new InsnNode(Opcodes.RETURN));
         // long interval = Math.round(1.0 / dpt); if (interval <= 0L || interval > Integer.MAX_VALUE) return;
         il.add(lSubOne);
@@ -1034,8 +1054,8 @@ public class PatchS18Curios {
         il.add(new JumpInsnNode(Opcodes.IFNE, lEnd));
         il.add(new VarInsnNode(Opcodes.ALOAD, 2));
         il.add(new InsnNode(Opcodes.DCONST_1));
-        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "artifacts/equipment/EquipmentSlotAccess",
-            "hurtAndBreak", "(D)V", false));
+        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "artifacts/equipment/EquipmentSlotAccess",
+            "hurtAndBreak", "(D)V", true));
         il.add(lEnd);
         il.add(fNew(new Object[]{"net/minecraft/world/entity/LivingEntity", cn.name,
             "artifacts/equipment/EquipmentSlotAccess"}, new Object[]{}));
@@ -1049,7 +1069,32 @@ public class PatchS18Curios {
     static byte[] patchDoubleJumpPacket(byte[] data, boolean checkOnly) {
         ClassNode cn = new ClassNode();
         new ClassReader(data).accept(cn, ClassReader.EXPAND_FRAMES);
-        if (hasField(cn, MARKER)) return null;
+        if (hasField(cn, MARKER)) {
+            MethodNode chk = findMethod(cn, "lambda$apply$0", "(Lnet/minecraft/server/level/ServerPlayer;)V");
+            boolean bad = false;
+            for (AbstractInsnNode n = chk.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof FieldInsnNode fi && fi.desc.equals("Lartifacts/registry/ModDataComponents$ComponentType$Singleton;")) bad = true;
+                if (n instanceof MethodInsnNode mi && (mi.owner.equals("artifacts/registry/ModDataComponents$ComponentType$Singleton")
+                    || mi.owner.equals("artifacts/component/EquipmentAbility$Query")
+                    || mi.desc.contains("EquipmentAbility$Query"))) bad = true;
+            }
+            if (!bad) return null;
+            if (checkOnly) return new byte[0];
+            for (AbstractInsnNode n = chk.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof FieldInsnNode fi && fi.desc.equals("Lartifacts/registry/ModDataComponents$ComponentType$Singleton;")) {
+                    fi.desc = "Lartifacts/component/ComponentType$Singleton;";
+                }
+                if (n instanceof MethodInsnNode mi) {
+                    if (mi.owner.equals("artifacts/registry/ModDataComponents$ComponentType$Singleton")) {
+                        mi.owner = "artifacts/component/ComponentType$Singleton";
+                        mi.desc = "(Lnet/minecraft/world/entity/LivingEntity;)Lartifacts/component/ComponentQuery;";
+                    } else if (mi.owner.equals("artifacts/component/EquipmentAbility$Query")) {
+                        mi.owner = "artifacts/component/ComponentQuery";
+                    }
+                }
+            }
+            return emitVerified(cn);
+        }
         if (checkOnly) return new byte[0];
 
         MethodNode app = findMethod(cn, "apply", "(Lartifacts/network/PayloadContext;)V");
@@ -1082,13 +1127,13 @@ public class PatchS18Curios {
         LabelNode lHas = new LabelNode();
         InsnList check = new InsnList();
         check.add(new FieldInsnNode(Opcodes.GETSTATIC, "artifacts/registry/ModDataComponents",
-            "DOUBLE_JUMP", "Lartifacts/registry/ModDataComponents$ComponentType$Singleton;"));
+            "DOUBLE_JUMP", "Lartifacts/component/ComponentType$Singleton;"));
         check.add(new VarInsnNode(Opcodes.ALOAD, 0));
         check.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-            "artifacts/registry/ModDataComponents$ComponentType$Singleton",
-            "on", "(Lnet/minecraft/world/entity/LivingEntity;)Lartifacts/component/EquipmentAbility$Query;", false));
+            "artifacts/component/ComponentType$Singleton",
+            "on", "(Lnet/minecraft/world/entity/LivingEntity;)Lartifacts/component/ComponentQuery;", false));
         check.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-            "artifacts/component/EquipmentAbility$Query", "findAny", "()Z", false));
+            "artifacts/component/ComponentQuery", "findAny", "()Z", false));
         check.add(new JumpInsnNode(Opcodes.IFNE, lHas));
         check.add(new InsnNode(Opcodes.RETURN));
         check.add(lHas);
@@ -1104,7 +1149,26 @@ public class PatchS18Curios {
     static byte[] patchPlaySoundPacket(byte[] data, boolean checkOnly) {
         ClassNode cn = new ClassNode();
         new ClassReader(data).accept(cn, ClassReader.EXPAND_FRAMES);
-        if (hasField(cn, MARKER)) return null;
+        if (hasField(cn, MARKER)) {
+            MethodNode chk = findMethod(cn, "apply", "(Lartifacts/network/PayloadContext;)V");
+            boolean bad = false;
+            for (AbstractInsnNode n = chk.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode mi && mi.owner.equals("artifacts/network/PayloadContext")
+                    && mi.name.equals("queue") && mi.getOpcode() != Opcodes.INVOKEVIRTUAL) {
+                    bad = true;
+                }
+            }
+            if (!bad) return null;
+            if (checkOnly) return new byte[0];
+            for (AbstractInsnNode n = chk.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode mi && mi.owner.equals("artifacts/network/PayloadContext")
+                    && mi.name.equals("queue") && mi.getOpcode() != Opcodes.INVOKEVIRTUAL) {
+                    mi.setOpcode(Opcodes.INVOKEVIRTUAL);
+                    mi.itf = false;
+                }
+            }
+            return emitVerified(cn);
+        }
         if (checkOnly) return new byte[0];
 
         MethodNode app = findMethod(cn, "apply", "(Lartifacts/network/PayloadContext;)V");
@@ -1137,8 +1201,8 @@ public class PatchS18Curios {
             Type.getType("()V"),
             new Handle(Opcodes.H_INVOKESPECIAL, cn.name, bodyName, "(Lartifacts/network/PayloadContext;)V", false),
             Type.getType("()V")));
-        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "artifacts/network/PayloadContext",
-            "queue", "(Ljava/lang/Runnable;)V", true));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "artifacts/network/PayloadContext",
+            "queue", "(Ljava/lang/Runnable;)V", false));
         il.add(new InsnNode(Opcodes.RETURN));
 
         mark(cn);
@@ -1243,7 +1307,25 @@ public class PatchS18Curios {
     static byte[] patchCureEffects(byte[] data, boolean checkOnly) {
         ClassNode cn = new ClassNode();
         new ClassReader(data).accept(cn, ClassReader.EXPAND_FRAMES);
-        if (hasField(cn, MARKER)) return null;
+        if (hasField(cn, MARKER)) {
+            MethodNode chk = findMethod(cn, "lambda$wornTick$1", null);
+            boolean bad = false;
+            for (AbstractInsnNode n = chk.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode mi && mi.name.equals("removeEffect")
+                    && !mi.desc.equals("(Lnet/minecraft/core/Holder;)Z")) {
+                    bad = true;
+                }
+            }
+            if (!bad) return null;
+            if (checkOnly) return new byte[0];
+            for (AbstractInsnNode n = chk.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode mi && mi.name.equals("removeEffect")
+                    && !mi.desc.equals("(Lnet/minecraft/core/Holder;)Z")) {
+                    mi.desc = "(Lnet/minecraft/core/Holder;)Z";
+                }
+            }
+            return emitVerified(cn);
+        }
         if (checkOnly) return new byte[0];
 
         MethodNode wt = findMethod(cn, "wornTick",
@@ -1269,6 +1351,7 @@ public class PatchS18Curios {
         for (AbstractInsnNode n = l1.instructions.getFirst(); n != null; n = n.getNext()) {
             if (n instanceof MethodInsnNode mi && mi.name.equals("removeEffectNoUpdate")) {
                 mi.name = "removeEffect";
+                mi.desc = "(Lnet/minecraft/core/Holder;)Z";
                 patched = true;
                 break;
             }
