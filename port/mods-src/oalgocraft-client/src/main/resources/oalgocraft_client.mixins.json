@@ -63,7 +63,9 @@
     "EssenceVesselRendererMixin",
     "SectionOcclusionGraphMixin",
     "AdAstraEntityRenderersMixin",
-    "AdAstraBlockRenderersMixin"
+    "AdAstraBlockRenderersMixin",
+    "MachineTooltipsMixin",
+    "RefinedStorageTooltipsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

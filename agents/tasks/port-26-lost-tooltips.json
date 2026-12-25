@@ -1,0 +1,11 @@
+{
+  "id": "port-26-lost-tooltips",
+  "block": "port-26",
+  "priority": 2,
+  "status": "done",
+  "title": "Show the tooltips of Refined Storage and other machines again",
+  "description": "Minecraft 26.4 no longer has the method extractTooltip in container screens, because vanilla slots show their own tooltip. Refined Storage still put every other tooltip there: items in a grid, filters, upgrades and side buttons. Six machines of Extended Crafting and six of Mystical Agriculture did the same for energy, fuel and progress. Nothing called the method any more. OalgoCraft Client calls it now.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Found by looking for methods that override nothing and that nobody calls."
+}
