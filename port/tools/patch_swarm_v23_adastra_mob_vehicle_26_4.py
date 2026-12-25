@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Idempotent OW2 ASM 9.x patcher for AdAstra MC 26.4 mob/vehicle bugs (#3584).
 
-Fixes (AdAstra-Suite-26.4.jar, merged-suites-v4):
+Fixes (AdAstra-Suite-26.4.jar, merged-suites-v5):
 1. `earth.terrarium.adastra.common.entities.mob.MartianRaptor`:
    - Defines only stale pre-26.4 `doHurtTarget(Entity)Z`, which MC 26.4 `MeleeAttackGoal`
      never calls. Adds `doHurtTarget(ServerLevel, Entity)Z` setting
@@ -31,7 +31,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-DEFAULT_JAR = Path(r"C:\oalgocraft\_build\merged-suites-v4\AdAstra-Suite-26.4.jar")
+DEFAULT_JAR = Path(r"C:\oalgocraft\_build\merged-suites-v5\AdAstra-Suite-26.4.jar")
 MC_MERGED_CANDIDATES = (
     Path(r"C:\oalgocraft\_build\gpucraft-repo\port\mods-src\gpucraft\build\moddev\artifacts\minecraft-patched-26.4.0.32-beta-merged.jar"),
 )

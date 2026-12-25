@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Idempotent OW2 ASM 9.x patcher for Create-Suite entity AI & chunk-leak bugs (#3584).
 
-Fixes (`Create-Suite-26.4.jar`, `merged-suites-v4`):
+Fixes (`Create-Suite-26.4.jar`, `merged-suites-v5`):
 1. `com.railwayteam.railways.content.conductor.ConductorEntity.tick()`:
    - Replaces permanent `TicketType.FORCED` (timeout=0L, persisted, never removed by
      `stopViewing()`/`remove()`/`die()`) with expiring `TicketType.ENDER_PEARL` (40t TTL,
@@ -35,7 +35,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-DEFAULT_JAR = Path(r"C:\oalgocraft\_build\merged-suites-v4\Create-Suite-26.4.jar")
+DEFAULT_JAR = Path(r"C:\oalgocraft\_build\merged-suites-v5\Create-Suite-26.4.jar")
 MC_MERGED_CANDIDATES = (
     Path(r"C:\oalgocraft\_build\gpucraft-repo\port\mods-src\gpucraft\build\moddev\artifacts\minecraft-patched-26.4.0.32-beta-merged.jar"),
 )
