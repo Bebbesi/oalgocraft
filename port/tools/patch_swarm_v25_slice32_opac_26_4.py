@@ -623,8 +623,20 @@ public class PatchSlice32OPAC {
             }
         }
         MethodNode rdo = reqMethod(cn, "getResourcesDropOwner", "()Lnet/minecraft/world/entity/Entity;");
-        if (hasMethod(cn, "oalgo$tickMatches", "(ILnet/minecraft/world/entity/Entity;)Z")) { bump(true); }
-        else {
+        MethodNode matches = hasMethod(cn, "oalgo$tickMatches", "(ILnet/minecraft/world/entity/Entity;)Z")
+                ? reqMethod(cn, "oalgo$tickMatches", "(ILnet/minecraft/world/entity/Entity;)Z") : null;
+        if (matches != null) {
+            // An earlier version of this patch named a class that does not exist: the package is "world", not "level".
+            boolean wrong = false;
+            for (AbstractInsnNode n : matches.instructions) {
+                if (n instanceof MethodInsnNode mi && mi.owner.equals("xaero/pac/common/server/level/ServerLevelHelper")) {
+                    wrong = true;
+                    if (!chk) mi.owner = "xaero/pac/common/server/world/ServerLevelHelper";
+                }
+            }
+            bump(!wrong);
+            changed |= wrong && !chk;
+        } else {
             AbstractInsnNode gs = null, gt = null;
             for (AbstractInsnNode n = rdo.instructions.getFirst(); n != null; n = n.getNext()) {
                 if (n instanceof MethodInsnNode mi && mi.name.equals("getServer")) gs = mi;
@@ -643,7 +655,7 @@ public class PatchSlice32OPAC {
                 MethodNode h = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "oalgo$tickMatches", "(ILnet/minecraft/world/entity/Entity;)Z", null, null);
                 LabelNode lFalse = new LabelNode();
                 h.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
-                h.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "xaero/pac/common/server/level/ServerLevelHelper", "getServer", "(Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/server/MinecraftServer;", false));
+                h.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "xaero/pac/common/server/world/ServerLevelHelper", "getServer", "(Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/server/MinecraftServer;", false));
                 h.instructions.add(new VarInsnNode(Opcodes.ASTORE, 2));
                 h.instructions.add(new VarInsnNode(Opcodes.ALOAD, 2));
                 h.instructions.add(new JumpInsnNode(Opcodes.IFNULL, lFalse));

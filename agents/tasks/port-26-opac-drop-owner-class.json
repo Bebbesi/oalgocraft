@@ -1,0 +1,11 @@
+{
+  "id": "port-26-opac-drop-owner-class",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Fix the class name in the claims patch for item drops",
+  "description": "The patch of #795 calls xaero.pac.common.server.level.ServerLevelHelper, but the class is in the package xaero.pac.common.server.world. The call is reached when Open Parties and Claims looks up the owner of dropped items, and stops the server with a NoClassDefFoundError. The patch now uses the right name and also corrects jars that were patched before.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Found with port/tools/check_jar_links.py."
+}
