@@ -65,6 +65,7 @@
     "PalettedContainerPackCapMixin",
     "ParallelMapTransformMixin",
     "ParallelNaturalSpawnerMixin",
+    "ProductiveBeesHiveMixin",
     "PropulsionRcsThrusterUnloadMixin",
     "RecipeManagerMixin",
     "RecipeManagerRebuildMixin",
