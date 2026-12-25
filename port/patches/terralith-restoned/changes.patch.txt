@@ -1,0 +1,2 @@
+# No upstream source changes required for MC 26.4 / NeoForge 26.4.0.32-beta.
+# terralith-restoned is a lowcodefml datapack mod (base commit 951e52c).
