@@ -104,6 +104,7 @@ TARGET_CLASSES = [
     "com/Polarice3/Goety/client/render/layer/GoetyRenderLayer.class",
     "com/Polarice3/Goety/client/particles/SoulLeaderParticle.class",
     "com/Polarice3/Goety/client/particles/SoulLeaderCCParticle.class",
+    "com/Polarice3/Goety/client/events/ClientEvents.class",
     "com/Polarice3/Goety/compat/patchouli/PatchouliLoaded.class",
 ]
 
@@ -130,6 +131,7 @@ public class PatchGoetyPerf {
     static final String RENDER_LAYER = "com/Polarice3/Goety/client/render/layer/GoetyRenderLayer";
     static final String SLP = "com/Polarice3/Goety/client/particles/SoulLeaderParticle";
     static final String SLCCP = "com/Polarice3/Goety/client/particles/SoulLeaderCCParticle";
+    static final String CLIENT_EV = "com/Polarice3/Goety/client/events/ClientEvents";
     static final String PATCH_L = "com/Polarice3/Goety/compat/patchouli/PatchouliLoaded";
 
     static void require(boolean cond, String msg) {
@@ -2495,6 +2497,88 @@ public class PatchGoetyPerf {
         return 0;
     }
 
+    // 14. ClientEvents: guard boolean ModConfigSpec$ConfigValue.get() reads against unloaded configs (e.g. onSetupCamera)
+    static int patchClientEventsConfig(ClassNode cn, boolean checkOnly) {
+        String hDesc = "(Lnet/neoforged/neoforge/common/ModConfigSpec$ConfigValue;Lnet/neoforged/neoforge/common/ModConfigSpec;)Z";
+        if (hasMethod(cn, "oalgo$safeBool", hDesc)) return 0;
+        if (checkOnly) return 1;
+
+        MethodNode h = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC | Opcodes.ACC_SYNTHETIC,
+                "oalgo$safeBool", hDesc, null, null);
+        InsnList hl = new InsnList();
+        LabelNode lTryStart = new LabelNode(), lTryEnd = new LabelNode(), lCatch = new LabelNode(), lFalse = new LabelNode();
+        Object[] argsLoc = new Object[]{
+                "net/neoforged/neoforge/common/ModConfigSpec$ConfigValue",
+                "net/neoforged/neoforge/common/ModConfigSpec"
+        };
+        hl.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        hl.add(new JumpInsnNode(Opcodes.IFNULL, lFalse));
+        hl.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        hl.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/neoforged/neoforge/common/ModConfigSpec", "isLoaded", "()Z", false));
+        hl.add(new JumpInsnNode(Opcodes.IFEQ, lFalse));
+        hl.add(lTryStart);
+        hl.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        hl.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/neoforged/neoforge/common/ModConfigSpec$ConfigValue", "get", "()Ljava/lang/Object;", false));
+        hl.add(new VarInsnNode(Opcodes.ASTORE, 2));
+        hl.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        hl.add(new TypeInsnNode(Opcodes.INSTANCEOF, "java/lang/Boolean"));
+        hl.add(new JumpInsnNode(Opcodes.IFEQ, lTryEnd));
+        hl.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        hl.add(new TypeInsnNode(Opcodes.CHECKCAST, "java/lang/Boolean"));
+        hl.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/Boolean", "booleanValue", "()Z", false));
+        hl.add(new InsnNode(Opcodes.IRETURN));
+        hl.add(lTryEnd);
+        hl.add(fNew(new Object[]{argsLoc[0], argsLoc[1], "java/lang/Object"}, new Object[0]));
+        hl.add(new JumpInsnNode(Opcodes.GOTO, lFalse));
+        hl.add(lCatch);
+        hl.add(fNew(argsLoc, new Object[]{"java/lang/IllegalStateException"}));
+        hl.add(new InsnNode(Opcodes.POP));
+        hl.add(lFalse);
+        hl.add(fNew(argsLoc, new Object[0]));
+        hl.add(new InsnNode(Opcodes.ICONST_0));
+        hl.add(new InsnNode(Opcodes.IRETURN));
+        h.instructions.add(hl);
+        h.tryCatchBlocks.add(new TryCatchBlockNode(lTryStart, lTryEnd, lCatch, "java/lang/IllegalStateException"));
+        cn.methods.add(h);
+
+        int patched = 0;
+        boolean sawCameraShake = false;
+        for (MethodNode mn : cn.methods) {
+            if (mn.name.equals("oalgo$safeBool")) continue;
+            List<AbstractInsnNode[]> hits = new ArrayList<>();
+            for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof FieldInsnNode fi && fi.getOpcode() == Opcodes.GETSTATIC
+                        && (fi.owner.equals("com/Polarice3/Goety/config/MainConfig")
+                            || fi.owner.equals("com/Polarice3/Goety/config/ItemConfig")
+                            || fi.owner.equals("com/Polarice3/Goety/config/SpellConfig"))
+                        && fi.desc.equals("Lnet/neoforged/neoforge/common/ModConfigSpec$ConfigValue;")) {
+                    AbstractInsnNode i1 = nextReal(fi);
+                    AbstractInsnNode i2 = i1 != null ? nextReal(i1) : null;
+                    AbstractInsnNode i3 = i2 != null ? nextReal(i2) : null;
+                    if (i1 instanceof MethodInsnNode m1 && m1.owner.equals("net/neoforged/neoforge/common/ModConfigSpec$ConfigValue") && m1.name.equals("get")
+                            && i2 instanceof TypeInsnNode t2 && t2.getOpcode() == Opcodes.CHECKCAST && t2.desc.equals("java/lang/Boolean")
+                            && i3 instanceof MethodInsnNode m3 && m3.owner.equals("java/lang/Boolean") && m3.name.equals("booleanValue")) {
+                        hits.add(new AbstractInsnNode[]{fi, i1, i2, i3});
+                        if (mn.name.equals("onSetupCamera") && fi.name.equals("CameraShake")) sawCameraShake = true;
+                    }
+                }
+            }
+            for (AbstractInsnNode[] hit : hits) {
+                FieldInsnNode fi = (FieldInsnNode) hit[0];
+                InsnList rep = new InsnList();
+                rep.add(new FieldInsnNode(Opcodes.GETSTATIC, fi.owner, "SPEC", "Lnet/neoforged/neoforge/common/ModConfigSpec;"));
+                rep.add(new MethodInsnNode(Opcodes.INVOKESTATIC, CLIENT_EV, "oalgo$safeBool", hDesc, false));
+                mn.instructions.insert(fi, rep);
+                mn.instructions.remove(hit[1]);
+                mn.instructions.remove(hit[2]);
+                mn.instructions.remove(hit[3]);
+                patched++;
+            }
+        }
+        require(sawCameraShake && patched >= 1, "ClientEvents.onSetupCamera MainConfig.CameraShake site missing");
+        return 1;
+    }
+
     static int patchEntry(String entry, byte[] bytes, boolean checkOnly, Map<String, byte[]> out) throws Exception {
         ClassNode cn = readClass(bytes);
         int rc = switch (cn.name) {
@@ -2510,6 +2594,7 @@ public class PatchGoetyPerf {
             case APOSTLE -> patchApostleRenderer(cn, checkOnly);
             case RENDER_LAYER -> patchGoetyRenderLayer(cn, checkOnly);
             case SLP, SLCCP -> patchSoulLeader(cn, checkOnly);
+            case CLIENT_EV -> patchClientEventsConfig(cn, checkOnly);
             case PATCH_L -> patchPatchouliLoaded(cn, checkOnly);
             default -> throw new IllegalStateException("Unexpected class: " + cn.name);
         };
