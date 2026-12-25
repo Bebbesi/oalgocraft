@@ -7,6 +7,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LightningRodBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 
@@ -27,7 +28,7 @@ import java.util.Optional;
  * </ul>
  */
 public final class AttunementSpawnSafety {
-    static final int SEARCH_RADIUS = 32;
+    static final int SEARCH_RADIUS = 16;
     static final int SEARCH_STEP = 4;
     static final int PAD_HALF_WIDTH = 2;
 
@@ -111,6 +112,8 @@ public final class AttunementSpawnSafety {
                 || block == Blocks.WITHER_ROSE
                 || block == Blocks.POWDER_SNOW
                 || block == Blocks.POINTED_DRIPSTONE
+                || block == Blocks.SCULK_SHRIEKER
+                || block instanceof LightningRodBlock
                 || block == Blocks.LAVA
                 || block == Blocks.WATER;
     }

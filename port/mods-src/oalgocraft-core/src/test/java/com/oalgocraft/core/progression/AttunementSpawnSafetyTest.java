@@ -45,8 +45,13 @@ class AttunementSpawnSafetyTest {
 
     @Test
     void spiralSearchReturnsEmptyWhenEntireNeighborhoodIsVoidOrHazardous() {
-        Optional<BlockPos> none = AttunementSpawnSafety.findSafeColumn((x, z) -> Integer.MIN_VALUE, 0, 0);
+        List<BlockPos> visited = new ArrayList<>();
+        Optional<BlockPos> none = AttunementSpawnSafety.findSafeColumn((x, z) -> {
+            visited.add(new BlockPos(x, 0, z));
+            return Integer.MIN_VALUE;
+        }, 0, 0);
         assertTrue(none.isEmpty());
+        assertEquals(81, visited.size(), "16-block radius at 4-block step caps worst-case probes to 9x9=81 (3x3 chunks)");
     }
 
     @Test

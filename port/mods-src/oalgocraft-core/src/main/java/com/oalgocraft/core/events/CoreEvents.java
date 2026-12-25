@@ -98,6 +98,19 @@ public final class CoreEvents {
     }
 
     @SubscribeEvent
+    public static void onDatapackSync(net.neoforged.neoforge.event.OnDatapackSyncEvent event) {
+        if (event.getPlayer() != null) {
+            return;
+        }
+        try {
+            com.oalgocraft.core.loot.LootBalanceConfig.loadServer();
+        } catch (RuntimeException e) {
+            org.slf4j.LoggerFactory.getLogger(CoreEvents.class)
+                    .warn("Failed to reload config/oalgocraft/loot_balance.json on /reload: {}", e.getMessage());
+        }
+    }
+
+    @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
         clearAllLockNoticeState();
         AgeState.clearCache();

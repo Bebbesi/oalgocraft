@@ -47,6 +47,21 @@ import java.util.Set;
 public final class AgeLootBalancer {
     private static final double PLAYER_SEARCH_RADIUS = 64.0;
     private static final int MAX_CONTAINER_DEPTH = 4;
+    private static final ThreadLocal<Boolean> BYPASS_DIRECT_GUARD = ThreadLocal.withInitial(() -> Boolean.FALSE);
+
+    public static boolean enterDirectBypass() {
+        boolean prev = Boolean.TRUE.equals(BYPASS_DIRECT_GUARD.get());
+        BYPASS_DIRECT_GUARD.set(Boolean.TRUE);
+        return prev;
+    }
+
+    public static void exitDirectBypass(boolean prev) {
+        BYPASS_DIRECT_GUARD.set(prev);
+    }
+
+    public static boolean isDirectBypassed() {
+        return Boolean.TRUE.equals(BYPASS_DIRECT_GUARD.get());
+    }
 
     /** Pure-Java representation of a loot stack for deterministic unit testing without MC bootstrap. */
     public record LootEntry(String itemId, int count, int effectiveAge, boolean banned, int sourceIndex) {
@@ -115,6 +130,12 @@ public final class AgeLootBalancer {
         if (tableId == null || tableId.isEmpty()) return false;
         int colon = tableId.indexOf(':');
         String path = colon >= 0 ? tableId.substring(colon + 1) : tableId;
+        return isDirectGuardedPath(path);
+    }
+
+    /** Zero-alloc path check for direct {@code getRandomItems} callers. */
+    public static boolean isDirectGuardedPath(String path) {
+        if (path == null || path.isEmpty()) return false;
         return path.startsWith("chests/")
                 || path.contains("/chests/")
                 || path.startsWith("archaeology/")
@@ -136,8 +157,11 @@ public final class AgeLootBalancer {
             return;
         }
         Identifier id = table.getLootTableId();
-        String tableId = id != null ? id.toString() : "";
-        if (!isDirectGuardedTable(tableId) || config.isExemptTable(tableId)) {
+        if (id == null || !isDirectGuardedPath(id.getPath())) {
+            return;
+        }
+        String tableId = id.toString();
+        if (config.isExemptTable(tableId)) {
             return;
         }
         int targetAge = Math.max(AgeState.MIN_AGE, Math.min(AgeState.MAX_AGE, resolveTargetAge(context)));
