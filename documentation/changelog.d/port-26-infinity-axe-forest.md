@@ -1,0 +1,1 @@
+- **port-26:** The Infinity Axe no longer freezes the game when it fells a tree in a forest.

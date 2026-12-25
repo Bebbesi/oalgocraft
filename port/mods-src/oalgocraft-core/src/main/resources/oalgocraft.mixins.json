@@ -43,6 +43,7 @@
     "GenericPacketSplitterMixin",
     "IdentifierMixin",
     "ImmersiveVehiclesEarlyDamageMixin",
+    "InfinityAxeMixin",
     "IFluidExtensionMixin",
     "JarContentsPackResourcesMixin",
     "KeepAliveGraceMixin",
