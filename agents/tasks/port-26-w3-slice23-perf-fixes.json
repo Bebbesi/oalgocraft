@@ -1,0 +1,13 @@
+{
+  "id": "port-26-w3-slice23-perf-fixes",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Fix proven bugs in Slice 23 performance and utility mods",
+  "description": "Wave 3 Slice 23 line-by-line audit of 9 canonical JARs: FastWorkbench and FerriteCore verified clean; port/tools/patch_swarm_v25_slice23_26_4.py fixes proven MC 26.4 / NeoForge 26.4 bugs across ScalableLux (1 class), MoreCulling (3), PerfUtils-Suite (10), CrashAssistant (3 outer + 7 nested app.jar), Lithium (13), ServerCore (5), and Spark (15) using deterministic OW2 ASM 9.x with COMPUTE_MAXS and explicit F_NEW frames only.",
+  "depends_on": [],
+  "touches": [
+    "port/tools/patch_swarm_v25_slice23_26_4.py"
+  ],
+  "notes": "Verified with --self-test (IDEM=True DET=True NEG=True testzip=None dups=0 bad_jij=[]), all prior patchers --check rc=0, and full-classpath HotSpot java -Xverify:all across all 57 modified classes. port/jar-patches.json intentionally left for batch registration."
+}
