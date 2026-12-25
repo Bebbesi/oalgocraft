@@ -245,8 +245,8 @@ internal static class DiskMaintenanceService
                 continue;
 
             using var entryStream = entry.Open();
-            using var ms = entry.Length is > 0 and <= int.MaxValue
-                ? new MemoryStream((int)entry.Length)
+            using var ms = entry.Length > 0
+                ? new MemoryStream((int)Math.Min(entry.Length, 16 * 1024 * 1024))
                 : new MemoryStream();
             entryStream.CopyTo(ms);
             var digest = ms.TryGetBuffer(out var seg)

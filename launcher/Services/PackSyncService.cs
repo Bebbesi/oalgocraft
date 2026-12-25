@@ -2,6 +2,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Net;
 using System.Net.Http;
+using System.Security.Cryptography;
 using System.Text.Json;
 
 namespace OalgoCraft.Launcher.Services;
@@ -136,7 +137,7 @@ public sealed class PackSyncService : IDisposable
             if (mods is not null)
             {
                 var sessionDownloaded = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-                int removed;
+                int removed = 0;
                 try
                 {
                     (_, removed) = await SyncModsAsync(mods, manifest, reinstall, sessionDownloaded, progress, ct);
@@ -147,8 +148,16 @@ public sealed class PackSyncService : IDisposable
                     // after the listing was fetched). Refresh the listing and retry once, skipping jars that
                     // already match the fresh listing from this sync.
                     progress.Report("Mod list changed during download; refreshing…");
-                    mods = await GetModFilesAsync(access, ct);
-                    (_, removed) = await SyncModsAsync(mods, manifest, reinstall, sessionDownloaded, progress, ct);
+                    try
+                    {
+                        mods = await GetModFilesAsync(access, ct);
+                        (_, removed) = await SyncModsAsync(mods, manifest, reinstall, sessionDownloaded, progress, ct);
+                    }
+                    catch (AccessUnavailableException exception) when (!reinstall)
+                    {
+                        mods = null;
+                        warnings.Add("Could not refresh mod list: " + exception.Message);
+                    }
                 }
 
                 var downloaded = sessionDownloaded.Count;
@@ -175,7 +184,7 @@ public sealed class PackSyncService : IDisposable
 
     // ------------------------------------------------------------------ GitHub release
 
-    private sealed record Release(string Tag, long AssetId, long Size, Uri Url);
+    private sealed record Release(string Tag, long AssetId, long Size, string Digest, Uri Url);
 
     private async Task<Release?> GetLatestReleaseAsync(InstallManifest manifest, bool reinstall, List<string> warnings,
         CancellationToken ct)
@@ -196,7 +205,7 @@ public sealed class PackSyncService : IDisposable
                     break;
                 if (!GitHubReleaseClient.IsTrustedGitHubDownloadUri(url))
                     break;
-                return new Release(release.TagName, asset.Id, asset.Size, url);
+                return new Release(release.TagName, asset.Id, asset.Size, asset.Digest ?? "", url);
             }
             warnings.Add($"The latest release ({release.TagName}) has no {AssetName}.");
             return null;
@@ -221,7 +230,8 @@ public sealed class PackSyncService : IDisposable
     {
         Directory.CreateDirectory(DownloadDirectory);
         var zipPath = Path.Combine(DownloadDirectory, AssetName);
-        await DownloadAsync(release.Url, zipPath, release.Size, $"Downloading pack {release.Tag}", progress, ct);
+        await DownloadAsync(release.Url, zipPath, release.Size, $"Downloading pack {release.Tag}", progress, ct,
+            expectedDigest: release.Digest);
 
         progress.Report($"Unpacking pack {release.Tag}…");
         var installed = await Task.Run(() => Unpack(zipPath, ct), ct);
@@ -277,7 +287,8 @@ public sealed class PackSyncService : IDisposable
 
             var destination = SafePath(gameRoot, name)
                 ?? throw new InvalidDataException($"{AssetName} contains an unsafe path: {entry.FullName}");
-            if (InLinkedFolder(gameRoot, name))
+            if (InLinkedFolder(gameRoot, name) ||
+                (File.Exists(destination) && File.GetAttributes(destination).HasFlag(FileAttributes.ReparsePoint)))
                 continue; // a developer's copy links kubejs/ etc. to the repository: never write through that link
             var existed = File.Exists(destination);
             if (UserSettingsGuard.IsPreservedUserConfig(name) && existed)
@@ -293,11 +304,13 @@ public sealed class PackSyncService : IDisposable
                     ClientSetupService.PatchFreshSodiumOptions(destination);
                 else if (string.Equals(name, "config/DistantHorizons.toml", StringComparison.OrdinalIgnoreCase))
                     ClientSetupService.PatchFreshDistantHorizonsToml(destination);
+                else if (string.Equals(name, "options.txt", StringComparison.OrdinalIgnoreCase))
+                    ClientSetupService.PatchFreshOptionsTxt(destination);
             }
             installed.Add(name);
         }
         if (ProcessorCount <= ClientSetupService.FourCoreMaxLogicalProcessors)
-            ClientSetupService.SeedFreshOptionsTxt(gameRoot);
+            ClientSetupService.ApplyFourCoreFreshInstallProfile(gameRoot, ProcessorCount);
         return installed;
     }
 
@@ -316,7 +329,9 @@ public sealed class PackSyncService : IDisposable
         }
         var radianteInstalled = ShaderConflictGuard.HasRadianteInstalled(ModsDirectory);
         var wanted = mods.Where(m =>
-            IsPlainJarName(m.Name) && !ShaderConflictGuard.ShouldExcludeRemoteMod(m.Name, radianteInstalled)).ToList();
+            IsPlainJarName(m.Name) && !ShaderConflictGuard.ShouldExcludeRemoteMod(m.Name, radianteInstalled))
+            .DistinctBy(m => m.Name, StringComparer.OrdinalIgnoreCase)
+            .ToList();
         var toFetch = wanted.Where(m =>
         {
             var path = Path.Combine(ModsDirectory, m.Name);
@@ -354,7 +369,7 @@ public sealed class PackSyncService : IDisposable
             async (mod, token) =>
             {
                 await DownloadAsync(mod.Url, Path.Combine(ModsDirectory, mod.Name), mod.Size, label: null, progress,
-                    token, Received);
+                    token, Received, expectedMd5Etag: mod.ETag);
                 lock (gate)
                 {
                     manifest.Mods[mod.Name] = mod.ETag;
@@ -396,7 +411,8 @@ public sealed class PackSyncService : IDisposable
     /// <paramref name="label"/> it reports its own progress; <paramref name="received"/> gets each chunk's size.
     /// </summary>
     private async Task DownloadAsync(Uri url, string destination, long expectedSize, string? label,
-        IProgress<string> progress, CancellationToken ct, Action<long>? received = null)
+        IProgress<string> progress, CancellationToken ct, Action<long>? received = null,
+        string? expectedDigest = null, string? expectedMd5Etag = null)
     {
         var part = destination + ".part";
         try
@@ -428,6 +444,24 @@ public sealed class PackSyncService : IDisposable
                     throw new InvalidDataException(
                         $"{Path.GetFileName(destination)} arrived incomplete ({total} of {expectedSize} bytes). Try again.");
             }
+            if (!string.IsNullOrWhiteSpace(expectedDigest) &&
+                expectedDigest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase))
+            {
+                var want = expectedDigest["sha256:".Length..].Trim();
+                using var stream = File.OpenRead(part);
+                var got = Convert.ToHexString(SHA256.HashData(stream));
+                if (!got.Equals(want, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidDataException(
+                        $"{Path.GetFileName(destination)} failed SHA-256 verification. Try again.");
+            }
+            if (TryExtractSinglePartMd5(expectedMd5Etag, out var wantMd5))
+            {
+                using var stream = File.OpenRead(part);
+                var got = Convert.ToHexString(MD5.HashData(stream));
+                if (!got.Equals(wantMd5, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidDataException(
+                        $"{Path.GetFileName(destination)} failed ETag MD5 verification. Try again.");
+            }
             File.Move(part, destination, overwrite: true);
         }
         catch (HttpRequestException exception)
@@ -439,6 +473,26 @@ public sealed class PackSyncService : IDisposable
         {
             TryDeleteFile(part);
         }
+    }
+
+    private static bool TryExtractSinglePartMd5(string? etag, out string md5Hex)
+    {
+        md5Hex = "";
+        if (string.IsNullOrWhiteSpace(etag))
+            return false;
+        var trimmed = etag.Trim();
+        if (trimmed.StartsWith("W/", StringComparison.OrdinalIgnoreCase))
+            return false;
+        trimmed = trimmed.Trim('"');
+        if (trimmed.Length != 32)
+            return false;
+        foreach (var c in trimmed)
+        {
+            if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')))
+                return false;
+        }
+        md5Hex = trimmed;
+        return true;
     }
 
     // ------------------------------------------------------------------ install record

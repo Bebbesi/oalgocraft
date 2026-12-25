@@ -58,7 +58,7 @@ public sealed class AccessService : IModListingClient, IDisposable
     private readonly HttpClient _http;
     private readonly Uri _server;
     private readonly string _loginFile;
-    private bool _certificateRejected;
+    private readonly AsyncLocal<bool> _certificateRejected = new();
 
     public AccessService()
     {
@@ -141,11 +141,12 @@ public sealed class AccessService : IModListingClient, IDisposable
         HttpResponseMessage response;
         try
         {
+            _certificateRejected.Value = false;
             response = await _http.SendAsync(request, ct);
         }
-        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException && !ct.IsCancellationRequested)
         {
-            if (_certificateRejected)
+            if (_certificateRejected.Value)
                 throw new AccessUnavailableException(
                     "The OalgoCraft server did not prove it is the real one: its security certificate is not valid. " +
                     "Nothing was sent. Tell the server owner; it usually means the certificate expired or the " +
@@ -261,11 +262,12 @@ public sealed class AccessService : IModListingClient, IDisposable
         HttpResponseMessage response;
         try
         {
+            _certificateRejected.Value = false;
             response = await _http.SendAsync(request, ct);
         }
-        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException && !ct.IsCancellationRequested)
         {
-            if (_certificateRejected)
+            if (_certificateRejected.Value)
                 throw new AccessUnavailableException(
                     "The OalgoCraft server did not prove it is the real one: its security certificate is not valid. " +
                     "Nothing was sent. Tell the server owner; it usually means the certificate expired or the " +
@@ -343,7 +345,7 @@ public sealed class AccessService : IModListingClient, IDisposable
             ok = errors == SslPolicyErrors.None;
         }
 
-        _certificateRejected = !ok;
+        _certificateRejected.Value = !ok;
         return ok;
     }
 

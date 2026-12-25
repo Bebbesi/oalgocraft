@@ -192,10 +192,33 @@ public sealed class ClientSetupService : IDisposable
             return;
 
         var defaultOptionsPath = Path.Combine(gameDirectory, "config", "defaultoptions", "options.txt");
-        var lines = File.Exists(defaultOptionsPath)
+        Directory.CreateDirectory(gameDirectory);
+        var sourceLines = File.Exists(defaultOptionsPath)
             ? File.ReadAllLines(defaultOptionsPath).ToList()
             : new List<string>();
+        WriteFourCoreOptions(optionsPath, sourceLines);
+    }
 
+    /// <summary>
+    /// Patches a freshly-unpacked <c>options.txt</c> in place with 4-core defaults.
+    /// Callers must only invoke this on files newly created during fresh pack installation (never on existing
+    /// user-customized files protected by <see cref="UserSettingsGuard"/>).
+    /// </summary>
+    internal static void PatchFreshOptionsTxt(string optionsPath)
+    {
+        try
+        {
+            var lines = File.Exists(optionsPath) ? File.ReadAllLines(optionsPath).ToList() : new List<string>();
+            WriteFourCoreOptions(optionsPath, lines);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // Never fail pack installation over an optional tuning patch.
+        }
+    }
+
+    private static void WriteFourCoreOptions(string optionsPath, List<string> lines)
+    {
         var seen = new HashSet<string>(StringComparer.Ordinal);
         for (var i = 0; i < lines.Count; i++)
         {
@@ -220,7 +243,6 @@ public sealed class ClientSetupService : IDisposable
                 lines.Add($"{overrideKey}:{overrideValue}");
         }
 
-        Directory.CreateDirectory(gameDirectory);
         File.WriteAllText(optionsPath, string.Join("\n", lines) + "\n",
             new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
     }

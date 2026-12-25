@@ -174,6 +174,7 @@ public sealed class CpuTemperatureService : IDisposable
             for (uint i = 0; i < numReading; i++)
             {
                 long pos = offsetReading + (long)i * sizeReading;
+                if (pos < 0 || pos + 292 > accessor.Capacity) break;
                 var type = accessor.ReadUInt32(pos);
                 if (type != 1) continue; // SENSOR_TYPE_TEMP = 1
                 accessor.ReadArray(pos + 12, labelBytes, 0, 128);
@@ -205,9 +206,11 @@ public sealed class CpuTemperatureService : IDisposable
             try
             {
                 using var searcher = new ManagementObjectSearcher(ns, "SELECT Name, Value FROM Sensor WHERE SensorType='Temperature'");
+                using var results = searcher.Get();
                 double? best = null;
                 int bestRank = int.MaxValue;
-                foreach (ManagementObject obj in searcher.Get())
+                foreach (ManagementObject obj in results)
+                using (obj)
                 {
                     var name = obj["Name"]?.ToString() ?? "";
                     if (!name.Contains("CPU", StringComparison.OrdinalIgnoreCase) &&
@@ -333,7 +336,9 @@ public sealed class CpuTemperatureService : IDisposable
         try
         {
             using var searcher = new ManagementObjectSearcher(@"root\WMI", "SELECT CurrentTemperature FROM MSAcpi_ThermalZoneTemperature");
-            foreach (ManagementObject obj in searcher.Get())
+            using var results = searcher.Get();
+            foreach (ManagementObject obj in results)
+            using (obj)
             {
                 if (obj["CurrentTemperature"] is not null && double.TryParse(obj["CurrentTemperature"].ToString(), out var raw))
                 {
@@ -348,7 +353,9 @@ public sealed class CpuTemperatureService : IDisposable
         try
         {
             using var searcher = new ManagementObjectSearcher(@"root\CIMV2", "SELECT HighPrecisionTemperature, Temperature FROM Win32_PerfFormattedData_Counters_ThermalZoneInformation");
-            foreach (ManagementObject obj in searcher.Get())
+            using var results = searcher.Get();
+            foreach (ManagementObject obj in results)
+            using (obj)
             {
                 if (obj["HighPrecisionTemperature"] is not null && double.TryParse(obj["HighPrecisionTemperature"].ToString(), out var hp) && hp > 0)
                 {
