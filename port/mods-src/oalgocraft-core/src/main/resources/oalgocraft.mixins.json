@@ -45,6 +45,7 @@
     "JarContentsPackResourcesMixin",
     "KeepAliveGraceMixin",
     "LevelOutputSignalMixin",
+    "LootTableAgeBalanceMixin",
     "MultiPackResourceManagerMixin",
     "PackIndexCacheMixin",
     "PaviseBlockEntityMixin",

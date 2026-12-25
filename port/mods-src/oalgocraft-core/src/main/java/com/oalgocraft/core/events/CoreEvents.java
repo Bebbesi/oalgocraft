@@ -91,6 +91,7 @@ public final class CoreEvents {
         try {
             RulesManager.loadServer();
             RulesManager.logFallbackSummary();
+            com.oalgocraft.core.loot.LootBalanceConfig.loadServer();
         } catch (IOException | IllegalArgumentException e) {
             throw new IllegalStateException("OalgoCraft cannot start without a valid config/oalgocraft/ages.json", e);
         }
