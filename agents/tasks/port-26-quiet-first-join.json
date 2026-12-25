@@ -1,0 +1,11 @@
+{
+  "id": "port-26-quiet-first-join",
+  "block": "port-26",
+  "priority": 3,
+  "status": "done",
+  "title": "Hide mod advertising and alpha notices on join",
+  "description": "A player who joins a world got a wall of chat: ArPhEx, Terralith, Ender IO, Mekanism and Effortless Building send advertising, alpha notices and Patreon thanks. oalgocraft-client hides exactly these system messages. Useful notices and messages of players stay.",
+  "depends_on": [],
+  "touches": [],
+  "notes": ""
+}
