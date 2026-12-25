@@ -82,30 +82,59 @@ public final class AdAstraHud {
         PlanetData here = ClientData.getLocalData();
         int color = here != null && here.oxygen() ? 0xFF55FF55 : ratio <= 0 ? EMPTY : 0xFFFFFFFF;
 
-        graphics.pose().pushMatrix();
-        graphics.pose().scale(AdAstraConfigClient.oxygenBarScale);
-        int x = AdAstraConfigClient.oxygenBarX;
-        int y = AdAstraConfigClient.oxygenBarY;
-        graphics.blitSprite(GuiPipeline.TEXTURED, OXYGEN_EMPTY, x, y, 62, 52);
-        if (height > 0) {
-            graphics.blitSprite(GuiPipeline.TEXTURED, OXYGEN, 62, 52, 0, 52 - height, x, y + 52 - height, 62, height);
+        int rawX = AdAstraConfigClient.oxygenBarX;
+        int rawY = AdAstraConfigClient.oxygenBarY;
+        float scale = AdAstraConfigClient.oxygenBarScale;
+        if (isLegacyDefault(rawX, rawY, scale, 5, 25) || isLegacyDefault(rawX, rawY, scale, 110, 5)) {
+            rawX = -6;
+            rawY = 6;
+            scale = 0.5F;
         }
-        graphics.centeredText(font, percent(ratio), x + 31, y + 55, color);
+        float scaledW = 62F * scale;
+        float scaledH = 52F * scale;
+        float x = rawX < 0 ? graphics.guiWidth() - scaledW + rawX : rawX;
+        float y = rawY;
+
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(x, y);
+        graphics.pose().scale(scale);
+        graphics.blitSprite(GuiPipeline.TEXTURED, OXYGEN_EMPTY, 0, 0, 62, 52);
+        if (height > 0) {
+            graphics.blitSprite(GuiPipeline.TEXTURED, OXYGEN, 62, 52, 0, 52 - height, 0, 52 - height, 62, height);
+        }
         graphics.pose().popMatrix();
+        graphics.centeredText(font, percent(ratio), Math.round(x + scaledW / 2F), Math.round(y + scaledH + 2F), color);
     }
 
     private static void battery(GuiGraphicsExtractor graphics, Font font, long amount, long capacity) {
         double ratio = ratio(amount, capacity);
         int width = (int) (ratio * 49);
 
+        int rawX = AdAstraConfigClient.energyBarX;
+        int rawY = AdAstraConfigClient.energyBarY;
+        float scale = AdAstraConfigClient.energyBarScale;
+        if (isLegacyDefault(rawX, rawY, scale, 11, 95) || isLegacyDefault(rawX, rawY, scale, 117, 75)) {
+            rawX = -6;
+            rawY = 48;
+            scale = 0.5F;
+        }
+        float scaledW = 49F * scale;
+        float scaledH = 27F * scale;
+        float x = rawX < 0 ? graphics.guiWidth() - (62F * scale + scaledW) / 2F + rawX : rawX;
+        float y = rawY;
+
         graphics.pose().pushMatrix();
-        graphics.pose().scale(AdAstraConfigClient.energyBarScale);
-        int x = AdAstraConfigClient.energyBarX;
-        int y = AdAstraConfigClient.energyBarY;
-        graphics.blitSprite(GuiPipeline.TEXTURED, BATTERY_EMPTY, x, y, 49, 27);
-        if (width > 0) graphics.blitSprite(GuiPipeline.TEXTURED, BATTERY, 49, 27, 0, 0, x, y, width, 27);
-        graphics.centeredText(font, percent(ratio), x + 24, y + 30, ratio <= 0 ? EMPTY : 0xFF55FFFF);
+        graphics.pose().translate(x, y);
+        graphics.pose().scale(scale);
+        graphics.blitSprite(GuiPipeline.TEXTURED, BATTERY_EMPTY, 0, 0, 49, 27);
+        if (width > 0) graphics.blitSprite(GuiPipeline.TEXTURED, BATTERY, 49, 27, 0, 0, 0, 0, width, 27);
         graphics.pose().popMatrix();
+        graphics.centeredText(font, percent(ratio), Math.round(x + scaledW / 2F), Math.round(y + scaledH + 2F),
+                ratio <= 0 ? EMPTY : 0xFF55FFFF);
+    }
+
+    private static boolean isLegacyDefault(int x, int y, float scale, int legacyX, int legacyY) {
+        return x == legacyX && y == legacyY && Math.abs(scale - 1.0F) < 0.01F;
     }
 
     private static void rocket(GuiGraphicsExtractor graphics, Font font, double height, int launchTicks) {
