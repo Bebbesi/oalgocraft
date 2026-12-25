@@ -1,0 +1,11 @@
+{
+  "id": "launcher-release-1-0-23",
+  "block": "launcher",
+  "priority": 1,
+  "status": "done",
+  "title": "Build the installer of v1.0.23 in CI",
+  "description": "The installer of v1.0.22 was built by hand before #674, so players did not have the garbage collector fix of the launcher. The launcher is now version 1.0.23. The CI job on Windows also makes OalgoCraft-Setup.exe, installs it in a test folder, opens the launcher and keeps the file for the release.",
+  "depends_on": [],
+  "touches": [".github/workflows/ci.yml"],
+  "notes": ""
+}
