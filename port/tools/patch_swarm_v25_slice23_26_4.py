@@ -2722,9 +2722,43 @@ public final class PatchSlice23 {
     private static byte[] patchServerCoreActivationRange(byte[] data, boolean checkOnly) {
         ClassNode cn = read(data);
         MethodNode m = findMethod(cn, "activateEntities", null);
-        if (hasCall(m, "me/wesley1808/servercore/common/config/data/activation_range/ActivationRangeConfig", "defaultActivationType")) {
-            already++;
-            return data;
+        String cfgOwner = "me/wesley1808/servercore/common/config/data/activation_range/ActivationRangeConfig";
+        String typeOwner = "me/wesley1808/servercore/common/config/data/activation_range/ActivationType";
+        String defDesc = "()L" + typeOwner + ";";
+        MethodInsnNode existingDef = null;
+        MethodInsnNode existingRange = null;
+        for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (n instanceof MethodInsnNode mi && cfgOwner.equals(mi.owner) && "defaultActivationType".equals(mi.name)) {
+                existingDef = mi;
+                AbstractInsnNode nxt = nextReal(mi);
+                if (nxt instanceof MethodInsnNode mi2 && "activationRange".equals(mi2.name) && "()I".equals(mi2.desc)) {
+                    existingRange = mi2;
+                }
+                break;
+            }
+        }
+        if (existingDef != null) {
+            boolean exactOk = existingDef.getOpcode() == Opcodes.INVOKEINTERFACE && existingDef.itf
+                    && defDesc.equals(existingDef.desc)
+                    && existingRange != null
+                    && existingRange.getOpcode() == Opcodes.INVOKEINTERFACE && existingRange.itf
+                    && typeOwner.equals(existingRange.owner);
+            if (exactOk) {
+                already++;
+                return data;
+            }
+            if (existingRange == null) {
+                throw new IllegalStateException("PRECONDITION_MISMATCH: missing activationRange() after defaultActivationType()");
+            }
+            pending++;
+            if (checkOnly) return data;
+            existingDef.setOpcode(Opcodes.INVOKEINTERFACE);
+            existingDef.desc = defDesc;
+            existingDef.itf = true;
+            existingRange.setOpcode(Opcodes.INVOKEINTERFACE);
+            existingRange.owner = typeOwner;
+            existingRange.itf = true;
+            return writeAndVerify(cn);
         }
         LdcInsnNode minVal = null;
         for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
@@ -2735,10 +2769,8 @@ public final class PatchSlice23 {
         if (checkOnly) return data;
         InsnList repl = new InsnList();
         repl.add(new VarInsnNode(Opcodes.ALOAD, 2)); // ActivationRangeConfig config
-        repl.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "me/wesley1808/servercore/common/config/data/activation_range/ActivationRangeConfig",
-                "defaultActivationType", "()Lme/wesley1808/servercore/common/activation_range/ActivationType;", false));
-        repl.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "me/wesley1808/servercore/common/activation_range/ActivationType",
-                "activationRange", "()I", false));
+        repl.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, cfgOwner, "defaultActivationType", defDesc, true));
+        repl.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, typeOwner, "activationRange", "()I", true));
         m.instructions.insertBefore(minVal, repl);
         m.instructions.remove(minVal);
         return writeAndVerify(cn);
