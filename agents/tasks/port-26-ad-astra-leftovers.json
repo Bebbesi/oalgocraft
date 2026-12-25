@@ -1,0 +1,11 @@
+{
+  "id": "port-26-ad-astra-leftovers",
+  "block": "port-26",
+  "priority": 2,
+  "status": "done",
+  "title": "Fix the small bugs left in Ad Astra",
+  "description": "Space paintings dropped a normal painting, an energizer lost its energy when it was placed, and the wandering Lunarian started its wait again after every restart. The advancement tab had the pink and black texture, planets had no title on arrival, and the icon of the etrionic capacitor was always on. oalgocraft-core fixes the first four, KubeJS files the other two. The guide book in five languages told players to use a hammer that the mod no longer has; patch_swarm_v24_adastra_assets_data_26_4.py changes that page.",
+  "depends_on": [],
+  "touches": ["content"],
+  "notes": "The background fix also covers the other mods that still use the old form of the path (47 of 49 in the pack). The texture of the two TaCZ tabs is not in any jar. The assets patch stopped with 'EN/IT key mismatch' if KubeJS adds English texts to Ad Astra, as #738 does; it now counts them. Tested on a GameTest server with only Ad Astra and oalgocraft-core: 17 checks pass, 11 of them fail with the core mod of v1.0.22. Not looked at on a client: the tab, the titles and the capacitor icon."
+}

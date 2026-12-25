@@ -68,6 +68,17 @@
   "tooltip.froststeel_sword": "Rallenta il bersaglio",
   "tooltip.storagedrawers.waila.balanced": "Bilanciato",
   "tooltip.utheric_sword": "Infligge 1,5 volte i danni ai Rotspawn",
+  "travelerstitles.ad_astra.earth_orbit": "Orbita terrestre",
+  "travelerstitles.ad_astra.glacio": "Glacio",
+  "travelerstitles.ad_astra.glacio_orbit": "Orbita di Glacio",
+  "travelerstitles.ad_astra.mars": "Marte",
+  "travelerstitles.ad_astra.mars_orbit": "Orbita di Marte",
+  "travelerstitles.ad_astra.mercury": "Mercurio",
+  "travelerstitles.ad_astra.mercury_orbit": "Orbita di Mercurio",
+  "travelerstitles.ad_astra.moon": "Luna",
+  "travelerstitles.ad_astra.moon_orbit": "Orbita lunare",
+  "travelerstitles.ad_astra.venus": "Venere",
+  "travelerstitles.ad_astra.venus_orbit": "Orbita di Venere",
   "ui.cataclsym_spellboks.incinerator_damage": "Infligge %s se l'Incinerator è nella mano principale",
   "xpbook.tooltip.3": "%s/%s XP immagazzinati"
 }

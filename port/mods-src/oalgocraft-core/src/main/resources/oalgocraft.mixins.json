@@ -7,6 +7,9 @@
   "mixins": [
     "AbstractContainerMenuMixin",
     "AdAstraPlanetAgeMixin",
+    "AdAstraEnergizerMixin",
+    "AdAstraPaintingMixin",
+    "AdAstraTraderTimerMixin",
     "AttributeSupplierAccessor",
     "AttributeSupplierBuilderMixin",
     "BiomeManagerAccessor",
@@ -58,6 +61,7 @@
     "RecipeManagerMixin",
     "RegionFileStorageMixin",
     "RegionFileVersionMixin",
+    "ResourceTextureOldPathMixin",
     "ServerChunkCacheFastMixin",
     "ServerChunkCacheMixin",
     "SfmTestBarrelTankBlockMixin",

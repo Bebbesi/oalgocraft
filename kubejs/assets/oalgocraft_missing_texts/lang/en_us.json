@@ -68,6 +68,17 @@
   "tooltip.froststeel_sword": "Slows the target",
   "tooltip.storagedrawers.waila.balanced": "Balanced",
   "tooltip.utheric_sword": "Deals 1.5x damage to Rotspawn",
+  "travelerstitles.ad_astra.earth_orbit": "Earth Orbit",
+  "travelerstitles.ad_astra.glacio": "Glacio",
+  "travelerstitles.ad_astra.glacio_orbit": "Glacio Orbit",
+  "travelerstitles.ad_astra.mars": "Mars",
+  "travelerstitles.ad_astra.mars_orbit": "Mars Orbit",
+  "travelerstitles.ad_astra.mercury": "Mercury",
+  "travelerstitles.ad_astra.mercury_orbit": "Mercury Orbit",
+  "travelerstitles.ad_astra.moon": "Moon",
+  "travelerstitles.ad_astra.moon_orbit": "Moon Orbit",
+  "travelerstitles.ad_astra.venus": "Venus",
+  "travelerstitles.ad_astra.venus_orbit": "Venus Orbit",
   "ui.cataclsym_spellboks.incinerator_damage": "Deals %s if Incinerator is held in the main hand",
   "xpbook.tooltip.3": "%s/%s XP stored"
 }
