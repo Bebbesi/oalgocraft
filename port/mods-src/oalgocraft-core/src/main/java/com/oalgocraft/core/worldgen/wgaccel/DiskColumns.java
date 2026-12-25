@@ -41,7 +41,7 @@ public final class DiskColumns {
     private static volatile Field offsetField;
     private static volatile Field blocksField;
     private static volatile Field tagField;
-    private static volatile Field predicatesField;
+    private static final ConcurrentHashMap<Class<?>, Field> PREDICATES_FIELDS = new ConcurrentHashMap<>();
 
     private static final class ColumnState {
         boolean diskIndexed;
@@ -377,7 +377,7 @@ public final class DiskColumns {
             case "offset" -> offsetField;
             case "blocks" -> blocksField;
             case "tag" -> tagField;
-            default -> predicatesField;
+            default -> PREDICATES_FIELDS.get(owner.getClass());
         };
         if (known == null) {
             for (Class<?> type = owner.getClass(); type != null && known == null; type = type.getSuperclass()) {
@@ -394,7 +394,7 @@ public final class DiskColumns {
                 case "offset" -> offsetField = known;
                 case "blocks" -> blocksField = known;
                 case "tag" -> tagField = known;
-                default -> predicatesField = known;
+                default -> PREDICATES_FIELDS.put(owner.getClass(), known);
             }
         }
         return known.get(owner);

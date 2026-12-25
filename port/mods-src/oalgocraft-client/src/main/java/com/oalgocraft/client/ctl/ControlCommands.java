@@ -206,7 +206,7 @@ public final class ControlCommands {
                     double cx = target.getX() + target.getWidth() / 2.0;
                     double cy = target.getY() + target.getHeight() / 2.0;
                     boolean handled = target.mouseClicked(
-                            new MouseButtonEvent(cx, cy, new MouseButtonInfo(0, 0)), false);
+                            new MouseButtonEvent(cx, cy, new MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
                     result.addProperty("clicked", target.getMessage().getString());
                     result.addProperty("handled", handled);
                 }

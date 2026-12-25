@@ -79,7 +79,11 @@ public final class StructureGate {
                     : List.of();
             r = rules.structures().resolve(id.toString(), tags);
         }
-        CACHE.put(structure, r);
+        synchronized (StructureGate.class) {
+            if (cacheRules == rules && cacheRegistry == registry) {
+                CACHE.put(structure, r);
+            }
+        }
         return r;
     }
 

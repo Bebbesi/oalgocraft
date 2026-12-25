@@ -152,9 +152,9 @@ public final class AgeRules {
         if (o.has("exempt_items") && o.get("exempt_items").isJsonArray()) {
             for (JsonElement e : o.getAsJsonArray("exempt_items")) {
                 if (!e.isJsonPrimitive()) continue;
-                String id = normalizeId(e.getAsString());
-                if (isGlob(id)) exemptGlobs.add(new GlobRule(id, 0));
-                else exemptIds.add(id);
+                String raw = e.getAsString();
+                if (isGlob(raw)) exemptGlobs.add(new GlobRule(normalizeGlob(raw), 0));
+                else exemptIds.add(normalizeId(raw));
             }
         }
 

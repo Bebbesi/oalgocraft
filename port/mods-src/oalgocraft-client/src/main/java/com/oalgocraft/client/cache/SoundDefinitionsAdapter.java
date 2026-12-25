@@ -27,6 +27,9 @@ public final class SoundDefinitionsAdapter {
         List<Sound> src = reg.getSounds();
         List<SoundDefinitionsDiskCache.CachedSound> cached = new ArrayList<>(src.size());
         for (Sound s : src) {
+            if (!(s.getVolume() instanceof ConstantFloat) || !(s.getPitch() instanceof ConstantFloat)) {
+                return null;
+            }
             byte typeOrd = (byte) (s.getType() == Sound.Type.SOUND_EVENT ? 1 : 0);
             cached.add(new SoundDefinitionsDiskCache.CachedSound(
                     s.getLocation().toString(),

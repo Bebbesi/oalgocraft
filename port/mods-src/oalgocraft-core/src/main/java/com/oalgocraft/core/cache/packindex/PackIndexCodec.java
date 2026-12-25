@@ -106,6 +106,9 @@ public final class PackIndexCodec {
         out.flush();
 
         byte[] body = baos.toByteArray();
+        if (body.length + 4 > MAX_FILE_BYTES) {
+            throw new IOException("Pack index cache exceeds MAX_FILE_BYTES: " + (body.length + 4));
+        }
         CRC32 crc = new CRC32();
         crc.update(body);
         int checksum = (int) crc.getValue();
@@ -227,6 +230,9 @@ public final class PackIndexCodec {
         int i = 0;
         while (i < limit && a.charAt(i) == b.charAt(i)) {
             i++;
+        }
+        if (i > 0 && Character.isHighSurrogate(a.charAt(i - 1))) {
+            i--;
         }
         return i;
     }

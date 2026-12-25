@@ -29,25 +29,17 @@ public abstract class DhDynamicLoadedRadiusMixin {
     private static final long OALGO$PROBE_INTERVAL_TICKS = 4L;
 
     @Unique
-    private static ClientLevel oalgo$lastLevel;
+    private record Oalgo$ProbeCache(
+            ClientLevel level,
+            int pcx,
+            int pcz,
+            int optionsRd,
+            long probeTick,
+            int loadedRadius,
+            boolean playerChunkLoaded) {}
 
     @Unique
-    private static int oalgo$lastPcx = Integer.MIN_VALUE;
-
-    @Unique
-    private static int oalgo$lastPcz = Integer.MIN_VALUE;
-
-    @Unique
-    private static int oalgo$lastOptionsRd = -1;
-
-    @Unique
-    private static long oalgo$lastProbeTick = Long.MIN_VALUE;
-
-    @Unique
-    private static int oalgo$cachedLoadedRadius = Integer.MAX_VALUE;
-
-    @Unique
-    private static boolean oalgo$cachedPlayerChunkLoaded = false;
+    private static volatile Oalgo$ProbeCache oalgo$probeCache;
 
     @Inject(
             method = "getNearClipPlaneDistanceInBlocks(F)F",
@@ -73,7 +65,7 @@ public abstract class DhDynamicLoadedRadiusMixin {
         ClientLevel level = mc.level;
         LocalPlayer player = mc.player;
         if (level == null || player == null) {
-            oalgo$lastLevel = null;
+            oalgo$probeCache = null;
             return;
         }
 
@@ -86,23 +78,22 @@ public abstract class DhDynamicLoadedRadiusMixin {
         int pcz = player.getBlockZ() >> 4;
         long gameTime = level.getGameTime();
 
-        if (level != oalgo$lastLevel
-                || pcx != oalgo$lastPcx
-                || pcz != oalgo$lastPcz
-                || optionsRd != oalgo$lastOptionsRd
-                || Math.abs(gameTime - oalgo$lastProbeTick) >= OALGO$PROBE_INTERVAL_TICKS) {
+        Oalgo$ProbeCache cache = oalgo$probeCache;
+        if (cache == null
+                || level != cache.level()
+                || pcx != cache.pcx()
+                || pcz != cache.pcz()
+                || optionsRd != cache.optionsRd()
+                || Math.abs(gameTime - cache.probeTick()) >= OALGO$PROBE_INTERVAL_TICKS) {
             ClientChunkCache chunkSource = level.getChunkSource();
-            oalgo$cachedPlayerChunkLoaded = chunkSource != null && chunkSource.hasChunk(pcx, pcz);
-            oalgo$cachedLoadedRadius = oalgo$probeSecondSmallestLoadedRadius(chunkSource, pcx, pcz, optionsRd);
-            oalgo$lastLevel = level;
-            oalgo$lastPcx = pcx;
-            oalgo$lastPcz = pcz;
-            oalgo$lastOptionsRd = optionsRd;
-            oalgo$lastProbeTick = gameTime;
+            boolean playerChunkLoaded = chunkSource != null && chunkSource.hasChunk(pcx, pcz);
+            int loadedRadius = oalgo$probeSecondSmallestLoadedRadius(chunkSource, pcx, pcz, optionsRd);
+            cache = new Oalgo$ProbeCache(level, pcx, pcz, optionsRd, gameTime, loadedRadius, playerChunkLoaded);
+            oalgo$probeCache = cache;
         }
 
         float adjusted = DhHorizonPolicy.computeDynamicNearClip(
-                nativeClip, optionsRd, oalgo$cachedLoadedRadius, oalgo$cachedPlayerChunkLoaded);
+                nativeClip, optionsRd, cache.loadedRadius(), cache.playerChunkLoaded());
         if (adjusted != nativeClip) {
             cir.setReturnValue(adjusted);
         }

@@ -97,6 +97,7 @@ public abstract class SoundManagerMixin {
 
             // Cache miss: parse sounds.json identically to vanilla and record entries for disk cache
             List<SoundDefinitionsDiskCache.CachedRegistration> recorded = new ArrayList<>(2048);
+            boolean cacheEligible = true;
             for (String namespace : manager.getNamespaces()) {
                 try (Zone ignored = profiler.zone(namespace)) {
                     for (Resource resource : manager.getResourceStack(Identifier.fromNamespaceAndPath(namespace, "sounds.json"))) {
@@ -110,20 +111,32 @@ public abstract class SoundManagerMixin {
                                     Identifier eventLoc = Identifier.fromNamespaceAndPath(namespace, entry.getKey());
                                     SoundEventRegistration reg = entry.getValue();
                                     invoker.oalgo$handleRegistration(eventLoc, reg);
-                                    recorded.add(SoundDefinitionsAdapter.fromRegistration(eventLoc, reg));
+                                    if (cacheEligible) {
+                                        SoundDefinitionsDiskCache.CachedRegistration adapted =
+                                                SoundDefinitionsAdapter.fromRegistration(eventLoc, reg);
+                                        if (adapted == null) {
+                                            cacheEligible = false;
+                                        } else {
+                                            recorded.add(adapted);
+                                        }
+                                    }
                                 }
                             }
                             profiler.pop();
                         } catch (RuntimeException ex) {
+                            cacheEligible = false;
                             LOGGER.warn("Invalid {} in resourcepack: '{}'", "sounds.json", resource.sourcePackId(), ex);
                         }
                         profiler.pop();
                     }
                 } catch (IOException ignored) {
+                    cacheEligible = false;
                 }
             }
 
-            SoundDefinitionsDiskCache.save(cacheDir, fp, recorded);
+            if (cacheEligible) {
+                SoundDefinitionsDiskCache.save(cacheDir, fp, recorded);
+            }
             cir.setReturnValue(preparations);
         } catch (Throwable ignored) {
             // Fall through cleanly to vanilla SoundManager.prepare

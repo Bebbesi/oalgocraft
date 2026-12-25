@@ -12,7 +12,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Adds offers for professions of ported mods that have no trade set. */
 @Mixin(Villager.class)
 public abstract class VillagerLegacyTradesMixin {
-    @Inject(method = "updateTrades", at = @At("HEAD"))
+    // TAIL so Villager.offers is already initialized; calling getOffers() at HEAD when offers == null recurses into updateTrades.
+    @Inject(method = "updateTrades", at = @At("TAIL"))
     private void oalgocraft$addLegacyTrades(ServerLevel level, CallbackInfo ci) {
         Villager villager = (Villager) (Object) this;
         VillagerData data = villager.getVillagerData();
