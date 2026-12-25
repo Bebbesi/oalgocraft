@@ -47,6 +47,8 @@ public sealed class JvmFlagsTests
             Assert.DoesNotContain("-XX:ParallelGCThreads=4", flags);
             Assert.DoesNotContain("-XX:ConcGCThreads=1", flags);
             Assert.DoesNotContain("-XX:CICompilerCount=2", flags);
+            Assert.DoesNotContain("-Dmax.bg.threads=1", flags);
+            Assert.DoesNotContain("-Dmax.bg.threads=2", flags);
             Assert.Contains("-Dio.netty.allocator.maxOrder=9", flags);
             Assert.Contains("-Dio.netty.allocator.numHeapArenas=2", flags);
             Assert.Contains("-Dio.netty.allocator.numDirectArenas=2", flags);
@@ -65,9 +67,10 @@ public sealed class JvmFlagsTests
             var flags = MinecraftLaunchService.GcFlags(collector, hostRamGb * GiB, logicalCpus);
             Assert.Contains("-XX:MaxDirectMemorySize=2G", flags);
             Assert.DoesNotContain("-XX:MaxDirectMemorySize=4G", flags);
-            Assert.Contains("-XX:ParallelGCThreads=4", flags);
+            Assert.DoesNotContain("-XX:ParallelGCThreads=4", flags);
             Assert.Contains("-XX:ConcGCThreads=1", flags);
             Assert.Contains("-XX:CICompilerCount=2", flags);
+            Assert.Contains(logicalCpus <= 4 ? "-Dmax.bg.threads=1" : "-Dmax.bg.threads=2", flags);
         }
     }
 
