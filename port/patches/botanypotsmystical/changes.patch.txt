@@ -1,0 +1,391 @@
+diff --git a/build.gradle b/build.gradle
+index 9d7c9cc..946db8c 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -1,14 +1,82 @@
+ plugins {
+-    id 'secret-loader'
+-    id 'fabric-loom' version '1.11-SNAPSHOT' apply false
+-    id 'net.neoforged.moddev' version '2.0.112' apply false
+-    id 'net.darkhax.curseforgegradle' version '1.1.24' apply(false)
+-    id 'com.modrinth.minotaur' version '2.8.7' apply(false)
+-    id 'project_validation'
+-    id 'build-number'
+-    id 'git-changelog'
+-    id 'patreon'
+-    id 'discord-notify'
+-    id 'version-checker'
+-    id 'readme-update'
+-}
+\ No newline at end of file
++    id 'java-library'
++    id 'net.neoforged.moddev' version '2.0.150'
++}
++
++group = 'net.darkhax.botanypotsmystical'
++version = '26.4.0.0'
++
++base {
++    archivesName = 'botanypotsmystical-neoforge-26.4'
++}
++
++java.toolchain.languageVersion = JavaLanguageVersion.of(25)
++
++tasks.withType(JavaCompile).configureEach {
++    options.encoding = 'UTF-8'
++    options.release = 25
++}
++
++neoForge {
++    version = '26.4.0.32-beta'
++    mods {
++        botanypotsmystical {
++            sourceSet(sourceSets.main)
++        }
++    }
++}
++
++repositories {
++    mavenCentral()
++    maven { url = 'https://maven.neoforged.net/releases' }
++}
++
++def packModsDir = findProperty('packModsDir') ?: System.getenv('OALGO_MODS_DIR')
++
++dependencies {
++    if (packModsDir != null) {
++        compileOnly files(
++            "${packModsDir}/Darkhax-Suite-26.4.jar",
++            "${packModsDir}/Mystical-Suite-26.4.jar",
++            "${packModsDir}/Cucumber-Suite-26.4.jar"
++        )
++    }
++}
++
++sourceSets {
++    main {
++        java {
++            setSrcDirs(['common/src/main/java', 'neoforge/src/main/java'])
++        }
++        resources {
++            setSrcDirs(['common/src/main/resources', 'neoforge/src/main/resources'])
++            exclude 'fabric.mod.json'
++        }
++    }
++}
++
++processResources {
++    var replaceProperties = [
++        version                      : project.version,
++        mod_id                       : 'botanypotsmystical',
++        mod_name                     : 'BotanyPots-Mystical',
++        mod_license                  : 'LGPL v2.1',
++        mod_author                   : 'Darkhax',
++        mod_description              : 'Mystical Agriculture support for Botany Pots.',
++        mod_repo                     : 'https://github.com/Darkhax-Minecraft/Botany-Pots-Mystical-Agriculture',
++        curse_page                   : 'https://www.curseforge.com/minecraft/mc-mods/botany-pots-mystical-agriculture',
++        patreon_pledges              : '',
++        platform                     : 'neoforge',
++        minecraft_version            : '26.4',
++        minecraft_version_range      : '[26.4,26.5)',
++        neoforge_version             : '26.4',
++        neoforge_loader_version_range: '[1,)',
++        bookshelf_version_range      : '[26.4,)',
++        prickle_version_range        : '[26.4,)',
++        bpots_version_range          : '[26.4,)'
++    ]
++    inputs.properties replaceProperties
++    filesMatching('META-INF/neoforge.mods.toml') {
++        expand replaceProperties
++    }
++}
+diff --git a/common/src/main/java/net/darkhax/botanypotsmystical/common/impl/BotanyPotsMysticalMod.java b/common/src/main/java/net/darkhax/botanypotsmystical/common/impl/BotanyPotsMysticalMod.java
+index 7b7c941..f23dd2b 100644
+--- a/common/src/main/java/net/darkhax/botanypotsmystical/common/impl/BotanyPotsMysticalMod.java
++++ b/common/src/main/java/net/darkhax/botanypotsmystical/common/impl/BotanyPotsMysticalMod.java
+@@ -1,6 +1,6 @@
+ package net.darkhax.botanypotsmystical.common.impl;
+ 
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.crafting.Ingredient;
+ import net.minecraft.world.level.block.Block;
+@@ -22,8 +22,8 @@ public class BotanyPotsMysticalMod {
+     public static Supplier<Item> FERTILIZED_ESSENCE;
+     public static Supplier<Block> INFERIUM_FARMLAND;
+     public static Function<List<Ingredient>, Ingredient> COMBO;
+-    
+-    public static ResourceLocation id(String path) {
+-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
++
++    public static Identifier id(String path) {
++        return Identifier.fromNamespaceAndPath(MOD_ID, path);
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/common/src/main/java/net/darkhax/botanypotsmystical/common/impl/MysticalBotanyPotsContent.java b/common/src/main/java/net/darkhax/botanypotsmystical/common/impl/MysticalBotanyPotsContent.java
+index 66df509..cd35fbf 100644
+--- a/common/src/main/java/net/darkhax/botanypotsmystical/common/impl/MysticalBotanyPotsContent.java
++++ b/common/src/main/java/net/darkhax/botanypotsmystical/common/impl/MysticalBotanyPotsContent.java
+@@ -14,6 +14,6 @@ public class MysticalBotanyPotsContent implements ContentProvider {
+ 
+     @Override
+     public void defineRecipeSerializers(GameRegistryAdapter<RecipeSerializer<?>> registry) {
+-        registry.add("mystical_crop", MysticalCrop.SERIALIZER);
++        registry.add("mystical_crop", () -> MysticalCrop.SERIALIZER);
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/common/src/main/java/net/darkhax/botanypotsmystical/common/impl/MysticalBotanyPotsPlugin.java b/common/src/main/java/net/darkhax/botanypotsmystical/common/impl/MysticalBotanyPotsPlugin.java
+index ade1ad2..1ff3788 100644
+--- a/common/src/main/java/net/darkhax/botanypotsmystical/common/impl/MysticalBotanyPotsPlugin.java
++++ b/common/src/main/java/net/darkhax/botanypotsmystical/common/impl/MysticalBotanyPotsPlugin.java
+@@ -3,14 +3,14 @@ package net.darkhax.botanypotsmystical.common.impl;
+ import net.darkhax.botanypots.common.api.BotanyPotsPlugin;
+ import net.darkhax.botanypots.common.api.command.generator.crop.CropGenerator;
+ import net.darkhax.botanypotsmystical.common.impl.command.generator.MysticalCropGenerator;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ 
+ import java.util.function.BiConsumer;
+ 
+ public class MysticalBotanyPotsPlugin implements BotanyPotsPlugin {
+ 
+     @Override
+-    public void registerCropGenerators(BiConsumer<ResourceLocation, CropGenerator> register) {
++    public void registerCropGenerators(BiConsumer<Identifier, CropGenerator> register) {
+         register.accept(BotanyPotsMysticalMod.id("crop"), new MysticalCropGenerator());
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/common/src/main/java/net/darkhax/botanypotsmystical/common/impl/config/Config.java b/common/src/main/java/net/darkhax/botanypotsmystical/common/impl/config/Config.java
+index ff02bdd..147599a 100644
+--- a/common/src/main/java/net/darkhax/botanypotsmystical/common/impl/config/Config.java
++++ b/common/src/main/java/net/darkhax/botanypotsmystical/common/impl/config/Config.java
+@@ -3,7 +3,7 @@ package net.darkhax.botanypotsmystical.common.impl.config;
+ import com.blakebr0.mysticalagriculture.api.crop.CropTier;
+ import net.darkhax.bookshelf.common.api.function.CachedSupplier;
+ import net.darkhax.pricklemc.common.api.config.ConfigManager;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ 
+ import java.util.HashMap;
+ import java.util.Map;
+@@ -12,14 +12,13 @@ import java.util.function.Supplier;
+ public class Config {
+ 
+     private static final String CONFIG_PATH = "botanypots-mysticalagriculture/";
+-    private static final Map<ResourceLocation, TierConfig> TIER_CONFIG = new HashMap<>();
++    private static final Map<Identifier, TierConfig> TIER_CONFIG = new HashMap<>();
+     public static final Supplier<General> CONFIG = CachedSupplier.cache(() -> ConfigManager.load(CONFIG_PATH + "general", new General()));
+ 
+     public static TierConfig getTierConfig(CropTier tier) {
+         if (TIER_CONFIG.containsKey(tier.getId())) {
+             return TIER_CONFIG.get(tier.getId());
+-        }
+-        else {
++        } else {
+             final TierConfig config = ConfigManager.load(CONFIG_PATH + "tiers/" + tier.getId().getNamespace() + "/" + tier.getId().getPath(), new TierConfig(tier));
+             TIER_CONFIG.put(tier.getId(), config);
+             return config;
+diff --git a/common/src/main/java/net/darkhax/botanypotsmystical/common/impl/data/recipe/crop/MysticalCrop.java b/common/src/main/java/net/darkhax/botanypotsmystical/common/impl/data/recipe/crop/MysticalCrop.java
+index 60e24dc..438c70e 100644
+--- a/common/src/main/java/net/darkhax/botanypotsmystical/common/impl/data/recipe/crop/MysticalCrop.java
++++ b/common/src/main/java/net/darkhax/botanypotsmystical/common/impl/data/recipe/crop/MysticalCrop.java
+@@ -17,12 +17,14 @@ import net.darkhax.botanypots.common.impl.data.itemdrops.SimpleDropProvider;
+ import net.darkhax.botanypots.common.impl.data.recipe.crop.BasicCrop;
+ import net.darkhax.botanypotsmystical.common.impl.BotanyPotsMysticalMod;
+ import net.darkhax.botanypotsmystical.common.impl.config.Config;
++import net.minecraft.core.registries.BuiltInRegistries;
+ import net.minecraft.core.registries.Registries;
+ import net.minecraft.network.RegistryFriendlyByteBuf;
+ import net.minecraft.network.codec.StreamCodec;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.tags.TagKey;
+-import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.item.Item;
++import net.minecraft.world.item.ItemStackTemplate;
+ import net.minecraft.world.item.crafting.Ingredient;
+ import net.minecraft.world.item.crafting.RecipeSerializer;
+ 
+@@ -36,54 +38,59 @@ import java.util.function.Supplier;
+ public class MysticalCrop extends BasicCrop {
+ 
+     public static final MapCodec<MysticalCrop> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+-            ResourceLocation.CODEC.fieldOf("crop_id").forGetter(c -> c.mysticalCropId)
++            Identifier.CODEC.fieldOf("crop_id").forGetter(c -> c.mysticalCropId)
+     ).apply(instance, MysticalCrop::new));
+     public static final StreamCodec<RegistryFriendlyByteBuf, MysticalCrop> STREAM = StreamCodec.of(
+             (buf, val) -> {
+-                buf.writeResourceLocation(val.mysticalCropId);
++                buf.writeIdentifier(val.mysticalCropId);
+                 Properties.STREAM.encode(buf, val.getBasicProperties());
+             },
+             buf -> {
+-                final ResourceLocation id = buf.readResourceLocation();
++                final Identifier id = buf.readIdentifier();
+                 final Properties properties = Properties.STREAM.decode(buf);
+                 return new MysticalCrop(id, properties);
+             }
+     );
+     public static final RecipeSerializer<MysticalCrop> SERIALIZER = DataHelper.recipeSerializer(CODEC, STREAM);
+ 
+-    public static final Supplier<Map<ResourceLocation, Ingredient>> SOIL_TIERS = CachedSupplier.cache(() -> {
+-        final Map<ResourceLocation, Ingredient> tiers = new HashMap<>();
+-        tiers.put(CropTier.ELEMENTAL.getId(), Ingredient.of(TagKey.create(Registries.ITEM, BotanyPotsMysticalMod.id("soil/elemental"))));
+-        tiers.put(CropTier.ONE.getId(), Ingredient.of(TagKey.create(Registries.ITEM, BotanyPotsMysticalMod.id("soil/inferium"))));
+-        tiers.put(CropTier.TWO.getId(), Ingredient.of(TagKey.create(Registries.ITEM, BotanyPotsMysticalMod.id("soil/prudentium"))));
+-        tiers.put(CropTier.THREE.getId(), Ingredient.of(TagKey.create(Registries.ITEM, BotanyPotsMysticalMod.id("soil/tertium"))));
+-        tiers.put(CropTier.FOUR.getId(), Ingredient.of(TagKey.create(Registries.ITEM, BotanyPotsMysticalMod.id("soil/imperium"))));
+-        tiers.put(CropTier.FIVE.getId(), Ingredient.of(TagKey.create(Registries.ITEM, BotanyPotsMysticalMod.id("soil/supremium"))));
++    private static Ingredient tagIngredient(String path) {
++        final TagKey<Item> tag = TagKey.create(Registries.ITEM, BotanyPotsMysticalMod.id(path));
++        return Ingredient.of(BuiltInRegistries.ITEM.getOrThrow(tag));
++    }
++
++    public static final Supplier<Map<Identifier, Ingredient>> SOIL_TIERS = CachedSupplier.cache(() -> {
++        final Map<Identifier, Ingredient> tiers = new HashMap<>();
++        tiers.put(CropTier.ELEMENTAL.getId(), tagIngredient("soil/elemental"));
++        tiers.put(CropTier.ONE.getId(), tagIngredient("soil/inferium"));
++        tiers.put(CropTier.TWO.getId(), tagIngredient("soil/prudentium"));
++        tiers.put(CropTier.THREE.getId(), tagIngredient("soil/tertium"));
++        tiers.put(CropTier.FOUR.getId(), tagIngredient("soil/imperium"));
++        tiers.put(CropTier.FIVE.getId(), tagIngredient("soil/supremium"));
+         if (Services.PLATFORM.isModLoaded("mysticalagradditions")) {
+-            tiers.put(ResourceLocation.fromNamespaceAndPath("mysticalagradditions", "6"), Ingredient.of(TagKey.create(Registries.ITEM, BotanyPotsMysticalMod.id("soil/insanium"))));
++            tiers.put(Identifier.fromNamespaceAndPath("mysticalagradditions", "6"), tagIngredient("soil/insanium"));
+         }
+         return tiers;
+     });
+ 
+-    private final ResourceLocation mysticalCropId;
++    private final Identifier mysticalCropId;
+ 
+-    public MysticalCrop(ResourceLocation mysticalCropId) {
++    public MysticalCrop(Identifier mysticalCropId) {
+         this(mysticalCropId, makeProperties(mysticalCropId));
+     }
+ 
+-    public MysticalCrop(ResourceLocation mysticalCropId, Properties properties) {
++    public MysticalCrop(Identifier mysticalCropId, Properties properties) {
+         super(properties);
+         this.mysticalCropId = mysticalCropId;
+     }
+ 
+-    private static Properties makeProperties(ResourceLocation mysticalCropId) {
++    private static Properties makeProperties(Identifier mysticalCropId) {
+         final Crop mysticalCrop = MysticalAgricultureAPI.getCropRegistry().getCropById(mysticalCropId);
+         if (mysticalCrop == null) {
+             throw new JsonParseException("Crop ID '" + mysticalCropId + "' not found in registry!");
+         }
+-        Ingredient soil = Config.CONFIG.get().require_soil_tier ? SOIL_TIERS.get().get(mysticalCrop.getTier().getId()) : BasicCrop.DIRT;
++        Ingredient soil = Config.CONFIG.get().require_soil_tier ? SOIL_TIERS.get().get(mysticalCrop.getTier().getId()) : BasicCrop.dirtSoil();
+         if (soil == null) {
+-            soil = Ingredient.of(mysticalCrop.getTier().getFarmland().asItem());
++            soil = Ingredient.of(mysticalCrop.getTier().getFarmlandBlock().asItem());
+         }
+         if (mysticalCrop.getCruxBlock() != null) {
+             soil = BotanyPotsMysticalMod.COMBO.apply(List.of(soil, Ingredient.of(mysticalCrop.getCruxBlock().asItem())));
+@@ -100,20 +107,20 @@ public class MysticalCrop extends BasicCrop {
+ 
+         // seed
+         if (Config.CONFIG.get().allow_seed_drops) {
+-            drops.add(new SimpleDropProvider.SimpleDrop(crop.getSeedsItem().getDefaultInstance(), 1f));
++            drops.add(new SimpleDropProvider.SimpleDrop(new ItemStackTemplate(crop.getSeedsItem(), 1), 1f));
+             if (BotanyPotsMysticalMod.CFG_SECOND_SEED.get() && secondaryChance > 0f) {
+-                drops.add(new SimpleDropProvider.SimpleDrop(crop.getSeedsItem().getDefaultInstance(), secondaryChance));
++                drops.add(new SimpleDropProvider.SimpleDrop(new ItemStackTemplate(crop.getSeedsItem(), 1), secondaryChance));
+             }
+         }
+         // crop
+-        drops.add(new SimpleDropProvider.SimpleDrop(crop.getEssenceItem().getDefaultInstance(), 1f));
++        drops.add(new SimpleDropProvider.SimpleDrop(new ItemStackTemplate(crop.getEssenceItem(), 1), 1f));
+         if (secondaryChance > 0f) {
+-            drops.add(new SimpleDropProvider.SimpleDrop(crop.getEssenceItem().getDefaultInstance(), secondaryChance));
++            drops.add(new SimpleDropProvider.SimpleDrop(new ItemStackTemplate(crop.getEssenceItem(), 1), secondaryChance));
+         }
+         // essence
+         if (Config.CONFIG.get().allow_fertilized_essence_drops && BotanyPotsMysticalMod.CFG_ESSENCE_CHANCE.get() > 0f) {
+-            drops.add(new SimpleDropProvider.SimpleDrop(new ItemStack(BotanyPotsMysticalMod.FERTILIZED_ESSENCE.get()), BotanyPotsMysticalMod.CFG_ESSENCE_CHANCE.get().floatValue()));
++            drops.add(new SimpleDropProvider.SimpleDrop(new ItemStackTemplate(BotanyPotsMysticalMod.FERTILIZED_ESSENCE.get(), 1), BotanyPotsMysticalMod.CFG_ESSENCE_CHANCE.get().floatValue()));
+         }
+         return new SimpleDropProvider(drops);
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/gradle/wrapper/gradle-wrapper.properties b/gradle/wrapper/gradle-wrapper.properties
+index ca025c8..fa8eaad 100644
+--- a/gradle/wrapper/gradle-wrapper.properties
++++ b/gradle/wrapper/gradle-wrapper.properties
+@@ -1,6 +1,6 @@
+ distributionBase=GRADLE_USER_HOME
+ distributionPath=wrapper/dists
+-distributionUrl=https\://services.gradle.org/distributions/gradle-8.14-bin.zip
++distributionUrl=https\://services.gradle.org/distributions/gradle-9.9.4-bin.zip
+ networkTimeout=10000
+ validateDistributionUrl=true
+ zipStoreBase=GRADLE_USER_HOME
+diff --git a/neoforge/src/main/resources/META-INF/neoforge.mods.toml b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+index 4bfb108..b8962f0 100644
+--- a/neoforge/src/main/resources/META-INF/neoforge.mods.toml
++++ b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+@@ -15,9 +15,6 @@ credits = "This project is made possible with Patreon support from players like
+ authors = "${mod_author}"
+ description = "${mod_description}"
+ 
+-[[mixins]]
+-config = "${mod_id}.mixins.json"
+-
+ [[mixins]]
+ config = "${mod_id}.neoforge.mixins.json"
+ 
+diff --git a/settings.gradle b/settings.gradle
+index 950d91e..5d30127 100644
+--- a/settings.gradle
++++ b/settings.gradle
+@@ -2,37 +2,8 @@ pluginManagement {
+     repositories {
+         gradlePluginPortal()
+         mavenCentral()
+-        exclusiveContent {
+-            forRepository {
+-                maven {
+-                    name = 'Fabric'
+-                    url = uri('https://maven.fabricmc.net')
+-                }
+-            }
+-            filter {
+-                includeGroupAndSubgroups('net.fabricmc')
+-                includeGroup('fabric-loom')
+-            }
+-        }
+-        exclusiveContent {
+-            forRepository {
+-                maven {
+-                    name = 'Sponge Snapshots'
+-                    url = uri("https://repo.spongepowered.org/repository/maven-public")
+-                }
+-            }
+-            filter {
+-                includeGroupAndSubgroups("org.spongepowered")
+-            }
+-        }
++        maven { url = 'https://maven.neoforged.net/releases' }
+     }
+ }
+ 
+-plugins {
+-    id 'org.gradle.toolchains.foojay-resolver-convention' version '0.8.0'
+-}
+-
+-// This should match the folder name of the project, or else IDEA may complain (see https://youtrack.jetbrains.com/issue/IDEA-317606)
+ rootProject.name = 'Botany-Pots-Mystical-Agriculture'
+-include('common')
+-include('neoforge')
+\ No newline at end of file
