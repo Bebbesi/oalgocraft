@@ -1025,7 +1025,32 @@ public class PatchS18GeckoLib {
     static byte[] patchSblSmartBrainBuilder(byte[] data, boolean checkOnly) {
         ClassNode cn = new ClassNode();
         new ClassReader(data).accept(cn, ClassReader.EXPAND_FRAMES);
-        if (hasField(cn, "oalgo$S18_PATCHED")) return null;
+        if (hasField(cn, "oalgo$S18_PATCHED")) {
+            // Repair INVOKESTATIC itf=false -> itf=true on interface SmartBrainBuilder.getMemoriesUsedByBehaviour
+            MethodNode m = findMethodByName(cn, "getMemoriesUsedByBehaviour");
+            boolean bad = false;
+            for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode mi
+                        && mi.getOpcode() == Opcodes.INVOKESTATIC
+                        && cn.name.equals(mi.owner)
+                        && "getMemoriesUsedByBehaviour".equals(mi.name)
+                        && !mi.itf) {
+                    bad = true;
+                }
+            }
+            if (!bad) return null;
+            if (checkOnly) return new byte[0];
+            for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode mi
+                        && mi.getOpcode() == Opcodes.INVOKESTATIC
+                        && cn.name.equals(mi.owner)
+                        && "getMemoriesUsedByBehaviour".equals(mi.name)
+                        && !mi.itf) {
+                    mi.itf = true;
+                }
+            }
+            return emitVerified(cn);
+        }
         if (checkOnly) return new byte[0];
         MethodNode m = findMethodByName(cn, "getMemoriesUsedByBehaviour");
         int fixed = 0;
@@ -1035,7 +1060,7 @@ public class PatchS18GeckoLib {
                 mi.owner = cn.name;
                 mi.name = "getMemoriesUsedByBehaviour";
                 mi.desc = "(Lnet/minecraft/world/entity/ai/behavior/BehaviorControl;)Ljava/util/Collection;";
-                mi.itf = false;
+                mi.itf = true;
                 fixed++;
             }
         }
