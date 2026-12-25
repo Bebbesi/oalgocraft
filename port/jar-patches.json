@@ -4133,6 +4133,12 @@
       "jars": ["DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar"],
       "check": ["--check", "{mods}/DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar"],
       "apply": ["--apply", "{mods}/DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar"]
+    },
+    {
+      "script": "patch_w2_create_press_depot_26_4.py",
+      "jars": ["Create-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/Create-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/Create-Suite-26.4.jar"]
     }
   ],
   "old": [
