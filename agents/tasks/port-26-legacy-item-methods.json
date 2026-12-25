@@ -1,0 +1,11 @@
+{
+  "id": "port-26-legacy-item-methods",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Let old fuels burn and reusable crafting items stay in the grid",
+  "description": "NeoForge 26.4 no longer calls getBurnTime and getCraftingRemainingItem on items. Coal coke of Immersive Engineering, the wooden blocks of Macaw's and other fuels did not burn. The Totem of Souls and the Philosopher's Stone of Goety were used up in every recipe. OalgoCraft Core gives the fuels the cooking_fuel component and asks the old method what stays in the grid.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Found by scanning the jars for methods that nothing calls. Items that already have the component or an own getCraftingRemainder keep it."
+}

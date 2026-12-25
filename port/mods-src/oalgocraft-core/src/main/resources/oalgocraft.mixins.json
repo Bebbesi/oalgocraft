@@ -61,6 +61,7 @@
     "MultiPackResourceManagerMixin",
     "PackIndexCacheMixin",
     "InfinityAxeMixin",
+    "LegacyCraftingRemainderMixin",
     "PaviseBlockEntityMixin",
     "PalettedContainerPackCapMixin",
     "ParallelMapTransformMixin",
