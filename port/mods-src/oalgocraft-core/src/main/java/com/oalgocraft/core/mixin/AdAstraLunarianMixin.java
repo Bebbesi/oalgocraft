@@ -21,7 +21,7 @@ public abstract class AdAstraLunarianMixin extends AbstractVillager {
         super(type, level);
     }
 
-    @Shadow
+    @Shadow(remap = false)
     protected abstract void updateTrades();
 
     @Override
