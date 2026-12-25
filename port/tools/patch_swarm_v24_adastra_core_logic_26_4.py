@@ -2101,6 +2101,75 @@ public class PatchAdAstraCore {
         return writeClass(cn);
     }
 
+    static byte[] patchFluidCompatFlowingKeepStill(byte[] raw) throws Exception {
+        ClassNode cn = readClass(raw);
+        if (hasMarker(cn, "keep_still_fluid")) return raw;
+        String fd = "com/teamresourceful/resourcefullib/common/fluid/data/FluidData";
+        String rff = "com/teamresourceful/resourcefullib/common/fluid/ResourcefulFlowingFluid";
+        MethodNode mn = findMethod(cn, "<init>", "(L" + fd + ";)V");
+        if (mn == null) throw new IllegalStateException("FluidCompat$Flowing.<init> missing");
+        mn.instructions.clear();
+        mn.tryCatchBlocks.clear();
+        if (mn.localVariables != null) mn.localVariables.clear();
+        LabelNode lRet = new LabelNode();
+        InsnList il = mn.instructions;
+        il.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, fd, "fluid", "()Ljava/util/function/Supplier;", true));
+        il.add(new VarInsnNode(Opcodes.ASTORE, 2));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        il.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, rff, "<init>", "(L" + fd + ";)V", false));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        il.add(new JumpInsnNode(Opcodes.IFNULL, lRet));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, fd, "setFluid", "(Ljava/util/function/Supplier;)V", true));
+        il.add(lRet);
+        il.add(new FrameNode(Opcodes.F_NEW, 3, new Object[]{cn.name, fd, "java/util/function/Supplier"}, 0, new Object[]{}));
+        il.add(new InsnNode(Opcodes.RETURN));
+        addMarker(cn, "keep_still_fluid");
+        MODIFIED.add(cn.name);
+        return writeClass(cn);
+    }
+
+    static byte[] patchResourcefulFluidGetBucket(byte[] raw) throws Exception {
+        ClassNode cn = readClass(raw);
+        if (hasMarker(cn, "fluid_getbucket")) return raw;
+        if (findMethod(cn, "getBucket", "()Lnet/minecraft/resources/ResourceKey;") != null) {
+            addMarker(cn, "fluid_getbucket");
+            return raw;
+        }
+        String fd = "com/teamresourceful/resourcefullib/common/fluid/data/FluidData";
+        MethodNode mn = new MethodNode(Opcodes.ACC_PUBLIC, "getBucket", "()Lnet/minecraft/resources/ResourceKey;", "()Lnet/minecraft/resources/ResourceKey<Lnet/minecraft/world/item/Item;>;", null);
+        InsnList il = mn.instructions;
+        LabelNode lFallback = new LabelNode();
+        il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        il.add(new FieldInsnNode(Opcodes.GETFIELD, cn.name, "data", "L" + fd + ";"));
+        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, fd, "bucket", "()Ljava/util/function/Supplier;", true));
+        il.add(new VarInsnNode(Opcodes.ASTORE, 1));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        il.add(new JumpInsnNode(Opcodes.IFNULL, lFallback));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/function/Supplier", "get", "()Ljava/lang/Object;", true));
+        il.add(new TypeInsnNode(Opcodes.CHECKCAST, "net/minecraft/world/item/Item"));
+        il.add(new VarInsnNode(Opcodes.ASTORE, 2));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        il.add(new JumpInsnNode(Opcodes.IFNULL, lFallback));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/item/Item", "builtInRegistryHolder", "()Lnet/minecraft/core/Holder$Reference;", false));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/core/Holder$Reference", "key", "()Lnet/minecraft/resources/ResourceKey;", false));
+        il.add(new InsnNode(Opcodes.ARETURN));
+        il.add(lFallback);
+        il.add(new FrameNode(Opcodes.F_NEW, 2, new Object[]{cn.name, "java/util/function/Supplier"}, 0, new Object[]{}));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        il.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "net/minecraft/world/level/material/FlowingFluid", "getBucket", "()Lnet/minecraft/resources/ResourceKey;", false));
+        il.add(new InsnNode(Opcodes.ARETURN));
+        cn.methods.add(mn);
+        addMarker(cn, "fluid_getbucket");
+        MODIFIED.add(cn.name);
+        return writeClass(cn);
+    }
+
     public static void main(String[] args) throws Exception {
         String mode = args[0]; // check | apply
         Path jar = Path.of(args[1]);
@@ -2193,6 +2262,8 @@ public class PatchAdAstraCore {
             {"earth/terrarium/adastra/neoforge/AdAstraNeoForge.class", "basic_buckets"},
             {"earth/terrarium/common_storage_lib/fluid/lookup/FluidItemLookup.class", "mutable_fluid_access"},
             {"earth/terrarium/adastra/compat264/FluidBucketWrapperCompat.class", "mutable_fluid_access"},
+            {"earth/terrarium/adastra/compat264/FluidCompat$Flowing.class", "keep_still_fluid"},
+            {"com/teamresourceful/resourcefullib/common/fluid/ResourcefulFlowingFluid.class", "fluid_getbucket"},
         };
 
         for (String[] pair : simpleChecks) {
@@ -2254,6 +2325,8 @@ public class PatchAdAstraCore {
                 case "earth/terrarium/adastra/neoforge/AdAstraNeoForge.class" -> patchAdAstraNeoForgeBuckets(raw);
                 case "earth/terrarium/common_storage_lib/fluid/lookup/FluidItemLookup.class" -> patchMutableFluidItemAccess(raw, "find", "(Lnet/minecraft/world/item/ItemStack;Learth/terrarium/common_storage_lib/context/ItemContext;)Learth/terrarium/common_storage_lib/storage/base/CommonStorage;");
                 case "earth/terrarium/adastra/compat264/FluidBucketWrapperCompat.class" -> patchMutableFluidItemAccess(raw, "<init>", "(Lnet/minecraft/world/item/ItemStack;)V");
+                case "earth/terrarium/adastra/compat264/FluidCompat$Flowing.class" -> patchFluidCompatFlowingKeepStill(raw);
+                case "com/teamresourceful/resourcefullib/common/fluid/ResourcefulFlowingFluid.class" -> patchResourcefulFluidGetBucket(raw);
                 default -> throw new IllegalStateException("Unhandled key: " + key);
             };
             files.put(key, out);
