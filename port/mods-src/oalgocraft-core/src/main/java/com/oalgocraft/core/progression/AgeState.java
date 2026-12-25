@@ -85,6 +85,18 @@ public final class AgeState {
         return age;
     }
 
+    /**
+     * Writes the Age back if the score is gone. Crimson Curse resets all scores of a player who dies. The Age then lives
+     * only in the cache, and would be lost when the player leaves. A score that an admin has set stays as it is.
+     */
+    public static void restoreLostScore(ServerPlayer player) {
+        MinecraftServer server = player.level().getServer();
+        Integer cached = CACHE.get(player.getUUID());
+        if (cached == null || server != activeServer) return;
+        ScoreAccess score = server.getScoreboard().getOrCreatePlayerScore(player, ensureObjective(server));
+        if (score.get() < MIN_AGE) score.set(cached);
+    }
+
     public static int setAge(ServerPlayer player, int requestedAge, boolean announce) {
         MinecraftServer server = player.level().getServer();
         ensureServer(server);
