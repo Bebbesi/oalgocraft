@@ -12,7 +12,7 @@
   "type": "mekanism:rotary",
   "fluid_input": {
     "amount": 1,
-    "fluid": "chemica:steam"
+    "ingredient": "chemica:steam"
   },
   "chemical_output": {
     "amount": 1,

@@ -656,12 +656,16 @@
    "bgEndColor": "#F019140C",
    "priority": 200,
    "selectors": [
+    "cgs:lead_ingot",
+    "createnuclear:lead_ingot",
     "dramaticdoors:short_hexerei_mahogany_door",
     "dramaticdoors:short_hexerei_willow_door",
     "dramaticdoors:short_hexerei_witch_hazel_door",
     "dramaticdoors:tall_hexerei_mahogany_door",
     "dramaticdoors:tall_hexerei_willow_door",
     "dramaticdoors:tall_hexerei_witch_hazel_door",
+    "immersiveengineering:ingot_lead",
+    "mekanism:ingot_lead",
     "minecraft:amethyst_block",
     "minecraft:amethyst_cluster",
     "minecraft:amethyst_shard",
@@ -712,7 +716,8 @@
     "suppsquared:hexerei/item_shelf_willow",
     "suppsquared:hexerei/item_shelf_witch_hazel",
     "suppsquared:malum/item_shelf_runewood",
-    "suppsquared:malum/item_shelf_soulwood"
+    "suppsquared:malum/item_shelf_soulwood",
+    "tfmg:lead_ingot"
    ]
   },
   {
@@ -727,7 +732,6 @@
     "@ars_additions",
     "@ars_nouveau",
     "@ars_ocultas",
-    "@arseng",
     "@eidolon_repraised",
     "@forbidden_arcanus",
     "@hexerei",
@@ -942,7 +946,6 @@
     "@electroenergetics",
     "@enderio",
     "@functionalstorage",
-    "@merequester",
     "@oritech",
     "@pantographsandwires",
     "@powah",
@@ -961,9 +964,6 @@
    "bgEndColor": "#F015180E",
    "priority": 200,
    "selectors": [
-    "cgs:lead_ingot",
-    "eidolon_repraised:lead_ingot",
-    "immersiveengineering:ingot_lead",
     "immersiveengineering:ingot_uranium",
     "minecraft:black_shulker_box",
     "minecraft:blue_shulker_box",
@@ -1025,8 +1025,7 @@
     "suppsquared:deeperdarker/item_shelf_echo",
     "suppsquared:enderscape/item_shelf_celestial",
     "suppsquared:enderscape/item_shelf_murublight",
-    "suppsquared:enderscape/item_shelf_veiled",
-    "tfmg:lead_ingot"
+    "suppsquared:enderscape/item_shelf_veiled"
    ]
   },
   {
@@ -1129,12 +1128,14 @@
     "@advancedperipherals",
     "@ae2",
     "@ae2wtlib",
+    "@arseng",
     "@cccbridge",
     "@computercraft",
     "@createbionics",
     "@createstockbridge",
     "@ironjetpacks",
     "@mekanismaaa",
+    "@merequester",
     "@sfm"
    ]
   },
@@ -1375,11 +1376,24 @@
    "bgEndColor": "#F01C140D",
    "priority": 200,
    "selectors": [
+    "ae2:creative_energy_cell",
     "dndesires:creative_gear_motor",
+    "draconicevolution:creative_capacitor",
+    "draconicevolution:creative_op_capacitor",
+    "enderio:creative_power",
     "farmersdelight:debug_pumpkin_pie",
+    "mekanism:creative_bin",
+    "mekanism:creative_chemical_tank",
+    "mekanism:creative_energy_cube",
+    "mekanism:creative_fluid_tank",
+    "refinedstorage:creative_controller",
+    "refinedstorage:creative_fluid_storage_disk",
+    "refinedstorage:creative_storage_disk",
+    "refinedstorage:creative_wireless_grid",
     "sophisticatedbackpacks:infinity_upgrade",
     "sophisticatedbackpacks:stack_upgrade_omega_tier",
-    "sophisticatedbackpacks:survival_infinity_upgrade"
+    "sophisticatedbackpacks:survival_infinity_upgrade",
+    "storagedrawers:creative_storage_upgrade"
    ]
   },
   {

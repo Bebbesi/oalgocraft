@@ -1,0 +1,20 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    "#c:ingots/nickel",
+    "#c:ingots/copper"
+  ],
+  "results": [
+    {
+      "id": "immersiveengineering:ingot_constantan",
+      "count": 2
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "immersiveengineering"
+    }
+  ],
+  "heat_requirement": "heated"
+}

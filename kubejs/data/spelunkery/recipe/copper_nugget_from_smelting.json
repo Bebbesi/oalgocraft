@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:smelting",
+  "group": "copper_nugget",
+  "ingredient": "spelunkery:raw_copper_nugget",
+  "result": {
+    "id": "spelunkery:copper_nugget"
+  },
+  "experience": 0.1,
+  "cookingtime": 23,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "modid": "create",
+        "type": "neoforge:mod_loaded"
+      }
+    }
+  ]
+}

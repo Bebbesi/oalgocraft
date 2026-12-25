@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "building",
+  "pattern": [
+    "#X",
+    "X#"
+  ],
+  "key": {
+    "#": "#minecraft:planks",
+    "X": "#minecraft:wooden_slabs"
+  },
+  "result": {
+    "count": 3,
+    "id": "interiors:seatwood_planks"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "interiors"
+    }
+  ]
+}

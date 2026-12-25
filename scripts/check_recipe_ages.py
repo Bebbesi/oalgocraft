@@ -11,13 +11,20 @@ large gap usually means the Age rule or the recipe needs a look. Results are gro
 """
 import argparse
 import collections
+import lzma
 from pathlib import Path
 
-REG = Path(__file__).resolve().parents[1] / "_build" / "registry"
+ROOT = Path(__file__).resolve().parents[1]
+REG = ROOT / "_build" / "registry"
+CI_REG = ROOT / "ci" / "registry"
 
 
 def rows(name):
-    lines = (REG / name).read_text(encoding="utf-8").splitlines()
+    p = REG / name
+    if p.is_file():
+        lines = p.read_text(encoding="utf-8").splitlines()
+    else:
+        lines = lzma.decompress((CI_REG / (name + ".xz")).read_bytes()).decode("utf-8").splitlines()
     head = lines[0].split("\t")
     return [dict(zip(head, l.split("\t"))) for l in lines[1:] if l]
 

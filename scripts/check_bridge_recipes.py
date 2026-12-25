@@ -22,7 +22,9 @@ Exit code 1 if anything fails.
 from __future__ import annotations
 
 import argparse
+import io
 import json
+import lzma
 import os
 import re
 import sys
@@ -31,6 +33,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REG = ROOT / "_build" / "registry"
+CI_REG = ROOT / "ci" / "registry"
 MODS = ROOT / "mods"
 AGES = ROOT / "config" / "oalgocraft" / "ages.json"
 
@@ -47,54 +50,77 @@ MACHINE = {
 }
 
 
+def read_reg_text(name: str) -> str:
+    p = REG / name
+    if p.is_file():
+        return p.read_text(encoding="utf-8")
+    pxz = CI_REG / (name + ".xz")
+    if pxz.is_file():
+        return lzma.decompress(pxz.read_bytes()).decode("utf-8")
+    return p.read_text(encoding="utf-8")
+
+
 def load_rows(name: str) -> list[dict]:
-    lines = (REG / name).read_text(encoding="utf-8").splitlines()
+    lines = read_reg_text(name).splitlines()
     head = lines[0].split("\t")
     return [dict(zip(head, l.split("\t"))) for l in lines[1:] if l]
 
 
-def scan_jars(namespaces: set[str]):
-    """Return (mod ids, fluid ids, chemical ids, fluid tags) found in mods/*.jar."""
+def _scan_zip(z: zipfile.ZipFile, label: str, namespaces: set[str], lang_re, tag_re,
+              modids, fluids, chemicals, fluid_tags, depth: int = 0) -> None:
+    names = z.namelist()
+    if "META-INF/neoforge.mods.toml" in names:
+        toml = z.read("META-INF/neoforge.mods.toml").decode("utf-8", "replace")
+        modids.update(re.findall(r'^\s*modId\s*=\s*"([^"]+)"', toml, re.M))
+    for n in names:
+        if depth < 2 and n.startswith("META-INF/jarjar/") and n.endswith(".jar"):
+            try:
+                with zipfile.ZipFile(io.BytesIO(z.read(n))) as nz:
+                    _scan_zip(nz, f"{label}!{n}", namespaces, lang_re, tag_re,
+                              modids, fluids, chemicals, fluid_tags, depth + 1)
+            except (zipfile.BadZipFile, OSError):
+                pass
+            continue
+        m = tag_re.match(n)
+        if m:
+            try:
+                values = json.loads(z.read(n)).get("values", [])
+            except (ValueError, UnicodeDecodeError):
+                continue
+            tag = f"{m.group(1)}:{m.group(2)}"
+            for v in values:
+                v = v if isinstance(v, str) else v.get("id", "")
+                if v.startswith("#"):
+                    continue
+                fluid_tags.setdefault(tag, set()).add(v)
+                fluids.setdefault(v, f"fluid tag #{tag} in {label}")
+            continue
+        m = lang_re.match(n)
+        if m and m.group(1) in namespaces:
+            try:
+                lang = json.loads(z.read(n).decode("utf-8", "replace"))
+            except ValueError:
+                continue
+            for key in lang:
+                parts = key.split(".")
+                if len(parts) == 3 and parts[0] in ("fluid", "fluid_type"):
+                    fluids.setdefault(f"{parts[1]}:{parts[2]}", f"lang {key} in {label}")
+                elif len(parts) == 3 and parts[0] == "chemical":
+                    chemicals.setdefault(f"{parts[1]}:{parts[2]}", f"lang {key} in {label}")
+
+
+def scan_jars(namespaces: set[str], mods_dir: Path = MODS):
+    """Return (mod ids, fluid ids, chemical ids, fluid tags) found in mods_dir/*.jar (incl. jar-in-jar)."""
     modids, fluids, chemicals, fluid_tags = set(), {}, {}, {}
     lang_re = re.compile(r"assets/([a-z0-9_.-]+)/lang/en_us\.json$")
     tag_re = re.compile(r"data/([a-z0-9_.-]+)/tags/fluids?/(.+)\.json$")
-    for jar in sorted(MODS.glob("*.jar")):
+    for jar in sorted(mods_dir.glob("*.jar")):
         try:
             z = zipfile.ZipFile(jar)
         except (zipfile.BadZipFile, OSError):
             continue
         with z:
-            names = z.namelist()
-            if "META-INF/neoforge.mods.toml" in names:
-                toml = z.read("META-INF/neoforge.mods.toml").decode("utf-8", "replace")
-                modids.update(re.findall(r'^\s*modId\s*=\s*"([^"]+)"', toml, re.M))
-            for n in names:
-                m = tag_re.match(n)
-                if m:
-                    try:
-                        values = json.loads(z.read(n)).get("values", [])
-                    except (ValueError, UnicodeDecodeError):
-                        continue
-                    tag = f"{m.group(1)}:{m.group(2)}"
-                    for v in values:
-                        v = v if isinstance(v, str) else v.get("id", "")
-                        if v.startswith("#"):
-                            continue
-                        fluid_tags.setdefault(tag, set()).add(v)
-                        fluids.setdefault(v, f"fluid tag #{tag} in {jar.name}")
-                    continue
-                m = lang_re.match(n)
-                if m and m.group(1) in namespaces:
-                    try:
-                        lang = json.loads(z.read(n).decode("utf-8", "replace"))
-                    except ValueError:
-                        continue
-                    for key in lang:
-                        parts = key.split(".")
-                        if len(parts) == 3 and parts[0] in ("fluid", "fluid_type"):
-                            fluids.setdefault(f"{parts[1]}:{parts[2]}", f"lang {key} in {jar.name}")
-                        elif len(parts) == 3 and parts[0] == "chemical":
-                            chemicals.setdefault(f"{parts[1]}:{parts[2]}", f"lang {key} in {jar.name}")
+            _scan_zip(z, jar.name, namespaces, lang_re, tag_re, modids, fluids, chemicals, fluid_tags)
     return modids, fluids, chemicals, fluid_tags
 
 
@@ -115,17 +141,24 @@ def refs(recipe: dict, errors: list[str]):
         if f2c:
             need("fluid_input", "chemical_output")
             fi = recipe.get("fluid_input", {})
-            yield ("fluid_tag", fi["tag"], "in") if "tag" in fi else ("fluid", fi.get("fluid"), "in")
+            if "tag" in fi:
+                yield ("fluid_tag", fi["tag"], "in")
+            else:
+                fval = fi.get("ingredient") or fi.get("fluid") or ""
+                yield ("fluid_tag", fval[1:], "in") if fval.startswith("#") else ("fluid", fval, "in")
             yield "chemical", recipe.get("chemical_output", {}).get("id"), "out"
         if c2f:
             need("chemical_input", "fluid_output")
             ci = recipe.get("chemical_input", {})
-            yield "chemical", ci.get("chemical") or ci.get("tag"), "in"
+            cval = ci.get("ingredient") or ci.get("chemical") or ci.get("tag") or ""
+            yield "chemical", cval.lstrip("#"), "in"
             yield "fluid", recipe.get("fluid_output", {}).get("id"), "out"
-    elif t in ("create:mixing", "create:crushing", "create:compacting"):
+    elif t in ("create:mixing", "create:crushing", "create:compacting", "create:splashing", "create:milling"):
         need("ingredients", "results")
         for ing in recipe.get("ingredients", []):
-            if ing.get("type") == "neoforge:single":
+            if isinstance(ing, str):
+                yield ("item_tag", ing[1:], "in") if ing.startswith("#") else ("item", ing, "in")
+            elif ing.get("type") in ("fluid_stack", "neoforge:single"):
                 yield "fluid", ing.get("fluid"), "in"
             elif ing.get("type") == "neoforge:tag":
                 yield "fluid_tag", ing.get("tag"), "in"
@@ -162,13 +195,15 @@ def show(path: Path) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dir", default=str(ROOT / "kubejs" / "data" / "oalgocraft" / "recipe" / "bridge"))
+    ap.add_argument("--mods", default=str(MODS))
     a = ap.parse_args()
+    mods_dir = Path(a.mods)
     files = sorted(Path(a.dir).rglob("*.json"))
     if not files:
         print(f"no recipe JSON under {a.dir}")
         return 1
 
-    items = {l.strip() for l in (REG / "items.txt").read_text(encoding="utf-8").splitlines() if ":" in l}
+    items = {l.strip() for l in read_reg_text("items.txt").splitlines() if ":" in l}
     item_age = {r["item"]: int(r["age"]) for r in load_rows("item_ages.tsv")}
     item_tags = {}
     for r in load_rows("item_tags.tsv"):
@@ -188,8 +223,8 @@ def main() -> int:
     for r in parsed.values():
         for v in re.findall(r'"([a-z0-9_.-]+):[a-z0-9_/.-]+"', json.dumps(r)):
             namespaces.add(v)
-    modids, fluids, chemicals, fluid_tags = scan_jars(namespaces)
-    print(f"scanned {len(list(MODS.glob('*.jar')))} jars: {len(modids)} mod ids, {len(fluids)} fluid ids, "
+    modids, fluids, chemicals, fluid_tags = scan_jars(namespaces, mods_dir)
+    print(f"scanned {len(list(mods_dir.glob('*.jar')))} jars: {len(modids)} mod ids, {len(fluids)} fluid ids, "
           f"{len(chemicals)} chemical ids (fluids/chemicals: jar tags + lang keys; no registry dump exists)")
 
     def age_of(kind, rid):
