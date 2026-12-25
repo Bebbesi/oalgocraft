@@ -55,6 +55,7 @@
     "KeepAliveGraceMixin",
     "LegacyGlideMixin",
     "LegacyNeighborChangeMixin",
+    "LegacyUseMixin",
     "LevelOutputSignalMixin",
     "LootTableAgeBalanceMixin",
     "MultiPackResourceManagerMixin",
