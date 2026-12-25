@@ -70,6 +70,8 @@ sourceSets {
     }
 }
 
+neoForge.addModdingDependenciesTo(sourceSets.dhStubs)
+
 dependencies {
     compileOnly sourceSets.dhStubs.output
     // JEI 26.4: API only at compile time, full mod only in the dev client run (optional at runtime).

@@ -17,6 +17,11 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
     private static final String LETS_DO_ARMOR_MIXIN = "com.oalgocraft.client.mixin.LetsDoArmorMixin";
     private static final String LETS_DO_MODEL_MIXIN = "com.oalgocraft.client.mixin.LetsDoArmorModelMixin";
     private static final String SEEDGEN_BIOME_MIXIN = "com.oalgocraft.client.mixin.SeedGenBiomeInitMixin";
+    private static final Set<String> AD_ASTRA_HUD_MIXINS = Set.of(
+            "com.oalgocraft.client.mixin.AdAstraParticlesMixin",
+            "com.oalgocraft.client.mixin.AdAstraPlanetsScreenMixin",
+            "com.oalgocraft.client.mixin.AdAstraRocketMixin",
+            "com.oalgocraft.client.mixin.AdAstraSuitTankAccessor");
     private static final String SEEDGEN_GPU_FALLBACK_MIXIN = "com.oalgocraft.client.mixin.SeedGenGpuFallbackGuardMixin";
     private static final String JEI_ASYNC_THROTTLE_MIXIN = "com.oalgocraft.client.mixin.JeiAsyncStartThrottleMixin";
     private static final String JEI_PLUGIN_PACE_MIXIN = "com.oalgocraft.client.mixin.JeiPluginCallerPaceMixin";
@@ -39,6 +44,7 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
                 || LETS_DO_ARMOR_MIXIN.equals(mixinClassName)
                 || LETS_DO_MODEL_MIXIN.equals(mixinClassName)
                 || SEEDGEN_BIOME_MIXIN.equals(mixinClassName)
+                || AD_ASTRA_HUD_MIXINS.contains(mixinClassName)
                 || SEEDGEN_GPU_FALLBACK_MIXIN.equals(mixinClassName)
                 || JEI_ASYNC_THROTTLE_MIXIN.equals(mixinClassName)
                 || JEI_PLUGIN_PACE_MIXIN.equals(mixinClassName)

@@ -6,6 +6,7 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "AbstractContainerMenuMixin",
+    "AdAstraPlanetAgeMixin",
     "AttributeSupplierAccessor",
     "AttributeSupplierBuilderMixin",
     "BiomeManagerAccessor",

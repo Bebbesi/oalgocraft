@@ -5,15 +5,15 @@
     "showGravityNormalizerArea": false,
     "jetSuitEnabled": true,
     // Type: Integer
-    "oxygenBarX": 5,
+    "oxygenBarX": 110,
     // Type: Integer
-    "oxygenBarY": 25,
+    "oxygenBarY": 5,
     // Type: Float
     "oxygenBarScale": 1.0,
     // Type: Integer
-    "energyBarX": 11,
+    "energyBarX": 117,
     // Type: Integer
-    "energyBarY": 95,
+    "energyBarY": 75,
     // Type: Float
     "energyBarScale": 1.0,
     // Reduce volume and increase pitch in space.
