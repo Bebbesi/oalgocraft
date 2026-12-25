@@ -25,6 +25,8 @@ public final class OalgoMixinPlugin implements IMixinConfigPlugin {
             "com.oalgocraft.core.mixin.TfmgEngineBlockStatesMixin",
             "com.oalgocraft.core.mixin.SpringlingEggBlockMixin",
             "com.oalgocraft.core.mixin.AdAstraPlanetAgeMixin",
+            "com.oalgocraft.core.mixin.AdAstraEnergizerMixin",
+            "com.oalgocraft.core.mixin.AdAstraTraderTimerMixin",
             "com.oalgocraft.core.mixin.client.UndergardenInfusingRecipeTypeMixin",
             "com.oalgocraft.core.mixin.client.VoiceSpellsClientEventsMixin",
             "com.oalgocraft.core.mixin.client.VoiceSpellsControllerMixin"
