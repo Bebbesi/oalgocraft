@@ -1868,6 +1868,15 @@ public final class PatchSlice27 {
                     break;
                 }
             }
+            Object[] ctorFullLocals = new Object[]{
+                cn.name,
+                "com/seibel/distanthorizons/common/wrappers/gui/classicConfig/DhConfigScreen",
+                "com/seibel/distanthorizons/core/config/types/AbstractConfigBase",
+                "net/minecraft/client/gui/components/AbstractWidget",
+                "net/minecraft/network/chat/Component",
+                "net/minecraft/client/gui/components/AbstractWidget",
+                "net/minecraft/client/gui/components/AbstractWidget"
+            };
             for (AbstractInsnNode n : ctor.instructions) {
                 if (isFieldInsn(n, Opcodes.GETSTATIC, cn.name, "BUTTON_BY_WIDGET", null)) {
                     AbstractInsnNode prev = prevReal(n);
@@ -1884,8 +1893,26 @@ public final class PatchSlice27 {
                             ctor.instructions.insertBefore(n, g);
                             InsnList end = new InsnList();
                             end.add(lSkip);
-                            end.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+                            // JVMS 4.10.1.9: first StackMapFrame in <init> after super() MUST be F_FULL with
+                            // initialized `this` (F_SAME inherits uninitializedThis and causes VerifyError!).
+                            end.add(new FrameNode(Opcodes.F_FULL, ctorFullLocals.length, ctorFullLocals, 0, new Object[0]));
                             ctor.instructions.insert(a4, end);
+                            done = false;
+                        }
+                    } else {
+                        // Already-v25-patched JAR: upgrade broken F_SAME at IFNULL target to F_FULL!
+                        LabelNode lSkip = ((JumpInsnNode) prev).label;
+                        AbstractInsnNode cur = lSkip.getNext();
+                        FrameNode foundFrame = null;
+                        while (cur != null && (cur instanceof LineNumberNode || cur instanceof LabelNode || cur instanceof FrameNode)) {
+                            if (cur instanceof FrameNode fn) { foundFrame = fn; break; }
+                            cur = cur.getNext();
+                        }
+                        if (foundFrame == null) {
+                            ctor.instructions.insert(lSkip, new FrameNode(Opcodes.F_FULL, ctorFullLocals.length, ctorFullLocals, 0, new Object[0]));
+                            done = false;
+                        } else if (foundFrame.type != Opcodes.F_FULL) {
+                            ctor.instructions.set(foundFrame, new FrameNode(Opcodes.F_FULL, ctorFullLocals.length, ctorFullLocals, 0, new Object[0]));
                             done = false;
                         }
                     }
