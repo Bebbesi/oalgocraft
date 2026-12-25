@@ -1,0 +1,11 @@
+{
+  "id": "port-26-mod-post-effect-fixes",
+  "block": "port-26",
+  "priority": 2,
+  "status": "done",
+  "title": "Fix broken MC 26.4 post-effect references in ArPhEx and Mutant Monsters",
+  "description": "Full 133-JAR post_effect audit found two broken mod post-effect definitions on MC 26.4: (1) all five assets/arphex/post_effect/geckorenderer/*.json files reference removed minecraft:core/screenquad instead of minecraft:core/screentriangle, and (2) MutantMonstersClient.onRegisterEntitySpectatorShaders registers legacy minecraft:shaders/post/{creeper,invert}.json paths instead of bare creeper/invert IDs consumed by GameRenderer.setSpectatedEntityPostEffect. Add deterministic idempotent patchers for both.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "port/jar-patches.json intentionally untouched so w4-qa-4 can batch-register both scripts."
+}
