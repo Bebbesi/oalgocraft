@@ -48,8 +48,13 @@ public final class RulesManager {
     public static ItemAges client() {
         ItemAges c = client;
         if (c == null) {
-            c = new ItemAges(readLocalOrDefault());
-            client = c;
+            synchronized (RulesManager.class) {
+                c = client;
+                if (c == null) {
+                    c = new ItemAges(readLocalOrDefault());
+                    client = c;
+                }
+            }
         }
         return c;
     }
@@ -75,7 +80,7 @@ public final class RulesManager {
         }
     }
 
-    public static void setClientFromJson(String json) {
+    public static synchronized void setClientFromJson(String json) {
         try {
             client = new ItemAges(AgeRules.parse(json));
             OalgoCraft.LOG.info("[oalgocraft] received age rules from server: {}", client.rules().summary());

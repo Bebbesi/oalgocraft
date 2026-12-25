@@ -36,6 +36,8 @@ class OalgoMixinPluginTest {
                     "com.oalgocraft.core.mixin.AdAstraEnergizerMixin"},
             {"earth.terrarium.adastra.common.entities.mob.lunarians.LunarianWanderingTraderSpawner",
                     "com.oalgocraft.core.mixin.AdAstraTraderTimerMixin"},
+            {"com.chaosthedude.explorerscompass.item.ExplorersCompassItem",
+                    "com.oalgocraft.core.mixin.ExplorersCompassListMixin"},
             {"quek.undergarden.compat.jei.category.InfusingJEIRecipeCategory",
                     "com.oalgocraft.core.mixin.client.UndergardenInfusingRecipeTypeMixin"},
             {"com.niko.voicespells.client.ClientEvents",
@@ -78,8 +80,8 @@ class OalgoMixinPluginTest {
                     return false;
                 }));
         assertTrue(OalgoMixinPlugin.shouldApplyMixin(
-                "com.chaosthedude.explorerscompass.item.ExplorersCompassItem",
-                "com.oalgocraft.core.mixin.ExplorersCompassListMixin",
+                "net.minecraft.world.entity.Entity",
+                "com.oalgocraft.core.mixin.EntityMixin",
                 t -> {
                     probes.incrementAndGet();
                     return false;

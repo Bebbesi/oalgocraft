@@ -312,7 +312,7 @@ public final class ArchivePackIndex {
                 );
             }
             int nsSlash = relativePath.indexOf('/', rootLen);
-            if (nsSlash == -1) {
+            if (nsSlash <= rootLen) {
                 return;
             }
             String namespace = relativePath.substring(rootLen, nsSlash);

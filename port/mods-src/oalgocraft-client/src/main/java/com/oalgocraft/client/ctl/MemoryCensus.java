@@ -190,7 +190,10 @@ public final class MemoryCensus {
             }
             Object atlasMgr = mc.getAtlasManager();
             if (atlasMgr != null) {
-                Object atlases = readField(atlasMgr, "atlases");
+                Object atlases = readField(atlasMgr, "atlasByTexture");
+                if (atlases == null) {
+                    atlases = readField(atlasMgr, "atlasById");
+                }
                 if (atlases instanceof Map<?, ?> m) {
                     resources.addProperty("loadedAtlases", m.size());
                 }

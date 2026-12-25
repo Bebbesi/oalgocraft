@@ -40,7 +40,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
  */
 public final class TagPackFingerprint {
     private static final Map<ResourceManager, String> CACHE = Collections.synchronizedMap(new WeakHashMap<>());
-    private static final String[] NESTED_PATH_FIELDS = {"zipFileAccess", "content", "jarContents"};
+    private static final String[] NESTED_PATH_FIELDS = {"zipFileAccess", "content", "contents", "jarContents"};
     private static final MethodType OBJECT_GETTER_TYPE = MethodType.methodType(Object.class, Object.class);
     private static final ClassValue<Function<Object, Path>> NESTED_PATH_EXTRACTOR = new ClassValue<>() {
         @Override

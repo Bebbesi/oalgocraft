@@ -64,7 +64,7 @@ public final class LanguageDiskCache {
     }
 
     public static Path cacheFile(Path cacheDir, List<String> languageStack, PackFingerprint fp) {
-        return cacheDir.resolve("lang_" + langKey(languageStack) + "_" + fp.shortHex() + ".bin");
+        return cacheDir.resolve("lang_" + langKey(languageStack) + "__" + fp.shortHex() + ".bin");
     }
 
     /**
@@ -164,7 +164,7 @@ public final class LanguageDiskCache {
             }
             moveAtomically(tmp, target);
             tmp = null;
-            pruneStale(cacheDir, "lang_" + langKey(languageStack) + "_", target.getFileName().toString());
+            pruneStale(cacheDir, "lang_" + langKey(languageStack) + "__", target.getFileName().toString());
             long ms = (System.nanoTime() - t0) / 1_000_000L;
             LOGGER.info("[oalgocraft-cache] LanguageDiskCache: MISS -> cached lang={} entries={} in {}ms",
                     langKey(languageStack), translations.size(), ms);

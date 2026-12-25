@@ -29,6 +29,9 @@ public abstract class ClientLanguageMixin {
     @Accessor("storage")
     abstract Map<String, String> oalgo$getStorage();
 
+    @Accessor("componentStorage")
+    abstract Map<String, net.minecraft.network.chat.Component> oalgo$getComponentStorage();
+
     @Inject(method = "loadFrom", at = @At("HEAD"), cancellable = true)
     private static void oalgo$tryLoadCachedLanguage(
             ResourceManager resourceManager,
@@ -69,7 +72,14 @@ public abstract class ClientLanguageMixin {
             return;
         }
         try {
-            Map<String, String> storage = ((ClientLanguageMixin) (Object) loaded).oalgo$getStorage();
+            ClientLanguageMixin accessor = (ClientLanguageMixin) (Object) loaded;
+            Map<String, net.minecraft.network.chat.Component> componentStorage = accessor.oalgo$getComponentStorage();
+            // LanguageDiskCache serializes string entries only; skip saving if componentStorage is non-empty so
+            // getComponent() entries are never wiped on subsequent disk-cache hits.
+            if (componentStorage != null && !componentStorage.isEmpty()) {
+                return;
+            }
+            Map<String, String> storage = accessor.oalgo$getStorage();
             if (storage != null && !storage.isEmpty()) {
                 LanguageDiskCache.save(PackFingerprint.resolveCacheDir(), languageStack, fp, storage);
             }

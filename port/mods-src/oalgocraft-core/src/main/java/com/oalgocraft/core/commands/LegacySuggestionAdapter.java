@@ -53,13 +53,25 @@ public final class LegacySuggestionAdapter implements ServerOnlyCustomSuggestion
         return new CustomSuggestion.BrigadierWrapper<>(wrapped != null ? wrapped : EMPTY);
     }
 
+    private static final java.util.Set<Class<?>> WARNED_CCE_CLASSES =
+            java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     @SuppressWarnings({"unchecked", "rawtypes"})
     @Override
     public CompletableFuture<Suggestions> generate(
             CommandContext<? extends SuggestionContext> context,
             SuggestionsBuilder builder
     ) throws CommandSyntaxException {
-        return ((SuggestionProvider) delegate).getSuggestions(context, builder);
+        try {
+            return ((SuggestionProvider) delegate).getSuggestions(context, builder);
+        } catch (ClassCastException e) {
+            if (WARNED_CCE_CLASSES.add(delegate.getClass())) {
+                com.oalgocraft.core.OalgoCraft.LOG.warn(
+                        "[oalgocraft] legacy SuggestionProvider {} threw ClassCastException under MC 26.4 SuggestionContext; returning empty suggestions",
+                        delegate.getClass().getName(), e);
+            }
+            return Suggestions.empty();
+        }
     }
 
     @Override

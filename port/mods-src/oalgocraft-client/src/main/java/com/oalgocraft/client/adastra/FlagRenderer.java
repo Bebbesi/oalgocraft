@@ -165,7 +165,7 @@ final class FlagRenderer implements BlockEntityRenderer<FlagBlockEntity, FlagRen
 
     private static void corner(PoseStack.Pose pose, VertexConsumer consumer, float x, float y, int light) {
         consumer.addVertex(pose, x, y, 0).setColor(-1).setUv(x, y).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light)
-                .setNormal(pose, 0, 0, 1);
+                .setNormal(pose, 0, 0, -1);
     }
 
     @Override

@@ -15,8 +15,9 @@ public abstract class ItemStackHoverNameMixin {
     @Inject(method = "getHoverName", at = @At("HEAD"), cancellable = true)
     private void oalgocraft$hideLockedName(CallbackInfoReturnable<Component> cir) {
         // Only the render thread: in singleplayer the integrated server also calls getHoverName (anvils, chat, death messages).
-        if (!Minecraft.getInstance().isSameThread()) return;
-        var player = Minecraft.getInstance().player;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc == null || !mc.isSameThread()) return;
+        var player = mc.player;
         if (player != null && AgeLock.isLocked(player, (ItemStack) (Object) this)) {
             ClientState.markHoverNameMasked();
             cir.setReturnValue(AgeLock.HIDDEN_NAME);

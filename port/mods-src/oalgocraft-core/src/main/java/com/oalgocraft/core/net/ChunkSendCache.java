@@ -356,6 +356,9 @@ public final class ChunkSendCache {
         }
 
         private void pruneEpochsIfOversized() {
+            if (inFlightBuilds > 0) {
+                return;
+            }
             int limit = Math.max(256, maxEntries * 4);
             if (epochs.size() > limit) {
                 LongIterator it = epochs.keySet().iterator();

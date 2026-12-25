@@ -35,9 +35,10 @@ public final class SpawnGateEvents {
     private static final double RADIUS_SQ = 128.0 * 128.0;
     private static final byte UNKNOWN = 0;
 
+    private record TypeAgeTable(AgeRules rules, byte[] ages) {}
+
     /** Age a natural spawn needs, by entity type registry id (1 = never gated, 0 = not computed). Reset with the rules. */
-    private static volatile byte[] ageByType = new byte[0];
-    private static volatile AgeRules ageByTypeRules;
+    private static volatile TypeAgeTable ageTable = new TypeAgeTable(null, new byte[0]);
 
     private SpawnGateEvents() {
     }
@@ -69,19 +70,20 @@ public final class SpawnGateEvents {
         EntityType<?> type = mob.getType();
         int id = BuiltInRegistries.ENTITY_TYPE.getId(type);
         if (id < 0) return isHostile(mob) ? typeAge(type, rules) : 1;
-        byte[] table = ageByType;
-        if (ageByTypeRules != rules || id >= table.length) {
+        TypeAgeTable current = ageTable;
+        if (current.rules != rules || id >= current.ages.length) {
             synchronized (SpawnGateEvents.class) {
-                table = ageByType;
-                if (ageByTypeRules != rules || id >= table.length) {
+                current = ageTable;
+                if (current.rules != rules || id >= current.ages.length) {
                     byte[] grown = new byte[Math.max(BuiltInRegistries.ENTITY_TYPE.size(), id + 1)];
-                    if (ageByTypeRules == rules) System.arraycopy(table, 0, grown, 0, table.length);
+                    if (current.rules == rules) System.arraycopy(current.ages, 0, grown, 0, current.ages.length);
                     else Arrays.fill(grown, UNKNOWN);
-                    ageByType = table = grown;
-                    ageByTypeRules = rules;
+                    current = new TypeAgeTable(rules, grown);
+                    ageTable = current;
                 }
             }
         }
+        byte[] table = current.ages;
         byte cached = table[id];
         if (cached != UNKNOWN) return cached;
         int age = isHostile(mob) ? typeAge(type, rules) : 1;   // hostility is a property of the class: stable per type

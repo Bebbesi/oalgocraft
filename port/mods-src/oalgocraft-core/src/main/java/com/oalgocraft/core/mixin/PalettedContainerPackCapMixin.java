@@ -39,18 +39,18 @@ public abstract class PalettedContainerPackCapMixin {
     @Unique
     private static final AtomicBoolean OALGOCRAFT$LOGGED = new AtomicBoolean();
 
-    @ModifyArg(method = "pack(Lnet/minecraft/core/IdMap;Lnet/minecraft/world/level/chunk/PalettedContainer$Strategy;)Lnet/minecraft/world/level/chunk/PalettedContainerRO$PackedData;",
+    @ModifyArg(method = "pack(Lnet/minecraft/world/level/chunk/Strategy;)Lnet/minecraft/world/level/chunk/PalettedContainerRO$PackedData;",
             at = @At(value = "INVOKE",
-                    target = "Lnet/caffeinemc/mods/lithium/common/world/chunk/LithiumHashPalette;<init>(Lnet/minecraft/core/IdMap;ILnet/minecraft/world/level/chunk/PaletteResize;)V"),
-            index = 1, require = 0)
+                    target = "Lnet/caffeinemc/mods/lithium/common/world/chunk/LithiumHashPalette;<init>(I)V"),
+            index = 0, require = 0)
     private int oalgocraft$capLithiumPackBits(int bits) {
         return oalgocraft$cap(bits, "Lithium");
     }
 
-    @ModifyArg(method = "pack(Lnet/minecraft/core/IdMap;Lnet/minecraft/world/level/chunk/PalettedContainer$Strategy;)Lnet/minecraft/world/level/chunk/PalettedContainerRO$PackedData;",
+    @ModifyArg(method = "pack(Lnet/minecraft/world/level/chunk/Strategy;)Lnet/minecraft/world/level/chunk/PalettedContainerRO$PackedData;",
             at = @At(value = "INVOKE",
-                    target = "Lnet/minecraft/world/level/chunk/HashMapPalette;<init>(Lnet/minecraft/core/IdMap;ILnet/minecraft/world/level/chunk/PaletteResize;)V"),
-            index = 1, require = 0)
+                    target = "Lnet/minecraft/world/level/chunk/HashMapPalette;<init>(I)V"),
+            index = 0, require = 0)
     private int oalgocraft$capVanillaPackBits(int bits) {
         return oalgocraft$cap(bits, "vanilla");
     }

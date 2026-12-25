@@ -361,29 +361,32 @@ public final class ParallelSpawnCoordinator {
             BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
             for (SpawnProposal.CategoryProposal catProp : categories) {
                 MobCategory category = catProp.category();
-                if (!SpawnStateBridge.canSpawnForCategoryLocal(spawnState, category, chunkPos)) {
-                    continue;
-                }
-                int committed = commitCategory(
-                        level,
-                        chunk,
-                        catProp,
-                        spawnState,
-                        structureManager,
-                        generator,
-                        snapshot,
-                        mutablePos);
-                if (committed > 0) {
-                    metrics.addProposalsCommitted(committed);
+                try {
+                    if (!SpawnStateBridge.canSpawnForCategoryLocal(spawnState, category, chunkPos)) {
+                        continue;
+                    }
+                    int committed = commitCategory(
+                            level,
+                            chunk,
+                            catProp,
+                            spawnState,
+                            structureManager,
+                            generator,
+                            snapshot,
+                            mutablePos);
+                    if (committed > 0) {
+                        metrics.addProposalsCommitted(committed);
+                    }
+                } catch (Throwable t) {
+                    metrics.incrementFallbacks();
+                    LOGGER.debug(
+                            "[ParallelSpawn] Commit error in chunk {} category {}, falling back to vanilla: {}",
+                            chunkPos,
+                            category,
+                            t.toString());
+                    NaturalSpawner.spawnForChunk(level, chunk, spawnState, List.of(category));
                 }
             }
-        } catch (Throwable t) {
-            metrics.incrementFallbacks();
-            LOGGER.debug(
-                    "[ParallelSpawn] Commit error in chunk {}, falling back to vanilla: {}",
-                    chunkPos,
-                    t.toString());
-            NaturalSpawner.spawnForChunk(level, chunk, spawnState, filteredCategories);
         } finally {
             profiler.pop();
         }
@@ -458,6 +461,11 @@ public final class ParallelSpawnCoordinator {
                 }
 
                 if (spawnerData == null) {
+                    if (category == MobCategory.WATER_AMBIENT
+                            && level.getBiome(mutablePos).is(net.minecraft.tags.BiomeTags.REDUCED_WATER_AMBIENT_SPAWNS)
+                            && rng.nextFloat() < 0.98f) {
+                        break;
+                    }
                     WeightedList<MobSpawnSettings.SpawnerData> mobs =
                             SpawnStateBridge.mobsAt(level, structureManager, generator, category, mutablePos);
                     Optional<MobSpawnSettings.SpawnerData> picked =

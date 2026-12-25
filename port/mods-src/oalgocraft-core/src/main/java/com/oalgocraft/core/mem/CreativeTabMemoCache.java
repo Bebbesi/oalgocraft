@@ -13,23 +13,24 @@ import net.minecraft.world.flag.FeatureFlagSet;
  * whenever caches are invalidated.
  */
 public final class CreativeTabMemoCache {
-    private static volatile int epoch = 1;
+    private static final java.util.concurrent.atomic.AtomicInteger EPOCH =
+            new java.util.concurrent.atomic.AtomicInteger(1);
 
     private CreativeTabMemoCache() {}
 
     public static int currentEpoch() {
-        return epoch;
+        return EPOCH.get();
     }
 
     public static void invalidateAll() {
-        epoch++;
+        EPOCH.incrementAndGet();
     }
 
     public static TabMemoState capture(
             FeatureFlagSet enabledFeatures,
             boolean hasPermissions,
             HolderLookup.Provider holders) {
-        return new TabMemoState(epoch, enabledFeatures, hasPermissions, holders);
+        return new TabMemoState(EPOCH.get(), enabledFeatures, hasPermissions, holders);
     }
 
     public static final class TabMemoState {

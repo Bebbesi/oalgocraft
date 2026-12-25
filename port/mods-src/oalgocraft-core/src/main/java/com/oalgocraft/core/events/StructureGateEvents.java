@@ -90,6 +90,15 @@ public final class StructureGateEvents {
         StructureGate.clearCache();
     }
 
+    @SubscribeEvent
+    public static void onTagsUpdated(net.neoforged.neoforge.event.TagsUpdatedEvent event) {
+        if (event.shouldUpdateStaticData()) {
+            RulesManager.clearCaches(false);
+            StructureGate.clearCache();
+        }
+        RulesManager.clearCaches(true);
+    }
+
     // ------------------------------------------------------------------ interaction
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
@@ -192,9 +201,33 @@ public final class StructureGateEvents {
         }
         int bx = (int) Math.floor(best[0]), bz = (int) Math.floor(best[1]);
         level.getChunk(bx >> 4, bz >> 4);
-        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz);
-        if (y <= level.getMinY() + 1) y = (int) Math.floor(from.y); // void below (End islands): keep the height
+        int y;
+        if (level.dimensionType().hasCeiling()) {
+            // Avoid placing players on top of the Nether bedrock roof: scan near from.y for solid floor + 2-high gap.
+            int minY = level.getMinY() + 1;
+            int maxY = Math.max(minY, level.getMinY() + level.dimensionType().logicalHeight() - 3);
+            int startY = Math.max(minY, Math.min(maxY, (int) Math.floor(from.y)));
+            int found = -1;
+            BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos(bx, startY, bz);
+            for (int delta = 0; delta <= (maxY - minY); delta++) {
+                int up = startY + delta;
+                if (up <= maxY && isStandable(level, probe.set(bx, up, bz))) { found = up; break; }
+                int down = startY - delta;
+                if (delta > 0 && down >= minY && isStandable(level, probe.set(bx, down, bz))) { found = down; break; }
+            }
+            y = found >= 0 ? found : startY;
+        } else {
+            y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz);
+            if (y <= level.getMinY() + 1) y = (int) Math.floor(from.y); // void below (End islands): keep the height
+        }
         return new Vec3(best[0], y, best[1]);
+    }
+
+    private static boolean isStandable(ServerLevel level, BlockPos.MutableBlockPos pos) {
+        if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) return false;
+        int x = pos.getX(), y = pos.getY(), z = pos.getZ();
+        if (!level.getBlockState(pos.set(x, y + 1, z)).getCollisionShape(level, pos).isEmpty()) return false;
+        return !level.getBlockState(pos.set(x, y - 1, z)).getCollisionShape(level, pos).isEmpty();
     }
 
     private static double clamp(double v, int min, int max) {
