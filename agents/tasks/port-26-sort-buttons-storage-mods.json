@@ -1,0 +1,11 @@
+{
+  "id": "port-26-sort-buttons-storage-mods",
+  "block": "port-26",
+  "priority": 3,
+  "status": "done",
+  "title": "Move the sort buttons off the storage screens",
+  "description": "The buttons of Inventory Profiles Next covered the upgrade slots of the Refined Storage importer and the fill level in the Occultism storage controller. Inventory Profiles Next now leaves out the ten Refined Storage screens with a side panel on the right and the three Occultism storage terminals.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Follows port-26-sort-buttons-over-slots, which did the same for Ender IO and Mystical Agriculture."
+}

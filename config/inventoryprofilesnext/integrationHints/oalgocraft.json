@@ -1013,5 +1013,44 @@
     },
     "com.blakebr0.mysticalagriculture.client.screen.SouliumSpawnerScreen": {
         "ignore": true
+    },
+    "com.refinedmods.refinedstorage.common.autocrafting.autocrafter.AutocrafterScreen": {
+        "ignore": true
+    },
+    "com.refinedmods.refinedstorage.common.constructordestructor.ConstructorScreen": {
+        "ignore": true
+    },
+    "com.refinedmods.refinedstorage.common.constructordestructor.DestructorScreen": {
+        "ignore": true
+    },
+    "com.refinedmods.refinedstorage.common.exporter.ExporterScreen": {
+        "ignore": true
+    },
+    "com.refinedmods.refinedstorage.common.iface.InterfaceScreen": {
+        "ignore": true
+    },
+    "com.refinedmods.refinedstorage.common.importer.ImporterScreen": {
+        "ignore": true
+    },
+    "com.refinedmods.refinedstorage.common.networking.RelayScreen": {
+        "ignore": true
+    },
+    "com.refinedmods.refinedstorage.common.networking.WirelessTransmitterScreen": {
+        "ignore": true
+    },
+    "com.refinedmods.refinedstorage.common.storage.diskinterface.DiskInterfaceScreen": {
+        "ignore": true
+    },
+    "com.refinedmods.refinedstorage.common.storagemonitor.StorageMonitorScreen": {
+        "ignore": true
+    },
+    "com.klikli_dev.occultism.client.gui.storage.StableWormholeGui": {
+        "ignore": true
+    },
+    "com.klikli_dev.occultism.client.gui.storage.StorageControllerGui": {
+        "ignore": true
+    },
+    "com.klikli_dev.occultism.client.gui.storage.StorageRemoteGui": {
+        "ignore": true
     }
 }
