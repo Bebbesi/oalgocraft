@@ -1458,7 +1458,30 @@ public final class V25Slice09Patcher {
 
     static byte[] patchChunkManagement(byte[] raw) {
         ClassNode cn = readClass(raw);
-        if (hasMarker(cn, "static_drop_chunk")) return raw;
+        if (hasMarker(cn, "static_drop_chunk")) {
+            // Upgrade prior v25 output that emitted Methodref (itf=false) for interface ChunkMapAccessor.
+            int fixed = 0;
+            int total = 0;
+            for (MethodNode mn : cn.methods) {
+                for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
+                    if (n instanceof MethodInsnNode mi
+                        && CHUNK_MAP_ACCESSOR.equals(mi.owner)
+                        && "callDropChunk".equals(mi.name)
+                        && ("(L" + SERVER_PLAYER + ";L" + CHUNK_POS + ";)V").equals(mi.desc)
+                        && mi.getOpcode() == Opcodes.INVOKESTATIC) {
+                        total++;
+                        if (!mi.itf) {
+                            mi.itf = true;
+                            fixed++;
+                        }
+                    }
+                }
+            }
+            if (total != 1) {
+                throw new IllegalStateException("PRECOND_FAIL: ChunkManagement static callDropChunk count=" + total);
+            }
+            return fixed == 0 ? raw : writeClass(cn);
+        }
         int patched = 0;
         for (MethodNode mn : cn.methods) {
             for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
@@ -1484,7 +1507,8 @@ public final class V25Slice09Patcher {
                     }
                     mn.instructions.set(pCast, new InsnNode(Opcodes.POP));
                     mi.setOpcode(Opcodes.INVOKESTATIC);
-                    mi.itf = false;
+                    // ChunkMapAccessor is an interface: INVOKESTATIC must use InterfaceMethodref (itf=true) to avoid ICCE.
+                    mi.itf = true;
                     patched++;
                 }
             }
