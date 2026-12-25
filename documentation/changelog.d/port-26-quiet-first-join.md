@@ -1,0 +1,1 @@
+- **port-26:** joining a world no longer fills the chat with advertising and alpha notices of single mods.
