@@ -1,0 +1,8 @@
+{
+  "replace": true,
+  "values": [
+    "betterstrongholds:stronghold",
+    "#repurposed_structures:collections/strongholds",
+    "nova_structures:end_castle"
+  ]
+}
