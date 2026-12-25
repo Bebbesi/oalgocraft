@@ -5,10 +5,15 @@ Fixes (Wave 3 Slice 26):
   1. Restores broken crimson_curse overrides of vanilla MC 26.4 spawn egg models
      (assets/minecraft/models/item/{allay_spawn_egg,ghast_spawn_egg}.json),
      which referenced removed pre-1.21.5 textures minecraft:item/spawn_egg{,_overlay}.
-  2. Fixes 5 crimson_curse models referencing nonexistent minecraft:item/cc_block/*
-     (including vanilla fallback assets/minecraft/models/item/mace.json):
-     rewrites minecraft:item/cc_block/ -> minecraft:block/ (all 7 vanilla textures
-     exist in MC 26.4).
+  2. Ensures assets/minecraft/atlases/items.json defines all 7 minecraft:single
+     aliases (minecraft:block/* -> minecraft:item/cc_block/*) originally added
+     by patch_swarm_v18_atlas_dedup_and_cross_atlas_26_4.py, and rewrites the
+     5 crimson_curse models (including vanilla fallback
+     assets/minecraft/models/item/mace.json, plus models referenced by
+     minecraft:allay_spawn_egg and minecraft:ghast_spawn_egg) from
+     minecraft:block/* -> minecraft:item/cc_block/* so every texture in those
+     item models stays on the items.png atlas (fixes IllegalStateException:
+     Multiple atlases used in model, expected items.png, got blocks.png).
   3. Copies assets/minecraft/textures/item/cc/particles/bloodlink_power.png to
      assets/crimson_curse/textures/particle/bloodlink_power.png so
      assets/minecraft/particles/bloodlink_power.json resolves cleanly.
@@ -64,6 +69,17 @@ CC_BLOCK_MODELS = [
     "assets/minecraft/models/crimson_curse/crimson_repeller/main.json",
     "assets/minecraft/models/crimson_curse/flare_cannon.json",
 ]
+
+ITEMS_ATLAS_PATH = "assets/minecraft/atlases/items.json"
+CC_BLOCK_ALIASES: dict[str, str] = {
+    "minecraft:block/blast_furnace_front": "minecraft:item/cc_block/blast_furnace_front",
+    "minecraft:block/blast_furnace_front_on": "minecraft:item/cc_block/blast_furnace_front_on",
+    "minecraft:block/blast_furnace_side": "minecraft:item/cc_block/blast_furnace_side",
+    "minecraft:block/blast_furnace_top": "minecraft:item/cc_block/blast_furnace_top",
+    "minecraft:block/cauldron_top": "minecraft:item/cc_block/cauldron_top",
+    "minecraft:block/deepslate_tiles": "minecraft:item/cc_block/deepslate_tiles",
+    "minecraft:block/heavy_core": "minecraft:item/cc_block/heavy_core",
+}
 
 PARTICLE_SRC = "assets/minecraft/textures/item/cc/particles/bloodlink_power.png"
 PARTICLE_DST = "assets/crimson_curse/textures/particle/bloodlink_power.png"
@@ -274,15 +290,48 @@ def compute_zip_changes(jar_path: Path, check_only: bool) -> tuple[int, int, dic
                 if not check_only:
                     repl[path] = wanted.encode("utf-8")
 
-        # 2. Rewrite crimson_curse cc_block/ -> block/
+        # 2. Ensure crimson_curse items.json aliases exist and keep all 5 models on items.png atlas
+        if ITEMS_ATLAS_PATH not in names:
+            atlas_obj: dict = {"sources": []}
+            atlas_exists = False
+        else:
+            atlas_obj = json.loads(zf.read(ITEMS_ATLAS_PATH).decode("utf-8"))
+            atlas_exists = True
+        sources = atlas_obj.setdefault("sources", [])
+        present_aliases = {
+            (s.get("resource"), s.get("sprite"))
+            for s in sources
+            if isinstance(s, dict) and s.get("type") == "minecraft:single"
+        }
+        missing_aliases = [
+            {"type": "minecraft:single", "resource": res, "sprite": spr}
+            for res, spr in sorted(CC_BLOCK_ALIASES.items())
+            if (res, spr) not in present_aliases
+        ]
+        if missing_aliases:
+            pending += 1
+            if not check_only:
+                sources.extend(missing_aliases)
+                payload = (json.dumps(atlas_obj, indent=2) + "\n").encode("utf-8")
+                if atlas_exists:
+                    repl[ITEMS_ATLAS_PATH] = payload
+                else:
+                    adds[ITEMS_ATLAS_PATH] = payload
+        else:
+            already += 1
+
         for path in CC_BLOCK_MODELS:
             if path not in names:
                 raise RuntimeError(f"PRECONDITION_MISMATCH: missing {path}")
             cur = zf.read(path).decode("utf-8")
-            if "minecraft:item/cc_block/" in cur:
+            updated = cur
+            for res, spr in CC_BLOCK_ALIASES.items():
+                updated = updated.replace(f'"{res}"', f'"{spr}"')
+            if updated != cur:
+                json.loads(updated)
                 pending += 1
                 if not check_only:
-                    repl[path] = cur.replace("minecraft:item/cc_block/", "minecraft:block/").encode("utf-8")
+                    repl[path] = updated.encode("utf-8")
             else:
                 already += 1
 
