@@ -3271,6 +3271,12 @@
       "apply": ["--apply", "{mods}/Quark-Suite-26.4.jar"]
     },
     {
+      "script": "patch_swarm_v23_supplementaries_slot_sprites_26_4.py",
+      "jars": ["Supplementaries-Suite-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/Supplementaries-Suite-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/Supplementaries-Suite-26.4.jar"]
+    },
+    {
       "script": "patch_swarm_v23_rework_supplementaries_26_4.py",
       "jars": ["Supplementaries-Suite-26.4.jar"],
       "check": ["--check", "{mods}/Supplementaries-Suite-26.4.jar"],
@@ -3347,12 +3353,6 @@
       "jars": ["Supplementaries-Suite-26.4.jar"],
       "check": ["--check", "{mods}/Supplementaries-Suite-26.4.jar"],
       "apply": ["--apply", "{mods}/Supplementaries-Suite-26.4.jar"]
-    },
-    {
-      "script": "patch_swarm_v23_supplementaries_slot_sprites_26_4.py",
-      "jars": ["Supplementaries-Suite-26.4.jar"],
-      "check": ["--check", "--jar", "{mods}/Supplementaries-Suite-26.4.jar"],
-      "apply": ["--apply", "--jar", "{mods}/Supplementaries-Suite-26.4.jar"]
     },
     {
       "script": "patch_swarm_v23_tacz_scopes_26_4.py",

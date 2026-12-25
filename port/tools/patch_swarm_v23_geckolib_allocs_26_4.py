@@ -30,7 +30,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from jar_tools import find_asm_classpath, find_java_tool, sha256_file, verify_zip_integrity
+from jar_tools import find_asm_classpath, find_game_classpath, find_java_tool, sha256_file, verify_zip_integrity
 
 DEFAULT_JAR = Path(r"C:\oalgocraft\_build\merged-suites-v5\GeckoLib-Suite-26.4.jar")
 HELPER_CLASS = "com/geckolib/util/OalgoGeckoScratch.class"
@@ -934,9 +934,7 @@ def main() -> int:
             sys.stderr.write(r.stderr)
             return r.returncode
 
-        if not args.cp:
-            raise SystemExit("--cp is required for --apply / --self-test")
-        tool_cls, helper_cls = _compile_tools(work, jar, args.cp)
+        tool_cls, helper_cls = _compile_tools(work, jar, args.cp or find_game_classpath())
 
         if args.self_test:
             c0 = work / "c0.jar"
