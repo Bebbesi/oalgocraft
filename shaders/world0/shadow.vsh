@@ -185,4 +185,7 @@ void main() {
 	if (mc_Entity.x == BLOCK_WATER) gl_Position = vec4(10.0, 10.0, 10.0, 1.0);
 
   	gl_Position.z /= 6.0;
+	#ifdef LPV_SHADOWS
+		gl_Position.xy = gl_Position.xy * 0.8 - 0.2 * gl_Position.w;
+	#endif
 }

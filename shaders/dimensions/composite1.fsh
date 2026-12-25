@@ -866,6 +866,7 @@ void main() {
 			// setup shadow projection
 			vec3 shadowPlayerPos = toWorldSpace(viewPos);
 			if(!hand) GriAndEminShadowFix(shadowPlayerPos, FlatNormals, vanilla_AO, lightmap.y);
+			else shadowPlayerPos += FlatNormals * 0.04 + WsunVec * 0.04;
 
 			vec3 projectedShadowPosition = toShadowSpaceProjected(shadowPlayerPos);
 
@@ -917,7 +918,7 @@ void main() {
 				#endif
 
 				#ifdef SCREENSPACE_CONTACT_SHADOWS
-					if ((NdotL > 0.0 && max3(shadowColor) > 1e-5) || sunSSS_density > 1e-5) {
+					if (!hand && ((NdotL > 0.0 && max3(shadowColor) > 1e-5) || sunSSS_density > 1e-5)) {
 						vec2 SS_directLight = SSRT_Shadows(toScreenSpace_DH(texcoord/RENDER_SCALE, z, DH_depth1), isDHrange, normalize(WsunVec*mat3(gbufferModelViewInverse)), interleaved_gradientNoise_temporal(), sunSSS_density > 0.0 && shadowMapFalloff2 < 1.0, hand);
 
 						// combine shadowmap with a minumum shadow determined by the screenspace shadows.

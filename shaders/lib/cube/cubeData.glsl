@@ -69,12 +69,12 @@ const mat4 directionMatices[6] = mat4[](
 	cubeRight);
 
 const mat4 directionMaticesInverse[6] = mat4[](
-	transpose(cubeBack),
-	transpose(cubeTop),
-	transpose(cubeDown),
-	transpose(cubeLeft),
-	transpose(cubeForward),
-	transpose(cubeRight));
+	cubeBack,
+	cubeTop,
+	cubeDown,
+	cubeRight,
+	cubeForward,
+	cubeLeft);
 
 const vec2 faceOffsets[6] = vec2[](
 	vec2(0.0, 0.0),

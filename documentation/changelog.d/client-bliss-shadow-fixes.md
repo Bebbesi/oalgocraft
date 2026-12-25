@@ -1,0 +1,11 @@
+### Fixed
+- Fixed Bliss shadow shaders (`shaders/`):
+  - Stopped cumulative PCF UV drift and invalid PCF-vs-depth math under `TRANSLUCENT_COLORED_SHADOWS` in `dimensions/all_translucent.fsh` and `dimensions/all_particles.fsh`, and added underwater `waterCaustics` `pow` safety guard and subtle normal/sun bias for translucent entities and held items.
+  - Added gentle shadow bias for first-person held items/guns (`hand`) and disabled `SSRT_Shadows` on `hand` in `dimensions/composite1.fsh` so world depth behind the weapon is no longer warped through `convertHandDepth_2` into false black contact shadows.
+  - Added the missing `shadowColor.a < 0.999` guard before stochastic `blueNoise()` discard in `world0_Aether/shadow.fsh` and `world0_Twilight_Forest/shadow.fsh`.
+  - Aligned `#ifdef LPV_SHADOWS` clip-space XY scaling in `world0/shadow.vsh`, `world0_Aether/shadow.vsh`, and `world0_Twilight_Forest/shadow.vsh` with `world0/dh_shadow.vsh` and `composite1.fsh`.
+  - Replaced non-constant `transpose()` initializers in `lib/cube/cubeData.glsl` with constant matrix symbols so `LPV_SHADOWS` compiles cleanly.
+  - Moved `FlatNormals` varying declaration outside `#ifdef MC_NORMAL_MAP` in `dimensions/all_solid.{vsh,fsh}` so entity and hand shaders compile without `MC_NORMAL_MAP`.
+  - Replaced the misleading `shadow.culling = reversed` alias with `shadow.culling = safe_zone` in `shaders/shaders.properties` (identical `ShadowCullState.SAFE_ZONE` in Iris 1.12.5).
+  - Mapped verified modded slime/swet/reflective translucent entities to `entity.1803` in `shaders/entity.properties`.
+- Added handoff task `port-26-iris-custom-shadow-pipelines` for unmapped custom mod `RenderPipeline` shadow draws in Iris 1.12.5.
