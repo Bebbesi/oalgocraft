@@ -29,6 +29,7 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
     private static final String SEEDGEN_GPU_FALLBACK_MIXIN = "com.oalgocraft.client.mixin.SeedGenGpuFallbackGuardMixin";
     private static final String JEI_ASYNC_THROTTLE_MIXIN = "com.oalgocraft.client.mixin.JeiAsyncStartThrottleMixin";
     private static final String JEI_PLUGIN_PACE_MIXIN = "com.oalgocraft.client.mixin.JeiPluginCallerPaceMixin";
+    private static final String ESSENCE_VESSEL_MIXIN = "com.oalgocraft.client.mixin.EssenceVesselRendererMixin";
     private static final String AD_ASTRA_ENTITIES_MIXIN = "com.oalgocraft.client.mixin.AdAstraEntityRenderersMixin";
     private static final String AD_ASTRA_BLOCKS_MIXIN = "com.oalgocraft.client.mixin.AdAstraBlockRenderersMixin";
 
@@ -53,6 +54,7 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
                 || SEEDGEN_GPU_FALLBACK_MIXIN.equals(mixinClassName)
                 || JEI_ASYNC_THROTTLE_MIXIN.equals(mixinClassName)
                 || JEI_PLUGIN_PACE_MIXIN.equals(mixinClassName)
+                || ESSENCE_VESSEL_MIXIN.equals(mixinClassName)
                 || AD_ASTRA_ENTITIES_MIXIN.equals(mixinClassName)
                 || AD_ASTRA_BLOCKS_MIXIN.equals(mixinClassName)) {
             return classExists(targetClassName);

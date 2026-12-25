@@ -21,6 +21,7 @@ public final class OalgoMixinPlugin implements IMixinConfigPlugin {
             "com.oalgocraft.core.mixin.SourceFluidMixin",
             "com.oalgocraft.core.mixin.TitaniumFluidMixin",
             "com.oalgocraft.core.mixin.DhSeedCacheGuardMixin",
+            "com.oalgocraft.core.mixin.EssenceVesselColorsMixin",
             "com.oalgocraft.core.mixin.ImmersiveVehiclesEarlyDamageMixin",
             "com.oalgocraft.core.mixin.InfinityAxeMixin",
             "com.oalgocraft.core.mixin.PaviseBlockEntityMixin",

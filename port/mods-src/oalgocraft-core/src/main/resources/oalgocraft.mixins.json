@@ -47,6 +47,7 @@
     "GenerationChunkHolderAccessor",
     "GenericPacketSplitterMixin",
     "IdentifierMixin",
+    "EssenceVesselColorsMixin",
     "ImmersiveVehiclesEarlyDamageMixin",
     "ReservoirScanMixin",
     "IFluidExtensionMixin",
