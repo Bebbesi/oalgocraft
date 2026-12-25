@@ -1,0 +1,347 @@
+﻿diff --git a/build.gradle b/build.gradle
+index 6826ab4..9aede1a 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -1,177 +1,79 @@
+-// The Loom plugin ID differs per Minecraft version: MC 26.1+ is unobfuscated and uses
+-// 'dev.architectury.loom-no-remap', while older versions use 'dev.architectury.loom'.
+-// plugins {} cannot declare a dynamic ID, so the marker artifact is added to the
+-// buildscript classpath here and applied by ID in the subprojects block below.
+-buildscript {
+-    repositories {
+-        maven { url 'https://maven.fabricmc.net/' }
+-        maven { url 'https://maven.architectury.dev/' }
+-        maven { url 'https://maven.neoforged.net/releases/' }
+-        maven { url 'https://maven.minecraftforge.net/' }
+-        gradlePluginPortal()
+-    }
+-    dependencies {
+-        def bsTargetVersion = project.findProperty('target_mc_version')
+-        def bsProps = new Properties()
+-        def bsPropsFile = new File(project.rootDir, "props/${bsTargetVersion}.properties")
+-        if (bsPropsFile.exists()) {
+-            bsPropsFile.withInputStream { bsProps.load(it) }
+-        }
+-        def bsLoomPluginId = bsProps.getProperty('loom_plugin', 'dev.architectury.loom')
+-        def bsLoomVersion = bsProps.getProperty('loom_version', '1.13-SNAPSHOT')
+-        classpath "${bsLoomPluginId}:${bsLoomPluginId}.gradle.plugin:${bsLoomVersion}"
+-        // Forge 1.21.x uses ForgeGradle 7, unlike the older Forge targets that
+-        // are handled by Architectury Loom.
+-        if (bsTargetVersion != null && bsTargetVersion.startsWith('1.21.')) {
+-            classpath 'net.minecraftforge.gradle:net.minecraftforge.gradle.gradle.plugin:[7.0.17,8.0)'
+-        }
+-    }
+-}
+-
+-// Plugin versions are resolved per target Minecraft version in settings.gradle
+-// (pluginManagement.resolutionStrategy), driven by props/{version}.properties.
+ plugins {
+-    id 'architectury-plugin'
+-    id 'com.gradleup.shadow' apply false
++    id 'java-library'
++    id 'net.neoforged.moddev' version '2.0.150'
+ }
+ 
+-// Multi-version support: Load version-specific properties
+-ext.loadVersionProperties = { String version ->
+-    def propsFile = file("props/${version}.properties")
+-    if (!propsFile.exists()) {
+-        throw new GradleException("Version properties not found: ${propsFile.absolutePath}")
+-    }
+-
+-    logger.lifecycle("Loading version properties: ${propsFile.name}")
+-    def props = new Properties()
+-    propsFile.withInputStream { props.load(it) }
+-
+-    // Override gradle.properties with version-specific values
+-    props.each { key, value ->
+-        project.ext.set(key.toString(), value.toString())
+-    }
++group = maven_group
++version = mod_version
+ 
+-    logger.lifecycle("Target Minecraft version: ${project.ext.minecraft_version}")
++base {
++    archivesName = "${archives_name}-neoforge-26.4"
+ }
+ 
+-// Determine target version (defined in gradle.properties, overridable via -P)
+-def targetVersion = project.findProperty('target_mc_version')
+-if (targetVersion == null) {
+-    throw new GradleException("'target_mc_version' property is not defined. Check gradle.properties or pass -Ptarget_mc_version=<version>")
++java {
++    toolchain.languageVersion = JavaLanguageVersion.of(25)
++    withSourcesJar()
+ }
+-loadVersionProperties(targetVersion)
+ 
+-architectury {
+-    minecraft = project.ext.minecraft_version
++repositories {
++    mavenCentral()
++    maven { url = 'https://maven.fabricmc.net/' }
+ }
+ 
+-// MC 26.1+ is unobfuscated: no mappings, no remapping (final jar comes from shadowJar).
+-def loomPluginId = project.ext.has('loom_plugin') ? project.ext.loom_plugin : 'dev.architectury.loom'
+-def isUnobfuscated = loomPluginId == 'dev.architectury.loom-no-remap'
+-ext.is_unobfuscated = isUnobfuscated
+-
+-allprojects {
+-    group = rootProject.maven_group
+-    version = rootProject.mod_version
+-}
+-
+-subprojects {
+-    def usesForgeGradle = project.name == 'forge' && rootProject.ext.minecraft_version.startsWith('1.21.')
+-    if (usesForgeGradle) {
+-        apply plugin: 'java'
+-        apply plugin: 'net.minecraftforge.gradle'
+-    } else {
+-        apply plugin: loomPluginId
+-        apply plugin: 'architectury-plugin'
+-    }
+-    apply plugin: 'maven-publish'
+-
+-    // Propagate version-specific properties to subprojects
+-    ext.minecraft_version = rootProject.ext.minecraft_version
+-    ext.pack_format = rootProject.ext.pack_format
+-    ext.fabric_loader_version = rootProject.ext.fabric_loader_version
+-    ext.fabric_api_version = rootProject.ext.fabric_api_version
+-    ext.enabled_platforms = rootProject.ext.enabled_platforms
+-    ext.java_version = rootProject.ext.java_version
+-
+-    // Conditionally propagate platform-specific versions
+-    if (rootProject.ext.has('neoforge_version')) {
+-        ext.neoforge_version = rootProject.ext.neoforge_version
+-    }
+-    if (rootProject.ext.has('forge_version')) {
+-        ext.forge_version = rootProject.ext.forge_version
+-    }
+-
+-    repositories {
+-        maven { url 'https://maven.architectury.dev/' }
+-        maven { url 'https://maven.neoforged.net/releases/' }
+-        maven { url 'https://maven.minecraftforge.net/' }
+-        maven { url 'https://maven.fabricmc.net/' }
+-        mavenCentral()
+-    }
+-
+-    dependencies {
+-        if (!usesForgeGradle) {
+-            minecraft "com.mojang:minecraft:$rootProject.ext.minecraft_version"
+-            // Unobfuscated versions (MC 26.1+) have no mappings to apply
+-            if (!isUnobfuscated) {
+-                mappings loom.officialMojangMappings()
+-            }
++neoForge {
++    version = '26.4.0.32-beta'
++    mods {
++        beginnersdelight {
++            sourceSet sourceSets.main
+         }
+     }
++}
+ 
+-    java {
+-        withSourcesJar()
+-        def javaVer = JavaVersion.toVersion(project.ext.java_version)
+-        sourceCompatibility = javaVer
+-        targetCompatibility = javaVer
+-
+-        // Use toolchain to automatically download and use the correct JDK
+-        toolchain {
+-            languageVersion = JavaLanguageVersion.of(project.ext.java_version)
++sourceSets {
++    main {
++        java {
++            srcDirs = [
++                'common/26.4/src/main/java',
++                'neoforge/26.4/src/main/java',
++                'neoforge/gamerule-modern/src/main/java'
++            ]
+         }
+-    }
+-
+-    tasks.withType(JavaCompile).configureEach {
+-        it.options.encoding = 'UTF-8'
+-        // --release flag is only available in Java 9+
+-        def javaVersionInt = project.ext.java_version as Integer
+-        if (javaVersionInt >= 9) {
+-            it.options.release = javaVersionInt
++        resources {
++            srcDirs = [
++                'neoforge/26.4/src/main/resources',
++                'neoforge/base/src/main/resources',
++                'common/26.4/src/main/resources'
++            ]
+         }
+     }
++}
+ 
+-    // Ensure run tasks (runClient, runServer) use the correct JDK version
+-    // Forge 1.18.2/1.19.2 bundle older ASM that cannot handle Java 21 class files
+-    tasks.withType(JavaExec).configureEach {
+-        javaLauncher.set(javaToolchains.launcherFor(java.toolchain))
+-    }
+-
+-    // Common resource processing for platform modules (fabric, neoforge, forge)
+-    if (project.name in ['fabric', 'neoforge', 'forge']) {
+-        tasks.withType(ProcessResources).configureEach {
+-            inputs.property 'pack_format', project.ext.pack_format
+-
+-            filesMatching('pack.mcmeta') {
+-                expand 'pack_format': project.ext.pack_format
+-            }
+-        }
++dependencies {
++    compileOnly 'net.fabricmc:fabric-loader:0.19.3'
++    compileOnly 'com.electronwill.night-config:core:3.8.3'
++    compileOnly 'com.electronwill.night-config:toml:3.8.3'
++}
+ 
+-        // Production run support (runProd)
+-        apply from: "${rootDir}/gradle/prod-run.gradle"
+-    }
++tasks.withType(JavaCompile).configureEach {
++    options.encoding = 'UTF-8'
++    options.release = 25
+ }
+ 
+-// Multi-version build tasks (cleanAll, buildAll, etc.)
+-apply from: 'gradle/multi-version-tasks.gradle'
+-apply from: 'gradle/structure-compatibility.gradle'
++processResources {
++    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
++    inputs.property 'version', project.version
++    inputs.property 'pack_format', '[121, 0]'
+ 
+-// Shared release tasks (git submodule).
+-// Provides releaseModrinth / releaseCurseForge, replacing scripts/release*.sh.
+-if (!file('gradle/shared/release-modrinth.gradle').exists()) {
+-    throw new GradleException(
+-        "Shared Gradle scripts not found. Run: git submodule update --init"
+-    )
++    filesMatching('META-INF/neoforge.mods.toml') {
++        expand 'version': project.version
++    }
++    filesMatching('pack.mcmeta') {
++        expand 'pack_format': '[121, 0]'
++    }
++    from('common/1.21.1/src/main/resources/data/beginnersdelight/structure') {
++        into 'data/beginnersdelight/structure'
++    }
++    exclude 'fabric.mod.json'
++    exclude 'beginnersdelight.mixins.json'
++    exclude 'architectury.common.json'
+ }
+-apply from: 'gradle/shared/release-modrinth.gradle'
+-apply from: 'gradle/shared/release-curseforge.gradle'
+diff --git a/gradle.properties b/gradle.properties
+index d32546f..667ee21 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -16,4 +16,4 @@ curseforge_project_id=1449883
+ release_curseforge_environments=Client,Server
+ 
+ # Target Minecraft version
+-target_mc_version=26.3
++target_mc_version=26.4
+diff --git a/settings.gradle b/settings.gradle
+index 55e2a1b..e4a516b 100644
+--- a/settings.gradle
++++ b/settings.gradle
+@@ -1,91 +1,13 @@
+ pluginManagement {
+-    // gradle/shared is a git submodule providing the mcmod plugin (used by the
+-    // MC 1.16.5-1.20.1 common modules for NBT structure conversion). Fail early and
+-    // clearly when it is missing: includeBuild resolves before build.gradle gets a
+-    // chance to run its own check.
+-    if (!new File(settingsDir, 'gradle/shared/build.gradle').exists()) {
+-        throw new GradleException(
+-            "gradle/shared submodule is not initialized. Run: git submodule update --init")
+-    }
+-    includeBuild 'gradle/shared'
+     repositories {
+-        maven { url 'https://maven.fabricmc.net/' }
+-        maven { url 'https://maven.architectury.dev/' }
+-        maven { url 'https://maven.neoforged.net/releases/' }
+-        maven { url 'https://maven.minecraftforge.net/' }
+-        // gradle/shared's mcmod plugin depends on com.github.Querz:NBT, which is only
+-        // published on JitPack. Plugin classpath resolution for an includeBuild uses
+-        // this repositories block, not gradle/shared's own, so it must be listed here.
+-        maven { url 'https://jitpack.io' }
++        maven { url = 'https://maven.neoforged.net/releases/' }
++        maven { url = 'https://maven.fabricmc.net/' }
+         gradlePluginPortal()
+     }
+-
+-    // Plugin versions differ per target Minecraft version: MC 26.1+ (unobfuscated)
+-    // needs Architectury Loom 1.17+/architectury-plugin 3.5/Shadow 9.x, while older
+-    // versions stay on the Loom 1.13 line. Overrides live in props/{version}.properties.
+-    def pmTargetVersion = settings.providers.gradleProperty('target_mc_version').getOrNull()
+-    def pmVersionProps = new Properties()
+-    if (pmTargetVersion != null) {
+-        def pmPropsFile = new File(settings.rootDir, "props/${pmTargetVersion}.properties")
+-        if (pmPropsFile.exists()) {
+-            pmPropsFile.withInputStream { pmVersionProps.load(it) }
+-        }
+-    }
+-    def pmLoomVersion = pmVersionProps.getProperty('loom_version', '1.13-SNAPSHOT')
+-    def pmArchPluginVersion = pmVersionProps.getProperty('architectury_plugin_version', '3.4-SNAPSHOT')
+-    def pmShadowVersion = pmVersionProps.getProperty('shadow_version', '8.3.11')
+-
+-    resolutionStrategy {
+-        eachPlugin {
+-            switch (requested.id.id) {
+-                case 'dev.architectury.loom':
+-                case 'dev.architectury.loom-no-remap':
+-                    useVersion(pmLoomVersion)
+-                    break
+-                case 'architectury-plugin':
+-                    useVersion(pmArchPluginVersion)
+-                    break
+-                case 'com.gradleup.shadow':
+-                    useVersion(pmShadowVersion)
+-                    break
+-            }
+-        }
+-    }
+ }
+ 
+-// Enable automatic download of Java toolchains
+-// 1.0.0+ is required for Gradle 9 (0.8.0 references JvmVendorSpec fields removed in Gradle 9)
+ plugins {
+     id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+ }
+ 
+ rootProject.name = 'beginnersdelight'
+-
+-// Include version-specific common module based on target Minecraft version
+-// Default value is defined in gradle.properties (single source of truth)
+-if (!settings.hasProperty('target_mc_version')) {
+-    throw new GradleException("'target_mc_version' property is not defined. Check gradle.properties or pass -Ptarget_mc_version=<version>")
+-}
+-def targetMcVersion = settings.target_mc_version
+-
+-include "common-${targetMcVersion}"
+-project(":common-${targetMcVersion}").projectDir = file("common/${targetMcVersion}")
+-logger.lifecycle("Common module: common-${targetMcVersion}")
+-
+-// Load enabled_platforms from props file
+-def propsFile = file("props/${targetMcVersion}.properties")
+-if (!propsFile.exists()) {
+-    throw new GradleException("Version properties not found: ${propsFile.absolutePath}")
+-}
+-def props = new Properties()
+-propsFile.withInputStream { props.load(it) }
+-def enabledPlatforms = props.getProperty('enabled_platforms', '').split(',')
+-
+-// Platform-specific projects
+-// Project names are 'fabric'/'neoforge'/'forge' as required by Architectury Plugin.
+-enabledPlatforms.each { platform ->
+-    platform = platform.trim()
+-    include platform
+-    project(":${platform}").projectDir = file("${platform}/${targetMcVersion}")
+-    logger.lifecycle("${platform.capitalize()} module: ${platform}/${targetMcVersion}")
+-}
