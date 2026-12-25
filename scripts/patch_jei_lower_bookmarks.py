@@ -6,8 +6,9 @@
 
 Every inventory screen has the FTB sidebar in that corner (two rows, down to y = 34) and below it the button of
 Inventory Profiles Next (y = 52 to 62, from settings_top in config/inventoryprofilesnext/inventoryprofiles.json).
-Neither mod tells JEI, so the page buttons and bookmarks covered them and took their clicks. JEI has no setting for the
-position.
+Neither mod tells JEI, so the page buttons and bookmarks covered them and took their clicks. The settings of JEI can
+align the list to the top or bottom, but cannot keep space free: aligned to the bottom, a full page still covers them
+when the window is 360 GUI pixels high or less.
 
 One edit: BookmarkOverlayLayout.calculateDisplayArea, which gives the panel its space, returns
 displayArea.cropRight(...).cropTop(TOP) instead of displayArea.cropRight(...). The bookmark button at the bottom left
