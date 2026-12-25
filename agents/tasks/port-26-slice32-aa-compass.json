@@ -1,0 +1,13 @@
+{
+  "id": "port-26-slice32-aa-compass",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Fix Antique Atlas double-blur/SDL3/NPEs and Compass multiplayer worker isolation",
+  "description": "Adds port/tools/patch_swarm_v25_slice32_aa_compass_26_4.py fixing GuiAtlas double-blur CTD, KP_MINUS SDL3 scancode, biomeData null-guard, DimensionMarkersData.removeMarker NPE/size bug, WorldData.removeTile no-op, and Compass per-player worker isolation plus null guards.",
+  "depends_on": [],
+  "touches": [
+    "port/tools/patch_swarm_v25_slice32_aa_compass_26_4.py"
+  ],
+  "notes": "Wave 3 Slice 32; port/jar-patches.json intentionally untouched for batch registration by w3-qa-4."
+}
