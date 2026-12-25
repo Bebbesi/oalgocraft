@@ -41,6 +41,10 @@ from pathlib import Path
 
 DEFAULT_JAR = Path(r"C:\oalgocraft\_build\merged-suites-v4\Sophisticated-Suite-26.4.jar")
 TARGET_CLASS = "net/p3pp3rf1y/sophisticatedcore/client/gui/StorageScreenBase.class"
+TARGET_CLASSES = (
+    "net/p3pp3rf1y/sophisticatedcore/client/gui/StorageScreenBase.class",
+    "net/p3pp3rf1y/sophisticatedcore/client/gui/SettingsScreen.class",
+)
 FIXED_ZIP_TIME = (2026, 1, 1, 0, 0, 0)
 
 JAVA_HELPER = r"""
@@ -53,11 +57,13 @@ import org.objectweb.asm.util.CheckClassAdapter;
 
 public class PatchSophisticatedMouseRelease {
     private static final String OWNER = "net/p3pp3rf1y/sophisticatedcore/client/gui/StorageScreenBase";
+    private static final String SETTINGS_OWNER = "net/p3pp3rf1y/sophisticatedcore/client/gui/SettingsScreen";
     private static final String SUPER_OWNER = "net/minecraft/client/gui/screens/inventory/AbstractContainerScreen";
     private static final String MOUSE_EVT = "net/minecraft/client/input/MouseButtonEvent";
     private static final String KEY_EVT = "net/minecraft/client/input/KeyEvent";
     private static final String SLOT = "net/minecraft/world/inventory/Slot";
     private static final String SLOT_WIDGET = "net/minecraft/client/gui/components/inventory/SlotWidget";
+    private static final String SLOT_GROUP = "net/minecraft/client/gui/components/inventory/SlotGroup";
     private static final String CONTAINER_INPUT = "net/minecraft/world/inventory/ContainerInput";
     private static final String MENU = "net/minecraft/world/inventory/AbstractContainerMenu";
     private static final String ITEM_STACK = "net/minecraft/world/item/ItemStack";
@@ -96,10 +102,67 @@ public class PatchSophisticatedMouseRelease {
         return null;
     }
 
-    private static boolean isPatched(ClassNode cn) {
+    private static MethodNode findContainerEventLambda(ClassNode cn) {
+        String expectedDesc = "(L" + MOUSE_EVT + ";ZL" + GUI_LISTENER + ";)Ljava/lang/Boolean;";
+        for (MethodNode mn : cn.methods) {
+            if (mn.name.startsWith("lambda$containerEventHandlerMouseClicked") && expectedDesc.equals(mn.desc)) {
+                return mn;
+            }
+        }
+        return null;
+    }
+
+    private static boolean hasSlotGroupGuard(MethodNode mn) {
+        if (mn == null) return false;
+        for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (n instanceof TypeInsnNode t && t.getOpcode() == Opcodes.INSTANCEOF && SLOT_GROUP.equals(t.desc)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void injectSlotGroupGuard(String owner, MethodNode mn) {
+        if (mn == null) {
+            throw new IllegalStateException("Missing lambda$containerEventHandlerMouseClicked in " + owner);
+        }
+        if (hasSlotGroupGuard(mn)) {
+            return;
+        }
+        LabelNode retFalse = new LabelNode();
+        LabelNode cont = new LabelNode();
+        Object[] locals = new Object[]{owner, MOUSE_EVT, Opcodes.INTEGER, GUI_LISTENER};
+        InsnList guard = new InsnList();
+        guard.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        guard.add(new TypeInsnNode(Opcodes.INSTANCEOF, SLOT_GROUP));
+        guard.add(new JumpInsnNode(Opcodes.IFNE, retFalse));
+        guard.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        guard.add(new TypeInsnNode(Opcodes.INSTANCEOF, SLOT_WIDGET));
+        guard.add(new JumpInsnNode(Opcodes.IFEQ, cont));
+        guard.add(retFalse);
+        guard.add(new FrameNode(Opcodes.F_NEW, locals.length, locals, 0, new Object[]{}));
+        guard.add(new InsnNode(Opcodes.ICONST_0));
+        guard.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Boolean", "valueOf", "(Z)Ljava/lang/Boolean;", false));
+        guard.add(new InsnNode(Opcodes.ARETURN));
+        guard.add(cont);
+        guard.add(new FrameNode(Opcodes.F_NEW, locals.length, locals, 0, new Object[]{}));
+        mn.instructions.insert(guard);
+    }
+
+    private static boolean isV1Patched(ClassNode cn) {
         return findMethod(cn, SUPER_REL_HELPER, MOUSE_REL_DESC) != null
             && findMethod(cn, KEY_HELPER, KEY_PRESS_DESC) != null
             && findMethod(cn, "slotClicked", WIDGET_CLICK_DESC) != null;
+    }
+
+    private static boolean isPatched(ClassNode cn) {
+        if (OWNER.equals(cn.name)) {
+            return isV1Patched(cn) && hasSlotGroupGuard(findContainerEventLambda(cn));
+        }
+        if (SETTINGS_OWNER.equals(cn.name)) {
+            return hasSlotGroupGuard(findContainerEventLambda(cn));
+        }
+        throw new IllegalStateException("Unexpected class: " + cn.name);
     }
 
     private static MethodNode buildSuperMouseReleased() {
@@ -636,79 +699,86 @@ public class PatchSophisticatedMouseRelease {
     private static byte[] patchClass(byte[] raw) throws Exception {
         ClassNode cn = new ClassNode();
         new ClassReader(raw).accept(cn, ClassReader.EXPAND_FRAMES);
-        if (!OWNER.equals(cn.name)) {
-            throw new IllegalStateException("Unexpected class: " + cn.name);
-        }
         if (isPatched(cn)) {
             return raw;
         }
 
-        // Fix A: replace INVOKESPECIAL AbstractContainerScreen.mouseReleased in StorageScreenBase.mouseReleased
-        MethodNode mouseRel = findMethod(cn, "mouseReleased", MOUSE_REL_DESC);
-        if (mouseRel == null) {
-            throw new IllegalStateException("Missing mouseReleased in StorageScreenBase");
-        }
-        int replaced = 0;
-        for (AbstractInsnNode n = mouseRel.instructions.getFirst(); n != null; n = n.getNext()) {
-            if (n instanceof MethodInsnNode m
-                    && m.getOpcode() == Opcodes.INVOKESPECIAL
-                    && SUPER_OWNER.equals(m.owner)
-                    && "mouseReleased".equals(m.name)
-                    && MOUSE_REL_DESC.equals(m.desc)) {
-                m.setOpcode(Opcodes.INVOKEVIRTUAL);
-                m.owner = OWNER;
-                m.name = SUPER_REL_HELPER;
-                replaced++;
-            }
-        }
-        if (replaced != 1) {
-            throw new IllegalStateException("Expected 1 super.mouseReleased call, found " + replaced);
-        }
-
-        // Fix C: inject hotkey check right before super.keyPressed(event) in StorageScreenBase.keyPressed
-        MethodNode keyPress = findMethod(cn, "keyPressed", KEY_PRESS_DESC);
-        if (keyPress == null) {
-            throw new IllegalStateException("Missing keyPressed in StorageScreenBase");
-        }
-        AbstractInsnNode superKeyCall = null;
-        for (AbstractInsnNode n = keyPress.instructions.getFirst(); n != null; n = n.getNext()) {
-            if (n instanceof MethodInsnNode m
-                    && m.getOpcode() == Opcodes.INVOKESPECIAL
-                    && SUPER_OWNER.equals(m.owner)
-                    && "keyPressed".equals(m.name)
-                    && KEY_PRESS_DESC.equals(m.desc)) {
-                // Step back over ALOAD 1 and ALOAD 0
-                AbstractInsnNode p1 = m.getPrevious();
-                AbstractInsnNode p0 = p1 != null ? p1.getPrevious() : null;
-                if (p1 instanceof VarInsnNode v1 && v1.getOpcode() == Opcodes.ALOAD && v1.var == 1
-                        && p0 instanceof VarInsnNode v0 && v0.getOpcode() == Opcodes.ALOAD && v0.var == 0) {
-                    superKeyCall = p0;
-                    break;
+        if (OWNER.equals(cn.name)) {
+            if (!isV1Patched(cn)) {
+                // Fix A: replace INVOKESPECIAL AbstractContainerScreen.mouseReleased in StorageScreenBase.mouseReleased
+                MethodNode mouseRel = findMethod(cn, "mouseReleased", MOUSE_REL_DESC);
+                if (mouseRel == null) {
+                    throw new IllegalStateException("Missing mouseReleased in StorageScreenBase");
                 }
-            }
-        }
-        if (superKeyCall == null) {
-            throw new IllegalStateException("Missing super.keyPressed anchor in StorageScreenBase");
-        }
-        LabelNode fallThrough = new LabelNode();
-        InsnList keyGuard = new InsnList();
-        keyGuard.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        keyGuard.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, OWNER, "isTextBoxFocused", "()Z", false));
-        keyGuard.add(new JumpInsnNode(Opcodes.IFNE, fallThrough));
-        keyGuard.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        keyGuard.add(new VarInsnNode(Opcodes.ALOAD, 1));
-        keyGuard.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, OWNER, KEY_HELPER, KEY_PRESS_DESC, false));
-        keyGuard.add(new JumpInsnNode(Opcodes.IFEQ, fallThrough));
-        keyGuard.add(new InsnNode(Opcodes.ICONST_1));
-        keyGuard.add(new InsnNode(Opcodes.IRETURN));
-        keyGuard.add(fallThrough);
-        keyGuard.add(new FrameNode(Opcodes.F_NEW, 2, new Object[]{OWNER, KEY_EVT}, 0, new Object[]{}));
-        keyPress.instructions.insertBefore(superKeyCall, keyGuard);
+                int replaced = 0;
+                for (AbstractInsnNode n = mouseRel.instructions.getFirst(); n != null; n = n.getNext()) {
+                    if (n instanceof MethodInsnNode m
+                            && m.getOpcode() == Opcodes.INVOKESPECIAL
+                            && SUPER_OWNER.equals(m.owner)
+                            && "mouseReleased".equals(m.name)
+                            && MOUSE_REL_DESC.equals(m.desc)) {
+                        m.setOpcode(Opcodes.INVOKEVIRTUAL);
+                        m.owner = OWNER;
+                        m.name = SUPER_REL_HELPER;
+                        replaced++;
+                    }
+                }
+                if (replaced != 1) {
+                    throw new IllegalStateException("Expected 1 super.mouseReleased call, found " + replaced);
+                }
 
-        // Add helper methods + Fix B SlotWidget forwarder
-        cn.methods.add(buildSuperMouseReleased());
-        cn.methods.add(buildSlotWidgetForwarder());
-        cn.methods.add(buildKeyHelper());
+                // Fix C: inject hotkey check right before super.keyPressed(event) in StorageScreenBase.keyPressed
+                MethodNode keyPress = findMethod(cn, "keyPressed", KEY_PRESS_DESC);
+                if (keyPress == null) {
+                    throw new IllegalStateException("Missing keyPressed in StorageScreenBase");
+                }
+                AbstractInsnNode superKeyCall = null;
+                for (AbstractInsnNode n = keyPress.instructions.getFirst(); n != null; n = n.getNext()) {
+                    if (n instanceof MethodInsnNode m
+                            && m.getOpcode() == Opcodes.INVOKESPECIAL
+                            && SUPER_OWNER.equals(m.owner)
+                            && "keyPressed".equals(m.name)
+                            && KEY_PRESS_DESC.equals(m.desc)) {
+                        AbstractInsnNode p1 = m.getPrevious();
+                        AbstractInsnNode p0 = p1 != null ? p1.getPrevious() : null;
+                        if (p1 instanceof VarInsnNode v1 && v1.getOpcode() == Opcodes.ALOAD && v1.var == 1
+                                && p0 instanceof VarInsnNode v0 && v0.getOpcode() == Opcodes.ALOAD && v0.var == 0) {
+                            superKeyCall = p0;
+                            break;
+                        }
+                    }
+                }
+                if (superKeyCall == null) {
+                    throw new IllegalStateException("Missing super.keyPressed anchor in StorageScreenBase");
+                }
+                LabelNode fallThrough = new LabelNode();
+                InsnList keyGuard = new InsnList();
+                keyGuard.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                keyGuard.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, OWNER, "isTextBoxFocused", "()Z", false));
+                keyGuard.add(new JumpInsnNode(Opcodes.IFNE, fallThrough));
+                keyGuard.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                keyGuard.add(new VarInsnNode(Opcodes.ALOAD, 1));
+                keyGuard.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, OWNER, KEY_HELPER, KEY_PRESS_DESC, false));
+                keyGuard.add(new JumpInsnNode(Opcodes.IFEQ, fallThrough));
+                keyGuard.add(new InsnNode(Opcodes.ICONST_1));
+                keyGuard.add(new InsnNode(Opcodes.IRETURN));
+                keyGuard.add(fallThrough);
+                keyGuard.add(new FrameNode(Opcodes.F_NEW, 2, new Object[]{OWNER, KEY_EVT}, 0, new Object[]{}));
+                keyPress.instructions.insertBefore(superKeyCall, keyGuard);
+
+                // Add helper methods + Fix B SlotWidget forwarder
+                cn.methods.add(buildSuperMouseReleased());
+                cn.methods.add(buildSlotWidgetForwarder());
+                cn.methods.add(buildKeyHelper());
+            }
+
+            // Fix D: Do not let MC 26.4 SlotGroup/SlotWidget swallow slot clicks in containerEventHandlerMouseClicked
+            injectSlotGroupGuard(OWNER, findContainerEventLambda(cn));
+        } else if (SETTINGS_OWNER.equals(cn.name)) {
+            injectSlotGroupGuard(SETTINGS_OWNER, findContainerEventLambda(cn));
+        } else {
+            throw new IllegalStateException("Unexpected class: " + cn.name);
+        }
 
         ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         cn.accept(cw);
@@ -723,9 +793,6 @@ public class PatchSophisticatedMouseRelease {
         if ("check".equals(mode)) {
             ClassNode cn = new ClassNode();
             new ClassReader(raw).accept(cn, ClassReader.EXPAND_FRAMES);
-            if (!OWNER.equals(cn.name)) {
-                throw new IllegalStateException("Unexpected class: " + cn.name);
-            }
             System.out.println(isPatched(cn) ? "PATCHED" : "NEEDS_PATCH");
             return;
         }
@@ -826,34 +893,41 @@ def verify_jar_integrity(jar_path: Path) -> tuple[str | None, list[str]]:
 
 def check_jar(jar_path: Path, workdir: Path, asm_cp: str) -> str:
     with zipfile.ZipFile(jar_path, "r") as zf:
-        cls_in = workdir / "chk.class"
-        cls_in.write_bytes(zf.read(TARGET_CLASS))
-    return run_helper(workdir, asm_cp, "check", str(cls_in))
+        for i, cls_path in enumerate(TARGET_CLASSES):
+            cls_in = workdir / f"chk_{i}.class"
+            cls_in.write_bytes(zf.read(cls_path))
+            if run_helper(workdir, asm_cp, "check", str(cls_in)) != "PATCHED":
+                return "NEEDS_PATCH"
+    return "PATCHED"
 
 
 def apply_jar(jar_path: Path, workdir: Path, asm_cp: str) -> str:
     if check_jar(jar_path, workdir, asm_cp) == "PATCHED":
         return "ALREADY_PATCHED"
 
+    patched_map: dict[str, bytes] = {}
     with zipfile.ZipFile(jar_path, "r") as zf:
-        in_cls = workdir / "in.class"
-        out_cls = workdir / "out.class"
-        in_cls.write_bytes(zf.read(TARGET_CLASS))
-        res = run_helper(workdir, asm_cp, "patch", str(in_cls), str(out_cls))
-        if res != "PATCHED":
-            return res
-        patched_bytes = out_cls.read_bytes()
+        for i, cls_path in enumerate(TARGET_CLASSES):
+            in_cls = workdir / f"in_{i}.class"
+            out_cls = workdir / f"out_{i}.class"
+            in_cls.write_bytes(zf.read(cls_path))
+            res = run_helper(workdir, asm_cp, "patch", str(in_cls), str(out_cls))
+            if res == "PATCHED":
+                patched_map[cls_path] = out_cls.read_bytes()
+
+    if not patched_map:
+        return "ALREADY_PATCHED"
 
     tmp_jar = jar_path.with_suffix(".jar.tmp")
     with zipfile.ZipFile(jar_path, "r") as zin, zipfile.ZipFile(tmp_jar, "w") as zout:
         for info in zin.infolist():
-            data = patched_bytes if info.filename == TARGET_CLASS else zin.read(info.filename)
+            data = patched_map.get(info.filename, zin.read(info.filename))
             new_info = zipfile.ZipInfo(filename=info.filename, date_time=info.date_time)
             new_info.compress_type = (
                 zipfile.ZIP_STORED if info.filename.endswith(".jar") else info.compress_type
             )
             new_info.external_attr = info.external_attr
-            if info.filename == TARGET_CLASS:
+            if info.filename in patched_map:
                 new_info.date_time = FIXED_ZIP_TIME
             zout.writestr(new_info, data)
 
@@ -867,9 +941,9 @@ def apply_jar(jar_path: Path, workdir: Path, asm_cp: str) -> str:
 
 
 def run_javap_check(jar_path: Path) -> None:
-    cls_name = TARGET_CLASS[:-6].replace("/", ".")
+    cls_names = [c[:-6].replace("/", ".") for c in TARGET_CLASSES]
     res = subprocess.run(
-        ["javap", "-cp", str(jar_path), "-p", "-c", "-v", cls_name],
+        ["javap", "-cp", str(jar_path), "-p", "-c", "-v", *cls_names],
         check=True,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
@@ -906,7 +980,7 @@ def run_jvm_verify(jar_path: Path, workdir: Path) -> str:
             "-Xverify:all",
             f"@{argfile}",
             "JvmVerifySoph",
-            TARGET_CLASS[:-6].replace("/", "."),
+            *[c[:-6].replace("/", ".") for c in TARGET_CLASSES],
         ],
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
