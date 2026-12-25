@@ -20,6 +20,8 @@
     "PreparedRenderTypeMixin",
     "LevelRendererMixin",
     "AbstractContainerScreenMixin",
+    "ContainerScreenSizeAccessor",
+    "ModularGuiContainerMixin",
     "CreativeModeTabAccessor",
     "CreativeModeTabMixin",
     "CreativeModeTabsAccessor",

@@ -1,0 +1,11 @@
+{
+  "id": "port-26-draconic-screen-size",
+  "block": "port-26",
+  "priority": 2,
+  "status": "done",
+  "title": "Give Draconic Evolution screens their real size back",
+  "description": "CodeChickenLib screens set imageWidth and imageHeight on every frame. The fields are final in 26.4 and the port dropped both lines, so every Draconic Evolution screen claimed to be 176x166. JEI drew its item list over the rest of the screen, more than half of the Draconium Chest. A mixin in oalgocraft-client sets the size again.",
+  "depends_on": [],
+  "touches": [],
+  "notes": ""
+}
