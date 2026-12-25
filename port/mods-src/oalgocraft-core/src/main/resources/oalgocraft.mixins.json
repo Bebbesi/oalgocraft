@@ -86,6 +86,7 @@
     "SupportTypeFullMixin",
     "SupportTypeRigidMixin",
     "TagModelCacheMixin",
+    "HolderReferenceMixin",
     "TransactionManagerLeakGuardMixin",
     "VillagerLegacyTradesMixin",
     "VoxelShapeAccessor",

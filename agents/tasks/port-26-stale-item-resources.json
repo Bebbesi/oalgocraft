@@ -1,0 +1,11 @@
+{
+  "id": "port-26-stale-item-resources",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Let machines take changed items out of containers again",
+  "description": "NeoForge keeps one ItemResource per item, with the default components of the moment it is made. It drops them all when the components are bound for a world, but not when a mod binds the components of one item later. The food patcher in the Create suite (dev.averageanime) does that for 23 foods, among them bread, apples, carrots, potatoes and cooked meat. ItemResource.matches then returns false for every real stack, and nothing that uses the item transfer API of NeoForge can extract these foods. A Refined Storage importer left them in the chest. OalgoCraft Core now drops the kept resource whenever the components of an item are bound.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "LegacyDataMapBridge in OalgoCraft Core also binds components late. It is covered by the same change."
+}
