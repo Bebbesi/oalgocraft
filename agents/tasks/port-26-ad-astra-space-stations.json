@@ -1,0 +1,11 @@
+{
+  "id": "port-26-ad-astra-space-stations",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Let players build space stations in Ad Astra",
+  "description": "Minecraft 26.4 no longer sends recipes to the client. The planet menu found no space station recipe, so it showed no cost and its button did nothing. oalgocraft-core sends these recipes, and oalgocraft-client gives them to Ad Astra.",
+  "depends_on": [],
+  "touches": [],
+  "notes": ""
+}

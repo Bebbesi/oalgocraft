@@ -36,6 +36,7 @@
     "SoundManagerMixin",
     "AdAstraParticlesMixin",
     "AdAstraPlanetsScreenMixin",
+    "AdAstraRecipesMixin",
     "AdAstraRocketMixin",
     "AdAstraShiftMixin",
     "AdAstraSuitTankAccessor",
