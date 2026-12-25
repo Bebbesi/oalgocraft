@@ -1,0 +1,163 @@
+﻿diff --git a/build.gradle b/build.gradle
+index 12b8119..fc05bb7 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -5,7 +5,7 @@ plugins {
+     // see https://maven.fabricmc.net/fabric-loom/fabric-loom.gradle.plugin/maven-metadata.xml for new versions
+     id 'net.fabricmc.fabric-loom' version '1.18.1' apply false
+     // see https://projects.neoforged.net/neoforged/moddevgradle for new versions
+-    id 'net.neoforged.moddev' version '2.0.147' apply false
++    id 'net.neoforged.moddev' version '2.0.150' apply false
+     // see https://plugins.gradle.org/plugin/com.modrinth.minotaur for new versions
+     id 'com.modrinth.minotaur' version '2.10.0' apply false
+     // see https://plugins.gradle.org/plugin/net.darkhax.curseforgegradle for new versions
+diff --git a/common/src/main/java/com/illusivesoulworks/cherishedworlds/client/favorites/AbstractFavoritesListWidget.java b/common/src/main/java/com/illusivesoulworks/cherishedworlds/client/favorites/AbstractFavoritesListWidget.java
+index b7ae209..0b5413a 100644
+--- a/common/src/main/java/com/illusivesoulworks/cherishedworlds/client/favorites/AbstractFavoritesListWidget.java
++++ b/common/src/main/java/com/illusivesoulworks/cherishedworlds/client/favorites/AbstractFavoritesListWidget.java
+@@ -6,6 +6,7 @@ import java.util.List;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.gui.ComponentPath;
+ import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.gui.GuiPipeline;
+ import net.minecraft.client.gui.components.ObjectSelectionList;
+ import net.minecraft.client.gui.components.Tooltip;
+ import net.minecraft.client.gui.components.WidgetTooltipHolder;
+@@ -16,7 +17,6 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
+ import net.minecraft.client.gui.screens.Screen;
+ import net.minecraft.client.input.KeyEvent;
+ import net.minecraft.client.input.MouseButtonEvent;
+-import net.minecraft.client.renderer.RenderPipelines;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.resources.Identifier;
+ import org.jspecify.annotations.NonNull;
+@@ -85,8 +85,9 @@ public abstract class AbstractFavoritesListWidget<T extends ObjectSelectionList<
+   }
+ 
+   @Override
+-  protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX,
+-                                          int mouseY, float a) {
++  protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
++    int mouseX = graphics.mouseX();
++    int mouseY = graphics.mouseY();
+ 
+     if (this.list == null) {
+       return;
+@@ -160,13 +161,13 @@ public abstract class AbstractFavoritesListWidget<T extends ObjectSelectionList<
+           icon = EMPTY_ICON;
+         }
+       }
+-      graphics.blit(RenderPipelines.GUI_TEXTURED, icon, iconX, iconY, 0, startV, TEXTURE_SIZE,
++      graphics.blit(GuiPipeline.TEXTURED, icon, iconX, iconY, 0, startV, TEXTURE_SIZE,
+                     endV - startV, TEXTURE_SIZE, TEXTURE_SIZE);
+       boolean isFocused = this.isFocused() && this.focusIndex == i;
+ 
+       if (isFocused) {
+         hasFocus = true;
+-        graphics.blit(RenderPipelines.GUI_TEXTURED, FOCUSED_OUTLINE, iconX, iconY, 0, startV,
++        graphics.blit(GuiPipeline.TEXTURED, FOCUSED_OUTLINE, iconX, iconY, 0, startV,
+                       TEXTURE_SIZE, endV - startV, TEXTURE_SIZE, TEXTURE_SIZE);
+ 
+         if (!this.isHovered) {
+diff --git a/common/src/main/java/com/illusivesoulworks/cherishedworlds/client/favorites/impl/FavoriteCreateWorldWidget.java b/common/src/main/java/com/illusivesoulworks/cherishedworlds/client/favorites/impl/FavoriteCreateWorldWidget.java
+index 0ead0a2..3eaa72b 100644
+--- a/common/src/main/java/com/illusivesoulworks/cherishedworlds/client/favorites/impl/FavoriteCreateWorldWidget.java
++++ b/common/src/main/java/com/illusivesoulworks/cherishedworlds/client/favorites/impl/FavoriteCreateWorldWidget.java
+@@ -5,6 +5,7 @@ import com.illusivesoulworks.cherishedworlds.client.favorites.AbstractFavoritesW
+ import com.illusivesoulworks.cherishedworlds.client.favorites.FavoritesList;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.gui.GuiPipeline;
+ import net.minecraft.client.gui.components.AbstractWidget;
+ import net.minecraft.client.gui.components.Tooltip;
+ import net.minecraft.client.gui.components.events.GuiEventListener;
+@@ -13,7 +14,6 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
+ import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
+ import net.minecraft.client.input.KeyEvent;
+ import net.minecraft.client.input.MouseButtonEvent;
+-import net.minecraft.client.renderer.RenderPipelines;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.network.chat.MutableComponent;
+ import net.minecraft.network.chat.contents.TranslatableContents;
+@@ -50,8 +50,9 @@ public class FavoriteCreateWorldWidget extends AbstractFavoritesWidget {
+   }
+ 
+   @Override
+-  protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX,
+-                                          int mouseY, float a) {
++  protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
++    int mouseX = graphics.mouseX();
++    int mouseY = graphics.mouseY();
+     this.isHovered = false;
+     boolean isHovered =
+         graphics.containsPointInScissor(mouseX, mouseY)
+@@ -82,11 +83,11 @@ public class FavoriteCreateWorldWidget extends AbstractFavoritesWidget {
+         icon = EMPTY_ICON;
+       }
+     }
+-    graphics.blit(RenderPipelines.GUI_TEXTURED, icon, this.getX(), this.getY(), 0, 0, TEXTURE_SIZE,
++    graphics.blit(GuiPipeline.TEXTURED, icon, this.getX(), this.getY(), 0, 0, TEXTURE_SIZE,
+                   TEXTURE_SIZE, TEXTURE_SIZE, TEXTURE_SIZE);
+ 
+     if (this.isFocused()) {
+-      graphics.blit(RenderPipelines.GUI_TEXTURED, FOCUSED_OUTLINE, this.getX(), this.getY(), 0, 0,
++      graphics.blit(GuiPipeline.TEXTURED, FOCUSED_OUTLINE, this.getX(), this.getY(), 0, 0,
+                     TEXTURE_SIZE, TEXTURE_SIZE, TEXTURE_SIZE, TEXTURE_SIZE);
+ 
+       if (!this.isHovered) {
+diff --git a/gradle.properties b/gradle.properties
+index 341576f..fcc4778 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -1,10 +1,10 @@
+ # Project
+-version=18.0.0+26.3
++version=18.0.0+26.4
+ group=com.illusivesoulworks.cherishedworlds
+ java_version=25
+ 
+ # Common
+-minecraft_version=26.3
++minecraft_version=26.4
+ mod_name=Cherished Worlds
+ mod_author=Illusive Soulworks
+ mod_id=cherishedworlds
+@@ -12,12 +12,12 @@ license=LGPL-3.0-or-later
+ issues_url=https://github.com/illusivesoulworks/cherishedworlds/issues
+ sources_url=https://github.com/illusivesoulworks/cherishedworlds
+ description=Favorite/pin/bookmark certain worlds, which will always be at the top of the list and cannot be deleted.
+-minecraft_version_range=[26.3,)
++minecraft_version_range=[26.4,)
+ minecraft_version_range_alt=~26.3
+ 
+ ## This is the version of minecraft that the 'common' project uses, you can find a list of all versions here
+ ## https://projects.neoforged.net/neoforged/neoform
+-neo_form_version=26.3-1
++neo_form_version=26.4-1
+ 
+ # SpectreLib
+ spectrelib_version=0.23.0+26.3
+@@ -31,8 +31,8 @@ forge_version=66.0.3
+ forge_version_range=[66,)
+ 
+ # NeoForge
+-neoforge_version=26.3.0.10-beta
+-neoforge_version_range=[26.3,)
++neoforge_version=26.4.0.32-beta
++neoforge_version_range=[26.4,)
+ 
+ # Publishing Options
+ cf_id=308240
+diff --git a/settings.gradle b/settings.gradle
+index a66c60f..3d5a249 100644
+--- a/settings.gradle
++++ b/settings.gradle
+@@ -45,6 +45,6 @@ plugins {
+ rootProject.name = "${mod_id}"
+ includeBuild("build-logic")
+ include("common")
+-include("fabric")
+-include("forge")
++// include("fabric")
++// include("forge")
+ include("neoforge")
