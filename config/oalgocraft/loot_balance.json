@@ -1,0 +1,153 @@
+{
+  "enabled": true,
+  "strict_age_gate": true,
+  "max_stacks_27_slot": 7,
+  "min_stacks_if_nonempty": 2,
+  "max_stacks_per_mod_namespace": 2,
+  "max_modded_stack_ratio": 0.55,
+  "stack_count_scale": 0.65,
+  "max_stack_count": 16,
+  "banned_items": [
+    "oalgocraft:relic_*",
+    "oalgocraft:attunement_*",
+    "oalgocraft:singularity_catalyst",
+    "minecraft:command_block",
+    "minecraft:chain_command_block",
+    "minecraft:repeating_command_block",
+    "minecraft:structure_block",
+    "minecraft:jigsaw",
+    "minecraft:barrier",
+    "minecraft:light",
+    "minecraft:debug_stick",
+    "minecraft:bedrock",
+    "patchouli:guide_book",
+    "modonomicon:modonomicon",
+    "ftbquests:book"
+  ],
+  "exempt_tables": [
+    "oalgocraft:"
+  ],
+  "fallback_pools": {
+    "age_1": [
+      { "item": "minecraft:torch", "min": 2, "max": 6 },
+      { "item": "minecraft:bread", "min": 2, "max": 4 },
+      { "item": "minecraft:coal", "min": 2, "max": 5 },
+      { "item": "minecraft:leather", "min": 1, "max": 3 },
+      { "item": "minecraft:string", "min": 2, "max": 5 },
+      { "item": "minecraft:bone", "min": 2, "max": 4 },
+      { "item": "minecraft:apple", "min": 1, "max": 3 },
+      { "item": "minecraft:flint", "min": 2, "max": 5 }
+    ],
+    "age_2": [
+      { "item": "minecraft:cooked_beef", "min": 2, "max": 4 },
+      { "item": "minecraft:coal", "min": 3, "max": 6 },
+      { "item": "minecraft:gold_nugget", "min": 3, "max": 8 },
+      { "item": "minecraft:arrow", "min": 4, "max": 10 },
+      { "item": "minecraft:leather", "min": 2, "max": 4 },
+      { "item": "minecraft:lapis_lazuli", "min": 2, "max": 5 },
+      { "item": "minecraft:book", "min": 1, "max": 2 }
+    ],
+    "age_3": [
+      { "item": "minecraft:copper_ingot", "min": 2, "max": 6 },
+      { "item": "minecraft:raw_copper", "min": 2, "max": 6 },
+      { "item": "minecraft:gold_ingot", "min": 1, "max": 3 },
+      { "item": "minecraft:redstone", "min": 2, "max": 6 },
+      { "item": "minecraft:cooked_porkchop", "min": 2, "max": 4 },
+      { "item": "minecraft:gunpowder", "min": 2, "max": 5 }
+    ],
+    "age_4": [
+      { "item": "minecraft:ender_pearl", "min": 1, "max": 2 },
+      { "item": "minecraft:golden_apple", "min": 1, "max": 2 },
+      { "item": "minecraft:emerald", "min": 1, "max": 3 },
+      { "item": "minecraft:experience_bottle", "min": 2, "max": 4 },
+      { "item": "minecraft:copper_ingot", "min": 3, "max": 6 },
+      { "item": "minecraft:slime_ball", "min": 2, "max": 4 }
+    ],
+    "age_5": [
+      { "item": "minecraft:iron_ingot", "min": 2, "max": 5 },
+      { "item": "minecraft:diamond", "min": 1, "max": 2 },
+      { "item": "minecraft:glowstone_dust", "min": 2, "max": 6 },
+      { "item": "minecraft:obsidian", "min": 1, "max": 3 },
+      { "item": "minecraft:emerald", "min": 2, "max": 4 },
+      { "item": "minecraft:golden_apple", "min": 1, "max": 2 }
+    ],
+    "age_6": [
+      { "item": "minecraft:blaze_powder", "min": 1, "max": 3 },
+      { "item": "minecraft:quartz", "min": 3, "max": 8 },
+      { "item": "minecraft:netherite_scrap", "min": 1, "max": 1 },
+      { "item": "minecraft:iron_ingot", "min": 3, "max": 6 },
+      { "item": "minecraft:ender_pearl", "min": 1, "max": 3 },
+      { "item": "minecraft:magma_cream", "min": 1, "max": 3 }
+    ],
+    "age_7": [
+      { "item": "minecraft:amethyst_shard", "min": 2, "max": 6 },
+      { "item": "ars_nouveau:source_gem", "min": 1, "max": 3 },
+      { "item": "minecraft:lapis_lazuli", "min": 4, "max": 8 },
+      { "item": "minecraft:diamond", "min": 1, "max": 3 },
+      { "item": "minecraft:experience_bottle", "min": 3, "max": 6 }
+    ],
+    "age_8": [
+      { "item": "create:andesite_alloy", "min": 3, "max": 8 },
+      { "item": "create:zinc_ingot", "min": 2, "max": 5 },
+      { "item": "create:brass_ingot", "min": 2, "max": 4 },
+      { "item": "minecraft:iron_ingot", "min": 3, "max": 6 },
+      { "item": "minecraft:copper_ingot", "min": 4, "max": 8 }
+    ],
+    "age_9": [
+      { "item": "create:brass_ingot", "min": 2, "max": 6 },
+      { "item": "minecraft:prismarine_shard", "min": 3, "max": 8 },
+      { "item": "minecraft:prismarine_crystals", "min": 2, "max": 6 },
+      { "item": "minecraft:phantom_membrane", "min": 1, "max": 3 },
+      { "item": "minecraft:diamond", "min": 1, "max": 3 }
+    ],
+    "age_10": [
+      { "item": "mekanism:ingot_osmium", "min": 2, "max": 6 },
+      { "item": "mekanism:alloy_infused", "min": 1, "max": 3 },
+      { "item": "minecraft:echo_shard", "min": 1, "max": 2 },
+      { "item": "minecraft:redstone", "min": 4, "max": 10 },
+      { "item": "minecraft:diamond", "min": 2, "max": 4 }
+    ],
+    "age_11": [
+      { "item": "ae2:certus_quartz_crystal", "min": 2, "max": 6 },
+      { "item": "ae2:fluix_crystal", "min": 2, "max": 4 },
+      { "item": "mekanism:alloy_reinforced", "min": 1, "max": 2 },
+      { "item": "mekanism:ingot_osmium", "min": 3, "max": 6 },
+      { "item": "minecraft:quartz", "min": 4, "max": 10 }
+    ],
+    "age_12": [
+      { "item": "mekanism:alloy_atomic", "min": 1, "max": 2 },
+      { "item": "ae2:fluix_crystal", "min": 2, "max": 6 },
+      { "item": "minecraft:netherite_ingot", "min": 1, "max": 1 },
+      { "item": "minecraft:diamond", "min": 2, "max": 5 },
+      { "item": "minecraft:experience_bottle", "min": 4, "max": 8 }
+    ],
+    "age_13": [
+      { "item": "minecraft:nether_star", "min": 1, "max": 1 },
+      { "item": "minecraft:totem_of_undying", "min": 1, "max": 1 },
+      { "item": "minecraft:enchanted_golden_apple", "min": 1, "max": 1 },
+      { "item": "mekanism:alloy_atomic", "min": 1, "max": 3 },
+      { "item": "minecraft:netherite_ingot", "min": 1, "max": 2 }
+    ],
+    "age_14": [
+      { "item": "minecraft:nether_star", "min": 1, "max": 1 },
+      { "item": "minecraft:netherite_ingot", "min": 1, "max": 2 },
+      { "item": "mekanism:alloy_atomic", "min": 2, "max": 4 },
+      { "item": "ae2:fluix_crystal", "min": 3, "max": 6 },
+      { "item": "minecraft:enchanted_golden_apple", "min": 1, "max": 2 }
+    ],
+    "age_15": [
+      { "item": "minecraft:nether_star", "min": 1, "max": 2 },
+      { "item": "minecraft:netherite_ingot", "min": 1, "max": 2 },
+      { "item": "mekanism:alloy_atomic", "min": 2, "max": 4 },
+      { "item": "minecraft:dragon_breath", "min": 2, "max": 4 },
+      { "item": "minecraft:enchanted_golden_apple", "min": 1, "max": 2 }
+    ],
+    "age_16": [
+      { "item": "minecraft:nether_star", "min": 1, "max": 2 },
+      { "item": "minecraft:netherite_ingot", "min": 2, "max": 3 },
+      { "item": "mekanism:alloy_atomic", "min": 2, "max": 6 },
+      { "item": "minecraft:enchanted_golden_apple", "min": 1, "max": 2 },
+      { "item": "minecraft:shulker_shell", "min": 1, "max": 2 }
+    ]
+  }
+}

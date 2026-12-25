@@ -86,11 +86,63 @@ public final class AgeCommands {
                 .then(Commands.literal("dump")
                         .requires(GAMEMASTER)
                         .executes(ctx -> dump(ctx.getSource())))
+                .then(Commands.literal("loot")
+                        .requires(GAMEMASTER)
+                        .then(Commands.literal("reload")
+                                .executes(ctx -> reloadLootConfig(ctx.getSource())))
+                        .then(Commands.literal("inspect")
+                                .then(Commands.argument("table", IdentifierArgument.id())
+                                        .then(Commands.argument("age", IntegerArgument.integer(1, 16))
+                                                .executes(ctx -> inspectLoot(ctx.getSource(),
+                                                        IdentifierArgument.getId(ctx, "table"),
+                                                        IntegerArgument.getInteger(ctx, "age")))))))
                 .then(Commands.literal("boss")
                         .then(Commands.literal("unlock")
                                 .requires(GAMEMASTER)
                                 .then(Commands.argument("targets", EntityArgument.players())
                                         .executes(ctx -> unlockBoss(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets")))))));
+    }
+
+    private static int reloadLootConfig(CommandSourceStack source) {
+        com.oalgocraft.core.loot.LootBalanceConfig cfg = com.oalgocraft.core.loot.LootBalanceConfig.loadServer();
+        source.sendSuccess(() -> Component.literal("Reloaded loot_balance.json: enabled=" + cfg.enabled()
+                + " strictAge=" + cfg.strictAgeGate() + " max27=" + cfg.maxStacks27Slot()
+                + " maxPerMod=" + cfg.maxStacksPerModNamespace()), true);
+        return 1;
+    }
+
+    private static int inspectLoot(CommandSourceStack source, Identifier tableId, int age) {
+        net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> key =
+                net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, tableId);
+        net.minecraft.world.level.storage.loot.LootTable table = source.getServer().reloadableRegistries().getLootTable(key);
+        if (table == net.minecraft.world.level.storage.loot.LootTable.EMPTY) {
+            source.sendFailure(Component.literal("Empty or unknown loot table: " + tableId));
+            return 0;
+        }
+        ServerLevel level = source.getLevel();
+        net.minecraft.world.level.storage.loot.LootParams.Builder pb =
+                new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                        .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, source.getPosition());
+        if (source.getEntity() != null) {
+            pb.withOptionalParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY, source.getEntity());
+        }
+        net.minecraft.world.level.storage.loot.LootParams params = pb.create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
+        long seed = level.getGameTime() ^ tableId.hashCode();
+        it.unimi.dsi.fastutil.objects.ObjectArrayList<net.minecraft.world.item.ItemStack> raw = table.getRandomItems(params, seed);
+        it.unimi.dsi.fastutil.objects.ObjectArrayList<net.minecraft.world.item.ItemStack> balanced =
+                com.oalgocraft.core.loot.AgeLootBalancer.balanceForAge(
+                        raw, age, 27, tableId.toString(), com.oalgocraft.core.loot.LootBalanceConfig.current(), seed);
+        StringBuilder sb = new StringBuilder();
+        sb.append("[oalgo loot] ").append(tableId).append(" @ Age ").append(age)
+                .append(": raw=").append(raw.size()).append(" -> balanced=").append(balanced.size()).append(" stacks: ");
+        for (int i = 0; i < balanced.size(); i++) {
+            if (i > 0) sb.append(", ");
+            net.minecraft.world.item.ItemStack st = balanced.get(i);
+            sb.append(BuiltInRegistries.ITEM.getKey(st.getItem())).append('x').append(st.getCount());
+        }
+        String msg = sb.toString();
+        source.sendSuccess(() -> Component.literal(msg), false);
+        return balanced.size();
     }
 
     /**
