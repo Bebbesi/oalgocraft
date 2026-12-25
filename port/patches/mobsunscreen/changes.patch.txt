@@ -1,0 +1,37 @@
+﻿diff --git a/build.gradle b/build.gradle
+index a7ea96c..8708d68 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -1,6 +1,6 @@
+ plugins {
+     id 'java-library'
+-    id 'net.neoforged.moddev' version '2.0.148'
++    id 'net.neoforged.moddev' version '2.0.150'
+ }
+ 
+ base {
+diff --git a/gradle.properties b/gradle.properties
+index ce41374..ddf4a08 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -4,16 +4,16 @@ group=com.kreezcraft.mobsunscreen
+ java_version=25
+ 
+ # Mod
+-minecraft_version=26.3
++minecraft_version=26.4
+ mod_name=Mob Sunscreen
+ mod_author=kreezxil
+ mod_id=mobsunscreen
+ license=MIT
+-minecraft_version_range=[26.3,26.4)
++minecraft_version_range=[26.4,26.5)
+ 
+ # NeoForge, see https://projects.neoforged.net/neoforged/neoforge for new versions
+-neoforge_version=26.3.0.101
+-neoforge_version_range=[26.3.0,)
++neoforge_version=26.4.0.32-beta
++neoforge_version_range=[26.4.0.32-beta,)
+ neoforge_loader_version_range=[4,)
+ 
+ # Gradle
