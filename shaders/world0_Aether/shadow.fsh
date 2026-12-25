@@ -32,6 +32,9 @@ void main() {
 	// gl_FragData[0] = vec4(texture2D(tex,texcoord.xy).rgb * color.rgb,  textureLod(tex, texcoord.xy, 0.0).a);
 
   	#ifdef Stochastic_Transparent_Shadows
-		if(gl_FragData[0].a < blueNoise()) { discard; return;}
+		if(shadowColor.a < 0.999 && (shadowColor.a <= 0.001 || shadowColor.a < blueNoise())){
+			discard;
+			return;
+		}
   	#endif
 }

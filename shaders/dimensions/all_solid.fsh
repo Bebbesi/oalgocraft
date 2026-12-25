@@ -51,10 +51,11 @@ in vec4 color;
 uniform float wetness;
 in vec4 normalMat;
 
+in vec3 FlatNormals;
+
 #ifdef MC_NORMAL_MAP
 	uniform sampler2D normals;
 	in vec4 tangent;
-	in vec3 FlatNormals;
 #endif
 
 uniform sampler2D specular;

@@ -1,0 +1,11 @@
+{
+  "id": "client-bliss-shadow-fixes",
+  "block": "client",
+  "priority": 1,
+  "status": "done",
+  "title": "Fix Bliss shadow bias, PCF drift, hand contact shadows, culling alias, and compile guards",
+  "description": "Fixes all confirmed shadow bugs in shaders/: cumulative PCF UV drift and invalid PCF-vs-depth math in all_translucent.fsh and all_particles.fsh; missing hand shadow bias and warped SSRT_Shadows depth conversion on first-person items/guns in composite1.fsh; missing shadowColor.a < 0.999 stochastic discard guard in world0_Aether and world0_Twilight_Forest shadow.fsh; missing LPV_SHADOWS UV scaling in world0/world0_Aether/world0_Twilight_Forest shadow.vsh; non-constant transpose() initializers in lib/cube/cubeData.glsl; FlatNormals declaration guard without MC_NORMAL_MAP in all_solid.{vsh,fsh}; misleading shadow.culling = reversed alias -> safe_zone in shaders.properties; and modded slime/swet entity.1803 mappings in entity.properties.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Verified with glslang across all 9 shader/culling profiles (216/216 OK, including LPV_SHADOWS_ON and NO_MC_NORMAL_MAP). Custom mod RenderPipeline shadow mappings tracked separately in port-26-iris-custom-shadow-pipelines; EntityCulling/MoreCulling config fixes tracked separately in pack-config-shadow-culling."
+}

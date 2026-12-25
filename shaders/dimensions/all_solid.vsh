@@ -31,10 +31,11 @@ out vec4 normalMat;
 	out vec4 vtexcoord;
 // #endif
 
+out vec3 FlatNormals;
+
 #ifdef MC_NORMAL_MAP
 	out vec4 tangent;
 	attribute vec4 at_tangent;
-	out vec3 FlatNormals;
 #endif
 
 uniform float frameTimeCounter;

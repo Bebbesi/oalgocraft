@@ -1,0 +1,11 @@
+{
+  "id": "port-26-iris-custom-shadow-pipelines",
+  "block": "port-26",
+  "priority": 1,
+  "status": "todo",
+  "title": "Register Iris shadow pipeline mappings for custom mod RenderPipelines",
+  "description": "In Iris 1.12.5+mc26.4.1, IrisPipelines.coreShaderMapShadow only registers 49 vanilla RenderPipelines, and no mod in OalgoCraft calls IrisPipelines.assignPipelineShadow(...). MixinWorldUniforms skips SHADOW (and OPAQUE/TRANSLUCENT) draws for any unmapped custom RenderPipeline. Confirmed skipped in session logs: tacz:pipeline/gun_body_stencil (OPAQUE/SHADOW/TRANSLUCENT), tacz:pipeline/scope_eq_1_true, tacz:pipeline/scope_eq_1_false, tacz:pipeline/scope_ocular_write_1, simplebedrockmodel:pipeline/world_particle_additive, avaritia:pipeline/cosmic (OPAQUE/SHADOW/TRANSLUCENT), avaritia:pipeline/cosmic_armor (SHADOW), alexscaves:pipeline/eyes_alpha (SHADOW/TRANSLUCENT), alexscaves:pipeline/irradiated (SHADOW/TRANSLUCENT), alexscaves:irradiated/{1,3}. Also unmapped world pipelines in Mekanism (mekasuit, mekanism_armor_translucent_glint, sps), PointBlank, NTGL, IceAndFire, MowziesMobs, Supplementaries, The Bumblezone, FramedBlocks, ArPhEx, AE2, RefinedStorage, Powah, and OBJRenderUtils (entity_cutout_triangles). Register safe IrisPipelines shadow mappings (and main mappings where missing) from a patch or the 26.4 client mod without altering GUI-only pipelines.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Created during the OalgoCraft shadow & player/accessory audit (2026-12-25) while origin/agent/port-26 was claimed."
+}

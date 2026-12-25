@@ -233,35 +233,27 @@ uniform float dhFarPlane;
 			rdMul = 14.0*distortFactor*d0*k/shadowMapResolution;
 		#endif
 
+		vec3 samplePos = projectedShadowPosition;
 		for(int i = 0; i < samples; i++){
 			#ifdef BASIC_SHADOW_FILTER
 				vec2 offsetS = CleanSample(i, samples - 1, noise) * 0.3;
-				projectedShadowPosition.xy += rdMul*offsetS;
+				samplePos.xy = projectedShadowPosition.xy + rdMul*offsetS;
 			#endif
 
 			#ifdef TRANSLUCENT_COLORED_SHADOWS
 
-				// determine when opaque shadows are overlapping translucent shadows by getting the difference of opaque depth and translucent depth
-				float shadowDepthDiff = pow(clamp((shadow2D(shadowtex1, projectedShadowPosition).x - projectedShadowPosition.z) * 2.0,0.0,1.0),2.0);
+				float opaqueShadow = shadow2D(shadowtex0, samplePos).x;
+				float opaqueShadowT = shadow2D(shadowtex1, samplePos).x;
+				vec4 translucentShadow = texture2D(shadowcolor0, samplePos.xy);
 
-				// get opaque shadow data to get opaque data from translucent shadows.
-				float opaqueShadow = shadow2D(shadowtex0, projectedShadowPosition).x;
-				shadowmap += max(opaqueShadow, shadowDepthDiff);
+				float clampedAlpha = clamp(translucentShadow.a, 0.0, 1.0);
+				float shadowAlpha = pow(max(clampedAlpha * (2.0 - clampedAlpha), 0.0), 5.0);
+				translucentShadow.rgb = normalize(translucentShadow.rgb * translucentShadow.rgb + 0.0001) * (1.0 - shadowAlpha);
 
-				// get translucent shadow data
-				vec4 translucentShadow = texture2D(shadowcolor0, projectedShadowPosition.xy);
-
-				// this curve simply looked the nicest. it has no other meaning.
-				float shadowAlpha = pow(1.0 - pow(translucentShadow.a,5.0),0.2);
-
-				// normalize the color to remove luminance, and keep the hue. remove all opaque color.
-				// mulitply shadow alpha to shadow color, but only on surfaces facing the lightsource. this is a tradeoff to protect subsurface scattering's colored shadow tint from shadow bias on the back of the caster.
-				translucentShadow.rgb = max(normalize(translucentShadow.rgb + 0.0001), max(opaqueShadow, 1.0-shadowAlpha)) * shadowAlpha;
-
-				// make it such that full alpha areas that arent in a shadow have a value of 1.0 instead of 0.0
-				translucentTint += mix(translucentShadow.rgb, vec3(1.0),  opaqueShadow*shadowDepthDiff);
+				shadowmap += mix(opaqueShadowT, 1.0, opaqueShadow);
+				translucentTint += mix(translucentShadow.rgb, vec3(1.0), opaqueShadow);
 			#else
-				shadowmap += shadow2D(shadow, projectedShadowPosition).x;
+				shadowmap += shadow2D(shadow, samplePos).x;
 			#endif
 		}
 
@@ -512,7 +504,7 @@ void main() {
 				float waterdepth = max(-(feetPlayerPos.y + distanceFromWaterSurface),0.0);
  
 				DirectLightColor *= exp(-vec3(Water_Absorb_R, Water_Absorb_G, Water_Absorb_B) * (waterdepth/abs(WsunVec.y)));
-				DirectLightColor *= pow(waterCaustics(feetPlayerPos + cameraPosition, WsunVec)*WATER_CAUSTICS_BRIGHTNESS, WATER_CAUSTICS_STRENGTH);
+				DirectLightColor *= pow(max(waterCaustics(feetPlayerPos + cameraPosition, WsunVec)*WATER_CAUSTICS_BRIGHTNESS, 1e-5), WATER_CAUSTICS_STRENGTH);
 			}
 
 			float NdotL = clamp((-15 + dot(normal, normalize(WsunVec*mat3(gbufferModelViewInverse)))*255.0) / 240.0  ,0.0,1.0);
@@ -524,6 +516,9 @@ void main() {
 			float LM_shadowMapFallback = min(max(lightmap.y-0.8, 0.0) * 25,1.0);
 
 			vec3 shadowPlayerPos = toWorldSpace(viewPos);
+			#if defined ENTITIES || defined HAND
+				shadowPlayerPos += worldSpaceNormal * 0.04 + WsunVec * 0.04;
+			#endif
 
 			Shadows = ComputeShadowMap(DirectLightColor, shadowPlayerPos, shadowMapFalloff, blueNoise());
 			Shadows *= mix(LM_shadowMapFallback, 1.0, shadowMapFalloff2);

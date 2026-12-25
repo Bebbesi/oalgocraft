@@ -117,25 +117,16 @@ float phaseg(float x, float g){
 
 		#ifdef TRANSLUCENT_COLORED_SHADOWS
 
-			// determine when opaque shadows are overlapping translucent shadows by getting the difference of opaque depth and translucent depth
-			float shadowDepthDiff = pow(clamp((shadow2D(shadowtex1, projectedShadowPosition).x - projectedShadowPosition.z) * 2.0,0.0,1.0),2.0);
-
-			// get opaque shadow data to get opaque data from translucent shadows.
 			float opaqueShadow = shadow2D(shadowtex0, projectedShadowPosition).x;
-			shadowmap += max(opaqueShadow, shadowDepthDiff);
-
-			// get translucent shadow data
+			float opaqueShadowT = shadow2D(shadowtex1, projectedShadowPosition).x;
 			vec4 translucentShadow = texture2D(shadowcolor0, projectedShadowPosition.xy);
 
-			// this curve simply looked the nicest. it has no other meaning.
-			float shadowAlpha = pow(max(1.0 - pow(clamp(translucentShadow.a, 0.0, 1.0), 5.0), 0.0), 0.2);
+			float clampedAlpha = clamp(translucentShadow.a, 0.0, 1.0);
+			float shadowAlpha = pow(max(clampedAlpha * (2.0 - clampedAlpha), 0.0), 5.0);
+			translucentShadow.rgb = normalize(translucentShadow.rgb * translucentShadow.rgb + 0.0001) * (1.0 - shadowAlpha);
 
-			// normalize the color to remove luminance, and keep the hue. remove all opaque color.
-			// mulitply shadow alpha to shadow color, but only on surfaces facing the lightsource. this is a tradeoff to protect subsurface scattering's colored shadow tint from shadow bias on the back of the caster.
-			translucentShadow.rgb = max(normalize(translucentShadow.rgb + 0.0001), max(opaqueShadow, 1.0-shadowAlpha)) * shadowAlpha;
-
-			// make it such that full alpha areas that arent in a shadow have a value of 1.0 instead of 0.0
-			translucentTint += mix(translucentShadow.rgb, vec3(1.0),  opaqueShadow*shadowDepthDiff);
+			shadowmap += mix(opaqueShadowT, 1.0, opaqueShadow);
+			translucentTint += mix(translucentShadow.rgb, vec3(1.0), opaqueShadow);
 
 			// tint the lightsource color with the translucent shadow color
 			directLightColor *= mix(vec3(1.0), translucentTint.rgb, maxDistFade);
