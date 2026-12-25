@@ -36,7 +36,8 @@ Targets (canonical paths from client-v4-modlist.txt / server-v4-modlist.txt):
        until after blacklist/deny-list/null checks (prevents losing trapped mobs), and
        clear event.getHand() instead of hardcoded MAIN_HAND for FRAGILE_SOUL_GEM_ITEM.
      - EffectFreeze.extinguishOrFreeze: check isSource() on the Fluids.LAVA -> OBSIDIAN
-       branch and Fluids.FLOWING_LAVA on the dead COBBLESTONE branch.
+       branch and keep Fluids.LAVA on the !isSource() -> COBBLESTONE branch (MC 26.4
+       unified Fluids to {EMPTY, WATER, LAVA}; Fluids.FLOWING_LAVA no longer exists).
 
 Uses OW2 ASM 9.x ClassReader.EXPAND_FRAMES + ClassWriter(ClassWriter.COMPUTE_MAXS) with
 explicit Opcodes.F_NEW frames, CheckClassAdapter, and BasicVerifier. Nested jarjar entries
@@ -832,37 +833,45 @@ public class PatchSlice03 {
         MethodNode mn = findMethod(cn, "extinguishOrFreeze",
             "(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lcom/hollingsworth/arsnouveau/api/spell/SpellStats;)Lnet/minecraft/core/BlockPos;");
         require(mn != null, "Missing EffectFreeze.extinguishOrFreeze");
-        int lavaFields = 0, flowingLavaFields = 0;
-        FieldInsnNode firstLava = null, secondLava = null;
+        int lavaFields = 0, isSourceCalls = 0;
+        FieldInsnNode firstLava = null;
+        List<FieldInsnNode> flowingLavaNodes = new ArrayList<>();
         for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
             if (n instanceof FieldInsnNode f && f.getOpcode() == Opcodes.GETSTATIC
                     && f.owner.equals("net/minecraft/world/level/material/Fluids")) {
                 if (f.name.equals("LAVA")) {
                     lavaFields++;
                     if (firstLava == null) firstLava = f;
-                    else secondLava = f;
                 } else if (f.name.equals("FLOWING_LAVA")) {
-                    flowingLavaFields++;
+                    flowingLavaNodes.add(f);
                 }
+            } else if (n instanceof MethodInsnNode m
+                    && m.owner.equals("net/minecraft/world/level/material/FluidState")
+                    && m.name.equals("isSource") && m.desc.equals("()Z")) {
+                isSourceCalls++;
             }
         }
-        if (lavaFields == 1 && flowingLavaFields == 1) return 0;
-        require(lavaFields == 2 && flowingLavaFields == 0 && firstLava != null && secondLava != null,
-            "Unexpected EffectFreeze LAVA fields: lava=" + lavaFields + " flowing=" + flowingLavaFields);
+        int totalLava = lavaFields + flowingLavaNodes.size();
+        if (flowingLavaNodes.isEmpty() && lavaFields == 2 && isSourceCalls == 2) return 0;
+        require(totalLava == 2 && firstLava != null && (isSourceCalls == 1 || isSourceCalls == 2),
+            "Unexpected EffectFreeze LAVA state: lava=" + lavaFields + " flowing=" + flowingLavaNodes.size() + " isSource=" + isSourceCalls);
         if (checkOnly) return 1;
 
-        // First branch: add && aboveFluidstate.isSource() after if_acmpne
-        JumpInsnNode firstJump = (JumpInsnNode) nextReal(firstLava);
-        require(firstJump != null && firstJump.getOpcode() == Opcodes.IF_ICMPNE || firstJump.getOpcode() == Opcodes.IF_ACMPNE,
-            "EffectFreeze first branch jump missing");
-        InsnList srcCheck = new InsnList();
-        srcCheck.add(new VarInsnNode(Opcodes.ALOAD, 6));
-        srcCheck.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/level/material/FluidState", "isSource", "()Z", false));
-        srcCheck.add(new JumpInsnNode(Opcodes.IFEQ, firstJump.label));
-        mn.instructions.insert(firstJump, srcCheck);
-
-        // Second branch: Fluids.LAVA -> Fluids.FLOWING_LAVA
-        secondLava.name = "FLOWING_LAVA";
+        // Upgrade any prior v25 Fluids.FLOWING_LAVA back to MC 26.4 Fluids.LAVA (unified fluid)
+        for (FieldInsnNode fn : flowingLavaNodes) {
+            fn.name = "LAVA";
+        }
+        // First branch: ensure aboveFluidstate.isSource() check is present after if_acmpne
+        if (isSourceCalls == 1) {
+            JumpInsnNode firstJump = (JumpInsnNode) nextReal(firstLava);
+            require(firstJump != null && firstJump.getOpcode() == Opcodes.IF_ACMPNE,
+                "EffectFreeze first branch jump missing");
+            InsnList srcCheck = new InsnList();
+            srcCheck.add(new VarInsnNode(Opcodes.ALOAD, 6));
+            srcCheck.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/level/material/FluidState", "isSource", "()Z", false));
+            srcCheck.add(new JumpInsnNode(Opcodes.IFEQ, firstJump.label));
+            mn.instructions.insert(firstJump, srcCheck);
+        }
         return 1;
     }
 }
