@@ -27,6 +27,8 @@ Fixes verified by adastra-deep Slices 1, 2, 3, 4, 6 on MC 26.4:
     `"ad_astra:corrupted_lunarian"`.
 11. `data/ad_astra/dimension_type/{moon,mercury,*_orbit}.json`:
     set `"skybox": "none"` (paired with Patcher 3 custom planet skybox renderer).
+12. `assets/ad_astra/models/block/{earth,moon,mars,venus,mercury,glacio}_globe_cube.json`:
+    add missing `"particle"` texture reference matching `"0"` (silences 6 MaterialBaker WARNs).
 
 Preserves `ZIP_STORED` on all nested `.jar` entries and deterministic ZIP timestamps.
 """
@@ -394,6 +396,7 @@ def process_jar(jar_path: Path, apply: bool) -> tuple[int, dict[str, int]]:
         "loot_nbt": 0,
         "spawner_nbt": 0,
         "skybox_none": 0,
+        "globe_particle": 0,
     }
 
     with zipfile.ZipFile(jar_path, "r") as zin:
@@ -452,6 +455,23 @@ def process_jar(jar_path: Path, apply: bool) -> tuple[int, dict[str, int]]:
                         del faces[fk]
                     updates[name] = _dump_json(d)
                     counts["radio_faces"] += len(bad_keys)
+                continue
+
+            if name in (
+                "assets/ad_astra/models/block/earth_globe_cube.json",
+                "assets/ad_astra/models/block/moon_globe_cube.json",
+                "assets/ad_astra/models/block/mars_globe_cube.json",
+                "assets/ad_astra/models/block/venus_globe_cube.json",
+                "assets/ad_astra/models/block/mercury_globe_cube.json",
+                "assets/ad_astra/models/block/glacio_globe_cube.json",
+            ):
+                d = json.loads(zin.read(name).decode("utf-8"))
+                textures = d.get("textures", {})
+                if "0" in textures and "particle" not in textures:
+                    textures["particle"] = textures["0"]
+                    d["textures"] = textures
+                    updates[name] = _dump_json(d)
+                    counts["globe_particle"] += 1
                 continue
 
             if name == "assets/ad_astra/shimmer.json":
