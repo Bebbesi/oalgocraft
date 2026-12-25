@@ -2773,6 +2773,12 @@
       "apply": ["--apply", "--jar", "{mods}/the_bumblezone-26.4.jar"]
     },
     {
+      "script": "patch_swarm_v23_es_ether_fog_teleporter_26_4.py",
+      "jars": ["eternalstarlight-26.4.jar"],
+      "check": ["--check", "--jar", "{mods}/eternalstarlight-26.4.jar"],
+      "apply": ["--apply", "--jar", "{mods}/eternalstarlight-26.4.jar"]
+    },
+    {
       "script": "patch_swarm_v24_gui_text_alpha_26_4.py",
       "jars": ["AE2-Suite-26.4.jar", "AdAstra-Suite-26.4.jar", "Aether-Suite-26.4.jar", "AlexsCaves-Suite-26.4.jar", "AlexsMobs-Suite-26.4.jar", "Aquaculture-26.4-2.10.2.jar", "ArsNouveau-Suite-26.4.jar", "Balm-Suite-26.4.jar", "ClientQoL-Suite-26.4.jar", "Create-Suite-26.4.jar", "DistantHorizons-3.4.1-26.4-fabric-neoforge.jar", "DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar", "Draconic-Suite-26.4.jar", "ETF-EMF-Suite-26.4.jar", "EnderIO-Suite-26.4.jar", "FancyMenu-Suite-26.4.jar", "FarmersDelight-Suite-26.4.jar", "FluxNetworks-26.4-8.1.0-SNAPSHOT.jar", "ImmersiveEngineering-Suite-26.4.jar", "IronsSpellbooks-Suite-26.4.jar", "JEI-Suite-26.4.jar", "Jade-mc26.4-NeoForge-26.4.1.jar", "KubeJS-Suite-26.4.jar", "LetsDo-Suite-26.4.jar", "Macaws-Suite-26.4.jar", "Malum-Suite-26.4.jar", "McJty-Suite-26.4.jar", "NaturesAura-Suite-26.4.jar", "Nourished-Suite-26.4.jar", "Occultism-Suite-26.4.jar", "QoL-Bundle-26.4.jar", "Quark-Suite-26.4.jar", "Re-Avaritia-neoforge-26.4-1.4.4-release.jar", "RefinedStorage-Suite-26.4.jar", "SharedLibs-Suite-26.4.jar", "Sodium-Suite-26.4.jar", "Storage-Addons-Suite-26.4.jar", "StorageNetwork-Suite-26.4.jar", "Supplementaries-Suite-26.4.jar", "The_Undergarden-26.4-0.9.9.jar", "Tinkers-Suite-26.4.jar", "better_lib-neoforge-26.4-2.1.3.jar", "goety-3.2.3.jar", "journeymap-neoforge-26.4-6.0.12.jar", "macabre-26.4.jar", "moreculling-neoforge-26.4-1.10.0-beta.1.jar", "tacz-neoforge-26.4-1.2.0-hotfix2.jar", "the_bumblezone-26.4.jar"],
       "check": ["--check", "{mods}"],
