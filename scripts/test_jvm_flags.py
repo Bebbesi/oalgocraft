@@ -61,7 +61,7 @@ class JvmFlagsTests(unittest.TestCase):
             updated = jvm.read_text(encoding="utf-8")
             self.assertIn("-Xms4G\n", updated)
             self.assertIn("-Xmx12G\n", updated)
-            self.assertIn("-XX:MaxHeapFreeRatio=55\n", updated)
+            self.assertIn("-XX:MaxHeapFreeRatio=60\n", updated)
             self.assertIn("-XX:AOTMode=off\n", updated)
 
     def test_server_loader_never_overwrites_custom_jvm_args(self):

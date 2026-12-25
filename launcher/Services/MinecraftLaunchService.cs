@@ -47,10 +47,10 @@ public sealed class MinecraftLaunchService
         "-XX:+UseG1GC", "-XX:+ParallelRefProcEnabled", "-XX:+UnlockExperimentalVMOptions",
         "-XX:G1NewSizePercent=30", "-XX:G1MaxNewSizePercent=40", "-XX:G1HeapRegionSize=16M", "-XX:G1ReservePercent=12",
         "-XX:G1HeapWastePercent=5", "-XX:G1MixedGCCountTarget=4",
-        "-XX:InitiatingHeapOccupancyPercent=50", "-XX:+G1UseAdaptiveIHOP",
+        "-XX:InitiatingHeapOccupancyPercent=65", "-XX:+G1UseAdaptiveIHOP",
         "-XX:G1MixedGCLiveThresholdPercent=90", "-XX:G1RSetUpdatingPauseTimePercent=5", "-XX:SurvivorRatio=16",
         "-XX:MaxTenuringThreshold=4", "-XX:MaxGCPauseMillis=50", "-XX:+UseStringDeduplication",
-        "-XX:MinHeapFreeRatio=20", "-XX:MaxHeapFreeRatio=55",
+        "-XX:MinHeapFreeRatio=20", "-XX:MaxHeapFreeRatio=60",
         "-XX:G1PeriodicGCInterval=60000" // give idle heap back to Windows in menus/idle without thrashing
     };
 
@@ -68,8 +68,9 @@ public sealed class MinecraftLaunchService
 
     /// <summary>
     /// The JVM flags for a collector, scaled to the given host RAM and logical processor count:
-    /// scales -XX:MaxDirectMemorySize (2G on &lt;=16 GB hosts, 4G on &gt;=24 GB hosts) and caps GC/JIT worker threads
-    /// on 4-core/8-thread (and smaller) CPUs so background GC/C2 compilation does not starve the render thread.
+    /// scales -XX:MaxDirectMemorySize (2G on &lt;=16 GB hosts, 4G on &gt;=24 GB hosts), caps concurrent GC/JIT
+    /// workers and MC background executor threads (-Dmax.bg.threads) on 4-core/8-thread (and smaller) CPUs without
+    /// clamping STW ParallelGCThreads (which regresses pause times on HT 4C/8T CPUs).
     /// </summary>
     internal static IReadOnlyList<string> GcFlags(
         GarbageCollector collector, long totalAvailableMemoryBytes, int processorCount)
@@ -89,9 +90,9 @@ public sealed class MinecraftLaunchService
         flags.Add(directMemoryFlag);
         if (processorCount <= ClientSetupService.FourCoreMaxLogicalProcessors)
         {
-            flags.Add("-XX:ParallelGCThreads=4");
             flags.Add("-XX:ConcGCThreads=1");
             flags.Add("-XX:CICompilerCount=2");
+            flags.Add(processorCount <= 4 ? "-Dmax.bg.threads=1" : "-Dmax.bg.threads=2");
         }
         return flags;
     }
