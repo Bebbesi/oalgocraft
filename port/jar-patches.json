@@ -4531,6 +4531,12 @@
       "apply": ["--apply", "{mods}/Titanium-Suite-26.4.jar"]
     },
     {
+      "script": "patch_w3_create_wrench_piston_hammer_26_4.py",
+      "jars": ["Create-Suite-26.4.jar"],
+      "check": ["--check", "{mods}/Create-Suite-26.4.jar"],
+      "apply": ["--apply", "{mods}/Create-Suite-26.4.jar"]
+    },
+    {
       "script": "patch_w3_ie_split_models_26_4.py",
       "jars": ["ImmersiveEngineering-Suite-26.4.jar"],
       "check": ["--check", "{mods}/ImmersiveEngineering-Suite-26.4.jar"],
