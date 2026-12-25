@@ -1481,17 +1481,83 @@ public class PatchTfMobAi {
     // ------------------------------------------------------------------
     // 19. RedcapBaseGoal.findBlockTNTNearby: section pre-check + MutableBlockPos
     // ------------------------------------------------------------------
+    private static boolean isLegacyBlockStateIs(AbstractInsnNode n) {
+        return n instanceof MethodInsnNode mi
+            && mi.getOpcode() == Opcodes.INVOKEVIRTUAL
+            && "net/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase".equals(mi.owner)
+            && "is".equals(mi.name)
+            && ("(L" + BLOCK + ";)Z").equals(mi.desc);
+    }
+
+    private static boolean hasLegacyBlockStateIs(ClassNode cn) {
+        for (MethodNode m : cn.methods) {
+            for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (isLegacyBlockStateIs(n)) return true;
+            }
+        }
+        return false;
+    }
+
+    private static void writeBlockEqualsPredicateBody(MethodNode pred, String blockField) {
+        pred.instructions.clear();
+        pred.tryCatchBlocks.clear();
+        pred.localVariables = null;
+        LabelNode lTrue = new LabelNode();
+        pred.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        pred.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, BLOCK_STATE, "getBlock", "()L" + BLOCK + ";", false));
+        pred.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, "net/minecraft/world/level/block/Blocks", blockField, "L" + BLOCK + ";"));
+        pred.instructions.add(new JumpInsnNode(Opcodes.IF_ACMPEQ, lTrue));
+        pred.instructions.add(new InsnNode(Opcodes.ICONST_0));
+        pred.instructions.add(new InsnNode(Opcodes.IRETURN));
+        pred.instructions.add(lTrue);
+        pred.instructions.add(fullFrame(new Object[] { BLOCK_STATE }, new Object[] {}));
+        pred.instructions.add(new InsnNode(Opcodes.ICONST_1));
+        pred.instructions.add(new InsnNode(Opcodes.IRETURN));
+    }
+
+    private static void upgradeLegacyBlockIsToGetBlock(MethodNode mn, String blockField) {
+        for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; ) {
+            AbstractInsnNode next = n.getNext();
+            if (isLegacyBlockStateIs(n)) {
+                AbstractInsnNode prev = n.getPrevious();
+                if (!(prev instanceof FieldInsnNode fi)
+                        || fi.getOpcode() != Opcodes.GETSTATIC
+                        || !"net/minecraft/world/level/block/Blocks".equals(fi.owner)
+                        || !blockField.equals(fi.name)) {
+                    throw new IllegalStateException("Unexpected BlockStateBase.is receiver sequence in " + mn.name);
+                }
+                if (!(next instanceof JumpInsnNode ji) || ji.getOpcode() != Opcodes.IFEQ) {
+                    throw new IllegalStateException("Unexpected BlockStateBase.is branch sequence in " + mn.name);
+                }
+                mn.instructions.insertBefore(prev, new MethodInsnNode(Opcodes.INVOKEVIRTUAL, BLOCK_STATE, "getBlock", "()L" + BLOCK + ";", false));
+                mn.instructions.remove(n);
+                ji.setOpcode(Opcodes.IF_ACMPNE);
+                n = ji.getNext();
+                continue;
+            }
+            n = next;
+        }
+    }
+
     private static byte[] patchRedcapBaseGoal(byte[] data, boolean checkOnly) {
         ClassNode cn = readClass(data);
-        if (hasMethod(cn, MARKER_PREFIX + "isTnt")) return null;
+        if (hasMethod(cn, MARKER_PREFIX + "isTnt")) {
+            if (!hasLegacyBlockStateIs(cn)) return null;
+            if (checkOnly) return new byte[0];
+            MethodNode existingPred = findMethod(cn, MARKER_PREFIX + "isTnt", "(L" + BLOCK_STATE + ";)Z");
+            writeBlockEqualsPredicateBody(existingPred, "TNT");
+            MethodNode existingFind = findMethod(cn, "findBlockTNTNearby", "(I)L" + BLOCK_POS + ";");
+            upgradeLegacyBlockIsToGetBlock(existingFind, "TNT");
+            if (hasLegacyBlockStateIs(cn)) {
+                throw new IllegalStateException("Remaining BlockStateBase.is(Block)Z in RedcapBaseGoal");
+            }
+            return writeAndVerify(cn);
+        }
         MethodNode mn = findMethod(cn, "findBlockTNTNearby", "(I)L" + BLOCK_POS + ";");
         if (checkOnly) return new byte[0];
 
         MethodNode pred = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC | Opcodes.ACC_SYNTHETIC, MARKER_PREFIX + "isTnt", "(L" + BLOCK_STATE + ";)Z", null, null);
-        pred.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        pred.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, "net/minecraft/world/level/block/Blocks", "TNT", "L" + BLOCK + ";"));
-        pred.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase", "is", "(L" + BLOCK + ";)Z", false));
-        pred.instructions.add(new InsnNode(Opcodes.IRETURN));
+        writeBlockEqualsPredicateBody(pred, "TNT");
         cn.methods.add(pred);
 
         prependStaticPredicateField(cn, "OALGO$TNT_PRED", pred.name);
@@ -1611,9 +1677,9 @@ public class PatchTfMobAi {
         il.add(new VarInsnNode(Opcodes.ALOAD, 3));
         il.add(new VarInsnNode(Opcodes.ALOAD, 7));
         il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, LEVEL, "getBlockState", "(L" + BLOCK_POS + ";)L" + BLOCK_STATE + ";", false));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, BLOCK_STATE, "getBlock", "()L" + BLOCK + ";", false));
         il.add(new FieldInsnNode(Opcodes.GETSTATIC, "net/minecraft/world/level/block/Blocks", "TNT", "L" + BLOCK + ";"));
-        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase", "is", "(L" + BLOCK + ";)Z", false));
-        il.add(new JumpInsnNode(Opcodes.IFEQ, lNotTnt));
+        il.add(new JumpInsnNode(Opcodes.IF_ACMPNE, lNotTnt));
         il.add(new VarInsnNode(Opcodes.ALOAD, 7));
         il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, MUTABLE_POS, "immutable", "()L" + BLOCK_POS + ";", false));
         il.add(new InsnNode(Opcodes.ARETURN));
@@ -1653,15 +1719,21 @@ public class PatchTfMobAi {
     // ------------------------------------------------------------------
     private static byte[] patchCubeMoveGoal(byte[] data, boolean checkOnly) {
         ClassNode cn = readClass(data);
-        if (hasMethod(cn, MARKER_PREFIX + "isRedstoneWire")) return null;
+        if (hasMethod(cn, MARKER_PREFIX + "isRedstoneWire")) {
+            if (!hasLegacyBlockStateIs(cn)) return null;
+            if (checkOnly) return new byte[0];
+            MethodNode existingPred = findMethod(cn, MARKER_PREFIX + "isRedstoneWire", "(L" + BLOCK_STATE + ";)Z");
+            writeBlockEqualsPredicateBody(existingPred, "REDSTONE_WIRE");
+            if (hasLegacyBlockStateIs(cn)) {
+                throw new IllegalStateException("Remaining BlockStateBase.is(Block)Z in CubeMoveToRedstoneSymbolsGoal");
+            }
+            return writeAndVerify(cn);
+        }
         MethodNode mn = findMethod(cn, "searchForRedstoneSymbol", "(Ltwilightforest/entity/RovingCube;)L" + BLOCK_POS + ";");
         if (checkOnly) return new byte[0];
 
         MethodNode pred = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC | Opcodes.ACC_SYNTHETIC, MARKER_PREFIX + "isRedstoneWire", "(L" + BLOCK_STATE + ";)Z", null, null);
-        pred.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        pred.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, "net/minecraft/world/level/block/Blocks", "REDSTONE_WIRE", "L" + BLOCK + ";"));
-        pred.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase", "is", "(L" + BLOCK + ";)Z", false));
-        pred.instructions.add(new InsnNode(Opcodes.IRETURN));
+        writeBlockEqualsPredicateBody(pred, "REDSTONE_WIRE");
         cn.methods.add(pred);
 
         prependStaticPredicateField(cn, "OALGO$REDSTONE_PRED", pred.name);
