@@ -661,45 +661,8 @@
       ]
     },
     {
-      "id": "24016557B7605CCD",
-      "x": 16.0,
-      "y": 2.0,
-      "shape": "diamond",
-      "icon": {
-        "id": "minecraft:oak_sapling",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "1CE3FE516FCCBB39"
-      ],
-      "tasks": [
-        {
-          "id": "1DD7018E5BDA4AE3",
-          "type": "biome",
-          "biome": "biomesoplenty:aspen_glade"
-        }
-      ],
-      "rewards": [
-        {
-          "id": "3DFF04BB51579A37",
-          "type": "xp",
-          "xp": 18
-        },
-        {
-          "id": "1F2B7C86CA0D041C",
-          "type": "item",
-          "item": {
-            "id": "minecraft:coal",
-            "count": 6
-          }
-        }
-      ]
-    },
-    {
       "id": "1DD0C762557F6D06",
-      "x": 18.0,
+      "x": 16.0,
       "y": 2.0,
       "shape": "diamond",
       "icon": {
@@ -736,7 +699,7 @@
     },
     {
       "id": "2BEE61032F0B0427",
-      "x": 20.0,
+      "x": 18.0,
       "y": 2.0,
       "shape": "diamond",
       "icon": {
@@ -773,8 +736,8 @@
     },
     {
       "id": "16E06A0717EFA702",
-      "x": 2.0,
-      "y": 4.0,
+      "x": 20.0,
+      "y": 2.0,
       "shape": "diamond",
       "icon": {
         "id": "minecraft:lily_pad",
@@ -810,7 +773,7 @@
     },
     {
       "id": "51DCB9B1D106E0F7",
-      "x": 4.0,
+      "x": 2.0,
       "y": 4.0,
       "shape": "diamond",
       "icon": {
@@ -846,8 +809,82 @@
       ]
     },
     {
-      "id": "460EAD8D53BD59CE",
+      "id": "44A6A951D6C6A985",
+      "x": 4.0,
+      "y": 4.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:oak_sapling",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1CE3FE516FCCBB39"
+      ],
+      "tasks": [
+        {
+          "id": "1F4BE1260B13497B",
+          "type": "biome",
+          "biome": "biomesoplenty:coniferous_forest"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "36B552D8204450C1",
+          "type": "xp",
+          "xp": 18
+        },
+        {
+          "id": "333E20034FE0CA04",
+          "type": "item",
+          "item": {
+            "id": "minecraft:leather",
+            "count": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "51CC2669B768D489",
       "x": 6.0,
+      "y": 4.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:oak_sapling",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1CE3FE516FCCBB39"
+      ],
+      "tasks": [
+        {
+          "id": "2DC7F06222CDFD7F",
+          "type": "biome",
+          "biome": "biomesoplenty:crag"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "01CE040986204AD7",
+          "type": "xp",
+          "xp": 18
+        },
+        {
+          "id": "6CC027CE590AC336",
+          "type": "item",
+          "item": {
+            "id": "minecraft:cooked_beef",
+            "count": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "460EAD8D53BD59CE",
+      "x": 8.0,
       "y": 4.0,
       "shape": "diamond",
       "icon": {
@@ -884,7 +921,7 @@
     },
     {
       "id": "06B08E9A93777531",
-      "x": 8.0,
+      "x": 10.0,
       "y": 4.0,
       "shape": "diamond",
       "icon": {
@@ -921,7 +958,7 @@
     },
     {
       "id": "2A7214C5B11794BF",
-      "x": 10.0,
+      "x": 12.0,
       "y": 4.0,
       "shape": "diamond",
       "icon": {
@@ -958,7 +995,7 @@
     },
     {
       "id": "645B902BD106A039",
-      "x": 12.0,
+      "x": 14.0,
       "y": 4.0,
       "shape": "diamond",
       "icon": {
@@ -994,119 +1031,8 @@
       ]
     },
     {
-      "id": "0979445D4E4DE3BB",
-      "x": 14.0,
-      "y": 4.0,
-      "shape": "diamond",
-      "icon": {
-        "id": "minecraft:oak_sapling",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "1CE3FE516FCCBB39"
-      ],
-      "tasks": [
-        {
-          "id": "58B30C9A60546E39",
-          "type": "biome",
-          "biome": "galosphere:crystal_canyons"
-        }
-      ],
-      "rewards": [
-        {
-          "id": "1E483E5FFFA8E7E6",
-          "type": "xp",
-          "xp": 18
-        },
-        {
-          "id": "19DADB10EDD1B16C",
-          "type": "item",
-          "item": {
-            "id": "minecraft:bread",
-            "count": 6
-          }
-        }
-      ]
-    },
-    {
-      "id": "4AA47AF1B9ED5964",
-      "x": 16.0,
-      "y": 4.0,
-      "shape": "diamond",
-      "icon": {
-        "id": "minecraft:oak_sapling",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "1CE3FE516FCCBB39"
-      ],
-      "tasks": [
-        {
-          "id": "525DB9FF39758ED6",
-          "type": "biome",
-          "biome": "galosphere:lichen_caves"
-        }
-      ],
-      "rewards": [
-        {
-          "id": "4F9BC6875BEF7240",
-          "type": "xp",
-          "xp": 18
-        },
-        {
-          "id": "6DEBE476AFCB2599",
-          "type": "item",
-          "item": {
-            "id": "minecraft:torch",
-            "count": 8
-          }
-        }
-      ]
-    },
-    {
-      "id": "30A8DD6236DC5BFC",
-      "x": 18.0,
-      "y": 4.0,
-      "shape": "diamond",
-      "icon": {
-        "id": "minecraft:oak_sapling",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "1CE3FE516FCCBB39"
-      ],
-      "tasks": [
-        {
-          "id": "5B5129E0FE7FB666",
-          "type": "biome",
-          "biome": "hybrid_aquatic:cold_trench"
-        }
-      ],
-      "rewards": [
-        {
-          "id": "1C7C2CA0543661E0",
-          "type": "xp",
-          "xp": 18
-        },
-        {
-          "id": "3CC5965E03528F74",
-          "type": "item",
-          "item": {
-            "id": "minecraft:coal",
-            "count": 6
-          }
-        }
-      ]
-    },
-    {
       "id": "73E4691661D0B9C5",
-      "x": 20.0,
+      "x": 16.0,
       "y": 4.0,
       "shape": "diamond",
       "icon": {
@@ -1142,9 +1068,46 @@
       ]
     },
     {
+      "id": "314F1B6E9AA5AFCC",
+      "x": 18.0,
+      "y": 4.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:oak_sapling",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1CE3FE516FCCBB39"
+      ],
+      "tasks": [
+        {
+          "id": "1A35A33C7DE67F94",
+          "type": "biome",
+          "biome": "minecraft:bamboo_jungle"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0397290E27F96798",
+          "type": "xp",
+          "xp": 18
+        },
+        {
+          "id": "60480890C3CEAAB4",
+          "type": "item",
+          "item": {
+            "id": "minecraft:torch",
+            "count": 8
+          }
+        }
+      ]
+    },
+    {
       "id": "36E1265AD02F704A",
-      "x": 2.0,
-      "y": 6.0,
+      "x": 20.0,
+      "y": 4.0,
       "shape": "diamond",
       "icon": {
         "id": "minecraft:oak_sapling",
@@ -1180,7 +1143,7 @@
     },
     {
       "id": "553E33279934070B",
-      "x": 4.0,
+      "x": 2.0,
       "y": 6.0,
       "shape": "diamond",
       "icon": {
@@ -1217,7 +1180,7 @@
     },
     {
       "id": "1D13AF94C65CF65B",
-      "x": 6.0,
+      "x": 4.0,
       "y": 6.0,
       "shape": "diamond",
       "icon": {
@@ -1244,6 +1207,43 @@
         },
         {
           "id": "2DEFD6DE2BF37E1E",
+          "type": "item",
+          "item": {
+            "id": "minecraft:cooked_beef",
+            "count": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "609A278175CAC7CE",
+      "x": 6.0,
+      "y": 6.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:oak_sapling",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1CE3FE516FCCBB39"
+      ],
+      "tasks": [
+        {
+          "id": "39B7B00A09FB8DD4",
+          "type": "biome",
+          "biome": "terralith:alpha_islands_winter"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "31A1189ED8DFC5C7",
+          "type": "xp",
+          "xp": 18
+        },
+        {
+          "id": "7CD6828496379A52",
           "type": "item",
           "item": {
             "id": "minecraft:cooked_beef",

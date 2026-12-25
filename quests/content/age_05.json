@@ -1044,6 +1044,47 @@
       "shape": "diamond"
     },
     {
+      "key": "a05_frontier_extra_twilightforest_twilight_forest",
+      "title": "Chart the Twilight Forest",
+      "title_it": "Esplora la Foresta del Crepuscolo",
+      "subtitle": "Dimension · Iron Age",
+      "subtitle_it": "Dimensione · Età del Ferro",
+      "description": [
+        "Chart a safe landing or portal route to the Twilight Forest.",
+        "Bring oxygen, backup fuel, or recall scrolls before crossing."
+      ],
+      "description_it": [
+        "Traccia una rotta sicura verso la Foresta del Crepuscolo.",
+        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+      ],
+      "category": "Dimensions",
+      "mandatory": false,
+      "depends_on": [
+        "a05_research"
+      ],
+      "icon": "twilightforest:arctic_fur_block",
+      "tasks": [
+        {
+          "type": "dimension",
+          "title": "Travel to the Twilight Forest",
+          "title_it": "Raggiungi la Foresta del Crepuscolo",
+          "dimension": "twilightforest:twilight_forest"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "aether:ambrosium_shard",
+          "count": 6
+        },
+        {
+          "type": "xp",
+          "amount": 120
+        }
+      ],
+      "shape": "diamond"
+    },
+    {
       "key": "a05_complete",
       "title": "Complete the Iron Age",
       "title_it": "Completa l'Età del Ferro",

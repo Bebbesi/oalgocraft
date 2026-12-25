@@ -901,6 +901,13 @@
     "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
   ],
   "task.3C7DF08454750275.title": "Raggiungi il Regno dell'Avventura",
+  "quest.42C57DE09D0DAE07.title": "Esplora la Foresta del Crepuscolo",
+  "quest.42C57DE09D0DAE07.subtitle": "Dimensione · Età del Ferro",
+  "quest.42C57DE09D0DAE07.quest_desc": [
+    "Traccia una rotta sicura verso la Foresta del Crepuscolo.",
+    "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+  ],
+  "task.5BFB34459C8B1644.title": "Raggiungi la Foresta del Crepuscolo",
   "quest.4F8FEE1289605C09.title": "Completa l'Età del Ferro",
   "quest.4F8FEE1289605C09.subtitle": "Tappa obbligatoria dell'Età",
   "quest.4F8FEE1289605C09.quest_desc": [
@@ -1262,6 +1269,27 @@
     "Sconfiggi questo guardiano per dimostrare la padronanza dell'Età."
   ],
   "task.0B497429EC43E51C.title": "Sconfiggi il Guardiano Wilden",
+  "quest.5E35A3F0A1EAC496.title": "Esplora il Crawling",
+  "quest.5E35A3F0A1EAC496.subtitle": "Dimensione · Età del Rinascimento",
+  "quest.5E35A3F0A1EAC496.quest_desc": [
+    "Traccia una rotta sicura verso il Crawling.",
+    "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+  ],
+  "task.2F78287C7F9867F1.title": "Raggiungi il Crawling",
+  "quest.078FB86FCBBBD142.title": "Esplora le Stanze delle Ragnatele",
+  "quest.078FB86FCBBBD142.subtitle": "Dimensione · Età del Rinascimento",
+  "quest.078FB86FCBBBD142.quest_desc": [
+    "Traccia una rotta sicura verso le Stanze delle Ragnatele.",
+    "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+  ],
+  "task.13635EAD90B85332.title": "Raggiungi le Stanze delle Ragnatele",
+  "quest.59E3FB486FBABDB9.title": "Esplora la Trivella Cremisi",
+  "quest.59E3FB486FBABDB9.subtitle": "Dimensione · Età del Rinascimento",
+  "quest.59E3FB486FBABDB9.quest_desc": [
+    "Traccia una rotta sicura verso la Trivella Cremisi.",
+    "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+  ],
+  "task.28538E88CD52A717.title": "Raggiungi la Trivella Cremisi",
   "quest.1833EC8802CE9E89.title": "Esplora la Dimensione Tascabile",
   "quest.1833EC8802CE9E89.subtitle": "Dimensione · Età del Rinascimento",
   "quest.1833EC8802CE9E89.quest_desc": [
@@ -1269,6 +1297,20 @@
     "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
   ],
   "task.1423D3C0AF2C6FCE.title": "Raggiungi la Dimensione Tascabile",
+  "quest.3515DAB7509B6382.title": "Esplora il Limbo",
+  "quest.3515DAB7509B6382.subtitle": "Dimensione · Età del Rinascimento",
+  "quest.3515DAB7509B6382.quest_desc": [
+    "Traccia una rotta sicura verso il Limbo.",
+    "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+  ],
+  "task.09477D647927FEB8.title": "Raggiungi il Limbo",
+  "quest.5CEE08E444D2E954.title": "Esplora la Fossa",
+  "quest.5CEE08E444D2E954.subtitle": "Dimensione · Età del Rinascimento",
+  "quest.5CEE08E444D2E954.quest_desc": [
+    "Traccia una rotta sicura verso la Fossa.",
+    "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+  ],
+  "task.4855BE9619185FAE.title": "Raggiungi la Fossa",
   "quest.3F80B0AD0B3D2990.title": "Completa l'Età del Rinascimento",
   "quest.3F80B0AD0B3D2990.subtitle": "Tappa obbligatoria dell'Età",
   "quest.3F80B0AD0B3D2990.quest_desc": [
@@ -2027,6 +2069,13 @@
     "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
   ],
   "task.7A84EA137B8BBC5F.title": "Raggiungi Archivio Spaziale AE2",
+  "quest.1703B79FCF792E0D.title": "Esplora il Mondo Compatto",
+  "quest.1703B79FCF792E0D.subtitle": "Dimensione · Età Futuristica",
+  "quest.1703B79FCF792E0D.quest_desc": [
+    "Traccia una rotta sicura verso il Mondo Compatto.",
+    "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+  ],
+  "task.354DBDFCE3036098.title": "Raggiungi il Mondo Compatto",
   "quest.44DF1D968E39C9BF.title": "Esplora l'Oltremondo",
   "quest.44DF1D968E39C9BF.subtitle": "Dimensione · Età Futuristica",
   "quest.44DF1D968E39C9BF.quest_desc": [
@@ -3067,6 +3116,13 @@
     "Crea Flowering Crabapple Assi (fabbricazione).",
     "Ingredienti: Stripped Flowering Crabapple Wood"
   ],
+  "task.676C07ED99FF2D02.title": "Crea: Flowering Poplar Assi",
+  "quest.76C0921883141594.title": "Crea: Flowering Poplar Assi",
+  "quest.76C0921883141594.subtitle": "Sopravvivenza e Cucina · Età Primitiva",
+  "quest.76C0921883141594.quest_desc": [
+    "Crea Flowering Poplar Assi (fabbricazione).",
+    "Ingredienti: Stripped Flowering Poplar Log"
+  ],
   "task.486B9E2BF624C7B2.title": "Crea: White Hammock Cloth",
   "quest.46DCD474E23163EB.title": "Crea: White Hammock Cloth",
   "quest.46DCD474E23163EB.subtitle": "Sopravvivenza e Cucina · Età Primitiva",
@@ -3074,12 +3130,12 @@
     "Crea White Hammock Cloth (fabbricazione).",
     "Ingredienti: Colorante bianco, Orange Hammock Cloth"
   ],
-  "task.1663D39E201C771E.title": "Crea: Collana di perle 3",
-  "quest.7D87B1AF6C9AA871.title": "Crea: Collana di perle 3",
-  "quest.7D87B1AF6C9AA871.subtitle": "Sopravvivenza e Cucina · Età Primitiva",
-  "quest.7D87B1AF6C9AA871.quest_desc": [
-    "Crea Collana di perle 3 (fabbricazione).",
-    "Ingredienti: Collana di perle 2, Perla"
+  "task.5A4A08C95B8E4586.title": "Crea: White Sleeping Bag",
+  "quest.749108E4F1892148.title": "Crea: White Sleeping Bag",
+  "quest.749108E4F1892148.subtitle": "Sopravvivenza e Cucina · Età Primitiva",
+  "quest.749108E4F1892148.quest_desc": [
+    "Crea White Sleeping Bag (fabbricazione).",
+    "Ingredienti: Colorante bianco, Orange Sleeping Bag"
   ],
   "task.1C7CA5137BD94C99.title": "Crea: Barca di azalea in fiore",
   "quest.29F05841E589EAD5.title": "Crea: Barca di azalea in fiore",
@@ -3088,12 +3144,33 @@
     "Crea Barca di azalea in fiore (fabbricazione).",
     "Ingredienti: Barca di azalea in fiore con baule"
   ],
+  "task.2A808BD203DC1D67.title": "Crea: Barca di azalea in fiore con baule",
+  "quest.328A58CE2AE29945.title": "Crea: Barca di azalea in fiore con baule",
+  "quest.328A58CE2AE29945.subtitle": "Sopravvivenza e Cucina · Età Primitiva",
+  "quest.328A58CE2AE29945.quest_desc": [
+    "Crea Barca di azalea in fiore con baule (fabbricazione).",
+    "Ingredienti: Baule, Barca di azalea in fiore"
+  ],
+  "task.30481DE106C53D06.title": "Crea: Task Screen (5x5)",
+  "quest.244FEE17B1A926E6.title": "Crea: Task Screen (5x5)",
+  "quest.244FEE17B1A926E6.subtitle": "Sopravvivenza e Cucina · Età Primitiva",
+  "quest.244FEE17B1A926E6.quest_desc": [
+    "Crea Task Screen (5x5) (fabbricazione).",
+    "Ingredienti: Task Screen (3x3), Task Screen (1x1)"
+  ],
   "task.2524CD57C0F6D10E.title": "Crea: Task Screen (7x7)",
   "quest.24D32BFFA4B44DF2.title": "Crea: Task Screen (7x7)",
   "quest.24D32BFFA4B44DF2.subtitle": "Sopravvivenza e Cucina · Età Primitiva",
   "quest.24D32BFFA4B44DF2.quest_desc": [
     "Crea Task Screen (7x7) (fabbricazione).",
     "Ingredienti: Task Screen (3x3), Task Screen (5x5), Task Screen (1x1)"
+  ],
+  "task.14642F2384C984E0.title": "Crea: Calderone",
+  "quest.687A436067933795.title": "Crea: Calderone",
+  "quest.687A436067933795.subtitle": "Sopravvivenza e Cucina · Età Primitiva",
+  "quest.687A436067933795.quest_desc": [
+    "Crea Calderone (fabbricazione).",
+    "Ingredienti: Cast Iron Ingot"
   ],
   "task.4A682322CF4DC49A.title": "Crea: Banco da forgiatura",
   "quest.2A758907B768BA6B.title": "Crea: Banco da forgiatura",
@@ -3130,13 +3207,6 @@
     "Crea Block of Cast Iron (fabbricazione).",
     "Ingredienti: Cast Iron Ingot"
   ],
-  "task.67C9D52EF67FBB77.title": "Crea: TNT Barrel",
-  "quest.20A97799DAF31848.title": "Crea: TNT Barrel",
-  "quest.20A97799DAF31848.subtitle": "Sopravvivenza e Cucina · Età Primitiva",
-  "quest.20A97799DAF31848.quest_desc": [
-    "Crea TNT Barrel (fabbricazione).",
-    "Ingredienti: Polvere da sparo, Barile"
-  ],
   "task.774070FA490A105A.title": "Crea: Flint Knife (Simple Flint Tools)",
   "quest.5CA0572AC696DF57.title": "Crea: Flint Knife (Simple Flint Tools)",
   "quest.5CA0572AC696DF57.subtitle": "Sopravvivenza e Cucina · Età Primitiva",
@@ -3150,27 +3220,6 @@
   "quest.49D4B5BBA0A8E342.quest_desc": [
     "Crea Wooden Spear (fabbricazione).",
     "Ingredienti: Assi di quercia, Bastone"
-  ],
-  "task.2F4ADD65CC81EB1B.title": "Crea: Springling Fossil Mount",
-  "quest.2712BB66DDB31BDB.title": "Crea: Springling Fossil Mount",
-  "quest.2712BB66DDB31BDB.subtitle": "Sopravvivenza e Cucina · Età Primitiva",
-  "quest.2712BB66DDB31BDB.quest_desc": [
-    "Crea Springling Fossil Mount (fabbricazione).",
-    "Ingredienti: Fossilized Footprint, Fossilized Vertebra, Assi di quercia"
-  ],
-  "task.588BCA064636C771.title": "Crea: Succo di Zucca",
-  "quest.3840123D4834C3D6.title": "Crea: Succo di Zucca",
-  "quest.3840123D4834C3D6.subtitle": "Sopravvivenza e Cucina · Età Primitiva",
-  "quest.3840123D4834C3D6.quest_desc": [
-    "Crea Succo di Zucca (fabbricazione).",
-    "Ingredienti: Bottiglia d'acqua purificata, Zucchero, Zucca"
-  ],
-  "task.236FFEA3E7360A0A.title": "Crea: Tegole di limo",
-  "quest.7E59CCFB73FDA53D.title": "Crea: Tegole di limo",
-  "quest.7E59CCFB73FDA53D.subtitle": "Sopravvivenza e Cucina · Età Primitiva",
-  "quest.7E59CCFB73FDA53D.quest_desc": [
-    "Crea Tegole di limo (tagliapietre).",
-    "Ingredienti: Limo compatto"
   ],
   "task.79290C7625A5716F.title": "Crea: Flint Ammunition",
   "quest.7FCA9200C0E18C45.title": "Crea: Flint Ammunition",
@@ -3193,13 +3242,6 @@
     "Crea Stivali di corridore della strada (fabbricazione).",
     "Ingredienti: Piuma di corridore della strada, Arenaria cesellata, Stivali di cuoio"
   ],
-  "task.72C99F3DEBF101F6.title": "Crea: Tavolo di quercia (Another Furniture)",
-  "quest.5A328E0B62DC2679.title": "Crea: Tavolo di quercia (Another Furniture)",
-  "quest.5A328E0B62DC2679.subtitle": "Sopravvivenza e Cucina · Età della Pietra",
-  "quest.5A328E0B62DC2679.quest_desc": [
-    "Crea Tavolo di quercia (fabbricazione).",
-    "Ingredienti: Assi di quercia, Bastone"
-  ],
   "task.04398148144DCCE6.title": "Crea: Canna da pesca di oro",
   "quest.6E3FE6AC116E0B6F.title": "Crea: Canna da pesca di oro",
   "quest.6E3FE6AC116E0B6F.subtitle": "Sopravvivenza e Cucina · Età della Pietra",
@@ -3220,20 +3262,6 @@
   "quest.2D26FBB8E3DDBD71.quest_desc": [
     "Crea Mattoni di guscio di lumaca (fabbricazione).",
     "Ingredienti: Mattoni di pietra, Pezzo di guscio di lumaca"
-  ],
-  "task.3739A78D848D463C.title": "Crea: Vegetable Omelet",
-  "quest.25127923CA859275.title": "Crea: Vegetable Omelet",
-  "quest.25127923CA859275.subtitle": "Sopravvivenza e Cucina · Età della Pietra",
-  "quest.25127923CA859275.quest_desc": [
-    "Crea Vegetable Omelet (cottura).",
-    "Ingredienti: Flaxen Cheese Wedge, Uovo, Cipolle, Carota"
-  ],
-  "task.387699A3B21E5D47.title": "Crea: Botanist Workbench",
-  "quest.546A46BA279FEE67.title": "Crea: Botanist Workbench",
-  "quest.546A46BA279FEE67.subtitle": "Sopravvivenza e Cucina · Età della Pietra",
-  "quest.546A46BA279FEE67.quest_desc": [
-    "Crea Botanist Workbench (fabbricazione).",
-    "Ingredienti: Vaso da fiori, Lastra di quercia, Banco da fabbricazione, Bastone"
   ],
   "task.6210770FF55E1A2A.title": "Crea: Pok Ta Pok Hoop",
   "quest.0F7F0C41DE64A8B5.title": "Crea: Pok Ta Pok Hoop",
@@ -3354,12 +3382,33 @@
     "Crea Grave (fabbricazione).",
     "Ingredienti: Pietrisco, Terra"
   ],
-  "task.1F82F7BC91D940FE.title": "Crea: Tavolino di quercia",
-  "quest.16E24847E235FCDD.title": "Crea: Tavolino di quercia",
-  "quest.16E24847E235FCDD.subtitle": "Sopravvivenza e Cucina · Età della Pietra",
-  "quest.16E24847E235FCDD.quest_desc": [
-    "Crea Tavolino di quercia (fabbricazione).",
-    "Ingredienti: Lastra di quercia, Assi di quercia, Baule"
+  "task.3242757CC1D231C2.title": "Crea: Creature Net",
+  "quest.0FC4617D1FCB9FC6.title": "Crea: Creature Net",
+  "quest.0FC4617D1FCB9FC6.subtitle": "Sopravvivenza e Cucina · Età della Pietra",
+  "quest.0FC4617D1FCB9FC6.quest_desc": [
+    "Crea Creature Net (fabbricazione).",
+    "Ingredienti: Cordicella, Bastone"
+  ],
+  "task.5C9481B4AF54C1BD.title": "Crea: Caraffa",
+  "quest.7B37C9063CF7038E.title": "Crea: Caraffa",
+  "quest.7B37C9063CF7038E.subtitle": "Sopravvivenza e Cucina · Età della Pietra",
+  "quest.7B37C9063CF7038E.quest_desc": [
+    "Crea Caraffa (fabbricazione).",
+    "Ingredienti: Pannello di vetro"
+  ],
+  "task.1A9D8CA54725763C.title": "Crea: White Chair",
+  "quest.3C602A091AD09AF9.title": "Crea: White Chair",
+  "quest.3C602A091AD09AF9.subtitle": "Sopravvivenza e Cucina · Età della Pietra",
+  "quest.3C602A091AD09AF9.quest_desc": [
+    "Crea White Chair (fabbricazione).",
+    "Ingredienti: Lastra di quercia, White Floor Chair"
+  ],
+  "task.48D37811D10F5CE8.title": "Crea: Reinforced Nucleo",
+  "quest.4411B40FBA7ADFA6.title": "Crea: Reinforced Nucleo",
+  "quest.4411B40FBA7ADFA6.subtitle": "Sopravvivenza e Cucina · Età della Pietra",
+  "quest.4411B40FBA7ADFA6.quest_desc": [
+    "Crea Reinforced Core (fabbricazione).",
+    "Ingredienti: Blocco di redstone, Blocco d'oro, Impact Core"
   ],
   "chapter.2AE8B2C3B0993E8C.title": "Natura e Artigianato",
   "chapter.2AE8B2C3B0993E8C.subtitle": "Oggetti chiave dalle Età 3–4",
@@ -3383,6 +3432,13 @@
   "quest.4A05F195022834E5.quest_desc": [
     "Crea Brick Hopper Botany Pot (fabbricazione).",
     "Ingredienti: Tramoggia, Brick Botany Pot"
+  ],
+  "task.47B800E13D0A5D34.title": "Crea: Mud Mattone Hopper Botany Pot",
+  "quest.18FAB1486F02B932.title": "Crea: Mud Mattone Hopper Botany Pot",
+  "quest.18FAB1486F02B932.subtitle": "Natura e Artigianato · Età del Rame",
+  "quest.18FAB1486F02B932.quest_desc": [
+    "Crea Mud Brick Hopper Botany Pot (fabbricazione).",
+    "Ingredienti: Tramoggia, Mud Brick Botany Pot"
   ],
   "task.06A55E7FBB6C8354.title": "Crea: Mega Mattone Hopper Botany Pot",
   "quest.7CD5DE9FCF7BF26E.title": "Crea: Mega Mattone Hopper Botany Pot",
@@ -3433,40 +3489,12 @@
     "Crea Silo di rame (fabbricazione).",
     "Ingredienti: Lingotto di rame, Silo di legno"
   ],
-  "task.2B8E18FB0FD86BAC.title": "Crea: Framed Collapsible Copycat Blocco",
-  "quest.4ABF90342F3D89E7.title": "Crea: Framed Collapsible Copycat Blocco",
-  "quest.4ABF90342F3D89E7.subtitle": "Natura e Artigianato · Età del Rame",
-  "quest.4ABF90342F3D89E7.quest_desc": [
-    "Crea Framed Collapsible Copycat Block (fabbricazione).",
-    "Ingredienti: Framed Cube, Lingotto di rame"
-  ],
-  "task.71F78E93EB432113.title": "Crea: Waxed Lightning Barra",
-  "quest.53F9F244F02A33E5.title": "Crea: Waxed Lightning Barra",
-  "quest.53F9F244F02A33E5.subtitle": "Natura e Artigianato · Età del Rame",
-  "quest.53F9F244F02A33E5.quest_desc": [
-    "Crea Waxed Lightning Rod (fabbricazione).",
-    "Ingredienti: Parafulmine, Favo"
-  ],
-  "task.7645FE02CCCEED49.title": "Crea: Sterling Stivali",
-  "quest.7A425F54DAEC3A27.title": "Crea: Sterling Stivali",
-  "quest.7A425F54DAEC3A27.subtitle": "Natura e Artigianato · Età del Rame",
-  "quest.7A425F54DAEC3A27.quest_desc": [
-    "Crea Sterling Boots (fabbricazione).",
-    "Ingredienti: Palladium Ingot, Cuoio"
-  ],
   "task.24ADBB3469533D93.title": "Crea: Bollitore da tè in rame",
   "quest.3C4ADE6F3D9FA341.title": "Crea: Bollitore da tè in rame",
   "quest.3C4ADE6F3D9FA341.subtitle": "Natura e Artigianato · Età del Rame",
   "quest.3C4ADE6F3D9FA341.quest_desc": [
     "Crea Bollitore da tè in rame (fabbricazione).",
     "Ingredienti: Bastone, Lingotto di rame"
-  ],
-  "task.6431E47329803CB7.title": "Crea: Diving Elmo",
-  "quest.334C95C06CBC1B81.title": "Crea: Diving Elmo",
-  "quest.334C95C06CBC1B81.subtitle": "Natura e Artigianato · Età del Rame",
-  "quest.334C95C06CBC1B81.quest_desc": [
-    "Crea Diving Helmet (fabbricazione).",
-    "Ingredienti: Lingotto di rame, Pannello di vetro"
   ],
   "task.435A047C4A9281BF.title": "Crea: Rainbow Fornace",
   "quest.3836A19434760FFA.title": "Crea: Rainbow Fornace",
@@ -3531,19 +3559,40 @@
     "Crea Copper Backpack (fabbricazione).",
     "Ingredienti: Lingotto di rame, Backpack"
   ],
-  "task.4BFE6A58706F629A.title": "Crea: Arpione",
-  "quest.5354E7E3CB6DC3B4.title": "Crea: Arpione",
-  "quest.5354E7E3CB6DC3B4.subtitle": "Natura e Artigianato · Età del Rame",
-  "quest.5354E7E3CB6DC3B4.quest_desc": [
-    "Crea Arpione (fabbricazione).",
-    "Ingredienti: Gancio per filo d'inciampo, Corda, Lingotto di rame"
-  ],
   "task.141EC584AE6BF804.title": "Crea: Lump of Coal",
   "quest.0C337733FAD7F9D6.title": "Crea: Lump of Coal",
   "quest.0C337733FAD7F9D6.subtitle": "Natura e Artigianato · Età del Rame",
   "quest.0C337733FAD7F9D6.quest_desc": [
     "Crea Lump of Coal (fabbricazione).",
     "Ingredienti: Carbone"
+  ],
+  "task.1C2B2069F53715EC.title": "Crea: Piattaforma girevole",
+  "quest.1993E07427358B32.title": "Crea: Piattaforma girevole",
+  "quest.1993E07427358B32.subtitle": "Natura e Artigianato · Età del Rame",
+  "quest.1993E07427358B32.quest_desc": [
+    "Crea Piattaforma girevole (fabbricazione).",
+    "Ingredienti: Assi di quercia, Pietrisco, Lingotto di rame, Polvere di redstone"
+  ],
+  "task.277CBEE23700EC92.title": "Crea: Rame Lantern",
+  "quest.3D8185F2DBD92C0D.title": "Crea: Rame Lantern",
+  "quest.3D8185F2DBD92C0D.subtitle": "Natura e Artigianato · Età del Rame",
+  "quest.3D8185F2DBD92C0D.quest_desc": [
+    "Crea Copper Lantern (fabbricazione).",
+    "Ingredienti: Lingotto di rame, Olio di pesce"
+  ],
+  "task.20C3EF8AAFD37441.title": "Crea: Lampada Terrorizzata",
+  "quest.645D32D5C1B8B4BC.title": "Crea: Lampada Terrorizzata",
+  "quest.645D32D5C1B8B4BC.subtitle": "Natura e Artigianato · Età del Rame",
+  "quest.645D32D5C1B8B4BC.quest_desc": [
+    "Crea Lampada Terrorizzata (fabbricazione).",
+    "Ingredienti: Ossidiana, Pannello di vetro, Luminite, Colorante nero"
+  ],
+  "task.6A93CC2AC0D4E978.title": "Crea: Pavimento di scuto",
+  "quest.4C86994373BAE728.title": "Crea: Pavimento di scuto",
+  "quest.4C86994373BAE728.subtitle": "Natura e Artigianato · Età del Rame",
+  "quest.4C86994373BAE728.quest_desc": [
+    "Crea Pavimento di scuto (tagliapietre).",
+    "Ingredienti: Scandole di scuto"
   ],
   "quest.3CF2DDA80B1A3725.title": "Età del Bronzo",
   "quest.3CF2DDA80B1A3725.subtitle": "Natura e Artigianato",
@@ -3601,19 +3650,12 @@
     "Crea Porta di legno morto (fabbricazione).",
     "Ingredienti: Assi di legno morto"
   ],
-  "task.39FA40225728E9F7.title": "Crea: Broken Big Oak Assi",
-  "quest.1BA059932C2256AC.title": "Crea: Broken Big Oak Assi",
-  "quest.1BA059932C2256AC.subtitle": "Natura e Artigianato · Età del Bronzo",
-  "quest.1BA059932C2256AC.quest_desc": [
-    "Crea Broken Big Oak Planks (tagliapietre).",
-    "Ingredienti: Big Oak Planks"
-  ],
-  "task.2442398BA8C4B488.title": "Crea: Big Wet Oak Assi",
-  "quest.21A3B7CB150177BA.title": "Crea: Big Wet Oak Assi",
-  "quest.21A3B7CB150177BA.subtitle": "Natura e Artigianato · Età del Bronzo",
-  "quest.21A3B7CB150177BA.quest_desc": [
-    "Crea Big Wet Oak Planks (fabbricazione).",
-    "Ingredienti: Big Oak Planks, Secchio d'acqua"
+  "task.06D737FEBFCA050B.title": "Crea: Porta di pino",
+  "quest.2267F586A984E186.title": "Crea: Porta di pino",
+  "quest.2267F586A984E186.subtitle": "Natura e Artigianato · Età del Bronzo",
+  "quest.2267F586A984E186.quest_desc": [
+    "Crea Porta di pino (fabbricazione).",
+    "Ingredienti: Assi di pino"
   ],
   "task.469535618DEBD928.title": "Crea: Bronzo Ascia (Bronze)",
   "quest.0A5559A0FBBA8EE2.title": "Crea: Bronzo Ascia (Bronze)",
@@ -3629,12 +3671,26 @@
     "Crea Bronze Hoe (fabbricazione).",
     "Ingredienti: Bronze Ingot, Bastone"
   ],
+  "task.790DEB9DDE43D94D.title": "Crea: Bronzo Knife",
+  "quest.07F8FFF817D2D669.title": "Crea: Bronzo Knife",
+  "quest.07F8FFF817D2D669.subtitle": "Natura e Artigianato · Età del Bronzo",
+  "quest.07F8FFF817D2D669.quest_desc": [
+    "Crea Bronze Knife (fabbricazione).",
+    "Ingredienti: Bronze Ingot, Bastone"
+  ],
   "task.5C34E63E9848F657.title": "Crea: Replacement Stick Template",
   "quest.3F550F02DE85652E.title": "Crea: Replacement Stick Template",
   "quest.3F550F02DE85652E.subtitle": "Natura e Artigianato · Età del Bronzo",
   "quest.3F550F02DE85652E.quest_desc": [
     "Crea Replacement Stick Template (fabbricazione).",
     "Ingredienti: Vetro, Sculk, Perla di ender"
+  ],
+  "task.32ADEAD007CA6B52.title": "Crea: Short Aspen Door",
+  "quest.70AA58C127BB9791.title": "Crea: Short Aspen Door",
+  "quest.70AA58C127BB9791.subtitle": "Natura e Artigianato · Età del Bronzo",
+  "quest.70AA58C127BB9791.quest_desc": [
+    "Crea Short Aspen Door (tagliapietre).",
+    "Ingredienti: Porta di aspen"
   ],
   "task.0AE41BA691558C6B.title": "Crea: Short Yucca Door",
   "quest.571332DC7A117983.title": "Crea: Short Yucca Door",
@@ -3720,13 +3776,6 @@
     "Crea Black String Curtain (fabbricazione).",
     "Ingredienti: Bastone, Cordicella, Vetro, Colorante nero"
   ],
-  "task.0C3C988C4C880C96.title": "Crea: Perla Ghiacciata",
-  "quest.33DF196663B5D387.title": "Crea: Perla Ghiacciata",
-  "quest.33DF196663B5D387.subtitle": "Natura e Artigianato · Età del Bronzo",
-  "quest.33DF196663B5D387.quest_desc": [
-    "Crea Perla Ghiacciata (fabbricazione).",
-    "Ingredienti: Ghiaccio, Perla di ender"
-  ],
   "chapter.5F17E2EFEBF913FC.title": "Ferro, Aether e Nether",
   "chapter.5F17E2EFEBF913FC.subtitle": "Oggetti chiave dalle Età 5–6",
   "quest.3D25519267FDE3DD.title": "Età del Ferro",
@@ -3756,20 +3805,6 @@
   "quest.7F5893F6BAE808B7.quest_desc": [
     "Crea Bistecca eterna (cottura sul falò).",
     "Ingredienti: Manzo eterno"
-  ],
-  "task.4938A835BAF04015.title": "Crea: Prigione Door",
-  "quest.542126009A3EA14C.title": "Crea: Prigione Door",
-  "quest.542126009A3EA14C.subtitle": "Ferro, Aether e Nether · Età del Ferro",
-  "quest.542126009A3EA14C.quest_desc": [
-    "Crea Prison Door (fabbricazione).",
-    "Ingredienti: Sbarre di ferro, Pepita di ferro"
-  ],
-  "task.18EACF8DAC68538E.title": "Crea: Rusty Prigione Door",
-  "quest.536EDD7AD984DBA8.title": "Crea: Rusty Prigione Door",
-  "quest.536EDD7AD984DBA8.subtitle": "Ferro, Aether e Nether · Età del Ferro",
-  "quest.536EDD7AD984DBA8.quest_desc": [
-    "Crea Rusty Prison Door (fabbricazione).",
-    "Ingredienti: Sbarre di ferro, Pepita d'oro"
   ],
   "task.0E8420A2DCB8411F.title": "Crea: Flint and Diamond",
   "quest.00D9928F6A7784B3.title": "Crea: Flint and Diamond",
@@ -3841,12 +3876,19 @@
     "Crea Chiseled Unstable Stone Bricks (tagliapietre).",
     "Ingredienti: Unstable Stone"
   ],
-  "task.4EAD5527E7D7A7B3.title": "Crea: Argonaut",
-  "quest.59A9480479EAAEA4.title": "Crea: Argonaut",
-  "quest.59A9480479EAAEA4.subtitle": "Ferro, Aether e Nether · Età del Ferro",
-  "quest.59A9480479EAAEA4.quest_desc": [
-    "Crea Argonaut (fabbricazione).",
-    "Ingredienti: Lingotto di ferro, Barile, Fornace, Glowslime, Comically Large Nautilus Shell, Baule"
+  "task.2627102539870758.title": "Crea: Cut Unstable Pietra",
+  "quest.43ED807A1BAA3EAD.title": "Crea: Cut Unstable Pietra",
+  "quest.43ED807A1BAA3EAD.subtitle": "Ferro, Aether e Nether · Età del Ferro",
+  "quest.43ED807A1BAA3EAD.quest_desc": [
+    "Crea Cut Unstable Stone (tagliapietre).",
+    "Ingredienti: Unstable Stone"
+  ],
+  "task.5334FE183D6B59D4.title": "Crea: Diamond Fornace",
+  "quest.3E48315EB4AD154C.title": "Crea: Diamond Fornace",
+  "quest.3E48315EB4AD154C.subtitle": "Ferro, Aether e Nether · Età del Ferro",
+  "quest.3E48315EB4AD154C.quest_desc": [
+    "Crea Diamond Furnace (fabbricazione).",
+    "Ingredienti: Diamante, Vetro, Golden Furnace"
   ],
   "task.1C18DD054ED9B840.title": "Crea: Rame to Ferro Fornace Upgrade",
   "quest.53E709D38D131637.title": "Crea: Rame to Ferro Fornace Upgrade",
@@ -3861,6 +3903,13 @@
   "quest.22862FB67C7CAF52.quest_desc": [
     "Crea Incudine (fabbricazione).",
     "Ingredienti: Block of Cast Iron, Cast Iron Ingot"
+  ],
+  "task.2343A12221129135.title": "Crea: Balestra",
+  "quest.2A1EBA9298C3BCE7.title": "Crea: Balestra",
+  "quest.2A1EBA9298C3BCE7.subtitle": "Ferro, Aether e Nether · Età del Ferro",
+  "quest.2A1EBA9298C3BCE7.quest_desc": [
+    "Crea Balestra (fabbricazione).",
+    "Ingredienti: Bastone, Lingotto di ferro, Cordicella, Gancio per filo d'inciampo"
   ],
   "task.77C38C9300D75DD0.title": "Crea: Pugnale di zanna di Naga",
   "quest.7A00B99ECE678E17.title": "Crea: Pugnale di zanna di Naga",
@@ -3918,20 +3967,6 @@
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.462A5D4ADFBD5C78.title": "Apri la sezione Età Medievale",
-  "task.143BB757F40DD873.title": "Crea: Lama della Frattura",
-  "quest.4DEA890AF3E29C49.title": "Crea: Lama della Frattura",
-  "quest.4DEA890AF3E29C49.subtitle": "Ferro, Aether e Nether · Età Medievale",
-  "quest.4DEA890AF3E29C49.quest_desc": [
-    "Crea Lama della Frattura (fabbricazione).",
-    "Ingredienti: Eco del Cimitero delle Navi, Ametista Abissale, Diamante, Bastone"
-  ],
-  "task.3AB16CC707C72695.title": "Crea: Spuntone della Frattura",
-  "quest.54BE75591A605FF0.title": "Crea: Spuntone della Frattura",
-  "quest.54BE75591A605FF0.subtitle": "Ferro, Aether e Nether · Età Medievale",
-  "quest.54BE75591A605FF0.quest_desc": [
-    "Crea Spuntone della Frattura (fabbricazione).",
-    "Ingredienti: Ametista Abissale, Diamante, Eco del Cimitero delle Navi, Bastone"
-  ],
   "task.468CEA4A3A3B711D.title": "Crea: Corazza di Anubi",
   "quest.7590B113FA1229AF.title": "Crea: Corazza di Anubi",
   "quest.7590B113FA1229AF.subtitle": "Ferro, Aether e Nether · Età Medievale",
@@ -3945,13 +3980,6 @@
   "quest.321BE97B88F75A18.quest_desc": [
     "Crea Copricapo di Anubi (fabbricazione).",
     "Ingredienti: Blocco d'oro, Blocco di carbone, Blocco di lapislazzuli, Elmo di netherite"
-  ],
-  "task.2288AEE619B5C7B4.title": "Crea: Nave Lantern",
-  "quest.40E494F0DE5B3B4C.title": "Crea: Nave Lantern",
-  "quest.40E494F0DE5B3B4C.subtitle": "Ferro, Aether e Nether · Età Medievale",
-  "quest.40E494F0DE5B3B4C.quest_desc": [
-    "Crea Ship Lantern (fabbricazione).",
-    "Ingredienti: Lingotto di ferro, Pepita di ferro, Polvere di blaze"
   ],
   "task.50D46F4ECADAB0F1.title": "Crea: Uovo di drago liquido",
   "quest.77714BB86A0E49E0.title": "Crea: Uovo di drago liquido",
@@ -3995,20 +4023,6 @@
     "Crea Stivali pesanti (fabbricazione).",
     "Ingredienti: Lingotto di ferro, Blocco di ferro"
   ],
-  "task.568AE645D5C937BD.title": "Crea: Dorato Halberd",
-  "quest.0F1C85008E4D27E1.title": "Crea: Dorato Halberd",
-  "quest.0F1C85008E4D27E1.subtitle": "Ferro, Aether e Nether · Età Medievale",
-  "quest.0F1C85008E4D27E1.quest_desc": [
-    "Crea Golden Halberd (fabbricazione).",
-    "Ingredienti: Blocco d'oro, Lingotto d'oro, Long Stick Half"
-  ],
-  "task.5F3D5849F58AC374.title": "Crea: Avvizzito Scythe",
-  "quest.4D35A98619DB8032.title": "Crea: Avvizzito Scythe",
-  "quest.4D35A98619DB8032.subtitle": "Ferro, Aether e Nether · Età Medievale",
-  "quest.4D35A98619DB8032.quest_desc": [
-    "Crea Withered Scythe (fabbricazione).",
-    "Ingredienti: Withered Horn, Blocco d'oro, Withered Bone"
-  ],
   "task.3DA529EE4BA08839.title": "Crea: Acciaio Anello",
   "quest.34AE3CB33A384E21.title": "Crea: Acciaio Anello",
   "quest.34AE3CB33A384E21.subtitle": "Ferro, Aether e Nether · Età Medievale",
@@ -4044,6 +4058,20 @@
     "Crea Creeper Minion Tracker (fabbricazione).",
     "Ingredienti: Lingotto di ferro, Creeper Shard"
   ],
+  "task.31D538B2C19718EC.title": "Crea: Mutant Scheletro Corazza",
+  "quest.51E1009DA8FC1043.title": "Crea: Mutant Scheletro Corazza",
+  "quest.51E1009DA8FC1043.subtitle": "Ferro, Aether e Nether · Età Medievale",
+  "quest.51E1009DA8FC1043.quest_desc": [
+    "Crea Mutant Skeleton Chestplate (fabbricazione).",
+    "Ingredienti: Mutant Skeleton Arms, Mutant Skeleton Rib Cage"
+  ],
+  "task.2D43DF7F441F665A.title": "Crea: Powdery Mosaic",
+  "quest.0531968FDBEFEB74.title": "Crea: Powdery Mosaic",
+  "quest.0531968FDBEFEB74.subtitle": "Ferro, Aether e Nether · Età Medievale",
+  "quest.0531968FDBEFEB74.quest_desc": [
+    "Crea Powdery Mosaic (fabbricazione).",
+    "Ingredienti: Powdery Slab"
+  ],
   "task.5EDE52E47D6E7C66.title": "Crea: Zoglin Trophy",
   "quest.6677F2C444D4356A.title": "Crea: Zoglin Trophy",
   "quest.6677F2C444D4356A.subtitle": "Ferro, Aether e Nether · Età Medievale",
@@ -4058,19 +4086,19 @@
     "Crea Ascia d'acciaio medievale (fabbricazione).",
     "Ingredienti: Steel Ingot, Bastone"
   ],
+  "task.42C2A33CA6206142.title": "Crea: Pugnale d'acciaio medievale",
+  "quest.4398FFCFFDF08312.title": "Crea: Pugnale d'acciaio medievale",
+  "quest.4398FFCFFDF08312.subtitle": "Ferro, Aether e Nether · Età Medievale",
+  "quest.4398FFCFFDF08312.quest_desc": [
+    "Crea Pugnale d'acciaio medievale (fabbricazione).",
+    "Ingredienti: Steel Ingot, Bastone"
+  ],
   "task.4D996FA4D8F9C1B6.title": "Crea: Netherrack con Quarzo",
   "quest.562F2DD4EDF52A75.title": "Crea: Netherrack con Quarzo",
   "quest.562F2DD4EDF52A75.subtitle": "Ferro, Aether e Nether · Età Medievale",
   "quest.562F2DD4EDF52A75.quest_desc": [
     "Crea Netherrack con Quarzo (fabbricazione).",
     "Ingredienti: Quarzo del Nether, Netherrack"
-  ],
-  "task.1C85C84EBE33BED3.title": "Crea: Ferro Chakram",
-  "quest.34E9773376CEDF05.title": "Crea: Ferro Chakram",
-  "quest.34E9773376CEDF05.subtitle": "Ferro, Aether e Nether · Età Medievale",
-  "quest.34E9773376CEDF05.quest_desc": [
-    "Crea Iron Chakram (fabbricazione).",
-    "Ingredienti: Pepita di ferro, Lingotto di ferro, Bastone"
   ],
   "task.09887CECA0F7B2F2.title": "Crea: Oro Backpack",
   "quest.264C0240B5635DAE.title": "Crea: Oro Backpack",
@@ -4079,6 +4107,13 @@
     "Crea Gold Backpack (fabbricazione).",
     "Ingredienti: Lingotto d'oro, Iron Backpack"
   ],
+  "task.4C0F7FFDBC1D918B.title": "Crea: Stack Upgrade Tier 3 (Sophisticated Backpacks)",
+  "quest.4D75BDE2FFBCA89D.title": "Crea: Stack Upgrade Tier 3 (Sophisticated Backpacks)",
+  "quest.4D75BDE2FFBCA89D.subtitle": "Ferro, Aether e Nether · Età Medievale",
+  "quest.4D75BDE2FFBCA89D.quest_desc": [
+    "Crea Stack Upgrade Tier 3 (fabbricazione).",
+    "Ingredienti: Blocco di diamante, Stack Upgrade Tier 2"
+  ],
   "task.28C4E9B5482A44E8.title": "Crea: Cloggrum Scudo",
   "quest.69590FB264BCE4A0.title": "Crea: Cloggrum Scudo",
   "quest.69590FB264BCE4A0.subtitle": "Ferro, Aether e Nether · Età Medievale",
@@ -4086,12 +4121,26 @@
     "Crea Cloggrum Shield (fabbricazione).",
     "Ingredienti: Cloggrum Ingot, Assi di quercia"
   ],
-  "task.1A229888C2031723.title": "Crea: Pietra miliare muschiosa",
-  "quest.44641CF28877EAC9.title": "Crea: Pietra miliare muschiosa",
-  "quest.44641CF28877EAC9.subtitle": "Ferro, Aether e Nether · Età Medievale",
-  "quest.44641CF28877EAC9.quest_desc": [
-    "Crea Pietra miliare muschiosa (fabbricazione).",
-    "Ingredienti: Pietra miliare, Rampicante"
+  "task.5E3A6CFBD7CACDE4.title": "Crea: Froststeel Ascia",
+  "quest.75228353C5C4DCE1.title": "Crea: Froststeel Ascia",
+  "quest.75228353C5C4DCE1.subtitle": "Ferro, Aether e Nether · Età Medievale",
+  "quest.75228353C5C4DCE1.quest_desc": [
+    "Crea Froststeel Axe (fabbricazione).",
+    "Ingredienti: Froststeel Ingot, Bastone"
+  ],
+  "task.603BC8C0A23D90A1.title": "Crea: Dormant Frammento",
+  "quest.7D73AE58B0D4A26F.title": "Crea: Dormant Frammento",
+  "quest.7D73AE58B0D4A26F.subtitle": "Ferro, Aether e Nether · Età Medievale",
+  "quest.7D73AE58B0D4A26F.quest_desc": [
+    "Crea Dormant Shard (fabbricazione).",
+    "Ingredienti: Polvere del teletrasporto, Selce"
+  ],
+  "task.344353FB63456062.title": "Crea: Placca del teletrasporto",
+  "quest.4FEBA326D6A7BEAB.title": "Crea: Placca del teletrasporto",
+  "quest.4FEBA326D6A7BEAB.subtitle": "Ferro, Aether e Nether · Età Medievale",
+  "quest.4FEBA326D6A7BEAB.quest_desc": [
+    "Crea Placca del teletrasporto (fabbricazione).",
+    "Ingredienti: Mattoni di pietra, Polvere del teletrasporto, Dormant Shard"
   ],
   "chapter.08E233E042F37AFD.title": "Magia e Alchimia",
   "chapter.08E233E042F37AFD.subtitle": "Strumenti magici chiave dell'Età 7",
@@ -4235,12 +4284,12 @@
     "Crea Clibano Core (fabbricazione).",
     "Ingredienti: Darkstone, Forno fusorio"
   ],
-  "task.1FF54517F9A3B6F5.title": "Crea: Magic Bacchetta",
-  "quest.0985B99808DBCC16.title": "Crea: Magic Bacchetta",
-  "quest.0985B99808DBCC16.subtitle": "Magia e Alchimia · Età del Rinascimento",
-  "quest.0985B99808DBCC16.quest_desc": [
-    "Crea Magic Wand (fabbricazione).",
-    "Ingredienti: Edelwood Stick, Deorum Ingot, Arcane Crystal"
+  "task.756C2DE424E62250.title": "Crea: Darkstone Pedestal",
+  "quest.7AA5E6DD4221DF17.title": "Crea: Darkstone Pedestal",
+  "quest.7AA5E6DD4221DF17.subtitle": "Magia e Alchimia · Età del Rinascimento",
+  "quest.7AA5E6DD4221DF17.quest_desc": [
+    "Crea Darkstone Pedestal (fabbricazione).",
+    "Ingredienti: Arcane Polished Darkstone Slab, Arcane Polished Darkstone Pillar, Polished Darkstone"
   ],
   "task.072C6DDFE4360CE1.title": "Crea: Quantum Nucleo",
   "quest.552AB4DB8367F907.title": "Crea: Quantum Nucleo",
@@ -4248,6 +4297,13 @@
   "quest.552AB4DB8367F907.quest_desc": [
     "Crea Quantum Core (fabbricazione).",
     "Ingredienti: Rune, Selce, Mundabitur Dust"
+  ],
+  "task.4621C21A4103A7F6.title": "Crea: Runic Glass",
+  "quest.29F695610F301FFE.title": "Crea: Runic Glass",
+  "quest.29F695610F301FFE.subtitle": "Magia e Alchimia · Età del Rinascimento",
+  "quest.29F695610F301FFE.quest_desc": [
+    "Crea Runic Glass (fabbricazione).",
+    "Ingredienti: Vetro, Rune"
   ],
   "task.46DEC7A83EF049B8.title": "Crea: Gloomy Gathering",
   "quest.0CDE9FBEE9740E6E.title": "Crea: Gloomy Gathering",
@@ -4381,13 +4437,6 @@
   "quest.32AC088A40E16C36.quest_desc": [
     "Crea Alabarda d'acciaio arcano (fabbricazione).",
     "Ingredienti: Lingotto di acciaio arcano, Bastone"
-  ],
-  "task.52D8FEF643CE6503.title": "Crea: Runic Fucina",
-  "quest.316FCB661BFBAC6B.title": "Crea: Runic Fucina",
-  "quest.316FCB661BFBAC6B.subtitle": "Magia e Alchimia · Età del Rinascimento",
-  "quest.316FCB661BFBAC6B.quest_desc": [
-    "Crea Runic Forge (fabbricazione).",
-    "Ingredienti: Lingotto d'oro, Ossidiana, Scheggia di ametista, Banco da forgiatura, Runic Tablet"
   ],
   "task.50C39408C6F272AF.title": "Crea: Diamond Backpack",
   "quest.201E6C6D1D47F318.title": "Crea: Diamond Backpack",
@@ -4566,20 +4615,6 @@
     "Crea Empty Brass Chunk Loader (fabbricazione meccanica).",
     "Ingredienti: Vetro, Ancora della rinascita, Rivestimento di ottone, Meccanismo di precisione, Asta"
   ],
-  "task.3FFC8E0EE895B373.title": "Crea: Spout Gun",
-  "quest.0F6A1853F2E30FDD.title": "Crea: Spout Gun",
-  "quest.0F6A1853F2E30FDD.subtitle": "Industria e Create · Età Industriale",
-  "quest.0F6A1853F2E30FDD.quest_desc": [
-    "Crea Spout Gun (fabbricazione meccanica).",
-    "Ingredienti: Serbatoio per fluidi, Tubo per fluidi, Lamiera di rame, Spruzzatore, Meccanismo di precisione"
-  ],
-  "task.0A97DC13707EE5C6.title": "Crea: Zinc Knife",
-  "quest.7054EE71F7746BCC.title": "Crea: Zinc Knife",
-  "quest.7054EE71F7746BCC.subtitle": "Industria e Create · Età Industriale",
-  "quest.7054EE71F7746BCC.quest_desc": [
-    "Crea Zinc Knife (fabbricazione).",
-    "Ingredienti: Lingotto di zinco, Bastone"
-  ],
   "task.77CB1AD44BF5AC79.title": "Crea: Crossing",
   "quest.605AF0A9959C24F8.title": "Crea: Crossing",
   "quest.605AF0A9959C24F8.subtitle": "Industria e Create · Età Industriale",
@@ -4593,20 +4628,6 @@
   "quest.28E15EFE2495E1A7.quest_desc": [
     "Crea Train Step Copper (fabbricazione).",
     "Ingredienti: Scalini di quercia, Rivestimento di rame"
-  ],
-  "task.6D15C47272E14387.title": "Crea: Cannon Trivella",
-  "quest.46E9CBD52EF4A139.title": "Crea: Cannon Trivella",
-  "quest.46E9CBD52EF4A139.subtitle": "Industria e Create · Età Industriale",
-  "quest.46E9CBD52EF4A139.quest_desc": [
-    "Crea Cannon Drill (fabbricazione).",
-    "Ingredienti: Lingotto di ferro, Tubo per fluidi, Rivestimento di andesite, Palo di pistone"
-  ],
-  "task.6285DB7089A96382.title": "Crea: Spring Filo",
-  "quest.3B928491D55B0760.title": "Crea: Spring Filo",
-  "quest.3B928491D55B0760.subtitle": "Industria e Create · Età Industriale",
-  "quest.3B928491D55B0760.quest_desc": [
-    "Crea Spring Wire (taglio).",
-    "Ingredienti: Steel Plate"
   ],
   "task.24E28E88A62C6A77.title": "Crea: Blue Mattoni",
   "quest.072DAD55966D6C68.title": "Crea: Blue Mattoni",
@@ -4678,20 +4699,6 @@
     "Crea String Mesh (fabbricazione).",
     "Ingredienti: Bastone, Cordicella"
   ],
-  "task.19450094002EE069.title": "Crea: Tall Rame Door",
-  "quest.3DD5DCEBD4001903.title": "Crea: Tall Rame Door",
-  "quest.3DD5DCEBD4001903.subtitle": "Industria e Create · Età Industriale",
-  "quest.3DD5DCEBD4001903.quest_desc": [
-    "Crea Tall Copper Door (fabbricazione).",
-    "Ingredienti: Porta di rame"
-  ],
-  "task.37CFF7C4F3DCBF7B.title": "Crea: Tall Framed Glass Door",
-  "quest.6BB659EBCD78104C.title": "Crea: Tall Framed Glass Door",
-  "quest.6BB659EBCD78104C.subtitle": "Industria e Create · Età Industriale",
-  "quest.6BB659EBCD78104C.quest_desc": [
-    "Crea Tall Framed Glass Door (fabbricazione).",
-    "Ingredienti: Porta di vetro"
-  ],
   "task.16350AFF0DA9A069.title": "Crea: Motore Eco",
   "quest.651055303BFFF610.title": "Crea: Motore Eco",
   "quest.651055303BFFF610.subtitle": "Industria e Create · Età Industriale",
@@ -4748,12 +4755,26 @@
     "Crea Pugnale d'acciaio industriale (fabbricazione).",
     "Ingredienti: Lingotto di acciaio industriale, Bastone"
   ],
+  "task.6C651F3AF161B0C2.title": "Crea: Regulator Tube Module",
+  "quest.7A5BE0BF937CA21F.title": "Crea: Regulator Tube Module",
+  "quest.7A5BE0BF937CA21F.subtitle": "Industria e Create · Età Industriale",
+  "quest.7A5BE0BF937CA21F.quest_desc": [
+    "Crea Regulator Tube Module (fabbricazione).",
+    "Ingredienti: Safety Tube Module, Pressure Tube"
+  ],
   "task.43C5BA846B307948.title": "Crea: SCUBA Upgrade",
   "quest.37E9B7A65368B1F1.title": "Crea: SCUBA Upgrade",
   "quest.37E9B7A65368B1F1.subtitle": "Industria e Create · Età Industriale",
   "quest.37E9B7A65368B1F1.quest_desc": [
     "Crea SCUBA Upgrade (fabbricazione).",
     "Ingredienti: Lapislazzuli, Advanced Pressure Tube, Plastic Sheet, Regulator Tube Module"
+  ],
+  "task.7F7E5D0B117A82EA.title": "Crea: Gun Internals",
+  "quest.4B22D333813B687B.title": "Crea: Gun Internals",
+  "quest.4B22D333813B687B.subtitle": "Industria e Create · Età Industriale",
+  "quest.4B22D333813B687B.quest_desc": [
+    "Crea Gun Internals (fabbricazione).",
+    "Ingredienti: Gunmetal Ingot, Lingotto di ferro"
   ],
   "task.329926BD8E727C52.title": "Crea: KamiCat Processor",
   "quest.3850C3A67CA009E9.title": "Crea: KamiCat Processor",
@@ -4762,12 +4783,26 @@
     "Crea KamiCat Processor (fabbricazione).",
     "Ingredienti: Pepita di ferro, Polvere di redstone, Lapislazzuli, Diamante, Lingotto di rame"
   ],
+  "task.3982B3F426BE8209.title": "Crea: Fuel Serbatoio",
+  "quest.1F74282D19D9C2B2.title": "Crea: Fuel Serbatoio",
+  "quest.1F74282D19D9C2B2.subtitle": "Industria e Create · Età Industriale",
+  "quest.1F74282D19D9C2B2.quest_desc": [
+    "Crea Fuel Tank (fabbricazione).",
+    "Ingredienti: Lamiera rinforzata, Serbatoio per fluidi"
+  ],
   "task.24ED915AE3032DC1.title": "Crea: Portable Fuel Interface",
   "quest.6D02C83C1A51FA43.title": "Crea: Portable Fuel Interface",
   "quest.6D02C83C1A51FA43.subtitle": "Industria e Create · Età Industriale",
   "quest.6D02C83C1A51FA43.quest_desc": [
     "Crea Portable Fuel Interface (fabbricazione).",
     "Ingredienti: Rivestimento di treno, Scivolo"
+  ],
+  "task.61FCED51DC50AD0A.title": "Crea: Stack Upgrade Conversion: Tier 1 to Tier 3",
+  "quest.47141E711DF9C0DE.title": "Crea: Stack Upgrade Conversion: Tier 1 to Tier 3",
+  "quest.47141E711DF9C0DE.subtitle": "Industria e Create · Età Industriale",
+  "quest.47141E711DF9C0DE.quest_desc": [
+    "Crea Stack Upgrade Conversion: Tier 1 to Tier 3 (fabbricazione).",
+    "Ingredienti: Blocco di diamante, Stack Upgrade Conversion: Tier 1 to Tier 2"
   ],
   "task.15CCE6E25FEFC4F4.title": "Crea: Stack Upgrade Conversion: Tier 1 to Tier 4",
   "quest.44DCFC5077FB8BF0.title": "Crea: Stack Upgrade Conversion: Tier 1 to Tier 4",
@@ -4790,6 +4825,20 @@
     "Crea Stack Upgrade Omega Tier (fabbricazione).",
     "Ingredienti: Stack Upgrade Tier 5"
   ],
+  "task.5833ACFEBBBE9700.title": "Crea: Stack Upgrade Tier 5",
+  "quest.5A5264E2D2F127E4.title": "Crea: Stack Upgrade Tier 5",
+  "quest.5A5264E2D2F127E4.subtitle": "Industria e Create · Età Industriale",
+  "quest.5A5264E2D2F127E4.quest_desc": [
+    "Crea Stack Upgrade Tier 5 (fabbricazione).",
+    "Ingredienti: Assi di quercia, Stack Upgrade Tier 4"
+  ],
+  "task.363546C92315DDAF.title": "Crea: Magnet Upgrade (II)",
+  "quest.344AC8D294873D52.title": "Crea: Magnet Upgrade (II)",
+  "quest.344AC8D294873D52.subtitle": "Industria e Create · Età Industriale",
+  "quest.344AC8D294873D52.quest_desc": [
+    "Crea Magnet Upgrade (II) (fabbricazione).",
+    "Ingredienti: Lingotto di rame, Sbarre di ferro, Magnet Upgrade (I)"
+  ],
   "task.6C9B5A1780B3732E.title": "Crea: Magnet Upgrade (III)",
   "quest.1871BE69B10F75C7.title": "Crea: Magnet Upgrade (III)",
   "quest.1871BE69B10F75C7.subtitle": "Industria e Create · Età Industriale",
@@ -4797,19 +4846,19 @@
     "Crea Magnet Upgrade (III) (fabbricazione).",
     "Ingredienti: Lingotto di rame, Sbarre di ferro, Magnet Upgrade (II)"
   ],
+  "task.45ABE8236E4C9142.title": "Crea: Potenziamento dell'operazione",
+  "quest.0A4F8A044274DC38.title": "Crea: Potenziamento dell'operazione",
+  "quest.0A4F8A044274DC38.subtitle": "Industria e Create · Età Industriale",
+  "quest.0A4F8A044274DC38.quest_desc": [
+    "Crea Potenziamento dell'operazione (fabbricazione).",
+    "Ingredienti: Polvere di redstone, Comparatore di redstone, Cavo di rete"
+  ],
   "task.598DD535E31256D2.title": "Crea: Slowness Upgrade",
   "quest.49DCDA5A3E37918C.title": "Crea: Slowness Upgrade",
   "quest.49DCDA5A3E37918C.subtitle": "Industria e Create · Età Industriale",
   "quest.49DCDA5A3E37918C.quest_desc": [
     "Crea Slowness Upgrade (fabbricazione).",
     "Ingredienti: Polvere di redstone, Lingotto di rame, Cavo di rete"
-  ],
-  "task.60183ED6E84DE0AE.title": "Crea: Electric Pompa (Create: The Factory Must Grow)",
-  "quest.453CE8DC4C00779B.title": "Crea: Electric Pompa (Create: The Factory Must Grow)",
-  "quest.453CE8DC4C00779B.subtitle": "Industria e Create · Età Industriale",
-  "quest.453CE8DC4C00779B.quest_desc": [
-    "Crea Electric Pump (fabbricazione).",
-    "Ingredienti: Magnet, Capacitor, Electromagnetic Coil, Circuit Board, Steel Mechanical Pump, Filo di rame"
   ],
   "chapter.6EBEF525BE86E727.title": "Energia e Atomo",
   "chapter.6EBEF525BE86E727.subtitle": "Sistemi elettrici e nucleari dalle Età 9–10",
@@ -4820,27 +4869,6 @@
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.61CD0220CF263DF0.title": "Apri la sezione Età Elettrica",
-  "task.2FF0AA03D3553EF7.title": "Crea: Coated Epoxy Circuit Board",
-  "quest.754FA7317FF5D280.title": "Crea: Coated Epoxy Circuit Board",
-  "quest.754FA7317FF5D280.subtitle": "Energia e Atomo · Età Elettrica",
-  "quest.754FA7317FF5D280.quest_desc": [
-    "Crea Coated Epoxy Circuit Board (assemblaggio).",
-    "Ingredienti: Empty Epoxy Circuit Board, Piastra di oro"
-  ],
-  "task.71FB68373DAC87DC.title": "Crea: Etched Epoxy Circuit Board",
-  "quest.4E77B267691A1D8B.title": "Crea: Etched Epoxy Circuit Board",
-  "quest.4E77B267691A1D8B.subtitle": "Energia e Atomo · Età Elettrica",
-  "quest.4E77B267691A1D8B.quest_desc": [
-    "Crea Etched Epoxy Circuit Board (vasca di reazione).",
-    "Ingredienti: Coated Epoxy Circuit Board"
-  ],
-  "task.7D13B23BAA8F6748.title": "Crea: Hydrogen Turbine Blade",
-  "quest.236E17A7A0217517.title": "Crea: Hydrogen Turbine Blade",
-  "quest.236E17A7A0217517.subtitle": "Energia e Atomo · Età Elettrica",
-  "quest.236E17A7A0217517.quest_desc": [
-    "Crea Hydrogen Turbine Blade (fabbricazione).",
-    "Ingredienti: Screws, Carbon Fiber Composite Sheet, Heavy Plate, Turbine Blade"
-  ],
   "task.2A2587BFBF7E37F5.title": "Crea: Motore elettrico (Create Crafts and Additions)",
   "quest.7D9F2F55E1EB9858.title": "Crea: Motore elettrico (Create Crafts and Additions)",
   "quest.7D9F2F55E1EB9858.subtitle": "Energia e Atomo · Età Elettrica",
@@ -4854,6 +4882,13 @@
   "quest.775A66E54C39B9EA.quest_desc": [
     "Crea Electric Pump (fabbricazione meccanica).",
     "Ingredienti: Alga essiccata, Bobina di rame, Pompa meccanica, Condensatore"
+  ],
+  "task.1D5D73CAC95A7566.title": "Crea: Interfaccia energetica portatile",
+  "quest.6D4C1F786E9309BB.title": "Crea: Interfaccia energetica portatile",
+  "quest.6D4C1F786E9309BB.subtitle": "Energia e Atomo · Età Elettrica",
+  "quest.6D4C1F786E9309BB.quest_desc": [
+    "Crea Interfaccia energetica portatile (fabbricazione).",
+    "Ingredienti: Rivestimento di ottone, Scivolo, Bobina di rame"
   ],
   "task.4E0B43AE027448C3.title": "Crea: Servo Motor",
   "quest.3C6BFDE56C7814DF.title": "Crea: Servo Motor",
@@ -4883,6 +4918,13 @@
     "Crea Modulo fotovoltaico vibrante (fabbricazione).",
     "Ingredienti: Lingotto di lega vibrante, Quarzo fuso scuro, Piastra fotovoltaica, Luminite, Condensatore ottadico, Modulo fotovoltaico pulsante"
   ],
+  "task.3487F78E42B67FFD.title": "Crea: Miglioramento di rame",
+  "quest.513388D7C38F9491.title": "Crea: Miglioramento di rame",
+  "quest.513388D7C38F9491.subtitle": "Energia e Atomo · Età Elettrica",
+  "quest.513388D7C38F9491.quest_desc": [
+    "Crea Miglioramento di rame (fabbricazione).",
+    "Ingredienti: Lingotto di rame, Blocco di rame, Baule, Cassettiera di quercia (2x2)"
+  ],
   "task.66ABCA469F0C4B54.title": "Crea: Miglioramento di diamante",
   "quest.25A0D08D3BC8C410.title": "Crea: Miglioramento di diamante",
   "quest.25A0D08D3BC8C410.subtitle": "Energia e Atomo · Età Elettrica",
@@ -4911,12 +4953,12 @@
     "Crea Pugnale voltaico (fabbricazione).",
     "Ingredienti: Lingotto di lega voltaica, Bastone"
   ],
-  "task.75BFD329D468DD46.title": "Crea: Estrattore Di Bedrock",
-  "quest.5E710DDC10D8B55F.title": "Crea: Estrattore Di Bedrock",
-  "quest.5E710DDC10D8B55F.subtitle": "Energia e Atomo · Età Elettrica",
-  "quest.5E710DDC10D8B55F.quest_desc": [
-    "Crea Estrattore Di Bedrock (fabbricazione).",
-    "Ingredienti: Lingotto Di Duratium, Cristallo Sovraccaricato, Motore, Compensatore Di Heisenberg, Rivestimento Rinforzato in Rame"
+  "task.618BE84104F2BE2F.title": "Crea: Alabarda voltaica",
+  "quest.1858D5383096B840.title": "Crea: Alabarda voltaica",
+  "quest.1858D5383096B840.subtitle": "Energia e Atomo · Età Elettrica",
+  "quest.1858D5383096B840.quest_desc": [
+    "Crea Alabarda voltaica (fabbricazione).",
+    "Ingredienti: Lingotto di lega voltaica, Bastone"
   ],
   "task.366AC6891FDEBBBB.title": "Crea: Eso Jetpack",
   "quest.0CD34AB080D2B0D3.title": "Crea: Eso Jetpack",
@@ -4925,12 +4967,33 @@
     "Crea Eso Jetpack (fabbricazione).",
     "Ingredienti: Ion Thruster, Eso Corazza, Serbatoio Portatile, Jetpack"
   ],
+  "task.075C1C16AE7BEB85.title": "Crea: Eso Elytra Potenziata",
+  "quest.6BD19EDF7A7D6FE0.title": "Crea: Eso Elytra Potenziata",
+  "quest.6BD19EDF7A7D6FE0.subtitle": "Energia e Atomo · Età Elettrica",
+  "quest.6BD19EDF7A7D6FE0.quest_desc": [
+    "Crea Eso Elytra Potenziata (fabbricazione).",
+    "Ingredienti: Ion Thruster, Elytra Potenziata, Serbatoio Portatile, Eso Corazza"
+  ],
+  "task.604741B3B37BBA8E.title": "Crea: Reactor Quad Barra",
+  "quest.3F3BEDD3F7EB9BF0.title": "Crea: Reactor Quad Barra",
+  "quest.3F3BEDD3F7EB9BF0.subtitle": "Energia e Atomo · Età Elettrica",
+  "quest.3F3BEDD3F7EB9BF0.quest_desc": [
+    "Crea Reactor Quad Rod (fabbricazione).",
+    "Ingredienti: Reactor Double Rod, Reactor Neutron Reflector"
+  ],
   "task.3DDCBBDD770E0F56.title": "Crea: Reactor (Nitro)",
   "quest.79E0969C9027AFAF.title": "Crea: Reactor (Nitro)",
   "quest.79E0969C9027AFAF.subtitle": "Energia e Atomo · Età Elettrica",
   "quest.79E0969C9027AFAF.quest_desc": [
     "Crea Reactor (Nitro) (fabbricazione).",
     "Ingredienti: Reactor (Spirited), Nitro Capacitor, Uraninite"
+  ],
+  "task.588D91CFA56BED3F.title": "Crea: Reactor (Spirited)",
+  "quest.79205D745EB4A672.title": "Crea: Reactor (Spirited)",
+  "quest.79205D745EB4A672.subtitle": "Energia e Atomo · Età Elettrica",
+  "quest.79205D745EB4A672.quest_desc": [
+    "Crea Reactor (Spirited) (fabbricazione).",
+    "Ingredienti: Reactor (Niotic), Spirited Capacitor, Uraninite"
   ],
   "task.436A698F08BA8A52.title": "Crea: Thermo Generatore (Nitro)",
   "quest.2F826CBE2000074B.title": "Crea: Thermo Generatore (Nitro)",
@@ -4939,26 +5002,19 @@
     "Crea Thermo Generator (Nitro) (fabbricazione).",
     "Ingredienti: Dielectric Paste, Nitro Crystal, Nitro Capacitor, Dielectric Casing, Thermo Plate, Thermo Generator (Spirited)"
   ],
-  "task.692E7AA2C9ECB0A4.title": "Crea: Motore a velocità costante",
-  "quest.3229AAA202BD6600.title": "Crea: Motore a velocità costante",
-  "quest.3229AAA202BD6600.subtitle": "Energia e Atomo · Età Elettrica",
-  "quest.3229AAA202BD6600.quest_desc": [
-    "Crea Motore a velocità costante (fabbricazione).",
-    "Ingredienti: Motore Elettrico, Meccanismo di precisione"
-  ],
-  "task.69039918DACDBF65.title": "Crea: Generatore Large Induction Rotor",
-  "quest.0026D0A24AA98B60.title": "Crea: Generatore Large Induction Rotor",
-  "quest.0026D0A24AA98B60.subtitle": "Energia e Atomo · Età Elettrica",
-  "quest.0026D0A24AA98B60.quest_desc": [
-    "Crea Generator Large Induction Rotor (fabbricazione meccanica).",
-    "Ingredienti: Piastra di ferro, Lega di andesite, Bobina di Rame, Rotore a Induzione del Generatore"
-  ],
   "task.19D8C2DDF151CBDA.title": "Crea: Griglia Portatile",
   "quest.150983000FBD96C9.title": "Crea: Griglia Portatile",
   "quest.150983000FBD96C9.subtitle": "Energia e Atomo · Età Elettrica",
   "quest.150983000FBD96C9.quest_desc": [
     "Crea Griglia Portatile (fabbricazione).",
     "Ingredienti: Quartz Enriched Iron, Controller"
+  ],
+  "task.078D2B4EA778B526.title": "Crea: Range Upgrade (Refined Storage)",
+  "quest.644DFD99C5A2E794.title": "Crea: Range Upgrade (Refined Storage)",
+  "quest.644DFD99C5A2E794.subtitle": "Energia e Atomo · Età Elettrica",
+  "quest.644DFD99C5A2E794.quest_desc": [
+    "Crea Range Upgrade (fabbricazione).",
+    "Ingredienti: Quartz Enriched Iron, Perla di ender, Upgrade"
   ],
   "task.0A0520F06C59BBE6.title": "Crea: Stack Upgrade (Refined Storage)",
   "quest.4DF3EDC02088C5FA.title": "Crea: Stack Upgrade (Refined Storage)",
@@ -4967,26 +5023,19 @@
     "Crea Stack Upgrade (fabbricazione).",
     "Ingredienti: Zucchero, Speed Upgrade"
   ],
-  "task.0814A1DC61CCC944.title": "Crea: N-Semiconductor",
-  "quest.074BACDE0486F783.title": "Crea: N-Semiconductor",
-  "quest.074BACDE0486F783.subtitle": "Energia e Atomo · Età Elettrica",
-  "quest.074BACDE0486F783.quest_desc": [
-    "Crea N-Semiconductor (miscelazione).",
-    "Ingredienti: Silicon Ingot, Antimony Dust"
-  ],
-  "task.4DD6B96912533FB2.title": "Crea: P-Semiconductor",
-  "quest.750901523AB6E337.title": "Crea: P-Semiconductor",
-  "quest.750901523AB6E337.subtitle": "Energia e Atomo · Età Elettrica",
-  "quest.750901523AB6E337.quest_desc": [
-    "Crea P-Semiconductor (miscelazione).",
-    "Ingredienti: Silicon Ingot, Iridium Dust"
-  ],
   "task.1D12B89FB4BAFF2A.title": "Crea: Crafting Terminal",
   "quest.4B6E7151C53CEAC0.title": "Crea: Crafting Terminal",
   "quest.4B6E7151C53CEAC0.subtitle": "Energia e Atomo · Età Elettrica",
   "quest.4B6E7151C53CEAC0.quest_desc": [
     "Crea Crafting Terminal (fabbricazione).",
     "Ingredienti: Banco da fabbricazione, Diamante, Storage Terminal"
+  ],
+  "task.77923B8142B5BB20.title": "Crea: Storage Terminal",
+  "quest.6358634CFA820908.title": "Crea: Storage Terminal",
+  "quest.6358634CFA820908.subtitle": "Energia e Atomo · Età Elettrica",
+  "quest.6358634CFA820908.quest_desc": [
+    "Crea Storage Terminal (fabbricazione).",
+    "Ingredienti: Assi di quercia, Comparatore di redstone, Baule trappola, Polvere di luminite, Vetro"
   ],
   "task.44081548B52A1F6F.title": "Crea: Wireless Terminal (Tom's Simple Storage Mod)",
   "quest.5872E8AB744F3F0D.title": "Crea: Wireless Terminal (Tom's Simple Storage Mod)",
@@ -5002,13 +5051,6 @@
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.5F86A2A7DD7F2163.title": "Apri la sezione Età Atomica",
-  "task.7007B89B54C079FC.title": "Crea: Bonescaller Bastone",
-  "quest.5DA9CDB62FCAED9D.title": "Crea: Bonescaller Bastone",
-  "quest.5DA9CDB62FCAED9D.subtitle": "Energia e Atomo · Età Atomica",
-  "quest.5DA9CDB62FCAED9D.quest_desc": [
-    "Crea Bonescaller Staff (fabbricazione).",
-    "Ingredienti: Dark Metal Nugget, Orb of the Summoner, Osso, Shattered Skull, Bone Handle"
-  ],
   "task.6FB27345AFFE85E3.title": "Crea: Fan Ending Catalyst with Drago Head",
   "quest.1328101D0AA50901.title": "Crea: Fan Ending Catalyst with Drago Head",
   "quest.1328101D0AA50901.subtitle": "Energia e Atomo · Età Atomica",
@@ -5016,12 +5058,19 @@
     "Crea Fan Ending Catalyst with Dragon Head (applicazione).",
     "Ingredienti: Catalizzatore Di Ventilatori Vuoto, Testa di drago"
   ],
-  "task.66EF0B9C56B11D96.title": "Crea: Jetpack (Create Jetpack)",
-  "quest.571A1A10FE4FB91C.title": "Crea: Jetpack (Create Jetpack)",
-  "quest.571A1A10FE4FB91C.subtitle": "Energia e Atomo · Età Atomica",
-  "quest.571A1A10FE4FB91C.quest_desc": [
-    "Crea Jetpack (fabbricazione meccanica).",
-    "Ingredienti: Lamiera di ottone, Asta, Meccanismo di precisione, Zaino serbatoio di rame, Scivolo, Elitre"
+  "task.7D42517182C46AAB.title": "Crea: Fan Enriched Catalyst",
+  "quest.155A00C92D861ABD.title": "Crea: Fan Enriched Catalyst",
+  "quest.155A00C92D861ABD.subtitle": "Energia e Atomo · Età Atomica",
+  "quest.155A00C92D861ABD.quest_desc": [
+    "Crea Fan Enriched Catalyst (applicazione).",
+    "Ingredienti: Catalizzatore Di Ventilatori Vuoto, Suolo dell'Anima Arricchito"
+  ],
+  "task.55AA7E4C63BB12EB.title": "Crea: Progetto del Reattore",
+  "quest.72000F0952AC1BE2.title": "Crea: Progetto del Reattore",
+  "quest.72000F0952AC1BE2.subtitle": "Energia e Atomo · Età Atomica",
+  "quest.72000F0952AC1BE2.quest_desc": [
+    "Crea Progetto del Reattore (fabbricazione).",
+    "Ingredienti: Steel Ingot, Tabellone, Meccanismo di precisione, Progetto vuoto"
   ],
   "task.1D67EEBD2804B781.title": "Crea: Reactor Fluid Input",
   "quest.02DAA07A21C1DF70.title": "Crea: Reactor Fluid Input",
@@ -5044,26 +5093,19 @@
     "Crea Penalty Anchor (fabbricazione).",
     "Ingredienti: Rivestimento di treno, Occhio di ender"
   ],
+  "task.1C05AEBE6355DD02.title": "Crea: Echo Door",
+  "quest.71FCC5B8E4871470.title": "Crea: Echo Door",
+  "quest.71FCC5B8E4871470.subtitle": "Energia e Atomo · Età Atomica",
+  "quest.71FCC5B8E4871470.quest_desc": [
+    "Crea Echo Door (taglio).",
+    "Ingredienti: Echo Planks"
+  ],
   "task.672F50B3F5FFC806.title": "Crea: Sonorous Bastone",
   "quest.20D7D9C5F26AA35C.title": "Crea: Sonorous Bastone",
   "quest.20D7D9C5F26AA35C.subtitle": "Energia e Atomo · Età Atomica",
   "quest.20D7D9C5F26AA35C.quest_desc": [
     "Crea Sonorous Staff (fabbricazione).",
     "Ingredienti: Cristallo delle anime, Heart of the Deep, Osso di sculk"
-  ],
-  "task.6B4B63C8D5A11733.title": "Crea: Scudo Corrotto",
-  "quest.28E4BEFAEE1AF064.title": "Crea: Scudo Corrotto",
-  "quest.28E4BEFAEE1AF064.subtitle": "Energia e Atomo · Età Atomica",
-  "quest.28E4BEFAEE1AF064.quest_desc": [
-    "Crea Scudo Corrotto (fabbricazione).",
-    "Ingredienti: Dente di Enderman dell'End, Lingotto di ferro, Assi di quercia"
-  ],
-  "task.547987D43E729FE9.title": "Crea: Purpur Tiles (Enderscape)",
-  "quest.1B645D2807B18168.title": "Crea: Purpur Tiles (Enderscape)",
-  "quest.1B645D2807B18168.subtitle": "Energia e Atomo · Età Atomica",
-  "quest.1B645D2807B18168.quest_desc": [
-    "Crea Purpur Tiles (fabbricazione).",
-    "Ingredienti: Dusk Purpur Block, Blocco di purpura"
   ],
   "task.59AB243D151E6F19.title": "Crea: Cassettierda di ender",
   "quest.2A7E9B7189137CE2.title": "Crea: Cassettierda di ender",
@@ -5177,6 +5219,13 @@
     "Crea Concealment Key (fabbricazione).",
     "Ingredienti: Drawer Key, Occhio di ender"
   ],
+  "task.3D87C113816947FC.title": "Crea: Sub-Network Receiver",
+  "quest.51ECD648B5028CF9.title": "Crea: Sub-Network Receiver",
+  "quest.51ECD648B5028CF9.subtitle": "Energia e Atomo · Età Atomica",
+  "quest.51ECD648B5028CF9.quest_desc": [
+    "Crea Sub-Network Receiver (fabbricazione).",
+    "Ingredienti: Lingotto di rame, Cavo di rete, Occhio di ender"
+  ],
   "chapter.22889FD1096D4105.title": "AE2, Spazio e Cosmo",
   "chapter.22889FD1096D4105.subtitle": "Tecnologia orbitale, ME e cosmica dalle Età 11–12",
   "quest.230117C5E447147D.title": "Età Futuristica",
@@ -5193,6 +5242,13 @@
     "Crea Calorite Tank (fabbricazione).",
     "Ingredienti: Calorite Plate, Ostrum Tank, Steel Rod"
   ],
+  "task.27F37E435124D034.title": "Crea: Desh Serbatoio",
+  "quest.07BE79FE4B3E2744.title": "Crea: Desh Serbatoio",
+  "quest.07BE79FE4B3E2744.subtitle": "AE2, Spazio e Cosmo · Età Futuristica",
+  "quest.07BE79FE4B3E2744.quest_desc": [
+    "Crea Desh Tank (fabbricazione).",
+    "Ingredienti: Desh Plate, Steel Tank, Steel Rod"
+  ],
   "task.5BE3E9214846C6C2.title": "Crea: Ostrum Serbatoio",
   "quest.0EF0F4FFF26F4E0D.title": "Crea: Ostrum Serbatoio",
   "quest.0EF0F4FFF26F4E0D.subtitle": "AE2, Spazio e Cosmo · Età Futuristica",
@@ -5206,6 +5262,13 @@
   "quest.3192DFD39BB76C0B.quest_desc": [
     "Crea Pezzo del controller (fabbricazione).",
     "Ingredienti: Lingotto di ferro, Polvere di redstone, Occhio di ender"
+  ],
+  "task.2A4586B337D15CE3.title": "Crea: Ponte RS",
+  "quest.028F3EFDF517A8AE.title": "Crea: Ponte RS",
+  "quest.028F3EFDF517A8AE.subtitle": "AE2, Spazio e Cosmo · Età Futuristica",
+  "quest.028F3EFDF517A8AE.quest_desc": [
+    "Crea Ponte RS (fabbricazione).",
+    "Ingredienti: Advanced Processor, Involucro Periferico, Interfaccia"
   ],
   "task.50EC63A993661572.title": "Crea: Nucleo d'automa debole",
   "quest.328D1134FBB8FCE6.title": "Crea: Nucleo d'automa debole",
@@ -5255,20 +5318,6 @@
   "quest.04B506BB6BA61038.quest_desc": [
     "Crea RedRouter Block (fabbricazione).",
     "Ingredienti: Lega di andesite, Torcia di redstone, Monitor"
-  ],
-  "task.0471BE8A87EF21A3.title": "Crea: Titanium Pepita",
-  "quest.72CB2769506ADDF2.title": "Crea: Titanium Pepita",
-  "quest.72CB2769506ADDF2.subtitle": "AE2, Spazio e Cosmo · Età Futuristica",
-  "quest.72CB2769506ADDF2.quest_desc": [
-    "Crea Titanium Nugget (fabbricazione).",
-    "Ingredienti: Titanium Ingot"
-  ],
-  "task.179ACF907047575A.title": "Crea: Titanium Sheet",
-  "quest.79A99DE7626A38F6.title": "Crea: Titanium Sheet",
-  "quest.79A99DE7626A38F6.subtitle": "AE2, Spazio e Cosmo · Età Futuristica",
-  "quest.79A99DE7626A38F6.quest_desc": [
-    "Crea Titanium Sheet (pressatura).",
-    "Ingredienti: Titanium Ingot"
   ],
   "task.6F1786B8B13756B6.title": "Crea: Lettore Di Dischi (CC: Tweaked)",
   "quest.7FD5675214B9290C.title": "Crea: Lettore Di Dischi (CC: Tweaked)",
@@ -5762,6 +5811,13 @@
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.38B5A2B2A8221D52.title": "Apri la sezione Età dell'Oblio",
+  "task.6625D91AE524E08C.title": "Crea: Cintura of Beginner",
+  "quest.6C4E5003B425377C.title": "Crea: Cintura of Beginner",
+  "quest.6C4E5003B425377C.subtitle": "Divino, Oblio e Singolarità · Età dell'Oblio",
+  "quest.6C4E5003B425377C.quest_desc": [
+    "Crea Belt of Beginner (fabbricazione).",
+    "Ingredienti: Cuoio, Lingotto di ferro"
+  ],
   "task.40A9A06EB177B67D.title": "Crea: Modello di Forgiatura",
   "quest.5196171D0B2AF959.title": "Crea: Modello di Forgiatura",
   "quest.5196171D0B2AF959.subtitle": "Divino, Oblio e Singolarità · Età dell'Oblio",
@@ -5782,6 +5838,13 @@
   "quest.29CF7AEF127E32E0.quest_desc": [
     "Crea Incudine della Fusione Meccanica (fabbricazione).",
     "Ingredienti: Lingotto di Witherite, Blocco di redstone, Incudine"
+  ],
+  "task.32A2A2B1074D8352.title": "Crea: Libro o' R'lyeh",
+  "quest.50E395D73B746066.title": "Crea: Libro o' R'lyeh",
+  "quest.50E395D73B746066.subtitle": "Divino, Oblio e Singolarità · Età dell'Oblio",
+  "quest.50E395D73B746066.quest_desc": [
+    "Crea Book o' R'lyeh (benedizione d'ametista).",
+    "Ingredienti: Libro rovinato"
   ],
   "task.7C5CA973F4FEF55B.title": "Crea: Abissale Upgrade Orb",
   "quest.2FB208C18EB6076F.title": "Crea: Abissale Upgrade Orb",
@@ -5845,20 +5908,6 @@
   "quest.176D98E30CDB0AC2.quest_desc": [
     "Crea Alabarda abissale (fabbricazione).",
     "Ingredienti: Lingotto abissale, Bastone"
-  ],
-  "task.23E322CE27C99460.title": "Crea: Plinth",
-  "quest.52676991154A0A77.title": "Crea: Plinth",
-  "quest.52676991154A0A77.subtitle": "Divino, Oblio e Singolarità · Età dell'Oblio",
-  "quest.52676991154A0A77.quest_desc": [
-    "Crea Plinth (fabbricazione).",
-    "Ingredienti: Pietra, Pietra liscia, Pilastro di quarzo"
-  ],
-  "task.1E18558DFA2230F7.title": "Crea: Timey Wimey Detector",
-  "quest.6ED0E70B5F4C1865.title": "Crea: Timey Wimey Detector",
-  "quest.6ED0E70B5F4C1865.subtitle": "Divino, Oblio e Singolarità · Età dell'Oblio",
-  "quest.6ED0E70B5F4C1865.quest_desc": [
-    "Crea Timey Wimey Detector (fabbricazione).",
-    "Ingredienti: Ripetitore di redstone, Torcia di redstone, Orologio, Assi di quercia, Polvere di redstone, Mattoni"
   ],
   "quest.4747794D37D78EE8.title": "Età della Singolarità",
   "quest.4747794D37D78EE8.subtitle": "Divino, Oblio e Singolarità",
@@ -6086,20 +6135,6 @@
     "Raccogli 8 Tin Ingot.",
     "Le materie prime alimentano le ricette di questa Età."
   ],
-  "task.73797C0E6F325B84.title": "Raccogli 8x Palladium Lingotto",
-  "quest.19C485A399342912.title": "Raccogli: Palladium Lingotto",
-  "quest.19C485A399342912.subtitle": "Risorse I (Età 1–8) · Età del Rame",
-  "quest.19C485A399342912.quest_desc": [
-    "Raccogli 8 Palladium Ingot.",
-    "Le materie prime alimentano le ricette di questa Età."
-  ],
-  "task.7E8356D5790249BC.title": "Raccogli 8x Grezzo Palladium",
-  "quest.6A7DE90196C1F1AD.title": "Raccogli: Grezzo Palladium",
-  "quest.6A7DE90196C1F1AD.subtitle": "Risorse I (Età 1–8) · Età del Rame",
-  "quest.6A7DE90196C1F1AD.quest_desc": [
-    "Raccogli 8 Raw Palladium.",
-    "Le materie prime alimentano le ricette di questa Età."
-  ],
   "task.24633883DBBAC663.title": "Raccogli 8x Lingotto di rame",
   "quest.64EBB97CE2544ED6.title": "Raccogli: Lingotto di rame",
   "quest.64EBB97CE2544ED6.subtitle": "Risorse I (Età 1–8) · Età del Rame",
@@ -6126,6 +6161,20 @@
   "quest.1484DC681A2F4FBF.subtitle": "Risorse I (Età 1–8) · Età del Rame",
   "quest.1484DC681A2F4FBF.quest_desc": [
     "Raccogli 8 Raw Magnetite.",
+    "Le materie prime alimentano le ricette di questa Età."
+  ],
+  "task.61DA3B70272CEF63.title": "Raccogli 8x Rough Cinnabar",
+  "quest.4FE4D2CAF261958C.title": "Raccogli: Rough Cinnabar",
+  "quest.4FE4D2CAF261958C.subtitle": "Risorse I (Età 1–8) · Età del Rame",
+  "quest.4FE4D2CAF261958C.quest_desc": [
+    "Raccogli 8 Rough Cinnabar.",
+    "Le materie prime alimentano le ricette di questa Età."
+  ],
+  "task.18972421AB9D62A0.title": "Raccogli 8x Rough Diamond",
+  "quest.4A6270093A0DA95A.title": "Raccogli: Rough Diamond",
+  "quest.4A6270093A0DA95A.subtitle": "Risorse I (Età 1–8) · Età del Rame",
+  "quest.4A6270093A0DA95A.quest_desc": [
+    "Raccogli 8 Rough Diamond.",
     "Le materie prime alimentano le ricette di questa Età."
   ],
   "quest.40F8693E23141FC2.title": "Età del Bronzo",
@@ -6278,7 +6327,7 @@
   "quest.1C6BA32728F13EA0.title": "Età del Rinascimento",
   "quest.1C6BA32728F13EA0.subtitle": "Risorse I (Età 1–8)",
   "quest.1C6BA32728F13EA0.quest_desc": [
-    "Risorse I (Età 1–8): 15 missioni facoltative sbloccate nell'Età del Rinascimento.",
+    "Risorse I (Età 1–8): 14 missioni facoltative sbloccate nell'Età del Rinascimento.",
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.5790B27881C34F58.title": "Apri la sezione Età del Rinascimento",
@@ -6359,13 +6408,6 @@
     "Raccogli 8 Deorum Ingot.",
     "Le materie prime alimentano le ricette di questa Età."
   ],
-  "task.69321B32648EE475.title": "Raccogli 8x Obsidiansteel Lingotto",
-  "quest.2E19313160002C3F.title": "Raccogli: Obsidiansteel Lingotto",
-  "quest.2E19313160002C3F.subtitle": "Risorse I (Età 1–8) · Età del Rinascimento",
-  "quest.2E19313160002C3F.quest_desc": [
-    "Raccogli 8 Obsidiansteel Ingot.",
-    "Le materie prime alimentano le ricette di questa Età."
-  ],
   "task.3EA66960E3635872.title": "Raccogli 8x Lingotto Arcano",
   "quest.07C7247D3615CD7F.title": "Raccogli: Lingotto Arcano",
   "quest.07C7247D3615CD7F.subtitle": "Risorse I (Età 1–8) · Età del Rinascimento",
@@ -6390,7 +6432,7 @@
   "quest.55C25E844E243A98.title": "Età Industriale",
   "quest.55C25E844E243A98.subtitle": "Risorse I (Età 1–8)",
   "quest.55C25E844E243A98.quest_desc": [
-    "Risorse I (Età 1–8): 11 missioni facoltative sbloccate nell'Età Industriale.",
+    "Risorse I (Età 1–8): 12 missioni facoltative sbloccate nell'Età Industriale.",
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.2AD599651B96507E.title": "Apri la sezione Età Industriale",
@@ -6457,18 +6499,25 @@
     "Raccogli 8 Lingotto di grafite HOP.",
     "Le materie prime alimentano le ricette di questa Età."
   ],
+  "task.011D542D236E769F.title": "Raccogli 8x Lingotto di nichel (Immersive Engineering)",
+  "quest.06F41BF74FE304C7.title": "Raccogli: Lingotto di nichel (Immersive Engineering)",
+  "quest.06F41BF74FE304C7.subtitle": "Risorse I (Età 1–8) · Età Industriale",
+  "quest.06F41BF74FE304C7.quest_desc": [
+    "Raccogli 8 Lingotto di nichel.",
+    "Le materie prime alimentano le ricette di questa Età."
+  ],
+  "task.6FFCD0810B7F14D7.title": "Raccogli 8x Grezzo Bauxite",
+  "quest.70B150F4FE5C99E8.title": "Raccogli: Grezzo Bauxite",
+  "quest.70B150F4FE5C99E8.subtitle": "Risorse I (Età 1–8) · Età Industriale",
+  "quest.70B150F4FE5C99E8.quest_desc": [
+    "Raccogli 8 Raw Bauxite.",
+    "Le materie prime alimentano le ricette di questa Età."
+  ],
   "task.608EC05C8B4B8C7C.title": "Raccogli 8x Compressed Ferro Lingotto",
   "quest.41C141914ADD0762.title": "Raccogli: Compressed Ferro Lingotto",
   "quest.41C141914ADD0762.subtitle": "Risorse I (Età 1–8) · Età Industriale",
   "quest.41C141914ADD0762.quest_desc": [
     "Raccogli 8 Compressed Iron Ingot.",
-    "Le materie prime alimentano le ricette di questa Età."
-  ],
-  "task.196F63D533DDB646.title": "Raccogli 8x Lithium Lingotto",
-  "quest.7FF3E5CF1452F06E.title": "Raccogli: Lithium Lingotto",
-  "quest.7FF3E5CF1452F06E.subtitle": "Risorse I (Età 1–8) · Età Industriale",
-  "quest.7FF3E5CF1452F06E.quest_desc": [
-    "Raccogli 8 Lithium Ingot.",
     "Le materie prime alimentano le ricette di questa Età."
   ],
   "chapter.4ABD3F8EB3E6FA52.title": "Risorse II (Età 9–16)",
@@ -6480,104 +6529,6 @@
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.5AC44DF483A52331.title": "Apri la sezione Età Elettrica",
-  "task.04F5D83B19A7C0FF.title": "Raccogli 8x Antimony Lingotto",
-  "quest.59A73C185EB0DD13.title": "Raccogli: Antimony Lingotto",
-  "quest.59A73C185EB0DD13.subtitle": "Risorse II (Età 9–16) · Età Elettrica",
-  "quest.59A73C185EB0DD13.quest_desc": [
-    "Raccogli 8 Antimony Ingot.",
-    "Le materie prime alimentano le ricette di questa Età."
-  ],
-  "task.534C5991912AD3A5.title": "Raccogli 8x Chromium Lingotto",
-  "quest.6B5BC10CAA0B29DE.title": "Raccogli: Chromium Lingotto",
-  "quest.6B5BC10CAA0B29DE.subtitle": "Risorse II (Età 9–16) · Età Elettrica",
-  "quest.6B5BC10CAA0B29DE.quest_desc": [
-    "Raccogli 8 Chromium Ingot.",
-    "Le materie prime alimentano le ricette di questa Età."
-  ],
-  "task.67DA0660110F1AA5.title": "Raccogli 8x Cobalt Lingotto",
-  "quest.1D8E9FF862E4064C.title": "Raccogli: Cobalt Lingotto",
-  "quest.1D8E9FF862E4064C.subtitle": "Risorse II (Età 9–16) · Età Elettrica",
-  "quest.1D8E9FF862E4064C.quest_desc": [
-    "Raccogli 8 Cobalt Ingot.",
-    "Le materie prime alimentano le ricette di questa Età."
-  ],
-  "task.3E8AFD11CA24FE97.title": "Raccogli 8x Graphite Lingotto",
-  "quest.3B1B21F6E29D24EE.title": "Raccogli: Graphite Lingotto",
-  "quest.3B1B21F6E29D24EE.subtitle": "Risorse II (Età 9–16) · Età Elettrica",
-  "quest.3B1B21F6E29D24EE.quest_desc": [
-    "Raccogli 8 Graphite Ingot.",
-    "Le materie prime alimentano le ricette di questa Età."
-  ],
-  "task.62FBB83A09D42177.title": "Raccogli 8x Iridium Lingotto",
-  "quest.0C565739FFEA8E77.title": "Raccogli: Iridium Lingotto",
-  "quest.0C565739FFEA8E77.subtitle": "Risorse II (Età 9–16) · Età Elettrica",
-  "quest.0C565739FFEA8E77.quest_desc": [
-    "Raccogli 8 Iridium Ingot.",
-    "Le materie prime alimentano le ricette di questa Età."
-  ],
-  "task.3E277B0F95F48C3C.title": "Raccogli 8x Magnesium Lingotto",
-  "quest.1B9DA58BF2E7DDC3.title": "Raccogli: Magnesium Lingotto",
-  "quest.1B9DA58BF2E7DDC3.subtitle": "Risorse II (Età 9–16) · Età Elettrica",
-  "quest.1B9DA58BF2E7DDC3.quest_desc": [
-    "Raccogli 8 Magnesium Ingot.",
-    "Le materie prime alimentano le ricette di questa Età."
-  ],
-  "task.2BB17B7382839572.title": "Raccogli 8x Molybdenum Lingotto",
-  "quest.38CE0C985ED02DA7.title": "Raccogli: Molybdenum Lingotto",
-  "quest.38CE0C985ED02DA7.subtitle": "Risorse II (Età 9–16) · Età Elettrica",
-  "quest.38CE0C985ED02DA7.quest_desc": [
-    "Raccogli 8 Molybdenum Ingot.",
-    "Le materie prime alimentano le ricette di questa Età."
-  ],
-  "task.3EFF20B36B78FCE9.title": "Raccogli 8x Nylon Lingotto",
-  "quest.4FB9463C92C36538.title": "Raccogli: Nylon Lingotto",
-  "quest.4FB9463C92C36538.subtitle": "Risorse II (Età 9–16) · Età Elettrica",
-  "quest.4FB9463C92C36538.quest_desc": [
-    "Raccogli 8 Nylon Ingot.",
-    "Le materie prime alimentano le ricette di questa Età."
-  ],
-  "task.7D90732F9AACADDB.title": "Raccogli 8x Grezzo Antimony",
-  "quest.39CD22C3B374C0F2.title": "Raccogli: Grezzo Antimony",
-  "quest.39CD22C3B374C0F2.subtitle": "Risorse II (Età 9–16) · Età Elettrica",
-  "quest.39CD22C3B374C0F2.quest_desc": [
-    "Raccogli 8 Raw Antimony.",
-    "Le materie prime alimentano le ricette di questa Età."
-  ],
-  "task.7EC5855735EA23AF.title": "Raccogli 8x Grezzo Chromite",
-  "quest.672EEBA1EBB5AE26.title": "Raccogli: Grezzo Chromite",
-  "quest.672EEBA1EBB5AE26.subtitle": "Risorse II (Età 9–16) · Età Elettrica",
-  "quest.672EEBA1EBB5AE26.quest_desc": [
-    "Raccogli 8 Raw Chromite.",
-    "Le materie prime alimentano le ricette di questa Età."
-  ],
-  "task.354B27C654246C18.title": "Raccogli 8x Grezzo Cobalt",
-  "quest.5378B97968F4911A.title": "Raccogli: Grezzo Cobalt",
-  "quest.5378B97968F4911A.subtitle": "Risorse II (Età 9–16) · Età Elettrica",
-  "quest.5378B97968F4911A.quest_desc": [
-    "Raccogli 8 Raw Cobalt.",
-    "Le materie prime alimentano le ricette di questa Età."
-  ],
-  "task.65EB845A4954BE33.title": "Raccogli 8x Grezzo Molybdenum",
-  "quest.5558CBDC08FC8358.title": "Raccogli: Grezzo Molybdenum",
-  "quest.5558CBDC08FC8358.subtitle": "Risorse II (Età 9–16) · Età Elettrica",
-  "quest.5558CBDC08FC8358.quest_desc": [
-    "Raccogli 8 Raw Molybdenum.",
-    "Le materie prime alimentano le ricette di questa Età."
-  ],
-  "task.73F776FE7D6A31F6.title": "Raccogli 8x Grezzo Tungsten",
-  "quest.7B54DF15B4F549E5.title": "Raccogli: Grezzo Tungsten",
-  "quest.7B54DF15B4F549E5.subtitle": "Risorse II (Età 9–16) · Età Elettrica",
-  "quest.7B54DF15B4F549E5.quest_desc": [
-    "Raccogli 8 Raw Tungsten.",
-    "Le materie prime alimentano le ricette di questa Età."
-  ],
-  "task.5864BF9B65D25D6B.title": "Raccogli 8x Grezzo Vanadium",
-  "quest.7361B1BDC2A5E627.title": "Raccogli: Grezzo Vanadium",
-  "quest.7361B1BDC2A5E627.subtitle": "Risorse II (Età 9–16) · Età Elettrica",
-  "quest.7361B1BDC2A5E627.quest_desc": [
-    "Raccogli 8 Raw Vanadium.",
-    "Le materie prime alimentano le ricette di questa Età."
-  ],
   "task.18BE8B2206C5C723.title": "Raccogli 8x Grana di diamante",
   "quest.17FB6CA8D055782C.title": "Raccogli: Grana di diamante",
   "quest.17FB6CA8D055782C.subtitle": "Risorse II (Età 9–16) · Età Elettrica",
@@ -6599,6 +6550,90 @@
     "Raccogli 8 Lingotto d'acciaio scuro.",
     "Le materie prime alimentano le ricette di questa Età."
   ],
+  "task.6D7115DBA0D7E030.title": "Raccogli 8x Lingotto d'acciaio dell'End",
+  "quest.2C2018BA0AE8E017.title": "Raccogli: Lingotto d'acciaio dell'End",
+  "quest.2C2018BA0AE8E017.subtitle": "Risorse II (Età 9–16) · Età Elettrica",
+  "quest.2C2018BA0AE8E017.quest_desc": [
+    "Raccogli 8 Lingotto d'acciaio dell'End.",
+    "Le materie prime alimentano le ricette di questa Età."
+  ],
+  "task.185DBB0AA60861F7.title": "Raccogli 4x Cristallo dell'End",
+  "quest.64D7DB0BAB79F63E.title": "Raccogli: Cristallo dell'End",
+  "quest.64D7DB0BAB79F63E.subtitle": "Risorse II (Età 9–16) · Età Elettrica",
+  "quest.64D7DB0BAB79F63E.quest_desc": [
+    "Raccogli 4 Cristallo dell'End.",
+    "Le materie prime alimentano le ricette di questa Età."
+  ],
+  "task.3833C3885493180E.title": "Raccogli 8x Granello dell'End",
+  "quest.5200929466EFB1F6.title": "Raccogli: Granello dell'End",
+  "quest.5200929466EFB1F6.subtitle": "Risorse II (Età 9–16) · Età Elettrica",
+  "quest.5200929466EFB1F6.quest_desc": [
+    "Raccogli 8 Granello dell'End.",
+    "Le materie prime alimentano le ricette di questa Età."
+  ],
+  "task.3E1AAF9487115E4B.title": "Raccogli 8x Blocco di lega energetica",
+  "quest.5231C5C66D0A191E.title": "Raccogli: Blocco di lega energetica",
+  "quest.5231C5C66D0A191E.subtitle": "Risorse II (Età 9–16) · Età Elettrica",
+  "quest.5231C5C66D0A191E.quest_desc": [
+    "Raccogli 8 Blocco di lega energetica.",
+    "Le materie prime alimentano le ricette di questa Età."
+  ],
+  "task.6B6C6A9637C969D2.title": "Raccogli 4x Cristallo seducente",
+  "quest.4C5DECF24022905F.title": "Raccogli: Cristallo seducente",
+  "quest.4C5DECF24022905F.subtitle": "Risorse II (Età 9–16) · Età Elettrica",
+  "quest.4C5DECF24022905F.quest_desc": [
+    "Raccogli 4 Cristallo seducente.",
+    "Le materie prime alimentano le ricette di questa Età."
+  ],
+  "task.5EF481C7D9CA0A75.title": "Raccogli 4x Cristallo preveggente",
+  "quest.66D85C9CA6B2A6E0.title": "Raccogli: Cristallo preveggente",
+  "quest.66D85C9CA6B2A6E0.subtitle": "Risorse II (Età 9–16) · Età Elettrica",
+  "quest.66D85C9CA6B2A6E0.quest_desc": [
+    "Raccogli 4 Cristallo preveggente.",
+    "Le materie prime alimentano le ricette di questa Età."
+  ],
+  "task.17A5ED41122254C7.title": "Raccogli 8x Lingotto d'acciaio pulsante",
+  "quest.2C8B867F275D34B4.title": "Raccogli: Lingotto d'acciaio pulsante",
+  "quest.2C8B867F275D34B4.subtitle": "Risorse II (Età 9–16) · Età Elettrica",
+  "quest.2C8B867F275D34B4.quest_desc": [
+    "Raccogli 8 Lingotto d'acciaio pulsante.",
+    "Le materie prime alimentano le ricette di questa Età."
+  ],
+  "task.7954AA8E8858A74E.title": "Raccogli 4x Cristallo pulsante",
+  "quest.3E0C8571784E48F4.title": "Raccogli: Cristallo pulsante",
+  "quest.3E0C8571784E48F4.subtitle": "Risorse II (Età 9–16) · Età Elettrica",
+  "quest.3E0C8571784E48F4.quest_desc": [
+    "Raccogli 4 Cristallo pulsante.",
+    "Le materie prime alimentano le ricette di questa Età."
+  ],
+  "task.78BF6434B32790F7.title": "Raccogli 8x Lingotto di lega di redstone",
+  "quest.3DBC0C3E1CD09955.title": "Raccogli: Lingotto di lega di redstone",
+  "quest.3DBC0C3E1CD09955.subtitle": "Risorse II (Età 9–16) · Età Elettrica",
+  "quest.3DBC0C3E1CD09955.quest_desc": [
+    "Raccogli 8 Lingotto di lega di redstone.",
+    "Le materie prime alimentano le ricette di questa Età."
+  ],
+  "task.3C7908481FE33601.title": "Raccogli 8x Lingotto di solario",
+  "quest.1CFBDD111EE6F46F.title": "Raccogli: Lingotto di solario",
+  "quest.1CFBDD111EE6F46F.subtitle": "Risorse II (Età 9–16) · Età Elettrica",
+  "quest.1CFBDD111EE6F46F.quest_desc": [
+    "Raccogli 8 Lingotto di solario.",
+    "Le materie prime alimentano le ricette di questa Età."
+  ],
+  "task.463D09F2000172B2.title": "Raccogli 8x Lingotto di lega vibrante",
+  "quest.708D7520CB0DA529.title": "Raccogli: Lingotto di lega vibrante",
+  "quest.708D7520CB0DA529.subtitle": "Risorse II (Età 9–16) · Età Elettrica",
+  "quest.708D7520CB0DA529.quest_desc": [
+    "Raccogli 8 Lingotto di lega vibrante.",
+    "Le materie prime alimentano le ricette di questa Età."
+  ],
+  "task.498F19FE78905DD7.title": "Raccogli 4x Cristallo vibrante",
+  "quest.09D30F811DF90916.title": "Raccogli: Cristallo vibrante",
+  "quest.09D30F811DF90916.subtitle": "Risorse II (Età 9–16) · Età Elettrica",
+  "quest.09D30F811DF90916.quest_desc": [
+    "Raccogli 4 Cristallo vibrante.",
+    "Le materie prime alimentano le ricette di questa Età."
+  ],
   "task.564DDF62657D5691.title": "Raccogli 8x Lingotto Di Adamantio",
   "quest.6B396366DF7F1C98.title": "Raccogli: Lingotto Di Adamantio",
   "quest.6B396366DF7F1C98.subtitle": "Risorse II (Età 9–16) · Età Elettrica",
@@ -6606,11 +6641,25 @@
     "Raccogli 8 Lingotto Di Adamantio.",
     "Le materie prime alimentano le ricette di questa Età."
   ],
+  "task.7CD9FDAEDBE18335.title": "Raccogli 8x Lingotto Di Duratium",
+  "quest.6EF1FDF4BC847893.title": "Raccogli: Lingotto Di Duratium",
+  "quest.6EF1FDF4BC847893.subtitle": "Risorse II (Età 9–16) · Età Elettrica",
+  "quest.6EF1FDF4BC847893.quest_desc": [
+    "Raccogli 8 Lingotto Di Duratium.",
+    "Le materie prime alimentano le ricette di questa Età."
+  ],
   "task.0DDD9E51DEA5C6EE.title": "Raccogli 4x Fiammeggiante Cristallo",
   "quest.0E769756AC8A7FB4.title": "Raccogli: Fiammeggiante Cristallo",
   "quest.0E769756AC8A7FB4.subtitle": "Risorse II (Età 9–16) · Età Elettrica",
   "quest.0E769756AC8A7FB4.quest_desc": [
     "Raccogli 4 Blazing Crystal.",
+    "Le materie prime alimentano le ricette di questa Età."
+  ],
+  "task.31DEFD700C1DCEAA.title": "Raccogli 4x Niotic Cristallo",
+  "quest.1CFF4497C1DEF15A.title": "Raccogli: Niotic Cristallo",
+  "quest.1CFF4497C1DEF15A.subtitle": "Risorse II (Età 9–16) · Età Elettrica",
+  "quest.1CFF4497C1DEF15A.quest_desc": [
+    "Raccogli 4 Niotic Crystal.",
     "Le materie prime alimentano le ricette di questa Età."
   ],
   "task.61C30AB1E5E139AB.title": "Raccogli 8x Quartz Enriched Rame",
@@ -6648,20 +6697,6 @@
     "Raccogli 8 Thorium Ingot.",
     "Le materie prime alimentano le ricette di questa Età."
   ],
-  "task.272EF4A333F0634A.title": "Raccogli 4x Nebulite",
-  "quest.4071F0115587E187.title": "Raccogli: Nebulite",
-  "quest.4071F0115587E187.subtitle": "Risorse II (Età 9–16) · Età Atomica",
-  "quest.4071F0115587E187.quest_desc": [
-    "Raccogli 4 Nebulite.",
-    "Le materie prime alimentano le ricette di questa Età."
-  ],
-  "task.6C3185C3E6DD0D8E.title": "Raccogli 8x Shadoline Lingotto",
-  "quest.533A4E9E3302459B.title": "Raccogli: Shadoline Lingotto",
-  "quest.533A4E9E3302459B.subtitle": "Risorse II (Età 9–16) · Età Atomica",
-  "quest.533A4E9E3302459B.quest_desc": [
-    "Raccogli 8 Shadoline Ingot.",
-    "Le materie prime alimentano le ricette di questa Età."
-  ],
   "task.4C604E88E83FB0C2.title": "Raccogli 8x Pink Slime Lingotto",
   "quest.307179F581AC52EE.title": "Raccogli: Pink Slime Lingotto",
   "quest.307179F581AC52EE.subtitle": "Risorse II (Età 9–16) · Età Atomica",
@@ -6681,6 +6716,20 @@
   "quest.09DD3E3E432FAAC3.subtitle": "Risorse II (Età 9–16) · Età Atomica",
   "quest.09DD3E3E432FAAC3.quest_desc": [
     "Raccogli 8 Lingotto di Piombo.",
+    "Le materie prime alimentano le ricette di questa Età."
+  ],
+  "task.1DC7DEC1DF5D1A01.title": "Raccogli 8x Lingotto di Osmio",
+  "quest.1CD1A3AFC04A298A.title": "Raccogli: Lingotto di Osmio",
+  "quest.1CD1A3AFC04A298A.subtitle": "Risorse II (Età 9–16) · Età Atomica",
+  "quest.1CD1A3AFC04A298A.quest_desc": [
+    "Raccogli 8 Lingotto di Osmio.",
+    "Le materie prime alimentano le ricette di questa Età."
+  ],
+  "task.78FBBE7D317572A5.title": "Raccogli 8x Lingotto di Luminite Raffinata",
+  "quest.3EB8CC6EC20566C8.title": "Raccogli: Lingotto di Luminite Raffinata",
+  "quest.3EB8CC6EC20566C8.subtitle": "Risorse II (Età 9–16) · Età Atomica",
+  "quest.3EB8CC6EC20566C8.quest_desc": [
+    "Raccogli 8 Lingotto di Luminite Raffinata.",
     "Le materie prime alimentano le ricette di questa Età."
   ],
   "quest.717BF911BB3E4093.title": "Età Futuristica",
@@ -6739,6 +6788,13 @@
     "Raccogli 4 Cristallo di quarzo certus.",
     "Le materie prime alimentano le ricette di questa Età."
   ],
+  "task.667168493D685053.title": "Raccogli 8x Polvere di quarzo certus",
+  "quest.5EB85FE438F87978.title": "Raccogli: Polvere di quarzo certus",
+  "quest.5EB85FE438F87978.subtitle": "Risorse II (Età 9–16) · Età Futuristica",
+  "quest.5EB85FE438F87978.quest_desc": [
+    "Raccogli 8 Polvere di quarzo certus.",
+    "Le materie prime alimentano le ricette di questa Età."
+  ],
   "task.040D7F7FDA52CC3E.title": "Raccogli 4x Cristallo di quarzo certus carico",
   "quest.007205EB9DC49620.title": "Raccogli: Cristallo di quarzo certus carico",
   "quest.007205EB9DC49620.subtitle": "Risorse II (Età 9–16) · Età Futuristica",
@@ -6751,13 +6807,6 @@
   "quest.4BDFC4DB2A0D3646.subtitle": "Risorse II (Età 9–16) · Età Futuristica",
   "quest.4BDFC4DB2A0D3646.quest_desc": [
     "Raccogli 4 Cristallo di Fluix.",
-    "Le materie prime alimentano le ricette di questa Età."
-  ],
-  "task.58EF70FF6BE08092.title": "Raccogli 8x Titanium Lingotto",
-  "quest.118686B07450DCA8.title": "Raccogli: Titanium Lingotto",
-  "quest.118686B07450DCA8.subtitle": "Risorse II (Età 9–16) · Età Futuristica",
-  "quest.118686B07450DCA8.quest_desc": [
-    "Raccogli 8 Titanium Ingot.",
     "Le materie prime alimentano le ricette di questa Età."
   ],
   "quest.67AF9B1F279AD39A.title": "Età Cosmica",
@@ -6982,7 +7031,7 @@
   "quest.386A99962A5C6DF5.title": "Età Primitiva",
   "quest.386A99962A5C6DF5.subtitle": "Bestiario I (Età 1–8)",
   "quest.386A99962A5C6DF5.quest_desc": [
-    "Bestiario I (Età 1–8): 4 missioni facoltative sbloccate nell'Età Primitiva.",
+    "Bestiario I (Età 1–8): 6 missioni facoltative sbloccate nell'Età Primitiva.",
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.38E0881F3C8C0162.title": "Apri la sezione Età Primitiva",
@@ -7000,24 +7049,38 @@
     "Sconfiggi 5 Ragno delle caverne.",
     "Le creature ostili sorvegliano le risorse migliori."
   ],
-  "task.399F9CFBAB74FAB0.title": "Sconfiggi 5x Burned",
-  "quest.55BBC30B2DCC437B.title": "Caccia: Burned",
-  "quest.55BBC30B2DCC437B.subtitle": "Bestiario I (Età 1–8) · Età Primitiva",
-  "quest.55BBC30B2DCC437B.quest_desc": [
-    "Sconfiggi 5 Burned.",
+  "task.089DBD8DF7A45DB9.title": "Sconfiggi 5x Creeper",
+  "quest.5C246CBE80D929AB.title": "Caccia: Creeper",
+  "quest.5C246CBE80D929AB.subtitle": "Bestiario I (Età 1–8) · Età Primitiva",
+  "quest.5C246CBE80D929AB.quest_desc": [
+    "Sconfiggi 5 Creeper.",
     "Le creature ostili sorvegliano le risorse migliori."
   ],
-  "task.385D58D0B575E5D4.title": "Sconfiggi 5x Villicantropo",
-  "quest.3D80B38CB296353B.title": "Caccia: Villicantropo",
-  "quest.3D80B38CB296353B.subtitle": "Bestiario I (Età 1–8) · Età Primitiva",
-  "quest.3D80B38CB296353B.quest_desc": [
-    "Sconfiggi 5 Villicantropo.",
+  "task.1B7A0A356A985970.title": "Sconfiggi 5x Annegato",
+  "quest.49E6BE26CDC4F1BA.title": "Caccia: Annegato",
+  "quest.49E6BE26CDC4F1BA.subtitle": "Bestiario I (Età 1–8) · Età Primitiva",
+  "quest.49E6BE26CDC4F1BA.quest_desc": [
+    "Sconfiggi 5 Annegato.",
+    "Le creature ostili sorvegliano le risorse migliori."
+  ],
+  "task.62496782AAA75702.title": "Sconfiggi 5x Enderman",
+  "quest.07675E9D7886E6D6.title": "Caccia: Enderman",
+  "quest.07675E9D7886E6D6.subtitle": "Bestiario I (Età 1–8) · Età Primitiva",
+  "quest.07675E9D7886E6D6.quest_desc": [
+    "Sconfiggi 5 Enderman.",
+    "Le creature ostili sorvegliano le risorse migliori."
+  ],
+  "task.615E5289867A1D27.title": "Sconfiggi 5x Termite",
+  "quest.21C6220EDDFE3FEE.title": "Caccia: Termite",
+  "quest.21C6220EDDFE3FEE.subtitle": "Bestiario I (Età 1–8) · Età Primitiva",
+  "quest.21C6220EDDFE3FEE.quest_desc": [
+    "Sconfiggi 5 Termite.",
     "Le creature ostili sorvegliano le risorse migliori."
   ],
   "quest.5A51A3BE4078BFF2.title": "Età della Pietra",
   "quest.5A51A3BE4078BFF2.subtitle": "Bestiario I (Età 1–8)",
   "quest.5A51A3BE4078BFF2.quest_desc": [
-    "Bestiario I (Età 1–8): 7 missioni facoltative sbloccate nell'Età della Pietra.",
+    "Bestiario I (Età 1–8): 17 missioni facoltative sbloccate nell'Età della Pietra.",
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.0E687751FA3B6CAA.title": "Apri la sezione Età della Pietra",
@@ -7049,11 +7112,60 @@
     "Sconfiggi 5 Lungimirante.",
     "Le creature ostili sorvegliano le risorse migliori."
   ],
-  "task.737986982849E154.title": "Sconfiggi 5x Calanchi Creeper",
-  "quest.786435B328113FAC.title": "Caccia: Calanchi Creeper",
-  "quest.786435B328113FAC.subtitle": "Bestiario I (Età 1–8) · Età della Pietra",
-  "quest.786435B328113FAC.quest_desc": [
-    "Sconfiggi 5 Badlands Creeper.",
+  "task.2588AEADB58F8193.title": "Sconfiggi 5x Guster",
+  "quest.73153E076E9B996E.title": "Caccia: Guster",
+  "quest.73153E076E9B996E.subtitle": "Bestiario I (Età 1–8) · Età della Pietra",
+  "quest.73153E076E9B996E.quest_desc": [
+    "Sconfiggi 5 Guster.",
+    "Le creature ostili sorvegliano le risorse migliori."
+  ],
+  "task.1507DB359933D85E.title": "Sconfiggi 5x Mimicubo",
+  "quest.75BD3745F95932D2.title": "Caccia: Mimicubo",
+  "quest.75BD3745F95932D2.subtitle": "Bestiario I (Età 1–8) · Età della Pietra",
+  "quest.75BD3745F95932D2.quest_desc": [
+    "Sconfiggi 5 Mimicubo.",
+    "Le creature ostili sorvegliano le risorse migliori."
+  ],
+  "task.07CD0B593AE00AA4.title": "Sconfiggi 5x Mormor (Alex's Mobs Continued)",
+  "quest.0414AE0836AD82A3.title": "Caccia: Mormor (Alex's Mobs Continued)",
+  "quest.0414AE0836AD82A3.subtitle": "Bestiario I (Età 1–8) · Età della Pietra",
+  "quest.0414AE0836AD82A3.quest_desc": [
+    "Sconfiggi 5 Mormor.",
+    "Le creature ostili sorvegliano le risorse migliori."
+  ],
+  "task.6401E9C01F978C5A.title": "Sconfiggi 5x Rotolatore roccioso",
+  "quest.0A30FE37C8756472.title": "Caccia: Rotolatore roccioso",
+  "quest.0A30FE37C8756472.subtitle": "Bestiario I (Età 1–8) · Età della Pietra",
+  "quest.0A30FE37C8756472.quest_desc": [
+    "Sconfiggi 5 Rotolatore roccioso.",
+    "Le creature ostili sorvegliano le risorse migliori."
+  ],
+  "task.1F4EDEB44B0013CA.title": "Sconfiggi 5x Schelewag",
+  "quest.5488137C6A9E3C1D.title": "Caccia: Schelewag",
+  "quest.5488137C6A9E3C1D.subtitle": "Bestiario I (Età 1–8) · Età della Pietra",
+  "quest.5488137C6A9E3C1D.quest_desc": [
+    "Sconfiggi 5 Schelewag.",
+    "Le creature ostili sorvegliano le risorse migliori."
+  ],
+  "task.2A19446BA41EE67E.title": "Sconfiggi 5x Stridio",
+  "quest.3EEC88F3C51556DE.title": "Caccia: Stridio",
+  "quest.3EEC88F3C51556DE.subtitle": "Bestiario I (Età 1–8) · Età della Pietra",
+  "quest.3EEC88F3C51556DE.quest_desc": [
+    "Sconfiggi 5 Stridio.",
+    "Le creature ostili sorvegliano le risorse migliori."
+  ],
+  "task.207F0B2C29E0B006.title": "Sconfiggi 5x Avvoltoio delle anime",
+  "quest.4A7B27EA9721ADE8.title": "Caccia: Avvoltoio delle anime",
+  "quest.4A7B27EA9721ADE8.subtitle": "Bestiario I (Età 1–8) · Età della Pietra",
+  "quest.4A7B27EA9721ADE8.quest_desc": [
+    "Sconfiggi 5 Avvoltoio delle anime.",
+    "Le creature ostili sorvegliano le risorse migliori."
+  ],
+  "task.5CCC80F249B5BDCF.title": "Sconfiggi 5x Straddler",
+  "quest.3BF3D5D96414BA4B.title": "Caccia: Straddler",
+  "quest.3BF3D5D96414BA4B.subtitle": "Bestiario I (Età 1–8) · Età della Pietra",
+  "quest.3BF3D5D96414BA4B.quest_desc": [
+    "Sconfiggi 5 Straddler.",
     "Le creature ostili sorvegliano le risorse migliori."
   ],
   "task.5A4E9E2AFBBD6946.title": "Sconfiggi 5x Barnacle",
@@ -7070,27 +7182,34 @@
     "Sconfiggi 5 Paludoso.",
     "Le creature ostili sorvegliano le risorse migliori."
   ],
+  "task.389656F8326CF690.title": "Sconfiggi 5x Ragno platano",
+  "quest.39893BEE2DDA5546.title": "Caccia: Ragno platano",
+  "quest.39893BEE2DDA5546.subtitle": "Bestiario I (Età 1–8) · Età della Pietra",
+  "quest.39893BEE2DDA5546.quest_desc": [
+    "Sconfiggi 5 Ragno platano.",
+    "Le creature ostili sorvegliano le risorse migliori."
+  ],
+  "task.6B06B5F410D782D0.title": "Sconfiggi 5x Dimenticato (Quark)",
+  "quest.2602E6FA491F59B8.title": "Caccia: Dimenticato (Quark)",
+  "quest.2602E6FA491F59B8.subtitle": "Bestiario I (Età 1–8) · Età della Pietra",
+  "quest.2602E6FA491F59B8.quest_desc": [
+    "Sconfiggi 5 Dimenticato.",
+    "Le creature ostili sorvegliano le risorse migliori."
+  ],
+  "task.02E5A5B33093728E.title": "Sconfiggi 5x Plunderer",
+  "quest.4EA1AE98750574AA.title": "Caccia: Plunderer",
+  "quest.4EA1AE98750574AA.subtitle": "Bestiario I (Età 1–8) · Età della Pietra",
+  "quest.4EA1AE98750574AA.quest_desc": [
+    "Sconfiggi 5 Plunderer.",
+    "Le creature ostili sorvegliano le risorse migliori."
+  ],
   "quest.1A356F8C7E1861A5.title": "Età del Rame",
   "quest.1A356F8C7E1861A5.subtitle": "Bestiario I (Età 1–8)",
   "quest.1A356F8C7E1861A5.quest_desc": [
-    "Bestiario I (Età 1–8): 5 missioni facoltative sbloccate nell'Età del Rame.",
+    "Bestiario I (Età 1–8): 4 missioni facoltative sbloccate nell'Età del Rame.",
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.5DD7A12C5144E159.title": "Apri la sezione Età del Rame",
-  "task.5FC87B7C45B7560D.title": "Sconfiggi 5x Berserker",
-  "quest.2BE181519126B5DF.title": "Caccia: Berserker",
-  "quest.2BE181519126B5DF.subtitle": "Bestiario I (Età 1–8) · Età del Rame",
-  "quest.2BE181519126B5DF.quest_desc": [
-    "Sconfiggi 5 Berserker.",
-    "Le creature ostili sorvegliano le risorse migliori."
-  ],
-  "task.5CBE501C107F5DCE.title": "Sconfiggi 5x Preserved",
-  "quest.0B5CC8614D16DC29.title": "Caccia: Preserved",
-  "quest.0B5CC8614D16DC29.subtitle": "Bestiario I (Età 1–8) · Età del Rame",
-  "quest.0B5CC8614D16DC29.quest_desc": [
-    "Sconfiggi 5 Preserved.",
-    "Le creature ostili sorvegliano le risorse migliori."
-  ],
   "task.3376784A8411D0DC.title": "Sconfiggi Guardiano antico",
   "quest.0CA33D749E819499.title": "Sconfiggi Guardiano antico",
   "quest.0CA33D749E819499.subtitle": "Bestiario I (Età 1–8) · Età del Rame",
@@ -7112,69 +7231,20 @@
     "Sconfiggi 5 Divoratore del mare grande.",
     "Le creature ostili sorvegliano le risorse migliori."
   ],
+  "task.688F6565343B157F.title": "Sconfiggi 5x Divoratore del mare",
+  "quest.7751F29A2300206A.title": "Caccia: Divoratore del mare",
+  "quest.7751F29A2300206A.subtitle": "Bestiario I (Età 1–8) · Età del Rame",
+  "quest.7751F29A2300206A.quest_desc": [
+    "Sconfiggi 5 Divoratore del mare.",
+    "Le creature ostili sorvegliano le risorse migliori."
+  ],
   "quest.6F5C358F074A330E.title": "Età del Bronzo",
   "quest.6F5C358F074A330E.subtitle": "Bestiario I (Età 1–8)",
   "quest.6F5C358F074A330E.quest_desc": [
-    "Bestiario I (Età 1–8): 9 missioni facoltative sbloccate nell'Età del Bronzo.",
+    "Bestiario I (Età 1–8): 1 missioni facoltative sbloccate nell'Età del Bronzo.",
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.11792E19F4E3D965.title": "Apri la sezione Età del Bronzo",
-  "task.40D8D85DE1842AF2.title": "Sconfiggi 5x Balestra Pirate",
-  "quest.06F2CDCB763D9218.title": "Caccia: Balestra Pirate",
-  "quest.06F2CDCB763D9218.subtitle": "Bestiario I (Età 1–8) · Età del Bronzo",
-  "quest.06F2CDCB763D9218.quest_desc": [
-    "Sconfiggi 5 Crossbow Pirate.",
-    "Le creature ostili sorvegliano le risorse migliori."
-  ],
-  "task.291C6032C51ECC4A.title": "Sconfiggi 5x Ashlord Guardia",
-  "quest.325D5191545C3E58.title": "Caccia: Ashlord Guardia",
-  "quest.325D5191545C3E58.subtitle": "Bestiario I (Età 1–8) · Età del Bronzo",
-  "quest.325D5191545C3E58.quest_desc": [
-    "Sconfiggi 5 Ashlord Guard.",
-    "Le creature ostili sorvegliano le risorse migliori."
-  ],
-  "task.011651789963DCE3.title": "Sconfiggi 5x Flaming Ashlord Guardia",
-  "quest.6A45B6AF0A1185CA.title": "Caccia: Flaming Ashlord Guardia",
-  "quest.6A45B6AF0A1185CA.subtitle": "Bestiario I (Età 1–8) · Età del Bronzo",
-  "quest.6A45B6AF0A1185CA.quest_desc": [
-    "Sconfiggi 5 Flaming Ashlord Guard.",
-    "Le creature ostili sorvegliano le risorse migliori."
-  ],
-  "task.05A7DFA16E407325.title": "Sconfiggi Ashlord, The Infernal Drago",
-  "quest.228AC7D3B571D32E.title": "Sconfiggi Ashlord, The Infernal Drago",
-  "quest.228AC7D3B571D32E.subtitle": "Bestiario I (Età 1–8) · Età del Bronzo",
-  "quest.228AC7D3B571D32E.quest_desc": [
-    "Sconfiggi Ashlord, The Infernal Dragon.",
-    "Prepara armatura e cibo prima di partire."
-  ],
-  "task.783F37855AB0A680.title": "Sconfiggi Nerakyss, The Kraken",
-  "quest.44FE7997AE2F1251.title": "Sconfiggi Nerakyss, The Kraken",
-  "quest.44FE7997AE2F1251.subtitle": "Bestiario I (Età 1–8) · Età del Bronzo",
-  "quest.44FE7997AE2F1251.quest_desc": [
-    "Sconfiggi Nerakyss, The Kraken.",
-    "Prepara armatura e cibo prima di partire."
-  ],
-  "task.13F02362EFD42F14.title": "Sconfiggi Sirok, The Sandworm",
-  "quest.442A554A59B7940D.title": "Sconfiggi Sirok, The Sandworm",
-  "quest.442A554A59B7940D.subtitle": "Bestiario I (Età 1–8) · Età del Bronzo",
-  "quest.442A554A59B7940D.quest_desc": [
-    "Sconfiggi Sirok, The Sandworm.",
-    "Prepara armatura e cibo prima di partire."
-  ],
-  "task.67B073657D56C716.title": "Sconfiggi Helvar, the Underworld Cavaliere",
-  "quest.1F2994AEDDE0CAF0.title": "Sconfiggi Helvar, the Underworld Cavaliere",
-  "quest.1F2994AEDDE0CAF0.subtitle": "Bestiario I (Età 1–8) · Età del Bronzo",
-  "quest.1F2994AEDDE0CAF0.quest_desc": [
-    "Sconfiggi Helvar, the Underworld Knight.",
-    "Prepara armatura e cibo prima di partire."
-  ],
-  "task.67712B583F05522E.title": "Sconfiggi Skor, The Yeti",
-  "quest.4430ED5429D8EFB9.title": "Sconfiggi Skor, The Yeti",
-  "quest.4430ED5429D8EFB9.subtitle": "Bestiario I (Età 1–8) · Età del Bronzo",
-  "quest.4430ED5429D8EFB9.quest_desc": [
-    "Sconfiggi Skor, The Yeti.",
-    "Prepara armatura e cibo prima di partire."
-  ],
   "task.456FD452A1FD9AE7.title": "Sconfiggi 5x Rootmin",
   "quest.5BE4DA09B55C0974.title": "Caccia: Rootmin",
   "quest.5BE4DA09B55C0974.subtitle": "Bestiario I (Età 1–8) · Età del Bronzo",
@@ -7185,7 +7255,7 @@
   "quest.4867FB31818B0233.title": "Età del Ferro",
   "quest.4867FB31818B0233.subtitle": "Bestiario I (Età 1–8)",
   "quest.4867FB31818B0233.quest_desc": [
-    "Bestiario I (Età 1–8): 15 missioni facoltative sbloccate nell'Età del Ferro.",
+    "Bestiario I (Età 1–8): 16 missioni facoltative sbloccate nell'Età del Ferro.",
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.0B7420E09E275B79.title": "Apri la sezione Età del Ferro",
@@ -7236,6 +7306,13 @@
   "quest.0B98A50495A204E4.subtitle": "Bestiario I (Età 1–8) · Età del Ferro",
   "quest.0B98A50495A204E4.quest_desc": [
     "Sconfiggi 5 Bloxy.",
+    "Le creature ostili sorvegliano le risorse migliori."
+  ],
+  "task.10F46197BF57F1A3.title": "Sconfiggi 5x Cowlin",
+  "quest.7F305324B01DBD56.title": "Caccia: Cowlin",
+  "quest.7F305324B01DBD56.subtitle": "Bestiario I (Età 1–8) · Età del Ferro",
+  "quest.7F305324B01DBD56.quest_desc": [
+    "Sconfiggi 5 Cowlin.",
     "Le creature ostili sorvegliano le risorse migliori."
   ],
   "task.4450F1105F835CCB.title": "Sconfiggi Inferno Idra",
@@ -7297,78 +7374,22 @@
   "quest.6FAA41789F2684E3.title": "Età Medievale",
   "quest.6FAA41789F2684E3.subtitle": "Bestiario I (Età 1–8)",
   "quest.6FAA41789F2684E3.quest_desc": [
-    "Bestiario I (Età 1–8): 13 missioni facoltative sbloccate nell'Età Medievale.",
+    "Bestiario I (Età 1–8): 8 missioni facoltative sbloccate nell'Età Medievale.",
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.021A7CB894EFD83B.title": "Apri la sezione Età Medievale",
-  "task.6F44D679BBDB1CA4.title": "Sconfiggi 5x Rana Pescatrice",
-  "quest.580D0FBD18431D52.title": "Caccia: Rana Pescatrice",
-  "quest.580D0FBD18431D52.subtitle": "Bestiario I (Età 1–8) · Età Medievale",
-  "quest.580D0FBD18431D52.quest_desc": [
-    "Sconfiggi 5 Rana Pescatrice.",
-    "Le creature ostili sorvegliano le risorse migliori."
-  ],
-  "task.20D735A6F3430570.title": "Sconfiggi Fantasma di Capitan Cornelia",
-  "quest.6F9732ED2545D022.title": "Sconfiggi Fantasma di Capitan Cornelia",
-  "quest.6F9732ED2545D022.subtitle": "Bestiario I (Età 1–8) · Età Medievale",
-  "quest.6F9732ED2545D022.quest_desc": [
-    "Sconfiggi Fantasma di Capitan Cornelia.",
-    "Prepara armatura e cibo prima di partire."
-  ],
-  "task.7CFA134E88B43E89.title": "Sconfiggi 5x Ambusher",
-  "quest.51F9482FF154E02F.title": "Caccia: Ambusher",
-  "quest.51F9482FF154E02F.subtitle": "Bestiario I (Età 1–8) · Età Medievale",
-  "quest.51F9482FF154E02F.quest_desc": [
-    "Sconfiggi 5 Ambusher.",
-    "Le creature ostili sorvegliano le risorse migliori."
-  ],
-  "task.4A67DA270C523831.title": "Sconfiggi Antico Guardiano",
-  "quest.521EFC5340BF564A.title": "Sconfiggi Antico Guardiano",
-  "quest.521EFC5340BF564A.subtitle": "Bestiario I (Età 1–8) · Età Medievale",
-  "quest.521EFC5340BF564A.quest_desc": [
-    "Sconfiggi Antico Guardiano.",
-    "Prepara armatura e cibo prima di partire."
-  ],
-  "task.5070A522364B5F89.title": "Sconfiggi Cumulonimbus",
-  "quest.13080F7164DD4714.title": "Sconfiggi Cumulonimbus",
-  "quest.13080F7164DD4714.subtitle": "Bestiario I (Età 1–8) · Età Medievale",
-  "quest.13080F7164DD4714.quest_desc": [
-    "Sconfiggi Cumulonimbus.",
-    "Prepara armatura e cibo prima di partire."
-  ],
-  "task.40E9AEE14FD2F718.title": "Sconfiggi Frostbitten Golem",
-  "quest.0B0AEAE605D983A3.title": "Sconfiggi Frostbitten Golem",
-  "quest.0B0AEAE605D983A3.subtitle": "Bestiario I (Età 1–8) · Età Medievale",
-  "quest.0B0AEAE605D983A3.quest_desc": [
-    "Sconfiggi Frostbitten Golem.",
-    "Prepara armatura e cibo prima di partire."
-  ],
-  "task.5EAC1209546BC457.title": "Sconfiggi Possessed Paladin",
-  "quest.2F08162B1EC26478.title": "Sconfiggi Possessed Paladin",
-  "quest.2F08162B1EC26478.subtitle": "Bestiario I (Età 1–8) · Età Medievale",
-  "quest.2F08162B1EC26478.quest_desc": [
-    "Sconfiggi Possessed Paladin.",
-    "Prepara armatura e cibo prima di partire."
-  ],
-  "task.71C641E2E8B1278A.title": "Sconfiggi The Obliterator",
-  "quest.0CD3B23480EB4A0F.title": "Sconfiggi The Obliterator",
-  "quest.0CD3B23480EB4A0F.subtitle": "Bestiario I (Età 1–8) · Età Medievale",
-  "quest.0CD3B23480EB4A0F.quest_desc": [
-    "Sconfiggi The Obliterator.",
-    "Prepara armatura e cibo prima di partire."
-  ],
-  "task.5B6269D1DAA4FFBA.title": "Sconfiggi Avvizzito Abomination",
-  "quest.6D2E12EE4779EDA7.title": "Sconfiggi Avvizzito Abomination",
-  "quest.6D2E12EE4779EDA7.subtitle": "Bestiario I (Età 1–8) · Età Medievale",
-  "quest.6D2E12EE4779EDA7.quest_desc": [
-    "Sconfiggi Avvizzito Abomination.",
-    "Prepara armatura e cibo prima di partire."
-  ],
   "task.4E455383B8BE4C31.title": "Sconfiggi 5x Blaze",
   "quest.488D0D88AF49C63E.title": "Caccia: Blaze",
   "quest.488D0D88AF49C63E.subtitle": "Bestiario I (Età 1–8) · Età Medievale",
   "quest.488D0D88AF49C63E.quest_desc": [
     "Sconfiggi 5 Blaze.",
+    "Le creature ostili sorvegliano le risorse migliori."
+  ],
+  "task.1CC31DDDE1B7612C.title": "Sconfiggi 5x Ghast",
+  "quest.3DF1246E941CB4EF.title": "Caccia: Ghast",
+  "quest.3DF1246E941CB4EF.subtitle": "Bestiario I (Età 1–8) · Età Medievale",
+  "quest.3DF1246E941CB4EF.quest_desc": [
+    "Sconfiggi 5 Ghast.",
     "Le creature ostili sorvegliano le risorse migliori."
   ],
   "task.34C067C7690A0ED0.title": "Sconfiggi Wither",
@@ -7385,6 +7406,27 @@
     "Sconfiggi 5 Mutant Creeper.",
     "Le creature ostili sorvegliano le risorse migliori."
   ],
+  "task.2D626C5850E39DEE.title": "Sconfiggi 5x Mutant Enderman",
+  "quest.5EC06BA7EBC5E4F4.title": "Caccia: Mutant Enderman",
+  "quest.5EC06BA7EBC5E4F4.subtitle": "Bestiario I (Età 1–8) · Età Medievale",
+  "quest.5EC06BA7EBC5E4F4.quest_desc": [
+    "Sconfiggi 5 Mutant Enderman.",
+    "Le creature ostili sorvegliano le risorse migliori."
+  ],
+  "task.35D13AB38F633122.title": "Sconfiggi 5x Denizen",
+  "quest.2B385262236F00FD.title": "Caccia: Denizen",
+  "quest.2B385262236F00FD.subtitle": "Bestiario I (Età 1–8) · Età Medievale",
+  "quest.2B385262236F00FD.quest_desc": [
+    "Sconfiggi 5 Denizen.",
+    "Le creature ostili sorvegliano le risorse migliori."
+  ],
+  "task.223D8DF09737E364.title": "Sconfiggi 5x Dimenticato (The Undergarden)",
+  "quest.1DBA0A1F33CE92D9.title": "Caccia: Dimenticato (The Undergarden)",
+  "quest.1DBA0A1F33CE92D9.subtitle": "Bestiario I (Età 1–8) · Età Medievale",
+  "quest.1DBA0A1F33CE92D9.quest_desc": [
+    "Sconfiggi 5 Forgotten.",
+    "Le creature ostili sorvegliano le risorse migliori."
+  ],
   "task.3F28BD3644CD6D6A.title": "Sconfiggi Dimenticato Guardiano",
   "quest.086625D4AC63ED47.title": "Sconfiggi Dimenticato Guardiano",
   "quest.086625D4AC63ED47.subtitle": "Bestiario I (Età 1–8) · Età Medievale",
@@ -7395,7 +7437,7 @@
   "quest.28879A624F89A791.title": "Età del Rinascimento",
   "quest.28879A624F89A791.subtitle": "Bestiario I (Età 1–8)",
   "quest.28879A624F89A791.quest_desc": [
-    "Bestiario I (Età 1–8): 7 missioni facoltative sbloccate nell'Età del Rinascimento.",
+    "Bestiario I (Età 1–8): 9 missioni facoltative sbloccate nell'Età del Rinascimento.",
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.30A540FFAB06D03F.title": "Apri la sezione Età del Rinascimento",
@@ -7427,11 +7469,25 @@
     "Sconfiggi 5 Giant Skeleton.",
     "Le creature ostili sorvegliano le risorse migliori."
   ],
+  "task.13B149CBA27A21A5.title": "Sconfiggi 5x Negromante (Eidolon:Repraised)",
+  "quest.1F8607B00B7DB848.title": "Caccia: Negromante (Eidolon:Repraised)",
+  "quest.1F8607B00B7DB848.subtitle": "Bestiario I (Età 1–8) · Età del Rinascimento",
+  "quest.1F8607B00B7DB848.quest_desc": [
+    "Sconfiggi 5 Necromancer.",
+    "Le creature ostili sorvegliano le risorse migliori."
+  ],
   "task.572BB9028065097E.title": "Sconfiggi 5x Farmacista",
   "quest.757427C9A11BC9EC.title": "Caccia: Farmacista",
   "quest.757427C9A11BC9EC.subtitle": "Bestiario I (Età 1–8) · Età del Rinascimento",
   "quest.757427C9A11BC9EC.quest_desc": [
     "Sconfiggi 5 Farmacista.",
+    "Le creature ostili sorvegliano le risorse migliori."
+  ],
+  "task.06876D832830B7D8.title": "Sconfiggi 5x Archevocatore",
+  "quest.1B3031427E80C069.title": "Caccia: Archevocatore",
+  "quest.1B3031427E80C069.subtitle": "Bestiario I (Età 1–8) · Età del Rinascimento",
+  "quest.1B3031427E80C069.quest_desc": [
+    "Sconfiggi 5 Archevocatore.",
     "Le creature ostili sorvegliano le risorse migliori."
   ],
   "task.7F63E197A659F4F3.title": "Sconfiggi Il Re Morto",
@@ -7451,17 +7507,10 @@
   "quest.41F803B20409FB32.title": "Età Industriale",
   "quest.41F803B20409FB32.subtitle": "Bestiario I (Età 1–8)",
   "quest.41F803B20409FB32.quest_desc": [
-    "Bestiario I (Età 1–8): 4 missioni facoltative sbloccate nell'Età Industriale.",
+    "Bestiario I (Età 1–8): 3 missioni facoltative sbloccate nell'Età Industriale.",
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.545317C0B201CC1B.title": "Apri la sezione Età Industriale",
-  "task.04441ABAE7DCF978.title": "Sconfiggi 5x Balloon Blaze",
-  "quest.7D6AFE862E506982.title": "Caccia: Balloon Blaze",
-  "quest.7D6AFE862E506982.subtitle": "Bestiario I (Età 1–8) · Età Industriale",
-  "quest.7D6AFE862E506982.quest_desc": [
-    "Sconfiggi 5 Balloon Blaze.",
-    "Le creature ostili sorvegliano le risorse migliori."
-  ],
   "task.5DFA200829417D40.title": "Sconfiggi 5x Bulwark",
   "quest.03D358DB000089E4.title": "Caccia: Bulwark",
   "quest.03D358DB000089E4.subtitle": "Bestiario I (Età 1–8) · Età Industriale",
@@ -7485,20 +7534,6 @@
   ],
   "chapter.33764E39E6183BF1.title": "Bestiario II (Età 9–16)",
   "chapter.33764E39E6183BF1.subtitle": "Boss e creature ostili delle Età 9–16",
-  "quest.10A3B403CBD062DB.title": "Età Elettrica",
-  "quest.10A3B403CBD062DB.subtitle": "Bestiario II (Età 9–16)",
-  "quest.10A3B403CBD062DB.quest_desc": [
-    "Bestiario II (Età 9–16): 1 missioni facoltative sbloccate nell'Età Elettrica.",
-    "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
-  ],
-  "task.2DF33747847F01C3.title": "Apri la sezione Età Elettrica",
-  "task.2E166CF1AAD3C9E9.title": "Sconfiggi Invadente Colosso",
-  "quest.1A45AB3D32EF161C.title": "Sconfiggi Invadente Colosso",
-  "quest.1A45AB3D32EF161C.subtitle": "Bestiario II (Età 9–16) · Età Elettrica",
-  "quest.1A45AB3D32EF161C.quest_desc": [
-    "Sconfiggi Invadente Colosso.",
-    "Prepara armatura e cibo prima di partire."
-  ],
   "quest.1E68862B7D40D9F2.title": "Età Atomica",
   "quest.1E68862B7D40D9F2.subtitle": "Bestiario II (Età 9–16)",
   "quest.1E68862B7D40D9F2.quest_desc": [
@@ -7506,41 +7541,6 @@
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.2EF17F2D874DB73A.title": "Apri la sezione Età Atomica",
-  "task.3FEE4CE13E0B6821.title": "Sconfiggi 5x Baby Scheletro (Born in Chaos)",
-  "quest.748103281B0B52D1.title": "Caccia: Baby Scheletro (Born in Chaos)",
-  "quest.748103281B0B52D1.subtitle": "Bestiario II (Età 9–16) · Età Atomica",
-  "quest.748103281B0B52D1.quest_desc": [
-    "Sconfiggi 5 Baby Skeleton.",
-    "Le creature ostili sorvegliano le risorse migliori."
-  ],
-  "task.1B602A0B6EC504FA.title": "Sconfiggi 5x Baby Ragno",
-  "quest.100894664F784600.title": "Caccia: Baby Ragno",
-  "quest.100894664F784600.subtitle": "Bestiario II (Età 9–16) · Età Atomica",
-  "quest.100894664F784600.quest_desc": [
-    "Sconfiggi 5 Baby Spider.",
-    "Le creature ostili sorvegliano le risorse migliori."
-  ],
-  "task.4428F8C9946C0E63.title": "Sconfiggi 5x Enderman delle Sabbie Rosse",
-  "quest.180C7E12391E1300.title": "Caccia: Enderman delle Sabbie Rosse",
-  "quest.180C7E12391E1300.subtitle": "Bestiario II (Età 9–16) · Età Atomica",
-  "quest.180C7E12391E1300.quest_desc": [
-    "Sconfiggi 5 Enderman delle Sabbie Rosse.",
-    "Le creature ostili sorvegliano le risorse migliori."
-  ],
-  "task.5DE97FC3916B9091.title": "Sconfiggi 5x Enderman delle Caverne",
-  "quest.31B4CEC377098D74.title": "Caccia: Enderman delle Caverne",
-  "quest.31B4CEC377098D74.subtitle": "Bestiario II (Età 9–16) · Età Atomica",
-  "quest.31B4CEC377098D74.quest_desc": [
-    "Sconfiggi 5 Enderman delle Caverne.",
-    "Le creature ostili sorvegliano le risorse migliori."
-  ],
-  "task.752AD621C6BEB909.title": "Sconfiggi 5x Rubblemite",
-  "quest.44D671431E45CA73.title": "Caccia: Rubblemite",
-  "quest.44D671431E45CA73.subtitle": "Bestiario II (Età 9–16) · Età Atomica",
-  "quest.44D671431E45CA73.quest_desc": [
-    "Sconfiggi 5 Rubblemite.",
-    "Le creature ostili sorvegliano le risorse migliori."
-  ],
   "task.5FF7BF184B7B84C8.title": "Sconfiggi 5x Baby Bogged",
   "quest.3D5AA3FCAA19F029.title": "Caccia: Baby Bogged",
   "quest.3D5AA3FCAA19F029.subtitle": "Bestiario II (Età 9–16) · Età Atomica",
@@ -7553,6 +7553,34 @@
   "quest.7DCB6D6F5E419296.subtitle": "Bestiario II (Età 9–16) · Età Atomica",
   "quest.7DCB6D6F5E419296.quest_desc": [
     "Sconfiggi 5 Creeper Giovane.",
+    "Le creature ostili sorvegliano le risorse migliori."
+  ],
+  "task.130DC37B351E157D.title": "Sconfiggi 5x Enderman Giovane",
+  "quest.495E0492FDFD7305.title": "Caccia: Enderman Giovane",
+  "quest.495E0492FDFD7305.subtitle": "Bestiario II (Età 9–16) · Età Atomica",
+  "quest.495E0492FDFD7305.quest_desc": [
+    "Sconfiggi 5 Enderman Giovane.",
+    "Le creature ostili sorvegliano le risorse migliori."
+  ],
+  "task.3976C9AC86C41E8C.title": "Sconfiggi 5x Scheletro Baby (Mekanism: Additions)",
+  "quest.78AD7571865040A6.title": "Caccia: Scheletro Baby (Mekanism: Additions)",
+  "quest.78AD7571865040A6.subtitle": "Bestiario II (Età 9–16) · Età Atomica",
+  "quest.78AD7571865040A6.quest_desc": [
+    "Sconfiggi 5 Scheletro Baby.",
+    "Le creature ostili sorvegliano le risorse migliori."
+  ],
+  "task.322214A0C6686594.title": "Sconfiggi 5x Errante Giovane",
+  "quest.3DA4CA359C89A463.title": "Caccia: Errante Giovane",
+  "quest.3DA4CA359C89A463.subtitle": "Bestiario II (Età 9–16) · Età Atomica",
+  "quest.3DA4CA359C89A463.quest_desc": [
+    "Sconfiggi 5 Errante Giovane.",
+    "Le creature ostili sorvegliano le risorse migliori."
+  ],
+  "task.7A38C9EA6ED6003A.title": "Sconfiggi 5x Scheletro Wither Giovane",
+  "quest.31648B813143513D.title": "Caccia: Scheletro Wither Giovane",
+  "quest.31648B813143513D.subtitle": "Bestiario II (Età 9–16) · Età Atomica",
+  "quest.31648B813143513D.quest_desc": [
+    "Sconfiggi 5 Scheletro Wither Giovane.",
     "Le creature ostili sorvegliano le risorse migliori."
   ],
   "task.027C4EFF3D6D9EA6.title": "Sconfiggi Enderdrago",
@@ -7569,10 +7597,17 @@
     "Sconfiggi 5 Endermite.",
     "Le creature ostili sorvegliano le risorse migliori."
   ],
+  "task.4B612CA8F85C2C0F.title": "Sconfiggi 5x Shulker",
+  "quest.1B5C38C14DB732EF.title": "Caccia: Shulker",
+  "quest.1B5C38C14DB732EF.subtitle": "Bestiario II (Età 9–16) · Età Atomica",
+  "quest.1B5C38C14DB732EF.quest_desc": [
+    "Sconfiggi 5 Shulker.",
+    "Le creature ostili sorvegliano le risorse migliori."
+  ],
   "quest.53860B74514D43D5.title": "Età Futuristica",
   "quest.53860B74514D43D5.subtitle": "Bestiario II (Età 9–16)",
   "quest.53860B74514D43D5.quest_desc": [
-    "Bestiario II (Età 9–16): 10 missioni facoltative sbloccate nell'Età Futuristica.",
+    "Bestiario II (Età 9–16): 11 missioni facoltative sbloccate nell'Età Futuristica.",
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.3705A8574E049B41.title": "Apri la sezione Età Futuristica",
@@ -7609,6 +7644,13 @@
   "quest.65403775538456A0.subtitle": "Bestiario II (Età 9–16) · Età Futuristica",
   "quest.65403775538456A0.quest_desc": [
     "Sconfiggi 5 Pygro Brute.",
+    "Le creature ostili sorvegliano le risorse migliori."
+  ],
+  "task.2B7535C2629FDD53.title": "Sconfiggi 5x Star Strisciante",
+  "quest.1A699BED1DB92F44.title": "Caccia: Star Strisciante",
+  "quest.1A699BED1DB92F44.subtitle": "Bestiario II (Età 9–16) · Età Futuristica",
+  "quest.1A699BED1DB92F44.quest_desc": [
+    "Sconfiggi 5 Star Crawler.",
     "Le creature ostili sorvegliano le risorse migliori."
   ],
   "task.6CD4815F91294704.title": "Sconfiggi 5x Anger Pot",
@@ -8110,13 +8152,6 @@
     "Trova il bioma Campi di zucche (Overworld).",
     "La Bussola della Natura può indicarti la strada."
   ],
-  "task.1DD7018E5BDA4AE3.title": "Scopri: Aspen Glade",
-  "quest.24016557B7605CCD.title": "Scopri: Aspen Glade",
-  "quest.24016557B7605CCD.subtitle": "Atlante: Biomi I (Età 1–5) · Età Primitiva",
-  "quest.24016557B7605CCD.quest_desc": [
-    "Trova il bioma Aspen Glade (Overworld).",
-    "La Bussola della Natura può indicarti la strada."
-  ],
   "task.4B58B2E1C33DE497.title": "Scopri: Auroral Giardino",
   "quest.1DD0C762557F6D06.title": "Scopri: Auroral Giardino",
   "quest.1DD0C762557F6D06.subtitle": "Atlante: Biomi I (Età 1–5) · Età Primitiva",
@@ -8143,6 +8178,20 @@
   "quest.51DCB9B1D106E0F7.subtitle": "Atlante: Biomi I (Età 1–5) · Età Primitiva",
   "quest.51DCB9B1D106E0F7.quest_desc": [
     "Trova il bioma Deserto Freddo (Overworld).",
+    "La Bussola della Natura può indicarti la strada."
+  ],
+  "task.1F4BE1260B13497B.title": "Scopri: Foresta di Conifere",
+  "quest.44A6A951D6C6A985.title": "Scopri: Foresta di Conifere",
+  "quest.44A6A951D6C6A985.subtitle": "Atlante: Biomi I (Età 1–5) · Età Primitiva",
+  "quest.44A6A951D6C6A985.quest_desc": [
+    "Trova il bioma Foresta di Conifere (Overworld).",
+    "La Bussola della Natura può indicarti la strada."
+  ],
+  "task.2DC7F06222CDFD7F.title": "Scopri: Crag",
+  "quest.51CC2669B768D489.title": "Scopri: Crag",
+  "quest.51CC2669B768D489.subtitle": "Atlante: Biomi I (Età 1–5) · Età Primitiva",
+  "quest.51CC2669B768D489.quest_desc": [
+    "Trova il bioma Crag (Overworld).",
     "La Bussola della Natura può indicarti la strada."
   ],
   "task.786253FC70BCF240.title": "Scopri: Foresta di pioppi tremuli",
@@ -8173,32 +8222,18 @@
     "Trova il bioma Bosco dei fiori (Overworld).",
     "La Bussola della Natura può indicarti la strada."
   ],
-  "task.58B30C9A60546E39.title": "Scopri: Cristallo Canyons",
-  "quest.0979445D4E4DE3BB.title": "Scopri: Cristallo Canyons",
-  "quest.0979445D4E4DE3BB.subtitle": "Atlante: Biomi I (Età 1–5) · Età Primitiva",
-  "quest.0979445D4E4DE3BB.quest_desc": [
-    "Trova il bioma Crystal Canyons (Overworld).",
-    "La Bussola della Natura può indicarti la strada."
-  ],
-  "task.525DB9FF39758ED6.title": "Scopri: Lichen Caves",
-  "quest.4AA47AF1B9ED5964.title": "Scopri: Lichen Caves",
-  "quest.4AA47AF1B9ED5964.subtitle": "Atlante: Biomi I (Età 1–5) · Età Primitiva",
-  "quest.4AA47AF1B9ED5964.quest_desc": [
-    "Trova il bioma Lichen Caves (Overworld).",
-    "La Bussola della Natura può indicarti la strada."
-  ],
-  "task.5B5129E0FE7FB666.title": "Scopri: Cold Trench",
-  "quest.30A8DD6236DC5BFC.title": "Scopri: Cold Trench",
-  "quest.30A8DD6236DC5BFC.subtitle": "Atlante: Biomi I (Età 1–5) · Età Primitiva",
-  "quest.30A8DD6236DC5BFC.quest_desc": [
-    "Trova il bioma Cold Trench (Overworld).",
-    "La Bussola della Natura può indicarti la strada."
-  ],
   "task.48FAA0486290A777.title": "Scopri: Calanchi",
   "quest.73E4691661D0B9C5.title": "Scopri: Calanchi",
   "quest.73E4691661D0B9C5.subtitle": "Atlante: Biomi I (Età 1–5) · Età Primitiva",
   "quest.73E4691661D0B9C5.quest_desc": [
     "Trova il bioma Calanchi (Overworld).",
+    "La Bussola della Natura può indicarti la strada."
+  ],
+  "task.1A35A33C7DE67F94.title": "Scopri: Giungla di bambù",
+  "quest.314F1B6E9AA5AFCC.title": "Scopri: Giungla di bambù",
+  "quest.314F1B6E9AA5AFCC.subtitle": "Atlante: Biomi I (Età 1–5) · Età Primitiva",
+  "quest.314F1B6E9AA5AFCC.quest_desc": [
+    "Trova il bioma Giungla di bambù (Overworld).",
     "La Bussola della Natura può indicarti la strada."
   ],
   "task.462C062F4CF540C8.title": "Scopri: Strawberry Campi",
@@ -8220,6 +8255,13 @@
   "quest.1D13AF94C65CF65B.subtitle": "Atlante: Biomi I (Età 1–5) · Età Primitiva",
   "quest.1D13AF94C65CF65B.quest_desc": [
     "Trova il bioma Isole Alfa (Overworld).",
+    "La Bussola della Natura può indicarti la strada."
+  ],
+  "task.39B7B00A09FB8DD4.title": "Scopri: Isole Alfa Invernali",
+  "quest.609A278175CAC7CE.title": "Scopri: Isole Alfa Invernali",
+  "quest.609A278175CAC7CE.subtitle": "Atlante: Biomi I (Età 1–5) · Età Primitiva",
+  "quest.609A278175CAC7CE.quest_desc": [
+    "Trova il bioma Isole Alfa Invernali (Overworld).",
     "La Bussola della Natura può indicarti la strada."
   ],
   "quest.26B5D5145B7765FF.title": "Età del Bronzo",
@@ -8514,59 +8556,10 @@
   "quest.0907750DA509C55C.title": "Età Atomica",
   "quest.0907750DA509C55C.subtitle": "Atlante: Biomi II (Età 6–16)",
   "quest.0907750DA509C55C.quest_desc": [
-    "Atlante: Biomi II (Età 6–16): 9 missioni facoltative sbloccate nell'Età Atomica.",
+    "Atlante: Biomi II (Età 6–16): 4 missioni facoltative sbloccate nell'Età Atomica.",
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.3B5B072D82E4820A.title": "Apri la sezione Età Atomica",
-  "task.01D442AB80454E24.title": "Scopri: Celeste Boschetto",
-  "quest.70DBD45F601F0403.title": "Scopri: Celeste Boschetto",
-  "quest.70DBD45F601F0403.subtitle": "Atlante: Biomi II (Età 6–16) · Età Atomica",
-  "quest.70DBD45F601F0403.quest_desc": [
-    "Trova il bioma Celestial Grove (End).",
-    "La Bussola della Natura può indicarti la strada."
-  ],
-  "task.716104BF33555A36.title": "Scopri: Corrupt Barrens",
-  "quest.0443D83FE1373D62.title": "Scopri: Corrupt Barrens",
-  "quest.0443D83FE1373D62.subtitle": "Atlante: Biomi II (Età 6–16) · Età Atomica",
-  "quest.0443D83FE1373D62.quest_desc": [
-    "Trova il bioma Corrupt Barrens (End).",
-    "La Bussola della Natura può indicarti la strada."
-  ],
-  "task.0BFFAA28893FBB6D.title": "Scopri: Magnia Crags",
-  "quest.25A74B525683EE58.title": "Scopri: Magnia Crags",
-  "quest.25A74B525683EE58.subtitle": "Atlante: Biomi II (Età 6–16) · Età Atomica",
-  "quest.25A74B525683EE58.quest_desc": [
-    "Trova il bioma Magnia Crags (End).",
-    "La Bussola della Natura può indicarti la strada."
-  ],
-  "task.62D7BD0074453728.title": "Scopri: Veiled Woodlands",
-  "quest.6BA8D60EC3A58304.title": "Scopri: Veiled Woodlands",
-  "quest.6BA8D60EC3A58304.subtitle": "Atlante: Biomi II (Età 6–16) · Età Atomica",
-  "quest.6BA8D60EC3A58304.quest_desc": [
-    "Trova il bioma Veiled Woodlands (End).",
-    "La Bussola della Natura può indicarti la strada."
-  ],
-  "task.69817A9D153FC03D.title": "Scopri: Vuoto Depths",
-  "quest.470DD80E47124809.title": "Scopri: Vuoto Depths",
-  "quest.470DD80E47124809.subtitle": "Atlante: Biomi II (Età 6–16) · Età Atomica",
-  "quest.470DD80E47124809.quest_desc": [
-    "Trova il bioma Void Depths (End).",
-    "La Bussola della Natura può indicarti la strada."
-  ],
-  "task.22109F8A9AC6EABC.title": "Scopri: Vuoto Skies",
-  "quest.57728F8B0E9D6BD9.title": "Scopri: Vuoto Skies",
-  "quest.57728F8B0E9D6BD9.subtitle": "Atlante: Biomi II (Età 6–16) · Età Atomica",
-  "quest.57728F8B0E9D6BD9.quest_desc": [
-    "Trova il bioma Void Skies (End).",
-    "La Bussola della Natura può indicarti la strada."
-  ],
-  "task.65EC9F2FDC10DB91.title": "Scopri: Vuoto Celeste Isole",
-  "quest.080D9CE77098943A.title": "Scopri: Vuoto Celeste Isole",
-  "quest.080D9CE77098943A.subtitle": "Atlante: Biomi II (Età 6–16) · Età Atomica",
-  "quest.080D9CE77098943A.quest_desc": [
-    "Trova il bioma Void Sky Islands (End).",
-    "La Bussola della Natura può indicarti la strada."
-  ],
   "task.377F7502A865921D.title": "Scopri: Zona elevata dell'End",
   "quest.45017289BDA385B4.title": "Scopri: Zona elevata dell'End",
   "quest.45017289BDA385B4.subtitle": "Atlante: Biomi II (Età 6–16) · Età Atomica",
@@ -8579,6 +8572,20 @@
   "quest.3B7417C2AB077E49.subtitle": "Atlante: Biomi II (Età 6–16) · Età Atomica",
   "quest.3B7417C2AB077E49.quest_desc": [
     "Trova il bioma Zona media dell'End (End).",
+    "La Bussola della Natura può indicarti la strada."
+  ],
+  "task.5F2CBF53642230D2.title": "Scopri: Piccole isole dell'End",
+  "quest.6D5B9EFC0B008611.title": "Scopri: Piccole isole dell'End",
+  "quest.6D5B9EFC0B008611.subtitle": "Atlante: Biomi II (Età 6–16) · Età Atomica",
+  "quest.6D5B9EFC0B008611.quest_desc": [
+    "Trova il bioma Piccole isole dell'End (End).",
+    "La Bussola della Natura può indicarti la strada."
+  ],
+  "task.49FF971D2BB26E1B.title": "Scopri: L'End",
+  "quest.0F869538D7C78AF4.title": "Scopri: L'End",
+  "quest.0F869538D7C78AF4.subtitle": "Atlante: Biomi II (Età 6–16) · Età Atomica",
+  "quest.0F869538D7C78AF4.quest_desc": [
+    "Trova il bioma L'End (End).",
     "La Bussola della Natura può indicarti la strada."
   ],
   "quest.2BAF9056D3555BB8.title": "Età Futuristica",
@@ -8640,7 +8647,7 @@
   "quest.469B88ABF0A2954C.title": "Età Cosmica",
   "quest.469B88ABF0A2954C.subtitle": "Atlante: Biomi II (Età 6–16)",
   "quest.469B88ABF0A2954C.quest_desc": [
-    "Atlante: Biomi II (Età 6–16): 20 missioni facoltative sbloccate nell'Età Cosmica.",
+    "Atlante: Biomi II (Età 6–16): 25 missioni facoltative sbloccate nell'Età Cosmica.",
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.5A3138223A598022.title": "Apri la sezione Età Cosmica",
@@ -8782,6 +8789,41 @@
   "quest.7E9A084E315B0E1C.subtitle": "Atlante: Biomi II (Età 6–16) · Età Cosmica",
   "quest.7E9A084E315B0E1C.quest_desc": [
     "Trova il bioma Lush Shallow Sea (Starlight).",
+    "La Bussola della Natura può indicarti la strada."
+  ],
+  "task.6587785FA1A38B35.title": "Scopri: Permafrost Picchi",
+  "quest.46C1D15F0F184642.title": "Scopri: Permafrost Picchi",
+  "quest.46C1D15F0F184642.subtitle": "Atlante: Biomi II (Età 6–16) · Età Cosmica",
+  "quest.46C1D15F0F184642.quest_desc": [
+    "Trova il bioma Permafrost Peaks (Starlight).",
+    "La Bussola della Natura può indicarti la strada."
+  ],
+  "task.42B88F992E80826F.title": "Scopri: Scarlatto Foresta",
+  "quest.4C682B62F9F3500A.title": "Scopri: Scarlatto Foresta",
+  "quest.4C682B62F9F3500A.subtitle": "Atlante: Biomi II (Età 6–16) · Età Cosmica",
+  "quest.4C682B62F9F3500A.quest_desc": [
+    "Trova il bioma Scarlet Forest (Starlight).",
+    "La Bussola della Natura può indicarti la strada."
+  ],
+  "task.41A58275420C30A2.title": "Scopri: Shimmer Fiume",
+  "quest.2B5F860E9E2ACBEA.title": "Scopri: Shimmer Fiume",
+  "quest.2B5F860E9E2ACBEA.subtitle": "Atlante: Biomi II (Età 6–16) · Età Cosmica",
+  "quest.2B5F860E9E2ACBEA.quest_desc": [
+    "Trova il bioma Shimmer River (Starlight).",
+    "La Bussola della Natura può indicarti la strada."
+  ],
+  "task.249F9CEF6C43C7CF.title": "Scopri: Solaris Isles",
+  "quest.185DF1B028F83D69.title": "Scopri: Solaris Isles",
+  "quest.185DF1B028F83D69.subtitle": "Atlante: Biomi II (Età 6–16) · Età Cosmica",
+  "quest.185DF1B028F83D69.quest_desc": [
+    "Trova il bioma Solaris Isles (Starlight).",
+    "La Bussola della Natura può indicarti la strada."
+  ],
+  "task.6D467BA979220315.title": "Scopri: Spiral Kelp Foresta",
+  "quest.6D1B97539A845355.title": "Scopri: Spiral Kelp Foresta",
+  "quest.6D1B97539A845355.subtitle": "Atlante: Biomi II (Età 6–16) · Età Cosmica",
+  "quest.6D1B97539A845355.quest_desc": [
+    "Trova il bioma Spiral Kelp Forest (Starlight).",
     "La Bussola della Natura può indicarti la strada."
   ],
   "quest.63317FD6ED5CB233.title": "Età Divina",
@@ -9073,13 +9115,6 @@
     "Trova la struttura Monument (YUNG's Better Ocean Monuments).",
     "La Bussola dell'Esploratore può localizzarla."
   ],
-  "task.32007AA393699D0F.title": "Trova: Dimenticato Rovine",
-  "quest.31EBD6EBC4D92FBE.title": "Trova: Dimenticato Rovine",
-  "quest.31EBD6EBC4D92FBE.subtitle": "Luoghi Notevoli I (Età 1–5) · Età del Rame",
-  "quest.31EBD6EBC4D92FBE.quest_desc": [
-    "Trova la struttura Forgotten Ruins (Galosphere).",
-    "La Bussola dell'Esploratore può localizzarla."
-  ],
   "task.577C46E1E995000F.title": "Trova: Underwater Città",
   "quest.2886C7F1D6F1A9FB.title": "Trova: Underwater Città",
   "quest.2886C7F1D6F1A9FB.subtitle": "Luoghi Notevoli I (Età 1–5) · Età del Rame",
@@ -9122,6 +9157,13 @@
     "Trova la struttura Cinnabar Wire (Spelunkery).",
     "La Bussola dell'Esploratore può localizzarla."
   ],
+  "task.183F9428A3188D5E.title": "Trova: Rare Abandoned Castello Pillager",
+  "quest.100BAB9F9DCF2DE3.title": "Trova: Rare Abandoned Castello Pillager",
+  "quest.100BAB9F9DCF2DE3.subtitle": "Luoghi Notevoli I (Età 1–5) · Età del Rame",
+  "quest.100BAB9F9DCF2DE3.quest_desc": [
+    "Trova la struttura Rare Abandoned Castle Pillager (Trek).",
+    "La Bussola dell'Esploratore può localizzarla."
+  ],
   "quest.4EA6697D1A610D19.title": "Età del Bronzo",
   "quest.4EA6697D1A610D19.subtitle": "Luoghi Notevoli I (Età 1–5)",
   "quest.4EA6697D1A610D19.quest_desc": [
@@ -9150,20 +9192,6 @@
     "Trova la struttura Kousa Sanctum (Atmospheric).",
     "La Bussola dell'Esploratore può localizzarla."
   ],
-  "task.040D478E02E94E5E.title": "Trova: Drago Torre",
-  "quest.49E075DC4D2C04B7.title": "Trova: Drago Torre",
-  "quest.49E075DC4D2C04B7.subtitle": "Luoghi Notevoli I (Età 1–5) · Età del Bronzo",
-  "quest.49E075DC4D2C04B7.quest_desc": [
-    "Trova la struttura Dragon Tower (Bosses'Rise).",
-    "La Bussola dell'Esploratore può localizzarla."
-  ],
-  "task.0AF2F632FB0CAA44.title": "Trova: Sandworm Nido",
-  "quest.661B13E6FBB74529.title": "Trova: Sandworm Nido",
-  "quest.661B13E6FBB74529.subtitle": "Luoghi Notevoli I (Età 1–5) · Età del Bronzo",
-  "quest.661B13E6FBB74529.quest_desc": [
-    "Trova la struttura Sandworm Nest (Bosses'Rise).",
-    "La Bussola dell'Esploratore può localizzarla."
-  ],
   "task.52A27C490BC23240.title": "Trova: Abandoned Tempio (When Dungeons Arise)",
   "quest.0CE4AAD5766623C1.title": "Trova: Abandoned Tempio (When Dungeons Arise)",
   "quest.0CE4AAD5766623C1.subtitle": "Luoghi Notevoli I (Età 1–5) · Età del Bronzo",
@@ -9176,6 +9204,13 @@
   "quest.14EFCE35AFFB5D1B.subtitle": "Luoghi Notevoli I (Età 1–5) · Età del Bronzo",
   "quest.14EFCE35AFFB5D1B.quest_desc": [
     "Trova la struttura Bandit Towers (When Dungeons Arise).",
+    "La Bussola dell'Esploratore può localizzarla."
+  ],
+  "task.7DAD855A95E7C29E.title": "Trova: Infestato Tempio",
+  "quest.5AE0B2FC81114046.title": "Trova: Infestato Tempio",
+  "quest.5AE0B2FC81114046.subtitle": "Luoghi Notevoli I (Età 1–5) · Età del Bronzo",
+  "quest.5AE0B2FC81114046.quest_desc": [
+    "Trova la struttura Infested Temple (When Dungeons Arise).",
     "La Bussola dell'Esploratore può localizzarla."
   ],
   "task.4069F39B512907DE.title": "Trova: Bunker",
@@ -9204,6 +9239,13 @@
   "quest.1116D260E8182017.subtitle": "Luoghi Notevoli I (Età 1–5) · Età del Bronzo",
   "quest.1116D260E8182017.quest_desc": [
     "Trova la struttura Cell Maze (Bumblezone).",
+    "La Bussola dell'Esploratore può localizzarla."
+  ],
+  "task.3CBDD2F43FBD96EF.title": "Trova: Hive Tempio",
+  "quest.033E29642096618A.title": "Trova: Hive Tempio",
+  "quest.033E29642096618A.subtitle": "Luoghi Notevoli I (Età 1–5) · Età del Bronzo",
+  "quest.033E29642096618A.quest_desc": [
+    "Trova la struttura Hive Temple (Bumblezone).",
     "La Bussola dell'Esploratore può localizzarla."
   ],
   "quest.29045B845AB8DA9A.title": "Età del Ferro",
@@ -9320,13 +9362,6 @@
     "Trova la struttura Fortress (AdoraBuild: Structures).",
     "La Bussola dell'Esploratore può localizzarla."
   ],
-  "task.3D0B50098D48149B.title": "Trova: Pirate Avamposto",
-  "quest.0537B42B7759C202.title": "Trova: Pirate Avamposto",
-  "quest.0537B42B7759C202.subtitle": "Luoghi Notevoli II (Età 6–16) · Età Medievale",
-  "quest.0537B42B7759C202.quest_desc": [
-    "Trova la struttura Pirate Outpost (Aquamirae).",
-    "La Bussola dell'Esploratore può localizzarla."
-  ],
   "task.431BFBA85FA54083.title": "Trova: Brigantine",
   "quest.5B18A8F8D6731B66.title": "Trova: Brigantine",
   "quest.5B18A8F8D6731B66.subtitle": "Luoghi Notevoli II (Età 6–16) · Età Medievale",
@@ -9348,11 +9383,25 @@
     "Trova la struttura Stronghold (YUNG's Better Strongholds).",
     "La Bussola dell'Esploratore può localizzarla."
   ],
-  "task.247EFAB61F925716.title": "Trova: Underworld Arena",
-  "quest.04F993BE029870FA.title": "Trova: Underworld Arena",
-  "quest.04F993BE029870FA.subtitle": "Luoghi Notevoli II (Età 6–16) · Età Medievale",
-  "quest.04F993BE029870FA.quest_desc": [
-    "Trova la struttura Underworld Arena (Bosses'Rise).",
+  "task.72208B123498F753.title": "Trova: Mothership",
+  "quest.07E902570FC39626.title": "Trova: Mothership",
+  "quest.07E902570FC39626.subtitle": "Luoghi Notevoli II (Età 6–16) · Età Medievale",
+  "quest.07E902570FC39626.quest_desc": [
+    "Trova la struttura Mothership (BloxysStructures).",
+    "La Bussola dell'Esploratore può localizzarla."
+  ],
+  "task.05102DF84757B16E.title": "Trova: Illager Corsair",
+  "quest.61B84297684587F8.title": "Trova: Illager Corsair",
+  "quest.61B84297684587F8.subtitle": "Luoghi Notevoli II (Età 6–16) · Età Medievale",
+  "quest.61B84297684587F8.quest_desc": [
+    "Trova la struttura Illager Corsair (When Dungeons Arise).",
+    "La Bussola dell'Esploratore può localizzarla."
+  ],
+  "task.05E85D223F7578C8.title": "Trova: Corsair Corvette",
+  "quest.0541052D388F7B66.title": "Trova: Corsair Corvette",
+  "quest.0541052D388F7B66.subtitle": "Luoghi Notevoli II (Età 6–16) · Età Medievale",
+  "quest.0541052D388F7B66.quest_desc": [
+    "Trova la struttura Corsair Corvette (When Dungeons Arise: Seven Seas).",
     "La Bussola dell'Esploratore può localizzarla."
   ],
   "task.45D0C33666C964AA.title": "Trova: Blackstone Castello",
@@ -9383,20 +9432,20 @@
     "Trova la struttura Lava Arena (Formations Nether).",
     "La Bussola dell'Esploratore può localizzarla."
   ],
-  "task.18CF43B1805BD0EE.title": "Trova: Cittadella (Friends and Foes)",
-  "quest.52F93452D603226B.title": "Trova: Cittadella (Friends and Foes)",
-  "quest.52F93452D603226B.subtitle": "Luoghi Notevoli II (Età 6–16) · Età Medievale",
-  "quest.52F93452D603226B.quest_desc": [
-    "Trova la struttura Citadel (Friends and Foes).",
-    "La Bussola dell'Esploratore può localizzarla."
-  ],
   "quest.72E5C154CF00811D.title": "Età del Rinascimento",
   "quest.72E5C154CF00811D.subtitle": "Luoghi Notevoli II (Età 6–16)",
   "quest.72E5C154CF00811D.quest_desc": [
-    "Luoghi Notevoli II (Età 6–16): 7 missioni facoltative sbloccate nell'Età del Rinascimento.",
+    "Luoghi Notevoli II (Età 6–16): 8 missioni facoltative sbloccate nell'Età del Rinascimento.",
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.2D9B9BE2A1EF7D29.title": "Apri la sezione Età del Rinascimento",
+  "task.6CBBA441E3E57F81.title": "Trova: Arcano Biblioteca",
+  "quest.6A270D99D831A09B.title": "Trova: Arcano Biblioteca",
+  "quest.6A270D99D831A09B.subtitle": "Luoghi Notevoli II (Età 6–16) · Età del Rinascimento",
+  "quest.6A270D99D831A09B.quest_desc": [
+    "Trova la struttura Arcane Library (Ars Additions).",
+    "La Bussola dell'Esploratore può localizzarla."
+  ],
   "task.664C28A19459C936.title": "Trova: Nexus Torre",
   "quest.20B4AF4E2EA21128.title": "Trova: Nexus Torre",
   "quest.20B4AF4E2EA21128.subtitle": "Luoghi Notevoli II (Età 6–16) · Età del Rinascimento",
@@ -9481,24 +9530,10 @@
     "Trova la struttura Wrought Chamber (Mowzie's Mobs).",
     "La Bussola dell'Esploratore può localizzarla."
   ],
-  "quest.4F8385232A2630B2.title": "Età Elettrica",
-  "quest.4F8385232A2630B2.subtitle": "Luoghi Notevoli II (Età 6–16)",
-  "quest.4F8385232A2630B2.quest_desc": [
-    "Luoghi Notevoli II (Età 6–16): 1 missioni facoltative sbloccate nell'Età Elettrica.",
-    "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
-  ],
-  "task.0C450CB27F8685F4.title": "Apri la sezione Età Elettrica",
-  "task.025835239048F3E0.title": "Trova: Mossy Tempio",
-  "quest.1FED96B2B875955E.title": "Trova: Mossy Tempio",
-  "quest.1FED96B2B875955E.subtitle": "Luoghi Notevoli II (Età 6–16) · Età Elettrica",
-  "quest.1FED96B2B875955E.quest_desc": [
-    "Trova la struttura Mossy Temple (Legendary Monsters).",
-    "La Bussola dell'Esploratore può localizzarla."
-  ],
   "quest.221682E22C0F4805.title": "Età Atomica",
   "quest.221682E22C0F4805.subtitle": "Luoghi Notevoli II (Età 6–16)",
   "quest.221682E22C0F4805.quest_desc": [
-    "Luoghi Notevoli II (Età 6–16): 8 missioni facoltative sbloccate nell'Età Atomica.",
+    "Luoghi Notevoli II (Età 6–16): 7 missioni facoltative sbloccate nell'Età Atomica.",
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.64D20E5D63D4A80E.title": "Apri la sezione Età Atomica",
@@ -9516,39 +9551,11 @@
     "Trova la struttura Temple (AdoraBuild: Structures).",
     "La Bussola dell'Esploratore può localizzarla."
   ],
-  "task.0866281645DA3900.title": "Trova: Torre Plain",
-  "quest.498F9183E5877579.title": "Trova: Torre Plain",
-  "quest.498F9183E5877579.subtitle": "Luoghi Notevoli II (Età 6–16) · Età Atomica",
-  "quest.498F9183E5877579.quest_desc": [
-    "Trova la struttura Tower Plain (Born in Chaos).",
-    "La Bussola dell'Esploratore può localizzarla."
-  ],
-  "task.3E8C9BACA69E920E.title": "Trova: Torre (Born in Chaos)",
-  "quest.054E94ED2F713823.title": "Trova: Torre (Born in Chaos)",
-  "quest.054E94ED2F713823.subtitle": "Luoghi Notevoli II (Età 6–16) · Età Atomica",
-  "quest.054E94ED2F713823.quest_desc": [
-    "Trova la struttura Tower (Born in Chaos).",
-    "La Bussola dell'Esploratore può localizzarla."
-  ],
-  "task.54F3E74907443648.title": "Trova: Observation Torre",
-  "quest.508A3C5F755BA5AD.title": "Trova: Observation Torre",
-  "quest.508A3C5F755BA5AD.subtitle": "Luoghi Notevoli II (Età 6–16) · Età Atomica",
-  "quest.508A3C5F755BA5AD.quest_desc": [
-    "Trova la struttura Observation Tower (Born in Chaos).",
-    "La Bussola dell'Esploratore può localizzarla."
-  ],
   "task.662CE051ED7D3BD8.title": "Trova: Heavenly Challenger",
   "quest.15C48DCCEC31B7CE.title": "Trova: Heavenly Challenger",
   "quest.15C48DCCEC31B7CE.subtitle": "Luoghi Notevoli II (Età 6–16) · Età Atomica",
   "quest.15C48DCCEC31B7CE.quest_desc": [
     "Trova la struttura Heavenly Challenger (When Dungeons Arise).",
-    "La Bussola dell'Esploratore può localizzarla."
-  ],
-  "task.1B04ACB00E155E2C.title": "Trova: Center Gateway",
-  "quest.79ED148AECB7700A.title": "Trova: Center Gateway",
-  "quest.79ED148AECB7700A.subtitle": "Luoghi Notevoli II (Età 6–16) · Età Atomica",
-  "quest.79ED148AECB7700A.quest_desc": [
-    "Trova la struttura Center Gateway (Enderscape).",
     "La Bussola dell'Esploratore può localizzarla."
   ],
   "task.042410A3A5C6E6C2.title": "Trova: Relitto (Explorify)",
@@ -9558,10 +9565,31 @@
     "Trova la struttura Shipwreck (Explorify).",
     "La Bussola dell'Esploratore può localizzarla."
   ],
+  "task.7CE7A9364993A1C0.title": "Trova: Enderkeep Courtyard",
+  "quest.45EF8E68A356852E.title": "Trova: Enderkeep Courtyard",
+  "quest.45EF8E68A356852E.subtitle": "Luoghi Notevoli II (Età 6–16) · Età Atomica",
+  "quest.45EF8E68A356852E.quest_desc": [
+    "Trova la struttura Enderkeep Courtyard (Moog's End Structures).",
+    "La Bussola dell'Esploratore può localizzarla."
+  ],
+  "task.0ED00BDA4FBD0643.title": "Trova: Città (Minecraft)",
+  "quest.75EFB01CCFC171DC.title": "Trova: Città (Minecraft)",
+  "quest.75EFB01CCFC171DC.subtitle": "Luoghi Notevoli II (Età 6–16) · Età Atomica",
+  "quest.75EFB01CCFC171DC.quest_desc": [
+    "Trova la struttura City (Minecraft).",
+    "La Bussola dell'Esploratore può localizzarla."
+  ],
+  "task.360F624C48E68F75.title": "Trova: Castello (Nova Structures)",
+  "quest.0953117D31E8A90D.title": "Trova: Castello (Nova Structures)",
+  "quest.0953117D31E8A90D.subtitle": "Luoghi Notevoli II (Età 6–16) · Età Atomica",
+  "quest.0953117D31E8A90D.quest_desc": [
+    "Trova la struttura Castle (Nova Structures).",
+    "La Bussola dell'Esploratore può localizzarla."
+  ],
   "quest.6E17252F6A1B59F9.title": "Età Futuristica",
   "quest.6E17252F6A1B59F9.subtitle": "Luoghi Notevoli II (Età 6–16)",
   "quest.6E17252F6A1B59F9.quest_desc": [
-    "Luoghi Notevoli II (Età 6–16): 6 missioni facoltative sbloccate nell'Età Futuristica.",
+    "Luoghi Notevoli II (Età 6–16): 7 missioni facoltative sbloccate nell'Età Futuristica.",
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.7C1F13A50FB01F82.title": "Apri la sezione Età Futuristica",
@@ -9570,6 +9598,13 @@
   "quest.58CB89B6213D9987.subtitle": "Luoghi Notevoli II (Età 6–16) · Età Futuristica",
   "quest.58CB89B6213D9987.quest_desc": [
     "Trova la struttura Lunar Tower (Ad Astra).",
+    "La Bussola dell'Esploratore può localizzarla."
+  ],
+  "task.03427BDEDC4CC6FD.title": "Trova: Lunarian Villaggio",
+  "quest.50DDDBA3A0476DFC.title": "Trova: Lunarian Villaggio",
+  "quest.50DDDBA3A0476DFC.subtitle": "Luoghi Notevoli II (Età 6–16) · Età Futuristica",
+  "quest.50DDDBA3A0476DFC.quest_desc": [
+    "Trova la struttura Lunarian Village (Ad Astra).",
     "La Bussola dell'Esploratore può localizzarla."
   ],
   "task.42022FC3DA198EB2.title": "Trova: Moon Dungeon",
@@ -9610,7 +9645,7 @@
   "quest.0432392959EBF6B4.title": "Età Cosmica",
   "quest.0432392959EBF6B4.subtitle": "Luoghi Notevoli II (Età 6–16)",
   "quest.0432392959EBF6B4.quest_desc": [
-    "Luoghi Notevoli II (Età 6–16): 6 missioni facoltative sbloccate nell'Età Cosmica.",
+    "Luoghi Notevoli II (Età 6–16): 7 missioni facoltative sbloccate nell'Età Cosmica.",
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.772AFE8A479E127D.title": "Apri la sezione Età Cosmica",
@@ -9626,6 +9661,13 @@
   "quest.51FEAF0C1C41F323.subtitle": "Luoghi Notevoli II (Età 6–16) · Età Cosmica",
   "quest.51FEAF0C1C41F323.quest_desc": [
     "Trova la struttura Pygro Tower (Ad Astra).",
+    "La Bussola dell'Esploratore può localizzarla."
+  ],
+  "task.0CD4C009C774E9E3.title": "Trova: Pygro Villaggio",
+  "quest.4ADDF4F0DCF8C859.title": "Trova: Pygro Villaggio",
+  "quest.4ADDF4F0DCF8C859.subtitle": "Luoghi Notevoli II (Età 6–16) · Età Cosmica",
+  "quest.4ADDF4F0DCF8C859.quest_desc": [
+    "Trova la struttura Pygro Village (Ad Astra).",
     "La Bussola dell'Esploratore può localizzarla."
   ],
   "task.650A1148637685D2.title": "Trova: Gauntlet Arena",
@@ -9673,7 +9715,7 @@
   "quest.000D5BE89F657279.title": "Età dell'Oblio",
   "quest.000D5BE89F657279.subtitle": "Luoghi Notevoli II (Età 6–16)",
   "quest.000D5BE89F657279.quest_desc": [
-    "Luoghi Notevoli II (Età 6–16): 10 missioni facoltative sbloccate nell'Età dell'Oblio.",
+    "Luoghi Notevoli II (Età 6–16): 9 missioni facoltative sbloccate nell'Età dell'Oblio.",
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.228F6E0F0D9AA336.title": "Apri la sezione Età dell'Oblio",
@@ -9738,13 +9780,6 @@
   "quest.2D6CA9F3CACB99AF.subtitle": "Luoghi Notevoli II (Età 6–16) · Età dell'Oblio",
   "quest.2D6CA9F3CACB99AF.quest_desc": [
     "Trova la struttura Crypt Vault (Goety).",
-    "La Bussola dell'Esploratore può localizzarla."
-  ],
-  "task.3D4B7482F79429DF.title": "Trova: Catacombe (Weeping Angels)",
-  "quest.62453E53C681ACFC.title": "Trova: Catacombe (Weeping Angels)",
-  "quest.62453E53C681ACFC.subtitle": "Luoghi Notevoli II (Età 6–16) · Età dell'Oblio",
-  "quest.62453E53C681ACFC.quest_desc": [
-    "Trova la struttura Catacombs (Weeping Angels).",
     "La Bussola dell'Esploratore può localizzarla."
   ]
 }

@@ -573,267 +573,8 @@
       ]
     },
     {
-      "id": "70DBD45F601F0403",
-      "x": 2.0,
-      "y": 9.0,
-      "shape": "diamond",
-      "icon": {
-        "id": "minecraft:end_stone",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "0907750DA509C55C"
-      ],
-      "tasks": [
-        {
-          "id": "01D442AB80454E24",
-          "type": "biome",
-          "biome": "enderscape:celestial_grove"
-        }
-      ],
-      "rewards": [
-        {
-          "id": "72FE9728BE4DC5F2",
-          "type": "xp",
-          "xp": 45
-        },
-        {
-          "id": "7A2D56DCE2616BC0",
-          "type": "item",
-          "item": {
-            "id": "minecraft:shulker_shell",
-            "count": 1
-          }
-        }
-      ]
-    },
-    {
-      "id": "0443D83FE1373D62",
-      "x": 4.0,
-      "y": 9.0,
-      "shape": "diamond",
-      "icon": {
-        "id": "minecraft:end_stone",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "0907750DA509C55C"
-      ],
-      "tasks": [
-        {
-          "id": "716104BF33555A36",
-          "type": "biome",
-          "biome": "enderscape:corrupt_barrens"
-        }
-      ],
-      "rewards": [
-        {
-          "id": "383D4CCC4116A4E6",
-          "type": "xp",
-          "xp": 45
-        },
-        {
-          "id": "3B5806EB487BB712",
-          "type": "item",
-          "item": {
-            "id": "minecraft:shulker_shell",
-            "count": 1
-          }
-        }
-      ]
-    },
-    {
-      "id": "25A74B525683EE58",
-      "x": 6.0,
-      "y": 9.0,
-      "shape": "diamond",
-      "icon": {
-        "id": "minecraft:end_stone",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "0907750DA509C55C"
-      ],
-      "tasks": [
-        {
-          "id": "0BFFAA28893FBB6D",
-          "type": "biome",
-          "biome": "enderscape:magnia_crags"
-        }
-      ],
-      "rewards": [
-        {
-          "id": "5CD8A28CFD5F907D",
-          "type": "xp",
-          "xp": 45
-        },
-        {
-          "id": "4A1AAAC660AD1E66",
-          "type": "item",
-          "item": {
-            "id": "minecraft:echo_shard",
-            "count": 2
-          }
-        }
-      ]
-    },
-    {
-      "id": "6BA8D60EC3A58304",
-      "x": 8.0,
-      "y": 9.0,
-      "shape": "diamond",
-      "icon": {
-        "id": "minecraft:end_stone",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "0907750DA509C55C"
-      ],
-      "tasks": [
-        {
-          "id": "62D7BD0074453728",
-          "type": "biome",
-          "biome": "enderscape:veiled_woodlands"
-        }
-      ],
-      "rewards": [
-        {
-          "id": "4A7795B84ECF932D",
-          "type": "xp",
-          "xp": 45
-        },
-        {
-          "id": "18EB461680123FD6",
-          "type": "item",
-          "item": {
-            "id": "minecraft:chorus_fruit",
-            "count": 8
-          }
-        }
-      ]
-    },
-    {
-      "id": "470DD80E47124809",
-      "x": 10.0,
-      "y": 9.0,
-      "shape": "diamond",
-      "icon": {
-        "id": "minecraft:end_stone",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "0907750DA509C55C"
-      ],
-      "tasks": [
-        {
-          "id": "69817A9D153FC03D",
-          "type": "biome",
-          "biome": "enderscape:void_depths"
-        }
-      ],
-      "rewards": [
-        {
-          "id": "48E18E12C57D1829",
-          "type": "xp",
-          "xp": 45
-        },
-        {
-          "id": "7E72F650BDD557AC",
-          "type": "item",
-          "item": {
-            "id": "minecraft:shulker_shell",
-            "count": 1
-          }
-        }
-      ]
-    },
-    {
-      "id": "57728F8B0E9D6BD9",
-      "x": 12.0,
-      "y": 9.0,
-      "shape": "diamond",
-      "icon": {
-        "id": "minecraft:end_stone",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "0907750DA509C55C"
-      ],
-      "tasks": [
-        {
-          "id": "22109F8A9AC6EABC",
-          "type": "biome",
-          "biome": "enderscape:void_skies"
-        }
-      ],
-      "rewards": [
-        {
-          "id": "5D9565A8B35905A5",
-          "type": "xp",
-          "xp": 45
-        },
-        {
-          "id": "6E01F14E55D6E343",
-          "type": "item",
-          "item": {
-            "id": "mekanism:ingot_osmium",
-            "count": 6
-          }
-        }
-      ]
-    },
-    {
-      "id": "080D9CE77098943A",
-      "x": 14.0,
-      "y": 9.0,
-      "shape": "diamond",
-      "icon": {
-        "id": "minecraft:end_stone",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "0907750DA509C55C"
-      ],
-      "tasks": [
-        {
-          "id": "65EC9F2FDC10DB91",
-          "type": "biome",
-          "biome": "enderscape:void_sky_islands"
-        }
-      ],
-      "rewards": [
-        {
-          "id": "0BCEA7F68A294CC3",
-          "type": "xp",
-          "xp": 45
-        },
-        {
-          "id": "5D69702DB4A4F8CD",
-          "type": "item",
-          "item": {
-            "id": "mekanism:alloy_infused",
-            "count": 4
-          }
-        }
-      ]
-    },
-    {
       "id": "45017289BDA385B4",
-      "x": 16.0,
+      "x": 2.0,
       "y": 9.0,
       "shape": "diamond",
       "icon": {
@@ -870,7 +611,7 @@
     },
     {
       "id": "3B7417C2AB077E49",
-      "x": 18.0,
+      "x": 4.0,
       "y": 9.0,
       "shape": "diamond",
       "icon": {
@@ -901,6 +642,80 @@
           "item": {
             "id": "minecraft:shulker_shell",
             "count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "6D5B9EFC0B008611",
+      "x": 6.0,
+      "y": 9.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:end_stone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "0907750DA509C55C"
+      ],
+      "tasks": [
+        {
+          "id": "5F2CBF53642230D2",
+          "type": "biome",
+          "biome": "minecraft:small_end_islands"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0A4E868E23D66A54",
+          "type": "xp",
+          "xp": 45
+        },
+        {
+          "id": "6DFA3E5AEAB9B858",
+          "type": "item",
+          "item": {
+            "id": "mekanism:ingot_osmium",
+            "count": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "0F869538D7C78AF4",
+      "x": 8.0,
+      "y": 9.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:end_stone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "0907750DA509C55C"
+      ],
+      "tasks": [
+        {
+          "id": "49FF971D2BB26E1B",
+          "type": "biome",
+          "biome": "minecraft:the_end"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4A062BAB6DFA25E3",
+          "type": "xp",
+          "xp": 45
+        },
+        {
+          "id": "7CA5B880EE947A31",
+          "type": "item",
+          "item": {
+            "id": "minecraft:echo_shard",
+            "count": 2
           }
         }
       ]
@@ -1945,9 +1760,194 @@
       ]
     },
     {
+      "id": "46C1D15F0F184642",
+      "x": 2.0,
+      "y": 19.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "eternal_starlight:starlight_flower",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "469B88ABF0A2954C"
+      ],
+      "tasks": [
+        {
+          "id": "6587785FA1A38B35",
+          "type": "biome",
+          "biome": "eternal_starlight:permafrost_peaks"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4B04DBFB49CA5B68",
+          "type": "xp",
+          "xp": 51
+        },
+        {
+          "id": "34D665A0D376027F",
+          "type": "item",
+          "item": {
+            "id": "mekanism:alloy_infused",
+            "count": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "4C682B62F9F3500A",
+      "x": 4.0,
+      "y": 19.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "eternal_starlight:starlight_flower",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "469B88ABF0A2954C"
+      ],
+      "tasks": [
+        {
+          "id": "42B88F992E80826F",
+          "type": "biome",
+          "biome": "eternal_starlight:scarlet_forest"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "12879603CC1E49A9",
+          "type": "xp",
+          "xp": 51
+        },
+        {
+          "id": "225E66108364C85E",
+          "type": "item",
+          "item": {
+            "id": "minecraft:enchanted_golden_apple",
+            "count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "2B5F860E9E2ACBEA",
+      "x": 6.0,
+      "y": 19.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "eternal_starlight:starlight_flower",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "469B88ABF0A2954C"
+      ],
+      "tasks": [
+        {
+          "id": "41A58275420C30A2",
+          "type": "biome",
+          "biome": "eternal_starlight:shimmer_river"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0E39A0CDF92D65D8",
+          "type": "xp",
+          "xp": 51
+        },
+        {
+          "id": "042ACE4DEC6BCD59",
+          "type": "item",
+          "item": {
+            "id": "minecraft:netherite_scrap",
+            "count": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "185DF1B028F83D69",
+      "x": 8.0,
+      "y": 19.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "eternal_starlight:starlight_flower",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "469B88ABF0A2954C"
+      ],
+      "tasks": [
+        {
+          "id": "249F9CEF6C43C7CF",
+          "type": "biome",
+          "biome": "eternal_starlight:solaris_isles"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "274AE56D6FB31C4B",
+          "type": "xp",
+          "xp": 51
+        },
+        {
+          "id": "40B094D694FE528F",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:calorite_ingot",
+            "count": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "6D1B97539A845355",
+      "x": 10.0,
+      "y": 19.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "eternal_starlight:starlight_flower",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "469B88ABF0A2954C"
+      ],
+      "tasks": [
+        {
+          "id": "6D467BA979220315",
+          "type": "biome",
+          "biome": "eternal_starlight:spiral_kelp_forest"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "486D46D9568F2C9C",
+          "type": "xp",
+          "xp": 51
+        },
+        {
+          "id": "25244EC9B2E0D52F",
+          "type": "item",
+          "item": {
+            "id": "mekanism:alloy_infused",
+            "count": 6
+          }
+        }
+      ]
+    },
+    {
       "id": "63317FD6ED5CB233",
       "x": 0.0,
-      "y": 20.0,
+      "y": 22.0,
       "shape": "hexagon",
       "size": 1.25,
       "icon": {
@@ -1967,7 +1967,7 @@
     {
       "id": "63FEEDE2DB04B16B",
       "x": 2.0,
-      "y": 20.0,
+      "y": 22.0,
       "shape": "diamond",
       "icon": {
         "id": "minecraft:oak_sapling",
@@ -2004,7 +2004,7 @@
     {
       "id": "169A3087F4B5A0E3",
       "x": 4.0,
-      "y": 20.0,
+      "y": 22.0,
       "shape": "diamond",
       "icon": {
         "id": "minecraft:oak_sapling",
@@ -2041,7 +2041,7 @@
     {
       "id": "3609E22A39F795A5",
       "x": 0.0,
-      "y": 23.0,
+      "y": 25.0,
       "shape": "hexagon",
       "size": 1.25,
       "icon": {
@@ -2061,7 +2061,7 @@
     {
       "id": "62DD7478B0CA7869",
       "x": 2.0,
-      "y": 23.0,
+      "y": 25.0,
       "shape": "diamond",
       "icon": {
         "id": "minecraft:oak_sapling",
@@ -2098,7 +2098,7 @@
     {
       "id": "7A192CABE36FECAA",
       "x": 4.0,
-      "y": 23.0,
+      "y": 25.0,
       "shape": "diamond",
       "icon": {
         "id": "minecraft:oak_sapling",
@@ -2135,7 +2135,7 @@
     {
       "id": "1DCCAF2586C52ACD",
       "x": 0.0,
-      "y": 26.0,
+      "y": 28.0,
       "shape": "hexagon",
       "size": 1.25,
       "icon": {
@@ -2155,7 +2155,7 @@
     {
       "id": "16B81408D8A76E02",
       "x": 2.0,
-      "y": 26.0,
+      "y": 28.0,
       "shape": "diamond",
       "icon": {
         "id": "minecraft:oak_sapling",
@@ -2192,7 +2192,7 @@
     {
       "id": "69187BBB79013FC6",
       "x": 4.0,
-      "y": 26.0,
+      "y": 28.0,
       "shape": "diamond",
       "icon": {
         "id": "minecraft:oak_sapling",
@@ -2229,7 +2229,7 @@
     {
       "id": "6EB99AD6C6FFFA2A",
       "x": 0.0,
-      "y": 29.0,
+      "y": 31.0,
       "shape": "hexagon",
       "size": 1.25,
       "icon": {
@@ -2249,7 +2249,7 @@
     {
       "id": "2EE47D8CFCC74B21",
       "x": 2.0,
-      "y": 29.0,
+      "y": 31.0,
       "shape": "diamond",
       "icon": {
         "id": "minecraft:oak_sapling",

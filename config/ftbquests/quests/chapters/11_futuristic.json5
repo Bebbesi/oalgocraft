@@ -1087,9 +1087,47 @@
       ]
     },
     {
-      "id": "44DF1D968E39C9BF",
+      "id": "1703B79FCF792E0D",
       "x": 19.8,
       "y": 8.2,
+      "shape": "diamond",
+      "icon": {
+        "id": "compactmachines:personal_shrinking_device",
+        "count": 1
+      },
+      "size": 1.15,
+      "optional": true,
+      "dependencies": [
+        "2C5C6C380ABEFC45"
+      ],
+      "tasks": [
+        {
+          "id": "354DBDFCE3036098",
+          "type": "dimension",
+          "dimension": "compactmachines:compact_world"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1CFBCF17415BD472",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:desh_ingot",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "5D5B85CE7F46ABA4",
+          "type": "xp",
+          "xp": 210
+        }
+      ]
+    },
+    {
+      "id": "44DF1D968E39C9BF",
+      "x": 11.0,
+      "y": 10.4,
       "shape": "diamond",
       "icon": {
         "id": "deeperdarker:gloomslate",

@@ -18,7 +18,7 @@
       "shape": "hexagon",
       "size": 1.25,
       "icon": {
-        "id": "chemica:antimony_ingot",
+        "id": "createaddition:diamond_grit",
         "count": 1
       },
       "dependencies": [
@@ -32,597 +32,9 @@
       ]
     },
     {
-      "id": "59A73C185EB0DD13",
-      "x": 2.0,
-      "y": 0.0,
-      "shape": "circle",
-      "icon": {
-        "id": "chemica:antimony_ingot",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "28FB92608B188A16"
-      ],
-      "tasks": [
-        {
-          "id": "04F5D83B19A7C0FF",
-          "type": "item",
-          "item": {
-            "id": "chemica:antimony_ingot",
-            "count": 1
-          },
-          "count": 8,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "55E9E07A078D9EB3",
-          "type": "xp",
-          "xp": 23
-        },
-        {
-          "id": "3BE02DC3CC0EE780",
-          "type": "item",
-          "item": {
-            "id": "minecraft:diamond",
-            "count": 3
-          }
-        }
-      ]
-    },
-    {
-      "id": "6B5BC10CAA0B29DE",
-      "x": 4.0,
-      "y": 0.0,
-      "shape": "circle",
-      "icon": {
-        "id": "chemica:chromium_ingot",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "28FB92608B188A16"
-      ],
-      "tasks": [
-        {
-          "id": "534C5991912AD3A5",
-          "type": "item",
-          "item": {
-            "id": "chemica:chromium_ingot",
-            "count": 1
-          },
-          "count": 8,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "7852FBB7A3D98BB6",
-          "type": "xp",
-          "xp": 23
-        },
-        {
-          "id": "4E1874A622E37F0F",
-          "type": "item",
-          "item": {
-            "id": "minecraft:diamond",
-            "count": 3
-          }
-        }
-      ]
-    },
-    {
-      "id": "1D8E9FF862E4064C",
-      "x": 6.0,
-      "y": 0.0,
-      "shape": "circle",
-      "icon": {
-        "id": "chemica:cobalt_ingot",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "28FB92608B188A16"
-      ],
-      "tasks": [
-        {
-          "id": "67DA0660110F1AA5",
-          "type": "item",
-          "item": {
-            "id": "chemica:cobalt_ingot",
-            "count": 1
-          },
-          "count": 8,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "594E5F6D8B3F8C57",
-          "type": "xp",
-          "xp": 23
-        },
-        {
-          "id": "35D64B45577C5304",
-          "type": "item",
-          "item": {
-            "id": "minecraft:redstone",
-            "count": 16
-          }
-        }
-      ]
-    },
-    {
-      "id": "3B1B21F6E29D24EE",
-      "x": 8.0,
-      "y": 0.0,
-      "shape": "circle",
-      "icon": {
-        "id": "chemica:graphite_ingot",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "28FB92608B188A16"
-      ],
-      "tasks": [
-        {
-          "id": "3E8AFD11CA24FE97",
-          "type": "item",
-          "item": {
-            "id": "chemica:graphite_ingot",
-            "count": 1
-          },
-          "count": 8,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "39B8AD57D86AE1EF",
-          "type": "xp",
-          "xp": 23
-        },
-        {
-          "id": "46223A11DD3B0D56",
-          "type": "item",
-          "item": {
-            "id": "mekanism:ingot_steel",
-            "count": 6
-          }
-        }
-      ]
-    },
-    {
-      "id": "0C565739FFEA8E77",
-      "x": 10.0,
-      "y": 0.0,
-      "shape": "circle",
-      "icon": {
-        "id": "chemica:iridium_ingot",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "28FB92608B188A16"
-      ],
-      "tasks": [
-        {
-          "id": "62FBB83A09D42177",
-          "type": "item",
-          "item": {
-            "id": "chemica:iridium_ingot",
-            "count": 1
-          },
-          "count": 8,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "072A01B6BC68A295",
-          "type": "xp",
-          "xp": 23
-        },
-        {
-          "id": "669FE139D299CFD3",
-          "type": "item",
-          "item": {
-            "id": "minecraft:experience_bottle",
-            "count": 8
-          }
-        }
-      ]
-    },
-    {
-      "id": "1B9DA58BF2E7DDC3",
-      "x": 12.0,
-      "y": 0.0,
-      "shape": "circle",
-      "icon": {
-        "id": "chemica:magnesium_ingot",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "28FB92608B188A16"
-      ],
-      "tasks": [
-        {
-          "id": "3E277B0F95F48C3C",
-          "type": "item",
-          "item": {
-            "id": "chemica:magnesium_ingot",
-            "count": 1
-          },
-          "count": 8,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "166603218313B9B2",
-          "type": "xp",
-          "xp": 23
-        },
-        {
-          "id": "648E4440CCF502DA",
-          "type": "item",
-          "item": {
-            "id": "minecraft:golden_apple",
-            "count": 2
-          }
-        }
-      ]
-    },
-    {
-      "id": "38CE0C985ED02DA7",
-      "x": 14.0,
-      "y": 0.0,
-      "shape": "circle",
-      "icon": {
-        "id": "chemica:molybdenum_ingot",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "28FB92608B188A16"
-      ],
-      "tasks": [
-        {
-          "id": "2BB17B7382839572",
-          "type": "item",
-          "item": {
-            "id": "chemica:molybdenum_ingot",
-            "count": 1
-          },
-          "count": 8,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "6E1BACCB058647EE",
-          "type": "xp",
-          "xp": 23
-        },
-        {
-          "id": "7464C017783E4360",
-          "type": "item",
-          "item": {
-            "id": "minecraft:diamond",
-            "count": 3
-          }
-        }
-      ]
-    },
-    {
-      "id": "4FB9463C92C36538",
-      "x": 16.0,
-      "y": 0.0,
-      "shape": "circle",
-      "icon": {
-        "id": "chemica:nylon_ingot",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "28FB92608B188A16"
-      ],
-      "tasks": [
-        {
-          "id": "3EFF20B36B78FCE9",
-          "type": "item",
-          "item": {
-            "id": "chemica:nylon_ingot",
-            "count": 1
-          },
-          "count": 8,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "186137E6F13CFE2E",
-          "type": "xp",
-          "xp": 23
-        },
-        {
-          "id": "0E8856FB56B2E89A",
-          "type": "item",
-          "item": {
-            "id": "minecraft:redstone",
-            "count": 16
-          }
-        }
-      ]
-    },
-    {
-      "id": "39CD22C3B374C0F2",
-      "x": 18.0,
-      "y": 0.0,
-      "shape": "circle",
-      "icon": {
-        "id": "chemica:raw_antimony",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "28FB92608B188A16"
-      ],
-      "tasks": [
-        {
-          "id": "7D90732F9AACADDB",
-          "type": "item",
-          "item": {
-            "id": "chemica:raw_antimony",
-            "count": 1
-          },
-          "count": 8,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "23E50E7579DD9B79",
-          "type": "xp",
-          "xp": 23
-        },
-        {
-          "id": "010A4D5EA1BD6B9B",
-          "type": "item",
-          "item": {
-            "id": "minecraft:golden_apple",
-            "count": 2
-          }
-        }
-      ]
-    },
-    {
-      "id": "672EEBA1EBB5AE26",
-      "x": 20.0,
-      "y": 0.0,
-      "shape": "circle",
-      "icon": {
-        "id": "chemica:raw_chromite",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "28FB92608B188A16"
-      ],
-      "tasks": [
-        {
-          "id": "7EC5855735EA23AF",
-          "type": "item",
-          "item": {
-            "id": "chemica:raw_chromite",
-            "count": 1
-          },
-          "count": 8,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "15BA032639527AD5",
-          "type": "xp",
-          "xp": 23
-        },
-        {
-          "id": "0761EDDD8FE086E3",
-          "type": "item",
-          "item": {
-            "id": "minecraft:golden_apple",
-            "count": 2
-          }
-        }
-      ]
-    },
-    {
-      "id": "5378B97968F4911A",
-      "x": 2.0,
-      "y": 2.0,
-      "shape": "circle",
-      "icon": {
-        "id": "chemica:raw_cobalt",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "28FB92608B188A16"
-      ],
-      "tasks": [
-        {
-          "id": "354B27C654246C18",
-          "type": "item",
-          "item": {
-            "id": "chemica:raw_cobalt",
-            "count": 1
-          },
-          "count": 8,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "4EF713EEDDFD18D7",
-          "type": "xp",
-          "xp": 23
-        },
-        {
-          "id": "472FD2862FBFA909",
-          "type": "item",
-          "item": {
-            "id": "minecraft:experience_bottle",
-            "count": 8
-          }
-        }
-      ]
-    },
-    {
-      "id": "5558CBDC08FC8358",
-      "x": 4.0,
-      "y": 2.0,
-      "shape": "circle",
-      "icon": {
-        "id": "chemica:raw_molybdenum",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "28FB92608B188A16"
-      ],
-      "tasks": [
-        {
-          "id": "65EB845A4954BE33",
-          "type": "item",
-          "item": {
-            "id": "chemica:raw_molybdenum",
-            "count": 1
-          },
-          "count": 8,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "6A40309E7028DD70",
-          "type": "xp",
-          "xp": 23
-        },
-        {
-          "id": "2E12D583D0FF4B3A",
-          "type": "item",
-          "item": {
-            "id": "minecraft:diamond",
-            "count": 3
-          }
-        }
-      ]
-    },
-    {
-      "id": "7B54DF15B4F549E5",
-      "x": 6.0,
-      "y": 2.0,
-      "shape": "circle",
-      "icon": {
-        "id": "chemica:raw_tungsten",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "28FB92608B188A16"
-      ],
-      "tasks": [
-        {
-          "id": "73F776FE7D6A31F6",
-          "type": "item",
-          "item": {
-            "id": "chemica:raw_tungsten",
-            "count": 1
-          },
-          "count": 8,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "620DDF894413605F",
-          "type": "xp",
-          "xp": 23
-        },
-        {
-          "id": "7E05178C9F595348",
-          "type": "item",
-          "item": {
-            "id": "minecraft:redstone",
-            "count": 16
-          }
-        }
-      ]
-    },
-    {
-      "id": "7361B1BDC2A5E627",
-      "x": 8.0,
-      "y": 2.0,
-      "shape": "circle",
-      "icon": {
-        "id": "chemica:raw_vanadium",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "28FB92608B188A16"
-      ],
-      "tasks": [
-        {
-          "id": "5864BF9B65D25D6B",
-          "type": "item",
-          "item": {
-            "id": "chemica:raw_vanadium",
-            "count": 1
-          },
-          "count": 8,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "7027EC7D1C998870",
-          "type": "xp",
-          "xp": 23
-        },
-        {
-          "id": "69B379F20A130311",
-          "type": "item",
-          "item": {
-            "id": "minecraft:golden_apple",
-            "count": 2
-          }
-        }
-      ]
-    },
-    {
       "id": "17FB6CA8D055782C",
-      "x": 10.0,
-      "y": 2.0,
+      "x": 2.0,
+      "y": 0.0,
       "shape": "circle",
       "icon": {
         "id": "createaddition:diamond_grit",
@@ -663,8 +75,8 @@
     },
     {
       "id": "2EA4F0505F3C8EAF",
-      "x": 12.0,
-      "y": 2.0,
+      "x": 4.0,
+      "y": 0.0,
       "shape": "circle",
       "icon": {
         "id": "enderio:conductive_alloy_ingot",
@@ -705,8 +117,8 @@
     },
     {
       "id": "5DE938A8AF8C03BA",
-      "x": 14.0,
-      "y": 2.0,
+      "x": 6.0,
+      "y": 0.0,
       "shape": "circle",
       "icon": {
         "id": "enderio:dark_steel_ingot",
@@ -746,8 +158,512 @@
       ]
     },
     {
-      "id": "6B396366DF7F1C98",
+      "id": "2C2018BA0AE8E017",
+      "x": 8.0,
+      "y": 0.0,
+      "shape": "circle",
+      "icon": {
+        "id": "enderio:end_steel_ingot",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "28FB92608B188A16"
+      ],
+      "tasks": [
+        {
+          "id": "6D7115DBA0D7E030",
+          "type": "item",
+          "item": {
+            "id": "enderio:end_steel_ingot",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "78F31ACE4D80A50F",
+          "type": "xp",
+          "xp": 23
+        },
+        {
+          "id": "39641D8C28CECBCE",
+          "type": "item",
+          "item": {
+            "id": "minecraft:diamond",
+            "count": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "64D7DB0BAB79F63E",
+      "x": 10.0,
+      "y": 0.0,
+      "shape": "circle",
+      "icon": {
+        "id": "enderio:ender_crystal",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "28FB92608B188A16"
+      ],
+      "tasks": [
+        {
+          "id": "185DBB0AA60861F7",
+          "type": "item",
+          "item": {
+            "id": "enderio:ender_crystal",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "714F68F5E3C62A01",
+          "type": "xp",
+          "xp": 23
+        },
+        {
+          "id": "50AC38CBA14CD579",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_apple",
+            "count": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "5200929466EFB1F6",
+      "x": 12.0,
+      "y": 0.0,
+      "shape": "circle",
+      "icon": {
+        "id": "enderio:ender_crystal_powder",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "28FB92608B188A16"
+      ],
+      "tasks": [
+        {
+          "id": "3833C3885493180E",
+          "type": "item",
+          "item": {
+            "id": "enderio:ender_crystal_powder",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "5E9891C80A85322C",
+          "type": "xp",
+          "xp": 23
+        },
+        {
+          "id": "2C76C58A72859B5C",
+          "type": "item",
+          "item": {
+            "id": "minecraft:experience_bottle",
+            "count": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "5231C5C66D0A191E",
+      "x": 14.0,
+      "y": 0.0,
+      "shape": "circle",
+      "icon": {
+        "id": "enderio:energetic_alloy_ingot",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "28FB92608B188A16"
+      ],
+      "tasks": [
+        {
+          "id": "3E1AAF9487115E4B",
+          "type": "item",
+          "item": {
+            "id": "enderio:energetic_alloy_ingot",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4C6006D596BA2087",
+          "type": "xp",
+          "xp": 23
+        },
+        {
+          "id": "103768AE5E78021E",
+          "type": "item",
+          "item": {
+            "id": "minecraft:diamond",
+            "count": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "4C5DECF24022905F",
       "x": 16.0,
+      "y": 0.0,
+      "shape": "circle",
+      "icon": {
+        "id": "enderio:enticing_crystal",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "28FB92608B188A16"
+      ],
+      "tasks": [
+        {
+          "id": "6B6C6A9637C969D2",
+          "type": "item",
+          "item": {
+            "id": "enderio:enticing_crystal",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2FCB7B6D15C15C4B",
+          "type": "xp",
+          "xp": 23
+        },
+        {
+          "id": "6596D380BEB4701D",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_apple",
+            "count": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "66D85C9CA6B2A6E0",
+      "x": 18.0,
+      "y": 0.0,
+      "shape": "circle",
+      "icon": {
+        "id": "enderio:prescient_crystal",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "28FB92608B188A16"
+      ],
+      "tasks": [
+        {
+          "id": "5EF481C7D9CA0A75",
+          "type": "item",
+          "item": {
+            "id": "enderio:prescient_crystal",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "06086EA6AAFDBDFE",
+          "type": "xp",
+          "xp": 23
+        },
+        {
+          "id": "0B013F9DE656248A",
+          "type": "item",
+          "item": {
+            "id": "minecraft:redstone",
+            "count": 16
+          }
+        }
+      ]
+    },
+    {
+      "id": "2C8B867F275D34B4",
+      "x": 20.0,
+      "y": 0.0,
+      "shape": "circle",
+      "icon": {
+        "id": "enderio:pulsating_alloy_ingot",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "28FB92608B188A16"
+      ],
+      "tasks": [
+        {
+          "id": "17A5ED41122254C7",
+          "type": "item",
+          "item": {
+            "id": "enderio:pulsating_alloy_ingot",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "5C8A02EE0D313B76",
+          "type": "xp",
+          "xp": 23
+        },
+        {
+          "id": "72417792F79497A6",
+          "type": "item",
+          "item": {
+            "id": "minecraft:diamond",
+            "count": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "3E0C8571784E48F4",
+      "x": 2.0,
+      "y": 2.0,
+      "shape": "circle",
+      "icon": {
+        "id": "enderio:pulsating_crystal",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "28FB92608B188A16"
+      ],
+      "tasks": [
+        {
+          "id": "7954AA8E8858A74E",
+          "type": "item",
+          "item": {
+            "id": "enderio:pulsating_crystal",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "77F96532975DA600",
+          "type": "xp",
+          "xp": 23
+        },
+        {
+          "id": "7E5519348DF06BE7",
+          "type": "item",
+          "item": {
+            "id": "mekanism:ingot_steel",
+            "count": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "3DBC0C3E1CD09955",
+      "x": 4.0,
+      "y": 2.0,
+      "shape": "circle",
+      "icon": {
+        "id": "enderio:redstone_alloy_ingot",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "28FB92608B188A16"
+      ],
+      "tasks": [
+        {
+          "id": "78BF6434B32790F7",
+          "type": "item",
+          "item": {
+            "id": "enderio:redstone_alloy_ingot",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "49969C201A502E1D",
+          "type": "xp",
+          "xp": 23
+        },
+        {
+          "id": "7DE786838305F06A",
+          "type": "item",
+          "item": {
+            "id": "minecraft:diamond",
+            "count": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "1CFBDD111EE6F46F",
+      "x": 6.0,
+      "y": 2.0,
+      "shape": "circle",
+      "icon": {
+        "id": "enderio:soularium_ingot",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "28FB92608B188A16"
+      ],
+      "tasks": [
+        {
+          "id": "3C7908481FE33601",
+          "type": "item",
+          "item": {
+            "id": "enderio:soularium_ingot",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0948ECDCDE49865C",
+          "type": "xp",
+          "xp": 23
+        },
+        {
+          "id": "5E21393B6D36C5A4",
+          "type": "item",
+          "item": {
+            "id": "minecraft:redstone",
+            "count": 16
+          }
+        }
+      ]
+    },
+    {
+      "id": "708D7520CB0DA529",
+      "x": 8.0,
+      "y": 2.0,
+      "shape": "circle",
+      "icon": {
+        "id": "enderio:vibrant_alloy_ingot",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "28FB92608B188A16"
+      ],
+      "tasks": [
+        {
+          "id": "463D09F2000172B2",
+          "type": "item",
+          "item": {
+            "id": "enderio:vibrant_alloy_ingot",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "32D99B790A28111B",
+          "type": "xp",
+          "xp": 23
+        },
+        {
+          "id": "7B17ED0F69BA9475",
+          "type": "item",
+          "item": {
+            "id": "minecraft:experience_bottle",
+            "count": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "09D30F811DF90916",
+      "x": 10.0,
+      "y": 2.0,
+      "shape": "circle",
+      "icon": {
+        "id": "enderio:vibrant_crystal",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "28FB92608B188A16"
+      ],
+      "tasks": [
+        {
+          "id": "498F19FE78905DD7",
+          "type": "item",
+          "item": {
+            "id": "enderio:vibrant_crystal",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "39450B86D8A23017",
+          "type": "xp",
+          "xp": 23
+        },
+        {
+          "id": "11B0589E82C97C0A",
+          "type": "item",
+          "item": {
+            "id": "mekanism:ingot_steel",
+            "count": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "6B396366DF7F1C98",
+      "x": 12.0,
       "y": 2.0,
       "shape": "circle",
       "icon": {
@@ -788,8 +704,50 @@
       ]
     },
     {
+      "id": "6EF1FDF4BC847893",
+      "x": 14.0,
+      "y": 2.0,
+      "shape": "circle",
+      "icon": {
+        "id": "oritech:duratium_ingot",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "28FB92608B188A16"
+      ],
+      "tasks": [
+        {
+          "id": "7CD9FDAEDBE18335",
+          "type": "item",
+          "item": {
+            "id": "oritech:duratium_ingot",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "52327BB6A05B37B2",
+          "type": "xp",
+          "xp": 23
+        },
+        {
+          "id": "58C7A460FC65260C",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_apple",
+            "count": 2
+          }
+        }
+      ]
+    },
+    {
       "id": "0E769756AC8A7FB4",
-      "x": 18.0,
+      "x": 16.0,
       "y": 2.0,
       "shape": "circle",
       "icon": {
@@ -825,6 +783,48 @@
           "item": {
             "id": "mekanism:ingot_steel",
             "count": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "1CFF4497C1DEF15A",
+      "x": 18.0,
+      "y": 2.0,
+      "shape": "circle",
+      "icon": {
+        "id": "powah:crystal_niotic",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "28FB92608B188A16"
+      ],
+      "tasks": [
+        {
+          "id": "31DEFD700C1DCEAA",
+          "type": "item",
+          "item": {
+            "id": "powah:crystal_niotic",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "46728EFDAF7C18A6",
+          "type": "xp",
+          "xp": 23
+        },
+        {
+          "id": "044CF923D9D5E3BB",
+          "type": "item",
+          "item": {
+            "id": "minecraft:experience_bottle",
+            "count": 8
           }
         }
       ]
@@ -1018,92 +1018,8 @@
       ]
     },
     {
-      "id": "4071F0115587E187",
-      "x": 8.0,
-      "y": 5.0,
-      "shape": "circle",
-      "icon": {
-        "id": "enderscape:nebulite",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "2A4D285D1BB2C8D2"
-      ],
-      "tasks": [
-        {
-          "id": "272EF4A333F0634A",
-          "type": "item",
-          "item": {
-            "id": "enderscape:nebulite",
-            "count": 1
-          },
-          "count": 4,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "23FA2E0B7F25A11A",
-          "type": "xp",
-          "xp": 25
-        },
-        {
-          "id": "67EFFD51F435940C",
-          "type": "item",
-          "item": {
-            "id": "minecraft:shulker_shell",
-            "count": 1
-          }
-        }
-      ]
-    },
-    {
-      "id": "533A4E9E3302459B",
-      "x": 10.0,
-      "y": 5.0,
-      "shape": "circle",
-      "icon": {
-        "id": "enderscape:shadoline_ingot",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "2A4D285D1BB2C8D2"
-      ],
-      "tasks": [
-        {
-          "id": "6C3185C3E6DD0D8E",
-          "type": "item",
-          "item": {
-            "id": "enderscape:shadoline_ingot",
-            "count": 1
-          },
-          "count": 8,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "4733687D25AD4172",
-          "type": "xp",
-          "xp": 25
-        },
-        {
-          "id": "2D88D91B841F7DE4",
-          "type": "item",
-          "item": {
-            "id": "minecraft:shulker_shell",
-            "count": 1
-          }
-        }
-      ]
-    },
-    {
       "id": "307179F581AC52EE",
-      "x": 12.0,
+      "x": 8.0,
       "y": 5.0,
       "shape": "circle",
       "icon": {
@@ -1145,7 +1061,7 @@
     },
     {
       "id": "5345BA7DC95A50B0",
-      "x": 14.0,
+      "x": 10.0,
       "y": 5.0,
       "shape": "circle",
       "icon": {
@@ -1187,7 +1103,7 @@
     },
     {
       "id": "09DD3E3E432FAAC3",
-      "x": 16.0,
+      "x": 12.0,
       "y": 5.0,
       "shape": "circle",
       "icon": {
@@ -1223,6 +1139,90 @@
           "item": {
             "id": "minecraft:echo_shard",
             "count": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "1CD1A3AFC04A298A",
+      "x": 14.0,
+      "y": 5.0,
+      "shape": "circle",
+      "icon": {
+        "id": "mekanism:ingot_osmium",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "2A4D285D1BB2C8D2"
+      ],
+      "tasks": [
+        {
+          "id": "1DC7DEC1DF5D1A01",
+          "type": "item",
+          "item": {
+            "id": "mekanism:ingot_osmium",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "36189211353D208F",
+          "type": "xp",
+          "xp": 25
+        },
+        {
+          "id": "41718D90E44A0F73",
+          "type": "item",
+          "item": {
+            "id": "minecraft:chorus_fruit",
+            "count": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "3EB8CC6EC20566C8",
+      "x": 16.0,
+      "y": 5.0,
+      "shape": "circle",
+      "icon": {
+        "id": "mekanism:ingot_refined_glowstone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "2A4D285D1BB2C8D2"
+      ],
+      "tasks": [
+        {
+          "id": "78FBBE7D317572A5",
+          "type": "item",
+          "item": {
+            "id": "mekanism:ingot_refined_glowstone",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "680DBCB5ED6132D1",
+          "type": "xp",
+          "xp": 25
+        },
+        {
+          "id": "62F27D4545195429",
+          "type": "item",
+          "item": {
+            "id": "mekanism:alloy_infused",
+            "count": 4
           }
         }
       ]
@@ -1542,8 +1542,50 @@
       ]
     },
     {
-      "id": "007205EB9DC49620",
+      "id": "5EB85FE438F87978",
       "x": 16.0,
+      "y": 8.0,
+      "shape": "circle",
+      "icon": {
+        "id": "ae2:certus_quartz_dust",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "717BF911BB3E4093"
+      ],
+      "tasks": [
+        {
+          "id": "667168493D685053",
+          "type": "item",
+          "item": {
+            "id": "ae2:certus_quartz_dust",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1953E164B861DCD3",
+          "type": "xp",
+          "xp": 27
+        },
+        {
+          "id": "1DCAF33833EFF780",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:ostrum_ingot",
+            "count": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "007205EB9DC49620",
+      "x": 18.0,
       "y": 8.0,
       "shape": "circle",
       "icon": {
@@ -1585,7 +1627,7 @@
     },
     {
       "id": "4BDFC4DB2A0D3646",
-      "x": 18.0,
+      "x": 20.0,
       "y": 8.0,
       "shape": "circle",
       "icon": {
@@ -1621,48 +1663,6 @@
           "item": {
             "id": "ad_astra:ostrum_ingot",
             "count": 3
-          }
-        }
-      ]
-    },
-    {
-      "id": "118686B07450DCA8",
-      "x": 20.0,
-      "y": 8.0,
-      "shape": "circle",
-      "icon": {
-        "id": "chemica:titanium_ingot",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "717BF911BB3E4093"
-      ],
-      "tasks": [
-        {
-          "id": "58EF70FF6BE08092",
-          "type": "item",
-          "item": {
-            "id": "chemica:titanium_ingot",
-            "count": 1
-          },
-          "count": 8,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "0120AF05B52E8650",
-          "type": "xp",
-          "xp": 27
-        },
-        {
-          "id": "60B020F7771DB273",
-          "type": "item",
-          "item": {
-            "id": "minecraft:diamond",
-            "count": 4
           }
         }
       ]

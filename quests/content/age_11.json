@@ -1124,6 +1124,47 @@
       "shape": "diamond"
     },
     {
+      "key": "a11_frontier_extra_compactmachines_compact_world",
+      "title": "Chart Compact World",
+      "title_it": "Esplora il Mondo Compatto",
+      "subtitle": "Dimension · Futuristic Age",
+      "subtitle_it": "Dimensione · Età Futuristica",
+      "description": [
+        "Chart a safe landing or portal route to Compact World.",
+        "Bring oxygen, backup fuel, or recall scrolls before crossing."
+      ],
+      "description_it": [
+        "Traccia una rotta sicura verso il Mondo Compatto.",
+        "Porta ossigeno, scorte o pergamene di ritorno prima di partire."
+      ],
+      "category": "Dimensions",
+      "mandatory": false,
+      "depends_on": [
+        "a11_research"
+      ],
+      "icon": "compactmachines:personal_shrinking_device",
+      "tasks": [
+        {
+          "type": "dimension",
+          "title": "Travel to Compact World",
+          "title_it": "Raggiungi il Mondo Compatto",
+          "dimension": "compactmachines:compact_world"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "ad_astra:desh_ingot",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 210
+        }
+      ],
+      "shape": "diamond"
+    },
+    {
       "key": "a11_frontier_extra_deeperdarker_otherside",
       "title": "Chart the Otherside",
       "title_it": "Esplora l'Oltremondo",

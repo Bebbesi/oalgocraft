@@ -247,7 +247,7 @@ AGE_LOADOUT = {
         "sig_reward": ("minecraft:quartz", 16),
         "research_reward": ("minecraft:glowstone_dust", 16),
         "farm": ("minecraft:cake", 1, "Bake a royal cake", "Prepara una torta reale", "minecraft:golden_apple", 2),
-        "storage": ("waystones:waystone", 1, "Place a waystone", "Posiziona una pietra del ritorno", "waystones:return_scroll", 4),
+        "storage": ("waystones:andesite_waystone", 1, "Place a waystone", "Posiziona una pietra del ritorno", "waystones:return_scroll", 4),
         "automation": ("minecraft:comparator", 4, "Build redstone comparators", "Costruisci comparatori", "minecraft:blaze_powder", 8),
         "boss_icon": "minecraft:wither_skeleton_skull",
         "boss_reward": ("minecraft:diamond", 6),
@@ -431,6 +431,13 @@ DIMENSION_ICONS = {
     "bloxysstructures:adventure_realm": "minecraft:compass",
     "irons_spellbooks:pocket_dimension": "irons_spellbooks:wayward_compass",
     "ae2:spatial_storage": "ae2:sky_stone_block",
+    "twilightforest:twilight_forest": "twilightforest:arctic_fur_block",
+    "arphex:the_crawling": "arphex:abyssal_crystal",
+    "arphex:the_webrooms": "minecraft:cobweb",
+    "macabre:the_pit": "macabre:abhorrent_ore",
+    "macabre:limbo": "macabre:abhorrent_block",
+    "crimson_curse:drill": "minecraft:netherrack",
+    "compactmachines:compact_world": "compactmachines:personal_shrinking_device",
 }
 
 # Thematic exploration objectives for Ages without a dedicated primary dimension (keeps aNN_frontier keys stable).
@@ -495,6 +502,13 @@ DIMENSION_NAMES = {
     "ad_astra:glacio": ("Glacio", "Glacio"),
     "ad_astra:glacio_orbit": ("Glacio Orbit", "l'Orbita di Glacio"),
     "eternal_starlight:starlight": ("Eternal Starlight", "Eternal Starlight"),
+    "twilightforest:twilight_forest": ("the Twilight Forest", "la Foresta del Crepuscolo"),
+    "arphex:the_crawling": ("the Crawling", "il Crawling"),
+    "arphex:the_webrooms": ("the Webrooms", "le Stanze delle Ragnatele"),
+    "macabre:the_pit": ("the Pit", "la Fossa"),
+    "macabre:limbo": ("Limbo", "il Limbo"),
+    "crimson_curse:drill": ("the Crimson Drill", "la Trivella Cremisi"),
+    "compactmachines:compact_world": ("Compact World", "il Mondo Compatto"),
 }
 MAIN_DIM_NAMES = {
     4: ("The Bumblezone", "il Bumblezone"),

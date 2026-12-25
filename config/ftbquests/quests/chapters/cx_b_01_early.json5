@@ -100,12 +100,12 @@
       ]
     },
     {
-      "id": "55BBC30B2DCC437B",
+      "id": "5C246CBE80D929AB",
       "x": 6.0,
       "y": 0.0,
       "shape": "rsquare",
       "icon": {
-        "id": "minecraft:wooden_sword",
+        "id": "minecraft:gunpowder",
         "count": 1
       },
       "optional": true,
@@ -115,31 +115,99 @@
       ],
       "tasks": [
         {
-          "id": "399F9CFBAB74FAB0",
+          "id": "089DBD8DF7A45DB9",
           "type": "kill",
-          "entity": "rottencreatures:burned",
+          "entity": "minecraft:creeper",
           "value": 5
         }
       ],
       "rewards": [
         {
-          "id": "2C78A2C608290E03",
+          "id": "4EB3F0CC8B5FC25D",
           "type": "xp",
           "xp": 11
         },
         {
-          "id": "6A47AECFEFC9C7C5",
+          "id": "3D862CE9DB10F5DE",
           "type": "item",
           "item": {
-            "id": "minecraft:bread",
+            "id": "minecraft:coal",
             "count": 6
           }
         }
       ]
     },
     {
-      "id": "3D80B38CB296353B",
+      "id": "49E6BE26CDC4F1BA",
       "x": 8.0,
+      "y": 0.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "minecraft:rotten_flesh",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "386A99962A5C6DF5"
+      ],
+      "tasks": [
+        {
+          "id": "1B7A0A356A985970",
+          "type": "kill",
+          "entity": "minecraft:drowned",
+          "value": 5
+        }
+      ],
+      "rewards": [
+        {
+          "id": "52517A0D0113EEE8",
+          "type": "xp",
+          "xp": 11
+        }
+      ]
+    },
+    {
+      "id": "07675E9D7886E6D6",
+      "x": 10.0,
+      "y": 0.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "minecraft:book",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "386A99962A5C6DF5"
+      ],
+      "tasks": [
+        {
+          "id": "62496782AAA75702",
+          "type": "kill",
+          "entity": "minecraft:enderman",
+          "value": 5
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1F447916541C0142",
+          "type": "xp",
+          "xp": 11
+        },
+        {
+          "id": "7847B7D89B248C28",
+          "type": "item",
+          "item": {
+            "id": "minecraft:leather",
+            "count": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "21C6220EDDFE3FEE",
+      "x": 12.0,
       "y": 0.0,
       "shape": "rsquare",
       "icon": {
@@ -153,15 +221,15 @@
       ],
       "tasks": [
         {
-          "id": "385D58D0B575E5D4",
+          "id": "615E5289867A1D27",
           "type": "kill",
-          "entity": "species:bewereager",
+          "entity": "wildernature:termite",
           "value": 5
         }
       ],
       "rewards": [
         {
-          "id": "3681CDB7B2815C77",
+          "id": "0F4FA1288E89A2F0",
           "type": "xp",
           "xp": 11
         }
@@ -324,12 +392,12 @@
       ]
     },
     {
-      "id": "786435B328113FAC",
+      "id": "73153E076E9B996E",
       "x": 10.0,
       "y": 3.0,
       "shape": "rsquare",
       "icon": {
-        "id": "minecraft:gunpowder",
+        "id": "minecraft:stone_sword",
         "count": 1
       },
       "optional": true,
@@ -339,20 +407,20 @@
       ],
       "tasks": [
         {
-          "id": "737986982849E154",
+          "id": "2588AEADB58F8193",
           "type": "kill",
-          "entity": "creeperoverhaul:badlands_creeper",
+          "entity": "alexsmobs:guster",
           "value": 5
         }
       ],
       "rewards": [
         {
-          "id": "1408C1D4AC0E423D",
+          "id": "0FD02B1DB44D8301",
           "type": "xp",
           "xp": 14
         },
         {
-          "id": "63D06EA35AF8F9B4",
+          "id": "018A151F4CA091D6",
           "type": "item",
           "item": {
             "id": "minecraft:cooked_beef",
@@ -362,9 +430,243 @@
       ]
     },
     {
-      "id": "5EC366342EBBA566",
+      "id": "75BD3745F95932D2",
       "x": 12.0,
       "y": 3.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "minecraft:stone_sword",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "5A51A3BE4078BFF2"
+      ],
+      "tasks": [
+        {
+          "id": "1507DB359933D85E",
+          "type": "kill",
+          "entity": "alexsmobs:mimicube",
+          "value": 5
+        }
+      ],
+      "rewards": [
+        {
+          "id": "41DFF0843484B502",
+          "type": "xp",
+          "xp": 14
+        }
+      ]
+    },
+    {
+      "id": "0414AE0836AD82A3",
+      "x": 14.0,
+      "y": 3.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "minecraft:stone_sword",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "5A51A3BE4078BFF2"
+      ],
+      "tasks": [
+        {
+          "id": "07CD0B593AE00AA4",
+          "type": "kill",
+          "entity": "alexsmobs:murmur",
+          "value": 5
+        }
+      ],
+      "rewards": [
+        {
+          "id": "642970BDE431A811",
+          "type": "xp",
+          "xp": 14
+        },
+        {
+          "id": "0E872B59B1D11AE1",
+          "type": "item",
+          "item": {
+            "id": "minecraft:cooked_beef",
+            "count": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "0A30FE37C8756472",
+      "x": 16.0,
+      "y": 3.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "minecraft:stone_sword",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "5A51A3BE4078BFF2"
+      ],
+      "tasks": [
+        {
+          "id": "6401E9C01F978C5A",
+          "type": "kill",
+          "entity": "alexsmobs:rocky_roller",
+          "value": 5
+        }
+      ],
+      "rewards": [
+        {
+          "id": "38EF03C3B4410952",
+          "type": "xp",
+          "xp": 14
+        }
+      ]
+    },
+    {
+      "id": "5488137C6A9E3C1D",
+      "x": 18.0,
+      "y": 3.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "minecraft:stone_sword",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "5A51A3BE4078BFF2"
+      ],
+      "tasks": [
+        {
+          "id": "1F4EDEB44B0013CA",
+          "type": "kill",
+          "entity": "alexsmobs:skelewag",
+          "value": 5
+        }
+      ],
+      "rewards": [
+        {
+          "id": "5B6A681293B1FB64",
+          "type": "xp",
+          "xp": 14
+        },
+        {
+          "id": "7CE3F7D04E08D31A",
+          "type": "item",
+          "item": {
+            "id": "minecraft:honey_bottle",
+            "count": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "3EEC88F3C51556DE",
+      "x": 20.0,
+      "y": 3.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "minecraft:stone_sword",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "5A51A3BE4078BFF2"
+      ],
+      "tasks": [
+        {
+          "id": "2A19446BA41EE67E",
+          "type": "kill",
+          "entity": "alexsmobs:skreecher",
+          "value": 5
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1AE8B0AAE5D993FC",
+          "type": "xp",
+          "xp": 14
+        }
+      ]
+    },
+    {
+      "id": "4A7B27EA9721ADE8",
+      "x": 2.0,
+      "y": 5.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "minecraft:stone_sword",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "5A51A3BE4078BFF2"
+      ],
+      "tasks": [
+        {
+          "id": "207F0B2C29E0B006",
+          "type": "kill",
+          "entity": "alexsmobs:soul_vulture",
+          "value": 5
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6F7E1A53433560EB",
+          "type": "xp",
+          "xp": 14
+        },
+        {
+          "id": "43FCB10896673811",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_carrot",
+            "count": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "3BF3D5D96414BA4B",
+      "x": 4.0,
+      "y": 5.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "minecraft:stone_sword",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "5A51A3BE4078BFF2"
+      ],
+      "tasks": [
+        {
+          "id": "5CCC80F249B5BDCF",
+          "type": "kill",
+          "entity": "alexsmobs:straddler",
+          "value": 5
+        }
+      ],
+      "rewards": [
+        {
+          "id": "42676C45F8A3E20C",
+          "type": "xp",
+          "xp": 14
+        }
+      ]
+    },
+    {
+      "id": "5EC366342EBBA566",
+      "x": 6.0,
+      "y": 5.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:stone_sword",
@@ -388,13 +690,21 @@
           "id": "644FEA7B92E34C95",
           "type": "xp",
           "xp": 14
+        },
+        {
+          "id": "067B5462F4C5F4EC",
+          "type": "item",
+          "item": {
+            "id": "minecraft:coal",
+            "count": 8
+          }
         }
       ]
     },
     {
       "id": "075DCCBA5795F36D",
-      "x": 14.0,
-      "y": 3.0,
+      "x": 8.0,
+      "y": 5.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:stone_sword",
@@ -418,9 +728,107 @@
           "id": "24AA91E3085D339D",
           "type": "xp",
           "xp": 14
+        }
+      ]
+    },
+    {
+      "id": "39893BEE2DDA5546",
+      "x": 10.0,
+      "y": 5.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "minecraft:spider_eye",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "5A51A3BE4078BFF2"
+      ],
+      "tasks": [
+        {
+          "id": "389656F8326CF690",
+          "type": "kill",
+          "entity": "neapolitan:plantain_spider",
+          "value": 5
+        }
+      ],
+      "rewards": [
+        {
+          "id": "5628EF16F691684E",
+          "type": "xp",
+          "xp": 14
         },
         {
-          "id": "77A7A563554AF3B6",
+          "id": "1AA6C1E67F15CFAF",
+          "type": "item",
+          "item": {
+            "id": "minecraft:coal",
+            "count": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "2602E6FA491F59B8",
+      "x": 12.0,
+      "y": 5.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "minecraft:stone_sword",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "5A51A3BE4078BFF2"
+      ],
+      "tasks": [
+        {
+          "id": "6B06B5F410D782D0",
+          "type": "kill",
+          "entity": "quark:forgotten",
+          "value": 5
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6844C4A238228F66",
+          "type": "xp",
+          "xp": 14
+        }
+      ]
+    },
+    {
+      "id": "4EA1AE98750574AA",
+      "x": 14.0,
+      "y": 5.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "minecraft:stone_sword",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "5A51A3BE4078BFF2"
+      ],
+      "tasks": [
+        {
+          "id": "02E5A5B33093728E",
+          "type": "kill",
+          "entity": "supplementaries:plunderer",
+          "value": 5
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0ADA940A61379E1C",
+          "type": "xp",
+          "xp": 14
+        },
+        {
+          "id": "7EB6A71D4B3DA93B",
           "type": "item",
           "item": {
             "id": "minecraft:coal",
@@ -432,11 +840,11 @@
     {
       "id": "1A356F8C7E1861A5",
       "x": 0.0,
-      "y": 6.0,
+      "y": 8.0,
       "shape": "hexagon",
       "size": 1.25,
       "icon": {
-        "id": "minecraft:stone_sword",
+        "id": "minecraft:prismarine_crystals",
         "count": 1
       },
       "dependencies": [
@@ -450,77 +858,9 @@
       ]
     },
     {
-      "id": "2BE181519126B5DF",
-      "x": 2.0,
-      "y": 6.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "minecraft:stone_sword",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "1A356F8C7E1861A5"
-      ],
-      "tasks": [
-        {
-          "id": "5FC87B7C45B7560D",
-          "type": "kill",
-          "entity": "galosphere:berserker",
-          "value": 5
-        }
-      ],
-      "rewards": [
-        {
-          "id": "357AC1D52FB33D38",
-          "type": "xp",
-          "xp": 17
-        },
-        {
-          "id": "36D87D206A21F419",
-          "type": "item",
-          "item": {
-            "id": "minecraft:copper_ingot",
-            "count": 6
-          }
-        }
-      ]
-    },
-    {
-      "id": "0B5CC8614D16DC29",
-      "x": 4.0,
-      "y": 6.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "minecraft:stone_sword",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "1A356F8C7E1861A5"
-      ],
-      "tasks": [
-        {
-          "id": "5CBE501C107F5DCE",
-          "type": "kill",
-          "entity": "galosphere:preserved",
-          "value": 5
-        }
-      ],
-      "rewards": [
-        {
-          "id": "526966CA2D941322",
-          "type": "xp",
-          "xp": 17
-        }
-      ]
-    },
-    {
       "id": "0CA33D749E819499",
-      "x": 6.0,
-      "y": 6.0,
+      "x": 2.0,
+      "y": 8.0,
       "shape": "gear",
       "icon": {
         "id": "minecraft:prismarine_crystals",
@@ -558,8 +898,8 @@
     },
     {
       "id": "793D63FF99BAA920",
-      "x": 8.0,
-      "y": 6.0,
+      "x": 4.0,
+      "y": 8.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:stone_sword",
@@ -588,8 +928,8 @@
     },
     {
       "id": "730984DBAD1B2261",
-      "x": 10.0,
-      "y": 6.0,
+      "x": 6.0,
+      "y": 8.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:stone_sword",
@@ -625,9 +965,39 @@
       ]
     },
     {
+      "id": "7751F29A2300206A",
+      "x": 8.0,
+      "y": 8.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "minecraft:stone_sword",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1A356F8C7E1861A5"
+      ],
+      "tasks": [
+        {
+          "id": "688F6565343B157F",
+          "type": "kill",
+          "entity": "upgrade_aquatic:thrasher",
+          "value": 5
+        }
+      ],
+      "rewards": [
+        {
+          "id": "7C788C9D58378C22",
+          "type": "xp",
+          "xp": 17
+        }
+      ]
+    },
+    {
       "id": "6F5C358F074A330E",
       "x": 0.0,
-      "y": 9.0,
+      "y": 11.0,
       "shape": "hexagon",
       "size": 1.25,
       "icon": {
@@ -645,310 +1015,9 @@
       ]
     },
     {
-      "id": "06F2CDCB763D9218",
-      "x": 2.0,
-      "y": 9.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "minecraft:stone_sword",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "6F5C358F074A330E"
-      ],
-      "tasks": [
-        {
-          "id": "40D8D85DE1842AF2",
-          "type": "kill",
-          "entity": "block_factorys_bosses:crossbow_pirate",
-          "value": 5
-        }
-      ],
-      "rewards": [
-        {
-          "id": "0D23703CFFF8DC2D",
-          "type": "xp",
-          "xp": 20
-        },
-        {
-          "id": "6950EE9825B6938D",
-          "type": "item",
-          "item": {
-            "id": "mekanism:ingot_bronze",
-            "count": 4
-          }
-        }
-      ]
-    },
-    {
-      "id": "325D5191545C3E58",
-      "x": 4.0,
-      "y": 9.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "minecraft:stone_sword",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "6F5C358F074A330E"
-      ],
-      "tasks": [
-        {
-          "id": "291C6032C51ECC4A",
-          "type": "kill",
-          "entity": "block_factorys_bosses:dragon_guard_sword",
-          "value": 5
-        }
-      ],
-      "rewards": [
-        {
-          "id": "1539550F16E21DAB",
-          "type": "xp",
-          "xp": 20
-        }
-      ]
-    },
-    {
-      "id": "6A45B6AF0A1185CA",
-      "x": 6.0,
-      "y": 9.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "minecraft:bone",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "6F5C358F074A330E"
-      ],
-      "tasks": [
-        {
-          "id": "011651789963DCE3",
-          "type": "kill",
-          "entity": "block_factorys_bosses:flaming_skeleton_guard_sword",
-          "value": 5
-        }
-      ],
-      "rewards": [
-        {
-          "id": "2A10AC710FC78C56",
-          "type": "xp",
-          "xp": 20
-        },
-        {
-          "id": "0CBD56ACD042A504",
-          "type": "item",
-          "item": {
-            "id": "minecraft:emerald",
-            "count": 3
-          }
-        }
-      ]
-    },
-    {
-      "id": "228AC7D3B571D32E",
-      "x": 8.0,
-      "y": 9.0,
-      "shape": "gear",
-      "icon": {
-        "id": "minecraft:wither_skeleton_skull",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "6F5C358F074A330E"
-      ],
-      "size": 1.2,
-      "tasks": [
-        {
-          "id": "05A7DFA16E407325",
-          "type": "kill",
-          "entity": "block_factorys_bosses:infernal_dragon",
-          "value": 1
-        }
-      ],
-      "rewards": [
-        {
-          "id": "04B6845470737D5A",
-          "type": "xp_levels",
-          "xp_levels": 2
-        },
-        {
-          "id": "3B4C7F468039A3B5",
-          "type": "item",
-          "item": {
-            "id": "minecraft:emerald",
-            "count": 6
-          }
-        }
-      ]
-    },
-    {
-      "id": "44FE7997AE2F1251",
-      "x": 10.0,
-      "y": 9.0,
-      "shape": "gear",
-      "icon": {
-        "id": "minecraft:prismarine_crystals",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "6F5C358F074A330E"
-      ],
-      "size": 1.2,
-      "tasks": [
-        {
-          "id": "783F37855AB0A680",
-          "type": "kill",
-          "entity": "block_factorys_bosses:kraken",
-          "value": 1
-        }
-      ],
-      "rewards": [
-        {
-          "id": "5F2704BBAEE9D2A3",
-          "type": "xp_levels",
-          "xp_levels": 2
-        },
-        {
-          "id": "28501D8679B38181",
-          "type": "item",
-          "item": {
-            "id": "minecraft:ender_pearl",
-            "count": 4
-          }
-        }
-      ]
-    },
-    {
-      "id": "442A554A59B7940D",
-      "x": 12.0,
-      "y": 9.0,
-      "shape": "gear",
-      "icon": {
-        "id": "minecraft:wither_skeleton_skull",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "6F5C358F074A330E"
-      ],
-      "size": 1.2,
-      "tasks": [
-        {
-          "id": "13F02362EFD42F14",
-          "type": "kill",
-          "entity": "block_factorys_bosses:sandworm",
-          "value": 1
-        }
-      ],
-      "rewards": [
-        {
-          "id": "2EEC5EBD2677FF00",
-          "type": "xp_levels",
-          "xp_levels": 2
-        },
-        {
-          "id": "48382AA710E2A5E6",
-          "type": "item",
-          "item": {
-            "id": "minecraft:golden_apple",
-            "count": 2
-          }
-        }
-      ]
-    },
-    {
-      "id": "1F2994AEDDE0CAF0",
-      "x": 14.0,
-      "y": 9.0,
-      "shape": "gear",
-      "icon": {
-        "id": "minecraft:wither_skeleton_skull",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "6F5C358F074A330E"
-      ],
-      "size": 1.2,
-      "tasks": [
-        {
-          "id": "67B073657D56C716",
-          "type": "kill",
-          "entity": "block_factorys_bosses:underworld_knight",
-          "value": 1
-        }
-      ],
-      "rewards": [
-        {
-          "id": "5B6576B0912B6EEE",
-          "type": "xp_levels",
-          "xp_levels": 2
-        },
-        {
-          "id": "247484F16DECA525",
-          "type": "item",
-          "item": {
-            "id": "minecraft:golden_apple",
-            "count": 2
-          }
-        }
-      ]
-    },
-    {
-      "id": "4430ED5429D8EFB9",
-      "x": 16.0,
-      "y": 9.0,
-      "shape": "gear",
-      "icon": {
-        "id": "minecraft:wither_skeleton_skull",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "6F5C358F074A330E"
-      ],
-      "size": 1.2,
-      "tasks": [
-        {
-          "id": "67712B583F05522E",
-          "type": "kill",
-          "entity": "block_factorys_bosses:yeti",
-          "value": 1
-        }
-      ],
-      "rewards": [
-        {
-          "id": "37603A6B1562A6DD",
-          "type": "xp_levels",
-          "xp_levels": 2
-        },
-        {
-          "id": "6979D320F275797B",
-          "type": "item",
-          "item": {
-            "id": "minecraft:golden_apple",
-            "count": 2
-          }
-        }
-      ]
-    },
-    {
       "id": "5BE4DA09B55C0974",
-      "x": 18.0,
-      "y": 9.0,
+      "x": 2.0,
+      "y": 11.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:stone_sword",
@@ -986,7 +1055,7 @@
     {
       "id": "4867FB31818B0233",
       "x": 0.0,
-      "y": 12.0,
+      "y": 14.0,
       "shape": "hexagon",
       "size": 1.25,
       "icon": {
@@ -1006,7 +1075,7 @@
     {
       "id": "54F9FF91E5431681",
       "x": 2.0,
-      "y": 12.0,
+      "y": 14.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:iron_sword",
@@ -1044,7 +1113,7 @@
     {
       "id": "2CA01D36ED63CE85",
       "x": 4.0,
-      "y": 12.0,
+      "y": 14.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:iron_sword",
@@ -1074,10 +1143,10 @@
     {
       "id": "052FB97819230B40",
       "x": 6.0,
-      "y": 12.0,
+      "y": 14.0,
       "shape": "gear",
       "icon": {
-        "id": "minecraft:wither_skeleton_skull",
+        "id": "minecraft:book",
         "count": 1
       },
       "optional": true,
@@ -1113,10 +1182,10 @@
     {
       "id": "711CBDBA12EDF0CB",
       "x": 8.0,
-      "y": 12.0,
+      "y": 14.0,
       "shape": "gear",
       "icon": {
-        "id": "minecraft:wither_skeleton_skull",
+        "id": "minecraft:book",
         "count": 1
       },
       "optional": true,
@@ -1152,7 +1221,7 @@
     {
       "id": "554325E9A77C7B4B",
       "x": 10.0,
-      "y": 12.0,
+      "y": 14.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:iron_sword",
@@ -1190,10 +1259,10 @@
     {
       "id": "7F28DDF8DA89D216",
       "x": 12.0,
-      "y": 12.0,
+      "y": 14.0,
       "shape": "gear",
       "icon": {
-        "id": "minecraft:wither_skeleton_skull",
+        "id": "minecraft:book",
         "count": 1
       },
       "optional": true,
@@ -1229,7 +1298,7 @@
     {
       "id": "0B98A50495A204E4",
       "x": 14.0,
-      "y": 12.0,
+      "y": 14.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:iron_sword",
@@ -1265,12 +1334,42 @@
       ]
     },
     {
-      "id": "1AA8157D3A0A82BE",
+      "id": "7F305324B01DBD56",
       "x": 16.0,
-      "y": 12.0,
+      "y": 14.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "minecraft:iron_sword",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "4867FB31818B0233"
+      ],
+      "tasks": [
+        {
+          "id": "10F46197BF57F1A3",
+          "type": "kill",
+          "entity": "bloxysstructures:cowlin",
+          "value": 5
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6D56142FF11A5A78",
+          "type": "xp",
+          "xp": 23
+        }
+      ]
+    },
+    {
+      "id": "1AA8157D3A0A82BE",
+      "x": 18.0,
+      "y": 14.0,
       "shape": "gear",
       "icon": {
-        "id": "minecraft:wither_skeleton_skull",
+        "id": "minecraft:book",
         "count": 1
       },
       "optional": true,
@@ -1305,11 +1404,11 @@
     },
     {
       "id": "226392CEFCF7D32F",
-      "x": 18.0,
-      "y": 12.0,
+      "x": 20.0,
+      "y": 14.0,
       "shape": "gear",
       "icon": {
-        "id": "minecraft:wither_skeleton_skull",
+        "id": "minecraft:book",
         "count": 1
       },
       "optional": true,
@@ -1344,8 +1443,8 @@
     },
     {
       "id": "0CE8CBDFD87F8587",
-      "x": 20.0,
-      "y": 12.0,
+      "x": 2.0,
+      "y": 16.0,
       "shape": "gear",
       "icon": {
         "id": "minecraft:prismarine_crystals",
@@ -1383,8 +1482,8 @@
     },
     {
       "id": "622E38A2B5A65341",
-      "x": 2.0,
-      "y": 14.0,
+      "x": 4.0,
+      "y": 16.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:iron_sword",
@@ -1408,21 +1507,13 @@
           "id": "4BBF54A147970147",
           "type": "xp",
           "xp": 23
-        },
-        {
-          "id": "6AF63E94F551708B",
-          "type": "item",
-          "item": {
-            "id": "aether:zanite_gemstone",
-            "count": 2
-          }
         }
       ]
     },
     {
       "id": "3160E2BAF015AA9C",
-      "x": 4.0,
-      "y": 14.0,
+      "x": 6.0,
+      "y": 16.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:iron_sword",
@@ -1446,16 +1537,24 @@
           "id": "322173F416A8C1F6",
           "type": "xp",
           "xp": 23
+        },
+        {
+          "id": "39EDAD444784E528",
+          "type": "item",
+          "item": {
+            "id": "minecraft:iron_ingot",
+            "count": 6
+          }
         }
       ]
     },
     {
       "id": "12B9ABB47DABB05D",
-      "x": 6.0,
-      "y": 14.0,
+      "x": 8.0,
+      "y": 16.0,
       "shape": "gear",
       "icon": {
-        "id": "minecraft:wither_skeleton_skull",
+        "id": "minecraft:book",
         "count": 1
       },
       "optional": true,
@@ -1490,11 +1589,11 @@
     },
     {
       "id": "6B9145BE1B7CF57B",
-      "x": 8.0,
-      "y": 14.0,
+      "x": 10.0,
+      "y": 16.0,
       "shape": "gear",
       "icon": {
-        "id": "minecraft:wither_skeleton_skull",
+        "id": "minecraft:book",
         "count": 1
       },
       "optional": true,
@@ -1529,11 +1628,11 @@
     },
     {
       "id": "2915C3EF2B11485C",
-      "x": 10.0,
-      "y": 14.0,
+      "x": 12.0,
+      "y": 16.0,
       "shape": "gear",
       "icon": {
-        "id": "minecraft:wither_skeleton_skull",
+        "id": "minecraft:book",
         "count": 1
       },
       "optional": true,
@@ -1569,11 +1668,11 @@
     {
       "id": "6FAA41789F2684E3",
       "x": 0.0,
-      "y": 17.0,
+      "y": 19.0,
       "shape": "hexagon",
       "size": 1.25,
       "icon": {
-        "id": "minecraft:iron_sword",
+        "id": "minecraft:magma_cream",
         "count": 1
       },
       "dependencies": [
@@ -1587,358 +1686,9 @@
       ]
     },
     {
-      "id": "580D0FBD18431D52",
-      "x": 2.0,
-      "y": 17.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "minecraft:iron_sword",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "6FAA41789F2684E3"
-      ],
-      "tasks": [
-        {
-          "id": "6F44D679BBDB1CA4",
-          "type": "kill",
-          "entity": "aquamirae:anglerfish",
-          "value": 5
-        }
-      ],
-      "rewards": [
-        {
-          "id": "7F3CBD3660F34107",
-          "type": "xp",
-          "xp": 26
-        },
-        {
-          "id": "1891D8DDC2FB441C",
-          "type": "item",
-          "item": {
-            "id": "minecraft:quartz",
-            "count": 8
-          }
-        }
-      ]
-    },
-    {
-      "id": "6F9732ED2545D022",
-      "x": 4.0,
-      "y": 17.0,
-      "shape": "gear",
-      "icon": {
-        "id": "minecraft:wither_skeleton_skull",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "6FAA41789F2684E3"
-      ],
-      "size": 1.2,
-      "tasks": [
-        {
-          "id": "20D735A6F3430570",
-          "type": "kill",
-          "entity": "aquamirae:captain_cornelia",
-          "value": 1
-        }
-      ],
-      "rewards": [
-        {
-          "id": "176A4ECD852DA4BF",
-          "type": "xp_levels",
-          "xp_levels": 2
-        },
-        {
-          "id": "699AAD635A43870D",
-          "type": "item",
-          "item": {
-            "id": "minecraft:quartz",
-            "count": 16
-          }
-        }
-      ]
-    },
-    {
-      "id": "51F9482FF154E02F",
-      "x": 6.0,
-      "y": 17.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "minecraft:iron_sword",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "6FAA41789F2684E3"
-      ],
-      "tasks": [
-        {
-          "id": "7CFA134E88B43E89",
-          "type": "kill",
-          "entity": "legendary_monsters:ambusher",
-          "value": 5
-        }
-      ],
-      "rewards": [
-        {
-          "id": "526DCB145443ECE1",
-          "type": "xp",
-          "xp": 26
-        },
-        {
-          "id": "0FE95F88285D1ED7",
-          "type": "item",
-          "item": {
-            "id": "minecraft:blaze_powder",
-            "count": 3
-          }
-        }
-      ]
-    },
-    {
-      "id": "521EFC5340BF564A",
-      "x": 8.0,
-      "y": 17.0,
-      "shape": "gear",
-      "icon": {
-        "id": "minecraft:prismarine_crystals",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "6FAA41789F2684E3"
-      ],
-      "size": 1.2,
-      "tasks": [
-        {
-          "id": "4A67DA270C523831",
-          "type": "kill",
-          "entity": "legendary_monsters:ancient_guardian",
-          "value": 1
-        }
-      ],
-      "rewards": [
-        {
-          "id": "22B816A74EEA1333",
-          "type": "xp_levels",
-          "xp_levels": 2
-        },
-        {
-          "id": "529003A65462A7DE",
-          "type": "item",
-          "item": {
-            "id": "minecraft:netherite_scrap",
-            "count": 2
-          }
-        }
-      ]
-    },
-    {
-      "id": "13080F7164DD4714",
-      "x": 10.0,
-      "y": 17.0,
-      "shape": "gear",
-      "icon": {
-        "id": "minecraft:wither_skeleton_skull",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "6FAA41789F2684E3"
-      ],
-      "size": 1.2,
-      "tasks": [
-        {
-          "id": "5070A522364B5F89",
-          "type": "kill",
-          "entity": "legendary_monsters:cloud_golem",
-          "value": 1
-        }
-      ],
-      "rewards": [
-        {
-          "id": "70BE154DF2142B60",
-          "type": "xp_levels",
-          "xp_levels": 2
-        },
-        {
-          "id": "2E8A8AEE17D4CB16",
-          "type": "item",
-          "item": {
-            "id": "minecraft:glowstone_dust",
-            "count": 16
-          }
-        }
-      ]
-    },
-    {
-      "id": "0B0AEAE605D983A3",
-      "x": 12.0,
-      "y": 17.0,
-      "shape": "gear",
-      "icon": {
-        "id": "minecraft:wither_skeleton_skull",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "6FAA41789F2684E3"
-      ],
-      "size": 1.2,
-      "tasks": [
-        {
-          "id": "40E9AEE14FD2F718",
-          "type": "kill",
-          "entity": "legendary_monsters:frostbitten_golem",
-          "value": 1
-        }
-      ],
-      "rewards": [
-        {
-          "id": "5A274B520D7C31FB",
-          "type": "xp_levels",
-          "xp_levels": 2
-        },
-        {
-          "id": "074852B6D84394E5",
-          "type": "item",
-          "item": {
-            "id": "minecraft:netherite_scrap",
-            "count": 2
-          }
-        }
-      ]
-    },
-    {
-      "id": "2F08162B1EC26478",
-      "x": 14.0,
-      "y": 17.0,
-      "shape": "gear",
-      "icon": {
-        "id": "minecraft:wither_skeleton_skull",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "6FAA41789F2684E3"
-      ],
-      "size": 1.2,
-      "tasks": [
-        {
-          "id": "5EAC1209546BC457",
-          "type": "kill",
-          "entity": "legendary_monsters:posessed_paladin",
-          "value": 1
-        }
-      ],
-      "rewards": [
-        {
-          "id": "70BBA321022C1E21",
-          "type": "xp_levels",
-          "xp_levels": 2
-        },
-        {
-          "id": "580E3929701174A9",
-          "type": "item",
-          "item": {
-            "id": "mekanism:ingot_steel",
-            "count": 8
-          }
-        }
-      ]
-    },
-    {
-      "id": "0CD3B23480EB4A0F",
-      "x": 16.0,
-      "y": 17.0,
-      "shape": "gear",
-      "icon": {
-        "id": "minecraft:wither_skeleton_skull",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "6FAA41789F2684E3"
-      ],
-      "size": 1.2,
-      "tasks": [
-        {
-          "id": "71C641E2E8B1278A",
-          "type": "kill",
-          "entity": "legendary_monsters:the_obliterator",
-          "value": 1
-        }
-      ],
-      "rewards": [
-        {
-          "id": "77526D87A22962A5",
-          "type": "xp_levels",
-          "xp_levels": 2
-        },
-        {
-          "id": "4529599FCF98ABF7",
-          "type": "item",
-          "item": {
-            "id": "minecraft:quartz",
-            "count": 16
-          }
-        }
-      ]
-    },
-    {
-      "id": "6D2E12EE4779EDA7",
-      "x": 18.0,
-      "y": 17.0,
-      "shape": "gear",
-      "icon": {
-        "id": "minecraft:wither_skeleton_skull",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "6FAA41789F2684E3"
-      ],
-      "size": 1.2,
-      "tasks": [
-        {
-          "id": "5B6269D1DAA4FFBA",
-          "type": "kill",
-          "entity": "legendary_monsters:withered_abomination",
-          "value": 1
-        }
-      ],
-      "rewards": [
-        {
-          "id": "7D29965C514C3DD2",
-          "type": "xp_levels",
-          "xp_levels": 2
-        },
-        {
-          "id": "4EFA1015CBC71FD8",
-          "type": "item",
-          "item": {
-            "id": "minecraft:quartz",
-            "count": 16
-          }
-        }
-      ]
-    },
-    {
       "id": "488D0D88AF49C63E",
-      "x": 20.0,
-      "y": 17.0,
+      "x": 2.0,
+      "y": 19.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:magma_cream",
@@ -1962,12 +1712,50 @@
           "id": "009CD60E036B7101",
           "type": "xp",
           "xp": 26
+        },
+        {
+          "id": "4E5C328C02F52211",
+          "type": "item",
+          "item": {
+            "id": "minecraft:quartz",
+            "count": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "3DF1246E941CB4EF",
+      "x": 4.0,
+      "y": 19.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "minecraft:phantom_membrane",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "6FAA41789F2684E3"
+      ],
+      "tasks": [
+        {
+          "id": "1CC31DDDE1B7612C",
+          "type": "kill",
+          "entity": "minecraft:ghast",
+          "value": 5
+        }
+      ],
+      "rewards": [
+        {
+          "id": "04D1F3800E2AEDEA",
+          "type": "xp",
+          "xp": 26
         }
       ]
     },
     {
       "id": "6D652FCE124DD354",
-      "x": 2.0,
+      "x": 6.0,
       "y": 19.0,
       "shape": "gear",
       "icon": {
@@ -2006,7 +1794,7 @@
     },
     {
       "id": "6329C932C09F1405",
-      "x": 4.0,
+      "x": 8.0,
       "y": 19.0,
       "shape": "rsquare",
       "icon": {
@@ -2035,8 +1823,114 @@
       ]
     },
     {
+      "id": "5EC06BA7EBC5E4F4",
+      "x": 10.0,
+      "y": 19.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "minecraft:ender_pearl",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "6FAA41789F2684E3"
+      ],
+      "tasks": [
+        {
+          "id": "2D626C5850E39DEE",
+          "type": "kill",
+          "entity": "mutantmonsters:mutant_enderman",
+          "value": 5
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0B4A777969713599",
+          "type": "xp",
+          "xp": 26
+        },
+        {
+          "id": "48FC22DE32871ADB",
+          "type": "item",
+          "item": {
+            "id": "minecraft:netherite_scrap",
+            "count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "2B385262236F00FD",
+      "x": 12.0,
+      "y": 19.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "minecraft:iron_sword",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "6FAA41789F2684E3"
+      ],
+      "tasks": [
+        {
+          "id": "35D13AB38F633122",
+          "type": "kill",
+          "entity": "undergarden:denizen",
+          "value": 5
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2C17C4BC8DBDBC1C",
+          "type": "xp",
+          "xp": 26
+        }
+      ]
+    },
+    {
+      "id": "1DBA0A1F33CE92D9",
+      "x": 14.0,
+      "y": 19.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "minecraft:iron_sword",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "6FAA41789F2684E3"
+      ],
+      "tasks": [
+        {
+          "id": "223D8DF09737E364",
+          "type": "kill",
+          "entity": "undergarden:forgotten",
+          "value": 5
+        }
+      ],
+      "rewards": [
+        {
+          "id": "571E10A3ECBBA916",
+          "type": "xp",
+          "xp": 26
+        },
+        {
+          "id": "493BA6583BB82350",
+          "type": "item",
+          "item": {
+            "id": "minecraft:blaze_powder",
+            "count": 3
+          }
+        }
+      ]
+    },
+    {
       "id": "086625D4AC63ED47",
-      "x": 6.0,
+      "x": 16.0,
       "y": 19.0,
       "shape": "gear",
       "icon": {
@@ -2231,8 +2125,46 @@
       ]
     },
     {
-      "id": "757427C9A11BC9EC",
+      "id": "1F8607B00B7DB848",
       "x": 10.0,
+      "y": 22.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "minecraft:iron_sword",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "28879A624F89A791"
+      ],
+      "tasks": [
+        {
+          "id": "13B149CBA27A21A5",
+          "type": "kill",
+          "entity": "eidolon_repraised:necromancer",
+          "value": 5
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6CDF0DB15DE15EF4",
+          "type": "xp",
+          "xp": 29
+        },
+        {
+          "id": "187E6F7AC5ED924F",
+          "type": "item",
+          "item": {
+            "id": "minecraft:emerald",
+            "count": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "757427C9A11BC9EC",
+      "x": 12.0,
       "y": 22.0,
       "shape": "rsquare",
       "icon": {
@@ -2257,9 +2189,39 @@
           "id": "4A44B2596F637E1E",
           "type": "xp",
           "xp": 29
+        }
+      ]
+    },
+    {
+      "id": "1B3031427E80C069",
+      "x": 14.0,
+      "y": 22.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "minecraft:iron_sword",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "28879A624F89A791"
+      ],
+      "tasks": [
+        {
+          "id": "06876D832830B7D8",
+          "type": "kill",
+          "entity": "irons_spellbooks:archevoker",
+          "value": 5
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4BBBD7C721A9D185",
+          "type": "xp",
+          "xp": 29
         },
         {
-          "id": "70C1AC0C81A8269D",
+          "id": "1A206F27E473CCBA",
           "type": "item",
           "item": {
             "id": "minecraft:experience_bottle",
@@ -2270,7 +2232,7 @@
     },
     {
       "id": "1DB6A41C01FF1B63",
-      "x": 12.0,
+      "x": 16.0,
       "y": 22.0,
       "shape": "gear",
       "icon": {
@@ -2309,7 +2271,7 @@
     },
     {
       "id": "23B22A4D78A64E08",
-      "x": 14.0,
+      "x": 18.0,
       "y": 22.0,
       "shape": "gear",
       "icon": {
@@ -2353,7 +2315,7 @@
       "shape": "hexagon",
       "size": 1.25,
       "icon": {
-        "id": "minecraft:magma_cream",
+        "id": "minecraft:iron_sword",
         "count": 1
       },
       "dependencies": [
@@ -2367,46 +2329,8 @@
       ]
     },
     {
-      "id": "7D6AFE862E506982",
-      "x": 2.0,
-      "y": 25.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "minecraft:magma_cream",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "41F803B20409FB32"
-      ],
-      "tasks": [
-        {
-          "id": "04441ABAE7DCF978",
-          "type": "kill",
-          "entity": "create_things_and_misc:balloon_blaze",
-          "value": 5
-        }
-      ],
-      "rewards": [
-        {
-          "id": "4D1F405940ACF936",
-          "type": "xp",
-          "xp": 32
-        },
-        {
-          "id": "658DE6A2BDBEA947",
-          "type": "item",
-          "item": {
-            "id": "create:andesite_alloy",
-            "count": 6
-          }
-        }
-      ]
-    },
-    {
       "id": "03D358DB000089E4",
-      "x": 4.0,
+      "x": 2.0,
       "y": 25.0,
       "shape": "rsquare",
       "icon": {
@@ -2431,12 +2355,20 @@
           "id": "3007F02C5ABDFE47",
           "type": "xp",
           "xp": 32
+        },
+        {
+          "id": "31968E9B8E7150B9",
+          "type": "item",
+          "item": {
+            "id": "create:andesite_alloy",
+            "count": 6
+          }
         }
       ]
     },
     {
       "id": "274880A07367E850",
-      "x": 6.0,
+      "x": 4.0,
       "y": 25.0,
       "shape": "rsquare",
       "icon": {
@@ -2461,20 +2393,12 @@
           "id": "002A12BFCF554D44",
           "type": "xp",
           "xp": 32
-        },
-        {
-          "id": "35529984566230A0",
-          "type": "item",
-          "item": {
-            "id": "create:andesite_alloy",
-            "count": 6
-          }
         }
       ]
     },
     {
       "id": "2D27802106F043D1",
-      "x": 8.0,
+      "x": 6.0,
       "y": 25.0,
       "shape": "rsquare",
       "icon": {
@@ -2499,6 +2423,14 @@
           "id": "3196B16DBDED5C5F",
           "type": "xp",
           "xp": 32
+        },
+        {
+          "id": "2CD29ECF472CEF72",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_carrot",
+            "count": 8
+          }
         }
       ]
     }

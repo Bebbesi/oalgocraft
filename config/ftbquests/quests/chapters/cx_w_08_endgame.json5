@@ -1206,7 +1206,7 @@
       "shape": "hexagon",
       "size": 1.25,
       "icon": {
-        "id": "cataclysm:ignitium_upgrade_smithing_template",
+        "id": "cataclysm:belt_of_beginner",
         "count": 1
       },
       "dependencies": [
@@ -1220,8 +1220,49 @@
       ]
     },
     {
-      "id": "5196171D0B2AF959",
+      "id": "6C4E5003B425377C",
       "x": 2.0,
+      "y": 10.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "cataclysm:belt_of_beginner",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "0FD6BAD2DE522949"
+      ],
+      "tasks": [
+        {
+          "id": "6625D91AE524E08C",
+          "type": "item",
+          "item": {
+            "id": "cataclysm:belt_of_beginner",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2B7CEE2FC7C7A34B",
+          "type": "xp",
+          "xp": 34
+        },
+        {
+          "id": "355EA400856CCD6F",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:abyssal_ingot",
+            "count": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "5196171D0B2AF959",
+      "x": 4.0,
       "y": 10.0,
       "shape": "rsquare",
       "icon": {
@@ -1262,7 +1303,7 @@
     },
     {
       "id": "31EE1699B6C0B567",
-      "x": 4.0,
+      "x": 6.0,
       "y": 10.0,
       "shape": "rsquare",
       "icon": {
@@ -1303,7 +1344,7 @@
     },
     {
       "id": "29CF7AEF127E32E0",
-      "x": 6.0,
+      "x": 8.0,
       "y": 10.0,
       "shape": "rsquare",
       "icon": {
@@ -1343,8 +1384,49 @@
       ]
     },
     {
+      "id": "50E395D73B746066",
+      "x": 10.0,
+      "y": 10.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "cataclysm_spellbooks:abyss_spell_book",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "0FD6BAD2DE522949"
+      ],
+      "tasks": [
+        {
+          "id": "32A2A2B1074D8352",
+          "type": "item",
+          "item": {
+            "id": "cataclysm_spellbooks:abyss_spell_book",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4DB6A4B3830998F9",
+          "type": "xp",
+          "xp": 34
+        },
+        {
+          "id": "0E34C247B0878A53",
+          "type": "item",
+          "item": {
+            "id": "minecraft:enchanted_golden_apple",
+            "count": 1
+          }
+        }
+      ]
+    },
+    {
       "id": "2FB208C18EB6076F",
-      "x": 8.0,
+      "x": 12.0,
       "y": 10.0,
       "shape": "rsquare",
       "icon": {
@@ -1385,7 +1467,7 @@
     },
     {
       "id": "41348E88AB351C26",
-      "x": 10.0,
+      "x": 14.0,
       "y": 10.0,
       "shape": "rsquare",
       "icon": {
@@ -1426,7 +1508,7 @@
     },
     {
       "id": "41580EDBEB700091",
-      "x": 12.0,
+      "x": 16.0,
       "y": 10.0,
       "shape": "rsquare",
       "icon": {
@@ -1467,7 +1549,7 @@
     },
     {
       "id": "38D94B89158CA580",
-      "x": 14.0,
+      "x": 18.0,
       "y": 10.0,
       "shape": "rsquare",
       "icon": {
@@ -1508,7 +1590,7 @@
     },
     {
       "id": "03DE100D8765EC50",
-      "x": 16.0,
+      "x": 20.0,
       "y": 10.0,
       "shape": "rsquare",
       "icon": {
@@ -1549,8 +1631,8 @@
     },
     {
       "id": "5DF71C597EF016E8",
-      "x": 18.0,
-      "y": 10.0,
+      "x": 2.0,
+      "y": 12.0,
       "shape": "rsquare",
       "icon": {
         "id": "goety:ring_of_thirst",
@@ -1590,8 +1672,8 @@
     },
     {
       "id": "267359865507634F",
-      "x": 20.0,
-      "y": 10.0,
+      "x": 4.0,
+      "y": 12.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:abyssal_axe",
@@ -1631,7 +1713,7 @@
     },
     {
       "id": "66CE29AAB26FA935",
-      "x": 2.0,
+      "x": 6.0,
       "y": 12.0,
       "shape": "rsquare",
       "icon": {
@@ -1672,7 +1754,7 @@
     },
     {
       "id": "176D98E30CDB0AC2",
-      "x": 4.0,
+      "x": 8.0,
       "y": 12.0,
       "shape": "rsquare",
       "icon": {
@@ -1707,88 +1789,6 @@
           "item": {
             "id": "minecraft:enchanted_golden_apple",
             "count": 1
-          }
-        }
-      ]
-    },
-    {
-      "id": "52676991154A0A77",
-      "x": 6.0,
-      "y": 12.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "weeping_angels:plinth",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "0FD6BAD2DE522949"
-      ],
-      "tasks": [
-        {
-          "id": "23E322CE27C99460",
-          "type": "item",
-          "item": {
-            "id": "weeping_angels:plinth",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "0536CA96F3559F0B",
-          "type": "xp",
-          "xp": 34
-        },
-        {
-          "id": "286AC357EC0E8516",
-          "type": "item",
-          "item": {
-            "id": "minecraft:nether_star",
-            "count": 1
-          }
-        }
-      ]
-    },
-    {
-      "id": "6ED0E70B5F4C1865",
-      "x": 8.0,
-      "y": 12.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "weeping_angels:timey_wimey_detector",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "0FD6BAD2DE522949"
-      ],
-      "tasks": [
-        {
-          "id": "1E18558DFA2230F7",
-          "type": "item",
-          "item": {
-            "id": "weeping_angels:timey_wimey_detector",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "26077FE2D2394417",
-          "type": "xp",
-          "xp": 34
-        },
-        {
-          "id": "672717AE7D2FA0BE",
-          "type": "item",
-          "item": {
-            "id": "minecraft:echo_shard",
-            "count": 4
           }
         }
       ]
