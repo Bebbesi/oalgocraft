@@ -101,6 +101,7 @@ TARGET_CLASSES = [
     "com/Polarice3/Goety/common/blocks/GraveSoilBlock.class",
     "com/Polarice3/Goety/client/render/CorruptedBeamRenderer.class",
     "com/Polarice3/Goety/client/render/ApostleRenderer.class",
+    "com/Polarice3/Goety/client/render/layer/GoetyRenderLayer.class",
     "com/Polarice3/Goety/client/particles/SoulLeaderParticle.class",
     "com/Polarice3/Goety/client/particles/SoulLeaderCCParticle.class",
     "com/Polarice3/Goety/compat/patchouli/PatchouliLoaded.class",
@@ -126,6 +127,7 @@ public class PatchGoetyPerf {
     static final String GS = "com/Polarice3/Goety/common/blocks/GraveSoilBlock";
     static final String BEAM = "com/Polarice3/Goety/client/render/CorruptedBeamRenderer";
     static final String APOSTLE = "com/Polarice3/Goety/client/render/ApostleRenderer";
+    static final String RENDER_LAYER = "com/Polarice3/Goety/client/render/layer/GoetyRenderLayer";
     static final String SLP = "com/Polarice3/Goety/client/particles/SoulLeaderParticle";
     static final String SLCCP = "com/Polarice3/Goety/client/particles/SoulLeaderCCParticle";
     static final String PATCH_L = "com/Polarice3/Goety/compat/patchouli/PatchouliLoaded";
@@ -1047,7 +1049,25 @@ public class PatchGoetyPerf {
     static int patchSpiderDen(ClassNode cn, boolean checkOnly) {
         MethodNode m = findMethod(cn, "tick", "()V");
         require(m != null, "SpiderMotherDenBlockEntity.tick missing");
-        if (hasCall(m, "net/minecraft/world/entity/EntityDimensions", "makeBoundingBox")) return 0;
+        if (hasCall(m, "net/minecraft/world/entity/EntityDimensions", "makeBoundingBox")) {
+            // Also repair #3965 ABI mismatch: getGameRule(ServerLevel,GameRule,Z)Z -> (Level,GameRule,Object)Object
+            for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode mi
+                        && mi.owner.equals("com/Polarice3/Goety/utils/GoetyNbtHelper")
+                        && mi.name.equals("getGameRule")
+                        && mi.desc.equals("(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/gamerules/GameRule;Z)Z")) {
+                    if (checkOnly) return 1;
+                    m.instructions.insertBefore(mi, new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Boolean", "valueOf", "(Z)Ljava/lang/Boolean;", false));
+                    mi.desc = "(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/level/gamerules/GameRule;Ljava/lang/Object;)Ljava/lang/Object;";
+                    InsnList unbox = new InsnList();
+                    unbox.add(new TypeInsnNode(Opcodes.CHECKCAST, "java/lang/Boolean"));
+                    unbox.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/Boolean", "booleanValue", "()Z", false));
+                    m.instructions.insert(mi, unbox);
+                    return 1;
+                }
+            }
+            return 0;
+        }
         if (checkOnly) return 1;
 
         InsnList il = new InsnList();
@@ -1110,8 +1130,11 @@ public class PatchGoetyPerf {
         il.add(new FieldInsnNode(Opcodes.GETSTATIC, "net/minecraft/world/level/gamerules/GameRules", "SPAWN_MOBS",
                 "Lnet/minecraft/world/level/gamerules/GameRule;"));
         il.add(new InsnNode(Opcodes.ICONST_1));
+        il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Boolean", "valueOf", "(Z)Ljava/lang/Boolean;", false));
         il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "com/Polarice3/Goety/utils/GoetyNbtHelper", "getGameRule",
-                "(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/gamerules/GameRule;Z)Z", false));
+                "(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/level/gamerules/GameRule;Ljava/lang/Object;)Ljava/lang/Object;", false));
+        il.add(new TypeInsnNode(Opcodes.CHECKCAST, "java/lang/Boolean"));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/Boolean", "booleanValue", "()Z", false));
         il.add(new JumpInsnNode(Opcodes.IFEQ, lRet));
         // Roll count ONCE
         il.add(new VarInsnNode(Opcodes.ALOAD, 2));
@@ -2452,6 +2475,26 @@ public class PatchGoetyPerf {
         return 1;
     }
 
+    // 13. GoetyRenderLayer.submit: fix missing GoetyRenderState.partialTick:F -> Mth.frac(state.ageInTicks)
+    static int patchGoetyRenderLayer(ClassNode cn, boolean checkOnly) {
+        MethodNode m = findMethod(cn, "submit",
+                "(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILcom/Polarice3/Goety/client/render/GoetyRenderState;FF)V");
+        require(m != null, "GoetyRenderLayer.submit missing");
+        for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (n instanceof FieldInsnNode fi
+                    && fi.getOpcode() == Opcodes.GETFIELD
+                    && fi.owner.equals("com/Polarice3/Goety/client/render/GoetyRenderState")
+                    && fi.name.equals("partialTick")
+                    && fi.desc.equals("F")) {
+                if (checkOnly) return 1;
+                fi.name = "ageInTicks";
+                m.instructions.insert(fi, new MethodInsnNode(Opcodes.INVOKESTATIC, "net/minecraft/util/Mth", "frac", "(F)F", false));
+                return 1;
+            }
+        }
+        return 0;
+    }
+
     static int patchEntry(String entry, byte[] bytes, boolean checkOnly, Map<String, byte[]> out) throws Exception {
         ClassNode cn = readClass(bytes);
         int rc = switch (cn.name) {
@@ -2465,6 +2508,7 @@ public class PatchGoetyPerf {
             case GS -> patchGraveSoil(cn, checkOnly);
             case BEAM -> patchBeamRenderer(cn, checkOnly);
             case APOSTLE -> patchApostleRenderer(cn, checkOnly);
+            case RENDER_LAYER -> patchGoetyRenderLayer(cn, checkOnly);
             case SLP, SLCCP -> patchSoulLeader(cn, checkOnly);
             case PATCH_L -> patchPatchouliLoaded(cn, checkOnly);
             default -> throw new IllegalStateException("Unexpected class: " + cn.name);
