@@ -1052,5 +1052,11 @@
     },
     "com.klikli_dev.occultism.client.gui.storage.StorageRemoteGui": {
         "ignore": true
+    },
+    "com.brandon3055.draconicevolution.client.gui.EnergyCoreGui$Screen": {
+        "playerSideOnly": true
+    },
+    "com.supermartijn642.trashcans.screen.TrashCanWidgetContainerScreen": {
+        "ignore": true
     }
 }
