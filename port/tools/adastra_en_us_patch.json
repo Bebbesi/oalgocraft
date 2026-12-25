@@ -1,0 +1,17 @@
+{
+  "config.ad_astra.energyBarScale": "Energy bar scale",
+  "config.ad_astra.energyBarX": "Energy bar X",
+  "config.ad_astra.energyBarY": "Energy bar Y",
+  "config.ad_astra.jetSuitEnabled": "Jet suit enabled",
+  "config.ad_astra.links.curseforge": "CurseForge",
+  "config.ad_astra.links.discord": "Discord",
+  "config.ad_astra.links.github": "GitHub",
+  "config.ad_astra.links.modrinth": "Modrinth",
+  "config.ad_astra.oxygenBarScale": "Oxygen bar scale",
+  "config.ad_astra.oxygenBarX": "Oxygen bar X",
+  "config.ad_astra.oxygenBarY": "Oxygen bar Y",
+  "config.ad_astra.showGravityNormalizerArea": "Show gravity normalizer area",
+  "config.ad_astra.showOxygenDistributorArea": "Show oxygen distributor area",
+  "config.ad_astra.spaceMuffler": "Space muffler",
+  "config.ad_astra.volume": "Volume"
+}
