@@ -20,6 +20,7 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
     private static final Set<String> AD_ASTRA_HUD_MIXINS = Set.of(
             "com.oalgocraft.client.mixin.AdAstraParticlesMixin",
             "com.oalgocraft.client.mixin.AdAstraPlanetsScreenMixin",
+            "com.oalgocraft.client.mixin.AdAstraRecipesMixin",
             "com.oalgocraft.client.mixin.AdAstraRocketMixin",
             "com.oalgocraft.client.mixin.AdAstraSuitTankAccessor");
     private static final String SEEDGEN_GPU_FALLBACK_MIXIN = "com.oalgocraft.client.mixin.SeedGenGpuFallbackGuardMixin";

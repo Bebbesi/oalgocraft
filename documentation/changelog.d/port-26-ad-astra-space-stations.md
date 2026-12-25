@@ -1,0 +1,1 @@
+- **port-26:** Space stations of Ad Astra can be built again. The planet menu shows their cost, and its button works.
