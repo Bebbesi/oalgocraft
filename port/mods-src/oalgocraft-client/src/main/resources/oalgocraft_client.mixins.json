@@ -55,6 +55,7 @@
     "SeedGenGpuFallbackGuardMixin",
     "JeiAsyncStartThrottleMixin",
     "JeiPluginCallerPaceMixin",
+    "JeiCraftingStationsMixin",
     "EssenceVesselRendererMixin",
     "SectionOcclusionGraphMixin",
     "AdAstraEntityRenderersMixin",
