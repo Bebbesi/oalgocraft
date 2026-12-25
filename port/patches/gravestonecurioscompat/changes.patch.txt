@@ -1,0 +1,66 @@
+﻿diff --git a/build.gradle.kts b/build.gradle.kts
+index e912d2f..cd39a31 100644
+--- a/build.gradle.kts
++++ b/build.gradle.kts
+@@ -142,6 +142,11 @@ prism {
+                 requires("baguettelib")
+             }
+         }
++        version("26.4") {
++            neoforge {
++                loaderVersion = "26.4.0.32-beta"
++            }
++        }
+         version("26.3") {
+             neoforge {
+                 loaderVersion = "26.3.0.102"
+@@ -316,3 +321,17 @@ prism {
+         }
+     }
+ }
++
++subprojects {
++    if (path == ":gravestone-curios:26.4") {
++        plugins.withId("java") {
++            dependencies {
++                add("implementation", files(
++                    "C:/Users/User/Desktop/oalgo/ceramics-test/game/mods/gravestone-neoforge-1.0.42+26.4.jar",
++                    "C:/Users/User/Desktop/oalgo/ceramics-test/game/mods/Curios-Suite-26.4.jar",
++                    "C:/Users/User/Desktop/oalgo/ceramics-test/game/mods/baguettelib-26.4-NeoForge-2.0.8.jar"
++                ))
++            }
++        }
++    }
++}
+diff --git a/gradle/wrapper/gradle-wrapper.properties b/gradle/wrapper/gradle-wrapper.properties
+index c42672d..fb5199d 100644
+--- a/gradle/wrapper/gradle-wrapper.properties
++++ b/gradle/wrapper/gradle-wrapper.properties
+@@ -1,6 +1,6 @@
+ distributionBase=GRADLE_USER_HOME
+ distributionPath=wrapper/dists
+-distributionUrl=https\://services.gradle.org/distributions/gradle-9.7.1-bin.zip
++distributionUrl=https\://services.gradle.org/distributions/gradle-9.9.3-bin.zip
+ networkTimeout=10000
+ validateDistributionUrl=true
+ zipStoreBase=GRADLE_USER_HOME
+diff --git a/settings.gradle.kts b/settings.gradle.kts
+index 2f01e11..39a69f2 100644
+--- a/settings.gradle.kts
++++ b/settings.gradle.kts
+@@ -6,6 +6,7 @@ pluginManagement {
+         maven { url = uri("https://maven.fabricmc.net/") }
+         maven { url = uri("https://maven.neoforged.net/releases") }
+         maven { url = uri("https://repo.spongepowered.org/repository/maven-public/") }
++        maven { url = uri("https://nexus.gtnewhorizons.com/repository/public/") }
+     }
+ }
+ 
+@@ -25,6 +26,7 @@ prism {
+         version("1.20.1") { forge() }
+     }
+     mod("gravestone-curios") {
++        version("26.4") { neoforge() }
+         version("26.3") { neoforge() }
+         version("26.2") { neoforge() }
+         version("26.1") { neoforge() }
