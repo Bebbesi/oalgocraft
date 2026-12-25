@@ -255,3 +255,4 @@ key_key.advanced_ae.quantum_magnet_upgrade:key.keyboard.g:ALT
 key_key.advanced_ae.quantum_auto_stock_upgrade:key.keyboard.period:CONTROL
 key_key.advanced_ae.portable_workbench:key.keyboard.b:CONTROL
 key_key.advanced_ae.pick_craft:key.keyboard.n:ALT
+key_iris.keybind.toggleShaders:key.keyboard.f8
