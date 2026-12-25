@@ -796,7 +796,25 @@ public class PatchSlice08ClientQoL {
 
     // 14. chat_heads SkinTextureDownloaderMixin: null-check & close NativeImage blendedHead
     static int patchSkinDownloaderMixinClean(ClassNode cn) {
-        if (hasMethod(cn, "oalgo$registerHead", null)) return 0;
+        MethodNode existing = findMethod(cn, "oalgo$registerHead", null);
+        if (existing != null) {
+            int fixed = 0;
+            for (AbstractInsnNode n : existing.instructions.toArray()) {
+                if (n instanceof MethodInsnNode mi) {
+                    if ("com/mojang/blaze3d/systems/RenderSystem".equals(mi.owner)
+                            && "getSamplerCache".equals(mi.name)
+                            && "()Lcom/mojang/blaze3d/textures/SamplerCache;".equals(mi.desc)) {
+                        mi.desc = "()Lcom/mojang/blaze3d/systems/SamplerCache;";
+                        fixed++;
+                    } else if ("com/mojang/blaze3d/textures/SamplerCache".equals(mi.owner)
+                            && "getRepeat".equals(mi.name)) {
+                        mi.owner = "com/mojang/blaze3d/systems/SamplerCache";
+                        fixed++;
+                    }
+                }
+            }
+            return fixed;
+        }
         for (MethodNode mn : cn.methods) {
             AbstractInsnNode extCall = null;
             for (AbstractInsnNode n : mn.instructions.toArray()) {
@@ -896,9 +914,9 @@ public class PatchSlice08ClientQoL {
                     "(Ljava/util/function/Supplier;ILcom/mojang/renderpearl/api/GpuFormat;IIII)Lcom/mojang/renderpearl/api/textures/GpuTexture;", true);
             h.visitVarInsn(Opcodes.ASTORE, 6);
             h.visitMethodInsn(Opcodes.INVOKESTATIC, "com/mojang/blaze3d/systems/RenderSystem", "getSamplerCache",
-                    "()Lcom/mojang/blaze3d/textures/SamplerCache;", false);
+                    "()Lcom/mojang/blaze3d/systems/SamplerCache;", false);
             h.visitFieldInsn(Opcodes.GETSTATIC, "com/mojang/renderpearl/api/textures/FilterMode", "NEAREST", "Lcom/mojang/renderpearl/api/textures/FilterMode;");
-            h.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "com/mojang/blaze3d/textures/SamplerCache", "getRepeat",
+            h.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "com/mojang/blaze3d/systems/SamplerCache", "getRepeat",
                     "(Lcom/mojang/renderpearl/api/textures/FilterMode;)Lcom/mojang/renderpearl/api/textures/GpuSampler;", false);
             h.visitVarInsn(Opcodes.ASTORE, 7);
             h.visitTypeInsn(Opcodes.NEW, "net/minecraft/client/renderer/texture/TextureResources");
@@ -990,8 +1008,24 @@ public class PatchSlice08ClientQoL {
 
     // 15. chat_heads DownloadedPackSourceMixin: close Stream<PackResources> and each PackResources
     static int patchDownloadedPackSourceMixinClean(ClassNode cn) {
+        MethodNode existing = findMethod(cn, "oalgo$checkDisable", null);
+        if (existing != null) {
+            int fixed = 0;
+            for (AbstractInsnNode n : existing.instructions.toArray()) {
+                if (n instanceof FieldInsnNode fi && "dzwdz/chat_heads/ChatHeads".equals(fi.owner)
+                        && "LOGGER".equals(fi.name) && "Lorg/slf4j/Logger;".equals(fi.desc)) {
+                    fi.desc = "Lorg/apache/logging/log4j/Logger;";
+                    fixed++;
+                } else if (n instanceof MethodInsnNode mi && "org/slf4j/Logger".equals(mi.owner)
+                        && "info".equals(mi.name) && "(Ljava/lang/String;)V".equals(mi.desc)) {
+                    mi.owner = "org/apache/logging/log4j/Logger";
+                    fixed++;
+                }
+            }
+            return fixed;
+        }
         MethodNode mn = findMethod(cn, "chatheads$checkForDisableResource", null);
-        if (mn == null || hasMethod(cn, "oalgo$checkDisable", null)) return 0;
+        if (mn == null) return 0;
         mn.instructions.clear();
         mn.tryCatchBlocks.clear();
         mn.localVariables = null;
@@ -1059,9 +1093,9 @@ public class PatchSlice08ClientQoL {
         h.visitJumpInsn(Opcodes.IFNULL, rEnd);
         h.visitInsn(Opcodes.ICONST_1);
         h.visitFieldInsn(Opcodes.PUTSTATIC, "dzwdz/chat_heads/ChatHeads", "serverDisabledChatHeads", "Z");
-        h.visitFieldInsn(Opcodes.GETSTATIC, "dzwdz/chat_heads/ChatHeads", "LOGGER", "Lorg/slf4j/Logger;");
+        h.visitFieldInsn(Opcodes.GETSTATIC, "dzwdz/chat_heads/ChatHeads", "LOGGER", "Lorg/apache/logging/log4j/Logger;");
         h.visitLdcInsn("Chat Heads disabled by server request");
-        h.visitMethodInsn(Opcodes.INVOKEINTERFACE, "org/slf4j/Logger", "info", "(Ljava/lang/String;)V", true);
+        h.visitMethodInsn(Opcodes.INVOKEINTERFACE, "org/apache/logging/log4j/Logger", "info", "(Ljava/lang/String;)V", true);
         h.visitLabel(rEnd);
         h.visitFrame(Opcodes.F_APPEND, 1, new Object[]{"net/minecraft/server/packs/PackResources"}, 0, null);
         h.visitVarInsn(Opcodes.ALOAD, 4);

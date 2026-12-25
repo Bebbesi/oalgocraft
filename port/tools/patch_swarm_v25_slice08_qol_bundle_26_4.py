@@ -290,6 +290,22 @@ public class PatchSlice08QoLBundle {
             }
         }
         MethodNode rem = findMethod(cn, "removeChildLights", "()V");
+        if (rem != null && hasMethod(cn, "oalgo$removeIfLoaded", "(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)V")) {
+            MethodNode existing = findMethod(cn, "oalgo$removeIfLoaded", "(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)V");
+            for (AbstractInsnNode n : existing.instructions.toArray()) {
+                if (n instanceof FieldInsnNode fi && "net/xalcon/torchmaster/ModRegistry".equals(fi.owner)
+                        && "blockInvisibleLight".equals(fi.name) && "Ljava/util/function/Supplier;".equals(fi.desc)) {
+                    fi.desc = "Lnet/xalcon/torchmaster/platform/RegistryObject;";
+                    changed++;
+                } else if (n instanceof MethodInsnNode mi && "java/util/function/Supplier".equals(mi.owner)
+                        && "get".equals(mi.name) && "()Ljava/lang/Object;".equals(mi.desc)) {
+                    mi.setOpcode(Opcodes.INVOKEVIRTUAL);
+                    mi.owner = "net/xalcon/torchmaster/platform/RegistryObject";
+                    mi.itf = false;
+                    changed++;
+                }
+            }
+        }
         if (rem != null && !hasMethod(cn, "oalgo$removeIfLoaded", "(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)V")) {
             // Wrap getBlockState(pos) check via zero-frame helper on removeChildLights body
             boolean hasCall = false;
@@ -348,8 +364,8 @@ public class PatchSlice08QoLBundle {
                 h.visitVarInsn(Opcodes.ALOAD, 1);
                 h.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/level/Level", "getBlockState", "(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;", false);
                 h.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/level/block/state/BlockState", "getBlock", "()Lnet/minecraft/world/level/block/Block;", false);
-                h.visitFieldInsn(Opcodes.GETSTATIC, "net/xalcon/torchmaster/ModRegistry", "blockInvisibleLight", "Ljava/util/function/Supplier;");
-                h.visitMethodInsn(Opcodes.INVOKEINTERFACE, "java/util/function/Supplier", "get", "()Ljava/lang/Object;", true);
+                h.visitFieldInsn(Opcodes.GETSTATIC, "net/xalcon/torchmaster/ModRegistry", "blockInvisibleLight", "Lnet/xalcon/torchmaster/platform/RegistryObject;");
+                h.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "net/xalcon/torchmaster/platform/RegistryObject", "get", "()Ljava/lang/Object;", false);
                 h.visitJumpInsn(Opcodes.IF_ACMPNE, hEnd);
                 h.visitVarInsn(Opcodes.ALOAD, 0);
                 h.visitVarInsn(Opcodes.ALOAD, 1);
@@ -370,7 +386,33 @@ public class PatchSlice08QoLBundle {
     // 3. constructionstick ItemStick.hurtItem: applyComponents from ItemAccess back to stack
     static int patchItemStick(ClassNode cn) {
         MethodNode mn = findMethod(cn, "hurtItem", "(Lnet/minecraft/world/item/ItemStack;ILnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;)V");
-        if (mn == null || hasMethod(cn, "oalgo$drainEnergy", "(Lnet/minecraft/world/item/ItemStack;I)V")) return 0;
+        if (mn == null) return 0;
+        if (hasMethod(cn, "oalgo$drainEnergy", "(Lnet/minecraft/world/item/ItemStack;I)V")) {
+            int fixed = 0;
+            for (AbstractInsnNode n : mn.instructions.toArray()) {
+                if (n instanceof FieldInsnNode fi && "mrbysco/constructionstick/registry/ModDataComponents".equals(fi.owner)
+                        && "BATTERY_ENABLED".equals(fi.name) && "Ljava/util/function/Supplier;".equals(fi.desc)) {
+                    fi.desc = "Lnet/neoforged/neoforge/registries/DeferredHolder;";
+                    fixed++;
+                } else if (n instanceof MethodInsnNode mi && "java/util/function/Supplier".equals(mi.owner)
+                        && "get".equals(mi.name) && "()Ljava/lang/Object;".equals(mi.desc)) {
+                    mi.setOpcode(Opcodes.INVOKEVIRTUAL);
+                    mi.owner = "net/neoforged/neoforge/registries/DeferredHolder";
+                    mi.itf = false;
+                    fixed++;
+                } else if (n instanceof MethodInsnNode mi && "mrbysco/constructionstick/config/ConstructionConfig".equals(mi.owner)
+                        && "getStickProperties".equals(mi.name)
+                        && "(Ljava/lang/Object;)Lmrbysco/constructionstick/config/StickProperties;".equals(mi.desc)) {
+                    mi.desc = "(Lnet/minecraft/world/item/Item;)Lmrbysco/constructionstick/config/ConstructionConfig$StickProperties;";
+                    fixed++;
+                } else if (n instanceof MethodInsnNode mi && "mrbysco/constructionstick/config/StickProperties".equals(mi.owner)
+                        && "getBatteryUsage".equals(mi.name)) {
+                    mi.owner = "mrbysco/constructionstick/config/ConstructionConfig$StickProperties";
+                    fixed++;
+                }
+            }
+            return fixed;
+        }
         // Redirect inside hurtItem via zero-frame helper: replace OalgoEmptyItemAccess.forStack -> keep hurtItem super clean
         mn.instructions.clear();
         mn.tryCatchBlocks.clear();
@@ -378,8 +420,8 @@ public class PatchSlice08QoLBundle {
         Label lRet = new Label();
         mn.visitCode();
         mn.visitVarInsn(Opcodes.ALOAD, 1);
-        mn.visitFieldInsn(Opcodes.GETSTATIC, "mrbysco/constructionstick/registry/ModDataComponents", "BATTERY_ENABLED", "Ljava/util/function/Supplier;");
-        mn.visitMethodInsn(Opcodes.INVOKEINTERFACE, "java/util/function/Supplier", "get", "()Ljava/lang/Object;", true);
+        mn.visitFieldInsn(Opcodes.GETSTATIC, "mrbysco/constructionstick/registry/ModDataComponents", "BATTERY_ENABLED", "Lnet/neoforged/neoforge/registries/DeferredHolder;");
+        mn.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "net/neoforged/neoforge/registries/DeferredHolder", "get", "()Ljava/lang/Object;", false);
         mn.visitTypeInsn(Opcodes.CHECKCAST, "net/minecraft/core/component/DataComponentType");
         mn.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/item/ItemStack", "has", "(Lnet/minecraft/core/component/DataComponentType;)Z", false);
         mn.visitJumpInsn(Opcodes.IFEQ, lRet);
@@ -388,8 +430,8 @@ public class PatchSlice08QoLBundle {
         mn.visitJumpInsn(Opcodes.IFNE, lRet);
         mn.visitVarInsn(Opcodes.ALOAD, 1);
         mn.visitVarInsn(Opcodes.ALOAD, 0);
-        mn.visitMethodInsn(Opcodes.INVOKESTATIC, "mrbysco/constructionstick/config/ConstructionConfig", "getStickProperties", "(Ljava/lang/Object;)Lmrbysco/constructionstick/config/StickProperties;", false);
-        mn.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "mrbysco/constructionstick/config/StickProperties", "getBatteryUsage", "()I", false);
+        mn.visitMethodInsn(Opcodes.INVOKESTATIC, "mrbysco/constructionstick/config/ConstructionConfig", "getStickProperties", "(Lnet/minecraft/world/item/Item;)Lmrbysco/constructionstick/config/ConstructionConfig$StickProperties;", false);
+        mn.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "mrbysco/constructionstick/config/ConstructionConfig$StickProperties", "getBatteryUsage", "()I", false);
         mn.visitMethodInsn(Opcodes.INVOKESTATIC, cn.name, "oalgo$drainEnergy", "(Lnet/minecraft/world/item/ItemStack;I)V", false);
         mn.visitLabel(lRet);
         mn.visitFrame(Opcodes.F_NEW, 5, new Object[]{cn.name, "net/minecraft/world/item/ItemStack", Opcodes.INTEGER, "net/minecraft/world/entity/LivingEntity", "net/minecraft/world/entity/EquipmentSlot"}, 0, new Object[0]);
@@ -1937,7 +1979,18 @@ public class PatchSlice08QoLBundle {
         MethodNode mn = findMethod(cn, "lambda$handle$0", "(Lnet/neoforged/neoforge/network/handling/IPayloadContext;)V");
         if (mn == null) return 0;
         for (AbstractInsnNode n : mn.instructions.toArray()) {
-            if (n instanceof MethodInsnNode mi && "distanceToSqr".equals(mi.name)) return 0;
+            if (n instanceof MethodInsnNode mi && "distanceToSqr".equals(mi.name)) {
+                int fixed = 0;
+                for (AbstractInsnNode m : mn.instructions.toArray()) {
+                    if (m instanceof MethodInsnNode mm && "ironfurnaces/util/FurnaceSettings".equals(mm.owner)
+                            && "setSideSetting".equals(mm.name) && "(Lnet/minecraft/core/Direction;I)V".equals(mm.desc)) {
+                        mm.desc = "(Lnet/minecraft/core/Direction;I)I";
+                        mn.instructions.insert(m, new InsnNode(Opcodes.POP));
+                        fixed++;
+                    }
+                }
+                return fixed;
+            }
         }
         mn.instructions.clear();
         mn.tryCatchBlocks.clear();
@@ -2014,7 +2067,8 @@ public class PatchSlice08QoLBundle {
         mn.visitMethodInsn(Opcodes.INVOKESTATIC, "ironfurnaces/util/DirectionUtil", "fromId", "(I)Lnet/minecraft/core/Direction;", false);
         mn.visitVarInsn(Opcodes.ALOAD, 0);
         mn.visitFieldInsn(Opcodes.GETFIELD, cn.name, "set", "I");
-        mn.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "ironfurnaces/util/FurnaceSettings", "setSideSetting", "(Lnet/minecraft/core/Direction;I)V", false);
+        mn.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "ironfurnaces/util/FurnaceSettings", "setSideSetting", "(Lnet/minecraft/core/Direction;I)I", false);
+        mn.visitInsn(Opcodes.POP);
         mn.visitVarInsn(Opcodes.ALOAD, 5);
         mn.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "ironfurnaces/tileentity/furnaces/BlockIronFurnaceTileBase", "getLevel", "()Lnet/minecraft/world/level/Level;", false);
         mn.visitVarInsn(Opcodes.ALOAD, 3);
@@ -2129,7 +2183,19 @@ public class PatchSlice08QoLBundle {
     // 32. doubledoors Util.recursivelyOpenDoors: pass immutable, check ignoreOpenList, cap at 64, oBlock == block
     static int patchDoubleDoorsUtil(ClassNode cn) {
         MethodNode mn = findMethod(cn, "recursivelyOpenDoors", null);
-        if (mn == null || hasMethod(cn, "oalgo$sameBlock", "(Lnet/minecraft/world/level/block/Block;Lnet/minecraft/world/level/block/Block;)Z")) return 0;
+        if (mn == null) return 0;
+        if (hasMethod(cn, "oalgo$sameBlock", "(Lnet/minecraft/world/level/block/Block;Lnet/minecraft/world/level/block/Block;)Z")) {
+            int fixed = 0;
+            for (AbstractInsnNode n : mn.instructions.toArray()) {
+                if (n instanceof MethodInsnNode mi && "com/serilum/collective_common_neoforge/functions/BlockPosFunctions".equals(mi.owner)
+                        && "withinDistance".equals(mi.name) && "(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;I)Z".equals(mi.desc)) {
+                    mi.desc = "(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;I)Ljava/lang/Boolean;";
+                    mn.instructions.insert(n, new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/Boolean", "booleanValue", "()Z", false));
+                    fixed++;
+                }
+            }
+            return fixed;
+        }
         int changed = 0;
         // Guard: cap posToOpenList.size() < 64 via zero-frame helper replacing contains? Rewrite cleanly with F_NEW!
         // Match exact method descriptor first:
@@ -2191,7 +2257,8 @@ public class PatchSlice08QoLBundle {
         mn.visitVarInsn(Opcodes.ALOAD, 3);
         mn.visitVarInsn(Opcodes.ALOAD, 8);
         mn.visitFieldInsn(Opcodes.GETSTATIC, "com/serilum/doubledoors_common_neoforge/config/ConfigHandler", "recursiveOpeningMaxBlocksDistance", "I");
-        mn.visitMethodInsn(Opcodes.INVOKESTATIC, "com/serilum/collective_common_neoforge/functions/BlockPosFunctions", "withinDistance", "(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;I)Z", false);
+        mn.visitMethodInsn(Opcodes.INVOKESTATIC, "com/serilum/collective_common_neoforge/functions/BlockPosFunctions", "withinDistance", "(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;I)Ljava/lang/Boolean;", false);
+        mn.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "java/lang/Boolean", "booleanValue", "()Z", false);
         mn.visitJumpInsn(Opcodes.IFEQ, lNext);
         mn.visitVarInsn(Opcodes.ALOAD, 2);
         mn.visitVarInsn(Opcodes.ALOAD, 8);

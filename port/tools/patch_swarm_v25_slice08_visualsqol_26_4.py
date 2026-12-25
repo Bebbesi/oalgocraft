@@ -291,11 +291,63 @@ public class PatchSlice08VisualsQoL {
     }
 
     // 5. pingwheel LegacyMigrationHandler.migrateKeyMappings: safe parsing
+    static MethodNode buildParseMigratedKeyHelper() {
+        MethodNode h = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC,
+                "oalgo$parseMigratedKey",
+                "(Ljava/lang/String;)Lcom/mojang/blaze3d/platform/InputConstants$Key;", null, null);
+        h.visitCode();
+        h.visitVarInsn(Opcodes.ALOAD, 0);
+        h.visitLdcInsn(":");
+        h.visitInsn(Opcodes.ICONST_2);
+        h.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "java/lang/String", "split", "(Ljava/lang/String;I)[Ljava/lang/String;", false);
+        h.visitVarInsn(Opcodes.ASTORE, 1);
+        h.visitVarInsn(Opcodes.ALOAD, 1);
+        h.visitInsn(Opcodes.ARRAYLENGTH);
+        h.visitInsn(Opcodes.ICONST_2);
+        Label ok = new Label();
+        h.visitJumpInsn(Opcodes.IF_ICMPEQ, ok);
+        h.visitFieldInsn(Opcodes.GETSTATIC, "com/mojang/blaze3d/platform/InputConstants", "UNKNOWN",
+                "Lcom/mojang/blaze3d/platform/InputConstants$Key;");
+        h.visitInsn(Opcodes.ARETURN);
+        h.visitLabel(ok);
+        h.visitFrame(Opcodes.F_NEW, 2, new Object[]{"java/lang/String", "[Ljava/lang/String;"}, 0, new Object[0]);
+        Label ts = new Label(), te = new Label(), tc = new Label();
+        h.visitTryCatchBlock(ts, te, tc, "java/lang/IllegalArgumentException");
+        h.visitLabel(ts);
+        h.visitVarInsn(Opcodes.ALOAD, 1);
+        h.visitInsn(Opcodes.ICONST_1);
+        h.visitInsn(Opcodes.AALOAD);
+        h.visitMethodInsn(Opcodes.INVOKESTATIC, "com/mojang/blaze3d/platform/InputConstants", "getKey",
+                "(Ljava/lang/String;)Lcom/mojang/blaze3d/platform/InputConstants$Key;", false);
+        h.visitLabel(te);
+        h.visitInsn(Opcodes.ARETURN);
+        h.visitLabel(tc);
+        h.visitFrame(Opcodes.F_NEW, 2, new Object[]{"java/lang/String", "[Ljava/lang/String;"}, 1, new Object[]{"java/lang/IllegalArgumentException"});
+        h.visitInsn(Opcodes.POP);
+        h.visitFieldInsn(Opcodes.GETSTATIC, "com/mojang/blaze3d/platform/InputConstants", "UNKNOWN",
+                "Lcom/mojang/blaze3d/platform/InputConstants$Key;");
+        h.visitInsn(Opcodes.ARETURN);
+        h.visitMaxs(3, 2);
+        h.visitEnd();
+        return h;
+    }
+
     static int patchPingWheelMigration(ClassNode cn) {
         MethodNode mn = findMethod(cn, "migrateKeyMappings", "()V");
         if (mn == null) return 0;
+        boolean callsHelper = false;
         for (AbstractInsnNode n : mn.instructions.toArray()) {
-            if (n instanceof LdcInsnNode ldc && "key_key.ping-wheel.".equals(ldc.cst)) return 0;
+            if (n instanceof MethodInsnNode mi && "oalgo$parseMigratedKey".equals(mi.name)) {
+                callsHelper = true;
+                break;
+            }
+        }
+        if (callsHelper) {
+            if (!hasMethod(cn, "oalgo$parseMigratedKey", null)) {
+                cn.methods.add(buildParseMigratedKeyHelper());
+                return 1;
+            }
+            return 0;
         }
         if (hasMethod(cn, "oalgo$parseMigratedKey", null)) return 0;
         int changed = 0;
@@ -310,66 +362,24 @@ public class PatchSlice08VisualsQoL {
                 }
             } else if (n instanceof MethodInsnNode mi && "com/mojang/blaze3d/platform/InputConstants".equals(mi.owner)
                     && "getKey".equals(mi.name)) {
-                // Replace `line.split(":")[1]` + `InputConstants.getKey(keyString)` safely via helper!
                 AbstractInsnNode aLoad = prevReal(n);
                 AbstractInsnNode aStore = aLoad != null ? prevReal(aLoad) : null;
                 AbstractInsnNode aaload = aStore != null ? prevReal(aStore) : null;
                 AbstractInsnNode iconst1 = aaload != null ? prevReal(aaload) : null;
                 AbstractInsnNode splitCall = iconst1 != null ? prevReal(iconst1) : null;
                 if (splitCall instanceof MethodInsnNode sm && "split".equals(sm.name) && aaload.getOpcode() == Opcodes.AALOAD) {
-                    // Replace split(":")...[1] + getKey(...) with oalgo$parseMigratedKey(line), skip if null
                     AbstractInsnNode delim = prevReal(splitCall);
                     if (delim != null && delim.getOpcode() == Opcodes.LDC) {
                         mn.instructions.remove(delim);
                         mn.instructions.remove(splitCall);
                         mn.instructions.remove(iconst1);
                         mn.instructions.remove(aaload);
-                        mn.instructions.set(n, new MethodInsnNode(Opcodes.INVOKESTATIC, cn.name, "oalgo$parseMigratedKey",
-                                "(Ljava/lang/String;)Lcom/mojang/blaze3d/platform/InputConstants$Key;", false));
-                        // Wait: keyStore is right after n; null-check after it and continue loop!
-                        AbstractInsnNode keyStore = nextReal(n);
-                        if (keyStore instanceof VarInsnNode vk && vk.getOpcode() == Opcodes.ASTORE) {
-                            // Find loop-end goto / label? Safer: check `if (keyKey != null)` around setKey calls via helper!
-                            MethodNode h = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC,
-                                    "oalgo$parseMigratedKey",
-                                    "(Ljava/lang/String;)Lcom/mojang/blaze3d/platform/InputConstants$Key;", null, null);
-                            h.visitCode();
-                            h.visitVarInsn(Opcodes.ALOAD, 0);
-                            h.visitLdcInsn(":");
-                            h.visitInsn(Opcodes.ICONST_2);
-                            h.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "java/lang/String", "split", "(Ljava/lang/String;I)[Ljava/lang/String;", false);
-                            h.visitVarInsn(Opcodes.ASTORE, 1);
-                            h.visitVarInsn(Opcodes.ALOAD, 1);
-                            h.visitInsn(Opcodes.ARRAYLENGTH);
-                            h.visitInsn(Opcodes.ICONST_2);
-                            Label ok = new Label();
-                            h.visitJumpInsn(Opcodes.IF_ICMPEQ, ok);
-                            h.visitFieldInsn(Opcodes.GETSTATIC, "com/mojang/blaze3d/platform/InputConstants", "UNKNOWN",
-                                    "Lcom/mojang/blaze3d/platform/InputConstants$Key;");
-                            h.visitInsn(Opcodes.ARETURN);
-                            h.visitLabel(ok);
-                            h.visitFrame(Opcodes.F_APPEND, 1, new Object[]{"[Ljava/lang/String;"}, 0, null);
-                            Label ts = new Label(), te = new Label(), tc = new Label();
-                            h.visitTryCatchBlock(ts, te, tc, "java/lang/IllegalArgumentException");
-                            h.visitLabel(ts);
-                            h.visitVarInsn(Opcodes.ALOAD, 1);
-                            h.visitInsn(Opcodes.ICONST_1);
-                            h.visitInsn(Opcodes.AALOAD);
-                            h.visitMethodInsn(Opcodes.INVOKESTATIC, "com/mojang/blaze3d/platform/InputConstants", "getKey",
-                                    "(Ljava/lang/String;)Lcom/mojang/blaze3d/platform/InputConstants$Key;", false);
-                            h.visitLabel(te);
-                            h.visitInsn(Opcodes.ARETURN);
-                            h.visitLabel(tc);
-                            h.visitFrame(Opcodes.F_SAME1, 0, null, 1, new Object[]{"java/lang/IllegalArgumentException"});
-                            h.visitInsn(Opcodes.POP);
-                            h.visitFieldInsn(Opcodes.GETSTATIC, "com/mojang/blaze3d/platform/InputConstants", "UNKNOWN",
-                                    "Lcom/mojang/blaze3d/platform/InputConstants$Key;");
-                            h.visitInsn(Opcodes.ARETURN);
-                            h.visitMaxs(3, 2);
-                            h.visitEnd();
-                            cn.methods.add(h);
-                            changed++;
-                        }
+                        mi.setOpcode(Opcodes.INVOKESTATIC);
+                        mi.owner = cn.name;
+                        mi.name = "oalgo$parseMigratedKey";
+                        mi.desc = "(Ljava/lang/String;)Lcom/mojang/blaze3d/platform/InputConstants$Key;";
+                        cn.methods.add(buildParseMigratedKeyHelper());
+                        changed++;
                     }
                 }
             }
@@ -442,17 +452,28 @@ public class PatchSlice08VisualsQoL {
         return 0;
     }
 
-    // 8. trimmed ClientRegistryTagAppender: addTag & addOptionalTag self-recursion -> INVOKESPECIAL super
+    // 8. trimmed ClientRegistryTagAppender: addTag & addOptionalTag self-recursion -> INVOKESPECIAL super (exact ClientTagAppender return desc)
     static int patchTrimmedTagAppender(ClassNode cn) {
         int changed = 0;
+        String wrongDesc = "(Ldev/dhyces/trimmed/api/client/tag/ClientTagKey;)Ldev/dhyces/trimmed/api/data/client/tag/appenders/ClientRegistryTagAppender;";
+        String superDesc = "(Ldev/dhyces/trimmed/api/client/tag/ClientTagKey;)Ldev/dhyces/trimmed/api/data/client/tag/appenders/ClientTagAppender;";
         for (String mname : new String[]{"addTag", "addOptionalTag"}) {
-            MethodNode mn = findMethod(cn, mname, "(Ldev/dhyces/trimmed/api/client/tag/ClientTagKey;)Ldev/dhyces/trimmed/api/data/client/tag/appenders/ClientRegistryTagAppender;");
+            MethodNode mn = findMethod(cn, mname, wrongDesc);
             if (mn == null) continue;
             for (AbstractInsnNode n : mn.instructions.toArray()) {
-                if (n instanceof MethodInsnNode mi && mi.getOpcode() == Opcodes.INVOKEVIRTUAL
-                        && cn.name.equals(mi.owner) && mname.equals(mi.name)) {
+                if (n instanceof MethodInsnNode mi && mname.equals(mi.name)
+                        && ((mi.getOpcode() == Opcodes.INVOKEVIRTUAL && cn.name.equals(mi.owner))
+                            || (mi.getOpcode() == Opcodes.INVOKESPECIAL && cn.superName.equals(mi.owner) && wrongDesc.equals(mi.desc)))) {
                     mi.setOpcode(Opcodes.INVOKESPECIAL);
                     mi.owner = cn.superName;
+                    mi.desc = superDesc;
+                    AbstractInsnNode ret = nextReal(n);
+                    if (ret != null && ret.getOpcode() == Opcodes.ARETURN) {
+                        InsnList fix = new InsnList();
+                        fix.add(new InsnNode(Opcodes.POP));
+                        fix.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                        mn.instructions.insert(n, fix);
+                    }
                     changed++;
                 }
             }
