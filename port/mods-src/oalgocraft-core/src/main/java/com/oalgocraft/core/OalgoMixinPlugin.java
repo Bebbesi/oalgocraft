@@ -18,14 +18,14 @@ public final class OalgoMixinPlugin implements IMixinConfigPlugin {
             ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES;
 
     static final Set<String> OPTIONAL_MIXINS = Set.of(
+            "com.oalgocraft.core.mixin.SourceFluidMixin",
+            "com.oalgocraft.core.mixin.TitaniumFluidMixin",
             "com.oalgocraft.core.mixin.DhSeedCacheGuardMixin",
             "com.oalgocraft.core.mixin.ImmersiveVehiclesEarlyDamageMixin",
             "com.oalgocraft.core.mixin.PaviseBlockEntityMixin",
             "com.oalgocraft.core.mixin.PropulsionRcsThrusterUnloadMixin",
             "com.oalgocraft.core.mixin.TfmgEngineBlockStatesMixin",
-            "com.oalgocraft.core.mixin.SourceFluidMixin",
             "com.oalgocraft.core.mixin.SpringlingEggBlockMixin",
-            "com.oalgocraft.core.mixin.TitaniumFluidMixin",
             "com.oalgocraft.core.mixin.AdAstraPlanetAgeMixin",
             "com.oalgocraft.core.mixin.client.UndergardenInfusingRecipeTypeMixin",
             "com.oalgocraft.core.mixin.client.VoiceSpellsClientEventsMixin",
