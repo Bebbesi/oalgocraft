@@ -229,3 +229,4 @@ key_railways.keyinfo.bogey_menu:key.keyboard.left.alt
 key_railways.keyinfo.cycle_menu:key.keyboard.left.alt
 key_rechiseled.keys.open_chisel:key.keyboard.unknown
 key_gui.xaero_pac_key_open_party_screen:key.keyboard.unknown
+key_key.sky_aesthetics.open_editor:key.keyboard.unknown
