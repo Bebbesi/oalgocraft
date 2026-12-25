@@ -1413,7 +1413,22 @@ public class PatchSlice35 implements Opcodes {
     static boolean patchPuffishLivingEntityAttr(ClassNode cn, boolean check) {
         MethodNode mn = findMethod(cn, "wrapMethodApplyArmorToDamage", null);
         require(mn != null, "puffish attributes LivingEntityMixin missing");
-        if (hasMethod(cn, "oalgo$applyShred")) return false;
+        if (hasMethod(cn, "oalgo$applyShred")) {
+            boolean changed = false;
+            for (MethodNode m : cn.methods) {
+                for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
+                    if (n instanceof MethodInsnNode mi
+                            && mi.owner.equals(cn.name)
+                            && mi.name.equals("oalgo$applyShred")
+                            && mi.itf) {
+                        if (check) return true;
+                        mi.itf = false;
+                        changed = true;
+                    }
+                }
+            }
+            return changed;
+        }
         if (check) return true;
         // oalgo$applyShred(DynamicModification dmShred, float resistance) -> resistance > 0 ? Math.max(0F, dmShred.applyTo(resistance)) : resistance
         MethodNode h = new MethodNode(ACC_PRIVATE | ACC_STATIC | ACC_SYNTHETIC, "oalgo$applyShred", "(Lnet/puffish/attributesmod/api/DynamicModification;F)F", null, null);
@@ -1458,6 +1473,7 @@ public class PatchSlice35 implements Opcodes {
                     mi.owner = cn.name;
                     mi.name = "oalgo$applyShred";
                     mi.desc = h.desc;
+                    mi.itf = false;
                     v1.var = v8.var; // store directly into resistance!
                     mn.instructions.remove(fl11);
                     mn.instructions.remove(fl8);
