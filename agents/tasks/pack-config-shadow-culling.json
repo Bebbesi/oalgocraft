@@ -1,0 +1,11 @@
+{
+  "id": "pack-config-shadow-culling",
+  "block": "pack-config",
+  "priority": 1,
+  "status": "done",
+  "title": "Disable shadow-breaking EntityCulling and MoreCulling options",
+  "description": "EntityCulling's BlockEntityRenderDispatcherMixin.tryExtractRenderState lacks a ShadowRenderingState check, so block entities occluded behind walls lose their shadows in Iris. MoreCulling has no Iris/ShadowRenderingState awareness, so DEPTH leaves culling, 3-face item frame culling, and painting culling also drop faces from the shadow map. Sets skipBlockEntityCulling = true in config/entityculling.json and leavesCullingMode = \"DEFAULT\", useItemFrame3FaceCulling = false, and paintingCulling = false in config/moreculling.toml.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Verified against TR7ZW-Suite-26.4.jar and moreculling-neoforge-26.4-1.10.0-beta.1.jar bytecode during the OalgoCraft culling audit (2026-12-25)."
+}

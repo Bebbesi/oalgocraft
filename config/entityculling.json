@@ -87,7 +87,7 @@
   ],
   "disableF3": false,
   "skipEntityCulling": false,
-  "skipBlockEntityCulling": false,
+  "skipBlockEntityCulling": true,
   "blockEntityFrustumCulling": true,
   "forceDisplayCulling": false,
   "solidLeaves": true
