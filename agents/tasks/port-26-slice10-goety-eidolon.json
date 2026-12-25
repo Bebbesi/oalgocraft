@@ -1,0 +1,14 @@
+{
+  "id": "port-26-slice10-goety-eidolon",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "26.4: Wave 3 Slice 10 deep audit fixes for goety and eidolon_repraised",
+  "description": "Fixes proven client/server/MC-26.4-port/dupe/hang/crash/NBT/asset bugs in eidolon_repraised-26.4.jar (13 classes, 2 catacomb structure NBTs, crystal_ritual particle JSON) and goety-3.2.3.jar (69 classes, 16 structure NBTs, 133 minecraft: prefixes in sounds.json) via deterministic, idempotent OW2 ASM 9.x patchers (no COMPUTE_FRAMES, explicit F_NEW frames, HotSpot -Xverify:all verified).",
+  "depends_on": [],
+  "touches": [
+    "port/tools/patch_swarm_v25_slice10_eidolon_26_4.py",
+    "port/tools/patch_swarm_v25_slice10_goety_26_4.py"
+  ],
+  "notes": "Verified --self-test IDEM=True DET=True NEG=True testzip=None dups=0 bad_jij=[], prior patchers --check rc=0, and full-classpath HotSpot JDK 25 -Xverify:all. port/jar-patches.json intentionally untouched (batch-registered by w3-qa-4)."
+}
