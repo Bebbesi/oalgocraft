@@ -1,0 +1,11 @@
+{
+  "id": "port-26-ipn-drawers",
+  "block": "port-26",
+  "priority": 3,
+  "status": "done",
+  "title": "Keep the Inventory Profiles buttons off the Storage Drawers title",
+  "description": "Inventory Profiles Next drew its sort buttons over the title of the drawer screens. The drawer slots cannot be sorted, so the buttons only show for the player inventory now.",
+  "depends_on": [],
+  "touches": [],
+  "notes": ""
+}

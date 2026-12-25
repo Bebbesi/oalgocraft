@@ -1058,5 +1058,20 @@
     },
     "com.supermartijn642.trashcans.screen.TrashCanWidgetContainerScreen": {
         "ignore": true
+    },
+    "com.jaquadro.minecraft.storagedrawers.inventory.DrawerScreen$Slot1": {
+        "playerSideOnly": true
+    },
+    "com.jaquadro.minecraft.storagedrawers.inventory.DrawerScreen$Slot2": {
+        "playerSideOnly": true
+    },
+    "com.jaquadro.minecraft.storagedrawers.inventory.DrawerScreen$Slot4": {
+        "playerSideOnly": true
+    },
+    "com.jaquadro.minecraft.storagedrawers.inventory.DrawerScreen$Compacting2": {
+        "playerSideOnly": true
+    },
+    "com.jaquadro.minecraft.storagedrawers.inventory.DrawerScreen$Compacting3": {
+        "playerSideOnly": true
     }
 }
