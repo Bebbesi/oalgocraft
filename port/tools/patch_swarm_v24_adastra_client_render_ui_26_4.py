@@ -11,19 +11,17 @@ Fixes verified by adastra-deep Slices 1, 2, 3, 6, 7 on MC 26.4:
     - getTextureAtlas(Minecraft, Identifier): return mc.getAtlasManager().getAtlasOrThrow(id)::getSprite.
     - getDayTime(ClientLevel): return level.getGameTime() (unblocks Radio clock).
     - recordRenderCall(Object): execute Runnable via Minecraft.getInstance().execute(r).
-2.  Pass38ClientCompat ($2, $2$1, lambda$registerClientRegistries$5):
-    - Unwrap EntityRendererProvider so T1-T4 Rockets, Lander, Rover, and mobs actually render.
-    - Unwrap ParticleProvider via ParticleResources.instantiateSpriteParticleRegistration so all 4
-      particles (acid_rain, large_flame, large_smoke, oxygen_bubble) actually spawn.
+2.  (Reconciled with Katseisu PRs #633/#640: Pass38ClientCompat, Pass38ClientCompat$2/$2$1,
+    and SafeParticleProvider are intentionally left UNPATCHED so AdAstraEntityRenderersMixin,
+    AdAstraBlockRenderersMixin, and AdAstraParticlesMixin apply cleanly.)
 3.  Remove illegal final Model.renderToBuffer overrides (FATAL VerifyError in MC 26.4):
     RocketModel, LanderModel, RoverModel, SpaceSuitModel.
 4.  SpaceSuitModel.<init>: fix swapped left_boot / right_boot child names.
-5.  AdAstraClient:
-    - <clinit>: fix SDL3 keycodes 86 -> 25 (KEY_V), 82 -> 21 (KEY_R).
-    - onRegisterParticles: rebind LARGE_SMOKE to ExplodeParticle$Provider (rising smoke).
+5.  AdAstraClient.<clinit>: fix SDL3 keycodes 86 -> 25 (KEY_V), 82 -> 21 (KEY_R).
+    (onRegisterParticles left untouched for Katseisu #640 AdAstraParticlesMixin.)
 6.  AdAstraClientNeoForge.init(IEventBus):
     - Call AdAstraClient.init() (triggers ModClientFluids.<clinit> so all 5 fluids render!).
-    - Register NeoForge.EVENT_BUS listener for RenderHudEvent$Post -> OverlayScreen.render(...).
+    (RenderHudEvent$Post OverlayScreen listener omitted — Katseisu #640 AdAstraHud handles HUD.)
 7.  ClientCompat$IClientFluidTypeExtensions.of(Fluid) + OalgoFluidExt:
     return exact upstream ModFluids ARGB tints & minecraft:block/water_still.
 8.  PlanetsScreen.lambda$static$12 & lambda$static$13: null-guard buffer == null before drawCircles.
@@ -324,7 +322,7 @@ public class PatchAdAstraClient {
     }
 
     // ---------------------------------------------------------------
-    // Helper class: OalgoAdAstraClientHelper (atlas sprite, HUD hook, particles)
+    // Helper class: OalgoAdAstraClientHelper (atlas sprite, ARGB packing)
     // ---------------------------------------------------------------
     static byte[] buildClientHelper() throws Exception {
         ClassNode cn = new ClassNode();
@@ -380,45 +378,6 @@ public class PatchAdAstraClient {
         pa.instructions.add(new VarInsnNode(Opcodes.ILOAD, 4));
         pa.instructions.add(new InsnNode(Opcodes.IRETURN));
         cn.methods.add(pa);
-
-        // public static void onHudPost(RenderHudEvent$Post e)
-        MethodNode hp = new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "onHudPost", "(L" + HUD_POST + ";)V", null, null);
-        hp.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        hp.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, HUD_POST, "getGuiGraphics", "()L" + GGE + ";", false));
-        hp.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, MC, "getInstance", "()L" + MC + ";", false));
-        hp.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, MC, "getDeltaTracker", "()L" + DELTA_TRACKER + ";", false));
-        hp.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "earth/terrarium/adastra/client/screens/player/OverlayScreen", "render",
-            "(L" + GGE + ";L" + DELTA_TRACKER + ";)V", false));
-        hp.instructions.add(new InsnNode(Opcodes.RETURN));
-        cn.methods.add(hp);
-
-        // public static ParticleProvider explodeProvider(SpriteSet sprites)
-        MethodNode ep = new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "explodeProvider",
-            "(L" + SPRITE_SET + ";)L" + PARTICLE_PROV + ";", null, null);
-        ep.instructions.add(new TypeInsnNode(Opcodes.NEW, EXPLODE_PROV));
-        ep.instructions.add(new InsnNode(Opcodes.DUP));
-        ep.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        ep.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, EXPLODE_PROV, "<init>", "(L" + SPRITE_SET + ";)V", false));
-        ep.instructions.add(new InsnNode(Opcodes.ARETURN));
-        cn.methods.add(ep);
-
-        // public static ParticleProvider wrapParticle(ParticleType type, ClientPlatformUtils$SpriteParticleRegistration reg)
-        MethodNode wp = new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "wrapParticle",
-            "(L" + PARTICLE_TYPE + ";L" + AD_SPRITE_REG + ";)L" + PARTICLE_PROV + ";", null, null);
-        Handle hCreate = new Handle(Opcodes.H_INVOKEINTERFACE, AD_SPRITE_REG, "create",
-            "(L" + SPRITE_SET + ";)L" + PARTICLE_PROV + ";", true);
-        wp.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        wp.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
-        wp.instructions.add(new InvokeDynamicInsnNode("create",
-            "(L" + AD_SPRITE_REG + ";)L" + SPRITE_REG + ";",
-            BSM,
-            Type.getType("(L" + SPRITE_SET + ";)L" + PARTICLE_PROV + ";"),
-            hCreate,
-            Type.getType("(L" + SPRITE_SET + ";)L" + PARTICLE_PROV + ";")));
-        wp.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, PARTICLE_RES, "instantiateSpriteParticleRegistration",
-            "(L" + PARTICLE_TYPE + ";L" + SPRITE_REG + ";)L" + PARTICLE_PROV + ";", false));
-        wp.instructions.add(new InsnNode(Opcodes.ARETURN));
-        cn.methods.add(wp);
 
         return writeClass(cn);
     }
@@ -610,93 +569,6 @@ public class PatchAdAstraClient {
     }
 
     // ---------------------------------------------------------------
-    // Pass38ClientCompat: unwrap ParticleProvider & EntityRendererProvider
-    // ---------------------------------------------------------------
-    static byte[] patchPass38(byte[] raw) throws Exception {
-        ClassNode cn = readClass(raw);
-        if (hasMarker(cn, "p38_part")) return raw;
-        MethodNode m5 = findMethod(cn, "lambda$registerClientRegistries$5", null);
-        if (m5 == null) throw new IllegalStateException("Pass38ClientCompat.lambda$registerClientRegistries$5 missing");
-        for (AbstractInsnNode n = m5.instructions.getFirst(); n != null; n = n.getNext()) {
-            if (n instanceof TypeInsnNode ti && ti.getOpcode() == Opcodes.NEW && ti.desc.endsWith("SafeParticleProvider")) {
-                AbstractInsnNode nDup = nextReal(n.getNext());
-                AbstractInsnNode nInit = nDup != null ? nextReal(nDup.getNext()) : null;
-                if (nDup != null && nDup.getOpcode() == Opcodes.DUP && nInit instanceof MethodInsnNode mi && "<init>".equals(mi.name)) {
-                    InsnList rep = new InsnList();
-                    rep.add(new VarInsnNode(Opcodes.ALOAD, 1));
-                    rep.add(new VarInsnNode(Opcodes.ALOAD, 2));
-                    rep.add(new MethodInsnNode(Opcodes.INVOKESTATIC, OALGO_CLIENT_HELP, "wrapParticle",
-                        "(L" + PARTICLE_TYPE + ";L" + AD_SPRITE_REG + ";)L" + PARTICLE_PROV + ";", false));
-                    m5.instructions.insert(nInit, rep);
-                    m5.instructions.remove(n);
-                    m5.instructions.remove(nDup);
-                    m5.instructions.remove(nInit);
-                    break;
-                }
-            }
-        }
-        addMarker(cn, "p38_part");
-        MODIFIED.add(cn.name);
-        return writeClass(cn);
-    }
-
-    static byte[] patchPass38_2(byte[] raw) throws Exception {
-        ClassNode cn = readClass(raw);
-        if (hasMarker(cn, "p38_ent")) return raw;
-        MethodNode reg = findMethod(cn, "register", null);
-        if (reg == null) throw new IllegalStateException("Pass38$2.register missing");
-        for (AbstractInsnNode n = reg.instructions.getFirst(); n != null; n = n.getNext()) {
-            if (n instanceof MethodInsnNode mi && "<init>".equals(mi.name) && P38_2_1.equals(mi.owner)) {
-                reg.instructions.insertBefore(n, new VarInsnNode(Opcodes.ALOAD, 2));
-                mi.desc = "(L" + P38_2 + ";L" + ERP + ";)V";
-                break;
-            }
-        }
-        addMarker(cn, "p38_ent");
-        MODIFIED.add(cn.name);
-        return writeClass(cn);
-    }
-
-    static byte[] patchPass38_2_1(byte[] raw) throws Exception {
-        ClassNode cn = readClass(raw);
-        if (hasMarker(cn, "p38_ent1")) return raw;
-        cn.fields.add(new FieldNode(Opcodes.ACC_FINAL, "val$provider", "L" + ERP + ";", null, null));
-        MethodNode init = findMethod(cn, "<init>", null);
-        init.desc = "(L" + P38_2 + ";L" + ERP + ";)V";
-        for (AbstractInsnNode n = init.instructions.getFirst(); n != null; n = n.getNext()) {
-            if (n.getOpcode() == Opcodes.RETURN) {
-                InsnList set = new InsnList();
-                set.add(new VarInsnNode(Opcodes.ALOAD, 0));
-                set.add(new VarInsnNode(Opcodes.ALOAD, 2));
-                set.add(new FieldInsnNode(Opcodes.PUTFIELD, P38_2_1, "val$provider", "L" + ERP + ";"));
-                init.instructions.insertBefore(n, set);
-                break;
-            }
-        }
-        MethodNode create = findMethod(cn, "create", "(L" + ER_CTX + ";)L" + ER + ";");
-        create.instructions.clear(); create.tryCatchBlocks.clear(); if (create.localVariables != null) create.localVariables.clear();
-        LabelNode lSafe = new LabelNode();
-        create.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        create.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, P38_2_1, "val$provider", "L" + ERP + ";"));
-        create.instructions.add(new JumpInsnNode(Opcodes.IFNULL, lSafe));
-        create.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        create.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, P38_2_1, "val$provider", "L" + ERP + ";"));
-        create.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
-        create.instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, ERP, "create", "(L" + ER_CTX + ";)L" + ER + ";", true));
-        create.instructions.add(new InsnNode(Opcodes.ARETURN));
-        create.instructions.add(lSafe);
-        create.instructions.add(new FrameNode(Opcodes.F_NEW, 2, new Object[]{P38_2_1, ER_CTX}, 0, new Object[]{}));
-        create.instructions.add(new TypeInsnNode(Opcodes.NEW, P38 + "$SafeEntityRenderer"));
-        create.instructions.add(new InsnNode(Opcodes.DUP));
-        create.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
-        create.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, P38 + "$SafeEntityRenderer", "<init>", "(L" + ER_CTX + ";)V", false));
-        create.instructions.add(new InsnNode(Opcodes.ARETURN));
-        addMarker(cn, "p38_ent1");
-        MODIFIED.add(cn.name);
-        return writeClass(cn);
-    }
-
-    // ---------------------------------------------------------------
     // Remove illegal final Model.renderToBuffer override
     // ---------------------------------------------------------------
     static byte[] patchRemoveRenderToBuffer(byte[] raw, boolean fixSpaceSuitBoots) throws Exception {
@@ -718,12 +590,12 @@ public class PatchAdAstraClient {
     }
 
     // ---------------------------------------------------------------
-    // AdAstraClient: SDL3 keycodes (86->25, 82->21) + LARGE_SMOKE -> ExplodeParticle
+    // AdAstraClient: SDL3 keycodes (86->25, 82->21) only
+    // (onRegisterParticles kept clean for Katseisu #640 AdAstraParticlesMixin)
     // ---------------------------------------------------------------
     static byte[] patchAdAstraClient(byte[] raw) throws Exception {
         ClassNode cn = readClass(raw);
         if (hasMarker(cn, "client_p3")) return raw;
-        // 1. Keycodes in <clinit>
         MethodNode cl = findMethod(cn, "<clinit>", "()V");
         int kfix = 0;
         for (AbstractInsnNode n = cl.instructions.getFirst(); n != null; n = n.getNext()) {
@@ -734,52 +606,21 @@ public class PatchAdAstraClient {
         }
         if (kfix != 2) throw new IllegalStateException("AdAstraClient keycodes fixed=" + kfix);
 
-        // 2. LARGE_SMOKE particle provider -> OalgoAdAstraClientHelper::explodeProvider
-        MethodNode op = findMethod(cn, "onRegisterParticles", null);
-        boolean sawLargeSmoke = false;
-        int pfix = 0;
-        for (AbstractInsnNode n = op.instructions.getFirst(); n != null; n = n.getNext()) {
-            if (n instanceof FieldInsnNode fi && "LARGE_SMOKE".equals(fi.name)) sawLargeSmoke = true;
-            if (sawLargeSmoke && n instanceof InvokeDynamicInsnNode ind && "create".equals(ind.name)) {
-                Handle hExp = new Handle(Opcodes.H_INVOKESTATIC, OALGO_CLIENT_HELP, "explodeProvider",
-                    "(L" + SPRITE_SET + ";)L" + PARTICLE_PROV + ";", false);
-                ind.bsmArgs = new Object[]{
-                    Type.getType("(L" + SPRITE_SET + ";)L" + PARTICLE_PROV + ";"),
-                    hExp,
-                    Type.getType("(L" + SPRITE_SET + ";)L" + PARTICLE_PROV + ";")
-                };
-                pfix++;
-                break;
-            }
-        }
-        if (pfix != 1) throw new IllegalStateException("LARGE_SMOKE rebind failed");
-
         addMarker(cn, "client_p3");
         MODIFIED.add(cn.name);
         return writeClass(cn);
     }
 
     // ---------------------------------------------------------------
-    // AdAstraClientNeoForge.init: call AdAstraClient.init() + register RenderHudEvent$Post
+    // AdAstraClientNeoForge.init: call AdAstraClient.init() only
+    // (OverlayScreen HUD listener omitted — Katseisu #640 AdAstraHud handles HUD)
     // ---------------------------------------------------------------
     static byte[] patchAdAstraClientNeoForge(byte[] raw) throws Exception {
         ClassNode cn = readClass(raw);
         if (hasMarker(cn, "cnf_init")) return raw;
         MethodNode init = findMethod(cn, "init", "(Lnet/neoforged/bus/api/IEventBus;)V");
         if (init == null) throw new IllegalStateException("AdAstraClientNeoForge.init missing");
-        InsnList pre = new InsnList();
-        pre.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "earth/terrarium/adastra/client/AdAstraClient", "init", "()V", false));
-        pre.add(new FieldInsnNode(Opcodes.GETSTATIC, "net/neoforged/neoforge/common/NeoForge", "EVENT_BUS", "Lnet/neoforged/bus/api/IEventBus;"));
-        pre.add(new LdcInsnNode(Type.getType("L" + HUD_POST + ";")));
-        Handle hHud = new Handle(Opcodes.H_INVOKESTATIC, OALGO_CLIENT_HELP, "onHudPost", "(L" + HUD_POST + ";)V", false);
-        pre.add(new InvokeDynamicInsnNode("accept", "()Ljava/util/function/Consumer;",
-            BSM,
-            Type.getType("(Ljava/lang/Object;)V"),
-            hHud,
-            Type.getType("(L" + HUD_POST + ";)V")));
-        pre.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "net/neoforged/bus/api/IEventBus", "addListener",
-            "(Ljava/lang/Class;Ljava/util/function/Consumer;)V", true));
-        init.instructions.insert(pre);
+        init.instructions.insert(new MethodInsnNode(Opcodes.INVOKESTATIC, "earth/terrarium/adastra/client/AdAstraClient", "init", "()V", false));
         addMarker(cn, "cnf_init");
         MODIFIED.add(cn.name);
         return writeClass(cn);
@@ -1099,9 +940,6 @@ public class PatchAdAstraClient {
 
         String[][] targets = {
             {"earth/terrarium/adastra/client/compat264/Pass37ClientCompat.class", "p37"},
-            {"earth/terrarium/adastra/client/compat264/Pass38ClientCompat.class", "p38_part"},
-            {"earth/terrarium/adastra/client/compat264/Pass38ClientCompat$2.class", "p38_ent"},
-            {"earth/terrarium/adastra/client/compat264/Pass38ClientCompat$2$1.class", "p38_ent1"},
             {"earth/terrarium/adastra/client/models/entities/vehicles/RocketModel.class", "no_rtb"},
             {"earth/terrarium/adastra/client/models/entities/vehicles/LanderModel.class", "no_rtb"},
             {"earth/terrarium/adastra/client/models/entities/vehicles/RoverModel.class", "no_rtb"},
@@ -1133,9 +971,6 @@ public class PatchAdAstraClient {
             if (!apply) continue;
             byte[] out = switch (key) {
                 case "earth/terrarium/adastra/client/compat264/Pass37ClientCompat.class" -> patchPass37(raw);
-                case "earth/terrarium/adastra/client/compat264/Pass38ClientCompat.class" -> patchPass38(raw);
-                case "earth/terrarium/adastra/client/compat264/Pass38ClientCompat$2.class" -> patchPass38_2(raw);
-                case "earth/terrarium/adastra/client/compat264/Pass38ClientCompat$2$1.class" -> patchPass38_2_1(raw);
                 case "earth/terrarium/adastra/client/models/entities/vehicles/RocketModel.class",
                      "earth/terrarium/adastra/client/models/entities/vehicles/LanderModel.class",
                      "earth/terrarium/adastra/client/models/entities/vehicles/RoverModel.class" -> patchRemoveRenderToBuffer(raw, false);

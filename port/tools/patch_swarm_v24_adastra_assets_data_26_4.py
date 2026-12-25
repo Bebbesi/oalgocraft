@@ -380,7 +380,7 @@ def _verify_zip(path: Path) -> None:
 
 def process_jar(jar_path: Path, apply: bool) -> tuple[int, dict[str, int]]:
     en_patch = json.loads(EN_PATCH_PATH.read_text(encoding="utf-8"))
-    it_lang_bytes = IT_LANG_PATH.read_bytes()
+    it_lang_bytes = IT_LANG_PATH.read_bytes().replace(b"\r\n", b"\n")
     it_lang_obj = json.loads(it_lang_bytes.decode("utf-8"))
     counts = {
         "create_time": 0,
