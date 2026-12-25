@@ -1,0 +1,11 @@
+{
+  "id": "port-26-double-blur-crash",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Stop the crash of screens that blur the background twice",
+  "description": "Minecraft 26.4 draws the background before a screen draws itself, and allows one blur per frame. Screens that still draw the background again crash the game with \"Can only blur once per frame\". The Eidolon codex did that. Other screens in the pack call the background from their own drawing code too. OalgoCraft Client now skips the second blur, so all of them are safe.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Seven screens were already fixed one by one in patch_swarm_v21_double_blur_screens_26_4.py."
+}

@@ -1,0 +1,1 @@
+- **port-26:** the Eidolon codex opens again. The game no longer crashes when a mod screen blurs the background twice.
