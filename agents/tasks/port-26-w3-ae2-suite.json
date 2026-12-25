@@ -1,0 +1,13 @@
+{
+  "id": "port-26-w3-ae2-suite",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Fix AE2-Suite SDL3 input, fluid bucket swaps, BFS cap, and asset bugs",
+  "description": "port/tools/patch_swarm_v25_ae2_suite_26_4.py fixes 13 SDL3 mouse button==1->3 bugs in AE2 addon screens (including ProviderSelectScreen search clearing and pin hijacking), 2 SDL3 scancode/modifier bugs (RecipeTypeMappingScreen Ctrl+A and DeviceHubScreen Tab/Left/Right), FluidTankInteractionHelper cross-item StackItemAccess bucket swap failure in AE2LT Crystal Catalyzer and Overload Processing Factory, WirelessConnectorTargetHelper/UsePacket uncapped Integer.MAX_VALUE BFS, redundant AE2LT lightning atlas duplicates, broken advanced_ae quantum_core item model parent, and missing experiencelib fluid lang key.",
+  "depends_on": [],
+  "touches": [
+    "port/tools/patch_swarm_v25_ae2_suite_26_4.py"
+  ],
+  "notes": "Targets merged-suites-v5/AE2-Suite-26.4.jar. port/jar-patches.json registration is intentionally deferred to the Wave 3 batch PR."
+}
