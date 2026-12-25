@@ -1,0 +1,83 @@
+diff --git a/biomesoplenty/neoforge/build.gradle b/biomesoplenty/neoforge/build.gradle
+new file mode 100644
+index 0000000..9f710c3
+--- /dev/null
++++ b/biomesoplenty/neoforge/build.gradle
+@@ -0,0 +1,12 @@
++plugins {
++    id 'java'
++}
++
++version = '26.4-2.0.0'
++group = 'com.joshcraft2002.fcbop'
++
++base {
++    archivesName = 'farmers-cutting-biomes-o-plenty'
++}
++
++java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+diff --git a/biomesoplenty/neoforge/settings.gradle b/biomesoplenty/neoforge/settings.gradle
+new file mode 100644
+index 0000000..b51ef87
+--- /dev/null
++++ b/biomesoplenty/neoforge/settings.gradle
+@@ -0,0 +1 @@
++rootProject.name = 'farmers-cutting-biomes-o-plenty'
+diff --git a/biomesoplenty/neoforge/src/main/resources/META-INF/neoforge.mods.toml b/biomesoplenty/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+new file mode 100644
+index 0000000..3664c21
+--- /dev/null
++++ b/biomesoplenty/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+@@ -0,0 +1,39 @@
++modLoader="lowcodefml"
++loaderVersion="[1,)"
++license="MIT"
++
++[[mods]]
++modId="farmers_cutting_bop"
++version="26.4-2.0.0"
++displayName="Farmer's Cutting: Biomes O' Plenty"
++logoFile="pack.png"
++authors="Joshcraft2002"
++description="Adds Farmer's Delight cutting recipes for Biomes O' Plenty"
++
++[[dependencies.farmers_cutting_bop]]
++modId="neoforge"
++type="required"
++versionRange="[26.4,)"
++ordering="NONE"
++side="BOTH"
++
++[[dependencies.farmers_cutting_bop]]
++modId="minecraft"
++type="required"
++versionRange="[26.4,26.5)"
++ordering="NONE"
++side="BOTH"
++
++[[dependencies.farmers_cutting_bop]]
++modId="farmersdelight"
++type="required"
++versionRange="*"
++ordering="NONE"
++side="BOTH"
++
++[[dependencies.farmers_cutting_bop]]
++modId="biomesoplenty"
++type="required"
++versionRange="*"
++ordering="NONE"
++side="BOTH"
+diff --git a/biomesoplenty/neoforge/src/main/resources/pack.mcmeta b/biomesoplenty/neoforge/src/main/resources/pack.mcmeta
+new file mode 100644
+index 0000000..80e6d06
+--- /dev/null
++++ b/biomesoplenty/neoforge/src/main/resources/pack.mcmeta
+@@ -0,0 +1,7 @@
++{
++  "pack": {
++    "description": "Farmer's Cutting: Biomes O' Plenty",
++    "min_format": 104,
++    "max_format": 129
++  }
++}
