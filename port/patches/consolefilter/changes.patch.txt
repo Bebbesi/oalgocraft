@@ -1,0 +1,64 @@
+diff --git a/build.gradle b/build.gradle
+index 4fa9b15..4c5d63a 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -1,7 +1,7 @@
+ plugins {
+     id 'java-library'
+     id 'maven-publish'
+-    id 'net.neoforged.moddev' version '2.0.141'
++    id 'net.neoforged.moddev' version '2.0.150'
+     id 'idea'
+ }
+ 
+diff --git a/gradle.properties b/gradle.properties
+index 1205e4a..8628203 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -8,15 +8,15 @@ org.gradle.configuration-cache=true
+ # Environment Properties
+ # You can find the latest versions here: https://projects.neoforged.net/neoforged/neoforge
+ # The Minecraft version must agree with the Neo version to get a valid artifact
+-minecraft_version=26.1
++minecraft_version=26.4
+ # The Minecraft version range can use any release version of Minecraft as bounds.
+ # Snapshots, pre-releases, and release candidates are not guaranteed to sort properly
+ # as they do not follow standard versioning conventions.
+-minecraft_version_range=[26.1]
++minecraft_version_range=[26.4,26.5)
+ # The Neo version must agree with the Minecraft version to get a valid artifact
+-neo_version=26.1.0.19-beta
++neo_version=26.4.0.32-beta
+ 
+ # Mod Properties
+ mod_id=consolefilter
+-mod_version=26.1-4.0.0-neoforge
++mod_version=26.4-4.0.0-neoforge
+ mod_group_id=com.chaosthedude.consolefilter
+\ No newline at end of file
+diff --git a/src/main/java/com/chaosthedude/consolefilter/ConsoleFilter.java b/src/main/java/com/chaosthedude/consolefilter/ConsoleFilter.java
+index ad0365a..0a9d373 100644
+--- a/src/main/java/com/chaosthedude/consolefilter/ConsoleFilter.java
++++ b/src/main/java/com/chaosthedude/consolefilter/ConsoleFilter.java
+@@ -28,7 +28,7 @@ public class ConsoleFilter {
+     public List<Pattern> filterPatterns = new ArrayList<Pattern>();
+ 
+ 	public ConsoleFilter(ModContainer modContainer) {
+-        modContainer.registerConfig(ModConfig.Type.COMMON, ConsoleFilterConfig.SPEC);
++        modContainer.registerConfig(ModConfig.Type.LOCAL, ConsoleFilterConfig.SPEC);
+         modContainer.getEventBus().addListener(this::commonSetup);
+ 	}
+ 
+diff --git a/src/main/resources/META-INF/neoforge.mods.toml b/src/main/resources/META-INF/neoforge.mods.toml
+index 73c566c..9df2ab8 100644
+--- a/src/main/resources/META-INF/neoforge.mods.toml
++++ b/src/main/resources/META-INF/neoforge.mods.toml
+@@ -15,7 +15,7 @@ license="CC BY-NC-SA 4.0"
+ [[dependencies.consolefilter]]
+     modId="neoforge"
+     type="required"
+-    versionRange="[${neo_version},)"
++    versionRange="[${minecraft_version},)"
+     ordering="NONE"
+     side="BOTH"
+ 
