@@ -879,7 +879,26 @@ public class PatchNaturesAuraPerf {
         MethodNode sub = findMethod(cn, "submit",
                 "(Lde/ellpeck/naturesaura/blocks/tiles/render/RenderLowerLimiter$State;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V");
         require(ex != null && sub != null, "RenderLowerLimiter methods missing");
-        if (hasCall(ex, "net/minecraft/world/level/Level", "hasChunkAt")) return 0;
+        if (hasCall(ex, "net/minecraft/world/level/Level", "hasChunkAt")) {
+            // Also repair v1 frame bug where locals[9] (Direction) was set to TOP before getBlockEntity
+            boolean needsRepair = false;
+            for (AbstractInsnNode n = ex.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode mi && mi.owner.equals("net/minecraft/world/level/Level") && mi.name.equals("hasChunkAt")) {
+                    for (AbstractInsnNode s = n; s != null; s = s.getNext()) {
+                        if (s instanceof FrameNode fn) {
+                            if (fn.local != null && fn.local.size() > 9 && Integer.valueOf(Opcodes.TOP).equals(fn.local.get(9))) {
+                                if (checkOnly) return 1;
+                                fn.local.set(9, "net/minecraft/core/Direction");
+                                needsRepair = true;
+                            }
+                            break;
+                        }
+                    }
+                    break;
+                }
+            }
+            return needsRepair ? 1 : 0;
+        }
         if (checkOnly) return 1;
 
         // Guard hasChunkAt(offset) before getBlockEntity(offset) in extractRenderState
@@ -919,6 +938,7 @@ public class PatchNaturesAuraPerf {
                 if (pf != null) {
                     Object[] loc = Arrays.copyOf(pf.local.toArray(), Math.max(pf.local.size(), offVar + 1));
                     for (int k = pf.local.size(); k < offVar; k++) loc[k] = Opcodes.TOP;
+                    if (offVar > 9) loc[9] = "net/minecraft/core/Direction";
                     loc[offVar] = "net/minecraft/core/BlockPos";
                     g.add(fNew(loc, new Object[0]));
                 }

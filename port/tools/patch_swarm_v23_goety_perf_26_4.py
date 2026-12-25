@@ -1779,7 +1779,27 @@ public class PatchGoetyPerf {
         MethodNode rt = findMethod(cn, "renderTrail", "(Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/client/Camera;Lnet/minecraft/world/phys/Vec3;Lorg/joml/Vector3f;ZF)V");
         MethodNode rl = findMethod(cn, "renderLeader", "(Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/client/Camera;Lorg/joml/Vector3f;)V");
         require(r != null && rt != null && rl != null, cn.name + " render methods missing");
-        if (hasField(cn, "OALGO$PTS")) return 0;
+        if (hasField(cn, "OALGO$PTS")) {
+            // Also repair v1 renderTrail lRet frame bug (11 locals with INT at slot 10 vs [F from uLoc/sLoc)
+            AbstractInsnNode lastRet = null;
+            for (AbstractInsnNode s = rt.instructions.getFirst(); s != null; s = s.getNext()) {
+                if (s.getOpcode() == Opcodes.RETURN) lastRet = s;
+            }
+            if (lastRet != null) {
+                for (AbstractInsnNode s = lastRet.getPrevious(); s != null; s = s.getPrevious()) {
+                    if (s instanceof FrameNode fn) {
+                        if (fn.local != null && fn.local.size() > 10) {
+                            if (checkOnly) return 1;
+                            fn.local = new ArrayList<>(fn.local.subList(0, 10));
+                            return 1;
+                        }
+                        break;
+                    }
+                    if (!(s instanceof LabelNode || s instanceof LineNumberNode)) break;
+                }
+            }
+            return 0;
+        }
         if (checkOnly) return 1;
 
         String owner = cn.name;
@@ -2299,7 +2319,7 @@ public class PatchGoetyPerf {
         tl.add(new IincInsnNode(12, 1));
         tl.add(new JumpInsnNode(Opcodes.GOTO, lQLoop));
         tl.add(lRet);
-        tl.add(fNew(hLoc, new Object[0]));
+        tl.add(fNew(Arrays.copyOf(hLoc, 10), new Object[0]));
         tl.add(new InsnNode(Opcodes.RETURN));
         rt.instructions.clear();
         rt.instructions.add(tl);
