@@ -195,7 +195,7 @@ public class PatchESEtherFogTeleporter {
         mv.visitFieldInsn(Opcodes.GETSTATIC, ES_BLOCKS, "STARLIGHT_PORTAL", "L" + REG_OBJ + ";");
         mv.visitMethodInsn(Opcodes.INVOKEINTERFACE, REG_OBJ, "get", "()Ljava/lang/Object;", true);
         mv.visitTypeInsn(Opcodes.CHECKCAST, BLOCK);
-        mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, BLOCK_STATE, "is", "(L" + BLOCK + ";)Z", false);
+        mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, BLOCK_STATE, "is", "(Ljava/lang/Object;)Z", false);
         mv.visitInsn(Opcodes.IRETURN);
         mv.visitMaxs(2, 1);
         mv.visitEnd();
@@ -625,7 +625,7 @@ public class PatchESEtherFogTeleporter {
 
         mv.visitVarInsn(Opcodes.ALOAD, 37);
         mv.visitVarInsn(Opcodes.ALOAD, 7);
-        mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, BLOCK_STATE, "is", "(L" + BLOCK + ";)Z", false);
+        mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, BLOCK_STATE, "is", "(Ljava/lang/Object;)Z", false);
         mv.visitJumpInsn(Opcodes.IFEQ, yNext);
         mv.visitVarInsn(Opcodes.ALOAD, 37);
         mv.visitFieldInsn(Opcodes.GETSTATIC, ES_PORTAL, "CENTER", "L" + BOOL_PROP + ";");
@@ -939,7 +939,9 @@ public class PatchESEtherFogTeleporter {
         }
         boolean patched = hasPortalHelper && hasSkipHelper;
         boolean makeNeedsFrame = false;
+        boolean badBlockIsAbi = false;
         if (patched) {
+            String badIsDesc = "(L" + BLOCK + ";)Z";
             for (MethodNode mn : cn.methods) {
                 if ("makePortal".equals(mn.name) && makeDesc.equals(mn.desc)) {
                     // Detect missing F_NEW frame at downDone (branch target of IF_ICMPLE before GOTO loop).
@@ -955,14 +957,24 @@ public class PatchESEtherFogTeleporter {
                         }
                     }
                 }
+                if ((HELPER_PORTAL_STATE.equals(mn.name) && ("(L" + BLOCK_STATE + ";)Z").equals(mn.desc))
+                    || ("getExistingPortal".equals(mn.name) && existingDesc.equals(mn.desc))) {
+                    for (AbstractInsnNode insn = mn.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+                        if (insn instanceof MethodInsnNode mi && BLOCK_STATE.equals(mi.owner)
+                            && "is".equals(mi.name) && badIsDesc.equals(mi.desc)) {
+                            badBlockIsAbi = true;
+                        }
+                    }
+                }
             }
         }
         if ("check".equals(mode)) {
-            boolean ok = patched && !makeNeedsFrame;
-            System.out.println((ok ? "ALREADY_PATCHED " : "NEEDS_PATCH ") + cn.name + (makeNeedsFrame ? " (frame-repair)" : ""));
+            boolean ok = patched && !makeNeedsFrame && !badBlockIsAbi;
+            String note = makeNeedsFrame ? " (frame-repair)" : (badBlockIsAbi ? " (abi-repair: BlockState.is(Object))" : "");
+            System.out.println((ok ? "ALREADY_PATCHED " : "NEEDS_PATCH ") + cn.name + note);
             System.exit(ok ? 0 : 1);
         }
-        if (patched && !makeNeedsFrame) {
+        if (patched && !makeNeedsFrame && !badBlockIsAbi) {
             Files.write(outPath, raw);
             System.out.println("NOOP_ALREADY_PATCHED " + cn.name);
             System.exit(0);
