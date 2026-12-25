@@ -24,7 +24,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class DhSeedCacheGuardMixin {
     private static final Logger OALGO_LOGGER = LoggerFactory.getLogger(DhSeedCacheGuardMixin.class);
 
-    @Shadow
+    @Shadow(remap = false)
     protected File saveDir;
 
     @Inject(

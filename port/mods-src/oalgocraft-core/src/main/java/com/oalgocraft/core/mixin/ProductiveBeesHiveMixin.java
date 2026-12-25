@@ -22,7 +22,7 @@ abstract class ProductiveBeesHiveMixin extends BeehiveBlockEntity {
         super(pos, state);
     }
 
-    @Shadow
+    @Shadow(remap = false)
     public abstract void addOccupant(Entity entity);
 
     @Override
