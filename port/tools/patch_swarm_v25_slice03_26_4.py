@@ -11,8 +11,8 @@ Targets (canonical paths from client-v4-modlist.txt / server-v4-modlist.txt):
        blocks at player feet with air 20x/s; water/lava buckets flooded infinitely).
      - CapacityBucketItem.use: implement multi-capacity fluid/powder-snow pickup & empty
        via OalgoFaSlice03Helper.useBucket instead of unconditionally returning FAIL.
-     - ItemEntityMixin.forbiddenArcanus_hurtServer: add @Shadow isInvulnerableToBase and
-       return isInvulnerableToBase(damageSource) || (damageSource.is(IS_EXPLOSION) &&
+     - ItemEntityMixin.forbiddenArcanus_hurtServer:
+       return instance.isInvulnerableToBase(damageSource) || (damageSource.is(IS_EXPLOSION) &&
        getItem().is(EXPLOSION_RESISTANT)) instead of discarding base invulnerability and
        damage type checks.
      - ClientPayloadHandler.handle(SpawnParticlePayload): guard null minecraft.level and
@@ -493,24 +493,20 @@ public class PatchSlice03 {
         MethodNode mn = findMethod(cn, "forbiddenArcanus_hurtServer",
             "(Lnet/minecraft/world/entity/item/ItemEntity;Lnet/minecraft/world/damagesource/DamageSource;)Z");
         require(mn != null, "Missing ItemEntityMixin.forbiddenArcanus_hurtServer");
-        boolean hasShadow = findMethod(cn, "isInvulnerableToBase", "(Lnet/minecraft/world/damagesource/DamageSource;)Z") != null;
-        if (hasShadow && hasCall(mn, cn.name, "isInvulnerableToBase")) return 0;
+        // The method is declared in Entity. Mixin looks for a @Shadow only in ItemEntity itself, so a shadow stops the
+        // game at the start. The first version of this patch added one: remove it from jars that already have it.
+        MethodNode shadow = findMethod(cn, "isInvulnerableToBase", "(Lnet/minecraft/world/damagesource/DamageSource;)Z");
+        if (shadow == null && hasCall(mn, "net/minecraft/world/entity/item/ItemEntity", "isInvulnerableToBase")) return 0;
         if (checkOnly) return 1;
-        if (!hasShadow) {
-            MethodNode shadow = new MethodNode(Opcodes.ACC_PROTECTED | Opcodes.ACC_ABSTRACT,
-                "isInvulnerableToBase", "(Lnet/minecraft/world/damagesource/DamageSource;)Z", null, null);
-            shadow.visibleAnnotations = new ArrayList<>();
-            shadow.visibleAnnotations.add(new AnnotationNode("Lorg/spongepowered/asm/mixin/Shadow;"));
-            cn.methods.add(shadow);
-        }
+        if (shadow != null) cn.methods.remove(shadow);
         mn.tryCatchBlocks.clear();
         mn.localVariables = null;
         LabelNode lCheckExp = new LabelNode();
         LabelNode lFalse = new LabelNode();
         InsnList il = new InsnList();
-        il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 1));
         il.add(new VarInsnNode(Opcodes.ALOAD, 2));
-        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, cn.name, "isInvulnerableToBase",
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/entity/item/ItemEntity", "isInvulnerableToBase",
             "(Lnet/minecraft/world/damagesource/DamageSource;)Z", false));
         il.add(new JumpInsnNode(Opcodes.IFEQ, lCheckExp));
         il.add(new InsnNode(Opcodes.ICONST_1));

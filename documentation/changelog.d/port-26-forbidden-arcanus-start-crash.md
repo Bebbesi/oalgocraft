@@ -1,0 +1,1 @@
+- **port-26:** the game starts again with the new Forbidden Arcanus patch. It stopped while loading the mods.

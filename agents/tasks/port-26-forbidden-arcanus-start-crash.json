@@ -1,0 +1,11 @@
+{
+  "id": "port-26-forbidden-arcanus-start-crash",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Stop the crash at the start in Forbidden Arcanus",
+  "description": "The patch of #765 added a @Shadow for Entity.isInvulnerableToBase to a mixin for ItemEntity. Mixin does not find the method there, so the game with the patched jar stops while it loads the mods. The patch now calls the method on the item entity and removes the wrong shadow from jars that have it.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Forbidden Arcanus jars that were patched with the first version have to be patched again."
+}
