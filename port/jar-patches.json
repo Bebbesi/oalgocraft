@@ -4121,6 +4121,12 @@
       "jars": ["Tinkers-Suite-26.4.jar"],
       "check": ["--check", "{mods}/Tinkers-Suite-26.4.jar"],
       "apply": ["--apply", "{mods}/Tinkers-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_w2_powah_magmator_gui_26_4.py",
+      "jars": ["Powah-26.4.0-alpha.jar"],
+      "check": ["--check", "{mods}/Powah-26.4.0-alpha.jar"],
+      "apply": ["--apply", "{mods}/Powah-26.4.0-alpha.jar"]
     }
   ],
   "old": [
