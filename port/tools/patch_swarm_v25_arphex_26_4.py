@@ -500,7 +500,21 @@ public class PatchArphexV25 {
     static boolean patchArphexModVariables(ClassNode cn) {
         if (hasMethod(cn, "oalgo$syncPlayerVarsIfChanged",
                 "(Lnet/minecraft/server/level/ServerPlayer;Lnet/arphex/network/ArphexModVariables$PlayerVariables;)V")) {
-            return false;
+            MethodNode existing = getMethod(cn, "oalgo$syncPlayerVarsIfChanged",
+                "(Lnet/minecraft/server/level/ServerPlayer;Lnet/arphex/network/ArphexModVariables$PlayerVariables;)V");
+            boolean upgraded = false;
+            String oldDesc = "(Lnet/minecraft/util/ProblemReporter;Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/world/level/storage/TagValueOutput;";
+            String newDesc = "(Lnet/minecraft/util/ProblemReporter;Lnet/minecraft/core/HolderGetter$Provider;)Lnet/minecraft/world/level/storage/TagValueOutput;";
+            for (AbstractInsnNode n = existing.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode m
+                        && m.owner.equals("net/minecraft/world/level/storage/TagValueOutput")
+                        && m.name.equals("createWithContext")
+                        && m.desc.equals(oldDesc)) {
+                    m.desc = newDesc;
+                    upgraded = true;
+                }
+            }
+            return upgraded;
         }
         // Rewrite onPlayerTickUpdateSyncPlayerVariables
         MethodNode pt = getMethod(cn, "onPlayerTickUpdateSyncPlayerVariables",
@@ -554,7 +568,7 @@ public class PatchArphexV25 {
         hpi.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/server/level/ServerPlayer",
             "registryAccess", "()Lnet/minecraft/core/RegistryAccess;", false));
         hpi.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "net/minecraft/world/level/storage/TagValueOutput",
-            "createWithContext", "(Lnet/minecraft/util/ProblemReporter;Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/world/level/storage/TagValueOutput;", false));
+            "createWithContext", "(Lnet/minecraft/util/ProblemReporter;Lnet/minecraft/core/HolderGetter$Provider;)Lnet/minecraft/world/level/storage/TagValueOutput;", false));
         hpi.add(new VarInsnNode(Opcodes.ASTORE, 2));
         hpi.add(new VarInsnNode(Opcodes.ALOAD, 1));
         hpi.add(new VarInsnNode(Opcodes.ALOAD, 2));

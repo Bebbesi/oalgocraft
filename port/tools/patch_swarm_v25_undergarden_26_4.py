@@ -2104,7 +2104,33 @@ public class PatchUndergardenV25 {
     static boolean patchForgotten(ClassNode cn) {
         if (hasMethod(cn, "oalgo$v25_inDepletedMine",
                 "(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;)Z")) {
-            return false;
+            MethodNode existing = getMethod(cn, "oalgo$v25_inDepletedMine",
+                "(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;)Z");
+            MethodInsnNode isValidCall = null;
+            for (AbstractInsnNode n = existing.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode m
+                        && m.owner.equals("net/minecraft/world/level/levelgen/structure/StructureStart")
+                        && m.name.equals("isValid")
+                        && m.desc.equals("()Z")) {
+                    isValidCall = m;
+                    break;
+                }
+            }
+            if (isValidCall == null) return false;
+            LabelNode lblRetFalse = null;
+            for (AbstractInsnNode n = isValidCall.getNext(); n != null; n = n.getNext()) {
+                if (n instanceof LabelNode ln) {
+                    lblRetFalse = ln;
+                    break;
+                }
+            }
+            require(lblRetFalse != null, "Forgotten.oalgo$v25_inDepletedMine false label");
+            InsnList repl = new InsnList();
+            repl.add(new JumpInsnNode(Opcodes.IFNULL, lblRetFalse));
+            repl.add(new InsnNode(Opcodes.ICONST_1));
+            existing.instructions.insertBefore(isValidCall, repl);
+            existing.instructions.remove(isValidCall);
+            return true;
         }
         MethodNode mn = getMethod(cn, "populateDefaultEquipmentSlots",
             "(Lnet/minecraft/util/RandomSource;Lnet/minecraft/world/DifficultyInstance;)V");
@@ -2200,8 +2226,8 @@ public class PatchUndergardenV25 {
         hi.add(new TypeInsnNode(Opcodes.CHECKCAST, "net/minecraft/world/level/levelgen/structure/Structure"));
         hi.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/level/StructureManager",
             "getStructureWithPieceAt", "(IIILnet/minecraft/world/level/levelgen/structure/Structure;)Lnet/minecraft/world/level/levelgen/structure/StructureStart;", false));
-        hi.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/level/levelgen/structure/StructureStart",
-            "isValid", "()Z", false));
+        hi.add(new JumpInsnNode(Opcodes.IFNULL, lblFalse));
+        hi.add(new InsnNode(Opcodes.ICONST_1));
         hi.add(new InsnNode(Opcodes.IRETURN));
         hi.add(lblFalse);
         hi.add(new FrameNode(Opcodes.F_NEW, 2, new Object[]{
