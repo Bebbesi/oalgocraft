@@ -1,0 +1,11 @@
+{
+  "id": "port-26-ae2-chemical-monitor-icon",
+  "block": "port-26",
+  "priority": 3,
+  "status": "done",
+  "title": "Draw Mekanism chemicals on AE2 monitors",
+  "description": "The port of Applied Mekanistics to 26.4 left the drawing of a chemical on a block face empty, so an ME monitor set to a chemical showed no icon. A mixin in oalgocraft-client draws it, with the same size as the fluid icons of AE2.",
+  "depends_on": [],
+  "touches": [],
+  "notes": ""
+}
