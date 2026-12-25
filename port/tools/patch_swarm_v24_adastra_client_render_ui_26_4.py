@@ -41,6 +41,10 @@ Fixes verified by adastra-deep Slices 1, 2, 3, 6, 7 on MC 26.4:
 16. SpaceSuitItem: null-guard fluidContainer in getOxygenAmount/getBarWidth + bridge MC 26.4
     inventoryTick(ItemStack, ServerLevel, Entity, EquipmentSlot)V.
 17. JetSuitItem: bridge MC 26.4 inventoryTick(ItemStack, ServerLevel, Entity, EquipmentSlot)V.
+18. ClientCompat$ClosingScissorBox + ClientCompat$RenderUtils + 4 scissor callers
+    (EnergyBarWidget, FluidBarWidget, GuiUtils, PlanetsScreen): replace no-op
+    createScissorBox with real GuiGraphicsExtractor.enableScissor/disableScissor
+    (fixes EnergyBar/FluidBar rendering 100% full at 0L and PlanetsScreen clipping).
 
 Uses OW2 ASM 9.x with ClassReader.EXPAND_FRAMES, explicit F_NEW StackMapTable frames,
 ClassWriter.COMPUTE_MAXS (no COMPUTE_FRAMES), CheckClassAdapter, and BasicVerifier.
@@ -937,6 +941,146 @@ public class PatchAdAstraClient {
         return writeClass(cn);
     }
 
+    static final String SCISSOR_BOX = "earth/terrarium/adastra/compat264/ClientCompat$ClosingScissorBox";
+    static final String RENDER_UTILS = "earth/terrarium/adastra/compat264/ClientCompat$RenderUtils";
+    static final String P37 = "earth/terrarium/adastra/client/compat264/Pass37ClientCompat";
+
+    static byte[] patchClosingScissorBox(byte[] raw) throws Exception {
+        ClassNode cn = readClass(raw);
+        if (hasMarker(cn, "scissor")) return raw;
+        if (!hasField(cn, "oalgo$graphics")) {
+            cn.fields.add(new FieldNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_FINAL,
+                "oalgo$graphics", "L" + GGE + ";", null, null));
+        }
+        String ctorDesc = "(L" + GGE + ";)V";
+        if (findMethod(cn, "<init>", ctorDesc) == null) {
+            MethodNode ctor = new MethodNode(Opcodes.ACC_PUBLIC, "<init>", ctorDesc, null, null);
+            ctor.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            ctor.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false));
+            ctor.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            ctor.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
+            ctor.instructions.add(new FieldInsnNode(Opcodes.PUTFIELD, cn.name, "oalgo$graphics", "L" + GGE + ";"));
+            ctor.instructions.add(new InsnNode(Opcodes.RETURN));
+            cn.methods.add(ctor);
+        }
+        MethodNode cl = findMethod(cn, "close", "()V");
+        if (cl == null) throw new IllegalStateException("ClosingScissorBox.close missing");
+        cl.instructions.clear();
+        cl.tryCatchBlocks.clear();
+        if (cl.localVariables != null) cl.localVariables.clear();
+        LabelNode lEnd = new LabelNode();
+        cl.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        cl.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, cn.name, "oalgo$graphics", "L" + GGE + ";"));
+        cl.instructions.add(new JumpInsnNode(Opcodes.IFNULL, lEnd));
+        cl.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        cl.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, cn.name, "oalgo$graphics", "L" + GGE + ";"));
+        cl.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, GGE, "disableScissor", "()V", false));
+        cl.instructions.add(lEnd);
+        cl.instructions.add(new FrameNode(Opcodes.F_NEW, 1, new Object[]{cn.name}, 0, new Object[]{}));
+        cl.instructions.add(new InsnNode(Opcodes.RETURN));
+        addMarker(cn, "scissor");
+        MODIFIED.add(cn.name);
+        return writeClass(cn);
+    }
+
+    static byte[] patchRenderUtilsScissor(byte[] raw) throws Exception {
+        ClassNode cn = readClass(raw);
+        if (hasMarker(cn, "scissor")) return raw;
+        String desc = "(L" + GGE + ";IIII)L" + SCISSOR_BOX + ";";
+        if (findMethod(cn, "oalgo$createScissorBox", desc) == null) {
+            MethodNode m = new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC,
+                "oalgo$createScissorBox", desc, null, null);
+            LabelNode lNonNull = new LabelNode();
+            m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            m.instructions.add(new JumpInsnNode(Opcodes.IFNONNULL, lNonNull));
+            m.instructions.add(new TypeInsnNode(Opcodes.NEW, SCISSOR_BOX));
+            m.instructions.add(new InsnNode(Opcodes.DUP));
+            m.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, SCISSOR_BOX, "<init>", "()V", false));
+            m.instructions.add(new InsnNode(Opcodes.ARETURN));
+            m.instructions.add(lNonNull);
+            m.instructions.add(new FrameNode(Opcodes.F_NEW, 5, new Object[]{
+                GGE, Opcodes.INTEGER, Opcodes.INTEGER, Opcodes.INTEGER, Opcodes.INTEGER
+            }, 0, new Object[]{}));
+            m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            m.instructions.add(new VarInsnNode(Opcodes.ILOAD, 1));
+            m.instructions.add(new VarInsnNode(Opcodes.ILOAD, 2));
+            m.instructions.add(new VarInsnNode(Opcodes.ILOAD, 1));
+            m.instructions.add(new InsnNode(Opcodes.ICONST_0));
+            m.instructions.add(new VarInsnNode(Opcodes.ILOAD, 3));
+            m.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Math", "max", "(II)I", false));
+            m.instructions.add(new InsnNode(Opcodes.IADD));
+            m.instructions.add(new VarInsnNode(Opcodes.ILOAD, 2));
+            m.instructions.add(new InsnNode(Opcodes.ICONST_0));
+            m.instructions.add(new VarInsnNode(Opcodes.ILOAD, 4));
+            m.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Math", "max", "(II)I", false));
+            m.instructions.add(new InsnNode(Opcodes.IADD));
+            m.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, GGE, "enableScissor", "(IIII)V", false));
+            m.instructions.add(new TypeInsnNode(Opcodes.NEW, SCISSOR_BOX));
+            m.instructions.add(new InsnNode(Opcodes.DUP));
+            m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            m.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, SCISSOR_BOX, "<init>", "(L" + GGE + ";)V", false));
+            m.instructions.add(new InsnNode(Opcodes.ARETURN));
+            cn.methods.add(m);
+        }
+        addMarker(cn, "scissor");
+        MODIFIED.add(cn.name);
+        return writeClass(cn);
+    }
+
+    static AbstractInsnNode prevReal(AbstractInsnNode n) {
+        while (n != null && (n instanceof LineNumberNode || n instanceof LabelNode || n instanceof FrameNode)) n = n.getPrevious();
+        return n;
+    }
+
+    static byte[] patchScissorCaller(byte[] raw) throws Exception {
+        ClassNode cn = readClass(raw);
+        if (hasMarker(cn, "scissor")) return raw;
+        int replaced = 0;
+        String oldDesc = "(L" + MC + ";Lcom/mojang/blaze3d/vertex/PoseStack;IIII)L" + SCISSOR_BOX + ";";
+        String newDesc = "(L" + GGE + ";IIII)L" + SCISSOR_BOX + ";";
+        for (MethodNode mn : cn.methods) {
+            List<MethodInsnNode> calls = new ArrayList<>();
+            for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode mi && mi.getOpcode() == Opcodes.INVOKESTATIC
+                    && RENDER_UTILS.equals(mi.owner) && "createScissorBox".equals(mi.name) && oldDesc.equals(mi.desc)) {
+                    calls.add(mi);
+                }
+            }
+            for (MethodInsnNode call : calls) {
+                MethodInsnNode poseCall = null;
+                AbstractInsnNode scan = call.getPrevious();
+                while (scan != null) {
+                    if (scan instanceof MethodInsnNode mi && mi.getOpcode() == Opcodes.INVOKESTATIC
+                        && P37.equals(mi.owner) && "poseCompat".equals(mi.name)
+                        && ("(L" + GGE + ";)Lcom/mojang/blaze3d/vertex/PoseStack;").equals(mi.desc)) {
+                        poseCall = mi;
+                        break;
+                    }
+                    scan = scan.getPrevious();
+                }
+                if (poseCall == null) {
+                    throw new IllegalStateException("poseCompat not found before createScissorBox in " + cn.name + "." + mn.name);
+                }
+                AbstractInsnNode loadG = prevReal(poseCall.getPrevious());
+                AbstractInsnNode getMc = loadG != null ? prevReal(loadG.getPrevious()) : null;
+                if (!(loadG instanceof VarInsnNode vi && vi.getOpcode() == Opcodes.ALOAD)
+                    || !(getMc instanceof MethodInsnNode mci && mci.getOpcode() == Opcodes.INVOKESTATIC
+                        && MC.equals(mci.owner) && "getInstance".equals(mci.name))) {
+                    throw new IllegalStateException("Unexpected prefix before poseCompat in " + cn.name + "." + mn.name);
+                }
+                mn.instructions.remove(getMc);
+                mn.instructions.remove(poseCall);
+                call.name = "oalgo$createScissorBox";
+                call.desc = newDesc;
+                replaced++;
+            }
+        }
+        if (replaced == 0) throw new IllegalStateException("No createScissorBox calls found in " + cn.name);
+        addMarker(cn, "scissor");
+        MODIFIED.add(cn.name);
+        return writeClass(cn);
+    }
+
     public static void main(String[] args) throws Exception {
         String mode = args[0];
         Path jar = Path.of(args[1]);
@@ -1020,6 +1164,30 @@ public class PatchAdAstraClient {
                 case "earth/terrarium/adastra/common/items/armor/SpaceSuitItem.class" -> patchSuitItem(raw, true);
                 case "earth/terrarium/adastra/common/items/armor/JetSuitItem.class" -> patchSuitItem(raw, false);
                 default -> throw new IllegalStateException("Unhandled key: " + key);
+            };
+            files.put(key, out);
+        }
+
+        String[][] scissorTargets = {
+            {"earth/terrarium/adastra/compat264/ClientCompat$ClosingScissorBox.class", "scissor"},
+            {"earth/terrarium/adastra/compat264/ClientCompat$RenderUtils.class", "scissor"},
+            {"earth/terrarium/adastra/client/components/machines/EnergyBarWidget.class", "scissor"},
+            {"earth/terrarium/adastra/client/components/machines/FluidBarWidget.class", "scissor"},
+            {"earth/terrarium/adastra/client/utils/GuiUtils.class", "scissor"},
+            {"earth/terrarium/adastra/client/screens/PlanetsScreen.class", "scissor"},
+        };
+        for (String[] pair : scissorTargets) {
+            String key = pair[0];
+            String mk = pair[1];
+            byte[] raw = files.get(key);
+            if (raw == null) throw new IllegalStateException("Missing class: " + key);
+            if (hasMarker(readClass(raw), mk)) continue;
+            pending++;
+            if (!apply) continue;
+            byte[] out = switch (key) {
+                case "earth/terrarium/adastra/compat264/ClientCompat$ClosingScissorBox.class" -> patchClosingScissorBox(raw);
+                case "earth/terrarium/adastra/compat264/ClientCompat$RenderUtils.class" -> patchRenderUtilsScissor(raw);
+                default -> patchScissorCaller(raw);
             };
             files.put(key, out);
         }
