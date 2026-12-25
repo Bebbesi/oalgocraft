@@ -45,6 +45,9 @@ Fixes verified by adastra-deep Slices 1, 2, 3, 6, 7 on MC 26.4:
     (EnergyBarWidget, FluidBarWidget, GuiUtils, PlanetsScreen): replace no-op
     createScissorBox with real GuiGraphicsExtractor.enableScissor/disableScissor
     (fixes EnergyBar/FluidBar rendering 100% full at 0L and PlanetsScreen clipping).
+19. ClientCompat$SelectionList: implement Renderable, GuiEventListener, and
+    NarratableEntry with MC 26.4 method signatures (fixes RadioScreen.init()
+    ClassCastException when Screen.addRenderableWidget receives RadioList).
 
 Uses OW2 ASM 9.x with ClassReader.EXPAND_FRAMES, explicit F_NEW StackMapTable frames,
 ClassWriter.COMPUTE_MAXS (no COMPUTE_FRAMES), CheckClassAdapter, and BasicVerifier.
@@ -1081,6 +1084,44 @@ public class PatchAdAstraClient {
         return writeClass(cn);
     }
 
+    static final String RENDERABLE = "net/minecraft/client/gui/components/Renderable";
+    static final String GUI_LISTENER = "net/minecraft/client/gui/components/events/GuiEventListener";
+    static final String NARRATABLE = "net/minecraft/client/gui/narration/NarratableEntry";
+    static final String NARR_PRIO = "net/minecraft/client/gui/narration/NarratableEntry$NarrationPriority";
+    static final String NARR_TRIG = "net/minecraft/client/gui/narration/NarrationTrigger";
+    static final String NARR_OUT = "net/minecraft/client/gui/narration/NarrationElementOutput";
+
+    static byte[] patchSelectionList(byte[] raw) throws Exception {
+        ClassNode cn = readClass(raw);
+        if (hasMarker(cn, "sellist")) return raw;
+        if (!cn.interfaces.contains(RENDERABLE)) cn.interfaces.add(RENDERABLE);
+        if (!cn.interfaces.contains(GUI_LISTENER)) cn.interfaces.add(GUI_LISTENER);
+        if (!cn.interfaces.contains(NARRATABLE)) cn.interfaces.add(NARRATABLE);
+
+        String ersDesc = "(L" + GGE + ";)V";
+        if (findMethod(cn, "extractRenderState", ersDesc) == null) {
+            MethodNode m = new MethodNode(Opcodes.ACC_PUBLIC, "extractRenderState", ersDesc, null, null);
+            m.instructions.add(new InsnNode(Opcodes.RETURN));
+            cn.methods.add(m);
+        }
+        String npDesc = "(L" + NARR_TRIG + ";)L" + NARR_PRIO + ";";
+        if (findMethod(cn, "narrationPriority", npDesc) == null) {
+            MethodNode m = new MethodNode(Opcodes.ACC_PUBLIC, "narrationPriority", npDesc, null, null);
+            m.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, NARR_PRIO, "NONE", "L" + NARR_PRIO + ";"));
+            m.instructions.add(new InsnNode(Opcodes.ARETURN));
+            cn.methods.add(m);
+        }
+        String unDesc = "(L" + NARR_OUT + ";)V";
+        if (findMethod(cn, "updateNarration", unDesc) == null) {
+            MethodNode m = new MethodNode(Opcodes.ACC_PUBLIC, "updateNarration", unDesc, null, null);
+            m.instructions.add(new InsnNode(Opcodes.RETURN));
+            cn.methods.add(m);
+        }
+        addMarker(cn, "sellist");
+        MODIFIED.add(cn.name);
+        return writeClass(cn);
+    }
+
     public static void main(String[] args) throws Exception {
         String mode = args[0];
         Path jar = Path.of(args[1]);
@@ -1190,6 +1231,16 @@ public class PatchAdAstraClient {
                 default -> patchScissorCaller(raw);
             };
             files.put(key, out);
+        }
+
+        String selKey = "earth/terrarium/adastra/compat264/ClientCompat$SelectionList.class";
+        byte[] selRaw = files.get(selKey);
+        if (selRaw == null) throw new IllegalStateException("Missing class: " + selKey);
+        if (!hasMarker(readClass(selRaw), "sellist")) {
+            pending++;
+            if (apply) {
+                files.put(selKey, patchSelectionList(selRaw));
+            }
         }
 
         if (!apply) {
