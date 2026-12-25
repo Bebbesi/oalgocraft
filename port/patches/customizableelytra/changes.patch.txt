@@ -1,0 +1,352 @@
+diff --git a/Common/src/main/java/com/hidoni/customizableelytra/client/CustomizableElytraLayerHelper.java b/Common/src/main/java/com/hidoni/customizableelytra/client/CustomizableElytraLayerHelper.java
+index 32e89d6..d3fc1ce 100644
+--- a/Common/src/main/java/com/hidoni/customizableelytra/client/CustomizableElytraLayerHelper.java
++++ b/Common/src/main/java/com/hidoni/customizableelytra/client/CustomizableElytraLayerHelper.java
+@@ -23,6 +23,7 @@ import net.minecraft.client.resources.model.sprite.SpriteId;
+ import net.minecraft.client.resources.palette.PalettedTextureManager;
+ import net.minecraft.resources.ResourceKey;
+ import net.minecraft.resources.Identifier;
++import net.minecraft.util.CommonColors;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.equipment.EquipmentAsset;
+ import net.minecraft.world.item.equipment.trim.ArmorTrim;
+@@ -40,14 +41,15 @@ public class CustomizableElytraLayerHelper {
+     private static final Identifier TEXTURE_GRAYSCALE_ELYTRA = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/elytra.png");
+     private static final Identifier VANILLA_WINGS_LOCATION = Identifier.withDefaultNamespace("textures/entity/equipment/wings/elytra.png");
+ 
+-    public static <S extends HumanoidRenderState> void render(EquipmentClientInfo.LayerType layerType, ResourceKey<EquipmentAsset> equipmentAsset, Model<? super S> elytraModel, S renderState, ItemStack elytraStack, PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, Identifier playerTexture, int outlineColor, int key) {
++    public static <S extends HumanoidRenderState> int render(EquipmentClientInfo.LayerType layerType, ResourceKey<EquipmentAsset> equipmentAsset, Model<? super S> elytraModel, S renderState, ItemStack elytraStack, PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, Identifier playerTexture, int outlineColor, int key) {
+         elytraModel.setupAnim(renderState);
+         ElytraCustomization customization = CustomizationUtils.getElytraCustomization(elytraStack);
+-        renderWing(layerType, equipmentAsset, ((ElytraModelAccessor) elytraModel).getLeftWing(), renderState, customization.leftWing(), poseStack, nodeCollector, packedLight, elytraStack.hasFoil(), ((CustomizableElytraItem) customization.leftWing().getItem()).isCapeHidden(customization.leftWing()) ? null : playerTexture, outlineColor, key);
+-        renderWing(layerType, equipmentAsset, ((ElytraModelAccessor) elytraModel).getRightWing(), renderState, customization.rightWing(), poseStack, nodeCollector, packedLight, elytraStack.hasFoil(), ((CustomizableElytraItem) customization.rightWing().getItem()).isCapeHidden(customization.rightWing()) ? null : playerTexture, outlineColor, key);
++        int leftKey = renderWing(layerType, equipmentAsset, ((ElytraModelAccessor) elytraModel).getLeftWing(), renderState, customization.leftWing(), poseStack, nodeCollector, packedLight, elytraStack.hasFoil(), ((CustomizableElytraItem) customization.leftWing().getItem()).isCapeHidden(customization.leftWing()) ? null : playerTexture, outlineColor, key);
++        int rightKey = renderWing(layerType, equipmentAsset, ((ElytraModelAccessor) elytraModel).getRightWing(), renderState, customization.rightWing(), poseStack, nodeCollector, packedLight, elytraStack.hasFoil(), ((CustomizableElytraItem) customization.rightWing().getItem()).isCapeHidden(customization.rightWing()) ? null : playerTexture, outlineColor, key);
++        return Math.max(leftKey, rightKey);
+     }
+ 
+-    private static <S extends HumanoidRenderState> void renderWing(EquipmentClientInfo.LayerType layerType, ResourceKey<EquipmentAsset> equipmentAsset, ModelPart wingModel, S renderState, ItemStack wingStack, PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, boolean hasFoil, @Nullable Identifier playerTexture, int outlineColor, int key) {
++    private static <S extends HumanoidRenderState> int renderWing(EquipmentClientInfo.LayerType layerType, ResourceKey<EquipmentAsset> equipmentAsset, ModelPart wingModel, S renderState, ItemStack wingStack, PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, boolean hasFoil, @Nullable Identifier playerTexture, int outlineColor, int key) {
+         CustomizableElytraItem wingItem = (CustomizableElytraItem) wingStack.getItem();
+         if (wingItem.isGlowing(wingStack)) {
+             packedLight |= 0xFF;
+@@ -68,8 +70,9 @@ public class CustomizableElytraLayerHelper {
+             key = renderWingTrim(layerType, wingModel, armorTrim.get(), poseStack, nodeCollector, packedLight, outlineColor, key);
+         }
+         if (needSeparateGlintPass) {
+-            nodeCollector.order(key).submitModelPart(wingModel, poseStack, RenderTypes.trimmedArmorGlint(), packedLight, OverlayTexture.NO_OVERLAY, null, -1, 0);
++            nodeCollector.order(key++).submitModelPart(wingModel, poseStack, RenderTypes.trimmedArmorGlint(), packedLight, OverlayTexture.NO_OVERLAY, null, -1, 0);
+         }
++        return key;
+     }
+ 
+     private static RenderType getBaseLayerRenderType(Identifier texture, boolean glint) {
+@@ -83,7 +86,7 @@ public class CustomizableElytraLayerHelper {
+ 
+     private static int renderWingBannerPatterns(ModelPart wingModel, ItemStack wingStack, PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, CustomizableElytraItem wingItem, Identifier elytraTexture, int outlineColor, int key) {
+         BannerPatternLayers bannerPatterns = wingItem.getBannerPatterns(wingStack);
+-        nodeCollector.order(key++).submitModelPart(wingModel, poseStack, RenderTypes.armorCutoutNoCull(elytraTexture), packedLight, OverlayTexture.NO_OVERLAY, null, wingItem.getBaseColor(wingStack).getTextureDiffuseColor(), outlineColor);
++        nodeCollector.order(key++).submitModelPart(wingModel, poseStack, RenderTypes.armorCutoutNoCull(elytraTexture), packedLight, OverlayTexture.NO_OVERLAY, null, CommonColors.TEXTURE_TINT_COLORS.pick(wingItem.getBaseColor(wingStack)), outlineColor);
+         for (int i = 0; i < bannerPatterns.layers().size(); i++) {
+             BannerPatternLayers.Layer bannerAndColor = bannerPatterns.layers().get(i);
+             Optional<ResourceKey<BannerPattern>> resourceKey = bannerAndColor.pattern().unwrapKey();
+@@ -92,7 +95,7 @@ public class CustomizableElytraLayerHelper {
+                 Map<Identifier, TextureAtlasSprite> texturesByName = ((TextureAtlasAccessor) bannerPatternAtlas).getTexturesByName();
+                 if (texturesByName.get(bannerMaterial.texture()) != null) // Don't render this banner pattern if it's missing, silently hide the pattern
+                 {
+-                    nodeCollector.order(key++).submitModelPart(wingModel, poseStack, bannerMaterial.renderType(RenderTypes::armorCutoutNoCull), packedLight, OverlayTexture.NO_OVERLAY, bannerPatternAtlas.getSprite(bannerMaterial.texture()), bannerAndColor.color().getTextureDiffuseColor(), outlineColor);
++                    nodeCollector.order(key++).submitModelPart(wingModel, poseStack, bannerMaterial.renderType(RenderTypes::armorCutoutNoCull), packedLight, OverlayTexture.NO_OVERLAY, bannerPatternAtlas.getSprite(bannerMaterial.texture()), CommonColors.TEXTURE_TINT_COLORS.pick(bannerAndColor.color()), outlineColor);
+                 }
+             }
+         }
+diff --git a/Common/src/main/java/com/hidoni/customizableelytra/item/ElytraWingItem.java b/Common/src/main/java/com/hidoni/customizableelytra/item/ElytraWingItem.java
+index 45edd20..2c32bd9 100644
+--- a/Common/src/main/java/com/hidoni/customizableelytra/item/ElytraWingItem.java
++++ b/Common/src/main/java/com/hidoni/customizableelytra/item/ElytraWingItem.java
+@@ -4,6 +4,7 @@ import com.hidoni.customizableelytra.item.components.GlowingWing;
+ import com.hidoni.customizableelytra.item.components.HiddenCape;
+ import com.hidoni.customizableelytra.registry.ModDataComponents;
+ import net.minecraft.core.component.DataComponents;
++import net.minecraft.util.CommonColors;
+ import net.minecraft.world.item.*;
+ import net.minecraft.world.item.component.DyedItemColor;
+ import net.minecraft.world.item.equipment.trim.ArmorTrim;
+@@ -27,7 +28,7 @@ public class ElytraWingItem extends Item implements CustomizableElytraItem {
+             return DyedItemColor.getOrDefault(stack, 0xFFFFFFFF);
+         }
+         if (this.hasBanner(stack)) {
+-            return Objects.requireNonNull(stack.get(DataComponents.BASE_COLOR)).getTextureDiffuseColor();
++            return CommonColors.TEXTURE_TINT_COLORS.pick(Objects.requireNonNull(stack.get(DataComponents.BASE_COLOR)));
+         }
+         return 0xFFFFFFFF;
+     }
+diff --git a/Common/src/main/java/com/hidoni/customizableelytra/mixin/SkinTextureDownloaderMixin.java b/Common/src/main/java/com/hidoni/customizableelytra/mixin/SkinTextureDownloaderMixin.java
+new file mode 100644
+index 0000000..f663c4f
+--- /dev/null
++++ b/Common/src/main/java/com/hidoni/customizableelytra/mixin/SkinTextureDownloaderMixin.java
+@@ -0,0 +1,21 @@
++package com.hidoni.customizableelytra.mixin;
++
++import com.hidoni.customizableelytra.render.TextureUtils;
++import net.minecraft.client.renderer.texture.SkinTextureDownloader;
++import net.minecraft.core.ClientAsset;
++import net.minecraft.resources.Identifier;
++import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.injection.At;
++import org.spongepowered.asm.mixin.injection.Inject;
++import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
++
++import java.nio.file.Path;
++import java.util.concurrent.CompletableFuture;
++
++@Mixin(SkinTextureDownloader.class)
++public class SkinTextureDownloaderMixin {
++    @Inject(method = "downloadAndRegisterSkin", at = @At("HEAD"))
++    private void rememberLocalCopy(Identifier textureId, Path localCopy, String url, boolean processLegacySkin, CallbackInfoReturnable<CompletableFuture<ClientAsset.Texture>> cir) {
++        TextureUtils.trackDownloadedTexture(textureId, localCopy);
++    }
++}
+diff --git a/Common/src/main/java/com/hidoni/customizableelytra/mixin/WingsLayerMixin.java b/Common/src/main/java/com/hidoni/customizableelytra/mixin/WingsLayerMixin.java
+index 3cfd7d7..d86413c 100644
+--- a/Common/src/main/java/com/hidoni/customizableelytra/mixin/WingsLayerMixin.java
++++ b/Common/src/main/java/com/hidoni/customizableelytra/mixin/WingsLayerMixin.java
+@@ -22,13 +22,13 @@ import org.spongepowered.asm.mixin.injection.Redirect;
+ 
+ @Mixin(WingsLayer.class)
+ public class WingsLayerMixin<S extends HumanoidRenderState, M extends EntityModel<S>> {
+-    @Redirect(method = "submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/client/renderer/entity/state/HumanoidRenderState;FF)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/layers/EquipmentLayerRenderer;renderLayers(Lnet/minecraft/client/resources/model/EquipmentClientInfo$LayerType;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lnet/minecraft/world/item/ItemStack;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/resources/Identifier;II)V"))
+-    private void redirectRenderCall(EquipmentLayerRenderer instance, EquipmentClientInfo.LayerType layerType, ResourceKey<EquipmentAsset> equipmentAsset, Model<? super S> armorModel, Object renderState, ItemStack itemStack, PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, Identifier playerTexture, int outlineColor, int key) {
++    @Redirect(method = "submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/client/renderer/entity/state/HumanoidRenderState;FF)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/layers/EquipmentLayerRenderer;renderLayers(Lnet/minecraft/client/resources/model/EquipmentClientInfo$LayerType;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lnet/minecraft/world/item/ItemStack;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/resources/Identifier;II)I"))
++    private int redirectRenderCall(EquipmentLayerRenderer instance, EquipmentClientInfo.LayerType layerType, ResourceKey<EquipmentAsset> equipmentAsset, Model<? super S> armorModel, Object renderState, ItemStack itemStack, PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, Identifier playerTexture, int outlineColor, int key) {
+         ElytraCustomization customization = CustomizationUtils.getElytraCustomization(itemStack);
+         if (!customization.isCustomized() || !(armorModel instanceof ElytraModel)) {
+-            instance.renderLayers(layerType, equipmentAsset, armorModel, (S)renderState, itemStack, poseStack, nodeCollector, packedLight, playerTexture, outlineColor, key);
++            return instance.renderLayers(layerType, equipmentAsset, armorModel, (S)renderState, itemStack, poseStack, nodeCollector, packedLight, playerTexture, outlineColor, key);
+         } else {
+-            CustomizableElytraLayerHelper.render(layerType, equipmentAsset, armorModel, (S)renderState, itemStack, poseStack, nodeCollector, packedLight, playerTexture, outlineColor, key);
++            return CustomizableElytraLayerHelper.render(layerType, equipmentAsset, armorModel, (S)renderState, itemStack, poseStack, nodeCollector, packedLight, playerTexture, outlineColor, key);
+         }
+     }
+ }
+diff --git a/Common/src/main/java/com/hidoni/customizableelytra/render/TextureUtils.java b/Common/src/main/java/com/hidoni/customizableelytra/render/TextureUtils.java
+index faaa937..d16c6ca 100644
+--- a/Common/src/main/java/com/hidoni/customizableelytra/render/TextureUtils.java
++++ b/Common/src/main/java/com/hidoni/customizableelytra/render/TextureUtils.java
+@@ -3,17 +3,27 @@ package com.hidoni.customizableelytra.render;
+ import com.hidoni.customizableelytra.Constants;
+ import com.mojang.blaze3d.platform.NativeImage;
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.client.renderer.texture.AbstractTexture;
+-import net.minecraft.client.renderer.texture.DynamicTexture;
+-import net.minecraft.client.renderer.texture.SimpleTexture;
++import net.minecraft.client.renderer.texture.ExternalTextureProvider;
++import net.minecraft.client.renderer.texture.TextureContents;
++import net.minecraft.client.renderer.texture.TextureResources;
+ import net.minecraft.resources.Identifier;
+ 
+ import java.io.IOException;
++import java.io.InputStream;
++import java.nio.file.Files;
++import java.nio.file.Path;
+ import java.util.HashMap;
+ import java.util.Map;
++import java.util.concurrent.ConcurrentHashMap;
+ 
+ public class TextureUtils {
+     private static final Map<Identifier, Identifier> TEXTURE_CACHE = new HashMap<>();
++    // Pixels of registered textures are no longer kept in memory, so remember where downloaded skins, capes and elytras are cached on disk.
++    private static final Map<Identifier, Path> DOWNLOADED_TEXTURES = new ConcurrentHashMap<>();
++
++    public static void trackDownloadedTexture(Identifier identifier, Path localCopy) {
++        DOWNLOADED_TEXTURES.put(identifier, localCopy);
++    }
+ 
+     private static void convertTextureToGrayscale(NativeImage nativeImage) {
+         for (int x = 0; x < nativeImage.getWidth(); x++) {
+@@ -27,39 +37,32 @@ public class TextureUtils {
+         }
+     }
+ 
+-    private static NativeImage copyNativeImage(NativeImage nativeImage) {
+-        NativeImage returnTexture = new NativeImage(nativeImage.getWidth(), nativeImage.getHeight(), false);
+-        returnTexture.copyFrom(nativeImage);
+-        return returnTexture;
+-    }
+-
+     private static NativeImage getNativeImageFromTexture(Identifier identifier) {
+-        AbstractTexture texture = Minecraft.getInstance().getTextureManager().getTexture(identifier);
+-        if (texture instanceof DynamicTexture dynamicTexture) {
+-            NativeImage dynamicTextureData = dynamicTexture.getPixels();
+-            if (dynamicTextureData != null) {
+-                return copyNativeImage(dynamicTextureData);
+-            }
+-        } else if (texture instanceof SimpleTexture simpleTexture) {
+-            try {
+-                return copyNativeImage(simpleTexture.loadContents(Minecraft.getInstance().getResourceManager()).image());
+-            } catch (IOException e) {
+-                return null;
++        try {
++            Path localCopy = DOWNLOADED_TEXTURES.get(identifier);
++            if (localCopy != null) {
++                try (InputStream stream = Files.newInputStream(localCopy)) {
++                    return NativeImage.read(stream);
++                }
+             }
++            return TextureContents.load(Minecraft.getInstance().getResourceManager(), identifier).image();
++        } catch (IOException e) {
++            return null;
+         }
+-        return null;
+     }
+ 
+     private static Identifier createGrayscaleTexture(Identifier identifier) {
+         Constants.LOG.debug("Creating grayscale texture for: " + identifier);
+-        NativeImage texture = getNativeImageFromTexture(identifier);
+-        if (texture == null) {
+-            return identifier;
++        try (NativeImage texture = getNativeImageFromTexture(identifier)) {
++            if (texture == null) {
++                return identifier;
++            }
++            convertTextureToGrayscale(texture);
++            Identifier grayscaleIdentifier = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "grayscale_" + identifier.getPath());
++            TextureResources resources = TextureResources.from2dImage(grayscaleIdentifier::toString, texture);
++            Minecraft.getInstance().getTextureManager().registerProvider(grayscaleIdentifier, new ExternalTextureProvider(resources));
++            return grayscaleIdentifier;
+         }
+-        convertTextureToGrayscale(texture);
+-        Identifier grayscaleIdentifier = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "grayscale_" + identifier.getPath());
+-        Minecraft.getInstance().getTextureManager().register(grayscaleIdentifier, new DynamicTexture(grayscaleIdentifier::toString, texture));
+-        return grayscaleIdentifier;
+     }
+ 
+     public static Identifier getGrayscale(Identifier identifier) {
+diff --git a/Common/src/main/resources/mixins.customizableelytra.common.json b/Common/src/main/resources/mixins.customizableelytra.common.json
+index e717820..dd38131 100644
+--- a/Common/src/main/resources/mixins.customizableelytra.common.json
++++ b/Common/src/main/resources/mixins.customizableelytra.common.json
+@@ -12,6 +12,7 @@
+   "client": [
+     "AtlasManagerMixin",
+     "ElytraModelAccessor",
++    "SkinTextureDownloaderMixin",
+     "SmithingScreenMixin",
+     "TextureAtlasAccessor",
+     "WingsLayerMixin"
+diff --git a/NeoForge/src/main/java/com/hidoni/customizableelytra/platform/NeoForgeEventHelper.java b/NeoForge/src/main/java/com/hidoni/customizableelytra/platform/NeoForgeEventHelper.java
+index 71f13f7..b4bbf31 100644
+--- a/NeoForge/src/main/java/com/hidoni/customizableelytra/platform/NeoForgeEventHelper.java
++++ b/NeoForge/src/main/java/com/hidoni/customizableelytra/platform/NeoForgeEventHelper.java
+@@ -1,10 +1,10 @@
+ package com.hidoni.customizableelytra.platform;
+ 
+ import com.hidoni.customizableelytra.platform.services.IEventHelper;
++import net.minecraft.client.core.registries.ClientRegistries;
+ import net.neoforged.bus.api.IEventBus;
+ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+-import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+-import net.neoforged.neoforge.client.event.RegisterSelectItemModelPropertyEvent;
++import net.neoforged.neoforge.registries.RegisterEvent;
+ 
+ import java.util.function.Consumer;
+ 
+@@ -17,7 +17,7 @@ public class NeoForgeEventHelper implements IEventHelper {
+ 
+     @Override
+     public void registerItemTintSourcesEventHandler(Consumer<ItemTintSourceRegistrar> handler) {
+-        eventBus.addListener((Consumer<RegisterColorHandlersEvent.ItemTintSources>) item -> handler.accept(item::register));
++        eventBus.addListener((Consumer<RegisterEvent>) event -> event.register(ClientRegistries.ITEM_TINT_SOURCE_TYPE, helper -> handler.accept(helper::register)));
+     }
+ 
+     @Override
+@@ -27,6 +27,6 @@ public class NeoForgeEventHelper implements IEventHelper {
+ 
+     @Override
+     public void registerSelectItemModelPropertiesEventHandler(Consumer<SelectItemModelPropertiesRegistrar> handler) {
+-        eventBus.addListener((Consumer<RegisterSelectItemModelPropertyEvent>) registerSelectItemModelPropertyEvent -> handler.accept(registerSelectItemModelPropertyEvent::register));
++        eventBus.addListener((Consumer<RegisterEvent>) event -> event.register(ClientRegistries.SELECT_ITEM_MODEL_PROPERTY_TYPE, helper -> handler.accept(helper::register)));
+     }
+ }
+diff --git a/NeoForge/src/main/java/com/hidoni/customizableelytra/platform/NeoForgeRegistryHelper.java b/NeoForge/src/main/java/com/hidoni/customizableelytra/platform/NeoForgeRegistryHelper.java
+index d3573cd..7998c58 100644
+--- a/NeoForge/src/main/java/com/hidoni/customizableelytra/platform/NeoForgeRegistryHelper.java
++++ b/NeoForge/src/main/java/com/hidoni/customizableelytra/platform/NeoForgeRegistryHelper.java
+@@ -38,7 +38,7 @@ public class NeoForgeRegistryHelper implements IRegistryHelper {
+ 
+                     @Override
+                     public @Nullable ResourceKey<T> getResourceKey() {
+-                        return registered.getKey();
++                        return registered.unwrapKey().orElse(null);
+                     }
+ 
+                     @Override
+diff --git a/NeoForge/src/main/resources/META-INF/neoforge.mods.toml b/NeoForge/src/main/resources/META-INF/neoforge.mods.toml
+index fad7ff9..5cb93ed 100644
+--- a/NeoForge/src/main/resources/META-INF/neoforge.mods.toml
++++ b/NeoForge/src/main/resources/META-INF/neoforge.mods.toml
+@@ -39,7 +39,7 @@ config="mixins.customizableelytra.neoforge.json"
+     # Does this dependency have to exist - if not, ordering below must be specified
+     type="required" #mandatory
+     # The version range of the dependency
+-    versionRange="[${neoforge_version},)" #mandatory
++    versionRange="[${minecraft_version},)" #mandatory
+     # An ordering relationship for the dependency - BEFORE or AFTER required if the relationship is not mandatory
+     ordering="NONE"
+     # Side this dependency is applied on - BOTH, CLIENT or SERVER
+diff --git a/build.gradle b/build.gradle
+index 87764f6..c0d319c 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -2,5 +2,5 @@ plugins {
+     // see https://fabricmc.net/develop/ for new versions
+     id 'net.fabricmc.fabric-loom' version '1.19-SNAPSHOT' apply false
+     // see https://projects.neoforged.net/neoforged/moddevgradle for new versions
+-    id 'net.neoforged.moddev' version '2.0.149' apply false
++    id 'net.neoforged.moddev' version '2.0.150' apply false
+ }
+diff --git a/gradle.properties b/gradle.properties
+index a0a09ea..f1d0099 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -4,8 +4,8 @@ group=com.hidoni.customizableelytra
+ java_version=25
+ 
+ # Common
+-minecraft_version=26.3
+-minecraft_version_range=[26.3,26.4)
++minecraft_version=26.4
++minecraft_version_range=[26.4,26.5)
+ mod_name=Customizable Elytra
+ mod_author=Hidoni
+ mod_id=customizableelytra
+@@ -13,7 +13,7 @@ mod_version=2.2.10
+ description=Adds a variety of colorful ways to customize your elytra!
+ mod_credits=
+ license=MIT
+-neo_form_version=26.3-1
++neo_form_version=26.4-1
+ mixinextras_version=0.5.5
+ 
+ # Forge
+@@ -26,7 +26,7 @@ fabric_loader_version=0.20.1
+ mod_menu_version=21.0.2
+ 
+ # NeoForge
+-neoforge_version=26.3.0.119
++neoforge_version=26.4.0.32-beta
+ 
+ # Publishing
+ curseforge_project_id=440047
+diff --git a/settings.gradle b/settings.gradle
+index 60e1a7e..5833d92 100644
+--- a/settings.gradle
++++ b/settings.gradle
+@@ -55,4 +55,4 @@ plugins {
+ 
+ 
+ rootProject.name = 'CustomizableElytra'
+-include("Common", "Fabric", "Forge", "NeoForge")
+\ No newline at end of file
++include("Common", "NeoForge")
+\ No newline at end of file
