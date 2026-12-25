@@ -469,7 +469,7 @@
         "data merge block {x+1} {y+0} {z+1} {Items:{Contents:[{Stack:{id:\"enderio:octadic_capacitor\",count:1},Index:9}]}}",
         "data merge block {x+4} {y+0} {z+1} {Items:{Contents:[{Stack:{id:\"enderio:octadic_capacitor\",count:1},Index:4}]}}",
         "data merge block {x+7} {y+0} {z+1} {Items:{Contents:[{Stack:{id:\"enderio:octadic_capacitor\",count:1},Index:18}]}}",
-        "data merge block {x+10} {y+0} {z+1} {Items:{Contents:[{Stack:{id:\"enderio:octadic_capacitor\",count:1},Index:2}]}}"
+        "data merge block {x+10} {y+0} {z+1} {Items:{Contents:[{Stack:{id:\"enderio:octadic_capacitor\",count:1},Index:0}]}}"
       ],
       "machines_to_verify": [
         {
@@ -572,7 +572,7 @@
         4
       ],
       "post_place_cmds": [
-        "data merge block 5 -60 282 {tank:{stacks:[{id:\"minecraft:lava\",amount:40000}]}}"
+        "data merge block {x+5} {y+0} {z+2} {tank:{stacks:[{id:\"minecraft:lava\",amount:4000}]}}"
       ],
       "machines_to_verify": [
         {
@@ -587,12 +587,12 @@
         },
         {
           "label": "Powah Nitro Reactor FE",
-          "dx": 4,
+          "dx": 2,
           "dy": 0,
-          "dz": 2,
+          "dz": 0,
           "proof_type": "energy_delta",
           "nbt_path": "",
-          "note": "Formed 3x4x3 Nitro Reactor generates FE into adjacent Nitro Cell",
+          "note": "Formed 3x4x3 Nitro Reactor generates FE into isolated north Nitro Cell",
           "allow_equilibrated_min": 100000
         }
       ],
@@ -747,14 +747,14 @@
       "post_place_cmds": [],
       "machines_to_verify": [
         {
-          "label": "Powah Energizing Orb -> Steel Energized Output",
+          "label": "Powah Energizing Orb -> Blazing Crystal Output",
           "dx": 2,
           "dy": 0,
           "dz": 2,
           "proof_type": "item_delta",
           "nbt_path": "Items",
-          "expected_item": "powah:steel_energized",
-          "note": "4x Energizing Rod Nitro energizes iron+gold into powah:steel_energized in output barrel"
+          "expected_item": "powah:crystal_blazing",
+          "note": "4x Energizing Rod Nitro energizes blaze_rod into powah:crystal_blazing in output barrel"
         }
       ],
       "gui_targets": [
@@ -789,9 +789,9 @@
         5
       ],
       "post_place_cmds": [
-        "data merge block 3 -60 320 {setpoint:4.5f}",
-        "summon minecraft:item 3.5 -58.7 323.5 {Item:{id:\"minecraft:iron_block\",count:8}}",
-        "data merge block {x+4} {y+1} {z+3} {exportAny:1b}"
+        "data merge block {x+3} {y+0} {z+0} {setpoint:4.5f}",
+        "data merge block {x+2} {y+1} {z+3} {UpgradeInventory:{Size:4,Items:[{Slot:0,id:\"pneumaticcraft:speed_upgrade\",count:4}]}}",
+        "data merge block {x+4} {y+1} {z+3} {exportAny:0b,UpgradeInventory:{Size:4,Items:[{Slot:0,id:\"pneumaticcraft:speed_upgrade\",count:4}]}}"
       ],
       "machines_to_verify": [
         {
@@ -812,7 +812,7 @@
           "proof_type": "item_delta",
           "nbt_path": "Items",
           "expected_item": "pneumaticcraft:compressed_iron_block",
-          "note": "Iron blocks compressed -> exported to output barrel"
+          "note": "Iron blocks imported, compressed, and exported to output barrel"
         }
       ],
       "gui_targets": [

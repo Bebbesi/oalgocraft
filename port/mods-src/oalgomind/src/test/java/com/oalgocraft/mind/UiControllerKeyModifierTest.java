@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.oalgocraft.mind.motor.UiController;
 import java.util.Arrays;
+import net.minecraft.client.input.KeyEvent;
 import net.neoforged.neoforge.client.settings.KeyModifier;
 import org.junit.jupiter.api.Test;
 
@@ -118,5 +119,27 @@ class UiControllerKeyModifierTest {
         assertNotNull(cmdPrimary);
         int cmdMask = UiController.modifierMaskFor(KeyModifier.CONTROL_OR_COMMAND);
         assertTrue(cmdMask == InputConstants.MOD_CONTROL || cmdMask == InputConstants.MOD_SUPER);
+    }
+
+    @Test
+    void keyInputDispatchGuardAndEventConstructionMatchMc264KeyboardHandler() {
+        assertTrue(UiController.shouldDispatchKeyInputEvent(InputConstants.Type.KEYBOARD, true));
+        assertFalse(UiController.shouldDispatchKeyInputEvent(InputConstants.Type.KEYBOARD, false));
+        assertFalse(UiController.shouldDispatchKeyInputEvent(InputConstants.Type.MOUSE, true));
+        assertFalse(UiController.shouldDispatchKeyInputEvent(null, true));
+
+        // Puffish Skills 'K' (SDL3 scancode 14) with no modifier.
+        KeyEvent kEv = UiController.buildKeyEventForInputKey(InputConstants.KEY_K, KeyModifier.NONE);
+        assertEquals(InputConstants.KEY_K, kEv.key());
+        assertEquals('k', kEv.keycode());
+        assertEquals(0, kEv.modifiers());
+        assertFalse(kEv.repeat());
+
+        // JourneyMap ALT+J (SDL3 scancode 13 + MOD_ALT).
+        KeyEvent altJ = UiController.buildKeyEventForInputKey(InputConstants.KEY_J, KeyModifier.ALT);
+        assertEquals(InputConstants.KEY_J, altJ.key());
+        assertEquals('j', altJ.keycode());
+        assertEquals(InputConstants.MOD_ALT, altJ.modifiers());
+        assertFalse(altJ.repeat());
     }
 }
