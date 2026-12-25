@@ -703,7 +703,7 @@ public class PatchSlice13AlexsCaves {
             if (hasCall(mn, VALUE_INPUT, "child")) {
                 throw new IllegalStateException("PRECONDITION: unexpected child() in " + cn.name + ".readAdditionalSaveData");
             }
-            return false;
+            if (!fixSubmarineDamageDouble) return false;
         }
         for (AbstractInsnNode st : starts) {
             String[] k = new String[1];
@@ -728,6 +728,18 @@ public class PatchSlice13AlexsCaves {
             LabelNode skipLabel = endJump.label;
             // Also find if there is a trueLabel jumped to by the first 5 IFNEs (before body)
             InsnList repl = new InsnList();
+            if (kind.equals("DOUBLE")) {
+                // ValueInput has no getDouble(String) in MC 26.4; caller reads via getDoubleOr(key, currentField).
+                AbstractInsnNode afterEnd = endJump.getNext();
+                AbstractInsnNode rem = st;
+                while (rem != afterEnd) {
+                    AbstractInsnNode nxt = rem.getNext();
+                    mn.instructions.remove(rem);
+                    rem = nxt;
+                }
+                changed = true;
+                continue;
+            }
             repl.add(new VarInsnNode(Opcodes.ALOAD, tv.var));
             repl.add(new LdcInsnNode(key));
             if (kind.equals("UUID")) {
@@ -737,8 +749,6 @@ public class PatchSlice13AlexsCaves {
                 repl.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, VALUE_INPUT, "getInt", "(Ljava/lang/String;)L" + OPTIONAL + ";", true));
             } else if (kind.equals("LONG")) {
                 repl.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, VALUE_INPUT, "getLong", "(Ljava/lang/String;)L" + OPTIONAL + ";", true));
-            } else if (kind.equals("DOUBLE")) {
-                repl.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, VALUE_INPUT, "getDouble", "(Ljava/lang/String;)L" + OPTIONAL + ";", true));
             } else if (kind.equals("STRING")) {
                 repl.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, VALUE_INPUT, "getString", "(Ljava/lang/String;)L" + OPTIONAL + ";", true));
             } else {
@@ -763,8 +773,36 @@ public class PatchSlice13AlexsCaves {
             changed = true;
         }
         // Remove dangling FrameNodes right before bodyStart? CheckClassAdapter verifies frames.
-        // Also for SubmarineEntity: replace getIntOr("DamageSustained", 0); I2D -> getDoubleOr("DamageSustained", 0.0)
+        // Also for SubmarineEntity:
+        //  (a) Strip nonexistent ValueInput.getDouble("DamageSustained").isPresent() guard if present
+        //  (b) Replace getIntOr("DamageSustained", 0); I2D or getDoubleOr("DamageSustained", 0.0)
+        //      with getDoubleOr("DamageSustained", this.damageSustained) (preserves field when absent).
+        //  (c) Deduplicate consecutive FrameNodes with no real instruction between them.
         if (fixSubmarineDamageDouble) {
+            for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; ) {
+                AbstractInsnNode nxt = n.getNext();
+                if (n instanceof LdcInsnNode l && "DamageSustained".equals(l.cst)) {
+                    AbstractInsnNode c1 = nextReal(l);
+                    AbstractInsnNode c2 = nextReal(c1);
+                    AbstractInsnNode c3 = nextReal(c2);
+                    if (c1 instanceof MethodInsnNode m1 && m1.owner.equals(VALUE_INPUT) && m1.name.equals("getDouble")
+                        && c2 instanceof MethodInsnNode m2 && m2.owner.equals(OPTIONAL) && m2.name.equals("isPresent")
+                        && c3 instanceof JumpInsnNode ji && ji.getOpcode() == Opcodes.IFEQ) {
+                        AbstractInsnNode prev = l.getPrevious();
+                        while (prev != null && prev.getOpcode() < 0) prev = prev.getPrevious();
+                        if (prev instanceof VarInsnNode pv && pv.getOpcode() == Opcodes.ALOAD) {
+                            nxt = c3.getNext();
+                            mn.instructions.remove(pv);
+                            mn.instructions.remove(l);
+                            mn.instructions.remove(c1);
+                            mn.instructions.remove(c2);
+                            mn.instructions.remove(c3);
+                            changed = true;
+                        }
+                    }
+                }
+                n = nxt;
+            }
             boolean fixedDbl = false;
             for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
                 if (n instanceof LdcInsnNode l && "DamageSustained".equals(l.cst)) {
@@ -774,9 +812,23 @@ public class PatchSlice13AlexsCaves {
                     if (isIntConst(c1, 0)
                         && c2 instanceof MethodInsnNode m && m.owner.equals(VALUE_INPUT) && m.name.equals("getIntOr")
                         && c3 instanceof InsnNode ii && ii.getOpcode() == Opcodes.I2D) {
-                        mn.instructions.set(c1, new InsnNode(Opcodes.DCONST_0));
+                        InsnList def = new InsnList();
+                        def.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                        def.add(new FieldInsnNode(Opcodes.GETFIELD, cn.name, "damageSustained", "D"));
+                        mn.instructions.insertBefore(c1, def);
+                        mn.instructions.remove(c1);
                         mn.instructions.set(c2, new MethodInsnNode(Opcodes.INVOKEINTERFACE, VALUE_INPUT, "getDoubleOr", "(Ljava/lang/String;D)D", true));
                         mn.instructions.remove(c3);
+                        fixedDbl = true;
+                        changed = true;
+                        break;
+                    } else if (c1 instanceof InsnNode d0 && d0.getOpcode() == Opcodes.DCONST_0
+                        && c2 instanceof MethodInsnNode m && m.owner.equals(VALUE_INPUT) && m.name.equals("getDoubleOr")) {
+                        InsnList def = new InsnList();
+                        def.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                        def.add(new FieldInsnNode(Opcodes.GETFIELD, cn.name, "damageSustained", "D"));
+                        mn.instructions.insertBefore(c1, def);
+                        mn.instructions.remove(c1);
                         fixedDbl = true;
                         changed = true;
                         break;
@@ -784,12 +836,32 @@ public class PatchSlice13AlexsCaves {
                 }
             }
             if (!fixedDbl) {
-                // Check already fixed
+                // Check already fixed with getDoubleOr + this.damageSustained default
                 boolean ok = false;
                 for (AbstractInsnNode n : mn.instructions) {
-                    if (n instanceof MethodInsnNode m && m.name.equals("getDoubleOr")) ok = true;
+                    if (n instanceof MethodInsnNode m && m.owner.equals(VALUE_INPUT) && m.name.equals("getDoubleOr")) {
+                        AbstractInsnNode p = n.getPrevious();
+                        while (p != null && p.getOpcode() < 0) p = p.getPrevious();
+                        if (p instanceof FieldInsnNode f && f.name.equals("damageSustained")) ok = true;
+                    }
                 }
-                if (!ok) throw new IllegalStateException("SubmarineEntity DamageSustained getIntOr not found!");
+                if (!ok) throw new IllegalStateException("SubmarineEntity DamageSustained getDoubleOr not found!");
+            }
+            // Ensure no ValueInput.getDouble remains
+            if (hasCall(mn, VALUE_INPUT, "getDouble")) {
+                throw new IllegalStateException("SubmarineEntity still calls nonexistent ValueInput.getDouble!");
+            }
+            // Remove consecutive FrameNodes left adjacent by stripping the if-guard
+            boolean sawFrame = false;
+            for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; ) {
+                AbstractInsnNode nxt = n.getNext();
+                if (n instanceof FrameNode) {
+                    if (sawFrame) mn.instructions.remove(n);
+                    else sawFrame = true;
+                } else if (n.getOpcode() >= 0) {
+                    sawFrame = false;
+                }
+                n = nxt;
             }
         }
         return changed;
@@ -2395,7 +2467,18 @@ public class PatchSlice13AlexsCaves {
         MethodNode mn = findMethod(cn, "onMessageFromScreen", "(Lnet/minecraft/world/entity/player/Player;Z)V");
         if (hasCall(mn, ITEM_STACK, "is")) {
             // Check if CAVE_TABLET already checked inside onMessageFromScreen
-            if (hasFieldRef(mn, "com/github/alexmodguy/alexscaves/server/item/ACItemRegistry", "CAVE_TABLET")) return false;
+            if (hasFieldRef(mn, "com/github/alexmodguy/alexscaves/server/item/ACItemRegistry", "CAVE_TABLET")) {
+                // Upgrade prior ABI bug: ItemStack.is(Item)Z -> TypedInstance.is(Object)Z
+                boolean fixed = false;
+                for (AbstractInsnNode n : mn.instructions) {
+                    if (n instanceof MethodInsnNode m && m.owner.equals(ITEM_STACK) && m.name.equals("is")
+                        && m.desc.equals("(Lnet/minecraft/world/item/Item;)Z")) {
+                        m.desc = "(Ljava/lang/Object;)Z";
+                        fixed = true;
+                    }
+                }
+                return fixed;
+            }
         }
         // Prepend: if (pass && (!this.getSlot(0).getItem().is(ACItemRegistry.CAVE_TABLET.get()) || !this.getSlot(1).getItem().is(Items.PAPER))) return;
         LabelNode lblPassCheck = new LabelNode();
@@ -2410,14 +2493,14 @@ public class PatchSlice13AlexsCaves {
         g.add(new FieldInsnNode(Opcodes.GETSTATIC, "com/github/alexmodguy/alexscaves/server/item/ACItemRegistry", "CAVE_TABLET", "L" + DEF_HOLDER + ";"));
         g.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, DEF_HOLDER, "get", "()Ljava/lang/Object;", false));
         g.add(new TypeInsnNode(Opcodes.CHECKCAST, "net/minecraft/world/item/Item"));
-        g.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ITEM_STACK, "is", "(Lnet/minecraft/world/item/Item;)Z", false));
+        g.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ITEM_STACK, "is", "(Ljava/lang/Object;)Z", false));
         g.add(new JumpInsnNode(Opcodes.IFEQ, lblFail));
         g.add(new VarInsnNode(Opcodes.ALOAD, 0));
         g.add(new InsnNode(Opcodes.ICONST_1));
         g.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, cn.name, "getSlot", "(I)Lnet/minecraft/world/inventory/Slot;", false));
         g.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/inventory/Slot", "getItem", "()L" + ITEM_STACK + ";", false));
         g.add(new FieldInsnNode(Opcodes.GETSTATIC, "net/minecraft/world/item/Items", "PAPER", "Lnet/minecraft/world/item/Item;"));
-        g.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ITEM_STACK, "is", "(Lnet/minecraft/world/item/Item;)Z", false));
+        g.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, ITEM_STACK, "is", "(Ljava/lang/Object;)Z", false));
         g.add(new JumpInsnNode(Opcodes.IFNE, lblPassCheck));
         g.add(lblFail);
         g.add(new FrameNode(Opcodes.F_NEW, 3, new Object[]{cn.name, "net/minecraft/world/entity/player/Player", Opcodes.INTEGER}, 0, new Object[]{}));
