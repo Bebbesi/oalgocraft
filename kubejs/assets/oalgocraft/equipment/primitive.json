@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "oalgocraft:textures/models/armor/primitive_layer_1"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "oalgocraft:textures/models/armor/primitive_layer_2"
+      }
+    ]
+  }
+}

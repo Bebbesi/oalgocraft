@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "oalgocraft:textures/models/armor/industrial_steel_layer_1"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "oalgocraft:textures/models/armor/industrial_steel_layer_2"
+      }
+    ]
+  }
+}

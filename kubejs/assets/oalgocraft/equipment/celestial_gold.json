@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "oalgocraft:textures/models/armor/celestial_gold_layer_1"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "oalgocraft:textures/models/armor/celestial_gold_layer_2"
+      }
+    ]
+  }
+}
